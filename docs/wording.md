@@ -43,6 +43,8 @@ An event is told **once**: by the voice, or by a text, or by a sound. The ring o
 | no tide | the sea stands still for the whole match | `SeaClock.Still` |
 | sea legs | stilts, legs | `Legs` |
 | big weapon | great weapon, weapon of mass destruction, superweapon | `Power` |
+| powers (always many, or by their names) | commander powers, support powers, abilities | `Boon` |
+| points | experience, XP, command points | `BoonState.Points` |
 | strike | launch, attack with a big weapon | `Strike` |
 | main building | command structure, headquarters | `Role.Command` |
 | vent | brine vent, hot spring | |

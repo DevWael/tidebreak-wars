@@ -71,7 +71,7 @@ public sealed partial class Match
             foreach (PlayerState player in Players) player.NextSecond(tick);
             // Who holds a vent sees what happens there, so an extractor can be put on it when the units have gone on.
             for (int v = 0; v < Owner.Length; v++)
-                if (Owner[v] >= 0) World.Views[Owner[v]].Light(World.X.Length + v, World.Map.Vents[v].X, World.Map.Vents[v].Y, TeamView.FromAbove, VentSight, tick + Tide.TicksPerSecond + 1);
+                if (Owner[v] >= 0) World.Views[Owner[v]].Light(World.X.Length + v, World.Map.Vents[v].X, World.Map.Vents[v].Y, TeamView.Tower, VentSight, tick + Tide.TicksPerSecond + 1);
         }
         Pump();
         CollectSalvage();

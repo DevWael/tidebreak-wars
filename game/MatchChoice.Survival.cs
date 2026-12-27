@@ -24,6 +24,6 @@ public static partial class MatchChoice
         // The friend comes from the own union, and is somebody else.
         Rules.Country[] friends = [.. Rules.Country.All.Where(c => c.Union == Rules.Country.Find(Country)!.Union && c.Id != Country)];
         match = Friend == null ? match.With(Country, enemy) : match.With(Country, friends[seed % (ulong)friends.Length].Id, enemy);
-        return Wished(match) with { MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Landmarks = Places && HasPlaces };
+        return Wished(match) with { MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Landmarks = Places && HasPlaces, Boons = Boons };
     }
 }

@@ -220,6 +220,7 @@ public partial class Battle
     private bool EndMode()
     {
         if (Asking != Nobody) { Asking = Nobody; return true; }
+        if (BoonAim != null) { DropBoon(); return true; }
         if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0)
         {
             if (!Steering) return false;

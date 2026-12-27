@@ -16,3 +16,5 @@ rime,Rime,Ice grows on its hull,hull,2000,0,14,icebound,45,100,100,0,0,frost
 icebound,Icebound,Stands fast in the ice but can shoot,hull,3500,7000,0,,0,100,100,0,0,ice
 snared,In a snare,A snare holds it: shoot or wait,hull,6000,9000,0,,0,100,100,0,0,cable
 mined,Hit a mine,Slow for a moment,light heavy hull,3000,0,0,,35,100,100,0,0,mine
+rush,Full speed,Drives and shoots faster,infantry light heavy hull,15000,0,0,,140,50,100,0,0,drums
+dark,No power,Does nothing until the power is back,structure,12000,20000,0,,0,100,100,1,0,sparks

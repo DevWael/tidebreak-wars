@@ -350,6 +350,7 @@ public sealed partial class Snapshot
         ReadWalls(world, view, all);
         ReadVehicles(world, view, all, water);
         ReadAllies(match);
+        ReadBoons(match, view, all, water);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {

@@ -504,6 +504,13 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - Enemy buildings stay as last seen: the rules remember the building (its slot is not used again before somebody has looked), and `Snapshot.Remembered[i]` holds its last picture. It can be attacked; the units go there and look.
 - The screen gets everything from `Snapshot`, where an enemy out of sight is not `Alive`. Do not read `Match` for anything about the enemy. For ground, ask `Snapshot.Knows` before a text, line or pointer says something about a place.
 
+## Powers of the commander
+
+Smoke, repairs, a photo, a sea that is held, and three more: [powers.md](powers.md). In the code each is a `Boon`. Two things for whoever builds beside them:
+
+- **The sea can be held.** The tick of a match and the tide are not the same any more: ask `Map.Clock` and never count the tide from `World.Tick % Cycle`. `Clock.HeldUntil(tick)` is the difference.
+- **Smoke** lies in `World.Smokes` and blocks the sight of everybody on the ground.
+
 ## The speed of the sea
 
 `MatchSetup.Sea` is `Normal`, `Slow`, `VerySlow`, `LowWater` or `HighWater`. The rules take Normal when nobody says anything, so tests and measurements are about the eight-minute tide. The game chooses Slow (`MatchChoice.UsualSea`).

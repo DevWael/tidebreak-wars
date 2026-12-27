@@ -122,7 +122,7 @@ public sealed partial class Builder
             if (age < 8 * Second) { if (IsAtBuilding(at, mine: true)) near[player] += type.Cost; else if (IsAtBuilding(at, mine: false)) beside[player] += type.Cost; }
             for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _world.SideOf(p) != _world.Team[i] && Far(at, HomeOf(p)) < (long)Nearby * Nearby) crowd[p] |= 1 << _world.Team[i];
         }
-        int tide = _world.Tick / Map.Clock.Cycle;
+        int tide = Map.Clock.TidesBefore(_world.Tick);
         bool again = tide > _tideThen;
         _tideThen = tide;
         for (int p = 0; p < _match.Players.Length; p++)
@@ -192,7 +192,7 @@ public sealed partial class Builder
         SeaClock clock = Map.Clock;
         if (clock.Still) return clock.Speed == SeaSpeed.LowWater ? 60 * Minute : 0;
         int t = clock.At(_world.Tick);
-        return (t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0) * clock.Slower;
+        return (t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0) is > 0 and var left ? left * clock.Slower + clock.HoldLeft(_world.Tick) : 0;
     }
 
     /// <summary>Ticks that the slowest of some units needs for a way. The real one is a quarter longer than the straight line.</summary>
@@ -246,7 +246,7 @@ public sealed partial class Builder
         bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second, land = !sea && (still || TimeToCross() > 45 * Second) || _presses && OpensByRoad();
         if (_presses && sea && land) sea = tick / _habits.Reaction % 2 == 0; // both can go: they take turns
         if (sea) land = false;
-        int tide = (tick + (Tide.Cycle - FlatsOpen) * clock.Slower) / clock.Cycle; // the one whose Ebb the tanks can use now
+        int tide = clock.TidesBefore(tick + (Tide.Cycle - FlatsOpen) * clock.Slower); // the one whose Ebb the tanks can use now
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             _strikes = tide;
