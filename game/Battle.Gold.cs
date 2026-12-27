@@ -16,6 +16,9 @@ public partial class Battle
         if (Match.Gold.Length > 0) AddChild(_gold = new GoldModels(Match.Gold, _terrain.Land));
     }
 
+    /// <summary>Whether gold is drawn in a field. For the self-test.</summary>
+    public bool ShowsGold(int field) => _gold?.IsDrawn(field) == true;
+
     /// <summary>The number of the gold field at a cell that the player knows of, or -1.</summary>
     public int GoldAt(int cell) => cell >= 0 && _gold != null && Now.Knows(cell) ? Match.GoldAt(cell) : -1;
 
@@ -45,7 +48,7 @@ public partial class Battle
 
     private void ShowGold(float level, float delta)
     {
-        _gold?.Show(Now.Gold);
+        _gold?.Show(Now.Gold, Now.Knows);
         _oilFires.RemoveAll(f => _clock > f.Until);
         foreach ((Vector3 place, float reach, double until) in _oilFires)
             for (int n = 0; n < 5; n++)

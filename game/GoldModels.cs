@@ -11,6 +11,7 @@ public partial class GoldModels : Node3D
 {
     private readonly (Vector3 Place, float Radius, int Lumps)[] _fields;
     private readonly float[] _shown;
+    private readonly int[] _hidden; // of each field: how many lumps lie where the player has never looked
     private readonly MultiMesh _lumps;
     private readonly Landscape _land;
 
@@ -20,6 +21,7 @@ public partial class GoldModels : Node3D
         _fields = [.. fields.Select(f => (new Vector3(f.X / 1000f, land.HeightAt(f.X / 1000f, f.Y / 1000f), f.Y / 1000f), f.Radius / 1000f, f.Size switch { GoldSize.Small => 26, GoldSize.Large => 46, _ => 74 }))];
         _shown = new float[fields.Length];
         Array.Fill(_shown, -1);
+        _hidden = new int[fields.Length];
         int all = Math.Max(1, _fields.Sum(f => f.Lumps));
         _lumps = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Nugget(), InstanceCount = all };
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.55f, Roughness = 0.34f, EmissionEnabled = true, Emission = new Color("6b3f00"), EmissionEnergyMultiplier = 0.55f };
@@ -28,21 +30,31 @@ public partial class GoldModels : Node3D
 
     public Vector3 PlaceOf(int field) => _fields[field].Place;
     public float RadiusOf(int field) => _fields[field].Radius;
+    /// <summary>Whether anything of a field is drawn.</summary>
+    public bool IsDrawn(int field) => _hidden[field] < _fields[field].Lumps;
 
     /// <param name="left">What is left in each field as far as the player knows, from 0 to 1.</param>
-    public void Show(ReadOnlySpan<float> left)
+    /// <param name="known">Whether the player has seen a place. Gold shines, so it would show through the clouds.</param>
+    public void Show(ReadOnlySpan<float> left, Func<Vector3, bool> known)
     {
         int first = 0;
         for (int f = 0; f < _fields.Length; f++)
         {
             (Vector3 middle, float radius, int lumps) = _fields[f];
-            if (Math.Abs(left[f] - _shown[f]) > 0.002f)
+            if (_hidden[f] > 0 || Math.Abs(left[f] - _shown[f]) > 0.002f)
             {
                 _shown[f] = left[f];
+                _hidden[f] = 0;
                 for (int n = 0; n < lumps; n++)
                 {
                     float angle = f * 1.7f + n * 2.39996f, far = radius * 0.94f * Mathf.Sqrt((n + 0.35f) / lumps), whole = Math.Clamp(left[f] * lumps - n, 0, 1);
                     float x = middle.X + far * Mathf.Sin(angle), z = middle.Z + far * Mathf.Cos(angle), size = (0.95f + 0.22f * (n * 7 % 6)) * (1.25f - 0.35f * n / lumps);
+                    if (!known(new Vector3(x, 0, z)))
+                    {
+                        _hidden[f]++;
+                        _lumps.SetInstanceTransform(first + n, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(x, middle.Y - 50, z)));
+                        continue;
+                    }
                     var stand = new Basis(new Vector3(Mathf.Sin(n * 4.1f), 0, Mathf.Cos(n * 4.1f)).Normalized(), 0.32f) * new Basis(Vector3.Up, n * 2.1f);
                     _lumps.SetInstanceTransform(first + n, new Transform3D(stand.Scaled(Vector3.One * Math.Max(0.001f, size * (0.55f + 0.45f * whole))), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.7f, z)));
                     _lumps.SetInstanceColor(first + n, new Color("ffc53a").Lerp(new Color("d98a14"), n * 5 % 7 / 7f));

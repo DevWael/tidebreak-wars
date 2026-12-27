@@ -33,6 +33,8 @@ public partial class SelfTest
         Check("the page for buildings has both refineries", own.Offers(Tab.Structures).Contains(refinery) && own.Offers(Tab.Structures).Contains(oil) && menu.Pictures.ContainsKey(refinery), own.Why(refinery));
         Check("gold lies in the match, and a whole field is whole", match.Gold.Length > 0 && battle.Now.Gold.Length == match.Gold.Length && battle.Now.Gold[field] == 1);
 
+        Check("it is drawn where the player has been, and nowhere else", battle.ShowsGold(field) && Enumerable.Range(0, match.Gold.Length).Any(f => !battle.ShowsGold(f)) && Enumerable.Range(0, match.Gold.Length).All(f => battle.ShowsGold(f) || !battle.Now.Knows(match.Gold[f].Cell)));
+
         // A refinery stands, and its truck works.
         battle.Paused = true;
         await Frames(3);
