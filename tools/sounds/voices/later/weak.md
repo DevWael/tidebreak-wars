@@ -28,12 +28,14 @@ The files are all right technically. These things are about how the people sound
 - The announcers of the USA, France, Russia, Ukraine and Iran change their voice between lines.
 - Some crews use the c and z of Spain, for example in `v_drone_select3`. The base should be Latin American.
 - Lines to listen to: `e_egypt_victory0` (too high), `a_russia_choose_target0`, `a_egypt_air_raid0`, `a_north-korea_air_raid0`, `e_china_greeting0`, `e_germany_greeting0`, `v_sub_select0`, `v_redfoot_attack4`, `v_france_attack2`, `a_france_attacked0`.
+- Our own word check: of 883 lines all but these were understood, some only by the stronger of two listeners. A person should listen to them: `a_china_strike0` (impacto inminente), `a_iran_air_raid0` (ataque aéreo), `a_egypt_ebb0` (marea sounds like María).
 
 ## Portuguese (Brazil)
 
 - Pitch: announcers USA 145 (95), Russia 191 (145). Units tank 148 (90), ship 143 (115), pilot 142 (120), Red soldiers 137 (110), Red tank 123 (78), Germany 160 (115), Ukraine 188 (150), Egypt 235 (130). Commanders France 286 (170), Ukraine 200 (165), Egypt 252 (110), North Korea 213 (180).
 - The voice changes in `a_china_winning0`, `a_china_vent_taken1` and `v_germany_move0` to `2`.
 - Words to listen to: gêiser in `a_germany_vent_taken0` and `1`, submarino in `a_usa_submarine0`, `a_ukraine_submarine0` and `a_russia_submarine0`, and `a_egypt_air_lost0`, `a_china_captured0`, `v_germany_retreat1`, `v_drone_move4`, `v_iran_select0`, `v_north-korea_attack2`, `e_germany_greeting0`.
+- Our own word check: of 870 lines all but these were understood, some only by the stronger of two listeners. A person should listen to them: `a_usa_submarine0`, `a_usa_hq_danger0` and `a_france_hq_danger0` (QG), `a_russia_vent_lost0` (perdemos um gêiser), `a_egypt_air_lost0` (aeronave), `v_drone_move4` (ângulo melhor), `v_redpilot_attack0` (mísseis).
 
 ## Turkish
 
@@ -41,6 +43,7 @@ The files are all right technically. These things are about how the people sound
 - The announcers of the USA, France, Pakistan, Ukraine and Egypt, the unit of Russia and the commander of Ukraine change their voice between lines.
 - Several warnings say "Diktat" instead of "Dikkat". The Russian strike warning and the German and Ukrainian names need a check.
 - 79 files need a check of their words. The list is in `../results/tr/notes.txt`.
+- Our own word check: of 889 lines all but these were understood, some only by the stronger of two listeners. A person should listen to them: `a_russia_ice_ship_risk0`, `a_north-korea_ice_ship_risk0` and `a_pakistan_ice_ship_risk0` (deniz donuyor), `a_pakistan_sea_stopped0` and `a_russia_sea_stopped0` (binayı su bastı), `a_usa_bridge_down0` (köprü), `a_pakistan_vent_lost0` (kaptırdık), `v_usa_attack2` (göndericiye iade), `v_drone_select3` (pil), `v_drone_retreat2` (pile), `v_redboat_select0` (çıt), `v_infantry_move4` (çorapları), `v_russia_move0` (daha yakına), `v_russia_retreat0`. Perhaps the beginning is cut off: `e_pakistan_greeting0` (hoş geldiniz, Komutan) and `v_china_select0` (sakin).
 
 ## Chinese
 

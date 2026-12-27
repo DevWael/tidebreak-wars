@@ -1466,7 +1466,7 @@
   "Only on the large maps": "في الخرائط الكبيرة فقط",
   "Only with bases": "في مباراة القواعد فقط",
   "Allowed": "مسموحة",
-  "None": "بدون",
+  "None": "بلا حد",
   "Big weapons": "الأسلحة الكبرى",
   "No nuclear missiles": "بلا صواريخ نووية",
   "THE COMPUTERS": "لاعبو الكمبيوتر",
@@ -1531,7 +1531,9 @@
   "20 to 25 minutes": "من 20 إلى 25 دقيقة",
   "20 waves, about 1 hour": "20 موجة، نحو ساعة",
   "1,000 points": "1,000 نقطة",
-  "1,000 points, 6 to 8 minutes": "1,000 نقطة، من 6 إلى 8 دقائق"
+  "1,000 points, 6 to 8 minutes": "1,000 نقطة، من 6 إلى 8 دقائق",
+  "None#weapons": "بدون",
+  "All#weapons": "الكل"
  },
  "battle: orders and units": {
   "Base folds up": "القاعدة تُطوى",
@@ -1718,7 +1720,7 @@
   "Obeys you as long as the {0} lives": "في صفك حتى مقتل {0}",
   "Obeys you as long as the one lives": "في صفك حتى مقتل من سيطر عليه",
   "A {0} takes it over": "محاولة سيطرة من {0}",
-  "A somebody takes it over": "محاولة سيطرة من العدو",
+  "Somebody takes it over": "محاولة سيطرة من العدو",
   "Hidden in the storm": "مخفي في العاصفة",
   "Slow in the enemy's sandstorm": "بطء في عاصفة العدو الرملية",
   "Marked: takes +25% damage": "مرصود: كل إصابة أشدّ 25%",
@@ -2032,7 +2034,8 @@
   "Click a wall": "نقرة على سور",
   "a gate": "بوابة",
   "end": "إنهاء",
-  "a building or wall": "مبنى أو سور"
+  "a building or wall": "مبنى أو سور",
+  "Ready#unit": "جاهز"
  },
  "battle: building and money": {
   "{0} first": "أولًا: {0}",
@@ -2963,7 +2966,9 @@
   "Wall": "سور",
   "Drag a line. Click a wall for a gate": "اسحب خطًا. انقر سورًا لتفتح بوابة",
   "Ask allies for help": "طلب المساعدة من الحلفاء",
-  "Then click an enemy or a place. Again: take it back": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب"
+  "Then click an enemy or a place. Again: take it back": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب",
+  "Off#sound": "صامت",
+  "Speed#settings": "السرعة"
  },
  "help": {
   "How to play": "طريقة اللعب",
@@ -3531,6 +3536,8 @@
   "Against {0}": "ضد {0}",
   "Earned#rule": "تكسبه بنفسك",
   "You {0}, {1} {2}": "أنت {0}، {1} {2}",
-  "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\"، {1}، {2}، بتاريخ {3}."
+  "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\"، {1}، {2}، بتاريخ {3}.",
+  "Won#match": "فوز",
+  "Lost#match": "خسارة"
  }
 }

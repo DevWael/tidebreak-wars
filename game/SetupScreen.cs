@@ -242,7 +242,7 @@ public sealed partial class SetupScreen : Control
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
         bool national = Nation.All.All(n => n.Armed);
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
-        (string, string, bool, Action) all = Weapon(national ? T("All") : T("Allowed"), "", MassWeapons.All), none = Weapon(T("None"), "", MassWeapons.None);
+        (string, string, bool, Action) all = Weapon(national ? T("All", "weapons") : T("Allowed"), "", MassWeapons.All), none = Weapon(T("None", "weapons"), "", MassWeapons.None);
         Rule(body, T("Big weapons"), bases ? "" : T("Not in this match"),
             national ? [all, Weapon(T("No nuclear missiles"), "", MassWeapons.National), none] : [all, none], bases);
 
