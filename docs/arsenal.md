@@ -227,7 +227,7 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 - **What they do in one match:** a magnet pulls about two units, a Longhorn country charges 99 shots, Germany puts up 5 Field Turrets, a mirror throws 2 shots back. An ambush succeeds only once in five to ten matches: the computer does not use Chameleons well yet.
 - **Survival,** 6 matches on Storm Coast: 20 waves in the middle, the same as without them.
 - **Speed:** eight computers on Medium, 20 minutes with bases: 0.75 ms a tick, 0.76 without the vehicles, measured side by side; 99% stay below 2.9 ms, before 2.7. A war of 600 units: 6.04 ms and 6.03.
-- **Not as wished:** Longhorn, Wagon Fort and Turtle are in nearly every army of their country. Ways lead over a road of ice also when the one who looks for a way has not seen it. Two tests that play one whole match each got another number for chance, because their match had become a rare long one; over 40 matches at High Water the computer wins as often and as fast as before.
+- **Not as wished:** Longhorn, Wagon Fort and Turtle are in nearly every army of their country. Ways lead over a road of ice also when the one who looks for a way has not seen it. Where the sea stands still, Medium beats Easy as often as before: 149 of 160 matches, with and without the vehicles.
 - **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## 29d. Aircraft
