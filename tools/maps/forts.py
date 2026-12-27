@@ -45,6 +45,7 @@ FOOT = {
     "water-tower": [(SHUT, -4, 4, -4, 4)], "farmhouse": [(SHUT, -8, 8, -4, 4)],
 }
 BASTION = [(-8, -6), (8, -6), (8, 3), (0, 12), (-8, 3)]          # the angular bastion of the north, seen from above
+FOOT |= {name.replace("north-", "coral-"): foot for name, foot in FOOT.items() if name.startswith("north-")}        # the same pieces, painted for a warm sea
 SCALE = {"gatehouse": 1.25}                                     # the old gate of the Mount is 8 m wide; a fortress needs 10
 STAND_IN = {"wall": "rampart", "tower": "tower", "bastion": "tower", "gate": "gatehouse", "citadel": "keep", "keep": "keep", "watch": "water-tower", "barracks": "farmhouse", "post": "tower", "drum": "tower", "bank": "sandbags", "house": "farmhouse", "store": "farmhouse"}     # until a model is there
 
@@ -56,6 +57,8 @@ STYLES = {
     "storm": dict(wall="rampart", tower="tower", gate="gatehouse", breach="storm-breach", great="keep", small="storm-watch", homes=["storm-barracks", "storm-barracks", "norman-b"], civil=["norman-a", "norman-b"], trees=[("jungle", 0.35, 0.55)], post=2.4, into=4.4, wide=20, deep=2.0, front=3.0, battery="storm-battery"),
 }
 
+STYLES["coral"] = {**{k: v.replace("north-", "coral-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["coral-barracks"], "civil": ["coral-barracks"], "trees": [("palm", 0.75, 1.1), ("jungle", 0.4, 0.6)]}
+
 # How a piece looks from high above, for the pictures of big.py: wide, deep, high in metres, colour. Walls are darker than the ground of their maps, landmarks have the colour of their roofs.
 BLOCKS = {
     "north-wall": (8.4, 6.4, 7.6, "3f4643"), "north-bastion": (16, 17, 7.6, "485040"), "north-gate": (20, 9, 15, "6b3027"), "north-breach": (16, 5, 1.6, "8d8c84"), "north-citadel": (19, 19, 27, "5f9a86"), "north-watch": (9, 9, 18, "7c3a2e"), "north-barracks": (18, 8, 9, "5e4038"),
@@ -66,6 +69,7 @@ BLOCKS = {
     **{f"{q}-{k}": (*size, c) for k, size in (("bank", (8.4, 2.4, 4.4)), ("ruin", (8, 4, 3.4)), ("fall", (4.2, 2.8, 1.8))) for q, c in (("north", "4a504c"), ("delta", "6e4436"), ("desert", "8a5638"), ("storm", "5a564f"))},
     "fort-gun": (1.4, 3, 1.4, "2c2e2e"), "fort-well": (3, 3, 2.6, "8a7a60"), "fort-stores": (6, 4, 2.2, "7c7450"), "fort-mast": (1.4, 1.4, 18, "ded6c4"), "crates": (3, 3, 1.6, "8a6a42"), "drums": (2.4, 2.4, 1.2, "7a3a30"), "sandbags": (4, 1.6, 1, "a89a78"),
 }
+BLOCKS |= {name.replace("north-", "coral-"): (*block[:3], "a8573a" if name[6:] in ("gate", "citadel", "watch", "barracks", "drum", "post") else "8fa05c" if name[6:] in ("bastion", "bank") else "d8cfb8") for name, block in BLOCKS.items() if name.startswith("north-")}
 
 
 def hump(u, v):
@@ -152,7 +156,7 @@ def shape(fort, style):
     at = lambda u, v: (mx + u * c + v * s, mz - u * s + v * c)
     small, tops, shut_ = style["post"], None, []
     if kind == "tower":
-        k = float(np.clip(size / 29, 1.06 if fort["style"] == "north" else 1.0, 1.5))
+        k = float(np.clip(size / 29, 1.06 if fort["style"] in ("north", "coral") else 1.0, 1.5))
         turned = 1 if not fort.get("to") else -1                    # with "to" the gun tower looks there, else the gate looks to its road
         points = [(-17, 20), (17, 20), (27, 1), (18, -19), (-18, -19), (-27, 1)]
         q["corners"] = [at(u * k, v * k * turned) for u, v in points]
@@ -288,7 +292,7 @@ def plan_walls(fort, style):
 def raise_fort(w, height, fort):
     """
     fort: a dictionary with
-        name, style ("north", "delta", "desert", "storm"), great (True or False), floor (height of the court in m)
+        name, style ("north", "delta", "desert", "storm", "coral"), great (True or False), floor (height of the court in m)
         corners [(x, z), ...]       the line of the wall: any polygon without crossings. An edge with a gate is at least 36 m long
         gates, breaches [(edge, 0..1), ...]     edge n runs from corner n to n + 1. They move by up to 4 m, so that whole pieces of wall fit
         open_edges [edge, ...]      no wall there, for example on a cliff

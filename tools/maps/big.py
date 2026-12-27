@@ -23,6 +23,7 @@ import math
 import pickle
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from heapq import heappop, heappush
 from pathlib import Path
 
@@ -433,18 +434,23 @@ def guard_fronts(plan, height, kind, least=46):
     from check_big import GUARD, TANK, TURRET, Land
     land_, starts = Land(height, kind, plan), plan["starts"]
     vents = [p for v in plan["vents"] for p in v["places"]]
+    homes_ = [land_.cell(s["land"]) for s in starts]
+    for phase in range(4):
+        land_.cost(TANK, phase)
+    jobs = [(n, phase, other) for n in range(len(starts)) for phase in range(4) if not land_.closed(TANK, phase).flat[homes_[n]] for other in range(len(starts)) if other != n]
+    with ThreadPoolExecutor(4) as pool:                                 # the searches do not hold Python up, so they run side by side
+        trails = list(pool.map(lambda j: land_.trail(TANK, j[1], starts[j[2]]["land"], homes_[j[0]]), jobs))
     for n, s in enumerate(starts):
-        ways, home = [], land_.cell(s["land"])
-        for phase in range(4):
-            for other, t in enumerate(starts):
-                way = np.array(land_.trail(TANK, phase, t["land"], home)) if other != n and not land_.closed(TANK, phase).flat[home] else []
-                if len(way) > 1:
-                    x, z = way % land_.wide * 2 + 1.0, way // land_.wide * 2 + 1.0
-                    out = np.hypot(x - s["land"][0], z - s["land"][1]) > 45
-                    ways.append((x[out], z[out]))
+        ways = []
+        for job, way in zip(jobs, trails):
+            if job[0] == n and len(way) > 1:
+                way = np.array(way)
+                x, z = way % land_.wide * 2 + 1.0, way // land_.wide * 2 + 1.0
+                out = np.hypot(x - s["land"][0], z - s["land"][1]) > 45
+                ways.append((x[out], z[out]))
         def misses(px, pz):
             return max((float(np.hypot(x - px, z - pz).min()) for x, z in ways if len(x)), default=0)
-        now, best = misses(*s["front"][:2]), None
+        now, wanted = misses(*s["front"][:2]), []
         if now <= GUARD - 12:
             continue
         for dx in range(-92, 93, 3):
@@ -452,11 +458,11 @@ def guard_fronts(plan, height, kind, least=46):
                 far, x, z = math.hypot(dx, dz), s["land"][0] + dx, s["land"][1] + dz
                 if not least <= far <= 92 or not (0 < x < land_.wide * 2 and 0 < z < land_.high * 2) or height[int(z) // 2, int(x) // 2] < 3.2:
                     continue
-                if min(math.dist((x, z), p[:2]) for p in vents) < 34 or math.dist((x, z), s["harbour"][:2]) < 40 or land_.site(TURRET, land_.cell((x, z))) != "Fine":
+                if min(math.dist((x, z), p[:2]) for p in vents) < 34 or math.dist((x, z), s["harbour"][:2]) < 40:
                     continue
-                cost = misses(x, z) - 0.3 * min(far, 64)                 # further out is better: the troops wait there
-                if best is None or cost < best[0]:
-                    best = cost, (float(x), float(z))
+                wanted.append((misses(x, z) - 0.3 * min(far, 64), (float(x), float(z))))       # further out is better: the troops wait there
+        # Whether a turret can stand there takes longest to find out, so the best places are asked first.
+        best = next((q for q in sorted(wanted, key=lambda q: q[0]) if land_.site(TURRET, land_.cell(q[1])) == "Fine"), None)
         if best and misses(*best[1]) < now:
             s["front"] = best[1]
         print(f"front {n + 1}: the ways into the base passed it at {now:.0f} m, now at {misses(*s['front'][:2]):.0f} m")

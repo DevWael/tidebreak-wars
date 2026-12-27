@@ -1,0 +1,65 @@
+{
+  "title": "Coral Isles",
+  "about": "Green islands around a coral sea. In low water tanks cross on the reefs.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [313000, 585000], "sea": [59000, 441000], "harbour": [215000, 531000], "front": [373000, 591000], "landReach": 42, "seaReach": 24},
+    {"land": [673000, 321000], "sea": [541000, 57000], "harbour": [613000, 221000], "front": [661000, 381000], "landReach": 42, "seaReach": 24},
+    {"land": [1147000, 297000], "sea": [1251000, 47000], "harbour": [1197000, 201000], "front": [1151000, 351000], "landReach": 42, "seaReach": 24},
+    {"land": [1575000, 531000], "sea": [1865000, 421000], "harbour": [1677000, 497000], "front": [1531000, 541000], "landReach": 42, "seaReach": 24},
+    {"land": [1621000, 1051000], "sea": [1873000, 1101000], "harbour": [1723000, 1083000], "front": [1585000, 1037000], "landReach": 42, "seaReach": 24},
+    {"land": [1307000, 1463000], "sea": [1411000, 1745000], "harbour": [1347000, 1567000], "front": [1293000, 1427000], "landReach": 42, "seaReach": 24},
+    {"land": [777000, 1497000], "sea": [681000, 1753000], "harbour": [739000, 1601000], "front": [781000, 1461000], "landReach": 42, "seaReach": 24},
+    {"land": [341000, 1169000], "sea": [59000, 1291000], "harbour": [237000, 1211000], "front": [375000, 1169000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["Heron Island Home Vent", "Sunbird Home Vent", "Green Mountain Home Vent", "Lantern Island Home Vent", "Clove Island Home Vent", "Turtle Island Home Vent", "Palm Island Home Vent", "Mangrove Island Home Vent"], "places": [[[351000, 621000], [647000, 279000], [1109000, 333000], [1537000, 495000], [1663000, 1025000], [1329000, 1507000], [733000, 1473000], [379000, 1133000]]]},
+    {"names": ["Heron Island Sea Vent", "Sunbird Sea Vent", "Green Mountain Sea Vent", "Lantern Island Sea Vent", "Clove Island Sea Vent", "Turtle Island Sea Vent", "Palm Island Sea Vent", "Mangrove Island Sea Vent"], "places": [[[83000, 323000], [439000, 121000], [1377000, 41000], [1899000, 535000], [1839000, 1215000], [1535000, 1755000], [555000, 1757000], [17000, 1181000]], [[173000, 329000], [693000, 77000], [1385000, 115000], [1845000, 573000], [1879000, 943000], [1543000, 1677000], [555000, 1671000], [117000, 1427000]]]},
+    {"names": ["Heron Island Garden Vent", "Sunbird Garden Vent", "Green Mountain Garden Vent", "Lantern Island Garden Vent", "Clove Island Garden Vent", "Turtle Island Garden Vent", "Palm Island Garden Vent", "Mangrove Island Garden Vent"], "places": [[[429000, 505000], [639000, 447000], [1269000, 365000], [1451000, 467000], [1559000, 1175000], [1413000, 1379000], [899000, 1439000], [409000, 1293000]]]},
+    {"names": ["Heron Island Shore Vent", "Sunbird Shore Vent", "Green Mountain Shore Vent", "Lantern Island Shore Vent", "Clove Island Shore Vent", "Turtle Island Shore Vent", "Palm Island Shore Vent", "Mangrove Island Shore Vent"], "places": [[[303000, 753000], [557000, 487000], [1275000, 473000], [1535000, 725000], [1589000, 831000], [1465000, 1329000], [977000, 1463000], [451000, 1357000]]]},
+    {"names": ["Reef Road Vent"], "places": [[[663000, 713000]]]},
+    {"names": ["Mirror Reef Vent"], "places": [[[903000, 497000]]]},
+    {"names": ["Lantern Gap Vent"], "places": [[[1245000, 619000]]]},
+    {"names": ["Karst Vent"], "places": [[[1455000, 797000]]]},
+    {"names": ["Clove Gap Vent"], "places": [[[1311000, 1133000]]]},
+    {"names": ["Turtle Bar Vent"], "places": [[[1039000, 1337000]]]},
+    {"names": ["Palm Bar Vent"], "places": [[[659000, 1187000]]]},
+    {"names": ["Mangrove Bar Vent"], "places": [[[439000, 867000]]]},
+    {"names": ["Pearl Vent"], "places": [[[965000, 885000]]]},
+    {"names": ["Battery Vent"], "places": [[[619000, 639000]]]},
+    {"names": ["Tower Vent"], "places": [[[1301000, 573000]]]},
+    {"names": ["Fort Vent"], "places": [[[1371000, 1179000]]]},
+    {"names": ["Spice Vent"], "places": [[[625000, 1277000]]]},
+    {"names": ["Blue Hole Vent"], "places": [[[899000, 1239000]]]},
+    {"names": ["Coral Garden Vent"], "places": [[[1329000, 999000]]]},
+    {"names": ["Northern Pool Vent"], "places": [[[799000, 619000]]]}
+  ],
+  "salvage": [
+    [[[345000, 853000], [599000, 571000], [1063000, 529000], [1411000, 657000], [1499000, 817000], [1059000, 1389000], [983000, 1343000], [455000, 935000]]],
+    [[[507000, 817000], [701000, 647000], [957000, 533000], [1365000, 695000], [1349000, 1103000], [1283000, 1151000], [715000, 1237000], [491000, 903000]]],
+    [[[899000, 699000]], [[969000, 749000]]],
+    [[[1055000, 1005000]], [[1119000, 1033000]]],
+    [[[1179000, 639000]], [[1251000, 689000]]],
+    [[[779000, 1001000]], [[829000, 1043000]]],
+    [[[561000, 877000]], [[629000, 929000]]],
+    [[[1399000, 819000]], [[1479000, 879000]]],
+    [[[1013000, 1353000]], [[1087000, 1369000]]]
+  ],
+  "forts": [
+    {"name": "Pearl Fortress", "place": [969000, 873000], "reach": 48, "great": true, "gates": [[921000, 819000], [1049000, 877000], [903000, 913000]], "weak": [{"place": [1013000, 929000], "phase": "Ebb"}]},
+    {"name": "Heron Battery", "place": [607000, 643000], "reach": 29, "great": false, "gates": [[595000, 623000]], "weak": [{"place": [623000, 663000], "phase": "Ebb"}]},
+    {"name": "Lantern Tower", "place": [1299000, 575000], "reach": 21, "great": false, "gates": [[1317000, 557000]], "weak": [{"place": [1305000, 609000], "phase": "Ebb"}]},
+    {"name": "Clove Fort", "place": [1371000, 1181000], "reach": 25, "great": false, "gates": [[1405000, 1195000]], "weak": [{"place": [1339000, 1189000], "phase": "Ebb"}]},
+    {"name": "Old Spice Fort", "place": [627000, 1277000], "reach": 26, "great": false, "gates": [[613000, 1317000], [633000, 1237000], [663000, 1269000], [589000, 1281000]], "weak": [{"place": [603000, 1247000], "phase": "Ebb"}]}
+  ],
+  "lands": [
+    ["Coral reef", "Dry in low water, slow for tanks. Ships only in high water."],
+    ["Deep pools", "They never fall dry. Ships in them wait for high water."],
+    ["Mangrove", "Hides units. No tanks and no ships."],
+    ["Jungle", "Hides units. Very slow, and no hovercraft."],
+    ["Hills and limestone", "Nobody gets up there."],
+    ["Fortresses", "Each has a gap in its wall that opens in low water."]
+  ]
+}
