@@ -1504,7 +1504,6 @@
   "Night": "ليل",
   "Day and night": "نهار وليل",
   "-{0}%, but not for buildings with power": "-{0}%، إلا المباني التي لديها طاقة",
-  "Hidden units": "المتخفون",
   "-{0}% distance to find them": "-{0}% من مسافة كشفهم",
   "-{0}% when the target has no light": "-{0}% إذا كان الهدف بلا ضوء",
   "Fog#weather": "ضباب",
