@@ -364,6 +364,7 @@ public partial class SpeedTest : Node3D
             new("no glow", Set(Setting.Glow, 0), Preset), new("texture sharpness 2x", Set(Setting.Filtering, 0), Preset), new("enlarged softly", Set(Setting.Upscaling, 0), Preset),
             new("no units", () => Units(false), () => Units(true)), new("no plants and rocks", () => Plants(false), () => Plants(true)), new("no smoke and fire", () => effects.Visible = false, () => effects.Visible = true),
             new("in fog", () => WeatherView.Forced = (WeatherKind.Fog, 60, false), Clear), new("in rain", () => WeatherView.Forced = (WeatherKind.Rain, 60, false), Clear), new("in a snowstorm", () => WeatherView.Forced = (WeatherKind.Snow, 70, false), Clear),
+            new("at night", () => battle.ForceNight(true), () => battle.ForceNight(false)),
             new("no fog of war", () => Fog(false), () => Fog(true)), new("no panels", () => _panels!.Visible = false, () => _panels!.Visible = true),
             new("without this stopwatch", () => Watch(false), () => Watch(true)),
             new("sea at its lowest", () => _terrain.HeldLevel = 0, () => _terrain.HeldLevel = null), new("sea at its highest", () => _terrain.HeldLevel = Tide.FloodLevel / 1000f, () => _terrain.HeldLevel = null),

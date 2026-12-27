@@ -50,7 +50,7 @@ public sealed partial class Builder
 
     internal string LandingNow => $"{_stage} with {_party.Count} in {_ferries.Count}{(_landing > 0 && _stage != Landing.None ? $" for {Enemies().FirstOrDefault(e => e.Cell == _landing) switch { (0, 0) => "nothing", var e => _world.TypeOf(e.Unit).Name }}, {Metres(Base, _landing)} m away" : "")}";
 
-    private bool Lands => _match.Survival == null && Landless?.Invoke(_match, _player) != true;
+    private bool Lands => !_match.IsSiege && Landless?.Invoke(_match, _player) != true;
 
     /// <summary>How many more transports it wants of a type now: a ship only when there is a shore for it, and one more when somebody waits to be fetched.</summary>
     private int TransportsWanted(UnitType unit)

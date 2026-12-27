@@ -26,7 +26,7 @@ void fragment() {
 	vec3 colour = texture(flag_map, UV).rgb;
 	colour *= 0.86 + 0.20 * fold;
 	ALBEDO = remembered(colour, max(sight, 0.25)) * 0.85;
-	EMISSION = ALBEDO * 0.12;
+	EMISSION = ALBEDO * (0.12 + 0.38 * night.x);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.1;
 	if (!FRONT_FACING) NORMAL = -NORMAL;

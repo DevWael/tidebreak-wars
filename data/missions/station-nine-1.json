@@ -1,0 +1,115 @@
+{
+  "id": "nine1", "campaign": "nine", "number": 1,
+  "title": "The Mount",
+  "map": "Bay of the Mount",
+  "minutes": 15, "sea": "Slow", "seed": 7,
+  "briefing": [
+    {"who": "usa", "text": "Every spring, both unions play for the Mount.", "mood": "warm, amused"},
+    {"who": "usa", "text": "Stand on it at high water, and it is yours for a year.", "mood": "explains a simple rule"},
+    {"who": "usa", "text": "Hatem has won three times. He sends me postcards.", "mood": "dry, a little hurt"}
+  ],
+  "players": [
+    {"side": 0, "country": "france", "colour": 0},
+    {"side": 0, "country": "usa", "colour": 4},
+    {"side": 1, "country": "egypt", "colour": 1},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "camp": [150, 330, 30], "square": [323, 262, 42], "court": [316, 252, 20], "gate": [321, 318, 16], "yard": [345, 280, 20], "post": [323, 292, 10],
+    "east": [492, 300, 30], "road": [420, 330, 25],
+    "mast": [284, 98, 30], "deep": [262, 128, 20], "hatch": [310, 134, 20],
+    "west-sea": [60, 90, 25], "roads": [262, 330, 20], "far-east": [600, 90, 25], "east-sea": [560, 120, 20], "north": [330, 20, 20]
+  },
+  "units": [
+    {"type": "halberd", "player": 0, "count": [4, 3, 3, 3], "at": "camp"},
+    {"type": "riflemen", "player": 0, "count": 5, "at": "camp"},
+    {"type": "missile-team", "player": 0, "count": 3, "at": "camp"},
+    {"type": "gun-truck", "player": 0, "count": 2, "at": "camp"},
+    {"type": "conscripts", "player": 2, "count": [3, 5, 5, 5], "at": "square", "tag": "hatem"},
+    {"type": "grenadiers", "player": 2, "count": [1, 3, 3, 3], "at": "yard", "tag": "hatem"},
+    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "gate", "tag": "hatem", "order": "Inside", "to": "gate"},
+    {"type": "pillbox", "player": 2, "at": "post", "tag": "hatem"},
+    {"type": "bulwark", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"},
+    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"}
+  ],
+  "goals": [
+    {"id": "take", "text": "Take the Mount", "at": "square"},
+    {"id": "hold", "text": "Hold the Mount until high water", "at": "square", "until": "Flood"},
+    {"id": "now", "text": "Take the Mount now", "at": "square", "seconds": [90, 45, 45, 45]},
+    {"id": "stay", "text": "Hold until the sea leaves", "at": "square", "until": "Falling"},
+    {"id": "mast", "text": "Destroy the mast", "at": "mast-itself", "until": "Flood"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "take"}]},
+    {"id": "go", "wait": 5, "do": [{"say": "usa", "text": "Be up there before the water is, Commander.", "mood": "cheerful send-off"}]},
+    {"id": "hello", "wait": 20, "when": [{"not": "taken"}], "do": [{"say": "egypt", "text": "Good morning, neighbours! The kettle is on. For us.", "mood": "big, friendly, teasing"}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 7}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": [3, 2, 2, 3], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
+
+    {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
+      {"done": "take"}, {"goal": "hold"}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
+    {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
+      {"order": "counter", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},
+    {"id": "counter2", "when": [{"after": "counter1", "seconds": 45}, {"not": "year"}], "every": [95, 90, 90, 100], "times": 20, "until": "rises", "do": [
+      {"send": {"type": "bulwark", "player": 2, "count": 1, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "grenadiers", "player": 2, "count": [0, 1, 1, 1], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}}]},
+    {"id": "walls", "when": [{"after": "taken", "seconds": 75}, {"not": "rises"}], "do": [{"say": "usa", "text": "Put your soldiers in the walls. They like walls.", "mood": "friendly advice"}]},
+    {"id": "great", "when": [{"after": "taken", "seconds": 165}, {"not": "rises"}], "do": [
+      {"send": {"type": "bulwark", "player": 2, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 1, 0], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"say": "egypt", "text": "Enough politeness. Here come my good tanks.", "mood": "cheerful threat"}]},
+    {"id": "rises", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 40, "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
+    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [60, 60, 62, 64], "times": 20, "do": [
+      {"send": {"type": "mule", "player": 2, "count": 1, "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [0, 1, 1, 2], "at": "road", "tag": "counter", "order": "Attack", "to": "square"}}]},
+
+    {"id": "year", "when": [{"tide": "Flood"}, {"vent": "square", "side": 0}], "do": [
+      {"done": "hold"}, {"done": "now"}, {"order": "player:2", "task": "Move", "to": "east"},
+      {"say": "usa", "text": "High water. The Mount is ours! Somebody take a picture.", "mood": "proud, laughing"}]},
+    {"id": "extra", "when": [{"tide": "Flood"}, {"not": "year"}], "do": [{"goal": "now"}]},
+    {"id": "missed", "when": [{"after": "extra", "seconds": [90, 45, 45, 45]}, {"not": "year"}], "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
+    {"id": "well", "when": [{"after": "year", "seconds": 8}], "do": [{"say": "egypt", "text": "Well played. You will get a postcard.", "mood": "a good loser, almost"}]},
+
+    {"id": "wakes", "when": [{"after": "year", "seconds": 17}], "do": [
+      {"send": {"type": "storm-coil", "player": 3, "at": "mast", "tag": "mast-itself", "legs": true}},
+      {"send": {"type": "strider", "player": 3, "count": [2, 2, 2, 3], "at": "mast", "tag": "watch"}},
+      {"look": "mast", "seconds": 30},
+      {"say": "nine", "text": "Station Nine. Good morning. Somebody is standing on me.", "mood": "a very old, very polite machine"}]},
+    {"id": "closed", "when": [{"after": "wakes", "seconds": 9}], "do": [
+      {"goal": "stay"}, {"say": "nine", "text": "The sea is closed. Please go home.", "mood": "polite, no feeling at all"},
+      {"send": {"type": "hornets", "player": 3, "count": [2, 3, 4, 6], "at": "mast", "order": "Attack", "to": "square"}}]},
+    {"id": "guests", "when": [{"after": "closed", "seconds": 14}], "do": [
+      {"join": "player:2"},
+      {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}},
+      {"send": {"type": "grenadiers", "player": 0, "count": 3, "at": "yard"}},
+      {"say": "egypt", "text": "That thing is not ours. My men are wet, Commander. May we come in?", "mood": "suddenly serious, then small and polite"}]},
+    {"id": "fleet", "when": [{"after": "guests", "seconds": 25}], "do": [
+      {"send": {"type": "lamplighter", "player": 1, "count": 2, "at": "west-sea", "tag": "fleet", "order": "Hold", "to": "roads"}},
+      {"say": "usa", "text": "Hatem, on our side? I am sending ships. Mostly to see that.", "mood": "disbelief, amused"}]},
+    {"id": "wave", "when": [{"after": "closed", "seconds": 45}], "every": [70, 66, 66, 64], "times": 5, "until": "leaves", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 3, 3], "at": "hatch", "order": "Attack", "to": "square"}},
+      {"send": {"type": "hornets", "player": 3, "count": [2, 3, 3, 4], "at": "mast", "order": "Attack", "to": "square"}}]},
+    {"id": "drop", "when": [{"after": "fleet", "seconds": 20}, {"alive": "own", "most": 9}], "every": 55, "times": 8, "until": "leaves", "do": [
+      {"send": {"type": "missile-team", "player": 0, "count": [2, 2, 3, 4], "at": "court"}}, {"send": {"type": "riflemen", "player": 0, "count": 2, "at": "court"}}]},
+    {"id": "overrun", "when": [{"after": "closed"}, {"vent": "square", "side": 1}, {"near": "square", "who": "own", "most": 0}], "wait": 6, "until": "leaves", "do": [{"end": "lost", "text": "Station Nine has the Mount."}]},
+
+    {"id": "leaves", "when": [{"tide": "Falling"}, {"after": "closed"}], "do": [
+      {"order": "fleet", "task": "Move", "to": "west-sea"},
+      {"done": "stay"}, {"goal": "mast"},
+      {"send": {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "deep"}},
+      {"send": {"type": "halberd", "player": 0, "count": [4, 3, 3, 2], "at": "camp"}},
+      {"say": "egypt", "text": "The sea leaves. My favourite hour! After you, Commander.", "mood": "eager, rubbing his hands"}]},
+    {"id": "more", "when": [{"after": "leaves", "seconds": 60}, {"alive": "own", "most": 7}], "every": 60, "times": 100, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": 3, "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "at": "camp"}}]},
+    {"id": "late", "when": [{"after": "leaves", "seconds": 60}, {"tide": "Flood"}], "do": [{"end": "lost", "text": "High water came back, and the mast still stands."}]},
+    {"id": "guards", "when": [{"after": "leaves", "seconds": 120}], "every": [90, 80, 70, 60], "times": 3, "until": "down", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "hatch", "order": "Hold", "to": "mast"}}]},
+
+    {"id": "down", "when": [{"after": "wakes", "seconds": 1}, {"alive": "mast-itself", "most": 0}], "do": [
+      {"peace": true}, {"done": "mast"}, {"say": "nine", "text": "Ouch. This station is now closed for repairs.", "mood": "as polite as ever"}]},
+    {"id": "eight", "when": [{"after": "down", "seconds": 7}], "do": [{"say": "nine", "text": "Eight masts are open. Have a pleasant day.", "mood": "as polite as ever"}]},
+    {"id": "tea", "when": [{"after": "down", "seconds": 14}], "do": [{"say": "egypt", "text": "Eight. Commander, about that kettle. Sugar?", "mood": "a tired friend"}]},
+    {"id": "won", "when": [{"after": "down", "seconds": 21}], "do": [{"end": "won"}]}
+  ]
+}

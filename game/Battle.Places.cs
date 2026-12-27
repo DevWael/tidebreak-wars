@@ -6,13 +6,14 @@ namespace TidebreakWars.Game;
 /// <summary>A place to capture as the player knows it. Who holds it is told to everybody, how a fight for it goes only shows to who looks.</summary>
 /// <param name="Owner">The player who holds it, or -1, and his side.</param>
 /// <param name="Taker">The side that is taking it, or -1, and how far it is, from 0 to 1.</param>
+/// <param name="Shut">Nobody can take it yet.</param>
 /// <param name="Found">The player has seen where it lies.</param>
-public readonly record struct PlaceView(int Owner, int Holder, int Taker, float Taken, bool Contested, bool Found)
+public readonly record struct PlaceView(int Owner, int Holder, int Taker, float Taken, bool Contested, bool Found, bool Shut)
 {
-    public static PlaceView[] Of(Match match, TeamView view, bool all) => [.. match.Landmarks.Select(place =>
+    public static PlaceView[] Of(Match match, TeamView view, bool all) => [.. match.Landmarks.Select((place, n) =>
     {
         bool watched = all || view.Sees(place.Cell), taken = watched && place.Taker >= 0;
-        return new PlaceView(place.Owner, match.HolderOf(place), taken ? match.World.SideOf(place.Taker) : -1, taken ? place.Taken / (float)Match.TakeWork : 0, watched && place.Contested, all || view.Knows(place.Cell));
+        return new PlaceView(place.Owner, match.HolderOf(place), taken ? match.World.SideOf(place.Taker) : -1, taken ? place.Taken / (float)Match.TakeWork : 0, watched && place.Contested, all || view.Knows(place.Cell), n == match.Locked);
     })];
 }
 

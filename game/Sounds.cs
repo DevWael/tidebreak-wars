@@ -308,6 +308,8 @@ public partial class Sounds : Node3D
 
     /// <summary>The weather at the view, and how strong it is there, 0 to 1.</summary>
     public (WeatherKind Kind, float Strength) Weather { get; set; }
+    /// <summary>How dark it is, 0 to 1.</summary>
+    public float Dark { get; set; }
     private readonly AudioStreamPlayer _thunder = new() { Bus = "Ambience" };
 
     /// <summary>Thunder far away. It belongs to the weather and not to the battle, so it is soft and deep and nothing gives way to it.</summary>
@@ -343,7 +345,7 @@ public partial class Sounds : Node3D
         _wanted["rain"] = kind == WeatherKind.Rain ? 0.75f * strength : 0;
         _wanted["sandstorm"] = kind == WeatherKind.Sand ? 0.7f * strength : 0;
         _wanted["wind"] += strength * kind switch { WeatherKind.Snow => 0.9f, WeatherKind.Sand => 0.4f, WeatherKind.Rain => 0.25f, WeatherKind.Fog => -0.15f, _ => 0 };
-        _wanted["gulls"] *= 1 - strength;
+        _wanted["gulls"] *= (1 - strength) * (1 - Dark); // they sleep
         _wanted["rush"] = phase switch { TidePhase.Rising => 0.8f, TidePhase.Falling => 0.5f, _ => 0 };
         _wanted["tanks"] = Math.Min(1, engines[0] / 6) * near * 0.8f;
         _wanted["hovers"] = Math.Min(1, engines[1] / 4) * near * 0.65f;

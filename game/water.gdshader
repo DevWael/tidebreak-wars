@@ -119,7 +119,16 @@ void fragment() {
 	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
-	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) * (1.0 - weather_falls.z) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) * (1.0 - weather_falls.z) * (1.0 - night.x) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	if (night.x > 0.0) {
+		vec3 lit = lamps(place.xz + lean * 9.0);
+		EMISSION += lit * (colour + vec3(0.045)) * mix(0.10, 1.0, fog.y) * (1.0 - covered);
+		// The moon, or the evening sun, lies on the waves as a road of light.
+		float road = max(0.0, dot(normalize(vec3(lean.x * 0.55, 1.0, lean.y * 0.55)), normalize(normalize(CAMERA_POSITION_WORLD - place) + night_moon.xyz)));
+		float sheen = pow(road, 90.0), glints = pow(road, 700.0) * (0.4 + 1.2 * lace);
+		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.07 * sheen + 0.50 * glints) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
+	}
 	if (held > 0.0) {
 		// A held sea: glass with light in it, a bright line where it stands on the shore, and a front that has run over it.
 		float far = distance(place.xz, held_from.xy), reached = held * smoothstep(0.0, 12.0, held_from.z - far);

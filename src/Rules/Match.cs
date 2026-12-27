@@ -55,7 +55,7 @@ public sealed partial class Match
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
-        World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id) };
+        World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
@@ -76,11 +76,13 @@ public sealed partial class Match
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (setup.Survival) StartSurvival();
+        if (setup.Mission != null) BeginMission();
         StartBoons();
         if (HasBases) StartBases();
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (int p = 0; p < setup.Players.Length; p++) Add(kind, (byte)((_first + p) % setup.Players.Length));
+        if (Mission != null) StartMission();
         World.OpenEyes(setup.MapKnown, light: !HasBases);
         if (HasBases)
         {
@@ -112,6 +114,7 @@ public sealed partial class Match
         for (int n = 0; n < _boonMinds.Count; n++) _boonMinds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _boonMinds.Count].Think();
         RunBases();
         RunSurvival();
+        RunMission();
         RunPowers();
         World.Step();
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
@@ -124,6 +127,7 @@ public sealed partial class Match
         RunCalls();
         RunBoons();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
+        else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
         else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); RunHarbour(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
@@ -158,6 +162,7 @@ public sealed partial class Match
         foreach (Wreck wreck in Wrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.Amount << 32 | (uint)wreck.From); }
         AddPowers(ref hash);
         AddSurvival(ref hash);
+        AddMission(ref hash);
         AddLandmarks(ref hash);
         AddSettlers(ref hash);
         AddGold(ref hash);

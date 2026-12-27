@@ -144,8 +144,10 @@ public sealed partial class Builder
         int[] army = [.. _mine.Where(i => _role[i] == Post.Army && _world.Kind[i] is (Mover.Land or Mover.Hover) && _world.TypeOf(i) is { Damage: > 0, OnlyProtects: false } && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         // What is needed at home does not go for a walk.
         int spare = Strength(army) - NeededAtHome() - 3;
+        int locked = _match.Locked;
         for (int n = 0; n < _match.Landmarks.Length; n++)
         {
+            if (n == locked) continue;
             Landmark place = _match.Landmarks[n];
             int holder = _match.HolderOf(place);
             if (holder == _side || holder >= 0 && !habits.Takes || tick < _placeWait[n] || PartyOf(n).Length > 0 || !View.Knows(place.Cell) && Metres(Base, place.Cell) > 600 && _level < BotLevel.Hard) continue;
