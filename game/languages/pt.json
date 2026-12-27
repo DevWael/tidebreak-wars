@@ -3157,6 +3157,32 @@
   "You {0}, {1} {2}": "Você {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, salva em {3}.",
   "Won#match": "Vitória",
-  "Lost#match": "Derrota"
+  "Lost#match": "Derrota",
+  "REPLAYS": "REPLAYS",
+  "From the start": "Desde o início",
+  "Pause#match": "Pausar",
+  "The rest cannot be shown.": "Não dá para mostrar o resto.",
+  "All#sight": "Todos",
+  "See everything": "Ver tudo",
+  "See what {0} sees": "Ver o que {0} vê",
+  "{0} events": {
+   "one": "{0} evento",
+   "other": "{0} eventos"
+  },
+  "First fight": "Primeiro combate",
+  "{0} loses its main building": "{0} perde o prédio principal",
+  "This replay is from version {0}. It does not work in version {1}.": "Este replay é da versão {0}. Não funciona na versão {1}.",
+  "This replay is from another version of the game.": "Este replay é de outra versão do jogo.",
+  "This replay is not there any more.": "Este replay não existe mais.",
+  "This replay cannot be opened now.": "Não dá para abrir este replay agora.",
+  "This replay is damaged.": "Este replay está danificado.",
+  "Not finished": "Não terminou",
+  "Replays": "Replays",
+  "Result": "Resultado",
+  "Date": "Data",
+  "Unlock": "Desbloquear",
+  "Lock": "Bloquear",
+  "That did not work. Try again.": "Não deu certo. Tente de novo.",
+  "Delete this replay?": "Apagar este replay?"
  }
 }

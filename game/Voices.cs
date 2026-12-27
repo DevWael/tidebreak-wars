@@ -132,8 +132,12 @@ public partial class Voices : Node
     public bool HasVoice(string name) => _news[name].Length > 0;
 
     /// <summary>Something has happened that he may tell. Returns whether he will: if not, a sound can do it.</summary>
+    /// <summary>In a replay nobody has to be told anything.</summary>
+    public bool Silent { get; set; }
+
     public bool Announce(string name)
     {
+        if (Silent) return false;
         Asked.Add(name);
         return Settings.AnnouncerSpeaks && HasVoice(name) && !(CommanderSpeaks && Narrator.Of(name).Matter < Matter.Grave) && Narrator.Ask(name);
     }

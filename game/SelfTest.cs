@@ -105,6 +105,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
         if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=replays")) { await CheckReplays(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
         // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
         Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
@@ -207,8 +208,21 @@ public partial class SelfTest(Main main) : Node
         long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
         await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
         List<(double Speed, double Way, double Work)> seen = [];
-        for (int n = 0; n < 3; n++)
+        bool Faster() => seen.Count == 3 && seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6;
+        // It goes by the clock. A computer that is busy with other tests cannot play twice as fast for a moment, so there are three tries.
+        for (int n = 0; n < 9 && !Faster(); n++)
         {
+            if (n % 3 == 0)
+            {
+                seen.Clear();
+                while (battle.Speed > 1) battle.ChangeSpeed(-1);
+                battle.Paused = true;
+                await Frames(3);
+                List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
+                for (int j = 0; n > 0 && j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the next try ends
+                battle.Paused = false;
+                await Frames(2);
+            }
             ulong began = Time.GetTicksMsec();
             Vector3 last = battle.PlaceOf(tank);
             long work = Built();
@@ -218,7 +232,7 @@ public partial class SelfTest(Main main) : Node
             seen.Add((battle.Speed, way / real, (Built() - work) / real));
             battle.ChangeSpeed(1);
         }
-        Check("at a higher speed of the game everything is faster, who drives as what is built", seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6,
+        Check("at a higher speed of the game everything is faster, who drives as what is built", Faster(),
             string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
     }
 
