@@ -179,7 +179,7 @@ def gear(m, x, y, z, inner, outer, tooth, count, thick, material="steelwork", sp
     m.place()
 
 
-def wheel_sign(m, x, y, z, radius, teeth=10, face="warmglass", material="gilt"):
+def wheel_sign(m, x, y, z, radius, teeth=10, face="lantern", material="gilt"):
     """A gear as a sign on a wall that looks to the front, with a light in its middle."""
     outline = []
     for k in range(teeth):
@@ -817,7 +817,7 @@ def furnace():
     m.lathe([0, top - 0.05, -0.55], [(1.62, 0), (1.62, 0.55), (1.35, 0.55)], "steelwork", 16)
     m.part = 3
     with m.only(0, 2):
-        gear(m, 0, top + 0.65, -0.55, 0.85, 1.2, 0.35, 10, 0.32, "gilt", 4)
+        gear(m, 0, top + 0.65, -0.55, 0.85, 1.2, 0.35, 10, 0.32, "gilt", 6)
     m.part = 0
     # Coal on the left, and pillars of porcelain for the current on the right.
     with m.only(0, 2):
@@ -917,7 +917,7 @@ def drydock():
     m.lathe([-11.2, deck, -7.4], [(2.7, 0), (2.6, 0.45), (1.6, 0.5), (1.5, 1.0)], ["rawcast", "rawcast", "blackwork"], 18, cap="blackwork")
     m.part = 3
     with m.only(0, 2):
-        gear(m, -11.2, deck + 0.75, -7.4, 1.25, 2.0, 0.5, 14, 0.5, "gilt", 4)
+        gear(m, -11.2, deck + 0.75, -7.4, 1.25, 2.0, 0.5, 14, 0.5, "gilt", 6)
         m.lathe([-11.2, deck + 0.8, -7.4], [(0.7, 0), (0.55, 0.9), (0.9, 1.7)], "steelwork", 10, cap="team")
     m.part = 0
     # The bow of a ship on its blocks, half plated, on the right quay.

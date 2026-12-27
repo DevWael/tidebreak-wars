@@ -251,8 +251,8 @@ public partial class Effects : Node3D
     /// <summary>Thin smoke out of a chimney, more of it while the building makes something.</summary>
     public void Chimney(Vector3 place, bool busy, float delta)
     {
-        if (_random.NextSingle() < delta * (busy ? 2.2f : 0.9f))
-            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.2f, 2), busy ? 0.7f : 0.5f, busy ? 1.1f : 0.8f, Any(2.2f, 3.2f), Haze with { A = busy ? 0.40f : 0.24f });
+        if (_random.NextSingle() < delta * (busy ? 3 : 1.4f))
+            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 2.6f), busy ? 1.0f : 0.8f, busy ? 1.3f : 1.0f, Any(2.6f, 3.8f), Haze with { A = busy ? 0.55f : 0.38f });
     }
 
     /// <summary>Smoke from a damaged unit: the worse it is, the darker. A wreck (1) also burns. Call it every frame.</summary>

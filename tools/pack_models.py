@@ -36,13 +36,7 @@ MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
               ("thunderhead", "ironward/units/thunderhead", 0, 1024), ("pike", "ironward/units/pike", 0, 1024),
               ("zeppelin", "ironward/units/zeppelin-forge", 0, 1024)]
 # Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
-BUILDINGS = [("concord-hq", 2048), ("concord-power", 1024), ("concord-extractor", 1024), ("concord-hangar", 1024),
-             ("concord-navalyard", 1024), ("concord-radar", 1024), ("concord-sentinel", 1024),
-             ("concord-airfield", 1024), ("concord-skyguard", 1024),
-             ("concord-halo", 1024),
-             ("ironward-bastion", 2048), ("ironward-furnace", 1024), ("ironward-hall", 1024),
-             ("ironward-foundry", 1024), ("ironward-drydock", 1024), ("ironward-techworks", 1024), ("ironward-mast", 1024),
-             ("ironward-pillbox", 1024), ("ironward-flak", 1024)]
+BUILDINGS = [("concord-radar", 1024), ("concord-airfield", 1024), ("concord-halo", 1024), ("ironward-techworks", 1024), ("ironward-mast", 1024)]    # the others come from tools/blender now
 LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
 FIRST = {"concord-airfield": 1, "concord-halo": 1}  # these have more small parts than anybody can see
 ROTORS = {"rotor_BL": 8, "rotor_BR": 9, "rotor_FL": 10, "rotor_FR": 11}

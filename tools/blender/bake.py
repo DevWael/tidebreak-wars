@@ -45,8 +45,12 @@ def meet(model, quality):
 def drop_hidden(model, made, below):
     """Leaves out what nobody can see. Shapes that share a texture lose a triangle only when it is hidden on all of them."""
     seen = {}
-    for part in {m[0].part for m in made if m}:
-        mine = [m for m in made if m and m[0].part == part]
+    levels = {level for m in made if m for level in range(m[0].levels[0], m[0].levels[1] + 1)}
+    for part, level in sorted({(m[0].part, level) for m in made if m for level in levels}):
+        # Each level by itself: what is only on level 2 must not hide what is only on level 3.
+        mine = [m for m in made if m and m[0].part == part and m[0].levels[0] <= level <= m[0].levels[1]]
+        if not mine:
+            continue
         places = np.concatenate([m[1].places for m in mine])
         tree = BVHTree.FromPolygons(places.reshape(-1, 3).tolist(), np.arange(len(places) * 3).reshape(-1, 3).tolist())
         shown, start = seen_faces(places, tree, below), 0
