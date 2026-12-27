@@ -16,7 +16,7 @@ public sealed partial class Builder
     private readonly Dictionary<(int Cell, int Reach), int> _stations = []; // only looked up: from where guns of a reach hit a place
 
     /// <summary>For what lives at sea and is no submarine.</summary>
-    private bool IsOfFleet(int i) => _world.Kind[i] == Mover.Ship && _world.TypeOf(i).Dives == 0;
+    private bool IsOfFleet(int i) => _world.Kind[i] == Mover.Ship && _world.TypeOf(i) is { Dives: 0, Seats: 0 };
 
     private static bool HitsGround(UnitType type) => type.Prefers[(int)Armour.Heavy] > 0;
 
