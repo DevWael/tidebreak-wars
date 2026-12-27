@@ -98,7 +98,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private void ShowFoot()
     {
-        _foot!.Text = _said != "" ? Shown(_said) : battle != null ? T("This match is saved first.") : T("Matches are saved automatically.");
+        _foot!.Text = Shown(_said);
         _foot.AddThemeColorOverride("font_color", _said == "" ? Soft : _trouble ? Bad : Look.Good);
     }
 
@@ -133,7 +133,6 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         VBoxContainer words = Menu.Column(into, 8);
         words.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T("Nothing saved yet"), 40).HorizontalAlignment = HorizontalAlignment.Center;
-        Menu.Words(words, T($"In a match press {Keys.Name(Act.QuickSave)} to save."), 20, Soft).HorizontalAlignment = HorizontalAlignment.Center;
         Menu.Gap(into);
     }
 

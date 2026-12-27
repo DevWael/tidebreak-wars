@@ -45,7 +45,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         RecordBook book = Records.Book;
         Tally tally = book.Tally;
         bool empty = tally.All.Matches == 0;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your record"), _medals ? "" : empty ? T("Every match that you finish") : P(tally.All.Matches, $"{tally.All.Matches:N0} match since {Records.Day(book.Matches.Min(m => m.Ended))}", $"{tally.All.Matches:N0} matches since {Records.Day(book.Matches.Min(m => m.Ended))}"), dark: 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your record"), _medals || empty ? "" : P(tally.All.Matches, $"{tally.All.Matches:N0} match since {Records.Day(book.Matches.Min(m => m.Ended))}", $"{tally.All.Matches:N0} matches since {Records.Day(book.Matches.Min(m => m.Ended))}"), dark: 0.58f);
         AddChild(root);
         AddPages(body.GetChild<HBoxContainer>(0), book);
         if (_medals) AddMedals(body, book);
@@ -61,14 +61,14 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         HBoxContainer foot = Menu.Row(body, 18);
         Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
         if (_medals) { AddMedalNotes(foot, book); return; }
-        // What went wrong with the file, or else what counts here.
+        // What went wrong with the file, or that nothing is saved.
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
         HBoxContainer line = Menu.Row(foot, 12);
         (line.SizeFlagsHorizontal, line.Alignment) = (SizeFlags.ExpandFill, trouble ? BoxContainer.AlignmentMode.Begin : BoxContainer.AlignmentMode.Center);
         if (trouble) Menu.Sign(line, "warning", 26, Menu.Gold);
         if (trouble || !empty)
         {
-            Label words = Menu.Words(line, trouble ? Records.Trouble : off ? NotSaved : T("Only finished matches count."), 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
+            Label words = Menu.Words(line, trouble ? Records.Trouble : off ? NotSaved : "", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center); // no text
         }
         if (empty) return;
@@ -264,14 +264,11 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         }
     }
 
-    // What the small wave means, and below it the one thing that is most worth knowing.
+    // What is wrong with the record, if anything is.
     private static void AddMedalNotes(HBoxContainer foot, RecordBook book)
     {
         VBoxContainer notes = Menu.Column(foot, 0, true);
         notes.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        HBoxContainer tide = Menu.Row(notes, 8);
-        Menu.Sign(tide, "wave", 22, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Words(tide, T("Medals with this sign need a tide."), 18, Soft);
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
         string more = trouble ? Records.Trouble : off ? NotSaved : "";
         if (more == "") return;
@@ -295,22 +292,10 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         bool unread = Records.Book.Unread;
         Menu.Heading(words, unread ? T("Not readable now") : T("No matches yet"), 46);
-        Menu.Words(words, unread ? T("Your matches are still in the file. Close other programs that use it.") : Settings.Recording == Recording.Off ? NotSaved : T("Finish a match first."), 20, Menu.Gold, Look.Strong);
-        Menu.Line(panel);
-        Will("flag", T("Your matches"), T("Won and lost, by country, level, map and kind of match"));
-        Will("best", T("Your best"), T("The fastest win, the longest match, the most wins in a row"));
-        Will("drowns", T("The sea"), T("How many units it took from you, and how many from your enemies"));
-        Will("door", T("What does not count"), T("A match that you leave before its end"));
+        string why = unread ? T("Your matches are still in the file. Close other programs that use it.") : Settings.Recording == Recording.Off ? NotSaved : "";
+        if (why != "") Menu.Words(words, why, 20, Menu.Gold, Look.Strong);
         Menu.Line(panel);
         Menu.Key(panel, T("Play"), () => Play?.Invoke(), 330, 64, Menu.Kind.Main, 34).SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-
-        void Will(string icon, string name, string about)
-        {
-            HBoxContainer row = Menu.Row(panel, 16);
-            Menu.Sign(row, icon, 28, Menu.Sea);
-            Menu.Tag(row, name, Menu.Ink, 21).CustomMinimumSize = new Vector2(186, 0);
-            Menu.Words(row, about, 19, Soft);
-        }
     }
 
     // ---- The large numbers ----

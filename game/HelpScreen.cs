@@ -15,7 +15,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MatchChoice.Load();
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), MatchChoice.Bases ? T("Build a base, use the tide, destroy the enemy") : T("Hold the vents, use the tide, get 1,000 points"), overBattle, overBattle ? Menu.OverBattle : 0.55f);
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), "", overBattle, overBattle ? Menu.OverBattle : 0.55f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body);
         _tabs = Menu.Choice(tabs, [T("The war"), T("All keys")], keys ? 1 : 0, n => Show(n == 1), 190, 42, 20);
@@ -54,9 +54,8 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         SeaClock tide = sea ?? new SeaClock(MatchChoice.Sea);
         int minutes = tide.Cycle / Tide.TicksPerSecond / 60;
-        if (tide.Still) Head(tide.Speed == SeaSpeed.LowWater ? T("The sea stands still at low water") : T("The sea stands still at high water"),
-            sea == null ? T("In your next match. Change it in the rules of the match.") : T("In this match. Change it in the rules of the match."));
-        else Head(P(minutes, $"Every {minutes} minutes the sea comes and goes", $"Every {minutes} minutes the sea comes and goes"), T("The clock at the top shows what comes next."));
+        if (tide.Still) Head(tide.Speed == SeaSpeed.LowWater ? T("The sea stands still at low water") : T("The sea stands still at high water"));
+        else Head(P(minutes, $"Every {minutes} minutes the sea comes and goes", $"Every {minutes} minutes the sea comes and goes"));
         HBoxContainer tides = Menu.Row(_page, 16);
         tides.SizeFlagsVertical = SizeFlags.ExpandFill;
         foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases(tide))
@@ -66,8 +65,8 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             Title(card, icon, TideClock.NameOf(phase));
             Text(card, text);
         }
-        if (MatchChoice.Bases) Head(T("From the first building to the first tank"), MatchChoice.HasGold ? T("Vents, gold and oil give money.") : MatchChoice.Places ? T("Vents give money. On large maps soldiers can take forts and oil rigs.") : T("Vents give money."));
-        else Head(T("How a match for the vents goes"), T("Hold vents to get points."));
+        if (MatchChoice.Bases) Head(T("From the first building to the first tank"));
+        else Head(T("How a match for the vents goes"));
         HBoxContainer steps = Menu.Row(_page, 16);
         steps.SizeFlagsVertical = SizeFlags.ExpandFill;
         Catalogue types = Catalogue.Standard;
@@ -99,14 +98,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         }
     }
 
-    // A heading, and beside it a sentence that explains the words below.
-    private void Head(string name, string about)
-    {
-        HBoxContainer row = Menu.Row(_page, 18);
-        Menu.Heading(row, name, 26, Menu.Gold);
-        Label words = Menu.Words(row, about, 18, new Color("d3e2ea"));
-        (words.SizeFlagsHorizontal, words.ClipText) = (SizeFlags.ExpandFill, true);
-    }
+    private void Head(string name) => Menu.Heading(_page, name, 26, Menu.Gold);
 
     private static VBoxContainer Card(HBoxContainer into)
     {
@@ -204,7 +196,6 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         VBoxContainer first = Menu.Column(field, Menu.Tight ? 4 : 8);
         HBoxContainer head = Menu.Row(first, 14);
         Menu.Heading(head, T("Enough for your first match"), 24, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(head, Keys.AllStandard ? T("Change keys in Settings, Controls.") : T("Your own keys. Change them in Settings."), 18, new Color("d3e2ea"));
         HBoxContainer basics = Menu.Row(first, 24);
         VBoxContainer[] part = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(basics, Menu.Tight ? 2 : 6, true))];
         for (int n = 0; n < First.Length; n++)

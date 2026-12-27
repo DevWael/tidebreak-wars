@@ -35,7 +35,6 @@ The part `languages` of the self-test opens every page in every language, with t
    - English, Arabic, Spanish, Portuguese, Turkish and Chinese have voices since December 27, 2026. Which lines are still missing or weak, and how to go on, is in `tools/sounds/voices/later/`.
    - `tools/languages.py voices ID` lists what is missing. `tools/check.py` only finds a wrong name or a wrong format.
 6. `Complete: true` when nothing is missing any more. From then on a new player whose computer speaks the language begins with it.
-7. `Read: true` in `Language.All` only when somebody who grew up with the language has read all of it. Until then the game says so.
 
 ## From right to left
 
@@ -105,7 +104,7 @@ Keys count by their place, not by the letter that they write, so everything work
 - Marks above letters only where a word could be read in two ways, and for a doubled letter where it helps.
 - Punctuation is Arabic: ، ؛ ؟
 
-**Who has read it:** nobody who grew up with Arabic yet, and the settings say so. When the owner has read it, `Read: true`.
+**Who has read it:** the owner, who grew up with Arabic, has seen pictures and likes it. Nobody has read all of it yet.
 
 **Still open**
 
