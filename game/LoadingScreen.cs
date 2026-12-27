@@ -48,11 +48,12 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         else if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && Nation.Find(setup.Players[1].Country) is { } enemy)
         {
             HBoxContainer row = Menu.Row(all, 26);
-            AddSide(row, own, false, "You", Look.TeamColour[0]);
+            Sides.Choose(setup);
+            AddSide(row, own, false, "You", Sides.Ink(Sides.Colour(Sides.Own)));
             Label versus = Menu.Heading(row, "VS", 60, Menu.Gold);
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
-            AddSide(row, enemy, true, $"The {(setup.Survival ? "waves" : "computer")}, {setup.Players[1].Computer}", Look.TeamColour[1]);
+            AddSide(row, enemy, true, $"The {(setup.Survival ? "waves" : "computer")}, {setup.Players[1].Computer}", Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         HBoxContainer tip = Menu.Row(low, 14);
@@ -80,7 +81,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             HBoxContainer head = Menu.Row(card, 10);
             head.AddChild(new SignMark(side, 10));
             int[] players = [.. Enumerable.Range(0, setup.Players.Length).Where(p => setup.Players[p].Side == side)];
-            Menu.Tag(head, side == Sides.Own ? players.Length > 1 ? "Your team" : "You" : $"Team {Sides.SignOf(side)}", Sides.Colour(side).Lightened(0.15f), 21);
+            Menu.Tag(head, side == Sides.Own ? players.Length > 1 ? "Your team" : "You" : $"Team {Sides.SignOf(side)}", Sides.Ink(Sides.Colour(side)), 21);
             var list = new GridContainer { Columns = players.Length > 4 ? 2 : 1, MouseFilter = MouseFilterEnum.Ignore };
             list.AddThemeConstantOverride("h_separation", 22);
             card.AddChild(list);
@@ -88,6 +89,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             {
                 HBoxContainer line = Menu.Row(list, 10);
                 if (Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
+                line.AddChild(new ColorRect { Color = Sides.ColourOf(p), CustomMinimumSize = new Vector2(6, 31), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
                 VBoxContainer words = Menu.Column(line, -4, true);
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? $"Player {p + 1}", 21, Menu.Ink, Look.Strong);
                 // Every enemy has his commander. With few of them there is room to say how he plays.

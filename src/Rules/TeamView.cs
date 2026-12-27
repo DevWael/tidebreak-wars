@@ -67,6 +67,8 @@ public sealed class TeamView
     {
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver => true,
         EventKind.PlaceShows => happened.Other == Team,
+        EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
+        EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit => _world.SideOf(happened.Unit) == Team,
         EventKind.OilBurst => Vision.Sees(happened.X, happened.Y),
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
@@ -104,6 +106,9 @@ public sealed class TeamView
         if (!CanSee(enemy) || _lights.Exists(l => l.Source == enemy && l.Until > _world.Tick)) Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
     }
 
+    /// <summary>This side has to see somebody from now on, also when its own eyes there are gone in a moment.</summary>
+    internal void Expose(int enemy) => Light(enemy, _world.X[enemy], _world.Y[enemy], FromAbove, ShotReach, _world.Tick + ShotShows);
+
     /// <summary>A building looks out from its roof.</summary>
     private const int RoofHeight = 6000;
 
@@ -111,10 +116,18 @@ public sealed class TeamView
     public static int EyeOf(World world, int unit)
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
-        int ground = world.Map.Floor[world.CellOf(unit)];
-        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(world.CellOf(unit)) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
+        int cell = world.CellUnder(unit), ground = world.Map.Floor[cell];
+        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, world.Map.Clock.Level(world.Tick))) + EyeHeight;
+    }
+
+    /// <summary>An own unit obeys an enemy from now on. It has no eyes for this side any more, and everybody saw it go.</summary>
+    internal void Lose(int unit)
+    {
+        Vision.Close(unit);
+        (_met[unit], _gone[unit], _fell[unit], _seenAt[unit]) = (true, false, false, _world.Tick);
+        (_lastX[unit], _lastY[unit], _lastHealth[unit]) = (_world.X[unit], _world.Y[unit], _world.Health[unit]);
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>
@@ -164,10 +177,20 @@ public sealed class TeamView
     /// How near somebody has to be to see a unit that is in sight, in mm. int.MaxValue: it does not hide. This is the one
     /// place that knows who is hard to see. Sonar and a sweep find it from further away: World.FindsWithin.
     /// </summary>
-    public int FoundWithin(int unit) =>
-        _world.IsUnder(unit) ? _world.IsSilent(unit) ? _world.TypeOf(unit).Dives / 2 : _world.TypeOf(unit).Dives :
-        _world.TypeOf(unit).Stealth is > 0 and var stealth ? stealth :
-        _world.Kind[unit] is not (Mover.Fixed or Mover.Air) && _world.Map.Hides(_world.CellOf(unit)) && !_world.Map.IsDeck(_world.CellOf(unit)) ? WoodSight : int.MaxValue;
+    public int FoundWithin(int unit)
+    {
+        World world = _world;
+        UnitType type = world.TypeOf(unit);
+        if (world.IsUnder(unit)) return world.IsSilent(unit) ? type.Dives / 2 : type.Dives;
+        if (world.IsBelow(unit)) return world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin;
+        // Of all that hides it, the best counts.
+        int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
+        if (world.Kind[unit] == Mover.Fixed) return near;
+        if (type.Still > 0 && world.IsLying(unit)) near = Math.Min(near, type.Still);
+        if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
+        if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;
+        return near;
+    }
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)
@@ -221,7 +244,7 @@ public sealed class TeamView
             {
                 _fell[i] = Witnessed(i);
                 _gone[i] = _fell[i] || Vision.Sees(_lastX[i], _lastY[i]);
-                if (_fell[i]) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
+                if (_fell[i] && !world.IsCopy(i)) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
             }
         }
     }

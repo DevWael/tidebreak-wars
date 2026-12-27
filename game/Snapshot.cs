@@ -15,6 +15,16 @@ public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 
 /// <param name="Ours">He works for the side of the player.</param>
 public readonly record struct HackView(int Building, int Hacker, bool Done, float Part, int Ticks, bool Ours);
 
+/// <summary>Somebody who takes a unit over, or leads it already.</summary>
+/// <param name="By">The slot of who does it, or -1 when the player does not know where he is.</param>
+/// <param name="Part">How far he has come, from 0 to 1.</param>
+/// <param name="Ours">He works for the side of the player.</param>
+public readonly record struct CharmView(int Unit, int By, bool Done, float Part, bool Ours);
+
+/// <summary>A sandstorm.</summary>
+/// <param name="Ours">It hides units of the player's side.</param>
+public readonly record struct StormView(Vector3 Place, float Radius, int Since, int Ticks, bool Ours);
+
 /// <summary>The patrol of an own unit.</summary>
 /// <param name="Count">How many points it has. 0: it does not patrol.</param>
 /// <param name="Start">The cell of the first point.</param>
@@ -130,6 +140,19 @@ public sealed class Snapshot
     public readonly int[] Heat = new int[Capacity], Gain = new int[Capacity];
     /// <summary>A gun that lies under the ground now.</summary>
     public readonly bool[] Down = new bool[Capacity];
+    /// <summary>Whether a unit jumps, climbs or digs now, how far it has come, from 0 to 1, where it comes down, and ticks until then.</summary>
+    public readonly Crossing[] Crosses = new Crossing[Capacity];
+    public readonly float[] Crossed = new float[Capacity];
+    public readonly Vector3[] Landing = new Vector3[Capacity];
+    public readonly int[] DownIn = new int[Capacity];
+    /// <summary>Of own units: ticks until the next jump, and until a copy fades. An enemy copy is told by nothing.</summary>
+    public readonly int[] CrossRest = new int[Capacity], CopyLeft = new int[Capacity];
+    /// <summary>It lies still and is hard to see; it walks on the water; it belongs to the player, but an enemy leads it.</summary>
+    public readonly bool[] Lies = new bool[Capacity], OnIce = new bool[Capacity], Lent = new bool[Capacity];
+    /// <summary>Of enemies: ticks until somebody can take it over again.</summary>
+    public readonly int[] CharmRest = new int[Capacity];
+    public readonly List<CharmView> Charms = [];
+    public readonly List<StormView> Storms = [];
     public bool Suffers(int i, ConditionLook look) => (Ails[i] & 1 << (int)look) != 0;
     /// <summary>What lies in each gold field, from 0 to 1, as the side of the player saw it last.</summary>
     public float[] Gold = [];
@@ -176,6 +199,7 @@ public sealed class Snapshot
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
             Team[i] = world.Team[i];
             Remembered[i] = false;
+            Lent[i] = world.Alive[i] && world.IsCharmed(i) && world.NativeOf(i) == Battle.Player && world.Player[i] != Battle.Player;
             if (!all && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
@@ -184,7 +208,8 @@ public sealed class Snapshot
             Remembered[i] = !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i);
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
-            if (Kind[i] != Mover.Fixed) Army[Team[i]]++;
+            CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
+            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
             int cell = world.CellOf(i);
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
@@ -193,13 +218,16 @@ public sealed class Snapshot
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             // On the floats of a rig it goes up and down with the sea.
             if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i) || world.SinkingOf(i) > 0;
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);
+            Lies[i] = world.IsLying(i);
+            CrossRest[i] = Team[i] == _own ? world.CrossRestOf(i) : 0;
+            CharmRest[i] = world.CharmRestOf(i);
             Active[i] = world.IsActive(i);
             Jammed[i] = world.IsJammed(i);
             Rank[i] = world.Rank[i];
@@ -286,6 +314,21 @@ public sealed class Snapshot
             }
             else if (world.BreakInOf(i) is > 0 and var part && Alive[world.Aim[i]]) Hacks.Add(new HackView(world.Aim[i], i, false, part / 1000f, 0, Team[i] == _own));
         }
+        Charms.Clear();
+        for (int i = 0; i < Count; i++)
+        {
+            int by = world.CharmerOf(i);
+            // Whose unit it was sees what became of it, as long as he sees it.
+            if (by >= 0 && Alive[i]) Charms.Add(new CharmView(i, Alive[by] ? by : -1, true, 1, Team[i] == _own));
+            else if (Alive[i] && world.LureOf(i) is >= 0 and var lure && Alive[lure] && world.CharmerOf(lure) < 0 && world.LuredOf(i) > 0) Charms.Add(new CharmView(lure, i, false, world.LuredOf(i) / 1000f, Team[i] == _own));
+        }
+        Storms.Clear();
+        foreach (Storm storm in world.Storms)
+        {
+            int half = storm.Radius * 3 / 4;
+            if (all || storm.Side == _own || view.Vision.Sees(storm.X, storm.Y) || view.Vision.Sees(storm.X + half, storm.Y) || view.Vision.Sees(storm.X - half, storm.Y) || view.Vision.Sees(storm.X, storm.Y + half) || view.Vision.Sees(storm.X, storm.Y - half))
+                Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
+        }
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
@@ -309,6 +352,23 @@ public sealed class Snapshot
         }
         foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
         world.Events.Clear();
+    }
+
+    /// <summary>The height of a soldier: on the ground or a roof, up to his neck in the sea, on the ice under his feet, or somewhere on a jump.</summary>
+    private float OnFoot(World world, int i, float ground, int cell, float water)
+    {
+        UnitType type = world.TypeOf(i);
+        Crosses[i] = world.CrossingOf(i);
+        OnIce[i] = type.Skates && ground < water - 0.1f && Crosses[i] == Crossing.None;
+        if (OnIce[i]) return water + 0.15f;
+        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f);
+        (int from, int to) = world.CrossingPlaces(i);
+        Vector3 start = OnGround(_map, from), end = OnGround(_map, to);
+        (start.Y, end.Y) = (Math.Max(start.Y + RoofOf(_map, from), water - 1.9f), Math.Max(end.Y + RoofOf(_map, to), water - 1.9f));
+        (Crossed[i], Landing[i], DownIn[i]) = (world.CrossedOf(i) / 1000f, end, world.LandsIn(i));
+        if (Crosses[i] != Crossing.Leap) return Math.Max(ground, Math.Min(start.Y, end.Y));
+        float part = Crossed[i], high = 5 + 0.16f * start.DistanceTo(end) + 0.35f * Math.Abs(end.Y - start.Y);
+        return Math.Max(Mathf.Lerp(start.Y, end.Y, part) + high * 4 * part * (1 - part), ground + Math.Min(1, 6 * part * (1 - part)));
     }
 
     private static PatrolView ReadPatrol(World world, int i)

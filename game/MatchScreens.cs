@@ -48,9 +48,9 @@ public sealed partial class PauseScreen(Battle battle) : Control
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
             HBoxContainer sides = Menu.Row(right, 14);
-            Side(sides, own, Look.TeamColour[0]);
+            Side(sides, own, Sides.Ink(Sides.Colour(Sides.Own)));
             Menu.Heading(sides, "vs", 22, Menu.Quiet);
-            Side(sides, enemy, Look.TeamColour[1]);
+            Side(sides, enemy, Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         Menu.Line(right);
         Fact("clock", "Time", $"{Look.Minutes(now.Tick)}");
@@ -218,9 +218,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (Sides.Many) Ranks(table, now, tight);
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
-            PauseScreen.Side(head, own, Look.TeamColour[0]);
+            PauseScreen.Side(head, own, Sides.Ink(Sides.Colour(Sides.Own)));
             Menu.Gap(head);
-            Menu.Heading(head, enemy.Name, 24, Look.TeamColour[1]);
+            Menu.Heading(head, enemy.Name, 24, Sides.Ink(Sides.Colour(1 - Sides.Own)));
             head.AddChild(new PauseScreen.FlagFrame(enemy) { CustomMinimumSize = new Vector2(68, 44) });
         }
         if (!Sides.Many)
@@ -282,11 +282,11 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             bool first = more ? mine > theirs : mine < theirs, second = more ? theirs > mine : theirs < mine;
             Number(line, mine, first, HorizontalAlignment.Left);
             float most = Math.Max(1, Math.Max(mine, theirs));
-            line.AddChild(new Share(mine / most, Look.TeamColour[0], true) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
+            line.AddChild(new Share(mine / most, Sides.Colour(Sides.Own), true) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
             HBoxContainer middle = Menu.Row(line, 8);
             (middle.SizeFlagsHorizontal, middle.Alignment) = (SizeFlags.ExpandFill, BoxContainer.AlignmentMode.Center);
             Menu.Tag(middle, name, Menu.Ink, 21);
-            line.AddChild(new Share(theirs / most, Look.TeamColour[1], false) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
+            line.AddChild(new Share(theirs / most, Sides.Colour(1 - Sides.Own), false) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
             Number(line, theirs, second, HorizontalAlignment.Right);
         }
 

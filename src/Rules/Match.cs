@@ -171,7 +171,7 @@ public sealed partial class Match
     public int ArmySize(int player)
     {
         int size = 0;
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player && World.Kind[i] != Mover.Fixed) size++;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player && World.Kind[i] != Mover.Fixed && !World.IsCopy(i)) size++;
         return size;
     }
 
@@ -193,7 +193,7 @@ public sealed partial class Match
             bool several = false;
             for (int i = 0; i < World.Count; i++)
             {
-                if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsSwimming(i)) continue;
+                if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
                 long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
                 if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
                 several |= side >= 0 && side != World.Team[i];

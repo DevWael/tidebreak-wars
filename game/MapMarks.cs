@@ -106,14 +106,22 @@ public sealed class MapMarks
         foreach (float aside in (float[])[-0.75f, 0.75f]) Add(Signs[(int)sign], at + new Vector2(aside * size, 0), Mathf.Pi / 2, size, fill, edge, 0.7f);
     }
 
+    private static readonly Color Bar = new(0.04f, 0.03f, 0.03f, 0.75f);
+
     /// <summary>The ground of a building with cut corners: a roof that catches the light above, and a darker wall below.</summary>
-    public void AddBuilding(Rect2 foot, Color colour, Color edge)
+    /// <param name="enemy">It has a dark bar across the roof, as his hulls have: the colour alone does not say it.</param>
+    public void AddBuilding(Rect2 foot, Color colour, Color edge, bool enemy = false)
     {
         float cut = Math.Min(foot.Size.X, foot.Size.Y) * 0.22f;
         Block(foot, cut, colour.Darkened(0.45f), colour.Darkened(0.45f), edge, 1.2f);
         float wall = Math.Clamp(Math.Min(foot.Size.X, foot.Size.Y) * 0.16f, 0.7f, 1.8f);
         var roof = new Rect2(foot.Position + new Vector2(0.4f, 0.2f), foot.Size - new Vector2(0.8f, wall + 0.2f));
         Block(roof, cut * 0.9f, colour.Lightened(0.16f), colour.Darkened(0.08f), new Color(colour.Darkened(0.45f), 0), 0);
+        if (!enemy) return;
+        Vector2 middle = roof.GetCenter(), reach = roof.Size / 2;
+        float thick = Math.Min(reach.X, reach.Y) * 0.24f;
+        var bar = new Shape(new(middle.X + reach.X - 2 * thick, roof.Position.Y), new(roof.End.X, roof.Position.Y), new(middle.X - reach.X + 2 * thick, roof.End.Y), new(roof.Position.X, roof.End.Y));
+        Ring(4, n => (bar.Corners[n], bar.Out[n]), middle, Bar, Bar, new Color(Bar, 0), 0);
     }
 
     /// <summary>A building that was there when somebody looked last: only its outline.</summary>

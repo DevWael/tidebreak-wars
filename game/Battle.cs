@@ -255,7 +255,7 @@ public partial class Battle : Node3D
         _sinceTick -= TickLength;
         Base?.Read();
         Book.Follow(Now);
-        Selected.RemoveWhere(i => !Now.Alive[i]);
+        Selected.RemoveWhere(i => !Now.Alive[i] || Now.Player[i] != Player); // also who is led by an enemy, or has gone back to one
         ForgetTheLost();
         FixSubgroup();
         Fog?.Read(Now);

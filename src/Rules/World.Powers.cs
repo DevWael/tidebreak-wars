@@ -7,12 +7,13 @@ public sealed partial class World
     /// <param name="by">The player who does it.</param>
     internal void Harm(int i, long amount, int by = -1)
     {
-        if (!Alive[i] || amount <= 0) return;
+        if (!Alive[i] || amount <= 0 || IsBelow(i)) return;
+        if (IsCopy(i)) { Fade(i); return; }
         Health[i] = (int)Math.Max(0, Health[i] - amount);
         _lastHit[i] = Tick;
         Nerve[i] = Math.Max(100, Nerve[i] - (int)Math.Min(400, amount * 60 / (TypeOf(i).Health * 100L)));
         if (Health[i] > 0) return;
-        if (Kind[i] != Mover.Fixed) LostInBattle[Team[i]]++;
+        if (Kind[i] != Mover.Fixed) CountLoss(LostInBattle, i);
         Shake(i);
         Destroy(i, EventKind.Destroyed, by);
     }
