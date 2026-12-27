@@ -23,7 +23,7 @@ public sealed partial class SetupScreen
         const float gap = 12, sign = 24;
         Seat[] seats = MatchChoice.Seats;
         if (_placing > seats.Length || _placing > 0 && seats[_placing - 1].Level == null) _placing = 0;
-        (_window, VBoxContainer body) = Menu.Window(this, "Who plays, and where?", shared ? $"{MatchChoice.Map} has two sides, with room for two players on each. Allies see and win together" : $"{MatchChoice.Map} has room for {MatchChoice.Room} players. Allies see and win together", !places ? 1240 : _tight ? 1530 : 1740, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, "Who plays, and where?", shared ? "Up to 2 against 2" : $"Up to {MatchChoice.Room} players", !places ? 1240 : _tight ? 1530 : 1740, Close);
 
         // ---- The usual matches ----
         HBoxContainer usual = Menu.Row(body, 8);
@@ -54,7 +54,7 @@ public sealed partial class SetupScreen
             Menu.Tag(names, name).CustomMinimumSize = new Vector2(wide, 0);
         Sides.Choose(MatchChoice.Setup(1)); // the signs are those of the match
         HBoxContainer you = Place(0, 0, true);
-        Country(you, "Country0", MatchChoice.Country, () => PickCountry("Your country", "Each one has its own strength, unit and weapon", "", MatchChoice.Country, id => { MatchChoice.SetCountry(id); OpenPlayers(""); }));
+        Country(you, "Country0", MatchChoice.Country, () => PickCountry("Your country", "", "", MatchChoice.Country, id => { MatchChoice.SetCountry(id); OpenPlayers(""); }));
         Wishes(you, 0, true);
         Menu.Words(you, "You give the orders", 19, new Color("d3e2ea")).CustomMinimumSize = new Vector2(levelWide * 5 + 24, 0);
         Label first = Menu.Words(you, "1", 22, Menu.Ink, Look.Strong);
@@ -68,7 +68,7 @@ public sealed partial class SetupScreen
             bool plays = seat.Level != null;
             if (plays && !sides.ContainsKey(seat.Team)) sides[seat.Team] = ++side;
             HBoxContainer row = Place(n + 1, plays ? sides[seat.Team] : -1, plays);
-            Country(row, $"Country{n + 1}", seat.Country, () => PickCountry($"The country of computer {at + 1}", "More than one player may have the same", "One that nobody else has, an enemy most likely of the other union", seat.Country, id => { MatchChoice.SetSeat(at, seat with { Country = id }); OpenPlayers(""); }), plays);
+            Country(row, $"Country{n + 1}", seat.Country, () => PickCountry($"The country of computer {at + 1}", "More than one player may have the same", "Random", seat.Country, id => { MatchChoice.SetSeat(at, seat with { Country = id }); OpenPlayers(""); }), plays);
             Wishes(row, n + 1, plays);
             Button[] levels = Menu.Choice(row, ["Closed", .. Enum.GetNames<BotLevel>()], plays ? (int)seat.Level! + 1 : 0, level => Change(() => MatchChoice.SetSeat(at, seat with { Level = level == 0 ? null : (BotLevel)(level - 1) })), levelWide, 42, _tight ? 16 : 17);
             for (int k = 0; k < levels.Length; k++)
@@ -86,9 +86,9 @@ public sealed partial class SetupScreen
         Menu.Words(foot, $"{MatchChoice.Line}.", 20, Menu.Gold, Look.Strong);
         int[] door = MatchChoice.AtTheDoor();
         string says = note != "" ? note
-            : door.Length > 0 ? $"{string.Join(" and ", door.Select(MatchChoice.NameOf))} {(door.Length == 1 ? "starts" : "start")} next to you: tanks need about two minutes from there"
-            : Settings.Has(Habit.PlainSides) ? "The settings show you in blue, allies in green and enemies in red, whatever is chosen here"
-            : shared ? "" : "Team 1 is yours. What is left to chance is decided when the match starts";
+            : door.Length > 0 ? $"{string.Join(" and ", door.Select(MatchChoice.NameOf))} {(door.Length == 1 ? "starts" : "start")} very near to you"
+            : Settings.Has(Habit.PlainSides) ? "Colours are fixed in Settings"
+            : shared ? "" : "You are in team 1";
         Menu.Words(foot, says, 19, note != "" || door.Length > 0 ? new Color("ff9a86") : new Color("d3e2ea"));
         Reach(_window);
         FocusOn(focused);
@@ -146,7 +146,7 @@ public sealed partial class SetupScreen
             var map = new TextureRect { Texture = _mapPicture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(300, 300), SizeFlagsVertical = SizeFlags.ExpandFill };
             column.AddChild(map);
             map.AddChild(_seats = new MapMarks(_mapPicture, true, start => Change(() => MatchChoice.SetStart(_placing, MatchChoice.StartOf(_placing) == start ? null : start))));
-            Menu.Words(column, "Click a place, and again for chance. A press on a name says whose it is. Dashed: near, two minutes for a tank.", 17, new Color("d3e2ea"), wrap: 300).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Menu.Words(column, "Click a place. Dashed: near to you.", 17, new Color("d3e2ea"), wrap: 300).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
 
         void Country(HBoxContainer row, string name, string country, Action change, bool plays = true)

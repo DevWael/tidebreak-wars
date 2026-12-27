@@ -184,7 +184,7 @@ public sealed class SaveTests : IDisposable
     {
         Put("x");
         string file = Files()[0];
-        Assert.Contains("version 1.0 of the game, and this is version 1.1", Shelf("1.1", "B").Open(file).Wrong);
+        Assert.Contains("from version 1.0. It does not work in version 1.1", Shelf("1.1", "B").Open(file).Wrong);
         Assert.Contains("another version", Shelf("1.0", "B").Open(file).Wrong);
         Assert.Equal(SaveTrouble.OtherVersion, Shelf("1.1", "B").List()[0].Trouble);
         byte[] later = File.ReadAllBytes(PathOf(file));
@@ -198,7 +198,7 @@ public sealed class SaveTests : IDisposable
         // The same file in the folder of somebody else.
         string other = Directory.CreateTempSubdirectory("tidebreak-other-").FullName;
         File.Copy(PathOf(file), Path.Combine(other, file));
-        Assert.Contains("another computer or by another player", new SaveShelf(other, "1.0", "A").Open(file).Wrong);
+        Assert.Contains("another computer", new SaveShelf(other, "1.0", "A").Open(file).Wrong);
         Directory.Delete(other, true);
         Assert.Null(_shelf.Open(file).Wrong);
     }
