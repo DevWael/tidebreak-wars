@@ -134,6 +134,8 @@ public partial class Battle
     {
         bool Inside(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
         bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && Inside(i));
-        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && Inside(i), add);
+        // Trucks go on with their work when soldiers are in the box too.
+        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && Inside(i));
+        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && Inside(i), add);
     }
 }

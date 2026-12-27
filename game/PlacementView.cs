@@ -92,20 +92,20 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         if (line.Count > 2) DrawPolyline([.. line], colour, 2, true);
     }
 
-    /// <summary>The circle around each base building in which this building may have its middle, drawn as one line around all of them.</summary>
+    /// <summary>The circle around each base building in which this building may have its middle, drawn as one line around all of them. That of an ally has his colour and his name.</summary>
     private void PaintReach(Snapshot now, UnitType type)
     {
         bool anew = Battle.Base is { LacksCommand: true } own && own.Command == type.Index; // then every building will do
-        var homes = new List<(Vector2 At, float Round)>();
+        var homes = new List<(Vector2 At, float Round, int Player)>();
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Player[i] != Battle.Player || now.Kind[i] != Mover.Fixed || now.Unfolded[i] < 1) continue;
+            if (!now.Alive[i] || now.Team[i] != Sides.Own || now.Kind[i] != Mover.Fixed || now.Unfolded[i] < 1) continue;
             UnitType from = Battle.Match.World.Types[now.Type[i]];
-            float range = anew && !from.IsOfPlace ? Match.RebuildReach : from.BuildRange;
-            if (range > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), range / 1000f));
+            float range = anew && !from.IsOfPlace && now.Player[i] == Battle.Player ? Match.RebuildReach : from.BuildRange;
+            if (range > 0) homes.Add((new Vector2(now.Place[i].X, now.Place[i].Z), range / 1000f, now.Player[i]));
         }
-        Vector2? top = null;
-        foreach ((Vector2 middle, float round) in homes)
+        var tops = new Dictionary<int, Vector2>(); // where the name of each player goes
+        foreach ((Vector2 middle, float round, int player) in homes)
         {
             var line = new List<Vector2>();
             const int parts = 160;
@@ -115,30 +115,40 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
                 Vector2 place = middle + round * new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
                 // What lies within the reach of another building is no edge.
                 bool inside = homes.Any(h => h.At != middle && place.DistanceTo(h.At) < h.Round - 0.2f);
-                if (!inside && OnScreen(place.X, place.Y, calm: true) is { } at) { line.Add(at); if (new Rect2(500, 150, Size.X - 1000, Size.Y - 300).HasPoint(at) && (top == null || at.Y < top.Value.Y)) top = at; }
-                else Finish(line);
+                if (!inside && OnScreen(place.X, place.Y, calm: true) is { } at) { line.Add(at); if (new Rect2(500, 150, Size.X - 1000, Size.Y - 300).HasPoint(at) && (!tops.TryGetValue(player, out Vector2 top) || at.Y < top.Y)) tops[player] = at; }
+                else Finish(line, player);
             }
-            Finish(line);
+            Finish(line, player);
         }
-        if (top is { } label) Plate(this, label - new Vector2(Wide("BUILD RANGE", 15, Strong) / 2, -5), "BUILD RANGE", 15, Sea);
-
-        void Finish(List<Vector2> line)
+        foreach ((int player, Vector2 at) in tops.OrderBy(t => t.Key))
         {
-            if (line.Count > 1) { DrawPolyline([.. line], new Color(0, 0.05f, 0.08f, 0.45f), 6, true); DrawPolyline([.. line], new Color(Sea, 0.95f), 2.5f, true); }
+            string text = player == Battle.Player ? "BUILD RANGE" : $"WITH {Sides.NationOf(player)?.Name ?? "YOUR ALLY"}".ToUpper();
+            Plate(this, at - new Vector2(Wide(text, 15, Strong) / 2, -5), text, 15, Light(player));
+        }
+
+        static Color Light(int player) => player == Battle.Player ? Sea : Sides.ColourOf(player).Lightened(0.25f);
+
+        void Finish(List<Vector2> line, int player)
+        {
+            if (line.Count > 1) { DrawPolyline([.. line], new Color(0, 0.05f, 0.08f, 0.45f), 6, true); DrawPolyline([.. line], new Color(Light(player), player == Battle.Player ? 0.95f : 0.7f), 2.5f, true); }
             line.Clear();
         }
     }
+
+    /// <summary>Whether an ally is still in the match: one may build around his bases too.</summary>
+    private bool HasAlly => Enumerable.Range(0, Battle.Match.Players.Length).Any(p => p != Battle.Player && Battle.Match.World.SideOf(p) == Sides.Own && !Battle.Match.Players[p].Out);
 
     private void PaintAdvice(UnitType type)
     {
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
         string no = Battle.PlaceState switch
         {
-            Site.Fine => "", Site.Unseen => "Not explored", Site.TooFar => "Too far from your base", Site.Uneven => "Ground is not flat", Site.Taken => "Something is in the way",
-            Site.OnRamp => "Blocks the road", Site.NearVent => "Too near to the vent", Site.NearPlace => "Too near to a place to capture", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => "Needs deep water",
-            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => "Not on ice", Site.UnderWater => "Under water. Use sea legs, or wait", Site.NoWay => "The vehicle cannot get there", Site.NeedsLand => "No way out for tanks", Site.ShutsIn => "Blocks a unit", Site.NoMoney => "Not enough money for sea legs", _ => "Not here",
+            Site.Fine => "", Site.Unseen => "Not explored", Site.TooFar => HasAlly ? "Too far from your base and allies" : "Too far from your base", Site.Uneven => "Ground is not flat", Site.Taken => "Something is in the way",
+            Site.OnRamp => "Blocks the road", Site.NearVent => "Too near to the vent", Site.OnGold => "Gold lies here", Site.NearPlace => "Too near to a place to capture", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => "Needs deep water",
+            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => "Not on ice", Site.UnderWater => type.Role == Role.GoldRefinery ? "Under water. Wait for low water" : "Under water. Use sea legs, or wait", Site.NoWay => "The vehicle cannot get there", Site.NeedsLand => "No way out for tanks", Site.ShutsIn => "Blocks a unit", Site.NoMoney => "Not enough money for sea legs", _ => "Not here",
         };
         if (no != "") Say(no, Bad);
+        else if (type.Role == Role.OilRefinery && Battle.Match.NextOilShare(Battle.Player, Battle.PlaceCell) is < 100 and var share) Say($"Earns only {share}% here", Gold);
         // What the ground is only matters when legs or the tide could still make it a good place.
         if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;
         int cost = Battle.Match.LegsCost(Battle.Player, type.Index);

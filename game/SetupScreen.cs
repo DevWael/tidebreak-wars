@@ -242,7 +242,7 @@ public sealed partial class SetupScreen : Control
         Rule(body, "Speed of the sea", "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         Rule(body, "Money", bases ? "" : "Not in this match",
-            [("Earned", "From vents and wrecks", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
+            [("Earned", MatchChoice.Plan.Starts.Length > 2 ? "From vents, gold, oil and wrecks" : "From vents and wrecks", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              ("Unlimited money", "For everybody", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
         HBoxContainer both = Menu.Row(body, 28);
         Rule(Half(both), "Map", "",
@@ -409,7 +409,7 @@ public sealed partial class SetupScreen : Control
         _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
         if (MatchChoice.Survival) _rules[0].Text = _tight ? "Survival" : "Survival, 20 waves";
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
-        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Money from vents";
+        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : MatchChoice.HasGold ? "Vents, gold and oil" : "Money from vents";
         _rules[3].Text = MatchChoice.MapKnown ? "Map open" : "Map hidden";
         _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No big weapons" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again

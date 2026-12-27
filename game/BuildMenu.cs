@@ -378,7 +378,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.IsBuilding && !type.OnVent) lines.Add(("Build it on", type.OnWater ? "Deep water" : "Land", Sea));
 
         string why = why0;
-        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Click to build it", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("You need a vent for money", Bad)
+        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Click to build it", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasGold ? "Not enough money" : "You need a vent for money", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
         return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel" : all ? $"Shift-click: order {WithShift}.  Right-click: cancel" : $"Shift-click: order {WithShift}.  {Keys.AltName}: more");
     }

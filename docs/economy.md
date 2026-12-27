@@ -31,7 +31,7 @@ The owner's wish of December 26, 2026, point 31 of [threads.md](threads.md): ven
 
 **Gold trucks.**
 - A gold refinery comes with one. More come from the factory. They work by themselves, take the nearest field that is safe, wait for the Ebb and leave before the Flood.
-- When shot at they drive home, and the narrator says so once, quietly. A wreck leaves some of its gold for whoever takes it.
+- When shot at they drive home. The small map shows where, the narrator says nothing. A wreck leaves some of its gold for whoever takes it.
 - NATO: fast and light. Soviet Union: slow, with armour and a small gun.
 
 **Computers** protect their trucks, hunt those of others by level (Easy hardly, Admiral with raids of fast units), and build new ones.
@@ -45,3 +45,12 @@ The owner's wish of December 26, 2026, point 31 of [threads.md](threads.md): ven
 - About as much money in a match as today, so that the prices of all units still fit. In matches with unlimited money gold and oil do nothing; the base vehicle does.
 - The race for vents stays as a kind of match of its own.
 - Eight players with trucks do not make a tick longer: a truck keeps its way.
+
+## What was built, and what we measured
+
+The rules are in [rules.md](rules.md) ("Where one builds, and the base vehicle", "Gold and oil"), the numbers in [the object reference](object-reference.md). What came out differently from the plan:
+
+- **Vents earn 75% where there is gold.** Otherwise everybody would have a third more money. Gold comes early and thins out, vents carry the late match, oil is steady.
+- **Large fields grow faster than planned** (250 and 450 a minute instead of a tenth of a truck), or a match on gold alone runs dry after ten minutes.
+- **One may build around the bases of allies too**, a later wish of the owner. The computers do not do so on purpose.
+- **The base vehicle folds up again with its button only.** A key for it can come later.

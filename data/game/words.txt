@@ -517,3 +517,24 @@ sea: Drowns on low ground when the sea comes
 job: A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
 weak: All enemies
 sea: Drowns on low ground when the sea comes
+[gold-refinery]
+job: Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+weak: Engineers, bombers, artillery
+[gold-smelter]
+job: Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+weak: Engineers, bombers, artillery
+[gold-runner]
+job: Truck that brings gold home by itself. Fast but weak. Drives home when enemies shoot at it. No weapon.
+weak: All enemies
+sea: Leaves low ground before the sea comes
+[gold-crawler]
+job: Truck that brings gold home by itself. Slow, but strong. Drives home when enemies shoot at it.
+strong: Soldiers
+weak: Tanks, missile soldiers, aircraft
+sea: Leaves low ground before the sea comes
+[oil-refinery]
+job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+weak: Engineers, bombers, artillery
+[oil-works]
+job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+weak: Engineers, bombers, artillery
