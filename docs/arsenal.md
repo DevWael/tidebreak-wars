@@ -195,6 +195,35 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | North Korea | **Night Crane** | An old biplane of wood and cloth: radar does not see it, cheap, flies between the hills | Eyes: rifles and turrets close by |
 | Iran | **Simurgh** | The great bird of the old stories: a mother drone that lets smaller ones out and calls them home | Jamming, fighters |
 
+### Where 29d stands
+
+**Done: all fifteen,** with models, portraits, shots, sounds, words and a crew that exists.
+
+- **Shared rules,** as traits and rows of tables: hiding behind a cliff, circling, gliding in, dodging, a photo of the way, small ones that fly out and come home, lifting a vehicle, landing anywhere to repair, a crate, a field of ice, one plane made of many. [rules.md](rules.md#aircraft-of-the-big-arsenal) says how they work.
+- **Useful by themselves.** A Hammerhead looks for its cliff. A Cloudbreaker and a Solar Ibis stay over the place where they are sent. The small ones attack what comes near their mother. A hurt Boar lands away from the fight, repairs itself and takes off again. A Stork lands beside the hurt.
+- **Fair to a person.** Whoever is about to lose a vehicle reads "Lammergeier: drive away" over it, two seconds before it happens, and then "Shoot down the Lammergeier". A friend who gets off the hook lands softly. The ice shows its edge and its seconds. What hides or glides in is found by radar, scouts and whoever is near. None of this is news in the list.
+- **The computer** (`Builder.Flyers.cs`) has no line for a type. It asks what an aircraft would hit, how much of it comes home from the anti-air that it has seen, and what a helper would bring. It sends bombers only at what they can reach, lifts vehicles, brings crates, and orders anti-air as soon as it has seen aircraft that bite.
+- **Survival:** aircraft of this chapter come with the waves by air from the eighth on, every time another kind.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| Flak Tower: 30 for each shell, before 21 | It did half the harm of a Skyguard to aircraft: a base of the Soviet Union was worse off than one of NATO |
+| Cloudbreaker 3,000, before 2,400 | The Soviet Union won only 37% against NATO |
+| Sky Carrier 3,000, before 3,800; its small jets 115 for each missile, before 85. Arrow 1,500, before 1,900 | The United States won 26% |
+| Arrow: 74 of 100 shots miss, before 85 | It costs less now, so it may be hit a little more |
+| Simurgh 3,100, before 2,500 | Iran won 72% |
+| Lammergeier 1,200, before 1,400, and the computer counts lifting for more | It was hardly ever built |
+| More fire for Swallow, Dragon Kite and Blizzard | They won too little for their price |
+| Hammerhead stays up for one second | With more it never hid |
+| Solar Ibis: enemies in its light take 12% more damage from everybody | So it helps the whole army, not only a Pharos |
+| Night Crane: two old biplanes for one price | The first hit does not end the attack |
+| Fledglings cannot be called | The Falconer called the young ones of the Simurgh |
+| The pointer knows that whatever flies goes straight there | It said "no way there" for every aircraft over land, the old ones too |
+
+@@MEASURED@@
+
 ## Order
 
 29a comes first, because it also lays the ground for the others: room in the build menu for more pictures, own types that come on top for each country, the shared effects (lightning that jumps, freezing, switching off, taking over, a shield with a store) and a computer that chooses by what a type is good for, without a line of code for each. Then 29b, then 29c, then 29d. Two may run at the same time when the first is in. Survival waits for the first parts, because waves are better with more kinds of enemies.

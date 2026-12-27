@@ -217,6 +217,19 @@ public class FlyerTests
     // ---- The others ----
 
     [Fact]
+    public void The_pointer_knows_that_whatever_flies_goes_straight_over_land_and_sea()
+    {
+        var world = new World(1, 2, WorldSettings.Match);
+        foreach (UnitType type in Types.All.Where(t => t.Mover == Mover.Air))
+            foreach (OrderKind kind in new[] { OrderKind.Move, OrderKind.AttackMove, OrderKind.Patrol })
+            {
+                RouteLeg leg = new RouteForecast(world).Plan(0, type, Home, 0, [(kind, Home + 60)])[^1];
+                Assert.True(leg.Found && leg.Risk == Risk.None && leg.Wait == 0, $"{type.Id} {kind}");
+                if (kind == OrderKind.Move) Assert.Equal((Home + 60, 60 * Map.CellSize / type.Speed), (leg.Points[^1].Cell, leg.Arrive));
+            }
+    }
+
+    [Fact]
     public void Few_missiles_hit_an_Arrow()
     {
         int Hurts(string id) => Enumerable.Range(1, 12).Sum(seed => Once(id, (uint)seed)); // whether one shot hits is luck

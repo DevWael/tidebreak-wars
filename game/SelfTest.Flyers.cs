@@ -99,13 +99,13 @@ public partial class SelfTest
         front = Field();
         int mule = await Put("mule", 0, front), vulture = await Put("lammergeier", 1, front + 16, Stance.Aggressive);
         Choose(mule);
-        Look(mule, 60);
+        Look(mule, 105);
         bool warned = await Goes(() => now().Load[vulture] == mule && now().Hook[vulture] is > 0.2f and < 1, 12);
         await Frames(6);
         Check("who is about to be carried off is told what to do", warned && bars.SaidOfLift.Contains("drive away"), bars.SaidOfLift);
         await Picture("hook");
         bool held = await Goes(() => now().CarriedBy[mule] == vulture && Over(mule) > 3, 5);
-        Look(mule, 60);
+        Look(mule, 105);
         await Frames(6);
         Check("a vehicle that hangs on a hook is in the air and says who has it", held && now().Alive[mule] && bars.SaidOfLift.Contains("Shoot down"), $"{Over(mule)} {bars.SaidOfLift}");
         await Picture("lifted");

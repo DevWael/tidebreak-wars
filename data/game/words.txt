@@ -444,11 +444,11 @@ weak: Fighters, anti-air
 sea: Good against ships too
 [boar]
 job: Flying tank with rockets and a lot of health. When it is hurt it lands and repairs itself. On the ground everybody can hit it.
-strong: Tanks, vehicles, buildings
+strong: Soldiers, vehicles, buildings
 weak: Fighters, anti-air
 [storm-glider]
 job: Flies low and throws lightning that jumps to 2 more enemies.
-strong: Soldiers, ships, groups of enemies
+strong: Tanks, ships, groups of enemies
 weak: Anti-air, fighters, long guns
 sea: Half again as strong over water
 [sky-carrier]
