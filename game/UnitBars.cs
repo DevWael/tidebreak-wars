@@ -93,6 +93,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
+        foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);
+        foreach (HoldView hold in now.Holds) PaintHold(now, hold);
         // The number of the group of each selected unit. The smallest one counts.
         Array.Fill(_group, -1);
         for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;

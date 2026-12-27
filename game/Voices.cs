@@ -73,6 +73,7 @@ public partial class Voices : Node
     /// <summary>Whose voice a type of unit has.</summary>
     public static string CrewOf(UnitType type) => type.Army == "soviet" && !type.IsDrone
         ? type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "redfoot", Mover.Ship => "redboat", Mover.Air => "redpilot", _ => "redtank" }
+        : type.Role == Role.Vehicle ? type.Mover == Mover.Foot ? "drone" : "tank" // all of them drive on the ground; nobody sits in a guard of clay, so who leads it speaks
         : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => type.Dives > 0 ? "sub" : "ship", Mover.Air => type.Jet ? "pilot" : "drone", _ => "tank" };
 
     /// <summary>The name of the lines that a type of unit speaks for an action.</summary>
