@@ -4,7 +4,7 @@ Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/
 Changed for the game: volume, tone of the battle tracks, trimmed ends, some tracks shortened or rearranged.
 
 Made for this game with OpenAI sound generation.
-Gulls, radio and room: Sonniss GDC Game Audio Bundles (sonniss.com).
+Gulls and the launch of great weapons: Sonniss GDC Game Audio Bundles (sonniss.com).
 
-Unit voices, and the announcer of a match without countries, are computer-made with Kokoro-82M by hexgrad (Apache License 2.0).
-Announcers and enemy commanders: computer-made voices, made for this game with OpenAI sound generation.
+All voices are computer-made, for this game: with OpenAI sound generation in English, Arabic, Spanish, Portuguese and Turkish,
+and with Kokoro-82M-v1.1-zh by hexgrad (Apache License 2.0) in Chinese.

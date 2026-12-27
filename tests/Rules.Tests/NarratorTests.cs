@@ -35,23 +35,25 @@ public class NarratorTests
         public string Heard => string.Join(' ', Said.Select(s => s.Name));
     }
 
-    [Fact]
-    public void Every_file_is_used_or_listed_as_unused_and_every_line_has_a_file()
+    /// <summary>In every language each voice has a name that the game knows, and what is not there is in the list of what is still to be recorded.</summary>
+    [Theory, InlineData("en"), InlineData("ar"), InlineData("es"), InlineData("pt"), InlineData("tr"), InlineData("zh")]
+    public void Every_voice_is_there_or_in_the_list_of_what_is_missing(string language)
     {
-        string[] there = [.. Directory.GetFiles(Path.Combine(Root, "game/sounds"), "a_*.ogg").Select(f => Path.GetFileNameWithoutExtension(f)[2..])];
+        string folder = Path.Combine(Root, "game/sounds", language == "en" ? "" : language), gaps = Path.Combine(Root, "tools/sounds/voices/results", language, "missing.csv");
+        string[] there = [.. Directory.GetFiles(folder, "*.ogg").Select(f => Path.GetFileNameWithoutExtension(f)).Where(f => Regex.IsMatch(f, "^[ave]_"))];
+        string[] missing = File.Exists(gaps) ? [.. File.ReadAllLines(gaps).Skip(1).Select(l => l.Split(".ogg")[0])] : [];
+        using var words = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, $"game/languages/voices/{language}.json")));
+        string[] written = [.. words.RootElement.EnumerateObject().Select(w => w.Name)];
+        Assert.Equal(written.Order(StringComparer.Ordinal), there.Concat(missing).Order(StringComparer.Ordinal));
+        // Those of the announcers are the lines of the narrator, for every country.
+        Assert.Equal(Country.All.SelectMany(c => Narrator.All.SelectMany(a => a.Files).Select(f => $"a_{c.Id}_{f}")).Order(StringComparer.Ordinal), written.Where(w => w.StartsWith("a_")).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Every_line_has_a_name_of_its_own_and_what_is_said_instead_exists()
+    {
         string[] named = [.. Narrator.All.SelectMany(a => a.Files)];
         Assert.Equal(named.Length, named.Distinct().Count());
-        foreach (Country country in Country.All)
-        {
-            string[] own = [.. there.Where(f => f.StartsWith(country.Id + "_")).Select(f => f[(country.Id.Length + 1)..])];
-            Assert.Equal([], own.Except(named).Except(Narrator.Unused.Keys));
-            Assert.Equal([], named.Except(own));
-            Assert.Equal([], Narrator.Unused.Keys.Except(own));
-        }
-        // The old ones, for a match without countries. Those with one way to say it have no number.
-        string[] old = [.. there.Where(f => !Country.All.Any(c => f.StartsWith(c.Id + "_")))];
-        Assert.Equal(35, old.Length);
-        Assert.All(old, f => Assert.True(named.Contains(f) || Narrator.Unused.ContainsKey(f) || Narrator.Unused.ContainsKey(f + "0") || Narrator.All.Any(a => a.Name == f && a.Count == 1), f));
         Assert.Equal([], Narrator.Unused.Keys.Intersect(named));
         Assert.All(Narrator.All.Where(a => a.Else != ""), a => Narrator.Of(a.Else));
     }
@@ -83,16 +85,6 @@ public class NarratorTests
         foreach (System.Text.RegularExpressions.Match call in both)
             foreach (System.Text.RegularExpressions.Match word in Regex.Matches(call.Groups[1].Value, "\"([a-z_]+)\""))
                 Assert.Contains(Narrator.All, a => a.Name == word.Groups[1].Value);
-    }
-
-    /// <summary>The words of the short recordings are in tools/sounds/short-voices.csv: every line that is used, for every country, and the commander of Egypt.</summary>
-    [Fact]
-    public void The_short_recordings_have_their_words_in_a_list()
-    {
-        string[] rows = [.. File.ReadAllLines(Path.Combine(Root, "tools/sounds/short-voices.csv")).Skip(1).Select(l => l.Split(',')[0])];
-        string[] wanted = [.. Country.All.SelectMany(c => Narrator.All.SelectMany(a => a.Files).Select(f => $"a_{c.Id}_{f}.ogg")), "e_egypt_greeting0.ogg", "e_egypt_defeat0.ogg", "e_egypt_victory0.ogg"];
-        Assert.Equal(wanted.Order(), rows.Order());
-        Assert.All(rows, file => Assert.True(File.Exists(Path.Combine(Root, "game/sounds", file)), file));
     }
 
     [Fact]
