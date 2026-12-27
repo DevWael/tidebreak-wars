@@ -12,7 +12,7 @@ public partial class Terrain
     private HourLight? _hour;
     private HourLight Hour => _hour ?? new HourLight(Land.Air.SunEnergy, new Color(Land.Air.SunColour), 1, 1, true);
 
-    private static readonly Color Evening = new(1f, 0.64f, 0.38f), Moon = new(0.62f, 0.74f, 1f), EveningSky = new(0.50f, 0.49f, 0.72f), NightSky = new(0.27f, 0.36f, 0.58f);
+    private static readonly Color Evening = new(1f, 0.71f, 0.50f), Moon = new(0.62f, 0.74f, 1f), EveningSky = new(0.50f, 0.49f, 0.72f), NightSky = new(0.27f, 0.36f, 0.58f);
 
     /// <summary>
     /// Turns the light to an hour. The sun goes down and becomes red. When it has nearly no strength left the same lamp goes to
@@ -27,9 +27,9 @@ public partial class Terrain
         bool moon = dark > swap;
         float pitch = look.Sun?[0] ?? -44, yaw = look.Sun?[1] ?? -92;
         _sun.RotationDegrees = moon ? new Vector3(-52, yaw + 128, 0) : new Vector3(Mathf.Lerp(pitch, -19, set), yaw + 14 * set, 0);
-        float strength = look.SunEnergy * (moon ? Mathf.Lerp(0.05f, 0.44f, risen) : Mathf.Lerp(Mathf.Lerp(1, 0.80f, set), 0.05f, gone));
+        float strength = look.SunEnergy * (moon ? Mathf.Lerp(0.05f, 0.40f, risen) : Mathf.Lerp(Mathf.Lerp(1, 0.80f, set), 0.05f, gone));
         Color colour = moon ? Moon : new Color(look.SunColour).Lerp(Evening, set);
-        _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(1, 0.80f, set), 0.47f, night), Mathf.Lerp(1, 0.92f, night), dark <= 0);
+        _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(1, 0.80f, set), 0.58f, night), Mathf.Lerp(1, 0.92f, night), dark <= 0);
         _air.AmbientLightSkyContribution = Mathf.Lerp(Mathf.Lerp(1, 0.45f, set), 0.10f, night);
         _air.AmbientLightColor = EveningSky.Lerp(NightSky, night);
         _air.BackgroundEnergyMultiplier = Mathf.Lerp(Mathf.Lerp(1, 0.75f, set), 0.30f, night);

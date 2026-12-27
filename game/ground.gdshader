@@ -198,7 +198,7 @@ void fragment() {
 	colour = remembered(colour, fog.y) * (1.0 - mist);
 
 	ALBEDO = colour * (1.0 - covered);
-	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
 	if (night.x > 0.0) {
 		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
 		vec3 lit = lamps(place.xz);

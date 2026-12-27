@@ -53,8 +53,8 @@ void fragment() {
 		EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight);
 		EMISSION += colour.rgb * colour.a * glow * night.x;
 		if (windows > 0.0) {
-			// Glass is what is dark and a little blue on a wall.
-			float side = 1.0 - smoothstep(0.25, 0.5, abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)), glass = smoothstep(0.004, 0.016, colour.b - 0.92 * colour.r) * smoothstep(0.16, 0.07, dot(colour.rgb, vec3(0.3, 0.6, 0.1)));
+			// Glass is what is grey and not warm like plaster, brick and wood on a wall.
+			float side = 1.0 - smoothstep(0.25, 0.5, abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)), bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1)), glass = smoothstep(0.78, 0.88, colour.b / max(colour.r, 0.004)) * smoothstep(0.26, 0.17, bright) * smoothstep(0.012, 0.022, bright);
 			EMISSION += vec3(1.0, 0.50, 0.16) * 1.5 * glass * side * night.x * step(0.38, night_luck(floor(at.xz / 2.6) + floor(at.y / 2.8))) * mix(0.45, 1.0, sight);
 		}
 	}

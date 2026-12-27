@@ -113,6 +113,7 @@ public partial class Terrain : Node3D
     public void Darken(float share, Color sun, float colour, float flash)
     {
         bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
+        if (!Hour.IsDay) share *= 0.6f; // it is dark enough
         _sun.LightEnergy = (simple ? 1.6f / Land.Air.SunEnergy : 1) * Hour.Sun * (1 - share) + (simple ? 1.6f : Land.Air.SunEnergy) * 1.3f * flash;
         _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
         _sun.ShadowOpacity = 1 - 0.75f * share;
