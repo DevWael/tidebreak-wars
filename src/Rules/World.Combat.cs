@@ -210,6 +210,7 @@ public sealed partial class World
     private void Destroy(int i, EventKind how, int other = -1)
     {
         if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
+        else if (how == EventKind.Destroyed && Kind[i] == Mover.Air && IsAirship(i)) Crash(i);
         Vanish(i, how, other);
         Note(how, i, other);
     }

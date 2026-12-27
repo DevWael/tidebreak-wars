@@ -58,3 +58,5 @@ riding-charge,Thrown charge,he,100,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,
 cold-gun,Gun of cold,energy,19,1,0,500,32,0,100,0,flame,0,3500,0,120,130,140,90,0,0,cold,
 mole-charge,Digging charge,he,100,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,120,90,50,0,0,,
 falcon-strike,Robot falcon,he,150,1,0,5000,74,0,94,0,drone,30000,0,0,120,130,110,50,80,15,,returns
+airship-wreck,Falling airship,he,900,1,0,1000,1,0,100,0,instant,0,16000,0,100,100,100,100,0,0,,
+wreck-fire,Burning wreck,fire,20,1,0,1000,1,0,100,0,instant,0,12000,0,100,100,100,100,0,0,,

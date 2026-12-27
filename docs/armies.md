@@ -274,7 +274,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Jink: Takes half the damage and flies faster for 5 seconds.
   - Beware: Riflemen, lasers and jammers. They do not come back.
   - Ebb: Finds tanks on the flats, where nothing hides them. Flood: Reaches ships and islands.
-- **Iron Zeppelin.** Armoured airship. Slow, and it drops three heavy bombs on whatever is below it. No tank can touch it.
+- **Iron Zeppelin.** Armoured airship. Slow, and it bombs everything near it by itself. Shot down, it crushes and burns what is below.
   - Bomb bay: 320 x 3 he every 6 s, 14 m, 12 m blast. Damage a second: 160 to infantry, 120 to light vehicles, 80 to tanks, 120 to ships.
   - F, Full Steam: Twice as fast for 6 seconds.
   - Beware: Fighters, Skyguards and frigates. It cannot run.

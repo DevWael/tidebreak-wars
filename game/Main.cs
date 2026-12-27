@@ -130,7 +130,8 @@ public partial class Main : Node
         CountToSave(delta);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
-        if (_battle != null && _battle.Now.Winner < 0) _music.FollowBattle(_battle.Heat);
+        _music.Rests = !_loading && _battle is { } match && (match.Paused || match.Frozen) && match.Now.Winner < 0;
+        if (_battle != null && _battle.Now.Winner < 0 && !_music.Rests) _music.FollowBattle(_battle.Heat);
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -430,9 +431,10 @@ public partial class Main : Node
         Show(settings, back);
     }
 
-    // Lets the player hear what a slider does. Music is always playing, so it needs no sample.
+    // Lets the player hear what a slider does. Music needs no sample of its own: it plays, or goes on for a moment.
     private void Sample(string bus)
     {
+        if (bus is "Music" or "Master") _music.Sample();
         string? name = bus switch { "Effects" => "lance0", "Voices" => "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null };
         if (name == null || _sample.Playing && _sample.Bus == bus) return;
         _sample.Stream = Sounds.Load(name);

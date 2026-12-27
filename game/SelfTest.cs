@@ -382,9 +382,19 @@ public partial class SelfTest(Main main) : Node
         Check("sound settings open during a match", Find<HSlider>(main).Count() == Settings.Volumes.Length && battle.Paused);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("Esc pauses", battle.Paused && main.HasScreen && battle.Now.Tick - tick <= 1);
+        AudioStreamPlayer surf = battle.Sounds.GetChildren().OfType<AudioStreamPlayer>().First(p => p.Stream is AudioStreamOggVorbis { Loop: true });
+        await Until(() => main.Music.Silent && surf.VolumeDb < -50, 600);
+        Check("the music and the sea are silent while the match is paused", main.Music.Silent && surf.VolumeDb < -50, $"{surf.VolumeDb:F0} dB");
         await Tap(Key.Escape);
         await Frames(20);
         Check("Esc resumes", !battle.Paused && !main.HasScreen && battle.Now.Tick > tick + 1);
+        await Until(() => main.Music.Playing, 60);
+        Check("then the music goes on", !main.Music.Silent && main.Music.Playing);
+        await Tap(Key.P);
+        await Until(() => main.Music.Silent, 600);
+        Check("it also rests while the player gives orders in a pause", battle.Frozen && main.Music.Silent);
+        await Tap(Key.P);
+        await Until(() => main.Music.Playing, 60);
 
         Sounds sounds = battle.Sounds;
         AudioStreamPlayer[] loops = [.. sounds.GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamOggVorbis { Loop: true })];

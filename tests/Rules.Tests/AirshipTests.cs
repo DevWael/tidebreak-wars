@@ -75,6 +75,29 @@ public class AirshipTests
         Assert.True(Math.Abs(_world.Y[one] - _world.Y[two]) > 40_000, $"{_world.Y[one]} {_world.Y[two]}");
     }
 
+    [Theory]
+    [InlineData((byte)0)]
+    [InlineData((byte)1)]
+    public void It_falls_on_what_is_below_and_burns_it_whoever_it_belongs_to(byte whose)
+    {
+        int airship = Airship(0, 0), below = Put("barracks", whose, 4, 0), beside = Put("barracks", whose, 70, 0), men = Put("riflemen", whose, -8, 4);
+        foreach (int i in new[] { airship, men }) _world.Stances[i] = Stance.HoldFire;
+        (_world.X[airship], _world.Y[airship]) = (_world.X[below], _world.Y[below]);
+        _world.OpenEyes(mapKnown: true, light: false);
+        int full = _world.Health[below];
+        _world.Remove(airship, EventKind.Destroyed);
+        Run(World.FallsFor(_world.TypeOf(airship)) - 5);
+        Assert.Equal(full, _world.Health[below]); // it is still in the air
+        Run(10);
+        int hit = _world.Health[below];
+        Assert.True(hit < full * 3 / 4, $"{hit} of {full}");
+        Run(10 * Tide.TicksPerSecond);
+        Assert.True(_world.Health[below] < hit, "nothing burns");
+        Assert.False(_world.Alive[men]);
+        Assert.Equal(_world.TypeOf(beside).Health * 100, _world.Health[beside]);
+        Assert.Empty(_world.Shots);
+    }
+
     [Fact]
     public void An_order_of_the_player_comes_first()
     {
