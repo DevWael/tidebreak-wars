@@ -272,7 +272,7 @@ public sealed class PowerMind
             {
                 if (!_world.Alive[i] || _world.Player[i] != _player || _world.Kind[i] == Mover.Fixed || Match.FromDanger(strike, _world.X[i], _world.Y[i]) >= Margin) continue;
                 if (_world.Order[i] == OrderKind.Move && _world.GoalOf(i) is >= 0 and var goal && Match.FromDanger(strike, Map.CentreX(goal), Map.CentreY(goal)) >= Margin - 2000) continue; // on its way
-                int way = WayOut(i, strike);
+                int way = _match.WayOut(i, strike, Margin);
                 if (way >= 0) _match.Give(new Command(_player, OrderKind.Move, way, -1, [_world.IdOf(i)]));
             }
         }
@@ -280,23 +280,4 @@ public sealed class PowerMind
 
     // The sixteen directions, 1000 long.
     private static readonly (int X, int Y)[] _ways = [(1000, 0), (924, 383), (707, 707), (383, 924), (0, 1000), (-383, 924), (-707, 707), (-924, 383), (-1000, 0), (-924, -383), (-707, -707), (-383, -924), (0, -1000), (383, -924), (707, -707), (924, -383)];
-
-    private int WayOut(int unit, Strike strike)
-    {
-        Mover mover = _world.Kind[unit];
-        int here = _world.CellOf(unit);
-        for (int far = 12_000; far <= 160_000; far += 12_000)
-        {
-            int best = -1, most = Margin;
-            for (int way = 0; way < 16; way++)
-            {
-                int cell = Shift(here, way, far);
-                if (cell < 0 || Match.FromDanger(strike, Map.CentreX(cell), Map.CentreY(cell)) is var safe && safe <= most) continue;
-                if (_world.Map.IsClosed(mover, cell, _world.Tick) || _world.Map.Region(mover, cell) != _world.Map.Region(mover, here) || !_world.Map.CanPark(mover, cell)) continue;
-                (most, best) = (safe, cell);
-            }
-            if (best >= 0) return best;
-        }
-        return -1;
-    }
 }

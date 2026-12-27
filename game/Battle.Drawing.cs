@@ -58,10 +58,11 @@ public partial class Battle
     {
         bool jet = Match.World.Types[Now.Type[i]].Jet;
         float turned = i < _before.Count && _before.Alive[i] ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0;
-        float wanted = Now.Landed[i] ? 0 : jet ? Mathf.Clamp(turned * 9, -0.95f, 0.95f) : Mathf.Clamp(turned * 2, -0.3f, 0.3f);
+        bool rests = Now.Landed[i] || Now.Sits[i] > 0.6f;
+        float wanted = rests ? 0 : jet ? Mathf.Clamp(turned * 9, -0.95f, 0.95f) : Mathf.Clamp(turned * 2, -0.3f, 0.3f);
         _roll[i] = Mathf.Lerp(_roll[i], wanted, 1 - Mathf.Exp(-5 * delta));
         _up[i] = Vector3.Up;
-        float sway = Now.Landed[i] ? 0 : Now.Jammed[i] ? 0.35f * Mathf.Sin((float)_clock * 9 + i) : 0.03f * Mathf.Sin((float)_clock * 1.3f + i * 2.1f);
+        float sway = rests ? 0 : Now.Jammed[i] ? 0.35f * Mathf.Sin((float)_clock * 9 + i) : 0.03f * Mathf.Sin((float)_clock * 1.3f + i * 2.1f);
         return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, jet ? sway * 0.5f : Now.Moving[i] ? 0.22f + sway : sway) * new Basis(Vector3.Back, -_roll[i] + sway);
     }
 
@@ -113,17 +114,17 @@ public partial class Battle
     private void DrawFalling(int unit, UnitType type, int team, int player, Vector3 place, float heading, float age, float level, float delta)
     {
         float ground = Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level), fall = 9 * age * age;
-        var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * (type.Jet ? 26 : 5) * age;
+        var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * (type.Jet && !World.FallsHard(type) ? 26 : 5) * age;
         Vector3 here = place + way + Vector3.Down * fall;
         ground = Math.Max(_terrain.Land.HeightAt(here.X, here.Z), level);
         if (here.Y <= ground)
         {
             if (!_crashed.Add((unit, place))) return;
-            _effects.Explode(new Vector3(here.X, ground, here.Z), type.Jet ? 1.3f : 0.5f);
+            _effects.Explode(new Vector3(here.X, ground, here.Z), World.FallsHard(type) ? 2 : type.Jet || type.Role == Role.Flyer ? 1.3f : 0.5f);
             if (ground <= level) _effects.Splash(new Vector3(here.X, level, here.Z), 2); else _terrain.Trails.Stain(here, type.Jet ? 6 : 2.5f, false, 255);
             return;
         }
-        _units.Draw(unit, type, team, player, here, new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Min(0.9f, age * 0.6f)) * new Basis(Vector3.Back, age * 2.2f), heading, null, 0, 0.6f);
+        _units.Draw(unit, type, team, player, here, Tumble(type, heading, age), heading, null, 0, 0.6f);
         _effects.Burn(here, 0.9f, delta * 2.5f);
     }
     private readonly HashSet<(int, Vector3)> _crashed = [];
@@ -309,6 +310,7 @@ public partial class Battle
             else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
             if (kind == Mover.Air && !Now.Landed[i])
                 foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
+            if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
@@ -351,6 +353,7 @@ public partial class Battle
         DrawVehicleViews(level, delta);
         _vehicles.End();
         DrawFlares(level, delta);
+        DrawFields(level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
         if (_rings == 0) _ringDraw.Multimesh.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings);

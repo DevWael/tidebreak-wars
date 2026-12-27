@@ -111,7 +111,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private static readonly string[] RankNames = ["New", "Seasoned", "Veteran", "Elite"];
 
-    private string Doing(Snapshot now, int i) => DoingOfWarrior(now, i) ?? DoingOfAll(now, i);
+    private string Doing(Snapshot now, int i) => DoingOfWarrior(now, i) ?? DoingOfFlyer(now, i) ?? DoingOfAll(now, i);
 
     private string DoingOfAll(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? "Hacking. Do not move" : "Breaking in" : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? "Keeps away from the enemy" : "Waiting" : now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Exposed[i] ? "Found by the enemy" : now.Silent[i] ? "Silent, hides" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : Standing(now, i) ?? Hauling(now, i) ?? now.Order[i] switch
     {
@@ -233,7 +233,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Weak != "") lines.Add(("Weak against", type.Weak, Bad));
         if (type.CannotAttack is { Length: > 0 } never) lines.Add(("Cannot attack", char.ToUpper(never[0]) + never[1..], Quiet));
         lines.Add(type.Damage > 0 ? ("Range", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", Quiet) : ("Sight", $"{Battle.Match.World.SightOf(Battle.Player, type.Index) / 1000} m", Quiet));
-        lines.AddRange(TalentsOf(type).Select(t => (t.Name, t.Value, Good)));
+        lines.AddRange(TalentsOf(type).Concat(TalentsOfFlyer(type)).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add(("Sea", sea, Sea));
         if (type.Dives > 0) lines.Add(("Under water", $"found within {type.Dives / 1000} m", Good));
         if (type.Loud < 100) lines.Add(("Quiet", $"sonar hears it from {100 - type.Loud}% less far", Good));
@@ -250,8 +250,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     {
         const float high = 62;
         bool mines = Battle.CanLayMines;
-        int count = mines ? 13 : 12;
-        float side = Math.Min(62, (box.Size.X - 12 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
+        int count = mines ? 14 : 13;
+        float side = Math.Min(62, (box.Size.X - 24 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
         int letters = 17;
         while (letters > Least && Orders.Select(o => o.Name).Concat(Stances.Select(s => s.Name)).Max(n => Wide(n, letters, Title)) > side - 5) letters--;
@@ -261,6 +261,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         // The four stances are one switch: exactly one of them is on.
         Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
         foreach ((Act act, string name, string icon, Stance which) in Stances) Key(act, name, icon, which == stance);
+        // A switch of its own: any stance goes with it.
+        x += 12;
+        Key(Act.GoHome, "Repair", "repair", same.All(Battle.CaresOf));
 
         // The sign, what it does in a word, and the key for it.
         void Key(Act act, string name, string icon, bool lit)
@@ -290,7 +293,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool calm = by && can && !on;
         if (calm) DrawRect(head, hot ? new Color("3a5666") : new Color("24404f"));
         Color ink = on || !can || calm ? Ink : new Color("1a1200");
-        string name = on ? "LET GO" : type.Ability.Name.ToUpper(), key = Keys.Short(Act.Ability);
+        string end = type.Ability.Effect == Effect.SetDown ? "Take off" : "Let go", name = on ? end.ToUpper() : type.Ability.Name.ToUpper(), key = Keys.Short(Act.Ability);
         Icon(this, "ability", head.Position + new Vector2(19, 16), 21, ink);
         // The name of the ability goes first, and the key takes what is left.
         float cap = CapWide(key, most: Math.Max(46, head.Size.X - 52 - Wide(name, 18, Title)));
@@ -307,7 +310,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         string state = on ? $"Press {key} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : "Ready";
         (state, size) = Fit(box.Size.X - 22, 16, state, state.Replace($"Press {key}", "Click").Replace($"{key} again", "A click"));
         Plain(this, box.Position + new Vector2(12, 93), state, size, ready == 0 ? Soft : Good, font: Strong);
-        Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, type.Ability.Text + ".", Act.Ability));
+        Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? end : type.Ability.Name, type.Ability.Text + ".", Act.Ability));
         _shown[Act.Ability] = box;
         // Whether the units decide themselves.
         var self = new Rect2(box.Position.X + 6, box.End.Y - 32, box.Size.X - 12, 28);

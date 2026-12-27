@@ -168,7 +168,7 @@ public sealed class TeamView
     {
         int x = _world.X[unit], y = _world.Y[unit];
         if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
-        if (_world.Kind[unit] == Mover.Air) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
+        if (_world.Kind[unit] == Mover.Air && !_world.HugsGround(unit)) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
@@ -191,6 +191,7 @@ public sealed class TeamView
         // Of all that hides it, the best counts.
         int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
         if (world.Kind[unit] == Mover.Fixed) return near;
+        if (type.Glides > 0 && world.IsGliding(unit)) near = Math.Min(near, type.Glides);
         if (type.Still > 0 && world.IsLying(unit)) near = Math.Min(near, type.Still);
         if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
         if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;

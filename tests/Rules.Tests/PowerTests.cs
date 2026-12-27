@@ -120,7 +120,7 @@ public class PowerTests
     public void A_healthy_command_building_outlives_a_direct_hit_and_the_rest_does_not()
     {
         int plant = -1, tank = -1;
-        Match match = Struck(Theirs, m => { plant = m.World.Add(Plant, 1, Theirs + 20); tank = m.World.Add(Tank, 1, Theirs + 9 * Grid.Width + 15); });
+        Match match = Struck(Theirs, m => { plant = m.World.Add(Plant, 1, Theirs + 20); tank = m.World.Add(Tank, 1, Theirs + 9 * Grid.Width + 15); m.World.Stances[tank] = Stance.HoldGround; }); // everybody else drives out
         int command = CommandOf(match, 1);
         Assert.True(match.World.Alive[command]);
         Assert.InRange(match.World.Health[command], 1, Types[Command].Health * 25);

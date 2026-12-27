@@ -52,7 +52,7 @@ public sealed class OrderBook(Map map)
     /// <summary>The player gave an order.</summary>
     public Step? Note(Command order)
     {
-        if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto) return null;
+        if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetCare) return null;
         // A field is many steps at once, and rings on the ground show them: see Battle.Mines.cs.
         if (order.Kind == OrderKind.LayMines) { if (!order.Queue) foreach (int unit in order.Units) _steps[unit].Clear(); return null; }
         var step = new Step(order, order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd));

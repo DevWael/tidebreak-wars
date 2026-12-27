@@ -92,7 +92,7 @@ public sealed partial class World
     /// <summary>Asked every tick while somebody has the order. On the way nothing happens; there it takes a second.</summary>
     private void LayMine(int i)
     {
-        if (IsMoving(i) || _queued[i] || _goal[i] >= 0 || _later[i] >= 0) return;
+        if (IsMoving(i) || _landsAt[i] != 0 || _queued[i] || _goal[i] >= 0 || _later[i] >= 0) return;
         int cell = _fireAt[i];
         bool sea = LaysAtSea(TypeOf(i));
         if (cell < 0 || !CanLieAt(sea, cell) || HasOwnMine(Team[i], sea, cell) || !Near(i, cell, NearEnough + TypeOf(i).Reach)) { LeaveMine(i); return; }
