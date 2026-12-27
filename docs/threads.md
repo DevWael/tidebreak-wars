@@ -85,12 +85,14 @@ Threads that change the same files do not run at the same time.
   - State: done. How it works: "Walls and gates" in [rules.md](rules.md).
 
 **14. Upgrades.** Three for each union and one for each country, bought once in the technology building, seen on the units, each a choice and not a must. The computer buys them.
+  - State: done, 16 upgrades in `data/game/upgrades.csv`. How it works and what was measured: "Upgrades" in [rules.md](rules.md#upgrades).
 
 **23. Night.** A match by day, at dusk, at night, or with the time going on. At night sight is shorter, and searchlights, flares, windows and shots light the battle. It stays easy to read. Submarines, stealth and spies gain, air raids need light.
 
 **9. King of the harbour.** Hold the harbour in the middle for ten minutes in all. The clock stops when somebody contests it. It moves to another harbour once in a match, announced early. For 2 to 8 teams.
+  - State: done. How it works: [harbour.md](harbour.md).
 
-**15. Commander powers.** Smoke, repair drop, air photo, and "hold the tide": the sea stops for 30 seconds for everybody, and all clocks show it. They cost points that you earn in battle, not money. Two choices in a match, so no two matches are alike.
+**15. Commander powers.** Smoke, repair drop, air photo, and "hold the tide": the sea stops for 30 seconds for everybody, and all clocks show it. They cost points that you earn in battle, not money. Two choices in a match, so no two matches are alike. **Built:** seven powers in two choices, for players and computers, with a switch in the set-up. Numbers, decisions and what is not even: [powers.md](powers.md).
 
 **17. Mines.** Sea mines laid by ships that wait for keels, and land mines that the Flood washes away. Engineers and drones find and clear them. Own units go around their own. The computer lays them where enemies pass.
 
@@ -101,6 +103,7 @@ Threads that change the same files do not run at the same time.
   - State: the owner wants big maps, so three maps for eight take their place. Coral Isles is done, see "Big maps with fortresses" in [maps.md](maps.md).
 
 **11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
+  - State: done. How it works: [daily.md](daily.md).
 
 **7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions.
 
@@ -122,7 +125,7 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 
 **31. Gold, oil and base vehicles.** The owner's wish of December 26: build only around bases, a vehicle from the factory that becomes a base anywhere, gold fields with trucks that grow again slowly, and oil refineries. The plan is in [economy.md](economy.md).
 
-**32. Your place and your colour.** Before the match everybody chooses a start place on a picture of the map, for each computer too, or leaves it to chance. Places near each other are marked. Everybody has a colour of his own that nobody else can take, on units, buildings, lists and the small map. The signs stay, and a switch in the settings shows "me blue, allies green, enemies red". A later part: Storm Coast grows and gets eight start places, so that every map in the choice is for two to eight.
+**32. Your place and your colour.** Before the match everybody chooses a start place on a picture of the map, for each computer too, or leaves it to chance. Places near each other are marked. Everybody has a colour of his own that nobody else can take, on units, buildings, lists and the small map. The signs stay, and a switch in the settings shows "me blue, allies green, enemies red". Storm Coast has grown and has eight start places too, so every map in the choice is for two to eight: [maps.md](maps.md).
 
 **33. Allies who help each other.** The owner's wishes of December 27: "allies can ask each other's help, so that I can ask my allies to attack on something and they can ask me as well. But not making so much noise", and then: "no need to say something, maybe they act. Make it like RA3." So nobody talks: a mark on the map is the whole language, as with the partner of Red Alert 3.
 - **You ask:** a key or a small button, and a click. On an enemy: *attack this*. On ground: *go there and hold it*. The same again takes it back. All computer allies are asked, or the one whose picture you click first.

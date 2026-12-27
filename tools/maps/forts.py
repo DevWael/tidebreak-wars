@@ -315,7 +315,8 @@ def raise_fort(w, height, fort):
     pad = skirt * 1.2 + 170
     x0, z0 = (2 * math.floor((min(c[n] for c in corners) - pad) / 2) for n in (0, 1))
     x1, z1 = (2 * math.ceil((max(c[n] for c in corners) + pad) / 2) for n in (0, 1))
-    at = np.s_[max(0, (z0 + BEYOND) // grid):max(0, (z1 + BEYOND) // grid), max(0, (x0 + BEYOND) // grid):max(0, (x1 + BEYOND) // grid)]
+    west, north = BEYOND - land.WEST, BEYOND - land.NORTH
+    at = np.s_[max(0, (z0 + north) // grid):max(0, (z1 + north) // grid), max(0, (x0 + west) // grid):max(0, (x1 + west) // grid)]
     x, z = w.x[at] + grid / 2, w.z[at] + grid / 2
     old = height[at].astype(np.float32)
     line = np.array([*corners, corners[0]], float)

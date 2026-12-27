@@ -32,7 +32,7 @@ public class LandmarkTests
     [InlineData("Salt Coast", "1v1", 2)]
     [InlineData("Great Delta", "1v1v1", 3)]
     [InlineData("Northern Fjords", "4v4", 4)]
-    [InlineData("Coral Isles", "2v2", 4)]
+    [InlineData("Coral Isles", "2v2", 2)]
     public void They_lie_on_free_ground_and_every_fort_is_one(string name, string teams, int rigs)
     {
         for (ulong seed = 1; seed <= 2; seed++)

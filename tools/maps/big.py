@@ -10,6 +10,7 @@ Each big map is a module with NAME, SEED, LOOK and these steps, like the small o
     plan(w, r, h, kind) start places, vents, salvage, fortresses and texts, in metres
     stuff(w, r, more)   how much of each material lies where
     things(w, r)        plants, stones and houses
+    CORNER              the north-west corner of the map in the numbers of the module, (0, 0) without it. plan() always gives metres from that corner
     ice(w, r)           only where the sea freezes: 1 on ice, 0 on water that stays open
 
     python3 tools/maps/NAME.py FOLDER                a sketch with a point for each 2 m: pictures, rules and plan in FOLDER
@@ -48,8 +49,8 @@ class Coarse:
         self.wide, self.high = w.wide, w.high
         self.shape = ((w.high + 2 * BEYOND) // COARSE, (w.wide + 2 * BEYOND) // COARSE)
         z, x = np.mgrid[0:self.shape[0], 0:self.shape[1]].astype(np.float32) * COARSE
-        self.x, self.z = x - BEYOND, z - BEYOND
-        self.outside = np.maximum(np.maximum(-self.x, self.x - w.wide), np.maximum(-self.z, self.z - w.high))
+        self.x, self.z = x - BEYOND + land.WEST, z - BEYOND + land.NORTH
+        self.outside = np.maximum(np.maximum(land.WEST - self.x, self.x - land.WEST - w.wide), np.maximum(land.NORTH - self.z, self.z - land.NORTH - w.high))
 
 
 def finer(w, field, soft=2.5):
@@ -204,7 +205,7 @@ def near_streams(w, lines, columns=(2, 3)):
         far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))])
         at = np.arange(0, far[-1], land.GRID * 0.7)
         q = [np.interp(at, far, p[:, k]) for k in range(p.shape[1])]
-        row, column = np.rint((q[1] + BEYOND) / land.GRID).astype(int), np.rint((q[0] + BEYOND) / land.GRID).astype(int)
+        row, column = np.rint((q[1] - land.NORTH + BEYOND) / land.GRID).astype(int), np.rint((q[0] - land.WEST + BEYOND) / land.GRID).astype(int)
         ok = (row >= 0) & (column >= 0) & (row < w.shape[0]) & (column < w.shape[1])
         mask[row[ok], column[ok]] = False
         for f, k in zip(fields, columns):
@@ -254,11 +255,11 @@ def homes(w, height, starts, seed):
     x, z = w.x, w.z
     out = {"base": np.full(w.shape, -999, np.float32), "top": np.zeros(w.shape, np.float32), "ramp": np.zeros(w.shape, np.float32), "fall": np.zeros(w.shape, np.float32), "basin": np.zeros(w.shape, np.float32)}
     height = np.array(height, np.float32)
-    grid = lambda v: int((v + BEYOND) / land.GRID)
+    column, row = (lambda v: int((v - land.WEST + BEYOND) / land.GRID)), lambda v: int((v - land.NORTH + BEYOND) / land.GRID)
     for n, s in enumerate(starts):
-        lines = [s["land"], s["harbour"], *s.get("channel", []), *s.get("shape", []), *s.get("water", []), *[p for line in s["ramps"] for p in line]]
+        lines = [s["land"], s.get("harbour", s["land"]), *s.get("channel", []), *s.get("shape", []), *s.get("water", []), *[p for line in s["ramps"] for p in line]]
         xs, zs = [p[0] for p in lines], [p[1] for p in lines]
-        part = (slice(max(0, grid(min(zs) - 150)), grid(max(zs) + 150)), slice(max(0, grid(min(xs) - 150)), grid(max(xs) + 150)))
+        part = (slice(max(0, row(min(zs) - 150)), row(max(zs) + 150)), slice(max(0, column(min(xs) - 150)), column(max(xs) + 150)))
         px, pz, h = x[part], z[part], height[part]
         k = seed + 131 * n
         wx = px + 9 * noise(px, pz, 80, k) + 4 * noise(px, pz, 28, k + 1) + 1.6 * noise(px, pz, 10, k + 2)
@@ -273,8 +274,10 @@ def homes(w, height, starts, seed):
         edge, high = s.get("edge", 5), s.get("high", 7.0) + 0.30 * noise(px, pz, 130, k + 7)
         top = step(-edge, min(2.0, edge * 0.4), p + 1.5 * noise(px, pz, 9, k + 8, 3) * step(14, 2, np.abs(p)))
         h = mix(h, high, top)
-        basin = np.hypot(px - s["harbour"][0], pz - s["harbour"][1]) + 9 * noise(px, pz, 36, k + 9, 3)
-        water = step(43, 31, basin)
+        water = np.zeros(h.shape, np.float32)                       # an old site of a base may lie inland
+        if "harbour" in s:
+            basin = np.hypot(px - s["harbour"][0], pz - s["harbour"][1]) + 9 * noise(px, pz, 36, k + 9, 3)
+            water = step(43, 31, basin)
         if "water" in s:
             water = step(-7, 5, area(px + 5 * noise(px, pz, 40, k + 13, 3), pz + 5 * noise(px, pz, 40, k + 14, 3), s["water"]))
         if "channel" in s and any(len(q) > 2 for q in s["channel"]):
@@ -349,6 +352,7 @@ def _stamp(pic, tall, things):
         else:
             wide, deep, high, tone = 4 * size, 4 * size, 3, "8a8078"
         reach = int((math.hypot(wide, deep) / 2 if name not in CROWNS else wide / 2) / g) + 1
+        x, z = x - land.WEST, z - land.NORTH
         row, column = int((z + BEYOND) / g), int((x + BEYOND) / g)
         if row < reach or column < reach or row >= pic.shape[0] - reach or column >= pic.shape[1] - reach:
             continue
@@ -426,7 +430,7 @@ def mark(picture, plan, corner=(-BEYOND, -BEYOND), scale=1.0):
 
 # ---- The plan as the game reads it ----
 
-def guard_fronts(plan, height, kind, least=46):
+def guard_fronts(plan, height, kind, least=46, enough=58):
     """
     Moves the front of each start to where a turret sees every way of tanks into the base as well as it can: see GUARD in check_big.py.
     Call it at the end of plan(), when vents and salvage have their places. least: metres from the command. A start that is guarded well enough keeps its front.
@@ -434,24 +438,21 @@ def guard_fronts(plan, height, kind, least=46):
     from check_big import GUARD, TANK, TURRET, Land
     land_, starts = Land(height, kind, plan), plan["starts"]
     vents = [p for v in plan["vents"] for p in v["places"]]
-    homes_ = [land_.cell(s["land"]) for s in starts]
-    for phase in range(4):
-        land_.cost(TANK, phase)
-    jobs = [(n, phase, other) for n in range(len(starts)) for phase in range(4) if not land_.closed(TANK, phase).flat[homes_[n]] for other in range(len(starts)) if other != n]
-    with ThreadPoolExecutor(4) as pool:                                 # the searches do not hold Python up, so they run side by side
-        trails = list(pool.map(lambda j: land_.trail(TANK, j[1], starts[j[2]]["land"], homes_[j[0]]), jobs))
     for n, s in enumerate(starts):
-        ways = []
-        for job, way in zip(jobs, trails):
-            if job[0] == n and len(way) > 1:
-                way = np.array(way)
-                x, z = way % land_.wide * 2 + 1.0, way // land_.wide * 2 + 1.0
-                out = np.hypot(x - s["land"][0], z - s["land"][1]) > 45
-                ways.append((x[out], z[out]))
+        ways, home = [], land_.cell(s["land"])
+        jobs = [(phase, t["land"]) for phase in range(4) if not land_.closed(TANK, phase).flat[home] for other, t in enumerate(starts) if other != n]
+        for phase in range(4):
+            land_.cost(TANK, phase)
+        with ThreadPoolExecutor(4) as pool:                     # the loops do not hold Python up
+            for way in pool.map(lambda j: np.array(land_.trail(TANK, j[0], j[1], home)), jobs):
+                if len(way) > 1:
+                    x, z = way % land_.wide * 2 + 1.0, way // land_.wide * 2 + 1.0
+                    out = np.hypot(x - s["land"][0], z - s["land"][1]) > 45
+                    ways.append((x[out], z[out]))
         def misses(px, pz):
             return max((float(np.hypot(x - px, z - pz).min()) for x, z in ways if len(x)), default=0)
-        now, wanted = misses(*s["front"][:2]), []
-        if now <= GUARD - 12:
+        now, best = misses(*s["front"][:2]), None
+        if now <= enough:
             continue
         for dx in range(-92, 93, 3):
             for dz in range(-92, 93, 3):
@@ -460,9 +461,9 @@ def guard_fronts(plan, height, kind, least=46):
                     continue
                 if min(math.dist((x, z), p[:2]) for p in vents) < 34 or math.dist((x, z), s["harbour"][:2]) < 40:
                     continue
-                wanted.append((misses(x, z) - 0.3 * min(far, 64), (float(x), float(z))))       # further out is better: the troops wait there
-        # Whether a turret can stand there takes longest to find out, so the best places are asked first.
-        best = next((q for q in sorted(wanted, key=lambda q: q[0]) if land_.site(TURRET, land_.cell(q[1])) == "Fine"), None)
+                cost = misses(x, z) - 0.3 * min(far, 64)                 # further out is better: the troops wait there
+                if (best is None or cost < best[0]) and land_.site(TURRET, land_.cell((x, z))) == "Fine":
+                    best = cost, (float(x), float(z))
         if best and misses(*best[1]) < now:
             s["front"] = best[1]
         print(f"front {n + 1}: the ways into the base passed it at {now:.0f} m, now at {misses(*s['front'][:2]):.0f} m")
@@ -583,6 +584,7 @@ def main(m):
     full, install = "full" in sys.argv, "install" in sys.argv
     folder.mkdir(parents=True, exist_ok=True)
     land.GRID = g = 1 if full else 2
+    land.WEST, land.NORTH = getattr(m, "CORNER", (0, 0))
     store = folder / f"{m.NAME}-{g}.pickle"
     say = lambda what: print(f"{time.time() - start:5.0f} s  {what}", flush=True)
     w, r = pickle.loads(store.read_bytes()) if "again" in sys.argv else m.build()
@@ -611,7 +613,7 @@ def main(m):
             chart = small.crop((BEYOND // 2, BEYOND // 2, small.width - BEYOND // 2, small.height - BEYOND // 2))
             chart.resize((256, 256 * chart.height // chart.width), Image.LANCZOS).save(folder / f"{m.NAME}-minimap.png")
         for x, z, reach in views if level != 1.5 else []:
-            a, b, k = int((x + BEYOND) / g), int((z + BEYOND) / g), int(reach / g)
+            a, b, k = int((x - land.WEST + BEYOND) / g), int((z - land.NORTH + BEYOND) / g), int(reach / g)
             Image.fromarray(picture[max(0, b - k):b + k, max(0, a - k):a + k]).resize((1400, 1400), Image.LANCZOS).save(folder / f"{m.NAME}-{x:.0f}-{z:.0f}-{level}.png")
     say("pictures")
     if full:
@@ -624,4 +626,4 @@ def main(m):
         pack.write_land(m.NAME, rules, kind)
         lit = colour * (light(h, strong=1.3) * 1.25)[..., None]
         pack.write_card(m.NAME, rules, np.stack([cells(lit[..., c], w) for c in range(3)], -1), None if ice is None else cells(ice, w))
-        say(pack.write_view(m.NAME, h, colour, m.stuff(w, r, more), things, getattr(m, "LOOK", {}), ice)[1])
+        say(pack.write_view(m.NAME, h, colour, m.stuff(w, r, more), [(name, x - land.WEST, z - land.NORTH, *more_) for name, x, z, *more_ in things], getattr(m, "LOOK", {}), ice)[1])

@@ -23,6 +23,10 @@ public sealed record PlayedMatch
     public const string Win = "won", Loss = "lost";
     /// <summary>The kind of a match against waves.</summary>
     public const string Survival = "Survival";
+    /// <summary>The kind of a match about the harbour.</summary>
+    public const string Harbour = "Harbour";
+    /// <summary>The kind of a match, as the record, saves and replays name it.</summary>
+    public static string KindOf(MatchSetup setup) => setup.Survival ? Survival : setup.Harbour ? Harbour : setup.Mode.ToString();
 
     /// <summary>In universal time.</summary>
     public DateTime Ended { get; init; }
@@ -51,11 +55,15 @@ public sealed record PlayedMatch
     public bool MapKnown { get; init; }
     /// <summary>How fast the sea came and went, or that it stood still: the name of a <see cref="SeaSpeed"/>. Matches from before the choice had the normal tide.</summary>
     public string Sea { get; init; } = "Normal";
+    /// <summary>Ticks for which somebody held the sea with a power.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int SeaHeld { get; init; }
     public int PointsToWin { get; init; }
     public int LeadChanges { get; init; }
     public int Orders { get; init; }
     /// <summary>In a match of survival: how many waves the player survived. Null in every other match.</summary>
     public int? Waves { get; init; }
+    /// <summary>The day whose challenge this was, as 20261227. Null in every other match.</summary>
+    public int? Day { get; init; }
     /// <summary>The goal of survival is reached, and the player goes on. A later line with the same number takes the place of this one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool GoesOn { get; init; }
     /// <summary>What a <see cref="Witness"/> saw. Null when none was there: then nobody knows.</summary>
@@ -74,9 +82,9 @@ public sealed record PlayedMatch
     [JsonIgnore] public SeaClock? Clock => Enum.TryParse(Sea, out SeaSpeed speed) && speed.ToString() == Sea && new SeaClock(speed) is { Still: false } clock ? clock : null;
     private int Ticks => (int)Math.Round(Seconds * Tide.TicksPerSecond);
     /// <summary>What the sea did when the match ended, or null when it stood still.</summary>
-    [JsonIgnore] public TidePhase? LastPhase => Clock?.Phase(Ticks);
+    [JsonIgnore] public TidePhase? LastPhase => Clock?.Phase(Ticks - SeaHeld);
     /// <summary>How many Floods the match has seen from their first to their last moment.</summary>
-    [JsonIgnore] public int Floods => Clock is { } clock ? (Ticks / clock.Slower + Tide.Cycle - Tide.FallingAt) / Tide.Cycle : 0;
+    [JsonIgnore] public int Floods => Clock is { } clock ? ((Ticks - SeaHeld) / clock.Slower + Tide.Cycle - Tide.FallingAt) / Tide.Cycle : 0;
 
     /// <summary>The level of the best computer among the enemies, or nothing.</summary>
     [JsonIgnore] public string Level => Enemies.Select(e => e.Computer).OfType<string>().MaxBy(Rank) ?? "";
@@ -90,7 +98,7 @@ public sealed record PlayedMatch
     private string Levels => string.Join("v", Players.GroupBy(p => p.Team).Select(g => (Own: g.Key == Own.Team, Names: string.Join("+", g.Select(p => p.Computer ?? "").Order(StringComparer.Ordinal)))).OrderBy(t => !t.Own).ThenBy(t => t.Names, StringComparer.Ordinal).Select(t => t.Names));
 
     /// <summary>Two wins can be compared by their time only when all of this was the same.</summary>
-    [JsonIgnore] public (string, string, string, string, bool, string) Course => (Kind, Map, Levels, Sides, UnlimitedMoney, Sea);
+    [JsonIgnore] public (string, string, string, string, bool, string) Course => (Kind, Map, Levels, Sides, UnlimitedMoney, Day is { } day ? $"{Sea} {day}" : Sea); // the special rules of a day make it another match
 
     /// <summary>Reads the facts from a match that is over, or from one that goes on without the player: his team is out, so he has lost.</summary>
     /// <param name="deeds">What a witness of the whole match has seen, or null.</param>
@@ -101,13 +109,13 @@ public sealed record PlayedMatch
         MatchSetup setup = match.Setup;
         return new PlayedMatch
         {
-            Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = match.Survival != null ? Survival : setup.Mode.ToString(), Map = setup.Map,
+            Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = KindOf(setup), Map = setup.Map,
             Result = match.Winner == setup.Players[me].Side || match.Survival is { Won: true } ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
             Players = [.. setup.Players.Select((p, n) => new PlayedPlace(p.Side, p.Country, p.Computer?.ToString(), match.HasBases ? match.Players[n].Earned : 0))],
             Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],
-            Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
+            Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), SeaHeld = match.World.Map.Clock.HeldUntil(match.World.Tick), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders, Deeds = deeds, Id = id, WentBack = wentBack,
-            Waves = match.Survival?.Survived, GoesOn = match.Survival != null && match.Winner < 0,
+            Day = setup.Day == 0 ? null : setup.Day, Waves = match.Survival?.Survived, GoesOn = match.Survival != null && match.Winner < 0,
         };
     }
 
@@ -129,6 +137,6 @@ public sealed record PlayedMatch
     internal bool MakesSense =>
         // Null can stand in a file even where the type does not allow it.
         (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null && Id is null or { Length: <= 64 } && WentBack >= 0 && Waves is null or >= 0
-        && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && Orders >= 0 && Deeds?.MakesSense != false
+        && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && SeaHeld >= 0 && Orders >= 0 && Deeds?.MakesSense != false
         && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents is null or >= 0 && t.Points >= 0);
 }
