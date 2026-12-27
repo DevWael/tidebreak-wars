@@ -6,5 +6,5 @@ Changed for the game: volume, tone of the battle tracks, trimmed ends, some trac
 Made for this game with OpenAI sound generation.
 Gulls and the launch of great weapons: Sonniss GDC Game Audio Bundles (sonniss.com).
 
-All voices are computer-made, for this game: with OpenAI sound generation in English, Arabic, Spanish, Portuguese and Turkish,
-and with Kokoro-82M-v1.1-zh by hexgrad (Apache License 2.0) in Chinese.
+English, Arabic, Spanish, Portuguese and Turkish: computer-made with OpenAI sound generation.
+Chinese: computer-made with Kokoro-82M-v1.1-zh by hexgrad (Apache License 2.0).
