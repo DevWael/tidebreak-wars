@@ -8,7 +8,7 @@ internal static class Allies
     {
         public int Won, Lost, Open, Defends, Attacks, AskedDefence, AskedAttack, SavedInTime, Late, Turned, Reached, Rings;
         public long Way, Ticks;
-        public double With;
+        public double With, Slowest; // ms of all ticks, and of the slowest in a hundred
         public void Add(Counts c)
         {
             (Won, Lost, Open, Defends, Attacks) = (Won + c.Won, Lost + c.Lost, Open + c.Open, Defends + c.Defends, Attacks + c.Attacks);
@@ -34,7 +34,7 @@ internal static class Allies
             lock (all)
             {
                 all.Add(c);
-                Console.WriteLine($"seed {setup.Seed} side {helps} helps: {(c.Won > 0 ? "won" : c.Lost > 0 ? "LOST" : "open")} after {c.Ticks / 1200.0:F0} min, {c.With / c.Ticks:F2} ms a tick; asked for defence {c.AskedDefence}, helped {c.Defends}, in time {c.SavedInTime}; asked to attack {c.AskedAttack}, went {c.Attacks}, got there {c.Reached}");
+                Console.WriteLine($"seed {setup.Seed} side {helps} helps: {(c.Won > 0 ? "won" : c.Lost > 0 ? "LOST" : "open")} after {c.Ticks / 1200.0:F0} min, {c.With / c.Ticks:F2} ms a tick, 99% {c.Slowest:F1}; asked for defence {c.AskedDefence}, helped {c.Defends}, in time {c.SavedInTime}; asked to attack {c.AskedAttack}, went {c.Attacks}, got there {c.Reached}");
             }
         });
         Console.WriteLine($"{map} {teams} {level}: with help {all.Won}, without {all.Lost}, open {all.Open}");
@@ -100,13 +100,14 @@ internal static class Allies
     {
         var match = new Match(setup);
         var c = new Counts();
+        var times = new List<double>();
         int players = match.Players.Length, last = 0, rest = 0;
         var busy = new (CallKind Kind, byte From, int Began, int Arrived, int Target)?[players];
         while (match.Winner < 0 && match.World.Tick < minutes * 1200)
         {
             long start = Stopwatch.GetTimestamp();
             match.Step();
-            c.With += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
             foreach (Call call in match.Calls)
             {
                 if (call.Number <= last || setup.Players[call.From].Side != side) continue;
@@ -139,6 +140,7 @@ internal static class Allies
             }
         }
         c.Ticks = match.World.Tick;
+        (c.With, c.Slowest) = (times.Sum(), times.Order().ElementAt(times.Count * 99 / 100));
         if (match.Winner < 0) c.Open = 1; else if (match.Winner == side) c.Won = 1; else c.Lost = 1;
         return c;
     }
