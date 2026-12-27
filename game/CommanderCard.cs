@@ -36,7 +36,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     public static float HighOf(string text) => Math.Max(Least, 2 * Pad + 30 + Lines(text).Count * LineHigh);
 
     /// <summary>What a commander says, in the language of the texts.</summary>
-    public static string Words(Commanders.Line line) => Language.Said(line.File) ?? line.Text;
+    public static string Words(Commanders.Line line) => Language.Said(line.File) ?? T(line.Text);
 
     /// <summary>The words in lines that fit beside the picture.</summary>
     private static List<string> Lines(string text)

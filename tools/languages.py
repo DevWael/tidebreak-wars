@@ -157,6 +157,10 @@ def data_texts():
         for column in row:
             if column not in ("country", "id", "gender"):
                 yield "data/commanders/commanders.csv", row[column]
+    spoken = set(json.loads((TABLES / "voices/ar.json").read_text(encoding="utf8")))
+    for row in table("commanders/lines"):  # the lines with a voice stand in languages/voices
+        if f"e_{row['country']}_{row['event']}{row['number']}" not in spoken:
+            yield "data/commanders/lines.csv", row["line"]
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
     for file in (ROOT / "src/Record/Medal.cs", ROOT / "src/Record/RecordBook.cs", ROOT / "src/Saves/SaveShelf.cs"):  # what the libraries say to the player

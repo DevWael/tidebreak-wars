@@ -470,8 +470,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             }
             string word = won ? T("YOU ARE VICTORIOUS!") : T("YOU ARE DEFEATED");
             int tall = Math.Min(118, (int)(118 * Math.Min(Size.X, GetViewportRect().Size.X) * 0.9f / Look.Wide(word, 118, Look.Title)));
-            Look.Plain(this, new Vector2(middle, top + 219), word, tall, new Color(0, 0, 0, 0.8f), HorizontalAlignment.Center, Look.Title);
-            Look.Plain(this, new Vector2(middle, top + 215), word, tall, light, HorizontalAlignment.Center, Look.Title);
+            if (Language.Rtl) tall = Math.Min(tall, 88); // letters that go below the line need their place
+            int up = Language.Rtl ? 14 : 0;
+            Look.Plain(this, new Vector2(middle, top + 219 - up), word, tall, new Color(0, 0, 0, 0.8f), HorizontalAlignment.Center, Look.Title);
+            Look.Plain(this, new Vector2(middle, top + 215 - up), word, tall, light, HorizontalAlignment.Center, Look.Title);
             Look.Plain(this, new Vector2(middle, top + 252), reason, Menu.Letters(reason, 24, Size.X - 40, Look.Strong), Menu.Ink, HorizontalAlignment.Center, Look.Strong);
 
             // The tide runs in from both sides towards the flag.

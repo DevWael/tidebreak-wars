@@ -43,8 +43,8 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private static string FirstName(Battle battle)
     {
-        string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond), map = battle.Match.Setup.Map;
-        string name = battle.Nation is { } own ? $"{own.Name}, {map} {time}" : $"{map} {time}";
+        string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond), map = Shown(battle.Match.Setup.Map);
+        string name = battle.Nation is { } own ? T($"{own.Name}, {map} {time}") : $"{map} {time}";
         return SaveShelf.Clean(name) == name ? name : $"{map} {time}";
     }
 
