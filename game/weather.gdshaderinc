@@ -16,8 +16,8 @@ float weather_here(vec2 at, float bulge) {
 
 // How much of the mist lies over the ground: thick over the sea and low ground, thin on the hills. bank: how high its clouds stand here.
 float mist_over(vec2 at, float height, float bank) {
-	float body = mix(1.0, 0.38 + 0.80 * smoothstep(0.0, 0.95, bank), weather_falls.y);
-	return clamp(mist_colour.a * body * weather_here(at, bank - 0.4) * mix(1.0, 0.42, smoothstep(3.0, 16.0, height)), 0.0, 0.92);
+	float body = mix(1.0, 0.34 + 0.84 * smoothstep(0.0, 0.95, bank), weather_falls.y);
+	return clamp(mist_colour.a * body * weather_here(at, bank - 0.4) * mix(1.0, 0.62, smoothstep(3.0, 16.0, height)), 0.0, 0.92);
 }
 
 // Its colour, brighter where a bank stands high.
@@ -30,7 +30,7 @@ float mist_worn(vec3 root) { return mist_colour.a > 0.0 ? mist_colour.a * weathe
 vec3 powdered(vec3 skin, float up, float share) {
 	float lies = share * smoothstep(0.35, 0.85, up);
 	skin = mix(skin, SNOW, weather.y * lies);
-	return mix(skin, DUST, weather.z * lies * 0.7);
+	return mix(skin, DUST, weather.z * lies * 0.5);
 }
 
 // Rings where drops fall, on puddles and on the sea. Worked out and not looked up: each cell of 1.3 m has one drop at a time.

@@ -49,6 +49,11 @@ public partial class SelfTest
         Rect2 frame = main.Hud!.MapFrame;
         Check($"{name}: it stands between the clock and the map", !sign.Box.Intersects(main.Hud!.Part<TideClock>().Box) && !sign.Box.Intersects(frame) && sign.Box.End.X < GetViewport().GetVisibleRect().Size.X, $"{sign.Box} {frame}");
         if (shoots) Shoot($"weather-{name}-soon");
+        Video.Set(Setting.InterfaceSize, 4, save: false);
+        await Frames(3);
+        Check($"{name}: also with the largest text", !sign.Box.Intersects(main.Hud!.Part<TideClock>().Box) && !sign.Box.Intersects(main.Hud!.MapFrame), $"{sign.Box} {main.Hud!.MapFrame}");
+        Video.Set(Setting.InterfaceSize, 2, save: false);
+        await Frames(3);
         int unit = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Kind[i] == Mover.Land && world.Player[i] == Battle.Player || i == world.Count - 1);
         int speed = world.SpeedOf(unit);
         battle.SkipTo(spell.From + 40 * second);

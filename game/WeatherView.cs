@@ -24,7 +24,7 @@ public sealed partial class WeatherView : Node3D
         [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.66f, 1, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
         [WeatherKind.Rain] = new(new Color(0.20f, 0.25f, 0.29f), 0.20f, 0.8f, 0.55f, new Color("b9cbdc"), 0.55f, 13, 0.20f, 0.84f),
         [WeatherKind.Snow] = new(new Color(0.58f, 0.64f, 0.71f), 0.26f, 0.85f, 0.48f, new Color("d3e2f2"), 0.75f, 17, 0.20f, 0.80f),
-        [WeatherKind.Sand] = new(new Color(0.52f, 0.33f, 0.15f), 0.50f, 0.85f, 0.45f, new Color("ffbf78"), 1, 26, 0.26f, 0.92f),
+        [WeatherKind.Sand] = new(new Color(0.56f, 0.37f, 0.18f), 0.62f, 1, 0.45f, new Color("ffbf78"), 1, 26, 0.26f, 0.92f),
     };
 
     private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
@@ -91,14 +91,14 @@ public sealed partial class WeatherView : Node3D
         RenderingServer.GlobalShaderParameterSet("weather_drift", Vector2.Zero);
     }
 
-    /// <summary>The side of the map with the most sea: fog and rain come from there.</summary>
+    /// <summary>The side of the map with the most sea: fog and rain come from there. Always more from the left or the right than from above: rain and sand that fly towards the player look as if they only fell.</summary>
     private static Vector2 FromTheSea(Landscape land)
     {
         Vector2 best = Vector2.Right;
         int most = -1;
         for (int n = 0; n < 8; n++)
         {
-            Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 8 + 0.2f), size = new(land.MapWide, land.MapHigh);
+            Vector2 way = Vector2.FromAngle((n % 4 - 1.5f) * 0.42f + (n < 4 ? 0 : Mathf.Pi)), size = new(land.MapWide, land.MapHigh);
             int wet = 0;
             for (int row = 0; row < 24; row++)
                 for (int far = 0; far < 8; far++)
@@ -192,7 +192,7 @@ public sealed partial class WeatherView : Node3D
         (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
         {
             WeatherKind.Rain => (wind * 16 + Vector3.Down * 74, 0.05f, 4.2f, 0.85f, 0f, new Color(0.76f, 0.84f, 0.92f, 0.46f), 1f),
-            WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.30f, 0.30f, 3.0f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
+            WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.42f, 0.42f, 3.2f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
             _ => (wind * 46 + Vector3.Down * 1.5f, 0.08f, 9f, 0.9f, 0.8f, new Color(0.98f, 0.80f, 0.52f, 0.42f), 0.8f),
         };
         // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
