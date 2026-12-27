@@ -9,6 +9,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 uniform sampler2D shape_map : filter_linear, repeat_disable;
 uniform sampler2DArray waves : filter_linear_mipmap, repeat_enable;
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
+uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable; // white lace
 uniform vec4 world;
 uniform float level; // of the sea, in m
 uniform float flow;  // the time of the waves, as in water.gdshader
@@ -54,7 +55,7 @@ void fragment() {
 		vec2 bent = vec2(along / state.z, across * state.z) + lean * 5.0;
 		one = bent / 34.0 + mark.y * 7.0 + now * vec2(-0.0022, 0.0009);
 		two = bent / 13.0 + mark.y * 3.0 - now * vec2(0.0030, 0.0014);
-		three = bent / 71.0 + mark.y * 11.0 + now * 0.0015;
+		three = bent / 66.0 + mark.y * 11.0 + now * 0.0015;
 	} else if (mark.x < 1.5) {
 		// Water that wells up in the middle and runs outwards: two layers take turns.
 		float turn = fract(now * 0.55 + mark.y);
@@ -66,33 +67,33 @@ void fragment() {
 		two = place.xz / 15.0 - now * 0.02;
 		three = place.zx / 29.0;
 	}
-	vec2 a = lumps(one), b = lumps(two), c = lumps(three);
+	vec2 a = lumps(one), b = lumps(two), c = texture(paper_map, three).rg;
 	vec3 light = vec3(0.0);
 	float cover = 0.0;
 	if (mark.x < 0.5) {
-		float r = length(vec2(along / state.z, across * mix(1.0, state.z, 0.6))) / size;
+		float r = 0.80 * length(vec2(along / state.z, across * mix(1.0, state.z, 0.6))) / size;
 		// Ragged tongues: thick lakes in the middle, a thin film outside, and holes that grow while it burns.
-		float body = 1.0 - r + 0.95 * (a.r - 0.55) + 0.40 * (b.r - 0.55) + 0.9 * (c.r - 0.55) - 0.85 * state.y * state.y;
-		float film = smoothstep(0.0, 0.10, body), thick = smoothstep(0.10, 0.62, body);
-		// Thin film: the colours follow its thickness, the waves and the look.
-		float order = 1.1 + 4.2 * body + 1.3 * (b.r - 0.5) + 0.5 * b.g + 5.0 * (lean.x + lean.y) + 1.2 * look.y;
-		vec3 bow = 0.5 + 0.5 * cos(TAU * (order + vec3(0.0, 0.36, 0.67)));
-		bow = mix(vec3(dot(bow, vec3(0.33))), bow, 0.80);
+		float body = 1.0 - r + 1.9 * (c.r - 0.5) + 0.42 * (a.r - 0.55) + 0.16 * (b.r - 0.55) - 0.85 * state.y * state.y;
+		float film = smoothstep(0.0, 0.06, body), thick = smoothstep(0.14, 0.75, body);
+		// Thin film: the colours follow its thickness, the waves and the look, in broad bands. Thick oil is nearly black.
+		float order = 0.35 + 2.3 * body + 0.35 * a.r + 0.9 * (lean.x + lean.y) + 0.5 * look.y;
+		vec3 bow = 0.5 + 0.5 * cos(TAU * (order + vec3(0.0, 0.33, 0.62)));
+		bow = mix(vec3(0.30), bow * bow, 0.72) * vec3(1.05, 1.0, 0.72);
 		float band = film * (1.0 - thick);
 		vec3 mirror = normalize(vec3(lean.x * 0.9, 1.0, lean.y * 0.9));
-		float sheen = pow(max(0.0, dot(mirror, normalize(look + to_sun))), 22.0), back = pow(1.0 - max(0.0, dot(mirror, look)), 2.0);
-		light = bow * (0.030 + 0.155 * band) * (0.65 + 1.2 * back) + sky * (0.030 + 0.16 * back) * (0.6 + 6.0 * abs(lean.x)) + vec3(1.0, 0.93, 0.80) * sheen * 0.20 * (0.4 + 0.6 * band);
+		float sheen = pow(max(0.0, dot(mirror, normalize(look + to_sun))), 30.0), back = pow(1.0 - max(0.0, dot(mirror, look)), 2.0);
+		light = vec3(0.010, 0.009, 0.008) + bow * (0.012 + 0.20 * band) * (0.7 + back) + sky * (0.012 + 0.22 * back) * (0.5 + 5.0 * abs(lean.x)) + vec3(1.0, 0.93, 0.80) * sheen * 0.14;
 		light *= film * day;
 		light += lamp_light * (0.035 + 0.13 * bow * band + 0.05 * thick) * film;
-		cover = film * mix(0.50, 0.93, thick);
+		cover = film * mix(0.62, 0.95, thick);
 	} else if (mark.x < 1.5) {
-		float turn = fract(now * 0.55 + mark.y), mixed = mix(a.r, b.r, abs(turn * 2.0 - 1.0)), fine = mix(a.g, b.g, abs(turn * 2.0 - 1.0));
-		float body = 1.0 - far / size + 0.75 * (c.r - 0.55);
-		float churn = smoothstep(0.30, 0.78, mixed * 0.85 + 0.35 * fine + 0.55 * body - 0.55 * (1.0 - mark.w));
-		float white = churn * smoothstep(0.0, 0.30, body);
-		vec3 water = vec3(0.10, 0.36, 0.38) * 0.5; // full of air it is bright green
-		float under = smoothstep(0.0, 0.5, body) * 0.55;
-		vec3 colour = mix(water * under, vec3(0.74, 0.80, 0.80) * (0.72 + 0.42 * mixed), white);
+		float turn = fract(now * 0.55 + mark.y), other = abs(turn * 2.0 - 1.0), mixed = mix(a.r, b.r, other);
+		float web = mix(texture(foam_map, one * 0.95).r, texture(foam_map, two * 0.95).r, other);
+		// Heads of white water well up in the middle; outside only lace is left, with green water full of air under it.
+		float body = 1.0 - far / size + 0.85 * (c.r - 0.55) - 0.55 * (1.0 - mark.w);
+		float heads = smoothstep(0.42, 0.85, mixed * 0.9 + 0.62 * body - 0.12), lace = smoothstep(0.30, 0.75, web + 0.55 * body - 0.10) * smoothstep(-0.12, 0.22, body);
+		float white = max(heads * smoothstep(0.05, 0.35, body), lace * 0.85), under = smoothstep(-0.05, 0.55, body) * 0.62;
+		vec3 colour = mix(vec3(0.045, 0.20, 0.21) * under, vec3(0.74, 0.80, 0.80) * (0.55 + 0.62 * mixed), white);
 		light = colour * day + lamp_light * 0.55 * white;
 		cover = max(white * 0.94, under);
 	} else if (mark.x < 2.5) {
@@ -105,7 +106,7 @@ void fragment() {
 		float strength = train * share;
 		light = (vec3(0.42, 0.56, 0.58) * day + lamp_light * 0.5) * max(0.0, sunny) * strength * 0.62;
 		cover = strength * (0.34 * max(0.0, -sunny) + 0.10);
-		float crest = smoothstep(0.45, 1.0, swing) * exp(-max(behind, 0.0) * 1.3) * smoothstep(0.30, 0.75, 0.6 * a.r + 0.5 * b.r + 0.4 * (share - 0.5)) * smoothstep(0.25, 0.8, share) * train;
+		float crest = smoothstep(0.60, 1.0, swing) * exp(-max(behind, 0.0) * 1.6) * smoothstep(0.30, 0.75, texture(foam_map, place.xz / 9.0).r + 0.5 * (a.r - 0.5) + 0.9 * (share - 0.55)) * smoothstep(0.30, 0.9, share) * train;
 		light = mix(light, vec3(0.74, 0.80, 0.80) * day + lamp_light * 0.5, crest * 0.85);
 		cover = mix(cover, 0.92, crest * 0.85);
 		share = 1.0;
@@ -119,7 +120,7 @@ void fragment() {
 		float path = exp(-side * side / (size * size * 0.035)) * smoothstep(-0.2 * size, 0.15 * size, to_eye) * smoothstep(size, 0.1 * size, to_eye);
 		float broken = smoothstep(0.38, 0.62, 0.5 + 1.8 * (lean.x * eye.x + lean.y * eye.y) + 0.45 * (a.r - 0.5));
 		float beat = 0.88 + 0.12 * sin(now * 3.1 + mark.y * 40.0);
-		light = (vec3(1.0, 0.33, 0.06) * pool * (0.20 + 0.25 * broken) + vec3(1.5, 0.62, 0.16) * path * broken * 0.85) * beat * mix(0.55, 1.15, night.x);
+		light = (vec3(1.0, 0.27, 0.035) * pool * (0.10 + 0.32 * broken) + vec3(1.5, 0.55, 0.12) * path * broken * 0.75) * beat * mix(0.36, 1.0, night.x);
 		cover = 0.0;
 	}
 	ALBEDO = light * share * seen;

@@ -40,6 +40,7 @@ public sealed partial class WaterMarks : Node3D
         (_terrain, _effects) = (terrain, effects);
         terrain.Teach(_paint);
         _paint.SetShaderParameter("waves", terrain.SeaPaint.GetShaderParameter("waves"));
+        _paint.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_paint, _fire]) paint.SetShaderParameter("lumps_map", Effects.LumpsMap);
         _flat = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 5, SubdivideDepth = 5, Material = _paint }, InstanceCount = Flat, VisibleInstanceCount = 0 };
         _flames = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = _fire }, InstanceCount = Flames, VisibleInstanceCount = 0 };
@@ -85,12 +86,12 @@ public sealed partial class WaterMarks : Node3D
         // Two ships that sink beside each other feed one fire.
         if (_oils.Find(o => o.Age < o.Lasts * 0.4f && new Vector2(o.Place.X - place.X, o.Place.Z - place.Z).Length() < o.Size * 0.4f) is { } old) { old.Lasts += seconds * 0.3f; return; }
         Patch oil = Add(_oils, Oils, place, radius, Math.Max(8, seconds));
-        oil.Fires = new (Vector2, float, float, float, float)[Math.Clamp((int)(2 + radius * 0.5f), 3, Islands)];
+        oil.Fires = new (Vector2, float, float, float, float)[Math.Clamp((int)(2.5f + radius * 0.32f), 3, Islands)];
         for (int n = 0; n < oil.Fires.Length; n++)
         {
             // The first in the middle burns at once and longest; the fire runs outwards.
-            float far = Mathf.Sqrt((n + 0.15f) / oil.Fires.Length) * 0.72f, angle = n * 2.4f + oil.Seed * 6.3f;
-            oil.Fires[n] = (Vector2.FromAngle(angle) * far * radius, far * 2.6f, oil.Lasts * Mathf.Lerp(0.88f, 0.34f, far) * Any(0.85f, 1.1f), Math.Clamp(radius * 0.17f, 1.1f, 3.2f) * Any(0.7f, 1.25f), _random.NextSingle());
+            float far = Mathf.Sqrt((n + 0.15f) / oil.Fires.Length) * 0.74f, angle = n * 2.4f + oil.Seed * 6.3f;
+            oil.Fires[n] = (Vector2.FromAngle(angle) * far * radius, far * 2.6f, oil.Lasts * Mathf.Lerp(0.88f, 0.34f, far) * Any(0.85f, 1.1f), Math.Clamp(radius * 0.19f, 1.2f, 3.6f) * Any(0.55f, 1.3f), _random.NextSingle());
         }
     }
 
@@ -122,7 +123,7 @@ public sealed partial class WaterMarks : Node3D
             if (!Near(oil)) continue;
             // It spreads quickly at first and is drawn out along the wind.
             float spread = 1 - 0.70f * Mathf.Exp(-oil.Age / 3.2f), burnt = oil.Age / oil.Lasts, slim = 1 + 0.35f * Math.Min(1, oil.Age / 25);
-            Put(shown++, oil.Place, oil.Size * spread * 1.9f, new Color(0, oil.Seed, oil.Size * spread, Math.Min(1, oil.Age * 1.5f) * Mathf.SmoothStep(1, 0.88f, burnt)), new Color(oil.Age, burnt, slim, 0));
+            Put(shown++, oil.Place, oil.Size * spread * 2.2f, new Color(0, oil.Seed, oil.Size * spread, Math.Min(1, oil.Age * 1.5f) * Mathf.SmoothStep(1, 0.88f, burnt)), new Color(oil.Age, burnt, slim, 0));
             foreach ((Vector2 off, float from, float until, float size, float seed) in oil.Fires)
             {
                 float strength = Mathf.SmoothStep(from, from + 1.2f, oil.Age) * Mathf.SmoothStep(until, until - oil.Lasts * 0.16f, oil.Age);
@@ -135,7 +136,7 @@ public sealed partial class WaterMarks : Node3D
                 for (int n = 0; n < 1 + Step; n++)
                 {
                     float angle = seed * 40 + n * 2.1f;
-                    PutFlame(flames++, place + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * wide * (n == 0 ? 0 : 0.95f), wide * (n == 0 ? 1.15f : 0.75f), new Color(strength, Mathf.PosMod(seed + n * 0.37f, 1), 0.85f + 0.35f * Mathf.PosMod(seed * 7 + n * 0.41f, 1), 0));
+                    PutFlame(flames++, place + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * wide * (n == 0 ? 0 : 1.2f), wide * (n == 0 ? 1.75f : 0.95f), new Color(strength, Mathf.PosMod(seed + n * 0.37f, 1), 0.62f + 0.40f * Mathf.PosMod(seed * 7 + n * 0.41f, 1), 0));
                 }
                 if (_random.NextSingle() < delta * 1.7f * strength * Share[Step]) _effects.OilSmoke(place, wide * 0.8f);
             }
@@ -156,7 +157,7 @@ public sealed partial class WaterMarks : Node3D
         foreach ((Vector3 place, float wide, float strength) in _glows)
         {
             Put(shown++, place, wide * 1.25f, new Color(3, Mathf.PosMod(place.X * 0.137f, 1), wide, strength), default);
-            night?.Glow(place, wide * 3.2f, Fire * (0.42f * strength * (0.92f + 0.08f * Mathf.Sin(_now * 3 + place.X))));
+            night?.Glow(place, wide * 3.6f, Fire * (0.15f * strength * (0.92f + 0.08f * Mathf.Sin(_now * 3 + place.X))));
         }
         // Always one, or the first would hold up a frame. It is too small to see.
         if (shown == 0) Put(shown++, focus with { Y = -50 }, 0.0001f, new Color(2, 0, 1, 0), default, -50);

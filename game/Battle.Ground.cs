@@ -23,13 +23,18 @@ public partial class Battle
 
     private void LeaveMarks(float level)
     {
-        foreach (string[] mark in _marks.Where(m => m[5].ToFloat() <= _clock).ToArray())
+        // The oldest first: while it ages the others are not there yet.
+        string[][] due = [.. _marks.Where(m => m[5].ToFloat() <= _clock).OrderByDescending(Age)];
+        for (int n = 0; n < due.Length; n++)
         {
+            string[] mark = due[n];
             _marks.Remove(mark);
             (Vector3 place, float size, float lasts) = (new Vector3(mark[1].ToFloat(), level, mark[2].ToFloat()), mark[3].ToFloat(), mark[4].ToFloat());
-            switch (mark[0]) { case "Crater": Scars.Crater(place, size); break; case "Burn": Scars.Burn(place, size, lasts); break; case "Ring": WaterMarks.Ring(place, size); break; case "Foam": WaterMarks.Foam(place, size, lasts); break; case "Oil": WaterMarks.Oil(place, size, lasts); break; }
-            for (float age = mark.Length > 6 ? mark[6].ToFloat() : 0; age > 0; age -= 0.1f) { Scars.Draw(level, place, 200, 0.1f); WaterMarks.Draw(level, place, 200, null, 0.1f); }
+            switch (mark[0]) { case "Crater": Scars.Crater(place, size); break; case "Burn": Scars.Burn(place, size, lasts); break; case "Ring": WaterMarks.Ring(place, size); break; case "Foam": WaterMarks.Foam(place, size, lasts); break; case "Oil": WaterMarks.Oil(place, size, lasts); break; } // no text
+            for (float left = Age(mark) - (n + 1 < due.Length ? Age(due[n + 1]) : 0); left > 0; left -= 0.1f) { Scars.Draw(level, place, 0, 0.1f); WaterMarks.Draw(level, place, 0, null, 0.1f); }
         }
+
+        static float Age(string[] mark) => mark.Length > 6 ? mark[6].ToFloat() : 0;
     }
 
     /// <summary>Before the night, which wants to know what burns.</summary>

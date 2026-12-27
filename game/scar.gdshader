@@ -16,7 +16,7 @@ uniform float now;   // the clock of the match
 uniform vec3 to_sun;
 uniform vec3 sky : source_color;
 
-const float DEEP = 0.62, HIGH = 0.20; // of a new crater, in parts of its radius
+const float DEEP = 0.50, HIGH = 0.19; // of a new crater, in parts of its radius
 varying vec3 place;
 varying float ground;
 varying vec3 up;
@@ -67,7 +67,7 @@ void fragment() {
 	if (crater) {
 		// Eight steps down along the look, and then the place between the last two.
 		vec2 slide = look.xz / max(0.25, -look.y);
-		float top = (place.y - ground) / scar.z, step_down = (top + DEEP) / 8.0, over = 0.0, h = top, reached = 0.0;
+		float top = (place.y - ground) / scar.z, step_down = (top + DEEP * 1.12) / 8.0, over = 0.0, h = top, reached = 0.0;
 		vec2 q = p;
 		for (int n = 0; n < 8; n++) {
 			if (reached < 0.5) {
@@ -82,7 +82,7 @@ void fragment() {
 	float far = length(p), angle = atan(p.y, p.x);
 	vec2 at = middle + p * scar.z, spot = at / 5.3 + scar.y * 7.0;
 	float clods = lump(spot), clods_x = lump(spot + vec2(0.025, 0.0)), clods_y = lump(spot + vec2(0.0, 0.025));
-	vec4 fine = textureLod(paper_map, at / 9.0 + scar.y, 0.0);
+	vec4 fine = textureLod(paper_map, crater ? at / 9.0 + scar.y : p * 0.20 + scar.y * 5.0, 0.0);
 	vec3 land = textureLod(land_colour, (at - world.xy) / world.zw, 1.0).rgb;
 	// Thrown up from below: darker and browner than what lay on top.
 	vec3 earth = mix(land * 0.50, vec3(0.105, 0.070, 0.042), 0.62), colour;
@@ -100,11 +100,11 @@ void fragment() {
 		// Rays of thrown earth, broken into clods the further they flew.
 		float rays = 0.5 + 0.5 * sin(angle * 7.0 + scar.y * 50.0 + 1.7 * sin(angle * 3.0 + scar.y * 90.0));
 		rays = 0.45 * rays * rays + 0.55 * pow(0.5 + 0.5 * sin(angle * 17.0 + 2.0 * sin(angle * 4.0 + scar.y * 30.0)), 2.0);
-		float out_by = (far - 1.0) / (0.42 + 0.95 * rays);
+		float out_by = (far - 1.0) / (0.30 + 1.15 * rays);
 		cover = smoothstep(1.0, 0.25, out_by + 0.9 * (0.62 - clods)) * (1.0 - 0.75 * state.z);
 		colour = earth * (0.62 + 0.75 * clods) * (0.8 + 0.5 * fine.g);
 		colour *= mix(1.0, 0.42, smoothstep(-0.06, -DEEP * 0.8, height)); // damp at the bottom
-		colour = mix(colour, vec3(0.012, 0.011, 0.010), (1.0 - 0.45 * smoothstep(20.0, 90.0, age)) * 0.72 * smoothstep(1.45, 0.3, far + 0.5 * (clods - 0.5)) * left);
+		colour = mix(colour, vec3(0.012, 0.011, 0.010), (1.0 - 0.45 * smoothstep(20.0, 90.0, age)) * 0.85 * smoothstep(1.65, 0.5, far + 0.5 * (clods - 0.5)) * left);
 		colour *= 1.0 - 0.62 * dark;
 		// Water in it: rain, or what the sea has left. While the sea stands over the ground it is drawn over all this.
 		float full = max(state.y, 0.30 * weather.x), stands = level < ground ? max(mix(-DEEP, -0.10, full) * left, (level - ground) / scar.z) : -9.0;
@@ -122,16 +122,16 @@ void fragment() {
 			// The sky in it, and the sun when it stands right.
 			vec3 back = reflect(look, mirror);
 			float sharp = pow(max(0.0, dot(back, to_sun)), 160.0);
-			shine = (sky * (0.17 + 0.5 * pow(1.0 - max(0.0, back.y), 3.0)) * (0.8 + 0.4 * back.z) + vec3(1.0, 0.92, 0.78) * sharp * 0.9 * (1.0 - night.x)) * water * (1.0 - 0.75 * night.x);
+			shine = (sky * (0.17 + 0.5 * pow(1.0 - max(0.0, back.y), 3.0)) * (0.55 + 0.4 * back.z + 1.1 * smoothstep(0.35, 0.75, textureLod(paper_map, at / 37.0 + ripple * 0.6 + back.xz * 0.2, 0.0).r)) + vec3(1.0, 0.92, 0.78) * sharp * 0.9 * (1.0 - night.x)) * water * (1.0 - 0.75 * night.x);
 			rough = mix(rough, 0.15, water);
 		}
 	} else {
-		float small = fine.r, body = 1.0 - far + 0.62 * (clods - 0.55) + 0.55 * (small - 0.5) + 0.10 * sin(angle * 5.0 + scar.y * 60.0);
-		float black = smoothstep(0.02, 0.26, body);
+		float small = fine.r, body = 1.05 - far + 1.5 * (small - 0.5) + 0.24 * (clods - 0.55) + 0.12 * sin(angle * 5.0 + scar.y * 60.0) * far;
+		float black = smoothstep(0.0, 0.20, body);
 		colour = mix(earth * 0.35, vec3(0.010, 0.009, 0.009), smoothstep(0.05, 0.4, body)) * (0.7 + 0.6 * clods);
 		// Grey ash comes when it is cold, in the hollows of the lumps, and the wind takes it from the edge.
-		float ash = smoothstep(6.0, 40.0, age) * smoothstep(0.50, 0.75, 0.55 * clods + 0.65 * fine.g + 0.25 * body);
-		colour = mix(colour, vec3(0.17, 0.165, 0.16) * (0.6 + 0.8 * clods), 0.75 * ash);
+		float ash = smoothstep(6.0, 40.0, age) * smoothstep(0.42, 0.80, 0.60 * clods + 0.40 * fine.g + 0.22 * body);
+		colour = mix(colour, vec3(0.085, 0.082, 0.078) * (0.5 + 0.9 * clods), 0.75 * ash);
 		// It cools from outside to inside: first the edge glows, then only veins.
 		float edge = smoothstep(0.0, 0.07, body) * smoothstep(0.24, 0.08, body), vein = pow(clamp(1.0 - 3.4 * abs(clods - 0.50 - 0.10 * (small - 0.5)), 0.0, 1.0), 3.0) * black;
 		float heat = edge * exp(-age / 3.2) + 0.85 * vein * exp(-max(0.0, age - 1.0 - 2.0 * body) / 3.0) + 0.5 * black * exp(-age / 0.8);
@@ -148,6 +148,7 @@ void fragment() {
 	float powder = weather.y * smoothstep(20.0, 70.0, age) * smoothstep(0.55, 0.95, lean.y) * (1.0 - water);
 	colour = mix(colour, SNOW, powder * 0.88);
 	shine *= 1.0 - powder;
+	colour *= 1.0 + 0.9 * night.x; // or it would be a black hole in the dark
 	ALBEDO = remembered(colour, seen.y);
 	EMISSION = (shine + colour * lamp_light) * mix(0.10, 1.0, seen.y);
 	NORMAL = normalize((VIEW_MATRIX * vec4(lean, 0.0)).xyz);
