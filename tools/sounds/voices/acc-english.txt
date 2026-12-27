@@ -1,0 +1,14 @@
+usa-announcer | None: native American. Soft, slow vowels of coastal Virginia, every consonant clear. Not Texas, not New York.
+usa-unit | None: native American. A light, friendly Texas drawl. Never a cowboy.
+usa-commander | None: native American. Clean, educated New England speech.
+france | Clear French accent: r in the throat, "th" becomes "z" or "s", "h" is nearly silent, short "i" becomes "ee", the stress falls on the last syllable, the melody rises.
+germany | Clear North German accent: "w" becomes "v", "th" becomes "s" or "z", hard consonants at the end of words, short clean vowels, very even rhythm.
+pakistan | Clear Pakistani accent, well educated: "t" and "d" with the tongue curled back, "w" and "v" nearly the same, light r, quick musical rhythm with every syllable spoken.
+ukraine | Clear Ukrainian accent: rolled r, soft l, "h" is voiced and breathy, "th" becomes "z" or "d", open singing vowels, a lively up and down.
+russia | Clear Russian accent: strongly rolled r, dark heavy l, "h" becomes a rough "kh", "w" becomes "v", "th" becomes "z", short and long "i" are the same, the melody falls.
+china | Clear Mandarin accent: each syllable stands alone and gets nearly equal weight, r and l come close to each other, final consonants are very short, "th" becomes "s", small tones inside the words.
+egypt | Clear Egyptian accent: "p" becomes "b", "th" becomes "z" or "s", hard g, rolled r, a small vowel slips between consonants, long warm vowels, a lively melody.
+north-korea | Clear Korean accent: all syllables equally long, "f" near "p", "v" near "b", "z" near "j", r and l come close to each other, a small vowel after hard final consonants, sentences end firmly.
+iran | Clear Persian accent: "w" becomes "v", "th" becomes "s" or "z", a small "e" before "st" and "sp" (e-strike), soft r, long "a" like "aw", the stress falls on the last syllable, the voice sinks softly at the end.
+nato-shared | None. Clean, neutral international English, easy for everybody.
+soviet-shared | Light Russian accent: rolled r, dark l, "h" slightly rough. Always very easy to understand.

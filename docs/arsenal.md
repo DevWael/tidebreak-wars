@@ -1,6 +1,6 @@
 # The big arsenal: many more things to build
 
-The owner's wish of December 26, 2026: more defence buildings, wild kinds of warriors, more tanks and more aircraft, and each country with groups and types of its own. Until now a country has one unit of its own. This page is the plan. It is point 29 of [threads.md](threads.md), in four parts, one pull request each.
+The owner's wish of December 26, 2026: more defence buildings, wild kinds of warriors, more tanks and more aircraft, and each country with groups and types of its own. Until now a country has one unit of its own. This page is the plan. It is point 29 of [threads.md](threads.md), in five parts, one pull request each; the ships came to it on December 27.
 
 **What it adds:** 63 types. Each union gets 11 that all its countries share. Each country gets four of its own: a defence, a warrior, a vehicle and an aircraft. The United States gets a fifth, because air power is its specialty. The special units that exist stay.
 
@@ -250,6 +250,84 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Egypt | **Solar Ibis** | Wide wings of mirrors: stays up for ever, sees everything below it, and sends light to the Pharos, which then reaches further | Anything that gets up to it |
 | North Korea | **Night Crane** | An old biplane of wood and cloth: radar does not see it, cheap, flies between the hills | Eyes: rifles and turrets close by |
 | Iran | **Simurgh** | The great bird of the old stories: a mother drone that lets smaller ones out and calls them home | Jamming, fighters |
+
+## 29e. Ships
+
+The owner saw on December 27 that the Soviet page SHIPS has one picture and that of NATO two. The first plan had forgotten the ships. Now each union gets a fleet for the surface, with something from the first stage on, and each country a ship of its own that comes on top.
+
+| Whose | Name | The idea | What beats it |
+| --- | --- | --- | --- |
+| Soviet Union | **Splinter** | A small, fast missile boat, from the first Dry Dock on. Cheap, thin, hunts large ships in packs | Quick small guns: Coxswains, turrets on the shore |
+| Soviet Union | **Bristler** | A ship full of upright barrels. Shoots down aircraft, drones and missiles for the whole fleet around it | Shells and torpedoes: it can do nothing about ships |
+| Soviet Union | **Groundswell** | A heavy gun ship: slow, tough, four long guns that reach a base from the deep channel | Submarines, small boats that come close, bombers |
+| NATO | **Coxswain** | A small, fast patrol boat, from the first Naval Yard on. Hears submarines, and drops charges on them | Large guns, aircraft |
+| NATO | **Dovecote** | A ship that carries drones. They rise together, strike far away and come home to load | Lasers, jamming, whoever gets close |
+| United States | **Beeline** | One shot through everything in a line, over a very long way. Everybody sees the line while it charges | Whoever steps off the line, or comes from the side |
+| France | **Ricochet** | A boat on wings: at speed its hull hangs over the water, and torpedoes and mines pass under it | Shots from many barrels: it is thin. When it stops it is a boat like others |
+| Germany | **Seawall** | Carries a dome over the ships and the shore beside it | Torpedoes, beams, and boats that sail in under it |
+| Pakistan | **Saltkeep** | A floating fort. At Ebb it sits down on the flats, digs in, and shoots faster than afloat | Aircraft, long guns: it is the slowest of all |
+| Ukraine | **Hearthlight** | A workshop with a lighthouse: mends ships around it, and gives power to its base from the shore | Everybody: it has no weapon |
+| Russia | **Black Ice** | The water around it freezes, and enemy ships stand fast in the ice | Long guns, aircraft, hovercraft |
+| China | **Ninelink** | One long ship out of joined parts. When it breaks, its parts sail and fight on by themselves | Weapons that hit many |
+| Egypt | **Noonday** | A barge with a burning mirror, hotter the longer it looks at one target | Many small targets, long guns |
+| North Korea | **Night Net** | Nobody hears it lay its traps in the lanes. From near everybody sees them, and can shoot them | Drones on a sweep, small boats that go first |
+| Iran | **Lenj** | A wooden mother boat with small fast boats around it. She builds new ones as long as she lives | Whoever goes for the mother |
+
+### The sea of the maps
+
+Measured with `dotnet run -c Release --project src/SpeedTest -- seas`, for every start place, only on water with room for a hull of 9 m:
+
+| Map | Places for a yard, the worst start | Harbours joined at Ebb | Narrowest lane at Ebb, at Flood | Enemy bases in reach at Ebb with 62, 80, 105 m |
+| --- | --- | --- | --- | --- |
+| Northern Fjords | 51 | all 8 | 14 m, 42 m | 2, 7, all 7 |
+| Great Delta | 12 | all 8 | 14 m, 30 m | 0, 0, all 7 |
+| Salt Coast | 12 | all 8 | 14 m, 46 m | 0, 3, all 7 |
+| Storm Coast | 17 | all 4 | 34 m, 54 m | 0, 1, all 3 |
+| Wadden Sea, White Sea, Malacca | 28 | no | only at Flood: 30 to 58 m | none |
+
+- **On the large maps a fleet can sail to every enemy at every tide,** slow, still and low seas too. The computers did not know: they only sent ships at Flood.
+- **A gun of 70 m reaches almost no base from the water, one of 105 m reaches every one.** That is what the Lamplighter and the Pike lacked, and what the Groundswell and the Dovecote are for.
+- **No hull is wider than 9 m,** so that all fit through a lane of 14 m, one behind the other.
+
+### Stages
+
+First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tech Works or the Radar Uplink: Groundswell, Dovecote and the ships of the countries.
+
+### Where 29e stands
+
+**Done: the five shared ships,** with models, portraits, shots, sounds, words and crews that exist. The ten ships of the countries come next, in a pull request of their own.
+
+- **Shared rules,** as traits and rows of tables: `Role.Vessel`, a weapon that does more to what dives (`hunts`), and a light over the enemy (`flare`). [rules.md](rules.md#ships) says how they work.
+- **Fair to a person.** Whoever stands under a star shell sees it hang in the air, with its edge drawn in the colour of an enemy, also when the ship is out of sight. The shell does not show where the ship is.
+- **The computer** (`Builder.Fleet.cs`) has no line for a type. It asks the map what the sea is worth, builds its yard earlier where that is much, buys more of what reaches far, and gives a fleet an escort. A fleet sails when it is stronger than what waits for it, stands as far from its target as its guns allow, and goes home to be mended. Ships in front of its own base are answered by everybody who gets there, and by one of its defences that reaches them. Easy builds no ships, as before.
+- **Survival:** from the third wave on, waves over the sea bring ships of the arsenal, the dear ones later.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| Splinter 110 damage over 74 m; charges of the Coxswain do double to submarines and reach 54 m | The Splinter lost to the Lamplighter, and the Coxswain to the Pike that it is made to hunt |
+| Guns of less than 60 m count little for the computer at sea | It made 26 Coxswains in a match, which hit nobody on land |
+| Groundswell 2,800, before 2,600; Dovecote 1,900, before 2,100 | The Groundswell destroyed 121 to 180% of its price, the Dovecote 83 to 123% |
+| The Splinter is not called strong against the Harpoon Pier | The pier reaches further and sinks it with two hits |
+
+**Measured** on December 27, 2026, all on Medium, main beside it with the same seeds:
+
+| | Main | With the five ships |
+| --- | --- | --- |
+| Salt Coast, one against one: NATO to Soviet Union | 2 to 8, 10 of 16 finished | 9 to 9, 18 of 32 finished |
+| Storm Coast, four players: the same | 3 to 9, 12 of 16 finished | 7 to 6, 13 of 16 finished |
+| Yards on Storm Coast, NATO and Soviet Union | in 53% and 75%, after 13 min | in 84% and 93%, after 8 min |
+| Ships of what is spent on units, on Salt Coast | 19% and 10% | 26% and 24% |
+| Soviet Union on Wadden Sea, 100 matches | 64% | 58% |
+| Survival on Storm Coast, four matches | 17, 18, 19 and 20 waves | 20 waves each time |
+| Eight computers on Salt Coast, 20 minutes, a tick | 0.55 ms, 99% below 2.6 ms | 0.60 ms, 99% below 3.1 ms |
+
+- **The countries** (`countries 100 Medium plain why`): 46 to 54%, only North Korea 64%. In 150 other matches it won 56%, exactly as on main.
+- **Which prices:** the first two rows and the yards are with the last prices. The others are from before the Groundswell became dearer and the Dovecote cheaper.
+- **Not as wished:** the Harpoon Pier stays rare, in 0 to 14% of the matches, though ships come more often: ships answer ships. Survival has become a little easier, perhaps because the friend and the player now have fleets too.
+- **All of this is from before** the vehicles (#124) and gold and oil (#125) came in.
+- **Not measured:** other levels, other tides, the two other large maps with the last numbers, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## Order
 

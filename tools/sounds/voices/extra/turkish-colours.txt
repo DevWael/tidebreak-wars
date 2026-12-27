@@ -1,0 +1,9 @@
+v_tank_select1 | complains, and means the tea more than the war
+v_drone_select1 | reports her own mood like a number
+v_drone_attack4 | an uninvited guest, not sorry at all
+v_sub_attack1 | wins at hide and seek, softly delighted
+v_redtank_move3 | corrects you, this is not the weather
+v_usa_select2 | two things are loaded, the coffee matters more
+v_germany_select1 | a little offended by the very idea
+v_pakistan_attack1 | sees the ball in the top corner
+v_egypt_attack0 | waves the thanks away, loud and generous

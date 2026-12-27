@@ -22,3 +22,5 @@ sandstorm,Sandstorm,Hides all units nearby for 18 seconds,burst,0,18000,45000,0,
 lunge,Lunge,Fast attack. Bullets do little for 2.5 seconds,burst,0,2500,9000,0,0,260,100,100,100,25,0,none,0,1
 second-magazine,Second Magazine,Fires 3 times as fast for 4 seconds,burst,0,4000,24000,0,0,100,100,100,35,100,0,magazine,0,1
 field-turret,Field Turret,Builds a small gun for 50 seconds,burst,0,50,40000,0,8,100,100,100,100,100,0,raise,0,1
+star-shell,Star Shell,Lights up the nearest enemy building for 12 seconds,burst,0,12000,28000,0,30,100,100,100,100,100,0,flare,0,1
+lead-drone,Lead Drone,Shows the nearest enemy building for 12 seconds,burst,0,12000,28000,0,30,100,100,100,100,100,0,flare,0,1

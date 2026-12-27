@@ -538,3 +538,28 @@ weak: Engineers, bombers, artillery
 [oil-works]
 job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
 weak: Engineers, bombers, artillery
+[splinter]
+job: Small, fast missile boat. Good in groups against big ships.
+strong: Dovecote, Groundswell, tanks
+weak: Coxswain, turrets, drones
+sea: Stops when the water is gone
+[bristler]
+job: Shoots down aircraft, drones and missiles near it. It protects your other ships.
+strong: Aircraft, drones, missiles
+weak: Ships, submarines
+sea: Stops when the water is gone
+[groundswell]
+job: Big, slow gun ship. It destroys bases from far away. Its star shell shows it where to shoot.
+strong: Turrets, buildings, soldiers
+weak: Submarines, small boats, bombers
+sea: Stay in deep water. It can shoot from there at any time
+[coxswain]
+job: Small, fast patrol boat. It finds submarines and drops charges on them.
+strong: Submarines, soldiers, drones
+weak: Lamplighter, tanks
+sea: Stops when the water is gone
+[dovecote]
+job: Ship with 6 attack drones. They hit one target from very far away and fly back.
+strong: Soldiers, turrets, tanks
+weak: Splinter, submarines, anti-air
+sea: Stay in deep water. It can attack from there at any time

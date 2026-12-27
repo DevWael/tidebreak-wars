@@ -1,0 +1,5 @@
+v_redtank_select0 | Le gros blindé est réveillé. | "Blindage lourd" is the armour plate and not the tank; sounds translated
+v_redpilot_attack1 | Coup de marteau ! | "Le marteau tombe" is a word for word translation
+v_redboat_retreat1 | Nous ne sommes jamais venus. | the natural way to deny a visit; "jamais été là" is heavy
+v_sub_ability1 | Dix secondes de rien du tout. | the exact number makes the joke; "un long moment" is flat
+v_redfoot_ability2 | Comme grand-père nous l'a appris ! | the old word order is written French, not shouted French

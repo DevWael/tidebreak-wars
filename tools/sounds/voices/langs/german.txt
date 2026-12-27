@@ -1,0 +1,473 @@
+a_*_welcome0 | Hier Hafenzentrale.
+a_*_winning0 | Der Sieg ist ganz nah!
+a_*_losing0 | Der Feind hat fast gewonnen!
+a_*_flood_soon0 | Flut in zehn Sekunden! Das Wasser kommt!
+a_*_ebb_soon0 | Ebbe in zehn Sekunden! Das Wasser läuft ab!
+a_*_flood0 | Die Flut ist da.
+a_*_ebb0 | Jetzt ist Ebbe.
+a_*_tide_risk0 | Fahrzeuge in Gefahr. Rückzug!
+a_*_ship_risk0 | Schiffe in Gefahr. Ins tiefe Wasser!
+a_*_ship_aground0 | Schiff sitzt fest!
+a_*_tank_drowned0 | Fahrzeug versunken.
+a_*_sea_stopped0 | Gebäude überflutet.
+a_*_ice_risk0 | Das Eis bricht!
+a_*_ice_ship_risk0 | Das Meer friert zu!
+a_*_ice_broken0 | Fahrzeug im Eis eingebrochen.
+a_*_vent_taken0 | Quelle gesichert.
+a_*_vent_taken1 | Die Quelle gehört uns.
+a_*_vent_lost0 | Quelle verloren!
+a_*_vent_lost1 | Der Feind hat unsere Quelle!
+a_*_vent_threat0 | Feind an unserer Quelle!
+a_*_attacked0 | Einheit unter Beschuss.
+a_*_base_attacked0 | Unsere Basis wird angegriffen!
+a_*_hq_danger0 | Hauptquartier in Gefahr!
+a_*_building_lost0 | Gebäude verloren.
+a_*_command_lost0 | Hauptquartier verloren!
+a_*_unit_lost0 | Einheit verloren.
+a_*_ship_lost0 | Schiff verloren.
+a_*_air_lost0 | Flugzeug verloren.
+a_*_air_raid0 | Feindliche Flugzeuge!
+a_*_submarine0 | Feindliches U-Boot!
+a_*_bridge_down0 | Brücke zerstört.
+a_*_capturing0 | Feind in unserem Gebäude!
+a_*_captured0 | Gebäude übernommen.
+a_*_hacked0 | Gebäude gehackt.
+a_*_ready0 | Gebäude fertig.
+a_*_special_ready0 | Spezialeinheit bereit.
+a_*_no_money0 | Nicht genug Geld.
+a_*_low_power0 | Zu wenig Strom.
+a_*_bad_place0 | Hier können wir nicht bauen.
+a_*_job_cancelled0 | Abgebrochen.
+a_*_sold0 | Gebäude verkauft.
+a_*_repair_start0 | Reparatur läuft.
+a_*_enemy_power0 | Warnung. Feind hat Superwaffe.
+a_*_enemy_ready0 | Warnung. Feindliche Superwaffe bereit.
+a_*_strike0 | Achtung! Einschlag droht!
+a_*_strike_stopped0 | Feindlicher Schlag abgewehrt.
+a_*_power_ready0 | Superwaffe einsatzbereit.
+a_*_choose_target0 | Ziel wählen.
+a_*_launched0 | Superwaffe abgefeuert.
+a_*_our_strike_stopped0 | Unser Schlag wurde abgewehrt.
+a_germany_welcome0 | Moin. Hier Hafenzentrale.
+a_egypt_victory0 | Sieg! Ich hab's gewusst!
+a_egypt_defeat0 | Niederlage. Kommt nach Hause, Kinder.
+a_usa_victory0 | Sieg! Saubere Arbeit, alle miteinander!
+a_usa_defeat0 | Niederlage. Das war's, Leute.
+a_france_victory0 | Sieg! Einfach herrlich!
+a_france_defeat0 | Niederlage. Wir verlieren mit Stil.
+a_germany_victory0 | Sieg! Alles nach Plan.
+a_germany_defeat0 | Niederlage. Den Fehler finden wir.
+a_pakistan_victory0 | Sieg! Was für eine Mannschaft!
+a_pakistan_defeat0 | Niederlage. Kopf hoch. Ihr wart gut.
+a_ukraine_victory0 | Sieg! Wir haben's geschafft!
+a_ukraine_defeat0 | Niederlage. Nächstes Mal, Commander.
+a_russia_victory0 | Sieg. Sorgen? Ich? Nie.
+a_russia_defeat0 | Niederlage. Hinsetzen. Was Heißes trinken.
+a_china_victory0 | Sieg. Gut gemacht.
+a_china_defeat0 | Niederlage. Wir merken uns jeden Zug.
+a_north-korea_victory0 | Sieg! Bitte um Erlaubnis, zu lächeln.
+a_north-korea_defeat0 | Niederlage. Haltung bewahren.
+a_iran_victory0 | Sieg! Merken Sie sich diesen Morgen.
+a_iran_defeat0 | Niederlage. Das Blatt wendet sich wieder.
+v_tank_select0 | Besatzung komplett. Füße trocken.
+v_tank_select1 | Motor ist warm. Kaffee nicht.
+v_tank_select2 | Panzerung ist poliert. Ich höre.
+v_tank_select3 | Na, wo soll's wehtun?
+v_tank_select4 | Zentrale, fassen Sie sich kurz.
+v_tank_move0 | Wir rollen. Zehen einziehen.
+v_tank_move1 | Ketten laufen.
+v_tank_move2 | Langsam, schwer, schlecht gelaunt.
+v_tank_move3 | Sind unterwegs. Irgendwann auch da.
+v_tank_move4 | Das ganze Haus zieht um.
+v_tank_attack0 | Kanone, Feuer!
+v_tank_attack1 | Mal höflich anklopfen!
+v_tank_attack2 | Platt machen!
+v_tank_attack3 | Da muss ein Loch rein!
+v_tank_attack4 | Nichts Persönliches. Feuer!
+v_tank_ability0 | Handbremse ist drin. Jetzt zuschauen.
+v_tank_ability1 | Sonderwunsch. Geht klar.
+v_tank_ability2 | Jetzt kommt der schlaue Teil.
+v_tank_retreat0 | Rückwärts. Passt mir gar nicht.
+v_tank_retreat1 | Rückwärtsgang! Wo war der noch?
+v_tank_retreat2 | Rückzug. Kanone bleibt vorn.
+v_hover_select0 | Propeller laufen! Wohin denn?
+v_hover_select1 | Hat hier wer schnell gesagt?
+v_hover_select2 | Ich schwebe! Mir ist langweilig!
+v_hover_select3 | Gerufen? Schon da!
+v_hover_select4 | Motor heiß, Frisur sitzt!
+v_hover_move0 | Bin schon halb da!
+v_hover_move1 | Nass oder trocken, mir egal!
+v_hover_move2 | Einmal blinzeln, und ich bin weg!
+v_hover_move3 | Wer kommt mit? Keiner?
+v_hover_move4 | Vollgas! Welche Bremse?
+v_hover_attack0 | Waffen sind scharf!
+v_hover_attack1 | Tschüss, Dicker!
+v_hover_attack2 | Draufhauen und abhauen!
+v_hover_attack3 | Immer auf die Großen!
+v_hover_attack4 | Der da! Der ist meiner!
+v_hover_ability0 | Turbo! Mittagessen festhalten!
+v_hover_ability1 | Alles auf die Propeller!
+v_hover_ability2 | Zu schnell? Gibt's nicht!
+v_hover_retreat0 | Nö! Nö! Und weg!
+v_hover_retreat1 | Ich fliehe nicht! Ich parke um!
+v_hover_retreat2 | Haltet mir einen Platz frei!
+v_ship_select0 | Alle Mann bereit. Sie wünschen?
+v_ship_select1 | Der Tee ist fertig. Die Geschütze auch.
+v_ship_select2 | Wir lauschen auf allen Kanälen.
+v_ship_select3 | Das Meer hat Geduld. Noch.
+v_ship_select4 | Hier Brücke. Ich bin ganz Ohr.
+v_ship_move0 | Ruder liegt. Ganz sachte.
+v_ship_move1 | Neuer Kurs. Schönes Wetter.
+v_ship_move2 | Wie es die Tide erlaubt.
+v_ship_move3 | Kleine Fahrt, ruhige Hand.
+v_ship_move4 | Zum Tee sind wir da.
+v_ship_attack0 | Feuer frei, wenn ich bitten darf.
+v_ship_attack1 | Verderben wir ihnen den Tag.
+v_ship_attack2 | Eine Breitseite. Mit Verlaub.
+v_ship_attack3 | Geschütze, stellt euch vor.
+v_ship_attack4 | Versenken. Und ab ins Logbuch.
+v_ship_ability0 | Alle Mann, wie geprobt.
+v_ship_ability1 | Etwas Besonderes. Verzeihen Sie den Lärm.
+v_ship_ability2 | Und bitte ordentlich.
+v_ship_retreat0 | Volle Kraft zurück. Mit Würde.
+v_ship_retreat1 | Kurs auf tiefes Wasser.
+v_ship_retreat2 | Wir wollten ohnehin gerade gehen.
+v_infantry_select0 | Stiefel sitzen. Was liegt an?
+v_infantry_select1 | Trupp ist vollzählig.
+v_infantry_select2 | Braucht hier wer Fußvolk?
+v_infantry_select3 | Sie zeigen, wir laufen.
+v_infantry_select4 | Von uns aus kann's losgehen.
+v_infantry_move0 | Laufschritt, marsch!
+v_infantry_move1 | Marschieren. Schon wieder.
+v_infantry_move2 | Zu Fuß. Wie immer.
+v_infantry_move3 | Wir rücken vor. Leise.
+v_infantry_move4 | Socken trocken halten!
+v_infantry_attack0 | Feuer frei!
+v_infantry_attack1 | Ziele aufteilen!
+v_infantry_attack2 | Das ganze Magazin!
+v_infantry_attack3 | Feindkontakt! Feuer!
+v_infantry_attack4 | Kurze Salven, lange Gesichter!
+v_infantry_ability0 | Alle zusammen, jetzt!
+v_infantry_ability1 | Flinke Hände, scharfe Augen!
+v_infantry_ability2 | Genau wie in der Übung!
+v_infantry_retreat0 | Rückzug! Rückzug!
+v_infantry_retreat1 | Morgen wird weitermarschiert!
+v_infantry_retreat2 | Zurück ins Trockene!
+v_engineer_select0 | Werkzeugkasten ist offen.
+v_engineer_select1 | Was ist jetzt wieder kaputt?
+v_engineer_select2 | Zweimal messen, keinmal schießen.
+v_engineer_select3 | Schraubenschlüssel liegt bereit.
+v_engineer_select4 | Geht nicht, gibt's nicht.
+v_engineer_move0 | Vorsicht mit dem Kasten.
+v_engineer_move1 | Und wer schleppt? Wieder wir.
+v_engineer_move2 | Kommen ja schon. Langsam.
+v_engineer_move3 | Nicht auf die Kabel treten.
+v_engineer_move4 | Schießen bitte woanders.
+v_engineer_attack0 | Wir tauschen die Schlösser aus.
+v_engineer_attack1 | Platz da, neue Eigentümer!
+v_engineer_attack2 | Machen wir. Zurücktreten.
+v_engineer_attack3 | Das lässt sich einrichten.
+v_engineer_attack4 | Gib mir mal den großen Schlüssel.
+v_engineer_ability0 | Das gute Werkzeug, bitte!
+v_engineer_ability1 | Dafür brauch ich beide Hände!
+v_engineer_ability2 | Keiner fasst was an!
+v_engineer_retreat0 | Einpacken! Los, los!
+v_engineer_retreat1 | Dafür werden wir nicht bezahlt!
+v_engineer_retreat2 | Rettet das Werkzeug!
+v_pilot_select0 | Staffelkapitän. Ich höre.
+v_pilot_select1 | Schöne Aussicht hier oben.
+v_pilot_select2 | Sprit reicht. Was gibt's?
+v_pilot_select3 | Tower, überraschen Sie mich.
+v_pilot_select4 | Flügel waagerecht. Kaffee auch.
+v_pilot_move0 | Drehe ein.
+v_pilot_move1 | Auf Kurs. Und pünktlich.
+v_pilot_move2 | Schub rein!
+v_pilot_move3 | Wir sehen uns drüben.
+v_pilot_move4 | Ab über die Wolken.
+v_pilot_attack0 | Ziel erfasst!
+v_pilot_attack1 | Ich gehe rein!
+v_pilot_attack2 | Gute Nacht zusammen!
+v_pilot_attack3 | Hab sie im Visier!
+v_pilot_attack4 | Ihr Paket ist da!
+v_pilot_ability0 | Na, dann schaut mal her!
+v_pilot_ability1 | Festhalten, bitte!
+v_pilot_ability2 | Und jetzt das Kunststück!
+v_pilot_retreat0 | Ich fliege heim.
+v_pilot_retreat1 | Ich brauche einen Boxenstopp!
+v_pilot_retreat2 | Zurück zur Landebahn!
+v_drone_select0 | Drohne online.
+v_drone_select1 | Empfang ist gut.
+v_drone_select2 | Ich kann Sie von hier sehen.
+v_drone_select3 | Akku bei achtzig Prozent.
+v_drone_select4 | Ich sehe alles. Leider.
+v_drone_move0 | Gleite rüber.
+v_drone_move1 | Ändere Position.
+v_drone_move2 | Leise wie eine Motte.
+v_drone_move3 | Immer an der Küste lang.
+v_drone_move4 | Von da ist das Licht besser.
+v_drone_attack0 | Ziel markiert.
+v_drone_attack1 | Im Anflug.
+v_drone_attack2 | Bitte lächeln.
+v_drone_attack3 | Ich bleibe dran.
+v_drone_attack4 | Ich verpasse keine Party.
+v_drone_ability0 | Spezialprogramm läuft.
+v_drone_ability1 | Hier kommt nichts durch.
+v_drone_ability2 | Volle Leistung. Abstand halten.
+v_drone_retreat0 | Signal wird schwach!
+v_drone_retreat1 | Komme nach Hause.
+v_drone_retreat2 | Dafür ist mir der Akku zu schade.
+v_sub_select0 | U-Boot. Nicht so laut.
+v_sub_select1 | Kopfhörer sind auf. Bitte.
+v_sub_select2 | Ich höre Sie lächeln.
+v_sub_select3 | Hier spricht der Kapitän. Leise.
+v_sub_select4 | Da draußen summt jemand.
+v_sub_move0 | Wir schleichen.
+v_sub_move1 | Hausschuhe an, alle Mann.
+v_sub_move2 | Langsame Fahrt. Die Fische schlafen.
+v_sub_move3 | Ein ruhiger kleiner Spaziergang.
+v_sub_move4 | Und keiner klappert mit dem Löffel.
+v_sub_attack0 | Torpedo los. Er kennt den Weg.
+v_sub_attack1 | Hab dich. Feuer.
+v_sub_attack2 | Der folgt euch bis nach Hause.
+v_sub_attack3 | Der da ist mir viel zu laut.
+v_sub_attack4 | Rohr eins. Herzlichen Dank.
+v_sub_ability0 | Alles aus. Auch der Kühlschrank.
+v_sub_ability1 | Zehn Sekunden gar nichts.
+v_sub_ability2 | Pst. Keiner rührt sich.
+v_sub_retreat0 | Wir schleichen uns davon.
+v_sub_retreat1 | Wir nehmen die Hintertür.
+v_sub_retreat2 | Zu laut hier. Ab nach Hause.
+v_redfoot_select0 | Genossen, angetreten.
+v_redfoot_select1 | Wir haben Tee. Und Gewehre.
+v_redfoot_select2 | Die ganze Truppe steht bereit.
+v_redfoot_select3 | Neue Befehle von ganz oben?
+v_redfoot_select4 | Alle da. Na ja, fast alle.
+v_redfoot_move0 | Vorwärts, alle zusammen!
+v_redfoot_move1 | Einer geht, alle gehen.
+v_redfoot_move2 | Ein Lied, und los!
+v_redfoot_move3 | Wir sind schon weiter gelaufen.
+v_redfoot_move4 | Ein Tal nach dem anderen.
+v_redfoot_attack0 | Feuer, Genossen!
+v_redfoot_attack1 | Schickt sie schwimmen!
+v_redfoot_attack2 | Und jetzt alle!
+v_redfoot_attack3 | Zeigt ihnen, wo die Tür ist!
+v_redfoot_attack4 | Laut und mit Herz!
+v_redfoot_ability0 | Genossen, alle mit anpacken!
+v_redfoot_ability1 | Den Trick kennen wir.
+v_redfoot_ability2 | Wie Großvater es gezeigt hat!
+v_redfoot_retreat0 | Zurück! Aber ordentlich!
+v_redfoot_retreat1 | Wir sammeln uns am Teekessel!
+v_redfoot_retreat2 | Wir kommen wieder!
+v_redtank_select0 | Das Schwergewicht ist wach.
+v_redtank_select1 | Der Motor ist alt. Der Motor ist gut.
+v_redtank_select2 | Der Stahl hört zu.
+v_redtank_select3 | Was machen wir heute platt?
+v_redtank_select4 | Er ist schwer. Er ist unser.
+v_redtank_move0 | Gleich bebt der Boden.
+v_redtank_move1 | Vorwärts. Langsam. Ewig.
+v_redtank_move2 | Im Weg ist nichts. Nicht mehr.
+v_redtank_move3 | Der Donner rollt.
+v_redtank_move4 | Straße ist, wo wir fahren.
+v_redtank_attack0 | Mit allem, was wir haben!
+v_redtank_attack1 | Zermalmen!
+v_redtank_attack2 | Feuer! Und noch mal!
+v_redtank_attack3 | Ein Loch! Ein großes!
+v_redtank_attack4 | Klopf, klopf.
+v_redtank_ability0 | Jetzt! Volle Kraft!
+v_redtank_ability1 | Tee festhalten!
+v_redtank_ability2 | Köpfe einziehen!
+v_redtank_retreat0 | Rückwärts ist auch eine Richtung.
+v_redtank_retreat1 | Wir gehen. Für heute.
+v_redtank_retreat2 | Schont den Stahl!
+v_redboat_select0 | Alles ruhig an Bord.
+v_redboat_select1 | Der Samowar ist festgeschraubt.
+v_redboat_select2 | Das Meer ist unser Freund.
+v_redboat_select3 | Leise. Ja, bitte?
+v_redboat_select4 | Die Tiefe hört mit.
+v_redboat_move0 | Langsam voraus. Ganz ruhig.
+v_redboat_move1 | Bitte keinen Lärm.
+v_redboat_move2 | Durch das dunkle Wasser.
+v_redboat_move3 | Kalt wie ein Fisch.
+v_redboat_move4 | Wir folgen der Strömung.
+v_redboat_attack0 | Feuer! Aus allen Rohren!
+v_redboat_attack1 | Die haben uns nie gesehen.
+v_redboat_attack2 | Laden! Noch mal!
+v_redboat_attack3 | Leb wohl, Kleiner.
+v_redboat_attack4 | Ein Geschenk vom Meer.
+v_redboat_ability0 | Alle Mann! Jetzt!
+v_redboat_ability1 | Macht es. Aber leise.
+v_redboat_ability2 | Wie wir es geübt haben!
+v_redboat_retreat0 | Ins tiefe Wasser!
+v_redboat_retreat1 | Wir waren nie hier.
+v_redboat_retreat2 | Weg hier, bevor die Ebbe kommt!
+v_redpilot_select0 | Rotes Geschwader, bereit.
+v_redpilot_select1 | Kalte Luft, warmer Motor.
+v_redpilot_select2 | Der Himmel gehört auch uns.
+v_redpilot_select3 | Sprechen Sie, Tower.
+v_redpilot_select4 | Voll getankt. Die Maschine auch.
+v_redpilot_move0 | Schnell und tief.
+v_redpilot_move1 | Der Wind ist auf unserer Seite.
+v_redpilot_move2 | Ich steige.
+v_redpilot_move3 | Einmal oben drüber.
+v_redpilot_move4 | Der kürzeste Weg ist geradeaus.
+v_redpilot_attack0 | Raketen, los!
+v_redpilot_attack1 | Jetzt fällt der Hammer!
+v_redpilot_attack2 | Schöne Grüße von oben!
+v_redpilot_attack3 | Ich hab ihn!
+v_redpilot_attack4 | Klappen auf!
+v_redpilot_ability0 | Jetzt alles, was sie hat!
+v_redpilot_ability1 | Schneller als jedes Gerücht!
+v_redpilot_ability2 | Alles, was sie hergibt!
+v_redpilot_retreat0 | Kurs nach Hause.
+v_redpilot_retreat1 | Genug für heute!
+v_redpilot_retreat2 | Zurück zum Flugplatz!
+v_usa_select0 | Stars and Stripes, bereit.
+v_usa_select1 | Morgen, Commander. Was gibt's Gutes?
+v_usa_select2 | Geladen, entsichert, Kaffee getrunken.
+v_usa_select3 | Ein Wort genügt, Boss.
+v_usa_move0 | Verstanden. Sind unterwegs.
+v_usa_move1 | Los geht's, und zwar richtig.
+v_usa_move2 | Vor dem Mittagessen sind wir da.
+v_usa_attack0 | Gebt ihnen Saures!
+v_usa_attack1 | Jetzt gibt's ein Donnerwetter!
+v_usa_attack2 | Zurück an Absender!
+v_usa_retreat0 | Rückzug. Wir sind noch nicht fertig.
+v_usa_retreat1 | Auf nach Hause. Hebt uns was auf.
+v_france_select0 | Zu Diensten. Selbstverständlich.
+v_france_select1 | Die Franzosen sind da. Endlich.
+v_france_select2 | Guten Morgen. Koordinaten, bitte.
+v_france_select3 | Wir waren gerade beim Dessert.
+v_france_move0 | Mit Vergnügen. Und mit Stil.
+v_france_move1 | Wir kommen, wenn es zählt.
+v_france_move2 | Mir nach. Falls ihr mitkommt.
+v_france_attack0 | Mit den besten Empfehlungen!
+v_france_attack1 | Präzise. Wie immer.
+v_france_attack2 | Voilà. Feuer!
+v_france_retreat0 | Wir gehen. Elegant.
+v_france_retreat1 | Au revoir, und zwar schnell!
+v_germany_select0 | Alles geprüft. Zweimal.
+v_germany_select1 | Alle Werte im grünen Bereich.
+v_germany_select2 | Wir sind pünktlich. Und Sie?
+v_germany_select3 | Moin. Alles in Ordnung.
+v_germany_move0 | Genau dahin. Genau jetzt.
+v_germany_move1 | Vorwärts. Streng nach Fahrplan.
+v_germany_move2 | Der kürzeste Weg. Was sonst.
+v_germany_attack0 | Ziel vermessen. Feuer!
+v_germany_attack1 | Passt. Wackelt. Weg!
+v_germany_attack2 | Ein Schuss. Mehr ist nicht geplant.
+v_germany_retreat0 | Zurück. Der Reihe nach.
+v_germany_retreat1 | Kurze Wartungspause!
+v_pakistan_select0 | Zur Stelle. Und auf Zack.
+v_pakistan_select1 | Wir passen auf. Schlafen Sie ruhig.
+v_pakistan_select2 | Der Tee kann warten.
+v_pakistan_select3 | An uns kommt keiner vorbei.
+v_pakistan_move0 | Sofort, Commander.
+v_pakistan_move1 | Ruhig und immer geradeaus.
+v_pakistan_move2 | Wir kennen da einen besseren Weg.
+v_pakistan_attack0 | Und raus aus dem Stadion!
+v_pakistan_attack1 | Genau durch die Mitte!
+v_pakistan_attack2 | Das wird teuer. Für die anderen.
+v_pakistan_retreat0 | Wir decken den Rückweg.
+v_pakistan_retreat1 | Wir machen Pause. Nicht Schluss.
+v_ukraine_select0 | Gerufen? Wir waren grad in der Nähe.
+v_ukraine_select1 | Mit Draht geflickt. Läuft.
+v_ukraine_select2 | Wir sind schon hinter denen!
+v_ukraine_select3 | Keine Karte, kein Problem!
+v_ukraine_move0 | Abkürzung!
+v_ukraine_move1 | Als Erste da, als Erste weg.
+v_ukraine_move2 | Gut festhalten!
+v_ukraine_attack0 | Kleines Geschenk von uns!
+v_ukraine_attack1 | Dahin, wo's wehtut!
+v_ukraine_attack2 | Zu langsam, ihr Großen!
+v_ukraine_retreat0 | Vom Winde verweht!
+v_ukraine_retreat1 | Fangt uns doch! Morgen!
+v_russia_select0 | Wir sind da. Das reicht.
+v_russia_select1 | Kalt draußen. Gut.
+v_russia_select2 | Kurze Antwort: ja.
+v_russia_select3 | Geschlafen haben wir. Jetzt wird gearbeitet.
+v_russia_move0 | Näher. Immer näher.
+v_russia_move1 | Geduld. Wir sind schwer.
+v_russia_move2 | Der Winter kommt auch langsam.
+v_russia_attack0 | Alles! Jetzt!
+v_russia_attack1 | Schönen Gruß von uns!
+v_russia_attack2 | Feuer auf ganzer Linie!
+v_russia_retreat0 | Wir gehen zurück. Nachladen.
+v_russia_retreat1 | Reicht für heute.
+v_china_select0 | Ruhig. Bereit. Aufmerksam.
+v_china_select1 | Wir stehen schon im Plan.
+v_china_select2 | Wir haben Ihren Anruf erwartet.
+v_china_select3 | Auch Geduld ist eine Waffe.
+v_china_move0 | Ein Schritt. Dann der nächste.
+v_china_move1 | Ohne Eile. Und doch zu früh.
+v_china_move2 | Dort stehen wir besser.
+v_china_attack0 | Das stand gestern schon fest.
+v_china_attack1 | Jetzt. Und nur einmal.
+v_china_attack2 | Wie geplant. Feuer!
+v_china_retreat0 | Ein Schritt zurück ist auch ein Schritt.
+v_china_retreat1 | Wir kommen wieder. Zur rechten Zeit.
+v_egypt_select0 | Das machen wir nicht zum ersten Mal.
+v_egypt_select1 | Siebentausend Jahre Übung.
+v_egypt_select2 | Der Tee ist eingeschenkt. Sprechen Sie.
+v_egypt_select3 | Guten Morgen! Wer steht im Weg?
+v_egypt_move0 | Mitten durch, natürlich.
+v_egypt_move1 | Platz da, jetzt kommen wir!
+v_egypt_move2 | Fünf Minuten. Ägyptische Minuten.
+v_egypt_attack0 | Bitte sehr! Und schön Danke sagen!
+v_egypt_attack1 | Ihr habt es so gewollt!
+v_egypt_attack2 | Eins auf den Deckel!
+v_egypt_retreat0 | Alle zurück! Und zwar zusammen!
+v_egypt_retreat1 | Ab nach Hause. Das Essen wird kalt.
+v_north-korea_select0 | Wir stehen stramm, Commander!
+v_north-korea_select1 | Still wie das Meer im Winter.
+v_north-korea_select2 | Wir sind näher, als Sie denken.
+v_north-korea_select3 | Keiner hat uns gesehen. Gut.
+v_north-korea_move0 | Im Gleichschritt, marsch!
+v_north-korea_move1 | Kein Laut. Kein Licht.
+v_north-korea_move2 | Genau wie befohlen!
+v_north-korea_attack0 | Jetzt dürfen die uns sehen!
+v_north-korea_attack1 | Ein Schlag, aber richtig!
+v_north-korea_attack2 | Fürs Protokoll: Treffer!
+v_north-korea_retreat0 | Zurück in den Nebel!
+v_north-korea_retreat1 | Als wären wir nie da gewesen.
+v_iran_select0 | Geduldig und hellwach.
+v_iran_select1 | Klarer Himmel. Eine Einladung.
+v_iran_select2 | Wir lesen den Wind. Ja, bitte?
+v_iran_select3 | Auf jede Frage vier Antworten.
+v_iran_move0 | Wir nehmen die ruhigere Straße.
+v_iran_move1 | Durch den Garten, wie immer.
+v_iran_move2 | Leise wie der Abend.
+v_iran_attack0 | Hier endet das Gedicht!
+v_iran_attack1 | Wenn nicht die erste, dann die zweite!
+v_iran_attack2 | Die sollen uns hören!
+v_iran_retreat0 | Nach Hause, bevor jemand hochschaut.
+v_iran_retreat1 | Wir klappen das Buch zu. Vorerst.
+e_usa_greeting0 | Guten Morgen, Commander. Ich beobachte Ihre Lichter schon seit dem Morgengrauen.
+e_usa_defeat0 | Sie haben weiter gesehen als ich. Alle Achtung.
+e_usa_victory0 | Das war's für heute. Bringen Sie Ihre Leute nach Hause, die haben es sich verdient.
+e_france_greeting0 | Guten Abend, Commander. Wollen wir pünktlich beginnen?
+e_france_defeat0 | Ich habe auf Abstand gesetzt. Sie nicht. Sie hatten recht. Mein Kompliment.
+e_france_victory0 | Die letzte Granate war nicht mehr nötig. Ich habe sie aufgehoben.
+e_germany_greeting0 | Brinkwerth. Meine Panzer sind bereit. Ihre auch?
+e_germany_defeat0 | Sie haben korrekt gewonnen. Ich habe zweimal nachgerechnet.
+e_germany_victory0 | Feierabend. Und jetzt räumen wir auf, alle zusammen.
+e_pakistan_greeting0 | Willkommen, Commander. So ein weiter Weg. Nehmen Sie doch Platz.
+e_pakistan_defeat0 | Der Tag gehört Ihnen. Gegen Sie verliere ich gern noch einmal.
+e_pakistan_victory0 | Es ist vorbei. Der Tee ist noch warm. Leisten Sie mir Gesellschaft.
+e_ukraine_greeting0 | Hier Stepovenko! Sind Sie wach? Gut, sonst macht's ja keinen Spaß!
+e_ukraine_defeat0 | Sie waren schneller. Das erzähle ich noch meinen Enkeln.
+e_ukraine_victory0 | Geschafft! Commander, Sie haben uns ganz schön schwitzen lassen!
+e_russia_greeting0 | Gut. Sie sind da. Dann fangen wir an.
+e_russia_defeat0 | Sie haben standgehalten. Ich nicht. Gut gekämpft.
+e_russia_victory0 | Genug. Motoren aus. Hören Sie, wie still es ist.
+e_china_greeting0 | Guten Tag, Commander. Ich habe mich auf Sie gefreut.
+e_china_defeat0 | Eine schöne Partie. Der bessere Plan hat gewonnen.
+e_china_victory0 | Die Partie ist zu Ende. Sie waren nah dran. Dreimal.
+e_egypt_greeting0 | Commander! Herein, nur herein! Vorsicht, frisch gestrichen!
+e_egypt_defeat0 | Sie haben die eine lose Schraube gefunden. Eine gibt es immer.
+e_egypt_victory0 | Wir sind drüben! Sagt es allen! Nein, ich sage es ihnen selbst!
+e_north-korea_greeting0 | Commander. Wir sind schon eine ganze Weile hier.
+e_north-korea_defeat0 | Wir haben verloren. Den Bericht schreibe ich selbst. Er wird Sie loben.
+e_north-korea_victory0 | Der Hafen gehört uns. Wir werden ihn sauber halten.
+e_iran_greeting0 | Guten Abend, Commander. Wie viele Vögel sehen Sie? Es sind mehr.
+e_iran_defeat0 | Der Himmel gehört heute Nacht Ihnen. Passen Sie gut auf ihn auf.
+e_iran_victory0 | Meine Vögel sind zurück. Seien Sie stolz. Ich habe jeden einzelnen gebraucht.

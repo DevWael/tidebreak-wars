@@ -1,0 +1,9 @@
+v_tank_select3 | asks like a doctor, with a grim grin
+v_tank_move2 | lists his own faults, and likes them all
+v_tank_ability1 | notes the special wish like an old craftsman
+v_drone_select2 | a dry fact, slightly unsettling for you
+v_sub_retreat0 | takes his leave like a perfect guest
+v_redpilot_select4 | a double meaning, with a straight face
+v_germany_select3 | a short friendly greeting, then closes the folder
+v_germany_attack1 | two quick checks, then it is gone
+v_egypt_attack2 | a friendly knock on somebody's head

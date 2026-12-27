@@ -146,6 +146,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Lamplighter** | 1,300 | 19 s | 1,500 hull | 8 m/s | 105 m | Naval Yard | Radar Uplink |
 | **Moray** | 1,550 | 23 s | 1,400 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
+| **Coxswain** | 500 | 9 s | 560 hull | 13 m/s | 100 m | Naval Yard | — |
+| **Dovecote** | 1,900 | 27 s | 1,700 hull | 6.4 m/s | 115 m | Naval Yard | Radar Uplink |
 
 - **Lamplighter.** Warship with a long-range gun. It can also shoot at aircraft and find submarines.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
@@ -160,6 +162,19 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Ships, submarines.
   - Weak against: Scout drones.
   - Sea: Can hide only in deep water.
+- **Coxswain.** Small, fast patrol boat. It finds submarines and drops charges on them.
+  - 35 mm gun: 36 he every 0.5 s, 50 m. Damage a second: 72 to infantry, 54 to light vehicles, 36 to tanks, 54 to ships, 43 to aircraft.
+  - Rocket charges: 130 ap every 4 s, 54 m. Damage a second: 32 to ships.
+  - F, Sonar Ping: Finds hidden submarines and boats within 60 m for 8 seconds.
+  - Strong against: Submarines, soldiers, drones.
+  - Weak against: Lamplighter, tanks.
+  - Sea: Stops when the water is gone.
+- **Dovecote.** Ship with 6 attack drones. They hit one target from very far away and fly back.
+  - Dive drones: 82 x 6 he every 9 s, 18 to 130 m. Damage a second: 55 to infantry, 41 to light vehicles, 27 to tanks, 41 to ships, 33 to aircraft.
+  - F, Lead Drone: Shows the nearest enemy building for 12 seconds.
+  - Strong against: Soldiers, turrets, tanks.
+  - Weak against: Splinter, submarines, anti-air.
+  - Sea: Stay in deep water. It can attack from there at any time.
 
 ### Buildings
 
@@ -371,6 +386,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Pike** | 1,150 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
+| **Splinter** | 520 | 10 s | 460 hull | 13 m/s | 95 m | Dry Dock | — |
+| **Bristler** | 1,200 | 17 s | 1,300 hull | 8 m/s | 115 m | Dry Dock | Drill Hall |
+| **Groundswell** | 2,800 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
 
 - **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
   - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
@@ -379,6 +397,23 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Ships.
   - Weak against: Warships, scout drones.
   - Sea: Can hide only in deep water.
+- **Splinter.** Small, fast missile boat. Good in groups against big ships.
+  - Ship missiles: 110 x 2 ap every 6 s, 74 m. Damage a second: 9 to infantry, 37 to light vehicles, 37 to tanks, 37 to ships.
+  - F, Surge Boost: 60% faster for 4 seconds.
+  - Strong against: Dovecote, Groundswell, tanks.
+  - Weak against: Coxswain, turrets, drones.
+  - Sea: Stops when the water is gone.
+- **Bristler.** Shoots down aircraft, drones and missiles near it. It protects your other ships.
+  - Forty barrels: 17 x 8 he every 1.5 s, 95 m. Damage a second: 54 to aircraft.
+  - Strong against: Aircraft, drones, missiles.
+  - Weak against: Ships, submarines.
+  - Sea: Stops when the water is gone.
+- **Groundswell.** Big, slow gun ship. It destroys bases from far away. Its star shell shows it where to shoot.
+  - 305 mm guns: 175 x 4 he every 9 s, 28 to 110 m, 6 m blast. Damage a second: 78 to infantry, 58 to light vehicles, 39 to tanks, 58 to ships.
+  - F, Star Shell: Lights up the nearest enemy building for 12 seconds.
+  - Strong against: Turrets, buildings, soldiers.
+  - Weak against: Submarines, small boats, bombers.
+  - Sea: Stay in deep water. It can shoot from there at any time.
 
 ### Buildings
 

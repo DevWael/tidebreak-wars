@@ -1,0 +1,10 @@
+a_russia_flood_soon0 | The most important warning in a dark, quiet Russian voice: "sobe" is heard clearly, the r is rolled, and she does not shout
+a_germany_tide_risk0 | An urgent order with a German accent: very even rhythm, crisp consonants, exact and quick without barking
+a_egypt_welcome0 | A warm greeting with an Egyptian accent: p near b in "Porto", rolled r, still understood at once
+a_china_vent_taken0 | A difficult word, "gêiser", with a Mandarin accent, and a pleased mood in two words
+a_france_defeat0 | A French accent and dignity in four words, sad and still elegant
+v_drone_attack2 | The clean Brazilian voice and a deadpan joke: every Brazilian knows this sentence from signs in shops and lifts
+v_tank_retreat1 | A joke in clean Brazilian with an open é in "ré" and a throaty r at the start of the word, quick and without panic
+v_usa_select1 | An American accent with a soft r and glides in a friendly everyday sentence
+v_north-korea_attack2 | A Korean accent, equal syllables and total seriousness, which makes the line funny
+e_ukraine_greeting0 | A commander's greeting: Ukrainian accent, his own name, a laughing voice, and the nasal "ão" twice in "senão não"
