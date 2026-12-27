@@ -28,7 +28,7 @@ public static partial class Language
         new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two, Complete: true),
         new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French, Complete: true),
         new("tr", "Türkçe", "Turkish", Plural.Two, Complete: true),
-        new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC"),
+        new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC", Complete: true),
     ];
 
     public static Tongue Now { get; private set; } = All[0];
