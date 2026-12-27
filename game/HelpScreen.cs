@@ -48,13 +48,15 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         ],
     };
 
-    private static string Lasts(SeaClock sea, int from, int to) => (to - from) / Tide.TicksPerSecond * sea.Slower is var seconds && seconds < 180 ? T($"{seconds} seconds") : T($"{seconds / 60} minutes");
+    private static string Lasts(SeaClock sea, int from, int to) => (to - from) / Tide.TicksPerSecond * sea.Slower is var seconds && seconds < 180 ? P(seconds, $"{seconds} seconds", $"{seconds} seconds") : P(seconds / 60, $"{seconds / 60} minutes", $"{seconds / 60} minutes");
 
     private void AddWar()
     {
         SeaClock tide = sea ?? new SeaClock(MatchChoice.Sea);
-        if (tide.Still) Head(T($"The sea stands still at {(tide.Speed == SeaSpeed.LowWater ? "low" : "high")} water"), T($"{(sea == null ? T("In your next match") : T("In this match"))}. Change it in the rules of the match."));
-        else Head(T($"Every {tide.Cycle / Tide.TicksPerSecond / 60} minutes the sea comes and goes"), T("The clock at the top shows what comes next."));
+        int minutes = tide.Cycle / Tide.TicksPerSecond / 60;
+        if (tide.Still) Head(tide.Speed == SeaSpeed.LowWater ? T("The sea stands still at low water") : T("The sea stands still at high water"),
+            sea == null ? T("In your next match. Change it in the rules of the match.") : T("In this match. Change it in the rules of the match."));
+        else Head(P(minutes, $"Every {minutes} minutes the sea comes and goes", $"Every {minutes} minutes the sea comes and goes"), T("The clock at the top shows what comes next."));
         HBoxContainer tides = Menu.Row(_page, 16);
         tides.SizeFlagsVertical = SizeFlags.ExpandFill;
         foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases(tide))
@@ -83,7 +85,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         {
             Step(1, Of(Role.Raider), T("Look"), T("Send fast units to find the vents."));
             Step(2, Of(Role.Tank), T("Hold"), T("Stand on a vent for 6 seconds. It gives points."));
-            Step(3, tide.Speed == SeaSpeed.LowWater ? Of(Role.Tank) : Of(Role.Warship), T("Change"), (tide.Speed switch { SeaSpeed.LowWater => T("Tanks instead of ships."), SeaSpeed.HighWater => T("Ships instead of tanks."), _ => T("In high water use ships.") }) + T(" New units come every 30 seconds."));
+            Step(3, tide.Speed == SeaSpeed.LowWater ? Of(Role.Tank) : Of(Role.Warship), T("Change"), (tide.Speed switch { SeaSpeed.LowWater => T("Tanks instead of ships."), SeaSpeed.HighWater => T("Ships instead of tanks."), _ => T("In high water use ships.") }) + " " + T("New units come every 30 seconds."));
             Step(4, Of(Role.Extractor), T("Win"), T("The first side with 1,000 points wins."));
         }
 
@@ -92,7 +94,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             VBoxContainer card = Card(steps);
             TextureRect picture = Menu.Unit(card, Look.Portrait(type, wide: true), 0, 110);
             picture.SizeFlagsHorizontal = picture.SizeFlagsVertical = SizeFlags.ExpandFill;
-            Title(card, "", $"{number}. {name}");
+            Title(card, "", $"{number}. {Shown(name)}");
             Text(card, text);
         }
     }
@@ -176,13 +178,13 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     private static readonly (string Keys, Act? Act, string Text)[] First =
     [
         (N("Click, drag"), null, N("Select units")), ("", Act.Army, N("Select the whole army")), ("", Act.AttackMove, N("Attack-move: go there and fight")),
-        ("Right-click", null, N("Move or attack")), ("", Act.Retreat, N("Back to safe ground")), ("", Act.TidePreview, N("Hold: see what floods next")),
+        (N("Right-click"), null, N("Move or attack")), ("", Act.Retreat, N("Back to safe ground")), ("", Act.TidePreview, N("Hold: see what floods next")),
         (N("Wheel"), null, N("Zoom. Hold it to turn")), ("", Act.Base, N("Go to your base")), ("", Act.LastEvent, N("Go to the last event")),
         ("", Act.ScrollLeft, N("Move the view")), ("", Act.Structures, N("Build buildings")), ("", Act.Vehicles, N("Build vehicles")),
     ];
 
-    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", N("Add a unit, or drop it")), ("Shift + order", N("Queue the order")), ("Ctrl + click", N("Fire at that place")), ("Right-click", N("On a friendly unit: protect it")), (N("Both buttons"), N("Drag a line: formation"))];
-    private static readonly (string Keys, string Text)[] GroupKeys = [("Ctrl + 1 to 0", N("Make a group")), ("1 to 0", N("Select it. Twice: go there"))];
+    private static readonly (string Keys, string Text)[] MouseKeys = [(N("Shift + click"), N("Add a unit, or drop it")), (N("Shift + order"), N("Queue the order")), (N("Ctrl + click"), N("Fire at that place")), (N("Right-click"), N("On a friendly unit: protect it")), (N("Both buttons"), N("Drag a line: formation"))];
+    private static readonly (string Keys, string Text)[] GroupKeys = [(N("Ctrl + 1 to 0"), N("Make a group")), (N("1 to 0"), N("Select it. Twice: go there"))];
 
     /// <summary>What has several keys for one thing takes one line.</summary>
     private static readonly (string Name, Act[] Acts)[] Together =
@@ -208,7 +210,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         for (int n = 0; n < First.Length; n++)
         {
             (string keys, Act? act, string text) = First[n];
-            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.Name(one) == "Left" ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true);
+            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.Name(one) == "Left" ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true); // no text
             if (act != null) line.Name = $"KeyOf{act}";
         }
 
