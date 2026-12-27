@@ -398,12 +398,14 @@ public partial class SelfTest
         await Read("the start of a mission");
         Shoot($"{tongue.Id}-mission");
         battle.Pilot = new MissionPilot(battle.Match);
-        for (int tick = 7 * 1200; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 40)
+        battle.SkipTo(8 * 1200);
+        // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
+        for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
         {
             battle.SkipTo(tick);
-            if (battle.Match.World.Events.Any(e => e.Kind == EventKind.MissionSaid) || battle.Spoken?.Commander.Name == "Station Nine") break;
+            await Frames(2);
+            if (battle.Spoken is { } speech && battle.Seconds - speech.From < 1 && speech.Commander.Name == "Station Nine") break;
         }
-        await Until(() => battle.Spoken != null, 200);
         await Read("in the middle of a mission");
         Shoot($"{tongue.Id}-mission-later");
         string[] all = [.. wrong.Distinct()];
