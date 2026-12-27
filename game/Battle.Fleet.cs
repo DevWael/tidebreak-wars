@@ -13,10 +13,11 @@ public partial class Battle
 
     private void ReactToFleet(Event happened)
     {
+        World world = Match.World;
         int unit = happened.Unit;
         Vector3 from = (Now.Alive[unit] ? Now : _before).Place[unit] + Vector3.Up * 4, place = new(happened.X / 1000f, 0, happened.Y / 1000f);
         place.Y = Math.Max(HeightAt(place.X, place.Z), WaterLevel);
-        _flares.Add((from, place, _clock, (float)(happened.Other * TickLength), (Match.World.TypeOf(unit).Ability?.Radius ?? 20_000) / 1000f, Now.Player[unit] == Player || !IsEnemy(unit)));
+        _flares.Add((from, place, _clock, (float)(happened.Other * TickLength), (world.TypeOf(unit).Ability?.Radius ?? 20_000) / 1000f, world.Team[unit] == Side));
         _sounds.PlayAt("flare", from);
     }
 
