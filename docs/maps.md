@@ -29,10 +29,10 @@ Speeds are starting points for tests. "Heavy" means tanks and rocket trucks.
 | **Desert dunes** | Wheels and light vehicles fast, heavy 15% slower | Moving vehicles raise dust that shows from far away. Crests hide you from the other side | Dry; a dry river bed fills once in each cycle | Raids, flanking, long shots |
 | **Salt flat** | The fastest ground of all while dry, sticky mud when wet | Shimmering heat: long range shots hit less often | Wet at Rising, dries slowly | Timing: race over it or be stuck |
 | **Mountains and cliffs** | Few passes, slow climbs | High ground sees far, and shells reach further from it | Coves open and close at its foot | Artillery, aircraft, defending passes |
-| **Coast town and harbour** | Streets are fast but narrow. Soldiers hold the houses: on the roofs they see far and suffer half the damage | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
+| **Coast town and harbour** | Streets are fast but narrow. Soldiers go into the houses: from the windows they see and shoot further and suffer a quarter of the damage | Sight ends at the corner | Quays let ships unload at every phase; low streets flood | Infantry, short range, capturing useful buildings |
 | **Reefs and islands** | Rough: tanks at two thirds. Limestone towers that nobody climbs | Lagoons are hidden from the sea | Reefs stop ships at Ebb and are open at Flood | Ships, submarines, landings, aircraft |
 | **Quicksand** | Dark rings in the sand: slow, and who stands still for three seconds sinks. Hovercraft do not mind | Open | Deep water takes its danger away | Hovercraft, driving on, luring tanks into it |
-| **Walled town on a rock** | One gate. Soldiers hold the wall: they see far and suffer less than half the damage | Walls hide what is behind them | An island at Flood: only hovercraft and aircraft come and go | Taking it at Ebb, holding it through the Flood |
+| **Walled town on a rock** | One gate. Soldiers hold the wall: they see far and suffer a quarter of the damage | Walls hide what is behind them | An island at Flood: only hovercraft and aircraft come and go | Taking it at Ebb, holding it through the Flood |
 | **Fields with hedges** | Hedges stop wheels and hovercraft and slow tanks | They hide soldiers | Dry, some fields are water meadows | Infantry, ambushes |
 | **Open sea and deep channels** | — | Submarines hide in deep water | Deep at every phase | Fleets and naval bases |
 

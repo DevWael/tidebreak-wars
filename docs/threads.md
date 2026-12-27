@@ -76,6 +76,9 @@ Threads that change the same files do not run at the same time.
 
 **12. Soldiers in buildings.** Squads enter houses, forts and bunkers, shoot from the windows, see further and suffer less. The house can be stormed, burnt or shot down. Icon with the number inside, and an order to leave. The computer uses it in towns.
 
+  - State: done on every map that has houses or fort walls. How it works: "Soldiers in buildings" in [rules.md](rules.md).
+  - Decided on the way: a right click does everything (go in, storm, attack from afar), so there is no new button. X, the key for scattering, also brings them out. A ruin stays a ruin, and it still blocks the way and the view. Walls of forts never fall. Vehicles, riders and walking statues stay outside.
+
 **16. Walls and gates.** Drag to build lines of wall, with corners by themselves and gates that open for friends. Tanks can break them, soldiers climb slowly, the Flood does not harm them. Path search knows them, and nobody can lock himself in or block a ramp for ever. The computer walls in what is worth it.
 
 **14. Upgrades.** Three for each union and one for each country, bought once in the technology building, seen on the units, each a choice and not a must. The computer buys them.
