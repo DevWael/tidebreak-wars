@@ -38,7 +38,7 @@ public sealed record MissionLine(string Who, string Text, string Mood = "");
 /// <param name="Legs">A building that stands in the sea.</param>
 /// <param name="Health">In percent.</param>
 /// <param name="Name">What they are called in this mission, when that is not the name of their type. It counts for all with the same tag.</param>
-public sealed record MissionGroup(string Type, int Player, string At, ByLevel? Count = null, string Tag = "", MissionTask Order = MissionTask.Guard, string? To = null, bool Legs = false, int Health = 100, string? Name = null);
+public sealed record MissionGroup(string Type, int Player, string At, ByLevel? Count = null, string Tag = "", MissionTask Order = MissionTask.Guard, string? To = null, bool Legs = false, ByLevel? Health = null, string? Name = null);
 
 /// <summary>Guard: stay. Move: go there and fight only on the way when shot at. Attack: go there, fight all on the way, and then hunt. Hold: the same, but stay there. Hunt: go for the nearest enemy, again and again. Inside: soldiers go into the house or wall nearest to To.</summary>
 public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside }
@@ -50,7 +50,9 @@ public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside }
 /// <param name="Until">A phase of the sea: the goal shows how long it still takes to come.</param>
 /// <param name="Seconds">Or so many seconds: the goal shows how many are left.</param>
 /// <param name="Carry">The tag of what has to get there. Only for the pilot of the tests: the army goes first, and these follow.</param>
-public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null);
+/// <param name="By">The tag of the transports that bring the army there, also only for the pilot. They go to Dock.</param>
+/// <param name="Stay">A place that the pilot does not leave: a third of the army stays there.</param>
+public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null, string? By = null, string? Dock = null, string? Stay = null);
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
 /// <param name="Near">So many of Who are within a place.</param>
@@ -101,7 +103,7 @@ public sealed record MissionLock(string Place, string Until);
 /// <param name="Minutes">How long it usually takes.</param>
 /// <param name="Known">The ground can be seen from the start.</param>
 public sealed record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
-    MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null)
+    MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, DayChoice Hour = DayChoice.Day, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null)
 {
     /// <summary>All missions, campaign by campaign and in their order.</summary>
     public static readonly MissionPlan[] All = [.. typeof(MissionPlan).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("missions/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
@@ -129,7 +131,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
     /// <param name="player">A computer in the place of the player, for tests.</param>
     public MatchSetup Setup(BotLevel level, BotLevel? player = null) => new((ulong)Seed,
         [.. Players.Select((p, n) => new PlayerSetup(p.Side, n == 0 ? player : p.Level is { } own ? (BotLevel)own.At(level) : level, Country: p.Country, Army: p.Army == null ? null : Enum.Parse<Union>(p.Army, true), Start: p.Start, Colour: p.Colour))],
-        StartMoney: Money?.At(level) ?? 0, MapKnown: Known, Map: Map, Mode: MatchMode.Bases, Forbidden: Forbidden, Weapons: Weapons, Sea: Sea, Landmarks: Landmarks, Weather: Weather, Mission: Id);
+        StartMoney: Money?.At(level) ?? 0, MapKnown: Known, Map: Map, Mode: MatchMode.Bases, Forbidden: Forbidden, Weapons: Weapons, Sea: Sea, Landmarks: Landmarks, Weather: Weather, Hour: Hour, Mission: Id);
 
     /// <summary>All who stand there at the start or come later, in the order of the file.</summary>
     internal IEnumerable<MissionGroup> Groups => (Units ?? []).Concat(Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>());
@@ -171,7 +173,8 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
             if ((uint)g.Player >= plan.Players.Length) return $"a group of {g.Type} belongs to nobody";
         }
         if (groups.Any(g => g.Name != null && g.Tag == "")) return "who has a name of his own needs a tag";
-        foreach (MissionGoal goal in plan.Goals) if (goal.Carry != null && !tags.Contains(goal.Carry)) return $"the goal {goal.Id} carries '{goal.Carry}', and nobody has that name";
+        foreach (MissionGoal goal in plan.Goals) if ((goal.Carry ?? goal.By) != null && !tags.Contains((goal.Carry ?? goal.By)!)) return $"the goal {goal.Id} carries '{goal.Carry ?? goal.By}', and nobody has that name";
+        foreach (MissionGoal goal in plan.Goals) if (goal.By != null && !Place(goal.Dock) || goal.Stay != null && !Place(goal.Stay)) return $"the goal {goal.Id} has no place for its transports, or for who stays";
         foreach (MissionGoal goal in plan.Goals) if (goal.At != null && !Place(goal.At) && !tags.Contains(goal.At)) return $"the goal {goal.Id} is at '{goal.At}', and that is nowhere";
         foreach (MissionEvent e in plan.Events)
         {

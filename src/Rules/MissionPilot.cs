@@ -26,6 +26,15 @@ public sealed class MissionPilot(Match match, int skill = 100)
         int[] army = [.. all.Take(Math.Max(1, all.Length * Skill / 100))];
         // A base first gets an army together. After that all who are far from the mark and have nothing to do go there.
         if (plan.Players[0].Base && _goal != mission.Goal && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
+        if (goal.Stay is { } post)
+        {
+            // Those nearest to it stay there.
+            int there = match.PlaceOf(post);
+            int[] stays = [.. army.Where(i => World.Map.Between(World.CellOf(i), there) < 60_000L * 60_000).OrderBy(i => World.Map.Between(World.CellOf(i), there)).Take(Math.Max(3, army.Length / 3))];
+            army = [.. army.Except(stays)];
+            if (stays.Length < 3) cell = there; // first somebody has to be there again
+        }
+        if (goal.By is { } ferries) army = [.. army.Except(Ferry(match.UnitsOf(ferries), army, cell, goal.Stay != null && cell == match.PlaceOf(goal.Stay) ? cell : match.PlaceOf(goal.Dock!)))];
         // Until the sea comes the soldiers hold the walls.
         if (goal.Until != null && goal.Carry == null)
         {
@@ -53,6 +62,34 @@ public sealed class MissionPilot(Match match, int skill = 100)
         if (fresh) (_goal, _sent) = (mission.Goal, World.Tick);
         int[] go = [.. army.Where(i => World.Map.Between(World.CellOf(i), cell) > 12_000L * 12_000 && (fresh || World.Order[i] == OrderKind.None && World.Aim[i] < 0)).Select(World.IdOf)];
         if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, cell, -1, go));
+    }
+
+    /// <summary>Transports fill, sail to the dock and let everybody out, again and again. Returns all who are not across yet.</summary>
+    private int[] Ferry(int[] ferries, int[] army, int cell, int dock)
+    {
+        int[] waits = [.. army.Where(i => !ferries.Contains(i) && World.Map.Between(World.CellOf(i), dock) > 120_000L * 120_000 && World.Map.Between(World.CellOf(i), cell) > 90_000L * 90_000)];
+        var free = waits.ToList();
+        foreach (int ferry in ferries)
+        {
+            if (World.LetsOut(ferry)) continue;
+            int inside = World.PassengersOf(ferry).Count;
+            bool boards = waits.Any(i => World.BoardsOf(i) == ferry);
+            if (inside > 0 && !boards)
+            {
+                bool there = World.Map.Between(World.CellOf(ferry), dock) < 15_000L * 15_000;
+                if (there || World.Order[ferry] != OrderKind.Move) match.Give(new Command(0, there ? OrderKind.Leave : OrderKind.Move, there ? -1 : dock, -1, [World.IdOf(ferry)]));
+            }
+            else if (inside == 0 && !boards)
+            {
+                int seats = World.TypeOf(ferry).Seats;
+                var crew = new List<int>();
+                foreach (int i in free.Where(i => World.BoardsOf(i) < 0).OrderBy(i => World.DistanceBetween(i, ferry)))
+                    if (World.SeatsFor(World.TypeOf(ferry), World.TypeOf(i)) is > 0 and var takes && takes <= seats) { crew.Add(i); seats -= takes; }
+                free.RemoveAll(crew.Contains);
+                if (crew.Count > 0) match.Give(new Command(0, OrderKind.Enter, -1, World.IdOf(ferry), [.. crew.Select(World.IdOf)]));
+            }
+        }
+        return [.. waits, .. ferries];
     }
 
     /// <summary>Engineers go first and stop where they find mines. Whoever is on the same way stays behind them. Returns who has had his orders.</summary>
