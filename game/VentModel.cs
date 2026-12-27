@@ -22,6 +22,9 @@ public partial class VentModel : Node3D
         AddChild(_light = new OmniLight3D { Position = Vector3.Up * 6, OmniRange = 20, LightEnergy = 3 });
     }
 
+    /// <summary>Only the rock and its light, for a film: ring and beam are for players.</summary>
+    public void Undress() { foreach (MeshInstance3D part in GetChildren().OfType<MeshInstance3D>().Where(p => p.MaterialOverride == _ring || p.Mesh is CylinderMesh)) part.Visible = false; }
+
     /// <summary>A flat band that follows the ground; its shader lifts it to the water.</summary>
     internal static ArrayMesh Border(Vector3 middle, Landscape land)
     {

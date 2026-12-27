@@ -1,0 +1,147 @@
+using Godot;
+using TidebreakWars.Commanders;
+using TidebreakWars.Film;
+using Script = TidebreakWars.Film.Script;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+/// <summary>What lies over the picture of a film: the black bars, the black between two scenes, the name of the battle, one line of the enemy, and the end.</summary>
+public sealed partial class FilmPage(FilmWork work) : Control
+{
+    /// <summary>The shape of the picture between the bars, and how much of the height of a usual screen it leaves.</summary>
+    public const float Shape = 2.39f, Open = 16f / 9 / Shape;
+
+    /// <summary>How black the picture is, 0 to 1.</summary>
+    public float Black { get; set; } = 1;
+    /// <summary>Seconds of the film.</summary>
+    public double Now { get; set; }
+    /// <summary>What the enemy says at the beginning, and until when it stands there.</summary>
+    public (Commander Who, Line Line, double From, double Until)? Says { get; set; }
+
+    private readonly Showing _show = work.Show;
+    private static readonly Font _wide = new FontVariation { BaseFont = Look.Title, SpacingGlyph = 7 };
+    // The corners are a little darker, as in a lens.
+    private static readonly Texture2D _lens = new GradientTexture2D
+    {
+        Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1.08f, 0.5f), Width = 512, Height = 256,
+        Gradient = new Gradient { InterpolationMode = Gradient.InterpolationModeEnum.Cubic, Offsets = [0.45f, 0.75f, 1], Colors = [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0.13f), new Color(0, 0, 0, 0.42f)] },
+    };
+    private static Font Wide => Language.Rtl ? Look.Title : _wide; // Arabic letters hold on to each other
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
+    }
+
+    public override void _Process(double delta) => QueueRedraw();
+
+    private float Bar => Math.Max(0, (Size.Y - Size.X / Shape) / 2);
+
+    public override void _Draw()
+    {
+        DrawTextureRect(_lens, new Rect2(0, Bar, Size.X, Size.Y - 2 * Bar), false);
+        if (Black > 0) DrawRect(new Rect2(Vector2.Zero, Size), new Color(0, 0, 0, Black));
+        DrawRect(new Rect2(0, 0, Size.X, Bar), Colors.Black);
+        DrawRect(new Rect2(0, Size.Y - Bar, Size.X, Bar), Colors.Black);
+        if (Says is { } said && Now > said.From && Now < said.Until) Speak(said.Who, said.Line, Ease(said.From, 0.4) * (1 - Ease(said.Until - 0.4, 0.4)));
+        if (work.Score == null) return;
+        if (Now >= work.MusicAt && Now < work.TitleUntil) Title(Ease(work.MusicAt, 0.12) * (1 - Ease(work.TitleUntil - 0.35, 0.3)), (float)(Now - work.MusicAt));
+        if (Now > work.LastBlow + 1) Result(Ease(work.LastBlow + 1.1, 0.9) * (1 - Ease(work.Over - 0.9, 0.8)));
+    }
+
+    private float Ease(double from, double lasts) => Mathf.SmoothStep(0, 1, (float)Math.Clamp((Now - from) / lasts, 0, 1));
+
+    /// <summary>The name of the battle. The game knows where and when it was, and what happened.</summary>
+    public static string NameOf(BattleName name, string map) => name switch
+    {
+        BattleName.Night => T($"The Night at {map}"),
+        BattleName.Dusk => T($"The Last Light at {map}"),
+        BattleName.Fire => T($"Fire over {map}"),
+        BattleName.Tide => T($"The Tide at {map}"),
+        BattleName.Fleet => T($"The Sea Battle of {map}"),
+        BattleName.Siege => T($"The Siege of {map}"),
+        BattleName.Storm => T($"The Storming of {map}"),
+        BattleName.Turn => T($"The Turn at {map}"),
+        BattleName.LastStand => T($"The Last Stand at {map}"),
+        BattleName.Harbour => T($"The Harbour of {map}"),
+        BattleName.Winter => T($"The Winter Battle of {map}"),
+        BattleName.Sand => T($"The Sandstorm at {map}"),
+        BattleName.Rain => T($"Rain over {map}"),
+        BattleName.Fog => T($"The Fog of {map}"),
+        BattleName.Alliance => T($"The Great Battle of {map}"),
+        BattleName.Skirmish => T($"The Clash at {map}"),
+        _ => T($"The Battle of {map}"),
+    };
+
+    private string Named => Rules.MissionPlan.Find(_show.Tape.Setup.Mission) is { } mission ? T(mission.Title) : NameOf(work.Script!.Name, _show.Tape.Setup.Map);
+
+    private void Title(float strength, float age)
+    {
+        string name = Shown(Named).Caps();
+        float middle = Size.X / 2, at = Size.Y / 2;
+        // It comes slowly nearer.
+        int size = Menu.Letters(name, 104, Size.X * 0.84f, Wide);
+        float near = 1 + age * 0.012f;
+        DrawSetTransform(new Vector2(middle, at) * (1 - near), 0, Vector2.One * near);
+        Put(new Vector2(middle, at + size * 0.20f), name, size, new Color(Menu.Ink, strength), Wide);
+        float half = Mathf.Lerp(40, Math.Min(Size.X * 0.36f, Look.Wide(name, size, Wide) / 2), Mathf.SmoothStep(0, 1.1f, age)), low = at + size * 0.52f;
+        DrawRect(new Rect2(middle - half, low, half * 2, 2), new Color(Menu.Gold, strength * 0.9f));
+        Sidelines(new Vector2(middle, low + 46), strength);
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>The flags of both sides, or of all.</summary>
+    private void Sidelines(Vector2 at, float strength)
+    {
+        int[] players = [.. Enumerable.Range(0, _show.Tape.Setup.Players.Length).Where(p => Sides.NationOf(p) != null).OrderBy(p => Sides.SideOf(p) != Sides.Own).ThenBy(Sides.SideOf)];
+        const float wide = 57, high = 37, gap = 12, between = 34;
+        float all = players.Length * (wide + gap) - gap + players.Zip(players.Skip(1)).Count(p => Sides.SideOf(p.First) != Sides.SideOf(p.Second)) * between, x = at.X - all / 2;
+        for (int n = 0; n < players.Length; n++)
+        {
+            if (n > 0 && Sides.SideOf(players[n]) != Sides.SideOf(players[n - 1])) x += between;
+            DrawTextureRect(Sides.NationOf(players[n])!.Flag, new Rect2(x, at.Y - high / 2, wide, high), false, new Color(1, 1, 1, strength));
+            x += wide + gap;
+        }
+    }
+
+    private void Speak(Commander who, Line line, float strength)
+    {
+        string text = Shown(T(line.Text));
+        float low = Size.Y - Math.Max(Bar, 60) - 34;
+        int size = Menu.Letters(text, 30, Size.X * 0.8f, Look.Strong);
+        Put(new Vector2(Size.X / 2, low), text, size, new Color(Menu.Ink, strength), Look.Strong, true);
+        Put(new Vector2(Size.X / 2, low - size - 12), Shown(T(who.Name)), 21, new Color(Menu.Gold, strength), Look.Title, true);
+    }
+
+    private void Result(float strength)
+    {
+        ReplayResult result = _show.Head.Result;
+        float middle = Size.X / 2, at = Size.Y / 2;
+        if (result == ReplayResult.Left)
+        {
+            string name = Shown(Named).Caps();
+            Put(new Vector2(middle, at + 22), name, Menu.Letters(name, 64, Size.X * 0.8f, Wide), new Color(Menu.Ink, strength), Wide, true);
+            return;
+        }
+        bool won = result == ReplayResult.Won;
+        string word = Shown(won ? T("Victory") : T("Defeat")).Caps();
+        DrawRect(new Rect2(0, Bar, Size.X, Size.Y - 2 * Bar), new Color(0, 0, 0, 0.30f * strength));
+        Put(new Vector2(middle, at + 26), word, 148, new Color(won ? Menu.Gold : new Color("ff8a75"), strength), Wide, true);
+        // Who won, with his flag, and how long it took.
+        int side = work.Script!.Winner >= 0 ? work.Script.Winner : won ? Sides.Own : Enumerable.Range(0, Sides.Count).First(s => s != Sides.Own);
+        string who = Shown(Menu.Facts(T($"{Sides.FullName(side)} won"), Look.Minutes(_show.Tape.Ticks)));
+        Nation? nation = Sides.NationsOf(side).FirstOrDefault();
+        float wide = Look.Wide(who, 32, Look.Strong), left = middle - (wide + (nation == null ? 0 : 72)) / 2, low = at + 92;
+        if (nation != null) DrawTextureRect(nation.Flag, new Rect2(Language.Rtl ? left + wide + 18 : left, low - 27, 54, 35), false, new Color(1, 1, 1, strength));
+        Put(new Vector2(left + (nation == null || Language.Rtl ? 0 : 72) + wide / 2, low), who, 32, new Color(Menu.Ink, strength), Look.Strong, true);
+    }
+
+    private void Put(Vector2 at, string text, int size, Color colour, Font font, bool shade = false)
+    {
+        Vector2 left = at with { X = at.X - font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X / 2 };
+        if (shade) DrawStringOutline(font, left, text, HorizontalAlignment.Left, -1, size, size / 5, new Color(0, 0, 0, 0.35f * colour.A));
+        DrawString(font, left, text, HorizontalAlignment.Left, -1, size, colour);
+    }
+}

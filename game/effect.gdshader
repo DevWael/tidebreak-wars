@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 // All shots, fire, smoke and spray in one drawing. INSTANCE_CUSTOM: kind, age 0 to 1, seed, turn.
 // A piece of lightning (7) lies like a streak and is as bright at both ends: white in the middle, with a wide glow.

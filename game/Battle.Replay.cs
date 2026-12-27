@@ -38,7 +38,7 @@ public partial class Battle
     private void KeepToTheReplay()
     {
         Now.Events.RemoveAll(e => IsPrivate(e.Kind));
-        if (AtEnd) Frozen = true;
+        if (AtEnd && !Filmed) Frozen = true;
     }
 
     /// <summary>The mouse only moves the view.</summary>
@@ -65,6 +65,11 @@ public partial class Battle
         catch (AggregateException) { return null; }
         if (_replayTaken == Match.World.Tick) return null;
         _replayTaken = Match.World.Tick;
+        return Taped();
+    }
+
+    private (ReplayHead Head, Tape Tape) Taped()
+    {
         ReplayResult result = Match.Winner >= 0 ? Match.Winner == Side ? ReplayResult.Won : ReplayResult.Lost
             : Match.IsOut(Side) ? ReplayResult.Lost : Match.Survival is { Won: true } ? ReplayResult.Won : ReplayResult.Left;
         return (ReplayHead.Of(Match, Player, result) with { Match = Id }, Tape.Of(Match, Chronicle));

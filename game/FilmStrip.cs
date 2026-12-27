@@ -1,0 +1,100 @@
+using Godot;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: the film of a replay without the menus. --film=FILE shows it, for example with --write-movie. With --strip=FOLDER it saves
+/// pictures instead: --each=N of every shot (one is usual), the title and the end. --only=2,5 takes only these stages, --plan says only what it would be.
+/// Start it with --fixed-fps 20: then a film takes as long as its pictures need, and is the same each time. See tools/film.sh.
+/// </summary>
+public sealed partial class FilmStrip(Main main) : Node
+{
+    private static string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+    private bool _over;
+
+    public override async void _Ready()
+    {
+        ProcessPriority = -20;
+        int code = 0;
+        try { await Run(); }
+        catch (Exception problem) { GD.PrintErr(problem); code = 1; }
+        System.Environment.Exit(code); // it only takes pictures, so nothing has to be put away
+    }
+
+    private async Task Run()
+    {
+        (ReplayHead head, Tape tape) = Read(Option("film")!);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        // Nothing of the way there is worth a drawing.
+        if (Option("strip") != null) RenderingServer.RenderLoopEnabled = false;
+        main.FilmForPictures(head, tape, () => _over = true);
+        while (main.Film == null) { if (_over) throw new InvalidOperationException("There is no film."); await Frame(); }
+        FilmWork work = main.FilmWork!;
+        GD.Print($"ready to begin after {clock.Elapsed.TotalSeconds:F1} s");
+        if (Option("strip") is not { } folder) { while (!_over) await Frame(); return; }
+        while (work.Ready < work.Stages.Length && !work.Failed) await Task.Delay(20);
+        if (work.Failed) throw new InvalidOperationException(work.Wrong);
+        GD.Print($"all ready after {clock.Elapsed.TotalSeconds:F1} s");
+        Say(work);
+        if (OS.GetCmdlineUserArgs().Contains("--plan")) return;
+        int each = Option("each")?.ToInt() ?? 1;
+        int[]? only = Option("only")?.Split(',').Select(o => o.ToInt()).ToArray();
+        var wanted = new List<(double At, string Name)>();
+        for (int s = 0; s < work.Stages.Length; s++)
+        {
+            FilmStage stage = work.Stages[s];
+            double at = stage.Begins;
+            for (int n = 0; n < stage.Shots.Length; n++)
+            {
+                double seconds = Math.Min(stage.Shots[n].Seconds, stage.Lasts);
+                bool last = s == work.Stages.Length - 1 && n == stage.Shots.Length - 1;
+                if (last) seconds = work.LastBlow - at + 0.8;
+                if (only == null || only.Contains(s)) for (int k = 0; k < each; k++) wanted.Add((at + seconds * (k + (each == 1 ? 0.55 : 0.4)) / each, $"{s:D2}-{n}-{k}-{stage.Scene.Kind}-{stage.Shots[n].Kind}")); // no text
+                at += seconds;
+            }
+        }
+        if (only == null || only.Contains(0)) wanted.Add((work.MusicAt + 1.8, "00-9-0-Title")); // no text
+        if (only == null || only.Contains(work.Stages.Length - 1)) wanted.Add((work.LastBlow + 4, "99-0-0-Result")); // no text
+        FilmShow film = main.Film!;
+        RenderingServer.RenderLoopEnabled = true;
+        GetViewport().Disable3D = true;
+        foreach ((double at, string name) in wanted.OrderBy(w => w.At))
+        {
+            // What lies between two pictures is played, but not drawn: 0.4 s before the picture the drawing begins, for the shadows and the smoothing.
+            if (at - film.Now > 6 && only != null) film.SkipTo(work.Stages[work.Stages.Count(s => s.Begins <= at) - 1].Begins + 0.01);
+            RenderingServer.RenderLoopEnabled = false;
+            while (!_over && film.Now < at - 0.08) await Frame();
+            RenderingServer.RenderLoopEnabled = true;
+            GetViewport().Disable3D = false;
+            while (!_over && film.Now < at) await Frame();
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using Image picture = GetViewport().GetTexture().GetImage();
+            picture.SaveWebp($"{folder}/{name}.webp", true, 0.9f);
+            GetViewport().Disable3D = true;
+            GD.Print($"{name} after {clock.Elapsed.TotalSeconds:F1} s");
+        }
+    }
+
+    private static void Say(FilmWork work)
+    {
+        GD.Print($"worked out after {string.Join(", ", work.Times.Select(t => $"{t:F1}"))} s");
+        GD.Print($"{FilmPage.NameOf(work.Script!.Name, work.Show.Tape.Setup.Map)}: {work.Over:F1} s, music {work.Score!.Piece.File} from {work.Score.Entrance}, last blow at {work.LastBlow:F1}");
+        for (int s = 0; s < work.Stages.Length; s++)
+        {
+            FilmStage stage = work.Stages[s];
+            GD.Print($"{s,2} {stage.Begins,5:F1} +{stage.Lasts,4:F1} {stage.Scene.Kind}{(stage.Leaves ? " (leaves)" : "")} at {Look.Minutes(stage.Scene.Tick)}: {string.Join(", ", stage.Shots.Select(shot => $"{shot.Kind} {shot.Seconds:F1} s ({shot.Worth:F0})"))}");
+        }
+    }
+
+    /// <summary>A replay that was made by another build of the same rules: for development that is enough.</summary>
+    private static (ReplayHead, Tape) Read(string path)
+    {
+        byte[] file = File.ReadAllBytes(path);
+        (_, ReplayHead? front) = ReplayFile.Front(new MemoryStream(file));
+        (SaveTrouble trouble, ReplayHead? found, Tape? tape) = ReplayFile.Open(file, front?.Build ?? "");
+        return tape != null ? (found!, tape) : throw new InvalidOperationException($"{path}: {trouble}");
+    }
+
+    private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+}

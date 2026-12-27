@@ -62,7 +62,7 @@ public static class Editor
         return one.Turn ? worth * 125 / 100 : worth;
     }
 
-    private static long Root(long number)
+    internal static long Root(long number)
     {
         long root = (long)Math.Sqrt(number);
         while (root * root > number) root--;

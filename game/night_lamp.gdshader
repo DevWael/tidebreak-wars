@@ -1,5 +1,5 @@
 shader_type canvas_item;
-render_mode blend_add, unshaded;
+render_mode blend_add, unshaded, fog_disabled;
 
 // One light in the picture of all lights: see NightView.cs. INSTANCE_CUSTOM.x: 0 a round glow, 1 a cone that begins at the lower edge.
 varying flat vec4 kind;
