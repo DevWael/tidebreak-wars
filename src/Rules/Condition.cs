@@ -1,11 +1,11 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What the player sees of a condition.</summary>
-public enum ConditionLook { Frost, Ice, Sparks, Cable, Dust }
+public enum ConditionLook { Frost, Ice, Sparks, Cable, Dust, Mark, Drums }
 
 /// <summary>
-/// Something bad that a unit can be in for a while: cold, frozen, switched off, held. One row of data/game/effects.csv. A
-/// weapon puts its target into one (weapons.csv, effect), and a building everybody near it (units.csv, aura=ID:METRES).
+/// Something that a unit can be in for a while, mostly bad: cold, frozen, switched off, held, marked, or carried along by drums. One row of data/game/effects.csv. A
+/// weapon puts its target into one (weapons.csv, effect), and somebody everybody near him (units.csv, aura=ID:METRES for enemies and cheers=ID:METRES for friends).
 /// </summary>
 public sealed class Condition
 {
@@ -17,8 +17,8 @@ public sealed class Condition
     public readonly int Steps;
     /// <summary>What becomes of it when it is full.</summary>
     public Condition? Then { get; internal set; }
-    // When it is full. Speed: percent of the normal one. Taken: percent of the damage it takes otherwise.
-    public readonly int Speed, Taken;
+    // When it is full. Speed: percent of the normal one. Reload: percent of the time to load. Taken: percent of the damage it takes otherwise.
+    public readonly int Speed, Reload, Taken;
     /// <summary>It does nothing at all: a building does not work, a unit does not move or shoot.</summary>
     public readonly bool Stops;
     /// <summary>What it takes from aircraft in a second, in percent of their health: they fall.</summary>
@@ -32,7 +32,7 @@ public sealed class Condition
         Index = index;
         (Id, Name, Text) = (row.Text("id"), row.Text("name"), row.Text("text"));
         (Lasts, Rest, Steps) = (row.Parts("lasts_ms", 1000 / Tide.TicksPerSecond), row.Parts("rest_ms", 1000 / Tide.TicksPerSecond), row.Number("steps"));
-        (Speed, Taken, Stops, Fells) = (row.Number("speed"), row.Number("taken"), row.Number("stops") > 0, row.Number("fells"));
+        (Speed, Reload, Taken, Stops, Fells) = (row.Number("speed"), row.Number("reload", 1), row.Number("taken"), row.Number("stops") > 0, row.Number("fells"));
         Look = row.Choice<ConditionLook>("look");
         string[] on = row.Text("on").Split(' ');
         _on = [.. Enum.GetNames<Armour>().Select(a => on.Contains(a.ToLowerInvariant()))];

@@ -288,7 +288,10 @@ public partial class Battle
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             UnitType type = Match.World.Types[Now.Type[i]];
-            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot ? FootAt : null);
+            if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
+            bool aloft = Now.Crosses[i] == Crossing.Leap || Now.OnIce[i];
+            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft ? FootAt : null);
+            if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
             if (kind == Mover.Foot)
             {
                 if (Now.Swims[i] && GD.Randf() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
@@ -331,6 +334,9 @@ public partial class Battle
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
         foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
+        foreach (CharmView charm in Now.Charms) DrawCharm(charm, delta);
+        DrawIce(level);
+        DrawStorms(level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
         if (_rings == 0) _ringDraw.Multimesh.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings);

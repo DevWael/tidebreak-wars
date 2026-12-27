@@ -271,7 +271,8 @@ class Soldier:
             shapes.build(self.gear, gear, False, 3.0, quick)
             for kind in ("colour", "detail"):
                 left, right = (Image.open(p.with_name(f"{p.name}_{kind}.webp")).convert("RGBA") for p in (units / self.body.file, gear))
-                right = right.resize(left.size, Image.LANCZOS) if right.size != left.size else right
+                # Only a quick one has another size. Anything smoother would lose the colours where the glow is 0.
+                right = right.resize(left.size, Image.NEAREST) if right.size != left.size else right
                 save(out.with_name(f"{out.name}_{kind}.webp"), np.hstack([np.asarray(left), np.asarray(right)]), 95 if kind == "detail" else 90)
             added, more = read_glb(gear.with_suffix(".glb"))
         gltf, blob = read_glb(units / f"{self.body.file}.glb")

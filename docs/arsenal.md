@@ -45,14 +45,14 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 **Done: all sixteen,** and the ground for the other three parts.
 
 - **The page for defences** (and every other) has room for more than nine pictures: up to nine stand in three columns, up to sixteen in four, and after that a button MORE turns to the next leaf. Hold the key of the page and press a number to order: R and 3. Shift with a number is for 11 to 20.
-- **Shared rules,** all from tables, for any later unit: lightning that jumps, a beam that splits, flames, cold and freezing, switching off, holding, a dome with a store, damage paid back, a neighbour that makes stronger, an aura, a gun that hides, a tunnel. [rules.md](rules.md) lists the traits. Still to come with 29b: taking over and decoys.
+- **Shared rules,** all from tables, for any later unit: lightning that jumps, a beam that splits, flames, cold and freezing, switching off, holding, a dome with a store, damage paid back, a neighbour that makes stronger, an aura, a gun that hides, a tunnel. [rules.md](rules.md) lists the traits. Taking over and decoys came with 29b.
 - **The computer** (`Builder.Arsenal.cs`) asks for each type what it does to the enemies that it expects, and what they do to it. A new row in `units.csv` needs no code there. The better the level, the less it leaves to chance. Late in a match it takes one more of a sort that it does not have: a dome, something that reaches far, a pier.
 
 **What was changed, and why**
 
 | What | Why |
 | --- | --- |
-| Storm Coils are charged by Sappers until the Volt Trooper is there | He comes with 29b. One more row in `bonds.csv` lets him do it as well |
+| Storm Coils are charged by Sappers as well as by Volt Troopers | 29a came before the Volt Trooper, and it does no harm |
 | The burning mirror of the Pharos has no weakness for dust | Clouds do not stop beams in the rules yet. Many small targets do beat it |
 | The Winter Tower is not weak against fire | Nothing thaws in the rules, so the text does not say it |
 | Vanishing Gun: 220 damage over 84 m for 1,500, before 330 over 88 m for 1,250. The bonus of France: 6% more reach, before 8% | France won 83% with it, and later 62%: its bonus helps such a gun most |
@@ -106,6 +106,53 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Egypt | **Sand Conjurer** | A magician of the desert: raises a sandstorm that hides your army and blinds the enemy, or leads him after a mirage | Those who are already inside the storm |
 | North Korea | **Mole** | Digs himself in and comes up somewhere else, behind the lines | Turrets at the place where the ground shakes |
 | Iran | **Falconer** | A robot falcon on her arm: it scouts, strikes, comes back, and can take over enemy drones | Rifles, when the falcon is away |
+
+### Where 29b stands
+
+**Done: all sixteen,** with models, portraits, shots, sounds, words and a crew that exists.
+
+- **Shared rules,** again as traits and rows of tables, for every later unit that stands on the ground: jumping, climbing and digging are one rule with three words, taking over, copies, a storm that hides, a shield that covers others, a drum that drives on, walking over water, marking a target, lying still, shooting from a ride. [rules.md](rules.md#jumps-climbs-and-tunnels) says how they work. 29c can give `climbs` to the Strider, `skates` to a walker, `loyal` to everything that exists once.
+- **Fair to a person.** Whoever is about to lose a unit reads over it who does it and what to do, three seconds before it happens. The one who leads it is ringed in red and seen by its owner all the time. A copy bursts at the first hit with the words "Only a copy". The edge of an enemy storm is drawn, with the seconds that it still lasts and from how near one sees into it. The ground shakes for three seconds where a Mole comes up. None of this is news in the list, and nobody speaks.
+- **The computer** (`Builder.Warriors.cs`) has no line for a type. It asks what a fighter does to the enemies that it expects, and what a helper would bring with the army that it has: something worth copying, enemy crews worth taking, enough friends for a drum. It sends diggers behind the lines, frees its own units by shooting at the one who leads them, and is fooled by copies like a person.
+- **Survival:** from the third wave on each wave over land brings warriors, every time another kind.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| The Sand Conjurer has no mirage | It was the copy of the Illusionist once more. One clear idea each: his is the storm |
+| A warrior of a country comes on top of the three of its union and replaces none | Otherwise each country would have lost what its union has |
+| Exo Ranger: explosive shells, good against soldiers and light vehicles | The plan says that tanks beat them |
+| Volt Trooper: one arc to a second target, and a tank stands still for one second in six | Longer would have made two of them a wall |
+| Mesmer: three seconds of looking, ten seconds of rest for the one who was free | The player has to be able to answer |
+| Not every commander likes every helper | Before that Illusionists and Mesmers were in nearly every army |
+| Volt Trooper: 430 health for 550, before 480 for 500. Stoker 400, before 350 | The Soviet Union won 58 of 100 against NATO |
+| Blade Dancer 480 health for 500, Frost Walker 520 for 500, Thunder Drummer 360 for 450, Sand Conjurer 240 for 500, Exo Ranger for 650, Shield Bearer 620 health and a gun of 54 damage | France, Russia, China, Egypt, the United States and Germany won 40 to 46% |
+| North Korea: boats 8% faster, before 10%. Sea Tigers 680, before 650 | It won 66%, also when it built no Moles |
+| Others cannot follow the Frost Walker over his ice | That is the idea of the Icebreaker in 29c |
+
+**Measured** on December 26, 2026, in the same way as 29a: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country (`countries 100 Medium plain why`). One result can be 5 points off, and several are from before the last changes to other countries.
+
+| Country | Wins | Its own warrior, in how many of 100 matches |
+| --- | --- | --- |
+| United States | 48% | Exo Ranger 99 |
+| France | 54% | Blade Dancer 99 |
+| Germany | 50% | Shield Bearer 100 |
+| Pakistan | 57% | Summit Guard 100 |
+| Ukraine | 54% | Wind Rider 64 |
+| Russia | 52% | Frost Walker 100 |
+| China | 50% | Thunder Drummer 55 |
+| Egypt | 54% | Sand Conjurer 68 |
+| North Korea | 50% | Mole 72 |
+| Iran | 52% | Falconer 83 |
+
+- **The unions:** the Soviet Union won 51 of 100, NATO 46, and 3 were not finished. That was before the last changes to five of the countries; the shared units are the same.
+- **How often each of the shared ones is built,** in 100 matches of one country: Sky Trooper 100, Longshot 19 to 65, Illusionist 60 to 63, Volt Trooper 99 to 100, Stoker 54 to 73, Mesmer 63 to 66.
+- **What they do in one match:** 70 to 160 jumps and climbs of a NATO country, 5 tunnels of North Korea, 4 to 6 copies, one storm of Egypt, one crew taken over.
+- **Not as wished:** Sky Troopers and Volt Troopers are in every army, as riflemen are, though only two to four at a time among 20 or more units. Six countries build their own warrior in nearly every match. A match between Soviet armies lasts about 40 minutes, one between NATO armies 34.
+- **Speed:** eight computers on Medium, 20 minutes with bases: 0.56 ms a tick, 0.61 without the warriors, both measured side by side. 99% stay below 3.1 ms in both.
+- **The expected fingerprint** of the crowd test did not change: nobody in it is new.
+- **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet; they were only measured.
 
 ## 29c. Tanks and vehicles
 

@@ -15,7 +15,7 @@ using TidebreakWars.Rules;
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
-//   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, from 0 to 1000
+//   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, and of each unit, from 0 to 1000
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
@@ -358,7 +358,8 @@ int Defences(int minute)
         Country me = Country.All[c];
         var match = new Match(MatchSetup.Bases(7) with { Players = [new(0, BotLevel.Medium, me.Bonus, me.Id), new(1, BotLevel.Medium, null, null, me.Union == Union.Nato ? Union.Soviet : Union.Nato)] });
         for (int t = 0; t < minute * 60 * Tide.TicksPerSecond && match.Winner < 0; t++) match.Step();
-        lines[c] = $"  {me.Id,-12} " + string.Join("  ", new Builder(match, 0, BotLevel.Medium, 1).Judge().OrderByDescending(j => j.Ground).Select(j => $"{j.Id} {j.Ground}/{j.Air}"));
+        lines[c] = $"  {me.Id,-12} " + string.Join("  ", new Builder(match, 0, BotLevel.Medium, 1).Judge().OrderByDescending(j => j.Ground).Select(j => $"{j.Id} {j.Ground}/{j.Air}"))
+            + "\n      units:  " + string.Join("  ", new Builder(match, 0, BotLevel.Medium, 1).JudgeUnits().OrderByDescending(j => j.Worth).Select(j => $"{j.Id} {j.Worth}"));
     });
     foreach (string line in lines) Console.WriteLine(line);
     return 0;
@@ -384,6 +385,9 @@ int Countries(int count, BotLevel level)
     int[] looks = [6 * 1200, 10 * 1200, 14 * 1200];
     // In how many matches it had each kind of defence, and how many of them at one time at most.
     var guards = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, string Id, int Match), int>();
+    // The same for each kind of soldier, and what those with a trick did with it.
+    var soldiers = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, string Id, int Match), int>();
+    var tricks = new System.Collections.Concurrent.ConcurrentDictionary<(int Country, EventKind Kind), int>();
     Parallel.For(0, tested.Length * count, parallel, n =>
     {
         (int c, int m) = (n % tested.Length, n / tested.Length);
@@ -396,6 +400,16 @@ int Countries(int count, BotLevel level)
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();
+            if (args.Contains("why"))
+            {
+                match.World.KeepEvents = true;
+                foreach (Event happened in match.World.Events)
+                    if (happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised && match.World.Player[happened.Unit] == side || happened.Kind == EventKind.Charmed && match.World.Player[happened.Other] == side) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
+                match.World.Events.Clear();
+            }
+            if (match.World.Tick % 200 == 0 && args.Contains("why"))
+                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && !match.World.IsCopy(i) && match.World.TypeOf(i).Tab == Tab.Infantry).GroupBy(i => match.World.TypeOf(i).Id))
+                    soldiers.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
                 foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && match.World.Born[i] > 0 && match.World.TypeOf(i).Tab == Tab.Defences).GroupBy(i => match.World.TypeOf(i).Id))
                     guards.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
@@ -428,6 +442,8 @@ int Countries(int count, BotLevel level)
         if (!args.Contains("why")) continue;
         Console.WriteLine($"      special unit in its army after 6, 10 and 14 minutes: {string.Join(", ", Enumerable.Range(0, 3).Select(l => $"{Enumerable.Range(0, count).Average(m => special[c, m, l]):F0}%"))}");
         Console.WriteLine($"      defences, in how many of {count} matches and how many at a time: {string.Join(", ", guards.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
+        Console.WriteLine($"      soldiers in the same way: {string.Join(", ", soldiers.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
+        Console.WriteLine($"      tricks for each match: {string.Join(", ", tricks.Where(g => g.Key.Country == c).OrderBy(g => g.Key.Kind).Select(g => $"{g.Key.Kind} {g.Value / (double)count:F1}"))}");
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");
     }

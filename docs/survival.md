@@ -4,7 +4,7 @@ You hold a base on a big shore, alone or with one computer friend, against waves
 
 ## For players
 
-- **To play it:** PLAY, then Survival beside the level. ALONE next to it opens the choice of a friend. The level is that of the waves. The set-up shows your best wave for each level on this map.
+- **To play it:** PLAY, then Survival beside the level. ALONE next to it opens the choice of a friend. The level is that of the waves. You start at the place and in the colour that you chose on the set-up. The set-up shows your best wave for each level on this map.
 - **The panel on the left** says which wave comes, when, what it brings, how many, and from which side. The arrows on the small map show the same: sand for land, blue for the sea, white for the air. The side is that seen from the base it comes for.
 - **Enter** or a click on CALL IT NOW starts the wave at once. You get brine-fire for each second you give away, more in later waves. With unlimited money everything you have is repaired instead, one percent for each second, 50 at most.
 - **The sea decides who comes.** At Ebb tanks and soldiers drive over the dry ground, at Flood boats land soldiers and later warships come. While the sea moves both come. From wave 5 on aircraft come now and then, and from wave 13 on in two waves of three.
