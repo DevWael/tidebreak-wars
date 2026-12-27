@@ -17,9 +17,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>All controls stand in one column of this width, in its middle.</summary>
     private const int ControlWide = 300, KeyWide = 146, ValueWide = 176;
     /// <summary>Pages with many lines. Short ones have higher lines and stronger names.</summary>
-    private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
+    private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0 && _part != PadPart;
     /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
-    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 28 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 34 : 38, _ => Current == Tab.Sound ? 55 : 68 };
+    private static int RowHigh => _part > PadPart && Current == Tab.Controls && Menu.Tight ? 31 : (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 28 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 34 : 38, _ => Current == Tab.Sound ? 55 : 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -58,6 +58,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body, 8);
         foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.Language)) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 180, 42, size: 20, option: true));
+        tabs.SetMeta(PadMenus.Tabs, true);
         Menu.Gap(tabs);
         // A globe and the names of languages in their own letters, so that it is found by whoever cannot read the rest.
         Button language = LanguageWindow.Key(tabs, () => Open(Tab.Language), 42);
@@ -70,7 +71,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer about = Menu.Panel(both, Menu.Tight ? 8 : 12, 440, true, 26, Menu.Tight ? 16 : 24);
         about.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 170) });
         _title = Menu.Heading(about, "", 30, Menu.Gold);
-        _note = Menu.Words(about, "", 20, wrap: 380);
+        _note = Menu.Words(about, "", 20, font: Look.Letters, wrap: 380);
         _note.AddThemeConstantOverride("line_spacing", 5);
         _note.CustomMinimumSize = new Vector2(380, 60);
         about.AddChild(_facts = new Facts { CustomMinimumSize = new Vector2(0, 104) });
@@ -100,6 +101,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         _switches.Clear();
         _keys.Clear();
         _asks = null;
+        _padKeys.Clear();
+        PadHand.Ask(null);
         _presets.Clear();
         _own = null;
         _sliders.Clear();
@@ -286,7 +289,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
         Choice("Tilt", T("Angle"), T("How steep the camera looks down."), // no text
             [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
-        Choice("Turn", T("Rotation"), T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.") + " " + back, // no text
+        Choice("Turn", T("Rotation"), (Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.")) + " " + back, // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         Head(T("What you see"));
         AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
@@ -352,19 +355,22 @@ public partial class SettingsScreen(bool overBattle) : Control
         list.CustomMinimumSize = new Vector2(Menu.Tight ? 132 : 150, 0);
         list.AddChild(new Control { CustomMinimumSize = new Vector2(0, Menu.Tight ? 2 : 6) });
         var group = new ButtonGroup();
-        string[] names = [T("General"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys")];
+        string[] names = [T("General"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("General"), T("Buttons")];
         for (int n = 0; n < names.Length; n++)
         {
             int part = n;
             // What follows are pages of keys, and the last one those that nobody can change.
             if (n == 1) Menu.Tag(list, T("Keys"), Menu.Gold, 19);
             if (n == 7) Menu.Line(list);
+            if (n == PadPart) Menu.Tag(list, T("Controller"), Menu.Gold, 19);
             Button key = Menu.Key(list, names[n], () => { _part = part; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, 0, Menu.Tight ? 42 : 46, size: 19, option: true);
             (key.ButtonGroup, key.Alignment) = (group, HorizontalAlignment.Left);
             key.SetPressedNoSignal(n == _part);
         }
         _rows = Menu.Column(both, Menu.Tight ? 3 : 6, true);
-        if (_part == 0) AddView(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else AddFixed();
+        Pad.KeepMouse = _part == 0 || _part == Keys.Parts.Length + 1; // these two pages are about the mouse itself
+        try { if (_part == 0) AddView(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else if (_part == PadPart) AddPad(); else if (_part > PadPart) AddPadKeys(); else AddFixed(); }
+        finally { Pad.KeepMouse = false; }
     }
 
     private VBoxContainer? _rows; // where the lines of the controls go
@@ -492,6 +498,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     // The new key must come here before the buttons and the menu get it.
     public override void _Input(InputEvent input)
     {
+        if (PadHand.Asks && input is InputEventKey { Pressed: true, PhysicalKeycode: Godot.Key.Escape }) { PadHand.Ask(null); ShowPadKeys(); GetViewport().SetInputAsHandled(); return; }
         if (_asks is not { } place || input is not InputEventKey { Echo: false } key) return;
         GetViewport().SetInputAsHandled();
         if (!key.Pressed) return;
@@ -513,10 +520,12 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Video.Changed -= Refresh;
         Graphics.Holds = false;
+        PadHand.Ask(null);
     }
 
     public override void _Process(double delta)
     {
+        WatchPad();
         _time += delta;
         _frames++;
         if (_time < (_rate.Text == "" ? 0.15 : 0.5)) return; // the first number comes at once
@@ -594,7 +603,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Explain(string title, string note, string picture)
     {
         ShowPicture(picture);
-        Write(title, note);
+        Pad.KeepMouse = picture is nameof(Habit.EdgeScroll) or nameof(Habit.ZoomToMouse);
+        try { Write(title, note); } finally { Pad.KeepMouse = false; }
     }
 
     private void Write(string title, string note)

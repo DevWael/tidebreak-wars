@@ -51,7 +51,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // The name of the open page.
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
-        Plain(this, box.Position + new Vector2(14, 188), Titles[open], 19, Ink, font: Title);
+        Plain(this, box.Position + new Vector2(14, 188), Pad.InUse ? $"{Pad.Sign(PadKey.Build)} {T(Titles[open])}" : Titles[open], 19, Ink, font: Title);
         // While the sea moves the clock and each picture say when the way is open. When it stands still it can be closed for the whole match.
         if (Battle.Tides.Still && (Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood))
             Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), T("No crossing"), Shrunk(T("No crossing"), 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), Sea, HorizontalAlignment.Right, Strong);
@@ -322,7 +322,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type);
         else if (ready) Battle.StartPlacing(job.Type);
         else if (type.Tab != Battle.OpenTab) Battle.OpenPage(type.Tab);
-    }, new Tip(type.Name, ready ? T("Ready. Click to place it.") : (stuck ? WhyStuck(job.State) + " " : "") + T("Right-click: cancel.")));
+    }, new Tip(type.Name, ready ? T("Ready. Click to place it.") : (stuck ? WhyStuck(job.State) + " " : "") + Pad.OrCancel(T("Right-click: cancel."))));
 
     private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };
 
@@ -400,7 +400,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (own.Has(type)) return new TipCard([], [], "", Good, "");
         List<(string, string, Color)> facts = [("vent", $"{own.Price[type]:N0}", own.Money < own.Price[type] ? Bad : Gold), ("clock", Minutes(own.Lack[type] == Lack.None ? own.Ticks[type] : upgrade.BuildTicks), new Color("c9dae2"))];
         List<(string, string, Color)> lines = Country.Find(upgrade.Army) is { } owner ? [(T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold)] : [];
-        return new TipCard([.. facts], [.. lines], own.Why(type), new Color("ffc46b"), own.Jobs.Any(j => j.Type == type) ? T("Right-click: cancel") : "");
+        return new TipCard([.. facts], [.. lines], own.Why(type), new Color("ffc46b"), own.Jobs.Any(j => j.Type == type) ? Pad.OrCancel(T("Right-click: cancel")) : "");
     }
 
     private TipCard Describe(BaseView own, UnitType type, int tick, int place)
@@ -435,6 +435,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? (T("Click to build it"), Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasGold ? T("Not enough money") : T("You need a vent for money"), Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? T("Right-click: cancel") : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : T($"Shift-click: order {WithShift}.  {Keys.AltName}: more"), drowns);
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : T($"Shift-click: order {WithShift}.  {Keys.AltName}: more"), drowns);
     }
 }

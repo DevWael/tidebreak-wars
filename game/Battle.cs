@@ -189,7 +189,7 @@ public partial class Battle : Node3D
         FindBoon();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
-        ShowTide = Keys.Holds(Act.TidePreview);
+        ShowTide = Keys.Holds(Act.TidePreview) || PadHand.ShowsTide;
         DrawGhost();
         DrawLineGhost();
         Draw((float)played);
