@@ -858,7 +858,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Turtle** | 1,400 | 19 s | 1,700 heavy | 5 m/s | 65 m | War Hangar or Naval Yard | Radar Uplink |
 | **Night Crane** | 750 | 12 s | 330 air | 19 m/s | 80 m | Airfield | — |
 | **Night Net** | 1,000 | 17 s | 1,000 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
-| **Snare** | 50 | 0 s | 160 hull | 0.02 m/s | 16 m |  | — |
+| **Snare** | 50 | 0 s | 160 hull | 0.04 m/s | 16 m |  | — |
 
 - **Sea Tigers.** Fast boat that also drives on land. Enemies see it only when it is close or shoots.
   - Boarding guns and charges: 81 he every 1.2 s, 46 m. Damage a second: 68 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
