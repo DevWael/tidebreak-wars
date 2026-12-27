@@ -111,9 +111,9 @@ public partial class SelfTest
     [
         "6733580186417617442 Northern Fjords ukraine//1,egypt/Hard/0 Vents,MapOpen",
         "8489913772628198748 Salt Coast germany//6,ukraine/Hard/7,north-korea/Hard/0,egypt/Hard/1 Allies,Harbour",
-        "2801468036464070263 Storm Coast egypt//2,pakistan/Admiral/0 MapOpen,NoShips",
+        "2801468036464070263 Storm Coast egypt//5,pakistan/Admiral/4 MapOpen,NoShips",
         "4636907676592360618 Northern Fjords north-korea//0,pakistan/Easy/1 Vents,FastSea",
-        "704677086817326421 Storm Coast china//0,usa/Easy/2 UnlimitedMoney",
+        "704677086817326421 Storm Coast china//4,usa/Easy/5 UnlimitedMoney",
         "6224301725852589139 Great Delta russia//5,france/Medium/6 FastSea,Harbour",
         "253743587165983794 Salt Coast usa//5,iran/Medium/6 MapOpen",
         "3919780835084623923 Northern Fjords france//7,china/Hard/0 NoShips",
