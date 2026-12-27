@@ -57,7 +57,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Lightkeeper** | 850 | 13 s | 520 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
 | **Chameleon** | 1,150 | 16 s | 1,000 heavy | 6.6 m/s | 95 m | War Hangar | Radar Uplink |
 | **Refractor** | 1,300 | 18 s | 620 light | 7 m/s | 90 m | War Hangar | Radar Uplink |
-| **Strider** | 1,150 | 17 s | 900 light | 7 m/s | 105 m | War Hangar | Radar Uplink |
+| **Strider** | 1,000 | 17 s | 900 light | 7 m/s | 105 m | War Hangar | Radar Uplink |
 
 - **Halberd.** Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
@@ -83,7 +83,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Beware: Anything that reaches it: its armour is thin. Mirrors throw the beam back.
   - Ebb: Burns a column that crosses the flats close together. Flood: Reaches ships and boats near the shore.
 - **Strider.** Four long legs. It walks up cliffs, over walls of rock and through the Flood, and shoots at drones too.
-  - Twin autocannons: 52 x 2 he every 1.4 s, 50 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 45 to aircraft.
+  - Twin autocannons: 56 x 2 he every 1.4 s, 50 m. Damage a second: 80 to infantry, 60 to light vehicles, 40 to tanks, 60 to ships, 48 to aircraft.
   - Beware: Heavy tanks and missiles.
   - Ebb: Comes down the cliff where nobody waits. Flood: Walks through the sea while the tanks have to stay at home.
 
@@ -251,7 +251,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
 | **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |
 | **Coil Crawler** | 1,250 | 18 s | 1,500 heavy | 5.6 m/s | 75 m | Foundry | Tech Works |
-| **Colossus** | 4,000 | 50 s | 6,500 heavy | 3.6 m/s | 100 m | Foundry | Tech Works |
+| **Colossus** | 4,400 | 50 s | 6,500 heavy | 3.6 m/s | 100 m | Foundry | Tech Works |
 | **Magnet Crane** | 1,100 | 17 s | 1,300 heavy | 5.4 m/s | 80 m | Foundry | Tech Works |
 
 - **Mule.** Amphibious raider with an automatic gun. Slower than a Skiff Lancer, but tougher, and it can shoot at drones.
@@ -284,7 +284,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Ebb: Let it set off as soon as the flats fall dry. It needs all of the Ebb. Flood: It drowns like every tank. Keep it on high ground.
 - **Magnet Crane.** Pulls an enemy vehicle or ship to itself, over water and cliffs, and holds it for 8 seconds. Everybody hits it harder then.
   - Magnet: 60 ap every 14 s, 8 to 62 m. Damage a second: 4 to light vehicles, 4 to tanks, 4 to ships.
-  - Beware: Soldiers, who do not stick to a magnet. Hit the crane and what it holds is free.
+  - Beware: Soldiers, who do not stick to a magnet. Destroy the crane and what it holds is free.
   - Ebb: Pulls a tank out of a line on the flats. Flood: Pulls ships to the shore, in front of your guns.
 
 ### Aircraft
@@ -426,7 +426,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Gun Truck** | 1,100 | 18 s | 620 light | 9.5 m/s | 80 m | War Hangar | Radar Uplink |
 | **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
 | **Blade Dancer** | 500 | 12 s | 480 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
-| **Cuirassier** | 1,050 | 15 s | 700 light | 10.5 m/s | 95 m | War Hangar | Radar Uplink |
+| **Cuirassier** | 950 | 15 s | 1,000 light | 10.5 m/s | 95 m | War Hangar | Radar Uplink |
 
 - **Gun Truck.** France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
   - 155 mm guided shells: 200 x 3 he every 8.5 s, 26 to 100 m, 6 m blast. Damage a second: 71 to infantry, 53 to light vehicles, 35 to tanks, 53 to ships.
@@ -443,7 +443,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: Fire, and flat open ground where everybody shoots at once.
   - Ebb: The flats are wide and flat: go at the side of others. Flood: Waits at the shore for who lands.
 - **Cuirassier.** Six wheels, fast, a big gun, and a second magazine: for four seconds it shoots three times as fast.
-  - 105 mm gun: 120 ap every 2.4 s, 56 m. Damage a second: 12 to infantry, 50 to light vehicles, 50 to tanks, 50 to ships.
+  - 105 mm gun: 134 ap every 2.2 s, 58 m. Damage a second: 15 to infantry, 61 to light vehicles, 61 to tanks, 61 to ships.
   - F, Second Magazine: Fires at once and loads three times as fast for 4 seconds.
   - Beware: Heavy tanks in a long duel, when the second magazine is empty.
   - Ebb: Races over the hard sand, empties both magazines and is gone. Flood: Drive it home in time: wheels sink like tracks.
@@ -487,7 +487,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Markhor** | 1,200 | 17 s | 620 light | 8.5 m/s | 110 m | War Hangar | Radar Uplink |
 | **Crystal Spire** | 650 | 13 s | 2,300 heavy | — | 50 m | Harbour Command | Barracks |
 | **Summit Guard** | 400 | 10 s | 320 infantry | 4 m/s | 85 m | Barracks | — |
-| **Indus** | 1,500 | 20 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar or Naval Yard | Radar Uplink |
+| **Indus** | 1,400 | 20 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar or Naval Yard | Radar Uplink |
 
 - **Markhor.** Pakistan's own launcher, named after its wild goat with the great horns. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
   - Shield missiles: 62 x 4 ap every 3 s, 65 m. Damage a second: 83 to aircraft.
@@ -565,7 +565,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Carrier Hunter** | 1,300 | 20 s | 620 light | 7.5 m/s | 80 m | War Hangar | Radar Uplink |
 | **Firework Battery** | 900 | 15 s | 1,400 heavy | — | 85 m | Command Bastion | Drill Hall |
 | **Thunder Drummer** | 450 | 12 s | 360 infantry | 3.8 m/s | 60 m | Barracks | Radar Uplink |
-| **Clay Guard** | 1,200 | 16 s | 1,350 light | 4.6 m/s | 75 m | War Hangar | Radar Uplink |
+| **Clay Guard** | 1,100 | 16 s | 1,500 light | 4.6 m/s | 75 m | War Hangar | Radar Uplink |
 
 - **Carrier Hunter.** China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
   - Hypersonic missile: 780 ap every 12 s, 35 to 135 m. Damage a second: 65 to light vehicles, 65 to tanks, 65 to ships.
@@ -579,7 +579,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Beware: He has no weapon. Whoever gets him ends the music.
   - Ebb: Brings the tanks over the flats in time. Flood: Stands behind the guns at the shore.
 - **Clay Guard.** Three walking robots of fired clay for the price of one tank. They have no crew, so nobody takes them over, and no tank drives over them.
-  - Clay crossbows: 108 he every 2.4 s, 50 m. Damage a second: 45 to infantry, 34 to light vehicles, 22 to tanks, 34 to ships.
+  - Clay crossbows: 126 he every 2.2 s, 52 m. Damage a second: 57 to infantry, 43 to light vehicles, 29 to tanks, 43 to ships.
   - Beware: Shells with a wide blast, and pulses.
   - Ebb: Walk over the flats beside the soldiers. Flood: Wade and swim slowly, and cannot shoot in deep water.
 
@@ -657,7 +657,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Robot falcon: 150 he every 5 s, 74 m. Damage a second: 30 to infantry, 22 to light vehicles, 15 to tanks, 22 to ships, 18 to aircraft.
   - Beware: Rifles, when the falcon is away.
   - Ebb: Sees far over the flats. Flood: Her falcon does not mind the sea.
-- **Mirror Tank.** Plates of mirror work. Three quarters of every beam, bolt of light and lightning go back to where they came from.
+- **Mirror Tank.** Plates of mirror work. Three quarters of every beam, bolt of light and lightning aimed at it go back to where they came from.
   - Mirror lance: 122 ap every 2.6 s, 52 m. Damage a second: 12 to infantry, 47 to light vehicles, 47 to tanks, 47 to ships.
   - Beware: Plain old shells, missiles and fire.
   - Ebb: Leads the way against lances and lightning. Flood: Stays on land, and shines back at ships.

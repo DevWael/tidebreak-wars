@@ -336,7 +336,7 @@ public sealed partial class Match
             case OrderKind.Sell:
                 foreach (int i in buildings)
                 {
-                    if (!World.Alive[i] || TypeAt(i).IsOfPlace) continue; // named twice, or a gun of a fort: that belongs to the fort
+                    if (!World.Alive[i] || TypeAt(i).IsOfPlace || TypeAt(i).IsForNow) continue; // named twice, a gun of a fort, which belongs to the fort, or one that cost nothing
                     for (int job = player.Queue.Count - 1; job >= 0; job--) if (player.Queue[job].Maker == World.IdOf(i) && !player.Queue[job].Ready && !IsRebuilt(order.Player, player.Queue[job].Type)) GiveUp(player, job);
                     player.Money += (int)((long)Worth(i) * World.Health[i] / (World.TypeOf(i).Health * 200L)); // half the price of what is left of it
                     World.Remove(i);

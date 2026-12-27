@@ -95,7 +95,11 @@ public sealed partial class World
         return (Math.Min(1000, _charge[i] * 1000 / all), _chargeOn[i] > 0 ? SlotOf(_chargeOn[i] - 1) : -1);
     }
 
-    private bool KeepsAim(int i) => _charge[i] > 0 && Tick - _chargedAt[i] <= 2 && Aim[i] >= 0 && IdOf(Aim[i]) + 1 == _chargeOn[i];
+    private bool KeepsAim(int i) => _charge[i] > 0 && Tick - _chargedAt[i] <= 2 && Aim[i] >= 0 && IdOf(Aim[i]) + 1 == _chargeOn[i]
+        && Stances[i] != Stance.HoldFire && !(Order[i] == OrderKind.Attack && _target[i] != Aim[i]); // an order counts at once
+
+    /// <summary>The cell at which it charges a shot, when it was told to shoot at a place, or -1.</summary>
+    public int ChargesAt(int i) => _charge[i] > 0 && Tick - _chargedAt[i] <= 2 && Order[i] == OrderKind.ForceFire ? _fireAt[i] : -1;
 
     /// <summary>Whether a weapon can fire at somebody now. One that charges needs its last seconds for that, while it stands and aims.</summary>
     private bool IsLoaded(int i, Weapon gun, int enemy)
@@ -214,7 +218,7 @@ public sealed partial class World
             for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
-                        if (Team[other] != fire.Team && Alive[other] && Kind[other] is not (Mover.Air or Mover.Fixed) && _landsAt[other] == 0 && FarFrom(other, fire.X, fire.Y, EmberReach) < EmberReach)
+                        if (Team[other] != fire.Team && Alive[other] && Kind[other] is not (Mover.Air or Mover.Fixed) && _landsAt[other] == 0 && !IsUnder(other) && FarFrom(other, fire.X, fire.Y, EmberReach) < EmberReach)
                             _hits.Add((fire.Shooter, other, Taken(other, Types.Harm(gun, Type[other]) * gun.Burns / 100 * WorkEvery / Tide.TicksPerSecond)));
         }
     }

@@ -12,10 +12,10 @@ public partial class SelectionPanel
         foreach (HoldView hold in now.Holds)
         {
             if (hold.By == i) return $"Holds a {Of(hold.Unit).Name} for {Seconds(hold.Ticks)} s";
-            if (hold.Unit == i) return $"Held by a magnet for {Seconds(hold.Ticks)} s: hit the crane";
+            if (hold.Unit == i) return $"Held by a magnet for {Seconds(hold.Ticks)} s: destroy the crane";
         }
         foreach (ChargeView charge in now.Charges)
-            if (charge.By == i) return charge.Pulls ? $"Reaches for a {Of(charge.At).Name}" : $"Charges: {(int)(charge.Part * 100)}%";
+            if (charge.By == i) return charge.Pulls ? charge.At < 0 ? "Reaches for a place" : $"Reaches for a {Of(charge.At).Name}" : $"Charges: {(int)(charge.Part * 100)}%";
         if (type.Poses && now.Lies[i]) return "Looks like something else: nobody shoots at it";
         if (now.Joined[i] > 0) return $"Joined with {now.Joined[i]}: direct shots do {now.Joined[i] * type.Joint}% less";
         if (type.Buried > 0 && now.Aim[i] < 0) return now.Afloat[i] ? "Swims, closed" : "Closed: takes little damage";

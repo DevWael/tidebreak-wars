@@ -96,14 +96,14 @@ public partial class Battle
     /// <summary>A shot that charges: a thin line that gets thicker, all the way that the shot will go.</summary>
     private void DrawCharge(ChargeView charge, float delta)
     {
-        Vector3 from = PlaceOf(charge.By) + Vector3.Up * (charge.Pulls ? 4 : 2.1f), at = PlaceOf(charge.At);
+        Vector3 from = PlaceOf(charge.By) + Vector3.Up * (charge.Pulls ? 4 : 2.1f), at = charge.At >= 0 ? PlaceOf(charge.At) : charge.To;
         // It goes with the one at whom it is aimed between two ticks.
-        Vector3 to = charge.To + (at - Now.Place[charge.At]) + Vector3.Up * 1.6f;
+        Vector3 to = charge.To + (charge.At >= 0 ? at - Now.Place[charge.At] : Vector3.Zero) + Vector3.Up * 1.6f;
         Color colour = charge.Ours ? charge.Pulls ? Iron : Cold : Warned;
         bool blinks = charge.Part > 0.6f && Mathf.PosMod((float)_clock * 9, 1) < 0.4f;
         _vehicles.Line(from, to, 0.06f + 0.15f * charge.Part, colour with { A = blinks ? 0.35f : 0.55f + 0.4f * charge.Part });
         _effects.Gather(from + (to - from).Normalized() * 3.5f, charge.Part, colour, delta);
-        Ring(at with { Y = Math.Max(at.Y, WaterLevel) + 0.6f }, Vector3.Up, Math.Clamp(Match.World.Types[Now.Type[charge.At]].Reach / 1000f, 1.6f, 11) + 3 * (1 - charge.Part), 0.28f, colour with { A = 0.85f });
+        if (charge.At >= 0) Ring(at with { Y = Math.Max(at.Y, WaterLevel) + 0.6f }, Vector3.Up, Math.Clamp(Match.World.Types[Now.Type[charge.At]].Reach / 1000f, 1.6f, 11) + 3 * (1 - charge.Part), 0.28f, colour with { A = 0.85f });
     }
 
     /// <summary>A magnet that holds somebody: waves of iron run to it, and a ring stands around the one who pulls.</summary>

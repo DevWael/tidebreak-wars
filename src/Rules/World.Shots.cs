@@ -161,7 +161,7 @@ public sealed partial class World
                 if (shot.Target < 0 && SlotOf(shot.Shooter) is >= 0 and var gunner) ShowsHimself(gunner, i);
                 if (Team[i] == shot.Team && shot.Target >= 0) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
                 _hits.Add((shot.Shooter, i, Screened(i, shot, gun, Taken(i, harm * shot.Power / 100, gun))));
-                if (gun.Puts != null && Team[i] != shot.Team) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
+                if (gun.Puts != null && !gun.Pulls && Team[i] != shot.Team) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
             }
         }
         if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, harmed, shot.ToX, shot.ToY));

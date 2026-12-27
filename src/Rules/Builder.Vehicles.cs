@@ -47,9 +47,8 @@ public sealed partial class Builder
     /// <summary>When the one in front is gone or goes home, those behind him are an army again. The rules bring them out of the water in time.</summary>
     private void FollowRoads()
     {
-        if (_ahead < 0) return;
-        int ahead = _world.SlotOf(_ahead);
-        if (ahead >= 0 && _role[ahead] == Post.Raider) return;
+        int ahead = _ahead < 0 ? -1 : _world.SlotOf(_ahead);
+        if (ahead >= 0 && _role[ahead] == Post.Raider && _world.Player[ahead] == _player) return;
         _ahead = -1;
         int[] late = [.. _mine.Where(i => _role[i] == Post.Follower)];
         foreach (int i in late) _role[i] = Post.Army;
@@ -66,6 +65,9 @@ public sealed partial class Builder
         if (kind.Length == 0) return;
         foreach (int i in kind)
             if (_role[i] == Post.Waiter && (_world.Health[i] < _world.TypeOf(i).Health * 50 || Array.FindIndex(_world.Map.Vents, v => v.Cell == _way[i]) is var v && (v < 0 || _match.Owner[v] != _side))) { _role[i] = Post.Army; Give(OrderKind.Retreat, -1, [i]); }
+        // Whoever helped somebody else in between goes back.
+        foreach (int i in kind)
+            if (_role[i] == Post.Waiter && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && Far(_world.CellOf(i), _way[i]) > 40_000L * 40_000) Give(OrderKind.Move, _way[i], [i], cautious: true);
         if (kind.Count(i => _role[i] == Post.Waiter) >= (kind.Length + 1) / 2) return;
         int first = Array.FindIndex(kind, i => _role[i] == Post.Army && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 75);
         if (first < 0) return;

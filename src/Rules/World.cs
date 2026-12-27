@@ -458,6 +458,9 @@ public sealed partial class World
         hash.Add(_turn);
         foreach (Suffering one in Sufferings) { hash.Add((long)one.Unit << 32 | (uint)one.What); hash.Add((long)one.Until << 32 | (uint)one.Step); }
         foreach (Storm storm in Storms) { hash.Add((long)storm.X << 32 | (uint)storm.Y); hash.Add((long)storm.Until << 32 | (uint)(storm.Radius << 1)); hash.Add(storm.Player); }
+        foreach (Hold hold in Holdings) { hash.Add((long)hold.Unit << 32 | (uint)hold.By); hash.Add(hold.What); }
+        foreach (Ember fire in Embers) { hash.Add((long)fire.X << 32 | (uint)fire.Y); hash.Add((long)fire.Until << 32 | (uint)(fire.Gun << 8 | fire.Team)); hash.Add(fire.Shooter); }
+        foreach (int cell in Map.Roads) hash.Add((long)cell << 32 | (uint)Map.RoadLeft(cell, 0));
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

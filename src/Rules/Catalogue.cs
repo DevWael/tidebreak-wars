@@ -189,6 +189,8 @@ public sealed class UnitType
     public bool IsBuilding => Mover == Mover.Fixed;
     /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
     public bool IsOfPlace => IsBuilding && Army == "none";
+    /// <summary>A gun that somebody has put up for a while. It cost nothing, so it cannot be sold.</summary>
+    public bool IsForNow => IsBuilding && Life > 0;
 
     internal UnitType(int index, Row row, Weapon[] weapons, Ability[] abilities, Condition[] conditions)
     {

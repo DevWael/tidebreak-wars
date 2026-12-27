@@ -127,7 +127,7 @@ public sealed partial class Builder
         _theirs.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort look after themselves, and copies go with those they are like
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort and those that a workshop puts up look after themselves, and copies go with those they are like
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
@@ -399,6 +399,7 @@ public sealed partial class Builder
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0 || _presses && unit.Damage > 0 && StaysBehind(unit)) continue;
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
+            if (unit.Single && count + Queued(type) > 0) continue; // a second one is refused, and the factory would wait for nothing
             if (unit.Pulls && !CrossesOver(unit.Mover)) continue; // alone at home it pulls nobody
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls)

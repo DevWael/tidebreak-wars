@@ -477,7 +477,7 @@ ebb: Let it set off as soon as the flats fall dry. It needs all of the Ebb.
 flood: It drowns like every tank. Keep it on high ground.
 [magnet-crane]
 job: Pulls an enemy vehicle or ship to itself, over water and cliffs, and holds it for 8 seconds. Everybody hits it harder then.
-beware: Soldiers, who do not stick to a magnet. Hit the crane and what it holds is free.
+beware: Soldiers, who do not stick to a magnet. Destroy the crane and what it holds is free.
 ebb: Pulls a tank out of a line on the flats.
 flood: Pulls ships to the shore, in front of your guns.
 [longhorn]
@@ -531,7 +531,7 @@ beware: Keep further away than 24 m, and shoot when it is open.
 ebb: Crawls into the middle of them and opens.
 flood: Swims slowly and lands closed.
 [mirror-tank]
-job: Plates of mirror work. Three quarters of every beam, bolt of light and lightning go back to where they came from.
+job: Plates of mirror work. Three quarters of every beam, bolt of light and lightning aimed at it go back to where they came from.
 beware: Plain old shells, missiles and fire.
 ebb: Leads the way against lances and lightning.
 flood: Stays on land, and shines back at ships.

@@ -182,13 +182,13 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 - **Shared rules,** again as words in the tables, for every later unit: looking like something else, a first shot out of an ambush, a shot that charges and goes through a line, pulling and holding, a second magazine, armour that joins, a road of ice that others can follow, a closed shell that swims, throwing light back, ground that burns, flames on all sides, repairing others, putting up a building, one at a time. [rules.md](rules.md#charging-magnets-mirrors-and-fire) says how they work. Of 29a and 29b they use the splitting beam, the jumping lightning, the cold, `climbs`, `still`, `rides`, `loyal`, `stout` and `cheers`.
 - **Fair to a person.** Everything shows at the place itself, in words that say what helps, and nothing of it is news in the list:
   - *Aimed at:* a red line that gets thicker, and "A Longhorn aims: step out of its line".
-  - *Pulled:* a second and a half of warning, "A Magnet Crane reaches for it: hit the crane or drive away", then "Held by a Magnet Crane for 7 s: hit the crane to free it" with a red ring around the crane.
+  - *Pulled:* a second and a half of warning, "A Magnet Crane reaches for it: destroy the crane or drive away", then "Held by a Magnet Crane for 7 s: destroy the crane to free it" with a red ring around the crane.
   - *Thrown back:* the beam comes back in sight, with "Thrown back: use shells, missiles or fire".
   - *Fooled:* the tree, rock or wreck stands where none stood before, so whoever looks well sees it. After the first shot leaves fly off and it says "Ambush: it was a Chameleon". A person's screen gets the tree and nothing else, no unit and no number.
   - *On the ice:* the plates get smaller in their last seconds, and over an own tank on it stands "The ice melts in 9 s".
   - *Joined wagons* are tied by chains of light that both sides see.
 - **The computer** (`Builder.Vehicles.cs`) has no line for a type. It counts what goes through or around for more when the enemy has many, takes from a beam what a mirror sends back, buys a magnet when the enemy has dear machines and a workshop when it has some itself, and shoots at the crane that holds one of its own. Whoever is best out of an ambush waits at the vent nearest to the enemy, and at Flood tanks go behind an Icebreaker.
-- **Survival:** from the fifth wave on each wave over land brings vehicles, every time another kind. A Colossus comes alone.
+- **Survival:** from the fifth wave on each wave over land brings vehicles, every time another kind. A Colossus comes alone, from wave 20 on there can be two.
 
 **What was changed, and why**
 
@@ -202,8 +202,9 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Chameleon: four seconds until it is a tree, others who lie still need two | With two it was a tree between two shots |
 | A vehicle of a country comes on top of the three of its union and replaces none | As with the warriors |
 | The computer wants two or three Shield Bearers, before six | Germany won 36% since every level is harder: with more money it walked slowly behind a crowd of shields |
-| Russia: heavy vehicles do 16% more damage, before 30% | All of the new Soviet vehicles are heavy. Russia won 70% |
-| Cuirassier 880 health for 950, before 700 for 1050, and a gun of 134. Clay Guard 1500 for 1100, before 1350 for 1200, and 126. Strider for 1000, before 1150. Indus for 1400, before 1500 | The computer never or hardly ever built them |
+| Russia: heavy vehicles do 12% more damage, before 30% | All of the new Soviet vehicles are heavy. Russia won 70% |
+| Cuirassier 1000 health for 950, before 700 for 1050, and a gun of 134 every 2.2 s, before 120 every 2.4. Clay Guard 1500 for 1100, before 1350 for 1200, and 126. Strider for 1000, before 1150. Indus for 1400, before 1500 | The computer never or hardly ever built them |
+| A Field Turret cannot be sold | It costs nothing, and a workshop would have been a mint |
 | Colossus for 4400, before 4000 | It was in nine of ten Soviet armies |
 
 @@MEASURED@@

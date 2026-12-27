@@ -117,6 +117,7 @@ public sealed partial class World
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
         if ((Tick + _beat[i]) % LookEvery == 0 && !KeepsAim(i)) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
         if (Aim[i] < 0 || !IsLoaded(i, Types.GunFor(Type[i], Type[Aim[i]])!, Aim[i]) || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
+        if (Types.GunFor(Type[i], Type[Aim[i]])!.Charge > 0 && _landing[Aim[i]] >= Health[Aim[i]]) { Aim[i] = ChooseTarget(i); return; } // the next one has to see the line first
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
         if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]] && !RisesToFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) Fire(i, Aim[i]);

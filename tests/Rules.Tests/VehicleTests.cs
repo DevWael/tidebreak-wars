@@ -321,4 +321,57 @@ public class VehicleTests
         match.World.Add(giant, 0, home + 12);
         Assert.Equal(Lack.OnlyOne, match.WhyNot(0, giant));
     }
+
+    // ---- What a fresh reader found ----
+
+    [Fact]
+    public void A_magnet_fired_at_a_place_holds_nobody_and_the_line_shows_where_it_aims()
+    {
+        int crane = Put("magnet-crane", 0, 0), colossus = Quiet(Put("colossus", 1, 14)), cell = _world.CellOf(colossus);
+        Order(OrderKind.ForceFire, crane, cell);
+        Assert.True(Until(() => _world.ChargesAt(crane) == cell, 20 * Second) < 20 * Second);
+        Assert.True(Until(() => Lost(colossus) > 0, 20 * Second) < 20 * Second);
+        Assert.Empty(_world.Holdings);
+        Assert.DoesNotContain(_world.Sufferings, s => s.Unit == _world.IdOf(colossus));
+    }
+
+    [Fact]
+    public void An_order_to_hold_fire_stops_a_shot_that_charges()
+    {
+        int rail = Still(Put("longhorn", 0, 0)), prey = Quiet(Put("bulwark", 1, 20));
+        Assert.True(Until(() => _world.ChargeOf(rail).Part > 300, 20 * Second) < 20 * Second);
+        Quiet(rail);
+        Run(5 * Second);
+        Assert.Equal(0, Lost(prey));
+    }
+
+    [Fact]
+    public void A_gun_that_cost_nothing_cannot_be_sold()
+    {
+        var match = new Match(Today.Bases(5));
+        int turret = match.World.Add(Type("field-turret"), 0, match.World.Map.Front(0));
+        int money = match.Players[0].Money;
+        match.Give(new Command(0, OrderKind.Sell, -1, -1, [match.World.IdOf(turret)]));
+        match.Step();
+        match.Step();
+        Assert.True(match.World.Alive[turret]);
+        Assert.True(match.Players[0].Money < money + 50);
+    }
+
+    [Fact]
+    public void Magnets_embers_and_roads_are_in_the_fingerprint()
+    {
+        Put("icebreaker", 0, 0);
+        ulong print = _world.Fingerprint();
+        _world.Embers.Add(new Ember(1000, 1000, 500, 0, 0, 0));
+        Assert.NotEqual(print, _world.Fingerprint());
+        _world.Embers.Clear();
+        _world.Holdings.Add(new Hold(1, 2, 0));
+        Assert.NotEqual(print, _world.Fingerprint());
+        _world.Holdings.Clear();
+        Assert.Equal(print, _world.Fingerprint());
+        int cell = Enumerable.Range(0, Ground.Cells).First(Ground.CanPave);
+        Ground.Pave(Ground.CentreX(cell), Ground.CentreY(cell), 1500, _world.Tick);
+        Assert.NotEqual(print, _world.Fingerprint());
+    }
 }

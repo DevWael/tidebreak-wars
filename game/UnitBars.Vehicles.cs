@@ -19,7 +19,7 @@ public partial class UnitBars
     {
         string who = hold.By < 0 ? "magnet" : TypeOf(now, hold.By).Name;
         int seconds = Mathf.CeilToInt(hold.Ticks / (float)Tide.TicksPerSecond);
-        SaidOfVehicle = hold.Ours ? $"Held by you for {seconds} s: hit it now" : $"Held by a {who} for {seconds} s: hit the {(hold.By < 0 ? "one who pulls" : "crane")} to free it";
+        SaidOfVehicle = hold.Ours ? $"Held by you for {seconds} s: hit it now" : $"Held by a {who} for {seconds} s: destroy the {(hold.By < 0 ? "one who pulls" : "crane")} to free it";
         Banner(Battle.PlaceOf(hold.Unit) + Vector3.Up * (UnitModels.HeightOf(TypeOf(now, hold.Unit)) + 5), "link", SaidOfVehicle, hold.Ours ? Good : Danger, true, hold.Part);
         if (!hold.Ours && hold.By >= 0) Banner(Battle.PlaceOf(hold.By) + Vector3.Up * 12, "attack", who, Danger, false, 0);
     }
@@ -27,8 +27,8 @@ public partial class UnitBars
     /// <summary>Only for whoever is aimed at. Who aims sees his line.</summary>
     private void PaintCharge(Snapshot now, ChargeView charge)
     {
-        if (charge.Ours) return;
-        SaidOfVehicle = charge.Pulls ? $"A {TypeOf(now, charge.By).Name} reaches for it: hit the crane or drive away" : $"A {TypeOf(now, charge.By).Name} aims: step out of its line";
+        if (charge.Ours || charge.At < 0) return;
+        SaidOfVehicle = charge.Pulls ? $"A {TypeOf(now, charge.By).Name} reaches for it: destroy the crane or drive away" : $"A {TypeOf(now, charge.By).Name} aims: step out of its line";
         Banner(Battle.PlaceOf(charge.At) + Vector3.Up * (UnitModels.HeightOf(TypeOf(now, charge.At)) + 5), "attack", SaidOfVehicle, Danger, false, charge.Part);
     }
 }

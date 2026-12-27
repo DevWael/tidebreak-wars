@@ -109,7 +109,7 @@ public partial class SelfTest
         Look(tank, 80);
         bool warned = await Goes(() => now().Charges.Any(c => c.At == tank && !c.Ours && c.Pulls && c.Part > 0.4f), 8, 2);
         await Frames(6);
-        Check("who is about to be pulled is told what to do", warned && bars.SaidOfVehicle.Contains("hit the crane or drive away"), bars.SaidOfVehicle);
+        Check("who is about to be pulled is told what to do", warned && bars.SaidOfVehicle.Contains("destroy the crane or drive away"), bars.SaidOfVehicle);
         await Picture("reaching");
         float far = now().Place[tank].DistanceTo(now().Place[crane]);
         bool held = await Goes(() => now().Holds.Any(h => h.Unit == tank && h.By == crane && !h.Ours) && now().Crosses[tank] == Crossing.None, 6);
