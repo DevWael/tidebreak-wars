@@ -1880,7 +1880,6 @@
   "Sits down, a fort": "바닥에 앉아 요새가 됨",
   "Out#of a house": "나오기",
   "Mines": "지뢰",
-  "Come out of the house": "집에서 나오기",
   "a line": "선으로",
   "Ctrl + drag": "Ctrl + 드래그",
   "an area": "구역으로",
@@ -1900,7 +1899,25 @@
   "a gate": "문 설치",
   "end": "마침",
   "a building or wall": "건물이나 방벽",
-  "Ready#unit": "준비됨"
+  "Ready#unit": "준비됨",
+  "Carries": "수송량",
+  "{0} squads or {1} vehicles": "보병 {0}개 분대 또는 차량 {1}대",
+  "Lets them out": "내리는 중",
+  "Takes them in": "태우는 중",
+  "Inside": "탑승",
+  "Sits down": "바닥에 앉음",
+  "Drawbridge": "도개교",
+  "Oxcart": "달구지",
+  "Haversack": "배낭",
+  "Humpback": "혹등고래",
+  "Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.": "상륙함. 보병 8개 분대 또는 차량 4대를 어느 해변에나 내려놓습니다. 무기는 없습니다.",
+  "Ships, turrets, aircraft": "함선, 포탑, 항공기",
+  "Sits on the ground when the water is gone": "물이 빠지면 바닥에 앉습니다",
+  "Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.": "대형 상륙함. 보병 10개 분대 또는 차량 5대를 어느 해변에나 내려놓습니다. 무기는 없습니다.",
+  "Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.": "빠른 수송 헬리콥터. 보병 4개 분대 또는 차량 2대를 나릅니다. 무기는 없습니다.",
+  "Turrets against aircraft, fighters": "대공 포탑, 전투기",
+  "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "대형 수송 헬리콥터. 보병 6개 분대 또는 차량 3대를 나릅니다. 무기는 없습니다.",
+  "Everybody out": "모두 내리기"
  },
  "battle: building and money": {
   "{0} first": "먼저 필요: {0}",
@@ -2643,7 +2660,6 @@
   "Badly hurt units drive home and come back": "크게 손상된 유닛이 수리하러 갔다가 돌아옵니다",
   "Automatic repairs": "자동 수리",
   "Hurt units drive home. For new units.": "손상된 유닛이 수리하러 돌아갑니다. 새 유닛에 적용.",
-  "Soldiers in a house come out": "집 안의 보병이 나옵니다",
   "Lay mines": "지뢰 매설",
   "Drag a line, or click for a few": "선을 드래그하거나, 클릭해서 몇 개만",
   "Wall": "방벽",
@@ -2652,7 +2668,8 @@
   "Then click an enemy or a place. Again: take it back": "그다음 적이나 장소를 클릭하십시오. 한 번 더: 취소",
   "Off#sound": "끔",
   "Speed#settings": "속도",
-  "All#sound": "전체"
+  "All#sound": "전체",
+  "Everybody inside comes out": "안에 있는 병력이 모두 나옴"
  },
  "help": {
   "How to play": "게임 방법",

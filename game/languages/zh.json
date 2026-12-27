@@ -1899,7 +1899,25 @@
   "a gate": "装大门",
   "end": "结束",
   "a building or wall": "建筑或围墙",
-  "Ready#unit": "待命"
+  "Ready#unit": "待命",
+  "Carries": "运载",
+  "{0} squads or {1} vehicles": "{0}队步兵或{1}辆车",
+  "Lets them out": "卸载中",
+  "Takes them in": "装载中",
+  "Inside": "已载",
+  "Sits down": "坐滩",
+  "Drawbridge": "吊桥登陆舰",
+  "Oxcart": "牛车登陆舰",
+  "Haversack": "行囊直升机",
+  "Humpback": "座头鲸直升机",
+  "Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.": "登陆舰。可运载8队步兵或4辆车，在任意海滩登陆。没有武器。",
+  "Ships, turrets, aircraft": "舰船、炮塔、飞机",
+  "Sits on the ground when the water is gone": "退潮后坐在海底",
+  "Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.": "大型登陆舰。可运载10队步兵或5辆车，在任意海滩登陆。没有武器。",
+  "Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.": "快速运输直升机。可运载4队步兵或2辆车。没有武器。",
+  "Turrets against aircraft, fighters": "防空炮塔、战斗机",
+  "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "大型运输直升机。可运载6队步兵或3辆车。没有武器。",
+  "Everybody out": "全部下来"
  },
  "battle: building and money": {
   "{0} first": "先建{0}",
@@ -2650,7 +2668,8 @@
   "Then click an enemy or a place. Again: take it back": "然后点击敌人或地点。再按一次：撤回",
   "Off#sound": "静音",
   "Speed#settings": "速度",
-  "All#sound": "全部"
+  "All#sound": "全部",
+  "Everybody inside comes out": "里面的单位全部出来"
  },
  "help": {
   "How to play": "玩法说明",

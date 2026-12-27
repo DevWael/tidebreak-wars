@@ -1907,7 +1907,6 @@
   "Sits down, a fort": "Setzt auf, eine Festung",
   "Out#of a house": "Raus",
   "Mines": "Minen",
-  "Come out of the house": "Kommt aus dem Haus",
   "a line": "eine Linie",
   "Ctrl + drag": "Strg + ziehen",
   "an area": "eine Fläche",
@@ -1927,7 +1926,25 @@
   "a gate": "ein Tor",
   "end": "Ende",
   "a building or wall": "Gebäude oder Mauer",
-  "Ready#unit": "Bereit"
+  "Ready#unit": "Bereit",
+  "Carries": "Lädt",
+  "{0} squads or {1} vehicles": "{0} Trupps oder {1} Fahrzeuge",
+  "Lets them out": "Lädt aus",
+  "Takes them in": "Lädt ein",
+  "Inside": "An Bord",
+  "Sits down": "Setzt auf",
+  "Drawbridge": "Zugbrücke",
+  "Oxcart": "Ochsenkarren",
+  "Haversack": "Tornister",
+  "Humpback": "Buckelwal",
+  "Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.": "Landungsschiff. Bringt 8 Trupps Soldaten oder 4 Fahrzeuge an jeden Strand. Unbewaffnet.",
+  "Ships, turrets, aircraft": "Schiffe, Geschütze, Flugzeuge",
+  "Sits on the ground when the water is gone": "Setzt auf dem Grund auf, wenn das Wasser weg ist",
+  "Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.": "Großes Landungsschiff. Bringt 10 Trupps Soldaten oder 5 Fahrzeuge an jeden Strand. Unbewaffnet.",
+  "Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.": "Schneller Transporthubschrauber. Trägt 4 Trupps Soldaten oder 2 Fahrzeuge. Unbewaffnet.",
+  "Turrets against aircraft, fighters": "Flugabwehr, Jäger",
+  "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Großer Transporthubschrauber. Trägt 6 Trupps Soldaten oder 3 Fahrzeuge. Unbewaffnet.",
+  "Everybody out": "Alle raus"
  },
  "battle: building and money": {
   "{0} first": "Erst: {0}",
@@ -2698,7 +2715,6 @@
   "Badly hurt units drive home and come back": "Schwer Beschädigte fahren heim und kommen wieder",
   "Automatic repairs": "Automatische Reparatur",
   "Hurt units drive home. For new units.": "Beschädigte Einheiten fahren heim. Für neue Einheiten.",
-  "Soldiers in a house come out": "Soldaten verlassen das Haus",
   "Lay mines": "Minen legen",
   "Drag a line, or click for a few": "Zieh eine Linie, oder klick für ein paar",
   "Wall": "Mauer",
@@ -2707,7 +2723,8 @@
   "Then click an enemy or a place. Again: take it back": "Dann auf einen Feind oder Ort klicken. Nochmal: zurücknehmen",
   "Off#sound": "Aus",
   "Speed#settings": "Tempo",
-  "All#sound": "Gesamt"
+  "All#sound": "Gesamt",
+  "Everybody inside comes out": "Alle steigen aus"
  },
  "help": {
   "How to play": "Spielhilfe",
