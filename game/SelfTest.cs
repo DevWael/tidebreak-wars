@@ -531,6 +531,12 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Selected.All(i => battle.Now.Auto[i]), 60);
         bool self = battle.Selected.All(i => battle.Now.Auto[i]);
         await Click(card.Buttons[Act.OwnAbility].GetCenter(), MouseButton.Left);
+        await Click(card.Buttons[Act.GoHome].GetCenter(), MouseButton.Left);
+        await Until(() => battle.Selected.All(i => battle.Now.Cares[i]), 60);
+        bool home = battle.Selected.All(i => battle.Now.Cares[i]);
+        await Tap(Key.C, ctrl: true);
+        await Until(() => battle.Selected.All(i => !battle.Now.Cares[i]), 60);
+        Check("the button and the key let hurt units drive home for repairs, or not", home && battle.Selected.All(i => !battle.Now.Cares[i]));
         Check("the buttons of the unit card work", waits && holds && self && battle.Selected.Count == tanks, $"{waits} {holds} {self} {battle.Selected.Count}");
         Input.WarpMouse(Window(card.Buttons[Act.Retreat].GetCenter()));
         await Until(() => main.Hud!.Part<Tooltip>().Said != "", 120);
@@ -586,7 +592,7 @@ public partial class SelfTest(Main main) : Node
         Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
         await Frames(3);
         Shoot("risk");
-        await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.HoldFire and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
+        await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.GoHome and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
         if (risk == null) return;
         int warned = risk.Count;
         await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Left);

@@ -1,0 +1,33 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>What crews do by themselves since point 30. The match tool can take one of them away from a player, to let the crews of today fight those of yesterday.</summary>
+[Flags]
+public enum Wit
+{
+    None = 0,
+    /// <summary>A group with an attack-move goes together, tanks in front and guns behind.</summary>
+    Together = 1,
+    /// <summary>Guns that cannot hit what is close step back from it.</summary>
+    StepsBack = 2,
+    /// <summary>Nobody stands still under fire that he cannot answer.</summary>
+    Answers = 4,
+    /// <summary>Whoever stands near a building of his side helps it.</summary>
+    Helps = 8,
+    /// <summary>The first of a group who meet an enemy that is too strong for them alone wait for the others.</summary>
+    Gathers = 16,
+    /// <summary>Friends who block each other squeeze past after a moment.</summary>
+    Slips = 128,
+    /// <summary>Idle units leave the red area of a weapon of mass destruction.</summary>
+    StepsOut = 256,
+    /// <summary>It takes a place only when that is clearly better, counts its own loss for more, and does not count on friends to draw the fire.</summary>
+    Careful = 64,
+    All = ~0,
+}
+
+public sealed partial class World
+{
+    /// <summary>What the crews of each player do by themselves. In the game everybody has all of it: only the match tool changes this.</summary>
+    internal readonly Wit[] Wits = [.. Enumerable.Repeat(Wit.All, MostPlayers)];
+
+    private bool Has(int i, Wit habit) => (Wits[Player[i]] & habit) != 0;
+}

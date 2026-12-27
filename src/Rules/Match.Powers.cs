@@ -170,6 +170,7 @@ public sealed partial class Match
         if (!HasBases) return;
         for (int p = 0; p < Players.Length; p++) Charge(p);
         for (int n = Strikes.Count - 1; n >= 0; n--) if (!Run(Strikes[n])) Strikes.RemoveAt(n);
+        TakeCare();
     }
 
     private void Charge(int p)

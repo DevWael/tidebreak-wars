@@ -214,6 +214,14 @@ public sealed partial class Demo : Control
                     Look.Plain(this, plate.Position + new Vector2(62, 43), "LOCK DOWN", 28, on ? Menu.Dark : Menu.Ink, font: Look.Title);
                     Says(on ? "On: units use it when they see fit" : "Off: units wait for your order");
                     break;
+                case Habit.GoHome:
+                    // A hurt one on its way to the workshop.
+                    var life = new Rect2(middle.X - 130, 44, 260, 22);
+                    Look.Part(this, life, new Color("0b1d28", 0.94f), on ? Menu.Gold : Menu.Quiet, 2);
+                    DrawRect(new Rect2(life.Position + new Vector2(3, 3), new Vector2(on ? 254 : 96, 16)), on ? new Color("5fd07a") : new Color("e0583f"));
+                    Look.Icon(this, "repair", new Vector2(middle.X, 92), 34, on ? Menu.Gold : Menu.Quiet);
+                    Says(on ? "On: badly hurt units drive home and come back" : "Off: hurt units stay where they are");
+                    break;
                 case Habit.AutoSave:
                     for (int n = 0; n < 5; n++)
                     {

@@ -263,7 +263,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
-        AddHabits(Habit.AllAbilities, Habit.PauseAway, Habit.AutoSave);
+        AddHabits(Habit.AllAbilities, Habit.GoHome, Habit.PauseAway, Habit.AutoSave);
         Choice("Record", "Your record", "On: Matches are saved. New medals and best times are shown after a match.\nOn, no praise: Matches and medals are saved, but the result says nothing about them.\nOff: New matches are not saved and win no medals. What is there stays.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Choice("Commanders", "Enemy commanders", "They speak to you a few times in a match. Text only: on a card, without the voice. Off: not at all, and the loading screen does not name them.",

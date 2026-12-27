@@ -156,6 +156,7 @@ public partial class Battle
             case Act.Aggressive: SetStance(Stance.Aggressive); break;
             case Act.HoldGround: SetStance(Stance.HoldGround); break;
             case Act.HoldFire: SetStance(Stance.HoldFire); break;
+            case Act.GoHome: ToggleCare(); break;
             case Act.Planning: TogglePlanning(); break;
             case Act.Freeze: Freeze(); break;
             case Act.Slower: ChangeSpeed(-1); break;

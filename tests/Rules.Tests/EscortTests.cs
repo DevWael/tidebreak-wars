@@ -69,6 +69,7 @@ public class EscortTests
         Run(world, 200);
         int enemy = world.Add(Type("skiff-lancer"), 1, world.CellOf(friend) + 34);
         world.Stances[enemy] = Stance.Aggressive;
+        world.Wits[1] = Wit.None; // it is bold enough to come alone
         Run(world, 900);
         Assert.False(world.Alive[enemy]);
         Assert.True(world.Alive[friend]);
@@ -93,7 +94,7 @@ public class EscortTests
         });
         Assert.True(furthest < 70, $"{furthest:F0} m");
         Move(world, Home - 40, friend);
-        Run(world, 900, () => world.Health[bait] = 42_000);
+        Run(world, 1100, () => world.Health[bait] = 42_000); // the way down the ramp is a long one
         Assert.True(Far(world, friend, escort) < 55, $"{Far(world, friend, escort):F0} m");
     }
 

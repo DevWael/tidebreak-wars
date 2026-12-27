@@ -229,7 +229,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintOrders(Snapshot now, Rect2 box, int[] same)
     {
         const float high = 62;
-        float side = Math.Min(62, (box.Size.X - 12 - 11 * 4) / 12), x = box.Position.X, y = box.End.Y - high + 3;
+        float side = Math.Min(62, (box.Size.X - 24 - 12 * 4) / 13), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
         int letters = 17;
         while (letters > Least && Orders.Select(o => o.Name).Concat(Stances.Select(s => s.Name)).Max(n => Wide(n, letters, Title)) > side - 5) letters--;
@@ -238,6 +238,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         // The four stances are one switch: exactly one of them is on.
         Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
         foreach ((Act act, string name, string icon, Stance which) in Stances) Key(act, name, icon, which == stance);
+        // A switch of its own: any stance goes with it.
+        x += 12;
+        Key(Act.GoHome, "Repair", "repair", same.All(Battle.CaresOf));
 
         // The sign, what it does in a word, and the key for it.
         void Key(Act act, string name, string icon, bool lit)

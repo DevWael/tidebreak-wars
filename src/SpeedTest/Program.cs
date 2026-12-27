@@ -4,6 +4,8 @@ using TidebreakWars.Rules;
 // Runs matches without graphics.
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
+//   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
+//                       all wits of World.Wits.cs against crews without them, each place both ways round. hold: the new ones stand and are attacked. attack: the other way round
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
@@ -57,6 +59,10 @@ if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
 if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
+if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
+    WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
+if (mode == "home") return Minds.Home(map, Number(1, 6), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Easy, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), Number(3, 6), args.Contains("story"));
+if (mode == "march") return Minds.March(Number(1, 50), Number(2, 12), [.. map.Split(',')], WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), args.Contains("move") ? OrderKind.Move : OrderKind.AttackMove, 3);
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
@@ -166,6 +172,8 @@ int Duels(int money, string[] only, bool eyes)
         }
     }
 }
+
+Wit WitsOf(string word, Wit normal) => args.FirstOrDefault(a => a.StartsWith(word + "="))?[(word.Length + 1)..].Split(',').Aggregate(Wit.None, (all, one) => all | Enum.Parse<Wit>(one, true)) ?? normal;
 
 int War(int units, int minutes)
 {

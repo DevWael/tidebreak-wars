@@ -76,7 +76,7 @@ public sealed class Snapshot
     public readonly bool[] WaitsForTide = new bool[Capacity]; // the order goes on when the sea allows
     public readonly (OrderKind Kind, int Cell, int Target)[][] Plan = [.. Enumerable.Range(0, Capacity).Select(_ => Array.Empty<(OrderKind, int, int)>())];
     public readonly Stance[] Stances = new Stance[Capacity];
-    public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity];
+    public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity], Cares = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
     // Of buildings: whether it stands on sea legs, floats, is stopped by the sea or without power, makes something, and since when it stands.
@@ -241,6 +241,7 @@ public sealed class Snapshot
             Stances[i] = world.Stances[i];
             Locked[i] = world.Locked[i];
             Auto[i] = world.Auto[i];
+            Cares[i] = world.Cares[i];
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
             Ails[i] = 0;
