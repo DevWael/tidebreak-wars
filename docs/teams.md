@@ -96,8 +96,9 @@ Computer allies can be asked for help, and ask for it. Nobody says a word: no te
 | --- | --- |
 | An open ring, and arrows that run into it from where the army is | I am on my way |
 | A closed ring with a flag | I am there |
-| Rings that run outwards, for half a minute | Come and help me here |
+| Rings that run outwards from an exclamation mark, for half a minute | Come and help me here |
 
+- The picture of an ally has the same sign in its corner.
 - **No mark means that he does not come.** The marks are only for what the player has asked for. What computers do for each other shows none.
 
 ## When a team falls

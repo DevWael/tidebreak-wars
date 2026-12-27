@@ -36,7 +36,18 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
             if (nation != null) CommanderFace.Draw(this, nation, key.Grow(-2)); else Icon(this, "person", key.GetCenter(), 28, colour);
             bool chosen = Battle.Asking == p;
             DrawRect(key, chosen ? Gold : Hovers(key) ? Ink : colour, false, chosen ? 4 : 3);
+            if (now.Marks.Exists(m => m.Player == p)) Sign(key, now.Marks.Find(m => m.Player == p).Kind, AllyMarks.ColourOf(p));
             Button(key, _ => Battle.AskAlly(p), new Tip(nation?.Name ?? "Ally", "Asks only this ally."));
         }
+    }
+
+    /// <summary>What the mark of an ally on the map says, small on his picture.</summary>
+    private void Sign(Rect2 key, MarkKind kind, Color colour)
+    {
+        Vector2 middle = key.End - new Vector2(9, 9);
+        if (kind == MarkKind.Asks) { AllyMarks.Alarm(this, middle, 20, colour); return; }
+        DrawCircle(middle, 12, Dark, true, -1, true);
+        if (kind == MarkKind.There) { AllyMarks.Flag(this, middle + new Vector2(-4, 7), 15, colour); return; }
+        for (int n = 0; n < 2; n++) DrawPolyline([middle + new Vector2(n * 6 - 6, -5), middle + new Vector2(n * 6 - 1, 0), middle + new Vector2(n * 6 - 6, 5)], colour, 2.4f, true);
     }
 }

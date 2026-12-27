@@ -28,6 +28,7 @@ public sealed partial class Minimap
                     float part = (float)((Clock * 0.55 + wave / 3.0) % 1);
                     Round(at, 4 + 28 * part, 0, Mathf.Tau, new Color(colour, Mathf.Sqrt(1 - part) * AllyMarks.Fades(now, mark)));
                 }
+                AllyMarks.Alarm(this, at, 15, new Color(colour, AllyMarks.Fades(now, mark)));
                 continue;
             }
             if (mark.Kind == MarkKind.There) { Round(at, radius, 0, Mathf.Tau, colour); AllyMarks.Flag(this, at + new Vector2(-2, 6), 15, colour); continue; }

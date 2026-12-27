@@ -6,8 +6,8 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// The marks of allies, the only thing they ever say. Each has the colour of its player. On my way: an open ring, and arrows
-/// that run into it from where the army comes. I am there: a closed ring with a flag. Come and help me: rings that run outwards.
-/// The small map shows the same: see Minimap.Allies.cs.
+/// that run into it from where the army comes. I am there: a closed ring with a flag. Come and help me: rings that run outwards from a mark
+/// of exclamation. The small map shows the same: see Minimap.Allies.cs.
 /// </summary>
 public sealed partial class AllyMarks(Hud hud) : HudPart(hud)
 {
@@ -37,6 +37,7 @@ public sealed partial class AllyMarks(Hud hud) : HudPart(hud)
                         float part = (float)((Clock * 0.55 + wave / 3.0) % 1);
                         Arc(place, radius * (0.2f + 1.9f * part), 0, Mathf.Tau, new Color(colour, Mathf.Sqrt(1 - part) * Fades(now, mark)), 5);
                     }
+                    Alarm(this, middle, 34, new Color(colour, Fades(now, mark)));
                     break;
                 case MarkKind.There:
                     Arc(place, radius, 0, Mathf.Tau, colour);
@@ -87,6 +88,16 @@ public sealed partial class AllyMarks(Hud hud) : HudPart(hud)
         on.DrawPolyline([.. cloth, cloth[0]], Dark, high * 0.17f, true);
         on.DrawColoredPolygon(cloth, colour);
         on.DrawLine(foot, top, Ink, high * 0.07f, true);
+    }
+
+    /// <summary>A mark of exclamation on a disc: somebody needs help here.</summary>
+    internal static void Alarm(CanvasItem on, Vector2 middle, float high, Color colour)
+    {
+        var dark = new Color(Dark, colour.A);
+        on.DrawCircle(middle, high * 0.62f, dark, true, -1, true);
+        on.DrawCircle(middle, high * 0.54f, colour, true, -1, true);
+        on.DrawLine(middle + Vector2.Up * high * 0.32f, middle + Vector2.Down * high * 0.06f, dark, high * 0.15f, true);
+        on.DrawCircle(middle + Vector2.Down * high * 0.27f, high * 0.09f, dark, true, -1, true);
     }
 
     private void Arc(Vector3 place, float radius, float from, float to, Color colour, float wide = 3.4f)

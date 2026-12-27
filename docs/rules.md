@@ -364,6 +364,7 @@ Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](team
 
 - **On the way** it gathers on dry ground 170 to 300 m before the enemy, waits there up to 100 seconds for the army of whoever asked when that is near, and goes earlier when he has begun or the sea comes. Bombers strike when the army is there, or alone when nobody else gets there and they can finish it. It turns round when its own base is in danger, when it is beaten, when far more enemies are there than it knew of, or when it is taken back.
 - **A computer asks** when it is too weak for its rival alone and the armies of its allies are what is missing, and when it goes anyway, so that all are there at the same time. It asks a person only when the computers are not enough. One ring at a time, for 30 seconds, and then none for 2 minutes after a base and 5 minutes after an attack.
+- **What it brings:** `allies 2v2 30 Hard map="Great Delta"` plays teams with help against teams without, `asked 3v3 4 Hard` counts how often a person gets help. Results: point 33 of [threads.md](threads.md).
 - **Fog:** allies share what they see. An ally goes to what his side knows, and an enemy who drives out of sight is given up after 25 seconds. What fell where nobody saw it still counts as there, until somebody looks.
 - In a match without allies nothing of this happens, and its fingerprint is what it was.
 
