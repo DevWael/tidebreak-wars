@@ -265,8 +265,9 @@ public partial class Battle
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
-            case EventKind.FlareUp: ReactToFleet(happened); break;
+            case EventKind.FlareUp or EventKind.BrokeOff or EventKind.Hatched: ReactToFleet(happened); break;
             case EventKind.Lifting or EventKind.Lifted or EventKind.Dropped: ReactToFlyers(happened); break;
+            case EventKind.MineLaid or EventKind.MineHit or EventKind.MineGone: ReactToMines(happened, place); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
                 _sounds.PlayAt("rail", Now.Place[happened.Unit]);
@@ -318,6 +319,7 @@ public partial class Battle
                 break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
+            case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
             case EventKind.VentTaken:

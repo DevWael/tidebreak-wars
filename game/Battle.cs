@@ -133,6 +133,7 @@ public partial class Battle : Node3D
             Array.Fill(_fieldSeen, 1);
         }
         SetUpGold();
+        SetUpMines();
         SetUpStrikes();
         ReadFirst();
         Fog?.Read(Now);

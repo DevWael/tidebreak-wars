@@ -81,6 +81,7 @@ public sealed partial class World
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
         if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && !_gathers && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        if (_within[i] != 0 && order == OrderKind.None) return; // a window is the best place there is
         // A hacker at work stays where he is, and that is his post now, unless somebody comes who can hurt him.
         if (_hacks && Aim[i] >= 0 && _step[i] < 0)
         {
@@ -386,7 +387,7 @@ public sealed partial class World
         // Copies and a storm are for a fight that others have: there must be some near him, and an enemy who may shoot at them.
         if (ability.Effect == Effect.Decoys) { if (WorthCopying(i, ability.Radius) >= 900) UseAbility(i); return; }
         if (ability.Effect == Effect.Storm) { if (WouldHide(i, ability.Radius)) UseAbility(i); return; }
-        if (ability.Effect == Effect.Raise) { if (!IsMoving(i) || WouldSuffer(i) || StopsToFight(i)) UseAbility(i); return; } // somebody comes: it needs a gun beside it
+        if (ability.Effect == Effect.Raise) { if (Stances[i] == Stance.HoldFire && Kind[i] == Mover.Ship) return; if (!IsMoving(i) || WouldSuffer(i) || StopsToFight(i)) UseAbility(i); return; } // somebody comes: it needs a gun beside it
         if (ability.Speed > 100)
         {
             if (!IsMoving(i) || StopsToFight(i)) return;

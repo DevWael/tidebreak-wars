@@ -223,7 +223,11 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             if (state.Won is { } match)
             {
                 Menu.Sign(foot, "check", 18, Won).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-                Cut(Menu.Words(foot, Menu.Facts(tight ? Records.ShortestDay(match.Ended) : Records.ShortDay(match.Ended), NameOf(2, match.Map)), Letters, Won));
+                {
+                    string day = Menu.Facts(Records.ShortDay(match.Ended), NameOf(2, match.Map));
+                    if (tight || !Language.IsEnglish && Look.Wide(day, Letters) > 230) day = Menu.Facts(Records.ShortestDay(match.Ended), NameOf(2, match.Map)); // the year goes first when there is little room
+                    Cut(Menu.Words(foot, day, Letters, Won));
+                }
                 if (!tight) foot.AddChild(new Sign(0, match.Own.Country ?? "") { CustomMinimumSize = new Vector2(30, 19), SizeFlagsVertical = SizeFlags.ShrinkCenter });
             }
             else if (medal.Goal > 1)

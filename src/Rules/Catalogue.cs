@@ -170,6 +170,23 @@ public sealed class UnitType
     public readonly bool Single;
     /// <summary>It repairs the machines of friends this near to it, in mm, by so much of their health in a second, in 1/10000.</summary>
     public readonly int Tends, Tending;
+    /// <summary>At speed it stands on wings, and what swims passes below: see World.Vessels.cs.</summary>
+    public readonly bool Foils;
+    /// <summary>It sits down on ground that falls dry, takes only so many percent of a hit there, and shoots in so many percent of the time.</summary>
+    public readonly int Settles, SettledReload = 100;
+    /// <summary>A ship that gives its power to a base this near to it, in mm.</summary>
+    public readonly int Plugs;
+    /// <summary>When it breaks, so many ships of this type sail on. -1: it does not.</summary>
+    public int Breaks { get; internal set; } = -1;
+    public readonly int Parts;
+    /// <summary>It makes boats of this type, up to so many at a time, one in so many ticks. -1: it does not.</summary>
+    public int Boats { get; internal set; } = -1;
+    public readonly int BoatCount, BoatTicks;
+    internal readonly string BreaksId = "", BoatsId = "";
+    /// <summary>It lies where somebody has laid it and waits: no army, and nothing to give orders to.</summary>
+    public bool IsSnare => Mover == Mover.Ship && Life > 0;
+    /// <summary>A ship that nobody can buy: a snare, a small boat, a part of one that broke. It is no loss of its own and leaves nothing to collect.</summary>
+    public bool IsFree => Mover == Mover.Ship && Tab == Tab.None;
     /// <summary>The building that its ability puts up beside it, or -1.</summary>
     public int Raises { get; internal set; } = -1;
     internal readonly string RaisesId = "";
@@ -235,7 +252,7 @@ public sealed class UnitType
     /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
     public bool IsOfPlace => IsBuilding && Army == "none";
     /// <summary>A gun that somebody has put up for a while. It cost nothing, so it cannot be sold.</summary>
-    public bool IsForNow => IsBuilding && Life > 0;
+    public bool IsForNow => (IsBuilding || IsSnare) && Life > 0;
 
     internal UnitType(int index, Row row, Weapon[] weapons, Ability[] abilities, Condition[] conditions)
     {
@@ -259,9 +276,14 @@ public sealed class UnitType
                 if (parts[0] == "aura") (Aura, AuraReach) = (does, wide * 1000); else (Cheer, CheerReach) = (does, wide * 1000);
                 continue;
             }
+            if (parts[0] is "breaks" or "boats" && parts.Length == 2 && parts[1].Split(':') is [var made, var number] && int.TryParse(number, out int many) && many > 0)
+            {
+                if (parts[0] == "breaks") (BreaksId, Parts) = (made, many); else (BoatsId, BoatCount) = (made, many);
+                continue;
+            }
             if (parts[0] == "raises" && parts.Length == 2) { RaisesId = parts[1]; continue; }
             if (parts[0] == "grounded" && parts.Length == 2) { GroundedId = parts[1]; continue; }
-            if (parts[0] == "brood" && parts.Length == 2 && parts[1].Split(':') is [var young, var size] && int.TryParse(size, out int many)) { (BroodId, BroodSize) = (young, many); continue; }
+            if (parts[0] == "brood" && parts.Length == 2 && parts[1].Split(':') is [var young, var size] && int.TryParse(size, out int howMany)) { (BroodId, BroodSize) = (young, howMany); continue; }
             if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount)) throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
             switch (parts[0])
             {
@@ -313,6 +335,11 @@ public sealed class UnitType
                 case "single": Single = true; break;
                 case "tends": Tends = amount * 1000; break;
                 case "tending": Tending = amount; break;
+                case "foils": Foils = true; break;
+                case "settles": Settles = amount; break;
+                case "settled_reload": SettledReload = amount; break;
+                case "plugs": Plugs = amount * 1000; break;
+                case "boat_s": BoatTicks = amount * Tide.TicksPerSecond; break;
                 case "returns": Returns = amount; break;
                 case "returns_m": ReturnsWithin = amount * 1000; break;
                 case "buried": Buried = amount; break;
@@ -340,6 +367,9 @@ public sealed class UnitType
         if ((Poses || Ambush > 0) && Still == 0) throw row.Wrong("traits", "who looks like something else or waits for somebody needs still=METRES");
         if (Joins > 0 != Joint is > 0 and < 30) throw row.Wrong("traits", "who joins its armour needs joins=METRES and joint=PERCENT, below 30");
         if (Tends > 0 != Tending > 0) throw row.Wrong("traits", "who repairs others needs tends=METRES and tending=1/10000 a second");
+        if ((Foils || Settles > 0 || Plugs > 0 || BreaksId != "" || BoatsId != "") && Mover != Mover.Ship) throw row.Wrong("traits", "wings, settling, power from the sea, parts and boats are for ships");
+        if (Settles > 100 || SettledReload is < 1 or > 100 || SettledReload < 100 && Settles == 0) throw row.Wrong("traits", "who settles needs settles=PERCENT of a hit, and settled_reload=PERCENT of the time");
+        if (BoatsId != "" != BoatTicks > 0) throw row.Wrong("traits", "who makes boats needs boats=ID:NUMBER and boat_s=SECONDS");
         if (Mirrors > 100 || Swims > 100) throw row.Wrong("traits", "mirrors and swims are percent");
         if ((Paves || Swims > 0 || Stilts) && Mover != Mover.Hover) throw row.Wrong("traits", "who freezes the sea, swims or wades on long legs goes everywhere: hover");
         if (Skates && Mover != Mover.Foot) throw row.Wrong("traits", "only who walks makes ice with his feet");
@@ -405,7 +435,12 @@ public sealed class Catalogue
             if (type.Army is not ("nato" or "soviet")) type.MadeBy = [.. _types.Where(t => type.MadeBy.Any(m => _types[m].Role == t.Role)).Select(t => t.Index)];
             if (type.MadeBy.Length > 0 && type.BuildTicks == 0) throw made[type.Index].Wrong("build_ms", "it is made, so it takes time");
         }
-        foreach (UnitType type in _types) if (type.RaisesId != "") type.Raises = Find(type.RaisesId);
+        foreach (UnitType type in _types)
+        {
+            if (type.RaisesId != "") type.Raises = Find(type.RaisesId);
+            if (type.BreaksId != "") type.Breaks = Find(type.BreaksId);
+            if (type.BoatsId != "") type.Boats = Find(type.BoatsId);
+        }
         foreach (UnitType type in _types)
         {
             if (type.GroundedId != "") type.Grounded = Find(type.GroundedId);

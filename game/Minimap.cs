@@ -263,6 +263,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? new Color("07131c") : side);
         }
         PaintBuildings(now, box.Position, scale);
+        PaintMines(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)

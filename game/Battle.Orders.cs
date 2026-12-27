@@ -83,6 +83,7 @@ public partial class Battle
         if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
         if (Pending != null) return (Pending.Value, Pending == OrderKind.Escort && Friend(HoverUnit) ? CellAt(Now.Place[HoverUnit]) : CellAt(place), later);
         if (!later && Fetchers(CellAt(place), HoverUnit).Length > 0) return (OrderKind.Harvest, HoverUnit >= 0 ? CellAt(Now.Place[HoverUnit]) : CellAt(place), false);
+        if (HouseIntent() is { } inside) return (inside.Kind, inside.Cell, later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Lifters(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
@@ -107,6 +108,7 @@ public partial class Battle
         if (UseBaseKey()) return;
         if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say(T("No ability")); return; }
         int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
+        if (SubgroupType.Ability.Holds && units.Length > 0 && units.All(i => Now.Within[i] >= 0)) { _sounds.Play("deny"); Say(T("Not inside a house")); return; }
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));
     }
 
@@ -160,6 +162,7 @@ public partial class Battle
         if (pending == OrderKind.Escort && !force) { EscortAt(UnitAt(screen, team => team == Side), queue); return; }
         EndPending(queue);
         int unit = UnitAt(screen, force ? null : team => team != Side);
+        if (pending == null && !force && OrderAtHouse(screen, unit, queue)) return;
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
         if (pending == null && !force && _gold != null && UnitAt(screen, team => team == Side) is var house && (house >= 0 ? CellAt(Now.Place[house]) : GroundUnder(screen) is { } soil ? CellAt(soil) : -1) is >= 0 and var gold && FetchAt(gold, house, queue || Planning)) return;
         if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && (Helpers(friend) is { Length: > 0 } helpers ? helpers : Lifters(friend)) is { Length: > 0 } crews)
@@ -186,6 +189,7 @@ public partial class Battle
     {
         if (Selected.Count == 0 || Pending == null && (SetRally(CellAt(place)) || FetchAt(CellAt(place), -1, queue || Planning))) return;
         if (Pending == OrderKind.Escort) { EscortAt(-1, queue); return; } // a dot there can be ten units
+        if (Pending == OrderKind.LayMines) { LayMines(place, place, false, queue); return; }
         if (Pending == OrderKind.Patrol) PatrolTo(place, queue); else Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
         EndPending(queue);
     }
@@ -217,7 +221,7 @@ public partial class Battle
         string? answer = order.Kind switch
         {
             OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire => "attack",
-            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest => "move",
+            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest or OrderKind.LayMines or OrderKind.Enter or OrderKind.Leave => "move",
             OrderKind.Retreat or OrderKind.Reverse => "retreat",
             // Tanks that are locked down drive off again, so they answer as if told to move.
             OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",
