@@ -212,7 +212,7 @@ public sealed partial class Snapshot
             Kind[i] = world.Kind[i];
             Player[i] = world.Player[i];
             Id[i] = world.IdOf(i);
-            Remembered[i] = !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i);
+            Remembered[i] = !all && !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i); // who sees everything sees too that it is gone
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;

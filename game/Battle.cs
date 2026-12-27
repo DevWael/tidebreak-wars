@@ -101,7 +101,7 @@ public partial class Battle : Node3D
 
     public override void _Ready()
     {
-        AddChild(_terrain = new Terrain(Match.World.Map));
+        AddChild(_terrain = Replay?.TakeGround() ?? new Terrain(Match.World.Map));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
         _sounds = new Sounds();
         _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);

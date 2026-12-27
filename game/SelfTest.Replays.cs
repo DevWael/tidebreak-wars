@@ -132,7 +132,23 @@ public partial class SelfTest
         Check("each team can be looked through, with its fog", more);
         await Click(hud.Part<ReplayBar>().EyeBoxes[-1].GetCenter(), MouseButton.Left);
         await Frames(3);
-        Check("and all of them again", battle.Now.Open && battle.Now.InSight.All(row => row == ulong.MaxValue));
+        Check("and all of them again, without what somebody only remembers", battle.Now.Open && !battle.Now.Remembered.AsSpan(0, battle.Now.Count).Contains(true) && battle.Now.InSight.All(row => row == ulong.MaxValue));
+
+        // ---- From right to left ----
+
+        Settings.SetLanguage(Language.Find("ar")!);
+        await Frames(4);
+        ReplayBar turned = hud.Part<ReplayBar>();
+        Shoot("replay-ar");
+        bool mirrored = turned.PauseBox.Position.X > turned.EyeBoxes[-1].Position.X;
+        Battle straight = battle;
+        await Click(new Vector2(turned.Line.Position.X + turned.Line.Size.X * 0.7f, turned.Line.GetCenter().Y), MouseButton.Left);
+        await Until(() => Running() != straight && show.Target < 0, 3000);
+        (battle, hud) = (Running()!, main.Hud!);
+        HideWorld(battle);
+        Check("in Arabic the match begins at the right end of the line", mirrored && Math.Abs(battle.Now.Tick - 0.3f * show.Ticks) < show.Ticks * 0.005 + 25, $"{mirrored} {battle.Now.Tick} of {show.Ticks}");
+        Settings.SetLanguage(Language.Find("en")!);
+        await Frames(4);
 
         // ---- The marks ----
 

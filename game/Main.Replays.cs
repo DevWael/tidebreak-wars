@@ -63,6 +63,7 @@ public partial class Main
             _jumping = true;
             try
             {
+                old.LeaveGround();
                 EndBattle();
                 Begin(new Battle(state, replay: show, projector: projector));
                 Enter();

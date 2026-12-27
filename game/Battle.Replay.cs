@@ -95,6 +95,15 @@ public partial class Battle
         Fog?.ShowNow(Now);
     }
 
+    /// <summary>Hands the ground on to the battle that comes after a jump, without tracks. Not when a house has fallen: it may stand there again.</summary>
+    internal void LeaveGround()
+    {
+        if (_houseFell.Contains(true)) return;
+        RemoveChild(_terrain);
+        _terrain.Trails.Clear();
+        Replay!.KeepGround(_terrain);
+    }
+
     /// <summary>After a jump: the view, the speed and the rest are as they were.</summary>
     internal void GoOnAs(Battle old)
     {

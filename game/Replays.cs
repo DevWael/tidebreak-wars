@@ -66,6 +66,11 @@ public sealed class Showing : IDisposable
 
     /// <summary>The player wants to see another moment.</summary>
     public void JumpTo(int tick) => Wanted?.Invoke(Math.Clamp(tick, 0, Ticks));
+    // The ground is the same before and after a jump, and making it is more than half of the work.
+    private Terrain? _ground;
+    internal void KeepGround(Terrain? ground) => _ground = ground;
+    internal Terrain? TakeGround() { Terrain? ground = _ground; _ground = null; return ground; }
+
     public event Action? Closed;
     /// <summary>He has seen enough.</summary>
     public void Leave() => Closed?.Invoke();
