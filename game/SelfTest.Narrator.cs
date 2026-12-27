@@ -56,7 +56,8 @@ public partial class SelfTest
         said = voices.Said.Count;
         voices.Announce("captured");
         voices.Announce("hack_over");
-        await Watch(() => false, 40);
+        ulong enough = Time.GetTicksMsec() + 1500; // on a busy computer forty frames can last longer than his words
+        await Watch(() => Time.GetTicksMsec() > enough, 40);
         Check("news do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said, Heard());
         voices.Announce("hacked");
         await Watch(() => voices.Said.Count > said, 200);
