@@ -115,44 +115,6 @@ def panel_lines(m, doors, seams, up=1, reach=9.0):
     m.write(np.asarray(picture, float) / 255, [0, 0, 0], [0, up, 0], [0, 0, up], 2 * reach, depth=0.9, strong=0.75)
 
 
-def nightjar():
-    """NATO's bomber: a cranked arrow. A long sharp middle with a steep edge, thinner wings with less sweep, and two tails that lean inwards. 17 m across."""
-    m = Fine(1024, 31)
-    tip = 8.55
-    front = lambda x: float(np.interp(x, [0, 3.1, tip], [5.35, 0.35, -2.55]))
-    back = lambda x: float(np.interp(x, [0, 1.5, 3.1, tip], [-3.05, -3.95, -2.35, -3.35]))
-    def thick(x, z, most):
-        f, b = front(x), back(x)
-        s = np.clip((f - z) / (f - b), 0, 1)
-        return most * np.interp(x, [0, 3.1, tip], [1, 0.42, 0.10]) * min(1, s / 0.38, (1 - s) / 0.55)
-    top = lambda x, z: thick(x, z, 0.50) + bump(x, z, 0, 1.25, 4.6, -3.4, 0.42)
-    low = lambda x, z: -thick(x, z, 0.38) - bump(x, z, 0, 1.6, 3.4, -3.2, 0.12)
-    skin = Skin(m, front, back, top, low)
-    inner, outer = [0, 0.42, 0.85, 1.30, 1.9, 2.5, 3.1], [3.1, 4.2, 5.3, 6.4]
-    chord = [0.09, 0.2, 0.32, 0.44, 0.58, 0.72, 0.84, 0.93]
-    every = ([0, 1, 3, 6], [0, 2, 3, 5, 7])
-    for side in m.both("wing"):
-        skin.piece(inner, chord, "enamel", far=every)
-        skin.piece(inner, [0, 0.09], "shadow", far=([0, 1, 3, 6], [0, 1]))
-        skin.piece(inner, [0.93, 1], "shadow", far=([0, 1, 3, 4, 6], [0, 1]))
-        skin.piece(outer, [0.13, 0.38, 0.62, 0.86], "enamel", far=([0, 3], range(4)))
-        skin.piece([6.4, 7.8], [0.13, 0.38, 0.62, 0.86], "team")
-        skin.piece([7.8, tip], [0.13, 0.38, 0.62, 0.86], "enamel")
-        for a, b in ((0, 0.13), (0.86, 1)):
-            skin.piece([3.1, 6.4, tip], [a, b], "shadow", far=([0, 2], [0, 1]))
-        skin.piece([0, 0.85, 1.6, 3.1, tip], [0, 0.38, 0.62, 1], "shadow", 0)
-        engine(m, skin, 1.72, 0.50, 1.45, -2.1, 0.34, "enamel")
-        # The tails lean inwards over the exhausts and hide them.
-        fin(m, [(2.72, top(2.72, -1.2) - 0.05, -0.75), (2.72, top(2.72, -2.2) - 0.05, -2.45)], [(1.82, 1.62, -2.35), (1.82, 1.62, -3.15)], 0.07, "team")
-        with m.only(0, 1):
-            m.disc([tip - 0.12, 0.05, -2.80], [0.5, 0.8, 0], 0.05, "white_lamp", 6)
-    canopy(m, 4.05, 1.25, 0.56, top(0.40, 2.9) - 0.12, top(0, 2.4) + 0.27)
-    panel_lines(m, [[(0.0, 0.75), (0.28, 0.55), (0.56, 0.75), (0.84, 0.55), (0.84, -2.0), (0.56, -2.2), (0.28, -2.0), (0.0, -2.2)]],
-                [[(1.1, 2.9), (1.1, 0.8)], [(2.35, 0.9), (3.1, -0.3), (3.1, -2.2)], [(4.75, -0.9), (4.75, -2.5)], [(3.3, -1.9), (4.75, -2.0), (6.35, -2.4)]])
-    panel_lines(m, [[(0.0, 1.4), (0.4, 1.1), (0.8, 1.4), (0.8, -1.8), (0.4, -2.1), (0.0, -1.8)]], [], 0)
-    return m
-
-
 def ghost():
     """The bomber of the United States: one broad wing without tails, its back edge a deep saw, and two small drones that fly beside it. 17 m across, 24 m with them."""
     m = Fine(1024, 33)
@@ -212,4 +174,4 @@ def ghost():
     return m
 
 
-MODELS = {"nightjar": (nightjar, "units"), "ghost": (ghost, "units")}
+MODELS = {"ghost": (ghost, "units")}
