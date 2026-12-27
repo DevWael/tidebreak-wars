@@ -387,7 +387,7 @@ These answer the earlier open questions. Each can be reopened, but only for the 
 | Units are equally clever at every level | A player's own tanks must never feel dumber than the enemy's | Easy stays too hard for beginners |
 | Admiral difficulty also in skirmish | The menus already offered it | It is no fun to lose to |
 | Structure barges sail at 3 m/s and anchor in 10 s | Slower than every tank, so opponents can react | Testers cannot follow the moving base |
-| Controls copy Red Alert 3's default keys | The owner asked for it, and players of the genre know them. Our own keys use only what its manual leaves free: B retreats to safe ground, V shows the tide preview, P stops the match while you give orders, comma and full stop change the speed, Ctrl + F lets units use their ability by themselves, and Shift queues every kind of order | Testers new to the genre struggle |
+| Controls copy Red Alert 3's default keys | The owner asked for it, and players of the genre know them. Our own keys use only what its manual leaves free: B retreats to safe ground, V shows the tide preview, P stops the match while you give orders, comma and full stop change the speed, Ctrl + F lets units use their ability by themselves, Ctrl + C lets hurt ones drive to repair, and Shift queues every kind of order | Testers new to the genre struggle |
 | Two factions before three | The tide can be tested with two, and Meridian is the hardest to build | Never |
 | Seabed basins stay deep at Ebb | Submarines had nowhere to go for a third of the match | Fleets hide there and never fight |
 

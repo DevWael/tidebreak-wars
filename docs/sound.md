@@ -28,6 +28,9 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 
 **The vehicles** have theirs from `python3 tools/sounds/vehicles.py FOLDER`: a shot of its own for each, and what they do besides shooting (`charge magnet magnet_off mirror raise ambush`). `charge` rises for as long as the shot charges, so that whoever hears it knows how much time is left.
 
+**The ships** have theirs from `python3 tools/sounds/ships.py FOLDER`, in the same way: their weapons, the blow of a charge under water, and the star shell.
+**The aircraft** have theirs from `python3 tools/sounds/flyers.py FOLDER`: guns, lightning, the cold bomb, and the hook that lifts a vehicle.
+
 ## What gives way
 
 Not more than 32 sounds of the map play at once. Speech, music, the sea, the tide siren, the alarm, and the sounds without a place have players of their own. The weights, from the top: **Warning** (alerts), **Own** (answers to you), **Big** (big weapons), **Near** (shots and explosions in the picture), **Far** (the same outside of the picture or more than 240 m away), **Small** (bullets on armour, misses, welding, sonar).

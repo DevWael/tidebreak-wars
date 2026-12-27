@@ -4,16 +4,21 @@ using TidebreakWars.Rules;
 // Runs matches without graphics.
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
+//   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack,fort] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
+//                       all wits of World.Wits.cs against crews without them, each place both ways round. hold: the new ones stand and are attacked. attack: the other way round, fort: they attack turrets
+//   dotnet run -c Release --project src/SpeedTest -- march [units=50] [trips=12] [move] [new=Wit] map="Wadden Sea,Salt Coast"     how an army arrives after a long way: when, how far apart, who is in front, and who is stuck
+//   dotnet run -c Release --project src/SpeedTest -- home [matches=6] [level=Easy] [minutes=6] [new=Wit] [story]     what a computer does to a player who gives no orders at all
+//   dotnet run -c Release --project src/SpeedTest -- whole [matches=20] [level] [new=Wit] [old=Wit] [from=1000]     whole matches of two equal computers, the crews of one with all wits, the other's without
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
-//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich]   whole matches with bases;
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit] [less=Wit]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
-//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money
+//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
-//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE]   is every country equally strong?
+//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE] [less=Wit]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, and of each unit, from 0 to 1000
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
@@ -29,6 +34,8 @@ using TidebreakWars.Rules;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
+//   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
+//   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
@@ -42,6 +49,7 @@ int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
+if (mode == "seas") return SeaCheck.All(named);
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
@@ -53,6 +61,11 @@ if (mode == "teams")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
 }
+if (mode == "fleets")
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
+}
 if (mode == "waves")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
@@ -63,6 +76,11 @@ if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
 if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
+if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
+    WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
+if (mode == "home") return Minds.Home(map, Number(1, 6), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Easy, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), Number(3, 6), args.Contains("story"));
+if (mode == "whole") return Minds.Whole(map, Number(1, 20), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Medium, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1000"));
+if (mode == "march") return Minds.March(Number(1, 50), Number(2, 12), [.. map.Split(',')], WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), args.Contains("move") ? OrderKind.Move : OrderKind.AttackMove, 3);
 if (mode == "war") return War(Number(1, 300), Number(2, 3));
 if (mode == "scripts") return Scripts(Number(1, 20), args.Contains("known"));
 if (mode == "ladder") return Ladder(Number(1, 20));
@@ -172,6 +190,8 @@ int Duels(int money, string[] only, bool eyes)
         }
     }
 }
+
+Wit WitsOf(string word, Wit normal) => args.FirstOrDefault(a => a.StartsWith(word + "="))?[(word.Length + 1)..].Split(',').Aggregate(Wit.None, (all, one) => all | Enum.Parse<Wit>(one, true)) ?? normal;
 
 int War(int units, int minutes)
 {
@@ -292,7 +312,8 @@ int Bots(int count, BotLevel blue, BotLevel red)
 int Bases(int count, BotLevel blue, BotLevel red, bool story)
 {
     string? pump = args.FirstOrDefault(a => a.StartsWith("pump="))?[5..];
-    var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
+    string? tried = args.FirstOrDefault(x => x.StartsWith("units="))?[6..]; // another units.csv
+    var types = tried != null ? new Catalogue(File.ReadAllText(tried), Catalogue.BuiltIn("damage.csv")) : pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
     var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells, int Things, int Army)[count];
     // soviet=1: every match is NATO against the Soviet Union, with the sides changed each time. soviet=2: both are Soviet.
     int soviet = int.Parse(args.FirstOrDefault(a => a.StartsWith("soviet="))?[7..] ?? "0");
@@ -323,6 +344,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
         bool turned = args.Contains("change") && seed % 2 == 0;
         var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Sea = sea, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
+        Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
         int lost = 0, cells = 0, things = 0, army = 0;
@@ -400,6 +422,7 @@ int Countries(int count, BotLevel level)
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
         var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Sea = sea }, types: types);
+        Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();
@@ -407,11 +430,15 @@ int Countries(int count, BotLevel level)
             {
                 match.World.KeepEvents = true;
                 foreach (Event happened in match.World.Events)
-                    if (happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised or EventKind.Charging or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush && match.World.Player[happened.Unit] == side || happened.Kind is EventKind.Charmed or EventKind.Hauled && happened.Other >= 0 && match.World.Player[happened.Other] == side) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
+                {
+                    bool did = happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised or EventKind.Charging or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush && match.World.Player[happened.Unit] == side;
+                    bool done = happened.Kind is EventKind.Charmed or EventKind.Lifted && match.World.Player[happened.Other] == side || happened.Kind == EventKind.Hauled && happened.Other >= 0 && match.World.Player[happened.Unit] != side;
+                    if (did || done) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
+                }
                 match.World.Events.Clear();
             }
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
-                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && !match.World.IsCopy(i) && match.World.TypeOf(i).Tab == Tab.Infantry).GroupBy(i => match.World.TypeOf(i).Id))
+                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && !match.World.IsCopy(i) && match.World.TypeOf(i).Tab is Tab.Infantry or Tab.Aircraft && !match.World.IsYoung(i)).GroupBy(i => match.World.TypeOf(i).Id))
                     soldiers.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
                 foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && match.World.TypeOf(i).Tab == Tab.Vehicles).GroupBy(i => match.World.TypeOf(i).Id))
@@ -448,7 +475,8 @@ int Countries(int count, BotLevel level)
         if (!args.Contains("why")) continue;
         Console.WriteLine($"      special unit in its army after 6, 10 and 14 minutes: {string.Join(", ", Enumerable.Range(0, 3).Select(l => $"{Enumerable.Range(0, count).Average(m => special[c, m, l]):F0}%"))}");
         Console.WriteLine($"      defences, in how many of {count} matches and how many at a time: {string.Join(", ", guards.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
-        Console.WriteLine($"      soldiers in the same way: {string.Join(", ", soldiers.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
+        foreach ((string what, Tab tab) in new[] { ("soldiers", Tab.Infantry), ("aircraft", Tab.Aircraft) })
+            Console.WriteLine($"      {what} in the same way: {string.Join(", ", soldiers.Where(g => g.Key.Country == c && Catalogue.Standard[Catalogue.Standard.Find(g.Key.Id)].Tab == tab).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
         Console.WriteLine($"      vehicles in the same way: {string.Join(", ", vehicles.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
         Console.WriteLine($"      tricks for each match: {string.Join(", ", tricks.Where(g => g.Key.Country == c).OrderBy(g => g.Key.Kind).Select(g => $"{g.Key.Kind} {g.Value / (double)count:F1}"))}");
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
