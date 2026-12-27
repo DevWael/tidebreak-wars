@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import army_page
+import languages
 import pacing
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -133,6 +134,12 @@ def wording_checks():
         check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in its text, see docs/wording.md")
 
 
+def language_checks():
+    """Every text of the game stands in the table of every language: tools/languages.py."""
+    for problem in languages.problems():
+        check(False, problem)
+
+
 def pacing_checks():
     start = pacing.starting_bf()
     for faction in pacing.ORDERS:
@@ -150,6 +157,7 @@ if __name__ == "__main__":
     wreck_checks(units)
     screen_checks(units, structures)
     wording_checks()
+    language_checks()
     pacing_checks()
     for p in problems:
         print("PROBLEM", p)

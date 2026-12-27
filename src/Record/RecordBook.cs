@@ -37,7 +37,9 @@ public sealed class RecordBook
     /// <summary>Matches that are not in the file yet.</summary>
     public bool Unsaved => _waiting.Count > 0;
     /// <summary>A sentence for the player about something that went wrong, or nothing.</summary>
-    public string Trouble { get; private set; } = "";
+    public string Trouble => string.Join(" ", Troubles.Select(t => t.ToString()));
+    /// <summary>The same as sentences with places for numbers and names, for another language.</summary>
+    public IReadOnlyList<FormattableString> Troubles { get; private set; } = [];
 
     public RecordBook(string path)
     {
@@ -51,9 +53,9 @@ public sealed class RecordBook
         _matches.Clear();
         _known.Clear();
         _ids.Clear();
-        (_tally, _medals, Trouble, _passing) = (null, null, "", false);
+        (_tally, _medals, Troubles, _passing) = (null, null, [], false);
         try { Read(); _unread = false; }
-        catch (Exception problem) when (Expected(problem)) { Trouble = "The file of your record cannot be opened now. It was left as it is."; }
+        catch (Exception problem) when (Expected(problem)) { Troubles = [$"The file of your record cannot be opened now. It was left as it is."]; }
         foreach (PlayedMatch match in since) if (Take(match) is { } kept) _matches.Add(kept);
     }
 
@@ -85,7 +87,7 @@ public sealed class RecordBook
         {
             string aside = FreeName("damaged");
             File.Move(_path, aside);
-            Trouble = $"The file of your record was damaged. It is kept as {Path.GetFileName(aside)}, and a new one begins.";
+            Troubles = [$"The file of your record was damaged. It is kept as {Path.GetFileName(aside)}, and a new one begins."];
             return;
         }
         string[] lines;
@@ -113,22 +115,24 @@ public sealed class RecordBook
         {
             // Lines that this game does not understand are not broken: they stay where they are.
             _newer = version;
-            Trouble = "Your record comes from a newer version of the game. Matches that this version cannot read are not shown, but they are kept.";
+            Troubles = [$"Your record comes from a newer version of the game. Matches that this version cannot read are not shown, but they are kept."];
             return;
         }
         if (broken == 0 && !foreign) return;
         string copy = FreeName("damaged");
-        string what = broken == 0 ? "The file of your record had another encoding." : $"{(broken == 1 ? "One line" : $"{broken:N0} lines")} of your record could not be read.";
+        FormattableString what = $"{broken:N0} lines of your record could not be read.";
+        if (broken == 0) what = $"The file of your record had another encoding.";
+        if (broken == 1) what = $"One line of your record could not be read.";
         File.Copy(_path, copy);
         try { Replace(good); }
         catch (Exception problem) when (Expected(problem) && !foreign)
         {
             // The old file is still whole, so it needs no copy at every start.
             File.Delete(copy);
-            Trouble = what + " The file was left as it is.";
+            Troubles = [what, $"The file was left as it is."];
             return;
         }
-        Trouble = $"{what} The old file is kept as {Path.GetFileName(copy)}.";
+        Troubles = [what, $"The old file is kept as {Path.GetFileName(copy)}."];
     }
 
     private static int? VersionOf(string line)
@@ -159,7 +163,7 @@ public sealed class RecordBook
     /// <summary>Adds a finished match and saves it. It says what is new about it, if the matches before it are known.</summary>
     public Best[] Add(PlayedMatch match)
     {
-        if (!match.MakesSense) { Trouble = "Your last match was not saved: its facts make no sense."; return []; }
+        if (!match.MakesSense) { Troubles = [$"Your last match was not saved: its facts make no sense."]; return []; }
         if (_unread) Open();
         PlayedMatch? first = match.Id == null ? null : _matches.Find(m => m.GoesOn && m.Id == match.Id); // told already, up to there
         _told = first == null ? [] : [.. WonBy(first)];
@@ -182,7 +186,7 @@ public sealed class RecordBook
     {
         if (_unread) Open();
         if (Unsaved) Save();
-        else if (_passing) (Trouble, _passing) = ("", false);
+        else if (_passing) (Troubles, _passing) = ([], false);
     }
 
     private void Save()
@@ -193,9 +197,9 @@ public sealed class RecordBook
             KeepNewer();
             _newer = 0;
             Append();
-            if (_passing) (Trouble, _passing) = ("", false);
+            if (_passing) (Troubles, _passing) = ([], false);
         }
-        catch (Exception problem) when (Expected(problem)) { (Trouble, _passing) = ("Your last match could not be saved yet. The game tries again on the first screen and after the next match.", true); }
+        catch (Exception problem) when (Expected(problem)) { (Troubles, _passing) = ([$"Your last match could not be saved yet. The game tries again on the first screen and after the next match."], true); }
     }
 
     // A file from a later game is copied before it changes.
@@ -230,17 +234,17 @@ public sealed class RecordBook
         {
             // Nobody has seen these matches, so nobody can want to delete them.
             Open();
-            if (!_unread && Trouble == "") Trouble = "Your record could only be opened now. Nothing was deleted: look at it first.";
+            if (!_unread && Trouble == "") Troubles = [$"Your record could only be opened now. Nothing was deleted: look at it first."];
             return false;
         }
         try { KeepNewer(); File.Delete(_path); }
         catch (DirectoryNotFoundException) { }
-        catch (Exception problem) when (Expected(problem)) { (Trouble, _passing) = ("The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again.", true); return false; }
+        catch (Exception problem) when (Expected(problem)) { (Troubles, _passing) = ([$"The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again."], true); return false; }
         _matches.Clear();
         _known.Clear();
         _ids.Clear();
         _waiting.Clear();
-        (_tally, _medals, _newer, _unread, Trouble) = (null, null, 0, false, "");
+        (_tally, _medals, _newer, _unread, Troubles) = (null, null, 0, false, []);
         _passing = false;
         return true;
     }

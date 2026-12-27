@@ -31,7 +31,7 @@ public partial class Battle
     /// <summary>Opens a page of the build menu. The key again takes up a building that is ready.</summary>
     public void OpenPage(Tab tab)
     {
-        if (Base == null) { Say("There are no bases in this match"); return; }
+        if (Base == null) { Say(T("There are no bases in this match")); return; }
         bool again = OpenTab == tab;
         OpenTab = tab;
         _sounds.Play("click");
@@ -150,7 +150,7 @@ public partial class Battle
 
     public void TakeTool(Tool tool)
     {
-        if (Base == null) { Say("There are no bases in this match"); return; }
+        if (Base == null) { Say(T("There are no bases in this match")); return; }
         int[] chosen = [.. Selected.Where(i => Now.Kind[i] == Mover.Fixed)];
         if (chosen.Length > 0) chosen = [.. chosen.Where(i => tool == Tool.Repair || !CannotBeSold(i))];
         StopPlacing();
@@ -167,14 +167,14 @@ public partial class Battle
         if (tool == Tool.Repair)
         {
             int[] hurt = [.. buildings.Where(i => Now.Health[i] < 1)];
-            if (hurt.Length == 0) { Say("Nothing to repair here"); return; }
+            if (hurt.Length == 0) { Say(T("Nothing to repair here")); return; }
             _orders.Add(new Command(Player, OrderKind.Repair, Base!.Repairing[hurt[0]] ? 0 : 1, -1, hurt));
             if (!Base.Repairing[hurt[0]]) _sounds.Voices.Announce("repair_start");
         }
         else
         {
-            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say("This cannot be sold"); _sounds.Play("deny"); return; }
-            if (buildings.All(CannotBeSold)) { Say("Fort guns cannot be sold"); _sounds.Play("deny"); return; }
+            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say(T("This cannot be sold")); _sounds.Play("deny"); return; }
+            if (buildings.All(CannotBeSold)) { Say(T("Fort guns cannot be sold")); _sounds.Play("deny"); return; }
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");
         }

@@ -16,6 +16,7 @@ public partial class Battle
     /// <summary>What one of them says when all is over, for the result.</summary>
     public Speech? LastWord { get; private set; }
     public CommanderVoice Commanders { get; } = new();
+    public Voices Voices => _sounds.Voices;
 
     private readonly Talk _talk;
     private readonly Narrator _narrator;

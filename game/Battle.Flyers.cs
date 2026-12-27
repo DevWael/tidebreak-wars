@@ -109,7 +109,7 @@ public partial class Battle
             case EventKind.Dropped:
                 _effects.Stamp(place, false);
                 _sounds.PlayAt("drop", place);
-                if (Now.Player[unit] == Player && Now.Alive[unit] && !Watching && happened.Other >= 0 && _before.Team[happened.Other] != Side) Floats.Add((place, "Free again", _clock));
+                if (Now.Player[unit] == Player && Now.Alive[unit] && !Watching && happened.Other >= 0 && _before.Team[happened.Other] != Side) Floats.Add((place, T("Free again"), _clock));
                 return;
         }
     }

@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 public partial class Main
 {
     private const int LongestGoodbye = 4000; // ms: closing the game never waits longer for a save
-    private const string Broken = "Saving failed. Your older saves are safe.";
+    private static readonly string Broken = N("Saving failed. Your older saves are safe.");
 
     private readonly List<Task> _saving = [];
     private double _sinceSave;
@@ -24,14 +24,14 @@ public partial class Main
     /// <returns>A sentence about what went wrong, or null.</returns>
     private async Task<string?> SaveMatch(Battle battle, SaveKind kind, string name = "", string? spare = null)
     {
-        if (!battle.CanSave) return "This match cannot be saved.";
+        if (!battle.CanSave) return T("This match cannot be saved.");
         var done = new TaskCompletionSource();
         _saving.Add(done.Task);
         try
         {
             Task<SavedMoment?> capture = battle.Capture();
             Task<byte[]> drawing = battle.TakePicture();
-            if (await capture is not { } moment) return kind == SaveKind.Auto ? null : "The match is over, so it was not saved.";
+            if (await capture is not { } moment) return kind == SaveKind.Auto ? null : T("The match is over, so it was not saved.");
             byte[] picture = await drawing;
             long start = Stopwatch.GetTimestamp();
             Task<string?> writing = Saves.Write(moment.Head with { Kind = kind, Name = name }, picture, moment.Match, moment.Screen, () => battle.IsOver, spare);
@@ -60,15 +60,15 @@ public partial class Main
     private async void SaveAndTell(Battle battle, SaveKind kind, string? well)
     {
         string? wrong = await SaveMatch(battle, kind);
-        if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(text, wrong != null);
+        if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(Shown(text), wrong != null);
     }
 
     private void SaveOrLoadQuickly(Act act)
     {
         if (_battle is not { } battle || _loading) return;
         if (act == Act.QuickLoad) LoadQuickly(battle);
-        else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, "Saved");
-        else battle.Tell("This match cannot be saved", true);
+        else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, T("Saved"));
+        else battle.Tell(T("This match cannot be saved"), true);
     }
 
     private async void LoadQuickly(Battle battle)
@@ -80,8 +80,8 @@ public partial class Main
         _loading = false;
         if (!IsInsideTree() || _battle != battle) return;
         battle.Paused = paused;
-        if (Saves.Shelf.QuickSave() is { } entry) LoadSaved(entry.File, sentence => battle.Tell(sentence, true));
-        else battle.Tell("No quick save yet", true);
+        if (Saves.Shelf.QuickSave() is { } entry) LoadSaved(entry.File, sentence => battle.Tell(Shown(sentence), true));
+        else battle.Tell(T("No quick save yet"), true);
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public partial class Main
         Battle? running = _battle;
         bool paused = running?.Paused ?? false;
         if (running != null) running.Paused = true;
-        var wait = new WaitScreen("Opening the saved match");
+        var wait = new WaitScreen(T("Opening the saved match"));
         _layer.AddChild(wait);
         string? wrong;
         MatchState? state = null;
@@ -140,7 +140,7 @@ public partial class Main
         string? wrong = null;
         if (battle.WorthSaving || _saving.Count > 0)
         {
-            var wait = new WaitScreen("Saving the match");
+            var wait = new WaitScreen(T("Saving the match"));
             _layer.AddChild(wait);
             if (battle.WorthSaving) wrong = await SaveMatch(battle, SaveKind.Auto, spare: next);
             await Saved();
@@ -183,7 +183,7 @@ public partial class Main
             bool paused = before?.Paused ?? false;
             Task<string?> save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.FromResult<string?>(null);
             if (_battle is { } running) running.Paused = true;
-            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen("Saving the match"));
+            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen(T("Saving the match")));
             await Task.WhenAny(Both(), Task.Delay(LongestGoodbye));
 
             // When it cannot be saved the player decides, as in all other places. A second wish to close does not ask.
@@ -223,7 +223,7 @@ public partial class Main
     {
         if (_loading) return;
         _loading = true;
-        var wait = new WaitScreen("Saving the match");
+        var wait = new WaitScreen(T("Saving the match"));
         _layer.AddChild(wait);
         string? wrong = await SaveMatch(battle, SaveKind.Named, name);
         _loading = false;
@@ -270,13 +270,13 @@ public sealed partial class UnsavedQuestion(string wrong) : Control
     {
         (Theme, MouseFilter) = (Menu.Theme, MouseFilterEnum.Stop);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (_, VBoxContainer body) = Menu.Question(this, "This match is not saved", 820, () => Say(false));
-        Menu.Words(body, $"{wrong}\nIf you go on, this match is lost.", 21, wrap: 740);
+        (_, VBoxContainer body) = Menu.Question(this, T("This match is not saved"), 820, () => Say(false));
+        Menu.Words(body, Shown(wrong) + "\n" + T("If you go on, this match is lost."), 21, wrap: 740);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
-        Menu.Key(row, "Go on without it", () => Say(true), 330, 58, Menu.Kind.Danger, 24);
+        Menu.Key(row, T("Go on without it"), () => Say(true), 330, 58, Menu.Kind.Danger, 24);
         Menu.Gap(row);
-        Menu.Key(row, "Back to the match", () => Say(false), 330, 58, Menu.Kind.Main, 24, "back");
+        Menu.Key(row, T("Back to the match"), () => Say(false), 330, 58, Menu.Kind.Main, 24, "back");
     }
 
     public override void _Input(InputEvent input)

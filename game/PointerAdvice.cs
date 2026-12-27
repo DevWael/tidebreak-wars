@@ -91,8 +91,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (Clock - _since < 1.4 || Said != "" || !now.Knows(cell)) return;
         Map map = Battle.Match.World.Map;
         int bridge = map.BridgeAt(cell);
-        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? RuleOf(map, cell) : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: you can destroy it"
-            : $"{map.Bridges[bridge].Name}: broken. Engineers repair it";
+        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? RuleOf(map, cell) : now.BridgeStands[bridge] ? T($"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: you can destroy it")
+            : T($"{map.Bridges[bridge].Name}: broken. Engineers repair it");
         if (RuleOfGold(now, cell) is { Length: > 0 } gold) rule = gold;
         if (rule == "") return;
         Said += rule + "\n";
@@ -103,10 +103,10 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     /// <summary>What the kind of ground does. Where that comes from the tide, it is something else when the sea stands still.</summary>
     private static string RuleOf(Map map, int cell) => (map.KindAt(cell).Id, map.Clock.Speed) switch
     {
-        ("ice", SeaSpeed.LowWater) => "Ice: no ships",
+        ("ice", SeaSpeed.LowWater) => T("Ice: no ships"),
         ("ice", SeaSpeed.HighWater) => "",
         ("farm", SeaSpeed.LowWater or SeaSpeed.HighWater) => "",
-        ("reef", SeaSpeed.LowWater) => "Reef: slow, no ships",
+        ("reef", SeaSpeed.LowWater) => T("Reef: slow, no ships"),
         ("reef", SeaSpeed.HighWater) => "",
         _ => map.KindAt(cell).Rule,
     };
@@ -124,62 +124,62 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (Battle.SubgroupType.Hacks > 0 && now.Alive[unit])
         {
             static int Seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
-            return now.Hacks.FirstOrDefault(h => h.Building == unit && h.Done) is { Done: true } held ? ($"hacked for {Seconds(held.Ticks)} s more", Good) : now.Sealed[unit] ? ("a jammer keeps hackers out", Bad)
-                : now.Passwords[unit] > 0 ? ($"again in {Seconds(now.Passwords[unit])} s", Gold)
-                : ($"hack it: stops for {Seconds(World.HackTicks)} s" + (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? " and pays you" : ""), Good);
+            return now.Hacks.FirstOrDefault(h => h.Building == unit && h.Done) is { Done: true } held ? (T($"hacked for {Seconds(held.Ticks)} s more"), Good) : now.Sealed[unit] ? (T("a jammer keeps hackers out"), Bad)
+                : now.Passwords[unit] > 0 ? (T($"again in {Seconds(now.Passwords[unit])} s"), Gold)
+                : (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? T($"hack it: stops for {Seconds(World.HackTicks)} s and pays you") : T($"hack it: stops for {Seconds(World.HackTicks)} s"), Good);
         }
         if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
-        if (type.IsOfPlace) return ("take the fort to get it", Gold);
+        if (type.IsOfPlace) return (T("take the fort to get it"), Gold);
         int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
-        return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s", Good) : ($"damage it first: below {below}%", Gold);
+        return now.Health[unit] * 100 < below ? (T($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s"), Good) : (T($"damage it first: below {below}%"), Gold);
     }
 
     /// <summary>Somebody who takes others over, and an enemy under the mouse: whether that works, and what he has to do for it.</summary>
     private (string Text, Color Colour)? CharmAdvice(Snapshot now, int unit)
     {
         UnitType who = Battle.SubgroupType, prey = Battle.Match.World.Types[now.Type[unit]];
-        if (!World.IsCharmable(who, prey)) return who.Damage > 0 ? null : (prey.IsBuilding ? "not on buildings" : "not on this unit", Bad);
-        if (now.Charms.Any(c => c.Unit == unit && c.Done)) return ("taken by an enemy: shoot him", Bad);
-        if (now.CharmRest[unit] > 0) return ($"free since a moment: again in {(now.CharmRest[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s", Gold);
-        return ("take it over: 3 s", Good);
+        if (!World.IsCharmable(who, prey)) return who.Damage > 0 ? null : (prey.IsBuilding ? T("not on buildings") : T("not on this unit"), Bad);
+        if (now.Charms.Any(c => c.Unit == unit && c.Done)) return (T("taken by an enemy: shoot him"), Bad);
+        if (now.CharmRest[unit] > 0) return (T($"free since a moment: again in {(now.CharmRest[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s"), Gold);
+        return (T("take it over: 3 s"), Good);
     }
 
     /// <summary>The selected units that move in one way: "9 Halberds", or "12 vehicles" when they are mixed.</summary>
     private string Who(Snapshot now, Mover mover)
     {
         int[] units = [.. Battle.Selected.Where(i => now.Kind[i] == mover)];
-        if (units.Select(i => now.Type[i]).Distinct().Count() != 1) return $"{units.Length} {(mover == Mover.Ship ? "ships" : "vehicles")}";
-        string name = Battle.Match.World.Types[now.Type[units[0]]].Name;
-        return units.Length == 1 ? name : $"{units.Length} {Alerts.Many(name)}";
+        if (units.Select(i => now.Type[i]).Distinct().Count() != 1) return mover == Mover.Ship ? P(units.Length, $"{units.Length} ship", $"{units.Length} ships") : P(units.Length, $"{units.Length} vehicle", $"{units.Length} vehicles");
+        return Alerts.Several(units.Length, Battle.Match.World.Types[now.Type[units[0]]].Name);
     }
 
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
     {
         RouteLeg leg = route.Leg;
         Mover mover = route.Type.Mover;
-        if (leg.Blind) return (now.Knows(leg.Goal) ? "the way there is not explored" : "not explored yet", Quiet);
-        if (!leg.Found) return ("no way there", Quiet);
+        if (leg.Blind) return (now.Knows(leg.Goal) ? T("the way there is not explored") : T("not explored yet"), Quiet);
+        if (!leg.Found) return (T("no way there"), Quiet);
         Map map = Battle.Match.World.Map;
-        string arrives = $"there in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}";
+        string time = Minutes(Math.Max(0, leg.Arrive - now.Tick));
         int end = leg.Points.Count > 0 ? leg.Points[^1].Cell : route.Cell;
         // A submarine wants to know whether it can hide there.
         if (route.Type.Dives > 0 && leg.Risk == Risk.None && now.Knows(end))
         {
             World world = Battle.Match.World;
-            if (!world.IsDeep(end, leg.Arrive)) return ($"{arrives}, too shallow to hide", Gold);
-            for (int later = 0; later < (Battle.Tides.Still ? 0 : Battle.Tides.Cycle); later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return ($"{arrives}, hides there for {Minutes(later)}", Ink);
-            return ($"{arrives}, hides there{(Battle.Tides.Still ? "" : " at every tide")}", Good);
+            if (!world.IsDeep(end, leg.Arrive)) return (T($"there in {time}, too shallow to hide"), Gold);
+            for (int later = 0; later < (Battle.Tides.Still ? 0 : Battle.Tides.Cycle); later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return (T($"there in {time}, hides there for {Minutes(later)}"), Ink);
+            return (Battle.Tides.Still ? T($"there in {time}, hides there") : T($"there in {time}, hides there at every tide"), Good);
         }
-        if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? ($"{arrives}, waits {Minutes(leg.Wait)} for the sea", Gold) : (details ? arrives : "", Ink);
-        string closes = map.IsIce(end) ? mover == Mover.Ship ? "freezes" : "the ice breaks" : mover == Mover.Ship ? "dries out" : "floods";
-        string after = $"{closes} {Minutes(map.UntilClosed(mover, end, leg.Arrive))} later";
+        if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? (T($"there in {time}, waits {Minutes(leg.Wait)} for the sea"), Gold) : (details ? T($"there in {time}") : "", Ink);
+        bool ice = map.IsIce(end), ship = mover == Mover.Ship;
+        string who = Who(now, mover), after = Minutes(map.UntilClosed(mover, end, leg.Arrive));
         return leg.Risk switch
         {
-            Risk.SeaFirst when leg.Wait > 0 => ($"{Who(now, mover)} would wait for {(map.IsIce(end) ? mover == Mover.Ship ? "open water" : "firm ice" : mover == Mover.Ship ? "deep water" : "dry ground")}, {arrives}", Bad),
-            Risk.SeaFirst => ($"{Who(now, mover)}: too late", Bad),
-            Risk.NoWayBack => ($"{Who(now, mover)} would {(mover == Mover.Ship ? "run aground" : "drown")} here", Bad),
-            _ => ($"{arrives}, {after}", Ink),
+            Risk.SeaFirst when leg.Wait > 0 => (ice ? ship ? T($"{who} would wait for open water, there in {time}") : T($"{who} would wait for firm ice, there in {time}")
+                : ship ? T($"{who} would wait for deep water, there in {time}") : T($"{who} would wait for dry ground, there in {time}"), Bad),
+            Risk.SeaFirst => (T($"{who}: too late"), Bad),
+            Risk.NoWayBack => (ship ? T($"{who} would run aground here") : T($"{who} would drown here"), Bad),
+            _ => (ice ? ship ? T($"there in {time}, freezes {after} later") : T($"there in {time}, the ice breaks {after} later") : ship ? T($"there in {time}, dries out {after} later") : T($"there in {time}, floods {after} later"), Ink),
         };
     }
 }

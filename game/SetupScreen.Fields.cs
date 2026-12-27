@@ -31,8 +31,8 @@ public sealed partial class SetupScreen
         {
             Color ink = Disabled ? new Color(Menu.Quiet, 0.6f) : Menu.Ink;
             paint(this, new Rect2(8, 0, 34, Size.Y));
-            Look.Plain(this, new Vector2(50, Size.Y / 2 + (who == "" ? 7 : -2)), name, 19, ink, font: Look.Strong);
-            if (who != "") Look.Plain(this, new Vector2(50, Size.Y / 2 + 17), who, 17, new Color(Menu.Quiet, Disabled ? 0.75f : 1));
+            Look.Plain(this, new Vector2(50, Size.Y / 2 + (who == "" ? 7 : -2)), name, Menu.Letters(name, 19, Size.X - 56, Look.Strong), ink, font: Look.Strong);
+            if (who != "") Look.Plain(this, new Vector2(50, Size.Y / 2 + 17), who, Menu.Letters(who, 17, Size.X - 56, Look.Letters), new Color(Menu.Quiet, Disabled ? 0.75f : 1));
         }
     }
 
@@ -102,7 +102,7 @@ public sealed partial class SetupScreen
     internal async void PressField(string name)
     {
         await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
-        FindChildren(name, "Button", true, false).OfType<Button>().Last().EmitSignal(BaseButton.SignalName.Pressed);
+        FindChildren(name, "Button", true, false).OfType<Button>().Last().EmitSignal(BaseButton.SignalName.Pressed); // no text
     }
 
     private void CloseList()
@@ -152,7 +152,7 @@ public sealed partial class SetupScreen
     private void FocusOn(string name)
     {
         // The old window may still be there, but nothing in it can have the focus.
-        if (_byKeys && name != "") FindChildren(name, "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.GrabFocus();
+        if (_byKeys && name != "") FindChildren(name, "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.GrabFocus(); // no text
     }
 
     private string _opener = "", _row = ""; // the button that opened the window, and the field that opened the countries out of it
@@ -177,7 +177,7 @@ public sealed partial class SetupScreen
         {
             GetViewport().SetInputAsHandled();
             Control part = _list ?? _window ?? this;
-            (part.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All && !b.Disabled && b.IsVisibleInTree()))?.GrabFocus();
+            (part.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All && !b.Disabled && b.IsVisibleInTree()))?.GrabFocus(); // no text
         }
     }
 }
