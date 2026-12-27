@@ -31,11 +31,14 @@ public partial class Terrain
         Color colour = moon ? Moon : new Color(look.SunColour).Lerp(Evening, set);
         _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(1, 0.80f, set), 0.58f, night), Mathf.Lerp(1, 0.92f, night), dark <= 0);
         _air.AmbientLightSkyContribution = Mathf.Lerp(Mathf.Lerp(1, 0.45f, set), 0.10f, night);
-        _air.AmbientLightColor = EveningSky.Lerp(NightSky, night);
+        // Without light from the sky the one colour has to turn too.
+        Color evening = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? new Color("d2d8d2").Lerp(EveningSky, set) : EveningSky;
+        _air.AmbientLightColor = evening.Lerp(NightSky, night);
         _air.BackgroundEnergyMultiplier = Mathf.Lerp(Mathf.Lerp(1, 0.75f, set), 0.30f, night);
         Darken(0, Colors.White, 1, 0);
     }
 
     /// <summary>For the self-test: how strong sun or moon is now.</summary>
     public float SunNow => _sun.LightEnergy;
+    public Color SkyNow => _air.AmbientLightColor;
 }

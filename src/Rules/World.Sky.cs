@@ -27,7 +27,7 @@ public sealed partial class World
     }
 
     /// <summary>How far a type of a player sees now, for the screen.</summary>
-    public int SightNow(int player, int type) => SightOf(player, type) is var all && all * Toll.Sight / 100 is var left && Types[type].Mover == Mover.Fixed ? left : Math.Min(left, Math.Max(left * Gloom.Sight / 100, all * LeastSight / 100));
+    public int SightNow(int player, int type) => SightOf(player, type) is var all && all * Toll.Sight / 100 is var left && Types[type].Mover == Mover.Fixed && !_dark[player] ? left : Math.Min(left, Math.Max(left * Gloom.Sight / 100, all * LeastSight / 100));
 
     // For a group that keeps together: the weather may be over long before it is there.
     private int DrySpeed(int i) => _edge[Player[i]].Speed[Type[i]];

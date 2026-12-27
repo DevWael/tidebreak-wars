@@ -34,6 +34,8 @@ public sealed partial class NightView : Node3D
     /// <summary>How many lamps, shots and fires were lit in the last picture.</summary>
     public int Lit => _count;
     public int Beams => _shafts;
+    /// <summary>Whether the shaders look into the picture of this one.</summary>
+    public bool IsShown => _shown == this;
     /// <summary>The ground that the picture shows, in m.</summary>
     public Rect2 Area => _area;
 
@@ -53,8 +55,12 @@ public sealed partial class NightView : Node3D
         AddChild(new MultiMeshInstance3D { Multimesh = _beams, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(terrain.Land, new Vector3(-200, -20, -200), new Vector3(900, 200, 900)) });
     }
 
+    // After a jump in a replay the new battle comes before the old one goes.
+    private static NightView? _shown;
+
     public override void _EnterTree()
     {
+        _shown = this;
         Clear();
         Video.Changed += SetSize;
         SetSize();
@@ -64,6 +70,8 @@ public sealed partial class NightView : Node3D
     public override void _ExitTree()
     {
         Video.Changed -= SetSize;
+        if (_shown != this) return;
+        _shown = null;
         RenderingServer.GlobalShaderParameterSet("night_map", default);
         Clear();
     }

@@ -599,8 +599,8 @@ For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 
 | Night | -30% | -40% | -40% |
 
 - **Sight:** units, aircraft too. A building with power has searchlights and sees as by day. Fog at night leaves at least 45%.
-- **Who hides:** submarines under water, stealth and spies in their cover, soldiers in a wood. Sonar, radar and the sweep of a scout find them from as far as always.
-- **Light on a target:** a building with power, whatever stands within 45 m of one, 150 m of a lighthouse, under a flare or under a scout drone that searches, and whoever has fired in the last three seconds. Aircraft in the air see each other.
+- **Who hides:** submarines under water, stealth, spies in their cover, whoever glides with his engine off or stands in a dust storm, soldiers in a wood. The cards show the distance of now. Sonar, radar and the sweep of a scout find them from as far as always.
+- **Light on a target:** a building with power, whatever stands within 45 m of one, 80 m of the Pharos of Egypt, 150 m of a lighthouse to capture (for everybody, whoever holds it), under a flare or under a scout drone that searches, and whoever has fired in the last three seconds. Aircraft in the air see each other.
 - **Lamps go out** when the player has too little power, and in a building that the sea or a hacker has stopped. Then the base lies in the dark, sees less, and bombers do less to it.
 
 **Changing** begins by day: day 5:00, dusk 1:15, night 4:30, morning 1:15, and then the next day. These are real minutes at every speed of the sea. Everybody knows the hour, so the computers may look ahead.
@@ -620,7 +620,7 @@ For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 
 
 @@MEASURED@@
 
-**How it looks.** The sun goes down and gets red, and when it has nearly no strength left the same lamp becomes the moon, so there is never more than one that throws shadows. All other lights are painted into one small picture of the ground in view (`NightView`), and the ground, the sea, units, houses and smoke look into it once: headlights, searchlights that follow what a turret aims at, windows, lighthouses that turn, vents, flares, and every shot, blast and fire. So a hundred lights cost as much as one, and none of them is a real light. Units keep a little light of their own and their marks more, and the lines of the sea shine, so that both can be read at once. A new effect gives light by itself when it adds a `Kind.Light` or a `Kind.Fire`. A new building with a searchlight needs a role in `Battle.LightBuilding`, a new house of the land its name in `Scenery.HasWindows`.
+**How it looks.** The sun goes down and gets red, and when it has nearly no strength left the same lamp becomes the moon, so there is never more than one that throws shadows. All other lights are painted into one small picture of the ground in view (`NightView`), and the ground, the sea, units, houses and smoke look into it once: headlights, searchlights that follow what a turret aims at, windows, lighthouses that turn, vents, flares, and every shot, blast and fire. So a hundred lights cost as much as one, and none of them is a real light. Units keep a little light of their own and their marks more, and the lines of the sea shine, so that both can be read at once. A new effect gives light by itself when it adds a `Kind.Light` or a `Kind.Fire`. A new building with a searchlight needs a role in `Battle.LightBuilding`, and a new house of the land its name in `Scenery.HasWindows`. The lighthouses that belong to the scenery are only a picture: the rules do not know their light.
 
 For pictures: `--day=Night`, `Dusk`, `Changing`, or a number from 0 to 1 for any moment between, with `tools/look.sh` and `tools/stage.sh`, also together with `--weather=`.
 

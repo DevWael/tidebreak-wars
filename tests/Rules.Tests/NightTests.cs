@@ -151,11 +151,72 @@ public class NightTests
     }
 
     [Fact]
+    public void Too_little_power_and_a_hacker_put_the_lamps_out()
+    {
+        World world = At(DayChoice.Night);
+        int plant = world.Add(Types.Find("fusion-plant"), 1, Home + 20);
+        world.Step();
+        Assert.True(world.IsLit(plant));
+        world.SetPower(1, false);
+        for (int t = 0; t < 2 * Second; t++) world.Step();
+        Assert.False(world.IsLit(plant));
+        world.SetPower(1, true);
+        world.Add(Types.Find("hacker"), 0, Home + 12);
+        world.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(plant), [1]));
+        for (int t = 0; t < 40 * Second && !world.IsHacked(plant); t++) world.Step();
+        Assert.True(world.IsHacked(plant));
+        Assert.False(world.HasLamps(plant));
+    }
+
+    [Fact]
+    public void A_lighthouse_and_a_flare_light_the_ground()
+    {
+        var match = new Match(MatchSetup.Teams(3, "Salt Coast", "1v1v1v1") with { Day = DayChoice.Night, Landmarks = true });
+        match.Step();
+        Landmark[] towers = [.. match.Landmarks.Where(p => p.Kind == LandmarkKind.Lighthouse)];
+        Assert.NotEmpty(towers);
+        Assert.All(towers, p => Assert.True(match.World.IsLit(match.World.Map.CentreX(p.Cell) + (match.World.Map.CentreX(p.Cell) > 400_000 ? -100_000 : 100_000), match.World.Map.CentreY(p.Cell))));
+
+        string[] ships = [.. Types.All.Where(t => t.Ability?.Effect == Effect.Flare).Select(t => t.Id)];
+        Assert.NotEmpty(ships);
+        World world = At(DayChoice.Night);
+        int ship = world.Add(Types.Find(ships[0]), 0, Today.Home(0, Mover.Ship));
+        world.Step();
+        Assert.False(AnyLight(world));
+        world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(ship)]));
+        for (int t = 0; t < 3 * Second; t++) world.Step();
+        Assert.True(AnyLight(world));
+        for (int t = 0; t < 14 * Second; t++) { world.Auto[ship] = false; world.Step(); }
+        Assert.False(AnyLight(world));
+
+        static bool AnyLight(World world) => Enumerable.Range(0, world.Map.Cells).Any(c => world.IsLit(world.Map.CentreX(c), world.Map.CentreY(c)));
+    }
+
+    [Theory]
+    [InlineData("2v2v2v2", false)]
+    [InlineData("1v1v1v1v1v1v1v1", false)]
+    [InlineData("", true)]
+    public void Many_players_and_survival_know_the_night_too(string teams, bool survival)
+    {
+        MatchSetup setup = (survival ? MatchSetup.Survive(3, "Salt Coast", BotLevel.Hard, BotLevel.Hard, BotLevel.Medium) : MatchSetup.Teams(3, "Salt Coast", teams, BotLevel.Hard)) with { Day = DayChoice.Night, StartMoney = 20_000, Landmarks = true };
+        Match one = new(setup), two = new(setup);
+        for (int t = 0; t < 4 * Minute && one.Winner < 0; t++) { one.Step(); two.Step(); }
+        Assert.Equal(one.Fingerprint(), two.Fingerprint());
+    }
+
+    [Fact]
     public void By_day_the_night_leaves_no_trace()
     {
-        Match plain = new(MatchSetup.Bases(7, BotLevel.Hard, BotLevel.Hard)), day = new(MatchSetup.Bases(7, BotLevel.Hard, BotLevel.Hard) with { Day = DayChoice.Changing });
-        while (plain.World.Tick < 60 * Second) { plain.Step(); day.Step(); }
-        Assert.False(plain.World.IsLit(0, 0));
-        Assert.Equal(plain.World.Gloom, day.World.Gloom);
+        // Until dusk a match in which the time goes on is the same as one by day, for units that do not think ahead.
+        World[] worlds = [At(DayChoice.Day), new(3, 40, WorldSettings.WithBases)];
+        foreach (World world in worlds)
+        {
+            world.Add(Types.Find("shrike"), 0, Home);
+            world.Add(Types.Find("bulwark"), 1, Home + 20);
+            for (int t = 0; t < 30 * Second; t++) world.Step();
+            Assert.False(world.IsLit(1));
+            Assert.Equal(Gloom.None, world.Gloom);
+        }
+        Assert.Equal(worlds[0].Fingerprint(), worlds[1].Fingerprint());
     }
 }

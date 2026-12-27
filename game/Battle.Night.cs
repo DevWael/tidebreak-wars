@@ -9,9 +9,11 @@ public partial class Battle
     private NightView? _night;
     /// <summary>The dark, or null in a match by day.</summary>
     public NightView? Night => _night;
+    private readonly int[] _blinked = new int[Snapshot.Capacity]; // the last flash of the lamps at the wings, so that each comes once
     /// <summary>For the self-test: how strong sun or moon is.</summary>
     internal float SunNow => _terrain.SunNow;
-    private (Vector3 Place, float Reach, bool Beacon)[] _homes = []; // houses of the land, and lighthouses that belong to nobody
+    internal Color SkyNow => _terrain.SkyNow;
+    private (Vector3 Place, float Reach, bool Beacon, int House)[] _homes = []; // houses of the land, and lighthouses that belong to nobody
 
     private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f);
 
@@ -30,7 +32,8 @@ public partial class Battle
         _night = night;
         if (_night == null) return;
         AddChild(_night);
-        _homes = [.. _terrain.Land.Things.Where(t => Scenery.HasWindows(t.Name)).Select(t => (new Vector3(t.X, _terrain.Land.HeightAt(t.X, t.Z), t.Z), t.Name == "lighthouse" ? 1 : 9 + 5 * t.Size, t.Name == "lighthouse"))];
+        _homes = [.. _terrain.Land.Things.Where(t => Scenery.HasWindows(t.Name)).Select(t => (new Vector3(t.X, _terrain.Land.HeightAt(t.X, t.Z), t.Z), t.Name == "lighthouse" ? 1 : 9 + 5 * t.Size, t.Name == "lighthouse", Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000)))))];
+        Array.Fill(_blinked, -1);
     }
 
     /// <summary>Lights every lamp in view. Call it after everything is drawn.</summary>
@@ -48,10 +51,18 @@ public partial class Battle
                 if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
-            foreach ((Vector3 place, float reach, bool beacon) in _homes)
+            foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
+                if (house >= 0 && house < _houseFell.Length && _houseFell[house]) continue;
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
+            }
+            for (int n = 0; n < Places.Length; n++)
+            {
+                if (!Now.Places[n].Found) continue;
+                Vector3 place = GroundOf(Places[n].Cell);
+                if (Places[n].Kind == LandmarkKind.Lighthouse) Turn(night, place + Vector3.Up * 20, now * 0.55f + n, World.BeaconReach / 1000f, level);
+                night.Glow(place, 24, Warm * 0.5f);
             }
             for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.FoundAt(VentPlace(v)) > 0.6f) night.Glow(VentPlace(v), 15, Steam * 0.55f);
             foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
@@ -66,7 +77,7 @@ public partial class Battle
     {
         if (Now.Unfolded[i] < 1 || Now.Asleep[i]) return;
         float reach = type.Reach / 1000f;
-        if (type.Id is "lighthouse" or "pharos") { Turn(night, place + Vector3.Up * 20, now * 0.55f, 150, level); night.Glow(place, 24, Warm * 0.5f); return; }
+        if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 20, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
         night.Glow(place, reach * 1.5f + 8, Warm * 0.46f);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
         // Its searchlight follows what it aims at, and looks around when there is nothing.
@@ -117,7 +128,7 @@ public partial class Battle
                 if (!jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
                 // The lamps at the wings blink, red on the left and green on the right.
                 float beat = now * 0.9f + i * 0.37f;
-                if (_zoom < 260 && beat - Mathf.Floor(beat) < 0.10f) { var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
+                if (_zoom < 260 && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
                 break;
             default:
                 // Dimmed while it stands.

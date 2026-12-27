@@ -25,6 +25,7 @@ public partial class SelfTest
         Battle day = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast" });
         await Frames(3);
         float noon = day.SunNow;
+        Color sky = day.SkyNow;
         Check("by day there is no sign and no night", main.Hud!.Part<DaySign>().Shown == null && day.Night == null);
 
         const int second = Tide.TicksPerSecond;
@@ -32,7 +33,7 @@ public partial class SelfTest
         DaySign sign = main.Hud!.Part<DaySign>();
         battle.SkipTo(20 * second);
         await Until(() => sign.Shown != null, 30);
-        Check("it begins by day, with the light of every other match", sign.Shown is { Light: Daylight.Day, Time: "4:40" or "4:39" or "4:38" } && battle.Night is { Dark: 0, Lit: 0 } && Mathf.IsEqualApprox(battle.SunNow, noon), $"{sign.Shown} {battle.Night?.Dark} {battle.SunNow} {noon}");
+        Check("it begins by day, with the light of every other match", sign.Shown is { Light: Daylight.Day, Time: "4:40" or "4:39" or "4:38" } && battle.Night is { Dark: 0, Lit: 0 } && Mathf.IsEqualApprox(battle.SunNow, noon) && (battle.SkyNow.IsEqualApprox(sky) || RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility"), $"{sign.Shown} {battle.Night?.Dark} {battle.SunNow} {noon}");
         battle.SkipTo((DayClock.DuskAt + DayClock.NightAt) / 2);
         await Until(() => sign.Shown?.Light == Daylight.Dusk, 30);
         Check("then comes dusk", sign.Shown?.Light == Daylight.Dusk && battle.Night!.Dark is > 0.3f and < 0.8f, $"{sign.Shown} {battle.Night!.Dark}");
@@ -61,6 +62,20 @@ public partial class SelfTest
 
         battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast", Day = DayChoice.Night });
         await Frames(4);
+        battle.SkipTo(40 * second);
+        await Frames(2);
+        battle.Paused = true;
+        await Frames(3);
+        int before = battle.Night!.Lit;
+        await Frames(40);
+        Check("in a pause no light is added", battle.Night.Lit == before, $"{before} {battle.Night.Lit}");
+        battle.Paused = false;
+        // The new battle of a jump enters before the old one is gone.
+        NightView old = battle.Night;
+        battle = main.StartMatch(battle.Match.Setup);
+        await Until(() => !IsInstanceValid(old), 60);
+        await Frames(2);
+        Check("the next night keeps its lamps when the last one goes", battle.Night is { IsShown: true, Lit: > 0 });
         Check("a night that stays has a sign without a time", main.Hud!.Part<DaySign>().Shown is { Light: Daylight.Night, Time: "" } && battle.Night is { Dark: 1 });
     }
 }

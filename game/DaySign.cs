@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A small sign beside the tide clock: sun, dusk or moon, and when the time goes on, how long still. A match by day has none.</summary>
 public sealed partial class DaySign(Hud hud) : HudPart(hud)
 {
-    /// <summary>Where it stands, right of the clock. The weather is below it when there is some.</summary>
+    /// <summary>Where it stands, right of the clock. The weather is beside it. With large letters there is room for one, and then the weather goes before.</summary>
     public Rect2 Box { get { Rect2 clock = Hud.Part<TideClock>().Box; return new Rect2(clock.End.X + 8, clock.Position.Y, 100, 88); } }
 
     /// <summary>What it says now, for the self-test: null when it is not there. The time is empty when the hour stays.</summary>
@@ -30,6 +30,7 @@ public sealed partial class DaySign(Hud hud) : HudPart(hud)
         string time = stays ? "" : Minutes(left);
         Shown = (light, time);
         Rect2 box = Box;
+        if (!Hud.Part<WeatherSign>().HasRoom && Battle.Match.World.Sky.Known(now.Tick).Kind != WeatherKind.Clear) return;
         Look.Box(this, box);
         Icon(this, IconOf(light), new Vector2(box.GetCenter().X, stays ? box.GetCenter().Y : box.Position.Y + 28), stays ? 46 : 36, ColourOf(light));
         if (!stays) Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 70), time, 25, left < 30 * Tide.TicksPerSecond ? Gold : Ink, HorizontalAlignment.Center, Title);

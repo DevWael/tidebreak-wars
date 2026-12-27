@@ -8,8 +8,8 @@ public sealed partial class World
     /// <summary>What the dark leaves now.</summary>
     public Gloom Gloom { get; private set; } = Gloom.None;
 
-    /// <summary>mm: how far the lamps of a building light the ground, those of a lighthouse, and a flare.</summary>
-    public const int LampReach = 45_000, BeaconReach = 150_000, FlareReach = 45_000;
+    /// <summary>mm: how far the lamps of a building light the ground, those of a lighthouse, those of Egypt's Pharos, and a flare.</summary>
+    public const int LampReach = 45_000, BeaconReach = 150_000, TowerReach = 80_000, FlareReach = 45_000;
     /// <summary>Whoever has fired can be seen by his fire for so long.</summary>
     private const int FlashShows = 3 * Tide.TicksPerSecond;
     private const int LeastSight = 45;              // percent: fog at night leaves so much
@@ -18,6 +18,9 @@ public sealed partial class World
     private readonly int[] _flashAt;                // the tick after the last shot of a unit, in a match with a night
     private bool[] _lit = [];                       // the ground with light on it, on a grid of 16 m
     private readonly List<(int X, int Y, int Until)> _flares = [];
+
+    private readonly List<(int X, int Y)> _beacons = []; // lighthouses to capture. Their lamp turns for everybody, whoever holds them
+    internal void AddBeacon(int x, int y) => _beacons.Add((x, y));
 
     private int LitWide => (Map.Width * Map.CellSize + LitCell - 1) / LitCell;
 
@@ -38,9 +41,10 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i]) continue;
-            if (HasLamps(i)) Shine(X[i], Y[i], TypeOf(i).Role == Role.None && TypeOf(i).Id == "lighthouse" ? BeaconReach : LampReach);
+            if (HasLamps(i)) Shine(X[i], Y[i], TypeOf(i).Id == "pharos" ? TowerReach : LampReach);
             else if (IsSweeping(i) && Kind[i] == Mover.Air) Shine(X[i], Y[i], TypeOf(i).Ability.Radius);
         }
+        foreach ((int x, int y) in _beacons) Shine(x, y, BeaconReach);
         _flares.RemoveAll(f => f.Until <= Tick);
         foreach ((int x, int y, _) in _flares) Shine(x, y, FlareReach);
     }
@@ -64,6 +68,10 @@ public sealed partial class World
 
     /// <summary>Whether a pilot sees a unit as well as by day: light falls on it, or it has just fired.</summary>
     public bool IsLit(int i) => _flashAt[i] != 0 && Tick - _flashAt[i] < FlashShows || HasLamps(i) || IsLit(X[i], Y[i]);
+
+    /// <summary>From how near somebody who hides is seen now, for the screen.</summary>
+    /// <param name="near">By day.</param>
+    public int FoundNow(int near) => near * Gloom.Finds / 100;
 
     /// <summary>What the dark leaves of the fire of an aircraft at a unit, in percent. Those in the air see each other.</summary>
     private int AimInDark(int i, int enemy) => Gloom.Aircraft == 100 || Kind[i] != Mover.Air || Kind[enemy] == Mover.Air || IsLit(enemy) ? 100 : Gloom.Aircraft;

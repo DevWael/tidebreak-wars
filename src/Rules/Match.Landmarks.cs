@@ -36,6 +36,7 @@ public sealed partial class Match
         _marksFrom = World.X.Length + 500_000;
         _marked = new int[Landmarks.Length * Players.Length];
         for (int n = 0; n < Landmarks.Length; n++) Landmarks[n].NextLook = ListenEvery;
+        foreach (Landmark place in Landmarks) if (place.Kind == LandmarkKind.Lighthouse) World.AddBeacon(Map.CentreX(place.Cell), Map.CentreY(place.Cell));
     }
 
     /// <summary>The side that holds a place, or -1.</summary>
