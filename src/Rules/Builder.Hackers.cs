@@ -72,12 +72,7 @@ public sealed partial class Builder
         foreach (int building in _buildings)
         {
             if (_world.HackerOf(building) is not (>= 0 and var hacker) || !View.CanSee(hacker)) continue;
-            int at = _world.CellOf(hacker);
-            int[] guards = [.. _mine.Where(i => _role[i] != Post.Attacker && _world.Types.Blow(_world.Type[i], _world.Type[hacker]) > 0 && !_world.TypeOf(i).Jet && MayGo(i, at) && Far(_world.CellOf(i), at) < 140_000L * 140_000)
-                .OrderBy(i => Numbers.Sqrt(Far(_world.CellOf(i), at)) / Math.Max(1, _world.SpeedOf(i))).Take(3)];
-            if (guards.Length == 0) continue;
-            foreach (int i in guards) _sentAt[i] = _world.Tick;
-            _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(hacker), [.. guards.Select(_world.IdOf)], Cautious: true));
+            Catch(hacker, 140_000, 3, attackers: false);
         }
     }
 }

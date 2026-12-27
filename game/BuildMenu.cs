@@ -351,6 +351,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Mover.Ship when phase == TidePhase.Flood => $"Then the flats carry ships for {Minutes(sea.TicksUntil(TidePhase.Falling, ready))}.",
             Mover.Ship => $"The flats carry ships from {Minutes(ready + sea.TicksUntil(TidePhase.Flood, ready) - tick)} on.",
             Mover.Hover => "It goes over land and sea.",
+            Mover.Foot when type.Skates => "It walks over the flats at every tide.",
             Mover.Foot when phase is TidePhase.Flood or TidePhase.Rising => "The flats are under water then. Infantry can swim, but slowly and without its weapons.",
             Mover.Foot => "Then it can walk over the flats.",
             Mover.Air => "The sea does not matter to it.",
@@ -380,7 +381,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
         if (type.Ability.Name != "" && all) lines.Add(("Ability", $"{type.Ability.Name}: {type.Ability.Text}", Gold));
-        if (type.IsBuilding && type.AtEbb != "" && Battle.Tides.Speed != SeaSpeed.HighWater) lines.Add(("At Ebb", type.AtEbb.TrimEnd('.'), Gold));
+        if (all && type.AtEbb != "" && Battle.Tides.Speed != SeaSpeed.HighWater) lines.Add(("At Ebb", type.AtEbb.TrimEnd('.'), Gold));
         if (type.AtFlood != "" && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add(("At Flood", type.AtFlood.TrimEnd('.'), Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
         if (Country.Find(type.Army) is { } owner) lines.Add(("Only for", Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));
         if (type.Income > 0) lines.Add(("Earns", $"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute{(type.OnVent ? ", on a vent that you hold" : "")}", Gold));

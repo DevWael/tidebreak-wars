@@ -55,7 +55,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Ship || Map.BridgeAt(CellOf(i)) != bridge) continue;
-            LostToWater[Team[i]]++;
+            CountLoss(LostToWater, i);
             Destroy(i, EventKind.Drowned);
         }
         Map.SetBridge(bridge, false);
