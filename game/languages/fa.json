@@ -1907,7 +1907,6 @@
   "Sits down, a fort": "می‌نشیند، یک دژ",
   "Out#of a house": "بیرون",
   "Mines": "مین",
-  "Come out of the house": "بیرون آمدن از خانه",
   "a line": "یک خط",
   "Ctrl + drag": "Ctrl + کشیدن",
   "an area": "یک منطقه",
@@ -1927,7 +1926,25 @@
   "a gate": "دروازه",
   "end": "پایان",
   "a building or wall": "یک ساختمان یا دیوار",
-  "Ready#unit": "آماده"
+  "Ready#unit": "آماده",
+  "Carries": "ظرفیت",
+  "{0} squads or {1} vehicles": "{0} جوخه یا {1} خودرو",
+  "Lets them out": "در حال تخلیه",
+  "Takes them in": "در حال سوار کردن",
+  "Inside": "داخل",
+  "Sits down": "روی کف می‌نشیند",
+  "Drawbridge": "بارانداز",
+  "Oxcart": "کاروان",
+  "Haversack": "کوله‌بار",
+  "Humpback": "نهنگ",
+  "Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.": "کشتی آب‌خاکی. 8 جوخه سرباز یا 4 خودرو را در هر ساحلی پیاده می‌کند. سلاح ندارد.",
+  "Ships, turrets, aircraft": "کشتی، برجک، هواگرد",
+  "Sits on the ground when the water is gone": "وقتی آب می‌رود روی کف می‌نشیند",
+  "Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.": "کشتی آب‌خاکی بزرگ. 10 جوخه سرباز یا 5 خودرو را در هر ساحلی پیاده می‌کند. سلاح ندارد.",
+  "Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.": "بالگرد ترابری تندرو. 4 جوخه سرباز یا 2 خودرو می‌برد. سلاح ندارد.",
+  "Turrets against aircraft, fighters": "برجک ضدهوایی، جنگنده",
+  "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "بالگرد ترابری بزرگ. 6 جوخه سرباز یا 3 خودرو می‌برد. سلاح ندارد.",
+  "Everybody out": "همه بیرون"
  },
  "battle: building and money": {
   "{0} first": "اول {0}",
@@ -2698,7 +2715,6 @@
   "Badly hurt units drive home and come back": "نیروهای خیلی آسیب‌دیده به پایگاه می‌روند و برمی‌گردند",
   "Automatic repairs": "تعمیر خودکار",
   "Hurt units drive home. For new units.": "آسیب‌دیده‌ها به پایگاه می‌روند. برای نیروهای تازه.",
-  "Soldiers in a house come out": "سربازهای داخل خانه بیرون می‌آیند",
   "Lay mines": "مین‌گذاری",
   "Drag a line, or click for a few": "خط بکشید، یا برای چند تا کلیک کنید",
   "Wall": "دیوار",
@@ -2707,7 +2723,8 @@
   "Then click an enemy or a place. Again: take it back": "بعد روی دشمن یا جایی کلیک کنید. دوباره: پس گرفتن",
   "Off#sound": "خاموش",
   "Speed#settings": "سرعت",
-  "All#sound": "همه"
+  "All#sound": "همه",
+  "Everybody inside comes out": "همه‌ی کسانی که داخل‌اند بیرون می‌آیند"
  },
  "help": {
   "How to play": "راهنمای بازی",

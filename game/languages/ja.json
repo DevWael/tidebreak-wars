@@ -1880,7 +1880,6 @@
   "Sits down, a fort": "着底して砦になる",
   "Out#of a house": "退出",
   "Mines": "マイン",
-  "Come out of the house": "家から出る",
   "a line": "線状に",
   "Ctrl + drag": "Ctrl+ドラッグ",
   "an area": "範囲に",
@@ -1900,7 +1899,25 @@
   "a gate": "門",
   "end": "終了",
   "a building or wall": "建物か防壁",
-  "Ready#unit": "待機中"
+  "Ready#unit": "待機中",
+  "Carries": "搭載量",
+  "{0} squads or {1} vehicles": "歩兵{0}個分隊か車両{1}両",
+  "Lets them out": "降ろしています",
+  "Takes them in": "乗せています",
+  "Inside": "搭載中",
+  "Sits down": "着底",
+  "Drawbridge": "跳ね橋揚陸艦",
+  "Oxcart": "牛車揚陸艦",
+  "Haversack": "背嚢輸送ヘリ",
+  "Humpback": "ザトウ輸送ヘリ",
+  "Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.": "揚陸艦。歩兵8個分隊か車両4両を、どの浜にも上陸させます。武器なし。",
+  "Ships, turrets, aircraft": "艦船、砲塔、航空機",
+  "Sits on the ground when the water is gone": "水が引くと海底に着きます",
+  "Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.": "大型揚陸艦。歩兵10個分隊か車両5両を、どの浜にも上陸させます。武器なし。",
+  "Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.": "高速輸送ヘリ。歩兵4個分隊か車両2両を運びます。武器なし。",
+  "Turrets against aircraft, fighters": "対空砲塔、戦闘機",
+  "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "大型輸送ヘリ。歩兵6個分隊か車両3両を運びます。武器なし。",
+  "Everybody out": "全員降車"
  },
  "battle: building and money": {
   "{0} first": "先に{0}",
@@ -2643,7 +2660,6 @@
   "Badly hurt units drive home and come back": "大破すると帰還し、直ると戻ります",
   "Automatic repairs": "自動修理",
   "Hurt units drive home. For new units.": "傷ついたユニットが帰還します。新しいユニットに。",
-  "Soldiers in a house come out": "家の中の歩兵が出ます",
   "Lay mines": "マイン敷設",
   "Drag a line, or click for a few": "線をドラッグ、数個ならクリック",
   "Wall": "防壁",
@@ -2652,7 +2668,8 @@
   "Then click an enemy or a place. Again: take it back": "続けて敵か場所をクリック。もう一度で取り消し",
   "Off#sound": "オフ",
   "Speed#settings": "速度",
-  "All#sound": "すべて"
+  "All#sound": "すべて",
+  "Everybody inside comes out": "中の全員が降ります"
  },
  "help": {
   "How to play": "遊び方",

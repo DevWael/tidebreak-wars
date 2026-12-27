@@ -1926,7 +1926,25 @@
   "a gate": "um portão",
   "end": "concluir",
   "a building or wall": "um prédio ou muro",
-  "Ready#unit": "Às ordens"
+  "Ready#unit": "Às ordens",
+  "Carries": "Leva",
+  "{0} squads or {1} vehicles": "{0} esquadrões ou {1} veículos",
+  "Lets them out": "Desembarcando",
+  "Takes them in": "Embarcando",
+  "Inside": "A bordo",
+  "Sits down": "Pousa no fundo",
+  "Drawbridge": "Balsa",
+  "Oxcart": "Carro de Boi",
+  "Haversack": "Mochila",
+  "Humpback": "Jubarte",
+  "Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.": "Navio de desembarque. Leva 8 esquadrões de soldados ou 4 veículos a qualquer praia. Sem arma.",
+  "Ships, turrets, aircraft": "Navios, torres, aeronaves",
+  "Sits on the ground when the water is gone": "Pousa no fundo quando a água vai embora",
+  "Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.": "Grande navio de desembarque. Leva 10 esquadrões de soldados ou 5 veículos a qualquer praia. Sem arma.",
+  "Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.": "Helicóptero de transporte veloz. Leva 4 esquadrões de soldados ou 2 veículos. Sem arma.",
+  "Turrets against aircraft, fighters": "Torres antiaéreas, caças",
+  "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Grande helicóptero de transporte. Leva 6 esquadrões de soldados ou 3 veículos. Sem arma.",
+  "Everybody out": "Todos para fora"
  },
  "battle: building and money": {
   "{0} first": "Antes: {0}",
@@ -2705,7 +2723,8 @@
   "Then click an enemy or a place. Again: take it back": "Depois clique em um inimigo ou lugar. De novo: cancela",
   "Off#sound": "Mudo",
   "Speed#settings": "Velocidade",
-  "All#sound": "Geral"
+  "All#sound": "Geral",
+  "Everybody inside comes out": "Todos que estão dentro saem"
  },
  "help": {
   "How to play": "Como jogar",
