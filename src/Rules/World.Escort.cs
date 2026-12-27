@@ -93,7 +93,7 @@ public sealed partial class World
             return;
         }
         // He stands still, and it stands well: it does not dance around him when he turns.
-        if (!moves && (!IsMoving(i) || _step[i] >= 0) && square < near * near && !IsTrap(Team[i], Type[i], CellOf(i), Tick)) { if (Order[i] == OrderKind.Escort) Halt(i); _missed[i] = 0; return; }
+        if (!moves && (!IsMoving(i) || _step[i] >= 0) && square < near * near && !IsTrapFor(i, CellOf(i), Tick)) { if (Order[i] == OrderKind.Escort) Halt(i); _missed[i] = 0; return; }
         if ((Kind[i] != Mover.Foot || Order[i] == OrderKind.None) && IsLate(i, CellOf(i), Tick)) { GoToSafety(i, OrderKind.Retreat); return; } // first the sea, then he
         if (Tick < _restUntil[i] || _queued[i] || _searching[Team[i]].Unit == IdOf(i)) return;
         int goal = FindBeside(i, place, 60);

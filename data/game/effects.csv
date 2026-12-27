@@ -18,3 +18,5 @@ snared,In a snare,A snare holds it: shoot or wait,hull,6000,9000,0,,0,100,100,0,
 mined,Hit a mine,Slow for a moment,light heavy hull,3000,0,0,,35,100,100,0,0,mine
 rush,Full speed,Drives and shoots faster,infantry light heavy hull,15000,0,0,,140,50,100,0,0,drums
 dark,No power,Does nothing until the power is back,structure,12000,20000,0,,0,100,100,1,0,sparks
+salted,Salted,Slow and takes +15% damage,infantry light heavy hull,3000,0,0,,55,100,115,0,0,dust
+dazzled,Dazzled,Shoots 40% slower,infantry light heavy hull air structure,5000,0,0,,100,167,100,0,0,light

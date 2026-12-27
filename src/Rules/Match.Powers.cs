@@ -40,6 +40,7 @@ public sealed partial class Match
     /// <summary>A player has one of each weapon of mass destruction at most, and of each unit that exists once, those in his queue included.</summary>
     private bool HasTheOne(int player, int type)
     {
+        if (World.Types[type].Upgrade is { } upgrade) return World.HasUpgrade(player, upgrade) || Players[player].Queue.Exists(j => j.Type == type);
         if (Power.Of(World.Types[type]) == null && !World.Types[type].Single) return false;
         foreach (Job job in Players[player].Queue) if (job.Type == type) return true;
         for (int i = 0; i < World.Count; i++) if (World.Type[i] == type && Owns(player, i)) return true;

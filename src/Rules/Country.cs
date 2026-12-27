@@ -103,9 +103,13 @@ internal sealed class Edge
         Taken = Each(t => t.IsBuilding ? (100 + bonus.Taken) / 2 : bonus.Taken);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
         Price = Each(t => t.Cost * bonus.Price / 100 * (t.IsBuilding ? t.Tab == Tab.Structures ? bonus.Buildings : 100 : bonus.Units * (t.Mover == Mover.Air ? bonus.Aircraft : 100) / 100) / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
+        Price = [.. Price, .. types.Upgrades.Select(u => u.Cost)];
         Mends = Each(t => t.Mends + (IsVehicle(t) ? bonus.FieldRepair : 0));
         Wades = bonus.Wading > 0;
     }
+
+    /// <summary>A type is faster from now on, in percent.</summary>
+    public void Hasten(int type, int percent) => (Speed[type], Pace[type]) = (Speed[type] * percent / 100, Pace[type] * percent / 100);
 
     private readonly int _reach;
 
