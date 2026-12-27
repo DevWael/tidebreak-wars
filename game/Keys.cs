@@ -35,11 +35,15 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
         Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "),
     };
 
+    /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>
+    private static bool IsLatin => DisplayServer.KeyboardGetKeycodeFromPhysical(Key.F) is >= Key.A and <= Key.Z && DisplayServer.KeyboardGetKeycodeFromPhysical(Key.H) is >= Key.A and <= Key.Z;
+
     private static string Name(Key code)
     {
         // The same place on another keyboard can carry another letter.
         Key label = DisplayServer.GetName() == "headless" ? code : DisplayServer.KeyboardGetKeycodeFromPhysical(code);
-        if (label is < Key.Space or > Key.Asciitilde) label = code; // only letters and signs move about
+        // Only letters and signs move about. A keyboard with letters of another writing has the Latin ones on it as well, in their usual places.
+        if (label is < Key.Space or > Key.Asciitilde || !IsLatin) label = code;
         return label switch
         {
             Key.Semicolon => ";", Key.Comma => ",", Key.Period => ".", Key.Bracketleft => "[", Key.Bracketright => "]", Key.Backslash => "\\", Key.Equal => "=", Key.Minus => "-", Key.Apostrophe => "'", Key.Slash => "/", Key.Quoteleft => "`",

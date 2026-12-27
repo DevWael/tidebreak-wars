@@ -72,6 +72,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Rect2 box = Box;
         Look.Box(this, box);
         Area(box);
+        Turn(this, box);
         SeaClock sea = Battle.Tides;
         TidePhase phase = sea.Phase(now.Tick);
         if (sea.Still) { _alarmed = false; PaintStill(box, phase); return; }
@@ -121,7 +122,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
             if (on) DrawRect(part, new Color(PhaseColour[p], 0.30f));
             if (p > 0) DrawRect(new Rect2(part.Position.X - 1, part.Position.Y, 2, part.Size.Y), new Color(0, 0, 0, 0.55f));
             // The names stand above the water, so that neither the curve nor the marker runs through them.
-            Plain(this, new Vector2(part.GetCenter().X, bar.Position.Y - 11), ((TidePhase)p).ToString().ToUpper(), 16, on ? PhaseColour[p] : Quiet, HorizontalAlignment.Center, Strong);
+            Plain(this, new Vector2(part.GetCenter().X, bar.Position.Y - (Language.Rtl ? 13 : 11)), ((TidePhase)p).ToString().ToUpper(), 16, on ? PhaseColour[p] : Quiet, HorizontalAlignment.Center, Strong);
         }
         DrawRect(bar, new Color(Line, 0.6f), false, 1);
         float marker = bar.Position.X + bar.Size.X * at;

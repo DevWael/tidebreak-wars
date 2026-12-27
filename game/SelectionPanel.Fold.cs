@@ -22,7 +22,7 @@ public sealed partial class SelectionPanel
         float cap = CapWide(key, most: 90);
         Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key, most: 90);
         string about = looks ? "Left-click where the base shall stand." : $"Becomes a {becomes.Name}: new buildings around it.";
-        DrawMultilineString(Letters, box.Position + new Vector2(12, 51), about, HorizontalAlignment.Left, box.Size.X - 22, 16, 3, Ink);
+        Lines(this, box.Position + new Vector2(12, 51), about, box.Size.X - 22, 16, Ink, 3);
         Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), $"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds", 16, Soft, font: Strong);
         Button(box, _ => Battle.Do(Act.Ability), new Tip("Unfold", $"Shows where a {becomes.Name} fits. Click a place, and the vehicle drives there and unfolds. It can stand anywhere on land, near no other building of yours.", Act.Ability));
         _shown[Act.Ability] = box;

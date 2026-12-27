@@ -30,6 +30,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         _best ??= Record.Best.WavesOf(Records.Book.Matches, Battle.Match.Setup.Map, $"{Battle.Level}", Battle.Match.Players.Length > 2, Battle.Match.UnlimitedMoney);
         var box = new Rect2(16, Top, WideBox, Bottom - Top);
         Box(this, box);
+        Turn(this, box);
         Area(box);
         float x = box.Position.X + 20, right = box.End.X - 18, y = box.Position.Y;
         bool soon = !wave.Fights && wave.Ticks < 10 * Tide.TicksPerSecond;

@@ -29,15 +29,17 @@ public static class Look
 
     public static Color OfHealth(float health) => health > 0.6f ? Good : health > 0.3f ? Gold : Bad;
 
-    public static float Wide(string text, int size, Font? font = null) => (font ?? Letters).GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
+    public static float Wide(string text, int size, Font? font = null) => (font ?? Letters).GetStringSize(Rough(text), HorizontalAlignment.Left, -1, size).X;
 
     /// <summary>Text with a dark edge, for use straight on the battlefield.</summary>
     public static void Text(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
     {
         font ??= Letters;
-        place = Aligned(place, text, size, align, font);
+        text = Rough(text);
+        place = Upright(on, Aligned(place, text, size, align, font), text, size, font);
         on.DrawStringOutline(font, place, text, HorizontalAlignment.Left, -1, size, 6, new Color(0, 0, 0, 0.75f * colour.A));
         on.DrawString(font, place, text, HorizontalAlignment.Left, -1, size, colour);
+        TurnedAgain(on);
     }
 
     /// <summary>Text on a dark plate, for what must be read on sand and on water.</summary>
@@ -74,7 +76,7 @@ public static class Look
     {
         (string text, size) = Fit(room, size, Keys.Short(act));
         Vector2 from = Aligned(place, text, size, align, Strong);
-        KeyNames[$"{on.GetType().Name} {act}"] = (button, new Rect2(from.X, from.Y - size * 0.75f, Wide(text, size, Strong), size * 0.75f), text);
+        KeyNames[$"{on.GetType().Name} {act}"] = (Seen(button), Seen(new Rect2(from.X, from.Y - size * 0.75f, Wide(text, size, Strong), size * 0.75f)), text);
         Plain(on, from, text, size, colour, font: Strong);
     }
 
@@ -107,16 +109,72 @@ public static class Look
         if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
         Vector2 size = photo.GetSize();
         float wide = Math.Min(size.X, size.Y * box.Size.X / box.Size.Y) / closer, high = wide * box.Size.Y / box.Size.X;
+        if (_turned != null) { box = Seen(box); on.DrawSetTransformMatrix(Transform2D.Identity); }
         on.DrawTextureRectRegion(photo, box, new Rect2((size.X - wide) / 2, (size.Y - high) * from, wide, high), tint);
         // The grey one lies over it, as strong as wanted. It has half the size.
         if (grey > 0 && Greyed(type) is { } pale) on.DrawTextureRectRegion(pale, box, new Rect2((size.X - wide) / 4, (size.Y - high) * from / 2, wide / 2, high / 2), new Color(tint, grey));
+        TurnedAgain(on);
     }
 
     /// <summary>Text without an edge, for use on a panel.</summary>
     public static void Plain(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
     {
         font ??= Letters;
-        on.DrawString(font, Aligned(place, text, size, align, font), text, HorizontalAlignment.Left, -1, size, colour);
+        text = Rough(text);
+        on.DrawString(font, Upright(on, Aligned(place, text, size, align, font), text, size, font), text, HorizontalAlignment.Left, -1, size, colour);
+        TurnedAgain(on);
+    }
+
+    /// <summary>Text in several lines, from the side on which the language begins.</summary>
+    /// <param name="place">Where the first line begins, as for a language from left to right.</param>
+    public static void Lines(CanvasItem on, Vector2 place, string text, float room, int size, Color colour, int most = -1)
+    {
+        text = Rough(text);
+        if (_turned is { } axis) { place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
+        on.DrawMultilineString(Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
+        TurnedAgain(on);
+    }
+
+    /// <summary>How high a text is in lines of this length.</summary>
+    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Rough(text), HorizontalAlignment.Left, room, size).Y;
+
+    // ---- From right to left ----
+
+    private static float? _turned; // twice the middle of the box that is turned
+
+    /// <summary>In a language that is written from right to left, everything that is drawn after this stands the other way round inside a box. Letters, icons and photos are not mirrored. It ends with <see cref="Straight"/>.</summary>
+    public static void Turn(CanvasItem on, Rect2 box)
+    {
+        if (!Language.Rtl) return;
+        _turned = box.Position.X + box.End.X;
+        TurnedAgain(on);
+    }
+
+    /// <summary>A picture that is never mirrored, such as a flag, or a part of one.</summary>
+    public static void Unmirrored(CanvasItem on, Texture2D picture, Rect2 box, Color tint, Rect2? part = null)
+    {
+        if (_turned != null) { box = Seen(box); on.DrawSetTransformMatrix(Transform2D.Identity); }
+        on.DrawTextureRectRegion(picture, box, part ?? new Rect2(Vector2.Zero, picture.GetSize()), tint);
+        TurnedAgain(on);
+    }
+
+    public static void Straight(CanvasItem on)
+    {
+        if (_turned == null) return;
+        _turned = null;
+        on.DrawSetTransformMatrix(Transform2D.Identity);
+    }
+
+    /// <summary>Where a box is seen that is drawn now.</summary>
+    public static Rect2 Seen(Rect2 box) => _turned is { } axis ? box with { Position = new Vector2(axis - box.End.X, box.Position.Y) } : box;
+
+    private static void TurnedAgain(CanvasItem on) { if (_turned is { } axis) on.DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, axis, 0)); }
+
+    private static Vector2 Upright(CanvasItem on, Vector2 place, string text, int size, Font font)
+    {
+        if (_turned is not { } axis) return place;
+        on.DrawSetTransformMatrix(Transform2D.Identity);
+        return new Vector2(axis - place.X - Wide(text, size, font), place.Y);
     }
 
     private static Vector2 Aligned(Vector2 place, string text, int size, HorizontalAlignment align, Font font)
@@ -260,7 +318,9 @@ public static class Look
     public static void Icon(CanvasItem on, string name, Vector2 middle, float size, Color colour)
     {
         float scale = on.GetViewportTransform().Scale.X;
+        if (_turned is { } axis) { middle.X = axis - middle.X; on.DrawSetTransformMatrix(Transform2D.Identity); }
         on.DrawTextureRect(Icons.Get(name, (int)(size * scale)), new Rect2(middle - Vector2.One * size / 2, Vector2.One * size), false, colour);
+        TurnedAgain(on);
     }
 
     /// <summary>A sign cut out of brass: with its shadow, and lighter where the light falls on it.</summary>

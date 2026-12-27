@@ -51,6 +51,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             float tip = Mathf.Clamp(shown.Box.GetCenter().Y, box.Position.Y + 24, box.End.Y - 24);
             DrawColoredPolygon([new(box.End.X - 3, tip - 11), new(box.End.X + 9, tip), new(box.End.X - 3, tip + 11)], Brass);
         }
+        Turn(this, box);
         Put(box.Position, true);
 
         // Lays everything out from the top and says how high it is.
@@ -104,7 +105,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
     /// <summary>Text in lines from a corner on. Gives back where it ends.</summary>
     private float Words(Vector2 at, string text, float room, int size, Color colour, bool draws)
     {
-        if (draws) DrawMultilineString(Letters, at + new Vector2(0, size - 1), text, HorizontalAlignment.Left, room, size, -1, colour);
-        return at.Y + Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, room, size).Y;
+        if (draws) Lines(this, at + new Vector2(0, size - 1), text, room, size, colour);
+        return at.Y + Tall(text, room, size);
     }
 }

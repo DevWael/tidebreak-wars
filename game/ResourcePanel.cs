@@ -26,6 +26,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         if (Battle.Base is not { } own) return;
         var box = Frame;
         Box(this, box);
+        Turn(this, box);
         Area(box);
         bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower;
         bool beat = Clock % 0.8 < 0.4;

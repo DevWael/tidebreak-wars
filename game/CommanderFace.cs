@@ -32,7 +32,7 @@ public sealed partial class CommanderFace(Nation nation) : Control
         {
             Vector2 size = portrait.GetSize(), part = box.Size / Math.Max(box.Size.X / size.X, box.Size.Y / size.Y);
             // A face is in the upper part, so most of what does not fit goes away below.
-            on.DrawTextureRectRegion(portrait, box, new Rect2((size - part) * new Vector2(0.5f, 0.15f), part), see);
+            Look.Unmirrored(on, portrait, box, see, new Rect2((size - part) * new Vector2(0.5f, 0.15f), part));
         }
         else
         {
@@ -46,7 +46,7 @@ public sealed partial class CommanderFace(Nation nation) : Control
             if (flag)
             {
                 on.DrawRect(place.Grow(1), new Color(0, 0, 0, 0.5f * strength));
-                on.DrawTextureRect(nation.Flag, place, false, see);
+                Look.Unmirrored(on, nation.Flag, place, see);
             }
             else Look.Icon(on, "person", place.GetCenter(), place.Size.Y, new Color(new Color("7fa3b5"), strength));
             for (int n = -1; n <= 1; n++) Look.Relief(on, "best", new Vector2(box.GetCenter().X + n * star * 1.25f, place.End.Y + gap + star / 2), star, new Color(Look.Brass, strength));

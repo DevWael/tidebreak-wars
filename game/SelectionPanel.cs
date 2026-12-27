@@ -39,8 +39,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         PaintHelp(now);
         if (Battle.Selected.Count == 0) return;
         Rect2 card = Card;
+        Straight(this);
         Box(this, card);
         Area(card);
+        Turn(this, card);
         UnitType type = Battle.SubgroupType;
         int[] same = [.. Battle.Selected.Where(i => now.Type[i] == type.Index).Order()];
         if (same.Length == 0) return;
@@ -290,8 +292,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         KeyNames["SelectionPanel Ability"] = (head, keyAt, key);
         string about = on ? $"{type.Ability.Name} is on." : type.Ability.Text + ".";
         size = 16;
-        while (size > 13 && Letters.GetMultilineStringSize(about, HorizontalAlignment.Left, box.Size.X - 22, size).Y > Letters.GetHeight(size) * 2.5f) size--;
-        DrawMultilineString(Letters, box.Position + new Vector2(12, 51), about, HorizontalAlignment.Left, box.Size.X - 22, size, 2, Ink);
+        while (size > 13 && Tall(about, box.Size.X - 22, size) > Letters.GetHeight(size) * 2.5f) size--;
+        Lines(this, box.Position + new Vector2(12, 51), about, box.Size.X - 22, size, Ink, 2);
         string state = on ? $"Press {key} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Ready. {key} again ends it";
         (state, size) = Fit(box.Size.X - 22, 16, state, state.Replace($"Press {key}", "Click").Replace($"{key} again", "A click"));
         Plain(this, box.Position + new Vector2(12, 93), state, size, ready == 0 ? Soft : Good, font: Strong);
@@ -346,7 +348,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (string state, Color colour) = now.Unfolded[first] < 1 ? (now.FoldsUp[first] ? "Folds up into a vehicle." : "Unfolds. Then it works.", Sea) : own.Hacked[first] > 0 ? ($"Hacked for {own.Hacked[first] / Tide.TicksPerSecond + 1} s more. One hit on the hacker ends it, a jammer keeps him out.", Bad) : own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : now.Suffers(first, ConditionLook.Sparks) ? ("Switched off by a pulse. It starts again in a moment.", Bad) : own.NoPower[first] ? (type.Dome > 0 ? "No power: the dome is off." : "No power: it does not fire.", Bad)
             : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs: takes a third more damage.", Soft)
             : Special(now, type, first) ?? (type.Power > 0 ? $"Makes {type.Power} power." : type.Role == Role.OilRefinery ? OilText(now, type, first) : type.Income > 0 ? $"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index)} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m.{(type.IsOfPlace ? " It belongs to the fort: when it is shot down it comes back after a while." : "")}" : type.Job, Soft);
-        DrawMultilineString(Letters, new Vector2(box.Position.X, y + 42), state, HorizontalAlignment.Left, box.Size.X, 17, 2, colour);
+        Lines(this, new Vector2(box.Position.X, y + 42), state, box.Size.X, 17, colour, 2);
         if (type.Role == Role.Command && now.Player[first] == Battle.Player) PaintFoldUp(now, box, first);
         if (!type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) return;
         Icon(this, "flag", new Vector2(box.Position.X + 10, box.End.Y - 12), 20, own.Rally[first] >= 0 ? Good : Quiet);

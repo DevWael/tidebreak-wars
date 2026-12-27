@@ -64,11 +64,12 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
             Top ??= box.Position.Y;
             Shown = (defeat, box);
             Look.Box(this, box, strength);
+            Turn(this, box);
             DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
             var flag = new Rect2(box.Position.X + 22, box.GetCenter().Y - 29, flagWide, 58);
             if (defeat.Nation is { } nation)
             {
-                DrawTextureRect(nation.Flag, flag, false, new Color(0.72f, 0.72f, 0.70f, strength));
+                Look.Unmirrored(this, nation.Flag, flag, new Color(0.72f, 0.72f, 0.70f, strength));
                 DrawRect(flag, new Color(colour, strength), false, 2);
             }
             // With several teams the sign says which one, on the flag or in its place.
@@ -77,6 +78,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(x, line), over, 19, new Color(colour, strength), font: Title);
             Plain(this, new Vector2(x, line + 34), name, 38, new Color(Ink, strength), font: Title);
             if (defeat.More != "") Plain(this, new Vector2(x, line + 59), defeat.More, 19, new Color("d6e4ea") { A = strength }, font: Strong);
+            Straight(this);
             y = box.End.Y + slide + 34;
         }
 

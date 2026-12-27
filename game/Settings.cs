@@ -98,6 +98,11 @@ public static class Settings
         Keys.Reset();
     }
 
+    /// <summary>The language of the voices, which can be another one than that of the texts. "" means the same as the texts.</summary>
+    public static string VoiceLanguage { get; private set; } = "";
+    public static void SetVoiceLanguage(string id) { VoiceLanguage = id; Save(); }
+    public static void SetLanguage(Language.Tongue tongue) { Language.Use(tongue); Save(); }
+
     private const string Path = "user://settings.cfg";
     private static readonly float[] _volume = [.. Volumes.Select(v => v.First)];
     private static readonly bool[] _on = [.. Switches.Select(s => s.First)];
@@ -116,7 +121,12 @@ public static class Settings
         if (_loaded) return;
         _loaded = true;
         var file = new ConfigFile();
-        if (file.Load(Path) == Error.Ok)
+        bool there = file.Load(Path) == Error.Ok;
+        // The first time in the language of the computer, if the game has it. Development only: --language=ar.
+        string wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--language="))?[11..] ?? file.GetValue("language", "texts", OS.GetLocaleLanguage()).AsString();
+        VoiceLanguage = file.GetValue("language", "voices", "").AsString();
+        if (Language.Find(wanted) is { Id: not "en" } tongue) Language.Use(tongue);
+        if (there)
         {
             for (int i = 0; i < _volume.Length; i++)
             {
@@ -184,6 +194,8 @@ public static class Settings
         file.SetValue("gameplay", "zoom", Zooms.First(z => z.Value == Zoom).Name);
         file.SetValue("gameplay", "tilt", Tilts.First(t => t.Value == Tilt).Name);
         file.SetValue("gameplay", "turn", Turns.First(t => t.Value == Turn).Name);
+        file.SetValue("language", "texts", Language.Now.Id);
+        file.SetValue("language", "voices", VoiceLanguage);
         Keys.Write(file);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The settings could not be saved.");
     }

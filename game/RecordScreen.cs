@@ -220,7 +220,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         public float High(float wide, float side)
         {
             float room = wide - 2 * Sides - Space - side - 3, line = Look.Letters.GetHeight(Letters);
-            float about = Look.Letters.GetMultilineStringSize(_about, HorizontalAlignment.Left, room, Letters).Y, lines = Mathf.Round(about / line);
+            float about = Look.Tall(_about, room, Letters), lines = Mathf.Round(about / line);
             return Mathf.Max(side, Look.Strong.GetHeight(20) + about - lines + 1 + line) + 2;
         }
 

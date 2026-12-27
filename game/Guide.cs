@@ -37,14 +37,15 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
-        float high = Letters.GetMultilineStringSize(hint.Text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 54;
+        float high = Tall(hint.Text, WideCard - 44, 18) + 54;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
+        Turn(this, box);
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Gold);
         Plain(this, box.Position + new Vector2(22, 31), hint.Title.ToUpper(), 21, Gold, font: Title);
-        DrawMultilineString(Letters, box.Position + new Vector2(22, 54), hint.Text, HorizontalAlignment.Left, WideCard - 44, 18, -1, Ink);
+        Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, 18, Ink);
         var end = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
         Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "They come back in Settings, Gameplay."));
@@ -71,14 +72,15 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         string text = placing ? "Click level ground near your buildings. The old place is good. When it is red, the text at the mouse says why." : ready ? "It is finished. Find a place for it near any of your buildings."
             : poor ? $"The work waits for brine-fire, and your units wait for it too. {more}" : job.Type >= 0 && job.State == JobState.Waiting ? "The sea or a hacker has stopped the building that makes it. The work goes on when that is over." : ordered ? "A new one is on its way. If the building that makes it falls, another one goes on."
             : $"Without it you can build no other buildings. Your {maker} can make a new one." + (own.Money < own.Price[own.Command] ? $" The work goes on as money comes in. {more}" : "");
-        float high = Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, WideCard - 44, 18).Y + 124;
+        float high = Tall(text, WideCard - 44, 18) + 124;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
+        Turn(this, box);
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Danger);
         Plain(this, box.Position + new Vector2(22, 31), $"{command.Name} lost".ToUpper(), 21, Bad, font: Title);
-        DrawMultilineString(Letters, box.Position + new Vector2(22, 54), text, HorizontalAlignment.Left, WideCard - 44, 18, -1, Ink);
+        Lines(this, box.Position + new Vector2(22, 54), text, WideCard - 44, 18, Ink);
 
         var key = new Rect2(box.Position.X + 22, box.End.Y - 72, WideCard - 44, 60);
         bool waits = ordered && !ready;

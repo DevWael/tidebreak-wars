@@ -24,6 +24,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         if (Battle.Base != null) return; // there the base counts, not points
         var box = new Rect2(16, 12, WideBox, Bottom - 12);
         Box(this, box);
+        Turn(this, box);
         Area(box);
         string[] name = ["YOU", "ENEMY"];
         float x = box.Position.X + 20, right = box.End.X - 20, vents = x + 74, army = vents + (Dots(now) ? Math.Max(64, now.Owner.Length * 20) : 84) + 12;
@@ -57,6 +58,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         bool bases = Battle.Base != null;
         var box = new Rect2(16, Top, WideBox, Bottom - Top);
         Box(this, box);
+        Turn(this, box);
         Area(box);
         float x = box.Position.X + 20, right = box.End.X - 16, vents = x + 190, army = x + 262, y = box.Position.Y + 24;
         Plain(this, new Vector2(x, y), $"{now.Out.Count(o => !o)} OF {Sides.Count} TEAMS", 16, Quiet, font: Title);

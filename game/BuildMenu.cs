@@ -49,11 +49,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         PaintPages(own, new Vector2(box.Position.X + 12, box.Position.Y + 12), box.Size.X - 24);
 
         // The name of the open page, and what it is for.
+        Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Titles[open].Name, 19, Ink, font: Title);
         // For what drives or sails the tide is the first question, so the line says when the way is open.
         (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, TidePhase.Ebb, TidePhase.Rising, "Flats dry"), Tab.Ships => Crossing(now.Tick, TidePhase.Flood, TidePhase.Falling, "Flats deep"), _ => (Titles[open].About, Quiet) };
         Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, 17, soft, HorizontalAlignment.Right, soft == Quiet ? null : Strong);
+        Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
@@ -226,6 +228,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private static string Fit(string text, int size, float room)
     {
+        text = Rough(text);
         if (Wide(text, size, Title) <= room) return text;
         while (text.Length > 4 && Wide(text + "…", size, Title) > room) text = text[..^1];
         return text.TrimEnd() + "…";
@@ -324,9 +327,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     {
         bool lit = Battle.Tool == tool;
         KeyBox(this, box, Hovers(box), lit);
+        Turn(this, box);
         Icon(this, icon, box.Position + new Vector2(24, 18), 21, lit ? Dark : Ink);
         Plain(this, box.Position + new Vector2(42, 25), name, 19, lit ? Dark : Ink, font: Title);
         KeyName(this, act, box, new Vector2(box.End.X - 10, box.Position.Y + 24), box.Size.X - 60 - Wide(name, 19, Title), lit ? Dark : Gold, HorizontalAlignment.Right);
+        Straight(this);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, text, act));
         _keys[act] = box;
     }

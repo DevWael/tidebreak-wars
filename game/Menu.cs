@@ -68,7 +68,7 @@ public static partial class Menu
     /// <param name="option">A choice or the name of a page, not an action.</param>
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
-        var button = new Button { Text = option ? text : text.ToUpper(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
+        var button = new Button { Text = Rough(option ? text : text.ToUpper()), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
         {
@@ -176,7 +176,7 @@ public static partial class Menu
 
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {
-        var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var label = new Label { Text = Rough(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", colour ?? Ink);
         label.AddThemeConstantOverride("line_spacing", 3);
@@ -455,6 +455,7 @@ public sealed partial class Backdrop(string name, float dark, float shade = 0) :
 
     public override void _Draw()
     {
+        if (Language.Rtl) DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, Size.X, 0)); // the menu stands at the right, so the ship and the tank go to the left
         Vector2 size = _picture.GetSize();
         float scale = Math.Max(Size.X / size.X, Size.Y / size.Y) * 1.06f, turn = (float)_clock * 0.045f;
         Vector2 spare = size * scale - Size;

@@ -93,6 +93,7 @@ public abstract partial class HudPart(Hud hud) : Control
         _areas.Clear();
         _buttons.Clear();
         if (!Battle.HudHidden) Paint(Battle.Now);
+        Look.Straight(this);
     }
 
     // The places of panels and buttons are noted while they are drawn, so what is seen is what can be clicked.
@@ -105,10 +106,10 @@ public abstract partial class HudPart(Hud hud) : Control
     public bool Touches(Rect2 box) => _areas.Any(a => a.Intersects(box));
 
     /// <summary>A panel: clicks on it never reach the battlefield.</summary>
-    protected void Area(Rect2 box) => _areas.Add(box);
+    protected void Area(Rect2 box) => _areas.Add(Look.Seen(box));
 
     /// <summary>A part of the screen that can be clicked. The last one drawn is on top.</summary>
-    protected void Button(Rect2 box, Action<InputEventMouseButton> click, Tip? tip = null) { _areas.Add(box); _buttons.Add((box, click, tip)); }
+    protected void Button(Rect2 box, Action<InputEventMouseButton> click, Tip? tip = null) { box = Look.Seen(box); _areas.Add(box); _buttons.Add((box, click, tip)); }
 
     /// <summary>The button under a point and what it has to say.</summary>
     public (Rect2 Panel, Rect2 Box, Tip Tip)? TipAt(Vector2 point)
@@ -118,7 +119,7 @@ public abstract partial class HudPart(Hud hud) : Control
         return null;
     }
 
-    protected bool Hovers(Rect2 box) => !Battle.Paused && box.HasPoint(hud.Mouse);
+    protected bool Hovers(Rect2 box) => !Battle.Paused && Look.Seen(box).HasPoint(hud.Mouse);
 
     public void Press(InputEventMouseButton press)
     {

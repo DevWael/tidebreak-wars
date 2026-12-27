@@ -40,9 +40,9 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     {
         const float room = WideCard - 2 * Pad - Face - 14;
         var lines = new List<string>();
-        foreach (string word in text.Split(' '))
+        foreach (string word in Rough(text).Split(' '))
             if (lines.Count > 0 && Wide($"{lines[^1]} {word}", Letter, Strong) <= room) lines[^1] += " " + word;
-            else lines.Add(word);
+            else lines.Add(Language.Begin(word));
         return lines;
     }
 
@@ -52,6 +52,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null, int side = -1)
     {
         Look.Box(on, box, strength);
+        Turn(on, box);
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
@@ -64,7 +65,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         if (CommanderFace.Portrait(speech.Nation) != null)
         {
             Vector2 flag = speech.Nation.Flag.GetSize() * (20 / speech.Nation.Flag.GetSize().Y);
-            on.DrawTextureRect(speech.Nation.Flag, new Rect2(end - flag.X, y - 17, flag), false, new Color(1, 1, 1, strength));
+            Look.Unmirrored(on, speech.Nation.Flag, new Rect2(end - flag.X, y - 17, flag), new Color(1, 1, 1, strength));
             end -= flag.X + 12;
         }
         for (int n = 0; n < 5 && voice != null; n++)
@@ -73,6 +74,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
             on.DrawRect(new Rect2(end - 32 + n * 7, y - 7 - loud / 2, 4, loud), new Color(Sea, strength));
         }
         foreach (string line in Lines(speech.Line.Text)) Plain(on, new Vector2(x, y += LineHigh), line, Letter, new Color(Ink, strength), font: Strong);
+        Straight(on);
     }
 }
 

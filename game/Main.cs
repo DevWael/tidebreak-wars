@@ -304,6 +304,7 @@ public partial class Main : Node
         EndBattle();
         _music.Set(Music.Mood.Menu);
         var home = new HomeScreen();
+        home.Changed += ShowHome;
         home.Play += ShowStart;
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);

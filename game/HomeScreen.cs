@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Saves, Play, Again, Help, Record, Options, Credits, Quit;
+    public event Action? Changed, Saves, Play, Again, Help, Record, Options, Credits, Quit;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 490;
@@ -64,6 +64,9 @@ public sealed partial class HomeScreen : Control
         Menu.Words(left, $"Version {Main.Version}", 18, new Color("c3d5de"));
 
         VBoxContainer right = Menu.Column(both, 12, true);
+        HBoxContainer top = Menu.Row(right);
+        Menu.Gap(top);
+        LanguageWindow.Key(top, this, () => Changed?.Invoke());
         Menu.Gap(right);
         HBoxContainer low = Menu.Row(right);
         Menu.Gap(low);
@@ -101,6 +104,7 @@ public sealed partial class TideStrip : Control
 
     public override void _Draw()
     {
+        Look.Turn(this, new Rect2(Vector2.Zero, Size));
         // One tide takes 24 seconds here instead of eight minutes, and every phase is equally wide.
         float now = (float)(_clock / 24 % 1) * 4, part = Size.X / 4, low = Size.Y - 8, high = Size.Y - 34;
         float Height(float x) => Mathf.Lerp(low, high, x < 1 ? 0 : x < 2 ? Mathf.SmoothStep(0, 1, x - 1) : x < 3 ? 1 : 1 - Mathf.SmoothStep(0, 1, x - 3));
@@ -124,5 +128,6 @@ public sealed partial class TideStrip : Control
         var at = new Vector2(now * part, Height(now));
         DrawCircle(at, 9, Menu.Dark, true, -1, true);
         DrawCircle(at, 6, Menu.Gold, true, -1, true);
+        Look.Straight(this);
     }
 }

@@ -65,6 +65,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Color side = Sides.Colour(power.Team), light = ready ? own ? Gold : Danger : power.Held ? Quiet : soon && !own ? Danger : Ink;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
         Box(this, box);
+        Turn(this, box);
         if (ready || aiming) Part(this, box.Grow(-4), new Color(light, aiming ? 0.35f : 0.10f + 0.16f * beat), light, 1.5f);
         // How far it is, as a line along the bottom.
         Bar(this, new Rect2(box.Position.X + 8, box.End.Y - 9, box.Size.X - 16, 3), 1 - power.Left / (float)power.Needed, power.Held ? Quiet : side);

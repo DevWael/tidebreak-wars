@@ -83,17 +83,17 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? " The sea stands here now: only at Ebb." : $" The sea comes back in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.";
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
         Said = $"{mark.Name}. {string.Join(" ", parts.Select(p => p.Text))}";
-        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text) + 5) - 7;
+        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, 17) + 5) - 7;
         float y = plate.Position.Y - high - 6;
         if (y < 8) y = plate.End.Y + 6;
         var box = new Rect2(new Vector2(plate.GetCenter().X - WideCard / 2, y).Clamp(new Vector2(8, 8), Size - new Vector2(WideCard + 8, high + 8)), new Vector2(WideCard, high));
         Box(this, box);
+        Turn(this, box);
         float down = box.Position.Y + Edge;
         foreach ((string text, Color colour) in parts)
         {
-            DrawMultilineString(Letters, new Vector2(box.Position.X + Edge, down + 13), text, HorizontalAlignment.Left, room, 17, -1, colour);
-            down += Tall(text) + 5;
+            Lines(this, new Vector2(box.Position.X + Edge, down + 13), text, room, 17, colour);
+            down += Tall(text, room, 17) + 5;
         }
-        float Tall(string text) => Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, room, 17).Y;
     }
 }
