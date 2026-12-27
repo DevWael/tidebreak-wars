@@ -83,8 +83,8 @@ public partial class SelfTest
         string[] all = [.. world.Types.All.Where(t => t.Role == Role.Vehicle).Select(t => t.Id)];
         front = Field();
         var row = new List<int>();
-        for (int n = 0; n < all.Length; n++) row.Add(await Put(all[n], 0, front + (n % 6 * 5 - 6) + (n / 6 * 5 - 5) * Map.Width, facing: 1.2f));
-        battle.LookFrom(new Vector2(map.CentreX(front + 6) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 90, 0);
+        for (int n = 0; n < all.Length; n++) row.Add(await Put(all[n], 0, front + (n % 6 * 5 - 11) + (n / 6 * 5 - 5) * Map.Width, facing: 1.2f));
+        battle.LookFrom(new Vector2(map.CentreX(front + 4) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 90, 0);
         await Frames(20);
         Check("all sixteen vehicles stand on the field", all.Length == 16 && row.All(i => now().Alive[i] && UnitModels.Has(world.Types[now().Type[i]].Model)), string.Join(' ', all.Where(id => !UnitModels.Has(world.Types[world.Types.Find(id)].Model))));
         await Picture("vehicles");

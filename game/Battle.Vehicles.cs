@@ -101,7 +101,7 @@ public partial class Battle
         Vector3 to = charge.To + (at - Now.Place[charge.At]) + Vector3.Up * 1.6f;
         Color colour = charge.Ours ? charge.Pulls ? Iron : Cold : Warned;
         bool blinks = charge.Part > 0.6f && Mathf.PosMod((float)_clock * 9, 1) < 0.4f;
-        _vehicles.Line(from, to, 0.05f + 0.14f * charge.Part, colour with { A = blinks ? 0.25f : 0.35f + 0.5f * charge.Part });
+        _vehicles.Line(from, to, 0.06f + 0.15f * charge.Part, colour with { A = blinks ? 0.35f : 0.55f + 0.4f * charge.Part });
         _effects.Gather(from + (to - from).Normalized() * 3.5f, charge.Part, colour, delta);
         Ring(at with { Y = Math.Max(at.Y, WaterLevel) + 0.6f }, Vector3.Up, Math.Clamp(Match.World.Types[Now.Type[charge.At]].Reach / 1000f, 1.6f, 11) + 3 * (1 - charge.Part), 0.28f, colour with { A = 0.85f });
     }

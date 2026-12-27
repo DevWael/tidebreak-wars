@@ -16,8 +16,8 @@ public partial class VehicleModels : Node3D
     public VehicleModels(Landscape land)
     {
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600));
-        _floes = Group(Floe(), new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.22f, Metallic = 0.05f, EmissionEnabled = true, Emission = new Color(0.10f, 0.17f, 0.22f) }, false);
-        _lines = Group(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 5, Rings = 1, CapTop = false, CapBottom = false }, new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = 3 }, false);
+        _floes = Group(Floe(), new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.30f, Metallic = 0.05f }, false);
+        _lines = Group(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 5, Rings = 1, CapTop = false, CapBottom = false }, new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorIsSrgb = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = 3 }, false);
         int pines = land.Things.Count(t => t.Name.StartsWith("pine")), palms = land.Things.Count(t => t.Name == "palm"), shrubs = land.Things.Count(t => t.Name == "shrub");
         string tree = pines > palms ? "pine" : palms > 0 ? "palm" : shrubs > 0 ? "shrub" : "pine";
         string[] names = [tree, "boulder", "tank-wreck"];
@@ -76,7 +76,7 @@ public partial class VehicleModels : Node3D
         Crowds.MakeRoom(_floes, _nextFloe);
         _floes.SetInstanceTransform(_nextFloe, new Transform3D(new Basis(Vector3.Up, seed) * Basis.FromScale(new Vector3(size, 0.12f, size)), place + Vector3.Up * (0.10f + 0.03f * Mathf.Sin(swell + seed))));
         float light = 0.80f + 0.14f * Mathf.Sin(seed * 5);
-        _floes.SetInstanceColor(_nextFloe++, new Color(light * (0.55f + 0.33f * thin), light * (0.72f + 0.25f * thin), light));
+        _floes.SetInstanceColor(_nextFloe++, new Color(light * (0.45f + 0.25f * thin), light * (0.68f + 0.16f * thin), light * 0.95f));
     }
 
     /// <summary>A straight line of light.</summary>

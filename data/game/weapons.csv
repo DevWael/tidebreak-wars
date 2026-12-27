@@ -66,7 +66,7 @@ colossus-guns,Three 180 mm guns,ap,190,3,300,4200,70,0,86,0,shell,440000,3000,0,
 colossus-flak,Six flak guns,he,30,6,100,1400,70,0,82,0,shell,300000,0,0,0,0,0,0,150,100,,
 magnet,Magnet,ap,60,1,0,14000,62,8,100,0,beam,0,0,0,0,110,150,140,0,0,gripped,pulls charge_ms=1500
 rail-gun,Rail gun,ap,300,1,0,5000,82,0,96,100,beam,0,4000,0,60,110,150,130,0,0,,pierces charge_ms=2000
-cuirassier-gun,105 mm gun,ap,134,1,0,2400,58,0,88,20,shell,480000,0,0,60,110,150,110,0,0,,
+cuirassier-gun,105 mm gun,ap,134,1,0,2200,58,0,88,20,shell,480000,0,0,60,110,150,110,0,0,,
 field-gun,Field gun,he,34,1,0,700,52,0,86,0,bolt,360000,0,0,130,120,90,60,60,12,,
 indus-cannon,125 mm cannon,ap,140,1,0,2500,55,0,88,0,shell,470000,0,0,60,100,150,120,0,0,,
 wagon-guns,Wagon guns,he,46,1,0,900,46,0,84,20,bolt,340000,0,0,120,120,80,60,60,12,,
