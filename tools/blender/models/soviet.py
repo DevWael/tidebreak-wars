@@ -9,7 +9,7 @@ import details as d
 import paints
 from kit import Forge
 from houses import bags
-from make_models import lattice, lines, noise, smooth, unit
+from make_models import UP, lattice, lines, noise, smooth, unit
 from shapes import FONT
 
 TURN = 2 * np.pi
@@ -201,13 +201,13 @@ def star(m, x, y, z, radius, material="gilt", thick=0.10):
             m.solid([[[a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + thick, b[1]], [a[0], y + thick, a[1]]], [[a[0], y + thick, a[1]], [b[0], y + thick, b[1]], top]], material)
 
 
-def number(m, text, centre, normal, up, height):
+def number(m, text, centre, normal, up, height, colour=(0.09, 0.09, 0.10)):
     """A big painted number. The font is named, because the first one in the folder has no digits."""
     font = ImageFont.truetype(str(FONT / "BarlowCondensed-Bold.ttf"), 160)
     box = font.getbbox(text)
     image = Image.new("L", (box[2] - box[0] + 8, box[3] - box[1] + 8))
     ImageDraw.Draw(image).text((4 - box[0], 4 - box[1]), text, 255, font)
-    m.write(np.asarray(image, float) / 255, centre, normal, up, height, colour=(0.09, 0.09, 0.10), strong=0.95, depth=0.3)
+    m.write(np.asarray(image, float) / 255, centre, normal, up, height, colour=colour, strong=0.95, depth=0.3)
     m.marks[-1]["whole"] = True
 
 
@@ -955,5 +955,740 @@ def drydock():
 
 for _paint in (bullseye, drillsand):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+
+
+# ---- The second group: mast, laboratory, smelter, oil, drill and silo ----
+
+def jetpad(s):
+    """The place of one jet, seen from above: a light edge, a broad frame in the colour of the side, dark ground inside, and what the engine has burnt."""
+    x, z = np.abs(s.P[..., 0]) - 13, s.P[..., 2]
+    if abs(np.mean(s.N[1])) < 0.5:
+        return rawcast(s)
+    light, rough, *_ = rawcast(s)
+    red, white, yellow = np.array([0.98, 0.70, 0.70]), np.array([0.80, 0.80, 0.78]), np.array([0.82, 0.68, 0.14])
+    joint = np.maximum(lines(x, 3.0, 0.07), lines(z, 3.0, 0.07))
+    ground = np.array([0.20, 0.20, 0.205]) * ((0.86 + 0.28 * noise(s.P, 1.4, 45)) * (1 - 0.35 * joint))[..., None]
+    frame = np.maximum(np.abs(x) - 3.55, np.abs(z) - 8.55)      # how far outside of the frame
+    colour = np.where((frame > -1.5)[..., None], red * (0.90 + 0.14 * noise(s.P, 0.9, 46))[..., None], ground)
+    colour = np.where((np.abs(frame + 1.58) < 0.09)[..., None], white, colour)
+    colour = np.where((frame > 0)[..., None], light, colour)
+    mark = (np.abs(x) < 0.13) & (np.abs(z + 0.5) < 5.2) | (np.abs(np.hypot(x, z + 0.4) - 1.9) < 0.13)
+    colour = np.where(mark[..., None], yellow, colour)
+    burnt = 1 - smooth(0.5, 2.9, np.hypot(x * 1.1, (z + 6.4) * 0.75) + 1.2 * (noise(s.P, 0.9, 48) - 0.5))
+    return colour * (1 - 0.72 * burnt)[..., None], rough, 0.0, 0, -0.01 * joint
+
+
+def ore(s):
+    """Rock with gold in it. It shines a little by itself, because the paint of a country also covers what looks up."""
+    lump = noise(s.P, 0.38, 141, 2)
+    share = smooth(0.30, 0.52, lump)[..., None]
+    return np.array([0.56, 0.42, 0.05]) * (1 - share) + np.array([0.90, 0.66, 0.05]) * share, 0.6, 0.2, 0.09, 0.05 * lump
+
+
+def melt(s):
+    """Molten gold with a skin that breaks. It holds enough green to stay gold in the paint of every side."""
+    crack = smooth(0.09, 0.0, np.abs(noise(s.P, 0.9, 162) - 0.5))[..., None]
+    return np.array([0.86, 0.60, 0.05]) * (1 - crack) + np.array([1.0, 0.84, 0.30]) * crack, 0.6, 0.0, 0.30 + 0.20 * crack[..., 0], 0
+
+
+def bullion(s):
+    """Bars of pure gold."""
+    return np.array([0.97, 0.74, 0.09]) * (0.86 + 0.22 * noise(s.P, 0.5, 163))[..., None] * (1 - 0.30 * smooth(0.06, 0.0, s.edge))[..., None], 0.35, 0.25, 0.09, 0
+
+
+def oldcopper(s):
+    """The belly of the still, with green where the rain runs. Redder, and it would take the colour of the side."""
+    green = smooth(0.52, 0.72, noise(s.P * [1, 0.35, 1], 0.8, 166))[..., None] * 0.55
+    colour = np.array([0.66, 0.51, 0.25]) * (0.82 + 0.36 * noise(s.P, 0.6, 167))[..., None]
+    return (colour * (1 - green) + np.array([0.26, 0.48, 0.40]) * green) * (1 - 0.4 * lines(s.b, 1.2, 0.07))[..., None], 0.40, 0.4, 0, 0
+
+
+def flame(s):
+    """A flame of burning gas."""
+    up = np.clip(s.b / np.maximum(s.high, 0.01), 0, 1)[..., None]
+    return np.array([1.0, 0.52, 0.10]) * (1 - up) + np.array([0.95, 0.24, 0.04]) * up, 0.9, 0.0, 0.60, 0
+
+
+def trefoil(s):
+    """White paint, and in the middle of the model the sign for radiation, seen from above."""
+    colour, rough, *_ = paints.enamel(s, (0.84, 0.85, 0.85))
+    x, z = s.P[..., 0], s.P[..., 2]
+    far, way = np.hypot(x, z), np.arctan2(x, z)
+    inside = far < 2.35
+    dark = (np.cos(3 * way) > 0) & (far > 0.68) & (far < 2.05) | (far < 0.42)
+    colour = np.where(inside[..., None], np.where(dark[..., None], 0.05, np.array([0.86, 0.66, 0.08])), colour)
+    return colour, rough, 0.05, 0, 0
+
+
+for _paint in (jetpad, ore, melt, bullion, oldcopper, flame, trefoil):
+    setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+paints.SOFT |= {"melt", "flame"}
+
+
+def spun(m, base, profile, paints_, sides, keep, far=10):
+    """A round shape. Its coarsest level has only the rows named in keep, the paint of each last one, and fewer sides."""
+    with m.only(0, 2):
+        m.lathe(base, profile, paints_, sides)
+    each = paints_ if isinstance(paints_, list) else [paints_]
+    with m.only(3):
+        m.lathe(base, [profile[k] for k in keep], [each[min(k - 1, len(each) - 1)] for k in keep[1:]], far)
+
+
+def chimney(m, x, z, y0, y1, r, sides=14, bands=4, thin=0.80):
+    """A stack with a simple shape for the coarsest level."""
+    with m.only(0, 2):
+        stack(m, x, z, y0, y1, r, sides, bands, thin=thin)
+    q, h = r * thin, y1 - y0
+    with m.only(3):
+        m.lathe([x, y0, z], [(r, 0), (q, h - 1.4), (q * 1.22, h - 1.2), (q * 1.22, h), (q * 0.85, h - 0.1), (0.02, h - 1.5)], ["brick", "steelwork", "steelwork", "sootblack", "ember"], 9)
+
+
+def cog(m, x, y, z, inner, outer, tooth, count, thick, material="gilt", spokes=6, spoke="steelwork", hub="steelwork"):
+    """A gear that stands and looks to the front. z: its middle."""
+    ring = lambda sides, r, d: [[x + r * np.cos(t), y + r * np.sin(t), z + d] for t in np.linspace(0, TURN, sides, endpoint=False)]
+    h = thick / 2
+    for first, last, sides in ((0, 1, 28), (2, 2, 16), (3, 3, 10)):
+        with m.only(first, last):
+            m.sheet([ring(sides, r, d) for r, d in ((inner, -h), (outer, -h), (outer, h), (inner, h), (inner, -h))[first == 3:]], material, True, 30, coarse=(range(5 - (first == 3)), range(sides + 1)))
+            if first < 3:
+                m.sheet([ring(sides, r, d) for r, d in ((inner * 0.32, -h * 1.2), (inner * 0.32, h * 1.4), (0.001, h * 1.4))], hub, True, 30, coarse=(range(3), range(sides + 1)))
+    out = lambda t, r: [x + r * np.cos(t), y + r * np.sin(t), z]
+    for t in np.arange(count) * TURN / count:
+        with m.only(0, 2), m.same(f"cog {outer}"):
+            m.tube(out(t, outer - 0.06), out(t, outer + tooth), TURN * outer / count * 0.33, material, 4, False)
+    for t in np.arange(spokes) * TURN / spokes:
+        with m.same(f"cog spoke {outer}"):
+            m.beam(out(t, inner * 0.25), out(t, inner + 0.05), inner * 0.18, spoke)
+
+
+def gable(m, x, z, wide, deep, y0, eaves, ridge, wall="brick", over=0.35):
+    """A house whose ridge runs along x, with a painted roof."""
+    a, b, c, e = x - wide / 2, x + wide / 2, z - deep / 2, z + deep / 2
+    m.solid([[[a, y0, e], [b, y0, e], [b, eaves, e], [a, eaves, e]], [[b, y0, c], [a, y0, c], [a, eaves, c], [b, eaves, c]],
+             [[b, y0, e], [b, y0, c], [b, eaves, c], [b, ridge, z], [b, eaves, e]], [[a, y0, c], [a, y0, e], [a, eaves, e], [a, ridge, z], [a, eaves, c]]], wall)
+    drop = over * (ridge - eaves) / (deep / 2)
+    A, B = a - over, b + over
+    for s in (1, -1):
+        q = [[A, eaves - drop + 0.2, z + s * (deep / 2 + over)], [B, eaves - drop + 0.2, z + s * (deep / 2 + over)], [B, ridge + 0.2, z], [A, ridge + 0.2, z]]
+        q = q if s > 0 else [q[1], q[0], q[3], q[2]]
+        low = [[p[0], p[1] - 0.35, p[2]] for p in q]
+        m.solid([q, [low[0], low[1], q[1], q[0]], [low[1], low[2], q[2], q[1]], [low[3], low[0], q[0], q[3]]], ["sheetteam", "team", "team", "team"], 0.03)
+    with m.only(0, 2):
+        m.box([x, ridge + 0.22, z], [wide + 2 * over, 0.28, 0.6], "steelwork", bevel=0.03)
+
+
+def tank(m, x, z, y, r, high, body="greyplate", hoops=2, sides=16, roof=0.30, name="tank"):
+    """A round tank of plates with hoops, under a painted roof with a rim."""
+    with m.same(name):
+        with m.only(0, 2):
+            m.lathe([x, y, z], [(r, 0), (r, high)], body, sides)
+            m.lathe([x, y, z], [(r, high - 0.1), (r + 0.18, high), (r + 0.18, high + 0.45), (r - 0.05, high + 0.5)], ["blackwork", "team", "team"], sides)
+        with m.only(3):
+            m.lathe([x, y, z], [(r + 0.05, 0), (r + 0.05, high), (r + 0.18, high + 0.45), (0.02, high + 0.6 + r * roof)], [body, "team", "sheetteam"], min(sides, 15))
+        with m.only(0, 2):
+            m.lathe([x, y, z], [(r - 0.02, high + 0.47), (r * 0.22, high + 0.5 + r * roof), (r * 0.22, high + 0.8 + r * roof), (r * 0.02, high + 0.85 + r * roof)], ["sheetteam", "blackwork", "gilt"], 12, smooth=False)
+        with m.only(0, 1):
+            for t in (np.arange(hoops) + 0.6) / (hoops + 0.2):
+                m.lathe([x, y + high * t, z], [(r - 0.02, -0.16), (r + 0.10, -0.14), (r + 0.10, 0.14), (r - 0.02, 0.16)], "blackwork", sides)
+
+
+def mast():
+    """The Airship Mast: a tower on four leaning legs around a shaft of brick, a round platform with the cabin of the crew, and an arm that catches airships."""
+    m = Forge(1024, 211)
+    m.slab(block(8.95, 8.95, 3.0), 0, 0.55, "rawcast", "granite", inset=0.01, bevel=0.05)
+    top, foot = 23.6, 0.5
+    half = lambda y: 6.55 - (y - foot) / (top - foot) * 4.45
+    # The shaft of the lift, with light in its long windows.
+    m.box([0, 12.2, 0], [3.7, 23.4, 3.7], "brick", taper=(0.76, 0.76))
+    for k in range(4):
+        m.place(0, 0, 0, k * TURN / 4)
+        lean = lambda y: 1.86 - (y - 0.5) / 23.4 * 0.444
+        with m.only(0, 1), m.same("light of the shaft"):
+            for y0, y1 in ((3.0, 8.0), (10.2, 15.6), (17.8, 22.0)):
+                m.solid([[[-0.72, y0, lean(y0) + 0.07], [0.72, y0, lean(y0) + 0.07], [0.72, y1, lean(y1) + 0.07], [-0.72, y1, lean(y1) + 0.07]]], "blackwork")
+                m.face([[-0.5, y0 + 0.25, lean(y0) + 0.10], [0.5, y0 + 0.25, lean(y0) + 0.10], [0.5, y1 - 0.25, lean(y1) + 0.10], [-0.5, y1 - 0.25, lean(y1) + 0.10]], "warmglass")
+    m.place()
+    # Four legs, on feet of concrete.
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            with m.same("leg"):
+                w0, w1, a, b = 0.72, 0.46, half(foot), half(top)
+                low = [[sx * a + i * w0, foot, sz * a + j * w0] for i, j in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+                high = [[sx * b + i * w1, top, sz * b + j * w1] for i, j in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+                m.solid([[low[k], low[(k + 1) % 4], high[(k + 1) % 4], high[k]] for k in range(4)], "rawcast", 0.05)
+            with m.same("foot of the leg"):
+                m.box([sx * 6.5, 1.55, sz * 6.5], [2.7, 2.2, 2.7], "rawcast", taper=(0.72, 0.72), bevel=0.08)
+    # Two painted girdles hold them together, and crosses between.
+    for y, h in ((8.9, 1.15), (16.7, 0.95)):
+        for k in range(4):
+            m.place(0, 0, 0, k * TURN / 4)
+            with m.same(f"girdle {y}"):
+                m.box([0, y, half(y)], [2 * half(y) + 1.1, h, 0.9], "team", bottom=True, bevel=0.05)
+        m.place()
+    with m.only(0, 2):
+        for y0, y1 in ((2.4, 8.4), (9.4, 16.3), (17.1, 22.9)):
+            for k in range(4):
+                m.place(0, 0, 0, k * TURN / 4)
+                with m.same(f"cross {y0}"):
+                    for s in (-1, 1):
+                        m.tube([s * half(y0), y0, half(y0)], [-s * half(y1), y1, half(y1)], 0.24, "steelwork", 4, smooth=False, ends=False)
+        m.place()
+    # The platform: a flaring crown, a painted parapet, and a cabin with windows all around.
+    around(m, [(2.5, 22.3), (4.3, 24.0), (4.55, 24.1), (4.55, 25.3), (4.0, 25.3), (4.0, 24.7)], ["rawcast", "rawcast", "team", "team", "blackwork"], "tin", bevel=0.05)
+    around(m, [(2.75, 24.6), (2.75, 25.3), (2.65, 26.9)], ["steelwork", "warmglass"])
+    around(m, [(2.65, 26.8), (3.4, 26.9), (3.4, 27.3)], ["steelwork", "team"], bevel=0.04)
+    around(m, [(3.4, 27.3), (1.25, 28.7)], "sheetteam", "steelwork", bevel=0.04)
+    with m.only(0, 2):
+        for k in range(8):
+            t = (k + 0.5) * TURN / 8
+            m.place(2.92 * np.sin(t), 0, 2.92 * np.cos(t), t)
+            with m.same("post of the cabin"):
+                m.box([0, 25.95, 0], [0.34, 2.0, 0.34], "steelwork")
+        m.place()
+    # The arm: it reaches out to the front and ends in a funnel that takes the nose of a ship.
+    y = 29.35
+    m.lathe([0, 28.6, 0], [(1.2, 0), (1.05, 1.5), (0.6, 1.8)], "steelwork", 12, cap="steelwork")
+    m.solid([[[-0.6, y - 0.5, 5.9], [-0.35, y - 0.5, 5.9], [0.35, y - 0.5, 5.9], [0.35, y + 0.35, 5.9], [-0.35, y + 0.35, 5.9]][1:],
+             [[0.35, y - 0.5, 5.9], [0.6, y - 0.7, -3.4], [0.6, y + 0.5, -3.4], [0.35, y + 0.35, 5.9]], [[-0.6, y - 0.7, -3.4], [-0.35, y - 0.5, 5.9], [-0.35, y + 0.35, 5.9], [-0.6, y + 0.5, -3.4]],
+             [[-0.35, y + 0.35, 5.9], [0.35, y + 0.35, 5.9], [0.6, y + 0.5, -3.4], [-0.6, y + 0.5, -3.4]], [[-0.6, y - 0.7, -3.4], [0.6, y - 0.7, -3.4], [0.35, y - 0.5, 5.9], [-0.35, y - 0.5, 5.9]]], "greyplate", 0.04)
+    m.box([0, y - 0.1, -3.5], [2.1, 1.7, 1.5], "blackwork", bottom=True, bevel=0.07)
+    m.tube([0, y, 5.8], [0, y, 6.5], 0.62, "steelwork", 12)
+    m.tube([0, y, 6.4], [0, y, 8.7], 0.62, "team", 12, thin=1.62, ends=False)
+    m.tube([0, y, 8.6], [0, y, 9.1], 1.72, "blackwork", 12)
+    m.disc([0, y, 9.12], [0, 0, 1], 1.42, "lantern", 12)
+    # The radar on top of it turns.
+    m.part = 3
+    m.lathe([0, 30.3, 0], [(0.42, 0), (0.30, 0.5)], "blackwork", 8, cap="blackwork")
+    bow = lambda x, up, d: [x, 31.3 + up, 0.55 - (x / 2.6) ** 2 * 0.8 + d]
+    rows = [[bow(x, up, d) for x in np.linspace(-2.6, 2.6, 7)] for up, d in ((-0.75, 0), (0.75, 0), (0.75, -0.24), (-0.75, -0.24), (-0.75, 0))]
+    m.sheet(np.array(rows)[::-1], "gilt", crease=30, coarse=(range(5), range(0, 7, 2)))
+    m.part = 0
+    # At its foot: the house of the engine behind, the winch in front, and the oil for it.
+    gable(m, 0, -6.35, 6.6, 3.8, 0.5, 4.2, 5.9)
+    m.place(0, 0, -8.25, np.pi)
+    for x in (-1.9, 0, 1.9):
+        window(m, x, 1.6, 1.1, 2.1)
+    m.place()
+    with m.only(0, 2):
+        m.tube([-1.7, 1.75, 5.6], [1.7, 1.75, 5.6], 0.95, "blackwork", 12)
+        for s in (-1, 1):
+            m.tube([s * 1.55, 1.75, 5.6], [s * 2.0, 1.75, 5.6], 1.35, "gilt", 14)
+            m.box([s * 2.5, 1.3, 5.6], [0.6, 1.6, 1.6], "rawcast", bevel=0.05)
+        m.tube([0, 2.6, 5.6], [0, 28.2, 6.1], 0.07, "gun", 4, ends=False)
+    tank(m, -6.9, 0, 0.5, 1.35, 2.9, "steelwork", 2, 14)
+    pipe(m, [[-5.6, 1.1, 0], [-3.4, 1.1, 0], [-1.8, 1.1, 0]], 0.25, "gilt", 8)
+    with m.only(0, 2):
+        m.box([6.7, 1.45, 0], [2.2, 1.9, 3.4], "steelwork", "team", bevel=0.07)
+        for z in (-0.8, 0.8):
+            m.lathe([6.7, 2.4, z], [(0.6, 0), (0.6, 0.2), (0.46, 0.2)], "blackwork", 10, cap="black")
+    return m
+
+
+def mast_apron():
+    """A place for a jet on each side of the mast. The pads and all heights are those of World.PadAt and Snapshot.AltitudeOf: the middle of each is 13 m beside the mast."""
+    m = Forge(1024, 212)
+    high = 0.15
+    for side in (-1, 1):
+        x = 13 * side
+        m.box([x, (high - 0.35) / 2, 0], [8.0, high + 0.35, 18.0], "rawcast", "jetpad")
+        number(m, "1" if side < 0 else "2", [x + 1.15, high, 5.6], [0, 1, 0], [0, 0, -1], 2.0, (0.82, 0.82, 0.80))
+        # The wall behind the jet leans back and throws the blast upwards.
+        a, b = x - 3.4, x + 3.4
+        m.solid([[[a, high, -7.5], [b, high, -7.5], [b, 1.6, -8.35], [a, 1.6, -8.35]], [[a, 1.6, -8.35], [b, 1.6, -8.35], [b, 1.6, -8.8], [a, 1.6, -8.8]], [[b, high, -8.95], [a, high, -8.95], [a, 1.6, -8.8], [b, 1.6, -8.8]],
+                 [[b, high, -7.5], [b, high, -8.95], [b, 1.6, -8.8], [b, 1.6, -8.35]], [[a, high, -8.95], [a, high, -7.5], [a, 1.6, -8.35], [a, 1.6, -8.8]]], ["blackwork", "caution", "steelwork", "steelwork", "steelwork"], 0.03)
+        with m.only(0, 2):
+            for k in (-3.3, 0, 3.3):
+                with m.same("rib of the wall"):
+                    m.solid([[[x + k - 0.2, high, -7.2], [x + k + 0.2, high, -7.2], [x + k + 0.2, 1.65, -8.2], [x + k - 0.2, 1.65, -8.2]], [[x + k + 0.2, high, -7.2], [x + k + 0.2, high, -8.2], [x + k + 0.2, 1.65, -8.2]], [[x + k - 0.2, high, -8.2], [x + k - 0.2, high, -7.2], [x + k - 0.2, 1.65, -8.2]]], "rawcast")
+        # The pump beside the nose, and drums in the corner behind the wing.
+        px, pz = side * 10.0, 7.4
+        m.box([px, high + 0.6, pz], [1.3, 1.2, 1.9], "greyplate", "team", taper=(0.92, 0.94), bevel=0.06)
+        with m.only(0, 2):
+            m.tube([px + side * 0.5, high + 0.55, pz - 0.4], [px + side * 0.85, high + 0.55, pz - 0.4], 0.42, "gilt", 10)
+            for dx, dz, paint in ((15.9, -6.0, "steelwork"), (16.45, -6.7, "gilt"), (15.7, -6.85, "steelwork")):
+                m.lathe([side * dx, high, dz], [(0.38, 0), (0.38, 1.0)], paint, 9, cap="blackwork")
+            for lx in (9.35, 16.65):
+                for lz in (8.65, 3.0, -3.0) if lx > 10 else (8.65, 3.0):
+                    with m.same("lamp"):
+                        m.lathe([side * lx, high, lz], [(0.22, 0), (0.17, 0.22), (0.15, 0.42)], ["blackwork", "lantern"], 6, cap="lantern")
+        with m.only(0, 1):
+            m.hose([[px + side * 0.8, high + 0.2, pz - 0.7], [px + side * 1.1, high + 0.07, pz - 1.3], [px + side * 1.7, high + 0.07, pz - 1.8], [px + side * 1.5, high + 0.07, pz - 3.0], [px + side * 1.9, high + 0.07, pz - 3.8]], 0.08, "gun", 5)
+    return m
+
+
+def techworks():
+    """The Tech Works: a hall under a painted roof with a great gear in its gable, planets of brass that turn on a tower in its middle, a coil for lightning, and a chimney."""
+    m = Forge(1024, 213)
+    m.slab(block(8.95, 6.95, 1.4), 0, 0.5, "rawcast", "granite", inset=0.01, bevel=0.05)
+    w, z0, z1, eaves, ridge = 7.2, -5.7, 4.5, 6.6, 9.6
+    m.solid([[[-w, 0.5, z1], [w, 0.5, z1], [w, eaves, z1], [0, ridge, z1], [-w, eaves, z1]], [[w, 0.5, z0], [-w, 0.5, z0], [-w, eaves, z0], [0, ridge, z0], [w, eaves, z0]],
+             [[w, 0.5, z1], [w, 0.5, z0], [w, eaves, z0], [w, eaves, z1]], [[-w, 0.5, z0], [-w, 0.5, z1], [-w, eaves, z1], [-w, eaves, z0]]], "brick")
+    for s in (-1, 1):
+        m.place()
+        a, b, c, e = [s * (w + 0.4), eaves + 0.05, z1 - 0.2], [s * (w + 0.4), eaves + 0.05, z0 - 0.25], [0, ridge + 0.25, z0 - 0.25], [0, ridge + 0.25, z1 - 0.2]
+        q = [a, b, c, e] if s > 0 else [b, a, e, c]
+        low = np.array(q) - [0, 0.4, 0]
+        m.solid([q, [low[0], low[1], q[1], q[0]], [low[1], low[2], q[2], q[1]] if s > 0 else [low[3], low[0], q[0], q[3]]], ["sheetteam", "team", "team"], 0.03)
+        # Windows in the roof, with light behind them.
+        with m.only(0, 2):
+            for z in (2.6,):
+                with m.same("roof window"):
+                    slope = np.arctan2(ridge - eaves, w)
+                    p = lambda x, up: [s * x, eaves + 0.15 + (w - x) * np.tan(slope) + up]
+                    q = [[*p(5.9, 0.42), z + 1.0], [*p(5.9, 0.42), z - 1.0], [*p(3.6, 0.42), z - 1.0], [*p(3.6, 0.42), z + 1.0]]
+                    low = [[v[0], v[1] - 0.45, v[2]] for v in q]
+                    q, low = (q, low) if s > 0 else (q[::-1], low[::-1])
+                    m.solid([q] + [[low[k], low[(k + 1) % 4], q[(k + 1) % 4], q[k]] for k in range(4)], ["warmglass"] + ["steelwork"] * 4)
+        m.place(s * w, 0, (z0 + z1) / 2, s * TURN / 4)
+        ribs(m, -4.7, 4.7, 4, 0.5, 6.5)
+        for n in range(3):
+            window(m, (n - 1) * 3.13, 1.6, 1.6, 3.8)
+    m.place(0, 0, z0, np.pi)
+    ribs(m, -6.7, 6.7, 5, 0.5, 6.5)
+    for n in range(4):
+        window(m, -5.02 + n * 3.35, 1.6, 1.6, 3.8)
+    m.place()
+    # The gable in front: concrete in steps, two pillars, and the great gear with light in its middle.
+    steps = [(-w - 0.3, 0.5), (w + 0.3, 0.5), (w + 0.3, 7.5), (5.2, 7.5), (5.2, 8.7), (3.5, 8.7), (3.5, 10.3), (-3.5, 10.3), (-3.5, 8.7), (-5.2, 8.7), (-5.2, 7.5), (-w - 0.3, 7.5)]
+    m.solid([[[*steps[k], 4.3], [*steps[(k + 1) % 12], 4.3], [*steps[(k + 1) % 12], 5.1], [*steps[k], 5.1]] for k in range(1, 12)] + [[[x, y, 5.1] for x, y in steps], [[x, y, 4.3] for x, y in steps[::-1]]], "rawcast", 0.06)
+    for s in (-1, 1):
+        m.place(s * 5.35, 0, 5.1)
+        window(m, 0, 1.7, 1.9, 4.0)
+        m.place()
+        with m.same("front pillar"):
+            m.box([s * 3.2, 5.6, 5.45], [1.35, 10.3, 1.5], "rawcast", taper=(0.88, 0.85), bevel=0.06)
+            m.box([s * 3.2, 11.0, 5.4], [1.75, 0.65, 1.75], "team", bevel=0.05)
+    m.box([0, 9.75, 5.25], [5.2, 1.0, 0.7], "team", bevel=0.05)
+    wheel_sign(m, 0, 6.35, 5.12, 2.35, 12)
+    with m.only(2, 3):      # what the sign is painted on for the far levels
+        m.face([[-2.45, 3.9, 5.25], [2.45, 3.9, 5.25], [2.45, 8.8, 5.25], [-2.45, 8.8, 5.25]], "rawcast")
+    m.box([0, 3.4, 5.6], [3.6, 0.45, 1.5], "team", bottom=True, bevel=0.05)
+    with m.only(0, 1):
+        m.box([0, 1.85, 5.15], [2.5, 2.7, 0.2], "blackwork", bevel=0.04)
+        for x in (-0.58, 0.58):
+            m.box([x, 1.8, 5.26], [1.0, 2.4, 0.08], "steelwork", bevel=0.03)
+    # The tower in the middle, and the planets on it.
+    cz = -0.9
+    around(m, [(3.15, 6.8), (2.95, 11.0)], "rawcast", z=cz)
+    around(m, [(2.95, 10.6), (3.4, 10.9), (3.4, 11.7), (2.85, 11.7), (2.85, 11.2)], ["rawcast", "team", "team", "blackwork"], "tin", bevel=0.05, z=cz)
+    for k in range(8):
+        t = k * TURN / 8
+        m.place(3.05 * np.sin(t), 0, cz + 3.05 * np.cos(t), t)
+        with m.only(0, 1), m.same("tower window"):
+            m.box([0, 9.45, -0.02], [1.7, 1.35, 0.2], "blackwork", bevel=0.03)
+            m.face([[-0.65, 8.95, 0.095], [0.65, 8.95, 0.095], [0.65, 9.95, 0.095], [-0.65, 9.95, 0.095]], "warmglass")
+    m.place()
+    m.part = 3
+    ball = lambda r, n=5: [(max(0.001, r * np.sin(t)), -r * np.cos(t)) for t in np.linspace(0, np.pi, n)]
+    m.lathe([0, 11.2, cz], [(1.3, 0), (1.3, 0.35), (0.35, 0.6), (0.28, 1.5)], ["gilt", "gilt", "steelwork"], 14)
+    m.lathe([0, 13.45, cz], ball(1.12, 7), "lantern", 16)
+    for t, reach, r, y, paint in ((0.3, 2.75, 0.62, 12.6, "team"), (2.5, 2.35, 0.48, 12.2, "gilt"), (4.4, 3.0, 0.42, 13.0, "greyplate")):
+        p = [reach * np.sin(t), y, cz + reach * np.cos(t)]
+        m.tube([0, y - 0.35, cz], [p[0], y - 0.35, p[2]], 0.13, "gilt", 5)
+        m.tube([p[0], y - 0.4, p[2]], p, 0.13, "gilt", 5)
+        m.lathe([p[0], y + 0.3, p[2]], ball(r), paint, 10)
+    with m.only(0, 2):
+        m.lathe([0, 13.45, cz], [(1.45, -0.09), (1.75, -0.09), (1.75, 0.09), (1.45, 0.09), (1.45, -0.09)], "gilt", 18)
+    m.part = 0
+    # The coil behind on the left, on its own block, and the chimney on the right.
+    for s in (-1, 1):
+        with m.same("block of concrete"):
+            m.box([s * 6.0, 4.4, -4.6], [3.6, 8.2, 3.6], "rawcast", taper=(0.9, 0.9), bevel=0.09)
+        with m.only(0, 2):
+            m.box([s * 6.0, 8.6, -4.6], [3.5, 0.5, 3.5], "steelwork", "tin", bevel=0.05)
+    cx, cz = -6.0, -4.6
+    turns = []
+    for n in range(5):
+        turns += [(1.02, n * 0.62), (0.70, n * 0.62 + 0.31)]
+    spun(m, [cx, 8.8, cz], [(1.15, 0), (1.15, 0.35)] + [(r, y + 0.45) for r, y in turns] + [(0.7, 3.6)], ["blackwork"] + ["oldcopper"] * 11, 12, (1, 12), 9)
+    with m.only(0, 2):
+        m.lathe([cx, 13.0, cz], [(0.75, -0.62), (1.35, -0.50), (1.66, 0), (1.35, 0.50), (0.75, 0.62), (0.6, 0.35)], "greyplate", 16, cap="lantern")
+    with m.only(3):
+        m.lathe([cx, 13.0, cz], [(0.7, -0.6), (1.66, 0), (0.7, 0.6)], "greyplate", 12, cap="lantern")
+    m.lathe([cx, 13.35, cz], [(0.5, 0), (0.42, 0.7), (0.001, 1.0)], "lantern", 8)
+    chimney(m, 6.0, -4.6, 8.6, 15.6, 1.2, 14, 3)
+    pipe(m, [[8.3, 0.5, -1.2], [8.3, 5.4, -1.2], [8.2, 6.0, -1.8], [7.6, 6.2, -3.4]], 0.38, "gilt", 8)
+    # The boiler in the yard.
+    with m.only(0, 2):
+        m.tube([-8.0, 1.6, 5.75], [-4.9, 1.6, 5.75], 0.75, "team", 12)
+        for x in (-7.3, -5.6):
+            m.box([x, 0.95, 5.75], [0.5, 1.0, 1.5], "blackwork", bevel=0.04)
+    return m
+
+
+def mound(m, x0, x1, z0, z1, y, high, material="ore", seed=1):
+    """A heap that lies between walls."""
+    r = np.random.default_rng(seed)
+    rows = [[[x0 + (x1 - x0) * i / 8, y + high * (1 - abs(i / 4 - 1) ** 2.2) * (1 - abs(j / 3 - 1) ** 2.4) * r.uniform(0.75, 1.15), z1 + (z0 - z1) * j / 6] for i in range(9)] for j in range(7)]
+    m.sheet(rows, material, crease=20, coarse=(range(0, 7, 2), range(0, 9, 2)))
+
+
+def bars(m, x, y, z, turned=0.0, rows=(4, 3, 2), long=1.9, wide=0.66, high=0.36):
+    """A heap of gold bars, larger than real ones."""
+    m.place(x, y, z, turned)
+    with m.only(0, 2), m.same("pallet"):
+        m.box([0, 0.12, 0], [wide * 4.3, 0.24, long * 1.1], "wood", bevel=0.03)
+    for level, count in enumerate(rows):
+        for n in range(count):
+            with m.only(0, 1), m.same("bar"):
+                m.box([(n - (count - 1) / 2) * wide * 1.03, 0.24 + high * (level + 0.5), 0], [wide * 0.97, high, long * (1 - 0.04 * level)], "bullion", taper=(0.74, 0.90), bevel=0.02)
+        with m.only(2, 3), m.same(f"row of bars {level}"):
+            m.box([0, 0.24 + high * (level + 0.5), 0], [wide * count * 1.03, high, long * (1 - 0.04 * level)], "bullion", taper=(1 - 0.24 / count, 0.90))
+    m.place()
+
+
+def goldworks():
+    """The Gold Smelter: a bottle of brick as high as a house, in which gold melts. A belt feeds it from the pit behind the bay, a crucible hangs in front, and bars lie in the yard."""
+    m = Forge(1024, 214)
+    bay, half, back = -5.7, 2.7, -0.8
+    a, b, cut = 11.95, 8.95, 1.4
+    m.slab([(-a, b - cut), (-a + cut, b), (bay - half, b), (bay - half, -b), (-a + cut, -b), (-a, -b + cut)], 0, 0.5, "rawcast", "granite", bevel=0.05)
+    m.slab([(bay + half, b), (a - cut, b), (a, b - cut), (a, -b + cut), (a - cut, -b), (bay + half, -b)], 0, 0.5, "rawcast", "granite", bevel=0.05)
+    m.box([bay, 0.25, (back - b) / 2], [half * 2, 0.5, back + b], "granite", skip="xXz")
+    m.box([bay, 0.04, (back + b) / 2], [half * 2, 0.08, b - back], "tin", skip="xXz")
+    for s in (-1, 1):
+        with m.same("wall of the bay"):
+            m.box([bay + s * 3.1, 1.2, 2.5], [0.7, 1.5, 6.6], "brick", bevel=0.05)
+            m.box([bay + s * 3.1, 2.02, 2.5], [0.95, 0.28, 6.7], "caution", bevel=0.04)
+        with m.same("post of the gate"):
+            m.box([bay + s * 3.25, 3.1, 6.6], [1.2, 5.4, 1.4], "rawcast", taper=(0.88, 0.88), bevel=0.07)
+            with m.only(0, 2):
+                m.box([bay + s * 3.25, 6.0, 6.6], [1.4, 0.6, 1.6], "steelwork", bevel=0.05)
+    m.box([bay, 5.35, 6.6], [5.6, 0.9, 1.25], "team", bottom=True, bevel=0.06)
+    with m.only(0, 1):
+        for x in (-1.5, 0, 1.5):
+            m.lathe([bay + x, 4.62, 6.6], [(0.34, 0), (0.12, 0.28)], "blackwork", 8)
+    # The pit with the ore.
+    m.solid([[[bay - 3.0, 0.5, -0.8], [bay + 3.0, 0.5, -0.8], [bay + 3.0, 1.9, -0.6], [bay - 3.0, 1.9, -0.6]]], "steelwork")
+    rim(m, bay - 3.0, bay + 3.0, -3.75, -0.6, 0.5, 2.0, 0.35, "steelwork")
+    mound(m, bay - 2.8, bay + 2.8, -3.6, -0.8, 1.55, 1.2)
+    # The engine house behind it, and the gear that drives the belt.
+    ex, ez = bay - 0.1, -6.55
+    gable(m, ex, ez, 9.0, 3.9, 0.5, 4.5, 6.5)
+    m.place(ex, 0, ez - 1.95, np.pi)
+    ribs(m, -4.2, 4.2, 5, 0.5, 4.5, (0.7, 0.35))
+    for n in range(4):
+        window(m, -3.15 + n * 2.1, 1.4, 1.1, 2.2)
+    m.place(ex, 0, ez + 1.95)
+    for x in (0.4, 2.1, 3.6):
+        window(m, x, 1.9, 1.0, 1.9)
+    m.place()
+    wx, wy, wz = -7.6, 4.7, -4.01
+    with m.only(0, 2):
+        m.box([wx, 2.6, -4.45], [1.1, 4.4, 0.35], "steelwork")
+    m.part = 3
+    cog(m, wx, wy, wz, 1.25, 1.75, 0.34, 12, 0.5)
+    m.part = 0
+    # The smelter: a bottle of brick with hoops of steel, a foot of concrete, and mouths of fire around it.
+    kx, kz = 4.6, -3.0
+    body = [(4.0, 1.5), (4.02, 3.4), (3.75, 4.8), (3.15, 6.2), (2.5, 7.5), (2.05, 8.8), (1.95, 11.3)]
+    around(m, [(4.35, 0.5), (4.2, 1.6)], "rawcast", "rawcast", n=12, bevel=0.06, x=kx, z=kz)
+    spun(m, [kx, 0, kz], body, "brick", 20, (0, 1, 3, 5, 6), 12)
+    spun(m, [kx, 0, kz], [(1.95, 10.6), (2.45, 11.0), (2.45, 12.1), (1.95, 12.1), (1.7, 11.5)], ["steelwork", "team", "team", "sootblack"], 18, (0, 1, 2, 3, 4), 11)
+    fire(m, kx, 11.5, kz, 1.7, 16, "melt")
+    width = lambda y: np.interp(y, [p[1] for p in body], [p[0] for p in body])
+    with m.only(0, 2):
+        for y in (3.6, 6.4):
+            m.lathe([kx, 0, kz], [(width(y - 0.3) - 0.05, y - 0.3), (width(y - 0.3) + 0.20, y - 0.28), (width(y + 0.3) + 0.20, y + 0.28), (width(y + 0.3) - 0.05, y + 0.3)], "steelwork", 20)
+    for k in range(8):
+        m.place(kx + 4.0 * np.sin(k * TURN / 8), 0, kz + 4.0 * np.cos(k * TURN / 8), k * TURN / 8)
+        if k in (0, 1, 2, 6, 7):
+            with m.only(0, 2), m.same("mouth of fire"):
+                prism(m, [(x, 1.4 + y) for x, y in arch(1.9, 1.9, 3)], -0.3, 0.28, "steelwork", bevel=0.04)
+                m.face([[x, 1.55 + y, 0.30] for x, y in arch(1.35, 1.5, 3)], "melt")
+        t = (k + 0.5) * TURN / 8
+        m.place(kx, 0, kz, t)
+        with m.only(0, 2), m.same("rib of the smelter"):
+            m.solid([[[-0.35, 0.5, 4.75], [0.35, 0.5, 4.75], [0.28, 5.6, 3.75], [-0.28, 5.6, 3.75]], [[0.35, 0.5, 4.75], [0.35, 0.5, 3.6], [0.28, 5.6, 3.2], [0.28, 5.6, 3.75]], [[-0.35, 0.5, 3.6], [-0.35, 0.5, 4.75], [-0.28, 5.6, 3.75], [-0.28, 5.6, 3.2]], [[-0.28, 5.6, 3.75], [0.28, 5.6, 3.75], [0.28, 5.6, 3.2], [-0.28, 5.6, 3.2]]], "rawcast", 0.05)
+    m.place()
+    # A painted floor around its neck, where the belt arrives.
+    spun(m, [kx, 0, kz], [(2.1, 8.2), (3.2, 8.7), (3.2, 9.2), (2.0, 9.2)], ["steelwork", "team", "team"], 16, (0, 1, 2, 3), 11)
+    # The belt with ore on it.
+    foot, top = np.array([bay + 1.5, 1.7, -2.3]), np.array([kx - 1.7, 10.3, -2.9])
+    way = unit(top - foot)
+    out = unit(np.cross(way, UP))
+    up = np.cross(out, way)
+    at = lambda s, t, h: foot + (top - foot) * t + out * s + up * h
+    m.solid([[at(-1.05, 0, 0.45), at(1.05, 0, 0.45), at(1.05, 1, 0.45), at(-1.05, 1, 0.45)][::1], [at(1.05, 0, -0.35), at(1.05, 1, -0.35), at(1.05, 1, 0.45), at(1.05, 0, 0.45)], [at(-1.05, 1, -0.35), at(-1.05, 0, -0.35), at(-1.05, 0, 0.45), at(-1.05, 1, 0.45)],
+             [at(-1.05, 0, -0.35), at(1.05, 0, -0.35), at(1.05, 0, 0.45), at(-1.05, 0, 0.45)], [at(1.05, 1, -0.35), at(-1.05, 1, -0.35), at(-1.05, 1, 0.45), at(1.05, 1, 0.45)], [at(1.05, 0, -0.35), at(-1.05, 0, -0.35), at(-1.05, 1, -0.35), at(1.05, 1, -0.35)]],
+            ["steelwork", "steelwork", "steelwork", "steelwork", "steelwork", "blackwork"], 0.04)
+    m.sheet([[at(-0.72, t, 0.47), at(-0.3, t, 0.74), at(0.3, t, 0.74), at(0.72, t, 0.47)] for t in (0.02, 0.98)], "ore", crease=50)
+    with m.only(0, 2):
+        for t in (0.36, 0.68):
+            p = at(0, t, -0.3)
+            for s in (-1, 1):
+                m.beam([p[0], p[1], p[2] + s * 0.8], [p[0], 0.5, p[2] + s * 1.5], 0.42, "steelwork")
+    # The tall chimney with its flue.
+    x, z = 10.0, -6.9
+    m.box([x, 1.8, z], [3.1, 2.8, 3.1], "rawcast", taper=(0.88, 0.88), bevel=0.07)
+    chimney(m, x, z, 3.1, 17.4, 1.25, 14, 5, thin=0.72)
+    pipe(m, [[kx + 2.6, 5.6, kz - 1.8], [kx + 4.0, 5.6, kz - 2.9], [x - 0.6, 5.4, z + 0.4]], 0.6, "steelwork", 10)
+    # The crucible hangs under a painted beam, and the gold runs into moulds below.
+    px, pz = 5.7, 5.4
+    for s in (-1, 1):
+        with m.same("frame of the crucible"):
+            for d_ in (-1, 1):
+                m.beam([px + s * 3.35, 0.5, pz + d_ * 1.7], [px + s * 3.2, 6.0, pz + d_ * 1.45], 0.5, "greyplate")
+            with m.only(0, 2):
+                m.box([px + s * 3.3, 0.75, pz], [1.1, 0.5, 4.4], "rawcast", bevel=0.05)
+    m.box([px, 6.2, pz - 1.5], [7.8, 0.8, 0.8], "team", bottom=True, bevel=0.06)
+    m.box([px, 6.2, pz + 1.5], [7.8, 0.8, 0.8], "team", bottom=True, bevel=0.06)
+    with m.only(0, 2):
+        for s in (-1, 1):
+            m.box([px + s * 3.4, 6.25, pz], [0.9, 0.6, 3.6], "steelwork", bottom=True, bevel=0.05)
+            m.box([px + s * 2.1, 4.9, pz], [0.3, 2.6, 0.5], "blackwork", bottom=True)
+    spun(m, [px, 0, pz], [(0.9, 1.7), (1.5, 2.2), (1.8, 3.6), (2.0, 3.7), (2.0, 4.25), (1.65, 4.25), (1.6, 3.9)], ["blackwork", "steelwork", "steelwork", "gilt", "gilt", "blackwork"], 16, (0, 3, 4, 6), 11)
+    fire(m, px, 3.95, pz, 1.62, 14, "melt")
+    m.box([px, 0.85, pz + 2.35], [5.0, 0.8, 1.5], "steelwork", bevel=0.05)
+    with m.only(0, 1):
+        for n in range(5):
+            m.face([[px - 2.2 + n * 0.92, 1.27, pz + 2.9], [px - 1.52 + n * 0.92, 1.27, pz + 2.9], [px - 1.52 + n * 0.92, 1.27, pz + 1.8], [px - 2.2 + n * 0.92, 1.27, pz + 1.8]], "melt")
+    bars(m, -0.4, 0.5, 6.3, 0.10)
+    bars(m, -0.3, 0.5, 3.4, -0.06)
+    bars(m, 10.55, 0.5, 2.0, np.pi / 2 + 0.05)
+    m.lathe([-10.6, 0.5, 1.6], [(1.1, 0), (0.8, 0.9), (0.2, 1.4)], "blackwork", 8, cap="blackwork")
+    return m
+
+
+def oilworks():
+    """The Oil Works: a great pump nods in front of its boiler house, a still of copper cooks the oil, two tanks keep it, and what is left over burns."""
+    m = Forge(1024, 215)
+    m.slab(block(9.95, 6.95, 1.2), 0, 0.5, "rawcast", "granite", inset=0.01, bevel=0.05)
+    # The pump: legs like an A, a heavy painted beam with a round head over the well, and a gear at its other end.
+    z, pivot = 2.9, np.array([-4.3, 6.4, 2.9])
+    m.box([-3.7, 0.8, z], [8.4, 0.7, 3.3], "rawcast", bevel=0.06)
+    for s in (-1, 1):
+        with m.same("leg of the pump"):
+            for x in (-1.7, 1.5):
+                m.beam([pivot[0] + x, 1.0, z + s * 1.3], [pivot[0] + 0.12 * x, pivot[1] + 0.1, z + s * 0.62], 0.5, "greyplate")
+            with m.only(0, 2):
+                m.beam([pivot[0] - 0.95, 3.4, z + s * 1.0], [pivot[0] + 0.85, 3.4, z + s * 1.0], 0.3, "steelwork")
+    m.tube(pivot + [0, 0, -0.95], pivot + [0, 0, 0.95], 0.5, "gilt", 10)
+    front, rear = pivot + [-3.7, 0.95, 0], pivot + [3.7, -0.55, 0]
+    way = unit(front - rear)
+    up = np.array([-way[1], way[0], 0]) * (-1 if way[0] < 0 else 1)
+    at = lambda t, h, d_: rear + (front - rear) * t + up * h + [0, 0, d_]
+    for h0, h1, wide, paint in ((-0.32, 0.72, 0.42, "team"), (-0.52, -0.30, 0.62, "steelwork"), (0.70, 0.88, 0.62, "team")):
+        q = [at(0, h0, 0), at(0, h1, 0), at(1, h1, 0), at(1, h0, 0)]
+        f, b = [p + [0, 0, wide] for p in q], [p - [0, 0, wide] for p in q]
+        m.solid([f[::-1] if np.cross(f[1] - f[0], f[2] - f[0])[2] < 0 else f, b if np.cross(b[1] - b[0], b[2] - b[0])[2] < 0 else b[::-1]] +
+                [[f[k], b[k], b[(k + 1) % 4], f[(k + 1) % 4]] if np.dot(np.cross(b[k] - f[k], f[(k + 1) % 4] - f[k]), (f[k] + f[(k + 1) % 4]) / 2 - at(0.5, (h0 + h1) / 2, 0)) > 0 else [f[(k + 1) % 4], b[(k + 1) % 4], b[k], f[k]] for k in range(4)], paint, 0.04)
+    reach = np.hypot(3.7, 0.95) + 0.65
+    outer = [pivot + [-reach * np.cos(t), reach * np.sin(t), 0] for t in np.linspace(-0.36, 0.68, 6)]
+    inner = [pivot + [-(reach - 1.25) * np.cos(t), (reach - 1.25) * np.sin(t), 0] for t in (0.46, 0.04)]
+    shape = outer + inner
+    lo, hi = [p + [0, 0, -0.55] for p in shape], [p + [0, 0, 0.55] for p in shape]
+    n8 = len(shape)
+    m.solid([hi[::-1], lo] + [[hi[n], hi[(n + 1) % n8], lo[(n + 1) % n8], lo[n]] for n in range(n8)], "gilt", 0.05)
+    well = pivot[0] - reach + 0.1
+    with m.only(0, 2):
+        m.tube([well, 1.6, z], [well, pivot[1] - 0.4, z], 0.12, "steel", 5, ends=False)
+    spun(m, [well, 0.5, z], [(0.75, 0), (0.75, 0.75), (0.42, 0.85), (0.42, 1.6), (0.6, 1.65), (0.6, 1.95), (0.2, 2.2)], ["blackwork", "blackwork", "team", "steelwork", "steelwork", "gilt"], 10, (0, 1, 4, 6), 8)
+    cx, cy = -0.7, 2.55
+    m.box([cx + 0.2, 1.9, z - 0.75], [2.4, 2.3, 1.7], "steelwork", "team", bevel=0.07)
+    with m.only(0, 2):
+        for s in (-1, 1):
+            m.beam([cx + 0.2, cy + 0.4, z + s * 0.45], [rear[0], rear[1] - 0.1, z + s * 0.45], 0.26, "steelwork")
+        m.tube([cx, cy, z - 0.5], [cx, cy, z + 0.8], 0.26, "blackwork", 8)
+    m.part = 3
+    cog(m, cx, cy, z + 0.98, 1.12, 1.50, 0.26, 12, 0.4)
+    m.part = 0
+    # The boiler house with its painted roof, and the chimney.
+    hx, hz = -4.7, -3.9
+    gable(m, hx, hz, 7.4, 4.6, 0.5, 4.4, 6.6)
+    for turned, sign in ((0, 1), (np.pi, -1)):
+        m.place(hx, 0, hz + sign * 2.3, turned)
+        ribs(m, -3.4, 3.4, 4, 0.5, 4.4, (0.7, 0.35))
+        for x in (-2.27, 0, 2.27):
+            window(m, x, 1.4, 1.3, 2.2)
+    m.place()
+    m.box([-8.55, 1.6, -5.5], [2.6, 2.4, 2.6], "rawcast", taper=(0.88, 0.88), bevel=0.07)
+    chimney(m, -8.55, -5.5, 2.7, 13.9, 1.1, 14, 4)
+    # The still: a belly of copper over a ring of fire, with a long neck that bends down to the tank.
+    sx, sz = 1.5, -2.7
+    m.lathe([sx, 0, sz], [(2.0, 0.5), (1.9, 1.5), (1.65, 1.6), (1.65, 2.0)], ["rawcast", "rawcast", "ember"], 14)
+    spun(m, [sx, 0, sz], [(1.65, 1.95), (1.95, 2.7), (1.95, 3.7), (1.5, 4.9), (0.85, 5.7), (0.55, 6.6), (0.5, 7.4)], "oldcopper", 16, (0, 2, 4, 6), 11)
+    with m.only(0, 2):
+        m.lathe([sx, 0, sz], [(1.95, 3.0), (2.12, 3.05), (2.12, 3.5), (1.95, 3.55)], "blackwork", 16)
+        m.hose([[sx, 7.2, sz], [sx + 0.1, 7.95, sz], [sx + 0.6, 8.3, sz - 0.05], [sx + 1.2, 8.0, sz - 0.1], [sx + 2.5, 6.9, sz - 0.3], [sx + 3.2, 6.5, sz - 0.4]], 0.46, "oldcopper", 9)
+    with m.only(3):
+        m.beam([sx, 7.6, sz], [sx + 3.4, 6.5, sz - 0.4], 0.8, "oldcopper")
+    # Two tanks, with hoops and painted roofs.
+    tank(m, 6.65, -3.55, 0.5, 3.0, 5.0, name="large tank", hoops=2, sides=20)
+    tank(m, 6.95, 3.6, 0.5, 2.65, 3.2, name="small tank", hoops=1, sides=18)
+    # Pipes from the well to the still, and to the tanks.
+    pipe(m, [[well + 0.4, 1.3, z - 0.3], [well + 0.7, 1.3, z - 1.6], [well + 1.3, 1.1, z - 2.6], [-0.4, 1.1, z - 2.7], [0.3, 1.2, -0.7], [0.8, 1.3, -1.4]], 0.32, "gilt", 8)
+    pipe(m, [[sx + 1.2, 2.3, sz + 1.2], [sx + 2.0, 2.1, sz + 2.4], [sx + 2.1, 1.3, sz + 3.6], [sx + 2.1, 1.2, 3.2], [4.7, 1.2, 3.6]], 0.32, "gilt", 8)
+    # The flare that burns what is left over.
+    fx, fz = 2.6, -6.0
+    spun(m, [fx, 0.5, fz], [(0.6, 0), (0.5, 0.6), (0.26, 0.9), (0.24, 10.4), (0.5, 10.7), (0.5, 11.3)], ["rawcast", "rawcast", "steelwork", "blackwork", "blackwork"], 8, (3, 5), 6)
+    with m.only(3):
+        m.tube([fx, 0.5, fz], [fx, 10.9, fz], 0.28, "steelwork", 4, False, ends=False)
+    m.lathe([fx, 11.6, fz], [(0.35, 0), (0.75, 0.6), (0.55, 1.4), (0.001, 2.45)], "flame", 8)
+    with m.only(0, 2):
+        for t in (0.5, 2.6, 4.7):
+            m.tube([fx, 7.4, fz], [fx + np.sin(t) * 0.9, 0.5, fz + np.cos(t) * 0.9], 0.08, "steelwork", 4, False, ends=False)
+    return m
+
+
+def extractor():
+    """The Extractor Bunker: an armoured fort over a vent. A great gear turns the drill in its glowing throat, a painted portal holds it, and a boiler gives the steam."""
+    m = Forge(1024, 216)
+    around(m, [(5.88, 0), (5.8, 0.5)], "rawcast", "granite", bevel=0.05)
+    around(m, [(4.05, 0.5), (4.0, 1.2), (3.85, 1.3)], "steelwork")
+    around(m, [(3.8, 1.2), (3.6, 3.3)], "brick")
+    around(m, [(3.55, 3.1), (4.1, 3.5), (4.1, 4.2)], "rawcast", "rawcast", bevel=0.05)
+    around(m, [(4.0, 4.2), (2.3, 5.2)], "blackwork")
+    # The roof: plates of armour, every second one painted.
+    slope = np.arctan2(1.05, 1.65)
+    for k in range(8):
+        t = k * TURN / 8
+        m.place(4.0 * np.sin(t), 4.18, 4.0 * np.cos(t), t, slope - TURN / 4)
+        with m.same("plate even" if k % 2 else "plate odd"):
+            a, b, h = 1.52, 0.90, 1.9
+            m.solid([[[-a, 0, 0.16], [a, 0, 0.16], [b, h, 0.16], [-b, h, 0.16]], [[a, 0, 0.16], [a, 0, -0.1], [b, h, -0.1], [b, h, 0.16]], [[-a, 0, -0.1], [-a, 0, 0.16], [-b, h, 0.16], [-b, h, -0.1]], [[-a, 0, -0.1], [a, 0, -0.1], [a, 0, 0.16], [-a, 0, 0.16]]],
+                    "team" if k % 2 == 0 else "greyplate", 0.04)
+        t = (k + 0.5) * TURN / 8
+        m.place(4.15 * np.sin(t), 0, 4.15 * np.cos(t), t)
+        with m.same("rib"):
+            m.box([0, 2.3, 0], [0.95, 3.7, 1.1], "rawcast", taper=(0.85, 0.7), shift=(0, -0.12), bevel=0.06)
+        t = k * TURN / 8
+        m.place(3.7 * np.sin(t), 0, 3.7 * np.cos(t), t)
+        if k in (1, 7, 2, 6):
+            with m.only(0, 1), m.same("slit"):
+                m.box([0, 2.5, 0.06], [1.5, 0.75, 0.24], "blackwork", bevel=0.04)
+                m.face([[-0.55, 2.35, 0.19], [0.55, 2.35, 0.19], [0.55, 2.65, 0.19], [-0.55, 2.65, 0.19]], "warmglass")
+    m.place()
+    # The throat, and the drill that goes down in it.
+    m.lathe([0, 0, 0], [(2.45, 5.0), (2.45, 5.75), (2.0, 5.75), (1.9, 5.3)], ["steelwork", "steelwork", "sootblack"], 18)
+    fire(m, 0, 5.35, 0, 1.92, 16)
+    m.part = 3
+    with m.only(0, 2):
+        m.lathe([0, 5.2, 0], [(0.5, 0), (0.5, 3.0)], "blackwork", 9)
+    with m.only(3):
+        m.lathe([0, 5.2, 0], [(0.95, 0), (0.6, 1.6)], "gun", 5)
+    with m.only(0, 2):
+        for y in (5.45, 6.0):
+            m.lathe([0, y, 0], [(0.5, 0), (0.85, 0.12), (0.5, 0.3)], "blackwork", 10)
+    gear(m, 0, 6.6, 0, 2.32, 2.85, 0.35, 14, 0.5, "gilt", 5)
+    with m.only(0, 2):
+        m.lathe([0, 6.45, 0], [(0.85, 0), (0.85, 0.9), (0.6, 1.1)], "steelwork", 12)
+    m.part = 0
+    # The portal over it, with the cylinder that presses the drill down.
+    for s in (-1, 1):
+        with m.same("leg of the portal"):
+            for d_ in (-1, 1):
+                m.beam([s * 3.75, 4.0, d_ * 1.05], [s * 3.65, 8.7, d_ * 0.35], 0.45, "steelwork")
+            with m.only(0, 2):
+                m.box([s * 3.72, 4.35, 0], [0.8, 0.55, 2.9], "rawcast", bevel=0.05)
+    m.box([0, 8.85, 0], [8.5, 0.75, 1.25], "team", bottom=True, bevel=0.06)
+    m.lathe([0, 0, 0], [(0.8, 8.0), (1.05, 8.3), (1.05, 10.0), (0.45, 10.6)], ["steelwork", "steelwork", "team"], 12, cap="gilt")
+    with m.only(0, 2):
+        m.lathe([0, 9.45, 0], [(1.05, 0), (1.16, 0.05), (1.16, 0.4), (1.05, 0.45)], "gilt", 12)
+        m.lathe([0, 10.6, 0], [(0.16, 0), (0.2, 0.3), (0.18, 0.55)], ["blackwork", "lantern"], 6, cap="lantern")
+    # The gate.
+    m.box([0, 1.85, 4.0], [2.3, 2.7, 1.3], "rawcast", bevel=0.06)
+    m.box([0, 3.25, 4.3], [2.7, 0.35, 2.1], "team", bottom=True, bevel=0.05)
+    with m.only(0, 1):
+        m.box([0, 1.55, 4.68], [1.5, 2.0, 0.12], "blackwork", bevel=0.03)
+    # The boiler behind, and its chimney.
+    m.box([-0.9, 1.0, -4.85], [4.0, 1.1, 1.9], "rawcast", bevel=0.06)
+    m.tube([-3.0, 2.25, -4.85], [0.9, 2.25, -4.85], 0.95, "team", 14)
+    with m.only(0, 2):
+        for x in (-2.4, 0.2):
+            m.tube([x - 0.18, 2.25, -4.85], [x + 0.18, 2.25, -4.85], 1.05, "blackwork", 14)
+    chimney(m, 2.05, -4.75, 0.5, 9.4, 0.95, 12, 3)
+    pipe(m, [[-1.1, 3.1, -4.8], [-1.1, 7.8, -4.4], [-1.0, 9.0, -3.7], [-0.7, 9.4, -2.0], [-0.4, 9.4, -0.8]], 0.26, "gilt", 8)
+    # Two tanks in front, and the pipes that go into the ground.
+    for s, high in ((1, 3.2), (-1, 2.4)):
+        tank(m, s * 4.15, 3.55, 0.5, 1.22, high, "greyplate", 1, 12, name=f"tank {high}")
+        pipe(m, [[s * 4.1, high + 1.1, 3.4], [s * 4.0, high + 1.7, 3.2], [s * 3.3, high + 1.75, 2.6], [s * 2.9, 4.3, 2.3]], 0.24, "gilt", 7)
+        pipe(m, [[s * 3.4, 2.1, -1.6], [s * 4.5, 2.1, -2.1], [s * 5.0, 1.7, -2.3], [s * 5.0, 0.4, -2.3]], 0.5, "steelwork", 10)
+    return m
+
+
+def silo():
+    """The missile silo of both unions: a deep shaft with a ring of light in a fort of concrete, and a round lid whose halves slide apart on rails."""
+    m = Forge(1024, 217)
+    around(m, [(8.0, 0), (7.9, 0.7)], "rawcast", "granite", bevel=0.06)
+    top = 2.6
+    around(m, [(6.05, 0.7), (5.85, 1.5), (5.1, top)], ["steelwork", "rawcast"], bevel=0.05)
+    m.lathe([0, 0, 0], [(5.45, top), (3.35, top)], "caution", 24)
+    # The shaft. The ground hides what is below 0, so it gets narrower to look deeper.
+    spun(m, [0, 0, 0], [(3.35, top), (3.35, 2.1), (3.05, 2.1), (3.05, 1.8), (3.0, 1.55), (2.65, 1.5), (2.65, 0.85), (2.25, 0.85), (2.25, 0.1), (0.6, 0.1)],
+            ["steelwork", "blackwork", "lantern", "blackwork", "blackwork", "blackwork", "black", "black", "black"], 22, (0, 1, 7, 9), 16)
+    # The missile rises from here: until then its point waits in the same place.
+    m.lathe([0, -12.3, 0], [(0.98, 12.4), (0.88, 12.8), (0.74, 13.4), (0.45, 14.0), (0.14, 14.33), (0.001, 14.4)], ["enamel", "enamel", "orange"], 14)
+    with m.only(0, 2):
+        for n in range(4):
+            m.place(0, 0, 0, (n + 0.5) * TURN / 4)
+            with m.same("clamp"):
+                m.box([0, 1.15, 1.75], [0.45, 0.35, 1.5], "gilt", bottom=True, bevel=0.03)
+    m.place()
+    # Rails on each side that carry the open lid, on feet of concrete.
+    for s in (-1, 1):
+        for z in (-2.4, 2.4):
+            with m.same("rail"):
+                m.box([s * 6.5, top - 0.2, z], [3.1, 0.38, 0.7], "blackwork", "steel", bottom=True, bevel=0.04)
+                m.box([s * 7.1, 1.5, z], [1.5, 1.7, 1.1], "rawcast", taper=(0.9, 0.9), bevel=0.06)
+                with m.only(0, 2):
+                    m.box([s * 7.95, top + 0.12, z], [0.3, 0.7, 0.9], "caution", bottom=True, bevel=0.04)
+        m.box([s * 6.75, 1.0, 0], [2.3, 0.7, 3.4], "blackwork", bevel=0.05)
+    # The lid: steel below, a painted ring, and a plate in its middle with the sign for radiation.
+    m.part = 1
+    y0 = top + 0.10
+    for way in (-1, 1):
+        curve = lambda r: [(way * max(0.03, np.sin(a) * r), way * np.cos(a) * r) for a in np.linspace(0, np.pi, 11)]
+        with m.same("lid"):
+            m.slab(curve(4.05), y0, y0 + 0.35, "blackwork", bevel=0.05, bottom=True)
+            m.slab(curve(3.9), y0 + 0.35, y0 + 0.72, "team", bevel=0.07)
+        m.slab(curve(2.75), y0 + 0.70, y0 + 0.93, "enamel", "trefoil", bevel=0.05)
+        with m.only(0, 2), m.same("clasp"):
+            for a in (0.5, 1.57, 2.64):
+                m.place(way * np.sin(a) * 3.35, 0, way * np.cos(a) * 3.35, np.arctan2(way * np.sin(a), way * np.cos(a)))
+                m.box([0, y0 + 0.78, 0], [0.75, 0.24, 1.0], "blackwork", bevel=0.04)
+        m.place()
+        with m.only(0, 2), m.same("rod"):
+            m.box([way * 0.9, y0 + 0.35, way * 3.95], [1.0, 0.55, 0.6], "gilt", bottom=True, bevel=0.05)
+            m.tube([way * 1.2, y0 + 0.35, way * 4.05], [way * 4.28, y0 + 0.35, way * 4.05], 0.17, "steel", 7)
+    m.part = 0
+    for way in (-1, 1):
+        with m.only(0, 2), m.same("cylinder"):
+            m.tube([way * 4.25, y0 + 0.35, way * 4.05], [way * 7.7, y0 + 0.35, way * 4.05], 0.36, "gilt", 10)
+            m.box([way * 6.0, 1.7, way * 4.05], [2.6, 2.0, 0.8], "rawcast", taper=(0.9, 0.8), bevel=0.05)
+        # Its pump.
+        m.place(way * 4.75, 0.7, way * 5.3, TURN / 8 + (np.pi if way < 0 else 0))
+        with m.same("pump"):
+            m.box([0, 0.65, 0], [2.6, 1.3, 1.5], "greyplate", "team", bevel=0.06)
+        m.place()
+    # The openings for the fire of the engine, in front and behind.
+    for angle in (0, np.pi):
+        m.place(0, 0, 0, angle)
+        with m.same("flue"):
+            m.solid([[[-2.6, 0.7, 7.75], [2.6, 0.7, 7.75], [2.4, 1.3, 7.7], [-2.4, 1.3, 7.7]], [[2.6, 0.7, 7.75], [2.6, 0.7, 5.6], [2.4, 2.5, 5.2], [2.4, 1.3, 7.7]], [[-2.6, 0.7, 5.6], [-2.6, 0.7, 7.75], [-2.4, 1.3, 7.7], [-2.4, 2.5, 5.2]], [[-2.4, 1.3, 7.7], [2.4, 1.3, 7.7], [2.4, 2.5, 5.2], [-2.4, 2.5, 5.2]]], "rawcast", 0.06)
+            q = [[-1.95, 1.50, 7.45], [1.95, 1.50, 7.45], [1.95, 2.50, 5.45], [-1.95, 2.50, 5.45]]
+            m.face(q, "black")
+            with m.only(0, 2):
+                for t in (0.2, 0.5, 0.8):
+                    p = d.on(q, 0.5, t)
+                    m.box([0, p[1] + 0.02, p[2]], [4.0, 0.22, 0.28], "steelwork", bevel=0.03)
+    # The bunker of the crew looks at the lid. All of it lies lower than the open lid, which slides over its edge.
+    m.place(-4.77, 0.7, 4.77, -TURN / 8)
+    m.box([0, 0.5, 0], [4.6, 1.0, 2.2], "rawcast", taper=(0.95, 0.94), bevel=0.08)
+    m.box([0, 1.2, 0], [4.1, 0.5, 1.8], "warmglass")
+    m.box([0, 1.66, 0], [4.7, 0.46, 2.35], "team", bottom=True, bevel=0.07)
+    with m.only(0, 2):
+        m.box([-1.0, 2.05, 0.45], [1.1, 0.4, 0.9], "greyplate", bevel=0.05)
+        m.tube([1.5, 1.8, 0.6], [1.5, 5.7, 0.6], 0.09, "gun", 5)
+        m.lathe([1.5, 5.5, 0.6], [(0.2, 0), (0.2, 0.3)], "lantern", 6, cap="lantern")
+    # Fuel in a tank opposite.
+    m.place()
+    tank(m, 4.1, -5.6, 0.7, 1.15, 2.4, "greyplate", 1, 14, name="fuel")
+    pipe(m, [[3.6, 1.5, -5.0], [3.3, 1.6, -4.5], [2.9, 1.8, -4.0]], 0.28, "gilt", 8)
+    return m
+
+
 MODELS = {"ironward-bastion": (bastion, "buildings"), "ironward-foundry": (foundry, "buildings"), "ironward-drydock": (drydock, "buildings"), "ironward-pillbox": (pillbox, "buildings"),
-          "ironward-flak": (flak, "buildings"), "ironward-hall": (hall, "buildings"), "ironward-furnace": (furnace, "buildings")}
+          "ironward-flak": (flak, "buildings"), "ironward-hall": (hall, "buildings"), "ironward-furnace": (furnace, "buildings"),
+          "ironward-mast": (mast, "buildings"), "mast-apron": (mast_apron, "buildings"), "ironward-techworks": (techworks, "buildings"), "ironward-goldworks": (goldworks, "buildings"),
+           "ironward-oilworks": (oilworks, "buildings"), "ironward-extractor": (extractor, "buildings"), "missile-silo": (silo, "buildings")}
