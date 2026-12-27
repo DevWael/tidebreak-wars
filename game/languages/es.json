@@ -1544,7 +1544,15 @@
   "Snowstorm": "Nevada",
   "Lasers": "Láseres",
   "Calm": "Suave",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "Suave muestra menos niebla, lluvia y nieve. Las reglas no cambian."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "Suave muestra menos niebla, lluvia y nieve. Las reglas no cambian.",
+  "Time of day": "Hora del día",
+  "Day#time of day": "Día",
+  "Dusk": "Ocaso",
+  "Night": "Noche",
+  "Day and night": "Día y noche",
+  "-{0}%, but not for buildings with power": "-{0}%, salvo edificios con energía",
+  "-{0}% distance to find them": "Distancia de detección: -{0}%",
+  "-{0}% when the target has no light": "-{0}% si el blanco no tiene luz"
  },
  "battle: orders and units": {
   "Base folds up": "La base se pliega",

@@ -1544,7 +1544,15 @@
   "Snowstorm": "Kar fırtınası",
   "Lasers": "Lazerler",
   "Calm": "Sakin",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "Sakin ayarında sis, yağmur ve kar daha az görünür. Kurallar değişmez."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "Sakin ayarında sis, yağmur ve kar daha az görünür. Kurallar değişmez.",
+  "Time of day": "Günün saati",
+  "Day#time of day": "Gündüz",
+  "Dusk": "Akşam",
+  "Night": "Gece",
+  "Day and night": "Gece gündüz",
+  "-{0}%, but not for buildings with power": "-{0}%, elektrikli binalar hariç",
+  "-{0}% distance to find them": "Fark edilme mesafesi: -{0}%",
+  "-{0}% when the target has no light": "-{0}%, hedef karanlıktaysa"
  },
  "battle: orders and units": {
   "Base folds up": "Üs toplanıyor",

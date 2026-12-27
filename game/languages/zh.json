@@ -1524,7 +1524,15 @@
   "Snowstorm": "暴风雪",
   "Lasers": "激光武器",
   "Calm": "柔和",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "“柔和”会减少雾、雨、雪的画面效果，规则不变。"
+  "Calm shows less fog, rain and snow. The rules stay the same.": "“柔和”会减少雾、雨、雪的画面效果，规则不变。",
+  "Time of day": "时段",
+  "Day#time of day": "白天",
+  "Dusk": "黄昏",
+  "Night": "夜晚",
+  "Day and night": "昼夜交替",
+  "-{0}%, but not for buildings with power": "-{0}%，有电的建筑除外",
+  "-{0}% distance to find them": "发现距离-{0}%",
+  "-{0}% when the target has no light": "目标无照明时-{0}%"
  },
  "battle: orders and units": {
   "Base folds up": "基地正在收起",
