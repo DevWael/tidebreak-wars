@@ -249,10 +249,21 @@ public sealed class UnitType
     /// <summary>A player is not out as long as he has one of these: what makes something, or a vehicle that becomes a base.</summary>
     public bool KeepsAlive => IsCore || Role == Role.BaseVehicle;
     public bool IsBuilding => Mover == Mover.Fixed;
+    /// <summary>It is no unit but an upgrade: it stands in the build menu and in the queue like one, and never on the map.</summary>
+    public readonly Upgrade? Upgrade;
     /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
     public bool IsOfPlace => IsBuilding && Army == "none";
     /// <summary>A gun that somebody has put up for a while. It cost nothing, so it cannot be sold.</summary>
     public bool IsForNow => (IsBuilding || IsSnare) && Life > 0;
+
+    /// <summary>An upgrade, as the build menu and the queue see it.</summary>
+    internal UnitType(int index, Upgrade upgrade, int[] madeBy)
+    {
+        (Index, Upgrade, Id, Name, Model, Army, Job) = (index, upgrade, upgrade.Id, upgrade.Name, upgrade.Id, upgrade.Army, upgrade.Text);
+        (Mover, Armour, Ability, Guns, Prefers, Hits, Hull) = (Mover.Air, Armour.Air, Ability.None, [], new int[Enum.GetValues<Armour>().Length], new int[Enum.GetValues<Armour>().Length], [0]);
+        (Cost, BuildTicks, Tab, MadeBy) = (upgrade.Cost, upgrade.BuildTicks, upgrade.Tab, madeBy);
+        (Health, Speed, Radius, Reach) = (1, 1, 1, 1);
+    }
 
     internal UnitType(int index, Row row, Weapon[] weapons, Ability[] abilities, Condition[] conditions)
     {
@@ -398,6 +409,7 @@ public sealed class Catalogue
     /// </summary>
     public int InsteadOf(int type, string? country)
     {
+        if (type >= _types.Length) return type;
         UnitType usual = _types[type];
         if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Role is Role.Warrior or Role.Vehicle or Role.Vessel or Role.Flyer || usual.Army == country) return type;
         foreach (UnitType own in _types) if (own.Army == country && own.Role == usual.Role && own.Mover == usual.Mover) return own.Index;
@@ -407,7 +419,9 @@ public sealed class Catalogue
     /// <summary>The table that is built into the program.</summary>
     public static readonly Catalogue Standard = new(BuiltIn("units.csv"), BuiltIn("damage.csv"));
 
-    private readonly UnitType[] _types;
+    private readonly UnitType[] _types, _kinds;     // the units, and the same with the upgrades after them
+    /// <summary>What a player can buy once for all his units: data/game/upgrades.csv.</summary>
+    public readonly Upgrade[] Upgrades;
     private readonly int[] _against, _blow;
     private readonly Weapon?[] _gun;
     private readonly int[] _harm;
@@ -451,6 +465,9 @@ public sealed class Catalogue
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
         foreach (UnitType type in _types) type.MakesLandUnits = type.Role == Role.GoldRefinery || type.Makes.Any(t => _types[t].Mover == Mover.Land); // a gold refinery brings a truck
         // A table of a test may know only some of the types.
+        Upgrades = [.. Upgrade.Read(BuiltIn("upgrades.csv"), Weapons, Conditions).Where(u => u.MadeBy.Split(' ').Any(m => _types.Any(t => t.Id == m)))];
+        foreach (Upgrade upgrade in Upgrades) upgrade.Type = new UnitType(_types.Length + upgrade.Number, upgrade, [.. _types.Where(t => upgrade.MadeBy.Split(' ').Contains(t.Id)).Select(t => t.Index)]);
+        _kinds = [.. _types, .. Upgrades.Select(u => u.Type)];
         Bonds = [.. Row.Read(BuiltIn("bonds.csv")).Where(r => _types.Any(t => t.Id == r.Text("giver")) && _types.Any(t => t.Id == r.Text("taker"))).Select(r => new Bond(Find(r.Text("giver")), Find(r.Text("taker")), r.Number("reach_m", 1) * 1000, r.Number("most", 1), r.Number("damage"), r.Number("range"), r.Number("power") > 0))];
         UnitType? about = null;
         foreach (string line in BuiltIn("words.txt").Split('\n', StringSplitOptions.TrimEntries))
@@ -493,7 +510,10 @@ public sealed class Catalogue
     }
 
     public int Count => _types.Length;
-    public UnitType this[int type] => _types[type];
+    /// <summary>A unit, or behind the last of them an upgrade.</summary>
+    public UnitType this[int type] => _kinds[type];
+    /// <summary>All that can stand in a queue: the units and then the upgrades. All and Count are only the units.</summary>
+    public IReadOnlyList<UnitType> Kinds => _kinds;
     public IReadOnlyList<UnitType> All => _types;
 
     public int Find(string id)

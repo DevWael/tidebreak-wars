@@ -48,6 +48,7 @@ public sealed partial class World
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
         if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
         if (_hasVehicles) harm = Hulled(i, harm, gun);
+        if (_gifted) harm = Softened(i, harm);
         if (TypeOf(i).Chain && gun is { Blast: > 0 } or { Arcs: > 0 }) harm *= 2; // several of them are hit at once
         if (IsDown(i)) harm = harm * TypeOf(i).Buried / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
@@ -68,7 +69,7 @@ public sealed partial class World
         if (Types.GunFor(Type[i], Body(enemy)) is not { } gun) return 100;
         int left = gun.Follows && SpoilsAim(enemy) ? JammedAim : 100;
         if (!_moved[enemy]) return left;
-        return left * Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) * (100 - TypeOf(enemy).Dodges) / 100 / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
+        return left * Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) * (100 - TypeOf(enemy).Dodges) / 100 * (100 - DustOf(enemy)) / 100 / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
@@ -120,6 +121,7 @@ public sealed partial class World
         }
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
         if ((Tick + _beat[i]) % LookEvery == 0 && !KeepsAim(i)) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
+        if (_gifted) FlyWing(i);
         if (Aim[i] < 0 || !IsLoaded(i, Types.GunFor(Type[i], Body(Aim[i]))!, Aim[i]) || !CanFire(i, Types.GunFor(Type[i], Body(Aim[i]))!)) return;
         if (Types.GunFor(Type[i], Body(Aim[i]))!.Charge > 0 && _landing[Aim[i]] >= Health[Aim[i]]) { Aim[i] = ChooseTarget(i); return; } // the next one has to see the line first
         // Never waste a shot on something that falls to a friend's shell this very moment.
@@ -181,6 +183,7 @@ public sealed partial class World
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         Health[victim] -= Math.Max(100, harm);
+        if (_gifted) Wear(victim, harm);
         _lastHit[victim] = Tick;
         if (i >= 0 && TypeOf(victim).Returns > 0 && Team[i] != Team[victim]) PayBack(victim, i, harm);
         if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i;
@@ -250,6 +253,7 @@ public sealed partial class World
         StopWaiting(i);
         NextInside(i);
         if (_load[i] != 0) LoseLoad(i);
+        if (_gifted && how is EventKind.Destroyed or EventKind.Drowned) KeepParts(i);
         if (IsCopy(i)) _copies--;
         if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
@@ -295,6 +299,7 @@ public sealed partial class World
     /// <summary>Water damage for swamped tanks and repairs at home.</summary>
     private void Weather()
     {
+        if (_gifted && Tick % Tide.TicksPerSecond == 0) CareForGifts();
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || _landsAt[i] != 0 || IsCopy(i)) continue;

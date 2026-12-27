@@ -239,8 +239,8 @@ public sealed partial class World
     private bool IsLate(int i, int cell, int tick)
     {
         Mover kind = Map.Shore(Kind[i]);
-        if (Kind[i] == Mover.Air || TypeOf(i).Skates || Map.NeverCloses(kind, cell)) return false;
-        return Map.IsClosed(kind, cell, tick) || IsTrap(Team[i], Type[i], cell, tick)
+        if (Kind[i] == Mover.Air || Floats(i) || Map.NeverCloses(kind, cell)) return false;
+        return Map.IsClosed(kind, cell, tick) || IsTrapFor(i, cell, tick)
             || Map.UntilClosed(kind, cell, tick) < Map.RetreatTime(Team[i], kind, TypeOf(i).Speed, cell) * (long)Settings.RetreatPercent / 100 + Settings.RetreatExtra + Early;
     }
 

@@ -35,8 +35,8 @@ public sealed partial class World
             // A soldier who is on his way somewhere swims. Only the others get out of the water.
             if (kind == Mover.Foot && (_queued[i] || Order[i] is not (OrderKind.None or OrderKind.AwaitTide or OrderKind.Retreat))) return;
             // The water is here already: it is late, but not too late to crawl out.
-            bool caught = Settings.Combat && !TypeOf(i).Skates && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
-            if (!caught && (!IsTrap(Team[i], Type[i], cell, Tick) || IsCarried(i)))
+            bool caught = Settings.Combat && !Floats(i) && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
+            if (!caught && (!IsTrapFor(i, cell, Tick) || IsCarried(i)))
             {
                 int aside = inTheWay ? FreePlace(i, Player[i], kind, cell, Map.Region(kind, cell)) : -1;
                 if (aside >= 0) Step(i, aside); else StayDeep(i);
@@ -67,7 +67,7 @@ public sealed partial class World
     }
 
     // Of soldiers only those who freeze it under their feet.
-    private bool Wades(int i) => Kind[i] == Mover.Foot ? TypeOf(i).Skates : _edge[Player[i]].Wades;
+    private bool Wades(int i) => Kind[i] == Mover.Foot ? Floats(i) : _edge[Player[i]].Wades;
 
     private bool WaitingForTide(int i) => IsMoving(i) &&
         (_path[i][_next[i]].NotBefore > Tick || Map.IsClosed(Kind[i], _path[i][_next[i]].Cell, Tick));
@@ -185,7 +185,7 @@ public sealed partial class World
                 if (!TryMove(i, cell, moveX, moveY) && !TryMove(i, cell, moveX, 0)) TryMove(i, cell, 0, moveY);
             (_wayX[i], _wayY[i]) = (X[i] - oldX, Y[i] - oldY);
             _moved[i] = Math.Abs(X[i] - oldX) + Math.Abs(Y[i] - oldY) > 100;
-            if (_moved[i] && TypeOf(i).Still > 0) _movedAt[i] = Tick;
+            if (_moved[i] && StillOf(i) > 0) _movedAt[i] = Tick;
         }
     }
 

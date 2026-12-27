@@ -40,9 +40,10 @@ public sealed partial class World
     {
         _reload[i] = ReloadOf(i, gun);
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
-        bool waited = TypeOf(i).Ambush > 0 && IsLying(i);
-        int id = IdOf(i), power = IsCopy(i) ? 0 : (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy) + (waited ? TypeOf(i).Ambush : 0)) / 100; // one drone does as much as the one before
-        if (TypeOf(i).Ambush > 0) _movedAt[i] = Tick;       // whoever shoots is no tree any more
+        int ambush = AmbushOf(i);
+        bool waited = ambush > 0 && IsLying(i);
+        int id = IdOf(i), power = IsCopy(i) ? 0 : (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy) + (waited ? ambush : 0)) / 100; // one drone does as much as the one before
+        if (ambush > 0) _movedAt[i] = Tick;       // whoever shoots is no tree any more
         if (waited && enemy >= 0) Note(EventKind.FromAmbush, i, enemy);
         long dx = x - X[i], dy = y - Y[i];
         int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));
@@ -145,6 +146,7 @@ public sealed partial class World
                 _hits.Add((shot.Shooter, target, Screened(target, shot, gun, Taken(target, Types.Harm(gun, Body(target)) * shot.Power / 100, gun))));
                 if (gun.Puts != null && Afflict(target, gun.Puts, OwnerOf(shot.Shooter)) && gun.Pulls) Haul(target, SlotOf(shot.Shooter), gun.Puts);
                 if (gun.Embers > 0) SetAlight(shot, gun);
+                if (_gifted) GiveMore(shot, gun, target, direct: true);
                 if (TypeOf(target).Mirrors > 0 && gun.IsLight && !IsCopy(target)) ThrowBack(shot, gun, target);
                 else if (gun.Arcs > 0) Spread(shot, gun, target);
             }
@@ -166,15 +168,17 @@ public sealed partial class World
                 if (Team[i] == shot.Team && (shot.Target >= 0 || IsAtWall(shot))) harm = harm * FriendlyHarm / 100; else if (i == target || harmed < 0) harmed = i;
                 _hits.Add((shot.Shooter, i, Screened(i, shot, gun, Taken(i, harm * shot.Power / 100, gun))));
                 if (gun.Puts != null && !gun.Pulls && Team[i] != shot.Team) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
+                if (_gifted && Team[i] != shot.Team) GiveMore(shot, gun, i, direct: false);
             }
         }
+        if (_gifted) SetGiftAlight(shot, gun);
         if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, harmed, shot.ToX, shot.ToY));
     }
 
     private readonly int[] _shieldFrom;     // the tick from which its protection works again
 
     /// <summary>Whether its active protection can shoot down the next missile now.</summary>
-    public bool IsShielded(int i) => TypeOf(i).Shield > 0 && Tick >= _shieldFrom[i];
+    public bool IsShielded(int i) => ShieldOf(i) > 0 && Tick >= _shieldFrom[i];
 
     private readonly List<int> _guardians = [];
 
@@ -195,7 +199,7 @@ public sealed partial class World
     private bool Intercepts(int i)
     {
         if (!IsShielded(i) || _stunned[i] || IsCopy(i)) return false;
-        _shieldFrom[i] = Tick + (IsActive(i) ? TypeOf(i).Shield * TypeOf(i).Ability.Reload / 100 : TypeOf(i).Shield);
+        _shieldFrom[i] = Tick + (IsActive(i) && TypeOf(i).Shield > 0 ? ShieldOf(i) * TypeOf(i).Ability.Reload / 100 : ShieldOf(i));
         return true;
     }
 

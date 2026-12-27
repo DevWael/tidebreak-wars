@@ -72,6 +72,7 @@ public sealed partial class World
             _drag[i] = Math.Max(_drag[i], (100 - what.Speed) * (what.Steps > 0 ? one.Step : 1) / Math.Max(1, what.Steps));
             if (what.Speed > 100) _haste[i] = Math.Max(_haste[i], what.Speed - 100);
             if (what.Reload < 100) _rapid[i] = Math.Max(_rapid[i], 100 - what.Reload);
+            else if (what.Reload > 100) _rapid[i] = Math.Min(_rapid[i], 100 - what.Reload); // below 0: it loads slower
             _brittle[i] = Math.Max(_brittle[i], what.Taken - 100);
             if (what.Taken < 100) _shelter[i] = Math.Max(_shelter[i], 100 - what.Taken);
             _stunned[i] |= what.Stops;

@@ -113,3 +113,5 @@ lenj-rockets,Deck rockets,he,46,4,200,5000,66,0,80,0,rocket,90000,2500,2000,110,
 boat-rockets,Boat rockets,ap,44,1,0,2200,42,0,78,20,rocket,110000,1200,1000,30,110,120,140,0,0,,
 land-mine,Land mine,ap,400,1,0,1000,1,0,100,0,instant,0,5000,0,100,100,100,100,0,0,mined,
 sea-mine,Sea mine,ap,650,1,0,1000,1,0,100,0,instant,0,9000,0,100,100,100,100,0,0,mined,
+ground-fire,Burning ground,fire,34,1,0,1000,1,0,100,0,instant,0,0,0,100,100,100,100,0,0,,embers=4 burns=100
+wing-gun,Gun of a drone,he,16,1,0,1000,48,0,80,10,bolt,340000,0,0,100,100,100,100,60,15,,

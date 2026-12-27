@@ -68,10 +68,10 @@ public sealed partial class World
         }
     }
 
-    private int NearestVictim(byte team, Weapon gun, int from)
+    private int NearestVictim(byte team, Weapon gun, int from, int over = 0)
     {
         int best = -1, bx = X[from] / BucketSize, by = Y[from] / BucketSize;
-        long nearest = (long)gun.Over * gun.Over;
+        long nearest = over > 0 ? (long)over * over : (long)gun.Over * gun.Over;
         for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
@@ -132,7 +132,7 @@ public sealed partial class World
     private const int Settles = 4 * Tide.TicksPerSecond; // who looks like a tree needs longer, so it is no tree between two shots
 
     /// <summary>It lies still, and is only seen from near.</summary>
-    public bool IsLying(int i) => TypeOf(i).Still > 0 && Tick - Math.Max(_movedAt[i], Born[i]) >= (TypeOf(i).Poses ? Settles : LiesDown);
+    public bool IsLying(int i) => StillOf(i) > 0 && Tick - Math.Max(_movedAt[i], Born[i]) >= (TypeOf(i).Poses ? Settles : LiesDown);
 
     // ---- Flames ----
 
