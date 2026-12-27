@@ -18,7 +18,7 @@ from places import Finder
 NAME = "coral"
 WIDE, HIGH = 2000, 1880
 SEED = 5113
-LOOK = {"sun": [-56, -64], "sun_colour": "fff2d8", "sun_energy": 2.05, "sky_top": "4a86b8", "sky_horizon": "d6e6e4", "exposure": 0.90, "saturation": 1.05, "water": [1.12, 1.26, 1.14]}
+LOOK = {"sun": [-56, -64], "sun_colour": "fff2d8", "sun_energy": 2.05, "sky_top": "4a86b8", "sky_horizon": "d6e6e4", "exposure": 0.83, "saturation": 1.05, "water": [1.12, 1.26, 1.14]}
 
 # ---- The plan, drawn by hand, in metres ----
 
@@ -315,13 +315,13 @@ def paint(w, r):
     pic = lerp(c3("8d8a70") * np.ones((*h.shape, 1), np.float32), c3("cdbf9c"), step(-3.6, 0.5, h + 0.5 * middle))
     pic = pic * (1 + 0.05 * noise(x, z, 5, SEED + 121, 2, stretch=3, turn=35) * step(-0.6, 0.4, h))[..., None]
     pic = lerp(pic, c3("5b6c44"), 0.72 * some(30, 122, 0.12, 0.45) * step(0.55, -0.4, h))
-    pic = lerp(pic, c3("7c7f4e"), 0.62 * some(23, 150, 0.16, 0.50) * step(1.15, 0.7, h + 0.2 * small) * step(-0.6, 0.1, h))          # seagrass that lies flat at Ebb
+    pic = lerp(pic, c3("7c7f4e"), 0.78 * some(23, 150, 0.06, 0.40) * step(1.15, 0.7, h + 0.2 * small) * step(-0.6, 0.1, h))          # seagrass that lies flat at Ebb
     pattern = noise(x, z, 6, SEED + 123, 4, rough=0.65)
     coral = np.clip(r["patch"] * some(40, 148, -0.35, 0.10) * (1 - 0.35 * step(-4, 12, r["flat"]) * some(20, 149, -0.2, 0.3)) + 0.6 * step(-8, 4, r["flat"]) * some(17, 124, 0.0, 0.4), 0, 1) * step(1.05, 0.45, h) * step(-2.6, -1.0, h)
-    reef = lerp(c3("7d6a4c") * np.ones_like(pic), c3("a89566"), step(-0.5, 0.6, pattern))
+    reef = lerp(c3("6b5a40") * np.ones_like(pic), c3("9a8458"), step(-0.5, 0.6, pattern))
     reef = lerp(reef, c3("9a6a58"), 0.6 * some(14, 125, 0.18, 0.5))
     reef = lerp(reef, c3("56583e"), 0.6 * some(9, 126, 0.2, 0.55))
-    pic = lerp(pic, reef, 0.86 * coral * some(8, 127, -0.45, 0.1))
+    pic = lerp(pic, reef, 0.95 * coral * some(8, 127, -0.6, -0.1))
     pic = lerp(pic, c3("a89a7a"), 0.55 * some(46, 147, -0.05, 0.45) * step(1.2, 0.3, h))                                        # wet sand, darker
     pic = lerp(pic, c3("e6dabc"), step(0.9, 1.6, h + 0.2 * middle) * step(3.0, 2.0, h))
     pic = lerp(pic, c3("8c7a54"), 0.5 * step(0.35, 0.05, np.abs(h - 1.9 - 0.25 * small)) * some(9, 128, -0.2, 0.4))          # wrack of the last Flood
@@ -485,7 +485,7 @@ def things(w, r):
     beach = open_ & (h > 2.1) & (h < 4.6) & (r["coast"] < 48) & (r["mangrove"] < 0.05)
     add("palm", np.where(beach, 0.05 + 0.4 * step(0.0, 0.5, noise(x, z, 36, SEED + 302, 3)), 0) + np.where(open_ & (h > 3), 0.02, 0), 130000, (0.7, 1.2), 0.12, gap=4.5)
     add("shrub", np.where(open_ & (h > 2.6) & (r["jungle"] < 0.3), 0.05 + 0.4 * step(0.05, 0.5, noise(x, z, 30, SEED + 303, 3)), 0), 150000, (0.3, 0.8), 0.05, power=1.4, gap=2.4)
-    add("coral", np.where((h < 0.5) & (h > -2.0) & near, 0.32 * r["more"]["coral"], 0), 200000, (0.4, 1.3), 0.15, power=1.6, gap=2.6)
+    add("coral", np.where((h < 0.5) & (h > -2.0) & near, 0.62 * r["more"]["coral"], 0), 260000, (0.4, 1.5), 0.15, power=1.5, gap=2.4)
     steep = (r["tower"] > 0.05) & (r["tower"] < 2.5) & (h > -0.6)
     add("boulder", np.where(steep, 0.12, 0) + np.where((r["foot"] > -5) & (r["foot"] < 1) & open_, 0.08, 0), 160000, (0.35, 1.0), 0.35, power=2, gap=2.6)
     put = lambda name, px, pz, size=1.0, turn=0.0, sink=0.1: all_.append((name, px, pz, size, turn, sink))
