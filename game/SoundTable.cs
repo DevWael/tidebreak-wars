@@ -63,6 +63,7 @@ public static class SoundTable
         new("mirror", Weight.Near, 250, -4, "ping", Afar.Nothing),
         new("raise", Weight.Near, 300, -3, "capture", Afar.Nothing),
         new("ambush", Weight.Near, 300, -3, "copy", Afar.Nothing),
+        new("flare", Weight.Near, 300, -1, "missile", Afar.Rumble),
         new("weld", Weight.Small, 300, -3, Afar: Afar.Nothing),
         new("capture", Weight.Near, 400, -2),
         new("zap", Weight.Small, 700, -1),
