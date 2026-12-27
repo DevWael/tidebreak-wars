@@ -2423,13 +2423,13 @@
   "Scatter": "Dispersar",
   "Use the ability": "Usar la habilidad",
   "While you place a building: sea legs on or off": "Al colocar un edificio: con o sin pilotes",
-  "Auto-use abilities, on or off": "Habilidades automáticas, sí o no",
+  "Auto-use abilities, on or off": "Habilidades automáticas",
   "For the selected units of one type": "Para las unidades seleccionadas de un tipo",
   "Retreat": "Retirada",
   "They go where they are safe from the sea": "Van adonde el mar no las alcance",
   "Wait for the sea": "Esperar al mar",
   "Tanks wait for low water, ships for high water": "Los tanques esperan la marea baja, los barcos la alta",
-  "Plan orders, start them together": "Planear órdenes y empezar juntas",
+  "Plan orders, start them together": "Planear y empezar juntas",
   "Aggressive": "Agresiva",
   "Chase enemies on sight": "Persigue a todo enemigo que vea",
   "Guard": "Guardia",
@@ -2442,7 +2442,7 @@
   "Slower": "Más lento",
   "Faster": "Más rápido",
   "See what floods next (hold)": "Ver qué se inunda (mantener)",
-  "Health bars on all units": "Barras de salud en todas las unidades",
+  "Health bars on all units": "Ver barras de salud",
   "Hide the panels": "Ocultar los paneles",
   "Save a picture": "Guardar una imagen",
   "Quick save": "Guardado rápido",
@@ -3152,6 +3152,8 @@
   "Against {0}": "Contra {0}",
   "Earned#rule": "Se gana",
   "You {0}, {1} {2}": "Tú {0}, {1} {2}",
-  "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, guardada el {3}."
+  "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, guardada el {3}.",
+  "Won#match": "Ganada",
+  "Lost#match": "Perdida"
  }
 }

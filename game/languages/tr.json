@@ -2423,7 +2423,7 @@
   "Scatter": "Dağıl",
   "Use the ability": "Yeteneği kullan",
   "While you place a building: sea legs on or off": "Bina yerleştirirken: deniz ayağı var ya da yok",
-  "Auto-use abilities, on or off": "Otomatik yetenek, açık ya da kapalı",
+  "Auto-use abilities, on or off": "Otomatik yetenek aç/kapat",
   "For the selected units of one type": "Seçili birliklerin bir türü için",
   "Retreat": "Çekil",
   "They go where they are safe from the sea": "Denizin ulaşamadığı yere giderler",
@@ -2441,7 +2441,7 @@
   "Pause and give orders": "Duraklat, emir ver",
   "Slower": "Yavaşlat",
   "Faster": "Hızlandır",
-  "See what floods next (hold)": "Suyun basacağı yerler (basılı tut)",
+  "See what floods next (hold)": "Su basacak yerler (basılı)",
   "Health bars on all units": "Bütün birliklerde can çubuğu",
   "Hide the panels": "Panelleri gizle",
   "Save a picture": "Resim kaydet",
@@ -3152,6 +3152,8 @@
   "Against {0}": "Rakip: {0}",
   "Earned#rule": "Kazanılır",
   "You {0}, {1} {2}": "Siz {0}, {1} {2}",
-  "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, kayıt tarihi {3}."
+  "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, kayıt tarihi {3}.",
+  "Won#match": "Galibiyet",
+  "Lost#match": "Yenilgi"
  }
 }

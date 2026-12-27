@@ -50,7 +50,7 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
             Told("has every text that was asked for", Texts.Missing);
-            Told("has a text for everything that was shown", Language.Around.Where(IsWord).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
+            Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
             Told("has a sign in its fonts for every letter", new[] { Look.Letters, Look.Strong, Look.Title }.SelectMany(font => Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray()).SelectMany(t => t).Distinct()
                 .Where(c => c > ' ' && !char.IsControl(c) && c is not (>= '\u200B' and <= '\u200F') && c is not (>= '\u2066' and <= '\u2069') && !Has(font, c)).Select(c => $"{c}")).Distinct());
@@ -65,6 +65,18 @@ public partial class SelfTest
     }
 
     /// <summary>Names of works and people, keys, units and versions stay as they are.</summary>
+    /// <summary>Whether a text has a word that stands nowhere in the table. In languages with Latin letters a text looks no different from an English one.</summary>
+    private static bool IsStrange(string text)
+    {
+        if (Language.Now.RightToLeft) return true;
+        if (_known.Language != Language.Now.Id) _known = (Language.Now.Id, [.. Language.Table.Values.SelectMany(e => e.Text is { } one ? [one] : e.Forms!.Values.ToArray()).Concat(Language.All.SelectMany(t => (string[])[t.Name, t.English])).SelectMany(WordsOf)]);
+        return WordsOf(text).Any(w => !_known.Words.Contains(w));
+    }
+
+    private static (string Language, HashSet<string> Words) _known = ("", []);
+
+    private static IEnumerable<string> WordsOf(string text) => System.Text.RegularExpressions.Regex.Matches(text, @"[\p{IsBasicLatin}\p{IsLatin-1Supplement}\p{IsLatinExtended-A}-[\P{L}]]{3,}").Select(m => m.Value.ToLowerInvariant()); // no text
+
     private static bool IsWord(string text) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !KeyNamesOf().Any(k => text == k);
 
     /// <summary>What a player calls his saves in the pictures.</summary>
