@@ -5,7 +5,7 @@ public sealed partial class World
 {
     private void Obey(Command command)
     {
-        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i) && !TypeOf(i).IsSnare)];
+        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i) && !TypeOf(i).IsSnare && !IsFalling(i))];
         if (command.Kind == OrderKind.SetRally) { foreach (int i in units) if (TypeOf(i).IsBuilding) Rally[i] = command.Cell; return; }
         // A building only turns its weapon.
         if (command.Kind is not (OrderKind.None or OrderKind.Attack or OrderKind.ForceFire or OrderKind.SetStance)) units = [.. units.Where(i => Kind[i] != Mover.Fixed)];
@@ -92,7 +92,7 @@ public sealed partial class World
     /// <summary>Somebody builds where a unit stands: it steps out, whatever it was told to do here. An order to go somewhere it keeps.</summary>
     private void MakeRoom(int i)
     {
-        if (IsMoving(i) || _queued[i]) return;
+        if (IsMoving(i) || _queued[i] || IsGiant(i)) return; // a giant stands above it
         Unlock(i);
         if (Order[i] is OrderKind.ForceFire or OrderKind.Attack) Halt(i);
         _guard[i] = -1;
@@ -162,6 +162,7 @@ public sealed partial class World
         }
         else if (ability.Use == AbilityUse.Burst)
         {
+            if (IsGiant(i) && !HasMight(i)) return;
             if (IsSwimming(i) || _landsAt[i] != 0 || IsCopy(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
             if (ability.Effect == Effect.Raise && !RaiseBuilding(i)) return; // no ground for it here
             if (ability.Effect == Effect.LetGo) { if (!Carries(i)) return; Drop(i); }
@@ -170,6 +171,7 @@ public sealed partial class World
             // For example Surge Boost: 60% faster for 4 seconds.
             _boostUntil[i] = Tick + ability.Lasts;
             AbilityReady[i] = Tick + ability.Rest;
+            if (IsGiant(i)) BeginMight(i);
             if (ability.Effect == Effect.Decoys) MakeCopies(i, ability);
             if (ability.Effect == Effect.Magazine) _reload[i] = 0;
             if (ability.Effect == Effect.Storm) RaiseStorm(i, ability);
@@ -248,7 +250,7 @@ public sealed partial class World
 
     private void Go(int i, OrderKind order, int cell)
     {
-        int place = Kind[i] == Mover.Air ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        int place = Kind[i] == Mover.Air || IsGiant(i) ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         if (_load[i] != 0) _delivers[i] = Carries(i);
         Unlock(i);
@@ -318,7 +320,7 @@ public sealed partial class World
     }
 
     /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
-    private int ReachAt(int i, int target) => IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Brood >= 0 ? TypeOf(i).BroodReach * 85 / 100 : TypeOf(i).Lifts > 0 && Blow(i, target) == 0 ? HookWithin / 2 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
+    private int ReachAt(int i, int target) => IsGiant(i) ? TypeOf(target).Reach + 4000 : IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Brood >= 0 ? TypeOf(i).BroodReach * 85 / 100 : TypeOf(i).Lifts > 0 && Blow(i, target) == 0 ? HookWithin / 2 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
 
     /// <param name="ever">Also places that the sea has closed now.</param>
     /// <param name="reach">How far from the goal it may be, in mm. Left out: where its first weapon reaches.</param>
@@ -327,7 +329,7 @@ public sealed partial class World
     {
         Mover kind = Kind[i];
         int region = Map.Region(kind, CellOf(i)), cx = goal % Map.Width, cy = goal / Map.Width;
-        if (kind == Mover.Air)
+        if (kind == Mover.Air || IsGiant(i))
         {
             if (TypeOf(i).Pops && !ever && CoverFrom(i, Map.CentreX(goal), Map.CentreY(goal), reach > 0 ? reach * 95 / 80 : RangeOf(i) * 95 / 100) is >= 0 and var hidden) return hidden;
             // Straight towards it until it is near enough.
@@ -352,7 +354,7 @@ public sealed partial class World
 
     private void Reserve(int i, int cell, int ticks)
     {
-        if (Kind[i] == Mover.Air) return;
+        if (Kind[i] == Mover.Air || IsGiant(i)) return;
         _spot[i] = cell;
         int reach = TypeOf(i).Reach * 7 / 5 / Map.CellSize, x = cell % Map.Width, y = cell / Map.Width;
         // The middle of a building with an even number of cells lies between two of them.
@@ -403,6 +405,7 @@ public sealed partial class World
     private void Request(int unit)
     {
         if (TypeOf(unit).IsSnare) { Halt(unit); return; } // it has nowhere to go
+        if (IsGiant(unit)) { WayOfGiant(unit); return; }
         if (Kind[unit] == Mover.Air)
         {
             // Aircraft fly straight, and need nobody to look for a way. Safe for them is home.

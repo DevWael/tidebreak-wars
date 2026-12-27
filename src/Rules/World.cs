@@ -67,11 +67,13 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// WallUp: the piece Unit of a wall comes up or changes, WallDown: it is shot down, WallSold: it is gone without a shot. Other is its player. See World.Walls.
 /// Boarded: Unit is inside the transport Other now. WentOut: it comes out of it.
 /// BoonOpen: the player Unit can choose a power. BoonUsed, BoonWorks: the player Unit has used the power Other at X, Y, and it begins to work. See Match.Boons.cs.
+/// GiantBegun: the player Unit builds a giant of the type Other at X, Y. GiantWakes: it stands there and wakes. GiantStep: its foot Other comes down. GiantStrikes: its hammer
+/// falls on Other. GiantPart: it has lost the part Other. GiantFalls: it has had its last hit, by the player Other. GiantDown: it hits the ground.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, Boarded, WentOut, BoonOpen, BoonUsed, BoonWorks, Upgraded, GiftWorks, HarbourTaken, HarbourMoves, HarbourMoved, MissionSaid, GoalGiven, GoalDone }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, Boarded, WentOut, BoonOpen, BoonUsed, BoonWorks, Upgraded, GiftWorks, HarbourTaken, HarbourMoves, HarbourMoved, MissionSaid, GoalGiven, GoalDone, GiantBegun, GiantWakes, GiantStep, GiantStrikes, GiantPart, GiantFalls, GiantDown }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -306,7 +308,7 @@ public sealed partial class World
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
         byte team = _sides[player];
-        if (!unit.IsBuilding && kind != Mover.Air) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
+        if (!unit.IsBuilding && kind != Mover.Air && !unit.IsGiant) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
@@ -332,6 +334,7 @@ public sealed partial class World
             Map.Block(unit, cell, true);
             for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] is not (Mover.Fixed or Mover.Air) && Map.IsBlocked(CellOf(other))) MakeRoom(other);
         }
+        if (unit.IsGiant) BeginGiant(i);
         if (!quietly) Note(EventKind.Arrived, i, player);
         return i;
     }
@@ -435,16 +438,17 @@ public sealed partial class World
         FillBuckets();
         if (Map.HasWalls) RunWalls();
         March();
-        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); RunTransports(); if (Smokes.Count > 0) RunSmokes(); FindJammers(); CountPending(); FindAlarms(); }
+        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); RunTransports(); if (Smokes.Count > 0) RunSmokes(); if (Giants.Count > 0) RunGiants(); FindJammers(); CountPending(); FindAlarms(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
             bool moves = Kind[i] != Mover.Fixed;
-            bool jet = TypeOf(i).Jet;
+            bool jet = TypeOf(i).Jet, giant = TypeOf(i).IsGiant;
             if (_stunned[i]) { Aim[i] = -1; if (!jet) continue; }
             if (_landsAt[i] != 0) { Aim[i] = -1; continue; } // it is on a jump, on a cliff or under the ground
-            if (moves && !jet && (Tick + _beat[i]) % 40 == 0) Think(i);
+            if (giant && IsHelpless(i)) { Aim[i] = -1; continue; }
+            if (moves && !jet && !giant && (Tick + _beat[i]) % 40 == 0) Think(i);
             if (Order[i] is OrderKind.Ability or OrderKind.AwaitTide) TakeUp(i);
             else if (Order[i] == OrderKind.LayMines) LayMine(i);
             if (_ward[i] != 0 && (Tick + _beat[i]) % EscortEvery == 0) Attend(i);
@@ -452,7 +456,7 @@ public sealed partial class World
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
             if (jet && TypeOf(i).Circles > 0) PilotRound(i);
             else if (jet) { Pilot(i); if (!Alive[i]) continue; }
-            else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
+            else if (moves && !giant && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); }
@@ -523,6 +527,7 @@ public sealed partial class World
         AddHouses(ref hash);
         AddTransports(ref hash);
         AddBoons(ref hash);
+        AddGiants(ref hash);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (Walls.Count > 0) AddWalls(ref hash);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

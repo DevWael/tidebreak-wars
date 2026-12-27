@@ -47,6 +47,7 @@ public sealed partial class World
         if (IsActive(i) && !(flushed && TypeOf(i).Ability.Holds)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (!flushed && Kind[i] == Mover.Foot && (_within[i] != 0 ? InsideCover : Houses.Length > 0 && Map.HouseAt(CellOf(i)) is >= 0 and var ruin && IsRuin(ruin) ? RuinCover : Map.CoverAt(CellOf(i))) is > 0 and var cover) harm = harm * (100 - cover) / 100;
+        if (GiantWrecks.Count > 0 && !flushed && Kind[i] == Mover.Foot && _within[i] == 0 && IsBehindWreck(i)) harm = harm * (100 - WreckCover) / 100;
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
         if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
         if (_hasVehicles) harm = Hulled(i, harm, gun);
@@ -76,7 +77,7 @@ public sealed partial class World
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
-    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && TypeOf(i).Circles == 0 && !IsAhead(i, gun)) && _sits[i] == 0 && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !(TypeOf(i).Ability.Effect == Effect.Dive && IsActive(i));
+    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).IsGiant && !MainFires(i)) && !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && TypeOf(i).Circles == 0 && !IsAhead(i, gun)) && _sits[i] == 0 && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !(TypeOf(i).Ability.Effect == Effect.Dive && IsActive(i));
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
@@ -96,13 +97,14 @@ public sealed partial class World
     private bool InRange(int i, int enemy)
     {
         if (Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
-        long range = ReachOf(i, enemy), least = gun.Least, square = DistanceBetween(i, enemy);
+        if (TypeOf(enemy).IsGiant && IsFalling(enemy)) return false;
+        long range = ReachOf(i, enemy) + (TypeOf(enemy).IsGiant ? TypeOf(enemy).Radius : 0), least = gun.Least, square = DistanceBetween(i, enemy);
         if (gun.Pulls && !CanPull(enemy, gun)) return false;
         return square <= range * range && square >= least * least;
     }
 
     /// <summary>A unit on attack-move, or with its attack target in range, stands still while it shoots.</summary>
-    private bool StopsToFight(int i) => Aim[i] >= 0 && !IsCaught(i) && !OnQuicksand(i) &&
+    private bool StopsToFight(int i) => TypeOf(i).IsGiant ? StandsToFight(i, GiantOf(i)) : Aim[i] >= 0 && !IsCaught(i) && !OnQuicksand(i) &&
         !TypeOf(i).Jet && !TypeOf(i).Rides && (Order[i] == OrderKind.AttackMove && _step[i] < 0 || Order[i] == OrderKind.Attack && Aim[i] == _target[i]);
 
     private void Fight(int i)
@@ -184,6 +186,7 @@ public sealed partial class World
         if (!Alive[victim]) return;
         if (IsCopy(victim)) { Fade(victim); return; } // one hit, and everybody sees that nobody was there
         int i = SlotOf(from); // it may have fallen while its shot was in the air
+        if (IsGiant(victim) && (harm = Batter(victim, i, Math.Max(100, harm))) <= 0) { if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i; return; }
         if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         Health[victim] -= Math.Max(100, harm);
         if (_gifted) Wear(victim, harm);
@@ -192,6 +195,7 @@ public sealed partial class World
         if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i;
         Nerve[victim] = Math.Max(100, Nerve[victim] - harm * 6 / (TypeOf(victim).Health * 10));
         if (Health[victim] > 0) return;
+        if (IsGiant(victim)) { Fell(victim, i, OwnerOf(from)); return; }
         if (Kind[victim] != Mover.Fixed) CountLoss(LostInBattle, victim);
         Shake(victim);
         if (TypeOf(victim).Breaks >= 0) BreakUp(victim);
@@ -262,7 +266,7 @@ public sealed partial class World
         if (IsCopy(i)) _copies--;
         if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
-        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air) && !TypeOf(i).IsFree) Lost.Add((Type[i], X[i], Y[i]));
+        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air) && !TypeOf(i).IsFree && !TypeOf(i).IsGiant) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);
         _plan[i].Clear();
@@ -274,7 +278,11 @@ public sealed partial class World
     public bool IsFlooded(int building, int tick) => !Legs[building] && !TypeOf(building).OnWater && Map.IsClosed(Mover.Land, CellOf(building), tick);
 
     /// <summary>Repairs a unit by a share of its full health, in 1/10000.</summary>
-    internal void Mend(int i, int share) => Health[i] = (int)Math.Min(TypeOf(i).Health * 100L, Health[i] + TypeOf(i).Health * (long)share / 100);
+    internal void Mend(int i, int share)
+    {
+        if (IsGiant(i)) { if (IsFalling(i)) return; share /= 4; }
+        Health[i] = (int)Math.Min(TypeOf(i).Health * 100L, Health[i] + TypeOf(i).Health * (long)share / 100);
+    }
 
     /// <summary>Ticks since the last hit.</summary>
     internal int Quiet(int i) => Tick - _lastHit[i];
