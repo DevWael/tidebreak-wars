@@ -15,7 +15,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MatchChoice.Load();
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), "", overBattle, overBattle ? Menu.OverBattle : 0.55f);
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), overBattle, overBattle ? Menu.OverBattle : 0.55f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body);
         _tabs = Menu.Choice(tabs, [T("The war"), T("All keys")], keys ? 1 : 0, n => Show(n == 1), 190, 42, 20);

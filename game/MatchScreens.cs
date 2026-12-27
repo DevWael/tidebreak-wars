@@ -57,23 +57,17 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (now.Owner.Length <= 9) foreach (int owner in now.Owner.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o)) // more have no room, and nobody counts them
             vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
-        if (battle.Base is { } mine) Fact("tank", T("Army"), battle.Watching ? T("None. You are watching") : $"{mine.Supply:N0}");
-        else Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}. {battle.Match.PointsToWin:N0} win"));
+        if (battle.Base is { } mine) Fact("tank", T("Army"), $"{mine.Supply:N0}");
+        else Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
         Fact("person", T("Enemy"), now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
         Fact("attack", T("Your goal"), now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
-        // The sea now, as it looks in this phase, and what to do about it.
+        // The sea now, as it looks in this phase.
         SeaClock clock = battle.Tides;
         TidePhase phase = clock.Phase(now.Tick);
         string left2 = Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1);
         TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
         sea.SizeFlagsVertical = SizeFlags.ExpandFill;
-        sea.AddChild(clock.Still ? new SeaNow(MatchChoice.NameOf(clock.Speed), T("The sea stands still"), phase == TidePhase.Ebb ? T("Tanks can cross all the time.") : T("Ships can cross all the time.")) : new SeaNow(TideClock.NameOf(phase), phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") }, phase switch
-        {
-            TidePhase.Ebb => T("Tanks can cross."),
-            TidePhase.Rising => T("Tanks: go back."),
-            TidePhase.Flood => T("Ships can cross."),
-            _ => T("Ships: go back."),
-        }));
+        sea.AddChild(clock.Still ? new SeaNow(TideClock.NameOf(phase), T("No tide in this match")) : new SeaNow(TideClock.NameOf(phase), phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") }));
 
         void Entry(string name, string about, Action press, Menu.Kind kind, string icon)
         {
@@ -98,7 +92,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
     }
 
     /// <summary>The words over the picture of the sea.</summary>
-    private sealed partial class SeaNow(string phase, string next, string advice) : Control
+    private sealed partial class SeaNow(string phase, string next) : Control
     {
         public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
 
@@ -106,11 +100,9 @@ public sealed partial class PauseScreen(Battle battle) : Control
         {
             Look.Turn(this);
             DrawRect(new Rect2(0, 0, Size.X, 40), new Color(Menu.Dark, 0.72f));
-            DrawRect(new Rect2(0, Size.Y - 40, Size.X, 40), new Color(Menu.Dark, 0.82f));
             string name = Shown(phase).Caps();
             Look.Plain(this, new Vector2(16, 28), name, 26, Menu.Sea, font: Look.Title);
             Look.Plain(this, new Vector2(Size.X - 16, 27), next, Menu.Letters(next, 20, Size.X - 48 - Look.Wide(name, 26, Look.Title), Look.Strong), Menu.Ink, HorizontalAlignment.Right, Look.Strong);
-            Look.Plain(this, new Vector2(16, Size.Y - 13), advice, 20, Menu.Ink, font: Look.Strong);
             DrawRect(new Rect2(Vector2.Zero, Size), new Color(Look.Brass, 0.8f), false, 2);
         }
     }
@@ -169,7 +161,7 @@ public sealed partial class OutScreen(Battle battle) : Control
         bool all = now.Out[Sides.Own];
         int rank = now.Out.Count(o => !o) + 1;
         Menu.Heading(panel, T("You are out"), 60, new Color("ff8a75"));
-        Menu.Words(panel, all ? T($"You came {ResultScreen.Place(rank - 1)} of {Sides.Count}.") : T("Your base is gone. Your allies fight on."), 21, wrap: 560);
+        if (all) Menu.Words(panel, T($"You came {ResultScreen.Place(rank - 1)} of {Sides.Count}."), 21, wrap: 560);
         Menu.Line(panel);
         Menu.Tag(panel, all ? P(rank - 1, $"{rank - 1} teams fight on", $"{rank - 1} teams fight on") : T("Your allies fight on"), Menu.Gold, 21);
         TeamList.Add(panel, battle, 3);
@@ -540,7 +532,7 @@ public sealed partial class NotesScreen(string facts, int number) : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("", T("Send feedback"), "", true, 0.86f);
+        (Control root, VBoxContainer body) = Menu.Screen("", T("Send feedback"), true, 0.86f);
         AddChild(root);
         VBoxContainer panel = Menu.Panel(body, 16);
         panel.GetParent<Control>().SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
@@ -576,7 +568,7 @@ public sealed partial class CreditsScreen : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("flood", T("Credits"), "", dark: 0.62f);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", T("Credits"), dark: 0.62f);
         AddChild(root);
         // The words of the file stay as they are: the licences ask for them. Only the list of tracks is taken apart.
         string[] texts = Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Trim().Split("\n\n");

@@ -21,8 +21,7 @@ public sealed partial class SelectionPanel
         Plain(this, head.Position + new Vector2(36, 25), T("UNFOLD"), Shrunk(T("UNFOLD"), 24, head.Size.X - 50 - CapWide(key, most: 90), Title), ink, font: Title);
         float cap = CapWide(key, most: 90);
         Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key, most: 90);
-        string about = looks ? T("Click a place.") : T($"Becomes a {becomes.Name}.");
-        Lines(this, box.Position + new Vector2(12, 51), about, box.Size.X - 22, 16, Ink, 3);
+        Lines(this, box.Position + new Vector2(12, 51), T($"Becomes a {becomes.Name}."), box.Size.X - 22, 16, Ink, 3);
         Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), P(World.FoldTicks / Tide.TicksPerSecond, $"Takes {World.FoldTicks / Tide.TicksPerSecond} second", $"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds"), 16, Soft, font: Strong);
         Button(box, _ => Battle.Do(Act.Ability), new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability));
         _shown[Act.Ability] = Seen(box);
