@@ -6,8 +6,8 @@ The files are all right technically. These things are about how the people sound
 
 - **Accents are too light.** The country of a speaker is often hard to hear. This was the main wish, so it comes first.
 - **Some speakers change between lines** and then sound like somebody else.
-- **Hatem Elgisrawy, the commander of Egypt, sounds too high** in Arabic, English and Portuguese: above 200 instead of 110.
-- **The tank crews of both unions are too high** in Arabic, English and Portuguese: 123 to 177 instead of 78 to 90.
+- **Hatem Elgisrawy, the commander of Egypt, sounds too high** in Arabic, English, Portuguese and Turkish: above 200 instead of 110.
+- **The tank crews of both unions are too high** in Arabic, English, Portuguese and Turkish: up to 177 instead of 78 to 90.
 
 ## Arabic
 
@@ -29,7 +29,8 @@ The files are all right technically. These things are about how the people sound
 
 ## Turkish
 
-- 19 of 42 people are off their pitch. The announcers of the USA, France, Pakistan, Ukraine and Egypt, the unit of Russia and the commander of Ukraine change their voice between lines.
+- Pitch: announcers USA 145 (95), France 149 (125), Russia 177 (145), China 180 (130), North Korea 195 (140), Iran 127 (105). Units tank 154 (90), ship 172 (115), submarine 165 (105), Red soldiers 158 (110), Red tank 92 (78), Ukraine 198 (150), Russia 153 (105). Commanders Germany 140 (120), Pakistan 142 (120), Ukraine 219 (165), Russia 126 (90), Egypt 229 (110), Iran 235 (165).
+- The announcers of the USA, France, Pakistan, Ukraine and Egypt, the unit of Russia and the commander of Ukraine change their voice between lines.
 - Several warnings say "Diktat" instead of "Dikkat". The Russian strike warning and the German and Ukrainian names need a check.
 - 79 files need a check of their words. The list is in `../results/tr/notes.txt`.
 
