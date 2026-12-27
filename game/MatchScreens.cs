@@ -611,7 +611,7 @@ public sealed partial class CreditsScreen : Control
         }
         Between();
         Part("book", T("Typeface"), "Barlow"); // no text
-        Text(Language.Now.Fonts is { } letters ? $"Barlow: The Barlow Project Authors. {(letters == "NotoSansSC" ? "Noto Sans SC: Adobe" : $"{letters}: The {letters} Project Authors")}. SIL Open Font License 1.1." : "By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
+        Text(Language.Now.Fonts is { } letters ? $"Barlow: The Barlow Project Authors. {(letters.StartsWith("NotoSans") ? $"Noto Sans {letters[8..]}: Adobe" : letters == "SofiaSans" ? "Sofia Sans: The Sofia Sans Project Authors" : $"{letters}: The {letters} Project Authors")}. SIL Open Font License 1.1." : "By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
         Between();
         Part("flag", T("Flags"), "Wikimedia Commons"); // no text
         Text(T("Drawings in the public domain."));
