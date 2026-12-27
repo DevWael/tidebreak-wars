@@ -483,9 +483,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * tides.Level((int)(end * n / 160)) / Tide.FloodLevel));
             DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
             DrawPolyline([.. sea], new Color(Menu.Sea, 0.35f), 1.5f, true);
-            for (int from = Tide.FloodAt * tides.Slower; !tides.Still && from < end; from += tides.Cycle)
+            for (int moved = Tide.FloodAt * tides.Slower, from; !tides.Still && (from = tides.TickOf(moved)) < end; moved += tides.Cycle)
             {
-                float middle = (from + Math.Min(end, from + (Tide.FallingAt - Tide.FloodAt) * tides.Slower)) / 2 / end * box.Size.X;
+                float middle = (from + Math.Min(end, tides.TickOf(moved + (Tide.FallingAt - Tide.FloodAt) * tides.Slower))) / 2 / end * box.Size.X;
                 if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), T("HIGH WATER"), 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
             }
             // Minutes along the foot.

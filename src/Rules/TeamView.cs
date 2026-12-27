@@ -13,6 +13,8 @@ public sealed class TeamView
     public const int EyeHeight = 2000;
     /// <summary>A height that sees over everything, for aircraft, sweeps and flares.</summary>
     public const int FromAbove = int.MaxValue;
+    /// <summary>The height of what sees over all hills and stands there for good: a base, a vent, a place. It does not see into smoke; an aircraft, a photo and a flare do.</summary>
+    public const int Tower = 900_000;
     /// <summary>An enemy at the edge of sight stays visible for half a second, so that it does not flicker.</summary>
     public const int Linger = Tide.TicksPerSecond / 2;
     /// <summary>Who shoots at a side shows himself to it for this long.</summary>
@@ -44,7 +46,7 @@ public sealed class TeamView
         _ruins = new bool[world.Houses.Length];
         if (mapKnown) Vision.KnowAll();
         for (int start = 0; start < Map.Plan.Starts.Length && light; start++)
-            if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
+            if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), Tower, BaseSight, int.MaxValue);
         Look();
     }
 
@@ -71,6 +73,8 @@ public sealed class TeamView
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit => _world.SideOf(happened.Unit) == Team,
+        EventKind.BoonOpen => _world.SideOf(happened.Unit) == Team,
+        EventKind.BoonUsed or EventKind.BoonWorks => _world.SideOf(happened.Unit) == Team || happened.Other == (int)BoonKind.Hold || Vision.Sees(happened.X, happened.Y),
         EventKind.MineLaid => _world.Team[happened.Unit] == Team,
         EventKind.MineHit => _world.Team[happened.Unit] == Team || _world.SideOf(happened.Other) == Team || Vision.Sees(happened.X, happened.Y),
         EventKind.MineGone => (happened.Other >> Team & 1) != 0,
@@ -194,6 +198,9 @@ public sealed class TeamView
         return false;
     }
 
+    /// <summary>How far somebody in the middle of smoke sees.</summary>
+    public const int SmokeSight = 12_000;
+
     /// <summary>How near one has to be to see who stands in a wood.</summary>
     public const int WoodSight = 16_000;
 
@@ -273,5 +280,15 @@ public sealed class TeamView
                 if (_fell[i] && !world.IsCopy(i)) { Fallen[world.Type[i]]++; _fallen[world.Team[i], world.Type[i]]++; }
             }
         }
+    }
+
+    /// <summary>Whether the middle or the rim of a circle is in sight. Nobody sees into smoke, so its rim tells of it.</summary>
+    public bool SeesRim(int x, int y, int radius)
+    {
+        if (Vision.Sees(x, y)) return true;
+        int rim = radius + 5000, slant = rim * 7 / 10;
+        foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(rim, 0), (-rim, 0), (0, rim), (0, -rim), (slant, slant), (-slant, slant), (slant, -slant), (-slant, -slant)])
+            if (Vision.Sees(x + dx, y + dy)) return true;
+        return false;
     }
 }

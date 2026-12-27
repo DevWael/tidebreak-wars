@@ -69,7 +69,7 @@ public sealed partial class Map
     /// <param name="sea">How fast the sea moves.</param>
     public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal)
     {
-        Clock = sea == SeaSpeed.Normal ? SeaClock.Normal : new SeaClock(sea);
+        Clock = new SeaClock(sea); // of its own: somebody can hold the sea of one match
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
         MapFile.CheckPlaces(Plan, Wide, High);

@@ -80,6 +80,7 @@ public sealed class MatchState
         Fields.At<Match, List<Bot>>("_bots")(ref match).Clear();
         Fields.At<Match, List<Builder>>("_builders")(ref match).Clear();
         Fields.At<Match, List<PowerMind>>("_minds")(ref match).Clear();
+        Fields.At<Match, List<BoonMind>>("_boonMinds")(ref match).Clear();
     }
 
     /// <summary>The way to the first thing in which two matches are not the same, or null: "World.Health[12] is 100 and 90". It looks at everything, not only at what a fingerprint counts.</summary>

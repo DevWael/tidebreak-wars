@@ -237,6 +237,7 @@ public sealed partial class World
     {
         if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
         else if (how == EventKind.Destroyed && FallsHard(TypeOf(i)) && IsUp(i)) Crash(i);
+        if (Fallen != null) CountFallen(i, how, other);
         Vanish(i, how, other);
         Note(how, i, other);
     }
