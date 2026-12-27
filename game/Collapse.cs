@@ -44,6 +44,7 @@ public sealed class Collapse
         public int Carrier = -1;
         public Vector3 Kick, KickSpin;
         public bool Free, Still, Landed, Wet;
+        public float Crumbles, Into;                        // how much of its height goes to dust when it lies, and how far it has
     }
 
     /// <summary>How long it takes until everything lies still, in s.</summary>
@@ -96,6 +97,8 @@ public sealed class Collapse
         float high = _size.Y, wide = Math.Max(_size.X, _size.Z);
         (_pile, _reach) = (Math.Clamp(0.13f * high, 0.3f, 1.7f), wide * 0.55f);
         if (high > 9) _pull = 8.2f;
+        // Walls do not lie on the ground whole: what is thick crumbles, or a ruin would be as high as the house.
+        foreach (Body body in _bodies) body.Crumbles = Math.Clamp((Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f) * 1.35f, 0, 0.30f * high);
         Vector3 blow = Flat(_root - _scene.Hit), middle = _root + Vector3.Up * high * 0.25f;
         for (int n = 0; n < _bodies.Length; n++)
         {
@@ -126,8 +129,8 @@ public sealed class Collapse
                 default:
                     // A wall tips over its foot. What stands high also gets a push.
                     if (looks == Vector3.Zero) looks = flat;
-                    body.Kick = looks * Any(0.8f, 2.6f) * (0.6f + low) + Around(0.5f);
-                    body.KickSpin = Vector3.Up.Cross(looks) * Any(0.5f, 1.4f) + Around(0.3f);
+                    body.Kick = looks * Any(1.2f, 3.4f) * (0.6f + low) + Around(0.6f);
+                    body.KickSpin = Vector3.Up.Cross(looks) * Any(0.8f, 1.9f) + Around(0.4f);
                     if (_dice.NextSingle() < 0.22f) { body.Kick = body.Kick * 2 + Vector3.Up * Any(3, 9) * Light(body) + flat * Any(2, 6) * Light(body); body.KickSpin += Around(3); }
                     break;
             }
@@ -200,6 +203,7 @@ public sealed class Collapse
     {
         float high = _size.Y, wide = Math.Max(_size.X, _size.Z);
         (_pile, _reach) = (0.4f, wide * 0.5f);
+        foreach (Body body in _bodies) body.Crumbles = Math.Clamp((Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f) * 1.2f, 0, 2.5f);
         Vector3 way = Lowest(high + 4);
         if (way == Vector3.Zero) way = Flat(Flat(_root - _scene.Hit) + Around(0.6f));
         if (way == Vector3.Zero) way = Vector3.Forward;
@@ -491,7 +495,7 @@ public sealed class Collapse
         for (int corner = 0; corner < 8; corner++)
         {
             Vector3 arm = box.X * ((corner & 1) == 0 ? -half.X : half.X) + box.Y * ((corner & 2) == 0 ? -half.Y : half.Y) + box.Z * ((corner & 4) == 0 ? -half.Z : half.Z), at = body.Place + arm;
-            float under = GroundUnder(at.X, at.Z) - at.Y;
+            float under = GroundUnder(at.X, at.Z) - body.Into - at.Y;
             if (under <= 0) continue;
             touching++;
             deepest = Math.Max(deepest, under);
@@ -517,9 +521,10 @@ public sealed class Collapse
             body.Speed += blow;
             body.Spin += Ease(arm.Cross(blow));
         }
+        if (touching > 0 && body.Into < body.Crumbles) { body.Into += Step * (0.6f + 1.6f * body.Crumbles); body.Rest = 0; }
         if (deepest > 0) body.Place.Y += Math.Min(deepest, 0.25f) * 0.5f;
         if (touching > 0) { body.Spin *= 0.97f; body.Speed *= 0.99f; }
-        bool slow = touching > 1 && body.Speed.LengthSquared() < 0.12f && body.Spin.LengthSquared() < 0.10f;
+        bool slow = touching > 1 && body.Into >= body.Crumbles && body.Speed.LengthSquared() < 0.12f && body.Spin.LengthSquared() < 0.10f;
         body.Rest = slow ? body.Rest + Step : 0;
         if (body.Rest > 0.2f || body.Place.Y < _scene.Level - 14) body.Still = true;
     }

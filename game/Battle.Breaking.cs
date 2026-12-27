@@ -37,7 +37,7 @@ public partial class Battle
     /// <summary>How the model of a type is cut.</summary>
     private static (CutModel.Manner Manner, int Triangles) MannerOf(UnitType type) => type.Mover switch
     {
-        Mover.Fixed => (new CutModel.Manner(type.Wide > 4 ? 2.4f : 1.6f, type.Wide > 7 ? 34 : type.Wide > 4 ? 26 : 16, 0.45f), 3100),
+        Mover.Fixed => (new CutModel.Manner(type.Wide > 4 ? 2.4f : 1.6f, type.Wide > 7 ? 42 : type.Wide > 4 ? 30 : 16, 0.45f), 3100),
         Mover.Ship => (new CutModel.Manner(2, 0, 0.25f, Along: UnitModels.LengthOf(type) > 17 ? 3 : 2), 3400),
         Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f), 2000),
         _ => (new CutModel.Manner(1.5f, 6, 0.16f, Whole: true), 2100),
@@ -102,7 +102,7 @@ public partial class Battle
         Vector3 size = look.Cut!.Box.Size, foot = where.Origin, middle = foot + Vector3.Up * size.Y * 0.35f;
         float wide = Math.Max(size.X, size.Z) / 2;
         bool brick = type.Army == "soviet";
-        Color stone = brick ? new Color(0.30f, 0.17f, 0.12f) : new Color(0.36f, 0.35f, 0.33f), dust = brick ? new Color(0.44f, 0.35f, 0.27f, 0.62f) : new Color(0.47f, 0.45f, 0.42f, 0.60f);
+        Color stone = brick ? new Color(0.30f, 0.17f, 0.12f) : new Color(0.36f, 0.35f, 0.33f), dust = brick ? new Color(0.40f, 0.29f, 0.20f, 0.40f) : new Color(0.44f, 0.39f, 0.33f, 0.38f);
         _effects.Explode(middle, 0.9f + wide * 0.05f);
         _plumes.Scatter(middle, wide * 0.6f, 6 + wide * 0.45f, 14 + (int)(wide * 2.2f), stone, 0.35f + wide * 0.025f);
         _plumes.Scatter(middle, wide * 0.5f, 9 + wide * 0.5f, 7, new Color(0.10f, 0.09f, 0.08f), 0.5f, hot: 1);
@@ -114,6 +114,8 @@ public partial class Battle
         bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.5f + wide * 0.10f, n * (fuel ? 0.45f : 0.3f));
         if (wet) return;
+        // A column of black smoke that is seen from far.
+        for (int n = 0; n < 5; n++) _plumes.Puff(Plumes.Of.Smoke, foot + Vector3.Up * 2, new Vector3(_plumes.Any(-1, 1), 4, _plumes.Any(-1, 1)), 1.2f + wide * 0.10f, 0.9f + wide * 0.05f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.6f }, 2.6f, 2.5f + n * 1.4f, fuel ? 50 : 32);
         // Then it burns here and there in the rubble, each fire for its own time.
         for (int n = 0; n < Math.Clamp((int)(wide / 2.6f), 2, 6) + (fuel ? 3 : 0); n++)
             _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f + foot.X) * wide * 0.62f, 0.9f, Mathf.Cos(n * 1.9f + foot.Z) * wide * 0.62f), _plumes.Any(0.9f, 1.5f) + (fuel ? 0.9f : 0) + wide * 0.03f, _plumes.Any(18, 34) + (fuel ? 10 : 0), n % 2 == 0 ? 1 : 0.4f, 1.8f + n * 0.4f);
@@ -233,7 +235,7 @@ public partial class Battle
             _plumes.Column(on, 2.6f * size, 0.05f);
             _plumes.Column(on + ahead * 3 * size, 1.8f * size, 0.15f);
             _plumes.Scatter(stands.Origin + Vector3.Up * 3, 2, 16, 14, new Color(0.10f, 0.10f, 0.11f), 0.45f, hot: 1);
-            _effects.Glow(on + Vector3.Up * 4, 22 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
+            _effects.Glow(on + Vector3.Up * 4, 12 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
         }
         if (age > way.Lasts + (way.Lies ? 0 : 3)) return;
         // Air comes up all along the hull, most where it goes under.

@@ -20,6 +20,7 @@ public sealed partial class Plumes : Node3D
     private readonly Random _dice = new(11);
     private readonly Landscape _land;
     private readonly List<(Vector3 Place, float Size, double Born, float Lasts)> _fires = [];
+    private readonly bool _none = OS.GetCmdlineUserArgs().Contains("--no-dust"); // for pictures of the pieces alone
     private int _nextPuff, _nextChip;
     private double _clock;
     private float _level;
@@ -71,7 +72,7 @@ public sealed partial class Plumes : Node3D
     private float Bottom(Vector3 at) => Math.Max(_land.HeightAt(at.X, at.Z), _level);
 
     /// <summary>Whether something that does not matter much is left out, by the setting Effects.</summary>
-    private bool Skips => _dice.NextSingle() > Share[Video.Get(Setting.Effects)];
+    private bool Skips => _none || _dice.NextSingle() > Share[Video.Get(Setting.Effects)];
 
     /// <param name="wait">It is born so many seconds from now.</param>
     /// <param name="burns">It comes again and again for so long, in s.</param>
@@ -114,12 +115,12 @@ public sealed partial class Plumes : Node3D
     /// <param name="size">About half the width of what fell, in m.</param>
     public void Roll(Vector3 place, float size, Color colour, float wait = 0, int count = 0)
     {
-        if (count == 0) count = Math.Clamp((int)(9 + size * 1.5f), 8, 40);
+        if (count == 0) count = Math.Clamp((int)(12 + size * 2.1f), 12, 46);
         for (int n = 0; n < count; n++)
         {
             float angle = n * Mathf.Tau / count + Any(-0.2f, 0.2f), pace = Any(0.65f, 1.15f);
             var way = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-            Puff(Of.Smoke, place + way * size * Any(0.3f, 0.8f) + Vector3.Up * 0.8f, way * size * 1.9f * pace + Vector3.Up * Any(0, 1.2f), size * Any(0.16f, 0.26f), size * 0.22f, Any(3.4f, 6.2f), colour with { A = colour.A * Any(0.7f, 1) }, Any(0.05f, 0.35f), wait + Any(0, 0.35f), brake: 1.15f);
+            Puff(Of.Smoke, place + way * size * Any(0.3f, 0.8f) + Vector3.Up * 0.8f, way * (3 + size * 0.95f) * pace + Vector3.Up * Any(0, 1.6f), 0.8f + size * Any(0.20f, 0.36f), 0.5f + size * 0.17f, Any(4, 8), colour with { A = colour.A * Any(0.7f, 1) }, Any(0.05f, 0.35f), wait + Any(0, 0.35f), brake: 1.15f);
         }
     }
 
@@ -128,7 +129,7 @@ public sealed partial class Plumes : Node3D
     {
         int count = Math.Clamp((int)(5 + size), 5, 22);
         for (int n = 0; n < count; n++)
-            Puff(Of.Smoke, place + new Vector3(Any(-1, 1) * size * 0.7f, Any(0.1f, 0.7f) * high, Any(-1, 1) * size * 0.7f), new Vector3(Any(-2, 2), Any(0.5f, 4), Any(-2, 2)), size * Any(0.22f, 0.36f), size * 0.16f, Any(3.5f, 7), colour with { A = colour.A * Any(0.65f, 1) }, Any(0.3f, 1.1f), wait + Any(0, 0.7f));
+            Puff(Of.Smoke, place + new Vector3(Any(-1, 1) * size * 0.7f, Any(0.1f, 0.7f) * high, Any(-1, 1) * size * 0.7f), new Vector3(Any(-2, 2), Any(0.5f, 4), Any(-2, 2)), 0.6f + size * Any(0.30f, 0.46f), 0.4f + size * 0.14f, Any(4, 8.5f), colour with { A = colour.A * Any(0.65f, 1) }, Any(0.3f, 1.1f), wait + Any(0, 0.7f));
     }
 
     /// <summary>A place that burns for a while, with its smoke.</summary>

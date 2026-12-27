@@ -184,7 +184,7 @@ public sealed class CutModel
             // Seeds as far apart as possible, and every triangle goes to the nearest one, with some luck at the border.
             Vector3[] spots = [.. loose.Select(n => MiddleOf(triangles[n]))];
             float area = loose.Sum(n => FacingOf(triangles[n]).Length());
-            int count = Math.Clamp((int)(area / 14), 6, Math.Min(manner.Seeds, Most - kinds.Count)), first = kinds.Count;
+            int count = Math.Clamp((int)(area / 11), 6, Math.Min(manner.Seeds, Most - kinds.Count)), first = kinds.Count;
             var seeds = new List<Vector3> { spots.MinBy(s => s.Y * 2 + s.X + s.Z) };
             float[] far = [.. spots.Select(s => Far(s, seeds[0]))];
             while (seeds.Count < count)
@@ -237,7 +237,7 @@ public sealed class CutModel
 
         Lay(points, normals, tangents, uv, uv2, triangles, piece, manner.Thick);
 
-        static float Far(Vector3 a, Vector3 b) { Vector3 d = a - b; return Mathf.Sqrt(d.X * d.X + 0.8f * d.Y * d.Y + d.Z * d.Z); }
+        static float Far(Vector3 a, Vector3 b) { Vector3 d = a - b; return Mathf.Sqrt(d.X * d.X + 3.2f * d.Y * d.Y + d.Z * d.Z); }
     }
 
     private static float Luck(Vector3 at) { float n = Mathf.Sin(at.X * 12.9898f + at.Y * 78.233f + at.Z * 37.719f) * 43758.547f; return n - Mathf.Floor(n); }

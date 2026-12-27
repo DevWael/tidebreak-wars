@@ -136,7 +136,7 @@ public sealed partial class Breakage : Node3D
         		EMISSION = mist_colour.rgb * mist;
         		if (night.x > 0.0) EMISSION += inner * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
         	}
-        	EMISSION += vec3(2.3, 0.44, 0.045) * broken_heat * (smoothstep(0.50, 0.72, broken_grain) + 0.35 * broken_open) * max(sight, 0.2);
+        	EMISSION += vec3(1.5, 0.27, 0.025) * broken_heat * (broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * max(sight, 0.2);
 
         """;
 
@@ -260,7 +260,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(0.96f, 0.45f + age * 0.4f), Mathf.Exp(-age / 7) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner.Whole ? 0.93f : 0.72f, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
