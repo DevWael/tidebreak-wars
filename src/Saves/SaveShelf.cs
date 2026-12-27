@@ -52,18 +52,27 @@ public sealed class SaveShelf(string folder, string game, string build)
         string path = Path.Combine(folder, KeyFile);
         for (int tries = 0; ; tries++)
         {
-            bool there = File.Exists(path); // asked once: a key that another game writes from now on must not be replaced
-            if (there && File.ReadAllBytes(path) is { Length: 32 } found) return _key = found;
+            bool there = File.Exists(path);
+            if (there && Read() is { Length: 32 } found) return _key = found;
             // A second game that starts at the same moment may be just writing it.
             if (there && tries < 5) { Thread.Sleep(20); continue; }
             Directory.CreateDirectory(folder);
             byte[] fresh = RandomNumberGenerator.GetBytes(32);
-            Put(KeyFile, fresh, replace: there);
+            if (there) { Put(KeyFile, fresh); continue; } // broken: it is no use to anybody
+            // Only one of two games can create a file. Moving one there without replacing looks first and moves then, so both could do it.
+            try { using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read); stream.Write(fresh); stream.Flush(true); }
+            catch (IOException) when (File.Exists(path)) { }
+        }
+
+        byte[]? Read()
+        {
+            try { return File.ReadAllBytes(path); }
+            catch (IOException) when (File.Exists(path)) { return null; } // Windows, while the other game writes
         }
     }
 
     /// <summary>Puts a file in its place at one blow.</summary>
-    private void Put(string name, byte[] bytes, bool replace = true)
+    private void Put(string name, byte[] bytes)
     {
         Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, name), fresh = $"{path}.{Convert.ToHexString(RandomNumberGenerator.GetBytes(4))}.new";
@@ -74,8 +83,7 @@ public sealed class SaveShelf(string folder, string game, string build)
                 stream.Write(bytes);
                 stream.Flush(true);
             }
-            try { File.Move(fresh, path, replace); }
-            catch (IOException) when (!replace && File.Exists(path)) { } // somebody was faster, and his is as good
+            File.Move(fresh, path, true);
         }
         finally { try { File.Delete(fresh); } catch (Exception problem) when (Expected(problem)) { } }
     }

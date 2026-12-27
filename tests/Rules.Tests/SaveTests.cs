@@ -265,6 +265,23 @@ public sealed class SaveTests : IDisposable
     }
 
     [Fact]
+    public void Two_games_that_start_at_the_same_moment_have_one_key()
+    {
+        for (int n = 0; n < 300; n++)
+        {
+            string folder = Path.Combine(_folder, $"start{n}");
+            SaveShelf[] games = [new(folder, "0.15", "build"), new(folder, "0.15", "build")];
+            using var start = new Barrier(2);
+            Parallel.For(0, 2, new ParallelOptions { MaxDegreeOfParallelism = 2 }, g =>
+            {
+                start.SignalAndWait(1000);
+                Assert.Null(games[g].Save(Head($"n{g}", SaveKind.Named, "M1", 1), Picture, Match, Screen));
+            });
+            Assert.All(games[0].List(), e => Assert.All(games, g => Assert.Null(g.Open(e.File).Wrong)));
+        }
+    }
+
+    [Fact]
     public void Nothing_personal_is_in_a_save()
     {
         var match = new Match(Today.Bases(1, null, BotLevel.Easy));
