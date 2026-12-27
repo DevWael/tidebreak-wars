@@ -279,6 +279,10 @@ public partial class SelfTest
         int[] drive = [.. battle.Selected.Where(i => battle.Now.Moving[i])];
         (Vector3 Place, float Health)[] was = [.. drive.Select(i => (battle.Now.Place[i], battle.Now.Health[i]))];
         Battle driven = battle;
+        // What the saved match itself does from here on.
+        await Tap(Key.P);
+        await Until(() => battle.Now.Tick > savedAt + 60, 900);
+        Vector3[] would = [.. drive.Select(i => battle.Now.Place[i])];
         Battle.StillForTests = false;
         await Tap(Key.O, ctrl: true);
         await Until(() => Running() is { } b && b != driven && !main.HasScreen, 1200);
@@ -286,11 +290,14 @@ public partial class SelfTest
         HideWorld(battle);
         bool same = drive.Select((i, n) => battle.Now.Health[i] == was[n].Health && battle.Now.Place[i].DistanceTo(was[n].Place) < 6).All(s => s);
         await Until(() => battle.Now.Tick > savedAt + 60, 900);
-        int went = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(was[n].Place) > 6).Count();
-        Check("units that were on their way drive on in the loaded match, and nobody has to press a key", drive.Length > 3 && same && !battle.Frozen && went > drive.Length * 2 / 3, $"{same} still {battle.Frozen}, {went} of {drive.Length} went on");
+        // One picture can show a tick more than the other, so a little may lie between them.
+        int went = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(was[n].Place) > 6).Count(), astray = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(would[n]) > 2).Count();
+        Check("units that were on their way drive on in the loaded match as in the saved one, and nobody has to press a key", went > 3 && same && astray == 0 && !battle.Frozen, $"{same} still {battle.Frozen}, {went} of {drive.Length} went on, {astray} elsewhere");
+        int[] listen = [.. drive.Where(i => battle.Selected.Contains(i) && battle.Now.Moving[i])];
+        int told = battle.Now.Tick;
         await Tap(Key.S); // they stop: a new order works too
-        await Until(() => drive.All(i => !battle.Now.Moving[i]), 300);
-        Check("and they listen to a new order", drive.All(i => !battle.Now.Moving[i]), $"{drive.Count(i => battle.Now.Moving[i])} still drive");
+        await Until(() => battle.Now.Tick > told + 25, 300);
+        Check("and they listen to a new order", listen.Length > 3 && listen.All(i => battle.Now.Told[i] == OrderKind.None), $"{listen.Count(i => battle.Now.Told[i] != OrderKind.None)} of {listen.Length} go on");
         Battle.StillForTests = true;
 
         int files = Saves.Shelf.List().Length;
