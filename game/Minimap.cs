@@ -22,7 +22,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private bool _onMap;
 
     /// <summary>What the panel has for a map.</summary>
-    public Rect2 Room => new(Size.X - MapWidth - 28, 20 + MatchControls.High, MapWidth, MapHeight);
+    public Rect2 Room => new(Size.X - MapWidth - 28, 20 + (Battle.Replay == null ? MatchControls.High : 0), MapWidth, MapHeight);
 
     /// <summary>The map itself: in its own proportions in the middle of the room. The maps of 640 x 576 m fill the room.</summary>
     public Rect2 MapBox
