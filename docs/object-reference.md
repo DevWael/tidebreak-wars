@@ -488,15 +488,15 @@ A tank that is finished while the sea stands around its factory stays inside unt
 
 ## Difficulty levels
 
-The levels change how well the computer leads, not how clever its units are. Every level above Easy also gets tougher units, more income and faster building, because the owner of the game won too easily, two against six, and wanted all levels harder. The menu says the first of these. The campaign also scales enemy damage, health and reinforcements.
+The levels change how well the computer leads, not how clever its units are. Every level above Easy also gets more income and faster building, and Hard and Admiral tougher units, because the owner of the game won too easily, two against six, and wanted all levels harder. The menu says the first of these. The campaign also scales enemy damage, health and reinforcements.
 
 | Setting | Easy | Medium | Hard | Admiral |
 | --- | --- | --- | --- | --- |
 | Campaign name | Recruit | Officer | Commander | Admiral |
-| AI income | 100% | 110% | 130% | 150% |
+| AI income | 100% | 115% | 130% | 150% |
 | AI build speed | 100% | 110% | 130% | 150% |
-| Damage its units take | 100% | 90% | 65% | 50% |
-| Damage its buildings take | 100% | 95% | 82% | 75% |
+| Damage its units take | 100% | 100% | 65% | 50% |
+| Damage its buildings take | 100% | 100% | 82% | 75% |
 | Damage it does | 100% | 100% | 110% | 120% |
 | AI orders per minute | 30 | 70 | 140 | 200 |
 | Reaction to a threat | 6 s | 2 s | 1 s | 1 s |

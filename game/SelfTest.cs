@@ -98,7 +98,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); await CheckPace(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
         if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
@@ -181,6 +181,36 @@ public partial class SelfTest(Main main) : Node
     }
 
     private static bool Wants(string part) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=")) is not { } only || only[7..].Split(',').Contains(part);
+
+    /// <summary>The speed of the game is the speed of everything: of who drives as of what is built.</summary>
+    private async Task CheckPace()
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed) with { StartMoney = 50_000 });
+        await Frames(4);
+        HideWorld(battle);
+        World world = battle.Match.World;
+        int tank = world.Add(battle.Match.Own(Battle.Player, Role.Tank), Battle.Player, world.Map.Home(0, Mover.Land)), plant = battle.Match.Own(Battle.Player, Role.Power);
+        while (battle.Speed > 1) battle.ChangeSpeed(-1);
+        while (battle.Speed < 1) battle.ChangeSpeed(1);
+        world.Give(new Command(Battle.Player, OrderKind.Move, world.Map.Home(1, Mover.Land), -1, [world.IdOf(tank)]));
+        battle.Build(plant);
+        long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
+        await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
+        List<(double Speed, double Way, double Work)> seen = [];
+        for (int n = 0; n < 3; n++)
+        {
+            ulong began = Time.GetTicksMsec();
+            Vector3 last = battle.PlaceOf(tank);
+            long work = Built();
+            double way = 0;
+            while (Time.GetTicksMsec() < began + 1200) { await Frames(1); way += battle.PlaceOf(tank).DistanceTo(last); last = battle.PlaceOf(tank); }
+            double real = (Time.GetTicksMsec() - began) / 1000.0;
+            seen.Add((battle.Speed, way / real, (Built() - work) / real));
+            battle.ChangeSpeed(1);
+        }
+        Check("at a higher speed of the game everything is faster, who drives as what is built", seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6,
+            string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
+    }
 
     private async Task CheckOrders(Battle battle)
     {
