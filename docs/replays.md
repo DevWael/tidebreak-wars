@@ -52,7 +52,7 @@ Every match is kept by itself and can be watched again.
 | --- | --- |
 | Another version of the rules | It says from which version it is. It is not opened |
 | A byte is wrong, or the end is missing | "This replay is damaged" |
-| It is whole, but shows another match than it says | It ends before the first minute that is not the same |
+| It is whole, but shows another match than it says | It ends before the first minute that is not the same, and the bar says "The rest cannot be shown" |
 | The game crashes in a match | There is no replay of it. When the match goes on from its save, it is there again from the start |
 
 ## Sizes and times
