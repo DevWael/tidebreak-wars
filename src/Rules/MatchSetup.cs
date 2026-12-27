@@ -14,8 +14,9 @@ public enum MassWeapons : byte { All, National, None }
 /// <param name="Army">The union, when it does not follow from the country: for tests and experiments.</param>
 /// <param name="Start">His start place on a map with more than two of them, from 0 on. Left out: the seed deals it out, with allies beside each other. On a map with two, each side has its own.</param>
 /// <param name="Colour">Which of the eight colours he has on the screen, from 0 on, or null when nobody chose one. The rules never ask for it. It stands here so that a save and a new start of the same match have it.</param>
+/// <param name="Gifts">What he starts with besides the usual, one for each region of the coast that gives it: see Match.Gifts.cs. Null in every match outside the conquest.</param>
 /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null)
+public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null, Gift[]? Gifts = null)
 {
     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
@@ -40,7 +41,8 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="Harbour">With bases: the first side that has held the harbour for ten minutes in all wins. See Match.Harbour.cs.</param>
 /// <param name="Day">The day whose challenge this match is, as 20261227, or 0 for every other match. The rules never ask for it. It stands here so that a save, a replay and a new start of the same match have it.</param>
 /// <param name="Mission">The id of a mission: see MissionPlan, which makes the whole set-up.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None, bool Boons = false, bool Harbour = false, int Day = 0, DayChoice Hour = DayChoice.Day, string? Mission = null)
+/// <param name="War">The fight of the conquest that this match decides, as War.Mark gives it, or 0 for every other match. The rules never ask for it: it is here for the same reason as Day.</param>
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None, bool Boons = false, bool Harbour = false, int Day = 0, DayChoice Hour = DayChoice.Day, string? Mission = null, int War = 0)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);
