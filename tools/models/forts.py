@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Five styles, and none is a copy of a real place:
+Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Six styles, and none is a copy of a real place:
 
     north-      a cold coast: low sloped walls of grey stone with turf on top, angular bastions, a white round citadel with a copper roof
     delta-      the walled city of a great river: brick on a stone foot, towers with tiled roofs in tiers, a citadel with a flag tower
     desert-     mud brick: walls and round towers that taper, a big gate, a keep with a courtyard and wind towers
     storm-      a granite coast: a sea battery with arched casemates, and what the old pieces of the Mount do not have
     coral-      a warm sea: the bastions of the north in white lime over coral stone, with green turf and tiled roofs
+    yard-       an old shipyard: the same bastions in brick with dry grass and slate, and a crane, a hull on its slipway and a boat shed
 
     forts.py                                    all models
     forts.py north-wall delta-gate              only these
@@ -1747,10 +1748,137 @@ MODELS = {f.__name__.replace("_", "-"): f for f in (north_wall, north_bastion, n
                                                     desert_wall, desert_tower, desert_gate, desert_breach, desert_keep, desert_watch, desert_barracks, storm_breach, storm_battery, storm_watch, storm_barracks, fort_gun, fort_well, fort_stores, fort_mast, delta_house, delta_store)}
 
 
-# ---------------------------------------------------------------- coral
+# ---------------------------------------------------------------- the old shipyard
 
-def dyed(name, old):
-    """The same piece of the north as a warm sea has it. Only the painting changes: grey stone becomes lime wash that peels off coral stone, the turf is green, and copper and red wood become fired tiles."""
+def lattice(m, a, b, wide, panel, steps, l="01", thick=0.16):
+    """A beam of four rails with slanting bars between them, from a to b. From far away it is one bar for each rail."""
+    a, b = np.array(a, float), np.array(b, float)
+    ahead = (b - a) / np.linalg.norm(b - a)
+    side = np.cross(ahead, [0, 1, 0] if abs(ahead[1]) < 0.9 else [1, 0, 0])
+    side /= np.linalg.norm(side)
+    up = np.cross(side, ahead)
+    ends = [side * i * wide / 2 + up * j * wide / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for q in ends:
+        m.bar(tuple(a + q), tuple(b + q), thick, panel, "0123", 3)
+    for n in range(steps):
+        p, q = a + (b - a) * n / steps, a + (b - a) * (n + 1) / steps
+        for k in range(4):
+            one_, two = ends[k], ends[(k + 1) % 4]
+            m.bar(tuple(p + (one_ if n % 2 else two)), tuple(q + (two if n % 2 else one_)), thick * 0.6, panel, l, 2)
+
+
+def yard_crane():
+    """A slewing crane on a riveted tower, rusty, with its hut, a counterweight and the hook still hanging."""
+    m = Model("yard-crane", 256, 141)
+    m.skin("rust", 1.2, 6, one((128, 74, 48), 0.20, 0.5), 0.8), m.skin("hut", 3.0, 2.6, lambda s: (boards((92, 104, 104), 0.3)(s), s.window(1.5, 1.1, 1.5, 0.9, "glass", (60, 62, 60), (60, 62, 60))), 0.8)
+    m.skin("stone", 4, 3, lambda s: granite(s, (PALE, WARM), 0.6, 1.0), 0.6), m.skin("weight", 3, 2, one((104, 100, 94), 0.12, 0.6), 0.6), m.skin("tin", 3, 3, one((82, 66, 56), 0.16, 0.5), 0.6)
+    m.box(-3.4, 3.4, DEEP, 1.0, -3.4, 3.4, "stone", l="0123", taper=0.3)
+    for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        m.bar((x * 2.7, 1.0, z * 2.7), (x * 1.5, 17, z * 1.5), 0.42, "rust", "0123", 4)
+    for n in range(4):
+        y0, y1 = 1 + 4 * n, 5 + 4 * n
+        w0, w1 = 2.7 - 1.2 * n / 4, 2.7 - 1.2 * (n + 1) / 4
+        for t in range(4):
+            c, k = np.cos(t * PI / 2), np.sin(t * PI / 2)
+            spin = lambda u, v: (u * c - v * k, u * k + v * c)
+            for sign in (-1, 1):
+                (ax, az), (bx, bz) = spin(sign * w0, w0), spin(-sign * w1, w1)
+                m.bar((ax, y0, az), (bx, y1, bz), 0.18, "rust", "012" if sign > 0 else "01", 2)
+            (ax, az), (bx, bz) = spin(-w1, w1), spin(w1, w1)
+            m.bar((ax, y1, az), (bx, y1, bz), 0.24, "rust", "01", 3)
+    m.turned([(2.3, 17.0), (2.3, 17.8)], 10, "tin", "0123"), m.lid(2.3, 17.8, 10, "tin", "0123")
+    m.box(-1.6, 1.6, 17.8, 20.6, -2.2, 1.6, "hut", "tin", l="0123")
+    lattice(m, (0, 20.0, 1.4), (0, 23.5, 19.0), 1.5, "rust", 9)
+    lattice(m, (0, 20.0, -2.0), (0, 20.6, -8.0), 1.7, "rust", 3)
+    m.box(-1.5, 1.5, 18.6, 21.0, -9.4, -6.8, "weight", l="0123", without="")
+    lattice(m, (0, 20.6, -0.4), (0, 25.4, -0.4), 1.2, "rust", 2)
+    for x in (-0.6, 0.6):
+        m.bar((x, 25.4, -0.4), (x, 24.2, 18.6), 0.10, "rust", "012", 2), m.bar((x, 25.4, -0.4), (x, 21.3, -8.0), 0.10, "rust", "012", 2)
+    m.bar((0, 23.0, 18.2), (0, 9.0, 18.2), 0.10, "rust", "012", 2), m.box(-0.4, 0.4, 8.0, 9.0, 17.8, 18.6, "tin", l="012", without="")
+    return m
+
+
+def yard_hull():
+    """A wooden ship that was never finished: keel and ribs on the slipway, planks as far as somebody got, and the staging beside it."""
+    m = Model("yard-hull", 512, 142)
+    m.skin("rib", 1.0, 5, one((158, 124, 84), 0.16, 0.5), 0.7), m.skin("plank", 30, 6, lambda s: (boards((150, 112, 74), 0.34, True)(s), s.streaks(0, 30, 0.4, 4, 0.25)), 0.55), m.skin("deck", 24, 7, boards((176, 154, 118), 0.3, True), 0.5)
+    m.skin("beam", 1.2, 6, one((116, 96, 74), 0.14, 0.5), 0.6), m.skin("stone", 8, 3, lambda s: granite(s, (PALE, WARM), 0.6, 1.2), 0.5)
+    long, wide, deep = 19.0, 4.6, 5.6
+    half = lambda t: wide * (1 - abs(t) ** 2.6) ** 0.62                           # t from -1 at the stern to 1 at the bow
+    keel = lambda t: 1.5 + 0.9 * max(0, abs(t) - 0.72) / 0.28 * (2.6 if t > 0 else 1.4)
+    rail = lambda t: 1.5 + deep + 1.3 * t * t
+    def rib(t, s):
+        """Points from the keel up to the rail on side s."""
+        return [(s * half(t) * np.sin(a) ** 0.72, keel(t) + (rail(t) - keel(t)) * (1 - np.cos(a)) ** 0.85, t * long) for a in np.linspace(0.06, PI / 2, 6)]
+    for n, t in enumerate(np.linspace(-0.94, 0.94, 23)):
+        for s in (-1, 1):
+            line = rib(t, s)
+            for a, b in zip(line, line[1:]):
+                m.bar(a, b, 0.34, "rib", "0123" if n % 3 == 0 else "012" if n % 3 == 1 else "01", 3)
+        if n % 3 == 1 and t < 0.6:
+            m.bar((-half(t), rail(t) - 0.8, t * long), (half(t), rail(t) - 0.8, t * long), 0.3, "beam", "012", 3)
+    ts = np.linspace(-0.97, 0.97, 24)
+    for a, b in zip(ts, ts[1:]):
+        m.bar((0, keel(a), a * long), (0, keel(b), b * long), 0.5, "beam", "0123", 4)
+    m.bar((0, keel(0.97), 0.97 * long), (0, rail(1) + 1.6, long * 1.10), 0.44, "beam", "0123", 4), m.bar((0, keel(-0.97), -0.97 * long), (0, rail(-1) + 0.4, -long * 1.03), 0.44, "beam", "0123", 4)
+    for s, upto, till in ((-1, 5, 14), (1, 3, 20)):                             # planks from below, and further on one side
+        t = np.linspace(-0.94, 0.94, 23)[1:till]
+        p = np.array([rib(q, s)[:upto] for q in t]) * [1.03, 1, 1]
+        for flip in (False, True):
+            q = p[:, ::-1] if (s > 0) == flip else p
+            m.grid(q if not flip else q, "plank", "0123")
+    p = [(-half(q) * 0.94, half(q) * 0.94, rail(q) - 0.6, q * long) for q in np.linspace(-0.9, -0.2, 6)]
+    for (a0, a1, ay, az), (b0, b1, by, bz) in zip(p, p[1:]):                     # a piece of the deck, at the stern
+        m.face([(b0, by, bz), (b1, by, bz), (a1, ay, az), (a0, ay, az)], "deck", [(3, 3), (3 + b1 - b0 if b1 - b0 < 20 else 20, 3), (3 + a1 - a0, 0.2), (3, 0.2)], "0123")
+    for n, z in enumerate(np.linspace(-15, 15, 7)):                              # blocks under the keel, and props
+        m.box(-0.7, 0.7, DEEP, 1.4, z - 0.4, z + 0.4, "beam", l="012")
+        for s in (-1, 1):
+            t = z / long
+            m.bar((s * 7.4, 0, z), (s * half(t) * 0.97, keel(t) + 3.6, z), 0.26, "beam", "012", 3)
+    for s in (-1, 1):                                                           # staging
+        for z in np.linspace(-14, 14, 6):
+            m.bar((s * 6.2, 0, z), (s * 6.2, 6.6, z), 0.2, "beam", "012", 3)
+        for y in (2.9, 5.6):
+            m.box(s * 6.2 - 0.7, s * 6.2 + 0.7, y, y + 0.14, -14.6, 14.6, "deck", l="0123", without="")
+    for s in (-1, 1):
+        m.box(s * 2.2 - 0.35, s * 2.2 + 0.35, DEEP, 0.35, -20.5, 20.5, "beam", l="0123")
+    return m
+
+
+def yard_shed():
+    """The long hall of the boat builders: red planks on a brick foot, big doors at the end, a roof of slates with a row of skylights."""
+    m = Model("yard-shed", 512, 143)
+    brick = lambda s: s.bricks(s.area(-1, s.h - 1.6, 99, 99), (138, 80, 62))
+    def long(s):
+        planks((122, 52, 40))(s), brick(s)
+        for x in np.arange(2.0, 23, 3.4):
+            s.window(x, 1.6, 1.7, 1.5, "glass", (212, 206, 190), (212, 206, 190))
+    def gable(s):
+        planks((122, 52, 40))(s), brick(s)
+        s.put(s.area(3.2, 5.2, 10.8, 99), (66, 58, 50), 0.96), s.put(s.area(6.9, 5.2, 7.1, 99), (30, 28, 26), 0.8)
+        s.window(7, 2.6, 2.4, 1.4, "glass", (212, 206, 190), (212, 206, 190))
+    m.skin("long", 24, 6.4, long, 0.9), m.skin("gable", 14, 11.6, gable, 0.8)
+    m.skin("roof", 25, 9.0, lambda s: (slates(s, new=5, north=0.3), [s.window(x, 3.4, 2.2, 1.6, "glass", (70, 72, 74), (70, 72, 74)) for x in np.arange(3, 24, 4.6)]), 0.8)
+    m.skin("cap", 1.6, 0.8, one((92, 92, 92), 0.1, 0.4), 0.4)
+    m.wall(-12, 12, DEEP, 4.9, 7, "long")
+    span(m, (12, -7), (-12, -7), DEEP, 4.9, "long")
+    saddle(m, -12, 12, 7, 4.9, 10.1, "roof", "gable", over=0.5, floor=DEEP)
+    m.bar((-12.5, 10.15, 0), (12.5, 10.15, 0), 0.3, "cap", "012", 4)
+    return m
+
+
+# ---------------------------------------------------------------- the pieces of the north in other paint
+
+# wall: the light parts of stone. bare: its dark parts, and how much. grass: the turf. tile: roofs of copper and red wood.
+LIME = dict(wall=(0.93, 0.89, 0.79), low=0.30, bare=(0.60, 0.50, 0.37), much=0.45, grass=(0.44, 0.53, 0.26), tile=(0.70, 0.38, 0.25))
+BRICKS = dict(wall=(0.50, 0.29, 0.215), low=0.20, bare=(0.36, 0.24, 0.20), much=0.60, grass=(0.54, 0.43, 0.24), tile=(0.30, 0.33, 0.36))
+
+
+def dyed(name, old, look=LIME):
+    """
+    The same piece of the north elsewhere. Only the painting changes. LIME, for a warm sea: grey stone becomes lime wash that peels off coral
+    stone, the turf is green, and copper and red wood become fired tiles. BRICKS, for the old shipyard: brick, dry grass and slate.
+    """
     def make():
         m = (old() if callable(old) else old)
         m.name, plain = name, m.paint
@@ -1762,11 +1890,11 @@ def dyed(name, old):
             strong = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 0.02)
             clip = lambda x: np.clip(x, 0, 1)[..., None]
             grass, copper, red = clip((g - np.maximum(r, b * 1.12)) * 22) * clip((strong - 0.16) * 9), clip((np.minimum(g, b * 1.06) - r * 1.12) * 14) * clip((strong - 0.16) * 9), clip((r - g * 1.32) * 14)
-            white = np.array([0.93, 0.89, 0.79]) * (0.30 + 1.02 * np.clip(light * 1.35, 0, 1) ** 0.62)[..., None]
-            bare = clip((0.36 - light) * 5)                                 # what was dark is coral stone without its wash, sand coloured with holes
-            wall = white * (1 - 0.45 * bare) + np.array([0.60, 0.50, 0.37]) * (0.45 + 1.1 * light)[..., None] * 0.45 * bare
-            out = wall * (1 - grass) + np.array([0.44, 0.53, 0.26]) * (0.35 + 1.30 * light)[..., None] * grass
-            tile = np.array([0.70, 0.38, 0.25]) * (0.45 + 1.05 * light)[..., None]
+            white = np.array(look["wall"]) * (look["low"] + 1.02 * np.clip(light * 1.35, 0, 1) ** 0.62)[..., None]
+            bare = clip((0.36 - light) * 5)                                 # what was dark is the stone below, sand coloured with holes
+            wall = white * (1 - look["much"] * bare) + np.array(look["bare"]) * (0.45 + 1.1 * light)[..., None] * look["much"] * bare
+            out = wall * (1 - grass) + np.array(look["grass"]) * (0.35 + 1.30 * light)[..., None] * grass
+            tile = np.array(look["tile"]) * (0.45 + 1.05 * light)[..., None]
             fired = np.maximum(copper, 0.55 * red)
             for panel in {"roof", "copper"} & set(where):
                 x, y, wide, high = (int(v) for v in where[panel])
@@ -1778,9 +1906,12 @@ def dyed(name, old):
     return make
 
 
-CORAL = {f"coral-{f.__name__[6:]}": dyed(f"coral-{f.__name__[6:]}", f) for f in (north_wall, north_bastion, north_gate, north_breach, north_citadel, north_watch, north_barracks)}
-CORAL |= {f"coral-{f.__name__}": dyed(f"coral-{f.__name__}", lambda f=f: f("north")) for f in (post, drum, bank, ruin, fall)}
-MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | CORAL
+def painted(style, look):
+    out = {f"{style}-{f.__name__[6:]}": dyed(f"{style}-{f.__name__[6:]}", f, look) for f in (north_wall, north_bastion, north_gate, north_breach, north_citadel, north_watch, north_barracks)}
+    return out | {f"{style}-{f.__name__}": dyed(f"{style}-{f.__name__}", lambda f=f: f("north"), look) for f in (post, drum, bank, ruin, fall)}
+
+
+MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | painted("coral", LIME) | painted("yard", BRICKS) | {"yard-crane": yard_crane, "yard-hull": yard_hull, "yard-shed": yard_shed}
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
