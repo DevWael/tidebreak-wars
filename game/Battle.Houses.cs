@@ -69,7 +69,7 @@ public partial class Battle
         if (house.Burns) return (T("It burns. Wait"), false);
         if (house.Foes > 0) return (T($"Storm it: {men.Length} against {house.Foes}"), true);
         if (men.All(i => Now.Within[i] == number)) return null; // they are there
-        return house.Room == 0 ? (T("Full"), false) : (T($"Go in: room for {house.Room}"), true);
+        return house.Room == 0 ? (T("Full", "house"), false) : (T($"Go in: room for {house.Room}"), true);
     }
 
     /// <summary>A right-click on a house. Soldiers go in, everybody else shoots at who is inside or goes beside it.</summary>
