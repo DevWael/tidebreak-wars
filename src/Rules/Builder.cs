@@ -157,6 +157,7 @@ public sealed partial class Builder
         HuntSubmarines();
         SendHackers();
         Mend();
+        if (Plainly?.Invoke(_match, _player) != true) BuildWalls();
         SendRunners();
         SeekPlaces();
         UseHouses();

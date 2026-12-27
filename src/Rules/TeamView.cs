@@ -76,6 +76,7 @@ public sealed class TeamView
         EventKind.MineGone => (happened.Other >> Team & 1) != 0,
         EventKind.OilBurst => Vision.Sees(happened.X, happened.Y),
         EventKind.HouseBurns or EventKind.HouseFell => SeesHouse(happened.Unit),
+        EventKind.WallUp or EventKind.WallDown or EventKind.WallSold => _world.SideOf(happened.Other) == Team || Vision.Sees(happened.X, happened.Y), // Unit is a piece, no slot
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),

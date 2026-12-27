@@ -339,6 +339,7 @@ public sealed partial class Snapshot
             if (all || storm.Side == _own || view.Vision.Sees(storm.X, storm.Y) || view.Vision.Sees(storm.X + half, storm.Y) || view.Vision.Sees(storm.X - half, storm.Y) || view.Vision.Sees(storm.X, storm.Y + half) || view.Vision.Sees(storm.X, storm.Y - half))
                 Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
         }
+        ReadWalls(world, view, all);
         ReadVehicles(world, view, all, water);
         ReadAllies(match);
         Shots.Clear();
@@ -346,7 +347,7 @@ public sealed partial class Snapshot
         {
             (int x, int y) = shot.At(Tick);
             if (!all && shot.Team != _own && !view.Vision.Sees(x, y) && !(shot.Target >= 0 && world.Team[shot.Target] == _own)) continue;
-            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water), shot.Start, shot.Land));
+            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water) + (shot.TargetId <= -2 ? Vector3.Up * WallModels.Middle : Vector3.Zero), shot.Start, shot.Land));
         }
         Powers.Clear();
         for (int p = 0; p < match.Players.Length; p++)
@@ -373,7 +374,7 @@ public sealed partial class Snapshot
         Crosses[i] = world.CrossingOf(i);
         OnIce[i] = type.Skates && ground < water - 0.1f && Crosses[i] == Crossing.None;
         if (OnIce[i]) return water + 0.15f;
-        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f);
+        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell) + (world.IsOnWall(i) ? WallModels.Top : 0), water - 1.9f);
         (int from, int to) = world.CrossingPlaces(i);
         Vector3 start = OnGround(_map, from), end = OnGround(_map, to);
         (start.Y, end.Y) = (Math.Max(start.Y + RoofOf(_map, from), water - 1.9f), Math.Max(end.Y + RoofOf(_map, to), water - 1.9f));
