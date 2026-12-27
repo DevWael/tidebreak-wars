@@ -696,7 +696,11 @@
   "This save is from another computer.": "هذا الحفظ من جهاز آخر.",
   "This save cannot be opened now. Close other programs that use its file, and try again.": "تعذّر فتح هذا الحفظ الآن. أغلق البرامج التي تستخدم ملفه وحاول مجددًا.",
   "Not saved: the disk is full.": "لم تُحفظ المباراة: القرص ممتلئ.",
-  "The match could not be saved: its folder cannot be written to. Your older saves are whole.": "تعذّر حفظ المباراة: لا يمكن الكتابة في مجلد الحفظ. مبارياتك المحفوظة سابقًا سليمة."
+  "The match could not be saved: its folder cannot be written to. Your older saves are whole.": "تعذّر حفظ المباراة: لا يمكن الكتابة في مجلد الحفظ. مبارياتك المحفوظة سابقًا سليمة.",
+  "{0} lines of your record could not be read.": "أسطر من سجلّك تعذّرت قراءتها: {0}.",
+  "One line of your record could not be read.": "تعذّرت قراءة سطر واحد من سجلّك.",
+  "The file was left as it is.": "لم يتغيّر في الملف شيء.",
+  "The old file is kept as {0}.": "الملف القديم محفوظ باسم {0}."
  },
  "first screen and set-up": {
   "Tidebreak": "TIDEBREAK",
