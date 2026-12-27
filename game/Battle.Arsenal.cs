@@ -24,6 +24,8 @@ public partial class Battle
         if (Now.Suffers(i, ConditionLook.Frost)) _effects.Freeze(middle, 0.3f + Now.Drag[i], delta);
         if (Now.Suffers(i, ConditionLook.Mark)) Target(place + Vector3.Up * 0.5f, Math.Clamp(type.Reach / 1000f, 1.8f, 9) + 0.8f, delta);
         if (Now.Suffers(i, ConditionLook.Drums) && Now.Moving[i]) _effects.Drummed(place, delta);
+        if (Now.Suffers(i, ConditionLook.Light)) _effects.Lit(middle, Math.Clamp(type.Reach / 1000f, 1.2f, 7), delta);
+        if (Now.Suffers(i, ConditionLook.Supply)) _effects.Supplied(middle, delta);
         if (Now.Suffers(i, ConditionLook.Dust) && Now.Moving[i]) _effects.Salted(place, delta);
         if (Now.Suffers(i, ConditionLook.Sparks)) { _effects.Jammed(middle, delta); _sounds.PlayAt("zap", place, again: true); }
     }

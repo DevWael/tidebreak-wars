@@ -10,10 +10,13 @@ public sealed partial class PathFinder
     internal int Breaks { get; set; } = 15 * Tide.TicksPerSecond;
     private int _leadBreaks;                        // the same for the one whose way others may follow
 
+    private const int PastPost = 8 * Sub;           // so vehicles keep to the middle of a gate
+
     /// <summary>What a wall adds to a step into a cell, in 1/16 ticks. -1: no way.</summary>
     private int WallTime(int side, Mover mover, int from, int to, int step)
     {
-        if (!map.IsWalled(side, to)) return 0;
+        if (map.WallAt(to) < 0) return 0;
+        if (!map.IsWalled(side, to)) return map.IsGateEdge(side, to) ? PastPost : 0;
         if (mover == Mover.Foot) return step * (100 - Climbs) / Climbs;
         if (!map.IsEnemyWall(side, to)) return -1;
         return map.WallAt(from) == map.WallAt(to) ? 0 : Breaks * Sub;

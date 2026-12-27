@@ -1,0 +1,20 @@
+v_tank_select1 | complains, and means the tea more than the war
+v_tank_select2 | polished it, and sees no sense in it
+v_tank_move1 | to himself, comfortable at crawling speed
+v_tank_move2 | proud of the marks he leaves behind
+v_tank_attack3 | promises them fresh air, grimly cheerful
+v_tank_ability1 | no fool, he understood it the first time
+v_infantry_select2 | knows the answer already, and gets up
+v_infantry_move2 | coaxes his squad like children on a walk
+v_engineer_select3 | explains which key she means, dry
+v_pilot_ability0 | a friendly challenge, very sure of himself
+v_pilot_ability2 | a magician just before his trick
+v_drone_select1 | two facts, the second one about herself
+v_drone_select2 | a little hurt that nobody waves
+v_drone_attack4 | calmly expects everybody to wait for her
+v_redfoot_select1 | counts his riches, completely happy
+v_redfoot_select2 | a straight row, and a song on every lip
+v_usa_select2 | two kinds of ammunition, the coffee matters more
+v_usa_move1 | strolls in as if she lived there
+v_germany_attack1 | the sum is right, then a correct goodbye
+v_russia_move1 | was slow to start, now nobody stops him

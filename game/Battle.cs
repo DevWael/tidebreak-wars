@@ -326,6 +326,7 @@ public partial class Battle : Node3D
         units = [.. units.Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Fixed)];
         int[] able = Settings.Has(Habit.AllAbilities) ? [.. units.Where(i => Match.World.Types[Now.Type[i]].Ability != Ability.None && !Now.Auto[i])] : [];
         if (Settings.NewStance != Stance.Guard && units.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetStance, (int)Settings.NewStance, -1, units)));
+        if (Settings.Has(Habit.GoHome) && units.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetCare, 1, -1, units)));
         if (able.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetAuto, 1, -1, able)));
     }
 

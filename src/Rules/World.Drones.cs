@@ -12,7 +12,7 @@ public sealed partial class World
     private void FindJammers()
     {
         foreach (List<int> jammers in _jammers) jammers.Clear();
-        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Jams > 0 && Tick >= _blindUntil[i] && !_stunned[i]) _jammers[Team[i]].Add(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Jams > 0 && Tick >= _blindUntil[i] && !_stunned[i] && !IsLifted(i)) _jammers[Team[i]].Add(i);
     }
 
     /// <summary>How far a jammer works now.</summary>

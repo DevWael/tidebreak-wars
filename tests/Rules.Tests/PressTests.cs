@@ -68,7 +68,8 @@ public class PressTests
     [Fact]
     public void A_yard_without_a_harbour_is_given_up()
     {
-        var match = new Match(MatchSetup.Teams(2, Map.PracticeEight, "1v1v1", BotLevel.Medium));
+        // In many other matches the first player loses his base before he wants a yard: then there is nothing to see here.
+        var match = new Match(MatchSetup.Teams(6, Map.PracticeEight, "1v1v1", BotLevel.Medium));
         World world = match.World;
         // Somebody has filled up the harbour of the first player.
         UnitType stone = world.Types[match.Own(0, Role.Turret)];
@@ -83,6 +84,7 @@ public class PressTests
             if (waits == 1) seen++;
             longest = Math.Max(longest, waits);
         }
+        Assert.True(Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == 0 && world.Kind[i] == Mover.Fixed) > 8, "his base is gone: take another seed");
         Assert.Equal(1, seen); // it was made once, and not again
         Assert.InRange(longest, 1200, 5 * 1200);
     }

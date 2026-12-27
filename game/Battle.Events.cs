@@ -164,6 +164,13 @@ public partial class Battle
                 break;
             case EventKind.Intercepted:
                 // A tank shoots a missile down close to its turret, a guard with a laser far away from itself.
+                if (Now.Kind[happened.Unit] == Mover.Air && Match.World.Types[Now.Type[happened.Unit]].Guards == 0)
+                {
+                    float flown = Now.Heading[happened.Unit];
+                    _effects.Flares(PlaceOf(happened.Unit), new Vector3(Mathf.Sin(flown), 0, Mathf.Cos(flown)));
+                    _sounds.PlayAt("flak", PlaceOf(happened.Unit), softer: 4);
+                    break;
+                }
                 bool guards = Match.World.Types[Now.Type[happened.Unit]].Guards > 0;
                 Vector3 stopped = place with { Y = Math.Max(Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y), WaterLevel) + (guards ? 7 : 4.2f) };
                 if (guards) stopped = InTheAir(happened.Other, stopped);
@@ -259,6 +266,8 @@ public partial class Battle
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
+            case EventKind.FlareUp: ReactToFleet(happened); break;
+            case EventKind.Lifting or EventKind.Lifted or EventKind.Dropped: ReactToFlyers(happened); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
                 _sounds.PlayAt("rail", Now.Place[happened.Unit]);

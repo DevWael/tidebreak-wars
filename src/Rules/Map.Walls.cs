@@ -16,6 +16,10 @@ public sealed partial class Map
     /// <summary>The same for a wall that belongs to somebody else: it can be broken.</summary>
     public bool IsEnemyWall(int side, int cell) => _wall[cell] is not 0 and var wall && (wall & 7) != side;
 
+    /// <summary>Whether a cell of an open gate touches the wall beside it.</summary>
+    internal bool IsGateEdge(int side, int cell) =>
+        cell > Width && cell < Cells - Width && (IsWalled(side, cell - 1) || IsWalled(side, cell + 1) || IsWalled(side, cell - Width) || IsWalled(side, cell + Width));
+
     internal void SetWall(int corner, int piece, int side, bool gate)
     {
         HasWalls = true;

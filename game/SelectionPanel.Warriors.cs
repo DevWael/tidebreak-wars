@@ -32,7 +32,7 @@ public partial class SelectionPanel
 
     private IEnumerable<(string Name, string Value)> FactsOfWarrior(Snapshot now, UnitType type, int unit)
     {
-        foreach ((string name, string value) in TalentsOf(type))
+        foreach ((string name, string value) in TalentsOf(type).Concat(TalentsOfFlyer(type)))
             yield return (name, type.Crosses is Crossing.Leap or Crossing.Dig && name is "Jumps" or "Digs" && now.CrossRest[unit] > 0 ? $"Again in {Seconds(now.CrossRest[unit])} s" : value);
     }
 

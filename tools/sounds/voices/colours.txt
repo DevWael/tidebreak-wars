@@ -1,0 +1,100 @@
+v_tank_select | reports without opening both eyes / complains, and means the coffee more than the war / proud of his tank for one short moment / impatient for work, a low growl / wants to get it over with
+v_tank_move | a warning to everybody's feet, nearly kind / to himself, listening to the tracks / proud of being slow / a sigh, then he goes anyway / as if he carried his whole home on his back
+v_tank_attack | the order as one hard blow / with pleasure, a fist on a door / short and heavy, like dropping a stone / pointing at the exact spot / almost an apology, then the last word hits
+v_tank_ability | sets the brake, "now look here" / takes the order seriously for once / the smartest man in the room, for a second
+v_tank_retreat | grumbles into his collar / shouts at his own gearbox, not at you / still facing the enemy, stubborn
+v_hover_select | jumps in before you finished the click / ears up at one lovely word / so bored that it hurts, comically / sings out that she is here / looks in the mirror, very pleased
+v_hover_move | the end of the sentence is already far away / throws it over her shoulder, happy / a dare, with a snap / teasing, half laughing / full power, delighted
+v_hover_attack | shrill joy held back, quick / to somebody ten times her size / a plan in three hops / naughty, pokes and is gone / sees a present and grabs it
+v_hover_ability | a warning that is really a promise / hits every switch at once / truly does not understand the question
+v_hover_retreat | already turning, fast like rain / insists on her version of the story / calls ahead to those at home
+v_ship_select | everything in order, please begin / hospitality first, then the guns / listens with his head to one side / patience with one thin crack in it / leans forward, politely curious
+v_ship_move | gently, as with an old lady / looks at the sky and approves / the sea decides, he only agrees / barely moves a finger / sure of the time, and of the tea
+v_ship_attack | a request that nobody would refuse / dry pleasure, one corner of the mouth / counts to one / introduces a guest at a ball / closes the logbook
+v_ship_ability | the crew knows it by heart, quiet pride / excuses himself before the noise / a small correction to a pupil
+v_ship_retreat | upright, backwards / finds deep water the better address / slightly offended by the idea of losing
+v_infantry_select | boots on, looks up / shows all his people with one hand / offers himself, simple and friendly / a small joke about who walks / quiet and ready
+v_infantry_move | clapping his hands, quick / marching has never ended / an old complaint that he likes / lowers his voice, hand up / cares about their feet like a mother
+v_infantry_attack | the short shout that starts it / calm inside the noise, points / generous with everything they have / the surprise of the first contact, sharp / rough humour through the teeth
+v_infantry_ability | pulls them all in with one word / quick and close, checks every face / takes away their fear: they know this
+v_infantry_retreat | twice, the second time stronger / hoarse comfort while he runs / the last one to leave, counting heads
+v_engineer_select | opens the lid, ready / already sure that somebody broke it / her own rule, she is proud of it / weighs the tool in her hand / calm confidence, no boast
+v_engineer_move | scolds softly, watch out / out of breath under the load / honest about her speed / sharp, somebody nearly stepped on something / speaks to the soldiers as to noisy children
+v_engineer_attack | friendly, as if she did them a favour / walks in like the new landlady / pushes people aside to work / looks at it and sees how easy it is / holds out her hand without looking
+v_engineer_ability | asks for the good tools, solemn / both hands busy, words squeezed / freezes the whole room
+v_engineer_retreat | throws things into the box / outraged about the wages / the tools before everything
+v_pilot_select | cool answer on a clear line / enjoys the view longer than he should / short list, all fine / wants to hear something interesting / everything balanced, also he
+v_pilot_move | voice leans into the curve / exact and pleased about it / pushes something forward, a little joy / as if you met for dinner / nothing below him matters
+v_pilot_attack | one bright click of a lock / breath held, dives / friendly and final / eyes narrow, very steady / a postman with a heavy parcel
+v_pilot_ability | wants an audience and hides it / warns the passengers, amused / lowers the voice, now it gets good
+v_pilot_retreat | loosens his collar / a small need, nothing serious / quick, eyes already on the runway
+v_drone_select | a machine reports, but she is alive / checks and is content / the only poetic moment of her day / a number, nothing more / has seen far too much of people
+v_drone_move | like sliding on ice / one word of duty, dry / proud of how little one hears / her finger follows a line / never quite satisfied with the picture
+v_drone_attack | puts a tick / goes, without any excitement / wishes them a good photo, deadpan / eyes do not blink / dry as dust, about the best party of the year
+v_drone_ability | starts it like a coffee machine / quiet certainty / tells people to step back, politely
+v_drone_retreat | the one real moment of fear, short / relief that she would deny / counts what it would cost
+v_sub_select | shushes you first / one hand on the headphones, waits / caught you, tenderly / his title, then his rule / listens to something far away, enchanted
+v_sub_move | centimetre by centimetre / a kind order to grown men / cares about the fish / strolls, pleased / a terrible threat, very softly
+v_sub_attack | lets it go like a bird / found you, nearly sorry / explains it like a bedtime story / suffers from the noise / thanks the tube, polite
+v_sub_ability | switches off the world, piece by piece / holds the silence itself / a finger on the lips
+v_sub_retreat | slides back into the dark / knows where the small door is / a tired guest looks for his coat
+v_redfoot_select | proud of a full courtyard / offers you a cup / a wide row of shoulders / leans in, ready for anything / counts, and forgives the missing one
+v_redfoot_move | gives the first step / feels the ground move with them / the song is already in the voice / remembers longer roads, unafraid / looks at the hills, one after another
+v_redfoot_attack | the chest opens / a joke big enough for a whole company / lifts everybody at once / opens the door with his boot, laughing / proud of the noise
+v_redfoot_ability | everybody grabs the rope / winks with the voice, an old trick / grandfather would be proud
+v_redfoot_retreat | orders the row, step by step / the best meeting point in the world / a promise, over the shoulder
+v_redtank_select | wakes like a mountain / says two truths, with equal weight / so quiet that the steel hears it / hopes for something big / pats the armour, love
+v_redtank_move | tells the ground / three stones, one after another / looks at the empty road, satisfied / something far away rolls nearer / makes his own road
+v_redtank_attack | puts everything into it / one word, one step / again, like a hammer on an anvil / looks for the wall / very gentle, and that is the joke
+v_redtank_ability | lets it fall / the only thing he worries about / sets his feet, tells you to do it too
+v_redtank_retreat | a wise man explains directions / leaves the door open behind him / the machine first, always
+v_redboat_select | nobody hears them / the one thing that must not fall over / says it like a secret alliance / opens one eye / as if the water itself listened
+v_redboat_move | hand flat on the table / asks for silence so softly that all obey / enjoys the dark / dry, no smile / lets himself be carried
+v_redboat_attack | cold, all at once, never loud / nearly sad for them / two exact words / a tender goodbye / hands it over like a gift
+v_redboat_ability | everybody is on his place before the word ends / bent over the table, close / satisfied with the practice
+v_redboat_retreat | sinks away / wipes out the last trace / looks at the clock of the sea
+v_redpilot_select | salutes with the voice / likes both, the cold and the warm / a calm claim / short, she has no time / fed and ready, a flash of humour
+v_redpilot_move | low over the waves, tight / a friend at her back / one word that rises / lightly over the edge / impatient with all curves
+v_redpilot_attack | throws them / brings the arm down / greets, wide smile, no mercy / she has him, bright triumph / one hard order to the crew
+v_redpilot_ability | wants more, now / laughs at the speed / takes the last reserve, hot
+v_redpilot_retreat | cool curve home / decides that it was enough / quick, wheels already in mind
+v_usa_select | lazy on the outside, fast inside / truly interested in breakfast / ticks off three things, the last one is the important one / wants the word, grinning
+v_usa_move | short and friendly, rolling / wide shoulders / looks at her watch, hungry
+v_usa_attack | opens the gates / a storm she is proud of / sends it back with best wishes
+v_usa_retreat | stubborn, still a grin / asks for her plate, sincere
+v_france_select | naturally, what else / knows very well that they are late / manners before the map / wipes the mouth with the napkin
+v_france_move | bows a little / the important guest comes last / walks ahead, does not look back
+v_france_attack | sends flowers with it / looks at her nails / shows the dish, then serves it
+v_france_retreat | leaves the room, not the battle / a kiss into the air, already outside
+v_germany_select | checked it twice, says it once / reads the numbers, they please / a real question, nearly strict / closes the folder
+v_germany_move | puts a finger on the map, twice / looks at the timetable / there was never another route
+v_germany_attack | measures, then the word fires / puts a tick behind it / the plan was always this simple
+v_germany_retreat | sorts everybody by number / opens the toolbox, unhurt pride
+v_pakistan_select | springs to the line / sends you to bed, kindly / puts the cup down without regret / keen eyes, a quiet promise
+v_pakistan_move | half on the way already / steady hands on the wheel / knows the shepherds' path
+v_pakistan_attack | the crowd stands up / straight as a string / looks at the bill, amused
+v_pakistan_retreat | covers you with his own body / breath, not surrender
+v_ukraine_select | just passing, innocent / very proud of the wire / whispers it, then nearly laughs / throws the map away
+v_ukraine_move | sees a gap and takes it / a rule for a happy life / shouts back to his passengers
+v_ukraine_attack | hands over a parcel with a bow / knows exactly where / thumbs his nose
+v_ukraine_retreat | dust where he stood / invites them to try again
+v_russia_select | states a fact / likes the weather / saves words / gets up, heavy
+v_russia_move | step after step, closer / asks for patience like a rock / looks at the snow
+v_russia_attack | short and heavy, all of it / sends a greeting without a smile / one long, low line
+v_russia_retreat | needs shells, not comfort / looks at the clock, enough
+v_china_select | three calm breaths / knows her place on the board / the cup was already poured for you / a sentence she likes, very soft
+v_china_move | puts down one stone / arrives before the hurried ones / knows the better place already
+v_china_attack | the past tense is the threat / one single drop falls / turns the page, and there it is
+v_china_retreat | a lesson, kindly / makes an appointment with the enemy
+v_egypt_select | rolls up his sleeves / boasts, and laughs at himself / puts a glass in front of you / greets half the street
+v_egypt_move | waves everybody through / uses his voice as a horn / a very elastic promise
+v_egypt_attack | teaches good manners, loudly / shrugs, it was your own idea / opens the sky, proud
+v_egypt_retreat | collects them like his own children / can already smell the kitchen
+v_north-korea_select | reports to the highest office / still as ice / lets you guess where / very pleased, almost shows it
+v_north-korea_move | one body, many feet / switches off light and sound / proud of being exact
+v_north-korea_attack | the hidden door flies open / one single stroke / dictates it for the report
+v_north-korea_retreat | the fog closes / she begins to doubt it herself
+v_iran_select | soft eyes, wide awake / looks up, reads the sky / turns her head into the wind / smiles behind the words
+v_iran_move | knows a quieter way / walks between the trees / the day is ending, no hurry
+v_iran_attack | the last word of the verse is the shot / counts softly, sure of the second / opens the window for everybody to hear
+v_iran_retreat | takes the light with her / a finger between the pages

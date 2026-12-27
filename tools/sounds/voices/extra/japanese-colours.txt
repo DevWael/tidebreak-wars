@@ -1,0 +1,20 @@
+v_tank_select2 | guards his fresh polish, offended in advance
+v_tank_select4 | his back hurts, so please be quick
+v_tank_move2 | will not be hurried by anybody
+v_tank_attack1 | a polite visitor at the door, then he fires
+v_tank_ability1 | obeys like a tired husband: yes, yes
+v_engineer_move2 | defends herself, she has so much to carry
+v_pilot_select3 | only wants good news, half joking
+v_pilot_retreat2 | suddenly homesick for the runway
+v_drone_select2 | excuses herself for looking down, polite as in an office
+v_drone_attack4 | comes uninvited, and very politely
+v_drone_retreat1 | the working day is over, she leaves on time
+v_sub_select3 | it is only him, he excuses his whisper
+v_redtank_attack4 | knocks once, sure that they will open
+v_usa_select2 | ticks off two things, the coffee is the important one
+v_usa_move1 | full of drive, laughs at herself a little
+v_usa_attack2 | pays it back double, with a grin
+v_france_select3 | puts down the small coffee cup, unhurried
+v_germany_select0 | checked twice, would love to do it again
+v_egypt_attack0 | a generous host who waves the thanks away
+v_egypt_attack2 | reads out a warning sign, a moment too late
