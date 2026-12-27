@@ -131,6 +131,12 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
         [.. Players.Select((p, n) => new PlayerSetup(p.Side, n == 0 ? player : p.Level is { } own ? (BotLevel)own.At(level) : level, Country: p.Country, Army: p.Army == null ? null : Enum.Parse<Union>(p.Army, true), Start: p.Start, Colour: p.Colour))],
         StartMoney: Money?.At(level) ?? 0, MapKnown: Known, Map: Map, Mode: MatchMode.Bases, Forbidden: Forbidden, Weapons: Weapons, Sea: Sea, Landmarks: Landmarks, Weather: Weather, Mission: Id);
 
+    /// <summary>All who stand there at the start or come later, in the order of the file.</summary>
+    internal IEnumerable<MissionGroup> Groups => (Units ?? []).Concat(Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>());
+
+    /// <summary>Its gold trucks carry the post: they have a name of their own.</summary>
+    public bool HasPost => Groups.Any(g => g is { Type: "gold-runner", Name: not null });
+
     /// <summary>All lines of it with where they are said, in the order of the file.</summary>
     public IEnumerable<(string Name, MissionLine Line)> Lines
     {
@@ -152,7 +158,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
         if (MapFile.All.All(m => m.Title != plan.Map)) return $"there is no map '{plan.Map}'";
         foreach ((string name, int[] at) in plan.Places) if (at.Length != 3) return $"the place '{name}' needs x, y and how far it goes, in m";
         if (plan.Events.Select(e => e.Id).Concat(plan.Goals.Select(g => g.Id)).GroupBy(id => id).FirstOrDefault(g => g.Count() > 1) is { } twice) return $"two events or goals are called '{twice.Key}'";
-        MissionGroup[] groups = [.. plan.Units ?? [], .. plan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()];
+        MissionGroup[] groups = [.. plan.Groups];
         var tags = groups.Select(g => g.Tag).Where(t => t != "").ToHashSet();
         bool Place(string? name) => name != null && plan.Places.ContainsKey(name);
         bool Happens(string? id) => id == null || plan.Events.Any(e => e.Id == id);

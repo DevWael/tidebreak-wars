@@ -19,7 +19,7 @@
     "fort": [959, 971, 60], "flag": [927, 981, 16], "yard": [950, 1000, 25], "gate": [1005, 919, 20], "breach": [883, 1031, 20], "west-tower": [905, 1012, 10], "east-tower": [988, 945, 10], "beach": [770, 1290, 25], "north": [1080, 540, 25], "south": [560, 850, 25], "bay": [1070, 880, 25]
   },
   "units": [
-    {"type": "storm-coil", "player": 3, "at": "yard", "tag": "mast-itself"},
+    {"type": "storm-coil", "player": 3, "at": "yard", "tag": "mast-itself", "name": "Mast"},
     {"type": "coil-crawler", "player": 3, "count": [2, 4, 6, 8], "at": "fort", "tag": "guard"},
     {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "breach", "tag": "guard"},
     {"type": "strider", "player": 3, "count": [2, 3, 4, 5], "at": "gate", "tag": "guard"},

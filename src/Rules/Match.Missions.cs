@@ -66,7 +66,7 @@ public sealed partial class Match
     public int PlaceOf(string name) => MissionPlan!.Places[name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
 
     /// <summary>All names of units in a mission, in the order of the file.</summary>
-    internal static string[] TagsOf(MissionPlan plan) => [.. (plan.Units ?? []).Concat(plan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()).Select(g => g.Tag).Where(t => t != "").Distinct()];
+    internal static string[] TagsOf(MissionPlan plan) => [.. plan.Groups.Select(g => g.Tag).Where(t => t != "").Distinct()];
 
     /// <summary>Where the mark of a goal stands: a place, or whoever has that name. -1: he is not there.</summary>
     public int SpotOfGoal(string at)
@@ -76,12 +76,15 @@ public sealed partial class Match
         return slot < 0 ? -1 : World.CellOf(slot);
     }
 
-    /// <summary>What the mission calls a unit, or null: then it has the name of its type.</summary>
-    public string? NameOf(int slot)
+    /// <summary>The slots of all whom the mission calls something else than their type, with that name.</summary>
+    public IEnumerable<(int Slot, string Name)> NamedUnits()
     {
-        if (Mission == null || Mission.Units.Find(u => World.SlotOf(u.Id) == slot) is not { Tag: >= 0 } unit) return null;
-        string tag = TagsOf(MissionPlan!)[unit.Tag];
-        return (MissionPlan!.Units ?? []).Concat(MissionPlan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()).FirstOrDefault(g => g.Tag == tag && g.Name != null)?.Name;
+        if (Mission == null) yield break;
+        string[] tags = TagsOf(MissionPlan!);
+        MissionGroup[] named = [.. MissionPlan!.Groups.Where(g => g.Name != null)];
+        if (named.Length == 0) yield break;
+        foreach (MissionUnit unit in Mission.Units)
+            if (unit.Tag >= 0 && Array.Find(named, g => g.Tag == tags[unit.Tag]) is { Name: { } name } && World.SlotOf(unit.Id) is >= 0 and var slot) yield return (slot, name);
     }
 
     /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>

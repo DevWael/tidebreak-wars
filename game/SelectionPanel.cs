@@ -85,7 +85,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
         if (Battle.Selected.Count > 1 && !(type.IsBuilding && same.Length == Battle.Selected.Count)) return; // the tiles say it
-        string title = Battle.Selected.Count == 1 || type.IsBuilding && same.Length == Battle.Selected.Count ? Big(type) : P(Battle.Selected.Count, $"{Battle.Selected.Count} UNIT", $"{Battle.Selected.Count} UNITS");
+        string title = Battle.Selected.Count == 1 || type.IsBuilding && same.Length == Battle.Selected.Count ? Big(type, same[0]) : P(Battle.Selected.Count, $"{Battle.Selected.Count} UNIT", $"{Battle.Selected.Count} UNITS");
         if (type.IsBuilding && same.Length > 1) title += $"  x{same.Length}";
         Plain(this, box.Position + new Vector2(0, 21), title, 27, Ink, font: Title);
         if (type.IsBuilding || Battle.Selected.Count > 1) return;
@@ -107,7 +107,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What a gold truck does by itself.</summary>
-    private string? Hauling(Snapshot now, int i) => Battle.Match.World.Types[now.Type[i]].Role == Role.GoldTruck && now.Player[i] == Battle.Player ? now.Hauls[i] switch
+    private string? Hauling(Snapshot now, int i) => !Battle.Baseless && Battle.Match.World.Types[now.Type[i]].Role == Role.GoldTruck && now.Player[i] == Battle.Player ? now.Hauls[i] switch
     {
         TruckJob.ToGold => T("Drives to the gold"), TruckJob.Digging => T("Loads gold"), TruckJob.Home => now.Load[i] > 0 ? T("Brings gold home") : T("Drives home"), TruckJob.Unloading => T("Unloads"),
         TruckJob.Idle => HasRefinery(now) ? T("Looks for safe gold") : T("Needs a gold refinery"), TruckJob.Rests => T("Waits for you"), _ => null,
@@ -198,7 +198,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// <summary>One unit alone shows its numbers.</summary>
     private void PaintNumbers(Snapshot now, Rect2 box, UnitType type, int unit)
     {
-        float x = box.Position.X, y = box.Position.Y + 2, health = now.Health[unit], after = x + Wide(Big(type), 27, Title) + 16;
+        float x = box.Position.X, y = box.Position.Y + 2, health = now.Health[unit], after = x + Wide(Big(type, unit), 27, Title) + 16;
         Bar(this, new Rect2(after, y + 6, 150, 11), health, OfHealth(health));
         Plain(this, new Vector2(after + 160, y + 18), $"{Math.Ceiling(health * type.Health)} / {type.Health}", 18, Ink, font: Strong);
         var facts = new List<(string Name, string Value)>();
@@ -213,7 +213,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         facts.AddRange(TalentsOf(type, now.CrossRest[unit], now, unit).Concat(TalentsOfFlyer(type)));
         if (type.Damage == 0 && type.Hacks == 0 && !type.Helps) facts.Add((T("Sight"), T($"{Battle.Match.World.SightNow(now.Player[unit], type.Index) / 1000} m")));
         if (type.Seats > 0) facts.Insert(0, (T("Inside"), T($"{now.Cargo[unit]} of {type.Seats}")));
-        if (type.Holds > 0) facts.Add((T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}")));
+        if (type.Holds > 0 && !Battle.Baseless) facts.Add((T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}")));
         if (type.Ammo > 0) facts.Add((T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}")));
         if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {type.Dives / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
         else if (type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
@@ -263,6 +263,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     /// <summary>The name of a type in capitals.</summary>
     private static string Big(UnitType type) => T(type.Name).Caps();
+    /// <summary>The same for one of them: a mission can call him something else.</summary>
+    private string Big(UnitType type, int unit) => T(Battle.Now.Called.GetValueOrDefault(unit, type.Name)).Caps();
 
     /// <summary>What a type is good for, for the tooltip of its picture.</summary>
     private TipCard Profile(UnitType type)
@@ -383,7 +385,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintBuilding(Snapshot now, BaseView own, Rect2 box, UnitType type, int[] same)
     {
         int first = same[0];
-        float health = same.Average(i => now.Health[i]), y = box.Position.Y + 2, after = box.Position.X + Wide(Big(type) + (same.Length > 1 ? $"  x{same.Length}" : ""), 27, Title) + 16;
+        float health = same.Average(i => now.Health[i]), y = box.Position.Y + 2, after = box.Position.X + Wide(Big(type, first) + (same.Length > 1 ? $"  x{same.Length}" : ""), 27, Title) + 16;
         // A long name leaves less room: then the bar is shorter, and at last only the number stands there.
         string points = $"{Math.Ceiling(health * type.Health)} / {type.Health}";
         float bar = Math.Min(90, box.End.X - after - 10 - Wide(points, 18, Strong));

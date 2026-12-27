@@ -19,7 +19,7 @@ Every spring both unions play for the Mount. It is a contest between neighbours,
 | --- | --- | --- | --- | --- |
 | 1 | The Mount | Bay of the Mount | The sea as a wall: an island for five minutes. Soldiers in walls. No base | At high water you have won, and the Mount itself wakes up. The rival whom you have just beaten asks to come in, and his men are yours |
 | 2 | The Toll | Storm Coast | Money as a goal, three bases beside each other, a fort that opens at low water | You pay, and the machine says thank you: that was the toll for one. Both partners said that they had paid |
-| 3 | Cold Post | planned: the Fjords | A convoy, mines, weather | |
+| 3 | Cold Post | Northern Fjords | The same road twice: over the ice with trucks, and as a sea with a ship. Mines on both, and snow. No base | The letter that lets the machine rest arrives after all these years, and has no stamp. Hatem has one. It is on a postcard to Loretta |
 | 4 | Nine Arms | planned: the Great Delta | Transports, a submarine, a fortress | |
 | 5 | Relieved | planned | Both commanders have to relieve the machine, with the words of 1961 | |
 
@@ -47,10 +47,10 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `lock` | A fort that nobody can take before an event has happened. Its plate says "Closed" |
 | `places` | Names for places |
 | `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
-| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock |
+| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. `carry`: the tag of what has to get there, for the pilot of the tests |
 | `events` | What happens: see below |
 
-Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
+Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
 
 **An event** happens once when everything in `when` is so for `wait` seconds. With `every` and `times` it comes again, `until` another event has happened.
 
@@ -69,6 +69,8 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"join": "player:2"}` | They belong to the player from now on |
 | `{"pay": 8000}`, `{"give": 5000, "player": 0}` | Money |
 | `{"look": "mast", "seconds": 30}` | The clouds open over a place, and an arrow and a ring show it |
+| `{"mines": "ice-north", "to": "ice-south", "player": 3}` | Mines on a line, with `"sea": true` for ships. Nobody saw who laid them |
+| `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
 | `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
 | `{"take": "fort", "player": 3}` | Gives somebody a fort |
 | `{"peace": true}` | The fight is over. From now on only what comes `after` this event happens, and the game goes at the normal speed, so that the last words are heard |
@@ -84,6 +86,8 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | High water comes while they still fight on the Mount | A new goal with a clock: 45 seconds, on Easy 90 | One enemy soldier must not decide eight minutes |
 | When does Tempest Fort open? | At the first low water after the toll. Until then the goal is an army, with a clock | At high water nearly nobody gets in, and nobody should have to find that out |
 | Can the mast be destroyed early? | Yes, with hovercraft at high water. It has guards, and then the mission is won at once | Whoever finds a way of his own is right |
+| How long does the ice carry the post? | Five minutes, and the sea waits up to five more. It goes on as soon as the letter is there | Who looks for mines needs time, and who is quick must not wait |
+| What if the ship with the stamp sinks? | Hatem sends another one, twice | One torpedo must not decide a quarter of an hour |
 | Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
 | How large are their armies? | At most 16 to 22 units | They help and do not take it from you |
 | Powers of the commander and upgrades? | No powers. Upgrades can be bought in every mission with a base | A power is one choice more, and a mission has enough to say. Upgrades belong to the buildings, and on the coast they are a temptation while you save |
@@ -106,14 +110,14 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 
 The pilot goes to the mark of the goal with everything it has, lets soldiers into the walls, and uses no other trick. With a base, a computer of the same level builds for it.
 
-| Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral |
-| --- | --- | --- |
-| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 18:36, 18:30 |
-| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:23, 18:13 |
-| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 18:27, 18:09 |
-| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 4:45, 3:49 |
+| Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral | Cold Post: Easy, Medium, Hard, Admiral |
+| --- | --- | --- | --- |
+| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 18:36, 18:30 | won 13:02, 14:43, 15:38, 17:09 |
+| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:23, 18:13 | won 11:51, lost 2:31, lost 2:50, won 15:17 |
+| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 18:27, 18:09 | won 11:41, won 15:54, lost 2:39, lost 3:05 |
+| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 4:45, 3:49 | lost 13:00, 12:00, 11:30, 11:00 |
 
-On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little.
+On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead; with a part of the army it sometimes loses all trucks on the first mines.
 
 A tick takes 0.2 ms on the Mount and 0.7 ms on the coast.
 

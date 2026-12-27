@@ -97,9 +97,9 @@
     {"id": "docks", "when": [{"near": "dock", "who": "ship", "least": 1}], "do": [
       {"done": "ship"}, {"goal": "check"}, {"say": "nine", "text": "A stamp with a camel. Please wait while it is checked.", "mood": "polite, very slow"}]},
     {"id": "card", "when": [{"after": "docks", "seconds": 9}], "do": [{"say": "usa", "text": "Hatem, this stamp is on a postcard. The postcard is to me.", "mood": "slowly understands"}]},
-    {"id": "three", "when": [{"after": "card", "seconds": 8}], "do": [{"say": "egypt", "text": "I won three times. So I wrote three postcards.", "mood": "looks at his shoes"}]},
-    {"id": "never", "when": [{"after": "three", "seconds": 7}], "do": [{"say": "usa", "text": "You never sent them.", "mood": "soft"}]},
-    {"id": "afraid", "when": [{"after": "never", "seconds": 5}], "do": [{"say": "egypt", "text": "I was afraid that you would answer.", "mood": "very honest, then embarrassed"}]},
+    {"id": "every", "when": [{"after": "card", "seconds": 8}], "do": [{"say": "egypt", "text": "You get one every year.", "mood": "too quick, looks at his shoes"}]},
+    {"id": "when", "when": [{"after": "every", "seconds": 7}], "do": [{"say": "usa", "text": "When you win. This year you lost.", "mood": "soft, she knows"}]},
+    {"id": "other", "when": [{"after": "when", "seconds": 5}], "do": [{"say": "egypt", "text": "Yes. This one says other things.", "mood": "very honest, then embarrassed"}]},
     {"id": "last", "when": [{"after": "docks", "seconds": 15}], "do": [
       {"send": {"type": "strider", "player": 3, "count": [2, 2, 3, 4], "at": "far-east", "order": "Attack", "to": "square"}},
       {"send": {"type": "mule", "player": 3, "count": [1, 2, 3, 4], "at": "far-north", "order": "Attack", "to": "square"}}]},
