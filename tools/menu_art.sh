@@ -54,12 +54,14 @@ X
         shoot "$where" "0.5,$at,$far,own-$country,1.1,7,40" 760x520 --countries=$country,$other --level=0.12 --aim=${aim:-2.2} --sun=24,-20,ffe0b8,3.4,1d4a74,e9b98c
         save own-$country
     done ;;
-missions) # Before the Mount, and three commanders in a queue at the toll gate.
+missions) # Before the Mount, three commanders in a queue at the toll gate, and the post on the ice.
     shoot "halberd,0,282,336,1,100,0,-50;halberd,0,268,352,1,100,0,-50;halberd,0,296,326,1,100,0,-50;gun-truck,0,290,350,1,100,0,-60" \
         "0.5,300,300,125,mission-nine1,-0.42,9,38" 1328x914 --mission=nine1 --tide=20 --level=0 --aim=9 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
     shoot "halberd,0,1018,900,1,100,0,130;halberd,1,1028,888,1,100,0,130;bulwark,2,1039,875,1,100,0,130" \
         "0.5,1010,912,95,mission-nine2,2.25,14,40" 1328x914 --mission=nine2 --tide=3 --level=0 --aim=4 --sun=22,100,ffd2a0,3.6,1d4a74,e9b98c
-    save mission-nine1 mission-nine2 ;;
+    shoot "halberd,0,800,764,1,100,0,75;gold-runner,0,782,769,1,100,0,75;gold-runner,0,766,774,1,100,0,75;gold-runner,0,750,779,1,100,0,75" \
+        "0.5,772,777,46,mission-nine3,-1.78,7,40" 1328x914 --mission=nine3 --nomines --tide=20 --level=0 --aim=6 --sun=16,-35,ffd2a0,3.4,1d4a74,dfe6ee
+    save mission-nine1 mission-nine2 mission-nine3 ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
     scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"

@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-39 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+66 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The two commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New is one voice:
 
@@ -56,3 +56,35 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 | `m_nine2_who0` | Loretta Tarbrook | friendly trap | So, Hatem. How much did you really pay? | والآن يا حاتم. كم دفعت حقًا؟ |
 | `m_nine2_nothing0` | Hatem Elgisrawy | small voice | Nothing. You? | ولا مليم. وإنتِ؟ |
 | `m_nine2_all0` | Loretta Tarbrook | laughing, a little ashamed | Nothing. Commander, I think you paid for all of us. | ولا أنا. أيها القائد، يبدو أنك دفعت عنّا جميعًا. |
+
+## Cold Post
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_nine3_briefing0` | Loretta Tarbrook | excited, like a child with a secret | The machine may rest. Somebody wrote it a letter in 1961. | يحق للآلة أن ترتاح. كتب لها أحدهم رسالة في 1961. |
+| `m_nine3_briefing1` | Hatem Elgisrawy | not surprised at all | It never arrived. We found it in the post. | عمرها ما وصلت. لقيناها في البوسطة. |
+| `m_nine3_briefing2` | Loretta Tarbrook | caring, a little worried | Bring it over the ice to Sound Fortress. And please drive gently. | أوصلها عبر الجليد إلى قلعة المضيق. وقُد برفق من فضلك. |
+| `m_nine3_which0` | Hatem Elgisrawy | cheerful, a little guilty | The letter is in one of these trucks. Do not ask me which. | الجواب في واحدة من العربيات دي. ما تسألنيش أنهي واحدة. |
+| `m_nine3_first0` | Loretta Tarbrook | friendly, quick | There are mines in the ice. Engineers first, Commander! | في الجليد ألغام. المهندسون أولًا أيها القائد! |
+| `m_nine3_road0` | Station Nine | polite, no feeling at all | This road is closed in winter. Please wait for summer. | هذا الطريق مغلق شتاءً. تفضّلوا بانتظار الصيف. |
+| `m_nine3_snow0` | Hatem Elgisrawy | freezing, brave about it | We have storms like this at home. Ours are warmer. | عندنا عواصف زي دي في بلدنا. بس بتاعتنا أدفى. |
+| `m_nine3_calm1` | Loretta Tarbrook | surprised, then suspicious | It holds the sea still for us. Is that kind, or a trap? | إنها توقف البحر من أجلنا. أهذا لطف أم فخ؟ |
+| `m_nine3_hurry0` | Loretta Tarbrook | serious now | The ice breaks when the sea comes. Do not be on it! | ينكسر الجليد حين يعود البحر. لا تكن فوقه! |
+| `m_nine3_arrives1` | Station Nine | for one moment nearly happy | Post! Nobody has written to me since 1961. | بريد! لم يكتب لي أحد منذ 1961. |
+| `m_nine3_stamp0` | Station Nine | the happiness is gone | One moment. This letter has no stamp. | لحظة. هذه الرسالة بلا طابع. |
+| `m_nine3_refused2` | Station Nine | polite, final | Letters without a stamp are refused. Please leave the counter. | لا نقبل رسائل بلا طابع. تفضّلوا بمغادرة الشباك. |
+| `m_nine3_stamps0` | Hatem Elgisrawy | suddenly shy | A stamp? I have stamps. Do not ask me why. | طابع؟ أنا معايا طوابع. ما تسألونيش ليه. |
+| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | ها قد ذهب طريقنا. حسنًا، لن يتبعنا أحد الآن. |
+| `m_nine3_swim0` | Station Nine | helpful | My staff can swim. | موظفيّ يجيدون السباحة. |
+| `m_nine3_sails9` | Hatem Elgisrawy | proud of the idea | The road is a sea now. So my ship brings the stamps! | الطريق بقى بحر. يبقى مركبي تجيب الطوابع! |
+| `m_nine3_drones0` | Loretta Tarbrook | tired of mines, still friendly | Mines again, in the water. Let the drones fly ahead. | ألغام من جديد، وفي الماء. دع المسيّرات تطير في المقدمة. |
+| `m_nine3_sunk2` | Hatem Elgisrawy | comforts, hides that he is worried | Do not cry, Commander. I have more stamps. | ما تعيطش يا قائد. معايا طوابع تاني. |
+| `m_nine3_docks2` | Station Nine | polite, very slow | A stamp with a camel. Please wait while it is checked. | طابع عليه جمل. تفضّلوا بالانتظار ريثما يُفحص. |
+| `m_nine3_card0` | Loretta Tarbrook | slowly understands | Hatem, this stamp is on a postcard. The postcard is to me. | حاتم، هذا الطابع على بطاقة بريدية. والبطاقة موجّهة إليّ. |
+| `m_nine3_every0` | Hatem Elgisrawy | too quick, looks at his shoes | You get one every year. | ما هي بتوصلك واحدة كل سنة. |
+| `m_nine3_when0` | Loretta Tarbrook | soft, she knows | When you win. This year you lost. | حين تفوز. وهذه السنة خسرتَ. |
+| `m_nine3_other0` | Hatem Elgisrawy | very honest, then embarrassed | Yes. This one says other things. | أيوه. دي مكتوب فيها كلام تاني. |
+| `m_nine3_good2` | Station Nine | polite, a little excited | The stamp is good. I am reading. Quiet, please. | الطابع سليم. إنني أقرأ. الهدوء من فضلكم. |
+| `m_nine3_reads0` | Station Nine | reads slowly, moved | It says: well done, you may rest. Somebody must say it aloud. | تقول: أحسنتِ العمل، يمكنك أن ترتاحي. ويجب أن يقولها أحد بصوت مسموع. |
+| `m_nine3_both0` | Station Nine | back to business | Both commanders, please. At the main station. | القائدان معًا من فضلكم. في المحطة الرئيسية. |
+| `m_nine3_shirt0` | Loretta Tarbrook | warm, laughing | Both of us. Hatem, put on a clean shirt. | نحن الاثنان. حاتم، البس قميصًا نظيفًا. |
