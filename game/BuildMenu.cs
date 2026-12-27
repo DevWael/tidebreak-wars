@@ -14,7 +14,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     public const int WithShift = 10;
     private const int Gap = 6, High = 96, Rows = 3, Usual = 9, Most = 16, QueueHigh = 54, Head = 196;
     private int _leaf;                              // which part of a very long page is open
-    private static readonly (string Name, string About)[] Titles = [(N("BASE"), ""), (N("DEFENCE"), ""), (N("SOLDIERS"), ""), (N("VEHICLES"), N("for dry ground")), (N("AIRCRAFT"), ""), (N("SHIPS"), N("for deep water"))];
+    private static readonly string[] Titles = [N("BASE"), N("DEFENCE"), N("SOLDIERS"), N("VEHICLES"), N("AIRCRAFT"), N("SHIPS")];
     private static readonly (Tab Tab, string Icon, Act Act, string Short)[] Pages =
         [(Tab.Structures, "base", Act.Structures, N("BASE")), (Tab.Defences, "shield", Act.Support, N("DEFENCE")), (Tab.Infantry, "person", Act.Infantry, N("SOLDIERS")), (Tab.Vehicles, "tank", Act.Vehicles, N("TANKS")), (Tab.Aircraft, "plane", Act.Aircraft, N("AIR")), (Tab.Ships, "ship", Act.Ships, N("SHIPS"))];
 
@@ -48,14 +48,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Area(box);
         PaintPages(own, new Vector2(box.Position.X + 12, box.Position.Y + 12), box.Size.X - 24);
 
-        // The name of the open page, and what it is for.
+        // The name of the open page.
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
-        Plain(this, box.Position + new Vector2(14, 188), Titles[open].Name, 19, Ink, font: Title);
-        // For what drives or sails the tide is the first question, so the line says when the way is open.
-        (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, false), Tab.Ships => Crossing(now.Tick, true), _ => (Titles[open].About, Quiet) };
-        Font letters = soft == Quiet ? Letters : Strong;
-        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, Shrunk(about, 17, box.Size.X - 40 - Wide(Titles[open].Name, 19, Title), letters), soft, HorizontalAlignment.Right, letters);
+        Plain(this, box.Position + new Vector2(14, 188), Titles[open], 19, Ink, font: Title);
+        // While the sea moves the clock and each picture say when the way is open. When it stands still it can be closed for the whole match.
+        if (Battle.Tides.Still && (Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood))
+            Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), T("No crossing"), Shrunk(T("No crossing"), 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), Sea, HorizontalAlignment.Right, Strong);
         Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
@@ -78,7 +77,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Plain(this, more.GetCenter() + new Vector2(0, 18), T($"{first + 1} to {first + shown} of {offers.Length}"), 14, Quiet, HorizontalAlignment.Center);
             Button(more, _ => NextLeaf(), new Tip(T("More"), T("The rest of this page")));
         }
-        if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), T("Comes in a later stage"), 18, Quiet, HorizontalAlignment.Center);
+        if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), T("Not in this match"), 18, Quiet, HorizontalAlignment.Center);
 
         PaintQueue(own, new Rect2(x, box.Position.Y + 118, box.Size.X - 24, QueueHigh - 6));
         float half = (box.Size.X - 24 - Gap) / 2;
@@ -95,17 +94,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     /// <summary>The number for a picture while the key of its page is held: 1 to 9, 0 for the tenth, and with Shift ten more.</summary>
     public static string? NumberOf(int place) => place >= 20 ? null : (place >= 10 ? "+" : "") + (place + 1) % 10;
-
-    /// <summary>Whether tanks, or ships, can cross now, and for how long.</summary>
-    private (string, Color) Crossing(int tick, bool ships)
-    {
-        SeaClock sea = Battle.Tides;
-        TidePhase opens = ships ? TidePhase.Flood : TidePhase.Ebb, closes = ships ? TidePhase.Falling : TidePhase.Rising;
-        bool open = sea.Phase(tick) == opens;
-        if (sea.Still) return open ? (ships ? T("Ships can cross all the time") : T("Tanks can cross all the time"), Good) : (T("No crossing"), Sea);
-        string time = Minutes(sea.TicksUntil(open ? closes : opens, tick) + Tide.TicksPerSecond - 1);
-        return open ? (ships ? T($"Ships can cross for {time}") : T($"Tanks can cross for {time}"), Good) : (ships ? T($"Ships can cross in {time}") : T($"Tanks can cross in {time}"), Sea);
-    }
 
     private void PaintPages(BaseView own, Vector2 at, float room)
     {

@@ -59,7 +59,7 @@ public partial class Battle
     public Stance StanceOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
 
     private static readonly string[] StanceText =
-        [N("Guard: fight what comes near, then return"), N("Aggressive: chase enemies on sight"), N("Hold Ground: never move, not even for the tide"), N("Hold Fire: do not shoot")];
+        [N("Guard"), N("Aggressive"), N("Hold ground"), N("Hold fire")];
 
     private void SetStance(Stance stance)
     {

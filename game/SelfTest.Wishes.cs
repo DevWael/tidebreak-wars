@@ -36,7 +36,7 @@ public partial class SelfTest
         Check("a click on the map takes a start place", MatchChoice.Start == 2 && Says("You start at 3"));
         Check("a single enemy left to chance still starts near you", Many().All(m => m.Players[0].Start == 2 && m.Players[1].Start is { } at && at != 2 && MatchChoice.AreNear(MatchChoice.Plan, 2, at)));
         await Hit("Start3");
-        Check("a second click leaves it to chance again", MatchChoice.Start == null && Says("Click a start place"));
+        Check("a second click leaves it to chance again", MatchChoice.Start == null && !Says("You start at"));
         await Hit("Own2");
         Check("a click takes a colour", MatchChoice.Colour == 2 && Says("Your colour: Yellow") && Many().All(m => m.Players[0].Colour == 2 && Apart(m)));
 

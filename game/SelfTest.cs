@@ -947,7 +947,8 @@ public partial class SelfTest(Main main) : Node
         Check("a place that is taken is refused with a reason", taken.Contains("Something is in the way") && battle.Placing == plant, taken);
         int plantAt = await Spot(plant);
         await Point(At(plantAt));
-        await Until(() => view.Said.Contains("dry"), 30);
+        await Until(() => battle.PlaceState == Site.Fine && view.Said == "", 30);
+        Check("a good place on dry ground needs no words", battle.PlaceState == Site.Fine && view.Said == "", $"{battle.PlaceState} {view.Said}");
         Shoot("placing");
         int made = own.PowerMade;
         await Click(At(plantAt), MouseButton.Left);
@@ -1412,10 +1413,10 @@ public partial class SelfTest(Main main) : Node
         await Press("Easy");
         await PressRule("Vents only");
         await Press("Back");
-        Check("the first screen says that there is no match yet", Says("No matches yet"));
+        Check("the first screen says nothing about matches before the first one", !Says("No matches yet") && !Says("0 won, 0 lost"));
         await Press("YOUR RECORD");
         await Frames(2);
-        Check("without a match the page says what will be there, and there is nothing to delete", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Fits() && Inside());
+        Check("without a match the page says so, and there is nothing to delete", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Fits() && Inside());
         await Tap(Key.Delete);
         Check("the key Del does nothing then", FindButton(main, "Keep it") == null);
         await Press("Play");
@@ -1447,7 +1448,7 @@ public partial class SelfTest(Main main) : Node
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-one");
-        Check("the page shows the one match", Find<Label>(main).Any(l => l.Text.StartsWith("1 match since ")) && Says("0%") && Fits() && Inside());
+        Check("the page shows the one match", Says("1") && Says("0 won") && Says("1 lost") && Says("0%") && Fits() && Inside());
         await Tap(Key.Escape);
         Check("Esc goes back to the first screen", Find<HomeScreen>(main).Any());
 
@@ -1774,7 +1775,7 @@ public partial class SelfTest(Main main) : Node
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.StartsWith("Your own keys")) && Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K")));
+        Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
         await Tap(Key.Escape);
         await Tap(Key.Escape);
         battle.SelectAll(Mover.Land);

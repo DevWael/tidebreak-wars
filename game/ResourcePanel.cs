@@ -34,7 +34,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         int[] offers = own.Offers(Battle.OpenTab);
         bool empty = offers.Length > 0 && offers.All(t => own.Price[t] > own.Money);
 
-        if (own.Unlimited) Part(0, 126, "vent", Gold, T("Unlimited"), 21, Gold, Battle.Match.Players.Length > 2 ? T("For everybody") : T("For both sides"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
+        if (own.Unlimited) Part(0, 126, "vent", Gold, T("Unlimited"), 21, Gold, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
         else Part(0, 126, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 25, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? T("Work stopped") : T($"+{own.Income:N0} / min"), poor ? Bad : own.Income > 0 ? Good : Quiet,
             new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasGold ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
         int spare = own.PowerMade - own.PowerUsed;

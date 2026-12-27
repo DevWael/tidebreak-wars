@@ -17,14 +17,13 @@ public static partial class Language
 {
     /// <param name="Name">What the people who speak it call it.</param>
     /// <param name="Fonts">The start of the names of its font files, or nothing when Barlow has all its letters.</param>
-    /// <param name="Read">Somebody who grew up with it has read the texts.</param>
     /// <param name="Complete">Its table has every text, so a new player whose computer speaks it begins with it.</param>
-    public sealed record Tongue(string Id, string Name, string English, Func<int, string> Form, bool RightToLeft = false, string? Fonts = null, bool Read = false, bool Complete = false);
+    public sealed record Tongue(string Id, string Name, string English, Func<int, string> Form, bool RightToLeft = false, string? Fonts = null, bool Complete = false);
 
     /// <summary>In the order of the settings.</summary>
     public static readonly Tongue[] All =
     [
-        new("en", "English", "English", Plural.Two, Read: true, Complete: true),
+        new("en", "English", "English", Plural.Two, Complete: true),
         new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo", Complete: true),
         new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two),
         new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French),
