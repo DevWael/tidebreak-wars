@@ -38,6 +38,8 @@ public sealed class WeatherClock
 
     public readonly WeatherChoice Choice;
     public readonly Spell[] Spells;
+    /// <summary>How much of a long match has weather, in percent. It says nothing about when.</summary>
+    public readonly int Share;
     private readonly int _first, _every;
 
     /// <summary>What can come over a map: no snow in the delta, no sand in the fjords. A map that is not named here has fog and rain.</summary>
@@ -60,6 +62,7 @@ public sealed class WeatherClock
         bool often = choice == WeatherChoice.Often;
         (_first, _every) = ((often ? 120 : 210) * second, (often ? 330 : 600) * second);
         (int shortest, int longest, int room) = often ? (120, 180, 60) : (150, 210, 240);
+        Share = (shortest + longest) * second * 50 / _every;
         WeatherKind[] climate = ClimateOf(map);
         Spells = new Spell[Count];
         int last = -1;
@@ -73,7 +76,7 @@ public sealed class WeatherClock
     }
 
     /// <summary>One kind of weather from a tick on, for tests, measurements and pictures.</summary>
-    public WeatherClock(params Spell[] spells) => (Choice, Spells, _every) = (WeatherChoice.Often, spells, 0);
+    public WeatherClock(params Spell[] spells) => (Choice, Spells, _every, Share) = (WeatherChoice.Often, spells, 0, 45);
 
     /// <summary>The number of the spell that lasts at a tick or comes next, or -1.</summary>
     public int NextAt(int tick)
