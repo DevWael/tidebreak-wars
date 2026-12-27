@@ -50,13 +50,13 @@ public sealed partial class NuclearSky : Node3D
         }
         for (int n = 0; n < 2; n++)
         {
-            float own = age - 0.9f - 1.3f * n, part = own / (n == 0 ? 9.5f : 8), wide = (n == 0 ? 150 : 88) * _size;
+            float own = age - 0.9f - 1.3f * n, part = own / (n == 0 ? 8 : 7), wide = (n == 0 ? 118 : 66) * _size;
             _rings[n].Visible = part is > 0 and < 1;
             if (!_rings[n].Visible) continue;
             _rings[n].Position = Vector3.Up * (n == 0 ? 82 : 98) * _size;
             _rings[n].Scale = new Vector3(wide, 1, wide);
             Set(_rings[n], "open", 0.14f + 0.84f * (1 - (1 - part) * (1 - part) * (1 - part)));
-            Set(_rings[n], "strength", Mathf.SmoothStep(0, 0.07f, part) * Mathf.SmoothStep(1, 0.30f, part) * 0.95f);
+            Set(_rings[n], "strength", Mathf.SmoothStep(0, 0.07f, part) * Mathf.SmoothStep(1, 0.25f, part) * (n == 0 ? 0.50f : 0.62f));
             Set(_rings[n], "lit", 0.9f * heat);
         }
         _ash.Visible = age > 2.5f;

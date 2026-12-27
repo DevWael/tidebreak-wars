@@ -15,7 +15,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         public required Hit Hit;
         public required Vector3 Place;
         public required MeshInstance3D Body;
-        public required Shaft Trail;
+        public required Shaft Trail, Needle;
         public required Spot Shock;
         public required bool Wet;
         public bool Landed;
@@ -57,11 +57,12 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         float x = hit.X / 1000f, z = hit.Y / 1000f, ground = Terrain.Land.HeightAt(x, z);
         var rod = new Rod
         {
-            Hit = hit, Place = new Vector3(x, Math.Max(ground, level), z), Wet = level > ground + 0.4f, Trail = new Shaft(new Color("ffb070"), 1), Shock = new Spot(Terrain, Spot.Kind.Shock, new Color("ffe9cf")),
+            Hit = hit, Place = new Vector3(x, Math.Max(ground, level), z), Wet = level > ground + 0.4f, Trail = new Shaft(new Color("ffb070"), 1), Needle = new Shaft(new Color("ffe6c4")), Shock = new Spot(Terrain, Spot.Kind.Shock, new Color("ffe9cf")),
             Body = new MeshInstance3D { Mesh = _shape, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("2b2a2c"), Metallic = 0.7f, Roughness = 0.45f, EmissionEnabled = true }, Visible = false },
         };
         AddChild(rod.Body);
         AddChild(rod.Trail);
+        AddChild(rod.Needle);
         AddChild(rod.Shock);
         return rod;
     }
@@ -77,20 +78,23 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
             Heat(rod, 7);
             rod.Body.Transform = new Transform3D(turn, tip - Way * Long / 2);
             rod.Trail.Show(tip - Way * 190, tip, 1.5f, 2.2f);
+            rod.Needle.Show(rod.Place - Way * 420, rod.Place, 0.22f, 0.5f * Mathf.Clamp(1 + since / Falls, 0, 1)); // it is seen where it will hit
             return;
         }
         float reach = power.Outer / 1000f, near = Nearness(rod.Place, at.Focus, 300);
         if (!rod.Landed)
         {
             rod.Landed = true;
-            if (since < 1) Effects.Hammer(rod.Place, reach / 16, rod.Wet);
-            if (!rod.Wet) Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245);
+            if (since < 1) { Effects.Hammer(rod.Place, 0.75f * reach / 16, rod.Wet); Effects.Crown(rod.Place, reach / 16, rod.Wet); Shock.Send(rod.Place, 0.05f); }
+            if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Scars.Burn(Scars.Kind.Hole, rod.Place, reach * 0.72f, at.Now - since, 40); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); }
         }
         // It sticks in the ground, a third of it to be seen, and cools down. In the sea it is gone.
         rod.Body.Visible = !rod.Wet;
         rod.Body.Transform = new Transform3D(turn, rod.Place - Way * (Long * 0.5f - Long * 0.66f - since / Cools * 0.5f));
         Heat(rod, 6 * Mathf.Exp(-since / 5) * Mathf.Clamp((Cools - since) / 2, 0, 1));
         rod.Trail.Show(rod.Place - Way * 260, rod.Place, 1.5f + since * 2.2f, 1.9f * Mathf.Exp(-since / 0.28f));
+        // For a moment a needle of light stands on the place, up to the sky.
+        rod.Needle.Show(rod.Place - Way * 420, rod.Place, 0.75f * Mathf.Exp(-since / 0.35f) + 0.12f, 3.4f * Mathf.SmoothStep(1.0f, 0.1f, since));
         rod.Shock.Show(rod.Place, 0, reach * 1.6f, at.Level, since < 0.5f ? 0.8f * (1 - since / 0.5f) : 0, since * 60 + 2);
         if (!rod.Wet && since < 9) Effects.Burn(rod.Place + Vector3.Up * 1.5f, 0.7f * (1 - since / 9), at.Delta);
         Flash = Math.Max(Flash, 0.20f * near * Mathf.Exp(-since / 0.10f));

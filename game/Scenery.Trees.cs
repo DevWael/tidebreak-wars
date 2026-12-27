@@ -80,6 +80,31 @@ public partial class Scenery
             }
     }
 
+    /// <summary>Something presses down all trees in a strip across its way, below a height.</summary>
+    /// <param name="half">Of the strip across the way, and how deep it is along it, in m.</param>
+    public void Sweep(Vector3 middle, Vector3 way, float half, float deep, float top)
+    {
+        var side = new Vector3(-way.Z, 0, way.X);
+        for (float across = -half; across < half + Grove; across += Grove * 0.7f)
+        {
+            Vector3 at = middle + side * across;
+            (int cx, int cz) = (Mathf.FloorToInt(at.X / Grove), Mathf.FloorToInt(at.Z / Grove));
+            for (int n = 0; n < 9; n++)
+            {
+                if (!_trees.TryGetValue((cx + n % 3 - 1, cz + n / 3 - 1), out var list)) continue;
+                foreach (Tree tree in list)
+                {
+                    Vector3 off = tree.Where.Origin - middle;
+                    float along = off.Dot(way);
+                    if (tree.Down || along < 0 || along >= deep || Math.Abs(off.Dot(side)) > half || tree.Where.Origin.Y > top) continue;
+                    (tree.Down, tree.Way, tree.Wait) = (true, way.Rotated(Vector3.Up, 0.4f * (_luck.NextSingle() - 0.5f)), 0.15f * _luck.NextSingle());
+                    tree.Takes = 0.45f + 0.05f * tree.High;
+                    _waiting.Add(tree);
+                }
+            }
+        }
+    }
+
     /// <summary>The Scenery setting leaves some out.</summary>
     private static bool Seen(Tree tree) => tree.Drawn.Count > 0 && tree.Drawn[0].Group is var group && (group.VisibleInstanceCount < 0 || tree.Drawn[0].Number < group.VisibleInstanceCount);
 

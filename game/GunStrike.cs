@@ -52,7 +52,8 @@ public sealed partial class GunStrike(Terrain terrain, Effects effects) : Strike
                 bool wet = at.Level > ground + 0.4f;
                 shot.Place = new Vector3(hit.X / 1000f, Math.Max(ground, at.Level), hit.Y / 1000f);
                 if (since < 1) { Effects.Hammer(shot.Place, reach / 17, wet); if (!wet) Effects.Explode(shot.Place, 1.5f); }
-                if (!wet) Terrain.Trails.Stain(shot.Place, strike.Power.Inner / 1000f, false, 245);
+                if (since < 1) Shock.Send(shot.Place, 0.09f);
+                if (!wet) { Terrain.Trails.Stain(shot.Place, strike.Power.Inner / 1000f, false, 245); Scars.Burn(Scars.Kind.Hole, shot.Place, reach * 0.62f, at.Now - since, 45); Terrain.Scenery?.Fell(shot.Place, reach, true, 0.3f); }
             }
             Vector3 fall = (shot.Way with { Y = 0 }).Normalized() * 0.55f + Vector3.Down;
             shot.Down.Show(shot.Place - fall * 300, shot.Place, 0.9f + since * 3, 2.6f * Mathf.Exp(-since / 0.2f));

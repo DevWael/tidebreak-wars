@@ -41,13 +41,14 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     public void Draw(Snapshot now, float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
         Flash = Shake = Hush = 0;
+        float dazzle = 0;
         Open.Clear();
         Turned.Clear();
         Bangs.Clear();
         foreach (StrikeState strike in now.Strikes)
         {
             if (_all.Find(s => s.Last.Number == strike.Number) is { } known) { known.Last = strike; continue; }
-            var seen = new Seen(strike, StrikeLook.For(strike.Power, terrain, effects), new TargetArea(terrain, Danger));
+            var seen = new Seen(strike, Marked(StrikeLook.For(strike.Power, terrain, effects)), new TargetArea(terrain, Danger));
             AddChild(seen.Look);
             AddChild(seen.Target);
             _all.Add(seen);
@@ -61,6 +62,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             if (over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level);
             Flash = Math.Max(Flash, seen.Look.Flash);
             Shake = Math.Max(Shake, seen.Look.Shake);
+            dazzle = Math.Max(dazzle, seen.Look.Dazzle);
             Hush = Math.Max(Hush, seen.Look.Hush);
             if (seen.Look.Opens && strike.From >= 0) Open.Add(strike.From);
             if (seen.Look.Target is { } target && strike.From >= 0) Turned[strike.From] = (target, seen.Look is GunStrike { Fired: true });
@@ -71,6 +73,17 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             seen.Target.QueueFree();
             _all.RemoveAt(n);
         }
+        terrain.Dazzle(dazzle);
+        _scars?.Show(moment.Now);
+    }
+
+    private Scars? _scars;
+
+    private StrikeLook Marked(StrikeLook look)
+    {
+        if (_scars == null) AddChild(_scars = new Scars(terrain));
+        look.Scars = _scars;
+        return look;
     }
 
     /// <summary>It beats faster and faster until the first hit, and then stays, faint, as long as more is to come.</summary>

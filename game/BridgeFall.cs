@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BridgeFall : Node3D
 {
-    private const float Span = 8, Sags = 0.95f, Pulls = 9.5f, PierFoot = -9; // m, seconds, m/s², m under the road
+    private const float Span = 8, Sags = 0.95f, Pulls = 8, PierFoot = -9; // m, seconds, m/s², m under the road
     private enum State { Whole, Loose, Sinks, Lies }
 
     private sealed class Piece
@@ -16,7 +16,7 @@ public sealed partial class BridgeFall : Node3D
         public required MeshInstance3D Body;
         public required Vector3 Home, Rest, Heart;   // where it belongs, how it is turned at the end, its middle in its own model
         public required float Breaks;
-        public required bool Stays;           // its place is taken by the broken end
+        public required bool Stays, Leans;    // its place is taken by the broken end; it leans on what stands and looks out of the water
         public State State;
         public Vector3 Place, Way, Turned, Turning;
         public float Sunk;
@@ -28,7 +28,7 @@ public sealed partial class BridgeFall : Node3D
     private readonly List<(Node3D Body, float Breaks, float Side)> _ends = [];
     private readonly Landscape _land;
     private readonly float _middle, _half;
-    private static readonly ArrayMesh?[] _parts = new ArrayMesh?[4];
+    private static readonly ArrayMesh?[] _parts = new ArrayMesh?[6];
     private float _age = -1;
 
     /// <param name="start">Where the first span that falls begins, in m along the bridge.</param>
@@ -41,17 +41,21 @@ public sealed partial class BridgeFall : Node3D
         for (int n = 0; n < spans; n++)
         {
             float middle = start + Span * (n + 0.5f);
-            for (int part = 0; part < 4; part++)
+            // The spans at both ends are cut across too, because half of each goes on hanging there.
+            bool edge = n == 0 || n == spans - 1;
+            for (int part = edge ? 0 : 4; part < (edge ? 4 : 6); part++)
             {
-                float x = part % 2 == 0 ? -2 : 2, z = part < 2 ? -4 : 4, away = Math.Abs(middle + x - _middle) / _half;
+                float x = edge ? part % 2 == 0 ? -2 : 2 : 0, z = part is 0 or 1 or 4 ? -4 : 4, off = middle + x - _middle, away = Math.Abs(off) / _half;
                 bool stays = n == 0 && x < 0 || n == spans - 1 && x > 0;
+                // The end towards the middle goes down first, and the other one points out of the water.
+                float side = Math.Abs(off) > 0.5f ? -Math.Sign(off) : z > 0 ? 1 : -1;
                 var piece = new Piece
                 {
                     Body = new MeshInstance3D { Mesh = Part(part), MaterialOverride = Scenery.Paint("bridge-span") }, Home = new Vector3(middle, 0, 0), Heart = new Vector3(x, -0.8f, z),
-                    Breaks = stays ? Sags + 0.95f : Sags + 0.95f * away + 0.18f * dice.NextSingle(), Stays = stays,
-                    Rest = new Vector3(Off(0.55f), Off(0.35f), -Math.Sign(middle + x - _middle) * (0.25f + 0.5f * dice.NextSingle())),
+                    Breaks = stays ? Sags + 1.1f : Sags + 1.0f * away + 0.30f * dice.NextSingle(), Stays = stays, Leans = edge,
+                    Rest = new Vector3(Off(0.30f) + (edge ? Math.Sign(z) * 0.35f : 0), Off(0.25f), -side * (edge ? 0.75f + 0.25f * dice.NextSingle() : 1.05f + 0.25f * dice.NextSingle())),
                 };
-                piece.Turning = new Vector3(Off(0.8f) + Math.Sign(z) * 0.35f, Off(0.3f), -Math.Sign(middle + x - _middle) * (0.5f + 0.9f * dice.NextSingle()));
+                piece.Turning = new Vector3(Off(0.25f), Off(0.15f), -side * (0.65f + 0.35f * dice.NextSingle()));
                 AddChild(piece.Body);
                 _pieces.Add(piece);
             }
@@ -70,19 +74,19 @@ public sealed partial class BridgeFall : Node3D
             body.Transform = new Transform3D(side > 0 ? Basis.Identity : new Basis(Vector3.Up, Mathf.Pi), new Vector3(side * Span / 2, 0, 0));
             hinge.AddChild(body);
             AddChild(hinge);
-            _ends.Add((hinge, Sags + 0.95f, side));
+            _ends.Add((hinge, Sags + 1.1f, side));
         }
     }
 
     private static MeshInstance3D Model(string name) => new() { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb")[1], MaterialOverride = Scenery.Paint(name) };
 
-    /// <summary>A quarter of a span: the triangles whose middle lies in it, so that the edges are ragged.</summary>
+    /// <summary>A quarter of a span, or a half (4 and 5): the triangles whose middle lies in it, so that the edges are ragged.</summary>
     private static ArrayMesh Part(int part)
     {
         if (_parts[part] is { } known && IsInstanceValid(known)) return known;
         Godot.Collections.Array data = ((ArrayMesh)UnitModels.LoadLevels("res://assets/scenery/bridge-span.glb")[1]).SurfaceGetArrays(0);
         Vector3[] points = data[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var cut = Shards.Cut(data, points, p => (p.X < 0 ? 0 : 1) + (p.Z < 0 ? 0 : 2) == part);
+        var cut = Shards.Cut(data, points, p => part >= 4 ? p.Z < 0 == (part == 4) : (p.X < 0 ? 0 : 1) + (p.Z < 0 ? 0 : 2) == part);
         return _parts[part] = cut;
     }
 
@@ -94,7 +98,7 @@ public sealed partial class BridgeFall : Node3D
     {
         Begin();
         _age = 100;
-        foreach (Piece piece in _pieces) { piece.State = State.Lies; piece.Turned = piece.Rest; piece.Place = piece.Home + piece.Heart; piece.Place.Y = Bed(piece.Place); }
+        foreach (Piece piece in _pieces) { piece.State = State.Lies; piece.Sunk = 100; piece.Turned = Lying(piece); piece.Place = piece.Home + piece.Heart; piece.Place.Y = Bed(piece); }
         Place(level);
     }
 
@@ -109,7 +113,9 @@ public sealed partial class BridgeFall : Node3D
 
     // Everything in here is measured from the road at the beginning of the bridge.
     private Vector3 InWorld(Vector3 at) => GetParent<Node3D>().Transform * at;
-    private float Bed(Vector3 at) { Vector3 there = InWorld(at); return _land.HeightAt(there.X, there.Z) - GetParent<Node3D>().Position.Y + 0.7f; }
+    private float Bed(Piece piece) { Vector3 there = InWorld(piece.Place); return _land.HeightAt(there.X, there.Z) - GetParent<Node3D>().Position.Y is var bed && piece.Leans ? Math.Max(bed + 2.6f, -3.5f) : bed + 0.7f; }
+    /// <summary>In the middle it lies down flat at last, so that ships can go over it.</summary>
+    private static Vector3 Lying(Piece piece) => piece.Leans ? piece.Rest : piece.Rest * new Vector3(1, 1, Mathf.Lerp(1, 0.15f, Mathf.SmoothStep(2.6f, 5.5f, piece.Sunk)));
 
     /// <summary>Call it for every picture.</summary>
     public void Show(float level, float delta, Effects effects)
@@ -124,41 +130,41 @@ public sealed partial class BridgeFall : Node3D
             {
                 case State.Whole:
                     // The road sags like a rope, and its pieces lean with it.
-                    float off = (piece.Home.X + piece.Heart.X - _middle) / _half, sag = Mathf.Pow(Math.Min(1.3f, _age / Sags), 2) * 1.25f;
+                    float off = (piece.Home.X + piece.Heart.X - _middle) / _half, sag = Mathf.Pow(Math.Min(1.3f, _age / Sags), 2) * Mathf.Clamp(-sea * 0.45f, 0.35f, 1.25f);
                     piece.Place = piece.Home + piece.Heart + Vector3.Down * sag * (1 - off * off);
                     piece.Turned = new Vector3(0, 0, 2 * sag * off / _half);
                     if (_age < piece.Breaks) break;
-                    effects.Snap(InWorld(piece.Place), 1.3f);
+                    effects.Snap(InWorld(piece.Place), 0.9f);
                     piece.State = piece.Stays ? State.Lies : State.Loose;
-                    piece.Way = new Vector3(-off * 1.2f, -1.6f, Math.Sign(piece.Heart.Z) * 0.6f);
+                    piece.Way = new Vector3(-off * 1.2f, 1.2f, Math.Sign(piece.Heart.Z) * 0.8f);
                     break;
                 case State.Loose:
                     piece.Way += Vector3.Down * Pulls * delta;
                     piece.Place += piece.Way * delta;
-                    piece.Turned += piece.Turning * delta * 1.35f;
-                    float bed = Bed(piece.Place);
-                    if (sea > bed + 0.2f && piece.Place.Y < sea + 0.4f)
+                    piece.Turned += piece.Turning * delta;
+                    float bed = Bed(piece);
+                    if (sea > bed + 0.2f && piece.Place.Y < sea - 0.2f)
                     {
                         piece.State = State.Sinks;
                         Vector3 splash = InWorld(piece.Place with { Y = sea });
-                        effects.Plunge(splash, 1.75f);
-                        if (piece.Heart.Z > 0) Shock.Send(splash, 0.035f);
+                        effects.Plunge(splash, piece.Leans ? 1.0f : 1.45f);
+                        if (piece.Heart.Z > 0) Shock.Send(splash, piece.Leans ? 0.02f : 0.03f);
                     }
                     else if (piece.Place.Y < bed) { piece.State = State.Sinks; for (int n = 0; n < 3; n++) effects.Snap(InWorld(piece.Place), 1.8f); }
                     break;
                 case State.Sinks:
                     // The water holds it up. It comes to rest as it will lie.
                     piece.Sunk += delta;
-                    piece.Way = piece.Way.Lerp(Vector3.Down * 1.7f, 1 - Mathf.Exp(-delta * 4));
+                    piece.Way = piece.Way.Lerp(Vector3.Down * (piece.Sunk < 1.4f ? 0.45f : 1.5f), 1 - Mathf.Exp(-delta * 5));
                     piece.Place += piece.Way * delta;
-                    piece.Turned = piece.Turned.Lerp(piece.Rest, 1 - Mathf.Exp(-delta * 1.1f));
-                    piece.Place.Y = Math.Max(piece.Place.Y, Bed(piece.Place));
-                    if (piece.Sunk < 6 && piece.Place.Y < sea) effects.Bubble(InWorld(piece.Place with { Y = sea + 0.2f }), 2.2f, delta * 0.5f);
+                    piece.Turned = piece.Turned.Lerp(Lying(piece), 1 - Mathf.Exp(-delta * 1.6f));
+                    piece.Place.Y = Math.Max(piece.Place.Y, Bed(piece));
+                    if (piece.Sunk is > 1 and < 6 && piece.Place.Y < sea) effects.Bubble(InWorld(piece.Place with { Y = sea + 0.1f }), 2.6f, delta * 0.13f);
                     break;
             }
         }
-        foreach ((_, float breaks, float side) in _ends) if (before < breaks && _age >= breaks) for (int n = -1; n <= 1; n++) effects.Snap(InWorld(new Vector3(_middle - side * (_half - 4), -1, n * 5)), 1.8f);
-        foreach (Pier pier in _piers) if (before < pier.Tips + 0.8f && _age >= pier.Tips + 0.8f && sea > PierFoot + 2) effects.Plunge(InWorld(new Vector3(pier.Along + pier.Side * 3, sea, 0)), 1.5f);
+        foreach ((_, float breaks, float side) in _ends) if (before < breaks && _age >= breaks) for (int n = -1; n <= 1; n++) effects.Snap(InWorld(new Vector3(_middle - side * (_half - 4), -1, n * 5)), 1.1f);
+        foreach (Pier pier in _piers) if (before < pier.Tips + 0.8f && _age >= pier.Tips + 0.8f && sea > PierFoot + 2) effects.Plunge(InWorld(new Vector3(pier.Along + pier.Side * 3, sea, 0)), 1.0f);
         Place(level);
     }
 

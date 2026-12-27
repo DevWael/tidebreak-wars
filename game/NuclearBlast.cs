@@ -14,7 +14,7 @@ public sealed partial class NuclearBlast : Node3D
 
     private readonly Puff[] _puffs = new Puff[All];
     private readonly MultiMesh _cloud;
-    private readonly OmniLight3D _light = new() { OmniRange = 420, OmniAttenuation = 0.7f, LightColor = new Color("ffb070"), ShadowEnabled = false, LightSpecular = 0.2f, ShadowBias = 0.15f, ShadowNormalBias = 1.5f, ShadowBlur = 0.4f };
+    private readonly OmniLight3D _light = new() { OmniRange = 420, OmniAttenuation = 0.45f, LightColor = new Color("ffb070"), ShadowEnabled = false, LightSpecular = 0.2f, ShadowBias = 0.15f, ShadowNormalBias = 1.5f, ShadowBlur = 0.4f };
     private readonly NuclearSky _sky;
     private readonly Spot _shock;
     private readonly Vector3 _place;
@@ -46,6 +46,9 @@ public sealed partial class NuclearBlast : Node3D
     /// <summary>How bright the flash is on the screen, 0 to 1.</summary>
     public static float FlashAt(float age) => age < 0 ? 0 : age < 0.12f ? 1 : Mathf.Exp(-(age - 0.12f) / 0.55f);
 
+    /// <summary>How much everything else looks dark beside its light, 0 to 1: that makes its shadows hard.</summary>
+    public static float DazzleAt(float age) => age < 0 ? 0 : Mathf.SmoothStep(0, 0.1f, age) * Mathf.SmoothStep(3, 0.9f, age);
+
     /// <summary>Returns false when nothing is left of it.</summary>
     public bool Show(float now, float level, Vector3 eye, float delta)
     {
@@ -53,11 +56,11 @@ public sealed partial class NuclearBlast : Node3D
         if (age > Lasts) return false;
         float s = _size, high = Grow(4, 78, age, 4.6f) * s, foot = Math.Max(_place.Y, level);
         Vector3 root = new(_place.X, foot, _place.Z), wind = new(1.5f * Math.Max(0, age - 4), 0, 0.55f * Math.Max(0, age - 4));
-        float gone = Mathf.SmoothStep(30, Lasts, age), heat = Mathf.Exp(-age / 4.2f), glows = Mathf.Exp(-age / 11);
+        float gone = Mathf.SmoothStep(30, Lasts, age), heat = Mathf.Exp(-age / 4.2f), glows = Mathf.Exp(-age / 14);
 
         // White at first, and so near the ground that everything throws a long hard shadow. The shadows cost a lot, so only for the first seconds.
-        _light.Position = root + Vector3.Up * (15 + high * 0.55f);
-        _light.LightEnergy = 58 * Mathf.Exp(-age / 0.85f) + 9 * Mathf.Exp(-age / 4);
+        _light.Position = root + Vector3.Up * (19 + high * 0.5f);
+        _light.LightEnergy = 95 * Mathf.Exp(-age / 1.0f) + 9 * Mathf.Exp(-age / 4);
         _light.LightColor = new Color("fff3e2").Lerp(new Color("ff9a52"), Mathf.SmoothStep(0.3f, 2.4f, age));
         _light.Visible = _light.LightEnergy > 0.05f;
         _light.ShadowEnabled = age < 3 && Video.Get(Setting.Shadows) >= 3;
@@ -78,7 +81,7 @@ public sealed partial class NuclearBlast : Node3D
                 float angle = GD.Randf() * Mathf.Tau;
                 var way = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
                 Vector3 at = root + way * run * s * (0.75f + 0.25f * GD.Randf());
-                _effects.Tear(at, way, _wet);
+                _effects.Tear(at, way, _terrain.Land.HeightAt(at.X, at.Z) < level - 0.2f);
             }
         if (age < 0.5f) for (_flung += delta * 90; _flung > 1; _flung--) _effects.Fling(root + Vector3.Up * 4, 70 * s);
 
@@ -116,7 +119,8 @@ public sealed partial class NuclearBlast : Node3D
             if (age < 7 && p.Seed < 1.15f * heat - 0.16f) { Put(1, at, size * 1.05f, Colors.White, Mathf.Clamp(age / 10, 0.02f, 0.9f), p, age * 0.3f); continue; }
             // Long after that some hollows still shine from inside, dark red.
             float hollow = glows * Mathf.SmoothStep(0.45f, 0.95f, inside) * Mathf.SmoothStep(0.35f, 0.85f, p.Seed) * (0.8f + 0.2f * Mathf.Sin(age * 0.8f + p.Seed * 30));
-            Color smoke = new Color(0.120f, 0.096f, 0.082f).Lerp(new Color(2.3f, 0.70f, 0.13f), Math.Max(hot * hot * (0.6f + 0.4f * hot), 0.42f * hollow));
+            float top = Mathf.SmoothStep(-0.5f, 0.95f, Mathf.Sin(roll)) * (0.75f + 0.5f * p.Seed); // the light of the sky lies on its top
+            Color smoke = new Color(0.075f, 0.058f, 0.050f).Lerp(new Color(0.300f, 0.255f, 0.225f), top).Lerp(new Color(2.3f, 0.70f, 0.13f), Math.Max(hot * hot * (0.6f + 0.4f * hot), 0.75f * hollow));
             Put(2, at, size, smoke with { A = 0.96f * (1 - gone) }, 0.14f + 0.72f * gone, p, age * 0.2f);
         }
         _drawn.Sort((a, b) => b.Far.CompareTo(a.Far));

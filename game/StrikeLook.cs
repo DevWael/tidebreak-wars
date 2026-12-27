@@ -19,7 +19,11 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
     /// <summary>The flash on the screen, 0 to 1, how much the camera shakes, and how quiet everything else is.</summary>
     public float Flash { get; protected set; }
     public float Shake { get; protected set; }
+    /// <summary>How much everything else looks dark beside its light, 0 to 1.</summary>
+    public float Dazzle { get; protected set; }
     public float Hush { get; protected set; }
+    /// <summary>Marks of heat on the ground, for all strikes together.</summary>
+    public Scars Scars { get; set; } = null!;
     /// <summary>The building it came from is at work: its doors are open.</summary>
     public bool Opens { get; protected set; }
     /// <summary>What the building turns to, if a part of it can turn.</summary>
