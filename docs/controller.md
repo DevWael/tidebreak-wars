@@ -39,7 +39,10 @@ Written for a controller of Xbox. Every button can be changed under Settings, Co
 - **Two wheels and no third.** What is rare is on a page of a wheel, so nobody has to learn another button.
 - **On a controller of Nintendo A and B change places,** because there the right button says yes.
 - **When the controller loses its battery,** the match stops with the menu.
-- A name for a save cannot be typed with a controller. The name that is offered can be taken as it is.
+- A name for a save cannot be typed with a controller. The name that is offered is taken as it is. The cross goes past the field, and a press on it does nothing, so it catches nobody.
+- In menus X is the right button of the mouse, because some texts there speak of it.
+- A controller that goes away in a match pauses it, also when a building waits for its place.
+- Below a fifth of its way a stick counts as still. Worn sticks drift less than that.
 
 ## How it works
 
@@ -54,7 +57,8 @@ Written for a controller of Xbox. Every button can be changed under Settings, Co
 | `Battle.Pad.cs` | What a mouse cannot do. It keeps nothing, so saves know nothing of it |
 
 - **The signs are letters.** `tools/pad_signs.py` draws them into the small font `PadSigns.ttf`, which stands behind the other fonts. `Keys.Name(act)` gives the sign while the controller is in use, so every text that names a key shows it. `Keys.Typed(act)` is always the key.
-- A text that speaks of the mouse asks `Pad.Or(PadKey.Order, T("Right-click"))`.
+- **No text says "Click" while the controller is in use.** `Pad.Words` (`Pad.Words.cs`) puts the sign of the button in the place of a click, a right-click and the mouse, in all 13 languages, at the last step before a text is shown (`Texts.Shown`). A new text needs nothing of its own. A new language needs its line of words there. Only pages about the mouse itself keep the words (`Pad.KeepMouse`): All keys in How to play, and General and Fixed keys in the settings.
+- `Pad.Or(PadKey.Order, T("Right-click"))` is for a button beside a word.
 - A row of buttons that turn pages gets the note `PadMenus.Tabs`, so that LB and RB find it. A button of `Menu.Kind.Main` is where the ring begins.
 - The pointer of the computer goes along, hidden, because much of the game asks where the mouse is.
 

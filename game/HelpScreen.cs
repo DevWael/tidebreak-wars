@@ -33,7 +33,9 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         _shown = page;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
-        if (page == 2) AddKeys(); else if (page == 1) AddPad(); else AddWar();
+        Pad.KeepMouse = page == 2; // it is about the mouse and the keyboard
+        try { if (page == 2) AddKeys(); else if (page == 1) AddPad(); else AddWar(); }
+        finally { Pad.KeepMouse = false; }
     }
 
     // ---- The war ----

@@ -236,7 +236,9 @@ public static partial class Texts
     private const char LeftMark = '\u200E';
 
     /// <summary>What everything goes through that is drawn or stands on a button: names from the data and texts from lists get their translation here.</summary>
-    public static string Shown(string text)
+    public static string Shown(string text) => Pad.Words(InOwn(text));
+
+    private static string InOwn(string text)
     {
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;

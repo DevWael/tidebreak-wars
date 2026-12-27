@@ -289,7 +289,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
         Choice("Tilt", T("Angle"), T("How steep the camera looks down."), // no text
             [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
-        Choice("Turn", T("Rotation"), T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.") + " " + back, // no text
+        Choice("Turn", T("Rotation"), (Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.")) + " " + back, // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         Head(T("What you see"));
         AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
@@ -368,7 +368,9 @@ public partial class SettingsScreen(bool overBattle) : Control
             key.SetPressedNoSignal(n == _part);
         }
         _rows = Menu.Column(both, Menu.Tight ? 3 : 6, true);
-        if (_part == 0) AddView(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else if (_part == PadPart) AddPad(); else if (_part > PadPart) AddPadKeys(); else AddFixed();
+        Pad.KeepMouse = _part == 0 || _part == Keys.Parts.Length + 1; // these two pages are about the mouse itself
+        try { if (_part == 0) AddView(); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1); else if (_part == PadPart) AddPad(); else if (_part > PadPart) AddPadKeys(); else AddFixed(); }
+        finally { Pad.KeepMouse = false; }
     }
 
     private VBoxContainer? _rows; // where the lines of the controls go
@@ -601,7 +603,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Explain(string title, string note, string picture)
     {
         ShowPicture(picture);
-        Write(title, note);
+        Pad.KeepMouse = picture is nameof(Habit.EdgeScroll) or nameof(Habit.ZoomToMouse);
+        try { Write(title, note); } finally { Pad.KeepMouse = false; }
     }
 
     private void Write(string title, string note)

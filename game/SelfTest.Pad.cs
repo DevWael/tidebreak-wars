@@ -153,6 +153,35 @@ public partial class SelfTest
         await PadTo(new Vector2(700, 420));
         Check("the left stick moves the pointer, and the game sees it", Hand.At.DistanceTo(new Vector2(700, 420)) < 12 && GetViewport().GetMousePosition().DistanceTo(Hand.At) < 2, $"{Hand.At} {GetViewport().GetMousePosition()}");
 
+        // A worn stick never stands quite still in its middle.
+        Vector2 still = Hand.At;
+        focus = battle.Focus;
+        PadStick(false, new Vector2(0.12f, -0.14f));
+        PadStick(true, new Vector2(-0.13f, 0.12f));
+        await Seconds(0.4);
+        Check("a stick that drifts a little moves nothing", Hand.At == still && Pad.View == Vector2.Zero && !Pad.Pushes && battle.Focus.DistanceTo(focus) < 0.1f, $"{still} {Hand.At} {focus} {battle.Focus}");
+        PadStick(true, Vector2.Zero);
+        await MouseTo(new Vector2(1000, 600));
+        bool given = !Pad.InUse;
+        for (int n = 0; n < 6; n++) { PadStick(false, new Vector2(n % 2 * 0.04f + 0.3f, -0.2f)); await Frames(2); }
+        Check("and it does not take the hand from the mouse", given && !Pad.InUse, $"{given}");
+        PadStick(false, Vector2.Zero);
+        await PadTap(JoyButton.B);
+        Check("a button does", Pad.InUse);
+
+        // The battery is empty while a building waits for its place: the match stands still, whatever was going on.
+        battle.TakeTool(Tool.Sell);
+        await Frames(2);
+        Input.Singleton.EmitSignal(Input.SignalName.JoyConnectionChanged, 0, false);
+        await Frames(6);
+        int stood = world.Tick;
+        await Seconds(0.3);
+        Check("a controller that goes away in a match pauses it", battle.Paused && main.HasScreen && world.Tick == stood && !Pad.InUse && battle.Tool == Tool.None, $"{battle.Paused} {main.HasScreen} {stood} {world.Tick} {Pad.InUse} {battle.Tool}");
+        await PadTap(JoyButton.DpadDown, 4);
+        await PadTap(JoyButton.B, 8);
+        Check("back again, one press goes on", !battle.Paused && !main.HasScreen && Pad.InUse);
+        await PadTo(new Vector2(700, 420));
+
         // A building: hold, point, let go; a tap takes it up; one press puts it down.
         bool pointed = await PadWheelTo(true, Name("fusion-plant"), before: async () => { await Frames(2); await PadShoot("pad-build"); });
         await Until(() => own.Jobs.Count == 1, 60);
@@ -369,6 +398,7 @@ public partial class SelfTest
         await PadToButton(b => b.Text.Contains("MENU"));
         await PadTap(JoyButton.A, 10);
         Check("and from there it goes to the first screen", Find<HomeScreen>(main).Any() && Hand.Ring != null, main.ScreenName);
+        await CheckPadReplay();
 
         async Task Ready(int type)
         {
@@ -380,6 +410,69 @@ public partial class SelfTest
             Rect2 screen = new(260, 200, 1000, 500);
             return Enumerable.Range(0, map.Cells).Where(c => battle.Now.Knows(c) && screen.HasPoint(At(c)) && battle.Match.CheckPlace(Battle.Player, type, c, false) == Site.Fine).MinBy(c => At(c).DistanceTo(screen.GetCenter()));
         }
+    }
+
+    private async Task CheckPadReplay()
+    {
+        SampleReplays.Empty();
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed, null, BotLevel.Easy).With("france", "germany"), open: true);
+        HideWorld(battle);
+        await Frames(4);
+        battle.SkipTo(3000);
+        await Frames(3);
+        main.ShowHome();
+        await Frames(6);
+        await Replays.Written;
+        bool found = await PadToButton(b => b.Text == "REPLAYS");
+        await PadTap(JoyButton.A, 10);
+        found &= await PadToButton(b => b.Text.Equals("Watch", StringComparison.OrdinalIgnoreCase));
+        await PadTap(JoyButton.A, 4);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b.Replay != null && !b.Paused) && !main.HasScreen, 1500);
+        battle = main.GetChildren().OfType<Battle>().Last(b => !b.IsQueuedForDeletion());
+        HideWorld(battle);
+        await Frames(6);
+        Check("a replay is chosen and begins", found && battle.Replay != null && Pad.InUse, $"{found} {main.ScreenName}");
+        if (battle.Replay is not { } show) return;
+        await PadTap(JoyButton.Back, 4);
+        bool stands = battle.Frozen;
+        await PadTap(JoyButton.Back, 4);
+        Check("its pause is on the same button", stands && !battle.Frozen);
+        ReplayBar bar = main.Hud!.Part<ReplayBar>();
+        await PadTo(bar.PauseBox.GetCenter());
+        await PadTap(JoyButton.A, 4);
+        stands = battle.Frozen;
+        await PadTap(JoyButton.A, 4);
+        Check("and the bar below can be pressed", stands && !battle.Frozen);
+        Vector3 focus = battle.Focus;
+        PadStick(true, new Vector2(-1, 0));
+        await Seconds(0.3);
+        PadStick(true, Vector2.Zero);
+        await PadTo(bar.Line.Position + bar.Line.Size * new Vector2(0.7f, 0.5f), 4);
+        Battle old = battle;
+        float moved = battle.Focus.DistanceTo(focus);
+        await PadTap(JoyButton.A, 4);
+        // A jump makes the battle anew.
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => b != old && !b.IsQueuedForDeletion()) && show.Target < 0, 1500);
+        battle = main.GetChildren().OfType<Battle>().Last(b => !b.IsQueuedForDeletion());
+        HideWorld(battle);
+        await Frames(4);
+        Check("the view moves, and a press on the line goes there", moved > 3 && battle.Now.Tick >= show.Ticks * 0.65, $"{moved} {battle.Now.Tick} of {show.Ticks}");
+        await PadTo(new Vector2(700, 400));
+        await PadTap(JoyButton.A);
+        await PadTap(JoyButton.X);
+        await PadTap(JoyButton.LeftShoulder);
+        await PadHold(JoyButton.A, 0.5);
+        await PadHold(JoyButton.LeftShoulder, 0.5);
+        await PadHold(JoyButton.RightShoulder, 0.5);
+        Check("nothing there gives an order", battle.OrdersGiven == 0 && battle.Selected.Count == 0 && Hand.Wheel == null && Hand.Circle == null, $"{battle.OrdersGiven} {battle.Selected.Count} {Hand.Wheel} {Hand.Circle}");
+        await PadShoot("pad-replay");
+        await PadTap(JoyButton.Start, 4);
+        await Until(() => Find<ReplaysScreen>(main).Any(), 300);
+        await Frames(8);
+        Check("and it ends on the page it came from", Find<ReplaysScreen>(main).Any() && Hand.Ring != null, main.ScreenName);
+        SampleReplays.Empty();
+        main.ShowHome();
+        await Frames(4);
     }
 
     private async Task CheckPadPowers()
@@ -465,6 +558,38 @@ public partial class SelfTest
         return [.. places.Where(p => !seen.Contains(p.On)).Select(p => p.On).Concat(hidden).Select(c => $"{c.Name} '{(c as Button)?.Text}' {c.GetGlobalRect()}")];
     }
 
+    private async Task CheckPadSave()
+    {
+        SampleSaves.Use(0);
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed, null, BotLevel.Easy).With("france", "germany"));
+        HideWorld(battle);
+        await Frames(6);
+        await PadTap(JoyButton.Start, 8);
+        await PadToButton(b => b.Text.Contains("SAVE"));
+        await PadTap(JoyButton.A, 10);
+        LineEdit? field = Find<LineEdit>(main).SingleOrDefault();
+        if (field == null) { Check("the page for saving opens from the menu", false, main.ScreenName); return; }
+        string name = field.Text;
+        await PadTo(field.GetGlobalRect().GetCenter());
+        await PadTap(JoyButton.A, 4);
+        await PadTap(JoyButton.X, 4);
+        await PadTap(JoyButton.DpadDown, 4);
+        bool goes = Hand.Ring != null && PadPlace() is Button;
+        bool saves = await PadToButton(b => b.Text == "SAVE");
+        await PadShoot("pad-save");
+        RenderingServer.RenderLoopEnabled = true; // a save has a picture
+        await PadTap(JoyButton.A, 6);
+        await Until(() => Saves.Shelf.List().Length == 1, 300);
+        RenderingServer.RenderLoopEnabled = false;
+        Check("a press on the name catches nobody, and the match is saved with it", name != "" && goes && saves && Saves.Shelf.List() is [{ Head.Name: var kept }] && kept == name, $"'{name}' {goes} {saves} {string.Join(", ", Saves.Shelf.List().Select(e => e.Head?.Name))}");
+        await PadTap(JoyButton.B, 8);
+        await PadTap(JoyButton.B, 8);
+        Check("and B leads back into the match", !battle.Paused && !main.HasScreen, main.ScreenName);
+        SampleSaves.Use(0);
+        main.ShowHome();
+        await Frames(4);
+    }
+
     private async Task CheckPadMenus()
     {
         PadQuick();
@@ -491,6 +616,33 @@ public partial class SelfTest
                 if (tongue.Id == "ar" || name.StartsWith("pad") || name is "keys" or "players-list" or "daily") await PadShoot($"pad-menu-{name}-{tongue.Id}");
             }
         }
+
+        // No text says what the mouse does while the controller is in use, in no language, and nothing else changes.
+        (string Id, string Words)[] clicks =
+        [
+            ("en", "click|mouse"), ("ar", "نقر|الفأرة|الزر الأ"), ("es", @"\bclic|mouse"), ("pt", @"\bcli[qc]|mouse|botão direito"), ("tr", @"\btık|\bfare"), ("zh", "点击|单击|右键|双击|鼠标"), ("de", @"klick|\bmaus\b"), // no text
+            ("fr", @"\bclic|clique|souris"), ("ru", @"клик|\bмыш"), ("uk", "клік|клац|миш"), ("ja", "クリック|マウス"), ("ko", "클릭|마우스"), ("fa", "کلیک|ماوس"), // no text
+        ];
+        Language.Use(Language.Find("ar")!);
+        string[] texts = [.. Language.Table.Keys];
+        foreach ((string id, string words) in clicks)
+        {
+            Language.Use(Language.Find(id)!);
+            var stays = new System.Text.RegularExpressions.Regex(words, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var wrong = new List<string>();
+            foreach (string key in texts)
+            {
+                if (key == "Both buttons") continue; // only on the page about the mouse
+                IEnumerable<string> all = id == "en" ? [key] : !Language.Table.TryGetValue(key, out Language.Entry? entry) ? [] : entry.Text != null ? [entry.Text] : entry.Forms!.Values;
+                bool about = System.Text.RegularExpressions.Regex.IsMatch(key, @"click|\bmouse|Shift|\bwheel\b|edge of the screen|On a friendly unit", System.Text.RegularExpressions.RegexOptions.IgnoreCase); // no text
+                foreach (string text in all) if (Pad.Words(text) is var shown && (stays.IsMatch(shown) || !about && shown != text)) wrong.Add($"{text} = {shown}");
+            }
+            Check($"every click has the sign of its button, {Language.Now.English}", wrong.Count == 0 && Pad.InUse, $"{wrong.Count}: {string.Join(" | ", wrong.Take(12))}");
+        }
+        Language.Use(english);
+        main.Preview("fixed");
+        await Seconds(0.2);
+        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => l.Text == "Right-click"));
 
         // In Arabic right is still what stands at the right.
         main.Preview("rules");
@@ -583,6 +735,9 @@ public partial class SelfTest
             await PadShoot($"pad-{name}-large");
         }
         Video.Set(Setting.InterfaceSize, 2);
+
+        // The name of a save: the good one that stands there is taken, and the field catches nobody.
+        await CheckPadSave();
 
         // Without vibration nothing shakes.
         int shaken = Hand.Shaken;

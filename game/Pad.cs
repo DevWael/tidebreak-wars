@@ -14,7 +14,7 @@ public enum Shaking { Off, Light, Strong }
 /// The controller: which button does what, the signs of the buttons, and the choices of the player. Who moves the pointer with
 /// it is <see cref="PadHand"/>. Every action has one button and every button one action, so a change is always a swap.
 /// </summary>
-public static class Pad
+public static partial class Pad
 {
     /// <summary>The player has the controller in his hands now, and not the mouse. Everything that shows keys asks this.</summary>
     public static bool InUse { get; internal set; }

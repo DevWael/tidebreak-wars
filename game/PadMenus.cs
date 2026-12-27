@@ -38,7 +38,8 @@ public static class PadMenus
         }
     }
 
-    private static bool IsPlace(Control part) => part switch { BaseButton button => !button.Disabled, Slider slider => slider.Editable, LineEdit line => line.Editable, _ => false };
+    // A field for a name is none: a controller has no letters, and the name in it is a good one already.
+    private static bool IsPlace(Control part) => part switch { BaseButton button => !button.Disabled, Slider slider => slider.Editable, _ => false };
 
     private static ScrollContainer? ListOf(Control part)
     {
@@ -81,7 +82,7 @@ public static class PadMenus
     /// <summary>Where a person looks first: the main button, or the first one of the page.</summary>
     public static Place? First(List<Place> places) => places.Count == 0 ? null
         : places.FirstOrDefault(p => p.On.HasMeta(Main)) is { On: not null } main ? main
-        : places.FirstOrDefault(p => p.On.GetParent()?.HasMeta(Tabs) != true && p.On is not LineEdit) is { On: not null } first ? first : places[0];
+        : places.FirstOrDefault(p => p.On.GetParent()?.HasMeta(Tabs) != true) is { On: not null } first ? first : places[0];
 
     /// <summary>The next one from a place: straight on goes before near.</summary>
     public static Place? Next(List<Place> places, Rect2 from, Control? not, Vector2I way)

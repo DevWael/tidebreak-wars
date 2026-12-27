@@ -43,9 +43,14 @@ public sealed partial class PadHand
             // Nothing is chosen yet, for example right after the controller was taken: then this shows where it begins.
             if (_byCross && PadMenus.Under(_places, At) == null) { Go(PadMenus.First(_places)); return; }
             _pressed = At;
+            if (OnField) return;
             Push(MouseButton.Left, true);
         }
+        else if (button == (int)JoyButton.X && !OnField) Click(MouseButton.Right); // what the texts say about the right button is true here too
     }
+
+    /// <summary>On a field for a name. Nobody can type with a controller, and the right button would open a list there that catches the player.</summary>
+    private bool OnField => GetViewport().GuiGetHoveredControl() is LineEdit;
 
     private void Step(int button)
     {
