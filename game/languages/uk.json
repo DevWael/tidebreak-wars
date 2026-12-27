@@ -3452,7 +3452,19 @@
    "few": "{0} події",
    "many": "{0} подій",
    "other": "{0} події"
-  }
+  },
+  "January#alone": "січень",
+  "February#alone": "лютий",
+  "March#alone": "березень",
+  "April#alone": "квітень",
+  "May#alone": "травень",
+  "June#alone": "червень",
+  "July#alone": "липень",
+  "August#alone": "серпень",
+  "September#alone": "вересень",
+  "October#alone": "жовтень",
+  "November#alone": "листопад",
+  "December#alone": "грудень"
  },
  "upgrades": {
   "Arc Rounds": "Розряд",

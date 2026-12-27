@@ -3280,7 +3280,19 @@
   "{0} events": {
    "one": "{0} رویداد",
    "other": "{0} رویداد"
-  }
+  },
+  "January#alone": "ژانویه",
+  "February#alone": "فوریه",
+  "March#alone": "مارس",
+  "April#alone": "آوریل",
+  "May#alone": "مه",
+  "June#alone": "ژوئن",
+  "July#alone": "ژوئیه",
+  "August#alone": "اوت",
+  "September#alone": "سپتامبر",
+  "October#alone": "اکتبر",
+  "November#alone": "نوامبر",
+  "December#alone": "دسامبر"
  },
  "upgrades": {
   "Arc Rounds": "قوس برقی",

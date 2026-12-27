@@ -3280,7 +3280,19 @@
   "{0} events": {
    "one": "{0} suceso",
    "other": "{0} sucesos"
-  }
+  },
+  "January#alone": "enero",
+  "February#alone": "febrero",
+  "March#alone": "marzo",
+  "April#alone": "abril",
+  "May#alone": "mayo",
+  "June#alone": "junio",
+  "July#alone": "julio",
+  "August#alone": "agosto",
+  "September#alone": "septiembre",
+  "October#alone": "octubre",
+  "November#alone": "noviembre",
+  "December#alone": "diciembre"
  },
  "upgrades": {
   "Arc Rounds": "Arco eléctrico",

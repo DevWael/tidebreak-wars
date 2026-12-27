@@ -3194,7 +3194,19 @@
   "{0} loses its main building": "{0}の司令部が陥落",
   "{0} events": {
    "other": "出来事：{0}"
-  }
+  },
+  "January#alone": "1月",
+  "February#alone": "2月",
+  "March#alone": "3月",
+  "April#alone": "4月",
+  "May#alone": "5月",
+  "June#alone": "6月",
+  "July#alone": "7月",
+  "August#alone": "8月",
+  "September#alone": "9月",
+  "October#alone": "10月",
+  "November#alone": "11月",
+  "December#alone": "12月"
  },
  "upgrades": {
   "Arc Rounds": "電弧弾",

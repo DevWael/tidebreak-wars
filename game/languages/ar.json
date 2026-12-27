@@ -3663,7 +3663,19 @@
   "You {0}, {1} {2}": "أنت {0}، {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\"، {1}، {2}، بتاريخ {3}.",
   "Won#match": "فوز",
-  "Lost#match": "خسارة"
+  "Lost#match": "خسارة",
+  "January#alone": "يناير",
+  "February#alone": "فبراير",
+  "March#alone": "مارس",
+  "April#alone": "أبريل",
+  "May#alone": "مايو",
+  "June#alone": "يونيو",
+  "July#alone": "يوليو",
+  "August#alone": "أغسطس",
+  "September#alone": "سبتمبر",
+  "October#alone": "أكتوبر",
+  "November#alone": "نوفمبر",
+  "December#alone": "ديسمبر"
  },
  "king of the harbour": {
   "King of the harbour": "ملك الميناء",

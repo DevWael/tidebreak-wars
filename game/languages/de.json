@@ -3280,7 +3280,19 @@
   "{0} events": {
    "one": "{0} Ereignis",
    "other": "{0} Ereignisse"
-  }
+  },
+  "January#alone": "Januar",
+  "February#alone": "Februar",
+  "March#alone": "März",
+  "April#alone": "April",
+  "May#alone": "Mai",
+  "June#alone": "Juni",
+  "July#alone": "Juli",
+  "August#alone": "August",
+  "September#alone": "September",
+  "October#alone": "Oktober",
+  "November#alone": "November",
+  "December#alone": "Dezember"
  },
  "upgrades": {
   "Arc Rounds": "Lichtbogen",
