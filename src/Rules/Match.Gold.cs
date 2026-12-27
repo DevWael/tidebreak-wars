@@ -171,6 +171,9 @@ public sealed partial class Match
         return truck;
     }
 
+    /// <summary>Whether a truck is on its round. It stands still while it digs and unloads, but it is not idle.</summary>
+    private bool IsHauling(int slot) => World.TypeOf(slot).Role == Role.GoldTruck && World.IdOf(slot) is var id && Trucks.Exists(t => t.Unit == id && t.Job is (TruckJob.ToGold or TruckJob.Digging or TruckJob.Home or TruckJob.Unloading));
+
     private Truck Send(Truck truck, int slot, int cell)
     {
         World.Give(new Command(World.Player[slot], OrderKind.Move, cell, -1, [truck.Unit], Cautious: true));
@@ -257,7 +260,7 @@ public sealed partial class Match
     /// <summary>The player has given a truck another order: that comes first.</summary>
     private void TellTrucks(Command order)
     {
-        if (Trucks.Count == 0 || order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetRally) return;
+        if (Trucks.Count == 0 || order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetCare or OrderKind.SetRally) return;
         // In the pause an earlier click on gold may still wait for the next tick.
         for (int n = _baseOrders.Count - 1; n >= 0; n--)
             if (_baseOrders[n] is { Kind: OrderKind.Harvest } waits && waits.Player == order.Player && waits.Units.Any(order.Units.Contains)) _baseOrders[n] = waits with { Units = [.. waits.Units.Except(order.Units)] };

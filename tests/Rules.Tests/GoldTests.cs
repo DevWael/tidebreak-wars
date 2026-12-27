@@ -76,6 +76,20 @@ public class GoldTests
     }
 
     [Fact]
+    public void A_hurt_truck_that_may_drive_to_repair_goes_on_with_its_round()
+    {
+        int truck = TruckBeside(Refinery());
+        World.Add(World.Types.Find("war-hangar"), 0, Free(World.Types.Find("war-hangar"), Home));
+        Assert.True(RunUntil(() => _match.TruckOf(truck)!.Value.Job == TruckJob.Digging, 90));
+        World.Health[truck] = World.TypeOf(truck).Health * 30;
+        _match.Give(new Command(0, OrderKind.SetCare, 1, -1, [World.IdOf(truck)]));
+        Run(3 * Second);
+        Assert.Equal(TruckJob.Digging, _match.TruckOf(truck)!.Value.Job);
+        Assert.False(World.IsGoneForRepairs(truck));
+        Assert.True(RunUntil(() => Me.EarnedFrom(Source.Gold) > 0, 120));
+    }
+
+    [Fact]
     public void Shot_at_it_drives_home_and_says_so_once()
     {
         World.KeepEvents = true;

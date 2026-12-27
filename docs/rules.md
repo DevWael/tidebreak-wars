@@ -96,6 +96,32 @@ Three numbers that were the same for a long time and are not any more:
 - **The wake** follows `reach_mm`, so a small boat draws a small one.
 - **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
 
+### What units do by themselves
+
+`World.Mind.cs` chooses a place, `World.Combat.cs` a target. Around that:
+
+| File | What |
+| --- | --- |
+| `World.March.cs` | A group with an attack-move goes together, with ranks |
+| `World.Answer.cs` | Fire from out of reach, and buildings that are shot at |
+| `World.Care.cs`, `Match.Care.cs` | Out of red areas, and home for repairs (`SetCare`) |
+| `World.Wits.cs` | A switch for each of these, for each player. Only the match tool uses it |
+
+- Whatever a unit has in mind by itself ends in `ForgetPlans`, which every order calls. A new list of that kind belongs there.
+- **Is a change better?** `minds 50 24 without=Answers` lets crews with all of it fight against crews of before, the same army on both sides and each place both ways round. `march`, `home` and `whole` measure the way, an idle player's base, and whole matches. Measure at least with 10, 50 and 200 units.
+
+**Measured on December 27, 2026,** crews with all of it against crews of before, on Wadden Sea, Storm Coast, Salt Coast and Great Delta. The points are what is left of the new army less what is left of the old one, in percent.
+
+| Units on each side | Both attack, new : old | Points | One stands, one attacks, both ways round |
+| --- | --- | --- | --- |
+| 10 | 34 : 23 | +8 | +7 |
+| 50 | 24 : 4 | +17 | +18 |
+| 200 | 7 : 0 | +22 | +5 |
+
+**What did not help,** so that nobody tries it again: to weigh targets by the harm they would still do, to help every friend who is shot at and not only buildings (the army came in pieces and lost), to join a fight with less caution. What helped most was not to count on friends to draw the fire. To change place only for a much better one (30 points in `ChoosePlace` and not 10) won even more fights, but the countries lost by it: the USA fell from 48% to 39% and Russia from 48% to 38% against their own union without a country. So measure `countries` too, with `less=Careful` to find out which habit it was.
+
+Whole matches of two equal computers are even, 60 : 59: there it decides more what is built and when.
+
 ### Ways of moving
 
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
