@@ -1,0 +1,114 @@
+{
+  "id": "nine3", "campaign": "nine", "number": 3,
+  "title": "Cold Post",
+  "map": "Northern Fjords",
+  "minutes": 15, "sea": "Slow", "weather": "Often", "seed": 142,
+  "briefing": [
+    {"who": "usa", "text": "The machine may rest. Somebody wrote it a letter in 1961.", "mood": "excited, like a child with a secret"},
+    {"who": "egypt", "text": "It never arrived. We found it in the post.", "mood": "not surprised at all"},
+    {"who": "usa", "text": "Bring it over the ice to Sound Fortress. And please drive gently.", "mood": "caring, a little worried"}
+  ],
+  "players": [
+    {"side": 0, "country": "france", "colour": 0},
+    {"side": 0, "country": "usa", "colour": 4},
+    {"side": 0, "country": "egypt", "colour": 3},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "village": [525, 842, 22], "yard": [500, 842, 14], "shore": [570, 868, 18],
+    "ice-north": [685, 800, 5], "ice-south": [680, 930, 5], "skerry": [745, 838, 32],
+    "gate-north": [832, 808, 5], "gate-south": [832, 884, 5], "breach": [872, 850, 16],
+    "post": [935, 852, 26], "square": [945, 850, 70], "north-gate": [985, 780, 20], "south-gate": [990, 915, 20],
+    "far-north": [830, 620, 25], "far-south": [860, 1080, 25], "far-east": [1100, 740, 20],
+    "south-sea": [470, 1180, 35], "mines-1a": [650, 1100, 5], "mines-1b": [650, 1190, 5], "mines-2a": [700, 935, 5], "mines-2b": [840, 960, 5],
+    "boats": [790, 1010, 25], "lead": [800, 700, 25], "dock": [822, 872, 26]
+  },
+  "units": [
+    {"type": "gold-runner", "player": 0, "count": 4, "at": "yard", "tag": "post-truck", "name": "Post Truck"},
+    {"type": "halberd", "player": 0, "count": [6, 5, 5, 5], "at": "village"},
+    {"type": "riflemen", "player": 0, "count": 3, "at": "village"},
+    {"type": "missile-team", "player": 0, "count": 3, "at": "village"},
+    {"type": "engineers", "player": 0, "count": 3, "at": "shore"},
+    {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "skerry", "tag": "watch"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 1, 1, 1], "at": "skerry", "tag": "watch"},
+    {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "breach", "tag": "guard"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 2], "at": "post", "tag": "guard"}
+  ],
+  "goals": [
+    {"id": "letter", "text": "Bring the post into Sound Fortress", "at": "post", "until": "Rising", "carry": "post-truck"},
+    {"id": "hold", "text": "Hold Sound Fortress until high water", "at": "post", "until": "Flood"},
+    {"id": "ship", "text": "Bring the ship to the fortress", "at": "dock", "carry": "ship"},
+    {"id": "check", "text": "Hold until the stamp is checked", "at": "post", "seconds": [70, 80, 90, 90]}
+  ],
+  "events": [
+    {"id": "start", "do": [
+      {"goal": "letter"},
+      {"mines": "ice-north", "to": "ice-south", "player": 3},
+      {"mines": "gate-north", "to": "gate-south", "player": 3}]},
+    {"id": "which", "wait": 5, "do": [{"say": "egypt", "text": "The letter is in one of these trucks. Do not ask me which.", "mood": "cheerful, a little guilty"}]},
+    {"id": "first", "wait": 20, "do": [{"say": "usa", "text": "There are mines in the ice. Engineers first, Commander!", "mood": "friendly, quick"}]},
+    {"id": "road", "when": [{"after": "start", "seconds": 60}, {"not": "arrives"}], "do": [{"say": "nine", "text": "This road is closed in winter. Please wait for summer.", "mood": "polite, no feeling at all"}]},
+    {"id": "patrol", "when": [{"after": "start", "seconds": 85}], "every": [80, 75, 70, 65], "times": 6, "until": "arrives", "do": [
+      {"send": {"type": "strider", "player": 3, "count": 1, "at": "far-north", "order": "Attack", "to": "skerry"}},
+      {"send": {"type": "hornets", "player": 3, "count": [0, 1, 2, 2], "at": "far-south", "order": "Hunt"}}]},
+    {"id": "snow", "when": [{"after": "start", "seconds": 136}, {"not": "arrives"}], "do": [{"say": "egypt", "text": "We have storms like this at home. Ours are warmer.", "mood": "freezing, brave about it"}]},
+    {"id": "calm", "when": [{"after": "start", "seconds": 200}, {"not": "arrives"}], "do": [{"calm": [300, 240, 210, 180]}, {"say": "usa", "text": "It holds the sea still for us. Is that kind, or a trap?", "mood": "surprised, then suspicious"}]},
+    {"id": "hurry", "when": [{"after": "start", "seconds": [510, 450, 420, 390]}, {"not": "arrives"}], "do": [{"say": "usa", "text": "The ice breaks when the sea comes. Do not be on it!", "mood": "serious now"}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 10}, {"not": "arrives"}], "every": 35, "times": 8, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": 2, "at": "shore"}}, {"send": {"type": "engineers", "player": 0, "at": "shore"}}]},
+    {"id": "nothing", "when": [{"alive": "post-truck", "most": 0}, {"not": "arrives"}], "wait": 3, "do": [{"end": "lost", "text": "All post trucks are lost."}]},
+    {"id": "missed", "when": [{"tide": "Flood"}, {"not": "arrives"}], "do": [{"end": "lost", "text": "The ice is gone, and the letter is on the wrong side."}]},
+
+    {"id": "arrives", "when": [{"near": "post", "who": "post-truck", "least": 1}], "do": [
+      {"done": "letter"}, {"say": "nine", "text": "Post! Nobody has written to me since 1961.", "mood": "for one moment nearly happy"}]},
+    {"id": "stamp", "when": [{"after": "arrives", "seconds": 8}], "do": [{"say": "nine", "text": "One moment. This letter has no stamp.", "mood": "the happiness is gone"}]},
+    {"id": "refused", "when": [{"after": "stamp", "seconds": 8}], "do": [
+      {"goal": "hold"}, {"calm": 0}, {"say": "nine", "text": "Letters without a stamp are refused. Please leave the counter.", "mood": "polite, final"}]},
+    {"id": "stamps", "when": [{"after": "refused", "seconds": 9}], "do": [{"say": "egypt", "text": "A stamp? I have stamps. Do not ask me why.", "mood": "suddenly shy"}]},
+    {"id": "cracks", "when": [{"after": "refused", "seconds": 18}, {"tide": "Rising"}], "wait": 12, "do": [{"say": "usa", "text": "There goes our road. Well, now nobody can follow us.", "mood": "looks for the good side of it"}]},
+    {"id": "swim", "when": [{"after": "cracks", "seconds": 9}], "do": [{"say": "nine", "text": "My staff can swim.", "mood": "helpful"}]},
+    {"id": "wave", "when": [{"after": "refused", "seconds": 20}], "every": [65, 58, 52, 48], "times": 20, "until": "good", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "far-east", "order": "Attack", "to": "square"}},
+      {"send": {"type": "hornets", "player": 3, "count": [1, 1, 2, 3], "at": "far-north", "order": "Attack", "to": "square"}}]},
+    {"id": "more", "when": [{"after": "refused"}, {"near": "square", "who": "own", "most": 11}], "every": [40, 35, 30, 25], "times": 20, "until": "good", "do": [
+      {"send": {"type": "missile-team", "player": 0, "count": [2, 2, 2, 3], "at": "square"}}, {"send": {"type": "halberd", "player": 0, "count": [1, 1, 1, 2], "at": "square"}}]},
+    {"id": "closed", "when": [{"after": "refused", "seconds": 35}, {"near": "square", "who": "own", "most": 0}, {"near": "square", "who": "theirs", "least": 1}], "wait": 8, "until": "good", "do": [{"end": "lost", "text": "The machine has closed the post office."}]},
+
+    {"id": "sails", "when": [{"after": "refused"}, {"tide": "Flood"}], "do": [
+      {"done": "hold"}, {"goal": "ship"},
+      {"send": {"type": "dovecote", "player": 0, "at": "south-sea", "tag": "ship", "name": "Post Ship"}},
+      {"send": {"type": "coxswain", "player": 0, "count": [3, 3, 2, 3], "at": "south-sea"}},
+      {"send": {"type": "lamplighter", "player": 0, "count": [2, 1, 1, 1], "at": "south-sea"}},
+      {"send": {"type": "gull", "player": 0, "count": 2, "at": "south-sea"}},
+      {"mines": "mines-1a", "to": "mines-1b", "player": 3, "sea": true},
+      {"mines": "mines-2a", "to": "mines-2b", "player": 3, "sea": true},
+      {"send": {"type": "splinter", "player": 3, "count": [1, 2, 3, 3], "at": "boats", "tag": "boats"}},
+      {"say": "egypt", "text": "The road is a sea now. So my ship brings the stamps!", "mood": "proud of the idea"}]},
+    {"id": "drones", "when": [{"after": "sails", "seconds": 10}], "do": [{"say": "usa", "text": "Mines again, in the water. Let the drones fly ahead.", "mood": "tired of mines, still friendly"}]},
+    {"id": "hunters", "when": [{"after": "sails", "seconds": 60}], "every": [70, 60, 55, 60], "times": 6, "until": "docks", "do": [
+      {"send": {"type": "splinter", "player": 3, "count": [1, 1, 2, 2], "at": "lead", "order": "Hunt"}}]},
+    {"id": "sunk", "when": [{"after": "sails", "seconds": 1}, {"alive": "ship", "most": 0}], "every": 12, "times": 2, "until": "docks", "wait": 5, "do": [
+      {"send": {"type": "dovecote", "player": 0, "at": "south-sea", "tag": "ship", "name": "Post Ship"}},
+      {"send": {"type": "coxswain", "player": 0, "count": 2, "at": "south-sea"}},
+      {"say": "egypt", "text": "Do not cry, Commander. I have more stamps.", "mood": "comforts, hides that he is worried"}]},
+    {"id": "gone", "when": [{"after": "sunk", "seconds": 14}, {"alive": "ship", "most": 0}], "wait": 8, "until": "docks", "do": [{"end": "lost", "text": "All stamps lie at the bottom of the sea."}]},
+    {"id": "frozen", "when": [{"after": "sails"}, {"tide": "Ebb"}], "until": "docks", "do": [{"end": "lost", "text": "The sea froze, and the stamps are fast in the ice."}]},
+
+    {"id": "docks", "when": [{"near": "dock", "who": "ship", "least": 1}], "do": [
+      {"done": "ship"}, {"goal": "check"}, {"say": "nine", "text": "A stamp with a camel. Please wait while it is checked.", "mood": "polite, very slow"}]},
+    {"id": "card", "when": [{"after": "docks", "seconds": 9}], "do": [{"say": "usa", "text": "Hatem, this stamp is on a postcard. The postcard is to me.", "mood": "slowly understands"}]},
+    {"id": "three", "when": [{"after": "card", "seconds": 8}], "do": [{"say": "egypt", "text": "I won three times. So I wrote three postcards.", "mood": "looks at his shoes"}]},
+    {"id": "never", "when": [{"after": "three", "seconds": 7}], "do": [{"say": "usa", "text": "You never sent them.", "mood": "soft"}]},
+    {"id": "afraid", "when": [{"after": "never", "seconds": 5}], "do": [{"say": "egypt", "text": "I was afraid that you would answer.", "mood": "very honest, then embarrassed"}]},
+    {"id": "last", "when": [{"after": "docks", "seconds": 15}], "do": [
+      {"send": {"type": "strider", "player": 3, "count": [2, 2, 3, 4], "at": "far-east", "order": "Attack", "to": "square"}},
+      {"send": {"type": "mule", "player": 3, "count": [1, 2, 3, 4], "at": "far-north", "order": "Attack", "to": "square"}}]},
+
+    {"id": "good", "when": [{"after": "docks", "seconds": [70, 80, 90, 90]}], "do": [
+      {"peace": true}, {"done": "check"}, {"say": "nine", "text": "The stamp is good. I am reading. Quiet, please.", "mood": "polite, a little excited"}]},
+    {"id": "reads", "when": [{"after": "good", "seconds": 9}], "do": [{"say": "nine", "text": "It says: well done, you may rest. Somebody must say it aloud.", "mood": "reads slowly, moved"}]},
+    {"id": "both", "when": [{"after": "good", "seconds": 18}], "do": [{"say": "nine", "text": "Both commanders, please. At the main station.", "mood": "back to business"}]},
+    {"id": "shirt", "when": [{"after": "good", "seconds": 25}], "do": [{"say": "usa", "text": "Both of us. Hatem, put on a clean shirt.", "mood": "warm, laughing"}]},
+    {"id": "won", "when": [{"after": "good", "seconds": 32}], "do": [{"end": "won"}]}
+  ]
+}

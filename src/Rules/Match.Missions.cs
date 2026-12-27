@@ -76,6 +76,14 @@ public sealed partial class Match
         return slot < 0 ? -1 : World.CellOf(slot);
     }
 
+    /// <summary>What the mission calls a unit, or null: then it has the name of its type.</summary>
+    public string? NameOf(int slot)
+    {
+        if (Mission == null || Mission.Units.Find(u => World.SlotOf(u.Id) == slot) is not { Tag: >= 0 } unit) return null;
+        string tag = TagsOf(MissionPlan!)[unit.Tag];
+        return (MissionPlan!.Units ?? []).Concat(MissionPlan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()).FirstOrDefault(g => g.Tag == tag && g.Name != null)?.Name;
+    }
+
     /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>
     public int LookOfMission()
     {
@@ -183,6 +191,9 @@ public sealed partial class Match
         return count;
     }
 
+    /// <summary>The slots of all who have a name.</summary>
+    internal int[] UnitsOf(string tag) => [.. Those(tag)];
+
     private IEnumerable<int> Those(string who)
     {
         int tag = who is "own" or "ours" or "theirs" || who.StartsWith("player:") ? -1 : Array.IndexOf(TagsOf(MissionPlan!), who);
@@ -207,6 +218,8 @@ public sealed partial class Match
             if (mission.Goal == goal) { mission.Goal = -1; Tell(EventKind.GoalDone, goal, 0); }
         }
         if (deed.Send is { } group) Send(group, quietly: false);
+        if (deed.Calm is { } calm) World.HoldSea(calm.At(MissionLevel) * Tide.TicksPerSecond);
+        if (deed.Mines != null) World.LayLine((byte)deed.Player, deed.Sea, PlaceOf(deed.Mines), PlaceOf(deed.To!));
         if (deed.Order != null)
         {
             int cell = deed.To == null ? -1 : PlaceOf(deed.To);
