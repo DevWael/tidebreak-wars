@@ -1,6 +1,6 @@
 # The game in other languages
 
-The texts of the game stand in English in the code. For every other language there is one table that says the same in that language. Arabic is the first.
+The texts of the game stand in English in the code. For every other language there is one table that says the same in that language: Arabic, Spanish, Portuguese, Turkish and Chinese.
 
 ## How to write a text in the code
 
@@ -110,3 +110,36 @@ Keys count by their place, not by the letter that they write, so everything work
 
 - Most crews have one set of voices for all countries, so they speak Standard Arabic for a player of Egypt too. The announcer, the crews of Egypt's own units and the commander speak Egyptian.
 - Names that the game suggests for a save stay in the language in which they were saved.
+
+## Spanish, Portuguese, Turkish and Chinese
+
+Spanish is that of Latin America, Portuguese that of Brazil, Chinese is simplified. The measure is the Arabic: short living sentences, never word for word.
+
+| English | Spanish | Portuguese | Turkish | Chinese |
+| --- | --- | --- | --- | --- |
+| vent | fumarola | gêiser | kaynak | 热泉 |
+| base | base | base | üs | 基地 |
+| low water, high water | marea baja, marea alta | maré baixa, maré alta | sular çekik, sular yüksek | 低水位, 高水位 |
+| the sea comes, leaves | sube el mar, baja el mar | maré sobe, maré desce | deniz geliyor, deniz çekiliyor | 涨潮中, 退潮中 |
+| sea legs | pilotes | palafitas | deniz ayağı | 支架 |
+| match | partida | partida | maç | 对局 |
+| your record | historial | histórico | karne | 战绩 |
+| survival | supervivencia | sobrevivência | hayatta kalma | 生存战 |
+| settings | ajustes | opções | ayarlar | 设置 |
+| big weapons | superarmas | superarmas | süper silahlar | 超级武器 |
+| attack-move | avanzar atacando | avançar lutando | hücum | 攻击移动 |
+| wall | muro | muro | duvar | 围墙 |
+| lay mines | colocar minas | colocar minas | mayın döşe | 布雷 |
+| escort, guard | escoltar, guardia | escoltar, guarda | eşlik et, nöbet | 护卫, 警戒 |
+| ally | aliado | aliado | müttefik | 盟友 |
+| to the player | tú on the screen, usted from the voices | você | siz | 你 |
+
+The Chinese font has only the signs that the texts and the voices use. After a change of a Chinese text run `tools/fonts.py zh FOLDER` again, with the folder of the original font.
+
+**What a native reader should look at**
+
+- All four: names of units and of vents. They stand for the sense and were chosen freely.
+- Spanish: "tú" on the screen beside "usted" from the announcer; words that differ from country to country ("computadora", "mouse"); Perforador (Beeline), Pez volador (Ricochet), Lumbre (Hearthlight), Cepo (Snare).
+- Portuguese: Lareira (Hearthlight), Laço (Snare), "Sem grana", and "{0} V, {1} D" for won and lost.
+- Turkish: "karne" for the record of the player is playful, "sicil" would be the dry word; Kuş Uçuşu (Beeline) may sound like an aircraft.
+- Chinese: "雷" for mines on land and in water; 九连环战舰 (Ninelink), 伦吉母船 (Lenj, by its sound).
