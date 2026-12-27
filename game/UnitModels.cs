@@ -129,6 +129,20 @@ public partial class UnitModels : Node3D
         new("groundswell", 3, 31, 12) { House = 1, Ring = new(0, 0, 3.6f), Muzzle = new(0, 5.4f, 10.6f), Recoil = 0.9f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 7, -10), Circle = 16.6f },
         new("coxswain", 3, 14.4f, 6.4f) { Ring = new(0, 0, 3.7f), Muzzle = new(0, 3.4f, 2.6f), Recoil = 0.25f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4, -2), Circle = 8.4f },
         new("dovecote", 3, 26.4f, 9) { Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
+        // The ships of the countries, from tools/models/ships_countries.py.
+        new("beeline", 3, 29.2f, 8) { Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
+        new("ricochet", 3, 18, 6) { Ring = new(0, 0, 4.3f), Muzzle = new(0, 3.3f, 2.8f), Recoil = 0.12f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4.6f, -7), Circle = 10 },
+        new("seawall", 3, 27.6f, 9.4f) { Ring = new(0, 0, 7.6f), Muzzle = new(0, 4, 4.4f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5.5f, -9), Circle = 15 },
+        new("saltkeep", 3, 23.2f, 9.4f) { Ring = new(0, 0, 0.2f), Muzzle = new(0, 8.2f, 7.5f), Recoil = 0.7f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -5), Circle = 13.4f },
+        new("hearthlight", 3, 24.8f, 9) { Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(1.7f, 8.6f, -7.6f), Circle = 13.6f },
+        new("black-ice", 3, 27.6f, 9) { House = 1, Ring = new(0, 0, 6.2f), Muzzle = new(0, 4.9f, 5.2f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 8.8f, -10.2f), Circle = 15 },
+        new("ninelink", 3, 26.2f, 6) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 4, -8), Circle = 14.6f },
+        new("ninelink-part", 3, 8.2f, 5) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = new(0, 3.4f, -2), Circle = 5.4f },
+        new("noonday", 3, 25.6f, 11) { Ring = new(0, 0, -1.4f), Muzzle = new(0, 8.4f, 3.1f), FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5, -8), Circle = 14 },
+        new("night-net", 3, 20, 5) { Muzzle = new(3.2f, 2.2f, 3), Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 4, -3), Circle = 11.4f },
+        new("snare", 3, 7.6f, 2.6f) { Turns = false, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = Vector3.Zero, Circle = 4.8f },
+        new("lenj", 3, 24, 12) { Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
+        new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.6f, 0.5f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>

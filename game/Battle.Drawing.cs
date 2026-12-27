@@ -291,6 +291,7 @@ public partial class Battle
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             UnitType type = Match.World.Types[Now.Type[i]];
             if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
+            if (type.Foils) place.Y += RisesOnWings(i, delta);
             bool aloft = Now.Crosses[i] == Crossing.Leap || Now.OnIce[i];
             if (DrawPose(i, type, place, heading))
             {
@@ -300,6 +301,7 @@ public partial class Battle
             }
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft ? FootAt : null);
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
+            if (kind == Mover.Ship) DrawVessel(i, type, place, heading, level, delta);
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             if (kind == Mover.Foot)
             {

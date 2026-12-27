@@ -33,7 +33,7 @@ public partial class SelectionPanel
     private IEnumerable<(string Name, string Value)> FactsOfWarrior(Snapshot now, UnitType type, int unit)
     {
         foreach ((string name, string value) in TalentsOf(type))
-            yield return (name, type.Crosses is Crossing.Leap or Crossing.Dig && name is "Jumps" or "Digs" && now.CrossRest[unit] > 0 ? $"Again in {Seconds(now.CrossRest[unit])} s" : value);
+            yield return NowOfShip(now, unit, name) is { } stands ? (name, stands) : (name, type.Crosses is Crossing.Leap or Crossing.Dig && name is "Jumps" or "Digs" && now.CrossRest[unit] > 0 ? $"Again in {Seconds(now.CrossRest[unit])} s" : value);
     }
 
     /// <summary>What a unit can do besides driving and shooting, in a word and a number.</summary>
@@ -47,6 +47,7 @@ public partial class SelectionPanel
         if (type.Crosses == Crossing.Climb) yield return ("Climbs", $"Rocks of {type.CrossReach / 1000} m");
         if (type.Crosses == Crossing.Dig) yield return ("Digs", $"Up to {type.CrossReach / 1000} m");
         foreach ((string Name, string Value) one in TalentsOfVehicle(type)) yield return one;
+        foreach ((string Name, string Value) one in TalentsOfShip(type)) yield return one;
         if (type.Ability.Effect is Effect.Decoys or Effect.Storm) yield return (type.Ability.Effect == Effect.Storm ? "Hides" : "Copies", $"Within {type.Ability.Radius / 1000} m");
     }
 }
