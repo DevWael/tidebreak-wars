@@ -464,12 +464,15 @@ public sealed partial class Builder
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
-            best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100);
+            best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100 * Liking(type) / 100);
         }
         return best;
 
         static (int, int) Better((int Type, int Score) old, int type, int score) => score > old.Score ? (type, score) : old;
     }
+
+    /// <summary>How much this commander likes a type, in percent, for the whole match: of several that are about equally good each commander has his own, so all of them are met.</summary>
+    private int Liking(int type) => 88 + Whim(type + 10_000) / 5;
 
     /// <summary>
     /// How well a type does for its money against what is expected, from 0 to 1000: for each enemy type the share of the
