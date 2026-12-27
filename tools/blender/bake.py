@@ -28,7 +28,7 @@ def meet(model, quality):
     made, where = [], {id(s): n for n, s in enumerate(model.shapes)}
     for n, shape in enumerate(model.shapes):
         first, last = shape.levels
-        if quality == DENSE and first > 0 or quality == NEAR and (shape.baked or first > 1) or quality == FAR and (shape.baked or last < 2):
+        if first > last or quality == DENSE and first > 0 or quality == NEAR and (shape.baked or first > 1) or quality == FAR and (shape.baked or last < 2):
             made.append(None)
         elif shape.mirror:
             of = where[id(shape.mirror)]
