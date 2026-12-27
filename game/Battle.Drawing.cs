@@ -343,6 +343,7 @@ public partial class Battle
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
         ShowGold(level, delta);
+        ShowMines(level);
         foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
         foreach (CharmView charm in Now.Charms) DrawCharm(charm, delta);
         DrawIce(level);

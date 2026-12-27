@@ -53,6 +53,8 @@ public sealed class OrderBook(Map map)
     public Step? Note(Command order)
     {
         if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto) return null;
+        // A field is many steps at once, and rings on the ground show them: see Battle.Mines.cs.
+        if (order.Kind == OrderKind.LayMines) { if (!order.Queue) foreach (int unit in order.Units) _steps[unit].Clear(); return null; }
         var step = new Step(order, order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd));
         foreach (int unit in order.Units)
         {
@@ -78,7 +80,7 @@ public sealed class OrderBook(Map map)
     /// <summary>How many steps a unit works on now. The rules make one patrol out of all its points, and an escort is not over when it stands still.</summary>
     private static int Going(Snapshot now, int unit) => now.Told[unit] switch
     {
-        OrderKind.None => 0,
+        OrderKind.None or OrderKind.LayMines => 0,
         OrderKind.Patrol => now.Patrols[unit].Count - 1 + (now.Patrols[unit].Circle ? 1 : 0),
         _ => 1,
     };
@@ -91,7 +93,7 @@ public sealed class OrderBook(Map map)
             List<Step> steps = _steps[unit];
             if (steps.Count == 0) continue;
             if (!now.Alive[unit]) { steps.Clear(); continue; }
-            int known = steps.Count(s => s.SentAt < now.Tick), left = now.Plan[unit].Length + Going(now, unit);
+            int known = steps.Count(s => s.SentAt < now.Tick), left = now.Plan[unit].Count(p => p.Kind != OrderKind.LayMines) + Going(now, unit);
             if (known > left) steps.RemoveRange(0, known - left);
             foreach (Step step in steps)
             {

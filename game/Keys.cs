@@ -8,7 +8,7 @@ public enum Act
     // Select
     Army, SameType, NextType, PreviousType,
     // Orders
-    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, Planning,
+    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, Planning,
     // Stances
     Aggressive, Guard, HoldGround, HoldFire,
     // Match
@@ -93,6 +93,7 @@ public static class Keys
         [Act.OwnAbility] = new("Auto-use abilities, on or off", new(Key.F, Ctrl: true), default, "For the selected units of one type"),
         [Act.Retreat] = new("Retreat", Key.B, default, "They go where they are safe from the sea"),
         [Act.AwaitTide] = new("Wait for the sea", new(Key.V, Shift: true), default, "Tanks wait for low water, ships for high water"),
+        [Act.LayMines] = new("Lay mines", new(Key.M, Alt: true), default, "Drag a line, or click for a few"),
         [Act.Planning] = new("Plan orders, start them together", new(Key.Z, Ctrl: true), default),
         [Act.Aggressive] = new("Aggressive", new(Key.A, Alt: true), default, "Chase enemies on sight"),
         [Act.Guard] = new("Guard", new(Key.S, Alt: true), default, "Fight what comes near, then return"),

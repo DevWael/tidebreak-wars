@@ -201,7 +201,7 @@ public partial class Battle
         string? answer = order.Kind switch
         {
             OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire => "attack",
-            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest => "move",
+            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest or OrderKind.LayMines => "move",
             OrderKind.Retreat or OrderKind.Reverse => "retreat",
             // Tanks that are locked down drive off again, so they answer as if told to move.
             OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",

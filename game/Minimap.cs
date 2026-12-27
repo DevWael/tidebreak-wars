@@ -262,6 +262,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawRect(plate, place.Taker >= 0 && Clock % 0.6 < 0.3 ? Gold : side, false, 1.5f);
             Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? new Color("07131c") : side);
         }
+        PaintMines(now, box.Position, scale);
         PaintBuildings(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);
         // Where the selected units will go.

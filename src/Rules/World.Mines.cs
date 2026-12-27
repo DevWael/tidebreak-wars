@@ -2,11 +2,11 @@ namespace TidebreakWars.Rules;
 
 // Mines. Crews of engineers lay them on land, armed ships in the water. A mine goes off under the first enemy who touches
 // it. The tide clears them: high water washes away what lies on the ground, and a sea mine that falls dry is gone too. What
-// no tide reaches lasts ten minutes. A side knows of a mine when it lays it, sees it laid, finds it or is hit by one of the
+// no tide reaches lasts a quarter of an hour. A side knows of a mine when it lays it, sees it laid, finds it or is hit by one of the
 // field; then its units go round it. Engineers and drones clear what they come near.
 public sealed partial class World
 {
-    public const int MineLasts = 10 * 60 * Tide.TicksPerSecond, MineArms = 3 * Tide.TicksPerSecond;
+    public const int MineLasts = 15 * 60 * Tide.TicksPerSecond, MineArms = 3 * Tide.TicksPerSecond;
     private const int LayTicks = Tide.TicksPerSecond, NearEnough = 9_000;                   // mm from the place, when somebody stands on it
     private const int Touch = 1_500;                                                        // mm from the hull
     private const int CrewFinds = 26_000, DroneFinds = 30_000, SonarFinds = 40_000;         // mm
@@ -29,7 +29,7 @@ public sealed partial class World
     public static bool LaysAtSea(UnitType type) => type.Mover == Mover.Ship;
 
     /// <summary>Whether a mine can lie on a cell now.</summary>
-    public bool CanLieAt(bool sea, int cell) => cell >= 0 && Map.Has(cell) && !Map.IsBlocked(cell) && !Map.IsDeck(cell) && Map.EverOpen(sea ? Mover.Ship : Mover.Land, cell) && !Map.IsClosed(sea ? Mover.Ship : Mover.Land, cell, Tick);
+    public bool CanLieAt(bool sea, int cell) => MineField.CanLieAt(Map, sea, cell, Tick);
 
     public int MinesOf(int player)
     {
@@ -260,7 +260,8 @@ public sealed partial class World
     {
         foreach (int i in _seekers)
         {
-            int best = NearestMine(i, X[i], Y[i], Clears);
+            // A drone has to hover for that: one that flies past only finds them.
+            int best = Kind[i] == Mover.Air && _moved[i] ? -1 : NearestMine(i, X[i], Y[i], Clears);
             if (best >= 0) { EndMine(best, MineEnd.Cleared); _lastSeen[i] = Tick; continue; }
             if (Order[i] != OrderKind.None || _queued[i] || _step[i] >= 0 || Stances[i] is Stance.HoldFire or Stance.HoldGround || HasStanding(i) || Kind[i] == Mover.Foot && IsSwimming(i)) continue;
             int post = _guard[i] >= 0 ? _guard[i] : CellOf(i);

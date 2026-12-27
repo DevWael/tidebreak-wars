@@ -116,7 +116,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private string DoingOfAll(Snapshot now, int i) => now.Hacks.FirstOrDefault(h => h.Hacker == i, new HackView(-1, -1, false, 0, 0, false)) is { Building: >= 0 } hack ? hack.Done ? "Hacking. Do not move" : "Breaking in" : Battle.Match.World.Types[now.Type[i]].Hacks > 0 && now.Aim[i] >= 0 ? now.Moving[i] ? "Keeps away from the enemy" : "Waiting" : now.Caught[i] ? now.Kind[i] == Mover.Ship ? "Aground" : "Swamped" : now.Swims[i] ? "Swimming, cannot fight" : now.Exposed[i] ? "Found by the enemy" : now.Silent[i] ? "Silent, hides" : now.Landed[i] ? "On the airfield" : now.WaitsForTide[i] ? "Waits for the sea" : now.Locked[i] ? "Holds its ground" : Standing(now, i) ?? Hauling(now, i) ?? now.Order[i] switch
     {
         OrderKind.Move => "Moving", OrderKind.AttackMove => "Attack-moving", OrderKind.Attack => "Attacking", OrderKind.Retreat => "Going to safe ground", OrderKind.Reverse => "Reversing",
-        OrderKind.ForceFire => "Shelling a place", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : now.Depths[i] switch { Depth.Under => "Lies in wait", Depth.Shallow => "Too shallow to hide", _ => "Ready" },
+        OrderKind.ForceFire => "Shelling a place", OrderKind.LayMines => NoMoneyForMines(now, i) ? "No money for mines" : "Laying mines", OrderKind.AwaitTide => "Waits for the sea", _ => now.Aim[i] >= 0 ? "Fighting" : now.Depths[i] switch { Depth.Under => "Lies in wait", Depth.Shallow => "Too shallow to hide", _ => "Ready" },
     };
 
     /// <summary>A tile for each type: its picture, how many there are, and under it a small bar for each single unit.</summary>
@@ -160,6 +160,15 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 else Battle.SelectOnly(i => Battle.Now.Type[i] == type.Index != away);
             }, new Tip(type.Name, "Click: only these. Right-click: remove these."));
         }
+    }
+
+    private bool NoMoneyForMines(Snapshot now, int i) => !now.Moving[i] && Battle.Base is { } own && own.Money < MineField.PriceOf(World.LaysAtSea(Battle.Match.World.Types[now.Type[i]]));
+
+    /// <summary>How many mines the field at the mouse has, and what they cost.</summary>
+    private IReadOnlyList<(string Text, Color Colour)> MineBill(Snapshot now)
+    {
+        if (Battle.Pending != OrderKind.LayMines || Battle.MineBill is not { Mines: > 0 } bill) return [];
+        return [($"{bill.Mines} mines", Ink), ($"{bill.Price} money", Battle.Base is { } own && own.Money < bill.Price ? Bad : Gold)];
     }
 
     /// <summary>One unit alone shows its numbers.</summary>
@@ -240,11 +249,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintOrders(Snapshot now, Rect2 box, int[] same)
     {
         const float high = 62;
-        float side = Math.Min(62, (box.Size.X - 12 - 11 * 4) / 12), x = box.Position.X, y = box.End.Y - high + 3;
+        bool mines = Battle.CanLayMines;
+        int count = mines ? 13 : 12;
+        float side = Math.Min(62, (box.Size.X - 12 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
         int letters = 17;
         while (letters > Least && Orders.Select(o => o.Name).Concat(Stances.Select(s => s.Name)).Max(n => Wide(n, letters, Title)) > side - 5) letters--;
         foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, name, icon, waits != OrderKind.None && Battle.Pending == waits);
+        if (mines) Key(Act.LayMines, "Mines", "o-mine", Battle.Pending == OrderKind.LayMines);
         x += 12;
         // The four stances are one switch: exactly one of them is on.
         Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
@@ -421,7 +433,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintHelp(Snapshot now)
     {
         string esc = "Right-click", title = "";
-        IReadOnlyList<(string Text, Color Colour)> about = Battle.Aiming >= 0 ? Hud.Part<PowerPanel>().About : [];
+        IReadOnlyList<(string Text, Color Colour)> about = Battle.Aiming >= 0 ? Hud.Part<PowerPanel>().About : MineBill(now);
         (string Key, string Text)[] keys;
         if (Battle.Aiming >= 0) (title, keys) = ("Choose a target", [("Left-click", "launch"), (esc, "cancel")]);
         else if (Battle.Unfolding >= 0) (title, keys) = ("Unfold the base", [("Left-click", "place"), (esc, "cancel")]);
@@ -429,6 +441,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? "Sell" : "Repair", [("Left-click", "a building"), (esc, "cancel")]);
         else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => "Attack-move", OrderKind.Reverse => "Reverse", _ => "Force move" }, [("Left-click", "a place"), ("Shift", "more places"), ("Esc", "cancel")]);
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = ("Patrol", [("Left-click", "a point"), ("Shift", "more points"), ("Click the start", "a circle"), ("Esc", "cancel")]);
+        else if (Battle.Pending == OrderKind.LayMines) (title, keys) = ("Lay mines", [("Drag", "a line"), ("Ctrl + drag", "an area"), ("Click", "a few"), (esc, "cancel")]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = ("Escort", [("Left-click", "a friendly unit"), ("Esc", "cancel")]);
         else if (Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
         else keys = [("Drag", "select"), (Keys.Short(Act.Army), "whole army"), ("Right-click", "move, attack"), (Keys.Short(Act.AttackMove), "attack-move"), (Keys.Short(Act.Retreat), "retreat"), ("Esc", "menu")];

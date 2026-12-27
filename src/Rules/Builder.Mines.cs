@@ -21,11 +21,15 @@ public sealed partial class Builder
         _ => (5 * Minute, 60 * Second, 10, 45, 600),
     };
 
+    /// <summary>For the match tool: who lays none. In the game nobody sets it.</summary>
+    internal static Func<Match, byte, bool>? WithoutMines;
+
     private void UseMines()
     {
         if (!_match.HasMines) return;
-        WatchRoads();
         ClearTheWay();
+        if (WithoutMines?.Invoke(_match, _player) == true) return;
+        WatchRoads();
         LayField();
     }
 
@@ -77,8 +81,8 @@ public sealed partial class Builder
         }
     }
 
-    /// <summary>How many mines what has passed there is worth. A mine takes about a third of a tank or a ship, and half of them never meet anybody.</summary>
-    private static int Pays(long passed, int price) => (int)Math.Min(100, passed * 35 / 100 / (2 * price));
+    /// <summary>How many mines what has passed there is worth. A mine takes about a third of a tank or a ship.</summary>
+    private static int Pays(long passed, int price) => (int)Math.Min(100, passed * 35 / 100 / price);
 
     /// <summary>The place near its own buildings where most has passed, with nobody there now and no mines of its side.</summary>
     private (int Cell, long Worth) BestRoad(bool sea)
@@ -97,7 +101,24 @@ public sealed partial class Builder
             if (!_world.CanLieAt(sea, cell) || !Map.NeverCloses(mover, cell) && Map.UntilClosed(mover, cell, _world.Tick) < 150 * Second || !IsMineGround(cell, sea)) continue;
             (most, best, worth) = (sum, cell, sum);
         }
-        return (best, worth);
+        return best < 0 && sea ? HarbourMouth() : (best, worth);
+    }
+
+    /// <summary>Nobody has come by sea yet, but it knows of enemy ships: the water before its own harbour, towards them.</summary>
+    private (int Cell, long Worth) HarbourMouth()
+    {
+        int fleet = Afloat() - 1000, home = Map.Harbour(_start), from = EnemyHome(home);
+        if (fleet < 1200 || Count(_yard) == 0) return (-1, 0);
+        int way = Math.Max(1, Numbers.Sqrt(Far(home, from)) / Map.CellSize);
+        for (int far = 28; far <= 64; far += 6)
+            for (int aside = 0; aside <= 40; aside = aside > 0 ? -aside : -aside + 8)
+            {
+                if (aside < -32) break;
+                int dx = from % Map.Width - home % Map.Width, dy = from / Map.Width - home / Map.Width;
+                int x = home % Map.Width + (dx * far - dy * aside) / way, y = home / Map.Width + (dy * far + dx * aside) / way;
+                if (OnMap(x, y) && y * Map.Width + x is var cell && _world.CanLieAt(true, cell) && (Map.NeverCloses(Mover.Ship, cell) || Map.UntilClosed(Mover.Ship, cell, _world.Tick) > 150 * Second) && IsMineGround(cell, true)) return (cell, fleet);
+            }
+        return (-1, 0);
     }
 
     private bool IsMineGround(int cell, bool sea)

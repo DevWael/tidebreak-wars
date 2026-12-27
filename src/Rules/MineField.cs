@@ -21,6 +21,9 @@ public static class MineField
     public const int MostAtOnce = 24, Most = 60;
     public const int LandPrice = 50, SeaPrice = 100;
 
+    /// <summary>Whether a mine can lie on a cell at a tick: on dry ground, or in water that carries ships.</summary>
+    public static bool CanLieAt(Map map, bool sea, int cell, int tick) => cell >= 0 && map.Has(cell) && !map.IsBlocked(cell) && !map.IsDeck(cell) && map.EverOpen(sea ? Mover.Ship : Mover.Land, cell) && !map.IsClosed(sea ? Mover.Ship : Mover.Land, cell, tick);
+
     public static int PriceOf(bool sea) => sea ? SeaPrice : LandPrice;
 
     /// <summary>The places between two cells: on a line, or in the rectangle between them with every second row moved by half a gap. One cell alone gives a small patch.</summary>
