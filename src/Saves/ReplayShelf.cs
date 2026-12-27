@@ -25,28 +25,30 @@ public sealed class ReplayShelf(string folder, string game, string build)
 
     /// <summary>Keeps a match that has just ended or was left, and lets the oldest go. It takes a moment, so call it beside the drawing.</summary>
     /// <returns>What went wrong, for builders, or null.</returns>
-    public string? Keep(ReplayHead head, Recording recording)
+    public string? Keep(ReplayHead head, Tape tape)
     {
         if (head.Result == ReplayResult.Left && head.Ticks < Shortest) return null;
         lock (_door)
         {
             try
             {
-                // A match that was left and goes on later is one replay. When the player went back to an earlier moment there are two ends, and each is a replay.
-                var part = new List<ReplayEntry>();
+                // A match that was left and goes on later is one replay. When the player went back to an earlier moment, an end that was
+                // decided stays beside the new one. One that he only left goes: who loads his quick save ten times has one match, not eleven.
+                List<ReplayEntry> part = [], gone = [];
                 ReplayEntry[] all = List();
                 foreach (ReplayEntry entry in all.Where(e => e.Trouble == SaveTrouble.None && e.Head!.Match == head.Match))
                 {
-                    if (Open(entry.File).Recording is not { } older) continue;
-                    if (recording.GoesOnFrom(older)) part.Add(entry);
-                    else if (older.GoesOnFrom(recording)) return null; // all of it is there already
+                    if (Open(entry.File).Tape is not { } older) continue;
+                    if (tape.GoesOnFrom(older)) part.Add(entry);
+                    else if (entry is { Locked: false, Head.Result: ReplayResult.Left } && !older.GoesOnFrom(tape)) gone.Add(entry);
+                    else if (older.GoesOnFrom(tape)) return null; // all of it is there already
                 }
                 _number = Math.Max(_number, all.Max(e => e.Head?.Number) ?? 0) + 1;
                 head = head with { Game = game, Build = build, Played = DateTime.UtcNow, Number = _number };
-                string ending = part.Any(e => e.Locked) ? Lock + Ending : Ending, plain = $"replay-{DateTime.UtcNow:yyyyMMdd-HHmmss}", name = plain + ending;
-                for (int n = 2; File.Exists(Path.Combine(folder, name)); n++) name = $"{plain}-{n}{ending}";
-                SaveShelf.Put(folder, name, ReplayFile.Pack(head, recording));
-                foreach (ReplayEntry old in part) Delete(old.File);
+                string ending = part.Any(e => e.Locked) ? Lock + Ending : Ending, start = $"replay-{DateTime.UtcNow:yyyyMMdd-HHmmss}", plain = start;
+                for (int n = 2; File.Exists(Path.Combine(folder, plain + Ending)) || File.Exists(Path.Combine(folder, plain + Lock + Ending)); n++) plain = $"{start}-{n}"; // free with and without a lock
+                SaveShelf.Put(folder, plain + ending, ReplayFile.Pack(head, tape));
+                foreach (ReplayEntry old in part.Concat(gone)) Delete(old.File);
                 foreach (ReplayEntry old in List().Where(e => !e.Locked).Skip(Most)) Delete(old.File);
                 return null;
             }
@@ -65,7 +67,10 @@ public sealed class ReplayShelf(string folder, string game, string build)
                 try { foreach (string left in Directory.GetFiles(folder, "*.new")) if (File.GetLastWriteTimeUtc(left) < DateTime.UtcNow.AddHours(-1)) File.Delete(left); } // from a game that was stopped while it wrote
                 catch (Exception problem) when (SaveShelf.Expected(problem)) { }
                 ReplayEntry[] all = [.. Directory.GetFiles(folder, "*" + Ending).Select(path => Look(Path.GetFileName(path)))];
-                return [.. all.OrderByDescending(e => e.Head?.Played ?? e.Changed).ThenByDescending(e => e.Head?.Number ?? 0).ThenBy(e => e.File, StringComparer.Ordinal)];
+                return [.. all.OrderByDescending(NumberOf).ThenByDescending(e => e.Head?.Played ?? e.Changed).ThenBy(e => e.File, StringComparer.Ordinal)];
+
+                // One that cannot be read stands where its file belongs by the time.
+                long NumberOf(ReplayEntry entry) => entry.Head is { } head ? head.Number : all.Max(e => e.Head is { } other && other.Played <= entry.Changed ? other.Number : 0);
             }
             catch (Exception problem) when (SaveShelf.Expected(problem)) { return []; }
         }
@@ -86,7 +91,7 @@ public sealed class ReplayShelf(string folder, string game, string build)
     }
 
     /// <summary>Opens a replay. It takes a moment, so call it beside the drawing.</summary>
-    public (SaveTrouble Trouble, ReplayHead? Head, Recording? Recording) Open(string name)
+    public (SaveTrouble Trouble, ReplayHead? Head, Tape? Tape) Open(string name)
     {
         lock (_door)
         {

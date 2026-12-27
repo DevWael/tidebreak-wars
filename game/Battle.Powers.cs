@@ -85,7 +85,7 @@ public partial class Battle
 
     /// <summary>A beam or shells of the player are at work, or on their way, and follow his mouse.</summary>
     public bool Steering => OwnSteered != null && !_letGo;
-    private StrikeState? OwnSteered => Now.Strikes.FirstOrDefault(s => s.Player == Player && s.Power.Aim == Aim.Steered && Now.Tick < s.Start + s.Power.Warning + s.Power.Lasts);
+    private StrikeState? OwnSteered => Watching ? null : Now.Strikes.FirstOrDefault(s => s.Player == Player && s.Power.Aim == Aim.Steered && Now.Tick < s.Start + s.Power.Warning + s.Power.Lasts);
 
     /// <summary>A few times in a second the place under the mouse goes to the rules as an order.</summary>
     private void Steer()

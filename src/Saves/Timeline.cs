@@ -6,11 +6,11 @@ namespace TidebreakWars.Saves;
 /// <summary>
 /// Makes jumping in a replay quick. A second match runs ahead beside the drawing, as fast as it can, and leaves a state
 /// behind every minute. A jump loads the last state before the wanted moment and plays on from there. The states are
-/// only in memory, so the file stays small. On its way the second match compares the fingerprints of the recording.
+/// only in memory, so the file stays small. On its way the second match compares the fingerprints of the tape.
 /// </summary>
 public sealed class Timeline : IDisposable
 {
-    private readonly Recording _recording;
+    private readonly Tape _tape;
     private readonly long _room;
     private readonly CancellationTokenSource _end = new();
     private readonly Lock _lock = new();
@@ -31,9 +31,9 @@ public sealed class Timeline : IDisposable
     public long Memory { get { lock (_lock) return _used; } }
 
     /// <param name="room">For all states together, in bytes. When it is full every second state goes, and from then on they are twice as far apart.</param>
-    public Timeline(Recording recording, long room = 200L << 20)
+    public Timeline(Tape tape, long room = 200L << 20)
     {
-        (_recording, _room, End) = (recording, room, recording.Ticks);
+        (_tape, _room, End) = (tape, room, tape.Ticks);
         new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Replay" }.Start();
     }
 
@@ -42,19 +42,19 @@ public sealed class Timeline : IDisposable
         int sound = 0; // the last tick that is known to be right
         try
         {
-            (MatchState state, Projector projector) = Projector.Begin(_recording);
+            (MatchState state, Projector projector) = Projector.Begin(_tape);
             Match match = state.Match;
             while (!_end.IsCancellationRequested)
             {
                 int tick = match.World.Tick, minute = tick / Chronicle.Minute;
-                if (tick % Chronicle.Minute == 0 && minute < _recording.Chronicle.Prints.Count)
+                if (tick % Chronicle.Minute == 0 && minute < _tape.Chronicle.Prints.Count)
                 {
-                    if (match.Fingerprint() != _recording.Chronicle.Prints[minute]) { Stop($"The replay is another match at minute {minute}"); return; }
+                    if (match.Fingerprint() != _tape.Chronicle.Prints[minute]) { Stop($"The replay is another match at minute {minute}"); return; }
                     sound = tick;
                 }
                 if (tick % _every == 0) Keep(tick, state.Save(orders: false));
                 _reached = tick;
-                if (tick >= _recording.Ticks) { if (match.Fingerprint() != _recording.Last) Stop("The replay ends as another match"); return; }
+                if (tick >= _tape.Ticks) { if (match.Fingerprint() != _tape.Last) Stop("The replay ends as another match"); return; }
                 projector.Step(match);
                 if (match.World.Tick == tick) { Stop($"The match is over at tick {tick} already"); return; }
             }
@@ -105,7 +105,7 @@ public sealed class Timeline : IDisposable
             either.Token.ThrowIfCancellationRequested();
             lock (_lock) _spare = null; // it is used up
             MatchState state = MatchState.Load(bytes, fresh: fresh);
-            var projector = new Projector(_recording, state.OrdersBefore);
+            var projector = new Projector(_tape, state.OrdersBefore);
             while (state.Match.World.Tick < tick)
             {
                 if (state.Match.World.Tick % 64 == 0 && either.IsCancellationRequested) break;
@@ -119,7 +119,7 @@ public sealed class Timeline : IDisposable
 
     private Task<MatchState> Spare()
     {
-        lock (_lock) return _spare ??= Task.Run(() => MatchState.Begin(new Match(_recording.Setup, replay: true), replay: true));
+        lock (_lock) return _spare ??= Task.Run(() => MatchState.Begin(new Match(_tape.Setup, replay: true), replay: true));
     }
 
     public void Dispose() => _end.Cancel();

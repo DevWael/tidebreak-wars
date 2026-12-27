@@ -90,6 +90,15 @@ public sealed partial class Fog : Node
     /// <summary>Shows the end of all fading at once.</summary>
     public void Settle() => Fade(100);
 
+    /// <summary>For a replay that shows the sight of another team now: nothing is known. Call <see cref="ShowNow"/> after it.</summary>
+    public void Forget()
+    {
+        foreach (float[] all in (ReadOnlySpan<float[]>)[_found, _sight, _rows, _around]) Array.Clear(all);
+        foreach (ulong[] all in (ReadOnlySpan<ulong[]>)[_foundNow, _sightNow]) Array.Clear(all);
+        foreach (bool[] all in (ReadOnlySpan<bool[]>)[_busy, _more, _painted, _stale]) Array.Fill(all, true);
+        Array.Clear(_pixels);
+    }
+
     /// <summary>For a loaded match: what the player knows is there at once, on the minimap too.</summary>
     public void ShowNow(Snapshot now)
     {

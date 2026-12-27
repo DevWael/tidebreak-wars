@@ -1,0 +1,84 @@
+using Godot;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+// The page of replays, watching one, and jumping in it.
+public partial class Main
+{
+    private bool _jumping; // the battle goes, but its replay stays
+    private CancellationTokenSource? _jump;
+    private string? _watched; // the file
+
+    private ReplaysScreen ShowReplays(string? chosen = null)
+    {
+        var page = new ReplaysScreen(chosen);
+        page.Closed += ShowHome;
+        page.Watch += file => WatchReplay(page, file);
+        Show(page, ShowHome);
+        return page;
+    }
+
+    /// <summary>For development pictures.</summary>
+    internal void WatchForPictures(string file) => WatchReplay(ShowReplays(file), file);
+
+    private async void WatchReplay(ReplaysScreen page, string file)
+    {
+        if (_loading) return;
+        _loading = true;
+        ReplayShelf shelf = Replays.Shelf;
+        (SaveTrouble trouble, ReplayHead? head, Tape? tape) = await Task.Run(() => shelf.Open(file));
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        if (tape == null) { _loading = false; if (IsInstanceValid(page)) page.Refused(file, Replays.Say(trouble, head)); return; }
+        var show = new Showing(head!, tape);
+        show.Wanted += tick => JumpTo(show, tick);
+        show.Closed += LeaveReplay;
+        _watched = file;
+        try
+        {
+            await Build(tape.Setup, () => show.Timeline.Reach(0).GetAwaiter().GetResult().State, replay: show);
+        }
+        catch (Exception problem)
+        {
+            GD.PushWarning($"A replay could not be shown: {problem.Message}");
+            show.Dispose();
+            _loading = false;
+            if (!IsInstanceValid(this) || !IsInsideTree()) return;
+            ShowHome();
+            ShowReplays(file).Refused(file, Replays.Say(SaveTrouble.Damaged));
+        }
+    }
+
+    /// <summary>Shows another moment. The picture of now stays until the new one is there; a later wish takes the place of an earlier one.</summary>
+    private async void JumpTo(Showing show, int tick)
+    {
+        if (_battle?.Replay != show) return;
+        _jump?.Cancel();
+        var jump = _jump = new CancellationTokenSource();
+        show.Target = tick;
+        try
+        {
+            (MatchState state, Projector projector) = await show.Timeline.Reach(tick, jump.Token);
+            if (jump != _jump || !IsInstanceValid(this) || !IsInsideTree() || _battle is not { } old || old.Replay != show) return;
+            _jumping = true;
+            try
+            {
+                EndBattle();
+                Begin(new Battle(state, replay: show, projector: projector));
+                Enter();
+                _battle.GoOnAs(old); // after it has looked at its base
+            }
+            finally { _jumping = false; }
+            show.Target = -1;
+        }
+        catch (OperationCanceledException) { }
+        catch (BrokenSaveException problem) { GD.PushWarning($"A jump failed: {problem.Message}"); show.Target = -1; }
+    }
+
+    private void LeaveReplay()
+    {
+        _jump?.Cancel();
+        ShowHome();
+        ShowReplays(_watched);
+    }
+}

@@ -3,14 +3,14 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Saves;
 
 /// <summary>What is marked on the line of a replay.</summary>
-public enum MomentKind : byte { FirstFight, MainLost, Strike, PlayerOut, TeamOut }
+public enum HighlightKind : byte { FirstFight, MainLost, Strike, PlayerOut, TeamOut }
 
 /// <summary>An important moment of a match.</summary>
 /// <param name="Tick">The tick after which it was there.</param>
 /// <param name="Player">Who began the fight, lost his main building, struck or is out. With TeamOut it is the side.</param>
 /// <param name="What">FirstFight: whom he shot at. Strike: the building it came from, as a number in the catalogue. Otherwise -1.</param>
 /// <param name="X">The place, in mm.</param>
-public readonly record struct Moment(int Tick, MomentKind Kind, int Player, int What, int X, int Y);
+public readonly record struct Highlight(int Tick, HighlightKind Kind, int Player, int What, int X, int Y);
 
 /// <summary>
 /// Writes down for a replay what the orders alone do not say: the important moments, and a fingerprint for each minute, so
@@ -20,7 +20,7 @@ public sealed class Chronicle
 {
     public const int Minute = 60 * Tide.TicksPerSecond;
     /// <summary>In the order in which they came.</summary>
-    public List<Moment> Moments = [];
+    public List<Highlight> Highlights = [];
     /// <summary>The fingerprint at minute 0, 1, 2 and so on, before the orders of that tick.</summary>
     public List<ulong> Prints = [];
     private bool _fought;
@@ -35,26 +35,26 @@ public sealed class Chronicle
     public void Note(Match match)
     {
         World world = match.World;
-        if (Moments.Count > 0 && Moments[^1].Tick == world.Tick) return; // seen already
+        if (Highlights.Count > 0 && Highlights[^1].Tick == world.Tick) return; // seen already
         foreach (Event happened in world.Events)
             switch (happened.Kind)
             {
                 case EventKind.Shot or EventKind.Miss when !_fought && happened.Other >= 0 && world.Team[happened.Unit] != world.Team[happened.Other] && !world.TypeOf(happened.Unit).IsOfPlace && !world.TypeOf(happened.Other).IsOfPlace:
                     _fought = true;
-                    Add(MomentKind.FirstFight, world.Player[happened.Unit], world.Player[happened.Other], world.X[happened.Other], world.Y[happened.Other]);
+                    Add(HighlightKind.FirstFight, world.Player[happened.Unit], world.Player[happened.Other], world.X[happened.Other], world.Y[happened.Other]);
                     break;
                 case EventKind.CommandLost:
                     (int x, int y) = LostMain(match, happened.Unit);
-                    Add(MomentKind.MainLost, happened.Unit, -1, x, y);
+                    Add(HighlightKind.MainLost, happened.Unit, -1, x, y);
                     break;
-                case EventKind.Launched: Add(MomentKind.Strike, happened.Unit, happened.Other, happened.X, happened.Y); break;
+                case EventKind.Launched: Add(HighlightKind.Strike, happened.Unit, happened.Other, happened.X, happened.Y); break;
                 case EventKind.PlayerOut or EventKind.SideOut:
                     int home = world.Map.Home(world.StartOf(happened.Kind == EventKind.PlayerOut ? happened.Unit : Array.FindIndex(match.Setup.Players, p => p.Side == happened.Unit)), Mover.Land);
-                    Add(happened.Kind == EventKind.PlayerOut ? MomentKind.PlayerOut : MomentKind.TeamOut, happened.Unit, -1, world.Map.CentreX(home), world.Map.CentreY(home));
+                    Add(happened.Kind == EventKind.PlayerOut ? HighlightKind.PlayerOut : HighlightKind.TeamOut, happened.Unit, -1, world.Map.CentreX(home), world.Map.CentreY(home));
                     break;
             }
 
-        void Add(MomentKind kind, int player, int what, int x, int y) => Moments.Add(new Moment(world.Tick, kind, player, what, x, y));
+        void Add(HighlightKind kind, int player, int what, int x, int y) => Highlights.Add(new Highlight(world.Tick, kind, player, what, x, y));
     }
 
     // The place of a lost building is not used again for ten seconds, so it still says where it stood.

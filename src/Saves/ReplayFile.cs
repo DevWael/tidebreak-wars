@@ -45,7 +45,7 @@ public sealed record ReplayHead
 /// TBWPLAY and the version of this layout            8 bytes
 /// length of the head, the head as JSON              read alone for the list
 /// SHA-256 of all this
-/// the recording: the length unpacked and packed, and the bytes
+/// the tape: the length unpacked and packed, and the bytes
 /// SHA-256 of everything before it                   32 bytes, always the last
 /// </code>
 /// It needs no seal: nothing of a replay counts anywhere.
@@ -60,10 +60,10 @@ public static class ReplayFile
     /// <summary>A replay is the same match only with the same rules and maps. The screen may change: a new version that leaves the rules alone still shows it.</summary>
     public static string Build { get; } = SaveFile.BuildOf();
 
-    public static byte[] Pack(ReplayHead head, Recording recording)
+    public static byte[] Pack(ReplayHead head, Tape tape)
     {
         if (!head.MakesSense) throw new ArgumentException("The head of the replay makes no sense", nameof(head));
-        byte[] all = Things.Write(recording), about = JsonSerializer.SerializeToUtf8Bytes(head, Json);
+        byte[] all = Things.Write(tape), about = JsonSerializer.SerializeToUtf8Bytes(head, Json);
         using var file = new MemoryStream();
         file.Write(Magic);
         file.WriteByte(Layout);
@@ -100,8 +100,8 @@ public static class ReplayFile
         catch (Exception problem) when (problem is EndOfStreamException or JsonException or NotSupportedException or InvalidOperationException) { return (SaveTrouble.Damaged, null); }
     }
 
-    /// <summary>Opens a whole replay. The recording is only read when all of the file is whole and of these rules.</summary>
-    public static (SaveTrouble Trouble, ReplayHead? Head, Recording? Recording) Open(byte[] file, string build)
+    /// <summary>Opens a whole replay. The tape is only read when all of the file is whole and of these rules.</summary>
+    public static (SaveTrouble Trouble, ReplayHead? Head, Tape? Tape) Open(byte[] file, string build)
     {
         if (file.Length < Magic.Length + 1 || !file.AsSpan(0, Magic.Length).SequenceEqual(Magic)) return (SaveTrouble.NoSave, null, null);
         if (file.Length < 2 * Sum + 20 || !SHA256.HashData(file.AsSpan(0, file.Length - Sum)).AsSpan().SequenceEqual(file.AsSpan(file.Length - Sum))) return (SaveTrouble.Damaged, null, null);
@@ -116,8 +116,8 @@ public static class ReplayFile
             var all = new byte[length];
             using var zip = new DeflateStream(new MemoryStream(file, at + 8, packed, false), CompressionMode.Decompress);
             zip.ReadExactly(all);
-            Recording recording = Things.Read<Recording>(all);
-            return recording.MakesSense() ? (SaveTrouble.None, head, recording) : (SaveTrouble.Damaged, head, null);
+            Tape tape = Things.Read<Tape>(all);
+            return tape.MakesSense() ? (SaveTrouble.None, head, tape) : (SaveTrouble.Damaged, head, null);
         }
         catch (Exception problem) when (problem is InvalidDataException or EndOfStreamException or ArgumentException or BrokenSaveException) { return (SaveTrouble.Damaged, head, null); }
     }

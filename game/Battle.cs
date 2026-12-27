@@ -68,7 +68,8 @@ public partial class Battle : Node3D
 
     /// <param name="state">A match before its first tick, or a loaded one.</param>
     /// <param name="saved">What the screen remembers of a loaded match: see Battle.Saving.cs.</param>
-    public Battle(MatchState state, bool open = false, SavedBattle? saved = null)
+    /// <param name="replay">This battle only shows a recorded match, and the projector gives it its orders: see Battle.Replay.cs.</param>
+    public Battle(MatchState state, bool open = false, SavedBattle? saved = null, Showing? replay = null, Projector? projector = null)
     {
         MatchSetup setup = state.Match.Setup;
         (State, Match, Id, WentBack) = (state, state.Match, saved?.Head.Match ?? SaveShelf.NewMatch(), saved?.Head.WentBack ?? 0);
@@ -77,6 +78,7 @@ public partial class Battle : Node3D
         (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{LevelNames[(int)levels.Min()!]} to {LevelNames[(int)Level]}", "levels") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
+        (Replay, _projector, Chronicle) = (replay, projector, saved?.Memory.Chronicle ?? new Chronicle());
         Course = saved?.Memory.Course ?? new Course(Match.World.Sides);
         Witness = saved?.Memory.Witness ?? new Record.Witness(Player);
         Paint.Choose(setup);
@@ -93,6 +95,7 @@ public partial class Battle : Node3D
         _memory = saved?.Memory;
         _narrator = new Narrator(_memory?.Narrator);
         _goalTold = Match.Survival is { Won: true };
+        if (Replay != null) BeginReplay();
         _talk = _memory?.Talk ?? new TidebreakWars.Commanders.Talk(Match, Player);
     }
 
@@ -137,7 +140,7 @@ public partial class Battle : Node3D
         SetUpMines();
         SetUpStrikes();
         ReadFirst();
-        Fog?.Read(Now);
+        if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
         _focus = StartView;
         _phase = Tides.Phase(Now.Tick);
         if (_memory != null) Recall(_memory);
@@ -163,7 +166,7 @@ public partial class Battle : Node3D
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
-        if (!_started) { _started = true; Welcome(); _lastOrder = 0; }
+        if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen, (float)delta);
@@ -190,7 +193,7 @@ public partial class Battle : Node3D
     {
         _step.Wait();
         Witness.Note(Match);
-        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Match.Step(); Witness.Note(Match); Course.Note(Match); }
+        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Play(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
         if (Fog == null) return;
         Now.Read(Match);
         Fog.Read(Now);
@@ -255,7 +258,9 @@ public partial class Battle : Node3D
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Witness.Note(Match); // before the picture of the tick takes the events away
+        if (Replay == null) Chronicle.Note(Match);
         Now.Read(Match, _before);
+        if (Replay != null) KeepToTheReplay();
         Course.Note(Match);
         _sinceTick -= TickLength;
         Base?.Read();
@@ -269,17 +274,20 @@ public partial class Battle : Node3D
         Discover();
         LeaveTrails();
         WatchSky();
-        for (int team = 0; team < Now.Score.Length; team++)
+        for (int team = 0; team < Now.Score.Length && Replay == null; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {
                 _sounds.Voices.Announce(team == Side ? "winning" : "losing");
                 if (team != Side) Alerts.Add(AlertKind.Score, StartView, side: team).Text = P(Match.PointsToWin - Now.Score[team], $"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more point", $"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more points");
             }
-        for (int v = 0; v < Now.Owner.Length; v++)
+        for (int v = 0; v < Now.Owner.Length && Replay == null; v++)
             if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Side) { Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v, side: Visitor(v)); _sounds.Voices.Announce("vent_threat"); }
-        TellPlaces();
-        TellStates();
-        Alerts.Update(_clock);
+        if (Replay == null)
+        {
+            TellPlaces();
+            TellStates();
+            Alerts.Update(_clock);
+        }
         WatchTide();
         if (_orders.Count == 0 && Now.Tick > 100) LongestWait = Math.Max(LongestWait, Now.Tick * TickLength - _lastOrder);
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
@@ -287,7 +295,7 @@ public partial class Battle : Node3D
         // The first special unit of the country has a word in each match, all others a sound.
         bool special = Nation?.Id is { } country && arrived.Any(t => !t.IsBuilding && t.Army == country) && _sounds.Voices.Announce("special_ready");
         if (arrived.Length > 0 && !special) _sounds.Play("arrive", rest: 5);
-        HearCommanders();
+        if (Replay == null) HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
         NoteTheGoal();
@@ -321,7 +329,7 @@ public partial class Battle : Node3D
     /// <summary>Gives new units the stance and the freedom that the player has chosen. These are orders like all others, so the match can be played again.</summary>
     private void Greet()
     {
-        if (!_follows || Now.PlayerOut) return;
+        if (!_follows || Now.PlayerOut || Replay != null) return;
         if (Base != null && Settings.AtOnce != _atOnce) Match.Give(new Command(Player, OrderKind.SetAtOnce, _atOnce = Settings.AtOnce, -1, []));
         int[] units = _greeted ? [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => e.Unit)] : [.. Enumerable.Range(0, Now.Count).Where(i => Now.Player[i] == Player)];
         _greeted = true;
@@ -336,6 +344,7 @@ public partial class Battle : Node3D
     public void Freeze()
     {
         if (_done) return;
+        if (AtEnd) { Replay!.JumpTo(0); return; } // play it again
         Frozen = !Frozen;
     }
 
