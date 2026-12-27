@@ -35,6 +35,8 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 - Keep the footprint, the height, the doors, pads, berths and muzzles of the old model.
 - Take a new portrait: `MODELS=concord-hq tools/portraits.sh`.
 - Red that glows stays red on Soviet models; other red paint takes the colour of the side.
+- Give windows and lamps a glow (the fourth value of a paint). At night the game paints rows of lit windows on other buildings, but not on fine ones: these show only their own.
+- The searchlight of a defence stands just above its gun (`Ring` and `Muzzle`), so keep that place free.
 
 ## Decisions
 

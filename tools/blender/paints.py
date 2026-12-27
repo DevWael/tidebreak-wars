@@ -121,7 +121,7 @@ def panes(s):
     """Windows of a house: dark glass, and somebody is at home."""
     colour, rough, metal, _, lift = pane(s)
     warm = smooth(0.60, 0.0, s.b / np.maximum(s.high, 0.01)) * 0.75
-    return colour + warm[..., None] * np.array([0.55, 0.36, 0.13]), rough, metal, 0, lift
+    return colour + warm[..., None] * np.array([0.55, 0.36, 0.13]), rough, metal, 0.45 * warm, lift
 
 
 for _paint in (visor, scorched, concrete, sack, green, panes, roofing, deck, orange, pane, lantern):

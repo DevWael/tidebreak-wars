@@ -114,9 +114,9 @@ void fragment() {
 		EMISSION -= remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) * 0.62 * night.x;
 		EMISSION += painted * (lamps(at.xz) * 0.42 + night.x * mix(vec3(0.05, 0.06, 0.08), vec3(0.30), trim)) * mix(0.15, 1.0, sight);
 		EMISSION += colour.rgb * colour.a * 2.6 * night.x * works;
-		// Warm windows in rows, some of them dark.
+		// Warm windows in rows, some of them dark. Fine models have windows of their own, which glow.
 		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
-		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim);
+		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim) * (1.0 - fine);
 		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx));
 	}
 }
