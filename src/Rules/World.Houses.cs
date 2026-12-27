@@ -59,7 +59,7 @@ public sealed partial class World
     {
         int house = cell >= 0 && Map.InGrid(cell) ? Map.HouseAt(cell) : -1, window = -1;
         if (house < 0) return;
-        if (FitsInside(TypeOf(i)) && !IsCopy(i) && RoomFor(Team[i], house, i) > 0)
+        if (FitsInside(TypeOf(i)) && !IsCopy(i) && (Views.Count == 0 ? RoomFor(Team[i], house, i) : Views[Team[i]].RoomIn(house, i)) > 0) // what his side does not know he finds out at the door
         {
             long nearest = long.MaxValue;
             foreach (int place in Map.Houses[house].Windows)
@@ -98,6 +98,7 @@ public sealed partial class World
     {
         int house = _within[i] - 1;
         if (house < 0) return;
+        Unlock(i);
         _plan[i].Clear();
         StartAfresh(i, false);
         Halt(i);
@@ -136,7 +137,9 @@ public sealed partial class World
             bool sent = GoesInto(i) == house;
             // Who ends his way on a roof goes in by himself, but only an order makes him storm.
             if (!sent && (Order[i] != OrderKind.None || IsMoving(i) || _queued[i] || HasFoesInside(Team[i], house)) || !FitsInside(TypeOf(i)) || IsCopy(i)) continue;
+            if (!sent && (_sidesIn[house] >> Team[i] & 1) != 0 && (Tick + i) % 5 != 0) continue; // on the roof of a full house he looks four times a second
             if (RoomFor(Team[i], house, i) == 0) { if (sent) Go(i, OrderKind.Move, DoorNear(house, CellOf(i))); continue; }
+            Unlock(i); // whoever has dug in on the roof
             _within[i] = house + 1;
             _guard[i] = -1;
             _insiders.Add(i);
@@ -267,10 +270,11 @@ public sealed partial class World
     private void NextInside(int gone)
     {
         if (_within[gone] == 0) return;
-        int next = -1;
-        for (int i = 0; i < Count && next < 0; i++) if (i != gone && Alive[i] && _within[i] == _within[gone] && Team[i] == Team[gone]) next = i;
-        if (next < 0) return;
-        for (int i = 0; i < Count; i++) if (Alive[i] && Order[i] == OrderKind.Attack && _target[i] == gone && Knows(i, next)) _target[i] = next;
+        for (int i = 0; i < Count; i++)
+        {
+            if (!Alive[i] || Order[i] != OrderKind.Attack || _target[i] != gone) continue;
+            for (int next = 0; next < Count; next++) if (next != gone && Alive[next] && _within[next] == _within[gone] && Team[next] == Team[gone] && Shows(i, next)) { _target[i] = next; break; }
+        }
     }
 
     private void AddHouses(ref Hash hash)

@@ -440,7 +440,7 @@ The same with 40 matches on each of the other maps, first side : second side:
 
 **Soldiers in buildings (`World.Houses.cs`).** There is one rule for houses, bunkers and fort walls. A squad inside stays a unit at a window, so sight, fog, targets, veterans and weapons work as always.
 
-- **In and out.** `OrderKind.Enter` with a cell of the house, `OrderKind.Leave` for whoever is inside. Any other order to go somewhere takes them out as well. Who ends his way on a roof goes in by himself. Only people on foot fit (`World.FitsInside`): no riders, no walking statues, no vehicles. `RoomFor(side, house)` counts those on their way too; who finds no room waits at the door. Allies share a house.
+- **In and out.** `OrderKind.Enter` with a cell of the house, `OrderKind.Leave` for whoever is inside. Any other order to go somewhere takes them out as well. Who ends his way on a roof goes in by himself. Only people on foot fit (`World.FitsInside`): no riders, no walking statues, no vehicles. `RoomFor(side, house)` counts those on their way too; who finds no room, or a fire, stops at the door. Allies share a house.
 - **What it is good for.** They shoot 20% further, see 25% further and suffer 75% less (`WindowRange`, `WindowSight`, `InsideCover`). Weapons with `flushes` do not care about the cover.
 - **Storm it.** Enemies who are ordered in fight inside, hand to hand. Each side counts its price, health and rank (`Fists`), and who was there first counts 25% more. Equal sides need 6 seconds. Meanwhile nobody shoots from a window (`IsStormed`).
 - **Burn it.** A hit with fire sets the house alight for 8 seconds. Everybody runs out and loses 6% a second until he is outside, and nobody gets in.

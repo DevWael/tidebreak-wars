@@ -18,7 +18,9 @@ public partial class Battle
     public Vector3 RoofOf(int number)
     {
         House house = Map.Houses[number];
-        return new Vector3(house.X / 1000f, Snapshot.OnGround(Map, house.Windows[0]).Y + (Now.Houses.Length > number && Now.Houses[number].Ruin ? 1.5f : RoofHigh), house.Y / 1000f);
+        // A wall can go around a yard, and its middle is in the air.
+        int spot = house.IsWall ? house.Windows.MinBy(w => (long)(Map.CentreX(w) - house.X) * (Map.CentreX(w) - house.X) + (long)(Map.CentreY(w) - house.Y) * (Map.CentreY(w) - house.Y)) : -1;
+        return new Vector3((spot < 0 ? house.X : Map.CentreX(spot)) / 1000f, Snapshot.OnGround(Map, house.Windows[0]).Y + (Now.Houses.Length > number && Now.Houses[number].Ruin ? 1.5f : RoofHigh), (spot < 0 ? house.Y : Map.CentreY(spot)) / 1000f);
     }
 
     /// <summary>The house under a point of the screen, or -1. Its roof stands in front of the ground behind it.</summary>

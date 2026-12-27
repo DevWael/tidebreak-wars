@@ -162,9 +162,10 @@ public sealed partial class Builder
             House house = Map.Houses[number];
             int middle = Map.CellAt(house.X, house.Y);
             int[] near = [.. _mine.Where(i => _role[i] is Post.Army or Post.Attacker or Post.Taker && _world.TypeOf(i) is { Damage: > 0, Jet: false } && Far(_world.CellOf(i), middle) < 90_000L * 90_000 && _world.TargetOf(i) != enemy && _world.GoesInto(i) < 0 && tick - _sentAt[i] > 4 * Second)];
-            if (near.Length == 0) continue;
-            int[] burn = [.. near.Where(i => _world.Types.GunFor(_world.Type[i], _world.Type[enemy]) is { } gun && (gun.DamageType == DamageType.Fire || gun.Flushes || gun.Embers > 0) && MayGo(i, middle))];
-            if (burn.Length > 0) { if (!_world.Burns(number)) Aim(burn.Take(2), enemy); continue; }
+            // Nobody follows into the fire.
+            if (near.Length == 0 || _world.Burns(number) || _mine.Exists(i => _world.TargetOf(i) is >= 0 and var foe && _world.HouseOf(foe) == number && HasFire(i, foe))) continue;
+            int[] burn = [.. near.Where(i => HasFire(i, enemy) && MayGo(i, middle)).Take(2)];
+            if (burn.Length > 0) { Aim(burn, enemy); continue; }
             // How much of its wall each of them breaks in a second.
             int[] guns = house.IsWall ? [] : [.. near.Where(i => _world.Kind[i] is Mover.Land or Mover.Hover && Breaks(i, enemy) >= 25 && MayGo(i, middle)).OrderBy(i => Far(_world.CellOf(i), middle)).ThenBy(i => i)];
             int left = _world.Houses[number] / 100, each = 0;
@@ -184,6 +185,8 @@ public sealed partial class Builder
             _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(enemy), [.. all.Select(_world.IdOf)], Cautious: true));
         }
     }
+
+    private bool HasFire(int i, int enemy) => _world.Types.GunFor(_world.Type[i], _world.Type[enemy]) is { } gun && (gun.DamageType == DamageType.Fire || gun.Flushes || gun.Embers > 0);
 
     /// <summary>What a unit takes from the walls in a second while it shoots at somebody inside, in hit points.</summary>
     private int Breaks(int i, int enemy) => _world.Types.GunFor(_world.Type[i], _world.Type[enemy]) is { } gun ? (int)(_world.Types.Harm(gun, _command) * (long)gun.Volley * Second / gun.Reload / 100) : 0;

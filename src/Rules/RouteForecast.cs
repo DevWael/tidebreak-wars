@@ -120,7 +120,7 @@ public sealed partial class RouteForecast(World world, int player = -1)
         if (kind == OrderKind.Escort) return Stay(0) with { Goal = cell, Blind = true };
         if (kind == OrderKind.Ability) return Stay(type.Ability.Holds ? type.Ability.Setup : 0);
         if (kind == OrderKind.AwaitTide) return Stay(_map.Clock.Still ? 0 : _map.Clock.TicksUntil((TidePhase)cell, tick));
-        if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire or OrderKind.Patrol)) return Stay(0);
+        if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire or OrderKind.Patrol or OrderKind.Enter)) return Stay(0);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;
         if (kind != OrderKind.Retreat)

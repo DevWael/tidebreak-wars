@@ -188,4 +188,24 @@ public class HouseTests
         Run(0.2);
         Assert.True(_world.Order[tank] == OrderKind.Attack && _world.TargetOf(tank) == men[1]);
     }
+
+    [Fact]
+    public void Who_should_dig_in_inside_still_comes_out()
+    {
+        House h = Villa;
+        int man = Put("riflemen", 0, Free(h));
+        Order(OrderKind.Enter, h.Cells[0], man);
+        _world.Give(new Command(0, OrderKind.Ability, -1, -1, [_world.IdOf(man)], Queue: true));
+        Assert.True(RunUntil(() => _world.IsInside(man), 40));
+        Run(5);
+        Assert.False(_world.Locked[man]);
+        Order(OrderKind.Leave, -1, man);
+        Assert.True(RunUntil(() => !_world.IsInside(man) && !_world.IsMoving(man), 15));
+        // And one who has dug in on the roof before he is inside.
+        int other = Put("riflemen", 0, h.Windows[2]);
+        Assert.Equal(h.Index, Land.HouseAt(_world.CellOf(other)));
+        _world.Give(new Command(0, OrderKind.Ability, -1, -1, [_world.IdOf(other)]));
+        Run(5);
+        Assert.True(_world.IsInside(other) && !_world.Locked[other], $"inside {_world.IsInside(other)}, locked {_world.Locked[other]}, order {_world.Order[other]}, moving {_world.IsMoving(other)}, house {Land.HouseAt(_world.CellOf(other))} of {h.Index}, alive {_world.Alive[other]}, room {_world.RoomFor(0, h.Index)}");
+    }
 }

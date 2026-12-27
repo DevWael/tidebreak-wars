@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>A house as the player knows it.</summary>
 /// <param name="Room">For how many more squads of his side there is room, as far as he knows.</param>
 /// <param name="Ours">Squads of his side inside, and enemies whom he sees at the windows.</param>
-/// <param name="Holder">The player of most of those whom he sees, or -1.</param>
+/// <param name="Holder">The player of the first of those whom he sees, or -1.</param>
 /// <param name="Left">What is left of its walls, from 0 to 1. 1 when he does not see it.</param>
 /// <param name="Well">How well those inside are, from 0 to 1.</param>
 public readonly record struct HouseView(int Room, int Ours, int Foes, int Holder, float Left, float Well, bool Ruin, bool Burns, bool Stormed);

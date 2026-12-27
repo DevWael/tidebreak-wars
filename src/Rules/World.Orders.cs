@@ -163,6 +163,7 @@ public sealed partial class World
 
     private void LockDown(int i)
     {
+        if (_within[i] != 0) return; // walls are better than a trench
         StopStep(i);
         Locked[i] = true;
         _busyUntil[i] = Tick + TypeOf(i).Ability.Setup;
@@ -205,7 +206,7 @@ public sealed partial class World
         {
             if (!Map.Clock.Still && Map.Clock.Phase(Tick) != (TidePhase)_until[i]) return; // nobody waits for a sea that stands still
         }
-        else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
+        else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i) && _within[i] == 0)
         {
             if (Tick < AbilityReady[i]) return; // it has just let go of the ground
             LockDown(i);

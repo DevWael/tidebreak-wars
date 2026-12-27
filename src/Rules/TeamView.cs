@@ -71,7 +71,8 @@ public sealed class TeamView
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit => _world.SideOf(happened.Unit) == Team,
-        EventKind.OilBurst or EventKind.HouseBurns or EventKind.HouseFell => Vision.Sees(happened.X, happened.Y),
+        EventKind.OilBurst => Vision.Sees(happened.X, happened.Y),
+        EventKind.HouseBurns or EventKind.HouseFell => SeesHouse(happened.Unit),
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
@@ -178,7 +179,8 @@ public sealed class TeamView
     public bool KnowsRuin(int house) => _ruins[house];
 
     /// <summary>How many more squads this side thinks fit into a house. It does not know what happened there out of its sight.</summary>
-    public int RoomIn(int house) => _ruins[house] ? 0 : _world.IsRuin(house) || _world.Burns(house) && !SeesHouse(house) ? Map.Houses[house].Room : _world.RoomFor(Team, house);
+    /// <param name="but">Somebody who does not count.</param>
+    public int RoomIn(int house, int but = -1) => _ruins[house] ? 0 : _world.IsRuin(house) || _world.Burns(house) && !SeesHouse(house) ? Map.Houses[house].Room : _world.RoomFor(Team, house, but);
 
     /// <summary>Whether one of its doors is in sight.</summary>
     public bool SeesHouse(int house)

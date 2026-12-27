@@ -63,7 +63,11 @@ public class HouseMatchTests
         TeamView view = world.Views[world.Team[Enumerable.Range(0, world.Count).First(i => world.Player[i] == 0)]];
         Assert.True(world.IsRuin(h.Index) && !view.KnowsRuin(h.Index));
         Assert.Equal(h.Room, view.RoomIn(h.Index));
-        Put(match, "riflemen", 0, h.Doors[0]);
+        // An order to go in tells nothing: he goes there and finds out.
+        int man = Put(match, "riflemen", 0, h.Doors[0]);
+        Enter(match, h, man);
+        Run(match, 0.05);
+        Assert.Equal(OrderKind.Enter, world.Order[man]);
         Run(match, 2);
         Assert.True(view.KnowsRuin(h.Index) && view.RoomIn(h.Index) == 0);
     }
