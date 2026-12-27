@@ -1,0 +1,25 @@
+Mandarin Chinese (普通话) • Tidebreak Wars • 922 cues • 42 roles
+Eight checks and repairs. All lines had alternate takes. 102 cues had extra recordings or speech repairs beyond the planned takes. Timing and gain edits are excluded from this count.
+
+1  Words — partial. SenseVoice in Mandarin checked every export. Paraformer checked disagreements and native lines. After normalization, 777 matched the text and 141 more matched in toneless pinyin. That comparison can miss tone errors. I listened to selected recordings, including the ten trial cues. See exceptions below.
+2  Same person — passed the numerical checks. The supplied pitch analysis puts all 42 medians within 15% of target. I reviewed outliers using CAM++ speaker embeddings and listened to pitch outliers.
+3  Different people — passed. CAM++ ranked each of 922 recordings closest to its own role by cosine similarity to the 42 mean embeddings.
+4  Accent — partial. I compared voices by ear. Foreign accents vary and are often lighter than requested. I could not establish the requested strengths in a blind test.
+5  Mood — passed the numerical comparison. All 116 directed cues differed from their neutral readings by the required duration, pitch or pitch range. Acting was checked on samples.
+6  Native ear — partial. Both recognizers checked the native roles. I listened to selected lines. No independent native-speaker sign-off.
+7  Repetition — passed timing and level screening. Frequent losses, alerts and selections were compared with nearby cues. Repetition in a live match is untested.
+8  Technique — the supplied packer checks every OGG with FFmpeg. Mono Vorbis, 44.1 kHz, target −16 LUFS. I checked tails and high frequencies on a subset and listened for noise and clipped words.
+
+Review by filename
+v_tank_retreat1.ogg — the recognizers heard 道长 for 倒挡. The consonant remains ambiguous.
+v_pilot_select0.ogg — 掌机 sounds like the intended 长机 (zhǎngjī).
+v_france_attack2.ogg and v_france_retreat1.ogg — Voilà and Au revoir are present with approximate French pronunciation. Mandarin recognition is unreliable here.
+I joined same-character sounds for a_china_attacked0, a_germany_vent_taken0 and v_tank_retreat1. I removed a stray sound from the pause in e_russia_victory0. No script translations.
+
+Cast and use
+Kokoro-82M-v1.1-zh with Misaki, fixed voice per role. I compared a common pool of Mandarin voices on calm and urgent lines. Prosody, pace and phonetic settings follow the scene and role. All voices use Mandarin source profiles. Accent cues were synthesized.
+Announcers — usa zm_064 france zm_058 germany zf_079 pakistan zf_094 ukraine zf_023 russia zf_040 china zm_100 egypt zf_059 north-korea zm_066 iran zm_011
+Units — tank zm_014 hover zf_087 ship zm_015 infantry zm_057 engineer zf_006 pilot zm_009 drone zf_036 sub zm_029 redfoot zm_053 redtank zm_098 redboat zm_034 redpilot zf_024 usa zf_047 france zf_032 germany zm_055 pakistan zm_035 ukraine zm_062 russia zm_037 china zf_007 egypt zm_097 north-korea zf_044 iran zf_002
+Commanders — usa zf_019 france zf_051 germany zm_025 pakistan zm_031 ukraine zm_069 russia zm_033 china zf_022 egypt zm_013 north-korea zf_099 iran zf_046
+Model source https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+Apache 2.0 permits commercial use of the model. This archive contains generated recordings only. The game owner retains responsibility for rights in the script and release clearance.

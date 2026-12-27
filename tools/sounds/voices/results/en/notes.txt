@@ -1,0 +1,62 @@
+TIDEBREAK WARS  /  US ENGLISH  /  REVIEW BUILD
+
+888 of 922 cues, 42 roles. 513 announcer, 345 unit and 30 commander files.
+I recorded fresh takes of 113 cues and reselected or remastered 151.
+The missing.csv file lists all 34 gaps. Sound blocked 32 lines in groups
+and failed to render the German unit’s two retreat lines. No placeholders.
+
+1  Words — PASS for the 888 supplied clips. Audio-model transcriptions of
+   decoded cues matched the English script after corrections and spelling
+   normalization. Reviews included shuffled blind batches and informed
+   rechecks. No second independent speech recognizer was available.
+2  Same person — PARTIAL. The supplied pitch test put 31 of 42 medians
+   within 15%. High readings remain for Russia’s announcer, tank, ship,
+   infantry, redfoot, redtank, US unit and the French, Ukrainian, Egyptian
+   and Iranian commanders. The simple meter can double a low voice’s pitch.
+3  Distinct voices — UNVERIFIED. Comparing speech spectra (MFCCs) put
+   536 of 888 clips closest to their own role. This is a rough check.
+   No trained speaker verifier was available. Some voices shift mid-set.
+4  Accent — PARTIAL. In blind three-clip samples, the audio reviewer heard
+   the intended accent clearly enough for 23 of 42 roles. Many announcers
+   and some shared crews sounded British. Pakistan’s announcer was light.
+5  Mood — PARTIAL. 78 of 108 comparisons met the duration or pitch-change
+   threshold against neutral readings. Some controls predate recasting.
+   Several tide warnings sound too calm, especially France and Germany.
+6  Native sound — PARTIAL. US announcer and commander sound American.
+   US unit attack lines use an earlier voice. Return to sender sounds
+   British. Tank, hover, engineer, drone and sub also vary in accent.
+7  Repeat use — PARTIAL. Length, loudness and pitch movement flagged
+   v_france_select2, v_russia_select2, v_china_select1 and North Korea’s
+   select1 and select2. No repeated in-game play test was possible.
+8  Technical — PASS on the supplied file checker. Mono Vorbis quality 7.2,
+   44.1 kHz. FFmpeg checked loudness, peak, silence, length and duplicates.
+   Some whispered sub lines have low background sound. Breaths remain
+   in a few commander pauses. Room sound was not ruled out on every cue.
+
+CAST AND PRODUCTION
+OpenAI Sound, fictional voices. The short codes below are the last eight
+characters of the voice references. Country columns are announcer, unit,
+commander, in that order. Shared crews have a single reference each.
+
+USA       ad8a9edb ed235134 dec82ace     Russia    9cb59459 67e61234 c00025cf
+France    8cdfdcb9 c6721728 ac33676b     China     9d2278e8 dda16887 f8e9d941
+Germany   aab48453 f1728921 824a9746     Egypt     6455b0b3 549c6349 20ae2dba
+Pakistan  10667e42 9c7c2267 86851e77     N. Korea  83ed068c cc665cb3 3e86e863
+Ukraine   34e40141 a790249e 1adb48b4     Iran      5500799e e37ee574 c5389a7e
+tank      e19f5461    hover     1543ba0b    ship      eb8fb68c
+infantry  e19ceba5    engineer  0992d79f    pilot     cb87c735
+drone     a83332cf    sub       2eddbd6b    redfoot   116cadf0
+redtank   c935f8c3    redboat   c71370b6    redpilot  5d65c258
+US unit attacks used f8870b1a. Existing character references took priority
+over three new auditions per role. Timed dry speech, alternate takes and
+up to two semitones of tuning. Same-role edits repaired several consonants,
+including submarine, climbing, straight and lovely. Brinkwerth sounds
+closer to BRINK-vurt than BRINK-vairt. Hatem’s greeting is still high.
+
+USE
+AI-generated game dialogue. OpenAI’s Services Agreement §4.1 assigns the
+customer output rights to the extent permitted by law. Use is subject to
+the applicable account agreement, policies and rights in the supplied text.
+No separate clearance or promise of exclusivity. Credit AI-generated speech.
+https://openai.com/policies/services-agreement/
+https://deploymentsafety.openai.com/sound

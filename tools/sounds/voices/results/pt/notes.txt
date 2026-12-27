@@ -1,0 +1,46 @@
+TIDEBREAK WARS   /   BRAZILIAN PORTUGUESE   /   REVIEW BUILD
+870 of 922 lines. All 42 roles. 498 announcer, 342 unit and 30 commander files.
+134 lines got a second performance. 109 final choices use a later read or an edit across takes.
+
+1  Words — partial. Listening and acoustic comparison found and corrected misreads.
+   No pt-BR speech recognizer was available. Of 478 recurring alerts compared by
+   sound, 461 matched their own phrase most closely. This cannot prove exact wording.
+2  Same speaker — partial. The supplied pitch test and a second autocorrelation check
+   put 28/42 roles within 15% of target. Some voices change noticeably between lines.
+3  Distinct speakers — unverified. Each role had a different saved voice. Spectral
+   and pitch comparisons flagged overlap. No trained speaker model was available.
+4  Accents — incomplete. Many voices sound Brazilian with little foreign influence.
+5  Mood — partial. 99/109 checks had an independent change in duration, pitch or range.
+   Two calm controls became the final reads for Russian welcome and submarine select.
+   Measured change alone cannot confirm acting. Review a_germany_welcome0, a_germany_flood_soon0, a_germany_unit_lost0, a_germany_victory0, a_russia_welcome0, a_china_flood_soon0, a_north-korea_strike0, v_sub_select0, v_sub_retreat0, v_redfoot_retreat0.
+6  Native speech — partial. Brazilian pronunciation checked by ear on crew lines.
+   Some vowels and syllables remain unclear. No second recognizer was available.
+7  Frequent lines — partial. Duration and loudness screened against each speaker.
+   Longer selections to review include v_pilot_select0, v_redboat_select0.
+8  Technical — pass for the 870 files included. FFmpeg and the supplied checker
+   tested decoded audio, names, duplicates, time limits, edges, levels and true peaks.
+   Ogg Vorbis q6, mono 44.1 kHz, target -16 LUFS. No added effects.
+
+CAST   /   OpenAI Sound, 42 saved synthetic voices from this game
+Each name below is a separate role, followed by its measured median pitch in Hz.
+An asterisk marks a miss. The ship uses a spare older naval voice. All reads used
+pt-BR, the supplied wording and short performance cues. Pitch shifts stayed within
+two semitones. I shortened long pauses, especially in the ten-second warnings.
+Announcers — usa 145*, france 125, germany 170, pakistan 205, ukraine 228, russia 191*, china 127, egypt 218, north-korea 144, iran 106.
+Units — tank 148*, hover 248, ship 143*, infantry 142, engineer 190, pilot 142*, drone 190, sub 103, redfoot 137*, redtank 123*, redboat 100, redpilot 229, usa 195, france 210, germany 160*, pakistan 127, ukraine 188*, russia 103, china 187, egypt 235*, north-korea 219, iran 199.
+Commanders — usa 160, france 286*, germany 120, pakistan 123, ukraine 200*, russia 103, china 190, egypt 252*, north-korea 213*, iran 165.
+
+BEFORE RELEASE   /   filenames below omit .ogg
+See missing.csv for 41 blocked lines and 11 lines lost when the connection closed.
+Check voice changes in a_china_winning0, a_china_vent_taken1 and v_germany_move0–2.
+Check gêiser, especially a_germany_vent_taken0–1, and submarino in a_usa_submarine0,
+a_ukraine_submarine0 and a_russia_submarine0. Other uncertain words occur in
+a_egypt_air_lost0, a_china_captured0, v_germany_retreat1, v_drone_move4,
+v_iran_select0, v_north-korea_attack2 and e_germany_greeting0. Review edits in
+v_china_select2 and v_china_retreat1. Hatem's greeting and victory still run high.
+The full multi-candidate and repeated-take schedule was not completed.
+
+USE   /   AI-generated speech. Use is subject to your OpenAI agreement and rights
+to the script. Disclose AI voices in the game and preserve provenance indicators.
+OpenAI assigns output rights subject to applicable law. No exclusivity is promised.
+https://openai.com/policies/services-agreement/   https://openai.com/policies/service-terms/
