@@ -177,7 +177,7 @@ public partial class UnitModels : Node3D
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
-    private static readonly HashSet<string> _fine = ["lightkeeper", "nightjar", "lamplighter", "concord-barracks"];
+    private static readonly HashSet<string> _fine = ["lightkeeper", "nightjar", "lamplighter", "concord-barracks", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor"];
     public static bool Fine(string file) => _fine.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");

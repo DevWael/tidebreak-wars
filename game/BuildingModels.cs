@@ -25,7 +25,7 @@ public partial class BuildingModels : Node3D
     // The joints of the models, in m. They come from the scripts in tools/models or the files of the asset pack.
     private static readonly Model[] Models =
     [
-        new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
+        new("concord-hq", 26, 1, default, new(8.35f, 0, -8.35f)), new("concord-power", 12, 0, default, new(0, 0, 2.4f)), new("concord-extractor", 10), new("concord-hangar", 24, 1, default, new(7, 0, 4.55f)), new("concord-navalyard", 30, 2),
         new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
         new("ironward-bastion", 27), new("ironward-furnace", 16), new("ironward-extractor", 12) { Light = true }, new("ironward-hall", 20, 1), new("ironward-foundry", 28), new("ironward-drydock", 30, 2),
