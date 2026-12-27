@@ -167,6 +167,13 @@ public partial class Battle
                 break;
             case EventKind.Intercepted:
                 // A tank shoots a missile down close to its turret, a guard with a laser far away from itself.
+                if (Now.Kind[happened.Unit] == Mover.Air && Match.World.Types[Now.Type[happened.Unit]].Guards == 0)
+                {
+                    float flown = Now.Heading[happened.Unit];
+                    _effects.Flares(PlaceOf(happened.Unit), new Vector3(Mathf.Sin(flown), 0, Mathf.Cos(flown)));
+                    _sounds.PlayAt("flak", PlaceOf(happened.Unit), softer: 4);
+                    break;
+                }
                 bool guards = Match.World.Types[Now.Type[happened.Unit]].Guards > 0;
                 Vector3 stopped = place with { Y = Math.Max(Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y), WaterLevel) + (guards ? 7 : 4.2f) };
                 if (guards) stopped = InTheAir(happened.Other, stopped);

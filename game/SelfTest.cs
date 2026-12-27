@@ -108,6 +108,7 @@ public partial class SelfTest(Main main) : Node
         foreach (Power power in national) await CheckNational(power);
         if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
