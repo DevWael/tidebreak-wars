@@ -86,7 +86,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             Menu.Sign(line, icon, 22, Menu.Sea);
             Label label = Menu.Tag(line, name);
             label.CustomMinimumSize = new Vector2(92, 0);
-            Menu.Words(line, text, 20);
+            Menu.Words(line, text, 20).CustomMinimumSize = new Vector2(24, 0); // as wide as two digits, also for a 0
             return line;
         }
     }
