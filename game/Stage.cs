@@ -10,6 +10,8 @@ namespace TidebreakWars.Game;
 /// each other, unless --calm is given. --panels shows the screen as in a match, with the units of the player selected.
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
+/// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
+/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are.
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
@@ -53,9 +55,26 @@ public partial class Stage(Main main, string folder) : Node
                 int there = world.Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
                 battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
             }
+        foreach (string[] line in Option("walls", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')))
+        {
+            int Cell(int n) => world.Map.CellAt((int)(line[n].ToFloat() * 1000), (int)(line[n + 1].ToFloat() * 1000));
+            battle.Match.Players[line[0].ToInt()].Money += 5000;
+            battle.Match.Give(new Command((byte)line[0].ToInt(), OrderKind.Wall, Cell(1), -1, [], CellEnd: Cell(3)));
+            battle.SkipTo(world.Tick + 2);
+            GD.Print($"wall {string.Join(',', line)}: {battle.Match.PlanWall(line[0].ToInt(), Cell(1), Cell(3)).Problem}, {world.Walls.Count} pieces, {world.Walls.Count(w => w.Gate)} of them gates {string.Join(' ', world.Walls.Where(w => w.Gate).Select(w => $"{w.Cell % world.Map.Width * 2},{w.Cell / world.Map.Width * 2}"))}");
+        }
+        // Orders for the units of player 0: shoot at walls, one place after another, or drive somewhere.
+        foreach (string kind in new[] { "break", "go" })
+            if (Option(kind, "") is { Length: > 0 } list)
+                foreach ((int unit, int n) in units.Where(i => world.Player[i] == 0).Select((i, n) => (i, n)))
+                {
+                    string[] places = list.Split(';'), place = places[n % places.Length].Split(',');
+                    battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
+                }
+        if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
-        if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else battle.HideHud();
+        if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else if (Option("drag", "") == "") battle.HideHud();
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
             // The last two seconds are played in real time without the 3D picture, so that smoke and wrecks are there.
@@ -68,6 +87,7 @@ public partial class Stage(Main main, string folder) : Node
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (Option("drag", "").Split(',') is { Length: 4 } drag) await DrawLine(battle, new Vector3(drag[0].ToFloat(), 0, drag[1].ToFloat()), new Vector3(drag[2].ToFloat(), 0, drag[3].ToFloat()));
             if (view.Length <= 8) { GetViewport().GetTexture().GetImage().SavePng($"{folder}/{view[4]}.png"); continue; }
             // The same moment with every value of a graphics setting, for the page that explains them.
             battle.Paused = true;
@@ -81,6 +101,19 @@ public partial class Stage(Main main, string folder) : Node
             }
             Video.Set(setting, usual, save: false);
             battle.Paused = false;
+        }
+    }
+
+    /// <summary>Takes the tool for walls and holds a line with the mouse.</summary>
+    private async Task DrawLine(Battle battle, Vector3 from, Vector3 to)
+    {
+        if (battle.Tool != Tool.Wall) battle.TakeTool(Tool.Wall);
+        foreach ((Vector3 place, bool press) in new[] { (from, false), (from, true), (from.Lerp(to, 0.5f), false), (to, false) })
+        {
+            Vector2 at = GetViewport().GetScreenTransform() * battle.Camera.UnprojectPosition(battle.GroundOf(battle.CellOf(place)));
+            Input.WarpMouse(at);
+            Input.ParseInputEvent(press ? new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = true } : new InputEventMouseMotion { Position = at, GlobalPosition = at });
+            for (int n = 0; n < 4; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 

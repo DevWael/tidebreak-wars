@@ -362,6 +362,7 @@ public partial class Battle
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
         _bridges?.Show(Now, level, _clock, delta, _effects);
+        _walls.Show(Now, level, delta, _effects, _sounds);
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         _effects.Draw(delta);
@@ -382,7 +383,7 @@ public partial class Battle
     }
 
     /// <summary>The height at which a soldier stands, or swims.</summary>
-    private float FootAt(float x, float z) => Math.Max(HeightAt(x, z) + Snapshot.RoofOf(Match.World.Map, Map.CellAt((int)(x * 1000), (int)(z * 1000))), WaterLevel - 1.9f);
+    private float FootAt(float x, float z) => Math.Max(HeightAt(x, z) + Snapshot.RoofOf(Match.World.Map, Map.CellAt((int)(x * 1000), (int)(z * 1000))) + _walls.TopAt(x, z), WaterLevel - 1.9f);
 
     /// <summary>The ground or the road of a bridge, in m.</summary>
     private float HeightAt(float x, float z) => Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));

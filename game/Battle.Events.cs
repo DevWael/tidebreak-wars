@@ -174,14 +174,15 @@ public partial class Battle
             case EventKind.Impact:
                 Weapon landed = Match.World.Types.Weapons[happened.Unit];
                 float bed = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
-                bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0;
-                Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
-                _effects.Impact(landed, spot2, struck, wet);
+                bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0, onWall = !struck && (_before.WallAt(CellAt(place)) ?? Now.WallAt(CellAt(place))) != null;
+                Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : onWall ? WallModels.Middle : 0.3f));
+                _effects.Impact(landed, spot2, struck || onWall, wet && !onWall);
+                if (onWall && landed.Flight != Flight.Instant) _effects.Chip(spot2);
                 if (landed.ComesBack) SendHome(landed, spot2);
                 if (landed.Id == "wreck-fire") { if (Now.Tick % 40 < 10) _sounds.PlayAt("flame", spot2, softer: 5); break; } // nobody has attacked: it is no news
                 if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))
                 {
-                    _sounds.PlayAt(_sounds.ImpactOf(landed, struck), spot2);
+                    _sounds.PlayAt(_sounds.ImpactOf(landed, struck || onWall), spot2);
                     if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
@@ -207,7 +208,7 @@ public partial class Battle
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
                 if (happened.Other < 0) break;
                 Weapon first = Match.World.Types.Weapons[happened.Other];
-                Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom), muzzle = FireOf(happened.Unit, ground);
+                Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom + (Now.WallAt(CellAt(place)) != null ? WallModels.Middle : 0)), muzzle = FireOf(happened.Unit, ground);
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
@@ -308,6 +309,7 @@ public partial class Battle
                 if (down) _sounds.Voices.Announce("bridge_down");
                 break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
+            case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;

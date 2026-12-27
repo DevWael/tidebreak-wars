@@ -181,6 +181,37 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         }
     }
 
+    /// <summary>Walls are thin lines in the colour of their player, one for each straight run. A gate is a gap with a light line in it.</summary>
+    private void PaintWalls(Snapshot now, Vector2 corner, Vector2 scale)
+    {
+        int right = Wall.Wide, down = Wall.Wide * Map.Width;
+        foreach (WallView wall in now.Walls)
+        {
+            bool alone = true;
+            foreach (int way in (ReadOnlySpan<int>)[right, down])
+            {
+                bool before = Goes(wall.Cell - way), after = Goes(wall.Cell + way);
+                alone &= !before && !after;
+                if (before || !after) continue;
+                int end = wall.Cell + way;
+                while (Goes(end + way)) end += way;
+                Stroke(wall.Cell, end);
+            }
+            if (alone) Stroke(wall.Cell, wall.Cell);
+
+            // The same player, and the same thing: the line of a gate has another look.
+            bool Goes(int cell) => now.WallAt(cell) is { } next && next.Player == wall.Player && next.Gate == wall.Gate;
+            void Stroke(int from, int to)
+            {
+                Vector2 a = Of(from), b = Of(to), half = from == to ? new Vector2(1, 0) * scale : (b - a).Normalized() * 2 * scale;
+                Color colour = Sides.ColourOf(wall.Player);
+                DrawLine(a - half, b + half, Edge, 3.6f);
+                DrawLine(a - half, b + half, wall.Gate ? colour.Lightened(0.65f) : colour, wall.Gate ? 1.2f : 1.9f);
+            }
+        }
+        Vector2 Of(int cell) => corner + new Vector2(cell % Map.Width + 1, cell / Map.Width + 1) * Map.CellSize / 1000f * scale;
+    }
+
     /// <summary>Every unit has a mark of its own. So an army shows how many it has, what they are and where they go.</summary>
     private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
     {
@@ -262,6 +293,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawRect(plate, place.Taker >= 0 && Clock % 0.6 < 0.3 ? Gold : side, false, 1.5f);
             Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? new Color("07131c") : side);
         }
+        PaintWalls(now, box.Position, scale);
         PaintBuildings(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);
         // Where the selected units will go.

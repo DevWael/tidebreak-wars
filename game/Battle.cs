@@ -107,6 +107,7 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(_buildings);
+        AddChild(_walls = new WallModels(this, _terrain.Land));
         AddChild(_pontoons);
         AddChild(_missiles);
         AddChild(_domes);
@@ -167,11 +168,13 @@ public partial class Battle : Node3D
         FollowCommanders((float)delta);
         ReadPointer();
         FindPlace();
+        FindLine();
         FindTarget();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Keys.Holds(Act.TidePreview);
         DrawGhost();
+        DrawLineGhost();
         Draw((float)played);
     }
 

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// The build menu under the minimap: six pages as in Red Alert 3, a picture for everything that can be made, and the tools to
-/// sell and repair. Its own idea is the sea: every picture says whether the thing will be ready in time for the tide.
+/// build walls, repair and sell. Its own idea is the sea: every picture says whether the thing will be ready in time for the tide.
 /// </summary>
 public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 {
@@ -78,9 +78,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), "Comes in a later stage", 18, Quiet, HorizontalAlignment.Center);
 
         PaintQueue(own, new Rect2(x, box.Position.Y + 118, box.Size.X - 24, QueueHigh - 6));
-        float half = (box.Size.X - 24 - Gap) / 2;
-        PaintTool(new Rect2(x, box.Position.Y + 76, half, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a damaged building.");
-        PaintTool(new Rect2(x + half + Gap, box.Position.Y + 76, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. You get half the price back.");
+        float third = (box.Size.X - 24 - 2 * Gap) / 3;
+        PaintTool(new Rect2(x, box.Position.Y + 76, third, 36), Tool.Wall, "wall", "WALL", Act.Wall, "Drag: wall. Click a wall: gate.");
+        PaintTool(new Rect2(x + third + Gap, box.Position.Y + 76, third, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a damaged building or wall.");
+        PaintTool(new Rect2(x + 2 * (third + Gap), box.Position.Y + 76, third, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building or wall. You get half the price back.");
     }
 
     /// <summary>How so many pictures stand on a page: columns, the height of one, and whether it takes more than one leaf.</summary>
@@ -324,9 +325,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     {
         bool lit = Battle.Tool == tool;
         KeyBox(this, box, Hovers(box), lit);
-        Icon(this, icon, box.Position + new Vector2(24, 18), 21, lit ? Dark : Ink);
-        Plain(this, box.Position + new Vector2(42, 25), name, 19, lit ? Dark : Ink, font: Title);
-        KeyName(this, act, box, new Vector2(box.End.X - 10, box.Position.Y + 24), box.Size.X - 60 - Wide(name, 19, Title), lit ? Dark : Gold, HorizontalAlignment.Right);
+        // One letter stands behind the name. A longer key gets a line of its own above it.
+        bool beside = Wide(Keys.Short(act), 16, Strong) <= box.Size.X - 45 - Wide(name, 18, Title);
+        Icon(this, icon, box.Position + new Vector2(17, 18), 19, lit ? Dark : Ink);
+        Plain(this, box.Position + new Vector2(31, beside ? 24.5f : 31), name, beside ? 18 : 16, lit ? Dark : Ink, font: Title);
+        KeyName(this, act, box, new Vector2(box.End.X - 9, box.Position.Y + (beside ? 24 : 15)), beside ? 30 : box.Size.X - 40, lit ? Dark : Gold, HorizontalAlignment.Right, beside ? 16 : 14);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, text, act));
         _keys[act] = box;
     }

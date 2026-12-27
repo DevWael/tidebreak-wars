@@ -16,7 +16,7 @@ public enum Act
     // View
     ScrollLeft, ScrollRight, ScrollUp, ScrollDown, TurnLeft, TurnRight, ZoomIn, ZoomOut, ResetView, Base, LastEvent, View1, View2, View3, View4,
     // Base
-    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, NextHauler, Power,
+    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, Wall, NextHauler, Power,
 }
 
 /// <summary>A key with the keys that are held with it. On a Mac, Command counts as Ctrl.</summary>
@@ -131,6 +131,7 @@ public static class Keys
         [Act.Ships] = new("Ships", Key.I, default),
         [Act.Sell] = new("Sell", Key.Z, default),
         [Act.Repair] = new("Repair", Key.C, default),
+        [Act.Wall] = new("Wall", new(Key.W, Alt: true), default, "Drag a line. Click a wall for a gate"),
         [Act.NextHauler] = new("Next gold truck", Key.N, default),
         [Act.Power] = new("Big weapon", Key.O, default, "Aims it when it is ready"),
     };

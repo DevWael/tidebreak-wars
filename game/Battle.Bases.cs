@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What the next click on a building does.</summary>
-public enum Tool { None, Sell, Repair }
+public enum Tool { None, Sell, Repair, Wall }
 
 // The base of the player: what the build menu orders, where buildings go, and what is done with them.
 public partial class Battle
@@ -154,8 +154,9 @@ public partial class Battle
         int[] chosen = [.. Selected.Where(i => Now.Kind[i] == Mover.Fixed)];
         if (chosen.Length > 0) chosen = [.. chosen.Where(i => tool == Tool.Repair || !CannotBeSold(i))];
         StopPlacing();
+        DropLine();
         // With buildings selected it happens to them at once.
-        if (chosen.Length > 0 && Tool == Tool.None) { Use(tool, chosen); return; }
+        if (tool != Tool.Wall && chosen.Length > 0 && Tool == Tool.None) { Use(tool, chosen); return; }
         Tool = Tool == tool ? Tool.None : tool;
         Pending = null;
     }
@@ -198,6 +199,7 @@ public partial class Battle
             else if (GroundUnder(button.Position) is { } target) { if (button.Pressed) AimAt(target); else AimDrawn(target); }
             return true;
         }
+        if (Tool == Tool.Wall) { ClickLine(button); return true; }
         if (!button.Pressed) return true;
         if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
         if (Placing >= 0)
@@ -208,8 +210,8 @@ public partial class Battle
             PutDown();
             return true;
         }
-        int at = UnitAt(button.Position, team => team == Side);
-        if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
+        int at = UnitAt(button.Position, team => team == Side), piece = WallUnder(button.Position);
+        if (piece >= 0 && Now.WallAt(piece) is { } wall && wall.Player == Player) UseOnWall(Tool, piece); else if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
         if (!button.ShiftPressed) Tool = Tool.None;
         return true;
     }
@@ -222,6 +224,7 @@ public partial class Battle
             if (!Steering) return false;
             return _letGo = true;
         }
+        if (DropLine()) return true; // first the line that is being drawn, then the tool
         StopPlacing();
         StopAiming();
         (Tool, Pending) = (Tool.None, null);
