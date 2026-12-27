@@ -194,6 +194,9 @@ public sealed class TeamView
         return false;
     }
 
+    /// <summary>How far somebody in the middle of smoke sees.</summary>
+    public const int SmokeSight = 12_000;
+
     /// <summary>How near one has to be to see who stands in a wood.</summary>
     public const int WoodSight = 16_000;
 

@@ -22,20 +22,47 @@ public sealed class SeaClock(SeaSpeed speed)
     /// <summary>The whole tide in ticks. For a sea that stands still that of the normal one, for things that go by it.</summary>
     public int Cycle => Tide.Cycle * Slower;
 
+    // Somebody can hold the sea (Match.Boons.cs): then it stands still for a while and goes on from there. All that this clock says
+    // about later ticks takes the hold into account, so ways, forecasts and computers know of it by themselves.
+    private int _held, _holdFrom, _holdFor; // ticks of all holds before the last one, and when that one began and how long it is
+
+    /// <summary>The sea stands still from a tick on. A second hold while one lasts does nothing.</summary>
+    internal void Hold(int tick, int length)
+    {
+        if (Still || HoldLeft(tick) > 0) return;
+        _held += _holdFor;
+        (_holdFrom, _holdFor) = (tick, length);
+    }
+
+    /// <summary>Ticks until the sea goes on, or 0 when nobody holds it.</summary>
+    public int HoldLeft(int tick) => _holdFor == 0 || tick < _holdFrom ? 0 : Math.Max(0, _holdFrom + _holdFor - tick);
+
+    /// <summary>All ticks for which the sea has been held up to a tick.</summary>
+    public int HeldUntil(int tick) => _held + Math.Clamp(tick - _holdFrom, 0, _holdFor);
+
+    /// <summary>A tick of the match as a tick of a sea that nobody ever held, and back: the first one that shows it.</summary>
+    private int Moved(int tick) => _holdFor == 0 ? tick : tick - HeldUntil(tick);
+    private int Real(int moved) => moved + _held > _holdFrom ? moved + _held + _holdFor : moved + _held;
+
     /// <summary>The moment of the normal tide that a tick shows, from 0 to Tide.Cycle.</summary>
-    public int At(int tick) => Still ? Speed == SeaSpeed.HighWater ? Tide.FloodAt : 0 : Slower == 1 ? tick % Tide.Cycle : tick / Slower % Tide.Cycle;
+    public int At(int tick) => Still ? Speed == SeaSpeed.HighWater ? Tide.FloodAt : 0 : Slower == 1 ? Moved(tick) % Tide.Cycle : Moved(tick) / Slower % Tide.Cycle;
 
     public TidePhase Phase(int tick) => Tide.Phase(At(tick));
 
     /// <summary>Height of the water in mm at a tick.</summary>
     public int Level(int tick) => Tide.Level(At(tick));
 
-    /// <summary>Ticks since the sea left ground of a height, or int.MaxValue when it never came.</summary>
+    /// <summary>Ticks since the sea left ground of a height, or int.MaxValue when it never came. While the sea is held mud stays as wet as it is.</summary>
     public int SinceLeft(int ground, int tick) =>
-        Still || Tide.SinceLeft(ground, tick / Slower) is not (< int.MaxValue and var since) ? int.MaxValue : since * Slower + tick % Slower;
+        Still || Tide.SinceLeft(ground, Moved(tick) / Slower) is not (< int.MaxValue and var since) ? int.MaxValue : since * Slower + Moved(tick) % Slower;
 
     /// <summary>Ticks until a moment of the normal tide comes round again, 0 when it is now. Never when the sea stands still.</summary>
-    public int Until(int moment, int tick) => Still ? Never : (moment * Slower - tick % Cycle + Cycle) % Cycle;
+    public int Until(int moment, int tick)
+    {
+        if (Still) return Never;
+        int now = Moved(tick), wait = (moment * Slower - now % Cycle + Cycle) % Cycle;
+        return wait == 0 || _holdFor == 0 ? wait : Real(now + wait) - tick;
+    }
 
     /// <summary>Ticks until a phase begins; 0 while it lasts, and Never when it does not come.</summary>
     public int TicksUntil(TidePhase phase, int tick) => Phase(tick) == phase ? 0 : Until(phase switch { TidePhase.Ebb => 0, TidePhase.Rising => Tide.RisingAt, TidePhase.Flood => Tide.FloodAt, _ => Tide.FallingAt }, tick);

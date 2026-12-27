@@ -98,7 +98,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest or OrderKind.AskAllies or OrderKind.Wall or OrderKind.SellWall or OrderKind.MendWall or OrderKind.Gate;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest or OrderKind.AskAllies or OrderKind.Wall or OrderKind.SellWall or OrderKind.MendWall or OrderKind.Gate or OrderKind.ChooseBoon or OrderKind.UseBoon;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -331,6 +331,8 @@ public sealed partial class Match
             case OrderKind.Harvest: Harvest(order); break;
             case OrderKind.AskAllies: Ask(order); break;
             case OrderKind.Wall or OrderKind.SellWall or OrderKind.MendWall or OrderKind.Gate: ObeyWall(order); break;
+            case OrderKind.ChooseBoon: ChooseBoon(order); break;
+            case OrderKind.UseBoon: UseBoon(order); break;
             case OrderKind.CallWave: CallWave(order.Player); break;
             case OrderKind.EndSurvival: EndSurvival(order.Player); break;
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;

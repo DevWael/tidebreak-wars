@@ -192,7 +192,7 @@ public sealed partial class Builder
         SeaClock clock = Map.Clock;
         if (clock.Still) return clock.Speed == SeaSpeed.LowWater ? 60 * Minute : 0;
         int t = clock.At(_world.Tick);
-        return (t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0) * clock.Slower;
+        return (t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0) is > 0 and var left ? left * clock.Slower + clock.HoldLeft(_world.Tick) : 0;
     }
 
     /// <summary>Ticks that the slowest of some units needs for a way. The real one is a quarter longer than the straight line.</summary>

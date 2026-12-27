@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies, Wall, SellWall, MendWall, Gate }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies, Wall, SellWall, MendWall, Gate, ChooseBoon, UseBoon }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -17,6 +17,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <remarks>LayMines: mines from Cell to CellEnd, on a line or, with Target 1, in the rectangle between them. See MineField.</remarks>
 /// <remarks>AskAllies: Type is the ally who is asked, or -1 for all of them. See Match.Allies.cs.</remarks>
+/// <remarks>ChooseBoon, UseBoon: Type is the number of the power, Cell the place for it. See Match.Boons.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
@@ -64,11 +65,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// (MineEnd), and Other has the sides that knew of it, one bit each.
 /// WentIn: the soldiers Unit are inside the house Other now. Stormed: they have thrown the others out of it. HouseBurns, HouseFell: Unit is the house, at X, Y.
 /// WallUp: the piece Unit of a wall comes up or changes, WallDown: it is shot down, WallSold: it is gone without a shot. Other is its player. See World.Walls.
+/// BoonOpen: the player Unit can choose a power. BoonUsed, BoonWorks: the player Unit has used the power Other at X, Y, and it begins to work. See Match.Boons.cs.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, BoonOpen, BoonUsed, BoonWorks }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -425,7 +427,7 @@ public sealed partial class World
         FillBuckets();
         if (Map.HasWalls) RunWalls();
         March();
-        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); FindJammers(); CountPending(); FindAlarms(); }
+        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); if (Smokes.Count > 0) RunSmokes(); FindJammers(); CountPending(); FindAlarms(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -506,6 +508,7 @@ public sealed partial class World
         foreach (Field field in Fields) { hash.Add((long)field.X << 32 | (uint)field.Y); hash.Add((long)field.Until << 32 | (uint)field.Radius); hash.Add(field.What << 9 | field.Player << 1 | (field.Helps ? 1 : 0)); }
         foreach (int left in Bridges) hash.Add(left);
         AddHouses(ref hash);
+        AddBoons(ref hash);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (Walls.Count > 0) AddWalls(ref hash);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

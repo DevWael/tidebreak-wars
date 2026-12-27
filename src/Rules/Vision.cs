@@ -190,14 +190,15 @@ public sealed class Vision(Sightlines land)
         var around = Sightlines.Around;
         int[] ground = land.Ground, way = land.Way;
         ulong[] view = eye.View;
-        _clear[0] = true; // a unit in the middle of smoke still sees where it stands
-        if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit); return; }
+        _clear[0] = true;
+        int groping = land.IsSmoke(from) ? Sightlines.Within(TeamView.SmokeSight) : 0; // a unit in the middle of smoke still sees who stands beside it
+        if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit, groping); return; }
         int first = -eye.Top * words - eye.Left;
         view[first + cy * words + cx / 64] |= 1UL << cx % 64;
         for (int n = 1; n < count; n++)
         {
             ref readonly var next = ref around[n];
-            bool clear = _clear[next.Before] && ground[from + way[n]] <= limit;
+            bool clear = _clear[next.Before] && (ground[from + way[n]] <= limit || n < groping && land.IsSmoke(from + way[n]) && land.Low[from + way[n]] <= limit);
             _clear[n] = clear;
             if (!clear) continue;
             int x = cx + next.X;
@@ -206,7 +207,7 @@ public sealed class Vision(Sightlines land)
     }
 
     // Trees stop the view like a wall, but the first of them are seen, and from inside a wood one sees a little way.
-    private void LookAmongTrees(Eye eye, int cx, int cy, int from, int count, int limit)
+    private void LookAmongTrees(Eye eye, int cx, int cy, int from, int count, int limit, int groping)
     {
         var around = Sightlines.Around;
         int[] way = land.Way;
@@ -216,7 +217,7 @@ public sealed class Vision(Sightlines land)
         {
             ref readonly var next = ref around[n];
             int at = from + way[n];
-            bool open = _clear[next.Before], seen = open && land.Low[at] <= limit && !land.IsSmoke(at);
+            bool open = _clear[next.Before], seen = open && land.Low[at] <= limit && (n < groping || !land.IsSmoke(at));
             _clear[n] = seen && (land.Ground[at] <= limit || n < near);
             if (!seen) continue;
             int x = cx + next.X;
