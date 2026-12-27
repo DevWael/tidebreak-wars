@@ -185,6 +185,22 @@ def repaint(model, out, ground=True, larger=1.0):
     finish(model, out, pickle.loads((KEPT / f"{out.name}.pickle").read_bytes()), ground, larger, 0)
 
 
+def lighter(near, share=0.72):
+    """Which shapes level 1 leaves out: the smallest for their triangles, until it has this share of the triangles of level 0."""
+    size = {id(s): np.linalg.norm(np.ptp(s.places[s.shown].reshape(-1, 3), 0)) for _, _, s in near}
+    count = lambda level: sum(int(s.shown.sum()) for (first, last), _, s in near if first <= level <= last)
+    much, most, out = count(1), count(0) * share, set()
+    for (first, last), _, s in sorted(near, key=lambda n: size[id(n[2])] ** 2 / n[2].shown.sum()):
+        if much <= most:
+            break
+        if first <= 1 <= last:
+            out.add(id(s))
+            much -= int(s.shown.sum())
+    if out:
+        print(f"  level 1 leaves out {len(out)} shapes, up to {max(size[n] for n in out):.1f} m long")
+    return out
+
+
 def finish(model, out, kept, ground, larger, took):
     began = time.time()
     data, side, over, area = kept["data"], kept["side"], kept["over"], kept["area"]
@@ -198,11 +214,11 @@ def finish(model, out, kept, ground, larger, took):
         colour, detail = (fold(p * known[..., None]) / np.maximum(share, 1e-9)[..., None] for p in (colour, detail))
         known = share > 0
     colour, detail = grown(colour, known)[::-1], grown(detail, known)[::-1]    # pictures begin at the top, Blender at the bottom
-    levels = []
+    levels, left_out = [], lighter(kept["meshes"][0])
     for level in range(4):
         rows = []
         for (first, last), part, s in kept["meshes"][level // 2]:
-            if first <= level <= last:
+            if first <= level <= last and not (level == 1 and id(s) in left_out):
                 team = np.array([model.paints[p].endswith("team") for p in s.patch], float)
                 extra = np.stack([np.full(len(team), float(part)), team], 1)[:, None].repeat(3, 1)
                 rows.append(np.concatenate([s.places, s.normals, s.uv * [1, -1] + [0, 1], extra], 2)[s.shown])
