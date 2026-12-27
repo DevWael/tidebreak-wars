@@ -30,7 +30,7 @@ public partial class Battle
     /// <summary>The player has no base in this mission, so the screen has no build menu and no money.</summary>
     public bool Baseless => Match.IsRaider(Player);
     /// <summary>Why it was lost, or an empty text.</summary>
-    public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End == "lost").Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
+    public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End != null).Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
 
     /// <summary>What is still to be said: 1000 for each event of the mission, and the number of the deed in it. Two never speak at once.</summary>
     private List<int> _words = [];

@@ -21,7 +21,7 @@
     "west-sea": [60, 90, 25], "roads": [262, 330, 20], "far-east": [600, 90, 25], "east-sea": [560, 120, 20], "north": [330, 20, 20]
   },
   "units": [
-    {"type": "halberd", "player": 0, "count": 3, "at": "camp"},
+    {"type": "halberd", "player": 0, "count": [4, 3, 3, 3], "at": "camp"},
     {"type": "riflemen", "player": 0, "count": 5, "at": "camp"},
     {"type": "missile-team", "player": 0, "count": 3, "at": "camp"},
     {"type": "gun-truck", "player": 0, "count": 2, "at": "camp"},
@@ -43,7 +43,7 @@
     {"id": "go", "wait": 5, "do": [{"say": "usa", "text": "Be up there before the water is, Commander.", "mood": "cheerful send-off"}]},
     {"id": "hello", "wait": 20, "when": [{"not": "taken"}], "do": [{"say": "egypt", "text": "Good morning, neighbours! The kettle is on. For us.", "mood": "big, friendly, teasing"}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 7}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [
-      {"send": {"type": "halberd", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
+      {"send": {"type": "halberd", "player": 0, "count": [3, 2, 2, 3], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
 
     {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
       {"done": "take"}, {"goal": "hold"}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
@@ -61,7 +61,7 @@
     {"id": "year", "when": [{"tide": "Flood"}, {"vent": "square", "side": 0}], "do": [
       {"done": "hold"}, {"order": "player:2", "task": "Move", "to": "east"},
       {"say": "usa", "text": "High water. The Mount is ours! Somebody take a picture.", "mood": "proud, laughing"}]},
-    {"id": "missed", "when": [{"tide": "Flood"}, {"not": "year"}], "wait": 45, "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
+    {"id": "missed", "when": [{"tide": "Flood"}, {"not": "year"}], "wait": [90, 45, 45, 45], "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
     {"id": "well", "when": [{"after": "year", "seconds": 8}], "do": [{"say": "egypt", "text": "Well played. You will get a postcard.", "mood": "a good loser, almost"}]},
 
     {"id": "wakes", "when": [{"after": "year", "seconds": 17}], "do": [

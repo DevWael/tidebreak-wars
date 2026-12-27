@@ -16,11 +16,11 @@ public sealed partial class ResultScreen
         into.AddChild(new Control { CustomMinimumSize = new Vector2(0, 30) });
         HBoxContainer row = Menu.Row(into, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Next(T("Main menu"), () => Home?.Invoke(), 250, "back", "Home");
-        Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions");
+        Next(T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
+        Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
         bool onward = won && mission.Next != null;
-        Next(won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 290, "again", "Again", !onward);
-        if (onward) Next(T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true);
+        Next(won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 290, "again", "Again", !onward); // no text
+        if (onward) Next(T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true); // no text
 
         void Next(string name, Action press, float width, string icon, string node, bool main = false) => Menu.Key(row, name, press, width, 64, main ? Menu.Kind.Main : Menu.Kind.Plain, 25, icon).Name = node;
     }

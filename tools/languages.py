@@ -164,6 +164,8 @@ def data_texts():
             yield "data/commanders/lines.csv", row["line"]
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
+    for file in sorted((ROOT / "data/missions").glob("*.json")):
+        yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/missions/{file.name}")
     for file in (ROOT / "src/Record/Medal.cs", ROOT / "src/Record/RecordBook.cs", ROOT / "src/Saves/SaveShelf.cs"):  # what the libraries say to the player
         for l in literals(file.read_text(encoding="utf8")):
             if is_text(l.text) and not any(c[0].endswith("Exception") or c[0] == "Regex" for c in l.calls):

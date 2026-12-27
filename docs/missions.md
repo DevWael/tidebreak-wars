@@ -1,0 +1,121 @@
+# Missions
+
+A mission is a match with a story: a map, who stands where, goals, and people who talk. All of it stands in one file of data. This page says what is there, how to write the next one, what was decided and what was measured.
+
+## For players
+
+- **MISSIONS** on the first screen opens the page. The missions are at the left. For the chosen one there is a picture, a map, three sentences, the level and START MISSION. The next mission opens when the one before it is won.
+- **One goal at a time** stands at the upper left. An arrow and a ring show the place on the ground, and a mark shows it on the small map. A click on the goal takes you there.
+- **Who speaks** stands at the lower left with a face. Nothing stops the battle, and nothing has to be clicked away.
+- Saving, loading and replays work as in every match. A win is written down with its level and time on the page of the missions, not in your record.
+
+## Station Nine: the first campaign
+
+You lead France. Loretta Tarbrook is your partner. Hatem Elgisrawy is the rival who has won three times, and he becomes your friend.
+
+Every spring both unions play for the Mount. It is a contest between neighbours, with a postcard for the loser. Then something wakes up under the sea: Station Nine, a machine from 1961. It has one task, to look after the sea, and nobody ever told it that its shift is over. So it closes the sea. It is very polite about it. Nobody is the villain, and no country is the enemy.
+
+| | Mission | Map | What is new in it | The surprise |
+| --- | --- | --- | --- | --- |
+| 1 | The Mount | Bay of the Mount | The sea as a wall: an island for five minutes. Soldiers in walls. No base | At high water you have won, and the Mount itself wakes up. The rival whom you have just beaten asks to come in, and his men are yours |
+| 2 | The Toll | Storm Coast | Money as a goal, three bases beside each other, a fort that opens at low water | You pay, and the machine says thank you: that was the toll for one. Both partners said that they had paid |
+| 3 | Cold Post | planned: the Fjords | A convoy, mines, weather | |
+| 4 | Nine Arms | planned: the Great Delta | Transports, a submarine, a fortress | |
+| 5 | Relieved | planned | Both commanders have to relieve the machine, with the words of 1961 | |
+
+The second campaign, from the other side, comes after it.
+
+## How to write one
+
+1. Copy `data/missions/station-nine-1.json`. Every `.json` in the folder is in the game after the next build. A name that is not there, a place that is missing or a word that is misspelt is an error with a sentence when the file is read.
+2. `dotnet run -c Release --project src/SpeedTest -- missions nine1 Hard story` plays it in a few seconds and prints what happens. Without a level it plays all four. `skill=60` leaves 40% of the army at home, `skill=0` does nothing.
+3. `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME;..." 1600x900 --mission=nine1 --hud --fog` takes pictures of it, with a pilot in the place of the player. `--mission=nine1 --level=Hard --skirmish` starts it at once.
+4. Its picture is `game/assets/menu/mission-ID.webp`: `tools/menu_art.sh FOLDER missions`.
+5. `tools/rules_test.sh MissionTests` plays it on every level, wins it, loses it, saves it in the middle and watches its replay.
+6. Its texts go into the tables of the languages (`tools/languages.py missing ar`), its lines into the list for the voices: `python3 tools/sounds/voices/missions.py`.
+
+### The file
+
+Places are in metres from the upper left corner of the map: x, y and how far the place goes. A number can be one for all levels or four, `[Easy, Medium, Hard, Admiral]`.
+
+| Part | What it says |
+| --- | --- |
+| `id`, `campaign`, `number`, `title`, `map`, `minutes` | The number counts from 1 in each campaign |
+| `sea`, `weather`, `known`, `landmarks`, `money`, `weapons`, `forbidden`, `seed` | The rules of the match. The seed is fixed, so everybody plays the same mission |
+| `briefing` | Three sentences: `who`, `text`, `mood`. The mood is for the voice and is never shown |
+| `players` | The first is the player. `side` 0 or 1, `country` or `army`, `colour`. With `"base": true` he builds, and `start` is his place on the map. `level` is that of a partner, `most` how many units his army may have |
+| `lock` | A fort that nobody can take before an event has happened |
+| `places` | Names for places |
+| `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
+| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, or `until` a phase of the sea with a clock |
+| `events` | What happens: see below |
+
+Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
+
+**An event** happens once when everything in `when` is so for `wait` seconds. With `every` and `times` it comes again, `until` another event has happened.
+
+| `when` | |
+| --- | --- |
+| `{"after": "taken", "seconds": 25}` | An event was so long ago. `{"not": "taken"}`: it has not happened |
+| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type` |
+| `{"vent": "square", "side": 0}`, `{"place": "fort", "side": 0}` | Whose the vent or the fort is |
+| `{"tide": "Flood"}`, `{"money": 8000}` | The sea, the money of the player |
+
+| `do` | |
+| --- | --- |
+| `{"say": "usa", "text": "...", "mood": "..."}` | Somebody speaks: a country with a commander, or `nine` |
+| `{"goal": "hold"}`, `{"done": "take"}` | Gives a goal, or crosses it off |
+| `{"send": {...}}` | A group arrives. `{"order": "counter", "to": "square"}` gives one another task |
+| `{"join": "player:2"}` | They belong to the player from now on |
+| `{"pay": 8000}`, `{"give": 5000, "player": 0}` | Money |
+| `{"look": "mast", "seconds": 30}` | The clouds open over a place |
+| `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
+| `{"take": "fort", "player": 3}` | Gives somebody a fort |
+| `{"peace": true}` | The fight is over, only the last words are missing |
+| `{"end": "won"}`, `{"end": "lost", "text": "..."}` | The end, and why |
+
+## What was decided, and why
+
+| Question | Answer | Why |
+| --- | --- | --- |
+| Who gives the orders of a mission? | The rules, beside the log of orders | A replay goes through the same mission again and needs no other file |
+| What if a player only waits? | Every mission ends by itself. The Mount is lost at high water. On the coast the machine loses its patience after 45 minutes on Easy and 30 on Admiral | Nobody waits for something that never comes |
+| What if somebody gets stuck? | Help comes while the player has few units and no base. A goal is never bound to one unit of the player | A mission cannot become impossible |
+| High water comes while they still fight on the Mount | 45 seconds more, on Easy 90 | One enemy soldier must not decide eight minutes |
+| Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
+| How large are their armies? | At most 16 to 22 units | They help and do not take it from you |
+| Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
+| Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
+| Does the enemy cheat? | What a mission sends, it simply sends. Each level has its own numbers in the file | It is a story, and everybody sees where they come from |
+
+## The code
+
+| | |
+| --- | --- |
+| `src/Rules/MissionPlan.cs` | Reads a file and says what is wrong in it |
+| `src/Rules/Match.Missions.cs` | Goals, events, and how the groups are led. `Match.Mission` is null in every other match, and then nothing else changes: not one fingerprint |
+| `src/Rules/MissionPilot.cs` | Plays a mission in the way that is meant, for tests |
+| `game/MissionScreen.cs`, `Campaign.cs` | The page, and what is won: `user://missions.cfg` |
+| `game/GoalPanel.cs`, `Battle.Missions.cs`, `ResultScreen.Missions.cs` | The goal, the words, the end |
+| `game/SelfTest.Missions.cs` | `PARTS=missions tools/selftest.sh`: the page, a mission with a save in the middle, won and lost |
+
+## What was measured
+
+The pilot goes to the mark of the goal with everything it has, lets soldiers into the walls, and uses no other trick. With a base, a computer of the same level builds for it.
+
+| Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral |
+| --- | --- | --- |
+| 100% | won 15:17, 15:36, 15:51, 16:03 | won 14:59, 18:09, 15:06, 14:45 |
+| 70% | won 15:23, 15:30, 15:48, lost 8:45 | won 17:24, 17:30, 14:07, 13:41 |
+| 40% | won 15:38, 15:42, 16:22, lost 12:32 | won 17:24, 17:13, 15:17, 13:49 |
+| nothing | lost 8:45, on Easy 9:30 | lost 50:11, 10:30, 6:57, 3:36 |
+
+On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little.
+
+A tick takes 0.2 ms on the Mount and 0.7 ms on the coast.
+
+**Not proven:** how hard it feels for people. The pilot never gets tired and never looks at the wrong place, but it is also not clever.
+
+## Voices
+
+Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.

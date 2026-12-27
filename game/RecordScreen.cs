@@ -472,7 +472,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         (2, "") => T("No name"),
         (3, nameof(MatchMode.Bases)) => T("With bases"),
         (3, nameof(MatchMode.Vents)) => T("Vents only"),
-        (3, "Mission") => T("Mission"),
+        (3, "Mission") => T("Mission"), // no text
         _ => key,
     };
 
