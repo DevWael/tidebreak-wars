@@ -1,0 +1,10 @@
+a_france_welcome0 | the native voice, calm and charming
+a_russia_flood_soon0 | the most important warning, Russian accent, from somebody who never shouts
+a_usa_vent_lost0 | American accent, the French u and r in "perdue"
+a_germany_strike0 | German accent, the most urgent line of all
+v_egypt_select3 | Egyptian accent, a joke, p becomes b
+v_france_move1 | native irony, three tiny sentences with exact pauses
+e_iran_greeting0 | Persian accent, commander, a small scene
+v_china_select3 | Mandarin accent, calm
+v_north-korea_retreat0 | Korean accent, quick, with r and b
+v_tank_select1 | shared unit, clean standard French, dry humour

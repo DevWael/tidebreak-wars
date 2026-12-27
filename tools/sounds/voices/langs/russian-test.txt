@@ -1,0 +1,10 @@
+a_russia_defeat0 | the native old lady from Saint Petersburg: low, dry, kind, not one foreign sound
+a_ukraine_flood_soon0 | the most important warning, quick and clear, with a light Ukrainian melody
+a_usa_strike0 | the most urgent line of all with an American accent: soft р in "Удар", still understood at once
+a_germany_ebb_soon0 | German accent, throaty р in "через", level and exact warning
+v_tank_ability1 | clean standard Russian and a dry joke that he does not notice himself
+v_redtank_move2 | native huge bass, the pause before "Уже нет" makes the joke
+v_france_retreat1 | French accent and a real French Au revoir
+e_egypt_greeting0 | commander greeting, Egyptian accent, warm and loud like a building site
+v_north-korea_select2 | Korean accent and the difficult sound ы in "мы" and "вы"
+v_iran_retreat1 | Persian accent, soft and poetic, a quiet joke in the last word

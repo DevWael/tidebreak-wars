@@ -1,0 +1,10 @@
+a_ukraine_flood_soon0 | Native Ukrainian, the most important warning, quick and clear
+e_ukraine_greeting0 | Native, a loud laughing tenor, a small scene with a joke
+v_ukraine_select3 | Native, dry Ukrainian humour, the apostrophe in "напам’ять"
+v_tank_retreat1 | Shared unit, clean standard Ukrainian without any Russian sound, a joke in a hurry
+a_russia_defeat0 | Russian accent, warm and very low, the hard г in "гарячого"
+a_usa_base_attacked0 | American accent, urgent but not louder
+v_germany_select0 | German accent, joke said completely seriously
+a_france_vent_lost1 | French accent, р in the throat and a nearly silent г in "гейзер"
+v_egypt_select1 | Egyptian accent, joke, difficult groups of consonants
+e_iran_greeting0 | Persian accent, soft and poetic, the difficult sounds ц, х and и

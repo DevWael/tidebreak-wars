@@ -18,7 +18,7 @@ public sealed partial class World
         int best = -1;
         for (int enemy = 0; enemy < Count; enemy++)
         {
-            if (!Alive[enemy] || Team[enemy] == Team[i] || !Shows(i, enemy) || Types.GunFor(Type[i], Type[enemy]) is not { } gun || !CanBeHitBy(enemy, gun)) continue;
+            if (!Alive[enemy] || Team[enemy] == Team[i] || !Shows(i, enemy) || Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) continue;
             if (Beyond(post >= 0 ? post : CellOf(i), X[enemy], Y[enemy], roams)) continue;
             // What can hurt it goes first. Whoever drives will be gone when it gets there.
             long far = Numbers.Sqrt(DistanceBetween(i, enemy)), worth = Prize(i, enemy) * (ReachOf(enemy, i) > 0 ? 250 : 100) / (_moved[enemy] ? 3 : 1);
@@ -45,6 +45,9 @@ public sealed partial class World
     /// <summary>How long an airship falls, in ticks: as long as the picture shows it, 9 m in the first second.</summary>
     public static int FallsFor(UnitType type) => Numbers.Sqrt(type.Height * 400L * 100 / 9) / 10;
 
+    /// <summary>Whether what is left of it is so heavy that it hurts whoever is below: airships, and every large aircraft.</summary>
+    public static bool FallsHard(UnitType type) => type is { Mover: Mover.Air, OneWay: false } && (type.Health >= 1200 || type is { Jet: false, Guns: [{ Flight: Flight.Bomb }, ..] });
+
     /// <summary>A lost airship comes down on what is below, whoever it belongs to, and burns there for a while. In the water nothing burns.</summary>
     private void Crash(int i)
     {
@@ -52,12 +55,13 @@ public sealed partial class World
         if (_wreck < 0) return;
         int falls = FallsFor(TypeOf(i)), way = Ahead * falls / Tide.TicksPerSecond;
         int x = Math.Clamp(X[i] + FaceX[i] * way / 1000, 0, Map.Width * Map.CellSize - 1), y = Math.Clamp(Y[i] + FaceY[i] * way / 1000, 0, Map.Height * Map.CellSize - 1);
+        int hard = IsAirship(i) ? 100 : Math.Clamp(TypeOf(i).Health / 30, 40, 100);
         Add(_wreck, falls);
         if (Map.IsClosed(Mover.Land, Map.CellAt(x, y), Tick + falls)) return;
         for (int t = FireEvery; t <= FireLasts; t += FireEvery) Add(_wreckFire, falls + t);
 
         // Without a target a shot spares nobody.
-        void Add(int gun, int after) => Shots.Add(new Shot(gun, IdOf(i), Team[i], 100, -1, -1, x, y, x, y, Tick + after, Tick + after, true));
+        void Add(int gun, int after) => Shots.Add(new Shot(gun, IdOf(i), Team[i], hard, -1, -1, x, y, x, y, Tick + after, Tick + after, true));
     }
 
     /// <summary>How many other airships of its side are on their way to the same target: they spread over a base.</summary>

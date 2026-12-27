@@ -1,0 +1,5 @@
+a_*_attacked0 | 味方が攻撃を受けています。 | "味方に敵の攻撃" is a headline that nobody says; this is clear at once
+e_north-korea_defeat0 | 敗北です。報告書はわたしが書き、あなたを褒めておきます。 | shorter, under 6 seconds also in a slow official tone; correct grammar and the praise still comes last
+v_drone_select4 | 全部、見えてます。残念ながら。 | the joke (I see everything. Sadly.) was lost
+v_egypt_select3 | おはよう！今日は誰をどかす？ | "動かす" is moving a chess piece; "どかす" is pushing somebody out of the way, and that is the joke
+v_north-korea_attack1 | 一撃で、仕留めます！ | "強く、一度だけ" is translated and flat; this is how a correct soldier says it

@@ -1,0 +1,14 @@
+usa | Clear American accent in French: the r is the soft American r and never in the throat, "u" becomes "oo" (perdue sounds like "perdoo"), "é" glides into "ay", nasal vowels get a real n behind them, p, t and k with a puff of air, one syllable in the middle of the word is stressed.
+france-announcer | None: native French of France, clean and quick, with only a breath of Brittany in the melody.
+france-unit | None: native Parisian French, light, exact, ironic.
+france-commander | None: native. The polished French of the old officer schools.
+germany | Clear German accent in French: b, d and g at the end of words become p, t and k, soft j and g become "sh" (je sounds like "sheu"), s at the start of a word becomes z (source sounds like "zource"), z becomes ts, "in", "an" and "on" get a small ng, the first syllable is stressed, a small stop before vowels instead of liaison flow, very even rhythm.
+pakistan | Clear Pakistani accent in French: t and d with the tongue curled back, a light tapped r, v and w nearly the same, "u" becomes "ee" or "oo", "eu" becomes "e", j sounds like "dj", every syllable is spoken, quick musical rhythm.
+ukraine | Clear Ukrainian accent in French: rolled r at the tip of the tongue, "u" becomes "you", "eu" becomes "yo" or "e", soft l, nasal vowels get an n, open singing vowels, a lively up and down.
+russia | Clear Russian accent in French: strongly rolled r, dark heavy l, "u" becomes "you" or "ou", consonants before i and é are softened, nasal vowels become "an" and "on" with a real n, unstressed o becomes a, the melody falls slowly.
+china | Clear Mandarin accent in French: the r becomes a soft h or comes close to l, b, d and g become light p, t and k, groups of consonants are carefully separated, final consonants are very short, each syllable stands alone with small tones. The "u" is correct, because Mandarin has it.
+egypt | Clear Egyptian accent in French: p becomes b (port sounds like "bort"), rolled r, v becomes f, "u" becomes "i" or "ou", "é" and "i" come close to each other, nasal vowels get an n, a small vowel slips between consonants, long warm vowels.
+north-korea | Clear Korean accent in French: f near p, v near b, z and j near "dj", the r is a light tap close to l, "u" becomes "wi", a small vowel after hard final consonants, all syllables equally long, sentences end firmly.
+iran | Clear Persian accent in French: the r is a light tap, "u" becomes "ou", "eu" becomes "o" or "e", a small "e" before groups like "st" and "sp" (e-spéciale), long "a" is dark like "aw", nasal vowels get an n, the voice sinks softly at the end.
+nato-shared | None. Clean standard French of France as in a very good film dub, without a regional colour.
+soviet-shared | Light Russian accent in French: rolled r, dark l, the "u" slightly towards "ou". Always very easy to understand.

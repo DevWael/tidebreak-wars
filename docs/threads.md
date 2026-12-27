@@ -113,6 +113,8 @@ Threads that change the same files do not run at the same time.
 - **Never against the player:** his order always wins, at once, and nobody runs after an enemy across half the map.
 Measured with fights of the same armies, old against new, both ways round: the new behaviour has to win clearly, and the time of a tick may not grow.
 
+State: done, as told in "What units do by themselves" in [rules.md](rules.md) and "Unit AI and control" in [object-reference.md](object-reference.md). Left out: engineers, jammers and healers do not choose their place in a fight by whom they help, and a group on a plain move does not wait for its slowest.
+
 **31. Gold, oil and base vehicles.** The owner's wish of December 26: build only around bases, a vehicle from the factory that becomes a base anywhere, gold fields with trucks that grow again slowly, and oil refineries. The plan is in [economy.md](economy.md).
 
 **32. Your place and your colour.** Before the match everybody chooses a start place on a picture of the map, for each computer too, or leaves it to chance. Places near each other are marked. Everybody has a colour of his own that nobody else can take, on units, buildings, lists and the small map. The signs stay, and a switch in the settings shows "me blue, allies green, enemies red". A later part: Storm Coast grows and gets eight start places, so that every map in the choice is for two to eight.

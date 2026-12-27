@@ -64,7 +64,7 @@ public partial class Battle
         Vector3? ground = GroundUnder(screen);
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] && !Now.Remembered[i] || wanted != null && !wanted(Now.Team[i])) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || wanted != null && !wanted(Now.Team[i])) continue;
             // A building is where its walls are. A unit in front of it goes first.
             if (Now.Kind[i] == Mover.Fixed)
             {
@@ -86,7 +86,7 @@ public partial class Battle
     private void Choose(Func<int, bool> wanted, bool add = false)
     {
         if (!add) Selected.Clear();
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Player[i] == Player && wanted(i)) Selected.Add(i);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Player[i] == Player && !Now.Young[i] && wanted(i)) Selected.Add(i);
         FixSubgroup();
         // A factory shows what it makes.
         if (Base != null && Selected.Count > 0 && Selected.All(i => Now.Kind[i] == Mover.Fixed) && SubgroupType.Makes.Length > 0 && !Match.World.Types[SubgroupType.Makes[0]].IsBuilding && Match.World.Types[SubgroupType.Makes[0]].Tab != OpenTab)

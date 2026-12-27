@@ -59,7 +59,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         (_, int cell, bool later) = Battle.Intent();
         if (cell < 0) return;
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(26, 34);
-        if ((StandingAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now) ?? (Battle.HouseAdvice() is { } house ? (house.Text, house.Can ? Good : Bad) : ((string Text, Color Colour)?)null)) is { } taking)
+        if ((StandingAdvice(now) ?? LiftAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now) ?? (Battle.HouseAdvice() is { } house ? (house.Text, house.Can ? Good : Bad) : ((string Text, Color Colour)?)null)) is { } taking)
         {
             Said = taking.Text;
             Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, 17, Strong) + 14, 24)), new Color(Dark, 0.86f));

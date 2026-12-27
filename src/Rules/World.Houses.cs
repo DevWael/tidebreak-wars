@@ -15,7 +15,7 @@ public sealed partial class World
     /// <summary>How long a house burns after a hit with fire. Nobody gets in meanwhile.</summary>
     public const int BurnTicks = 8 * Tide.TicksPerSecond;
     private const int BurnHarm = 6;                 // percent of their health in a second, for those who are still inside
-    private const int FallHarm = 50;                // percent of their health that a falling house takes from everybody inside
+    private const int RuinHarm = 50;                // percent of their health that a falling house takes from everybody inside
     private const int StormTicks = 6 * Tide.TicksPerSecond; // how long two equal sides fight inside
     private const int HoldersEdge = 125;            // percent: who was there first knows the stairs
     private const int DoorReach = 12;               // cells around a door where somebody who comes out finds a place
@@ -247,7 +247,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || _within[i] != house + 1) continue;
-            Harm(i, TypeOf(i).Health * (long)FallHarm, by);
+            Harm(i, TypeOf(i).Health * (long)RuinHarm, by);
             if (!Alive[i]) continue;
             ComeOut(i);
             _within[i] = 0;
