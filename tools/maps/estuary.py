@@ -481,6 +481,7 @@ def ice(w, r):
 
 
 def stuff(w, r, more):
+    """A map can have eight materials, so the snow on the hills is only painted."""
     share = {"gravel": np.ones(w.shape, np.float32)}
     def lay(name, how):
         for k in share:
@@ -489,12 +490,11 @@ def stuff(w, r, more):
     lay("mud", more["muddy"])
     lay("ripples", 0.7 * more["muddy"] * step(0.1, 0.4, r["bars"]))
     lay("gravel", more["stones"])
-    lay("meadow", 0.8 * more["belt"])
+    lay("grass", 0.8 * more["belt"])
     lay("grass", more["cover"])
     lay("soil", np.maximum(0.55 * more["yard"], 0.7 * more["bog"]) * more["cover"])
     lay("forest", 0.85 * r["forest"])
     lay("rock", more["bare"])
-    lay("snow", more["snow"])
     lay("gravel", 0.8 * more["way"])
     lay("paving", 0.7 * more["paved"])
     return share
