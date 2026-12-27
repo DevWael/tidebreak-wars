@@ -109,6 +109,7 @@ public sealed partial class Match
     {
         int tick = World.Tick, player = World.Player[slot], cell = World.CellOf(slot);
         bool stands = World.Order[slot] == OrderKind.None && !World.IsMoving(slot);
+        if (World.IsLifted(slot)) return truck with { Job = TruckJob.Idle, Field = -1, Since = tick, Asked = 0 }; // it hangs under an aircraft, and starts anew where it comes down
         if (World.IsStunned(slot)) return truck;
         // Shot at: home, whatever it was doing. There it waits until it is quiet.
         if (World.Quiet(slot) <= TruckEvery && truck.Job is TruckJob.ToGold or TruckJob.Digging or TruckJob.Idle)

@@ -50,6 +50,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// Charging: Unit begins to charge a shot at Other. Hauled: the magnet Other pulls Unit. LetGo: it holds Unit no longer. ThrownBack: the mirror Unit
 /// has thrown a shot of the weapon X back at Other. Raised: Unit has put up the building Other. FromAmbush: Unit stood there unseen and hits Other harder.
 /// FlareUp: Unit has sent a light over the place X, Y, and it burns for so many ticks as Other says.
+/// Lifting: the aircraft Other hangs over Unit to carry it away. Lifted: it has it. Dropped: it has let it go.
 /// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
 /// Unfolds: the building Unit of the player Other stands where his vehicle was, and unfolds. Unfolded: it is ready. FoldedUp: Unit is the vehicle that a base has become.
 /// GoldBrought: a truck has unloaded, Unit is its player, Other the brine-fire. TruckHit: Unit is the player of a gold truck that is shot at, Other the truck.
@@ -58,7 +59,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -228,6 +229,8 @@ public sealed partial class World
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
         (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         _folds = new int[capacity];
+        (_risen, _sits, _mother, _hatch) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
+        (_load, _hook, _lifter, _liftFrom, _heldSince, _delivers) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
         // These three outlive a unit.
@@ -365,6 +368,8 @@ public sealed partial class World
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
             (_movedAt[i], _watch[i]) = (0, 0);
             (_shelter[i], _ring[i], _charge[i], _chargeOn[i], _chargedAt[i], _holdsUntil[i], _hauled[i]) = (0, 0, 0, 0, 0, 0, false);
+            (_risen[i], _sits[i], _mother[i], _hatch[i]) = (0, 0, 0, 0);
+            (_load[i], _hook[i], _lifter[i], _liftFrom[i], _heldSince[i], _delivers[i]) = (0, 0, 0, 0, 0, false);
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -404,7 +409,7 @@ public sealed partial class World
         _commands.Clear();
         FillBuckets();
         March();
-        if (Settings.Combat) { FadeCopies(); RunStorms(); Suffer(); RunDefences(); RunCharms(); FindJammers(); CountPending(); FindAlarms(); }
+        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); FindJammers(); CountPending(); FindAlarms(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -418,7 +423,8 @@ public sealed partial class World
             if (_ward[i] != 0 && (Tick + _beat[i]) % EscortEvery == 0) Attend(i);
             if (!Settings.Combat) continue;
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
-            if (jet) { Pilot(i); if (!Alive[i]) continue; }
+            if (jet && TypeOf(i).Circles > 0) PilotRound(i);
+            else if (jet) { Pilot(i); if (!Alive[i]) continue; }
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
@@ -455,6 +461,8 @@ public sealed partial class World
             if (_haste[i] != 0 || _rapid[i] != 0) hash.Add((long)_haste[i] << 32 | (uint)_rapid[i]);
             if (_movedAt[i] != 0 || _watch[i] != 0) hash.Add((long)_movedAt[i] << 32 | (uint)_watch[i]);
             if ((_shelter[i] | _ring[i] | _charge[i] | _chargeOn[i] | _chargedAt[i] | _holdsUntil[i]) != 0 || _hauled[i]) { hash.Add((long)_shelter[i] << 32 | (uint)(_ring[i] << 1) | (_hauled[i] ? 1u : 0)); hash.Add((long)_charge[i] << 32 | (uint)_chargeOn[i]); hash.Add((long)_chargedAt[i] << 32 | (uint)_holdsUntil[i]); }
+            if ((_risen[i] | _sits[i] | _mother[i] | _hatch[i]) != 0) { hash.Add((long)_risen[i] << 32 | (uint)_sits[i]); hash.Add((long)_mother[i] << 32 | (uint)_hatch[i]); }
+            if ((_load[i] | _hook[i] | _lifter[i] | _liftFrom[i] | _heldSince[i]) != 0 || _delivers[i]) { hash.Add((long)_load[i] << 32 | (uint)_hook[i]); hash.Add((long)_lifter[i] << 32 | (uint)_liftFrom[i]); hash.Add((long)_heldSince[i] << 1 | (_delivers[i] ? 1L : 0)); }
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
@@ -473,6 +481,7 @@ public sealed partial class World
         foreach (Hold hold in Holdings) { hash.Add((long)hold.Unit << 32 | (uint)hold.By); hash.Add(hold.What); }
         foreach (Ember fire in Embers) { hash.Add((long)fire.X << 32 | (uint)fire.Y); hash.Add((long)fire.Until << 32 | (uint)(fire.Gun << 8 | fire.Team)); hash.Add(fire.Shooter); }
         foreach (int cell in Map.Roads) hash.Add((long)cell << 32 | (uint)Map.RoadLeft(cell, 0));
+        foreach (Field field in Fields) { hash.Add((long)field.X << 32 | (uint)field.Y); hash.Add((long)field.Until << 32 | (uint)field.Radius); hash.Add(field.What << 9 | field.Player << 1 | (field.Helps ? 1 : 0)); }
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
@@ -556,7 +565,7 @@ public sealed partial class World
     }
 
     /// <summary>A rig carries until it is ordered away. A step aside while it has nothing to do does not count.</summary>
-    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && (!IsMoving(rig) || Order[rig] == OrderKind.None);
+    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && !IsLifted(rig) && (!IsMoving(rig) || Order[rig] == OrderKind.None);
 
     private bool _hasRigs; // most matches have none, and then nobody has to look for one
 

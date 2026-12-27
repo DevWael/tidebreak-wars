@@ -85,6 +85,7 @@ public partial class Battle
         if (!later && Fetchers(CellAt(place), HoverUnit).Length > 0) return (OrderKind.Harvest, HoverUnit >= 0 ? CellAt(Now.Place[HoverUnit]) : CellAt(place), false);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
+        if (Lifters(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Followed(HoverUnit)) return (OrderKind.Escort, CellAt(Now.Place[HoverUnit]), later);
         return !IsEnemy(HoverUnit) ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
     }
@@ -92,6 +93,10 @@ public partial class Battle
     /// <summary>The selected engineers, when something under the mouse is theirs to repair.</summary>
     private int[] Helpers(int unit) => unit < 0 || IsEnemy(unit) || !Now.Alive[unit] || Now.Kind[unit] == Mover.Foot || Now.Health[unit] >= 0.999f ? []
         : [.. Selected.Where(i => i != unit && Match.World.Types[Now.Type[i]].Repairs).Order()];
+
+    /// <summary>The selected aircraft that could lift an own vehicle under the mouse.</summary>
+    public int[] Lifters(int unit) => unit < 0 || !Now.Alive[unit] || Now.Player[unit] != Player || Now.CarriedBy[unit] >= 0 ? []
+        : [.. Selected.Where(i => i != unit && Now.Alive[i] && Now.Slung[i] < 0 && World.IsLiftable(Match.World.Types[Now.Type[i]], Match.World.Types[Now.Type[unit]])).Order().Take(1)];
 
     /// <summary>The middle of a cell, on the ground as it is drawn.</summary>
     public Vector3 GroundOf(int cell) => Snapshot.OnGround(Match.World.Map, cell);
@@ -157,7 +162,7 @@ public partial class Battle
         int unit = UnitAt(screen, force ? null : team => team != Side);
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
         if (pending == null && !force && _gold != null && UnitAt(screen, team => team == Side) is var house && (house >= 0 ? CellAt(Now.Place[house]) : GroundUnder(screen) is { } soil ? CellAt(soil) : -1) is >= 0 and var gold && FetchAt(gold, house, queue || Planning)) return;
-        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && Helpers(friend) is { Length: > 0 } crews)
+        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && (Helpers(friend) is { Length: > 0 } helpers ? helpers : Lifters(friend)) is { Length: > 0 } crews)
         {
             Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[friend]), friend, crews, Queue: queue || Planning));
             Mark(Now.Place[friend], new Color("7fd0ff"));

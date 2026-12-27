@@ -209,7 +209,7 @@ public sealed partial class Snapshot
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
-            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0) Army[Team[i]]++;
+            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i)) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
             int cell = world.CellOf(i);
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
@@ -218,13 +218,14 @@ public sealed partial class Snapshot
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             // On the floats of a rig it goes up and down with the sea.
             if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => OnHover(world, i, ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => OnHover(world, i, ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => 0, _ => Math.Max(ground, water - 1.1f) };
             if (Kind[i] is Mover.Land or Mover.Hover or Mover.Ship) height = OnTheWay(world, i, height, water);
             Joined[i] = world.JoinedOf(i);
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
+            ReadFlyer(world, i, water, before);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
-            Caught[i] = world.IsCaught(i) || world.SinkingOf(i) > 0;
+            Caught[i] = world.IsCaught(i) && !world.IsLifted(i) || world.SinkingOf(i) > 0;
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);
@@ -301,6 +302,7 @@ public sealed partial class Snapshot
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
+        ReadFields(world, view, all, water);
         Hacks.Clear();
         for (int i = 0; i < Count; i++)
         {
@@ -384,7 +386,8 @@ public sealed partial class Snapshot
     private static Vector3 OnGroundAt(Map map, int x, int y, float water) => new(x / 1000f, Math.Max(GroundAt(map, x, y), water), y / 1000f);
 
     /// <summary>How high an aircraft is now. It climbs when it leaves its field and comes down on the way to it.</summary>
-    private static float AltitudeOf(World world, int i, float water)
+    /// <param name="deck">The height of the place where it stands, when that is on another aircraft.</param>
+    private static float AltitudeOf(World world, int i, float water, float? deck)
     {
         UnitType type = world.TypeOf(i);
         float height = type.Height + 5;     // above the sea at Ebb, so that it does not jump over every bump
@@ -392,7 +395,8 @@ public sealed partial class Snapshot
         (int x, int y)? pad = world.PadPlace(i);
         // On sea legs or floats the field is higher than the ground.
         float floor = height;
-        if (pad is { } p && world.FieldOf(i) is >= 0 and var field)
+        if (deck is { } high) floor = high;
+        else if (pad is { } p && world.FieldOf(i) is >= 0 and var field)
         {
             bool floats = world.Legs[field] && world.Map.NeverCloses(Mover.Ship, world.CellOf(field));
             floor = Math.Max(BuildingModels.HeightOf(GroundAt(world.Map, world.X[field], world.Y[field]), water, world.Legs[field] && !floats, floats), Math.Max(GroundAt(world.Map, p.x, p.y), water)) + 1.3f;

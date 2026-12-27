@@ -59,6 +59,19 @@ Three numbers that were the same for a long time and are not any more:
 | `stout` | Nothing drives over him |
 | `charms=55` `calls=62` | Takes over one enemy crew within 55 m, or one enemy drone within 62 m: see [Taking over](#taking-over) |
 | `loyal` | Nobody can take it over. Give it to everything that exists once only |
+| `low` | Of an aircraft: hills and cliffs hide it like a tank |
+| `pops` | The same until it shoots: it looks for a cliff by itself, comes up, shoots and goes down again |
+| `circles=38` | A jet that needs no field: it flies around a place, 38 m from it, and fires all the time |
+| `dodges=50` | So many of 100 shots miss it, besides those that miss everybody |
+| `photo=44` | The ground 44 m around its way stays in sight for 12 seconds |
+| `glides=42` | On the way to a target nobody hears it from further than this, until it drops something. Scouts and radar do |
+| `overwater=150` | Percent of its fire while it is over water |
+| `brood=wren:4`, `launches=95` | Carries so many small jets of that type and sends them at enemies within so many metres |
+| `lifts=2` | Lifts light vehicles of so much supply |
+| `grounded=ID` | It lands anywhere, and is this other type there: other weapons reach it |
+| `serves=26` | On the ground it repairs all friends within so many metres |
+| `chain` | With `figures`: they are drawn one behind the other |
+| `uncrewed` | A robot: jammers and whoever `calls` drones work on it |
 | `screen=13` `screens=65` | Friends within 13 m behind him take 65% less from what comes from the front, except from above, flames and lightning |
 | `cheers=drums:26` | Puts every friend within 26 m into a condition of `effects.csv` |
 
@@ -82,6 +95,7 @@ Three numbers that were the same for a long time and are not any more:
 | `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
 | `raises=ID` | The building that its ability `raise` puts up beside it |
 | `hunts=200` | Does this many percent to whatever dives |
+| `leaves=cold:13:18` | Leaves a field on the ground: 13 m around, for 18 seconds, whoever is in it gets the condition |
 
    `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests`, `WarriorTests` and `VehicleTests` the tests.
 
@@ -166,6 +180,17 @@ One rule for all three, in `World.Crossings.cs`, for everything that stands on t
 ### Roads of ice
 
 `Map.Roads.cs`. A road lies only on ground that is dry at low water, so it changes when a tank can go somewhere and never where: regions and ways stay as they are. It lasts 50 seconds after the last one who froze it. Ships break it, fire melts it. Whoever stands on it then is in the sea. Ask `map.IsClosed` and `map.IsFrozen` with the tick, and roads are in the answer.
+
+### Aircraft of the big arsenal
+
+Who flies how is a trait, never a type. `World.Flight.cs` has the low ones, the circling ones, the fast and the silent ones.
+
+- **What a weapon hits** is `Body(i)`: the type itself, or on the ground the one that `grounded` names. `IsUp(i)` says whether it is in the air. Do not ask `Kind[i] == Mover.Air` when you mean that.
+- **Landing** (`World.Landing.cs`) takes 24 ticks. Somebody has to be able to stand there; who `serves` lands on water too. A hurt crew with `set-down` lands by itself, away from the fight.
+- **Small ones** (`World.Broods.cs`) are jets whose field is the large one. `IsYoung(i)`: they take no orders, count for no army and no loss, and nobody can choose them. A lost one comes again after 11 seconds. Without their mother they fall after 5.
+- **Lifting** (`World.Lifts.cs`): the order to attack somebody it can lift, also a friend. It hangs over him for 2 seconds, and everybody sees that. A friend comes down softly where the next order says. An enemy falls: 55% of his health, and in deep water he is gone. Who shoots the aircraft down gets his vehicle back. `IsLifted(i)`: nobody reaches him, and he does nothing.
+- **Fields** (`World.Fields.cs`) are places that put whoever is there into a condition: the ice of a bomb (`leaves=ID:METRES:SECONDS` of a weapon), or a crate for friends. They end by themselves.
+- **What falls** from 1,200 health on hurts and burns who is below, like an airship: `World.FallsHard(type)`.
 
 ### Copies and storms
 

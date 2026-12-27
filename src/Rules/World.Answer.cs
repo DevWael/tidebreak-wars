@@ -77,7 +77,7 @@ public sealed partial class World
         long nearest = long.MaxValue;
         foreach (int friend in _alarms[Team[i]])
         {
-            if (friend == i || !Alive[friend] || _attacker[friend] is not (>= 0 and var enemy) || !Shows(i, enemy) || Types.GunFor(Type[i], Type[enemy]) is not { } gun || TypeOf(i).Dives > 0 && KeepsHidden(i, gun)) continue;
+            if (friend == i || !Alive[friend] || _attacker[friend] is not (>= 0 and var enemy) || !Shows(i, enemy) || Types.GunFor(Type[i], Body(enemy)) is not { } gun || TypeOf(i).Dives > 0 && KeepsHidden(i, gun)) continue;
             long far = DistanceTo(friend, px, py);
             if (far <= NearHome && far < nearest) (nearest, best) = (far, friend);
         }
