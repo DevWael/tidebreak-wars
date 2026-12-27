@@ -53,7 +53,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
         Bottom = y - 6;
         if (Battle.Aiming >= 0) PaintAdvice(now);
-        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), T("Move the mouse to steer"), 17, Gold);
+        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), Pad.InUse ? T("Move the pointer") : T("Move the mouse to steer"), 17, Gold);
     }
 
     private string NameOf(int type) => Battle.Match.World.Types[type].Name;

@@ -33,6 +33,12 @@ public sealed class SeaClock(SeaSpeed speed)
         if (!Still && HoldLeft(tick) == 0) _holds = [.. _holds, (tick, length, _holds.Length == 0 ? 0 : _holds[^1].Before + _holds[^1].For)];
     }
 
+    /// <summary>The sea goes on from here, before the hold is over.</summary>
+    internal void Release(int tick)
+    {
+        if (HoldLeft(tick) > 0) _holds = [.. _holds[..^1], _holds[^1] with { For = tick - _holds[^1].From }];
+    }
+
     /// <summary>Ticks until the sea goes on, or 0 when nobody holds it.</summary>
     public int HoldLeft(int tick) => _holds is [.., var last] && tick >= last.From ? Math.Max(0, last.From + last.For - tick) : 0;
 

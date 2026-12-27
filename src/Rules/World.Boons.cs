@@ -33,10 +33,10 @@ public sealed partial class World
 
     // ---- The sea ----
 
-    /// <summary>The sea stands still for some ticks. Whoever goes over ground that it covers or leaves looks for his way anew: he has more time, or has to wait longer.</summary>
+    /// <summary>The sea stands still for some ticks, or with 0 goes on at once. Whoever goes over ground that it covers or leaves looks for his way anew: he has more time, or has to wait longer.</summary>
     internal void HoldSea(int ticks)
     {
-        Map.Clock.Hold(Tick, ticks);
+        if (ticks > 0) Map.Clock.Hold(Tick, ticks); else Map.Clock.Release(Tick);
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] is Mover.Fixed or Mover.Air || !IsMoving(i) || _landsAt[i] != 0) continue;
