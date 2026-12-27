@@ -93,6 +93,16 @@ Three numbers that were the same for a long time and are not any more:
 - Whatever a unit has in mind by itself ends in `ForgetPlans`, which every order calls. A new list of that kind belongs there.
 - **Is a change better?** `minds 50 24 without=Answers` lets crews with all of it fight against crews of before, the same army on both sides and each place both ways round. `march`, `home` and `whole` measure the way, an idle player's base, and whole matches. Measure at least with 10, 50 and 200 units.
 
+**Measured on December 27, 2026,** crews with all of it against crews of before, on Wadden Sea, Storm Coast, Salt Coast and Great Delta. The points are what is left of the new army less what is left of the old one, in percent.
+
+| Units on each side | Both attack, new : old | Points | One stands, one attacks, both ways round |
+| --- | --- | --- | --- |
+| 10 | 19 : 8 | +18 | +7 |
+| 50 | 20 : 2 | +26 | +13 |
+| 200 | 5 : 0 | +23 | +10 |
+
+**What did not help,** so that nobody tries it again: to weigh targets by the harm they would still do, to help every friend who is shot at and not only buildings (the army came in pieces and lost), to join a fight with less caution. What helped most was not to count on friends to draw the fire, and to stay where there is a target in reach.
+
 ### Ways of moving
 
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
