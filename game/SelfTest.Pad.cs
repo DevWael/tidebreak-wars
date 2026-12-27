@@ -238,19 +238,8 @@ public partial class SelfTest
         await PadTap(JoyButton.DpadUp, 3);
         Check("pressed it takes the group, pressed twice it goes there", group && Flat(battle.Focus).DistanceTo(Flat(battle.PlaceOf(units[0]))) < 60, $"{group} {battle.Focus}");
 
-        // Orders.
-        OrderKind? Last() => battle.LastOrder?.Kind;
         battle.LookFrom(Flat(battle.GroundOf(dry)), 150, 0);
         await Frames(4);
-        Vector2 ground = new[] { new Vector2(420, 330), new Vector2(1200, 330), new Vector2(420, 650), new Vector2(1100, 700), new Vector2(800, 300) }.First(p => battle.GroundUnder(p) is { } g && battle.Nearest(p, 90).Unit < 0 && map.CanPark(Mover.Land, battle.CellOf(g)));
-        await PadTo(ground);
-        await PadTap(JoyButton.X);
-        Check("X gives the order of a right-click", Last() == OrderKind.Move && !battle.LastOrder!.Queue && Close(battle.LastOrder!.Cell, battle.CellOf(battle.GroundUnder(Hand.At)!.Value)), $"{battle.LastOrder}");
-        PadButton(JoyButton.LeftShoulder, true);
-        await PadTap(JoyButton.X);
-        PadButton(JoyButton.LeftShoulder, false);
-        await Frames(2);
-        Check("with the button of the orders held it waits behind the others", Last() == OrderKind.Move && battle.LastOrder!.Queue && Hand.Wheel == null && battle.Selected.Count == grouped);
         await PadTap(JoyButton.B);
         await PadTap(JoyButton.B);
         await Seconds(0.5);
@@ -266,6 +255,20 @@ public partial class SelfTest
         await Frames(2);
         Check("held while the pointer moves it opens no wheel, and a press adds a unit", battle.Selected.Count == 2 && Hand.Wheel == null, $"{battle.Selected.Count}");
         await PadTap(JoyButton.DpadUp);
+
+        // Orders.
+        OrderKind? Last() => battle.LastOrder?.Kind;
+        battle.LookFrom(Flat(battle.GroundOf(dry)), 150, 0);
+        await Frames(4);
+        Vector2 ground = new[] { new Vector2(420, 330), new Vector2(1200, 330), new Vector2(420, 650), new Vector2(1100, 700), new Vector2(800, 300) }.First(p => battle.GroundUnder(p) is { } g && battle.Nearest(p, 90).Unit < 0 && map.CanPark(Mover.Land, battle.CellOf(g)));
+        await PadTo(ground);
+        await PadTap(JoyButton.X);
+        Check("X gives the order of a right-click", Last() == OrderKind.Move && !battle.LastOrder!.Queue && Close(battle.LastOrder!.Cell, battle.CellOf(battle.GroundUnder(Hand.At)!.Value)), $"{battle.LastOrder}");
+        PadButton(JoyButton.LeftShoulder, true);
+        await PadTap(JoyButton.X);
+        PadButton(JoyButton.LeftShoulder, false);
+        await Frames(2);
+        Check("with the button of the orders held it waits behind the others", Last() == OrderKind.Move && battle.LastOrder!.Queue && Hand.Wheel == null && battle.Selected.Count == grouped);
         await PadHold(JoyButton.X, 0.6);
         Check("X held is an attack-move", Last() == OrderKind.AttackMove && battle.Pending == null, $"{Last()}");
         await PadWheelTo(false, "Stop", before: async () => { await Frames(2); await PadShoot("pad-orders"); });
@@ -390,15 +393,13 @@ public partial class SelfTest
         battle.SkipTo(match.World.Tick + 10);
         await Frames(4);
         await PadWheelTo(true, "Smoke", before: async () => { await Frames(2); await PadShoot("pad-powers"); });
-        battle.SkipTo(match.World.Tick + 10);
-        await Frames(4);
+        await Until(() => match.BoonsOf(0)!.Chosen.Count == 1 && battle.Now.Boons!.Own.Length == 1, 120);
         bool chosen = match.BoonsOf(0)!.Chosen is [BoonKind.Smoke];
         await PadTo(new Vector2(700, 420));
         await PadWheelTo(true, "Smoke");
         bool aims = battle.BoonAim == BoonKind.Smoke;
         await PadTap(JoyButton.A);
-        battle.SkipTo(match.World.Tick + 10);
-        await Frames(4);
+        await Until(() => battle.Now.UsedBoons.Count == 1, 120);
         Check("a power is chosen and used from the wheel", chosen && aims && battle.BoonAim == null && battle.Now.UsedBoons.Count == 1, $"{chosen} {aims} {battle.Now.UsedBoons.Count}");
         await PadWheelTo(true, "Sell");
         bool sells = battle.Tool == Tool.Sell;
@@ -415,8 +416,7 @@ public partial class SelfTest
         Vector2 where = new(600, 400);
         await PadTo(where);
         await PadTap(JoyButton.A);
-        battle.SkipTo(world.Tick + 5);
-        await Frames(3);
+        await Until(() => battle.Now.Strikes.Count == 1, 120);
         Check("a big weapon is aimed and fired", aimed && battle.Aiming < 0 && battle.Now.Strikes.Count == 1, $"{aimed} {battle.PowerOf(0)} {battle.Now.Strikes.Count} {Enumerable.Range(0, battle.Now.Count).Count(i => battle.Now.Alive[i] && battle.Now.Type[i] == silo)} {string.Join(",", battle.Now.Powers)}");
     }
 
