@@ -352,7 +352,7 @@ public sealed partial class Builder
             Give(OrderKind.Build, -1, [factory], type);
             _ordered[type]++;
             if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
-            if (_world.Types[type].Helps) _nextHelper = _world.Tick + HelperRest;
+            if (_world.Types[type] is { Helps: true } or { Pulls: true }) _nextHelper = _world.Tick + HelperRest;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
     }
@@ -397,9 +397,9 @@ public sealed partial class Builder
             if (_match.Missing(_player, type) >= 0 || _presses && unit.Damage > 0 && StaysBehind(unit)) continue;
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
             // Things that do not fight, or only protect others: a few are enough.
-            if (unit.Damage == 0 || unit.Guards > 0)
+            if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => unit.Helps ? HelpersWanted(unit) : 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
                 if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
@@ -417,6 +417,8 @@ public sealed partial class Builder
             if (_presses) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
+            // A few shields cover everybody behind them. A whole army of them only walks slowly.
+            if (unit.Screen > 0 && count >= 2 + army / 12_000) score /= 2;
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
             // Who can never get to the enemy only helps to guard the base.

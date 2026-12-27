@@ -28,6 +28,8 @@ public sealed partial class Snapshot
     /// <summary>It swims, and is slow and easy to hit; so many neighbours have joined their armour to it.</summary>
     public readonly bool[] Afloat = new bool[Capacity];
     public readonly int[] Joined = new int[Capacity];
+    /// <summary>Of an own tank on a road of ice over the sea: ticks until the ice under it melts, or 0.</summary>
+    public readonly int[] Melts = new int[Capacity];
     public readonly List<ChargeView> Charges = [];
     public readonly List<HoldView> Holds = [];
     public readonly List<PoseView> Poses = [];
@@ -70,6 +72,7 @@ public sealed partial class Snapshot
         for (int i = 0; i < Count; i++)
         {
             UnitType type = world.TypeOf(i);
+            Melts[i] = _map.HasRoads && Alive[i] && Kind[i] == Mover.Land && Team[i] == _own && world.CellOf(i) is var at && Place[i].Y > water && GroundAt(_map, world.X[i], world.Y[i]) < water - Map.WadeDepth / 1000f ? _map.RoadLeft(at, Tick) : 0;
             if (type.Poses && !Alive[i] && world.Alive[i] && Team[i] != _own && world.IsLying(i) && view.Sees(world.CellOf(i)))
                 Poses.Add(new PoseView(new Vector3(world.X[i] / 1000f, GroundAt(_map, world.X[i], world.Y[i]), world.Y[i] / 1000f), Mathf.Atan2(world.FaceX[i], world.FaceY[i]), world.IdOf(i)));
             if (!Alive[i] || !type.Guns.Any(g => g.Charge > 0) || world.ChargeOf(i) is not (> 0, >= 0) charge || !Alive[charge.At]) continue;

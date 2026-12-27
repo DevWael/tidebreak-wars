@@ -157,6 +157,8 @@ public sealed class UnitType
     /// <summary>The building that its ability puts up beside it, or -1.</summary>
     public int Raises { get; internal set; } = -1;
     internal readonly string RaisesId = "";
+    /// <summary>It pulls enemies out of their line. What it does alone is little: the others hit whom it holds.</summary>
+    public bool Pulls { get { foreach (Weapon gun in Guns) if (gun.Pulls) return true; return false; } }
     /// <summary>It has no weapon and helps those who have one, by what it does to friends or enemies near it.</summary>
     public bool Helps => Mover != Mover.Fixed && Guns.Length == 0 && (Charms > 0 || Cheer != null || Jams > 0 || Tends > 0 || Ability.Effect is Effect.Decoys or Effect.Storm);
     // A hull is a row of circles, so a ship is long and narrow instead of round.

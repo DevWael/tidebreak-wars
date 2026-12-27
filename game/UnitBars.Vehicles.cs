@@ -10,6 +10,9 @@ public partial class UnitBars
     /// <summary>The last words over a unit that is aimed at or held, for the self-test.</summary>
     public string SaidOfVehicle { get; private set; } = "";
 
+    /// <summary>In ticks: long enough to get off the ice, and short enough to be true.</summary>
+    private const int MeltsSoon = 20 * Tide.TicksPerSecond;
+
     private UnitType TypeOf(Snapshot now, int i) => Battle.Match.World.Types[now.Type[i]];
 
     private void PaintHold(Snapshot now, HoldView hold)

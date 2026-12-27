@@ -66,6 +66,13 @@ public sealed partial class Builder
         if (Me.Supply < least || (_taste + unit.Index * 7) % 10 < 3) return 0; // not every commander likes each of them
         // Who repairs others has something to do as soon as there are a few machines.
         if (unit.Tends > 0) return _mine.Where(i => _world.Kind[i] is Mover.Land or Mover.Hover).Sum(i => _world.TypeOf(i).Cost) / 5000;
+        // A magnet needs something dear that sticks to it, and friends who hit it then.
+        if (unit.Pulls)
+        {
+            int iron = 0;
+            foreach (UnitType enemy in _world.Types.All) if (enemy is { Mover: Mover.Land or Mover.Hover or Mover.Ship, Single: false } && enemy.Cost * 10 >= unit.Cost * 8) iron += _expects[enemy.Index];
+            return Math.Min(2, iron / 4000);
+        }
         if (unit.Charms > 0)
         {
             int prey = 0;
