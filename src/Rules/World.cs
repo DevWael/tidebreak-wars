@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -15,6 +15,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <remarks>Enter: soldiers go into the house at Cell, also to storm it. Leave: whoever is in a house comes out. See World.Houses.cs.</remarks>
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <remarks>LayMines: mines from Cell to CellEnd, on a line or, with Target 1, in the rectangle between them. See MineField.</remarks>
+/// <remarks>AskAllies: Type is the ally who is asked, or -1 for all of them. See Match.Allies.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>

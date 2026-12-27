@@ -262,11 +262,12 @@ public sealed partial class Builder
         int keep = land ? NeededAtHome() * OneStrong : 0;
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
-        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100);
+        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100), expects = needed;
         needed = _presses ? Dares(needed, sea) : Math.Min(_army, needed);
-        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) return;
+        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
         int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
+        if (land) AskForArmy(target, ready, expects, goes: true);
         int camp = _presses && land && _match.Players.Count(p => !p.Out) <= LastFew ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
         if (camp >= 0) target = camp;

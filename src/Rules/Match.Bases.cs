@@ -98,7 +98,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest or OrderKind.AskAllies;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -329,6 +329,7 @@ public sealed partial class Match
             case OrderKind.Unfold: Unfold(order); break;
             case OrderKind.FoldUp: FoldUp(order); break;
             case OrderKind.Harvest: Harvest(order); break;
+            case OrderKind.AskAllies: Ask(order); break;
             case OrderKind.CallWave: CallWave(order.Player); break;
             case OrderKind.EndSurvival: EndSurvival(order.Player); break;
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;

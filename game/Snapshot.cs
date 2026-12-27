@@ -340,6 +340,7 @@ public sealed partial class Snapshot
                 Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
         }
         ReadVehicles(world, view, all, water);
+        ReadAllies(match);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
