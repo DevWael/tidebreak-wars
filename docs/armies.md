@@ -262,7 +262,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sparrow Drone** | 120 | 4 s | 90 air | 22 m/s | 115 m | Drill Hall | — |
 | **Hornets** | 380 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
-| **Iron Zeppelin** | 2,400 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
+| **Iron Zeppelin** | 3,000 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
 | **Comet** | 1,500 | 22 s | 840 air | 33 m/s | 95 m | Airship Mast | — |
 
 - **Sparrow Drone.** The cheapest eyes of the war. Flies for 100 seconds, then its battery is empty.
