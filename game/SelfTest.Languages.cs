@@ -9,7 +9,7 @@ public partial class SelfTest
     private static readonly string[] Pages = ["home", "home-continue", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
-    private async Task CheckLanguages()
+    private async Task CheckLanguages(int third)
     {
         main.ShowHome();
         await Frames(2);
@@ -26,7 +26,7 @@ public partial class SelfTest
         Check("the menu stands at the right", play.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2);
         CheckForms();
         await CheckBothSettings();
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)))
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;

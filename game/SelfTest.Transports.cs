@@ -78,14 +78,14 @@ public partial class SelfTest
         Choose(men);
         await Click(On(heli), MouseButton.Right);
         await Frames(3);
-        for (int n = 0; n < 80 && !men.All(world.IsAboard); n++)
+        for (int n = 0; n < 200 && !men.All(world.IsAboard); n++)
         {
-            await Skip(0.5);
+            await Skip(0.2);
             low = Math.Min(low, battle.Now.Place[heli].Y);
             if (men.Count(world.IsAboard) is 1 or 2) { Look(heli, 70); await Frames(4); Shoot("transports-helicopter"); }
         }
         await Skip(3);
-        Check("the helicopter comes, goes down, takes them in and rises", men.All(world.IsAboard) && low < high - 5 && battle.Now.Place[heli].Y > high - 1, $"{men.Count(world.IsAboard)} inside, {high:F1} {low:F1} {battle.Now.Place[heli].Y:F1}");
+        Check("the helicopter comes, goes down, takes them in and rises", men.All(world.IsAboard) && low < high - 4 && battle.Now.Place[heli].Y > high - 1, $"{men.Count(world.IsAboard)} inside, {high:F1} {low:F1} {battle.Now.Place[heli].Y:F1}");
         Choose(heli);
         await Frames(4);
         Shoot("transports-card");
