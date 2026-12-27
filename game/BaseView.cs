@@ -41,6 +41,8 @@ public sealed class BaseView(Match match)
     public int[] Hacked { get; } = new int[Snapshot.Capacity];
     public bool[] NoPower { get; } = new bool[Snapshot.Capacity];
     public bool[] Legs { get; } = new bool[Snapshot.Capacity];
+    /// <summary>Of a base building: whether it can fold up now, and if not, why.</summary>
+    public Site[] FoldState { get; } = new Site[Snapshot.Capacity];
     private int _asked = -AskEvery, _buildings;
     /// <summary>The command structure of the player's union, and whether he has lost his last one and has to build it anew.</summary>
     public int Command { get; } = match.Own(Battle.Player, Role.Command);
@@ -66,6 +68,7 @@ public sealed class BaseView(Match match)
             if (!world.Alive[i] || world.Player[i] != Battle.Player || world.Kind[i] != Mover.Fixed) continue;
             buildings = buildings * 31 + world.IdOf(i);
             Hacked[i] = world.HackLeft(i);
+            if (world.TypeOf(i).Role == Role.Command) FoldState[i] = match.CheckFoldUp(i);
             (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
         }
         // A new or lost building changes at once what can be made.

@@ -137,7 +137,7 @@ public partial class BuildingModels : Node3D
     /// <param name="works">It is making something.</param>
     /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
     /// <param name="age">Seconds since it was placed.</param>
-    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0)
+    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1)
     {
         int m = _models[type.Model];
         Model model = Models[m];
@@ -151,7 +151,9 @@ public partial class BuildingModels : Node3D
         float left = Math.Clamp(1 - age / Landing, 0, 1);
         place.Y += 22 * left * left;
         var turn = new Basis(Vector3.Up, heading);
-        var where = new Transform3D(turn, place + turn * model.Shift);
+        // A base grows out of its vehicle: first to its width, then to its height.
+        Basis shape = unfolded >= 1 ? turn : turn * Basis.FromScale(new Vector3(Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded)), Mathf.Lerp(0.18f, 1, Mathf.SmoothStep(0.25f, 1, unfolded)), Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded))));
+        var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
         float size = model.Long * _points / (place - _eye).Length();

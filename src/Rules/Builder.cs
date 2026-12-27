@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Follower, Waiter }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter }
 
     private readonly Match _match;
     private readonly World _world;
@@ -97,8 +97,8 @@ public sealed partial class Builder
         // On a map for many the computers do not all think in the same tick. The seed decides who begins.
         _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? (match.Players.Length > 2 ? match.TurnOf(player) : player) * _habits.Reaction / match.Players.Length : 0);
         _gathers = new bool[slots];
-        _tight = new bool[_world.Map.Vents.Length];
         _arsenal = [.. match.Offers(player, _command).Where(t => IsDefence(types[t]))];
+        _ = (match.BasePlaces, match.DryGround);
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
         _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
@@ -132,14 +132,15 @@ public sealed partial class Builder
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
-        if (_buildings.Count == 0) return;
+        if (_buildings.Count == 0) { BeginAgain(); return; }
         LookAround();
         Survey();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
-        if (_many) { PickRival(); Recover(); }
+        if (_many) { FindSeats(); PickRival(); Recover(); }
         SpendMore();
         PlaceReady();
         OrderBuildings();
+        Settle();
         OrderUnits();
         PermitAbilities();
         SendCrews();
@@ -172,7 +173,16 @@ public sealed partial class Builder
 
     // ---- The base ----
 
-    private int Base => _world.CellOf(_buildings.FirstOrDefault(i => _world.Type[i] == _command, _buildings[0]));
+    /// <summary>The heart of the first base: the base building that is nearest to where it started.</summary>
+    private int Base
+    {
+        get
+        {
+            int best = -1, home = _world.Map.Home(_start, Mover.Land);
+            foreach (int i in _buildings) if (_world.Type[i] == _command && (best < 0 || Far(_world.CellOf(i), home) < Far(_world.CellOf(best), home))) best = i;
+            return _world.CellOf(best >= 0 ? best : _buildings[0]);
+        }
+    }
 
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
@@ -187,10 +197,10 @@ public sealed partial class Builder
                 if (vent < 0) _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type)); // somebody has taken it
                 continue;
             }
-            if (job.Type == _command && Spreads && Commands.Any()) { PlaceBranch(job); continue; }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
             int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? PlaceFor(_world.Types[job.Type]) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
-            if (job.Type != _yard && job.Type != _command && !_world.Types[job.Type].OnWater && Elsewhere(_world.Types[job.Type], out int other)) middle = other;
+            int other = job.Type == _yard || job.Type == _command || _world.Types[job.Type].OnWater ? -1 : Spreads ? BaseFor(_world.Types[job.Type]) : BranchFor(job.Type);
+            if (other >= 0 && other != Base) middle = Turn(other); else other = -1;
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -198,7 +208,7 @@ public sealed partial class Builder
                 y = middle / Map.Width + 2 * y;
                 if (OnMap(x, y) && TryPlace(job.Type, TurnFor(_world.Types[job.Type], y * Map.Width + x))) return;
             }
-            if (_tried > Tries && middle != Base && IsElsewhere(middle)) { (_full, _fullUntil, _tried) = (middle, _world.Tick + 4 * Minute, 0); return; }
+            if (_tried > Tries && other >= 0 && Spreads) { (_full, _fullUntil, _tried) = (other, _world.Tick + 4 * Minute, 0); return; }
             bool guard = _world.Types[job.Type].Role == Role.Defence;
             if (_tried <= (guard ? 1000 : 3000)) return; // a thousand reach 60 m: further out it would guard nothing
             _tried = 0;
@@ -217,8 +227,8 @@ public sealed partial class Builder
         }
     }
 
-    /// <summary>Where a new command structure goes: the high ground of the start, or beside what is left when that is too far away. From middle to middle: 90 m between the walls.</summary>
-    private int OldPlace => _world.Map.Home(_start, Mover.Land) is var home && _buildings.Any(i => Far(_world.CellOf(i), home) < 125_000L * 125_000) ? home : Base;
+    /// <summary>Where a new command structure goes: the high ground of the start, or beside what is left when that is too far away. From middle to middle: that is what a new one reaches.</summary>
+    private int OldPlace => _world.Map.Home(_start, Mover.Land) is var home && _buildings.Any(i => Far(_world.CellOf(i), home) < 128_000L * 128_000) ? home : Base;
 
     private bool TryPlace(int type, int cell)
     {
@@ -275,8 +285,8 @@ public sealed partial class Builder
         if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
-        if (WantsBase()) { Order(_command); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
+        if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit) { Order(outfit); return; }
         // An army for what it has to guard comes before more to guard.
         bool rich = Wealth > 0; // then he builds several things of the plan at the same time
         if (busy && (!rich || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, 1 + Wealth)) || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;

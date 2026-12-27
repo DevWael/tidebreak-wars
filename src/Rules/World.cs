@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -11,6 +11,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="Target">The unit to attack, as an id: see World.IdOf.</param>
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <remarks>Patrol adds the point Cell to the patrol, and with a CellEnd no point: then the way becomes a circle. Escort goes with Target. See World.Patrol.cs and World.Escort.cs.</remarks>
+/// <remarks>Unfold: a base vehicle drives to Cell and becomes a base there. FoldUp: a base becomes a vehicle again, or with Cell 0 it stays. See Match.BaseVehicle.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
 /// <param name="Queue">Do this after the orders the units already have.</param>
@@ -48,11 +49,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// Charging: Unit begins to charge a shot at Other. Hauled: the magnet Other pulls Unit. LetGo: it holds Unit no longer. ThrownBack: the mirror Unit
 /// has thrown a shot of the weapon X back at Other. Raised: Unit has put up the building Other. FromAmbush: Unit stood there unseen and hits Other harder.
 /// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
+/// Unfolds: the building Unit of the player Other stands where his vehicle was, and unfolds. Unfolded: it is ready. FoldedUp: Unit is the vehicle that a base has become.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -219,6 +221,7 @@ public sealed partial class World
         (_copyOf, _copyUntil, _charmedBy, _native, _charmFrom, _lure, _lured) = (new int[capacity], new int[capacity], new int[capacity], new byte[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
         (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
+        _folds = new int[capacity];
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
         // These three outlive a unit.
@@ -348,7 +351,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
-            _blindUntil[i] = _shieldFrom[i] = 0;
+            _blindUntil[i] = _shieldFrom[i] = _folds[i] = 0;
             (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             (_haste[i], _rapid[i]) = (0, 0);
@@ -433,6 +436,7 @@ public sealed partial class World
         {
             hash.Add(IdOf(i));
             if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
+            if (_folds[i] != 0) hash.Add(_folds[i]);
             if (_store[i] != 0 || _empty[i]) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
             if (_heatOn[i] != 0 || _heat[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
             if (_drag[i] != 0 || _brittle[i] != 0 || _stunned[i]) hash.Add((long)_drag[i] << 32 | (uint)(_brittle[i] << 1) | (_stunned[i] ? 1u : 0));

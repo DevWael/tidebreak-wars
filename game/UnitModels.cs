@@ -118,6 +118,9 @@ public partial class UnitModels : Node3D
         new("sun-chariot", 3, 6.4f, 5) { Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
         new("turtle", 3, 9.4f, 4) { Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
         new("mirror-tank", 3, 10, 4) { Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
+        // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
+        new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
+        new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>

@@ -25,8 +25,8 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         Rect2 units = Hud.Part<SelectionPanel>().Card;
         float foot = units.Position.X >= Side + WideCard + 8 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
-        // Never over the news. It has the whole left side only when very much happens at once.
-        if (Math.Max(Hud.LeftBottom, Hud.Part<AlertList>().Cards.Select(c => c.Box.End.Y).DefaultIfEmpty().Max()) > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
+        // Never over the panels at the upper left.
+        if (Hud.LeftBottom > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
         Show(this, box, speech, Sides.ColourOf(speech.Player), strength, Battle.Commanders.Speaks != "" ? (float)Battle.Seconds : null, Sides.Many ? Sides.SideOf(speech.Player) : -1);
         Button(box, _ => Battle.DropSpeech());
         Box = box;

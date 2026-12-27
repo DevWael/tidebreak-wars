@@ -295,7 +295,7 @@ public class VehicleTests
         Assert.Equal(3, Types.All.Count(t => t.Role == Role.Vehicle && t.Army == "nato"));
         Assert.Equal(3, Types.All.Count(t => t.Role == Role.Vehicle && t.Army == "soviet"));
         foreach (UnitType type in Types.All.Where(t => t.Role == Role.Vehicle))
-            Assert.All(new[] { type.Job, type.Beware, type.AtEbb, type.AtFlood }, text => Assert.NotEmpty(text));
+            Assert.All(new[] { type.Job, type.Weak, type.Sea }, text => Assert.NotEmpty(text));
     }
 
     [Fact]

@@ -10,6 +10,8 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 {
+    /// <summary>How many units a click with Shift orders.</summary>
+    public const int WithShift = 10;
     private const int Gap = 6, High = 96, Rows = 3, Usual = 9, Most = 16, QueueHigh = 54, Head = 196;
     private int _leaf;                              // which part of a very long page is open
     private static readonly (string Name, string About)[] Titles = [("BUILDINGS", "power, money, factories"), ("DEFENCES", "turrets and weapons"), ("INFANTRY", "they take and hold"), ("VEHICLES", "for dry ground"), ("AIRCRAFT", "the sea does not matter"), ("SHIPS", "for deep water")];
@@ -214,8 +216,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Button(box, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);
-            else Battle.Build(index, press.ShiftPressed && !type.IsBuilding ? 5 : 1);
-        }, new Tip(type.Name, type.IsBuilding || Input.IsKeyPressed(Key.Alt) || type.Job.IndexOf(". ") < 0 ? type.Job : type.Job[..(type.Job.IndexOf(". ") + 1)], null, Describe(own, type, now.Tick, place)));
+            else Battle.Build(index, press.ShiftPressed && !type.IsBuilding ? WithShift : 1);
+        }, new Tip(type.Name, type.Job, null, Describe(own, type, now.Tick, place)));
         _pictures[index] = box;
     }
 
@@ -370,29 +372,23 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.Power != 0) facts.Add(("ability", type.Power > 0 ? $"+{type.Power}" : $"{type.Power}", type.Power > 0 ? Good : new Color("8fd6ff")));
         if (type.Damage > 0) facts.Add(("attack", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", soft));
 
-        // A unit first says only what decides whether to order it. Alt shows the rest.
+        // Alt shows also the ability of a unit, and whether it will be in time for the tide.
         bool all = type.IsBuilding || Input.IsKeyPressed(Key.Alt);
         var lines = new List<(string, string, Color)>();
-        if (type.Damage > 0)
-        {
-            string[] names = ["infantry", "light vehicles", "tanks", "ships", "aircraft"];
-            int most = Enumerable.Range(0, 5).Max(a => type.Prefers[a]);
-            string best = string.Join(" and ", Enumerable.Range(0, 5).Where(a => type.Prefers[a] == most).Take(2).Select(a => names[a])), not = string.Join(" and ", Enumerable.Range(0, 5).Where(a => type.Prefers[a] == 0).Select(a => names[a]));
-            lines.Add(("Best against", char.ToUpper(best[0]) + best[1..], Good));
-            if (not != "" && all) lines.Add(("Cannot hit", not, Quiet));
-        }
-        if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
+        if (type.Strong != "") lines.Add(("Strong against", type.Strong, Good));
+        if (type.Weak != "") lines.Add(("Weak against", type.Weak, Bad));
+        if (type.CannotAttack is { Length: > 0 } never) lines.Add(("Cannot attack", char.ToUpper(never[0]) + never[1..], Quiet));
+        // Where the water never comes nobody drowns, and where it never goes no ship is left dry.
+        if (type.Sea != "" && Battle.Tides.Speed != (type.Mover == Mover.Ship ? SeaSpeed.HighWater : SeaSpeed.LowWater)) lines.Add(("Sea", type.Sea, Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
         if (type.Ability.Name != "" && all) lines.Add(("Ability", $"{type.Ability.Name}: {type.Ability.Text}", Gold));
-        if (all && type.AtEbb != "" && Battle.Tides.Speed != SeaSpeed.HighWater) lines.Add(("At Ebb", type.AtEbb.TrimEnd('.'), Gold));
-        if (type.AtFlood != "" && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add(("At Flood", type.AtFlood.TrimEnd('.'), Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
         if (Country.Find(type.Army) is { } owner) lines.Add(("Only for", Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));
-        if (type.Income > 0) lines.Add(("Earns", $"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute{(type.OnVent ? ", on a vent that you hold" : "")}", Gold));
+        if (type.Income > 0) lines.Add(("Earns", $"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute", Gold));
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add(("Makes", string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)), Good));
-        if (type.IsBuilding && !type.OnVent) lines.Add(("Ground", type.OnWater ? Battle.Tides.Still ? "Deep water" : "Water that is deep at every tide" : "Dry ground. Where it floods it needs sea legs", Sea));
+        if (type.IsBuilding && !type.OnVent) lines.Add(("Build it on", type.OnWater ? "Deep water" : "Land", Sea));
 
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Any building that makes units can build it now", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? ("Enough brine-fire when you hold a vent", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? NumberOf(place) is { Length: 1 } number ? $"Hold {Keys.Name(Pages.First(p => p.Tab == type.Tab).Act)} and press {number}: order.  Right-click: cancel" : "Right-click: cancel, pays back" : all ? "Shift-click: order 5.  Right-click: cancel" : $"Shift-click: order 5.  {Keys.AltName}: more about it");
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? NumberOf(place) is { Length: 1 } number ? $"Hold {Keys.Name(Pages.First(p => p.Tab == type.Tab).Act)} and press {number}: order.  Right-click: cancel" : "Right-click: cancel, pays back" : all ? $"Shift-click: order {WithShift}.  Right-click: cancel" : $"Shift-click: order {WithShift}.  {Keys.AltName}: more about it");
     }
 }
