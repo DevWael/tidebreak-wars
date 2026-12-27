@@ -93,25 +93,25 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_nine4_briefing0` | Loretta Tarbrook | whispers, excited | The main station lies under the City of the Nine Arms. | المحطة الرئيسية تحت مدينة الأذرع التسعة. |
-| `m_nine4_briefing1` | Hatem Elgisrawy | a plan of genius, he thinks | At night it is closed. So we go at night. Nobody waits for us. | بالليل بتبقى قافلة. يبقى نروح بالليل. محدش مستنينا. |
-| `m_nine4_briefing2` | Loretta Tarbrook | dry, fond of him | You take the city. We wait until Hatem has found a shirt. | أنت تتولى المدينة. ونحن ننتظر حتى يجد حاتم قميصًا. |
+| `m_nine4_briefing0` | Loretta Tarbrook | whispers, excited | The main station lies under the City of the Nine Arms. | المحطة الرئيسية تحت مدينة الأذرع التسع. |
+| `m_nine4_briefing1` | Hatem Elgisrawy | a plan of genius, he thinks | At night it is closed. So we go at night. Nobody waits for us. | بالليل بتبقى مقفولة. يبقى نروح بالليل. محدش هيستنانا. |
+| `m_nine4_briefing2` | Loretta Tarbrook | dry, fond of him | You take the city. We wait until Hatem has found a shirt. | المدينة عليك. ونحن ننتظر حتى يجد حاتم قميصًا. |
 | `m_nine4_quiet0` | Loretta Tarbrook | whispers | Soldiers into the boats, Commander. And quietly, please. | الجنود إلى القوارب أيها القائد. وبهدوء من فضلك. |
-| `m_nine4_loud0` | Hatem Elgisrawy | shouts, then notices it | GOOD LUCK, COMMANDER! | بالتوفيييق يا قائد! |
+| `m_nine4_loud0` | Hatem Elgisrawy | shouts, then notices it | GOOD LUCK, COMMANDER! | بالتوفيييق يا سيادة القائد! |
 | `m_nine4_closed0` | Station Nine | sleepy, polite | The station is closed. Please come back in the morning. | المحطة مغلقة. تفضّلوا بالعودة في الصباح. |
 | `m_nine4_inside6` | Loretta Tarbrook | reads it from an old plan | The door has two locks: two gates, one moment. I send you wings. | للباب قفلان: بوابتان في لحظة واحدة. سأرسل إليك أجنحة. |
 | `m_nine4_hired2` | Station Nine | strict, then relieved | You are the night shift. You are 65 years late. | أنتم نوبة الليل. تأخرتم 65 سنة. |
-| `m_nine4_yes0` | Loretta Tarbrook | quick whisper | Say yes, Commander. Just say yes. | قل نعم أيها القائد. قل نعم وحسب. |
+| `m_nine4_yes0` | Loretta Tarbrook | quick whisper | Say yes, Commander. Just say yes. | قل نعم أيها القائد. فقط قل نعم. |
 | `m_nine4_duty1` | Station Nine | hands over the keys | My guards are yours now. The day shift must not come in early. | حرّاسي صاروا تحت أمركم. لا تدعوا نوبة النهار تدخل قبل موعدها. |
 | `m_nine4_pay0` | Hatem Elgisrawy | seriously interested | So we work for it now? What does it pay? | يعني بقينا شغالين عندها؟ والمرتب كام؟ |
 | `m_nine4_coffee0` | Station Nine | correct to the cup | One coffee a year. You have 65. | فنجان قهوة كل سنة. لكم 65 فنجانًا. |
-| `m_nine4_early0` | Loretta Tarbrook | alarmed, a little impressed | The day shift! They come from the south. They look eager. | نوبة النهار! قادمون من الجنوب. ويبدون متحمّسين. |
+| `m_nine4_early0` | Loretta Tarbrook | alarmed, a little impressed | The day shift! They come from the south. They look eager. | نوبة النهار! إنهم قادمون من الجنوب، ويبدون متحمّسين. |
 | `m_nine4_manager1` | Station Nine | for the first time a little nervous | Oh. The day manager. Please look busy. | أوه. مدير النهار. تظاهروا بالانشغال من فضلكم. |
-| `m_nine4_rockets1` | Hatem Elgisrawy | impressed, helpful | That is a big manager. I send my best rockets, Commander. | ده مدير كبير قوي. هبعتلك أحسن صواريخي يا قائد. |
+| `m_nine4_rockets1` | Hatem Elgisrawy | impressed, helpful | That is a big manager. I send my best rockets, Commander. | ده مدير كبير قوي. هبعتلك أحسن صواريخي يا سيادة القائد. |
 | `m_nine4_ends2` | Station Nine | satisfied | Your shift is over. The door opens for both commanders. | انتهت نوبتكم. يُفتح الباب للقائدين معًا. |
-| `m_nine4_ship0` | Loretta Tarbrook | a little tired of him, still smiling | That is us, in the submarine. Hatem named it. | هذان نحن، في الغواصة. حاتم هو من سمّاها. |
-| `m_nine4_small0` | Hatem Elgisrawy | squeezed in, speaks of the shirt or the boat | It is clean. It is also very small. Please hurry, Commander. | نضيف آه. بس ضيق قوي كمان. بسرعة والنبي يا قائد. |
-| `m_nine4_sunk2` | Hatem Elgisrawy | out of breath, cheerful | We can swim. The shirt cannot. We take the next boat! | إحنا بنعرف نعوم. القميص لأ. هناخد المركب اللي بعده! |
+| `m_nine4_ship0` | Loretta Tarbrook | a little tired of him, still smiling | That is us, in the submarine. Hatem named it. | هؤلاء نحن، في الغواصة. الاسم من اختيار حاتم. |
+| `m_nine4_small0` | Hatem Elgisrawy | squeezed in, speaks of the shirt or the boat | It is clean. It is also very small. Please hurry, Commander. | نضيف آه. بس ضيّق قوي كمان. بسرعة الله يخليك يا سيادة القائد. |
+| `m_nine4_sunk2` | Hatem Elgisrawy | out of breath, cheerful | We can swim. The shirt cannot. We take the next boat! | إحنا بنعرف نعوم. القميص لأ. هناخد المركب اللي بعدها! |
 | `m_nine4_enter2` | Station Nine | checks a list | Two commanders. One shirt. Please come in. | قائدان. وقميص واحد. تفضّلا بالدخول. |
 | `m_nine4_after0` | Loretta Tarbrook | polite, not brave | After you, Hatem. | بعدك يا حاتم. |
 | `m_nine4_no0` | Hatem Elgisrawy | even more polite, even less brave | No, no. After you. | لا لا، والله إنتِ الأول. |

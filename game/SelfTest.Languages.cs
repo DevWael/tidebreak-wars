@@ -53,6 +53,7 @@ public partial class SelfTest
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);
             await CheckLanguageOfMissions(tongue);
+            await CheckLanguageOfPad(tongue);
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
             Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
@@ -437,6 +438,37 @@ public partial class SelfTest
         Shoot($"{tongue.Id}-mission-later");
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text of the missions fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The pages about the controller while it is in use, so the signs of its buttons stand in the texts.</summary>
+    private async Task CheckLanguageOfPad(Language.Tongue tongue)
+    {
+        var wrong = new List<string>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            foreach (string page in (string[])["help", "keys", "pad", "pad-buttons"])
+            {
+                main.Preview(page);
+                await Frames(3);
+                await PadTap(JoyButton.DpadDown);
+                await Frames(4);
+                Look.Written.Clear();
+                await Frames(1);
+                string where = $"{page}, size {size}";
+                if (!Pad.InUse) wrong.Add($"the controller is not in use: {where}");
+                wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+                if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+                Shoot($"{tongue.Id}-with-{page}{(size == 4 ? "-large" : "")}");
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        await Click(new Vector2(4, 4), MouseButton.Left); // the mouse takes over again
+        if (Pad.InUse) wrong.Add("the mouse does not take over again");
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text about the controller fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.ShowHome();
         await Frames(2);
     }
