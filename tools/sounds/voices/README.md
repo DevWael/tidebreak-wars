@@ -7,3 +7,4 @@ The sources of `Tidebreak-Voices.md`, the one file that a sound agent gets toget
 - `langs/` has the lines, accents and notes of each language, `extra/` the last changes of lines, jokes and directions. English lines are in `narr.txt`, `ends.txt`, `cmd.txt` and `crews.txt`.
 - `voices.py` is the script that goes into the file. Beside the built file it lists, measures, checks and packs the recordings of a language: `python3 voices.py check arabic FOLDER`.
 - `game/languages/voices/*.json` has the same words for the texts under the voices.
+- `later/` is the list of what is still missing or weak, `results/` what came with each pack, `gaps.py` writes the list of missing lines.

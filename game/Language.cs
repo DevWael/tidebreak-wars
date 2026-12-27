@@ -60,9 +60,6 @@ public static partial class Language
     /// <summary>A voice by the name of its file. One that was put into its folder a moment ago can be played as well: Godot has not taken it in yet.</summary>
     public static AudioStream LoadVoice(string name) => VoiceFile(name) is var file && ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : AudioStreamOggVorbis.LoadFromFile(file);
 
-    /// <summary>The table for English has the words of the new recordings. It counts from the day when their files are in game/sounds.</summary>
-    private const bool NewEnglishVoices = false;
-
     private static Dictionary<string, string> _said = [];
 
     /// <summary>What is said in the file of a voice, in the language of the texts, or nothing when nobody has written it down.</summary>
@@ -92,7 +89,7 @@ public static partial class Language
         IsEnglish = tongue.Id == "en";
         Table = IsEnglish ? [] : Load($"res://languages/{tongue.Id}.json");
         string voices = $"res://languages/voices/{tongue.Id}.json";
-        _said = IsEnglish && !NewEnglishVoices || !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
+        _said = !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
         GiveLetters(tongue);
         Menu.ForgetTheme();
         ((SceneTree)Engine.GetMainLoop()).Root.SetLayoutDirection(tongue.RightToLeft ? Window.LayoutDirection.Rtl : Window.LayoutDirection.Ltr);

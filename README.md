@@ -185,13 +185,12 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | What | Made from | Licence |
 |---|---|---|
 | Effects, engines, sea, buttons | 169 files made with OpenAI sound generation, own synthesis and processing, for this game | Under the terms of OpenAI for the account that made them |
-| Gulls, the launch of seven great weapons (`starts.py`), and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
+| Gulls, the launch of seven great weapons (`starts.py`) | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
-| Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
-| The ten narrators | Computer voices, OpenAI sound generation, from the texts in `tools/sounds/short-voices.csv` | Under the terms of OpenAI for the account that made them |
-| Enemy commanders | Computer voices, OpenAI sound generation | Made for this game |
+| All voices in English, Arabic, Spanish, Portuguese and Turkish | Computer voices, OpenAI sound generation, from the words in `game/languages/voices` | Under the terms of OpenAI for the account that made them. Tell players that the voices are computer-made |
+| All voices in Chinese | Computer voices, Kokoro-82M-v1.1-zh | Apache 2.0 |
 
-**Before the game is shared or sold:** the gulls, the launches and the clicks and room sound in the voices still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.
+**Before the game is shared or sold:** the gulls and the launches still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.
 
 `tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one table, `game/SoundTable.cs`, with what gives way when too much happens at once. New files are found by their names: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
