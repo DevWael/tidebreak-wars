@@ -478,7 +478,15 @@ def plan(w, r, h, kind):
     find.small &= np.hypot(find.land.x - fort[0], find.land.z - fort[1]) > 175
     find.salvage((40, 46, 52), [lay(q) for q in ((860, 700), (1100, 1000), (1240, 580), (900, 1180))])
     # Near their own bases. Without this start 4 had its vent where start 5 comes through the marsh and start 6 beside start 7, and both lost 20 of 24 duels there.
-    return find.finish(wish={3: (1743, 725), 5: (1400, 1270)})
+    find.finish(wish={3: (1743, 725), 5: (1400, 1270)})
+    # A second place for the vents on the heath, last of all, so that nothing else moves: the seed chooses between the two for everybody.
+    # The rias are too narrow for a second place at sea.
+    find.take([p for v in out["vents"] + out["salvage"] for p in v["places"]] + [s["front"] for s in out["starts"]])
+    more = find.own("field", 31, 40)
+    for v in out["vents"]:
+        if v["ground"] == "field" and v["start"] is not None:
+            v["places"].append(more[v["start"]])
+    return out
 
 
 def ice(w, r):
