@@ -1,0 +1,10 @@
+v_tank_select1 | shared unit, clean neutral Spanish without accent, dry humour
+a_russia_flood_soon0 | Russian accent, the most important warning, from somebody who never shouts
+a_usa_strike0 | American accent, the most urgent line, clear at once
+a_france_vent_lost0 | French accent, alarmed, r in the throat in "fumarola"
+a_north-korea_victory0 | Korean accent, a joke said in full earnest
+v_germany_retreat0 | German accent, a dry joke with r and hard consonants
+v_pakistan_attack0 | Pakistani accent, energy and joy of sport
+e_egypt_greeting0 | commander, Egyptian accent, warm and fast, the p in "pase" and "pintura"
+e_iran_greeting0 | commander, Persian accent, a small poetic scene
+v_redtank_move4 | light Russian accent, deep bass, slow and certain

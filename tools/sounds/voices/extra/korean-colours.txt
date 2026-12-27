@@ -1,0 +1,3 @@
+v_hover_select1 | has heard of something urgent, all ears
+v_usa_select2 | ticks off two things, the coffee is the important one
+v_china_select0 | quiet inside, both ears open for you

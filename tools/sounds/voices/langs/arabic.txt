@@ -1,0 +1,522 @@
+a_*_welcome0 | قيادة الميناء.
+a_*_winning0 | النصر قريب!
+a_*_losing0 | العدو يقترب من النصر!
+a_*_flood_soon0 | البحر يعود! عشر ثوانٍ ويصل الماء!
+a_*_ebb_soon0 | البحر ينحسر! عشر ثوانٍ ويجفّ القاع!
+a_*_flood0 | ارتفع البحر.
+a_*_ebb0 | انحسر البحر.
+a_*_tide_risk0 | المركبات في خطر. انسحبوا!
+a_*_ship_risk0 | السفن في خطر. انسحبوا!
+a_*_ship_aground0 | سفينة جانحة!
+a_*_tank_drowned0 | ابتلع البحر مركبة.
+a_*_sea_stopped0 | غمر البحر أحد مبانينا.
+a_*_ice_risk0 | الجليد يتكسّر!
+a_*_ice_ship_risk0 | البحر يتجمّد!
+a_*_ice_broken0 | سقطت مركبة تحت الجليد.
+a_*_vent_taken0 | سيطرنا على النبع.
+a_*_vent_taken1 | النبع لنا.
+a_*_vent_lost0 | خسرنا نبعًا!
+a_*_vent_lost1 | استولوا على نبعنا!
+a_*_vent_threat0 | العدو عند نبعنا!
+a_*_attacked0 | وحدة تحت النار!
+a_*_base_attacked0 | قاعدتنا تتعرض للهجوم!
+a_*_hq_danger0 | المبنى الرئيسي في خطر!
+a_*_building_lost0 | خسرنا مبنى.
+a_*_command_lost0 | خسرنا المبنى الرئيسي!
+a_*_unit_lost0 | خسرنا وحدة.
+a_*_ship_lost0 | خسرنا سفينة.
+a_*_air_lost0 | خسرنا طائرة.
+a_*_air_raid0 | طائرات معادية!
+a_*_submarine0 | غواصة معادية!
+a_*_bridge_down0 | تحطّم الجسر.
+a_*_capturing0 | إنهم يستولون على مبنانا!
+a_*_captured0 | سيطرنا على المبنى.
+a_*_hacked0 | اخترقوا أحد مبانينا!
+a_*_ready0 | المبنى جاهز.
+a_*_special_ready0 | الوحدة الخاصة جاهزة.
+a_*_no_money0 | المال لا يكفي.
+a_*_low_power0 | الطاقة لا تكفي.
+a_*_bad_place0 | لا يمكن البناء هنا.
+a_*_job_cancelled0 | تم الإلغاء.
+a_*_sold0 | بعنا المبنى.
+a_*_repair_start0 | جارٍ الإصلاح.
+a_*_enemy_power0 | تحذير. العدو بنى سلاحه.
+a_*_enemy_ready0 | تحذير. سلاح العدو جاهز.
+a_*_strike0 | ضربة قادمة!
+a_*_strike_stopped0 | أوقفْنا ضربة العدو.
+a_*_power_ready0 | السلاح جاهز.
+a_*_choose_target0 | حدِّد الهدف.
+a_*_launched0 | أطلقْنا السلاح.
+a_*_our_strike_stopped0 | العدو صدّ ضربتنا.
+a_egypt_welcome0 | قيادة المينا.
+a_egypt_winning0 | قرّبنا نكسب!
+a_egypt_losing0 | العدو قرّب يكسب!
+a_egypt_flood_soon0 | البحر راجع! عشر ثواني والمية توصل!
+a_egypt_ebb_soon0 | المية بتنزل! عشر ثواني والأرض تنشف!
+a_egypt_flood0 | المية عِليِت.
+a_egypt_ebb0 | المية نِزلِت.
+a_egypt_tide_risk0 | المدرعات في خطر. ارجعوا!
+a_egypt_ship_risk0 | المراكب في خطر. ارجعوا!
+a_egypt_ship_aground0 | مركب شَحَطِت!
+a_egypt_tank_drowned0 | البحر بلع مدرعة.
+a_egypt_sea_stopped0 | المية غرّقت مبنى.
+a_egypt_ice_risk0 | التلج بيتكسّر!
+a_egypt_ice_ship_risk0 | البحر بيتجمّد!
+a_egypt_ice_broken0 | مدرعة وقعت تحت التلج.
+a_egypt_vent_taken0 | أخدنا النبع.
+a_egypt_vent_taken1 | النبع بقى بتاعنا.
+a_egypt_vent_lost0 | ضاع مننا نبع!
+a_egypt_vent_lost1 | أخدوا النبع بتاعنا!
+a_egypt_vent_threat0 | العدو واقف عند النبع!
+a_egypt_attacked0 | بيضربوا علينا!
+a_egypt_base_attacked0 | بيهاجموا القاعدة!
+a_egypt_hq_danger0 | المبنى الرئيسي بيقع!
+a_egypt_building_lost0 | خسرنا مبنى.
+a_egypt_command_lost0 | المبنى الرئيسي راح!
+a_egypt_unit_lost0 | خسرنا وحدة.
+a_egypt_ship_lost0 | خسرنا مركب.
+a_egypt_air_lost0 | خسرنا طيارة.
+a_egypt_air_raid0 | طيارات العدو!
+a_egypt_submarine0 | فيه غواصة للعدو!
+a_egypt_bridge_down0 | الكوبري اتهدّ.
+a_egypt_capturing0 | بياخدوا مننا مبنى!
+a_egypt_captured0 | المبنى بقى بتاعنا.
+a_egypt_hacked0 | اخترقوا مبنى عندنا.
+a_egypt_ready0 | المبنى جاهز يا فندم.
+a_egypt_special_ready0 | الوحدة الخاصة جاهزة يا فندم.
+a_egypt_no_money0 | الفلوس مش كفاية.
+a_egypt_low_power0 | الكهربا مش كفاية.
+a_egypt_bad_place0 | ماينفعش نبني هنا.
+a_egypt_job_cancelled0 | خلاص، اتلغى.
+a_egypt_sold0 | بعنا المبنى.
+a_egypt_repair_start0 | بنصلّح.
+a_egypt_enemy_power0 | خد بالك. العدو بنى السلاح بتاعه.
+a_egypt_enemy_ready0 | خد بالك. سلاح العدو جاهز.
+a_egypt_strike0 | ضربة جاية!
+a_egypt_strike_stopped0 | وقّفنا ضربة العدو.
+a_egypt_power_ready0 | سلاحنا جاهز.
+a_egypt_choose_target0 | اختار الهدف.
+a_egypt_launched0 | السلاح انطلق.
+a_egypt_our_strike_stopped0 | ضربتنا اتوقفت.
+a_egypt_victory0 | كسبنا! كنت عارفة!
+a_egypt_defeat0 | خسرنا. ارجعوا كلكم بالسلامة.
+a_usa_victory0 | النصر لنا! أحسنتم جميعًا.
+a_usa_defeat0 | خسرنا. إلى هنا يا جماعة.
+a_france_victory0 | النصر لنا! يا للروعة!
+a_france_defeat0 | خسرنا. لكن بكرامة.
+a_germany_victory0 | النصر لنا! كل شيء حسب الخطة.
+a_germany_defeat0 | خسرنا. سنجد الخطأ.
+a_pakistan_victory0 | النصر لنا! أبدعتم جميعًا!
+a_pakistan_defeat0 | خسرنا. ارفعوا رؤوسكم.
+a_ukraine_victory0 | النصر لنا! نجحنا!
+a_ukraine_defeat0 | خسرنا. المرة القادمة لنا، أيها القائد.
+a_russia_victory0 | النصر لنا. لم أقلق لحظة.
+a_russia_defeat0 | خسرنا. اجلس. اشرب شيئًا ساخنًا.
+a_china_victory0 | النصر لنا. أحسنتم.
+a_china_defeat0 | خسرنا. سنتذكّر كل خطوة.
+a_north-korea_victory0 | النصر لنا! هل تأذن لنا بالابتسام؟
+a_north-korea_defeat0 | خسرنا. لكننا ما زلنا واقفين.
+a_iran_victory0 | النصر لنا! تذكّروا هذا الصباح.
+a_iran_defeat0 | خسرنا. فلنطوِ هذه الصفحة.
+v_tank_select0 | طاقم الدبابة. أحذيتنا جافة.
+v_tank_select1 | المحرك ساخن. أما القهوة فباردة.
+v_tank_select2 | الدرع يلمع. تفضّل.
+v_tank_select3 | دُلّني على هدف.
+v_tank_select4 | اختصر، من فضلك.
+v_tank_move0 | نتحرك. انتبهوا لأقدامكم.
+v_tank_move1 | الجنازير تدور.
+v_tank_move2 | بطيئون وثقال. تفرّجوا علينا.
+v_tank_move3 | في الطريق. سنصل يومًا ما.
+v_tank_move4 | ننقل البيت كله.
+v_tank_attack0 | المدفع الرئيسي، نار!
+v_tank_attack1 | اطرقوا بابهم!
+v_tank_attack2 | سوّوه بالأرض!
+v_tank_attack3 | افتحوا فيه ثقبًا!
+v_tank_attack4 | الأمر ليس شخصيًا. نار!
+v_tank_ability0 | شُدّوا المكابح. والآن شاهدوا.
+v_tank_ability1 | أمر خاص. مفهوم.
+v_tank_ability2 | حان وقت الحيلة.
+v_tank_retreat0 | نرجع. ولسنا سعداء.
+v_tank_retreat1 | إلى الخلف! أين الخلف؟
+v_tank_retreat2 | ننسحب، والمدفع إلى الأمام.
+v_hover_select0 | المراوح تدور! إلى أين؟
+v_hover_select1 | هل ذكر أحدكم السرعة؟
+v_hover_select2 | أطفو، وأشعر بالملل!
+v_hover_select3 | ناديتني؟ أنا هنا!
+v_hover_select4 | المراوح ساخنة، وتسريحتي رائعة!
+v_hover_move0 | قطعتُ نصف الطريق!
+v_hover_move1 | ماء أو يابسة، لا يهم!
+v_hover_move2 | غمضة عين وأختفي!
+v_hover_move3 | الحقوا بي إن استطعتم!
+v_hover_move4 | أقصى سرعة، بلا مكابح!
+v_hover_attack0 | إصبعي على الزناد!
+v_hover_attack1 | انتهى أمرك أيها الضخم!
+v_hover_attack2 | نضرب ونهرب!
+v_hover_attack3 | سألسع الكبار!
+v_hover_attack4 | هذا لي أنا!
+v_hover_ability0 | انطلاق! من أكل كثيرًا سيندم!
+v_hover_ability1 | كل الطاقة للمراوح!
+v_hover_ability2 | أسرع من اللازم؟ مستحيل!
+v_hover_retreat0 | لا! لا! أنا راحلة!
+v_hover_retreat1 | لا أهرب! أغيّر مكاني فقط!
+v_hover_retreat2 | احجزوا لي موقفًا!
+v_ship_select0 | الجميع جاهزون. تفضّل.
+v_ship_select1 | الشاي جاهز. والمدافع أيضًا.
+v_ship_select2 | نسمعك على كل الموجات.
+v_ship_select3 | البحر صبور. غالبًا.
+v_ship_select4 | هنا غرفة القيادة. تكلّم.
+v_ship_move0 | ندير الدفّة برفق.
+v_ship_move1 | اتجاه جديد. طقس جميل.
+v_ship_move2 | إن سمح البحر.
+v_ship_move3 | بهدوء، وبيد ثابتة.
+v_ship_move4 | سنصل في موعد الشاي.
+v_ship_attack0 | أطلقوا النار، من فضلكم.
+v_ship_attack1 | أفسدوا عليهم يومهم.
+v_ship_attack2 | رشقة واحدة. بكل أدب.
+v_ship_attack3 | عرّفوهم بمدافعنا.
+v_ship_attack4 | دمّروه، وسجّلوه في الدفتر.
+v_ship_ability0 | هيا جميعًا، كما تدرّبنا.
+v_ship_ability1 | مفاجأة صغيرة. عذرًا على الضجيج.
+v_ship_ability2 | بإتقان، من فضلكم.
+v_ship_retreat0 | إلى الخلف، بكرامة.
+v_ship_retreat1 | نتجه إلى المياه العميقة.
+v_ship_retreat2 | كنا سنغادر على أي حال.
+v_infantry_select0 | أحذيتنا مربوطة. تفضّل.
+v_infantry_select1 | الفرقة كلها هنا.
+v_infantry_select2 | تحتاج إلى مشاة؟
+v_infantry_select3 | أنت تشير ونحن نمشي.
+v_infantry_select4 | جاهزون متى شئت.
+v_infantry_move0 | بخطى سريعة!
+v_infantry_move1 | نمشي. مرة أخرى.
+v_infantry_move2 | على الأقدام، كالعادة.
+v_infantry_move3 | نتقدم، بهدوء.
+v_infantry_move4 | لا تبلّلوا جواربكم.
+v_infantry_attack0 | أمطروهم بالرصاص!
+v_infantry_attack1 | اختاروا أهدافكم!
+v_infantry_attack2 | أفرغوا المخازن فيهم!
+v_infantry_attack3 | العدو أمامنا! اشتبكوا!
+v_infantry_attack4 | رشقات قصيرة، وندم طويل!
+v_infantry_ability0 | كلنا، الآن!
+v_infantry_ability1 | أيدٍ سريعة، وعيون يقظة!
+v_infantry_ability2 | تمامًا كما في التدريب!
+v_infantry_retreat0 | تراجعوا! تراجعوا!
+v_infantry_retreat1 | نعيش لنمشي من جديد!
+v_infantry_retreat2 | عودوا إلى اليابسة!
+v_engineer_select0 | صندوق العُدّة مفتوح.
+v_engineer_select1 | ما الذي تعطّل هذه المرة؟
+v_engineer_select2 | نقيس مرتين، ولا نطلق النار أبدًا.
+v_engineer_select3 | مفتاح الربط في يدي.
+v_engineer_select4 | لا شيء يصعب علينا.
+v_engineer_move0 | انتبهوا للعُدّة.
+v_engineer_move1 | الحِمل الثقيل علينا.
+v_engineer_move2 | في الطريق. ببطء.
+v_engineer_move3 | احذروا الأسلاك.
+v_engineer_move4 | أبعدوا الرصاص عنا.
+v_engineer_attack0 | سنغيّر الأقفال.
+v_engineer_attack1 | المالك الجديد وصل!
+v_engineer_attack2 | سنتولى الأمر. ابتعدوا.
+v_engineer_attack3 | هذا أمره سهل.
+v_engineer_attack4 | ناولني المفتاح الكبير.
+v_engineer_ability0 | العُدّة الخاصة، من فضلك!
+v_engineer_ability1 | هذا عمل لليدين معًا!
+v_engineer_ability2 | لا أحد يلمس شيئًا!
+v_engineer_retreat0 | اجمعوا كل شيء! هيا!
+v_engineer_retreat1 | رواتبنا لا تكفي لهذا!
+v_engineer_retreat2 | أنقذوا العُدّة!
+v_pilot_select0 | قائد السِّرب يسمعك.
+v_pilot_select1 | المنظر جميل من هنا.
+v_pilot_select2 | الوقود يكفي. تفضّل.
+v_pilot_select3 | أيها البرج، فاجئني.
+v_pilot_select4 | الجناحان ثابتان، والقهوة أيضًا.
+v_pilot_move0 | ننعطف الآن.
+v_pilot_move1 | على المسار، وفي الموعد.
+v_pilot_move2 | أزيد السرعة!
+v_pilot_move3 | نلتقي هناك.
+v_pilot_move4 | سنمرّ فوق الغيوم.
+v_pilot_attack0 | الهدف في مرماي!
+v_pilot_attack1 | سننقضّ عليهم!
+v_pilot_attack2 | تصبحون على خير!
+v_pilot_attack3 | أراهم أمامي!
+v_pilot_attack4 | وصلكم طرد خاص!
+v_pilot_ability0 | شاهدوا هذه!
+v_pilot_ability1 | تمسّكوا جيدًا!
+v_pilot_ability2 | والآن، اللمسة الذكية!
+v_pilot_retreat0 | عائدون إلى البيت.
+v_pilot_retreat1 | أحتاج إلى استراحة!
+v_pilot_retreat2 | إلى المطار!
+v_drone_select0 | المسيّرة متصلة.
+v_drone_select1 | الإشارة جيدة.
+v_drone_select2 | لي عيون في السماء.
+v_drone_select3 | البطارية ثمانون بالمئة.
+v_drone_select4 | أرى كل شيء. للأسف.
+v_drone_move0 | أنساب إلى هناك.
+v_drone_move1 | أغيّر موقعي.
+v_drone_move2 | هادئة كالفراشة.
+v_drone_move3 | أتبع الساحل.
+v_drone_move4 | أبحث عن زاوية أفضل.
+v_drone_attack0 | الهدف محدّد.
+v_drone_attack1 | أنقضّ الآن.
+v_drone_attack2 | ابتسموا للكاميرا.
+v_drone_attack3 | أتتبّعه الآن.
+v_drone_attack4 | لا أفوّت حفلة أبدًا.
+v_drone_ability0 | أشغّل البرنامج الخاص.
+v_drone_ability1 | لا شيء يفلت من هذا.
+v_drone_ability2 | الطاقة كاملة. ابتعدوا.
+v_drone_retreat0 | أفقد الإشارة!
+v_drone_retreat1 | عائدة إلى القاعدة.
+v_drone_retreat2 | الأمر لا يستحق البطارية.
+v_sub_select0 | الغواصة. اخفض صوتك.
+v_sub_select1 | السماعات على أذنيّ. تفضّل.
+v_sub_select2 | أسمعك تبتسم.
+v_sub_select3 | القبطان يتكلم. همسًا.
+v_sub_select4 | أحدهم هناك يدندن.
+v_sub_move0 | نتسلّل بهدوء.
+v_sub_move1 | على أطراف أصابعكم جميعًا.
+v_sub_move2 | ببطء. لا توقظوا السمك.
+v_sub_move3 | نزهة هادئة لطيفة.
+v_sub_move4 | إياكم أن تُسقطوا ملعقة.
+v_sub_attack0 | انطلق الطوربيد. وهو يعرف الطريق.
+v_sub_attack1 | وجدتُك. نار.
+v_sub_attack2 | سيتبعهم إلى بيتهم.
+v_sub_attack3 | هذا صوته أعلى من اللازم.
+v_sub_attack4 | أطلقوا الأنبوب الأول. شكرًا.
+v_sub_ability0 | أطفئوا كل شيء. حتى الثلاجة.
+v_sub_ability1 | عشر ثوانٍ من الصمت.
+v_sub_ability2 | سكوت. لا أحد يتحرك.
+v_sub_retreat0 | فلنختفِ من هنا.
+v_sub_retreat1 | نخرج من الباب الخلفي.
+v_sub_retreat2 | ضجيج كثير هنا. نعود.
+v_redfoot_select0 | الرفاق مجتمعون.
+v_redfoot_select1 | عندنا شاي، وبنادق.
+v_redfoot_select2 | الصف جاهز.
+v_redfoot_select3 | أوامر من الاتحاد؟
+v_redfoot_select4 | الجميع حاضرون. تقريبًا.
+v_redfoot_move0 | إلى الأمام، معًا!
+v_redfoot_move1 | الصف كله يتحرك.
+v_redfoot_move2 | نمشي ونغنّي.
+v_redfoot_move3 | مشينا أبعد من هذا.
+v_redfoot_move4 | من وادٍ إلى وادٍ.
+v_redfoot_attack0 | نار يا رفاق!
+v_redfoot_attack1 | علّموهم السباحة!
+v_redfoot_attack2 | كلنا معًا الآن!
+v_redfoot_attack3 | دلّوهم على الباب!
+v_redfoot_attack4 | غنّوها عاليًا يا رفاق!
+v_redfoot_ability0 | يدًا واحدة يا رفاق!
+v_redfoot_ability1 | نعرف هذه الحيلة.
+v_redfoot_ability2 | كما علّمنا جدُّنا!
+v_redfoot_retreat0 | إلى الخلف! بانتظام!
+v_redfoot_retreat1 | نتجمّع عند إبريق الشاي!
+v_redfoot_retreat2 | سوف نعود!
+v_redtank_select0 | الدرع الثقيل مستيقظ.
+v_redtank_select1 | المحرك قديم. المحرك جيد.
+v_redtank_select2 | الفولاذ يسمعك.
+v_redtank_select3 | ماذا نسحق اليوم؟
+v_redtank_select4 | ثقيل. لكنه لنا.
+v_redtank_move0 | ستهتزّ الأرض.
+v_redtank_move1 | إلى الأمام. ببطء. إلى الأبد.
+v_redtank_move2 | الطريق خالٍ. الآن.
+v_redtank_move3 | رعد على جنازير.
+v_redtank_move4 | الطريق حيث نسير.
+v_redtank_attack0 | بكل ما عندنا!
+v_redtank_attack1 | اسحقوه!
+v_redtank_attack2 | نار، ومرة أخرى!
+v_redtank_attack3 | افتحوا ثغرة!
+v_redtank_attack4 | دق، دق. افتحوا.
+v_redtank_ability0 | الآن! بكل قوة!
+v_redtank_ability1 | أمسكوا الشاي!
+v_redtank_ability2 | تماسكوا!
+v_redtank_retreat0 | الخلف أيضًا اتجاه.
+v_redtank_retreat1 | نذهب. مؤقتًا.
+v_redtank_retreat2 | أنقذوا الفولاذ!
+v_redboat_select0 | كل شيء هادئ هنا.
+v_redboat_select1 | ثبّتنا إبريق الشاي بالمسامير.
+v_redboat_select2 | البحر صديقنا.
+v_redboat_select3 | بهدوء. نعم؟
+v_redboat_select4 | الأعماق تسمعك.
+v_redboat_move0 | إلى الأمام ببطء. وبثبات.
+v_redboat_move1 | بلا ضجيج، من فضلكم.
+v_redboat_move2 | عبر الماء المظلم.
+v_redboat_move3 | كسمكة في ماء بارد.
+v_redboat_move4 | نتبع التيار.
+v_redboat_attack0 | نار! بكل شيء!
+v_redboat_attack1 | لم يرونا أبدًا.
+v_redboat_attack2 | لقّموا! مرة أخرى!
+v_redboat_attack3 | وداعًا يا صغير.
+v_redboat_attack4 | هدية من البحر.
+v_redboat_ability0 | الكل إلى مواقعه! الآن!
+v_redboat_ability1 | نفّذوا. بهدوء.
+v_redboat_ability2 | كما تدرّبنا!
+v_redboat_retreat0 | إلى المياه العميقة!
+v_redboat_retreat1 | لم نكن هنا قَطّ.
+v_redboat_retreat2 | قبل أن ينحسر البحر!
+v_redpilot_select0 | الجناح الأحمر جاهز.
+v_redpilot_select1 | هواء بارد، ومحرك دافئ.
+v_redpilot_select2 | السماء أيضًا لنا.
+v_redpilot_select3 | تكلّم أيها البرج.
+v_redpilot_select4 | شبعنا. والطائرة أيضًا.
+v_redpilot_move0 | بسرعة وعلى ارتفاع منخفض.
+v_redpilot_move1 | الريح معنا.
+v_redpilot_move2 | نصعد.
+v_redpilot_move3 | من فوق الجميع.
+v_redpilot_move4 | أقصر الطرق هو المستقيم.
+v_redpilot_attack0 | الصواريخ، انطلاق!
+v_redpilot_attack1 | المطرقة تهوي!
+v_redpilot_attack2 | تحياتنا من فوق!
+v_redpilot_attack3 | أمسكتُ به!
+v_redpilot_attack4 | افتحوا الأبواب!
+v_redpilot_ability0 | مزيدًا من النار!
+v_redpilot_ability1 | أسرع من الأخبار!
+v_redpilot_ability2 | أقصى ما عندها!
+v_redpilot_retreat0 | نعود إلى البيت.
+v_redpilot_retreat1 | يكفي لهذا اليوم!
+v_redpilot_retreat2 | إلى المطار!
+v_usa_select0 | الأمريكيون هنا. من أين نبدأ؟
+v_usa_select1 | صباح الخير أيها القائد. ما الأخبار؟
+v_usa_select2 | لقّمنا السلاح، وشربنا القهوة.
+v_usa_select3 | كلمة منك تكفي.
+v_usa_move0 | عُلِم. نحن في الطريق.
+v_usa_move1 | نتحرك بكل جدية.
+v_usa_move2 | سنصل قبل الغداء.
+v_usa_attack0 | أروهم ما عندنا!
+v_usa_attack1 | الرعد قادم!
+v_usa_attack2 | يُعاد إلى المُرسِل!
+v_usa_retreat0 | نتراجع. ولم ننتهِ بعد.
+v_usa_retreat1 | عائدون. اتركوا لنا طبقًا.
+v_france_select0 | في خدمتك، طبعًا.
+v_france_select1 | وصل الفرنسيون. أخيرًا.
+v_france_select2 | صباح الخير. الإحداثيات، من فضلك.
+v_france_select3 | للتوّ أنهينا الغداء.
+v_france_move0 | بكل سرور. وبأناقة.
+v_france_move1 | نصل في اللحظة المناسبة.
+v_france_move2 | من هنا. حاولوا اللحاق بنا.
+v_france_attack0 | مع أطيب تحياتنا!
+v_france_attack1 | بدقة، كالعادة.
+v_france_attack2 | فوالا. نار!
+v_france_retreat0 | نغادر. بأناقة.
+v_france_retreat1 | أو روفوار، وبسرعة!
+v_germany_select0 | فحصنا كل شيء مرتين. جاهزون.
+v_germany_select1 | كل الأرقام كما ينبغي.
+v_germany_select2 | نحن في الموعد. وأنت؟
+v_germany_select3 | كل شيء على ما يرام.
+v_germany_move0 | إلى هناك بالضبط. والآن بالضبط.
+v_germany_move1 | إلى الأمام، حسب الجدول.
+v_germany_move2 | أقصر طريق. بالطبع.
+v_germany_attack0 | قِسنا الهدف. نار!
+v_germany_attack1 | إصابة صحيحة. انتهى.
+v_germany_attack2 | طلقة واحدة. هذه هي الخطة.
+v_germany_retreat0 | إلى الخلف، بالترتيب الصحيح.
+v_germany_retreat1 | توقّف قصير للصيانة!
+v_pakistan_select0 | حاضرون، وعلى أهبة الاستعداد.
+v_pakistan_select1 | نحن نسهر لتنام أنت.
+v_pakistan_select2 | الشاي يمكنه الانتظار.
+v_pakistan_select3 | لا شيء يمرّ من هنا.
+v_pakistan_move0 | حالًا أيها القائد.
+v_pakistan_move1 | بثبات، وإلى الأمام.
+v_pakistan_move2 | نعرف طريقًا أفضل.
+v_pakistan_attack0 | اضربوها خارج الملعب!
+v_pakistan_attack1 | في المنتصف تمامًا!
+v_pakistan_attack2 | ضربة غالية. عليهم.
+v_pakistan_retreat0 | نؤمّن طريق العودة.
+v_pakistan_retreat1 | نستريح. ولا نتوقف.
+v_ukraine_select0 | ناديتَنا؟ كنا نمرّ من هنا.
+v_ukraine_select1 | أصلحناها بسلك. وهي تعمل!
+v_ukraine_select2 | نحن خلفهم بالفعل!
+v_ukraine_select3 | لا خريطة، ولا مشكلة!
+v_ukraine_move0 | طريق مختصر!
+v_ukraine_move1 | أول من يصل، وأول من يغادر.
+v_ukraine_move2 | تمسّكوا جيدًا!
+v_ukraine_attack0 | هدية صغيرة منا!
+v_ukraine_attack1 | اضربوا حيث يوجع!
+v_ukraine_attack2 | ما أبطأكم أيها الكبار!
+v_ukraine_retreat0 | ذهبنا مع الريح!
+v_ukraine_retreat1 | الحقوا بنا غدًا!
+v_russia_select0 | نحن هنا. وهذا يكفي.
+v_russia_select1 | الجو بارد. جيد.
+v_russia_select2 | الجواب القصير: نعم.
+v_russia_select3 | نِمنا. والآن نعمل.
+v_russia_move0 | أقرب. دائمًا أقرب.
+v_russia_move1 | صبرًا. نحن ثقال.
+v_russia_move2 | الشتاء أيضًا يأتي ببطء.
+v_russia_attack0 | كل شيء! الآن!
+v_russia_attack1 | بلّغوهم سلامنا!
+v_russia_attack2 | نار على طول الخط!
+v_russia_retreat0 | نعود لنلقّم السلاح.
+v_russia_retreat1 | يكفي هذا اليوم.
+v_china_select0 | هادئون. جاهزون. نسمعك.
+v_china_select1 | لنا مكان في الخطة.
+v_china_select2 | توقّعنا أن تنادينا.
+v_china_select3 | الصبر سلاح أيضًا.
+v_china_move0 | خطوة، ثم خطوة.
+v_china_move1 | بلا عجلة، وقبل الموعد.
+v_china_move2 | إلى المكان الأفضل.
+v_china_attack0 | الأمر محسوم منذ الأمس.
+v_china_attack1 | الآن. ومرة واحدة فقط.
+v_china_attack2 | كما تقول الخطة. نار!
+v_china_retreat0 | الخطوة إلى الخلف خطوة أيضًا.
+v_china_retreat1 | سنعود في وقت أفضل.
+v_egypt_select0 | عملناها قبل كده.
+v_egypt_select1 | خبرة سبعتلاف سنة.
+v_egypt_select2 | الشاي اتصبّ. أوامرك يا فندم.
+v_egypt_select3 | صباح الفل يا فندم! هنعدّي مين؟
+v_egypt_move0 | على طول، طبعًا.
+v_egypt_move1 | وسّع السكة، جايين!
+v_egypt_move2 | خمس دقايق. بتوقيت القاهرة.
+v_egypt_attack0 | خد دي، وقول شكرًا!
+v_egypt_attack1 | إنت اللي جبته لنفسك!
+v_egypt_attack2 | على دماغهم!
+v_egypt_retreat0 | ارجعوا يا رجّالة! كلنا سوا!
+v_egypt_retreat1 | يلّا نروّح. الأكل هيبرد.
+v_north-korea_select0 | في وضع الانتباه أيها القائد!
+v_north-korea_select1 | هادئون كبحر متجمّد.
+v_north-korea_select2 | نحن أقرب مما تظن.
+v_north-korea_select3 | لم يرنا أحد. جيد.
+v_north-korea_move0 | بخطوة واحدة، كلنا!
+v_north-korea_move1 | بلا صوت، وبلا ضوء.
+v_north-korea_move2 | كما أمرتَ تمامًا!
+v_north-korea_attack0 | الآن يروننا!
+v_north-korea_attack1 | ضربة واحدة، وقاضية!
+v_north-korea_attack2 | اكتبوا في التقرير: أصبنا الهدف!
+v_north-korea_retreat0 | عودوا إلى الضباب!
+v_north-korea_retreat1 | كأننا لم نكن هناك.
+v_iran_select0 | صابرون، ومتيقظون.
+v_iran_select1 | السماء الصافية دعوة.
+v_iran_select2 | نقرأ الريح. تفضّل.
+v_iran_select3 | لكل سؤال أربعة أجوبة.
+v_iran_move0 | إلى شارع أهدأ.
+v_iran_move1 | من طريق الحديقة، كالعادة.
+v_iran_move2 | برفق، كالمساء.
+v_iran_attack0 | هنا تنتهي القصيدة!
+v_iran_attack1 | إن لم تُصِب الأولى، فالثانية!
+v_iran_attack2 | فليسمعونا!
+v_iran_retreat0 | إلى البيت، قبل أن يرفعوا رؤوسهم.
+v_iran_retreat1 | نغلق الكتاب. مؤقتًا.
+e_usa_greeting0 | صباح الخير أيها القائد. أراقب أضواءكم منذ الفجر.
+e_usa_defeat0 | رأيتَ أبعد مما رأيتُ. أحسنت.
+e_usa_victory0 | انتهى اليوم. أعِد رجالك إلى بيوتهم، فقد استحقوا ذلك.
+e_france_greeting0 | مساء الخير أيها القائد. هل نبدأ في الموعد؟
+e_france_defeat0 | اقتربتَ أكثر مما يجب، وأحسنتَ صنعًا. تهانيّ.
+e_france_victory0 | القذيفة الأخيرة لم تكن ضرورية. فاحتفظتُ بها.
+e_germany_greeting0 | معك برينكفيرت. دباباتي جاهزة. ودباباتك؟
+e_germany_defeat0 | فوزك صحيح. راجعتُه مرتين.
+e_germany_victory0 | انتهينا. والآن ننظّف المكان، كلنا معًا.
+e_pakistan_greeting0 | أهلًا بك أيها القائد. جئتَ من بعيد. تفضّل بالجلوس.
+e_pakistan_defeat0 | اليوم يومك. والخسارة أمامك شرف، ولو تكررت.
+e_pakistan_victory0 | انتهى الأمر. الشاي ما زال ساخنًا. تفضّل معي.
+e_ukraine_greeting0 | ستيبوفينكو معك! هل أنت مستيقظ؟ جيد، هكذا يحلو اللعب!
+e_ukraine_defeat0 | كنتَ أسرع. سأحكي هذه القصة لسنوات.
+e_ukraine_victory0 | نجحنا! لقد أتعبتَنا أيها القائد!
+e_russia_greeting0 | جيد. أنت هنا. إذن نبدأ.
+e_russia_defeat0 | أنت صمدتَ. أنا لم أصمد. قاتلتَ جيدًا.
+e_russia_victory0 | يكفي. أوقفوا المحركات. اسمعوا هذا الهدوء.
+e_china_greeting0 | نهارك سعيد أيها القائد. كنتُ أنتظر هذا اللقاء.
+e_china_defeat0 | مباراة جميلة. فازت الخطة الأفضل.
+e_china_victory0 | انتهت. كنتَ قريبًا من النصر، ثلاث مرات.
+e_egypt_greeting0 | يا سيادة القائد! اتفضل، اتفضل! بس خد بالك، البوية لسه طرية!
+e_egypt_defeat0 | إنت لقيت المسمار السايب. دايمًا فيه واحد.
+e_egypt_victory0 | عدّينا! قولوا للناس كلها! لأ، أنا اللي هقولهم!
+e_north-korea_greeting0 | أيها القائد. نحن هنا منذ مدة.
+e_north-korea_defeat0 | خسرنا. سأكتب التقرير بنفسي. وسأمدحك فيه.
+e_north-korea_victory0 | الميناء لنا. وسنحافظ على نظافته.
+e_iran_greeting0 | مساء الخير أيها القائد. كم طائرًا ترى؟ انظر مرة أخرى.
+e_iran_defeat0 | السماء لك الليلة. اعتنِ بها.
+e_iran_victory0 | عادت كل الطيور. افخر، فقد احتجنا إليها كلها.

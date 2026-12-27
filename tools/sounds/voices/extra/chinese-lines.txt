@@ -1,0 +1,4 @@
+v_drone_select4 | 什么都看得见。很遗憾。 | the joke (I see everything. Sadly.) was lost; dry office words bring it back
+v_redpilot_move1 | 风，站在我们这边。 | "向着我们" can mean that the wind blows against her, which is wrong for a pilot
+v_iran_select0 | 静静等着，毫无睡意。 | "眼睛醒着" is translated, nobody says it; this is natural and still a verse
+v_egypt_attack2 | 给他们下点雨！ | "从天而降" has no joke and no Egyptian in it; "a little rain for them" has both

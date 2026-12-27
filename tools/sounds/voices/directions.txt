@@ -1,0 +1,190 @@
+v_tank_select | woken from a small nap that he denies; grumbling, comfortable, low
+v_tank_move | the whole weight begins to roll; slow start, satisfied
+v_tank_attack | wide awake at once, short barks from the chest, he enjoys his work
+v_tank_ability | a craftsman showing his best trick, proud and dry
+v_tank_retreat | offended, muttering, he takes it personally
+v_hover_select | bouncing on her seat, one word runs into the next, bright
+v_hover_move | already gone while she speaks, laughing at everybody slower
+v_hover_attack | cheeky and razor quick, a tease, never angry
+v_hover_ability | the best moment of her day, full throttle in the voice
+v_hover_retreat | fast and shameless, she has an excuse ready
+v_ship_select | a gentleman looking up from his tea, unhurried, attentive
+v_ship_move | hands behind his back, calm, he has all the time in the world
+v_ship_attack | perfect manners and complete seriousness; the politeness is the threat
+v_ship_ability | as if he announced the next dance
+v_ship_retreat | slowly and with dignity; nobody may call it running
+v_infantry_select | on his feet in a second, slightly out of breath, warm
+v_infantry_move | speaking over his shoulder to his squad while he walks
+v_infantry_attack | a clear order over the noise, urgent, never hateful
+v_infantry_ability | gathering everybody with his eyes, tense and close
+v_infantry_retreat | loud and caring: nobody stays behind
+v_engineer_select | pencil behind her ear, sceptical, already guessing what broke
+v_engineer_move | carrying something heavy, a sigh hidden in the words
+v_engineer_attack | the calm joy of taking somebody's building apart
+v_engineer_ability | sleeves up, exact, nobody talks to her now
+v_engineer_retreat | packing in a hurry, scolding, worried about the tools and not about herself
+v_pilot_select | leaning back, a half smile, smooth as glass
+v_pilot_move | easy, one wing already down, unworried
+v_pilot_attack | the smile goes; quick, cool, sharp as a needle
+v_pilot_ability | a showman who pretends not to be one
+v_pilot_retreat | relaxed again, he has decided that it was his idea
+v_drone_select | eyes on a screen, flat, exact, hard to impress
+v_drone_move | quiet and even, a hand on a small stick
+v_drone_attack | flat and precise, slightly bored; the humour is that she is not excited
+v_drone_ability | a touch of pride, no more than half a degree warmer
+v_drone_retreat | one small crack of worry, then dry again
+v_sub_select | nearly whispered, very close, amused by every sound you make
+v_sub_move | whispered, holding his breath between the words
+v_sub_attack | whispered, exact and friendly, which makes it frightening
+v_sub_ability | the quietest lines of the game, every consonant still clear
+v_sub_retreat | whispered, slipping out like a guest who does not want to say goodbye
+v_redfoot_select | arms wide, big and warm, among friends
+v_redfoot_move | the rhythm of boots, he could begin to sing
+v_redfoot_attack | calling many people at once, joyful courage
+v_redfoot_ability | everybody lends a hand, hearty
+v_redfoot_retreat | loud, in good order, already looking forward to the tea
+v_redtank_select | a mountain that opens one eye; very slow, very low
+v_redtank_move | slow, heavy, certain; every word is a step
+v_redtank_attack | slow and crushing, like a door that closes for good
+v_redtank_ability | he takes a breath and the weight falls
+v_redtank_retreat | calm and without shame, a philosopher
+v_redboat_select | out of the dark, soft, polite, slightly frightening
+v_redboat_move | smooth and even, no edges, like black water
+v_redboat_attack | soft, cold and polite, almost kind
+v_redboat_ability | low, short, everybody knows his place
+v_redboat_retreat | vanishing, the last word is nearly gone but still clear
+v_redpilot_select | chin up, proud, ready before you asked
+v_redpilot_move | brisk, wind in the words
+v_redpilot_attack | daring and bright, hard on the first word
+v_redpilot_ability | she has waited for this; full power
+v_redpilot_retreat | cool, she leaves as a winner in any case
+v_usa_select | easy smile, leaning on a door, good morning at any hour
+v_usa_move | relaxed and sure, thumbs up
+v_usa_attack | big, open, loud from the chest, full of appetite
+v_usa_retreat | undefeated, already thinking of supper
+v_france_select | one eyebrow up, charming, as if you were slightly late
+v_france_move | light and elegant, no visible effort
+v_france_attack | elegant, exact, amused; the blow comes with a bow
+v_france_retreat | quick, but the scarf sits perfectly
+v_germany_select | reading from a list in his head, correct, content
+v_germany_move | even and exact like a clock, no hurry and no delay
+v_germany_attack | measured, one hard clean word, then a tiny satisfaction
+v_germany_retreat | orderly; the timetable has changed, nothing more
+v_pakistan_select | friendly, polite, quick, awake since dawn
+v_pakistan_move | glad to help, light feet
+v_pakistan_attack | the joy of a perfect shot in a full stadium
+v_pakistan_retreat | respectful and steady, he keeps your back free
+v_ukraine_select | out of breath from arriving early, a grin
+v_ukraine_move | laughing over the noise of his own engine
+v_ukraine_attack | cheeky, quick, a small brother against a big one
+v_ukraine_retreat | gone already, calling back with a laugh
+v_russia_select | few words, all of them meant, very low
+v_russia_move | heavy patience, he does not explain himself
+v_russia_attack | short, heavy, without excitement; that is why it works
+v_russia_retreat | shrugs, turns round, no drama
+v_china_select | she expected you, even and friendly
+v_china_move | calm and exact, a hand moving one stone on a board
+v_china_attack | calm, already decided, the full stop is the shot
+v_china_retreat | a small smile: this was in the plan too
+v_egypt_select | a joke is always ready, warm, he likes you at once
+v_egypt_move | calling through a crowded street, cheerful, quick
+v_egypt_attack | jokes while he fires, loud, big gestures
+v_egypt_retreat | everybody together, fatherly noise, thinking of the food
+v_north-korea_select | heels together, strict, clear; deep down very curious
+v_north-korea_move | quiet, exact, every word at the same distance
+v_north-korea_attack | tight, sudden, one breath
+v_north-korea_retreat | nearly silent, disciplined, gone
+v_iran_select | soft, slow, like the first line of a poem
+v_iran_move | a gentle wind, smooth and light
+v_iran_attack | soft at first, then one sharp point at the end
+v_iran_retreat | closing a book quietly, no regret
+a_usa_welcome0 | puts down the coffee, glad that you are here; as warm as a kitchen at four in the morning
+a_france_welcome0 | opens the door of his restaurant: charming, quick, a little proud
+a_germany_welcome0 | everything is ready and checked; quiet, friendly pride
+a_pakistan_welcome0 | bright and polite, she has been looking forward to this watch
+a_ukraine_welcome0 | turns round with a grin and a screwdriver in her hand
+a_russia_welcome0 | low, slow, amused: so, you are awake at last
+a_china_welcome0 | looks up from the chart, calm, as before a good lesson
+a_egypt_welcome0 | arms wide open, as if you came home
+a_north-korea_welcome0 | stands up straight, formal, and is secretly pleased
+a_iran_welcome0 | soft and near, like the first line of a poem
+a_usa_flood_soon0 | a hand on your shoulder, low and firm; he knows the way out; the second half is faster and firmer
+a_france_flood_soon0 | the smile is gone in one second; exact, fast, each word separate; the second half faster still
+a_germany_flood_soon0 | a clear, level announcement, no fear in it; the second half is quicker and exact to the second
+a_pakistan_flood_soon0 | crisp from the first sound, polite but not to be discussed; the second half faster
+a_ukraine_flood_soon0 | calls it across the room, awake and brave; the second half pushes everybody to run
+a_russia_flood_soon0 | quiet and very close, that is what makes it serious; the second half shorter and harder, never loud
+a_china_flood_soon0 | short and very clear, not a word too much; the second half follows at once
+a_egypt_flood_soon0 | a mother who sees a child at the road: from the heart, urgent, never shrill; the second half faster
+a_north-korea_flood_soon0 | exact, tighter and a little higher than usual; the second half like a stopwatch
+a_iran_flood_soon0 | the velvet is gone, short and hard; the second half faster
+a_usa_strike0 | all routine is gone; an old sailor's command voice, low, fast, every word clear
+a_france_strike0 | no breath before it, fast and bare; for the first time he is afraid for you, and hides it
+a_germany_strike0 | faster than ever before, still exact; the only time her voice is hard
+a_pakistan_strike0 | cuts through everything, high clarity, no politeness left, no scream
+a_ukraine_strike0 | throws the words, wide awake, no grin
+a_russia_strike0 | nearly whispered force, lower than all other lines, fast for the first time in her life
+a_china_strike0 | two hard, clean strokes; the teacher is a soldier
+a_egypt_strike0 | from the belly, for all her children at once; fast, clear, not shrill
+a_north-korea_strike0 | the control has a crack, only for this line; fast, exact
+a_iran_strike0 | sharp as a broken glass, low and fast
+a_usa_unit_lost0 | takes off his cap for one second; small
+a_france_unit_lost0 | dry and short, looks away
+a_germany_unit_lost0 | sober, one breath, the next line is waiting
+a_pakistan_unit_lost0 | gentle and short, eyes back on the screen
+a_ukraine_unit_lost0 | through the teeth, then on
+a_russia_unit_lost0 | low and flat; she remembers every one of them and does not show it
+a_china_unit_lost0 | quiet, he puts one stone aside
+a_egypt_unit_lost0 | a small sigh inside the voice, no tears
+a_north-korea_unit_lost0 | correct, half a tone lower than usual
+a_iran_unit_lost0 | the voice sinks at the end like a leaf
+a_usa_victory0 | a wide, tired, happy smile; proud of everybody
+a_usa_defeat0 | low and simple, a hand on your shoulder
+a_france_victory0 | delighted as by a perfect dessert
+a_france_defeat0 | back straight, chin up, a little hoarse
+a_germany_victory0 | satisfied to the last screw; the joy is small and real
+a_germany_defeat0 | sober, already looking for the reason, not broken
+a_pakistan_victory0 | bright and generous, applause in the voice
+a_pakistan_defeat0 | warm and firm, she lifts everybody up
+a_ukraine_victory0 | jumping up from the chair, nearly laughing
+a_ukraine_defeat0 | swallows once, then the stubborn spark is back
+a_russia_victory0 | dry, warm, not in the least surprised
+a_russia_defeat0 | grandmother: low, slow, kind, no pity
+a_china_victory0 | quiet satisfaction, a teacher who puts down the chalk
+a_china_defeat0 | thoughtful, unbroken, he remembers everything
+a_egypt_victory0 | shining, she could hug the whole harbour
+a_egypt_defeat0 | warm and sad, a mother who counts her children
+a_north-korea_victory0 | strictly correct, the joy nearly escapes him; the question is meant seriously
+a_north-korea_defeat0 | upright, controlled, one breath too long before the second sentence
+a_iran_victory0 | soft and moved, slower at the end
+a_iran_defeat0 | quiet, poetic, the voice sinks and stays beautiful
+e_usa_greeting0 | gentle and wide awake; you notice only at the end that she has watched you for hours
+e_usa_defeat0 | honest admiration, half a smile, no bitterness
+e_usa_victory0 | relief more than triumph, she thinks of the crews
+e_france_greeting0 | cool, exact, amused; punctuality is a declaration of war
+e_france_defeat0 | she bows; the compliment is real and costs her a second
+e_france_victory0 | pleased with her own good taste, light
+e_germany_greeting0 | says his name like a handshake, then a dry challenge
+e_germany_defeat0 | correct and fair, slightly annoyed that the sum is right
+e_germany_victory0 | done, sleeves up, he already invites the loser to help
+e_pakistan_greeting0 | the perfect host, slow and warm, a chair is really offered
+e_pakistan_defeat0 | noble, light-hearted, he means every word
+e_pakistan_victory0 | gentle, almost sorry, the tea is the peace offer
+e_ukraine_greeting0 | bursts in, loud, glad to see you, cannot stand still
+e_ukraine_defeat0 | laughing and shaking his head, full of respect
+e_ukraine_victory0 | shouting for joy, then a friendly blow on your back
+e_russia_greeting0 | three stones laid on a table, long pauses, no threat and no welcome
+e_russia_defeat0 | heavy, honest, the last two words are a gift
+e_russia_victory0 | tired; after the second sentence one full second of quiet, then very soft
+e_china_greeting0 | friendly and patient, she has studied all your matches
+e_china_defeat0 | real pleasure about a good game, even though she lost
+e_china_victory0 | mild, exact; the last words are both comfort and warning
+e_egypt_greeting0 | throws the door open, loud and warm; the paint is a sudden honest worry
+e_egypt_defeat0 | big man, small voice, a sad smile, then he shrugs
+e_egypt_victory0 | bursting; he forbids others to tell it because he wants to do it himself
+e_north-korea_greeting0 | motionless, quiet, dangerous; the calm of somebody who arrived last night
+e_north-korea_defeat0 | strictly official; the praise costs her something, and she pays it
+e_north-korea_victory0 | official triumph, then a completely serious remark about cleaning
+e_iran_greeting0 | soft, playful, a riddle; the last words suddenly near
+e_iran_defeat0 | melancholic and generous, she gives you the sky like a present
+e_iran_victory0 | deep relief, tender pride, she counted every one

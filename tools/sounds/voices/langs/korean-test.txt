@@ -1,0 +1,10 @@
+a_north-korea_attacked0 | native voice in the standard of Pyongyang, natural and calm, without television pathos
+a_russia_flood_soon0 | the most important warning, Russian accent, 밀 must be very clear with a dark l
+a_france_ebb_soon0 | the opposite warning, French accent, 썰 must not be mixed up with 밀
+a_germany_strike0 | German accent, the most urgent line of all, [절략] for 전략
+v_tank_select4 | shared unit, clean Korean of Seoul, dry joke, [용껀] for 용건
+v_hover_attack3 | shared unit, very fast, tense and strong consonants ㅋ ㅋ ㄱ stay clear
+v_egypt_move2 | Egyptian accent, a joke with a pause before the second sentence
+v_china_retreat0 | Mandarin accent, calm wisdom, each syllable alone
+v_usa_select1 | American accent, soft r in 사령관님, a smile
+e_pakistan_greeting0 | commander, Pakistani accent, three short sentences of a perfect host
