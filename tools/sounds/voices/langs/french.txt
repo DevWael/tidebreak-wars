@@ -13,11 +13,11 @@ a_*_sea_stopped0 | Bâtiment inondé.
 a_*_ice_risk0 | La glace cède !
 a_*_ice_ship_risk0 | La mer gèle !
 a_*_ice_broken0 | Véhicule perdu sous la glace.
-a_*_vent_taken0 | Source capturée.
-a_*_vent_taken1 | La source est à nous.
-a_*_vent_lost0 | Source perdue !
-a_*_vent_lost1 | Ils ont pris notre source !
-a_*_vent_threat0 | Source menacée !
+a_*_vent_taken0 | Geyser capturé.
+a_*_vent_taken1 | Le geyser est à nous.
+a_*_vent_lost0 | Geyser perdu !
+a_*_vent_lost1 | Ils ont pris notre geyser !
+a_*_vent_threat0 | Geyser menacé !
 a_*_attacked0 | Unité sous le feu.
 a_*_base_attacked0 | Notre base est attaquée !
 a_*_hq_danger0 | QG en danger !

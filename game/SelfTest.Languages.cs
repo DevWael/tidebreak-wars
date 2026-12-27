@@ -232,6 +232,7 @@ public partial class SelfTest
             }
         }
         wrong.AddRange(battle.Match.World.Types.All.Where(t => !t.IsBuilding && t.Name != "" && Look.Wide(T(t.Name), 11, Look.Title) > tile).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), 11, Look.Title):F0} and has {tile:F0} in the build menu"));
+        wrong.AddRange(battle.Match.World.Types.All.Where(t => t.Ability.Name != "").Select(t => T(t.Ability.Text) + ".").Distinct().Where(about => !SelectionPanel.FitsAbility(about)).Select(about => $"the ability '{about}' has more than two lines"));
         Shoot($"{tongue.Id}-battle");
         string[] lost = [.. Find<AudioStreamPlayer>(main).Where(p => AudioServer.GetBusIndex(p.Bus) < 0).Select(p => $"{p.GetParent().Name}: {p.Bus}")];
         Check($"{tongue.English}: every sound has its channel, so its volume can be set", lost.Length == 0, string.Join("; ", lost));

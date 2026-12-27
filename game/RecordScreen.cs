@@ -360,7 +360,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             if (match == null) return;
             Line(into, NameOf(2, match.Map));
-            Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).ToLower()));
+            Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).Lower()));
         }
     }
 
@@ -504,7 +504,9 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             int friends = match.Players.Length - match.Enemies.Count() - 1, others = match.Enemies.Count() - 1;
             Cut(Menu.Words(words, enemy == null ? Side(match.Own, friends) : Language.IsEnglish ? T($"{Side(match.Own, friends)} vs {Side(enemy, others)}") : T($"Against {Side(enemy, others)}"), 19, Menu.Ink, Look.Strong));
-            Cut(Menu.Words(words, Menu.Facts(match.Kind == PlayedMatch.Survival ? P(match.Waves ?? 0, $"{match.Waves} wave", $"{match.Waves} waves") : match.Players.Length > 2 ? match.Sides : "", NameOf(2, match.Map), NameOf(1, match.Level)), 18, Soft));
+            string kind = Menu.Facts(match.Kind == PlayedMatch.Survival ? P(match.Waves ?? 0, $"{match.Waves} wave", $"{match.Waves} waves") : match.Players.Length > 2 ? match.Sides : "", NameOf(2, match.Map)), all = Menu.Facts(kind, NameOf(1, match.Level));
+            // With the largest letters there is no room for the level beside a long name.
+            Cut(Menu.Words(words, _tight && Look.Wide(all, 18) > 138 ? kind : all, 18, Soft));
             VBoxContainer when = Menu.Column(row, 0);
             when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Right(Menu.Words(when, Records.Time(match.Seconds), 19, Menu.Ink, Look.Strong), 104);
