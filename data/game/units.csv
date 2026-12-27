@@ -1,7 +1,7 @@
 id,name,army,role,mover,armour,ability,model,weapon,weapon2,traits,cost,health,speed_mm_s,turn,sight_m,radius_mm,hull_mm,reach_mm,width_m,depth_m,power,tab,build_ms,supply,made_by,needs,build_range_m,income,stands_on
 halberd,Halberd,nato,tank,land,heavy,lock-down,halberd,lance-cannon,,crushes,1100,1200,6500,55,85,2900,-2300 2300,5200,0,0,0,vehicles,16000,2,war-hangar,radar-uplink,0,0,none
 skiff-lancer,Skiff Lancer,nato,raider,hover,light,surge-boost,skiff-lancer,lance-guns,,,730,420,13000,140,100,2100,-1300 1300,3400,0,0,0,vehicles,10000,1,war-hangar naval-yard,,0,0,none
-lamplighter,Lamplighter,nato,warship,ship,hull,sonar-ping,lamplighter,deck-gun,sea-missiles,sonar=40,1300,1500,8000,40,105,4000,-8600 0 8600,12600,0,0,0,ships,19000,3,naval-yard,radar-uplink,0,0,none
+lamplighter,Lamplighter,nato,warship,ship,hull,sonar-ping,lamplighter,deck-gun,sea-missiles,sonar=40,1380,1500,8000,40,105,4000,-8600 0 8600,12600,0,0,0,ships,19000,3,naval-yard,radar-uplink,0,0,none
 harbour-command,Harbour Command,nato,command,fixed,heavy,,concord-hq,,,,3500,5000,0,0,150,13000,0,13000,26,26,20,structures,60000,0,harbour-command,war-hangar,120,150,ground
 fusion-plant,Fusion Plant,nato,power,fixed,heavy,,concord-power,,,,665,1600,0,0,60,4500,0,6000,12,9,50,structures,15000,0,harbour-command,,0,0,ground
 brine-extractor,Brine Extractor,nato,extractor,fixed,heavy,,concord-extractor,,,,1200,1800,0,0,60,5000,0,5000,10,10,-5,structures,20000,0,harbour-command,,0,720,vent
@@ -44,7 +44,7 @@ lightkeeper,Lightkeeper,nato,flak,land,light,overcharge,lightkeeper,defence-lase
 hush,Hush,nato,support,air,air,full-power,hush,,,flies=14 jams=48,900,320,16000,120,90,2600,0,3200,0,0,0,aircraft,15000,2,airfield,,0,0,none
 bastion,Command Bastion,soviet,command,fixed,heavy,,ironward-bastion,,,,3500,6000,0,0,140,13000,0,13000,26,26,20,structures,65000,0,bastion,foundry,120,150,ground
 heat-plant,Heat Plant,soviet,power,fixed,heavy,,ironward-furnace,,,,650,2000,0,0,60,7000,0,8000,16,12,50,structures,16000,0,bastion,,0,0,ground
-bunker-extractor,Extractor Bunker,soviet,extractor,fixed,heavy,,ironward-extractor,,,,1250,2300,0,0,60,5000,0,5000,10,10,-5,structures,22000,0,bastion,,0,720,vent
+bunker-extractor,Extractor Bunker,soviet,extractor,fixed,heavy,,ironward-extractor,,,,1270,2300,0,0,60,5000,0,5000,10,10,-5,structures,22000,0,bastion,,0,720,vent
 drill-hall,Drill Hall,soviet,barracks,fixed,heavy,,ironward-hall,,,,450,2200,0,0,60,8000,0,10000,20,12,-5,structures,15000,0,bastion,heat-plant,0,0,ground
 foundry,Foundry,soviet,factory,fixed,heavy,,ironward-foundry,,,,1750,3700,0,0,60,12000,0,14000,28,22,-15,structures,32000,0,bastion,heat-plant,0,0,ground
 dry-dock,Dry Dock,soviet,yard,fixed,hull,,ironward-drydock,,,sonar=45,1550,3500,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,bastion,heat-plant,0,0,water
@@ -60,13 +60,13 @@ mule,Mule,soviet,raider,hover,light,surge-boost,mule,autocannon,,,760,700,11200,
 bulwark,Bulwark,soviet,tank,land,heavy,ram-speed,bulwark,twin-cannon,,crushes,1250,1850,5600,45,80,3200,-2600 2600,5900,0,0,0,vehicles,18000,2,foundry,tech-works,0,0,none
 thunderhead,Thunderhead,soviet,artillery,land,light,rapid-salvo,thunderhead,rocket-rack,,,1300,700,7000,60,75,2300,-1900 1900,4300,0,0,0,vehicles,19000,2,foundry,tech-works,0,0,none
 static,Static,soviet,support,land,light,full-power,static,,,jams=44,800,520,8000,80,80,2500,-1900 1900,4200,0,0,0,vehicles,13000,2,foundry,tech-works,0,0,none
-pike,Pike,soviet,warship,ship,hull,silent-running,pike,torpedoes,sub-gun,dives=15 sonar=35,1150,1400,7600,40,95,3200,-7600 0 7600,11200,0,0,0,ships,18000,3,dry-dock,tech-works,0,0,none
+pike,Pike,soviet,warship,ship,hull,silent-running,pike,torpedoes,sub-gun,dives=15 sonar=35,1100,1400,7600,40,95,3200,-7600 0 7600,11200,0,0,0,ships,18000,3,dry-dock,tech-works,0,0,none
 hornets,Hornets,soviet,drone,air,air,jink,hornets,dive-charge,,flies=10 figures=4 oneway,320,130,18000,130,85,1900,0,2300,0,0,0,aircraft,8000,1,mast,,0,0,none
 zeppelin,Iron Zeppelin,soviet,bomber,air,air,full-steam,zeppelin,bomb-bay,,flies=24,3000,2900,6000,25,100,6000,-7000 -3500 0 3500 7000,13000,0,0,0,aircraft,34000,4,mast,,0,0,none
 hacker,Hacker,nato,spy,foot,infantry,cover-tracks,hacker,,,hacks=75,450,140,3800,314,80,1300,0,1700,0,0,0,infantry,11000,1,barracks,radar-uplink,0,0,none
 codebreaker,Codebreaker,soviet,spy,foot,infantry,cover-tracks,cracker,,,hacks=75,400,150,3800,314,75,1300,0,1700,0,0,0,infantry,11000,1,drill-hall,tech-works,0,0,none
 comet,Comet,soviet,fighter,air,air,head-on,comet,heavy-missiles,,flies=17 jet ammo=5 rearm=14,1500,840,33000,85,95,4000,0,6000,0,0,0,aircraft,22000,2,mast,,0,0,none
-moray,Moray,nato,submarine,ship,hull,silent-running,moray,hunter-torpedoes,,dives=10 quiet=65 sonar=55,1550,1400,8400,42,95,3200,-7600 0 7600,11500,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
+moray,Moray,nato,submarine,ship,hull,silent-running,moray,hunter-torpedoes,,dives=10 quiet=65 sonar=55,1600,1400,8400,42,95,3200,-7600 0 7600,11500,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
 lens-tower,Lens Tower,nato,defence,fixed,heavy,,lens-tower,lens-beam,,,1100,1300,0,0,90,3000,0,3000,6,6,-20,defences,18000,0,harbour-command,radar-uplink,0,0,ground
 shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=3000 refill=60,1300,1500,0,0,60,3500,0,4000,8,8,-25,defences,20000,0,harbour-command,radar-uplink,0,0,ground
 harpoon-pier,Harpoon Pier,nato,defence,fixed,hull,,harpoon-pier,harpoons,,sonar=50,850,1700,0,0,90,4500,0,5000,10,10,-10,defences,16000,0,harbour-command,naval-yard,0,0,water
@@ -116,7 +116,7 @@ workshop-walker,Workshop Walker,germany,vehicle,land,light,field-turret,workshop
 field-turret,Field Turret,germany,turret,fixed,light,,field-turret,field-gun,,lasts=50,250,420,0,0,70,1800,0,2000,4,4,0,none,0,0,,,0,0,ground
 indus,Indus,pakistan,vehicle,hover,heavy,,indus,indus-cannon,,crushes swims=60,1400,1250,6200,50,85,3000,-2500 2500,5600,0,0,0,vehicles,20000,3,war-hangar naval-yard,radar-uplink,0,0,none
 wagon-fort,Wagon Fort,ukraine,vehicle,land,light,,wagon-fort,wagon-guns,,joins=15 joint=14 cheers=sheltered:13,690,860,7600,80,80,2600,-2200 2200,4900,0,0,0,vehicles,12000,1,war-hangar,,0,0,none
-icebreaker,Icebreaker,russia,vehicle,hover,heavy,,icebreaker,frost-cannon,,crushes paves,1250,1500,5600,45,80,3300,-2800 2800,6300,0,0,0,vehicles,20000,3,war-hangar,radar-uplink,0,0,none
+icebreaker,Icebreaker,russia,vehicle,hover,heavy,,icebreaker,frost-cannon,,crushes paves,1150,1650,5600,45,80,3300,-2800 2800,6300,0,0,0,vehicles,20000,3,war-hangar,radar-uplink,0,0,none
 clay-guard,Clay Guard,china,vehicle,foot,light,,clay-guard,clay-crossbow,,figures=3 loyal stout,1100,1500,4600,314,75,2400,0,3200,0,0,0,vehicles,16000,2,war-hangar,radar-uplink,0,0,none
 sun-chariot,Sun Chariot,egypt,vehicle,land,light,,sun-chariot,chariot-beam,,rides,750,500,16000,140,100,2000,-1000 1000,3300,0,0,0,vehicles,12000,1,war-hangar,,0,0,none
 turtle,Turtle,north-korea,vehicle,hover,heavy,,turtle,turtle-flames,,crushes buried=30 swims=60,1400,1900,5000,50,65,3400,-1800 1800,5200,0,0,0,vehicles,19000,3,war-hangar naval-yard,radar-uplink,0,0,none
@@ -131,14 +131,14 @@ oil-refinery,Oil Refinery,nato,oilrefinery,fixed,heavy,,concord-oilworks,,,,1300
 oil-works,Oil Works,soviet,oilrefinery,fixed,heavy,,ironward-oilworks,,,,1300,1900,0,0,60,8500,0,10000,20,14,-5,structures,26000,0,bastion,heat-plant,0,420,ground
 splinter,Splinter,soviet,vessel,ship,hull,surge-boost,splinter,splinter-missiles,,,520,460,13000,90,95,2300,-4800 0 4800,7400,0,0,0,ships,10000,1,dry-dock,,0,0,none
 bristler,Bristler,soviet,vessel,ship,hull,,bristler,bristle-guns,,guards=48 shield_ms=900,1200,1300,8000,45,115,3600,-6600 0 6600,10600,0,0,0,ships,17000,2,dry-dock,drill-hall,0,0,none
-groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2800,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
+groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2650,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
 coxswain,Coxswain,nato,vessel,ship,hull,sonar-ping,coxswain,coxswain-gun,depth-charges,sonar=50,500,560,13000,90,100,2300,-4600 0 4600,7200,0,0,0,ships,9000,1,naval-yard,,0,0,none
-dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,2100,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
+dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,2250,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
 hammerhead,Hammerhead,nato,flyer,air,air,rapid-salvo,hammerhead,cliff-missiles,,flies=9 pops,1080,520,17000,110,95,2600,0,4600,0,0,0,aircraft,17000,2,airfield,,0,0,none
 cloudbreaker,Cloudbreaker,nato,flyer,air,air,rapid-salvo,cloudbreaker,rain-guns,,flies=26 jet circles=38,3000,1200,16000,40,110,6500,0,9500,0,0,0,aircraft,30000,4,airfield,,0,0,none
 boar,Boar,soviet,flyer,air,air,set-down,boar,boar-rockets,,flies=10 grounded=boar-grounded,1500,1450,11000,80,90,3200,0,5600,0,0,0,aircraft,22000,3,mast,,0,0,none
 storm-glider,Storm Glider,soviet,flyer,air,air,full-steam,storm-glider,glider-lightning,,flies=13 overwater=150,1300,640,7500,90,85,3200,0,4600,0,0,0,aircraft,19000,2,mast,,0,0,none
-sky-carrier,Sky Carrier,usa,flyer,air,air,,sky-carrier,deck-flak,,flies=30 brood=wren:4 launches=95 loyal single,3800,3000,7000,25,120,6500,-6000 6000,12500,0,0,0,aircraft,42000,6,airfield,,0,0,none
+sky-carrier,Sky Carrier,usa,flyer,air,air,,sky-carrier,deck-flak,,flies=30 brood=wren:4 launches=95 loyal single,4000,3000,7000,25,120,6500,-6000 6000,12500,0,0,0,aircraft,42000,6,airfield,,0,0,none
 arrow,Arrow,usa,flyer,air,air,,arrow,arrow-bomb,,flies=36 jet ammo=1 rearm=45 dodges=50 photo=44,2250,420,76000,75,110,4000,0,8200,0,0,0,aircraft,28000,2,airfield,,0,0,none
 swallow,Swallow,france,flyer,air,air,afterburner,swallow,swallow-missiles,,flies=17 jet ammo=5 rearm=12 shield=5,1350,500,42000,125,100,3800,0,5200,0,0,0,aircraft,22000,2,airfield,,0,0,none
 night-owl,Night Owl,germany,flyer,air,air,,night-owl,owl-bombs,,flies=20 jet ammo=2 rearm=15 glides=42,1650,600,33000,90,90,6200,0,6800,0,0,0,aircraft,26000,2,airfield,,0,0,none
@@ -153,12 +153,12 @@ wren,Wren,none,fighter,air,air,,wren,wren-missiles,,flies=30 jet ammo=2 rearm=6,
 fledgling,Fledgling,none,drone,air,air,,fledgling,talon-charge,,flies=17 jet ammo=1 rearm=5 uncrewed loyal,120,80,27000,150,50,1200,0,1600,0,0,0,none,0,0,,,0,0,none
 boar-grounded,Boar,none,none,land,light,,boar,,,,1500,1450,11000,80,90,3200,0,5600,0,0,0,none,0,0,,,0,0,none
 stork-grounded,Stork,none,none,land,light,,stork,,,,750,420,13000,80,90,3200,0,4600,0,0,0,none,0,0,,,0,0,none
-beeline,Beeline,usa,vessel,ship,hull,,beeline,line-gun,,,2600,1900,7400,32,110,4000,-7600 0 7600,12000,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
+beeline,Beeline,usa,vessel,ship,hull,,beeline,line-gun,,,2750,1900,7400,32,110,4000,-7600 0 7600,12000,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
 ricochet,Ricochet,france,vessel,ship,hull,,ricochet,skipping-guns,,foils,920,1000,15000,80,100,2900,-5200 0 5200,8400,0,0,0,ships,16000,2,naval-yard,radar-uplink,0,0,none
 seawall,Seawall,germany,vessel,ship,hull,,seawall,wall-gun,,dome=30 store=2200 refill=45,1700,2000,6400,30,85,4300,-7400 0 7400,11800,0,0,0,ships,24000,3,naval-yard,radar-uplink,0,0,none
 saltkeep,Saltkeep,pakistan,vessel,ship,hull,,saltkeep,keep-guns,,settles=50 settled_reload=60,2200,3200,4400,24,85,4500,-5600 0 5600,10000,0,0,0,ships,26000,4,naval-yard,radar-uplink,0,0,none
 hearthlight,Hearthlight,ukraine,vessel,ship,hull,,hearthlight,,,tends=36 tending=150 plugs=110,1150,1500,6800,34,110,4000,-6600 0 6600,10600,0,0,45,ships,20000,2,naval-yard,radar-uplink,0,0,none
-black-ice,Black Ice,russia,vessel,ship,hull,,black-ice,ice-lance,,aura=rime:42,1450,2400,6000,30,90,4300,-7400 0 7400,11800,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
+black-ice,Black Ice,russia,vessel,ship,hull,,black-ice,ice-lance,,aura=rime:42,1300,2400,6000,30,90,4300,-7400 0 7400,11800,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
 ninelink,Ninelink,china,vessel,ship,hull,,ninelink,chain-guns,,breaks=ninelink-part:3,2150,1500,7200,28,90,3400,-10200 -3400 3400 10200,13600,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
 ninelink-part,Link,china,none,ship,hull,,ninelink-part,link-gun,,,400,560,8400,50,85,3000,-1600 1600,4600,0,0,0,none,0,1,,,0,0,none
 noonday,Noonday,egypt,vessel,ship,hull,,noonday,noon-mirror,,,1900,2050,5200,28,95,4400,-6400 0 6400,10800,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
