@@ -194,8 +194,9 @@ def around():
 
 
 def voices(language):
-    """What is wrong with the voices of a language, and which of the English files it does not have."""
-    english = {f.name for f in SOUNDS.glob("[ave]_*.ogg")}
+    """What is wrong with the voices of a language, and which files it does not have."""
+    # The words of all recordings are written down, and those are the ones that the game can play.
+    english = {f"{name}.ogg" for name in json.loads((TABLES / "voices/ar.json").read_text(encoding="utf8"))}
     there = {f.name: f for f in (SOUNDS / language).glob("*.ogg")}
     wrong = [f"sounds/{language}/{name}: the game has no voice of this name" for name in sorted(set(there) - english)]
     for name, file in sorted(there.items()):
@@ -222,8 +223,15 @@ def places(text):
 
 def problems():
     keys = texts()
+    said = {f.stem: set(json.loads(f.read_text(encoding="utf8"))) for f in (TABLES / "voices").glob("*.json")}
+    for language, names in said.items():
+        for name in sorted(set.union(*said.values()) - names):
+            yield f"voices/{language}.json: nobody has written down what {name} says"
     for folder in sorted(f.name for f in SOUNDS.iterdir() if f.is_dir()):
-        yield from voices(folder)[0]
+        wrong, missing = voices(folder)
+        yield from wrong
+        # One speaker in two languages would be a fault, so everything has to be there.
+        yield from (f"sounds/{folder}/{name}: missing" for name in missing)
     for where, text in around():
         yield f"{where}: goes around the tables: {text!r}"
     for file in sorted(TABLES.glob("*.json")):
@@ -261,7 +269,7 @@ if __name__ == "__main__":
     elif what == "voices":
         for folder in sys.argv[2:] or sorted(f.name for f in SOUNDS.iterdir() if f.is_dir()):
             wrong, missing = voices(folder)
-            print("\n".join(wrong + [f"{folder}: {len(missing)} files are missing and stay English", *missing]))
+            print("\n".join(wrong + [f"{folder}: {len(missing)} files are missing", *missing]))
     elif what == "around":
         for where, text in around(): print(f"{where}\t{text!r}")
     elif what:
