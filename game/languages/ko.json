@@ -3194,7 +3194,19 @@
   "{0} loses its main building": "{0}: 본부 상실",
   "{0} events": {
    "other": "사건 {0}개"
-  }
+  },
+  "January#alone": "1월",
+  "February#alone": "2월",
+  "March#alone": "3월",
+  "April#alone": "4월",
+  "May#alone": "5월",
+  "June#alone": "6월",
+  "July#alone": "7월",
+  "August#alone": "8월",
+  "September#alone": "9월",
+  "October#alone": "10월",
+  "November#alone": "11월",
+  "December#alone": "12월"
  },
  "upgrades": {
   "Arc Rounds": "전격탄",

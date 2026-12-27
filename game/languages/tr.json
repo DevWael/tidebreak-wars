@@ -3280,7 +3280,19 @@
   "{0} events": {
    "one": "{0} olay",
    "other": "{0} olay"
-  }
+  },
+  "January#alone": "Ocak",
+  "February#alone": "Şubat",
+  "March#alone": "Mart",
+  "April#alone": "Nisan",
+  "May#alone": "Mayıs",
+  "June#alone": "Haziran",
+  "July#alone": "Temmuz",
+  "August#alone": "Ağustos",
+  "September#alone": "Eylül",
+  "October#alone": "Ekim",
+  "November#alone": "Kasım",
+  "December#alone": "Aralık"
  },
  "upgrades": {
   "Arc Rounds": "Kıvılcım",

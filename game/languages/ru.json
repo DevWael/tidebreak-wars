@@ -3452,7 +3452,19 @@
    "few": "{0} события",
    "many": "{0} событий",
    "other": "{0} события"
-  }
+  },
+  "January#alone": "январь",
+  "February#alone": "февраль",
+  "March#alone": "март",
+  "April#alone": "апрель",
+  "May#alone": "май",
+  "June#alone": "июнь",
+  "July#alone": "июль",
+  "August#alone": "август",
+  "September#alone": "сентябрь",
+  "October#alone": "октябрь",
+  "November#alone": "ноябрь",
+  "December#alone": "декабрь"
  },
  "upgrades": {
   "Arc Rounds": "Разряд",
