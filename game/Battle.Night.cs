@@ -64,6 +64,9 @@ public partial class Battle
                 if (Places[n].Kind == LandmarkKind.Lighthouse) Turn(night, place + Vector3.Up * 20, now * 0.55f + n, World.BeaconReach / 1000f, level);
                 night.Glow(place, 24, Warm * 0.5f);
             }
+            // The harbour lies in the colour of its holder. Everybody knows where it is, so no fog hides it.
+            foreach (HarbourMark mark in _harbours)
+                if (mark.Shines is { } colour && night.Shows(mark.Position, 60)) { night.Glow(mark.Position, 55, colour * 0.42f); night.Glow(mark.Position, 18, colour * 0.5f); }
             for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.FoundAt(VentPlace(v)) > 0.6f) night.Glow(VentPlace(v), 15, Steam * 0.55f);
             foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));

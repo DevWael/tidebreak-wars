@@ -672,7 +672,7 @@ For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 
 
 - **Sight:** units, aircraft too. A building with power has searchlights and sees as by day. Fog at night leaves at least 45%.
 - **Who hides:** submarines under water, stealth, spies in their cover, whoever glides with his engine off or stands in a dust storm, soldiers in a wood. The cards show the distance of now. Sonar, radar and the sweep of a scout find them from as far as always.
-- **Light on a target:** a building with power, whatever stands within 45 m of one, 80 m of the Pharos of Egypt, 150 m of a lighthouse to capture (for everybody, whoever holds it), under a flare or under a scout drone that searches, and whoever has fired in the last three seconds. Aircraft in the air see each other.
+- **Light on a target:** a building with power, whatever stands within 45 m of one, 80 m of the Pharos of Egypt, 150 m of a lighthouse to capture (for everybody, whoever holds it), under a flare or under a scout drone that searches, and whoever has fired in the last three seconds. Aircraft in the air see each other. The lamp of the harbour, lit houses and lighthouses of the scenery are only to look at.
 - **Lamps go out** when the player has too little power, and in a building that the sea or a hacker has stopped. Then the base lies in the dark, sees less, and bombers do less to it.
 
 **Changing** begins by day: day 5:00, dusk 1:15, night 4:30, morning 1:15, and then the next day. These are real minutes at every speed of the sea. Everybody knows the hour, so the computers may look ahead.
