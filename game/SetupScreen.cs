@@ -276,7 +276,7 @@ public sealed partial class SetupScreen : Control
                     choose();
                     // The kind of match decides whether there are weapons to choose from.
                     if (MatchChoice.Bases != bases || MatchChoice.Survival != survival) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
-                }, options.Length > 3 ? 106 : options.Length > 2 || into != body ? 88 : 68);
+                }, options.Length == 3 ? 88 : 68);
                 (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(200, key.CustomMinimumSize.Y), 1, !on);
             }
         }
@@ -360,7 +360,7 @@ public sealed partial class SetupScreen : Control
         float sea = Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         _sea = sea;
-        _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water", SeaSpeed.HighWater => "High water", _ => $"{Tide.Phase(moment)}" }).ToUpper();
+        _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water", SeaSpeed.HighWater => "High water", _ => TideClock.NameOf(Tide.Phase(moment)) }).ToUpper();
         MapPlan plan = MatchChoice.Plan;
         Vector2 before = _mapPicture.GetSize();
         _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));

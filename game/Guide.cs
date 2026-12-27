@@ -25,6 +25,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     /// <summary>What it says now, for the self-test.</summary>
     public int Picture => _hint?.Picture ?? -1;
     public Vector3? Place => _hint?.Place;
+    /// <summary>What ends the hints for good, for the self-test.</summary>
+    public Rect2 Cross { get; private set; }
     public string Said => _hint == null ? "" : $"{_hint.Title}: {_hint.Text}";
 
     /// <summary>It begins below the panel of the teams, or that of the waves.</summary>
@@ -45,7 +47,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Gold);
         Plain(this, box.Position + new Vector2(22, 31), hint.Title.ToUpper(), 21, Gold, font: Title);
         DrawMultilineString(Letters, box.Position + new Vector2(22, 54), hint.Text, HorizontalAlignment.Left, WideCard - 44, 18, -1, Ink);
-        var end = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
+        Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
         Button(end, _ => Settings.Set(Habit.Hints, false), new Tip("No more hints", "Turn on again in Settings."));
         if (Clock < _byeUntil || Clock < _tideUntil) return;

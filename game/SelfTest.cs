@@ -293,7 +293,7 @@ public partial class SelfTest(Main main) : Node
         bool planning = battle.Planning;
         await Tap(Key.Z, ctrl: true);
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
-        Check("the crews answered", battle.Sounds.Voices.CrewLines > 3, $"{battle.Sounds.Voices.CrewLines}");
+        Check("the crews answered, once in ten seconds at most", battle.Sounds.Voices.CrewLines is >= 2 and var answers && answers <= battle.Seconds / Voices.BetweenCrews + 1, $"{battle.Sounds.Voices.CrewLines} in {battle.Seconds:F0} s");
 
 
         // Same type: once for those on the screen, twice for the whole map, and nothing else that also drives on tracks.
@@ -593,7 +593,7 @@ public partial class SelfTest(Main main) : Node
         Check("the buttons of the unit card work", waits && holds && self && battle.Selected.Count == tanks, $"{waits} {holds} {self} {battle.Selected.Count}");
         Input.WarpMouse(Window(card.Buttons[Act.Retreat].GetCenter()));
         await Until(() => main.Hud!.Part<Tooltip>().Said != "", 120);
-        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
+        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Retreat B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
         await Tap(Key.G);
         await Click(card.Buttons[Act.Stop].GetCenter(), MouseButton.Left);
 
@@ -941,7 +941,7 @@ public partial class SelfTest(Main main) : Node
         // The next hint follows from what is missing. The cross ends them for good.
         await Until(() => !guide.Said.Contains("Fusion Plant"), 60);
         string next = guide.Said;
-        await Click(new Vector2(16 + 430 - 24, guide.Bottom - 114 + 22), MouseButton.Left);
+        await Click(guide.Cross.GetCenter(), MouseButton.Left);
         await Frames(3);
         Check("then comes the next hint, and the cross ends them", (next.Contains("vent") || next.Contains("Brine Extractor") || next.Contains("War Hangar")) && guide.Said == "" && !Settings.Has(Habit.Hints), $"{next} / {guide.Said}");
 
@@ -1066,7 +1066,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Shoot($"rebuild-{country}-lost");
         Check($"{country}: the loss is told at once, with a button and the page of the buildings", own.LacksCommand && guide.Rebuild != null && battle.OpenTab == Tab.Structures && menu.Pictures.Keys.First() == command, $"{own.LacksCommand} {guide.Rebuild} {battle.OpenTab}");
-        Check($"{country}: other buildings say what to do", own.Why(plant) == $"First build a new {name}" && own.Lack[command] == Lack.None, own.Why(plant));
+        Check($"{country}: other buildings say what to do", own.Why(plant) == $"Needs {name}" && own.Lack[command] == Lack.None, own.Why(plant));
         Check($"{country}: what was finished still waits, what was begun is paid back", own.Jobs.Count == 1 && own.Jobs[0] is { State: JobState.Ready } kept && kept.Type == plant, string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}")));
         for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 1 && !world.TypeOf(i).IsBuilding) world.Health[i] = 1; // the turret or the first tank ends it
 
@@ -1607,7 +1607,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
             Check("behind the question nobody gets to the medals: the click only closes it", FindButton(main, "Keep it") == null && Cards().Length == 0);
             await Press("Delete the record");
-            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and every best time")) && Inside());
+            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and all best times")) && Inside());
             await Tap(Key.Escape);
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);

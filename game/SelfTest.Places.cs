@@ -14,7 +14,7 @@ public partial class SelfTest
         await Press("Change rules");
         await Frames(3);
         Shoot("places-rules");
-        Check("the rules with the places fit the screen", Fits() && Says("PLACES TO CAPTURE") && Says("THE LAND"));
+        Check("the rules with the places fit the screen", Fits() && Says("PLACES TO CAPTURE") && Says("MAP"));
         Button off = Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text == "Off").DefaultIfEmpty(FindButton(main, "Off")!).Last();
         await Click(off.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
@@ -44,7 +44,7 @@ public partial class SelfTest
         Check("soldiers find the place, and its plate says that it is free", battle.Now.Places[light].Found && labels.Plates.TryGetValue(light, out var plate) && plate.State == "Free", $"{labels.Plates.Count}");
         await Over(On(spot));
         await Until(() => labels.Said != "", 90);
-        Check("the card says what it gives and how to take it", labels.Said.StartsWith("Lighthouse") && labels.Said.Contains("170 m") && labels.Said.Contains("12 s"), labels.Said);
+        Check("the card says what it gives and how to take it", labels.Said.StartsWith("Lighthouse") && labels.Said.Contains("170 m") && labels.Said.Contains("Take it with soldiers"), labels.Said);
         Shoot("places-free");
 
         battle.Selected.Clear();

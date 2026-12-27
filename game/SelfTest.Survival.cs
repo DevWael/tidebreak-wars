@@ -55,7 +55,7 @@ public partial class SelfTest
         await Press("Done");
         await Frames(3);
         MatchSetup both = MatchChoice.Setup(7);
-        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && FindButton(main, "FRIEND: MEDIUM") != null);
+        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && FindButton(main, "ALLY: MEDIUM") != null);
         MatchChoice.LoadAgain();
         Check("the choice is remembered", MatchChoice.Survival && MatchChoice.Friend == BotLevel.Medium);
         await Hit("Players");
