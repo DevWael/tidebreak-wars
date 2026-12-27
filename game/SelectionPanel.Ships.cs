@@ -9,7 +9,7 @@ public partial class SelectionPanel
     {
         if (type.IsBuilding || type.Mover != Mover.Ship) yield break;
         if (type.Foils) yield return ("On wings", "No torpedo hits it");
-        if (type.Dome > 0) yield return ("Dome", $"{type.Dome / 1000} m wide");
+        if (type.Dome > 0) yield return ("Dome", $"Within {type.Dome / 1000} m");
         if (type.Settles > 0) yield return ("On the ground", $"Takes {type.Settles}% of hits");
         if (type.Plugs > 0) yield return ("Power", $"+{type.Power} within {type.Plugs / 1000} m");
         if (type.Aura != null) yield return ("Ice", $"Within {type.AuraReach / 1000} m");
@@ -26,7 +26,7 @@ public partial class SelectionPanel
         {
             "Dome" => now.Dome[unit] ? $"{now.Store[unit] * type.Store:0} left" : $"Charges: {now.Store[unit] * 100:0}%",
             "Power" => now.Plugged[unit] ? $"+{type.Power} for the base" : "Stop near your base",
-            "On wings" => now.Moving[unit] ? "Torpedoes miss" : "Only while it sails",
+            "On wings" => now.Winged[unit] ? "Torpedoes miss" : "Only while it sails",
             _ => null,
         };
     }

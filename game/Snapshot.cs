@@ -59,7 +59,7 @@ public sealed partial class Snapshot
     public const int Capacity = Match.MostThings;
     public readonly Vector3[] Place = new Vector3[Capacity];
     public readonly float[] Heading = new float[Capacity];
-    public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Settled = new bool[Capacity], Plugged = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
+    public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Settled = new bool[Capacity], Winged = new bool[Capacity], Plugged = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
     public readonly float[] Health = new float[Capacity];
     public readonly int[] Type = new int[Capacity]; // its number in the catalogue
     public readonly Mover[] Kind = new Mover[Capacity]; // how it moves
@@ -225,6 +225,7 @@ public sealed partial class Snapshot
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i) && world.TypeOf(i).Settles == 0 || world.SinkingOf(i) > 0;
+            Winged[i] = world.TypeOf(i).Foils && world.IsOnFoils(i);
             (Settled[i], Plugged[i]) = (world.TypeOf(i).Settles > 0 && world.Alive[i] && world.IsSettled(i), world.TypeOf(i).Plugs > 0 && world.Alive[i] && world.IsPluggedIn(i));
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);

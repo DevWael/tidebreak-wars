@@ -174,6 +174,7 @@ public partial class Battle
                 Floats.Add((to, "Thrown back: use shells", _clock));
                 return;
             case EventKind.Raised:
+                if (!Now.Alive[other]) return; // the ship was seen, but not what it laid
                 _effects.Stamp(Now.Place[other], false);
                 _sounds.PlayAt("raise", Now.Place[other]);
                 return;

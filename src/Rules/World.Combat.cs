@@ -171,6 +171,7 @@ public sealed partial class World
         if (Health[victim] > 0) return;
         if (Kind[victim] != Mover.Fixed) CountLoss(LostInBattle, victim);
         Shake(victim);
+        if (TypeOf(victim).Breaks >= 0) BreakUp(victim);
         Destroy(victim, EventKind.Destroyed, OwnerOf(from));
     }
 
@@ -216,13 +217,12 @@ public sealed partial class World
     {
         if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
         else if (how == EventKind.Destroyed && Kind[i] == Mover.Air && IsAirship(i)) Crash(i);
-        else if (how == EventKind.Destroyed && TypeOf(i).Breaks >= 0) BreakUp(i);
         Vanish(i, how, other);
         Note(how, i, other);
     }
 
-    /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none.</summary>
-    private void CountLoss(int[] losses, int i) { if (!IsCopy(i)) losses[SideOf(NativeOf(i))]++; }
+    /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none, and neither is what cost nothing.</summary>
+    private void CountLoss(int[] losses, int i) { if (!IsCopy(i) && !TypeOf(i).IsFree) losses[SideOf(NativeOf(i))]++; }
 
     /// <summary>Takes it off the map without telling anybody.</summary>
     private void Vanish(int i, EventKind how, int other)
@@ -232,7 +232,7 @@ public sealed partial class World
         StopWaiting(i);
         if (IsCopy(i)) _copies--;
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
-        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
+        else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air) && !TypeOf(i).IsFree) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);
         _plan[i].Clear();

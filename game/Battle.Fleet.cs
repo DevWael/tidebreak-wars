@@ -47,7 +47,7 @@ public partial class Battle
     private float RisesOnWings(int i, float delta)
     {
         if (!(i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i])) _wings[i] = 0;
-        return _wings[i] = Mathf.MoveToward(_wings[i], Now.Moving[i] && Now.Drag[i] < 0.4f && Now.Place[i].Y < WaterLevel ? 1.35f : 0, delta * 1.6f);
+        return _wings[i] = Mathf.MoveToward(_wings[i], Now.Winged[i] && Now.Place[i].Y < WaterLevel ? 1.35f : 0, delta * 1.6f);
     }
 
     /// <summary>What a ship shows besides sailing and shooting. Call it for each in sight, in every frame.</summary>
