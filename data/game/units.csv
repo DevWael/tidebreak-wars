@@ -111,7 +111,7 @@ cloudbreaker,Cloudbreaker,nato,flyer,air,air,rapid-salvo,cloudbreaker,rain-guns,
 boar,Boar,soviet,flyer,air,air,set-down,boar,boar-rockets,,flies=10 grounded=boar-grounded,1500,1450,11000,80,90,3200,0,5600,0,0,0,aircraft,22000,3,mast,,0,0,none
 storm-glider,Storm Glider,soviet,flyer,air,air,full-steam,storm-glider,glider-lightning,,flies=13 overwater=150,1300,640,7500,90,85,3200,0,4600,0,0,0,aircraft,19000,2,mast,,0,0,none
 sky-carrier,Sky Carrier,usa,flyer,air,air,,sky-carrier,deck-flak,,flies=30 brood=wren:4 launches=95 loyal single,3000,3000,7000,25,120,6500,-6000 6000,12500,0,0,0,aircraft,42000,6,airfield,,0,0,none
-arrow,Arrow,usa,flyer,air,air,,arrow,arrow-bomb,,flies=36 jet ammo=1 rearm=26 dodges=74 photo=44,1500,420,76000,75,110,4000,0,8200,0,0,0,aircraft,28000,2,airfield,,0,0,none
+arrow,Arrow,usa,flyer,air,air,,arrow,arrow-bomb,,flies=36 jet ammo=1 rearm=45 dodges=50 photo=44,1500,420,76000,75,110,4000,0,8200,0,0,0,aircraft,28000,2,airfield,,0,0,none
 swallow,Swallow,france,flyer,air,air,afterburner,swallow,swallow-missiles,,flies=17 jet ammo=5 rearm=12 shield=5,1500,500,42000,125,100,3800,0,5200,0,0,0,aircraft,22000,2,airfield,,0,0,none
 night-owl,Night Owl,germany,flyer,air,air,,night-owl,owl-bombs,,flies=20 jet ammo=2 rearm=15 glides=42,1650,600,33000,90,90,6200,0,6800,0,0,0,aircraft,26000,2,airfield,,0,0,none
 lammergeier,Lammergeier,pakistan,flyer,air,air,let-go,lammergeier,vulture-missiles,,flies=18 lifts=2,1200,640,27000,120,105,3800,0,5400,0,0,0,aircraft,21000,2,airfield,,0,0,none

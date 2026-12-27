@@ -445,8 +445,8 @@ What a country has besides that of its union, or instead of it. Where a building
   - Deck guns: 20 x 4 he every 1.3 s, 62 m. Damage a second: 37 to aircraft.
   - Strong against: Aircraft, tanks, buildings.
   - Weak against: Many fighters, many anti-air turrets.
-- **Arrow.** The fastest plane. Most shots miss it. It drops one very big bomb and shows you everything under its way for 12 seconds.
-  - Arrow bomb: 950 he every 1 s, 60 m, 9 m blast. Damage a second: 950 to infantry, 712 to light vehicles, 475 to tanks, 712 to ships.
+- **Arrow.** The fastest plane. Every second shot misses it. It drops one very big bomb and shows you everything under its way for 12 seconds.
+  - Arrow bomb: 850 he every 1 s, 60 m, 9 m blast. Damage a second: 850 to infantry, 638 to light vehicles, 425 to tanks, 638 to ships.
   - Strong against: Buildings, turrets.
   - Weak against: Units that move, many anti-air turrets.
 
@@ -476,7 +476,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Fire, turrets, groups of soldiers.
   - Sea: Can swim, but slowly.
 - **Swallow.** Light jet for the air and the ground. Its flares stop one missile every 5 seconds.
-  - Swallow missiles: 140 ap every 1 s, 62 m. Damage a second: 35 to infantry, 140 to light vehicles, 140 to tanks, 140 to ships, 140 to aircraft.
+  - Swallow missiles: 130 ap every 1 s, 62 m. Damage a second: 32 to infantry, 130 to light vehicles, 130 to tanks, 130 to ships, 130 to aircraft.
   - F, Afterburner: 60% faster for 5 seconds.
   - Strong against: Aircraft, tanks, vehicles.
   - Weak against: Two fighters at once, guns of ships.
@@ -506,7 +506,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Bombers, artillery, fire.
   - Sea: Can swim, but slowly and without shooting.
 - **Night Owl.** Bomber that turns its engine off and glides in. Enemies see it only from 42 m away, until the bombs fall.
-  - Silent bombs: 360 he every 0.9 s, 46 m, 7.5 m blast. Damage a second: 400 to infantry, 300 to light vehicles, 200 to tanks, 300 to ships.
+  - Silent bombs: 420 he every 0.9 s, 46 m, 7.5 m blast. Damage a second: 467 to infantry, 350 to light vehicles, 233 to tanks, 350 to ships.
   - Strong against: Buildings, turrets.
   - Weak against: Radar, scouts, fighters.
 

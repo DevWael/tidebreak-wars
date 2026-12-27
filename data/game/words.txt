@@ -456,7 +456,7 @@ job: An airfield that flies. Its 4 small jets attack by themselves, come back to
 strong: Aircraft, tanks, buildings
 weak: Many fighters, many anti-air turrets
 [arrow]
-job: The fastest plane. Most shots miss it. It drops one very big bomb and shows you everything under its way for 12 seconds.
+job: The fastest plane. Every second shot misses it. It drops one very big bomb and shows you everything under its way for 12 seconds.
 strong: Buildings, turrets
 weak: Units that move, many anti-air turrets
 [swallow]

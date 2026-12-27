@@ -62,7 +62,7 @@ Three numbers that were the same for a long time and are not any more:
 | `low` | Of an aircraft: hills and cliffs hide it like a tank |
 | `pops` | The same until it shoots: it looks for a cliff by itself, comes up, shoots and goes down again |
 | `circles=38` | A jet that needs no field: it flies around a place, 38 m from it, and fires all the time |
-| `dodges=85` | So many of 100 shots miss it, besides those that miss everybody |
+| `dodges=50` | So many of 100 shots miss it, besides those that miss everybody |
 | `photo=44` | The ground 44 m around its way stays in sight for 12 seconds |
 | `glides=42` | On the way to a target nobody hears it from further than this, until it drops something. Scouts and radar do |
 | `overwater=150` | Percent of its fire while it is over water |
