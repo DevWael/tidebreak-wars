@@ -70,6 +70,7 @@ public sealed class TeamView
     {
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved => true,
         EventKind.PlaceShows => happened.Other == Team,
+        EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone => Team == 0, // Unit is a number in the plan of the mission
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit or EventKind.Upgraded => _world.SideOf(happened.Unit) == Team,
@@ -212,17 +213,20 @@ public sealed class TeamView
     {
         World world = _world;
         UnitType type = world.TypeOf(unit);
-        if (world.IsUnder(unit)) return world.IsSilent(unit) ? type.Dives / 2 : type.Dives;
+        if (world.IsUnder(unit)) return InNight(world.IsSilent(unit) ? type.Dives / 2 : type.Dives);
         if (world.IsBelow(unit)) return world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin;
         // Of all that hides it, the best counts.
         int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
-        if (world.Kind[unit] == Mover.Fixed) return near;
+        if (world.Kind[unit] == Mover.Fixed) return near == int.MaxValue ? near : InNight(near);
         if (type.Glides > 0 && world.IsGliding(unit)) near = Math.Min(near, type.Glides);
         if (world.StillOf(unit) is > 0 and var still && world.IsLying(unit)) near = Math.Min(near, still);
         if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
         if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;
-        return near;
+        return near == int.MaxValue ? near : InNight(near);
     }
+
+    /// <summary>At night one has to be nearer. Sonar, radar and a sweep do not care.</summary>
+    private int InNight(int near) => near * _world.Gloom.Finds / 100;
 
     /// <summary>Whether a unit that hides is seen: somebody is close to it, or it has just fired.</summary>
     private bool IsNear(int unit, int near)

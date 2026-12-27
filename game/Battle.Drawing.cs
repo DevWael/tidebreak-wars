@@ -154,7 +154,7 @@ public partial class Battle
             aim = Mathf.Atan2(turned.Target.X - place.X, turned.Target.Z - place.Z);
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.45f - Now.Health[i]), age, footing, Now.Unfolded[i]);
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.45f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i]);
         if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
         if ((Now.Works[i] || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
             foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, Now.Works[i], delta);
@@ -272,6 +272,7 @@ public partial class Battle
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide && !Tides.Still ? 1 : 0, warning, _zoom);
+        if (_night != null) { _night.Begin(tick, Camera, level); _weather.Night = _night.Mist; }
         _weather.Show(tick, _focus, _zoom, level, delta);
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
@@ -385,6 +386,7 @@ public partial class Battle
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         _effects.Draw(delta);
+        DrawNight(level);
 
         // The ring of a selected unit is flat, so it goes up to where no bump of the ground hides a part of it.
         void Choose(Vector3 place, Vector3 up, float radius, float heading, float slim)

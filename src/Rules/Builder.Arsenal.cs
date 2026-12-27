@@ -25,7 +25,7 @@ public sealed partial class Builder
             if (Spreads) return Math.Max(1, MostTurrets); // by what stands at its door, and for each base: Builder.Growth.cs
             // Among many players every gun at home makes the match longer, and there it should come to an end: docs/teams.md.
             // So one is enough also for the rich: each of them does more than the turrets of before.
-            if (_many && _match.Survival == null) return 1;
+            if (_many && !_match.IsSiege) return 1;
             if (_level == BotLevel.Easy) return wanted;
             bool hurt = false;
             foreach (int i in _buildings) hurt |= _world.Quiet(i) < 60 * Second;
@@ -44,7 +44,7 @@ public sealed partial class Builder
         if (ShoreGun() is >= 0 and var shore) return shore;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
-        return _level != BotLevel.Easy && (!_many || _match.Survival != null) && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
+        return _level != BotLevel.Easy && (!_many || _match.IsSiege) && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
     }
 
     private enum Sort { Near, Far, Water, Helps, Stops }

@@ -513,6 +513,8 @@ Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](team
 
 **Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match.
 
+**A mission** is a match with a story from a file: see [missions.md](missions.md). `Match.Mission` is null in every other match.
+
 **King of the harbour** is a match with bases about one place: see [harbour.md](harbour.md). `Match.Harbour` is null in every other match.
 
 ## What a map for bases needs
@@ -660,6 +662,43 @@ In `src/SpeedTest`: `weather=Often`, and `skyless=half` for computers that look 
 **How it looks.** It comes over the map as a wall from the side with the most sea (sand from the other side) in the 35 seconds before it counts, and leaves in the same way. The mist is drawn by the ground, the sea and the trees with the clouds of the unknown ground, so it costs three looks into a picture and only while it is there; units wear a breath of it and stand out. Rain leaves puddles that dry in a minute and a half, snow lies for two minutes and more after the storm and never on roads, tracks go through it. Everything follows from the tick, so a loaded match looks as it did. "Weather: Calm" in the settings of the graphics shows half of it and no lightning.
 
 For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 seconds after it began), `Rain:-20` (20 after its end) or `Rain:20:before`; with several, `Rain:60,Fog:60`, look.sh takes each picture in each weather.
+
+## Day and night
+
+`MatchSetup.Hour` is `Day`, `Dusk`, `Night` or `Changing`. A match by day is exactly what it was before there was a night, with the same fingerprint. The daily challenge is always by day.
+
+| | Sight | How near one must be to find who hides | Aircraft against a target without light |
+| --- | --- | --- | --- |
+| Dusk and morning | -15% | -20% | -20% |
+| Night | -30% | -40% | -40% |
+
+- **Sight:** units, aircraft too. A building with power has searchlights and sees as by day. Fog at night leaves at least 45%.
+- **Who hides:** submarines under water, stealth, spies in their cover, whoever glides with his engine off or stands in a dust storm, soldiers in a wood. The cards show the distance of now. Sonar, radar and the sweep of a scout find them from as far as always.
+- **Light on a target:** a building with power, whatever stands within 45 m of one, 80 m of the Pharos of Egypt, 150 m of a lighthouse to capture (for everybody, whoever holds it), under a flare or under a scout drone that searches, and whoever has fired in the last three seconds. Aircraft in the air see each other. The lamp of the harbour, lit houses and lighthouses of the scenery are only to look at.
+- **Lamps go out** when the player has too little power, and in a building that the sea or a hacker has stopped. Then the base lies in the dark, sees less, and bombers do less to it.
+
+**Changing** begins by day: day 5:00, dusk 1:15, night 4:30, morning 1:15, and then the next day. These are real minutes at every speed of the sea. Everybody knows the hour, so the computers may look ahead.
+
+| Code | What it does |
+| --- | --- |
+| `DayClock.cs` | What time it is. It follows from the tick, like the tide |
+| `Gloom` | The table above |
+| `World.Night.cs` | Puts it on sight and aircraft, and knows where light falls: a grid of 16 m, made anew once a second. Who hides: `TeamView.FoundWithin` |
+| `Builder.Night.cs` | What the computers do |
+| `game/NightView.cs`, `night.gdshaderinc` | How it looks |
+| `game/Battle.Night.cs`, `Effects.Night.cs` | Who has a lamp, and that shots and fires give light |
+| `game/Terrain.Night.cs` | Sun, moon and sky |
+| `game/DaySign.cs` | The sign beside the tide clock |
+
+**What the computers do,** from Medium on: bombers and gunships look for a target with light on it, and leave those in the dark alone unless they are at their own door. Raiders go out at night at low water too. An army needs less strength for an attack that arrives in the dark: a quarter of the sight that is missing. Aircraft are worth a little less to them in a match with a night. They only know that a target is dark when they see it; of a building that they remember they take for granted that its lamps burn.
+
+**Measured** on December 27, 2026. A tick with eight Hard computers on the Salt Coast, 12 minutes: 1.0 ms on average at night, 1.1 by day. The Soviet Union against NATO, Medium, Wadden Sea, 400 matches each: it wins 212 by day, 193 at night and 213 with the time going on. At night 28 of 400 were not over after 45 minutes. Computers that look at the hour against those that do not: 295 to 295 in 600 matches on Hard, so it does no harm and is not proven to help. Countries at night (`countries 200 Medium plain day=Night`): 44% to 64%. Iran 61%, Ukraine 46% and North Korea 44% have nearly the same by day (63, 44 and 47%), so the night does not make that. The United States has 64% at night and 54% by day, twice what chance would do. Its bonus is 30% more sight, which is worth more when everybody sees less; that is the likely reason, not a proven one. No number of a country was changed for it.
+
+In `src/SpeedTest`: `day=Night`, `Dusk` or `Changing`, and `skyless=half` for the comparison.
+
+**How it looks.** The sun goes down and gets red, and when it has nearly no strength left the same lamp becomes the moon, so there is never more than one that throws shadows. All other lights are painted into one small picture of the ground in view (`NightView`), and the ground, the sea, units, houses and smoke look into it once: headlights, searchlights that follow what a turret aims at, windows, lighthouses that turn, vents, flares, and every shot, blast and fire. So a hundred lights cost as much as one, and none of them is a real light. Units keep a little light of their own and their marks more, and the lines of the sea shine, so that both can be read at once. A new effect gives light by itself when it adds a `Kind.Light` or a `Kind.Fire`. A new building with a searchlight needs a role in `Battle.LightBuilding`, and a new house of the land its name in `Scenery.HasWindows`. The lighthouses that belong to the scenery are only a picture: the rules do not know their light.
+
+For pictures: `--day=Night`, `Dusk`, `Changing`, or a number from 0 to 1 for any moment between, with `tools/look.sh` and `tools/stage.sh`, also together with `--weather=`.
 
 ## What a new map must know about places, sight and the clouds
 

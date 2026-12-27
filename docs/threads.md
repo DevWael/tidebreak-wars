@@ -90,6 +90,8 @@ Threads that change the same files do not run at the same time.
   - State: done, 16 upgrades in `data/game/upgrades.csv`. How it works and what was measured: "Upgrades" in [rules.md](rules.md#upgrades).
 
 **23. Night.** A match by day, at dusk, at night, or with the time going on. At night sight is shorter, and searchlights, flares, windows and shots light the battle. It stays easy to read. Submarines, stealth and spies gain, air raids need light.
+  - State: done. How it works: "Day and night" in [rules.md](rules.md#day-and-night). Not done: sounds of the night, and an order to switch off the lamps.
+  - Decided on the way: the first choice is day. A base with power lights itself and sees as by day, so power is worth more at night. The hour is on a sign and nobody announces it.
 
 **9. King of the harbour.** Hold the harbour in the middle for ten minutes in all. The clock stops when somebody contests it. It moves to another harbour once in a match, announced early. For 2 to 8 teams.
   - State: done. How it works: [harbour.md](harbour.md).
@@ -102,11 +104,12 @@ Threads that change the same files do not run at the same time.
   - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
+  - State: the owner wants big maps, so three maps for eight take their place. Coral Isles is done, see "Big maps with fortresses" in [maps.md](maps.md).
 
 **11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
   - State: done. How it works: [daily.md](daily.md).
 
-**7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions.
+**7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions. *There: the tool, the page and the first two missions of the first campaign: [missions.md](missions.md). Still to come: three more, and the second campaign.*
 
 **6. Controller.** A whole match and every menu can be played with it: a pointer that sticks to units, wheels for orders and building, groups, camera. Signs for the keys of the kinds in use. Changing to the mouse works at any moment.
 
