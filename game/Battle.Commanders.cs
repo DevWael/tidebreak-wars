@@ -50,7 +50,7 @@ public partial class Battle
     /// <summary>Shows a line and speaks it, when it has a voice.</summary>
     internal void Speak(Said said) => Spoken = SpeechOf(said, Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(said.Line.File) : 0);
 
-    private Speech SpeechOf(Said said, double voice = 0) => new(said.Player, Nation.Find(said.Line.Country)!, Commander.Of(said.Line.Country)!, said.Line, _time, _time + Math.Max(voice + 1.5, 4.5 + said.Line.Text.Length * 0.05));
+    private Speech SpeechOf(Said said, double voice = 0) => new(said.Player, Nation.Find(said.Line.Country)!, Commander.Of(said.Line.Country)!, said.Line, _time, _time + Math.Max(voice + 1.5, 4.5 + Letters(said.Line) * 0.05));
 
     /// <summary>Something bad has just begun, or the sea is about to take a unit. Then nobody chats.</summary>
     private bool IsAlarmed => Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk || !a.Good && a.Kind is not (AlertKind.Lost or AlertKind.NoMoney) && Alerts.Clock - a.Born < 5 * Math.Max(1, Speed));
