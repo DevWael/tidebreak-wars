@@ -41,9 +41,9 @@ public static partial class MatchChoice
     };
 
     /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>
-    private static MatchSetup Near(MatchSetup match)
+    internal static MatchSetup Near(MatchSetup match)
     {
-        int count = match.Players.Length, places = Plan.Starts.Length;
+        int count = match.Players.Length, places = MapFile.Plan(match.Map).Starts.Length;
         if (places == 2 || count is not (2 or 4) || match.Players.Count(p => p.Side == 0) != count / 2 || match.Players.Any(p => p.Side > 1)) return match;
         // Not the dice of the rules: they have their own.
         ulong dice = (match.Seed * 0x9E3779B97F4A7C15UL + 2612) * 0xD6E8FEB86659FD93UL;

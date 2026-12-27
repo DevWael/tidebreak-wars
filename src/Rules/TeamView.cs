@@ -68,7 +68,7 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved => true,
         EventKind.PlaceShows => happened.Other == Team,
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),

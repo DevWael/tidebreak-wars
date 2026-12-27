@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "home-continue", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int third)
@@ -26,6 +26,7 @@ public partial class SelfTest
         Check("the menu stands at the right", play.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2);
         CheckForms();
         await CheckBothSettings();
+        Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
         foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third))
         {
             Settings.SetLanguage(tongue);
@@ -58,6 +59,7 @@ public partial class SelfTest
             void Told(string what, IEnumerable<string> texts) => Check($"{tongue.English} {what}", !texts.Any(), "\n     " + string.Join("\n     ", texts.Take(40)));
         }
         Language.Watches = false;
+        Daily.Pretended = null;
         Settings.SetLanguage(Language.All[0]);
         main.ShowHome();
         await Frames(2);

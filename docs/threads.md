@@ -90,6 +90,7 @@ Threads that change the same files do not run at the same time.
 **23. Night.** A match by day, at dusk, at night, or with the time going on. At night sight is shorter, and searchlights, flares, windows and shots light the battle. It stays easy to read. Submarines, stealth and spies gain, air raids need light.
 
 **9. King of the harbour.** Hold the harbour in the middle for ten minutes in all. The clock stops when somebody contests it. It moves to another harbour once in a match, announced early. For 2 to 8 teams.
+  - State: done. How it works: [harbour.md](harbour.md).
 
 **15. Commander powers.** Smoke, repair drop, air photo, and "hold the tide": the sea stops for 30 seconds for everybody, and all clocks show it. They cost points that you earn in battle, not money. Two choices in a match, so no two matches are alike. **Built:** seven powers in two choices, for players and computers, with a switch in the set-up. Numbers, decisions and what is not even: [powers.md](powers.md).
 
@@ -101,6 +102,7 @@ Threads that change the same files do not run at the same time.
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
 
 **11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
+  - State: done. How it works: [daily.md](daily.md).
 
 **7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions.
 

@@ -1149,7 +1149,6 @@
   "Reef Home Vent": "نبع جزيرة الشعاب",
   "South Head Vent": "نبع الرأس الجنوبي",
   "Gull Field Vent": "نبع حقل النوارس",
-  "East Field Vent": "نبع الحقل الشرقي",
   "Reef Field Vent": "نبع حقل الشعاب",
   "South Field Vent": "نبع الحقل الجنوبي",
   "Isle Field Vent": "نبع حقل الجزيرة",
@@ -3665,5 +3664,47 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\"، {1}، {2}، بتاريخ {3}.",
   "Won#match": "فوز",
   "Lost#match": "خسارة"
+ },
+ "king of the harbour": {
+  "King of the harbour": "ملك الميناء",
+  "Hold it for 10 minutes": "سيطر عليه 10 دقائق",
+  "Hold the harbour for 10 minutes": "سيطر على الميناء 10 دقائق",
+  "The first team with 10:00 wins.": "أول فريق يصل إلى 10:00 يفوز.",
+  "The harbour moves in 2 minutes": "ينتقل الميناء بعد دقيقتين",
+  "The harbour moves": "الميناء ينتقل",
+  "The new harbour": "الميناء الجديد",
+  "You hold the harbour": "الميناء تحت سيطرتك",
+  "{0} took the harbour": "{0} استولى على الميناء",
+  "Enemies at the harbour": "أعداء في الميناء",
+  "Time in the harbour": "وقت السيطرة على الميناء",
+  "You are king of the harbour": "أنت ملك الميناء",
+  "{0} is king of the harbour": "{0} ملك الميناء"
+ },
+ "daily challenge": {
+  "Daily challenge": "تحدي اليوم",
+  "Play today": "العب تحدي اليوم",
+  "Calendar": "التقويم",
+  "Fast sea": "بحر سريع",
+  "Little money": "مال قليل",
+  "No aircraft": "بلا طائرات",
+  "No ships": "بلا سفن",
+  "No turrets": "بلا أبراج",
+  "Two against two": "اثنان ضد اثنين",
+  "Four teams": "أربعة فرق",
+  "{0} days in a row": {
+   "zero": "{0} يوم متتالٍ",
+   "one": "يوم واحد",
+   "two": "يومان متتاليان",
+   "few": "{0} أيام متتالية",
+   "many": "{0} يومًا متتاليًا",
+   "other": "{0} يوم متتالٍ"
+  },
+  "Mon#short": "الاثنين",
+  "Tue#short": "الثلاثاء",
+  "Wed#short": "الأربعاء",
+  "Thu#short": "الخميس",
+  "Fri#short": "الجمعة",
+  "Sat#short": "السبت",
+  "Sun#short": "الأحد"
  }
 }

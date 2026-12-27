@@ -216,7 +216,7 @@ public sealed partial class Match
         int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
-        if (IsAtLandmark(building, cell)) return Site.NearPlace;
+        if (IsAtLandmark(building, cell) || IsAtHarbour(building, cell)) return Site.NearPlace;
         if (IsOnGold(building, cell)) return Site.OnGold;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site != Site.Fine) return site;

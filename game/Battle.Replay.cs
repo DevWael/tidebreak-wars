@@ -33,7 +33,7 @@ public partial class Battle
 
     // What is news only for whoever played it: his money, his buildings, his orders. In a replay nobody has to act on it.
     private static bool IsPrivate(EventKind kind) => kind is EventKind.Arrived or EventKind.Ready or EventKind.Refused or EventKind.CommandLost or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Offline or EventKind.Online
-        or EventKind.Salvaged or EventKind.Capturing or EventKind.Captured or EventKind.HackOver or EventKind.VentTaken or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.CalledOff;
+        or EventKind.Salvaged or EventKind.Capturing or EventKind.Captured or EventKind.HackOver or EventKind.VentTaken or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.CalledOff;
 
     private void KeepToTheReplay()
     {
