@@ -8,7 +8,7 @@ public enum Act
     // Select
     Army, SameType, NextType, PreviousType,
     // Orders
-    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, Planning,
+    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, AskAllies, Planning,
     // Stances
     Aggressive, Guard, HoldGround, HoldFire, GoHome,
     // Match
@@ -16,7 +16,7 @@ public enum Act
     // View
     ScrollLeft, ScrollRight, ScrollUp, ScrollDown, TurnLeft, TurnRight, ZoomIn, ZoomOut, ResetView, Base, LastEvent, View1, View2, View3, View4,
     // Base
-    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, Wall, NextHauler, Power, AskAllies,
+    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, Wall, NextHauler, Power,
 }
 
 /// <summary>A key with the keys that are held with it. On a Mac, Command counts as Ctrl.</summary>
@@ -98,6 +98,7 @@ public static class Keys
         [Act.Retreat] = new(N("Retreat"), Key.B, default, N("They go where they are safe from the sea")),
         [Act.AwaitTide] = new(N("Wait for the sea"), new(Key.V, Shift: true), default, N("Tanks wait for low water, ships for high water")),
         [Act.LayMines] = new(N("Lay mines"), new(Key.M, Alt: true), default, N("Drag a line, or click for a few")),
+        [Act.AskAllies] = new(N("Ask allies for help"), Key.Apostrophe, default, N("Then click an enemy or a place. Again: take it back")),
         [Act.Planning] = new(N("Plan orders, start them together"), new(Key.Z, Ctrl: true), default),
         [Act.Aggressive] = new(N("Aggressive"), new(Key.A, Alt: true), default, N("Chase enemies on sight")),
         [Act.Guard] = new(N("Guard"), new(Key.S, Alt: true), default, N("Fight what comes near, then return")),
@@ -140,7 +141,6 @@ public static class Keys
         [Act.Wall] = new(N("Wall"), new(Key.W, Alt: true), default, N("Drag a line. Click a wall for a gate")),
         [Act.NextHauler] = new(N("Next gold truck"), Key.N, default),
         [Act.Power] = new(N("Big weapon"), Key.O, default, N("Aims it when it is ready")),
-        [Act.AskAllies] = new(N("Ask allies for help"), Key.Apostrophe, default, N("Then click an enemy or a place. Again: take it back")),
     };
 
     private static readonly Dictionary<Act, Combo[]> _set = _info.ToDictionary(i => i.Key, i => new[] { i.Value.First, i.Value.Second });
