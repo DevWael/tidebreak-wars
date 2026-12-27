@@ -30,7 +30,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         _about.Clear();
         var plates = now.Powers.SelectMany(p => p.Types.Select(t => (Power: p, Type: t))).ToList();
         StrikeState[] coming = [.. now.Strikes.Where(s => s.Done == 0)];
-        float y = Hud.Part<TideClock>().Box.End.Y + 8, all = plates.Sum(p => WideOf(p.Type) + Gap) - Gap, x = Size.X / 2 - all / 2;
+        float y = Hud.Part<HarbourPanel>().Bottom + 8, all = plates.Sum(p => WideOf(p.Type) + Gap) - Gap, x = Size.X / 2 - all / 2;
         // Many players have many plates: then they are short ones, in as many rows as it takes between the panels at both sides.
         float room = Math.Max(Short, 2 * Math.Min(Size.X / 2 - 462, Hud.MapFrame.Position.X - 16 - Size.X / 2));
         if (Battle.Match.Players.Length > 2 && all > room)

@@ -27,12 +27,14 @@ public sealed class BaseView(Match match)
     public IReadOnlyList<JobView> Jobs => _jobs;
     private readonly List<JobView> _jobs = [];
     // For each type: why it cannot be ordered, what is missing, who would make it (a slot) and how long it would take.
-    public Lack[] Lack { get; } = new Lack[match.World.Types.Count];
-    public int[] Missing { get; } = new int[match.World.Types.Count];
-    public int[] Maker { get; } = new int[match.World.Types.Count];
-    public int[] Ticks { get; } = new int[match.World.Types.Count];
+    public Lack[] Lack { get; } = new Lack[match.World.Types.Kinds.Count];
+    public int[] Missing { get; } = new int[match.World.Types.Kinds.Count];
+    public int[] Maker { get; } = new int[match.World.Types.Kinds.Count];
+    public int[] Ticks { get; } = new int[match.World.Types.Kinds.Count];
     /// <summary>What each type costs this player.</summary>
-    public int[] Price { get; } = [.. match.World.Types.All.Select(t => match.PriceOf(Battle.Player, t.Index))];
+    public int[] Price { get; } = [.. match.World.Types.Kinds.Select(t => match.PriceOf(Battle.Player, t.Index))];
+    /// <summary>An upgrade that the player has already.</summary>
+    public bool Has(int type) => _types[type].Upgrade is { } upgrade && match.World.HasUpgrade(Battle.Player, upgrade);
     // For each own building, by slot.
     public int[] Rally { get; } = new int[Snapshot.Capacity];
     public bool[] Repairing { get; } = new bool[Snapshot.Capacity];
@@ -49,7 +51,7 @@ public sealed class BaseView(Match match)
     public bool LacksCommand { get; private set; }
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
-    public int[] Offers(Tab tab) => [.. _types.All.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).Select(t => t.Index)];
+    public int[] Offers(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).Select(t => t.Index)];
 
     /// <summary>What a type of building makes in this match.</summary>
     public int[] Makes(UnitType type) => [.. match.Offers(Battle.Player, type.Index)];
@@ -75,7 +77,7 @@ public sealed class BaseView(Match match)
         if (world.Tick - _asked < AskEvery && world.Tick >= _asked && buildings == _buildings) return;
         (_asked, _buildings) = (world.Tick, buildings);
         LacksCommand = match.LacksCommand(Battle.Player);
-        for (int type = 0; type < _types.Count; type++)
+        for (int type = 0; type < _types.Kinds.Count; type++)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
             Lack[type] = match.WhyNot(Battle.Player, type);
@@ -85,10 +87,19 @@ public sealed class BaseView(Match match)
         }
     }
 
+    /// <summary>The building that is missing, by its name alone: beside a lock that says enough.</summary>
+    public string? Wanted(int type) => Lack[type] switch
+    {
+        Rules.Lack.NoMaker => _types[LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name,
+        Rules.Lack.NeedsBuilding => _types[Missing[type]].Name,
+        _ => null,
+    };
+
     /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
     /// <param name="brief">For the narrow strip on the picture.</param>
     public string Why(int type, bool brief = false) => Lack[type] switch
     {
+        Rules.Lack.OnlyOne when _types[type].Upgrade != null => "", // the tick says it, or the clock
         Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? T($"{(Language.IsEnglish ? _types[Command].Name.Split(' ')[^1] : _types[Command].Name)} first") : T($"Needs {_types[Command].Name}"),
         Rules.Lack.Forbidden => T("Not in this match"),
         Rules.Lack.NoMaker => T($"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}"),

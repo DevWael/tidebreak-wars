@@ -41,9 +41,10 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
 
         HBoxContainer top = Menu.Row(all);
         VBoxContainer place = Menu.Panel(top, 2, sides: 30, above: 16);
-        Menu.Tag(place, setup.Survival ? P(Survival.Goal, $"Survival, {Survival.Goal} waves", $"Survival, {Survival.Goal} waves") : setup.Mode == MatchMode.Bases ? T("With bases") : T("Vents only"), Menu.Gold);
+        Menu.Tag(place, setup.Survival ? P(Survival.Goal, $"Survival, {Survival.Goal} waves", $"Survival, {Survival.Goal} waves") : MatchChoice.KindOf(setup), Menu.Gold);
         Menu.Heading(place, setup.Map, 54);
-        if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? T("No tide: low water") : T("No tide: high water"), 18, new Color("c9dae2"));
+        if (DailyFace.TwistsOf(setup) is not "" and var special) Menu.Words(place, special, 20, Menu.Gold);
+        else if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? T("No tide: low water") : T("No tide: high water"), 18, new Color("c9dae2"));
         Menu.Gap(all);
 
         if (setup.Players.Length > 2) AddTeams(all);

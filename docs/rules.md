@@ -329,6 +329,69 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - **Who knows of it:** `Wall.IsKnownTo(side)`. `SeenAs(side)` is how it looked then. Whoever saw it believes in it until he sees that it is gone. As with buildings, a way can give away a wall that nobody has seen.
 - **The computers** look for narrow places near their base that a line of up to 64 m closes from cliff to cliff, and otherwise put a line before a gun, on the side where enemies came from. Always with a gate. They repair and close gaps when it is quiet. `walls` of the match tool shows the narrow places of each map.
 
+## Upgrades
+
+Something that a player buys once and that all his units of some kinds have from then on: three for each union, one for each country. Each row of `data/game/upgrades.csv` is one.
+
+| Column | What it is |
+| --- | --- |
+| `army` | `nato`, `soviet` or the id of a country, as in units.csv |
+| `tab`, `for` | Who gets it: all units of that page of the build menu. `for` makes them fewer: `armed`, `light`, `heavy`, or `boats` for ships and hovercraft of every page |
+| `gift` | What it does: one word of the enum `Gift` (`Upgrade.cs`), with its numbers in `percent`, `amount`, `reach_m`, `time_ms`, and a condition (`puts`) or a weapon |
+| `cost`, `build_ms`, `made_by` | As for a unit |
+
+- **How it is bought:** as a unit is. After all units the catalogue has one more `UnitType` for each upgrade, with `type.Upgrade` set, so orders, queue, price, replays and saves know it already. `Types.All` and `Types.Count` are units only; `Types.Kinds` has both. A second one is refused with `Lack.OnlyOne`. The price is the same for every country: a discount on units does not count.
+- **Who has it:** `world.Upgrades[player]`, a bit for each row. A unit has what the player has who leads it now, so nothing is put on, and it stays when the technology building falls. Units that change hands change what they have: those that an ally inherits have only what he has bought. Ask `world.GiftOf(i, Gift.Arc)`. In a match without upgrades each of these questions costs one look, and the match is the same as before to the last bit.
+- **A new row** with a gift that exists needs no code: parts, shots, computers and the menu follow. It needs a picture (`MODELS=ID tools/portraits.sh`, and a line in `Portraits.Upgrades.cs`) and its two texts in the languages. A new gift needs its rule in `World.Upgrades.cs`, a line in `Builder.Improve`, and a part in `UpgradeModels.cs`.
+
+| Upgrade | Whose | What it does | What is seen |
+| --- | --- | --- | --- |
+| Arc Rounds | NATO | A hit of a vehicle whose shots have no blast jumps to one more enemy within 14 m, with 40% | Two coils, violet shots, lightning |
+| Shield Packs | NATO | Soldiers take 60% less until 8% of their health is used up. Full again after 15 s of peace | A pack that shines and goes dark |
+| Water Jets | NATO | Ships and hovercraft 22% faster | Two nozzles with jets of water |
+| Fire Shells | Soviet Union | The ground burns for 4 s where a shot of a vehicle lands | Red drums, red shots, fire |
+| Blast Plates | Soviet Union | The first 4 hits of 3% or more of its health do 65% less to a tank. New after 10 s of peace | Four plates that fall off one by one |
+| Swim Vests | Soviet Union | Soldiers shoot while they swim, as fast as on land | Orange vests, higher in the water |
+| Sky Flares | United States | After the first strong hit nothing hits an aircraft for 2 s, every 9 s. Not against light and lightning | Flares |
+| Marker Shells | France | Who is hit takes 25% more for 6 s. Not aircraft and buildings | Green tips, green shots |
+| Repair Arms | Germany | Vehicles repair themselves by 0.8% a second, also in battle | An arm that works, sparks |
+| Salt Shells | Pakistan | Who is hit is 45% slower and takes 15% more for 3 s. Not aircraft and buildings | White tips, white shots |
+| Dust Wheels | Ukraine | 28% of the shots at light vehicles that drive miss | Wheels with blades, a wall of dust |
+| Shock Shells | Russia | A shot of a tank (one without a blast of its own) also hurts all enemies within 7 m, with 55% | A drum of rings, a ring that runs outwards |
+| Spare Parts | China | A lost vehicle gives 20% of its price back | Yellow crates, "+300" |
+| Sun Dishes | Egypt | Who is hit shoots 40% slower for 5 s | A golden dish, golden shots |
+| Leaf Nets | North Korea | Vehicles that stand still are seen from 26 m only, and their first shot does 80% more | Leaves that spread when it stands |
+| Wing Drones | Iran | A small drone beside each armed vehicle shoots too | The drone and its green shots |
+
+- **The computers** (`Builder.Upgrades.cs`) ask every 12 s what their army would be worth with each upgrade, with the same question with which they choose units (`Compare`). They buy one when that is more than its price. A better level thinks further ahead, because later units have it too. A building that waits for money comes first. What they see on enemies they reckon with.
+- **Measure it:** `upgrades` of the match tool lets an army with an upgrade fight one with more units for the same money, and `upgrades matches` whole matches in which only one of two computers may buy.
+
+**No must, measured on December 27, 2026, on Wadden Sea.** Whole matches of two equal computers of one country, of which only one may buy: with upgrades 245 won and 223 lost of 480 (Easy 58:55, Medium 60:60, Hard 62:56, Admiral 65:52), 52% ± 2. That was with 28% for spare parts; with 20% China won 38 and lost 40.
+
+An army for 8,000 with an upgrade against the same army with more units for that money, 40 places both ways round. Points are what is left of one less what is left of the other, in percent; each is ± 3 to 5. Below 8,000 more units are better, above it the upgrade.
+
+| | Against its own union | Against the other, better by |
+| --- | --- | --- |
+| Arc Rounds | -1 | -6 |
+| Shield Packs | +21 | -9 |
+| Water Jets | +3 | +1 |
+| Fire Shells | -5 | +2 |
+| Blast Plates | -4 | +3 |
+| Marker Shells | 0 | +3 |
+| Repair Arms | +7 | -1 |
+| Salt Shells | -4 | +2 |
+| Dust Wheels | +5 | -6 |
+| Shock Shells | +5 | -8 |
+| Spare Parts | -5 | -9 |
+| Sun Dishes | +1 | -3 |
+| Leaf Nets | -4 | -8 |
+| Wing Drones | -1 | 0 |
+| Sky Flares | aircraft do not fight each other here | +7 |
+
+Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are for who waits, and here both attack. Swim Vests do nothing on land, so only the matches say something about them.
+
+**The countries** (`countries 200 Medium plain`): United States 54%, France 48%, Germany 46%, Pakistan 58%, Ukraine 52%, Russia 58%, China 53%, Egypt 65%, North Korea 53%, Iran 61%. Before upgrades Germany had 46%, Egypt 61% and Iran 62%, so these three were outside of 47 to 60% already. The Soviet Union won 109 of 200 matches (107 before). **A tick** with eight computers takes 1.7 ms on average, as before.
+
 ## Matches with bases
 
 `MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`); with more than two sides the others go on.
@@ -450,6 +513,8 @@ Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](team
 
 **Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match.
 
+**King of the harbour** is a match with bases about one place: see [harbour.md](harbour.md). `Match.Harbour` is null in every other match.
+
 ## What a map for bases needs
 
 A new map is checked against this list. "Never floods" and so on is what `Map.FootingOf` says, for the whole building.
@@ -503,6 +568,13 @@ Each **side** has a `TeamView`: `world.Views[side]`. Whatever decides or shows s
 - `HiddenTests` moves an enemy that nobody sees and checks that nothing changes for the other side. If you add something that reads the enemy, run it.
 - Enemy buildings stay as last seen: the rules remember the building (its slot is not used again before somebody has looked), and `Snapshot.Remembered[i]` holds its last picture. It can be attacked; the units go there and look.
 - The screen gets everything from `Snapshot`, where an enemy out of sight is not `Alive`. Do not read `Match` for anything about the enemy. For ground, ask `Snapshot.Knows` before a text, line or pointer says something about a place.
+
+## Powers of the commander
+
+Smoke, repairs, a photo, a sea that is held, and three more: [powers.md](powers.md). In the code each is a `Boon`. Two things for whoever builds beside them:
+
+- **The sea can be held.** The tick of a match and the tide are not the same any more: ask `Map.Clock` and never count the tide from `World.Tick % Cycle`. `Clock.HeldUntil(tick)` is the difference.
+- **Smoke** lies in `World.Smokes` and blocks the sight of everybody on the ground.
 
 ## The speed of the sea
 

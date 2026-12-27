@@ -147,6 +147,7 @@ public partial class Portraits(string folder) : Node3D
             picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
             picture.Size = Size;
         }
+        await Upgrades(picture, camera, units, Clear);
         units.Visible = false;
         var buildings = new BuildingModels(4);
         picture.AddChild(buildings);

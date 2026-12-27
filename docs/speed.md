@@ -74,7 +74,7 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 | Map | With bases | Of that the rules | Memory of the program | A race for vents, only the rules: before | Now |
 | --- | --- | --- | --- | --- | --- |
 | Wadden Sea | 2.1 s | 0.3 s | 1.6 GB | 1.0 s | 0.6 s |
-| Storm Coast | 3.7 s | 1.3 s | 2.0 GB | 5.0 s | 1.7 s |
+| Storm Coast (still the smaller land) | 3.7 s | 1.3 s | 2.0 GB | 5.0 s | 1.7 s |
 | Salt Coast | 4.3 s | 1.5 s | 2.1 GB | 15.8 s | 3.2 s |
 | Great Delta | 5.4 s | 2.6 s | 2.2 GB | 16.2 s | 4.1 s |
 | Northern Fjords | 4.6 s | 1.6 s | 2.1 GB | 14.9 s | 3.1 s |

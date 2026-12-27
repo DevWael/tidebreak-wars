@@ -44,6 +44,7 @@ public partial class Battle
     public void Build(int type, int count = 1)
     {
         if (Base == null || _demo) return;
+        if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
         if (Base.Lack[type] != Lack.None || Base.Maker[type] < 0) { _sounds.Play("deny"); Say(Base.Why(type)); return; }
         for (int n = 0; n < count; n++) _orders.Add(new Command(Player, OrderKind.Build, -1, -1, [Base.Maker[type]], Type: type));
@@ -220,6 +221,7 @@ public partial class Battle
     private bool EndMode()
     {
         if (Asking != Nobody) { Asking = Nobody; return true; }
+        if (BoonAim != null) { DropBoon(); return true; }
         if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0)
         {
             if (!Steering) return false;
