@@ -27,7 +27,8 @@ public partial class SelfTest
         CheckForms();
         await CheckBothSettings();
         Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third))
+        string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--tongues="))?[10..].Split(','); // while one works on them: --tongues=ru,ko
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third).Where(t => only == null || only.Contains(t.Id)))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;
@@ -50,6 +51,7 @@ public partial class SelfTest
             }
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
+            await CheckLanguageOfHarbourAndBoons(tongue);
             Told("has every text that was asked for", Texts.Missing);
             Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
@@ -282,6 +284,85 @@ public partial class SelfTest
             if (!seen[^1].EndsWith("True")) seen.Add(string.Join("/", clock));
         }
         Check($"{tongue.English}: the language changes in the middle of a match", seen.SequenceEqual(["en True True", $"{tongue.Id} True True"]) && IsInstanceValid(battle) && battle.Now.Tick >= tick, string.Join(", ", seen));
+        main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>A match for the harbour with powers of a commander: the choice, the card of every power, the strip, what is announced, and the end.</summary>
+    private async Task CheckLanguageOfHarbourAndBoons(Language.Tongue tongue)
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(4, null, BotLevel.Easy).With("egypt", "germany") with { Boons = true, Harbour = true });
+        HideWorld(battle);
+        await Until(() => !battle.Paused && battle.Now.Harbour != null, 900);
+        Match match = battle.Match;
+        BoonBar bar = main.Hud!.Part<BoonBar>();
+        var wrong = new List<string>();
+        async Task Read(string what)
+        {
+            Look.Written.Clear();
+            await Frames(1);
+            wrong.AddRange(Outside().Select(w => $"{what}: {w}"));
+        }
+        async Task Point(Rect2 at, string what)
+        {
+            Vector2 place = Window(at.GetCenter());
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
+            await Until(() => main.Hud!.TipAge > 0.36, 40);
+            await Frames(1);
+            await Read(what);
+        }
+        match.GiveBoons(0, Boon.Opens[0]);
+        battle.SkipTo(battle.Now.Tick + 10);
+        await Until(() => bar.Offers.Count == 3, 60);
+        foreach ((BoonKind kind, Rect2 at) in bar.Offers.ToArray()) await Point(at, $"the choice of {kind}");
+        Shoot($"{tongue.Id}-powers-choice");
+        // At the start nearly everything is locked and says what it needs.
+        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => battle.Base!.Offers(t).Length > 0))
+        {
+            battle.OpenPage(tab);
+            await Frames(2);
+            await Read($"the locked page {tab}");
+            wrong.AddRange(Look.Written.Where(w => IsInstanceValid(w.On) && w.On is BuildMenu && w.Text.EndsWith('…')).Select(w => $"cut on the page {tab}: {w.Text}"));
+        }
+        // Every power in turn, in a bar that is never fuller than in a real match.
+        BoonState mine = match.BoonsOf(0)!;
+        foreach (BoonKind[] some in Boon.All.Select(b => b.Kind).Chunk(3))
+        {
+            mine.Chosen.Clear();
+            match.GiveBoons(0, 0, some);
+            battle.SkipTo(battle.Now.Tick + 10);
+            await Until(() => some.All(bar.Pictures.ContainsKey), 60);
+            foreach (BoonKind kind in some) await Point(bar.Pictures[kind], $"the power {kind}");
+            Shoot($"{tongue.Id}-powers-{some[0]}".ToLowerInvariant());
+        }
+        foreach (BoonLack lack in Enum.GetValues<BoonLack>()) _ = Battle.WordsFor(lack);
+        HarbourPanel panel = main.Hud!.Part<HarbourPanel>();
+        async Task Set(Action change)
+        {
+            battle.Paused = true;
+            await Frames(3);
+            change();
+            battle.Paused = false;
+            int tick = battle.Now.Tick;
+            await Until(() => battle.Now.Tick > tick + 2 || main.HasScreen, 60);
+        }
+        void Holder(int side) => typeof(Harbour).GetProperty("Holder")!.SetValue(match.Harbour, side);
+        await Point(panel.Strip, "the strip of the harbour");
+        await Set(() => { Holder(0); match.Harbour!.Held[0] = Harbour.AnnouncedAt - 2; });
+        await Until(() => panel.Moves != "", 60);
+        await Frames(3);
+        await Read("the harbour moves");
+        Shoot($"{tongue.Id}-harbour");
+        await Set(() => { Holder(0); match.Harbour!.Held[0] = Harbour.Goal - 1; });
+        await Until(() => main.HasScreen, 300);
+        await Frames(4);
+        await Read("king of the harbour");
+        if (!Fits()) wrong.Add("the result of a match for the harbour does not fit");
+        Shoot($"{tongue.Id}-harbour-won");
+        int least = Language.Rtl ? 10 : 11;
+        wrong.AddRange(match.World.Types.All.Concat(match.World.Types.Upgrades.Select(u => u.Type)).Where(t => t.IsBuilding && t.Name != "" && Look.Wide(T(t.Name), least, Look.Title) > 76).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), least, Look.Title):F0} and has 76"));
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text fits with a harbour and with powers", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.ShowHome();
         await Frames(2);
     }
