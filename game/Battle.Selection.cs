@@ -112,7 +112,7 @@ public partial class Battle
     private void SelectAt(Vector2 screen, bool add)
     {
         int unit = UnitAt(screen, team => team == Side);
-        if (unit < 0) { if (!add) Selected.Clear(); return; }
+        if (unit < 0) { if (!add && WallUnder(screen) < 0) Selected.Clear(); return; } // a click on a wall is meant for the wall
         if (!Selected.Contains(unit) && Now.Within[unit] is >= 0 and var house) { Choose(i => Now.Within[i] == house, add); return; } // all of them, and a second click takes one
         if (add && Selected.Contains(unit)) Deselect(unit); else Choose(i => i == unit, add);
     }

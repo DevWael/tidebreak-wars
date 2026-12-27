@@ -85,7 +85,7 @@ public sealed partial class Map
                 if (footing == Footing.Floods && (!legs || building.Role == Role.GoldRefinery) && IsClosed(Mover.Land, cell, tick)) return Site.UnderWater;
                 break;
         }
-        foreach (int near in Under(building, cell, rough ? Gap : Street)) if (_blocked[near]) return Site.Taken;
+        foreach (int near in Under(building, cell, rough ? Gap : Street)) if (_blocked[near] || _wall[near] != 0) return Site.Taken;
         if (!rough) foreach (int near in Under(building, cell, RampRoom)) if (_ramp[near]) return Site.OnRamp;
         for (int mover = 0; mover < 3; mover++) if (Cuts((Mover)mover, building, cell)) return Site.ShutsIn;
         return Site.Fine;
@@ -164,7 +164,7 @@ public sealed partial class Map
         void Put(int x, int y) => _around.Add((uint)x < Width && (uint)y < Height && Free(y * Width + x) ? y * Width + x : -1);
         bool Free(int c)
         {
-            if (_tight[c] > 0 || !EverOpen(mover, c)) return false;
+            if (_tight[c] > 0 || _wall[c] is > 0 and var wall && (wall & 8) == 0 || !EverOpen(mover, c)) return false;
             int dx = c % Width - left, dy = c / Width - top;
             return dx < 1 || dy < 1 || dx > wide - 2 || dy > deep - 2;
         }

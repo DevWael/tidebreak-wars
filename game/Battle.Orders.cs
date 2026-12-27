@@ -80,10 +80,11 @@ public partial class Battle
     {
         if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Asking != Nobody || Placing >= 0 || Tool != Tool.None || Selected.All(i => Now.Kind[i] == Mover.Fixed) || Pointer is not { } place) return (OrderKind.None, -1, false);
         bool later = Planning || Input.IsKeyPressed(Key.Shift) || Input.IsKeyPressed(Key.Alt);
-        if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
+        if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, HoverWall >= 0 && HoverUnit < 0 ? HoverWall : CellAt(place), later);
         if (Pending != null) return (Pending.Value, Pending == OrderKind.Escort && Friend(HoverUnit) ? CellAt(Now.Place[HoverUnit]) : CellAt(place), later);
         if (!later && Fetchers(CellAt(place), HoverUnit).Length > 0) return (OrderKind.Harvest, HoverUnit >= 0 ? CellAt(Now.Place[HoverUnit]) : CellAt(place), false);
         if (HouseIntent() is { } inside) return (inside.Kind, inside.Cell, later);
+        if (HoverUnit < 0 && CanShootWall(HoverWall)) return (OrderKind.ForceFire, HoverWall, later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Lifters(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
@@ -172,6 +173,12 @@ public partial class Battle
             return;
         }
         if (pending == null && !force && UnitAt(screen, team => team == Side) is var ally && Followed(ally)) { EscortAt(ally, queue); return; }
+        if (unit < 0 && (pending == null || force) && WallUnder(screen) is >= 0 and var wall && (force || CanShootWall(wall)))
+        {
+            Give(OrderKind.ForceFire, wall, -1, queue);
+            Mark(GroundOf(wall) + new Vector3(1, WallModels.Middle, 1), new Color("ff6a50"));
+            return;
+        }
         if (GroundUnder(screen) is not { } place) return;
         if (pending == OrderKind.Patrol && !force) { PatrolTo(place, queue); return; }
         if (pending == null && !force && SetRally(CellAt(place))) return;

@@ -133,7 +133,7 @@ public sealed partial class PathFinder
     /// <summary>Takes over the way that another one has found, for those who follow.</summary>
     internal void Learn(PathFinder other, int tick)
     {
-        (_lead, _leadUntil) = (other._lead, tick + LeadHolds);
+        (_lead, _leadUntil, _leadBreaks) = (other._lead, tick + LeadHolds, other._leadBreaks);
         _leadWay.Clear();
         _leadWay.AddRange(other._leadWay);
     }
@@ -173,7 +173,7 @@ public sealed partial class PathFinder
     private bool TryFollow()
     {
         (int team, Tread tread, _, int speed, int start, int goal, int tick, _, _) = _task;
-        if (_leadWay.Count == 0 || (_lead.Team, _lead.Tread, _lead.Speed, _lead.Wades) != (team, tread, speed, _wades) || tick > _leadUntil || Apart(start, _lead.Start) > LeadBeside || Apart(goal, _lead.Goal) > LeadBeside) return false;
+        if (_leadWay.Count == 0 || (_lead.Team, _lead.Tread, _lead.Speed, _lead.Wades) != (team, tread, speed, _wades) || map.HasWalls && _leadBreaks != Breaks || tick > _leadUntil || Apart(start, _lead.Start) > LeadBeside || Apart(goal, _lead.Goal) > LeadBeside) return false;
         // A point every few cells, and at each place where it waits.
         _legs = 0;
         Room(_leadWay.Count + 2);
@@ -520,6 +520,7 @@ public sealed partial class PathFinder
                     bool always = map.NeverCloses(mover, next);
                     if (always && _look != Look.Field && (_notes[next].Parent & Done) != 0) continue;
                     int arrive = time + Length[way] * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
+                    if (map.HasWalls) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) continue; arrive += wall; }
                     if (mines != null) arrive += mines[next] * Sub;
                     if (always) { Reach(arrive, 0); continue; }
                     int at = tick + arrive / Sub;
@@ -570,6 +571,7 @@ public sealed partial class PathFinder
             {
                 _lead = (team, tread, speed, _wades, start, goal, tick, Duration);
                 _leadUntil = tick + LeadHolds;
+                _leadBreaks = Breaks;
                 Leads = true;
                 _leadWay.Clear();
                 _leadWay.AddRange(_trail);

@@ -309,6 +309,25 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 **Where it may stand.** `Map.SiteFor` asks the ground, the sea and the neighbours, `match.CheckPlace` adds sight, distance, vents and money. Both answer with a reason (`Site`). `Map.Cuts` makes sure that nobody is shut in: it looks at the ring of cells around the new building and only searches further when the ring falls apart. An average check takes 0.04 ms.
 
+## Walls and gates
+
+`Wall.cs`, `Map.Walls.cs`, `World.Walls.cs`, `Match.Walls.cs`, `PathFinder.Walls.cs`, `Builder.Walls.cs`. Walls are **no units**: they lie on the map like bridges, in pieces of 2 x 2 cells. So they take no slot, nobody aims at them by himself, and a hundred of them cost a tick next to nothing.
+
+| Order | Cell | CellEnd | What it does |
+| --- | --- | --- | --- |
+| `Wall` | from | to | Builds a line, paid at once. `Legs`: with a gate in any case, as the computers want it |
+| `Gate` | a piece | | The wall becomes a gate there, or the gate a wall |
+| `SellWall`, `MendWall` | a piece | | Sells or repairs the whole line. Half the price of what is left or missing. Nobody repairs a piece that was hit in the last 5 seconds |
+
+- **A line** is straight or has one corner. `match.PlanWall(player, from, to)` says before what it would be: each piece with the reason why it cannot stand, the gate, the price and the length. What cannot stand is left out, so a line may run up to a cliff or a building. It ends where the money ends.
+- **Where:** the rules for buildings (own bases and those of allies, ground in sight, no vent, gold or place to capture), but also on slopes, ramps and the flats. The sea does not harm it. Factories, the main building and gold refineries keep four cells free.
+- **Nobody is shut in.** `Map.CutsWalls` looks whether ground that belongs together would fall apart, for tanks, hovercraft and ships, and for tanks at high water too. Then the line gets a gate by itself, near its middle. Without room for one nothing is built. A gate cannot be made a wall again when that would shut somebody in.
+- **Who gets through:** its own side through gates, soldiers of everybody over all walls with 14% of their speed, everybody else by breaking it. Ask `map.IsWalled(side, cell)`. `map.IsBlocked` does not know walls.
+- **The way:** a wall of the enemy costs the search the time to break it, a third of what one unit needs (`World.BreakTime`). So who does much harm to buildings goes through more often, and others go round. Whoever comes to a wall on his way stops where his gun reaches it and shoots. On an attack-move enemies in reach come first. When a piece falls, all beside it go through the hole.
+- **Harm:** as to a building. A shot at a unit does a quarter to walls inside its blast. Big weapons break walls too.
+- **Who knows of it:** `Wall.IsKnownTo(side)`. `SeenAs(side)` is how it looked then. Whoever saw it believes in it until he sees that it is gone. As with buildings, a way can give away a wall that nobody has seen.
+- **The computers** look for narrow places near their base that a line of up to 64 m closes from cliff to cliff, and otherwise put a line before a gun, on the side where enemies came from. Always with a gate. They repair and close gaps when it is quiet. `walls` of the match tool shows the narrow places of each map.
+
 ## Matches with bases
 
 `MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`); with more than two sides the others go on.

@@ -107,6 +107,7 @@ public sealed partial class World
         if (TypeOf(i).Repairs) { Serve(i); return; }
         if (TypeOf(i).Hacks > 0) { Hack(i); return; }
         if (TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0) { Entrance(i); return; }
+        if (Map.HasWalls && WorksAtWall(i)) return;
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && HasMore(i) && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
@@ -214,7 +215,8 @@ public sealed partial class World
         if (!IsLoaded(i, gun, -1) || !CanFire(i, gun) || RisesToFire(i, gun) || PopsUp(i)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
-        Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
+        if (Map.HasWalls && Map.IsEnemyWall(Team[i], cell)) LaunchAtWall(i, gun, Map.WallAt(cell));
+        else Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
     }
 
     /// <summary>Whether a place is on a building or this near to its walls.</summary>
