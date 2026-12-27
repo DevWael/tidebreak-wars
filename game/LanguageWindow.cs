@@ -11,13 +11,16 @@ public static partial class LanguageWindow
 
     public static Button Key(Container into, Action open, float high = 46)
     {
-        // On an English screen the button also has the word of those who read no English, and the other way round.
-        Language.Tongue other = Language.All.First(t => t.Id == (Language.IsEnglish ? "ar" : "en"));
-        Button key = Menu.Key(into, $"{Language.Now.Name}  |  {other.Name}", open, 0, high, size: 20, icon: "globe", option: true);
+        // On an English screen the button also has the language of the computer, or Arabic, for those who read no English. On all others it has English.
+        Language.Tongue other = !Language.IsEnglish ? Language.All[0] : Language.Find(OS.GetLocaleLanguage()) is { Id: not "en" } own && Language.HasTexts(own) ? own : Language.Find("ar")!;
+        Button key = Menu.Key(into, $"{Short(Language.Now)}  |  {Short(other)}", open, 0, high, size: 20, icon: "globe", option: true);
         (key.ToggleMode, key.Name) = (false, "LanguageKey");
         key.AddThemeFontOverride("font", Both());
         return key;
     }
+
+    /// <summary>"Español" is enough where there is little room.</summary>
+    private static string Short(Language.Tongue tongue) => tongue.Name.Split(" (")[0];
 
     private static Font? _both;
 
