@@ -3,6 +3,7 @@
   python3 tools/check.py      # exits with 1 if anything is wrong
 """
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -100,6 +101,36 @@ def screen_checks(units, structures):
                   f"{page.name}: at {value['clock']} the tide is {phase} with {left} s left, screen shows {value['phase']} {value['timer']}")
 
 
+# One name for one thing: docs/wording.md. What a player reads never says these.
+OLD_NAMES = re.compile(r"brine-fire|\bEbb\b|\bFlood\b|\bflats\b|\bplateaus?\b|mass destruction|command structure|\bstilts\b|superweapon", re.I)
+NO_PLAYER_READS = re.compile(r"Test|NarratorCheck|SampleSaves|Landscape\.cs")
+
+
+def wording_checks():
+    """Texts are found as strings with a space, or with a capital at the start: names of files, keys and columns have neither."""
+    for path in sorted([*ROOT.glob("game/*.cs"), *ROOT.glob("src/Record/*.cs"), *ROOT.glob("src/Saves/*.cs")]):
+        if NO_PLAYER_READS.search(path.name):
+            continue
+        for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
+            if line.lstrip().startswith("//"):
+                continue
+            # What stands in the braces of a text is code.
+            line = re.sub(r"(?:TidePhase|Occasion|Mover)\.\w+", "", re.split(r"\s//", line)[0])
+            for text in re.findall(r'"((?:[^"\\]|\\.)*)"', line):
+                if (" " in text or text[:1].isupper()) and "/" not in text.split(" ")[0]:
+                    old = OLD_NAMES.search(text)
+                    check(not old, f"{path.relative_to(ROOT)}:{number}: '{old and old[0]}' in a text, see docs/wording.md: {text[:80]}")
+    tables = [ROOT / "data/game" / name for name in ("words.txt", "abilities.csv", "effects.csv", "ground.csv", "units.csv")]
+    for path in tables:
+        for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
+            old = None if line.startswith("#") else OLD_NAMES.search(line)
+            check(not old, f"{path.relative_to(ROOT)}:{number}: '{old and old[0]}' in a text, see docs/wording.md")
+    for path in sorted((ROOT / "data/maps").glob("*.json")):
+        plan = json.loads(path.read_text("utf8"))
+        old = OLD_NAMES.search(plan.get("title", "") + " " + plan.get("about", ""))
+        check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in its text, see docs/wording.md")
+
+
 def pacing_checks():
     start = pacing.starting_bf()
     for faction in pacing.ORDERS:
@@ -116,6 +147,7 @@ if __name__ == "__main__":
     game_checks()
     wreck_checks(units)
     screen_checks(units, structures)
+    wording_checks()
     pacing_checks()
     for p in problems:
         print("PROBLEM", p)
