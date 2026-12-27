@@ -88,6 +88,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         if (battle != null) AddName(panel);
         if (_saves.Length == 0) AddNothing(panel); else AddList(panel);
         _about = Menu.Panel(both, _tight ? 7 : 10, _tight ? 540 : 600, false, 26, _tight ? 18 : 26);
+        _about.GetParent<Control>().Visible = _saves.Length > 0;
         ShowChosen();
 
         HBoxContainer foot = Menu.Row(body, 18);

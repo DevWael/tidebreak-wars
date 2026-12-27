@@ -108,12 +108,12 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddFoot(tab);
         switch (tab)
         {
-            case Tab.Graphics: AddGraphics(); ExplainPreset(); break;
-            case Tab.Video: AddVideo(); Explain(Setting.Mode); break;
-            case Tab.Sound: AddSound(); Explain(T("Sound"), "", "sound"); break;
+            case Tab.Graphics: AddGraphics(); ShowPreset(); break;
+            case Tab.Video: AddVideo(); ShowPicture(nameof(Setting.Mode), Setting.Mode); break;
+            case Tab.Sound: AddSound(); ShowPicture("sound"); break; // no text
             case Tab.Gameplay: AddGameplay(); break;
             case Tab.Controls: AddControls(); break;
-            case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke()); Explain(T("Language"), "", "Commanders"); break; // no text
+            case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke()); ShowPicture("Commanders"); break; // no text
         }
         Refresh();
     }
@@ -135,7 +135,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
         else if (Current == Tab.Gameplay) { Settings.ResetGameplay(); Open(Tab.Gameplay); }
         else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
-        else { Video.Reset(Current == Tab.Graphics); if (Current == Tab.Graphics) ExplainPreset(); }
+        else { Video.Reset(Current == Tab.Graphics); if (Current == Tab.Graphics) ShowPreset(); }
     }
 
     private void Head(string name)
@@ -151,7 +151,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int level = 0; level < Video.Presets.Length; level++)
         {
             int which = level;
-            _presets.Add(Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ExplainPreset(); }, 124, 40, size: 19, option: true));
+            _presets.Add(Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ShowPreset(); }, 124, 40, size: 19, option: true));
         }
         _own = Menu.Words(row, "", 18, Menu.Sea, Look.Strong);
         Head(T("Sharpness"));
@@ -252,9 +252,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
     }
 
-    private void ExplainPreset()
+    private void ShowPreset()
     {
-        Explain(Video.Preset < 0 ? T("Your own mix") : T($"Quality: {Video.NameOf(Video.Presets[Video.Preset])}"), "", "all");
+        ShowPicture("all"); // no text
         _facts.Show(-1, Video.Of(Setting.Resolution), Video.Get(Setting.Resolution), true);
         _demo.Show("all", Setting.Resolution);
     }
@@ -289,7 +289,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         Head(T("What you see"));
         AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
-        Explain(T("Gameplay"), "", "GameSpeed");
+        ShowPicture("GameSpeed"); // no text
     }
 
     /// <summary>A setting with a few values. Past the last one it starts again.</summary>
@@ -376,7 +376,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Click, drag"), T("Select units")), (T("Right-click"), T("Move, or attack")), (T("Wheel"), T("Zoom")), (T("Hold the wheel"), T("Turn the view")), (T("Shift + click"), T("Add a unit, or drop it")), (T("Shift + order"), T("Queue the order")), (T("Ctrl + click"), T("Fire at that place")), (T("Both buttons"), T("Drag a line: a formation"))]) Line(keys, text);
         Head(T("Groups"));
         foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Ctrl + 1 to 0"), T("Make a group of what is selected")), (T("1 to 0"), T("Select the group")), (T("Twice"), T("Go to the group"))]) Line(keys, text);
-        Explain(T("Mouse and groups"), "", "fixed");
+        ShowPicture("fixed"); // no text
 
         void Line(string keys, string text)
         {
@@ -402,7 +402,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             HBoxContainer row = Row(Settings.Paces[i].Name, T("From half as fast to twice as fast."), "pace" + i);
             Slider(row, 0.5, 2, 0.25, Settings.Pace(which), value => { Settings.SetPace(which, (float)value); return $"{Settings.Pace(which) * 100:F0}%"; }, $"{Settings.Pace(which) * 100:F0}%", 1);
         }
-        Explain(T("Controls"), "", nameof(Habit.EdgeScroll));
+        ShowPicture(nameof(Habit.EdgeScroll));
     }
 
     private void AddKeys(int part)
@@ -423,7 +423,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             }
         }
         ShowKeys();
-        Explain(T("Keys"), "", "keys" + part);
+        ShowPicture("keys" + part); // no text
     }
 
     /// <summary>The name of a group, and what the two columns of keys are.</summary>
@@ -496,7 +496,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (!key.Pressed) return;
         Combo combo = Combo.Of(key);
         string name = Keys.Of(place.Act).Name;
-        if (combo.Code == Godot.Key.Escape) { _asks = null; ShowKeys(); Explain(T("Keys"), "", "key" + place.Act); return; }
+        if (combo.Code == Godot.Key.Escape) { _asks = null; ShowKeys(); ShowPicture("key" + place.Act); return; } // no text
         if (!Keys.CanUse(combo.Code)) { if (combo.Code is >= Godot.Key.Key0 and <= Godot.Key.Key9) Explain(name, T("The numbers are for groups. Press another key, or Esc."), "key" + place.Act); return; }
         _asks = null;
         Act? robbed = Keys.Set(place.Act, place.Which, combo);
@@ -535,7 +535,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Lower()
     {
         int lower = Math.Max(Video.Preset < 0 ? Video.Nearest : Video.Preset, 0) - 1;
-        if (lower >= 0) { Video.SetPreset(lower); ExplainPreset(); }
+        if (lower >= 0) { Video.SetPreset(lower); ShowPreset(); }
         else { Video.Set(Setting.Resolution, Video.Get(Setting.Resolution) - 1); Explain(Setting.Resolution); }
         Refresh();
     }
@@ -582,17 +582,30 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     // ---- What a setting does ----
 
+    /// <summary>The picture alone, as long as the mouse is over no line.</summary>
+    private void ShowPicture(string picture, Setting? setting = null)
+    {
+        _title.Visible = _note.Visible = false;
+        _facts.Show(-1, null, -1);
+        _demo.Show(picture, setting);
+    }
+
     private void Explain(string title, string note, string picture)
     {
+        ShowPicture(picture);
+        Write(title, note);
+    }
+
+    private void Write(string title, string note)
+    {
         (_title.Text, _note.Text) = (Shown(title).Caps(), Shown(note));
-        _facts.Show(-1, null, -1);
-        _demo.Show(picture, null);
+        _title.Visible = _note.Visible = true;
     }
 
     private void Explain(Setting setting)
     {
         SettingInfo info = Video.Of(setting);
-        (_title.Text, _note.Text) = (Shown(info.Name).Caps(), Shown(info.Note));
+        Write(info.Name, info.Note);
         _facts.Show(info.Cost, info, Video.Get(setting));
         _demo.Show(setting.ToString(), setting);
     }

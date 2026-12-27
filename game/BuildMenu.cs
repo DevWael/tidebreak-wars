@@ -52,9 +52,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Titles[open], 19, Ink, font: Title);
-        // For what drives or sails the tide is the first question, so the line says when the way is open.
-        (string about, Color light) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, false), Tab.Ships => Crossing(now.Tick, true), _ => ("", Quiet) };
-        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, Shrunk(about, 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), light, HorizontalAlignment.Right, Strong);
+        // While the sea moves the clock and each picture say when the way is open. When it stands still it can be closed for the whole match.
+        if (Battle.Tides.Still && (Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood))
+            Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), T("No crossing"), Shrunk(T("No crossing"), 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), Sea, HorizontalAlignment.Right, Strong);
         Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
@@ -94,17 +94,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     /// <summary>The number for a picture while the key of its page is held: 1 to 9, 0 for the tenth, and with Shift ten more.</summary>
     public static string? NumberOf(int place) => place >= 20 ? null : (place >= 10 ? "+" : "") + (place + 1) % 10;
-
-    /// <summary>Whether tanks, or ships, can cross now, and for how long.</summary>
-    private (string, Color) Crossing(int tick, bool ships)
-    {
-        SeaClock sea = Battle.Tides;
-        TidePhase opens = ships ? TidePhase.Flood : TidePhase.Ebb, closes = ships ? TidePhase.Falling : TidePhase.Rising;
-        bool open = sea.Phase(tick) == opens;
-        if (sea.Still) return (open ? "" : T("No crossing"), Sea);
-        string time = Minutes(sea.TicksUntil(open ? closes : opens, tick) + Tide.TicksPerSecond - 1);
-        return open ? (ships ? T($"Ships can cross for {time}") : T($"Tanks can cross for {time}"), Good) : (ships ? T($"Ships can cross in {time}") : T($"Tanks can cross in {time}"), Sea);
-    }
 
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
