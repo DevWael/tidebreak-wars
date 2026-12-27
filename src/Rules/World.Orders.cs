@@ -24,6 +24,7 @@ public sealed partial class World
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
+        if (!command.Queue) foreach (int i in units) if (Order[i] == OrderKind.LayMines) _work[i] = 0; // what it did for a mine is not a start of the next work
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
         if (command.Kind == OrderKind.LayMines) { ObeyMines(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now

@@ -45,7 +45,7 @@ public partial class Battle
     private void LetGo()
     {
         _leftDown = _rightDown = null;
-        _formation = _formationEnd = null;
+        _formation = _formationEnd = _mineFrom = null;
         _dragging = _turning = _bothDown = _swallow = false;
         DragBox = null;
         if (_pendingStays) (Pending, _pendingStays) = (null, false);

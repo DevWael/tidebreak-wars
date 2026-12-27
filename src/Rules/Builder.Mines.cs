@@ -10,6 +10,7 @@ public sealed partial class Builder
     private readonly int[][] _passed = new int[2][]; // by land and by sea, for each square: the money that enemies who drove through it are worth. It fades. Made when it is needed
     private int[] _square = [];                     // for each unit: the square in which it was counted last, plus one
     private int _fadeAt, _nextField, _sweepAt;
+    private int _leftMine = -1, _leftUntil;         // a mine that nobody could clear in time, and until when it goes for others
 
     /// <param name="From">Ticks before which it lays none: a player has to find his feet first.</param>
     /// <param name="Pause">Ticks between two fields.</param>
@@ -148,7 +149,9 @@ public sealed partial class Builder
         {
             if (_role[i] != Post.Sweeper) continue;
             int next = MineNear(_way[i], i, 60_000);
-            if (next < 0 || _world.Tick - _sentAt[i] > 90 * Second) { (_role[i], _way[i]) = (Post.Army, -1); continue; }
+            bool late = next >= 0 && _world.Tick - _sentAt[i] > 90 * Second;
+            if (late) (_leftMine, _leftUntil) = (next, _world.Tick + 150 * Second);
+            if (next < 0 || late) { (_role[i], _way[i]) = (Post.Army, -1); continue; }
             sweepers++;
             if (_world.Order[i] == OrderKind.None && !_world.IsMoving(i)) GoSweeping(i, next);
         }
@@ -160,7 +163,7 @@ public sealed partial class Builder
         int best = -1;
         foreach (int i in _mine)
         {
-            if (_role[i] is not Post.Army || MineNear(target, i, 1000) < 0 || _world.TypeOf(i).Role != Role.Scout && _world.Order[i] != OrderKind.None || !CanSweep(i, target)) continue;
+            if (_role[i] is not Post.Army || MineNear(target, i, 1000) < 0 || _world.TypeOf(i).Role != Role.Scout && _world.Order[i] != OrderKind.None || IsBesideTaker(i) || !CanSweep(i, target)) continue;
             if (best < 0 || Far(_world.CellOf(i), target) / Hurry(i) < Far(_world.CellOf(best), target) / Hurry(best)) best = i;
         }
         if (best < 0) { _sweepAt = _world.Tick + Minute; return; }
@@ -187,6 +190,7 @@ public sealed partial class Builder
         {
             if (mine.Side == _side || !mine.IsKnownTo(_side) || who >= 0 && mine.Sea && _world.Kind[who] != Mover.Air || who >= 0 && !_world.CanClear(who)) continue;
             int at = Map.CellAt(mine.X, mine.Y);
+            if (who < 0 && _world.Tick < _leftUntil && Far(at, _leftMine) < 20_000L * 20_000) continue;
             if (Far(at, cell) < nearest) (nearest, best) = (Far(at, cell), at);
         }
         return best;

@@ -12,7 +12,7 @@ public partial class Battle
     public IReadOnlyList<(int Cell, bool Sea, bool Fine)> MinePlan => _minePlan;
     private readonly List<(int Cell, bool Sea, bool Fine)> _minePlan = [];
     /// <summary>Hits of the last seconds, for the words over them.</summary>
-    public readonly List<(Vector3 Place, bool Sea, bool Ours, double Since)> MineBlasts = [];
+    public readonly List<(Vector3 Place, bool Sea, bool Ours, bool Mine, double Since)> MineBlasts = [];
     public const double MineWords = 3;
 
     private void SetUpMines() { if (Match.HasMines) AddChild(_mines = new MineModels(_terrain.Land)); }
@@ -102,7 +102,7 @@ public partial class Battle
                 if (wet) { _effects.Splash(spot, 3.4f); _effects.Splash(spot + new Vector3(2, 0, 1), 2.2f); } else { _effects.Dig(spot, true); _effects.Dig(spot, true); _terrain.Trails.Stain(spot, 5, false, 255); }
                 _sounds.PlayAt("explode", spot);
                 _sounds.Excite(0.15f);
-                MineBlasts.Add((spot, Now.Kind[happened.Unit] == Mover.Ship, Now.Team[happened.Unit] == Side, _clock));
+                MineBlasts.Add((spot, Now.Kind[happened.Unit] == Mover.Ship, Now.Team[happened.Unit] == Side, happened.Other == Player, _clock));
                 break;
             case EventKind.MineGone:
                 switch ((MineEnd)happened.Unit)

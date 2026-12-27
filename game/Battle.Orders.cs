@@ -170,6 +170,7 @@ public partial class Battle
     {
         if (Selected.Count == 0 || Pending == null && (SetRally(CellAt(place)) || FetchAt(CellAt(place), -1, queue || Planning))) return;
         if (Pending == OrderKind.Escort) { EscortAt(-1, queue); return; } // a dot there can be ten units
+        if (Pending == OrderKind.LayMines) { LayMines(place, place, false, queue); return; }
         if (Pending == OrderKind.Patrol) PatrolTo(place, queue); else Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
         EndPending(queue);
     }

@@ -69,7 +69,7 @@ public sealed partial class World
         }
     }
 
-    private bool HasOwnMine(int side, bool sea, int cell)
+    internal bool HasOwnMine(int side, bool sea, int cell)
     {
         long gap = (sea ? MineField.SeaGap : MineField.LandGap) * 6 / 10;
         foreach (Mine mine in Mines) if (mine.Side == side && mine.Sea == sea && Between(mine, Map.CentreX(cell), Map.CentreY(cell)) < gap * gap) return true;
@@ -254,7 +254,7 @@ public sealed partial class World
         {
             if (!Alive[i] || Team[i] != side || !IsMoving(i) || Kind[i] is Mover.Air or Mover.Fixed || Map.MineCost(side, Kind[i]) is not { } costs) continue;
             List<PathFinder.Stop> path = _path[i];
-            for (int n = _next[i]; n < Math.Min(path.Count, _next[i] + 60); n++) if (costs[path[n].Cell] >= Map.EnemyMine) { Request(i); break; }
+            for (int n = _next[i]; n < path.Count; n++) if (costs[path[n].Cell] >= Map.EnemyMine) { Request(i); break; }
         }
     }
 

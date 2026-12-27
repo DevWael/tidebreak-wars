@@ -12,11 +12,11 @@ public partial class UnitBars
     private void PaintMines()
     {
         Battle.MineBlasts.RemoveAll(b => Battle.MatchClock - b.Since > Battle.MineWords);
-        foreach ((Vector3 place, bool sea, bool ours, double since) in Battle.MineBlasts)
+        foreach ((Vector3 place, bool sea, bool ours, bool mine, double since) in Battle.MineBlasts)
         {
-            SaidOfMine = ours ? sea ? "Mine! Send a drone" : "Mine! Send engineers" : "Your mine hit";
+            SaidOfMine = ours ? sea ? "Mine! Send a drone" : "Mine! Send engineers" : mine ? "Your mine hit" : "Mine!";
             float age = (float)(Battle.MatchClock - since);
-            Banner(place + Vector3.Up * (9 + age), "o-mine", SaidOfMine, ours ? Danger : Good, age > 0.8f, 1 - age / (float)Battle.MineWords);
+            Banner(place + Vector3.Up * (9 + age), "o-mine", SaidOfMine, ours ? Danger : mine ? Good : Ink, age > 0.8f, 1 - age / (float)Battle.MineWords);
         }
     }
 }
