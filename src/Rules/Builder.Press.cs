@@ -163,7 +163,7 @@ public sealed partial class Builder
         int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
-        if (strength >= Math.Clamp(FearedThere(), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
+        if (strength >= Math.Clamp(InCover(FearedThere(), HomeOf(_rival), there), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough) || strength >= 10 && _world.Tick - _gatheredSince > Patience)
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;

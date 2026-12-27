@@ -83,7 +83,7 @@ public sealed partial class World
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
                 if (command.Kind == OrderKind.AttackMove) Band(units);
                 if (command.CellEnd < 0) break;
-                int slowest = units.Min(SpeedOf);
+                int slowest = units.Min(DrySpeed);
                 foreach (int i in units) _pace[i] = slowest;
                 break;
         }

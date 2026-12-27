@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 #include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
 
 // A flag in the wind. It always blows to the right of the player at the screen, so everybody sees its front: no script or
 // emblem is ever mirrored. Flags.cs turns it.
@@ -15,6 +16,9 @@ void vertex() {
 	// It is tied to the pole, so it moves more towards its end.
 	VERTEX.z += sin(wave) * 0.42 * along + sin(wave * 0.61 + UV.y * 1.7) * 0.20 * along;
 	VERTEX.y += sin(wave * 0.8) * 0.10 * along - 0.35 * along * along;
+	// A storm pulls it straight, and its end beats.
+	VERTEX.y += weather.w * 0.30 * along * along;
+	VERTEX.z += weather.w * 0.22 * along * sin(TIME * 17.0 - along * 11.0 + UV.y * 2.0);
 	fold = cos(wave) * along;
 }
 

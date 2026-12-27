@@ -544,6 +544,51 @@ The same with 40 matches on each of the other maps, first side : second side:
 - Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
 - **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again. With the slow sea the first side wins 61 of 100 on Malacca and 33 of 100 on the White Sea.
 
+## Weather
+
+`MatchSetup.Weather` is `None`, `Sometimes` or `Often`. The same weather comes over the whole map for everybody, and everybody is told a minute before.
+
+| | Sight | Speed on the ground | Aircraft | Lasers |
+| --- | --- | --- | --- | --- |
+| Fog | -35% | | -20% | -15% |
+| Rain | -15% | -5% | -10% | -25% |
+| Snowstorm | -25% | -10% | -25% | -10% |
+| Sandstorm | -35% | -8% | -35% | -30% |
+
+- **Sight:** units and buildings, aircraft too. What a vent, a place to capture or a flare lights stays as it is, and whoever shoots still shows himself, so a turret that is hit from out of its sight answers.
+- **Speed:** soldiers, vehicles and hovercraft. Ships and aircraft go on as always. It never takes more than 10%, because units leave the low ground with a third of their time to spare.
+- **Aircraft:** what their weapons do. **Lasers:** what beams and bolts of energy do, to walls too; lightning does not care.
+
+| | First | Then one in every | It lasts |
+| --- | --- | --- | --- |
+| Sometimes | 3:30 to 7:30 | 10 minutes | 2:30 to 3:30 |
+| Often | 2:00 to 3:00 | 5:30 | 2:00 to 3:00 |
+
+The times are real minutes at every speed of the sea. Which weather can come depends on the map: `WeatherClock.ClimateOf`. The fjords and the White Sea have snow, fog and rain; the Salt Coast and the Nile Delta sand and fog; the Great Delta rain, fog and sand; all others fog and rain. A new map has fog and rain until it is named there. The same kind never comes twice in a row where there is a choice.
+
+| Code | What it does |
+| --- | --- |
+| `WeatherClock.cs` | When which weather comes. It follows from the seed, the map and the tick, like the tide, so it needs no place in a save or a fingerprint. `At(tick)` is what lasts, `Known(tick)` what everybody has been told: a computer may ask for nothing else |
+| `Toll` | The first table |
+| `World.Sky.cs` | Puts it on sight and speed. Damage: `PowerOf` and `Taken` in `World.Combat.cs`. All eyes would look again in one tick when it begins, so they notice it one after the other, within three seconds |
+| `game/WeatherView.cs`, `weather.gdshaderinc` | How it looks. The rules know nothing of it |
+| `game/WeatherSign.cs` | The sign beside the tide clock |
+
+**What the computers do** (`Builder.Sky.cs`). None of it names a weather: it reads `Toll`, so a new kind needs no line there.
+
+- **Aircraft** on raids stay at home, or turn round, when less than 80% of their damage is left (snow, sand). What comes near their own base they fight in any weather. When it clears they go again. In fog and rain their harm counts for less.
+- **An army** that arrives in bad sight needs less strength to go: half of the sight that is missing. From Medium on. Nobody waits for fog: nearly every way takes longer than the minute of the warning.
+- **Ways** count longer when bad ground comes, so nobody stands on the flats when the sea returns.
+- **What to build:** aircraft and lasers count for less by the share of a match that has weather on this map, for their own units and for those of the enemy.
+
+**Measured** (Wadden Sea, `Often` against `None`; only fog and rain come there). A tick with eight Hard computers on the Salt Coast: 1.2 ms on average with and without. The Soviet Union against NATO in 800 matches: 61.1% and 60.6%, so what is uneven there is not the weather. Countries: every difference is within chance. Computers that look at the weather against those that do not, with an earlier build: 210 to 184 wins, so it does no harm and is not proven to help.
+
+In `src/SpeedTest`: `weather=Often`, and `skyless=half` for computers that look at the weather against those that do not.
+
+**How it looks.** It comes over the map as a wall from the side with the most sea (sand from the other side) in the 35 seconds before it counts, and leaves in the same way. The mist is drawn by the ground, the sea and the trees with the clouds of the unknown ground, so it costs three looks into a picture and only while it is there; units wear a breath of it and stand out. Rain leaves puddles that dry in a minute and a half, snow lies for two minutes and more after the storm and never on roads, tracks go through it. Everything follows from the tick, so a loaded match looks as it did. "Weather: Calm" in the settings of the graphics shows half of it and no lightning.
+
+For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 seconds after it began), `Rain:-20` (20 after its end) or `Rain:20:before`; with several, `Rain:60,Fog:60`, look.sh takes each picture in each weather.
+
 ## What a new map must know about places, sight and the clouds
 
 **A map is a file.**

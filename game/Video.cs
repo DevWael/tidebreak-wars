@@ -8,7 +8,7 @@ public enum Setting
     // Display
     Mode, WindowSize, Monitor, VSync, FrameLimit, InterfaceSize, Brightness, ShowRate,
     // Graphics
-    Resolution, Upscaling, Smoothing, Shadows, Water, Shade, Glow, Filtering, UnitDetail, Scenery, Effects,
+    Resolution, Upscaling, Smoothing, Shadows, Water, Shade, Glow, Filtering, UnitDetail, Scenery, Effects, Weather,
     // Help
     KeepSmooth,
 }
@@ -51,6 +51,7 @@ public static class Video
         [Setting.UnitDetail] = new(N("Unit detail"), N("How detailed far units are."), [N("Low"), N("Medium"), N("High"), N("Ultra")], 2, [0, 1, 2, 3], 1),
         [Setting.Scenery] = new(N("Scenery"), N("How many plants and small rocks."), [N("Few"), N("Some"), N("All")], 2, [0, 1, 2, 2], 1),
         [Setting.Effects] = new(N("Effects"), N("How much smoke, fire and spray there is."), [N("Low"), N("Medium"), N("High")], 2, [0, 1, 2, 2], 1),
+        [Setting.Weather] = new(N("Weather"), N("Calm shows less fog, rain and snow. The rules stay the same."), [N("Calm"), N("Full")], 1),
         [Setting.KeepSmooth] = new(N("Keep the game smooth"), N("Lowers the quality when the game is slow."), [N("Off"), N("On")], 1),
     };
 

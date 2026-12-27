@@ -64,6 +64,19 @@ public sealed class WatchTests
     }
 
     [Fact]
+    public async Task The_same_weather_comes_in_a_replay_also_after_a_jump_into_the_middle_of_it()
+    {
+        MatchSetup setup = MatchSetup.Teams(5, "Salt Coast", "1v1", BotLevel.Hard) with { Weather = WeatherChoice.Often, StartMoney = 20000 };
+        (Match match, Chronicle chronicle) = Play(setup, 6 * Chronicle.Minute);
+        Spell spell = match.World.Sky.Spells[0];
+        Assert.InRange(spell.Until, 1000, match.World.Tick);
+        Tape tape = Things.Read<Tape>(Things.Write(Tape.Of(match, chronicle)));
+        await Compare(tape, (spell.From + spell.Until) / 2, spell.From - 20, spell.Until - 20, 0);
+        using var timeline = new Timeline(tape);
+        Assert.Equal(Toll.Of(spell.Kind), (await timeline.Reach((spell.From + spell.Until) / 2)).State.Match.World.Toll);
+    }
+
+    [Fact]
     public async Task Survival_can_be_watched_too()
     {
         (Match match, Chronicle chronicle) = Play(MatchSetup.Survive(3, "Storm Coast", BotLevel.Medium, BotLevel.Hard, BotLevel.Medium), 4 * Chronicle.Minute, 1000);

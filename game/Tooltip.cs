@@ -70,7 +70,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             if (card == null) return top - at.Y + 12;
 
             float each = x;
-            if (draws)
+            if (draws && card.Facts.Length > 0)
             {
                 DrawRect(new Rect2(x, top + 3, room, 1), new Color(Line, 0.6f));
                 foreach ((string icon, string value, Color colour) in card.Facts)
@@ -81,7 +81,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 }
                 DrawRect(new Rect2(x, top + 43, room, 1), new Color(Line, 0.6f));
             }
-            top += 52;
+            top += card.Facts.Length > 0 ? 52 : 4;
             const float names = 112;
             for (int n = 0; n < card.Lines.Length; n++)
             {
@@ -100,7 +100,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 }
                 top = ends + 10;
             }
-            top = Words(new Vector2(x, top + 2), card.Foot, room, 16, Soft, draws);
+            if (card.Foot != "") top = Words(new Vector2(x, top + 2), card.Foot, room, 16, Soft, draws);
             return top - at.Y + 14;
         }
     }

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
 
 // Rocks, wrecks, trees and buildings. The same two textures as the units.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
@@ -11,6 +12,7 @@ global uniform float snow_cover;
 uniform float glow = 2.2;
 varying float shade;
 varying flat float sight;
+varying float mist;
 
 void vertex() {
 	shade = COLOR.r;
@@ -19,11 +21,18 @@ void vertex() {
 	float grown = smoothstep(0.30, 0.65, fog.x);
 	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
 	sight = fog.y;
+	mist = mist_colour.a > 0.0 ? mist_over(MODEL_MATRIX[3].xz, MODEL_MATRIX[3].y, 0.42) * mix(0.85, 0.30, smoothstep(0.0, 9.0, VERTEX.y * length(MODEL_MATRIX[1].xyz))) : 0.0;
 	if (sway > 0.0) {
 		vec3 root = MODEL_MATRIX[3].xyz;
 		float bend = sway * smoothstep(0.5, 7.0, VERTEX.y);
 		VERTEX.x += bend * (sin(TIME * 1.3 + root.x * 0.13 + root.z * 0.07) + 0.4 * sin(TIME * 3.1 + root.z * 0.5 + VERTEX.y));
 		VERTEX.z += bend * 0.6 * cos(TIME * 1.1 + root.z * 0.11);
+		if (weather.w > 0.0) {
+			// The wind presses the tree over, and gusts run through the wood.
+			float gust = 0.6 + 0.4 * sin(TIME * 2.3 - dot(root.xz, mist_front.xy) * 0.09), shiver = sin(TIME * 11.0 + root.x + VERTEX.y * 2.0);
+			vec3 push = transpose(mat3(MODEL_MATRIX)) * vec3(mist_front.x, 0.0, mist_front.y) / length(MODEL_MATRIX[1].xyz);
+			VERTEX += push * bend * weather.w * (2.6 * gust + 0.25 * shiver);
+		}
 	}
 }
 
@@ -32,9 +41,10 @@ void fragment() {
 	vec3 skin = colour.rgb * tint * shade;
 	// Snow lies on whatever looks up.
 	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
-	ALBEDO = remembered(skin, sight);
+	if (weather.x + weather.z > 0.0) skin = mix(skin * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
+	ALBEDO = remembered(skin, sight) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;
-	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight);
+	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 }
