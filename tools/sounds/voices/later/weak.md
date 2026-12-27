@@ -39,3 +39,4 @@ The files are all right technically. These things are about how the people sound
 - The most complete pack: every person keeps the same voice, and all are on their pitch.
 - Made with another tool than the others. Its notes say that the accents are often lighter than asked.
 - `v_tank_retreat1` is unclear (倒挡 sounds like 道长).
+- Our own word check heard 762 of 922 lines exactly and 154 nearly. One line to listen to: the air raid warning (`a_*_air_raid0`), which was misheard for nine of the ten announcers.
