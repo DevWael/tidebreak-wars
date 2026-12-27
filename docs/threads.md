@@ -100,7 +100,7 @@ Threads that change the same files do not run at the same time.
   - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
-  - State: the owner wants big maps, so three maps for eight take their place. Coral Isles is done, see "Big maps with fortresses" in [maps.md](maps.md).
+  - State: the owner wants big maps, so three maps for eight take their place. Coral Isles and Amber Estuary are done, see "Big maps with fortresses" in [maps.md](maps.md).
 
 **11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
   - State: done. How it works: [daily.md](daily.md).
