@@ -207,27 +207,28 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | A Field Turret cannot be sold | It costs nothing, and a workshop would have been a mint |
 | Colossus for 4400, before 4000 | It was in nine of ten Soviet armies |
 
-**Measured** on December 27, 2026, in the same way as 29b: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country. "Before" is main with #119, measured on the same day before anything was added. One result can be 5 points off.
+**Measured** on December 27, 2026, in the same way as 29b: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country. "Before" is main with #119, before anything was added; "Now" has the vehicles and the Medium level of #121. One result can be 5 points off, so France and Germany were measured again with 300 matches, main with #121 against the same with the vehicles: these are the numbers in brackets, and they count.
 
 | Country | Before | Now | Its own vehicle, in how many of 100 matches |
 | --- | --- | --- | --- |
-| United States | 52% | 53% | Longhorn 98 |
-| France | 47% | 55% | Cuirassier 47 |
-| Germany | 36% | 47% | Workshop Walker 58 |
-| Pakistan | 57% | 56% | Indus 48 |
-| Ukraine | 56% | 56% | Wagon Fort 100 |
-| Russia | 49% | 54% | Icebreaker 38 |
-| China | 47% | 48% | Clay Guard 25 |
-| Egypt | 52% | 59% | Sun Chariot 73 |
-| North Korea | 57% | 56% | Turtle 100 |
-| Iran | 60% | 50% | Mirror Tank 41 |
+| United States | 52% | 56% | Longhorn 98 |
+| France | 47% (55%) | 66% (60%) | Cuirassier 52 |
+| Germany | 36% (50%) | 40% (49%) | Workshop Walker 60 |
+| Pakistan | 57% | 49% | Indus 44 |
+| Ukraine | 56% | 47% | Wagon Fort 100 |
+| Russia | 49% | 57% | Icebreaker 37 |
+| China | 47% | 47% | Clay Guard 19 |
+| Egypt | 52% | 52% | Sun Chariot 73 |
+| North Korea | 57% | 48% | Turtle 100 |
+| Iran | 60% | 55% | Mirror Tank 49 |
 
-- **The unions:** the Soviet Union won 54 of 100, NATO 40, and 6 were not finished.
-- **How often each of the shared ones is built,** in 100 matches of one country: Chameleon 68 to 92, Refractor 53 to 78, Strider 39 to 66, Coil Crawler 69 to 92, Colossus 60 to 78, Magnet Crane 44 to 62.
+- **The unions:** the Soviet Union won 55 of 100, before 64 with #121 and without the vehicles; 6 were not finished.
+- **How often each of the shared ones is built,** in 100 matches of one country: Chameleon 63 to 87, Refractor 53 to 77, Strider 35 to 60, Coil Crawler 70 to 90, Colossus 56 to 72, Magnet Crane 34 to 58.
+- **The base vehicle** of #122 changes nothing here: the last two of a match settle no second base. A base vehicle that a magnet holds does not unfold.
 - **What they do in one match:** a magnet pulls about two units, a Longhorn country charges 99 shots, Germany puts up 5 Field Turrets, a mirror throws 2 shots back. An ambush succeeds only once in five to ten matches: the computer does not use Chameleons well yet.
 - **Survival,** 6 matches on Storm Coast: 20 waves in the middle, the same as without them.
 - **Speed:** eight computers on Medium, 20 minutes with bases: 0.75 ms a tick, 0.76 without the vehicles, measured side by side; 99% stay below 2.9 ms, before 2.7. A war of 600 units: 6.04 ms and 6.03.
-- **Not as wished:** Longhorn, Wagon Fort and Turtle are in nearly every army of their country. Ways lead over a road of ice also when the one who looks for a way has not seen it. Where the sea stands still, Medium beats Easy as often as before: 149 of 160 matches, with and without the vehicles.
+- **Not as wished:** France is at the upper edge. Longhorn, Wagon Fort and Turtle are in nearly every army of their country. Ways lead over a road of ice also when the one who looks for a way has not seen it. Where the sea stands still, Medium beats Easy as often as before: 149 of 160 matches, with and without the vehicles.
 - **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## 29d. Aircraft
