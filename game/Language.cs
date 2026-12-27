@@ -25,9 +25,9 @@ public static partial class Language
     [
         new("en", "English", "English", Plural.Two, Complete: true),
         new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo", Complete: true),
-        new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two),
-        new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French),
-        new("tr", "Türkçe", "Turkish", Plural.Two),
+        new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two, Complete: true),
+        new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French, Complete: true),
+        new("tr", "Türkçe", "Turkish", Plural.Two, Complete: true),
         new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC"),
     ];
 
