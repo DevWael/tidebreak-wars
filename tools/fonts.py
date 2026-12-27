@@ -30,7 +30,7 @@ def used(language):
 FONTS = {
     "ar": ("Cairo[slnt,wght].ttf", "Cairo", ARABIC + PERSIAN, {"Medium": 560, "SemiBold": 700, "Bold": 850}, 1.0, (1.02, 0.34)),
     "zh": ("NotoSansSC[wght].ttf", "NotoSansSC", lambda: used("zh"), {"Medium": 500, "SemiBold": 650, "Bold": 800}, 1.0, (1.0, 0.26)),
-    "ja": ("NotoSansJP[wght].ttf", "NotoSansJP", lambda: used("ja"), {"Medium": 500, "SemiBold": 650, "Bold": 800}, 1.0, (1.0, 0.26)),
+    "ja": ("NotoSansJP[wght].ttf", "NotoSansJP", lambda: used("ja"), {"Medium": 500, "SemiBold": 650, "Bold": 800}, 0.98, (1.0, 0.26)),
     "ko": ("NotoSansKR[wght].ttf", "NotoSansKR", lambda: used("ko"), {"Medium": 500, "SemiBold": 650, "Bold": 800}, 1.0, (1.0, 0.26)),
     # Russian and Ukrainian. Barlow is narrow in titles, so the titles have the narrow letters of this family.
     "ru": ({"Bold": "SofiaSansCondensed[wght].ttf", "": "SofiaSansSemiCondensed[wght].ttf"}, "SofiaSans", CYRILLIC, {"Medium": 500, "SemiBold": 650, "Bold": 800}, 1.04, (1.0, 0.24)),
