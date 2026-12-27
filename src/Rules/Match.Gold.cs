@@ -82,7 +82,13 @@ public sealed partial class Match
     {
         if (Gold.Length == 0) return;
         int tick = World.Tick;
-        if (tick > 0 && tick % GoldGrowsEvery == 0) foreach (GoldField field in Gold) field.Left = Math.Min(field.Full, field.Left + field.Grows * GoldGrowsEvery / (60 * Tide.TicksPerSecond));
+        if (tick > 0 && tick % GoldGrowsEvery == 0) foreach (GoldField field in Gold)
+        {
+            int more = field.Grows * GoldGrowsEvery / (60 * Tide.TicksPerSecond);
+            field.Left = Math.Min(field.Full, field.Left + more);
+            // Everybody knows that it grows, so nobody takes a field that he once saw empty for empty for ever.
+            for (int side = 0; side < field.Seen.Length; side++) field.Seen[side] = Math.Min(field.Full, field.Seen[side] + more);
+        }
         if (tick % Tide.TicksPerSecond == 0)
         {
             foreach (GoldField field in Gold) for (int side = 0; side < World.Views.Count; side++) if (World.Views[side].Sees(field.Cell)) field.Seen[side] = field.Left;
@@ -90,8 +96,13 @@ public sealed partial class Match
                 if (World.Alive[i] && World.TypeOf(i).Role == Role.GoldTruck && World.IdOf(i) is var id && !Trucks.Exists(t => t.Unit == id)) Trucks.Add(new Truck(id, TruckJob.Idle, Since: tick));
         }
         if (tick % TruckEvery != 0) return;
+        for (int n = 0; n < Trucks.Count; n++) if (World.SlotOf(Trucks[n].Unit) is >= 0 and var slot) Trucks[n] = Lead(Trucks[n], slot);
+    }
+
+    /// <summary>Lost trucks are forgotten only after their wrecks lie there: see GoldIn.</summary>
+    private void ForgetTrucks()
+    {
         for (int n = Trucks.Count - 1; n >= 0; n--) if (World.SlotOf(Trucks[n].Unit) < 0) Trucks.RemoveAt(n);
-        for (int n = 0; n < Trucks.Count; n++) Trucks[n] = Lead(Trucks[n], World.SlotOf(Trucks[n].Unit));
     }
 
     private Truck Lead(Truck truck, int slot)
@@ -136,7 +147,12 @@ public sealed partial class Match
                 return here.Left > 0 ? truck : truck with { Job = TruckJob.Idle, Field = -1, Asked = 0 };
             case TruckJob.Home:
                 int dock = NearestRefinery(slot);
-                if (dock < 0) return truck with { Job = TruckJob.Idle, Asked = tick + AskAgain };
+                if (dock < 0)
+                {
+                    // Nowhere to unload. Under fire it drives to the base all the same.
+                    if (stands && tick < truck.Shy && NearestBase(slot) is >= 0 and var hall && World.DistanceBetween(slot, hall) > 40_000) Send(truck, slot, DockOf(hall));
+                    return truck with { Job = TruckJob.Idle, Asked = tick + AskAgain };
+                }
                 if (IsAtWalls(slot, dock))
                 {
                     if (truck.Load == 0) return truck with { Job = TruckJob.Idle, Since = tick, Asked = 0 };
@@ -176,11 +192,14 @@ public sealed partial class Match
         return dx * dx + dy * dy <= (long)DockReach * DockReach;
     }
 
-    private int NearestRefinery(int slot)
+    private int NearestRefinery(int slot) => NearestOf(Role.GoldRefinery, slot);
+    private int NearestBase(int slot) => NearestOf(Role.Command, slot);
+
+    private int NearestOf(Role role, int slot)
     {
         int best = -1;
         for (int i = 0; i < World.Count; i++)
-            if (World.Alive[i] && World.Player[i] == World.Player[slot] && World.TypeOf(i).Role == Role.GoldRefinery && !World.IsStopped(i) && (best < 0 || World.DistanceBetween(slot, i) < World.DistanceBetween(slot, best))) best = i;
+            if (World.Alive[i] && World.Player[i] == World.Player[slot] && World.TypeOf(i).Role == role && !World.IsStopped(i) && (best < 0 || World.DistanceBetween(slot, i) < World.DistanceBetween(slot, best))) best = i;
         return best;
     }
 
@@ -239,6 +258,9 @@ public sealed partial class Match
     private void TellTrucks(Command order)
     {
         if (Trucks.Count == 0 || order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetRally) return;
+        // In the pause an earlier click on gold may still wait for the next tick.
+        for (int n = _baseOrders.Count - 1; n >= 0; n--)
+            if (_baseOrders[n] is { Kind: OrderKind.Harvest } waits && waits.Player == order.Player && waits.Units.Any(order.Units.Contains)) _baseOrders[n] = waits with { Units = [.. waits.Units.Except(order.Units)] };
         for (int n = 0; n < Trucks.Count; n++)
             if (order.Units.Contains(Trucks[n].Unit) && World.SlotOf(Trucks[n].Unit) is >= 0 and var slot && World.Player[slot] == order.Player) Trucks[n] = Trucks[n] with { Job = order.Kind == OrderKind.None ? TruckJob.Rests : TruckJob.Told, Field = -1, Since = World.Tick };
     }

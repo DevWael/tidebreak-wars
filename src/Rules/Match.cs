@@ -117,8 +117,8 @@ public sealed partial class Match
         RunLandmarks();
         RunGold();
         RunOil();
-        if (Survival != null) { LeaveWrecks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
-        else if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
+        if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 

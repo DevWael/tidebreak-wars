@@ -90,11 +90,16 @@ public class GoldTests
         Assert.Single(World.Events, e => e.Kind == EventKind.TruckHit);
     }
 
-    [Fact]
-    public void Its_wreck_leaves_half_of_the_load()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Its_wreck_leaves_half_of_the_load(int later)
     {
         int truck = TruckBeside(Refinery());
         Assert.True(RunUntil(() => _match.TruckOf(truck)!.Value.Load > 300, 90));
+        Run(later); // trucks are looked at every four ticks: it must not matter when it falls
         int load = _match.TruckOf(truck)!.Value.Load, lies = _match.Wrecks.Sum(w => w.Amount);
         World.Harm(truck, 10_000_000, -1);
         Run(6);
@@ -115,6 +120,12 @@ public class GoldTests
         World.Add(Own(Role.Tank), 0, field.Cell);
         Run(2 * Second);
         Assert.InRange(field.Seen[0], 1, field.Full / 10);
+        // Nobody looks any more, but everybody knows that it grows.
+        int seen = field.Seen[0];
+        foreach (int tank in Mine(Role.Tank)) World.Remove(tank);
+        Run(2 * 60 * Second);
+        Assert.False(World.Views[0].Sees(field.Cell));
+        Assert.InRange(field.Seen[0], seen + field.Grows * 9 / 5, field.Left);
     }
 
     [Fact]
@@ -128,6 +139,11 @@ public class GoldTests
         _match.Give(new Command(0, OrderKind.None, -1, -1, [World.IdOf(truck)]));
         Run(20 * Second);
         Assert.Equal(TruckJob.Rests, _match.TruckOf(truck)!.Value.Job);
+        // In the pause two orders can come before the next tick: the last one counts.
+        _match.Give(new Command(0, OrderKind.Harvest, _match.Gold[second].Cell, -1, [World.IdOf(truck)]));
+        _match.Give(new Command(0, OrderKind.None, -1, -1, [World.IdOf(truck)]));
+        Run(5);
+        Assert.Equal(TruckJob.Rests, _match.TruckOf(truck)!.Value.Job);
         // Those of others do not listen.
         _match.Give(new Command(1, OrderKind.Harvest, _match.Gold[second].Cell, -1, [World.IdOf(truck)]));
         Run(5);
@@ -140,6 +156,30 @@ public class GoldTests
         Assert.Equal(Site.OnGold, _match.CheckPlace(0, Own(Role.Power), _match.Gold[Nearest].Cell, false));
         int cell = Free(Own(Role.GoldRefinery), _match.Gold[Nearest].Cell);
         Assert.InRange(World.Map.Between(cell, _match.Gold[Nearest].Cell), 0, 60_000L * 60_000);
+    }
+
+    [Fact]
+    public void A_refinery_stands_only_where_its_truck_can_drive_out()
+    {
+        UnitType refinery = World.Types[Own(Role.GoldRefinery)], tower = World.Types[Own(Role.Power)];
+        Map map = World.Map;
+        int deep = Enumerable.Range(0, map.Cells).First(c => map.Has(c) && map.SiteFor(tower, c, true, World.Tick) == Site.Fine && map.FootingOf(refinery, c, false) == Footing.Deep);
+        Assert.Equal(Site.NeedsLand, map.SiteFor(refinery, deep, true, World.Tick));
+        int flood = Enumerable.Range(0, Tide.Cycle).Select(t => World.Tick + t).First(t => map.Clock.Phase(t) == TidePhase.Flood) + 5 * Second;
+        int flats = Enumerable.Range(0, map.Cells).First(c => map.Has(c) && map.FootingOf(refinery, c, false) == Footing.Floods && map.IsClosed(Mover.Land, c, flood) && map.SiteFor(tower, c, true, flood) == Site.Fine);
+        Assert.Equal(Site.UnderWater, map.SiteFor(refinery, flats, true, flood));
+    }
+
+    [Fact]
+    public void Shot_at_without_a_refinery_it_drives_to_the_base()
+    {
+        int refinery = Refinery(), truck = TruckBeside(refinery);
+        Assert.True(RunUntil(() => _match.TruckOf(truck)!.Value.Job == TruckJob.Digging, 90));
+        World.Remove(refinery);
+        long before = World.DistanceBetween(truck, Mine(Role.Command)[0]);
+        World.Harm(truck, 1000, -1);
+        Run(10 * Second);
+        Assert.True(World.DistanceBetween(truck, Mine(Role.Command)[0]) < before - 20_000);
     }
 
     [Fact]

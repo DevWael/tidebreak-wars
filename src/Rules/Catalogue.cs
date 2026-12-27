@@ -304,7 +304,7 @@ public sealed class Catalogue
             if (type.MadeBy.Length > 0 && type.BuildTicks == 0) throw made[type.Index].Wrong("build_ms", "it is made, so it takes time");
         }
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
-        foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);
+        foreach (UnitType type in _types) type.MakesLandUnits = type.Role == Role.GoldRefinery || type.Makes.Any(t => _types[t].Mover == Mover.Land); // a gold refinery brings a truck
         // A table of a test may know only some of the types.
         Bonds = [.. Row.Read(BuiltIn("bonds.csv")).Where(r => _types.Any(t => t.Id == r.Text("giver")) && _types.Any(t => t.Id == r.Text("taker"))).Select(r => new Bond(Find(r.Text("giver")), Find(r.Text("taker")), r.Number("reach_m", 1) * 1000, r.Number("most", 1), r.Number("damage"), r.Number("range"), r.Number("power") > 0))];
         UnitType? about = null;

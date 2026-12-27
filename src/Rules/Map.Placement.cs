@@ -82,7 +82,7 @@ public sealed partial class Map
                 break;
             case var footing:
                 if (building.OnWater) return Site.NeedsWater;
-                if (footing == Footing.Floods && !legs && IsClosed(Mover.Land, cell, tick)) return Site.UnderWater;
+                if (footing == Footing.Floods && (!legs || building.Role == Role.GoldRefinery) && IsClosed(Mover.Land, cell, tick)) return Site.UnderWater;
                 break;
         }
         foreach (int near in Under(building, cell, rough ? Gap : Street)) if (_blocked[near]) return Site.Taken;

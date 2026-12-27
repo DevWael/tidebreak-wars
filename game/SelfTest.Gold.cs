@@ -21,7 +21,6 @@ public partial class SelfTest
         PointerAdvice advice = main.Hud!.Part<PointerAdvice>();
         int home = world.Map.Home(world.StartOf(0), Mover.Land), refinery = world.Types.Find("gold-refinery"), runner = world.Types.Find("gold-runner"), oil = world.Types.Find("oil-refinery");
         int field = Enumerable.Range(0, match.Gold.Length).OrderBy(f => world.Map.Between(match.Gold[f].Cell, home)).First();
-        int[] Mine(int type) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type)];
         Vector2 At(int cell) => battle.Camera.UnprojectPosition(battle.GroundOf(cell));
         int Near(int type, int around, long from) => Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.Has(c) && world.Map.Between(c, around) is var far && far < 130_000L * 130_000 && far >= from * from).OrderBy(c => world.Map.Between(c, around)).ThenBy(c => c).First(c => match.CheckPlace(0, type, c, false) == Site.Fine);
         async Task Point(Vector2 place)

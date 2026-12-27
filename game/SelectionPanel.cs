@@ -104,8 +104,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private string? Hauling(Snapshot now, int i) => Battle.Match.World.Types[now.Type[i]].Role == Role.GoldTruck && now.Player[i] == Battle.Player ? now.Hauls[i] switch
     {
         TruckJob.ToGold => "Drives to the gold", TruckJob.Digging => "Loads gold", TruckJob.Home => now.Load[i] > 0 ? "Brings gold home" : "Drives home", TruckJob.Unloading => "Unloads",
-        TruckJob.Idle => "Looks for safe gold", TruckJob.Rests => "Waits for you", _ => null,
+        TruckJob.Idle => HasRefinery(now) ? "Looks for safe gold" : "Needs a gold refinery", TruckJob.Rests => "Waits for you", _ => null,
     } : null;
+
+    private bool HasRefinery(Snapshot now) => Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && Battle.Match.World.Types[now.Type[i]].Role == Role.GoldRefinery);
 
     private static readonly string[] RankNames = ["New", "Seasoned", "Veteran", "Elite"];
 
