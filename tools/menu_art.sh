@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes the pictures of the menus from the game itself: game/assets/menu/*.webp. See game/Stage.cs for the numbers.
-#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units settings; without a part, all of them
+#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units missions settings; without a part, all of them
 # FOLDER gets the raw pictures. It needs the same programs as tools/look.sh, and python3 with opencv.
 [ $# -ge 1 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,7 +10,7 @@ shoot() { "$here/stage.sh" "$folder" "$@" --calm > "$folder/log.txt" 2>&1; }
 save() { python3 "$here/menu_art_save.py" "$folder" "$here/../game/assets/menu" "$@"; }
 mkdir -p "$folder"
 
-for part in ${*:-home victory defeat ebb loading flood tides units settings}; do case $part in
+for part in ${*:-home victory defeat ebb loading flood tides units missions settings}; do case $part in
 home) # The sea comes in: a tank on the last wet sand, and the warship that takes over.
     shoot "halberd,0,250,240,1,100,0,50;halberd,0,252,225,1,100,0,35;lamplighter,0,220,235,1,100,0,24;lamplighter,0,176,214,1,100,0,10;skiff-lancer,0,229,208,1,100,0,20" \
         "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
@@ -54,6 +54,12 @@ X
         shoot "$where" "0.5,$at,$far,own-$country,1.1,7,40" 760x520 --countries=$country,$other --level=0.12 --aim=${aim:-2.2} --sun=24,-20,ffe0b8,3.4,1d4a74,e9b98c
         save own-$country
     done ;;
+missions) # Before the Mount, and three commanders in a queue at the toll gate.
+    shoot "halberd,0,282,336,1,100,0,-50;halberd,0,268,352,1,100,0,-50;halberd,0,296,326,1,100,0,-50;gun-truck,0,290,350,1,100,0,-60" \
+        "0.5,300,300,125,mission-nine1,-0.42,9,38" 1328x914 --mission=nine1 --tide=20 --level=0 --aim=9 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
+    shoot "halberd,0,758,500,1,100,0,130;halberd,1,768,488,1,100,0,130;bulwark,2,779,475,1,100,0,130" \
+        "0.5,750,512,95,mission-nine2,2.25,14,40" 1328x914 --mission=nine2 --tide=3 --level=0 --aim=4 --sun=22,100,ffd2a0,3.6,1d4a74,e9b98c
+    save mission-nine1 mission-nine2 ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
     scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"

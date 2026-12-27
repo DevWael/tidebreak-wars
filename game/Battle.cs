@@ -90,7 +90,7 @@ public partial class Battle : Node3D
         (_domes, _vehicles, _units, _buildings, _effects, _missiles, _pontoons) = (new DomeModels(land), new VehicleModels(land), new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
-        if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
+        if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }
         Routes = new Routes(this);
         Alerts = new Alerts(this) { Kept = saved?.Memory.Alerts ?? new AlertsMemory() };
         _memory = saved?.Memory;
@@ -198,7 +198,7 @@ public partial class Battle : Node3D
     {
         _step.Wait();
         Witness.Note(Match);
-        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Play(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
+        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Pilot?.Think(); Play(); RememberWords(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
         if (Fog == null) return;
         Now.Read(Match);
         Fog.Read(Now);

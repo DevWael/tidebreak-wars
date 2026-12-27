@@ -14,7 +14,7 @@ internal static class Missions
 
     private static void Play(MissionPlan plan, BotLevel level, int skill, bool story)
     {
-        var match = new Match(plan.Setup(level, plan.Players[0].Base ? level : null));
+        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
         var pilot = new MissionPilot(match, skill);
         World world = match.World;
         world.KeepEvents = true;

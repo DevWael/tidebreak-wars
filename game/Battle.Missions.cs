@@ -1,0 +1,90 @@
+using Godot;
+using TidebreakWars.Commanders;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>The goal of a mission as the screen shows it: a copy, because the rules work beside the drawing.</summary>
+/// <param name="Place">Where its mark stands, or null.</param>
+/// <param name="Reach">How far the place goes, in m.</param>
+/// <param name="Money">How much money it needs, or 0.</param>
+/// <param name="Ticks">Until the sea is as the goal wants it, or 0.</param>
+public sealed record GoalView(int Number, string Text, Vector3? Place, float Reach, int Money, int Have, int Ticks, int Since)
+{
+    public static GoalView? Of(Match match)
+    {
+        if (match.Mission is not { Goal: >= 0 } mission || match.MissionPlan is not { } plan) return null;
+        MissionGoal goal = plan.Goals[mission.Goal];
+        (Vector3? place, float reach) = (null, 0);
+        if (goal.At is { } at && match.SpotOfGoal(at) is >= 0 and var cell)
+            (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
+        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, goal.Until is { } phase ? match.World.Map.Clock.TicksUntil(phase, match.World.Tick) : 0, mission.GoalSince);
+    }
+}
+
+// Missions: what the player hears and sees of them. What happens is decided in Match.Missions.cs.
+public partial class Battle
+{
+    /// <summary>The mission that is played, or null.</summary>
+    public MissionPlan? Mission => Match.MissionPlan;
+    /// <summary>The player has no base in this mission, so the screen has no build menu and no money.</summary>
+    public bool Baseless => Match.IsRaider(Player);
+    /// <summary>Why it was lost, or an empty text.</summary>
+    public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End == "lost").Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
+
+    /// <summary>What is still to be said: 1000 for each event of the mission, and the number of the deed in it. Two never speak at once.</summary>
+    private List<int> _words = [];
+    private static readonly Commander Machine = new("", N("Station Nine"), false, "");
+    private const double Between = 0.4; // seconds between two speakers
+
+    private void ReactToMission(Event happened)
+    {
+        switch (happened.Kind)
+        {
+            case EventKind.MissionSaid: _words.Add(happened.Unit * 1000 + happened.Other); break;
+            case EventKind.GoalGiven: _sounds.Play("ready"); break;
+            case EventKind.GoalDone: _sounds.Play("taken"); break;
+        }
+    }
+
+    /// <summary>Every frame: the next one speaks when the last one is done.</summary>
+    private void FollowWords()
+    {
+        if (_words.Count == 0 || Spoken != null && _time < Spoken.Until + Between) return;
+        int next = _words[0];
+        _words.RemoveAt(0);
+        Spoken = SpeechOf(next, _words.Count);
+    }
+
+    /// <param name="waiting">So many others want to say something: then the words do not stay as long.</param>
+    private Speech SpeechOf(int word, int waiting)
+    {
+        MissionDeed deed = Mission!.Events[word / 1000].Do[word % 1000];
+        var line = new Line(deed.Say!, Occasion.Free, 0, [], deed.Text!, $"m_{Mission.Id}_{Mission.Events[word / 1000].Id}{word % 1000}");
+        double voice = Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(line.File) : 0, reading = Math.Max(3, 2.4 + deed.Text!.Length * 0.055);
+        return new Speech(SpeakerOf(Match.Setup, deed.Say!), Nation.Find(deed.Say), Commander.Of(deed.Say) ?? Machine, line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading));
+    }
+
+    /// <summary>The player who speaks: the machine is the one without a country.</summary>
+    internal static int SpeakerOf(MatchSetup setup, string who) => Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (who == "nine" ? null : who)));
+
+    /// <summary>Development only: plays a mission in the place of the player while <see cref="SkipTo"/> runs.</summary>
+    internal MissionPilot? Pilot { get; set; }
+    private int _saidAt;
+
+    // Of all that was said meanwhile only what is still fresh is shown.
+    private void RememberWords()
+    {
+        if (Mission == null) return;
+        if (Match.World.Tick - _saidAt > 6 * Tide.TicksPerSecond) _words.Clear();
+        foreach (Event happened in Match.World.Events) if (happened.Kind == EventKind.MissionSaid) (_words, _saidAt, Spoken) = ([happened.Unit * 1000 + happened.Other], Match.World.Tick, null);
+    }
+
+    /// <summary>At the end the last line that was said stands on the result.</summary>
+    private void EndWords()
+    {
+        if (_words.Count > 0) LastWord = SpeechOf(_words[^1], 0); else if (Spoken != null) LastWord = Spoken;
+        _words.Clear();
+        Spoken = null;
+    }
+}

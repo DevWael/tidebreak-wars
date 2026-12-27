@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
-/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are.
+/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are. --mission=ID puts them into a mission.
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
@@ -30,7 +30,7 @@ public partial class Stage(Main main, string folder) : Node
     {
         string[] countries = Option("countries", "").Split(',');
         // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
-        Battle battle = countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
+        Battle battle = Main.WantedMission(BotLevel.Medium, null) is { } mission ? main.StartMatch(mission, open: true) : countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
             : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);

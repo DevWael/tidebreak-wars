@@ -1,0 +1,143 @@
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>Missions: every file is whole, each can be won and lost at every level, and saves and replays go through the same.</summary>
+public class MissionTests
+{
+    public static TheoryData<string> All => [.. MissionPlan.All.Select(m => m.Id)];
+
+    private static Match Play(MissionPlan plan, BotLevel level, int skill, int minutes = 60, Action<Match>? each = null)
+    {
+        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
+        Go(match, new MissionPilot(match, skill), minutes * 60 * Tide.TicksPerSecond, each);
+        return match;
+    }
+
+    private static void Go(Match match, MissionPilot pilot, int until, Action<Match>? each = null)
+    {
+        while (match.Winner < 0 && match.World.Tick < until) { pilot.Think(); match.Step(); each?.Invoke(match); match.World.Events.Clear(); }
+    }
+
+    [Fact]
+    public void Every_campaign_is_counted_from_one_without_a_gap()
+    {
+        Assert.NotEmpty(MissionPlan.All);
+        foreach (var campaign in MissionPlan.All.GroupBy(m => m.Campaign)) Assert.Equal(Enumerable.Range(1, campaign.Count()), campaign.Select(m => m.Number));
+        Assert.Equal(MissionPlan.All.Length, MissionPlan.All.Select(m => m.Id).Distinct().Count());
+    }
+
+    /// <summary>What is written for a click or a glance: docs/wording.md.</summary>
+    [Theory, MemberData(nameof(All))]
+    public void Its_texts_are_short(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        Assert.All(plan.Goals, g => Assert.InRange(g.Text.Split(' ').Length, 1, 6));
+        Assert.All(plan.Lines, l => Assert.InRange(l.Line.Text.Split(' ').Length, 1, 15));
+        Assert.All(plan.Lines, l => Assert.NotEqual("", l.Line.Mood));
+        Assert.Equal(plan.Lines.Count(), plan.Lines.Select(l => l.Name).Distinct().Count());
+        Assert.InRange(plan.Minutes, 15, 30);
+    }
+
+    /// <summary>Nobody stands in a wall, in deep water or off the map, and every building fits.</summary>
+    [Theory, MemberData(nameof(All))]
+    public void Everything_stands_where_the_file_wants_it(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        foreach (BotLevel level in Enum.GetValues<BotLevel>())
+        {
+            var match = new Match(plan.Setup(level));
+            Assert.Equal((plan.Units ?? []).Sum(u => u.Count?.At(level) ?? 1), match.Mission!.Units.Count);
+            int next = 0;
+            foreach (MissionGroup group in plan.Units ?? [])
+                for (int n = 0; n < (group.Count?.At(level) ?? 1); n++)
+                {
+                    int slot = match.World.SlotOf(match.Mission.Units[next++].Id), cell = match.World.CellOf(slot);
+                    double far = Math.Sqrt(match.World.Map.Between(cell, match.PlaceOf(group.At))) / 1000;
+                    Assert.True(far <= plan.Places[group.At][2] + 4, $"{group.Type} at {group.At} is {far:F0} m away");
+                    if (match.World.Kind[slot] != Mover.Fixed) Assert.False(match.World.Map.IsClosed(match.World.Kind[slot], cell, 0), $"{group.Type} at {group.At}");
+                    else Assert.True(HasRoom(match, slot), $"{group.Type} at {group.At}");
+                }
+        }
+    }
+
+    // Whether a building has the ground for itself. Beside a wall it may stand closer than a player could build.
+    private static bool HasRoom(Match match, int slot)
+    {
+        (Map map, UnitType type, int cell) = (match.World.Map, match.World.TypeOf(slot), match.World.CellOf(slot));
+        match.World.TakeAway(slot);
+        return map.Under(type, cell).All(c => !map.IsBlocked(c) && map.WallAt(c) < 0) && map.FootingOf(type, cell, rough: true) != Footing.Uneven;
+    }
+
+    /// <summary>The way that is meant wins, on every level up to Hard at least, in the time that the page says.</summary>
+    [Theory, MemberData(nameof(All))]
+    public void It_can_be_won(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Medium, BotLevel.Hard, BotLevel.Admiral])
+        {
+            Match match = Play(plan, level, 100);
+            int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
+            Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
+            Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(match.Mission!.Done[g.n], g.g.Text));
+            Assert.InRange(minutes, 12, 32);
+        }
+    }
+
+    /// <summary>Who does nothing loses, and never waits for ever.</summary>
+    [Theory, MemberData(nameof(All))]
+    public void It_can_be_lost(string id)
+    {
+        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Admiral])
+        {
+            Match match = Play(MissionPlan.Find(id)!, level, 0, 75);
+            Assert.True(match.Winner == 1, $"{id} on {level}: {match.Winner} after {match.World.Tick / 1200} minutes");
+        }
+    }
+
+    [Theory, MemberData(nameof(All))]
+    public void A_saved_mission_goes_on_in_the_same_way(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        MatchState state = MatchState.Begin(new Match(plan.Setup(BotLevel.Medium)));
+        // In the middle, with a goal that is reached, words that were said and units on their way.
+        Go(state.Match, new MissionPilot(state.Match), 9 * 60 * Tide.TicksPerSecond);
+        Match copy = MatchState.Load(state.Save()).Match;
+        Assert.Equal(state.Match.Fingerprint(), copy.Fingerprint());
+        foreach (Match match in (ReadOnlySpan<Match>)[state.Match, copy]) Go(match, new MissionPilot(match), 11 * 60 * Tide.TicksPerSecond);
+        Assert.Equal(state.Match.Fingerprint(), copy.Fingerprint());
+    }
+
+    /// <summary>The orders of the mission are not in the log, because the mission gives them again.</summary>
+    [Theory, MemberData(nameof(All))]
+    public void A_replay_shows_the_same(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        Match match = Play(plan, BotLevel.Medium, 100, 10), replay = new(match.Setup, replay: true);
+        int next = 0;
+        while (replay.World.Tick < match.World.Tick)
+        {
+            for (; next < match.Log.Count && match.Log[next].Tick == replay.World.Tick; next++) replay.Give(match.Log[next].Command);
+            replay.Step();
+        }
+        Assert.Equal(match.Fingerprint(), replay.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData("\"at\": \"square\"", "\"at\": \"sqare\"")]
+    [InlineData("\"after\": \"taken\"", "\"after\": \"takn\"")]
+    [InlineData("\"goal\": \"hold\"", "\"goal\": \"holds\"")]
+    [InlineData("\"type\": \"mule\"", "\"type\": \"donkey\"")]
+    [InlineData("\"end\": \"won\"", "\"end\": \"done\"")]
+    [InlineData("\"who\": \"own\"", "\"who\": \"mine\"")]
+    [InlineData("\"wait\": 5", "\"wiat\": 5")]
+    public void A_mistake_in_a_file_is_found_when_it_is_read(string right, string wrong)
+    {
+        string file = Catalogue.BuiltIn("missions/station-nine-1.json");
+        Assert.Contains(right, file);
+        MissionPlan.Read(file);
+        Assert.ThrowsAny<Exception>(() => MissionPlan.Read(file.Replace(right, wrong)));
+    }
+}

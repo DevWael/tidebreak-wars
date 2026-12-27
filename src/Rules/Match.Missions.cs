@@ -68,6 +68,14 @@ public sealed partial class Match
     /// <summary>All names of units in a mission, in the order of the file.</summary>
     internal static string[] TagsOf(MissionPlan plan) => [.. (plan.Units ?? []).Concat(plan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()).Select(g => g.Tag).Where(t => t != "").Distinct()];
 
+    /// <summary>Where the mark of a goal stands: a place, or whoever has that name. -1: he is not there.</summary>
+    public int SpotOfGoal(string at)
+    {
+        if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
+        int slot = Those(at).DefaultIfEmpty(-1).First();
+        return slot < 0 ? -1 : World.CellOf(slot);
+    }
+
     private void BeginMission()
     {
         MissionPlan plan = MissionPlan ?? throw new ArgumentException($"There is no mission '{Setup.Mission}'", nameof(Setup));
@@ -144,14 +152,14 @@ public sealed partial class Match
         return best;
     }
 
-    /// <summary>How many of somebody there are, in a place or everywhere. Buildings only count when they are asked for by name.</summary>
+    /// <summary>How many of somebody there are, in a place or everywhere. Buildings and gold trucks only count when they are asked for by name.</summary>
     private int Count(string who, string? place, string? type)
     {
         int count = 0, middle = place == null ? -1 : PlaceOf(place), kind = type == null ? -1 : World.Types.Find(type);
         long reach = place == null ? 0 : MissionPlan!.Places[place][2] * 1000L;
         foreach (int i in Those(who))
         {
-            if (kind >= 0 ? World.Type[i] != kind : who is "own" or "ours" or "theirs" && (World.Kind[i] == Mover.Fixed || TypeAt(i).IsForNow || TypeAt(i).IsOfPlace)) continue;
+            if (kind >= 0 ? World.Type[i] != kind : who is "own" or "ours" or "theirs" && (World.Kind[i] == Mover.Fixed || TypeAt(i).IsForNow || TypeAt(i).IsOfPlace || TypeAt(i).Role == Role.GoldTruck)) continue;
             if (middle < 0 || Map.Between(World.CellOf(i), middle) <= reach * reach) count++;
         }
         return count;

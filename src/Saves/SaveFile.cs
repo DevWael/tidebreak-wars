@@ -40,6 +40,8 @@ public sealed record SaveHead
     public int WentBack { get; init; }
     public string Map { get; init; } = "";
     public string Mode { get; init; } = "";
+    /// <summary>The title of the mission, or nothing.</summary>
+    public string Mission { get; init; } = "";
     public int Tick { get; init; }
     /// <summary>The place of the player in <see cref="Players"/>.</summary>
     public int Me { get; init; }
@@ -48,12 +50,12 @@ public sealed record SaveHead
     /// <summary>The facts about a match as it is now.</summary>
     public static SaveHead Of(Match match, int me) => new()
     {
-        Map = match.Setup.Map, Mode = match.Survival != null ? "Survival" : match.Setup.Mode.ToString(), Tick = match.World.Tick, Me = me,
+        Map = match.Setup.Map, Mission = match.MissionPlan?.Title ?? "", Mode = match.Mission != null ? "Mission" : match.Survival != null ? "Survival" : match.Setup.Mode.ToString(), Tick = match.World.Tick, Me = me,
         Players = [.. match.Setup.Players.Select(p => new SavedPlace(p.Side, p.Country, p.Computer?.ToString(), p.Colour))],
     };
 
     internal bool MakesSense =>
-        (object?)Name is not null && Name.Length <= 200 && (object?)Game is not null && (object?)Build is not null && (object?)Match is { } && Match.Length is > 0 and <= 64 && (object?)Map is not null && (object?)Mode is not null
+        (object?)Name is not null && Name.Length <= 200 && (object?)Game is not null && (object?)Build is not null && (object?)Match is { } && Match.Length is > 0 and <= 64 && (object?)Map is not null && (object?)Mode is not null && (object?)Mission is not null
         && Enum.IsDefined(Kind) && Saved.Year is > 2000 and < 9999 && Number is >= 0 and <= MostNumber && Tick >= 0 && WentBack >= 0 && (object?)Players is not null && Players.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && Players.All(p => (object?)p is not null);
 }
 

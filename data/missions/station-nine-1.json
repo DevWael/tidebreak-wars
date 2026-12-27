@@ -27,10 +27,10 @@
     {"type": "gun-truck", "player": 0, "count": 2, "at": "camp"},
     {"type": "conscripts", "player": 2, "count": [3, 5, 5, 5], "at": "square", "tag": "hatem"},
     {"type": "grenadiers", "player": 2, "count": [1, 3, 3, 3], "at": "yard", "tag": "hatem"},
-    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "gate", "tag": "hatem", "order": "Inside", "to": "gate"},
+    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "gate", "tag": "hatem", "order": "Inside", "to": "gate"},
     {"type": "pillbox", "player": 2, "at": "post", "tag": "hatem"},
     {"type": "bulwark", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"},
-    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter"}
+    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"}
   ],
   "goals": [
     {"id": "take", "text": "Take the Mount", "at": "square"},
@@ -42,26 +42,26 @@
     {"id": "start", "do": [{"goal": "take"}]},
     {"id": "go", "wait": 5, "do": [{"say": "usa", "text": "Be up there before the water is, Commander.", "mood": "cheerful send-off"}]},
     {"id": "hello", "wait": 20, "when": [{"not": "taken"}], "do": [{"say": "egypt", "text": "Good morning, neighbours! The kettle is on. For us.", "mood": "big, friendly, teasing"}]},
-    {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 7}, {"not": "year"}], "wait": 5, "every": 40, "times": 6, "do": [
-      {"send": {"type": "halberd", "player": 0, "count": [1, 1, 2, 3], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 7}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
 
     {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
       {"done": "take"}, {"goal": "hold"}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
     {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
       {"order": "counter", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},
-    {"id": "counter2", "when": [{"after": "counter1", "seconds": 45}, {"not": "year"}], "every": [95, 85, 85, 85], "times": 20, "until": "rises", "do": [
-      {"send": {"type": "bulwark", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
-      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+    {"id": "counter2", "when": [{"after": "counter1", "seconds": 45}, {"not": "year"}], "every": [95, 90, 90, 90], "times": 20, "until": "rises", "do": [
+      {"send": {"type": "bulwark", "player": 2, "count": 1, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "grenadiers", "player": 2, "count": [0, 1, 1, 1], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}}]},
     {"id": "rises", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 40, "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
-    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [60, 55, 55, 55], "times": 20, "do": [
-      {"send": {"type": "mule", "player": 2, "count": [1, 2, 2, 2], "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}},
-      {"send": {"type": "conscripts", "player": 2, "count": [0, 1, 1, 1], "at": "road", "tag": "counter", "order": "Attack", "to": "square"}}]},
+    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [60, 60, 62, 64], "times": 20, "do": [
+      {"send": {"type": "mule", "player": 2, "count": 1, "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [0, 1, 1, 2], "at": "road", "tag": "counter", "order": "Attack", "to": "square"}}]},
 
     {"id": "year", "when": [{"tide": "Flood"}, {"vent": "square", "side": 0}], "do": [
       {"done": "hold"}, {"order": "player:2", "task": "Move", "to": "east"},
       {"say": "usa", "text": "High water. The Mount is ours! Somebody take a picture.", "mood": "proud, laughing"}]},
-    {"id": "missed", "when": [{"tide": "Flood"}, {"not": "year"}], "wait": 3, "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
+    {"id": "missed", "when": [{"tide": "Flood"}, {"not": "year"}], "wait": 45, "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
     {"id": "well", "when": [{"after": "year", "seconds": 8}], "do": [{"say": "egypt", "text": "Well played. You will get a postcard.", "mood": "a good loser, almost"}]},
 
     {"id": "wakes", "when": [{"after": "year", "seconds": 17}], "do": [

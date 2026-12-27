@@ -81,7 +81,7 @@ public partial class Main : Node
         {
             MatchChoice.Load();
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
-            LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
+            LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
         else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); } // the self-test comes here after the speed test
     }
@@ -150,6 +150,7 @@ public partial class Main : Node
     public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
     {
         ulong seed = demo ? 3 : NewSeed();
+        if (WantedMission(level, demo ? level : null) is { } mission) return StartMatch(mission, open);
         if (WantedTeams(seed, !demo) is { } teams) return StartMatch(teams, open);
         // Development only: --survival, with --friend=Medium, --map=NAME and --sea=Slow.
         if (OS.GetCmdlineUserArgs().Contains("--survival"))
@@ -309,6 +310,7 @@ public partial class Main : Node
         var home = new HomeScreen();
         home.Changed += ShowHome;
         home.Play += ShowStart;
+        home.Missions += () => ShowMissions();
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
@@ -335,7 +337,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "missions", "missions-won", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -353,6 +355,8 @@ public partial class Main : Node
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
+            case "missions": Campaign.Pretend(); ShowMissions(); break;
+            case "missions-won": Campaign.Pretend(("nine1", BotLevel.Hard, 937)); ShowMissions(); break;
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "record-empty": SampleRecord.Use(); ShowRecord(); break;
             case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
@@ -505,6 +509,7 @@ public partial class Main : Node
         SaveMatch(battle, facts);
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+        if (battle.Mission != null) { ShowMissionResult(battle); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
 

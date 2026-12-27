@@ -16,7 +16,7 @@
     {"side": 1, "army": "Soviet", "colour": 2, "start": 3}
   ],
   "places": {
-    "fort": [699, 571, 60], "yard": [690, 600, 25], "gate": [745, 519, 20], "breach": [623, 631, 20],
+    "fort": [699, 571, 60], "flag": [683, 573, 20], "yard": [690, 600, 25], "gate": [745, 519, 20], "breach": [623, 631, 20],
     "west-tower": [645, 612, 10], "east-tower": [728, 545, 10],
     "home": [1027, 677, 60], "west": [540, 560, 25], "south": [700, 720, 25], "beach": [870, 610, 25], "north": [700, 430, 25], "loretta": [815, 253, 40], "hatem": [583, 867, 40],
     "bay": [800, 480, 25]
@@ -30,9 +30,9 @@
     {"type": "lens-tower", "player": 3, "at": "east-tower", "tag": "guard"}
   ],
   "goals": [
-    {"id": "toll", "text": "Save money for the toll", "at": "fort", "money": [8000, 10000, 11000, 12000]},
-    {"id": "again", "text": "Save money for the toll", "at": "fort", "money": 999999},
-    {"id": "fort", "text": "Take Tempest Fort", "at": "fort"}
+    {"id": "toll", "text": "Save money for the toll", "at": "flag", "money": [8000, 10000, 13000, 24000]},
+    {"id": "again", "text": "Save money for the toll", "at": "flag", "money": 999999},
+    {"id": "fort", "text": "Take Tempest Fort", "at": "flag"}
   ],
   "events": [
     {"id": "start", "do": [{"take": "fort", "player": 3}, {"goal": "toll"}]},
@@ -40,7 +40,7 @@
     {"id": "race", "when": [{"after": "start", "seconds": 40}], "do": [{"say": "egypt", "text": "Three bases, one bill. Loretta, I bet I pay more than you.", "mood": "teasing"}]},
     {"id": "race2", "when": [{"after": "race", "seconds": 9}], "do": [{"say": "usa", "text": "You are on. Gold trucks out, Commander!", "mood": "takes the bet"}]},
 
-    {"id": "raid", "when": [{"after": "start", "seconds": [210, 180, 150, 130]}], "every": [100, 90, 80, 70], "times": 40, "until": "asks", "do": [
+    {"id": "raid", "when": [{"after": "start", "seconds": [210, 195, 180, 170]}], "every": [100, 90, 80, 70], "times": 40, "until": "asks", "do": [
       {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 3], "at": "beach", "order": "Hunt"}},
       {"send": {"type": "hornets", "player": 3, "count": [1, 2, 3, 4], "at": "beach", "order": "Hunt"}}]},
     {"id": "raid-north", "when": [{"after": "start", "seconds": 240}], "every": 150, "times": 40, "until": "storm", "do": [
@@ -52,14 +52,14 @@
     {"id": "paid1", "when": [{"after": "start", "seconds": 170}], "do": [{"say": "usa", "text": "I have paid my share. Have you, Hatem?", "mood": "innocent. It is not true"}]},
     {"id": "paid2", "when": [{"after": "paid1", "seconds": 8}], "do": [{"say": "egypt", "text": "Long ago! I paid mine first.", "mood": "much too quick. It is not true"}]},
 
-    {"id": "pays", "when": [{"money": [8000, 10000, 11000, 12000]}], "do": [
-      {"pay": [8000, 10000, 11000, 12000]}, {"done": "toll"},
+    {"id": "pays", "when": [{"money": [8000, 10000, 13000, 24000]}], "do": [
+      {"pay": [8000, 10000, 13000, 24000]}, {"done": "toll"},
       {"say": "nine", "text": "Thank you. That was the toll for one. You are three.", "mood": "polite, adding it up"}]},
     {"id": "asks", "when": [{"after": "pays", "seconds": 9}], "do": [{"goal": "again"}, {"say": "nine", "text": "With interest since 1961: 999,999. Next, please.", "mood": "reads out a number"}]},
     {"id": "idea", "when": [{"after": "asks", "seconds": 9}], "do": [{"say": "egypt", "text": "Commander, I have a better idea. It has tracks.", "mood": "quiet, dangerous, happy"}]},
     {"id": "storm", "when": [{"after": "asks", "seconds": 16}], "do": [
       {"goal": "fort"}, {"give": [6000, 5000, 4000, 4000], "player": 0},
-      {"say": "usa", "text": "At low water the wall is open in the west. Here is what I had left.", "mood": "caught, hands over money"},
+      {"say": "usa", "text": "The wall is open in the west at low water. Here, my last money.", "mood": "caught, hands over money"},
       {"ask": true, "player": 1, "at": "fort"}, {"ask": true, "player": 2, "at": "fort"}]},
     {"id": "together", "when": [{"after": "storm", "seconds": 240}, {"near": "fort", "who": "own", "least": 1}], "every": 270, "times": 50, "until": "taken", "do": [
       {"ask": true, "player": 1, "at": "gate"}, {"ask": true, "player": 2, "at": "breach"}]},
@@ -72,7 +72,8 @@
       {"send": {"type": "strider", "player": 3, "count": [3, 4, 5, 6], "at": "beach", "order": "Hunt"}}]},
     {"id": "last-word", "when": [{"after": "patience"}], "do": [{"say": "nine", "text": "Your visit is over. Please leave the coast.", "mood": "polite, for the last time"}]},
 
-    {"id": "taken", "when": [{"after": "storm"}, {"place": "fort", "side": 0}], "do": [
+    {"id": "ribbon", "when": [{"after": "storm"}, {"place": "fort", "side": 0}, {"near": "fort", "who": "own", "most": 0}], "wait": 2, "do": [{"say": "egypt", "text": "The door is open, Commander. We kept the ribbon for you.", "mood": "generous host"}]},
+    {"id": "taken", "when": [{"after": "storm"}, {"place": "fort", "side": 0}, {"near": "fort", "who": "own", "least": 1}], "do": [
       {"peace": true}, {"done": "fort"}, {"say": "nine", "text": "This toll station is closed. Please use the next one.", "mood": "as polite as ever"}]},
     {"id": "who", "when": [{"after": "taken", "seconds": 8}], "do": [{"say": "usa", "text": "So, Hatem. How much did you really pay?", "mood": "friendly trap"}]},
     {"id": "nothing", "when": [{"after": "taken", "seconds": 15}], "do": [{"say": "egypt", "text": "Nothing. You?", "mood": "small voice"}]},
