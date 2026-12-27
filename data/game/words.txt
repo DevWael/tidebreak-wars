@@ -563,3 +563,66 @@ job: Ship with 6 attack drones. They hit one target from very far away and fly b
 strong: Soldiers, turrets, tanks
 weak: Splinter, submarines, anti-air
 sea: Stay in deep water. It can attack from there at any time
+[beeline]
+job: Heavy ship with a line gun. The shot goes through everything in its way. It must charge first.
+strong: Tanks, ships, turrets
+weak: Splinter, submarines, bombers
+sea: Stay in deep water. It can shoot from there at any time
+[ricochet]
+job: The fastest ship. It rises on wings when it sails, and torpedoes pass below it. Do not let it stop.
+strong: Vehicles, soldiers, Coxswain
+weak: Tanks, turrets, bombers
+sea: Stops when the water is gone
+[seawall]
+job: Carries a dome of energy. The dome stops shots at all ships and units under it.
+strong: Drones, soldiers
+weak: Submarines, bombers, tanks
+sea: Stops when the water is gone
+[saltkeep]
+job: Slow fort. At low water it sits on the ground, takes half damage and shoots faster.
+strong: Soldiers, turrets, buildings
+weak: Bombers, submarines, artillery
+sea: Let it lie on a flat at low water. It is strongest there
+[hearthlight]
+job: Repairs ships near it. When it lies near your base, it also gives the base 45 power.
+weak: All ships, submarines, bombers
+sea: Stops when the water is gone
+[black-ice]
+job: Ice grows on enemy ships near it until they cannot move. Keep it close to them.
+strong: Splinter, Coxswain, hovercraft
+weak: Groundswell, bombers, tanks
+sea: Stops when the water is gone
+[ninelink]
+job: Long ship of three parts. When it breaks, the three parts sail on and fight.
+strong: Vehicles, soldiers, ships
+weak: Submarines, bombers, artillery
+sea: Stops when the water is gone
+[ninelink-part]
+job: One part of a broken Ninelink. It sails and shoots by itself.
+strong: Vehicles, soldiers
+weak: Submarines, tanks
+sea: Stops when the water is gone
+[noonday]
+job: Burns one target with a mirror. The longer it burns the same target, the more it hurts.
+strong: Ships, tanks, turrets
+weak: Splinter, drones, bombers
+sea: Stops when the water is gone
+[night-net]
+job: Hidden torpedo ship. It lays snares that hold the next enemy ship for 6 seconds.
+strong: Big ships
+weak: Coxswain, tanks, drones
+sea: Stops when the water is gone
+[snare]
+job: Lies in the water and holds the next enemy ship. Shoot it from far away. It is gone after 160 seconds.
+strong: Ships
+weak: Tanks, soldiers, ships
+[lenj]
+job: Mother ship. She makes small rocket boats, up to 4, and they fight beside her.
+strong: Ships, vehicles, turrets
+weak: Submarines, bombers, Bristler
+sea: Stops when the water is gone
+[lenj-boat]
+job: Small rocket boat from a Lenj. It stays near her and shoots at what comes close.
+strong: Ships, tanks
+weak: Coxswain, soldiers, drones
+sea: Stops when the water is gone

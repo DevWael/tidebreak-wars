@@ -148,4 +148,148 @@ public class ShipTests
         }
         Assert.True(sails, "no ship came nearer to the harbour of the other than to its own");
     }
+
+    // ---- The ships of the countries ----
+
+    private static World Empty() => new(1, 60, WorldSettings.WithBases) { KeepEvents = true };
+
+    private static int Put(World world, string id, byte player, int cell, Stance stance = Stance.HoldGround)
+    {
+        int i = world.Add(Types.Find(id), player, cell);
+        Assert.True(i >= 0, id);
+        (world.Stances[i], world.Auto[i]) = (stance, false);
+        return i;
+    }
+
+    private static void Pass(World world, int seconds) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) world.Step(); }
+
+    [Fact]
+    public void Each_country_has_a_ship_of_its_own_and_nobody_else_has_it()
+    {
+        string[] countries = [.. Types.All.Where(t => t.Role == Role.Warrior).Select(t => t.Army).Distinct().Except(["nato", "soviet"])];
+        Assert.Equal(10, countries.Length);
+        Assert.All(countries, c => Assert.Single(Types.All, t => t.Role == Role.Vessel && t.Army == c));
+    }
+
+    [Fact]
+    public void Torpedoes_pass_below_a_ship_on_wings_and_hit_it_when_it_lies_still()
+    {
+        Assert.Equal(0, Hurt(moves: true));
+        Assert.True(Hurt(moves: false) > 0);
+
+        static int Hurt(bool moves)
+        {
+            World world = Empty();
+            int fast = Put(world, "ricochet", 0, Harbour, Stance.HoldFire);
+            world.OpenEyes(mapKnown: true, light: false);
+            Pass(world, 2);
+            if (moves) world.Give(new Command(0, OrderKind.Move, Harbour + 60, -1, [world.IdOf(fast)]));
+            Pass(world, 2);
+            int hunter = Put(world, "pike", 1, Harbour + 12);
+            for (int t = 0; t < 60 && world.IsMoving(fast) == moves; t++) world.Step();
+            _ = hunter;
+            return Lost(world, fast);
+        }
+    }
+
+    [Fact]
+    public void A_ship_that_breaks_sails_on_in_three_parts()
+    {
+        World world = Empty();
+        int ship = Put(world, "ninelink", 0, Harbour);
+        Pass(world, 1);
+        world.Remove(ship, EventKind.Destroyed);
+        Pass(world, 1);
+        Assert.False(world.Alive[ship] && world.TypeOf(ship).Id == "ninelink");
+        int[] parts = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).Id == "ninelink-part")];
+        Assert.Equal(3, parts.Length);
+        Assert.All(parts, i => Assert.Equal(0, world.Player[i]));
+    }
+
+    [Fact]
+    public void A_mother_keeps_four_boats_beside_her_and_makes_a_new_one_for_each_that_is_lost()
+    {
+        World world = Empty();
+        int ship = Put(world, "lenj", 0, Harbour);
+        Pass(world, 70);
+        int[] boats = Boats();
+        Assert.Equal(4, boats.Length);
+        Assert.All(boats, i => Assert.Equal(ship, world.WardOf(i)));
+        world.Remove(boats[0], EventKind.Destroyed);
+        Pass(world, 2);
+        Assert.Equal(3, Boats().Length);
+        Pass(world, 16);
+        Assert.Equal(4, Boats().Length);
+
+        int[] Boats() => [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.MotherOf(i) == ship)];
+    }
+
+    [Fact]
+    public void Ice_grows_on_ships_near_it_until_they_stand_fast_and_they_can_still_shoot()
+    {
+        World world = Empty();
+        int ice = Put(world, "black-ice", 0, Harbour, Stance.HoldFire), foe = Put(world, "lamplighter", 1, Harbour + 10);
+        bool fast = false;
+        int began = -1;
+        for (int t = 0; t < 20 * Tide.TicksPerSecond && !fast; t++) { world.Step(); fast = world.DragOf(foe) >= 100; began = t; }
+        Assert.True(fast);
+        Assert.InRange(began, 3 * Tide.TicksPerSecond, 14 * Tide.TicksPerSecond);
+        Assert.True(Lost(world, ice) > 0);
+        Assert.Equal(0, world.DragOf(ice));
+    }
+
+    [Fact]
+    public void A_snare_holds_the_next_enemy_ship_and_goes_away_by_itself()
+    {
+        World world = Empty();
+        int ship = Put(world, "night-net", 0, Harbour, Stance.HoldFire);
+        Pass(world, 1);
+        world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(ship)]));
+        Pass(world, 1);
+        int snare = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.TypeOf(i).IsSnare);
+        int foe = Put(world, "lamplighter", 1, world.CellOf(snare) + 1, Stance.HoldFire);
+        Pass(world, 3);
+        Assert.Equal(100, world.DragOf(foe));
+        Assert.True(world.Alive[ship]);
+        Pass(world, 165);
+        Assert.DoesNotContain(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.TypeOf(i).IsSnare);
+    }
+
+    [Fact]
+    public void A_keep_that_sits_on_the_flats_takes_less_and_stays_there()
+    {
+        World world = Empty();
+        Map map = world.Map;
+        int low = Enumerable.Range(0, map.Width * map.Height).First(c => map.CanPark(Mover.Ship, c) && !map.NeverCloses(Mover.Ship, c) && map.EverOpen(Mover.Ship, c));
+        int keep = Put(world, "saltkeep", 0, low), usual = Put(world, "bristler", 0, Harbour);
+        int x = world.X[keep];
+        for (int t = 0; t < 12000 && !world.IsSettled(keep); t++) world.Step();
+        Assert.True(world.IsSettled(keep));
+        Assert.True(Math.Abs(world.X[keep] - x) < 8000, "it does not run from the sea that leaves");
+        Assert.False(world.IsSettled(usual));
+        int tank = Put(world, "halberd", 1, map.Home(1, Mover.Land));
+        (world.X[tank], world.Y[tank]) = (world.X[keep] + 24_000, world.Y[keep]);
+        world.OpenEyes(mapKnown: true, light: false);
+        int blow = 0;
+        for (int t = 0; t < 200 && blow == 0; t++) { int had = world.Health[keep]; world.Step(); blow = had - world.Health[keep]; (world.X[tank], world.Y[tank]) = (world.X[keep] + 24_000, world.Y[keep]); }
+        Assert.Equal(Types.Harm(Types.GunFor(Types.Find("halberd"), Types.Find("saltkeep"))!, Types.Find("saltkeep")) / 2, blow);
+    }
+
+    [Fact]
+    public void A_ship_with_a_power_plant_feeds_the_base_only_while_it_lies_beside_it()
+    {
+        World world = Empty();
+        int hall = Put(world, "drill-hall", 0, Harbour), ship = Put(world, "hearthlight", 0, Harbour + 14);
+        world.Step();
+        Assert.True(world.IsPluggedIn(ship));
+        world.Give(new Command(0, OrderKind.Move, Harbour + 80, -1, [world.IdOf(ship)]));
+        Pass(world, 3);
+        Assert.False(world.IsPluggedIn(ship), "it sails");
+        ship = Put(world, "hearthlight", 0, Harbour - 14);
+        Pass(world, 1);
+        Assert.True(world.IsPluggedIn(ship));
+        world.Remove(hall, EventKind.Destroyed);
+        Pass(world, 1);
+        Assert.False(world.IsPluggedIn(ship), "there is no base");
+    }
 }
