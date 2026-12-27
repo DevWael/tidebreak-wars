@@ -15,6 +15,7 @@ public sealed partial class World
     public readonly List<Suffering> Sufferings = [];
     private readonly int[] _drag, _brittle;         // percent of its speed that it has lost, and of damage that it takes more
     private readonly bool[] _stunned;
+    private readonly int[] _slack;                  // percent of the time to load that it needs more
     private readonly int[] _haste, _rapid;          // percent of speed that it has gained, and of the time to load that it saves
     private readonly int[] _shelter;                // percent of a direct shot that something keeps from it
 
@@ -60,7 +61,7 @@ public sealed partial class World
     {
         if (Sufferings.Count == 0) return;
         int left = 0;
-        foreach (Suffering one in Sufferings) { int slot = one.Unit & 0xFFFF; (_drag[slot], _brittle[slot], _stunned[slot], _haste[slot], _rapid[slot], _shelter[slot]) = (0, 0, false, 0, 0, 0); }
+        foreach (Suffering one in Sufferings) { int slot = one.Unit & 0xFFFF; (_drag[slot], _brittle[slot], _stunned[slot], _haste[slot], _rapid[slot], _shelter[slot], _slack[slot]) = (0, 0, false, 0, 0, 0, 0); }
         for (int n = 0; n < Sufferings.Count; n++)
         {
             Suffering one = Sufferings[n];
@@ -72,7 +73,7 @@ public sealed partial class World
             _drag[i] = Math.Max(_drag[i], (100 - what.Speed) * (what.Steps > 0 ? one.Step : 1) / Math.Max(1, what.Steps));
             if (what.Speed > 100) _haste[i] = Math.Max(_haste[i], what.Speed - 100);
             if (what.Reload < 100) _rapid[i] = Math.Max(_rapid[i], 100 - what.Reload);
-            else if (what.Reload > 100) _rapid[i] = Math.Min(_rapid[i], 100 - what.Reload); // below 0: it loads slower
+            else if (what.Reload > 100) _slack[i] = Math.Max(_slack[i], what.Reload - 100);
             _brittle[i] = Math.Max(_brittle[i], what.Taken - 100);
             if (what.Taken < 100) _shelter[i] = Math.Max(_shelter[i], 100 - what.Taken);
             _stunned[i] |= what.Stops;

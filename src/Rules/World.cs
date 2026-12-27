@@ -232,7 +232,7 @@ public sealed partial class World
         _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _host = Each<int>(); _calm = Each<int>(); _slip = Each<int>(); Cares = Each<bool>(); _mendFrom = Each<int>(); _sally = Each<int>(); _away = Each<int>(); _aside = Each<int>(); _asksAgain = Each<int>(); _onSally = Each<bool>(); (_inSight, _inSightAt) = ([.. Enumerable.Range(0, Sides).Select(_ => new List<int>())], new int[Sides]); _alarms = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())]; _blindUntil = new int[capacity]; _shieldFrom = new int[capacity];
         (_drag, _brittle, _stunned) = (new int[capacity], new int[capacity], new bool[capacity]);
         (_store, _empty, _heat, _heatOn, _bondDamage, _bondRange, _fed) = (new int[capacity], new bool[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
-        (_haste, _rapid) = (new int[capacity], new int[capacity]);
+        (_haste, _rapid, _slack) = (new int[capacity], new int[capacity], new int[capacity]);
         (_landsAt, _setOffAt, _overX, _overY, _downAt, _crossFrom) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_copyOf, _copyUntil, _charmedBy, _native, _charmFrom, _lure, _lured) = (new int[capacity], new int[capacity], new int[capacity], new byte[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
@@ -379,7 +379,7 @@ public sealed partial class World
             _blindUntil[i] = _shieldFrom[i] = _folds[i] = _within[i] = 0;
             (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
-            (_haste[i], _rapid[i]) = (0, 0);
+            (_haste[i], _rapid[i], _slack[i]) = (0, 0, 0);
             (_keeper[i], _boatAt[i]) = (0, 0);
             (_landsAt[i], _setOffAt[i], _overX[i], _overY[i], _downAt[i], _crossFrom[i]) = (0, 0, 0, 0, 0, 0);
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
@@ -481,6 +481,7 @@ public sealed partial class World
             if ((_copyOf[i] | _copyUntil[i]) != 0) { hash.Add(_copyOf[i]); hash.Add(_copyUntil[i]); }
             if ((_charmedBy[i] | _charmFrom[i] | _lure[i] | _lured[i] | _native[i]) != 0) { hash.Add((long)_charmedBy[i] << 32 | (uint)_charmFrom[i]); hash.Add((long)_lure[i] << 32 | (uint)(_lured[i] << 8 | _native[i])); }
             if ((_breach[i] | _siege[i]) != 0) hash.Add((long)_breach[i] << 32 | (uint)_siege[i]);
+            if (_slack[i] != 0) hash.Add(_slack[i]);
             if (_haste[i] != 0 || _rapid[i] != 0) hash.Add((long)_haste[i] << 32 | (uint)_rapid[i]);
             if (_movedAt[i] != 0 || _watch[i] != 0) hash.Add((long)_movedAt[i] << 32 | (uint)_watch[i]);
             if ((_shelter[i] | _ring[i] | _charge[i] | _chargeOn[i] | _chargedAt[i] | _holdsUntil[i]) != 0 || _hauled[i]) { hash.Add((long)_shelter[i] << 32 | (uint)(_ring[i] << 1) | (_hauled[i] ? 1u : 0)); hash.Add((long)_charge[i] << 32 | (uint)_chargeOn[i]); hash.Add((long)_chargedAt[i] << 32 | (uint)_holdsUntil[i]); }

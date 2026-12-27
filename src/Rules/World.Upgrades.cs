@@ -87,7 +87,8 @@ public sealed partial class World
     private int Softened(int i, int harm)
     {
         if (GiftOf(i, Gift.Pack) is { } pack && _worn[i] < Swallows(i, pack)) return harm * (100 - pack.Percent) / 100;
-        if (GiftOf(i, Gift.Plates) is { } plates && _worn[i] < plates.Amount && harm >= TypeOf(i).Health * HardHit) return harm * (100 - plates.Percent) / 100;
+        if (GiftOf(i, Gift.Plates) is { } plates && _worn[i] < plates.Amount && harm >= TypeOf(i).Health * HardHit)
+            return Math.Max(TypeOf(i).Health * HardHit, harm * (100 - plates.Percent) / 100); // never below a hard hit: by that Wear knows it
         return harm;
     }
 
@@ -100,7 +101,7 @@ public sealed partial class World
             _worn[i] += harm;
             Note(EventKind.GiftWorks, i, (int)Gift.Pack);
         }
-        else if (GiftOf(i, Gift.Plates) is { } plates && _worn[i] < plates.Amount && harm >= TypeOf(i).Health * HardHit * (100 - plates.Percent) / 100)
+        else if (GiftOf(i, Gift.Plates) is { } plates && _worn[i] < plates.Amount && harm >= TypeOf(i).Health * HardHit)
         {
             _worn[i]++;
             Note(EventKind.GiftWorks, i, (int)Gift.Plates);
@@ -169,14 +170,14 @@ public sealed partial class World
     /// <summary>It shoots at whomever its vehicle aims at, also while that one loads or drives.</summary>
     private void FlyWing(int i)
     {
-        if (Aim[i] < 0 || Tick < _giftAt[i] || GiftOf(i, Gift.Wing) is not { } wing || IsCopy(i) || _stunned[i]) return;
+        if (Aim[i] < 0 || Tick < _giftAt[i] || GiftOf(i, Gift.Wing) is not { } wing || IsCopy(i) || _stunned[i] || IsCaught(i)) return;
         int enemy = Aim[i];
         Weapon gun = wing.Gun!;
         long far = DistanceBetween(i, enemy);
         if (far > (long)gun.Range * gun.Range || Types.Harm(gun, Body(enemy)) == 0 || !CanBeHitBy(enemy, gun)) return;
         _giftAt[i] = Tick + gun.Reload;
         int time = gun.FlightTicks(Numbers.Sqrt(far));
-        bool hits = !_moved[enemy] || _random.Next(100) < gun.HitChance;
+        bool hits = !_moved[enemy] || _random.Next(100) < gun.HitChance * (100 - DustOf(enemy)) / 100;
         int x = X[enemy] + _wayX[enemy] * time, y = Y[enemy] + _wayY[enemy] * time;
         if (!hits) (x, y) = (x + WayX[Turned(i, _random.Next(16))] * 3, y + WayY[Turned(i, _random.Next(16))] * 3);
         Shots.Add(new Shot(gun.Index, IdOf(i), Team[i], PowerOf(i), enemy, IdOf(enemy), X[i], Y[i], Math.Clamp(x, 0, Map.Width * Map.CellSize - 1), Math.Clamp(y, 0, Map.Height * Map.CellSize - 1), Tick, Tick + time, hits));

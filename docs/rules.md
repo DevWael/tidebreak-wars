@@ -339,24 +339,24 @@ Something that a player buys once and that all his units of some kinds have from
 | `gift` | What it does: one word of the enum `Gift` (`Upgrade.cs`), with its numbers in `percent`, `amount`, `reach_m`, `time_ms`, and a condition (`puts`) or a weapon |
 | `cost`, `build_ms`, `made_by` | As for a unit |
 
-- **How it is bought:** as a unit is. After all units the catalogue has one more `UnitType` for each upgrade, with `type.Upgrade` set, so orders, queue, price, replays and saves know it already. `Types.All` and `Types.Count` are units only; `Types.Kinds` has both. A second one is refused with `Lack.OnlyOne`. The price of the country counts.
-- **Who has it:** `world.Upgrades[player]`, a bit for each row. A unit has what the player has who leads it now, so nothing is put on and nothing is lost: also when the technology building falls. Ask `world.GiftOf(i, Gift.Arc)`. In a match without upgrades each of these questions costs one look, and the match is the same as before to the last bit.
+- **How it is bought:** as a unit is. After all units the catalogue has one more `UnitType` for each upgrade, with `type.Upgrade` set, so orders, queue, price, replays and saves know it already. `Types.All` and `Types.Count` are units only; `Types.Kinds` has both. A second one is refused with `Lack.OnlyOne`. The price is the same for every country: a discount on units does not count.
+- **Who has it:** `world.Upgrades[player]`, a bit for each row. A unit has what the player has who leads it now, so nothing is put on, and it stays when the technology building falls. Units that change hands change what they have: those that an ally inherits have only what he has bought. Ask `world.GiftOf(i, Gift.Arc)`. In a match without upgrades each of these questions costs one look, and the match is the same as before to the last bit.
 - **A new row** with a gift that exists needs no code: parts, shots, computers and the menu follow. It needs a picture (`MODELS=ID tools/portraits.sh`, and a line in `Portraits.Upgrades.cs`) and its two texts in the languages. A new gift needs its rule in `World.Upgrades.cs`, a line in `Builder.Improve`, and a part in `UpgradeModels.cs`.
 
 | Upgrade | Whose | What it does | What is seen |
 | --- | --- | --- | --- |
-| Arc Rounds | NATO | A hit of a vehicle jumps to one more enemy within 14 m, with 40% | Two coils, violet shots, lightning |
+| Arc Rounds | NATO | A hit of a vehicle whose shots have no blast jumps to one more enemy within 14 m, with 40% | Two coils, violet shots, lightning |
 | Shield Packs | NATO | Soldiers take 60% less until 8% of their health is used up. Full again after 15 s of peace | A pack that shines and goes dark |
 | Water Jets | NATO | Ships and hovercraft 22% faster | Two nozzles with jets of water |
 | Fire Shells | Soviet Union | The ground burns for 4 s where a shot of a vehicle lands | Red drums, red shots, fire |
 | Blast Plates | Soviet Union | The first 4 hits of 3% or more of its health do 65% less to a tank. New after 10 s of peace | Four plates that fall off one by one |
 | Swim Vests | Soviet Union | Soldiers shoot while they swim, as fast as on land | Orange vests, higher in the water |
 | Sky Flares | United States | After the first strong hit nothing hits an aircraft for 2 s, every 9 s. Not against light and lightning | Flares |
-| Marker Shells | France | Who is hit takes 25% more for 6 s | Green tips, green shots |
+| Marker Shells | France | Who is hit takes 25% more for 6 s. Not aircraft and buildings | Green tips, green shots |
 | Repair Arms | Germany | Vehicles repair themselves by 0.8% a second, also in battle | An arm that works, sparks |
-| Salt Shells | Pakistan | Who is hit is 45% slower and takes 15% more for 3 s | White tips, white shots |
+| Salt Shells | Pakistan | Who is hit is 45% slower and takes 15% more for 3 s. Not aircraft and buildings | White tips, white shots |
 | Dust Wheels | Ukraine | 28% of the shots at light vehicles that drive miss | Wheels with blades, a wall of dust |
-| Shock Shells | Russia | A shot of a tank also hurts all enemies within 7 m, with 55% | A drum of rings, a ring that runs outwards |
+| Shock Shells | Russia | A shot of a tank (one without a blast of its own) also hurts all enemies within 7 m, with 55% | A drum of rings, a ring that runs outwards |
 | Spare Parts | China | A lost vehicle gives 28% of its price back | Yellow crates, "+300" |
 | Sun Dishes | Egypt | Who is hit shoots 40% slower for 5 s | A golden dish, golden shots |
 | Leaf Nets | North Korea | Vehicles that stand still are seen from 26 m only, and their first shot does 80% more | Leaves that spread when it stands |

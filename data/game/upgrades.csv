@@ -6,9 +6,9 @@ fire-shells,Fire Shells,soviet,vehicles,armed,fire,0,0,0,4000,,ground-fire,1000,
 blast-plates,Blast Plates,soviet,vehicles,heavy,plates,65,4,0,10000,,,1000,30000,radar-uplink tech-works,The first 4 hard hits on a tank do 65% less
 swim-vests,Swim Vests,soviet,infantry,,vests,0,0,0,0,,,700,30000,radar-uplink tech-works,Soldiers shoot while they swim and are as fast as on land
 sky-flares,Sky Flares,usa,aircraft,,flares,0,2,0,9000,,,1200,30000,radar-uplink tech-works,Flares: for 2 s no shot hits. Ready again after 9 s
-marker-shells,Marker Shells,france,vehicles,armed,marks,0,0,0,0,marked,,800,30000,radar-uplink tech-works,Who is hit by a vehicle takes 25% more damage
+marker-shells,Marker Shells,france,vehicles,armed,marks,0,0,0,0,marked,,800,30000,radar-uplink tech-works,Units hit by a vehicle take 25% more damage
 repair-arms,Repair Arms,germany,vehicles,,arms,0,80,0,0,,,1000,30000,radar-uplink tech-works,Vehicles repair themselves all the time and also in battle
-salt-shells,Salt Shells,pakistan,vehicles,armed,marks,0,0,0,0,salted,,1000,30000,radar-uplink tech-works,Who is hit by a vehicle is 45% slower and takes 15% more damage
+salt-shells,Salt Shells,pakistan,vehicles,armed,marks,0,0,0,0,salted,,1000,30000,radar-uplink tech-works,Units hit by a vehicle are 45% slower and take 15% more damage
 dust-wheels,Dust Wheels,ukraine,vehicles,light,dust,28,0,0,0,,,1000,30000,radar-uplink tech-works,Light vehicles raise dust: 28% of shots at them miss
 shock-shells,Shock Shells,russia,vehicles,heavy armed,shock,55,0,7,0,,,900,30000,radar-uplink tech-works,Shots of tanks hurt every enemy within 7 m of the target
 spare-parts,Spare Parts,china,vehicles,,parts,28,0,0,0,,,1000,30000,radar-uplink tech-works,A lost vehicle gives 28% of its price back

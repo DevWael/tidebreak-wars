@@ -54,7 +54,8 @@ public sealed class Upgrade
     /// <summary>Whether a type of unit gets it. A base vehicle has other things to do.</summary>
     public bool Suits(UnitType type) =>
         !type.IsBuilding && type.Upgrade == null && type.Role is not (Role.BaseVehicle or Role.None) && !type.IsSnare && (_boats ? type.Mover is Mover.Ship or Mover.Hover : type.Tab == Tab)
-        && (!_armed || type.Damage > 0) && (!_light || type.Armour == Armour.Light) && (!_heavy || type.Armour == Armour.Heavy);
+        && (!_armed || type.Damage > 0) && (!_light || type.Armour == Armour.Light) && (!_heavy || type.Armour == Armour.Heavy)
+        && (Gift is not (Gift.Arc or Gift.Shock) || type.Guns.Any(g => g is { Blast: 0, Pierces: false, Around: false } && g.Flight != Flight.Flame)); // a shell with a blast, a rail or a flame hits several anyway
 
     internal static Upgrade[] Read(string table, Weapon[] weapons, Condition[] conditions) => [.. Row.Read(table).Select((row, n) => new Upgrade(n, row, weapons, conditions))];
 }

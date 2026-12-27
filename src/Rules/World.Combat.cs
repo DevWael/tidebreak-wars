@@ -61,6 +61,7 @@ public sealed partial class World
     {
         int time = IsActive(i) ? Math.Max(1, gun.Reload * TypeOf(i).Ability.Reload / 100) : gun.Reload;
         if (TypeOf(i).Settles > 0 && IsSettled(i)) time = Math.Max(1, time * TypeOf(i).SettledReload / 100);
+        if (_slack[i] > 0) time = time * (100 + _slack[i]) / 100;
         return _rapid[i] == 0 ? time : Math.Max(1, time * (100 - _rapid[i]) / 100);
     }
 

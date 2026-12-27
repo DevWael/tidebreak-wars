@@ -55,7 +55,7 @@ public sealed partial class Builder
                 break;
             case Gift.Arms: loss = loss * 100 / (100 + upgrade.Amount * 2 / 5); break; // so much in the thirty seconds of a fight
             case Gift.Flares when theirs is { Flight: not (Flight.Beam or Flight.Lightning or Flight.Flame) }: loss = loss * (100 - Math.Min(80, upgrade.Amount * Second * 300 / upgrade.Time)) / 100; break; // it goes there and back, so the first moment counts for more
-            case Gift.Dust when theirs is { Scatter: 0 }: loss = loss * (100 - upgrade.Percent * 3 / 2) / 100; break;
+            case Gift.Dust when theirs != null: loss = loss * (100 - upgrade.Percent * 3 / 2) / 100; break;
             case Gift.Jets: (gain, loss) = (gain * (200 + upgrade.Percent) / 300, loss * 100 / upgrade.Percent); break;
             case Gift.Nets: (gain, loss) = (gain * (100 + upgrade.Percent / 5) / 100, loss * 85 / 100); break;
             case Gift.Parts: loss = loss * (100 - upgrade.Percent) / 100; break;

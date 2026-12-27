@@ -521,9 +521,9 @@ Bought once, and all units of that page of the build menu have it. How they work
 | **Blast Plates** | Soviet Union | 1,000 | 30 s | The first 4 hard hits on a tank do 65% less |
 | **Swim Vests** | Soviet Union | 700 | 30 s | Soldiers shoot while they swim and are as fast as on land |
 | **Sky Flares** | United States | 1,200 | 30 s | Flares: for 2 s no shot hits. Ready again after 9 s |
-| **Marker Shells** | France | 800 | 30 s | Who is hit by a vehicle takes 25% more damage |
+| **Marker Shells** | France | 800 | 30 s | Units hit by a vehicle take 25% more damage |
 | **Repair Arms** | Germany | 1,000 | 30 s | Vehicles repair themselves all the time and also in battle |
-| **Salt Shells** | Pakistan | 1,000 | 30 s | Who is hit by a vehicle is 45% slower and takes 15% more damage |
+| **Salt Shells** | Pakistan | 1,000 | 30 s | Units hit by a vehicle are 45% slower and take 15% more damage |
 | **Dust Wheels** | Ukraine | 1,000 | 30 s | Light vehicles raise dust: 28% of shots at them miss |
 | **Shock Shells** | Russia | 900 | 30 s | Shots of tanks hurt every enemy within 7 m of the target |
 | **Spare Parts** | China | 1,000 | 30 s | A lost vehicle gives 28% of its price back |

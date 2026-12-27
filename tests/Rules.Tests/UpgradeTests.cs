@@ -116,6 +116,7 @@ public class UpgradeTests
         _world.Grant(0, plates);
         int tank = Quiet(Put("bulwark", 0, 0)), whole = Types[_world.Type[tank]].Health * 100;
         _world.Strike(tank, whole / 100);                       // a scratch: the plates stay
+        for (int n = 0; n < 4; n++) _world.Strike(tank, whole / 50);    // so do four of 2%
         Assert.Equal(1000, _world.GuardOf(tank));
         int before = Lost(tank);
         _world.Strike(tank, whole / 10);
