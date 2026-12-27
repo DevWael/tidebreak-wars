@@ -15,7 +15,7 @@ public partial class SelectionPanel
             if (hold.Unit == i) return T($"Held {Seconds(hold.Ticks)} s: destroy the crane");
         }
         foreach (ChargeView charge in now.Charges)
-            if (charge.By == i) return charge.Pulls ? charge.At < 0 ? T("Aims at a place") : T($"Aims at a {Of(charge.At).Name}") : $"Charges: {(int)(charge.Part * 100)}%";
+            if (charge.By == i) return charge.Pulls ? charge.At < 0 ? T("Aims at a place") : T($"Aims at a {Of(charge.At).Name}") : T($"Charges: {(int)(charge.Part * 100)}%");
         if (type.Poses && now.Lies[i]) return T("Hidden: nobody shoots at it");
         if (now.Joined[i] > 0) return T($"Joined: {now.Joined[i] * type.Joint}% less damage");
         if (type.Buried > 0 && now.Aim[i] < 0) return now.Afloat[i] ? T("Swims, closed") : T("Closed: takes little damage");
@@ -30,7 +30,7 @@ public partial class SelectionPanel
         if (type.Joins > 0) yield return (T("Joins armour"), T($"Within {type.Joins / 1000} m"));
         if (type.Tends > 0) yield return (T("Repairs"), T($"Within {type.Tends / 1000} m"));
         if (type.Paves) yield return (T("Freezes"), T("A road over water"));
-        if (type.Swims > 0) yield return (T("Swims"), $"At {type.Swims}% speed");
+        if (type.Swims > 0) yield return (T("Swims"), T($"At {type.Swims}% speed"));
         if (type.Stilts) yield return (T("Wades"), T("Through any sea"));
         foreach (Weapon gun in type.Guns)
         {

@@ -43,8 +43,9 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     {
         const float room = WideCard - 2 * Pad - Face - 14;
         var lines = new List<string>();
+        text = Shown(text);
         bool spaces = text.Contains(' '); // Chinese has none and breaks between any two letters
-        foreach (string word in spaces ? Shown(text).Split(' ') : [.. text.Select(c => c.ToString())])
+        foreach (string word in spaces ? text.Split(' ') : [.. text.Select(c => c.ToString())])
             if (lines.Count > 0 && Wide(lines[^1] + (spaces ? " " : "") + word, Letter, Strong) <= room) lines[^1] += (spaces ? " " : "") + word;
             else lines.Add(Language.Begin(word));
         return lines;

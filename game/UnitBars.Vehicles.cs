@@ -17,11 +17,10 @@ public partial class UnitBars
 
     private void PaintHold(Snapshot now, HoldView hold)
     {
-        string who = hold.By < 0 ? "magnet" : TypeOf(now, hold.By).Name;
         int seconds = Mathf.CeilToInt(hold.Ticks / (float)Tide.TicksPerSecond);
         SaidOfVehicle = hold.Ours ? T($"Held {seconds} s: hit it now") : T($"Held {seconds} s: destroy the crane");
         Banner(Battle.PlaceOf(hold.Unit) + Vector3.Up * (UnitModels.HeightOf(TypeOf(now, hold.Unit)) + 5), "link", SaidOfVehicle, hold.Ours ? Good : Danger, true, hold.Part);
-        if (!hold.Ours && hold.By >= 0) Banner(Battle.PlaceOf(hold.By) + Vector3.Up * 12, "attack", who, Danger, false, 0);
+        if (!hold.Ours && hold.By >= 0) Banner(Battle.PlaceOf(hold.By) + Vector3.Up * 12, "attack", TypeOf(now, hold.By).Name, Danger, false, 0);
     }
 
     /// <summary>Only for whoever is aimed at. Who aims sees his line.</summary>

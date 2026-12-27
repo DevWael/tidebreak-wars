@@ -130,5 +130,13 @@ public abstract partial class HudPart(Hud hud) : Control
             if (_buttons[n].Box.HasPoint(press.Position)) { _buttons[n].Click(press); return; }
     }
 
+    /// <summary>The size at which a text fits into a place that was measured for the English one. English stays as it is.</summary>
+    protected static int Shrunk(string text, int size, float room, Font? font = null)
+    {
+        const int least = 10;
+        if (!Language.IsEnglish) while (size > least && Look.Wide(text, size, font) > room) size--;
+        return size;
+    }
+
     protected abstract void Paint(Snapshot now);
 }

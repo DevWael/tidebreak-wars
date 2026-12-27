@@ -37,5 +37,8 @@ public sealed partial class PointerAdvice
     private int Amount(Snapshot now, int field) => (int)(now.Gold[field] * Battle.Match.Gold[field].Full);
 
     /// <summary>For a mouse that rests on a field without trucks.</summary>
-    private string RuleOfGold(Snapshot now, int cell) => Battle.GoldAt(cell) is >= 0 and var field ? T($"{Battle.Match.Gold[field].Size switch { GoldSize.Small => T("Small"), GoldSize.Large => T("Large"), _ => T("Very large") }} gold field: {Amount(now, field):N0} left") : "";
+    private string RuleOfGold(Snapshot now, int cell) => Battle.GoldAt(cell) is >= 0 and var field ? Battle.Match.Gold[field].Size switch
+    {
+        GoldSize.Small => T($"Small gold field: {Amount(now, field):N0} left"), GoldSize.Large => T($"Large gold field: {Amount(now, field):N0} left"), _ => T($"Very large gold field: {Amount(now, field):N0} left"),
+    } : "";
 }

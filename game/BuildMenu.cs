@@ -53,8 +53,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Titles[open].Name, 19, Ink, font: Title);
         // For what drives or sails the tide is the first question, so the line says when the way is open.
-        (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, TidePhase.Ebb, TidePhase.Rising, T("Tanks can cross")), Tab.Ships => Crossing(now.Tick, TidePhase.Flood, TidePhase.Falling, T("Ships can cross")), _ => (Titles[open].About, Quiet) };
-        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, 17, soft, HorizontalAlignment.Right, soft == Quiet ? null : Strong);
+        (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, false), Tab.Ships => Crossing(now.Tick, true), _ => (Titles[open].About, Quiet) };
+        Font letters = soft == Quiet ? Letters : Strong;
+        Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, Shrunk(about, 17, box.Size.X - 40 - Wide(Titles[open].Name, 19, Title), letters), soft, HorizontalAlignment.Right, letters);
         Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
@@ -73,7 +74,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             Rect2 more = Place(Most - 1);
             KeyBox(this, more, Hovers(more), false);
-            Plain(this, more.GetCenter() + new Vector2(0, -2), T("MORE"), 19, Ink, HorizontalAlignment.Center, Title);
+            Plain(this, more.GetCenter() + new Vector2(0, -2), T("MORE"), Shrunk(T("MORE"), 19, more.Size.X - 6, Title), Ink, HorizontalAlignment.Center, Title);
             Plain(this, more.GetCenter() + new Vector2(0, 18), T($"{first + 1} to {first + shown} of {offers.Length}"), 14, Quiet, HorizontalAlignment.Center);
             Button(more, _ => NextLeaf(), new Tip(T("More"), T("The rest of this page")));
         }
@@ -95,10 +96,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The number for a picture while the key of its page is held: 1 to 9, 0 for the tenth, and with Shift ten more.</summary>
     public static string? NumberOf(int place) => place >= 20 ? null : (place >= 10 ? "+" : "") + (place + 1) % 10;
 
-    private (string, Color) Crossing(int tick, TidePhase opens, TidePhase closes, string what) => Battle.Tides is var sea && sea.Still
-        ? (sea.Phase(tick) == opens ? T($"{what} all the time") : T("No crossing"), sea.Phase(tick) == opens ? Good : Sea)
-        : sea.Phase(tick) == opens
-        ? (T($"{what} for {Minutes(sea.TicksUntil(closes, tick) + Tide.TicksPerSecond - 1)}"), Good) : (T($"{what} in {Minutes(sea.TicksUntil(opens, tick) + Tide.TicksPerSecond - 1)}"), Sea);
+    /// <summary>Whether tanks, or ships, can cross now, and for how long.</summary>
+    private (string, Color) Crossing(int tick, bool ships)
+    {
+        SeaClock sea = Battle.Tides;
+        TidePhase opens = ships ? TidePhase.Flood : TidePhase.Ebb, closes = ships ? TidePhase.Falling : TidePhase.Rising;
+        bool open = sea.Phase(tick) == opens;
+        if (sea.Still) return open ? (ships ? T("Ships can cross all the time") : T("Tanks can cross all the time"), Good) : (T("No crossing"), Sea);
+        string time = Minutes(sea.TicksUntil(open ? closes : opens, tick) + Tide.TicksPerSecond - 1);
+        return open ? (ships ? T($"Ships can cross for {time}") : T($"Tanks can cross for {time}"), Good) : (ships ? T($"Ships can cross in {time}") : T($"Tanks can cross in {time}"), Sea);
+    }
 
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
@@ -116,7 +123,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             bool beside = Wide(Keys.Short(act), 16, Strong) <= wide / 2 - 12;
             Icon(this, icon, key.Position + (beside ? new Vector2(wide / 2 - 7, 22) : new Vector2(wide / 2, 29)), beside ? 25 : 20, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
             KeyName(this, act, key, beside ? new Vector2(key.End.X - 6, key.Position.Y + 20) : new Vector2(key.GetCenter().X, key.Position.Y + 16), wide - 6, new Color(Gold, some ? 1 : 0.5f), beside ? HorizontalAlignment.Right : HorizontalAlignment.Center, beside ? 16 : 14);
-            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, 14, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, Shrunk(name, 14, wide - 4, Title), new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
             // Work on another page stays visible as a thin line.
             if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
             Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? T("A building is ready. Press again to place it.") : "" : T("Not in this match."), act));
@@ -141,34 +148,39 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Sweep(picture, job.Share);
             string text = StateOf(job);
             Color colour = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad ? Gold : Ink;
-            int size = box.Size.X < 90 ? 15 : 18;
+            int size = Shrunk(text, box.Size.X < 90 ? 15 : 18, picture.Size.X - 12, Title);
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
             // While all goes well the time stands in the list above, and once is enough.
-            if (text.Contains(':'))
+            if (IsTime(job))
             {
                 var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
                 DrawRect(strip, new Color("123f5c"));
-                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), T("BUILDING"), 15, new Color("cdefff"), HorizontalAlignment.Center, Title);
+                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), T("BUILDING", "being built"), Shrunk(T("BUILDING", "being built"), 15, strip.Size.X - 6, Title), new Color("cdefff"), HorizontalAlignment.Center, Title);
             }
-            if (!text.Contains(':')) Part(this, plate, new Color(Dark, 0.80f));
-            if (!text.Contains(':')) Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
+            else
+            {
+                Part(this, plate, new Color(Dark, 0.80f));
+                Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
+            }
         }
-        else if (job.Type < 0 && ready == 0 && count > 0) Text(this, picture.GetCenter() + new Vector2(0, 14), T("ORDERED"), 18, Ink, HorizontalAlignment.Center, Title);
+        else if (job.Type < 0 && ready == 0 && count > 0) Text(this, picture.GetCenter() + new Vector2(0, 14), T("ORDERED"), Shrunk(T("ORDERED"), 18, picture.Size.X - 6, Title), Ink, HorizontalAlignment.Center, Title);
         if (ready > 0)
         {
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
             DrawRect(picture, new Color(Good, 0.10f + 0.12f * beat));
             var strip = new Rect2(picture.Position.X, picture.End.Y - 26, picture.Size.X, 26);
             DrawRect(strip, Good.Darkened(0.12f));
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 7), placing ? T("PLACE IT") : T("READY"), box.Size.X < 90 ? 16 : 19, Dark, HorizontalAlignment.Center, Title);
+            string call = placing ? T("PLACE IT") : T("READY");
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 7), call, Shrunk(call, box.Size.X < 90 ? 16 : 19, strip.Size.X - 6, Title), Dark, HorizontalAlignment.Center, Title);
         }
         if (!can)
         {
             // What is missing, on a solid strip, and a small lock in the corner.
             string why = own.Why(index, brief: true);
+            int small = Shrunk(why, Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, box.Size.X - 8, Title);
             var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
             DrawRect(strip, new Color("33260f"));
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), Fit(why, Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, box.Size.X - 6), Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, new Color("ffd9a0"), HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), Fit(why, small, box.Size.X - 6), small, new Color("ffd9a0"), HorizontalAlignment.Center, Title);
             Icon(this, "lock", new Vector2(box.End.X - 14, box.Position.Y + 14), 18, new Color(Ink, 0.8f));
         }
         // Name and price.
@@ -183,10 +195,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             // When the money for it will be there.
             if (dear && ready == 0 && own.Income > 0 && box.Size.X >= 90 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
-                string when = T($"in {Minutes((int)(wait + 1) * Tide.TicksPerSecond)}");
-                var side = new Rect2(box.End.X - Wide(when, 16, Strong) - 11, tag.Position.Y, Wide(when, 16, Strong) + 8, 22);
+                // Beside the price. When the words do not fit there, only the time stands there.
+                string time = Minutes((int)(wait + 1) * Tide.TicksPerSecond), when = T($"in {time}");
+                float free = box.Size.X - tag.Size.X - 17;
+                int small = Shrunk(when, 16, free, Strong);
+                if (!Language.IsEnglish && Wide(when, small, Strong) > free) (when, small) = (time, Shrunk(time, 16, free, Strong));
+                var side = new Rect2(box.End.X - Wide(when, small, Strong) - 11, tag.Position.Y, Wide(when, small, Strong) + 8, 22);
                 Part(this, side, new Color(Dark, 0.85f));
-                Plain(this, side.Position + new Vector2(4, 17), when, 16, Ink, font: Strong);
+                Plain(this, side.Position + new Vector2(4, 17), when, small, Ink, font: Strong);
             }
         }
         if (count > 1 || count == 1 && !type.IsBuilding)
@@ -201,9 +217,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             var wet = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
             DrawRect(wet, new Color("0e3a52"));
             string says = T("No crossing"); // it can be ordered, and it is safe at home
-            float left = wet.GetCenter().X - (Wide(says, 15, Title) + 18) / 2;
+            int small = Shrunk(says, 15, wet.Size.X - 24, Title);
+            float left = wet.GetCenter().X - (Wide(says, small, Title) + 18) / 2;
             Icon(this, sea, new Vector2(left + 7, wet.GetCenter().Y), 15, Sea);
-            Plain(this, new Vector2(left + 18, wet.End.Y - 5), says, 15, new Color("cdefff"), font: Title);
+            Plain(this, new Vector2(left + 18, wet.End.Y - 5), says, small, new Color("cdefff"), font: Title);
         }
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && index == own.Command && count == 0)
@@ -211,7 +228,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
             var strip = new Rect2(picture.Position.X, picture.End.Y - 22, picture.Size.X, 22);
             DrawRect(strip, Gold.Darkened(0.05f));
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 6), T("BUILD THIS"), 17, Dark, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 6), T("BUILD THIS"), Shrunk(T("BUILD THIS"), 17, strip.Size.X - 6, Title), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), new Color(Gold, 0.5f + 0.5f * beat), false, 3);
         }
         DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : Country.Find(type.Army) != null ? new Color(Gold, can ? 0.75f : 0.4f) : new Color(Line, can ? 0.6f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
@@ -225,6 +242,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     /// <summary>What a job is doing, in one or two words, or the time it still takes.</summary>
     public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => T("NO MONEY"), JobState.MapFull => T("UNIT LIMIT"), JobState.NoPad => T("NO ROOM"), JobState.WaitsForEbb => T("WAITS FOR SEA"), JobState.NeedsBuilding => T("STOPPED"), JobState.Ready => T("READY"), JobState.Waiting when job.Share == 0 => T("WAITS"), _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
+
+    /// <summary>All goes well with a job, and only its time is told.</summary>
+    private static bool IsTime(JobView job) => job.State == JobState.Working || job.State == JobState.Waiting && job.Share != 0;
+
+    /// <summary>The same in one word, for a small picture in the list.</summary>
+    private static string ShortState(JobView job, bool stuck) => job.State == JobState.Ready ? T("READY") : stuck ? T("STUCK") : IsTime(job) ? StateOf(job) : T("NEXT");
 
     private static string Fit(string text, int size, float room)
     {
@@ -259,8 +282,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             if (ready) DrawRect(tile, new Color(Good, 0.15f + 0.12f * Mathf.Sin((float)Clock * 6)));
             var strip = new Rect2(tile.Position.X, tile.End.Y - 17, wide, 17);
             DrawRect(strip, new Color(Dark, 0.82f));
-            string says = ready ? "READY" : stuck ? "STUCK" : StateOf(job) is var state && state.Contains(':') ? state : "NEXT";
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, 14, ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
+            string says = ShortState(job, stuck);
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 14, wide - 4, Title), ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
             if (!ready) Bar(this, new Rect2(tile.Position.X, strip.Position.Y - 3, wide, 3), job.Share, stuck ? Gold : Sea);
             if (count > 1) { Part(this, new Rect2(tile.End.X - 18, tile.Position.Y + 1, 17, 17), new Color("4fb4f0")); Plain(this, new Vector2(tile.End.X - 9.5f, tile.Position.Y + 15), $"{count}", 14, Dark, HorizontalAlignment.Center, Strong); }
             DrawRect(tile, ready ? Good : Hovers(tile) ? Ink : new Color(Line, 0.6f), false, 1.2f);
@@ -278,20 +301,21 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         bool narrow = box.Size.X < 130; // three beside each other have no room for a name; the picture says it, and the mouse
         var photo = new Rect2(box.Position + new Vector2(2, 2), narrow ? 56 : 48, box.Size.Y - 4);
         Photo(this, type, photo, Colors.White, 0.42f, 1.3f);
-        string says = ready ? "READY" : stuck ? "STUCK" : StateOf(job) is var state && state.Contains(':') ? state : "NEXT";
+        string says = ShortState(job, stuck);
         if (narrow)
         {
             float left = photo.End.X + 6;
-            Plain(this, new Vector2((left + box.End.X - 4) / 2, box.Position.Y + 23), says, 19, ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2((left + box.End.X - 4) / 2, box.Position.Y + 23), says, Shrunk(says, 19, box.End.X - left - 6, Title), ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
             if (!ready) Bar(this, new Rect2(left, box.End.Y - 12, box.End.X - left - 6, 6), job.Share, stuck ? Gold : Sea);
             if (count > 1) { Part(this, new Rect2(photo.End.X - 18, photo.Position.Y + 1, 17, 17), new Color("4fb4f0")); Plain(this, new Vector2(photo.End.X - 9.5f, photo.Position.Y + 15), $"{count}", 14, Dark, HorizontalAlignment.Center, Strong); }
             WorkButton(box, job, type, ready, stuck);
             return;
         }
         float x = photo.End.X + 7, room = box.End.X - x - 5;
-        Plain(this, new Vector2(x, box.Position.Y + 16), Fit(count > 1 ? $"{count} {type.Name}" : type.Name, 15, room), 15, Ink, font: Title);
-        Plain(this, new Vector2(box.End.X - 6, box.Position.Y + 34), says, 18, ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Right, Title);
-        if (!ready) Bar(this, new Rect2(x, box.Position.Y + 24, room - Wide(says, 18, Title) - 8, 6), job.Share, stuck ? Gold : Sea);
+        Plain(this, new Vector2(x, box.Position.Y + 16), Fit(count > 1 ? $"{count} {T(type.Name)}" : type.Name, 15, room), 15, Ink, font: Title);
+        int small = Shrunk(says, 18, room - 28, Title); // the bar beside it needs some room too
+        Plain(this, new Vector2(box.End.X - 6, box.Position.Y + 34), says, small, ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Right, Title);
+        if (!ready) Bar(this, new Rect2(x, box.Position.Y + 24, room - Wide(says, small, Title) - 8, 6), job.Share, stuck ? Gold : Sea);
         WorkButton(box, job, type, ready, stuck);
     }
 
@@ -300,7 +324,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type);
         else if (ready) Battle.StartPlacing(job.Type);
         else if (type.Tab != Battle.OpenTab) Battle.OpenPage(type.Tab);
-    }, new Tip(type.Name, ready ? T("Ready. Click to place it.") : (stuck ? StateOf(job)[..1] + StateOf(job)[1..].ToLower() + ". " : "") + T("Right-click: cancel.")));
+    }, new Tip(type.Name, ready ? T("Ready. Click to place it.") : (stuck ? WhyStuck(job.State) + " " : "") + T("Right-click: cancel.")));
+
+    private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };
 
     /// <summary>The part of the picture that is not made yet stays dark. The border turns like the hand of a clock.</summary>
     private void Sweep(Rect2 box, float share)
@@ -329,8 +355,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         KeyBox(this, box, Hovers(box), lit);
         Turn(this, box);
         Icon(this, icon, box.Position + new Vector2(24, 18), 21, lit ? Dark : Ink);
-        Plain(this, box.Position + new Vector2(42, 25), name, 19, lit ? Dark : Ink, font: Title);
-        KeyName(this, act, box, new Vector2(box.End.X - 10, box.Position.Y + 24), box.Size.X - 60 - Wide(name, 19, Title), lit ? Dark : Gold, HorizontalAlignment.Right);
+        int letters = Shrunk(name, 19, box.Size.X - 86, Title);
+        Plain(this, box.Position + new Vector2(42, 25), name, letters, lit ? Dark : Ink, font: Title);
+        KeyName(this, act, box, new Vector2(box.End.X - 10, box.Position.Y + 24), box.Size.X - 60 - Wide(name, letters, Title), lit ? Dark : Gold, HorizontalAlignment.Right);
         Straight(this);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, text, act));
         _keys[act] = box;
@@ -366,25 +393,31 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         var facts = new List<(string, string, Color)> { ("vent", $"{own.Price[type.Index]:N0}", own.Money < own.Price[type.Index] ? Bad : Gold), ("clock", Minutes(!type.IsBuilding && own.Ticks[type.Index] > 0 && why0 == "" ? own.Ticks[type.Index] : type.BuildTicks), soft) };
         if (type.Supply > 0) facts.Add(("tank", $"{type.Supply}", soft));
         if (type.Power != 0) facts.Add(("ability", type.Power > 0 ? $"+{type.Power}" : $"{type.Power}", type.Power > 0 ? Good : new Color("8fd6ff")));
-        if (type.Damage > 0) facts.Add(("attack", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", soft));
+        if (type.Damage > 0) facts.Add(("attack", T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), soft));
 
         // Alt shows also the ability of a unit, and whether it will be in time for the tide.
         bool all = type.IsBuilding || Input.IsKeyPressed(Key.Alt);
         var lines = new List<(string, string, Color)>();
+        int drowns = -1;
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
-        if (type.CannotAttack is { Length: > 0 } never) lines.Add((T("Cannot attack"), char.ToUpper(never[0]) + never[1..], Quiet));
+        if (SelectionPanel.CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
         // Where the water never comes nobody drowns, and where it never goes no ship is left dry.
-        if (type.Sea != "" && Battle.Tides.Speed != (type.Mover == Mover.Ship ? SeaSpeed.HighWater : SeaSpeed.LowWater)) lines.Add((T("Sea"), type.Sea, Late(type, tick + Math.Max(0, own.Ticks[type.Index])) == null ? Sea : Gold));
-        if (type.Ability.Name != "" && all) lines.Add((T("Ability"), $"{type.Ability.Name}: {type.Ability.Text}", Gold));
+        if (type.Sea != "" && Battle.Tides.Speed != (type.Mover == Mover.Ship ? SeaSpeed.HighWater : SeaSpeed.LowWater))
+        {
+            bool late = Late(type, tick + Math.Max(0, own.Ticks[type.Index])) != null;
+            if (late) drowns = lines.Count;
+            lines.Add((T("Sea"), type.Sea, late ? Gold : Sea));
+        }
+        if (type.Ability.Name != "" && all) lines.Add((T("Ability"), $"{T(type.Ability.Name)}: {T(type.Ability.Text)}", Gold));
         if (Country.Find(type.Army) is { } owner) lines.Add((T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));
-        if (type.Income > 0) lines.Add((T("Earns"), $"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute", Gold));
-        if (own.Makes(type) is { Length: > 0 } makes) lines.Add((T("Makes"), string.Join(", ", makes.Select(t => Battle.Match.World.Types[t].Name)), Good));
+        if (type.Income > 0) lines.Add((T("Earns"), T($"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute"), Gold));
+        if (own.Makes(type) is { Length: > 0 } makes) lines.Add((T("Makes"), string.Join(T(", ", "list"), makes.Select(t => T(Battle.Match.World.Types[t].Name))), Good));
         if (type.IsBuilding && !type.OnVent) lines.Add((T("Build it on"), type.OnWater ? T("Deep water") : T("Land"), Sea));
 
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? (T("Click to build it"), Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasGold ? T("Not enough money") : T("You need a vent for money"), Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? T("Right-click: cancel") : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : T($"Shift-click: order {WithShift}.  {Keys.AltName}: more"));
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? T("Right-click: cancel") : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : T($"Shift-click: order {WithShift}.  {Keys.AltName}: more"), drowns);
     }
 }

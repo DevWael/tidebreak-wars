@@ -74,8 +74,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
         if (Sides.Many) Sides.Draw(this, box.Position + new Vector2(48, 33), 6, power.Team);
         if (!shortened) Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, own ? Ink : side.Lightened(0.3f), font: Strong);
-        string time = ready ? T("READY") : power.Held ? T("HELD") : Minutes(power.Left + Tide.TicksPerSecond - 1);
-        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, 25, light, HorizontalAlignment.Right, Title);
+        string time = ready ? T("READY") : power.Held ? T("HELD", "countdown") : Minutes(power.Left + Tide.TicksPerSecond - 1);
+        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, Shrunk(time, 25, 66, Title), light, HorizontalAlignment.Right, Title);
         string who = Sides.Enemy(power.Team), whose = Sides.Whose(power.Team);
         string about = own
             ? ready ? T("Click, then choose a target.") : power.Hacked ? T("Hacked. Shoot the hacker.") : power.Held ? T("Stopped. It needs power and dry ground.") : T("The enemy sees this too. Protect it.")
@@ -97,7 +97,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     {
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
         int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
-        string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? T($"{inside} of yours in danger!") : T("None of yours in danger");
+        string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : T("None of yours in danger");
         float wide = Math.Max(Wide(text, 34, Title), Wide(more, 17, Strong)) + 60;
         var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
         Part(this, box, new Color(0.20f, 0.02f, 0.01f, 0.86f), new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)), 2);
@@ -137,7 +137,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         _ => T("Leave the red area."),
     };
 
-    private static readonly string[] Counted = ["first", "second", "third", "fourth"];
+    private static readonly string[] Counted = [N("first"), N("second"), N("third"), N("fourth")];
 
     /// <summary>What the next click means.</summary>
     private static string NextClick(Power power, int clicks) => power.Aim switch
@@ -145,7 +145,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Aim.Line => clicks == 0 ? T("Click, or draw a line") : T("Click the direction"),
         Aim.Way when power.Works == Works.Wave => clicks == 0 ? T("Click where the wave starts") : T("Click where it should run"),
         Aim.Way => clicks == 0 ? T("Click where it starts") : T("Click where it should go"),
-        Aim.Places => T($"Choose the {Counted[clicks]} of {power.Shots} targets"),
+        Aim.Places => P(power.Shots, $"Choose the {Counted[clicks]} of {power.Shots} target", $"Choose the {Counted[clicks]} of {power.Shots} targets"),
         Aim.Steered => T("Click the start, then steer"),
         _ => "",
     };
@@ -157,7 +157,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (NextClick(power, Battle.AimClicks.Count) is { Length: > 0 } next) Say(next, Ink);
         if (Battle.AimPlaces is not { } places) { Say(T("There is no sea near this place"), Bad); return; }
         int own = Inside(now, power, places, now.Tick + power.Warning, true), theirs = Inside(now, power, places, now.Tick + power.Warning, false);
-        Say(theirs > 0 ? $"Enemies: {theirs}" : T("No enemy seen here"), theirs > 0 ? Gold : Quiet);
+        Say(theirs > 0 ? T($"Enemies: {theirs}") : T("No enemy seen here"), theirs > 0 ? Gold : Quiet);
         if (own > 0) Say(T($"Your own: {own}"), Bad);
         NameRings(power, place);
         if (power.Works == Works.Wave) Say(Battle.Tides.Phase(now.Tick + power.Warning) == TidePhase.Flood ? T("High water: reaches high ground") : T("Only low ground"), Sea);
