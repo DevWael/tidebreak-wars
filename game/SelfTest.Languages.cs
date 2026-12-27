@@ -404,8 +404,9 @@ public partial class SelfTest
         {
             battle.SkipTo(tick);
             await Frames(2);
-            if (battle.Spoken is { } speech && battle.Seconds - speech.From < 1 && speech.Commander.Name == "Station Nine") break;
+            if (battle.Spoken?.Commander.Name == "Station Nine") break;
         }
+        if (battle.Spoken?.Commander.Name != "Station Nine") wrong.Add($"Station Nine did not speak: {battle.Spoken?.Commander.Name} at {battle.Now.Tick}, paused {battle.Paused}, {battle.Match.Mission!.Goal}");
         await Read("in the middle of a mission");
         Shoot($"{tongue.Id}-mission-later");
         string[] all = [.. wrong.Distinct()];
