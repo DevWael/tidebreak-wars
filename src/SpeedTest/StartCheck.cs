@@ -27,9 +27,10 @@ internal static class StartCheck
         public string Where = ""; // which vents and places it held at minute 10, by name
     }
 
+    /// <param name="without">Units and buildings that nobody can make: shows whether they are the reason.</param>
     /// <param name="seats">Only these start places, each for himself.</param>
     /// <param name="teams">"4" and "8": so many, each for himself. "2v2" and "4v4": allies on places in a row.</param>
-    public static int Show(string map, string teams, int matches, BotLevel level, int minutes, SeaSpeed sea, bool landmarks, ulong from, int threads, string? file, int[]? seats)
+    public static int Show(string map, string teams, int matches, BotLevel level, int minutes, SeaSpeed sea, bool landmarks, ulong from, int threads, string? file, int[]? seats, string[]? without)
     {
         int places = MapFile.Plan(map).Starts.Length;
         if (seats != null) teams = $"{seats.Length}";
@@ -89,7 +90,7 @@ internal static class StartCheck
             int Seat(int p) => seats != null ? seats[(p + turn) % players] : plain.Players[^1].Side == players - 1
                 ? ((p + turn / 2) % players * places / players + turn) % places                 // each for himself, as far apart as the rules put them
                 : (turn / 2 + (p + turn % 2 * (players / 2)) % players) % places;               // allies in a row, and the sides change
-            var match = new Match(plain with { Sea = sea, Landmarks = landmarks, Players = [.. plain.Players.Select((p, i) => p with { Start = Seat(i), Country = lands[(turn / 2 + turn / 20 + Seat(i) * 3) % lands.Count].Id })] });
+            var match = new Match(plain with { Sea = sea, Forbidden = without, Landmarks = landmarks, Players = [.. plain.Players.Select((p, i) => p with { Start = Seat(i), Country = lands[(turn / 2 + turn / 20 + Seat(i) * 3) % lands.Count].Id })] });
             World world = match.World;
             Row[] result = [.. match.Players.Select((_, p) => new Row { Seed = seed, Start = world.StartOf(p), Side = world.SideOf(p), Country = match.Setup.Players[p].Country! })];
             var near = new int[players, players]; // who stood last at whose base
