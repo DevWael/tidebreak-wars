@@ -106,6 +106,7 @@ public partial class Battle : Node3D
         _sounds = new Sounds();
         _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);
         AddChild(_sounds);
+        _sounds.Voices.Silent = Replay != null;
         AddChild(Commanders);
         if (Fog != null) AddChild(Fog);
         AddChild(Camera);

@@ -73,8 +73,9 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         bool going = _drag != null || show.Target >= 0;
         int there = _drag is { } wanted ? (int)(wanted * Last) : show.Target >= 0 ? show.Target : now.Tick;
         Plain(this, new Vector2(x + 18, y + 27), Minutes(there), 25, going ? Gold : Ink, font: Title);
-        Plain(this, new Vector2(x + 26 + Wide(Minutes(Math.Max(there, Last)), 25, Title), y + 27), $"/ {Minutes(show.Ticks)}", 19, Quiet, font: Title);
-        if (show.Target >= 0 && _drag == null) Spin(new Vector2(x + 130 + Wide($"/ {Minutes(show.Ticks)}", 19, Title), y + 19));
+        string whole = Language.Rtl ? $"{Minutes(show.Ticks)} /" : $"/ {Minutes(show.Ticks)}";
+        Plain(this, new Vector2(x + 26 + Wide(Minutes(Math.Max(there, Last)), 25, Title), y + 27), whole, 19, Quiet, font: Title);
+        if (show.Target >= 0 && _drag == null) Spin(new Vector2(x + 130 + Wide(whole, 19, Title), y + 19));
 
         PaintEyes(new Vector2(box.End.X - Edge + 6, y));
         PaintLine(box, there);
