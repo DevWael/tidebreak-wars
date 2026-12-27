@@ -462,7 +462,7 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 - **What a job needs** is asked again when its turn comes: without a Radar Uplink the next Halberd waits, and the one that was begun is finished.
 - **Supply**: what a unit counts for in the size of the army. There is no cap.
 
-**Where a building may stand.** The ground must be level, free and in sight, and inside the circle of 120 m around a base building of the player, from middle to middle. An extractor may stand on any vent that he holds. A base vehicle from the factory unfolds into one more base building anywhere on land, in 10 seconds, and folds up again. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
+**Where a building may stand.** The ground must be level, free and in sight, and inside the circle of 120 m around a base building of the player or of an ally, from middle to middle. An extractor may stand on any vent that he holds. A base vehicle from the factory unfolds into one more base building anywhere on land, in 10 seconds, and folds up again. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
 
 | Ground | Without sea legs | With sea legs (+25% of the price, paid when it is placed) |
 | --- | --- | --- |
