@@ -302,7 +302,10 @@ public partial class SelfTest(Main main) : Node
         World field = battle.Match.World;
         int one = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank), type = battle.Now.Type[one];
         int stranger = field.Add(field.Types.All.First(t => t.Mover == Mover.Tank && t.Damage > 0 && t.Index != type).Index, Battle.Player, field.CellOf(one) + 6);
-        int away = field.Add(type, Battle.Player, field.Map.Home(1, Mover.Land)), beside = field.Add(type, Battle.Player, field.CellOf(one) - 6);
+        // The far one stands off the screen and away from the enemies: in their base it was lost before the key was pressed.
+        int home = field.Map.Home(0, Mover.Land), theirs = field.Map.Home(1, Mover.Land);
+        int far = Enumerable.Range(0, field.Map.Width * field.Map.Height).Where(c => field.Map.Region(Mover.Land, c) == field.Map.Region(Mover.Land, home) && !field.Map.IsClosed(Mover.Land, c, field.Tick) && field.Map.Between(c, field.CellOf(one)) > 120_000L * 120_000).MaxBy(c => field.Map.Between(c, theirs));
+        int away = field.Add(type, Battle.Player, far), beside = field.Add(type, Battle.Player, field.CellOf(one) - 6);
         await Until(() => battle.Now.Count > Math.Max(stranger, Math.Max(away, beside)), 60);
         battle.LookFrom(Flat(battle.PlaceOf(one)), 40, 0);
         await Frames(3);
