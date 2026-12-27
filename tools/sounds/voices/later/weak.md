@@ -13,6 +13,7 @@ The files are all right technically. These things are about how the people sound
 
 - Pitch: announcers USA 123 (95), Russia 174 (145), China 182 (130), Egypt 239 (195), North Korea 182 (140), Iran 151 (105). Units tank 144 (90), Red tank 130 (78), pilot 146 (120), Germany 145 (115), Egypt 186 (130). Commanders USA 140 (175), France 211 (170), Russia 109 (90), Egypt 208 (110), North Korea 211 (180).
 - Words to listen to: `a_egypt_ship_aground0` (شَحَطِت), `a_egypt_sold0` (المبنى), `v_tank_select1` (ساخن), `v_redpilot_select1` (دافئ), `v_china_attack1` (واحدة), `v_usa_move0` (عُلِم), `v_france_attack2` (فوالا), `e_ukraine_victory0` (أتعبتَنا), `v_drone_retreat1`, `v_ship_move2`, `v_north-korea_retreat0`, `v_egypt_retreat1`.
+- Our own word check: of 891 lines all but these were understood, some only by the stronger of two listeners. A person should listen to them: `a_egypt_vent_lost0` (ضاع مننا نبع), `a_egypt_vent_taken1` (النبع بقى بتاعنا), `a_egypt_winning0` (قرّبنا نكسب), `a_egypt_strike0` (ضربة جاية), `a_germany_strike0` (ضربة قادمة), `a_pakistan_submarine0` (غواصة معادية), `v_redboat_move1` (بلا ضجيج، من فضلكم).
 
 ## English
 
