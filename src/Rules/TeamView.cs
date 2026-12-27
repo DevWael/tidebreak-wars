@@ -72,7 +72,7 @@ public sealed class TeamView
         EventKind.PlaceShows => happened.Other == Team,
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
-        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit => _world.SideOf(happened.Unit) == Team,
+        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit or EventKind.Upgraded => _world.SideOf(happened.Unit) == Team,
         EventKind.BoonOpen => _world.SideOf(happened.Unit) == Team,
         EventKind.BoonUsed or EventKind.BoonWorks => _world.SideOf(happened.Unit) == Team || happened.Other == (int)BoonKind.Hold || Vision.Sees(happened.X, happened.Y),
         EventKind.MineLaid => _world.Team[happened.Unit] == Team,
@@ -218,7 +218,7 @@ public sealed class TeamView
         int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
         if (world.Kind[unit] == Mover.Fixed) return near;
         if (type.Glides > 0 && world.IsGliding(unit)) near = Math.Min(near, type.Glides);
-        if (type.Still > 0 && world.IsLying(unit)) near = Math.Min(near, type.Still);
+        if (world.StillOf(unit) is > 0 and var still && world.IsLying(unit)) near = Math.Min(near, still);
         if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
         if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;
         return near;

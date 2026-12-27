@@ -147,7 +147,7 @@ def data_texts():
         with open(ROOT / f"data/{name}.csv", encoding="utf8") as f:
             return list(csv.DictReader(f))
 
-    for name, columns in (("game/units", ["name"]), ("game/abilities", ["name", "text"]), ("game/effects", ["name", "text"]), ("game/ground", ["rule"])):
+    for name, columns in (("game/units", ["name"]), ("game/abilities", ["name", "text"]), ("game/upgrades", ["name", "text"]), ("game/effects", ["name", "text"]), ("game/ground", ["rule"])):
         for row in table(name):
             for column in columns:
                 yield f"data/{name}.csv", row[column]

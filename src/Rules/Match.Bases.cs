@@ -321,7 +321,7 @@ public sealed partial class Match
         if (order.Player >= Players.Length || Players[order.Player].Out) return;
         PlayerState player = Players[order.Player];
         int[] buildings = [.. order.Units.Select(World.SlotOf).Where(i => i >= 0 && World.Player[i] == order.Player && World.TypeOf(i).IsBuilding)];
-        bool known = order.Type >= 0 && order.Type < World.Types.Count;
+        bool known = order.Type >= 0 && order.Type < World.Types.Kinds.Count;
         switch (order.Kind)
         {
             case OrderKind.Strike: Launch(order); break;

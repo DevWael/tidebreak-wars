@@ -278,6 +278,7 @@ public partial class Battle
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
         _vehicles.Begin();
+        _upgrades.Begin();
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
@@ -304,10 +305,11 @@ public partial class Battle
                 if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
                 continue;
             }
-            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
+            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
             if (kind == Mover.Ship) DrawVessel(i, type, place, heading, level, delta);
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
+            DrawUpgrades(i, type, place, heading, level, delta);
             if (kind == Mover.Foot)
             {
                 if (Now.Swims[i] && GD.Randf() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
@@ -360,6 +362,7 @@ public partial class Battle
         DrawBoons(level, delta);
         DrawVehicleViews(level, delta);
         _vehicles.End();
+        _upgrades.End();
         DrawFlares(level, delta);
         DrawFields(level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
