@@ -2807,7 +2807,7 @@
   "Destroy the main building and all factories of the enemy.": "دمّر المبنى الرئيسي وكل مصانع العدو.",
   "Look": "استطلع",
   "Send fast units to find the vents.": "أرسل وحدات سريعة لتجد الينابيع.",
-  "Hold": "سيطر",
+  "Hold#vent": "سيطر",
   "Stand on a vent for 6 seconds. It gives points.": "قف على نبع 6 ثوانٍ، فيكسب لك النقاط.",
   "Change": "بدّل",
   "Tanks instead of ships.": "دبابات بدل السفن.",
