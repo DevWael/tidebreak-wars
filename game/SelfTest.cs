@@ -1773,7 +1773,7 @@ public partial class SelfTest(Main main) : Node
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the list of keys says what they do now", Find<Label>(main).Any(l => l.Text.StartsWith("Your own keys")) && Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K")));
+        Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
         await Tap(Key.Escape);
         await Tap(Key.Escape);
         battle.SelectAll(Mover.Land);
