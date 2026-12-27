@@ -43,6 +43,9 @@ public partial class BuildingModels : Node3D
         new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
+        // Gold and oil: tools/models/refineries.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
+        new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Light = true, Mill = true }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true },
+        new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)) { Light = true }, new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
     private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side

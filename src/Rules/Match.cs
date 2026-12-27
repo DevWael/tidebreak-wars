@@ -62,6 +62,7 @@ public sealed partial class Match
         Array.Fill(Taker, -1);
         (Points, VentsTaken) = (new int[World.Sides], new int[World.Sides]);
         _debt = new int[World.X.Length];
+        _oilShare = new int[World.X.Length];
         // A weaker or stronger wave, as the menu says: Easy gets a tank less and may have 30 units, Admiral a unit more and 42.
         _extra = [.. setup.Players.Select(p => p.Computer is { } level ? Skill.Of(level).Extra : 0)];
         _types = [.. Units.Select(World.Types.Find)];
@@ -70,6 +71,7 @@ public sealed partial class Match
         Array.Fill(Extractors, -1);
         Array.Fill(Fields, FieldFull);
         LayLandmarks();
+        LayGold();
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (setup.Survival) StartSurvival();
@@ -94,6 +96,7 @@ public sealed partial class Match
         Log.Add((World.Tick, command));
         if (IsForBase(command.Kind)) { _baseOrders.Add(command); return; }
         ForgetSettlers(command);
+        TellTrucks(command);
         World.Give(command);
     }
 
@@ -112,8 +115,10 @@ public sealed partial class Match
         World.Handovers.Clear();
         HoldVents();
         RunLandmarks();
-        if (Survival != null) { LeaveWrecks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
-        else if (HasBases) { LeaveWrecks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
+        RunGold();
+        RunOil();
+        if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -149,6 +154,8 @@ public sealed partial class Match
         AddSurvival(ref hash);
         AddLandmarks(ref hash);
         AddSettlers(ref hash);
+        AddGold(ref hash);
+        AddOil(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);

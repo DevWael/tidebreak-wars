@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -94,6 +94,8 @@ public sealed class UnitType
     public bool OnlyProtects => Guards > 0 && Guns.All(g => g.Ceiling is > 0 and < 50);
     /// <summary>Tanks and trucks this near to it ride out the Flood, in mm, as long as it stands still.</summary>
     public readonly int Carries;
+    /// <summary>For a gold truck: how much it carries, in brine-fire.</summary>
+    public readonly int Holds;
     /// <summary>What it repairs of itself in a second when nobody hits it, in 1/10000 of its health.</summary>
     public readonly int Mends;
     /// <summary>Enemies see it only from this near, in mm, or when it has just fired. 0: as everybody else.</summary>
@@ -244,6 +246,7 @@ public sealed class UnitType
                 case "guards": Guards = amount * 1000; break;
                 case "carries": Carries = amount * 1000; break;
                 case "mends": Mends = amount; break;
+                case "holds": Holds = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
                 case "dives": Dives = amount * 1000; break;
                 case "quiet": Loud = amount; break;
@@ -356,7 +359,7 @@ public sealed class Catalogue
         }
         foreach (UnitType type in _types) if (type.RaisesId != "") type.Raises = Find(type.RaisesId);
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
-        foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);
+        foreach (UnitType type in _types) type.MakesLandUnits = type.Role == Role.GoldRefinery || type.Makes.Any(t => _types[t].Mover == Mover.Land); // a gold refinery brings a truck
         // A table of a test may know only some of the types.
         Bonds = [.. Row.Read(BuiltIn("bonds.csv")).Where(r => _types.Any(t => t.Id == r.Text("giver")) && _types.Any(t => t.Id == r.Text("taker"))).Select(r => new Bond(Find(r.Text("giver")), Find(r.Text("taker")), r.Number("reach_m", 1) * 1000, r.Number("most", 1), r.Number("damage"), r.Number("range"), r.Number("power") > 0))];
         UnitType? about = null;

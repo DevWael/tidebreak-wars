@@ -19,7 +19,7 @@ public sealed partial class World
     public int CopyLeft(int i) => IsCopy(i) ? Math.Max(0, _copyUntil[i] - Tick) : 0;
 
     /// <summary>Who has a weapon and stands on the ground or the sea can be copied. Who works for others would give himself away: nothing happens beside him.</summary>
-    private static bool CanBeCopied(UnitType type) => type is { IsBuilding: false, Damage: > 0, Guards: 0, Screen: 0, Repairs: false, OneWay: false } && type.Mover != Mover.Air && type.Dives == 0;
+    private static bool CanBeCopied(UnitType type) => type is { IsBuilding: false, Damage: > 0, Guards: 0, Screen: 0, Repairs: false, OneWay: false } && type.Mover != Mover.Air && type.Dives == 0 && type.Role != Role.GoldTruck;
 
     private readonly List<int> _models = [];
 

@@ -310,6 +310,7 @@ public partial class Battle
                 _sounds.Voices.Announce(happened.Kind == EventKind.Offline ? "sea_stopped" : "building_back");
                 break;
             case EventKind.Salvaged when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
+            case EventKind.GoldBrought or EventKind.TruckHit or EventKind.OilBurst: ReactToGold(happened, place); break;
             case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
             case EventKind.BridgeDown or EventKind.BridgeUp:
                 bool down = happened.Kind == EventKind.BridgeDown;
