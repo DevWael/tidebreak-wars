@@ -400,11 +400,11 @@ int Countries(int count, BotLevel level)
             {
                 match.World.KeepEvents = true;
                 foreach (Event happened in match.World.Events)
-                    if (happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised && match.World.Player[happened.Unit] == side || happened.Kind == EventKind.Charmed && match.World.Player[happened.Other] == side) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
+                    if (happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised && match.World.Player[happened.Unit] == side || happened.Kind is EventKind.Charmed or EventKind.Lifted && (happened.Kind == EventKind.Lifted ? match.World.Player[happened.Other] == side && match.World.Player[happened.Unit] != side : match.World.Player[happened.Other] == side)) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
                 match.World.Events.Clear();
             }
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
-                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && !match.World.IsCopy(i) && match.World.TypeOf(i).Tab == Tab.Infantry).GroupBy(i => match.World.TypeOf(i).Id))
+                foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && !match.World.IsCopy(i) && match.World.TypeOf(i).Tab is Tab.Infantry or Tab.Aircraft && !match.World.IsYoung(i)).GroupBy(i => match.World.TypeOf(i).Id))
                     soldiers.AddOrUpdate((c, kind.Key, m), kind.Count(), (_, old) => Math.Max(old, kind.Count()));
             if (match.World.Tick % 200 == 0 && args.Contains("why"))
                 foreach (var kind in Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == side && match.World.Born[i] > 0 && match.World.TypeOf(i).Tab == Tab.Defences).GroupBy(i => match.World.TypeOf(i).Id))
@@ -438,7 +438,8 @@ int Countries(int count, BotLevel level)
         if (!args.Contains("why")) continue;
         Console.WriteLine($"      special unit in its army after 6, 10 and 14 minutes: {string.Join(", ", Enumerable.Range(0, 3).Select(l => $"{Enumerable.Range(0, count).Average(m => special[c, m, l]):F0}%"))}");
         Console.WriteLine($"      defences, in how many of {count} matches and how many at a time: {string.Join(", ", guards.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
-        Console.WriteLine($"      soldiers in the same way: {string.Join(", ", soldiers.Where(g => g.Key.Country == c).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
+        foreach ((string what, Tab tab) in new[] { ("soldiers", Tab.Infantry), ("aircraft", Tab.Aircraft) })
+            Console.WriteLine($"      {what} in the same way: {string.Join(", ", soldiers.Where(g => g.Key.Country == c && Catalogue.Standard[Catalogue.Standard.Find(g.Key.Id)].Tab == tab).GroupBy(g => g.Key.Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()} ({g.Average(x => x.Value):F1})"))}");
         Console.WriteLine($"      tricks for each match: {string.Join(", ", tricks.Where(g => g.Key.Country == c).OrderBy(g => g.Key.Kind).Select(g => $"{g.Key.Kind} {g.Value / (double)count:F1}"))}");
         string Pair(int fact) => $"{Enumerable.Range(0, count).Average(m => facts[c, m, 0, fact]):F1} to {Enumerable.Range(0, count).Average(m => facts[c, m, 1, fact]):F1}";
         Console.WriteLine($"      after 5 and 10 minutes, it to the other: extractors {Pair(0)}, {Pair(1)}; earned {Pair(2)}, {Pair(3)}; lost {Pair(4)}, {Pair(5)}");

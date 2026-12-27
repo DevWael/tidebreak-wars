@@ -52,6 +52,10 @@ public partial class UnitModels : Node3D
     private static Model Warrior(string file, Vector3 muzzle, float scale, float high, int house = 0) =>
         Soldier(file, muzzle) with { Scale = scale, Long = 1.9f * scale, High = high * scale, House = house, Circle = 2.05f * scale };
 
+    /// <param name="wide">The ring around it, in m.</param>
+    private static Model Flyer(string file, float length, float high, float wide, int house = 0) =>
+        new(file, 3, length, high) { House = house, Turns = false, FinerAbove = [length > 15 ? 700 : 420, length > 15 ? 260 : 190, length > 15 ? 90 : 80], CoarseShadow = length > 15 ? 120 : 200, Circle = wide };
+
     private static readonly Model[] Models =
     [
         new("halberd", 0, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
@@ -101,6 +105,24 @@ public partial class UnitModels : Node3D
         Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
         Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
         Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
+        // The aircraft of the big arsenal, from tools/models/flyers.py and flyers_countries.py.
+        Flyer("hammerhead", 10.5f, 2.6f, 5.4f) with { Joints = [new(0, 1.78f, -0.2f)], Spin = 30, Muzzle = new(2.95f, 0, 5), Smoke = new(0.7f, 1, -1.5f) },
+        Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(2.6f, -0.6f, -0.6f), Smoke = new(3, 1.4f, -0.5f) },
+        Flyer("boar", 10.8f, 3.6f, 6, 1) with { Joints = [new(0, 2.05f, -0.6f), new(0, 2.8f, -0.6f)], Spin = 21, Muzzle = new(2, -0.5f, 1.3f), Smoke = new(0.8f, 1.4f, -2) },
+        Flyer("storm-glider", 10.4f, 2.6f, 5.8f, 1) with { Joints = [new(2, 0.36f, -0.6f), new(-2, 0.36f, -0.6f)], Spin = 26, Muzzle = new(0.75f, 0.12f, 4.8f), Smoke = new(0, 0.6f, -2) },
+        Flyer("sky-carrier", 20.4f, 5.4f, 12.4f) with { Joints = [new(6, 0.5f, -6.6f), new(-6, 0.5f, -6.6f), new(6.35f, 0.5f, 0), new(-6.35f, 0.5f, 0), new(6, 0.5f, 6.4f), new(-6, 0.5f, 6.4f)], Axle = new(-4.3f, 3.6f, -0.8f), Spin = 16, Muzzle = new(4.3f, -0.8f, 4.8f), Smoke = new(1.7f, 0.5f, -9), Deck = 1.55f },
+        Flyer("wren", 4.2f, 1, 2.4f) with { Muzzle = new(0.8f, -0.1f, 0.6f), Smoke = Vector3.Zero, Jets = [new(0, 0, -2)] },
+        Flyer("arrow", 17.4f, 2.4f, 8.8f) with { Muzzle = new(0, -0.4f, 1), Smoke = new(1.35f, 0.4f, -6), Jets = [new(1.35f, 0.05f, -8), new(-1.35f, 0.05f, -8)] },
+        Flyer("swallow", 12.2f, 1.8f, 6.4f) with { Muzzle = new(1.5f, 0, 1.2f), Smoke = new(0.6f, 0.3f, -2.6f), Jets = [new(0.62f, 0, -3), new(-0.62f, 0, -3)] },
+        Flyer("night-owl", 13.6f, 2, 7) with { Muzzle = new(0, -0.6f, 0.4f), Smoke = new(0.7f, 0.7f, -1.6f) },
+        Flyer("lammergeier", 13.8f, 2.9f, 6.6f) with { Joints = [new(4.35f, 1.9f, 0.05f), new(-4.35f, 1.9f, 0.05f)], Spin = 24, Muzzle = new(0.5f, 0, 3.4f), Smoke = new(4.3f, 1.6f, 0) },
+        Flyer("stork", 9.2f, 3, 5.2f) with { Joints = [new(0, 1.95f, 0)], Spin = 24, Muzzle = new(0, 0, 3), Smoke = new(0, 1.2f, -1) },
+        Flyer("blizzard", 14.8f, 3.2f, 7.8f, 1) with { Muzzle = new(2.9f, -1, 0.2f), Smoke = new(1.7f, 1.2f, -1.6f), Jets = [new(1.7f, 0.95f, -1.9f), new(-1.7f, 0.95f, -1.9f), new(4.4f, 0.95f, -1.9f), new(-4.4f, 0.95f, -1.9f)] },
+        Flyer("dragon-kite", 6.4f, 3, 6.4f, 2) with { Follower = "dragon-link", Muzzle = new(0, 0, 3), Smoke = new(0, 0.6f, -1.6f) }, Flyer("dragon-link", 5.2f, 1.6f, 3, 2),
+        Flyer("solar-ibis", 22.8f, 1.8f, 11) with { Muzzle = new(0, -1, 0.2f), Smoke = new(0, 0.4f, -2) },
+        Flyer("night-crane", 10, 2.8f, 5, 2) with { SpinForward = true, Axle = new(0, 0, 2.95f), Muzzle = new(1.2f, -0.7f, 0.5f), Smoke = new(0, 0.6f, 1.6f) },
+        Flyer("simurgh", 16.4f, 4, 9, 2) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
+        Flyer("fledgling", 3.1f * 1.3f, 1, 2, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>

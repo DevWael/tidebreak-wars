@@ -446,7 +446,7 @@ public sealed partial class World
             if (_haste[i] != 0 || _rapid[i] != 0) hash.Add((long)_haste[i] << 32 | (uint)_rapid[i]);
             if (_movedAt[i] != 0 || _watch[i] != 0) hash.Add((long)_movedAt[i] << 32 | (uint)_watch[i]);
             if ((_risen[i] | _sits[i] | _mother[i] | _hatch[i]) != 0) { hash.Add((long)_risen[i] << 32 | (uint)_sits[i]); hash.Add((long)_mother[i] << 32 | (uint)_hatch[i]); }
-            if ((_load[i] | _hook[i] | _lifter[i] | _liftFrom[i]) != 0) { hash.Add((long)_load[i] << 32 | (uint)_hook[i]); hash.Add((long)_lifter[i] << 32 | (uint)_liftFrom[i]); hash.Add((long)_heldSince[i] << 1 | (_delivers[i] ? 1L : 0)); }
+            if ((_load[i] | _hook[i] | _lifter[i] | _liftFrom[i] | _heldSince[i]) != 0 || _delivers[i]) { hash.Add((long)_load[i] << 32 | (uint)_hook[i]); hash.Add((long)_lifter[i] << 32 | (uint)_liftFrom[i]); hash.Add((long)_heldSince[i] << 1 | (_delivers[i] ? 1L : 0)); }
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);

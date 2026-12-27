@@ -80,7 +80,9 @@ void vertex() {
 		VERTEX.y += go * 0.045 * abs(sin(stride));
 	} else if (part >= 8.0) {
 		vec3 mast = joints[int(part) - 8];
-		VERTEX.xz = turned(VERTEX.xz - mast.xz, INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0)) + mast.xz;
+		float spun = INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0);
+		if (spin_forward > 0.5) VERTEX.xy = turned(VERTEX.xy - mast.xy, spun) + mast.xy; // engines on a wing
+		else VERTEX.xz = turned(VERTEX.xz - mast.xz, spun) + mast.xz;
 	} else if (part >= 4.0) {
 		// Wings: each beats around its hinge, and the tip comes a little later.
 		float side = part < 6.0 ? 1.0 : -1.0, beat = INSTANCE_CUSTOM.z, tip = side * flaps * 1.15 * sin(beat - 0.95), root = side * flaps * sin(beat);
