@@ -17,7 +17,8 @@ public enum SaveTrouble : byte { None, Gone, NoSave, Damaged, OtherVersion, Fore
 /// <summary>One place of a saved match.</summary>
 /// <param name="Country">The id of a country, or null for none.</param>
 /// <param name="Computer">The name of the level of the computer, or null for a person.</param>
-public sealed record SavedPlace(int Side, string? Country = null, string? Computer = null);
+/// <param name="Colour">As in <see cref="PlayerSetup"/>.</param>
+public sealed record SavedPlace(int Side, string? Country = null, string? Computer = null, int? Colour = null);
 
 /// <summary>What the page of saved matches shows of a save. It holds nothing about the person or the computer but the name that the player typed.</summary>
 public sealed record SaveHead
@@ -48,7 +49,7 @@ public sealed record SaveHead
     public static SaveHead Of(Match match, int me) => new()
     {
         Map = match.Setup.Map, Mode = match.Survival != null ? "Survival" : match.Setup.Mode.ToString(), Tick = match.World.Tick, Me = me,
-        Players = [.. match.Setup.Players.Select(p => new SavedPlace(p.Side, p.Country, p.Computer?.ToString()))],
+        Players = [.. match.Setup.Players.Select(p => new SavedPlace(p.Side, p.Country, p.Computer?.ToString(), p.Colour))],
     };
 
     internal bool MakesSense =>

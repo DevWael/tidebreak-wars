@@ -34,6 +34,7 @@ public sealed partial class SetupScreen
     /// <summary>The window in which the player takes a friend, or none.</summary>
     public void OpenFriend()
     {
+        NoteOpener();
         _window?.QueueFree();
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, "Alone, or with a friend?", "A computer of your own union starts beside you. The waves are nearly twice as large then, and each of you gets his part", _tight ? 1100 : 1180, Close);
@@ -41,6 +42,7 @@ public sealed partial class SetupScreen
         var group = new ButtonGroup();
         Pick("Alone", "All waves come for you", null);
         foreach (BotLevel level in Enum.GetValues<BotLevel>()) Pick(level.ToString(), level switch { BotLevel.Easy => "Will need your help", BotLevel.Medium => "Holds its base for a while", BotLevel.Hard => "Good crews", _ => "Your best friend" }, level);
+        Reach(_window);
         Menu.Words(body, "If your friend falls, you get what is left, and the waves become smaller. If you fall, the match is over.", 19, new Color("d3e2ea"));
 
         void Pick(string name, string about, BotLevel? level)
