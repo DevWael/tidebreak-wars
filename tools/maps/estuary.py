@@ -472,6 +472,8 @@ def plan(w, r, h, kind):
     find.vents("flats", "Shore", 43, 42)
     find.between(BETWEEN)
     find.near(middle_)
+    fort = lay((1318, 902))         # not on the road between starts 4 and 5: start 4 got half as much as the others there
+    find.small &= np.hypot(find.land.x - fort[0], find.land.z - fort[1]) > 175
     find.salvage((40, 46, 52), [lay(q) for q in ((860, 700), (1100, 1000), (1240, 580), (900, 1180))])
     # Near their own bases. Without this start 4 had its vent where start 5 comes through the marsh and start 6 beside start 7, and both lost 20 of 24 duels there.
     return find.finish(wish={3: (1743, 725), 5: (1400, 1270)})
