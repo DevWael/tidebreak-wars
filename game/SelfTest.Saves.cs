@@ -301,7 +301,7 @@ public partial class SelfTest
         int told = battle.Now.Tick;
         await Tap(Key.S); // they stop: a new order works too
         await Until(() => battle.Now.Tick > told + 25, 300);
-        Check("and they listen to a new order", listen.Length > 3 && listen.All(i => battle.Now.Told[i] == OrderKind.None), $"{listen.Count(i => battle.Now.Told[i] != OrderKind.None)} of {listen.Length} go on");
+        Check("and they listen to a new order", listen.Length > 3 && listen.All(i => battle.Now.Told[i] == OrderKind.None), $"{listen.Count(i => battle.Now.Told[i] != OrderKind.None)} of {listen.Length} go on: {string.Join(", ", listen.Where(i => battle.Now.Told[i] != OrderKind.None).Select(i => $"{battle.Match.World.Types[battle.Now.Type[i]].Id} {battle.Now.Told[i]}"))}");
         Battle.StillForTests = true;
 
         int files = Saves.Shelf.List().Length;
