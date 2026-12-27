@@ -21,9 +21,9 @@ public partial class SelfTest
         // One line has a voice, all others are only written. The file is one of the announcer's, taken in without an import, as if it had just been put there.
         const string voices = "user://voices/";
         DirAccess.MakeDirRecursiveAbsolute(voices);
-        using (var file = Godot.FileAccess.Open(voices + "e_usa_greeting0.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(Godot.FileAccess.GetFileAsBytes("res://sounds/a_welcome.ogg"));
+        using (var file = Godot.FileAccess.Open(voices + "e_usa_greeting0.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(Godot.FileAccess.GetFileAsBytes("res://sounds/a_usa_welcome0.ogg"));
         using (var broken = Godot.FileAccess.Open(voices + "e_usa_free1.ogg", Godot.FileAccess.ModeFlags.Write)) broken.StoreString("this is no sound");
-        Check("a file that Godot has taken in is found by its name, and one that is missing is no error", CommanderVoice.Find("a_welcome") != null && CommanderVoice.Find("e_usa_nothing0") == null);
+        Check("a file that Godot has taken in is found by its name, and one that is missing is no error", CommanderVoice.Find("a_usa_welcome0") != null && CommanderVoice.Find("e_usa_nothing0") == null);
         CommanderVoice.Folder = voices;
 
         await PressRule("Vents only");
