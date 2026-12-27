@@ -270,7 +270,7 @@ def gull():
     m = Forge(1024, 53)
     m.lighter = True
     # The body: flat, pointed behind, with a sharp edge all around.
-    half = [(0.13, 0.98), (0.30, 0.62), (0.34, 0.10), (0.27, -0.55), (0.10, -1.0)]
+    half = [(0.17, 0.90), (0.37, 0.52), (0.41, 0.02), (0.28, -0.60), (0.11, -0.95)]
     outline = [*half, *[(-x, z) for x, z in half[::-1]]]
     ring = lambda k, y, shift=0.0: [[x * k, y, z * (k * 0.35 + 0.65) + shift] for x, z in outline]
     m.sheet([ring(0.55, -0.12, 0.0), ring(0.92, -0.05), ring(1.0, 0.03)], "shadow", crease=20, closed=True, coarse=(range(3), range(11)))
@@ -295,21 +295,22 @@ def gull():
             m.hose([[0.16, -0.10, 0.34], [0.26, -0.24, 0.36], [0.26, -0.245, -0.36], [0.16, -0.10, -0.34]], 0.018, "gun", 5)
         for z, name in ((-0.70, "back"), (0.70, "front")):
             # An arm, flat and wide, and the ring with its fan.
-            a, b = np.array([0.24, 0.055, z * 0.52]), np.array([0.60, 0.075, z * 0.86])
+            a, b = np.array([0.24, 0.055, z * 0.52]), np.array([0.521, 0.075, z * 0.761])
             way = (b - a) / np.linalg.norm(b - a)
             side = np.array([-way[2], 0, way[0]]) * (1 if z > 0 else -1)
-            side = side if np.cross(side, way)[1] > 0 else -side
-            rows = [[p - side * w - [0, h, 0], p + side * w - [0, h, 0], p + side * w * 0.6 + [0, h, 0], p - side * w * 0.6 + [0, h, 0]] for p, w, h in ((a, 0.095, 0.045), (b, 0.06, 0.03))]
+            side = side if np.cross(side, way)[1] < 0 else -side
+            rows = [[p - side * w - [0, h, 0], p + side * w - [0, h, 0], p + side * w * 0.6 + [0, h, 0], p - side * w * 0.6 + [0, h, 0]] for p, w, h in ((a, 0.15, 0.05), (b, 0.10, 0.035))]
             m.loft(rows, "enamel", crease=15, coarse=(range(2), range(4)))
             x = 0.80
-            with m.same("ring"):
-                m.lathe([x, 0, z], [(0.33, -0.035), (0.348, 0.03), (0.348, 0.13), (0.325, 0.165), (0.285, 0.165)], "team", 20)
-                m.lathe([x, 0, z], [(0.285, 0.165), (0.275, 0.12), (0.285, -0.035)], "gun", 20)
+            for level, sides in ((0, 22), (1, 14), (2, 20), (3, 15)):
+                with m.only(level), m.same(f"ring {level}"):
+                    m.lathe([x, 0, z], [(0.33, -0.035), (0.348, 0.03), (0.348, 0.13), (0.325, 0.165), (0.285, 0.165)] if level < 3 else [(0.34, -0.03), (0.348, 0.14), (0.285, 0.165)], "team", sides)
+                    m.lathe([x, 0, z], [(0.285, 0.165), (0.275, 0.12), (0.285, -0.035)] if level < 3 else [(0.285, 0.165), (0.285, -0.03)], "gun", sides)
             with m.only(0, 2), m.same("spider"):
                 for t in (0.5, 2.6, 4.7):
                     m.tube([x, 0.035, z], [x + 0.29 * np.cos(t), 0.035, z + 0.29 * np.sin(t)], 0.013, "gun", 5, ends=False)
                 m.lathe([x, 0.0, z], [(0.05, 0), (0.05, 0.075)], "gun", 10)
-            with m.only(0, 1):
+            with m.only(0):
                 m.disc([x + 0.24, 0.17, z + 0.24], [0, 1, 0], 0.016, "white_lamp" if z > 0 else "red", 6)
     for part, x, z in ((8, 0.8, -0.7), (9, -0.8, -0.7), (10, 0.8, 0.7), (11, -0.8, 0.7)):
         m.part = part
