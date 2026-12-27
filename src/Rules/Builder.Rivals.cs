@@ -267,8 +267,7 @@ public sealed partial class Builder
         if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
         int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
-        if (land) AskForArmy(target, ready, expects, goes: true);
-        int camp = _presses && land && _match.Players.Count(p => !p.Out) <= LastFew ? Assembly(target, ready) : -1;
+        int camp = _presses && land && (_match.Players.Count(p => !p.Out) <= LastFew || HasAllies && !StaysAlone) ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
         if (camp >= 0) target = camp;
         else if (stops) target = Camp(Base, target, ready);

@@ -334,17 +334,53 @@ public sealed partial class Builder
         if (ready.Length > 0) _match.Give(new Command(_player, OrderKind.Attack, -1, e.Target, [.. ready.Select(_world.IdOf)]));
     }
 
+    // ---- Attacks of its own, at the same time as those of its allies ----
+
+    private const int LeavesWith = 20 * Second;     // so long after an ally has set off from the assembly it still goes with him
+    private int _setOff = -1;                       // when it last set off from the assembly
+
+    /// <summary>The computers on its side who fight the same enemy.</summary>
+    private IEnumerable<Builder> Partners()
+    {
+        if (StaysAlone) yield break;
+        for (int p = 0; p < _match.Players.Length; p++) if (IsAlly(p) && _match.BuilderOf(p) is { } other && other._rival == _rival && other._assemblyOf == _rival && other._assembly >= 0 && !other.StaysAlone) yield return other;
+    }
+
+    private int SharedAssembly(int target, int[] units)
+    {
+        foreach (Builder other in Partners())
+            if (other._mine.Any(i => other._role[i] == Post.Attacker && other._gathers[i]) && Metres(other._assembly, target) is > 120 and < 500 && Map.Region(Mover.Land, other._assembly) == Map.Region(Mover.Land, Base) && !Guarded(other._assembly) && CanCross(Base, other._assembly, units)) return other._assembly;
+        return -1;
+    }
+
+    /// <summary>The strength of allies who stand where it gathers.</summary>
+    private int AlliesAt(int assembly) => Partners().Sum(o => Far(o._assembly, assembly) > AtGoal ? 0 : Strength(o._mine.Where(i => o._role[i] == Post.Attacker && _world.Alive[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), assembly) < 80_000L * 80_000)));
+
+    /// <summary>Whether an ally is on his way to the same assembly with an army that is worth waiting for. When he has just set off nobody waits.</summary>
+    private bool WaitsForAlly()
+    {
+        if (_world.Tick - _gatheredSince > Patience * 2 / 3) return false;
+        foreach (Builder other in Partners())
+        {
+            if (Far(other._assembly, _assembly) > AtGoal || other._setOff >= 0 && _world.Tick - other._setOff < LeavesWith) continue;
+            if (Strength(other._mine.Where(i => other._role[i] == Post.Attacker && other._gathers[i] && _world.Alive[i] && Far(_world.CellOf(i), _assembly) is > 80_000L * 80_000 and < 700_000L * 700_000)) >= Follows) return true;
+        }
+        return false;
+    }
+
+    /// <summary>An ally has set off a moment ago.</summary>
+    private bool GoesWithAlly() => Partners().Any(o => Far(o._assembly, _assembly) < AtGoal && o._setOff >= 0 && _world.Tick - o._setOff < LeavesWith);
+
     // ---- What it asks for ----
 
     /// <summary>
     /// It wants to attack and is too weak alone. When its allies have what is missing it asks them, once, and goes when they go.
     /// A person is only asked when the computers are not enough.
     /// </summary>
-    /// <param name="goes">It goes in any case. Then only computers are asked, so that all armies are there at the same time.</param>
-    private void AskForArmy(int goal, int[] ready, int needed, bool goes = false)
+    private void AskForArmy(int goal, int[] ready, int needed)
     {
         int own = Strength(ready);
-        if (!_presses || _errand != null || _world.Tick < _askAgain || own < 8 || !goes && own * 3 < needed || StaysAlone || !HasAllies || _match.IsInAlarm(_player) || !CanCross(Base, goal, ready)) return;
+        if (!_presses || _errand != null || _world.Tick < _askAgain || own < 8 || own * 3 < needed || StaysAlone || !HasAllies || _match.IsInAlarm(_player) || !CanCross(Base, goal, ready)) return;
         if (_match.Calls.Any(c => c.From == _player && c.Kind != CallKind.Defend)) return;
         // Two armies go for what decides the match: what makes the buildings and units of their rival.
         if (Goal(Base, false, true) is >= 0 and var heart && CanCross(Base, heart, ready)) goal = heart;
@@ -362,8 +398,7 @@ public sealed partial class Builder
             else if (_match.BuilderOf(p) is { _errand: null } other && !other.StaysAlone) spare += army;
         }
         int helper = -1;
-        if (goes) { if (spare < 8) return; }
-        else if (own + spare < needed) { if (person < 0 || own + near < needed) return; helper = person; }
+        if (own + spare < needed) { if (person < 0 || own + near < needed) return; helper = person; }
         _match.Give(new Command(_player, OrderKind.AskAllies, goal, _world.IdOf(target), [], Type: helper));
     }
 }
