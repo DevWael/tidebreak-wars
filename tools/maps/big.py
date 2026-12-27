@@ -430,7 +430,7 @@ def mark(picture, plan, corner=(-BEYOND, -BEYOND), scale=1.0):
 
 # ---- The plan as the game reads it ----
 
-def guard_fronts(plan, height, kind, least=46):
+def guard_fronts(plan, height, kind, least=46, enough=58):
     """
     Moves the front of each start to where a turret sees every way of tanks into the base as well as it can: see GUARD in check_big.py.
     Call it at the end of plan(), when vents and salvage have their places. least: metres from the command. A start that is guarded well enough keeps its front.
@@ -452,7 +452,7 @@ def guard_fronts(plan, height, kind, least=46):
         def misses(px, pz):
             return max((float(np.hypot(x - px, z - pz).min()) for x, z in ways if len(x)), default=0)
         now, best = misses(*s["front"][:2]), None
-        if now <= (GUARD - 12 if least > 40 else GUARD):
+        if now <= enough:
             continue
         for dx in range(-92, 93, 3):
             for dz in range(-92, 93, 3):
