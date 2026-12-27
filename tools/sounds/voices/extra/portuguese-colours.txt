@@ -1,0 +1,6 @@
+v_tank_move2 | slow, but nobody had better stand there
+v_engineer_move2 | does not let anybody hurry her
+v_redtank_move1 | trusts an old proverb, step by step
+v_usa_select1 | cheerful, curious what the day brings
+v_usa_select2 | two things are done, the coffee matters more
+v_russia_attack1 | sends a hug without a smile

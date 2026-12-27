@@ -1,0 +1,481 @@
+a_*_welcome0 | 항만 관제소입니다.
+a_*_winning0 | 승리가 눈앞입니다!
+a_*_losing0 | 적이 곧 승리합니다!
+a_*_flood_soon0 | 밀물 십 초 전! 물이 들어옵니다!
+a_*_ebb_soon0 | 썰물 십 초 전! 물이 빠져나갑니다!
+a_*_flood0 | 바닷물이 가득 찼습니다.
+a_*_ebb0 | 물이 빠져 땅이 드러났습니다.
+a_*_tide_risk0 | 차량 위험! 후퇴하십시오!
+a_*_ship_risk0 | 함선 위험! 깊은 바다로!
+a_*_ship_aground0 | 함선이 좌초했습니다!
+a_*_tank_drowned0 | 차량이 바다에 가라앉았습니다.
+a_*_sea_stopped0 | 건물이 침수됐습니다.
+a_*_ice_risk0 | 얼음이 깨지고 있습니다!
+a_*_ice_ship_risk0 | 바다가 얼고 있습니다!
+a_*_ice_broken0 | 차량이 얼음 밑으로 빠졌습니다.
+a_*_vent_taken0 | 분출구를 점령했습니다.
+a_*_vent_taken1 | 분출구는 이제 우리 것입니다.
+a_*_vent_lost0 | 분출구를 빼앗겼습니다!
+a_*_vent_lost1 | 적이 분출구를 차지했습니다!
+a_*_vent_threat0 | 분출구에 적 출현!
+a_*_attacked0 | 유닛이 공격받고 있습니다.
+a_*_base_attacked0 | 기지가 공격받고 있습니다!
+a_*_hq_danger0 | 본부가 위험합니다!
+a_*_building_lost0 | 건물이 파괴됐습니다.
+a_*_command_lost0 | 본부가 무너졌습니다!
+a_*_unit_lost0 | 유닛 손실.
+a_*_ship_lost0 | 함선 손실.
+a_*_air_lost0 | 항공기 손실.
+a_*_air_raid0 | 적 항공기 접근!
+a_*_submarine0 | 적 잠수함 포착.
+a_*_bridge_down0 | 다리가 끊어졌습니다.
+a_*_capturing0 | 건물을 빼앗기고 있습니다!
+a_*_captured0 | 적 건물을 점령했습니다.
+a_*_hacked0 | 건물이 해킹당했습니다!
+a_*_ready0 | 건물이 완성됐습니다.
+a_*_special_ready0 | 특수 유닛 준비 완료!
+a_*_no_money0 | 자금이 부족합니다.
+a_*_low_power0 | 전력이 부족합니다.
+a_*_bad_place0 | 거기엔 지을 수 없습니다.
+a_*_job_cancelled0 | 취소했습니다.
+a_*_sold0 | 건물을 팔았습니다.
+a_*_repair_start0 | 수리를 시작합니다.
+a_*_enemy_power0 | 경고. 적 전략 무기 완성.
+a_*_enemy_ready0 | 경고. 적 전략 무기 발사 준비 완료.
+a_*_strike0 | 전략 무기가 날아옵니다!
+a_*_strike_stopped0 | 적 전략 무기를 막아 냈습니다.
+a_*_power_ready0 | 아군 전략 무기 준비 완료.
+a_*_choose_target0 | 목표를 지정하십시오.
+a_*_launched0 | 전략 무기를 발사했습니다.
+a_*_our_strike_stopped0 | 아군 전략 무기가 요격당했습니다.
+a_north-korea_welcome0 | 항구 지휘소입니다.
+a_north-korea_attacked0 | 부대가 공격받고 있습니다.
+a_north-korea_unit_lost0 | 부대 손실.
+a_north-korea_air_lost0 | 비행기 손실.
+a_north-korea_air_raid0 | 적 비행기 접근!
+a_north-korea_special_ready0 | 특별 부대 준비 완료!
+a_north-korea_no_money0 | 자금이 모자랍니다.
+a_north-korea_low_power0 | 전력이 모자랍니다.
+a_north-korea_choose_target0 | 목표를 정해 주십시오.
+a_egypt_victory0 | 승리! 그럴 줄 알았습니다!
+a_egypt_defeat0 | 패배. 다들 조심히 들어오십시오.
+a_usa_victory0 | 승리! 다들 고생 많으셨습니다!
+a_usa_defeat0 | 패배. 오늘은 여기까지입니다, 여러분.
+a_france_victory0 | 승리! 참 아름답습니다!
+a_france_defeat0 | 패배. 그래도 품위는 지킵시다.
+a_germany_victory0 | 승리! 전부 계획대로입니다!
+a_germany_defeat0 | 패배. 원인은 반드시 찾겠습니다.
+a_pakistan_victory0 | 승리! 모두 정말 잘 싸우셨습니다!
+a_pakistan_defeat0 | 패배. 그래도 고개를 드십시오.
+a_ukraine_victory0 | 승리! 우리가 해냈습니다!
+a_ukraine_defeat0 | 패배. 다음엔 이깁니다, 사령관님.
+a_russia_victory0 | 승리. 걱정한 적 없습니다.
+a_russia_defeat0 | 패배. 앉으십시오. 차부터 드십시오.
+a_china_victory0 | 승리. 수고하셨습니다.
+a_china_defeat0 | 패배. 한 수 한 수 복기하겠습니다.
+a_north-korea_victory0 | 승리! 사령관동지, 웃어도 되겠습니까?
+a_north-korea_defeat0 | 패배. 그래도 자세는 흐트러지지 않습니다.
+a_iran_victory0 | 승리! 이 아침을 기억하십시오.
+a_iran_defeat0 | 패배. 이렇게 한 장이 넘어갑니다.
+v_tank_select0 | 전원 탑승. 군화도 뽀송합니다.
+v_tank_select1 | 엔진은 따끈한데 커피는 식었습니다.
+v_tank_select2 | 차체 광까지 냈습니다. 말씀하십시오.
+v_tank_select3 | 어디다 쏘면 됩니까?
+v_tank_select4 | 관제소, 용건만 간단히.
+v_tank_move0 | 갑니다. 발등 조심하십시오.
+v_tank_move1 | 궤도 돌아갑니다.
+v_tank_move2 | 천천히, 묵직하게. 감상하십시오.
+v_tank_move3 | 가고는 있습니다.
+v_tank_move4 | 집 한 채가 이사 갑니다.
+v_tank_attack0 | 주포, 발사!
+v_tank_attack1 | 저 집 문 좀 두드려라!
+v_tank_attack2 | 아주 납작하게 만들어!
+v_tank_attack3 | 시원하게 뚫어 줘!
+v_tank_attack4 | 악감정은 없다. 발사!
+v_tank_ability0 | 제동 완료. 이제 잘 보십시오.
+v_tank_ability1 | 특별 지시, 접수했습니다.
+v_tank_ability2 | 이제 머리 쓸 차례입니다.
+v_tank_retreat0 | 후진합니다. 내키진 않습니다.
+v_tank_retreat1 | 후진! 후진 기어 어디 있어!
+v_tank_retreat2 | 물러나되 포신은 앞으로!
+v_hover_select0 | 팬 가동! 어디로 갈까요?
+v_hover_select1 | 급한 일 있다면서요?
+v_hover_select2 | 떠 있기만 하니까 심심해요!
+v_hover_select3 | 불렀어요? 벌써 왔어요!
+v_hover_select4 | 팬 뜨겁고, 머리 완벽하고!
+v_hover_move0 | 벌써 반은 왔어요!
+v_hover_move1 | 물이든 땅이든 상관없어요!
+v_hover_move2 | 눈 깜빡하면 저 없어요!
+v_hover_move3 | 따라올 테면 따라와 봐요!
+v_hover_move4 | 전속력! 브레이크가 뭐예요?
+v_hover_attack0 | 무기 예열 끝났어요!
+v_hover_attack1 | 딱 걸렸어, 덩치!
+v_hover_attack2 | 치고 빠지기!
+v_hover_attack3 | 큰 애들만 골라 콕콕!
+v_hover_attack4 | 우와, 저건 내 거야!
+v_hover_ability0 | 부스터! 멀미약 먹었죠?
+v_hover_ability1 | 남은 힘 전부 팬으로!
+v_hover_ability2 | 너무 빠르다고요? 그런 말 몰라요!
+v_hover_retreat0 | 안 돼, 안 돼! 저 가요!
+v_hover_retreat1 | 도망 아니에요! 자리 이동!
+v_hover_retreat2 | 주차 자리 맡아 줘요!
+v_ship_select0 | 총원 배치 완료. 분부만 하십시오.
+v_ship_select1 | 홍차도 함포도 준비됐습니다.
+v_ship_select2 | 모든 주파수를 듣고 있습니다.
+v_ship_select3 | 바다는 참을성이 많지요. 저는 글쎄요.
+v_ship_select4 | 함교입니다. 말씀해 보시지요.
+v_ship_move0 | 살며시 뱃머리를 돌립니다.
+v_ship_move1 | 새 침로입니다. 날씨도 좋군요.
+v_ship_move2 | 물때가 허락하는 대로.
+v_ship_move3 | 천천히, 흔들림 없이.
+v_ship_move4 | 차 마실 때쯤 도착합니다.
+v_ship_attack0 | 실례지만, 쏘겠습니다.
+v_ship_attack1 | 저분들 하루를 망쳐 드리게.
+v_ship_attack2 | 일제 사격. 정중하게.
+v_ship_attack3 | 함포, 인사드리게.
+v_ship_attack4 | 격침하고 일지에 적어 두게.
+v_ship_ability0 | 전원, 연습한 대로.
+v_ship_ability1 | 특별 순서입니다. 소음은 양해를.
+v_ship_ability2 | 이왕이면 제대로 하세.
+v_ship_retreat0 | 전속 후진. 품위 있게.
+v_ship_retreat1 | 깊은 바다로 나갑니다.
+v_ship_retreat2 | 어차피 가려던 참입니다.
+v_infantry_select0 | 군화 끈 단단히 맸습니다.
+v_infantry_select1 | 분대 총원, 이상 무!
+v_infantry_select2 | 걸어서 갈 사람 필요하십니까?
+v_infantry_select3 | 찍어만 주십시오. 저희가 걷습니다.
+v_infantry_select4 | 명령만 내려 주십시오.
+v_infantry_move0 | 구보로 가!
+v_infantry_move1 | 행군. 또 행군.
+v_infantry_move2 | 오늘도 도보입니다.
+v_infantry_move3 | 조용히 전진한다.
+v_infantry_move4 | 양말 젖으면 혼난다.
+v_infantry_attack0 | 사격 개시!
+v_infantry_attack1 | 표적 하나씩 맡아!
+v_infantry_attack2 | 탄창 하나 다 비워!
+v_infantry_attack3 | 적 발견! 교전한다!
+v_infantry_attack4 | 짧게 끊어 쏴! 웃지 말고!
+v_infantry_ability0 | 전원, 지금이다!
+v_infantry_ability1 | 손은 빠르게, 눈은 크게!
+v_infantry_ability2 | 훈련 때처럼만 해!
+v_infantry_retreat0 | 빠져! 빠져!
+v_infantry_retreat1 | 살아야 또 걷지!
+v_infantry_retreat2 | 마른 땅까지 뛰어!
+v_engineer_select0 | 공구함 열었어요.
+v_engineer_select1 | 이번엔 또 뭘 부쉈어요?
+v_engineer_select2 | 재는 건 두 번, 쏘는 건 사절.
+v_engineer_select3 | 렌치 들고 대기 중이에요.
+v_engineer_select4 | 못 고치는 건 없어요.
+v_engineer_move0 | 공구함 조심해요.
+v_engineer_move1 | 무거운 건 꼭 우리가 들죠.
+v_engineer_move2 | 가요, 가. 천천히.
+v_engineer_move3 | 전선 밟지 마세요.
+v_engineer_move4 | 총은 딴 데 가서 쏘세요.
+v_engineer_attack0 | 자물쇠부터 바꿀게요.
+v_engineer_attack1 | 주인 바뀌어요, 비키세요!
+v_engineer_attack2 | 제가 할게요. 물러서세요.
+v_engineer_attack3 | 그 정도야 해 드리죠.
+v_engineer_attack4 | 제일 큰 렌치 줘 봐요.
+v_engineer_ability0 | 특수 공구 꺼내요!
+v_engineer_ability1 | 이건 두 손 다 필요해요!
+v_engineer_ability2 | 아무도 건드리지 마요!
+v_engineer_retreat0 | 짐 싸요! 빨리빨리!
+v_engineer_retreat1 | 이런 건 수당도 안 나와요!
+v_engineer_retreat2 | 공구부터 챙겨요!
+v_pilot_select0 | 편대장, 듣고 있습니다.
+v_pilot_select1 | 여기 경치 끝내줍니다.
+v_pilot_select2 | 연료 충분합니다. 말씀하시죠.
+v_pilot_select3 | 관제탑, 재밌는 걸로 부탁합니다.
+v_pilot_select4 | 날개 수평, 커피도 수평.
+v_pilot_move0 | 지금 선회합니다.
+v_pilot_move1 | 항로 정확, 시간 정확.
+v_pilot_move2 | 출력 올립니다!
+v_pilot_move3 | 거기서 뵙겠습니다.
+v_pilot_move4 | 구름 위로 질러갑니다.
+v_pilot_attack0 | 조준 완료!
+v_pilot_attack1 | 들어갑니다!
+v_pilot_attack2 | 이제 잘 시간이다!
+v_pilot_attack3 | 표적 확인했습니다!
+v_pilot_attack4 | 총알 배송 갑니다!
+v_pilot_ability0 | 이건 꼭 보십시오!
+v_pilot_ability1 | 아무거나 꽉 잡으십시오!
+v_pilot_ability2 | 이제 솜씨 좀 보여 드리죠!
+v_pilot_retreat0 | 귀환합니다.
+v_pilot_retreat1 | 정비소 좀 들르겠습니다!
+v_pilot_retreat2 | 비행장으로 복귀!
+v_drone_select0 | 드론 연결됐어요.
+v_drone_select1 | 신호 좋네요.
+v_drone_select2 | 하늘에 제 눈이 떠 있어요.
+v_drone_select3 | 배터리, 팔십 퍼센트.
+v_drone_select4 | 다 보고 있어요.
+v_drone_move0 | 스르륵 넘어갈게요.
+v_drone_move1 | 위치 바꿀게요.
+v_drone_move2 | 나방처럼 조용히.
+v_drone_move3 | 해안선 따라가요.
+v_drone_move4 | 더 좋은 각도 찾을게요.
+v_drone_attack0 | 표적 찍었어요.
+v_drone_attack1 | 들어가요.
+v_drone_attack2 | 카메라 보고 웃으세요.
+v_drone_attack3 | 따라가고 있어요.
+v_drone_attack4 | 이런 자리엔 안 빠지죠.
+v_drone_ability0 | 특수 프로그램 실행.
+v_drone_ability1 | 이건 아무도 못 지나가요.
+v_drone_ability2 | 최대 출력. 물러서세요.
+v_drone_retreat0 | 신호 끊겨요!
+v_drone_retreat1 | 돌아갈게요.
+v_drone_retreat2 | 배터리가 아깝네요.
+v_sub_select0 | 잠수함입니다. 목소리 낮추시죠.
+v_sub_select1 | 헤드폰 썼습니다. 말씀하시죠.
+v_sub_select2 | 웃으시는 소리 다 들립니다.
+v_sub_select3 | 함장입니다. 속삭이는 중입니다.
+v_sub_select4 | 밖에서 누가 콧노래를 부릅니다.
+v_sub_move0 | 살금살금 갑니다.
+v_sub_move1 | 전원, 실내화 착용.
+v_sub_move2 | 천천히. 물고기 깹니다.
+v_sub_move3 | 조용한 산책이군요.
+v_sub_move4 | 숟가락 떨어뜨리지 마라.
+v_sub_attack0 | 어뢰 발사. 알아서 찾아갑니다.
+v_sub_attack1 | 찾았다. 발사.
+v_sub_attack2 | 집까지 따라갈 겁니다.
+v_sub_attack3 | 저 친구, 너무 시끄럽군.
+v_sub_attack4 | 일 번 발사관. 고맙네.
+v_sub_ability0 | 다 꺼라. 냉장고까지.
+v_sub_ability1 | 십 초간, 우리는 없다.
+v_sub_ability2 | 쉿. 아무도 움직이지 마.
+v_sub_retreat0 | 슬슬 사라집시다.
+v_sub_retreat1 | 뒷문으로 나갑니다.
+v_sub_retreat2 | 귀가 아프군. 집으로 가자.
+v_redfoot_select0 | 동지들 다 모였습니다.
+v_redfoot_select1 | 홍차도 있고 총도 있습니다.
+v_redfoot_select2 | 전선 준비 끝났습니다.
+v_redfoot_select3 | 연방의 명령입니까?
+v_redfoot_select4 | 전원 집합! 거의 다.
+v_redfoot_move0 | 동지들, 함께 앞으로!
+v_redfoot_move1 | 온 전선이 움직인다!
+v_redfoot_move2 | 행군엔 노래가 있어야지!
+v_redfoot_move3 | 이보다 먼 길도 걸었지.
+v_redfoot_move4 | 골짜기 하나씩 넘읍시다.
+v_redfoot_attack0 | 동지들, 쏴라!
+v_redfoot_attack1 | 헤엄쳐서 집에 가라!
+v_redfoot_attack2 | 다 같이, 하나, 둘!
+v_redfoot_attack3 | 나가는 문은 저쪽이다!
+v_redfoot_attack4 | 우렁차고 당당하게!
+v_redfoot_ability0 | 동지들, 다 붙어라!
+v_redfoot_ability1 | 이 수는 우리도 알지.
+v_redfoot_ability2 | 할아버지가 하시던 대로!
+v_redfoot_retreat0 | 물러서! 질서 있게!
+v_redfoot_retreat1 | 주전자 앞에서 다시 모여!
+v_redfoot_retreat2 | 우린 다시 온다!
+v_redtank_select0 | 중장갑, 기상했소.
+v_redtank_select1 | 엔진은 낡았소. 그래서 좋소.
+v_redtank_select2 | 강철이 듣고 있소.
+v_redtank_select3 | 어디를 밀어 버리면 되오?
+v_redtank_select4 | 무겁소. 그래도 우리 거요.
+v_redtank_move0 | 땅이 좀 울릴 거요.
+v_redtank_move1 | 앞으로. 천천히. 끝까지.
+v_redtank_move2 | 앞에 아무것도 없소. 이제는.
+v_redtank_move3 | 천둥이 지나가오.
+v_redtank_move4 | 우리가 지나가면 그게 길이오.
+v_redtank_attack0 | 전부 쏟아부어!
+v_redtank_attack1 | 뭉개 버려!
+v_redtank_attack2 | 쏴라! 한 번 더!
+v_redtank_attack3 | 구멍을 내라!
+v_redtank_attack4 | 똑똑. 계시오?
+v_redtank_ability0 | 지금이다! 전력으로!
+v_redtank_ability1 | 찻잔 꽉 잡아!
+v_redtank_ability2 | 단단히 버텨라!
+v_redtank_retreat0 | 뒤도 방향은 방향이오.
+v_redtank_retreat1 | 일단은 가겠소.
+v_redtank_retreat2 | 강철을 아껴라!
+v_redboat_select0 | 함내는 고요합니다.
+v_redboat_select1 | 사모바르도 고정해 뒀습니다.
+v_redboat_select2 | 바다는 우리 편입니다.
+v_redboat_select3 | 조용히. 무슨 일입니까?
+v_redboat_select4 | 심해가 듣고 있습니다.
+v_redboat_move0 | 미속 전진. 그대로.
+v_redboat_move1 | 소음은 사양합니다.
+v_redboat_move2 | 검은 물속으로.
+v_redboat_move3 | 차가운 물고기처럼.
+v_redboat_move4 | 해류를 따라갑니다.
+v_redboat_attack0 | 발사! 남김없이!
+v_redboat_attack1 | 우리를 못 봤군요.
+v_redboat_attack2 | 장전! 다시!
+v_redboat_attack3 | 잘 가라, 꼬마야.
+v_redboat_attack4 | 바다가 보낸 선물이다.
+v_redboat_ability0 | 전원! 지금!
+v_redboat_ability1 | 시작해라. 조용히.
+v_redboat_ability2 | 연습한 대로 해라!
+v_redboat_retreat0 | 심해로 간다!
+v_redboat_retreat1 | 우린 여기 없었습니다.
+v_redboat_retreat2 | 물 빠지기 전에!
+v_redpilot_select0 | 붉은 날개, 준비 끝.
+v_redpilot_select1 | 공기는 차고, 엔진은 뜨겁습니다.
+v_redpilot_select2 | 하늘도 우리 겁니다.
+v_redpilot_select3 | 관제탑, 말씀하십시오.
+v_redpilot_select4 | 기체도 저도 배부릅니다.
+v_redpilot_move0 | 낮고 빠르게.
+v_redpilot_move1 | 바람이 밀어줍니다.
+v_redpilot_move2 | 상승합니다.
+v_redpilot_move3 | 꼭대기를 넘어갑니다.
+v_redpilot_move4 | 지름길은 직선입니다.
+v_redpilot_attack0 | 미사일, 가라!
+v_redpilot_attack1 | 망치 내려간다!
+v_redpilot_attack2 | 하늘에서 인사드린다!
+v_redpilot_attack3 | 잡았다!
+v_redpilot_attack4 | 문 열어!
+v_redpilot_ability0 | 불길을 더 올려!
+v_redpilot_ability1 | 소문보다 빠르게!
+v_redpilot_ability2 | 가진 걸 다 보여 줘!
+v_redpilot_retreat0 | 기수를 돌립니다.
+v_redpilot_retreat1 | 오늘은 이만하면 됐다!
+v_redpilot_retreat2 | 비행장으로!
+v_usa_select0 | 성조기 휘날리며 대기 중!
+v_usa_select1 | 좋은 아침, 사령관님. 메뉴가 뭐죠?
+v_usa_select2 | 탄약 장전, 커피 장전!
+v_usa_select3 | 말씀만 하세요, 대장.
+v_usa_move0 | 알겠어요. 지금 가요.
+v_usa_move1 | 제대로 한번 가 볼게요.
+v_usa_move2 | 점심 전엔 도착해요.
+v_usa_attack0 | 맛 좀 봐라!
+v_usa_attack1 | 천둥 나가신다!
+v_usa_attack2 | 반품이다, 받아라!
+v_usa_retreat0 | 물러나요. 끝난 건 아니에요.
+v_usa_retreat1 | 먼저 들어가요. 저녁 남겨 줘요.
+v_france_select0 | 대기 중이에요. 당연하죠.
+v_france_select1 | 프랑스가 왔어요. 드디어.
+v_france_select2 | 좋은 아침이에요. 좌표는요?
+v_france_select3 | 막 점심 끝내던 참인데요.
+v_france_move0 | 기꺼이. 그리고 멋지게.
+v_france_move1 | 주인공은 늦게 가는 법이죠.
+v_france_move2 | 이쪽이에요. 따라올 수 있으면요.
+v_france_attack0 | 약소하지만 받으세요!
+v_france_attack1 | 언제나처럼, 정확하게.
+v_france_attack2 | 부알라. 발사!
+v_france_retreat0 | 퇴장할게요. 우아하게.
+v_france_retreat1 | 오 르부아르, 얼른요!
+v_germany_select0 | 점검은 두 번, 준비는 완료.
+v_germany_select1 | 전 계통, 오차 범위 이내.
+v_germany_select2 | 저희는 정시에 왔습니다. 사령관님은요?
+v_germany_select3 | 전부 제자리에 있습니다.
+v_germany_move0 | 정확히 거기로. 정확히 지금.
+v_germany_move1 | 예정대로 전진합니다.
+v_germany_move2 | 최단 경로입니다. 당연히.
+v_germany_attack0 | 측정 완료. 발사!
+v_germany_attack1 | 오차 없음. 표적도 없음.
+v_germany_attack2 | 한 발. 그게 계획이다.
+v_germany_retreat0 | 순서대로 물러납니다.
+v_germany_retreat1 | 짧은 정비 시간입니다!
+v_pakistan_select0 | 출동 준비, 몸도 다 풀었습니다.
+v_pakistan_select1 | 저희가 지킵니다. 푹 주무십시오.
+v_pakistan_select2 | 차는 나중에 마셔도 됩니다.
+v_pakistan_select3 | 아무도 저희를 못 지나갑니다.
+v_pakistan_move0 | 바로 가겠습니다, 사령관님.
+v_pakistan_move1 | 침착하게, 똑바로.
+v_pakistan_move2 | 더 좋은 길을 압니다.
+v_pakistan_attack0 | 경기장 밖으로 날려!
+v_pakistan_attack1 | 정중앙으로 꽂아!
+v_pakistan_attack2 | 값비싼 한 방이군. 저쪽한텐.
+v_pakistan_retreat0 | 퇴로는 저희가 맡습니다.
+v_pakistan_retreat1 | 작전 타임! 끝난 게 아닙니다.
+v_ukraine_select0 | 불렀어요? 지나가던 길인데.
+v_ukraine_select1 | 철사로 고쳤어요. 되긴 돼요.
+v_ukraine_select2 | 벌써 적 뒤에 와 있어요!
+v_ukraine_select3 | 지도요? 없어도 돼요!
+v_ukraine_move0 | 지름길!
+v_ukraine_move1 | 일등으로 가서 일등으로 와요!
+v_ukraine_move2 | 꽉 잡아요!
+v_ukraine_attack0 | 작은 선물 하나 받아라!
+v_ukraine_attack1 | 가려운 데 제대로 긁어 줘!
+v_ukraine_attack2 | 느려, 느려, 덩치들아!
+v_ukraine_retreat0 | 바람과 함께 사라져요!
+v_ukraine_retreat1 | 내일 다시 잡아 보세요!
+v_russia_select0 | 우리가 왔습니다. 충분합니다.
+v_russia_select1 | 밖은 춥습니다. 좋습니다.
+v_russia_select2 | 짧게 말하면, 예.
+v_russia_select3 | 잤습니다. 이제 일합니다.
+v_russia_move0 | 가까이. 더 가까이.
+v_russia_move1 | 기다리십시오. 우린 무겁습니다.
+v_russia_move2 | 겨울도 천천히 옵니다.
+v_russia_attack0 | 전부 쏴! 지금!
+v_russia_attack1 | 우리 안부 전해라!
+v_russia_attack2 | 전 전선, 사격 개시!
+v_russia_retreat0 | 재장전하러 갑니다.
+v_russia_retreat1 | 오늘은 여기까지입니다.
+v_china_select0 | 침착. 준비. 경청.
+v_china_select1 | 계획에 저희 자리도 있지요.
+v_china_select2 | 부르실 줄 알았습니다.
+v_china_select3 | 기다림도 무기입니다.
+v_china_move0 | 한 걸음, 또 한 걸음.
+v_china_move1 | 서두르지 않아도 먼저 갑니다.
+v_china_move2 | 더 좋은 자리로.
+v_china_attack0 | 어제 이미 정해진 일이다.
+v_china_attack1 | 지금. 단 한 번만.
+v_china_attack2 | 계획대로다. 발사!
+v_china_retreat0 | 물러서는 것도 한 수입니다.
+v_china_retreat1 | 더 좋은 때에 다시 옵니다.
+v_egypt_select0 | 이거, 전에도 해 봤어요.
+v_egypt_select1 | 경력이 칠천 년이에요.
+v_egypt_select2 | 차 따라 놨어요. 말씀하세요.
+v_egypt_select3 | 좋은 아침! 누구 치워 드려요?
+v_egypt_move0 | 당연히, 곧장 건너가죠!
+v_egypt_move1 | 비켜요, 비켜! 지나가요!
+v_egypt_move2 | 오 분이면 가요. 이집트 시간으로.
+v_egypt_attack0 | 받아라! 고맙단 말은 하고!
+v_egypt_attack1 | 달라니까 주는 거다!
+v_egypt_attack2 | 머리 위로 쏟아부어!
+v_egypt_retreat0 | 다들 뒤로! 같이 가요!
+v_egypt_retreat1 | 집에 가요! 밥 식어요!
+v_north-korea_select0 | 사령관동지, 차렷 자세입니다!
+v_north-korea_select1 | 겨울 바다처럼 고요합니다.
+v_north-korea_select2 | 생각보다 가까이에 있습니다.
+v_north-korea_select3 | 들키지 않았습니다. 좋습니다.
+v_north-korea_move0 | 발맞추어 앞으로!
+v_north-korea_move1 | 소리도 없이, 그림자도 없이.
+v_north-korea_move2 | 명령대로 정확히 집행합니다!
+v_north-korea_attack0 | 이제야 우리를 보는구나!
+v_north-korea_attack1 | 호되게, 단번에!
+v_north-korea_attack2 | 보고서에 적어라. 명중!
+v_north-korea_retreat0 | 안개 속으로 철수!
+v_north-korea_retreat1 | 우리는 온 적이 없습니다.
+v_iran_select0 | 느긋하게, 그러나 깨어서.
+v_iran_select1 | 맑은 하늘은 초대장이에요.
+v_iran_select2 | 바람을 읽고 있어요. 말씀하세요.
+v_iran_select3 | 질문 하나에 답은 네 개예요.
+v_iran_move0 | 더 조용한 골목으로요.
+v_iran_move1 | 늘 그렇듯, 정원 길로요.
+v_iran_move2 | 저녁처럼 가만가만.
+v_iran_attack0 | 이 시는 여기서 끝이다!
+v_iran_attack1 | 빗나가면? 하나 더 있다!
+v_iran_attack2 | 우리 소리를 들려주자!
+v_iran_retreat0 | 저들이 고개 들기 전에 가요.
+v_iran_retreat1 | 책을 덮어요. 잠시만요.
+e_usa_greeting0 | 좋은 아침이에요, 사령관. 새벽부터 그쪽 불빛을 보고 있었어요.
+e_usa_defeat0 | 나보다 멀리 내다봤군요. 훌륭했어요.
+e_usa_victory0 | 오늘은 여기까지예요. 대원들 데리고 돌아가요. 다들 쉴 자격이 있어요.
+e_france_greeting0 | 좋은 저녁이에요, 사령관. 정시에 시작할까요?
+e_france_defeat0 | 너무 가까이 왔는데, 그게 정답이었네요. 경의를 표하죠.
+e_france_victory0 | 마지막 한 발은 필요 없었어요. 그래서 아껴 뒀죠.
+e_germany_greeting0 | 브링크베르트입니다. 내 전차는 준비됐습니다. 그쪽은 어떻습니까?
+e_germany_defeat0 | 오류 없는 승리입니다. 내가 두 번 검산했습니다.
+e_germany_victory0 | 끝났습니다. 이제 청소합시다. 다 같이.
+e_pakistan_greeting0 | 어서 오십시오, 사령관. 먼 길 오셨습니다. 앉으시지요.
+e_pakistan_defeat0 | 오늘은 사령관의 날입니다. 이런 분께라면 또 져도 좋습니다.
+e_pakistan_victory0 | 끝났습니다. 차가 아직 따뜻합니다. 같이 드시지요.
+e_ukraine_greeting0 | 스테포벤코예요! 깨어 있어요? 다행이다, 자는 상대는 재미없거든요!
+e_ukraine_defeat0 | 나보다 빨랐어요. 이 얘기, 몇 년은 우려먹을 거예요!
+e_ukraine_victory0 | 해냈다! 사령관, 덕분에 아주 진땀 뺐어요!
+e_russia_greeting0 | 왔소? 좋소. 그럼 시작합시다.
+e_russia_defeat0 | 당신은 버텼고, 나는 못 버텼소. 잘 싸웠소.
+e_russia_victory0 | 됐소. 엔진을 끄시오. 들어 보시오, 얼마나 고요한지.
+e_china_greeting0 | 안녕하세요, 사령관. 오늘을 손꼽아 기다렸어요.
+e_china_defeat0 | 아름다운 한 판이었어요. 더 좋은 수가 이겼네요.
+e_china_victory0 | 끝났어요. 사령관도 세 번은 이길 뻔했어요.
+e_egypt_greeting0 | 사령관! 들어와요, 들어와! 거기 페인트 안 말랐어요!
+e_egypt_defeat0 | 하나 있던 약한 볼트를 찾아냈군요! 꼭 하나씩은 있다니까요.
+e_egypt_victory0 | 건넜다! 다들 소문내요! 아니, 내가 직접 말할게요!
+e_north-korea_greeting0 | 사령관 선생. 우리는 한참 전부터 와 있었습니다.
+e_north-korea_defeat0 | 우리가 졌습니다. 보고서는 내가 쓰겠습니다. 선생 이야기는 좋게 적겠습니다.
+e_north-korea_victory0 | 항구는 우리 것입니다. 깨끗이 쓰겠습니다.
+e_iran_greeting0 | 좋은 저녁이에요, 사령관. 새가 몇 마리 보여요? 다시 세어 봐요.
+e_iran_defeat0 | 오늘 밤 하늘은 그대 거예요. 잘 돌봐 줘요.
+e_iran_victory0 | 새들이 다 돌아왔어요. 자랑해도 돼요. 전부 날려야 했으니까요.
