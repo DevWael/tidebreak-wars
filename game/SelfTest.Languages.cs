@@ -114,12 +114,13 @@ public partial class SelfTest
     /// <summary>What is said when a file is missing: the same speaker in the same language, or nobody.</summary>
     private void CheckGaps(string folder)
     {
-        string[] there = ["v_infantry_move2", "v_hover_attack0", "v_hover_attack3", "a_egypt_vent_lost0"];
+        string[] there = ["v_infantry_move2", "v_hover_attack0", "v_hover_attack3", "a_egypt_vent_lost0", "a_egypt_building_lost0"];
         byte[] sound = Godot.FileAccess.GetFileAsBytes("res://sounds/v_tank_move0.ogg");
         foreach (string name in there) using (var file = Godot.FileAccess.Open($"{folder}{name}.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(sound);
         string Crew(string crew, string action) => string.Join(" ", Voices.FilesFor(crew, action));
         Check("a missing line of a crew: another number, else its nearest action", Crew("hover", "attack") == "v_hover_attack0 v_hover_attack3" && Crew("infantry", "attack") == "v_infantry_move2" && Crew("infantry", "select") == "v_infantry_move2" && Crew("infantry", "retreat") == "v_infantry_move2" && Crew("ship", "select") == "");
         Check("a missing line of the announcer: another number, else silence", Voices.FilesFor("egypt", Commanders.Narrator.Of("vent_lost")) is ["a_egypt_vent_lost0"] && Voices.FilesFor("usa", Commanders.Narrator.Of("vent_lost")).Length == 0);
+        Check("or what comes nearest", Voices.FilesFor("egypt", Commanders.Narrator.Of("command_lost")) is ["a_egypt_building_lost0"]);
         Check("a commander without a file is silent", CommanderVoice.Find("e_usa_greeting0") == null);
         foreach (string name in there) DirAccess.RemoveAbsolute($"{folder}{name}.ogg");
     }

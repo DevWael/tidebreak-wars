@@ -28,7 +28,7 @@ public partial class Voices : Node
     public int NewsLines => Said.Count;
     /// <summary>The rules of the narrator, with what he has said in this match.</summary>
     public Narrator Narrator { get; private set; } = new();
-    /// <summary>The country whose voice he has, or "" for the one voice of a match without countries.</summary>
+    /// <summary>The country whose voice he has.</summary>
     public string Country { get; private set; } = "";
     /// <summary>An enemy commander speaks. Then the narrator waits, or makes him stop.</summary>
     public bool CommanderSpeaks { get; set; }
@@ -47,19 +47,11 @@ public partial class Voices : Node
 
     private readonly Dictionary<string, (string File, AudioStream Sound)[]> _news = [];
 
-    /// <summary>The files for an announcement, in the language of the voices: those of the country, else the old ones that fit everybody, else those of what comes nearest to it. Empty when nobody has recorded anything: then he is silent.</summary>
+    /// <summary>The files for an announcement in the voice of a country and the language of the voices, else those of what comes nearest to it. Empty when nobody has recorded anything: then he is silent.</summary>
     public static string[] FilesFor(string country, Announcement what)
     {
-        foreach (string prefix in country == "" ? (string[])["a_"] : [$"a_{country}_", "a_"])
-        {
-            string[] there = [.. what.Files.Select(f => prefix + f).Where(Exists)];
-            if (there.Length > 0) return there;
-            // The old files have no number when there is only one.
-            if (prefix == "a_" && what.File == "" && Exists("a_" + what.Name)) return ["a_" + what.Name];
-        }
-        return what.Else == "" ? [] : FilesFor(country, Narrator.Of(what.Else));
-
-        static bool Exists(string file) => Language.IsRecorded(file);
+        string[] there = [.. what.Files.Select(f => $"a_{country}_{f}").Where(Language.IsRecorded)];
+        return there.Length > 0 ? there : what.Else == "" ? [] : FilesFor(country, Narrator.Of(what.Else));
     }
 
     /// <summary>What a crew says instead when nobody has recorded any line for an action. It stays the same speaker and the same language.</summary>
