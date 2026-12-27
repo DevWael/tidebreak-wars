@@ -1,21 +1,23 @@
-"""Everything on wheels."""
+"""Everything on wheels, and the hovercraft."""
 import sys
 from pathlib import Path
 
 import numpy as np
 
 import details as d
+import paints
 import parts
 from kit import Forge
+from make_models import smooth
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "models"))
 from trucks import drum, flank, prism, steps  # noqa: E402
 
 
-def window(m, quad, a, b, rim=0.045, out=0.03):
+def window(m, quad, a, b, rim=0.045, out=0.03, glass="glass"):
     """Thick glass in a frame that stands out from its plate."""
     p = [d.on(quad, x, y, 0.012) for x, y in ((a[0], b[0]), (a[1], b[0]), (a[1], b[1]), (a[0], b[1]))]
-    m.face(p, "glass")
+    m.face(p, glass)
     normal = np.cross(p[1] - p[0], p[3] - p[0])
     normal /= np.linalg.norm(normal)
     with m.only(0, 1):
@@ -171,4 +173,128 @@ def lightkeeper():
     return m
 
 
-MODELS = {"lightkeeper": (lightkeeper, "units")}
+def sky_glass(s):
+    """Glass that mirrors the sky, lighter towards the top. The shader takes strong blue for the colour of the side and anything light for paint, so it is neither."""
+    up = smooth(0.1, 1.0, s.b / np.maximum(s.high, 0.01))[..., None]
+    return np.array([0.030, 0.085, 0.100]) * (1 - up) + np.array([0.048, 0.180, 0.208]) * up, 0.16, 0.2, 0, 0
+
+
+paints.Paint.sky_glass = staticmethod(sky_glass)
+paints.SOFT.add("sky_glass")
+
+
+def lance(m, x, y, start, end, thick, rings, sides=12):
+    """The gun of NATO: a dark barrel with glowing rings and a pale block at its mouth. For any side."""
+    drum(m, x, y, [(start, thick), (end - 0.1, thick * 0.92)], "gun", sides)
+    for z in rings:
+        with m.same(f"lance ring {thick}"):
+            m.place(x, y, z)
+            drum(m, 0, 0, [(-0.14, thick), (-0.13, thick * 1.42), (-0.065, thick * 1.46)], "gun", sides)
+            drum(m, 0, 0, [(-0.065, thick * 1.42), (0.065, thick * 1.42)], "blue_glow", sides)
+            drum(m, 0, 0, [(0.065, thick * 1.46), (0.13, thick * 1.42), (0.14, thick)], "gun", sides)
+            m.place()
+    m.box([x, y, end - 0.24], [thick * 2.7, thick * 2.3, 0.48], "enamel", bottom=True, bevel=0.025)
+    m.disc([x, y, end + 0.006], [0, 0, 1], thick * 0.75, "black", 10)
+    with m.baked():
+        for z in (end - 0.34, end - 0.20):
+            m.box([x, y, z], [thick * 2.85, thick * 1.1, 0.05], "black", bottom=True)
+            m.box([x, y, z], [thick * 1.5, thick * 2.45, 0.05], "black", bottom=True)
+
+
+def skiff_lancer():
+    """NATO's hovercraft: a pointed white deck on a fat black cushion, a cabin of dark glass, a Lance on each side and one large fan in a ring."""
+    m = Forge(1024, 43)
+    m.lighter = True
+    half = [(0.62, 3.58), (1.40, 2.86), (1.90, 1.62), (1.92, -2.92), (1.48, -3.48)]
+    outline = [*half, *[(-x, z) for x, z in half[::-1]]]
+    ring = lambda inside, y: [[x * (1 - inside / 1.92), y, z * (1 - inside / 3.5)] for x, z in outline]
+    # The cushion: it bulges, and has a fold between every two of its pockets.
+    m.sheet([ring(0.20, 0.02), ring(0.02, 0.16), ring(0.0, 0.34), ring(0.10, 0.52), ring(0.26, 0.62)], "rubber", True, 60, coarse=([0, 2, 4], range(11)))
+    with m.baked():
+        low, wide, high = (np.array(ring(*r)) for r in ((0.16, 0.0), (-0.05, 0.27), (0.14, 0.60)))
+        for k in range(len(outline)):
+            a, b = k, (k + 1) % len(outline)
+            count = max(2, int(np.linalg.norm(wide[a] - wide[b]) / 0.30))
+            for t in np.arange(count) / count:
+                m.hose([r[a] * (1 - t) + r[b] * t for r in (low, wide, high)], 0.055, "rubber", 8)
+    # The deck: a clean edge that slopes in, and a dark rubbing strake under it.
+    rim = lambda inside: [(p[0], p[2]) for p in ring(inside, 0)]
+    m.slab(rim(0.10), 0.58, 0.70, "gun", bevel=0.02)
+    m.slab(rim(0.14), 0.70, 0.96, "enamel", high=rim(0.42), bevel=0.035)
+    m.gap([[x, 0.965, z] for x, z in rim(0.56)], [0, 1, 0], 0.03, closed=True)
+    m.row([1.50, 0.96, 1.2], [1.50, 0.96, -1.5], [0, 1, 0], 0.24, 0.02)
+    m.row([-1.50, 0.96, 1.2], [-1.50, 0.96, -1.5], [0, 1, 0], 0.24, 0.02)
+    # A dark floor around the fan, so that its ring stands out.
+    m.slab([(1.40, -1.62), (1.40, -2.66), (1.10, -3.04), (-1.10, -3.04), (-1.40, -2.66), (-1.40, -1.62)], 0.95, 1.00, "gun")
+    # The cabin: a wedge, nearly all of it glass.
+    prism(m, [(2.44, 0.95, 0.52), (-1.30, 0.95, 0.67), (-1.12, 1.66, 0.58), (0.62, 1.74, 0.56)], "enamel", 0.04)
+    front = [[-0.52, 0.95, 2.44], [0.52, 0.95, 2.44], [0.56, 1.74, 0.62], [-0.56, 1.74, 0.62]]
+    for a in ((0.07, 0.475), (0.525, 0.93)):
+        window(m, front, a, (0.10, 0.95), 0.045, 0.035, "sky_glass")
+    for _ in m.both("side"):
+        side = [[0.52, 0.95, 2.44], [0.67, 0.95, -1.30], [0.58, 1.66, -1.12], [0.56, 1.74, 0.62]]
+        window(m, side, (0.22, 0.50), (0.38, 0.88), 0.04, 0.03, "sky_glass")
+        # The guns in their long pods. Each pod stands free on two short feet, with a lid in team colour.
+        x = 0.98
+        with m.only(0, 2):
+            for z in (0.75, -0.75):
+                m.box([x, 1.05, z], [0.30, 0.24, 0.42], "gun")
+        body = [(0.27, 1.15), (0.27, 1.52), (0.17, 1.72), (-0.17, 1.72), (-0.27, 1.52), (-0.27, 1.15)]
+        rows = [[[x + a * w, 1.44 + (b - 1.44) * w, z] for a, b in body] for z, w in ((-1.36, 0.72), (-1.10, 1.0), (1.02, 1.0), (1.48, 0.70))]
+        m.loft(rows, "enamel", crease=15, coarse=(range(4), range(6)))
+        m.slab([(x + 0.21, 1.06), (x + 0.21, -1.12), (x - 0.21, -1.12), (x - 0.21, 1.06)], 1.70, 1.78, "team", bevel=0.025)
+        m.gap([[x - 0.20, 1.783, -0.35], [x + 0.20, 1.783, -0.35]], [0, 1, 0], 0.03)
+        m.row([x + 0.15, 1.78, 0.96], [x + 0.15, 1.78, -1.02], [0, 1, 0], 0.22, 0.017)
+        lance(m, x - 0.06, 1.46, 1.40, 3.0, 0.125, (1.86, 2.26))
+        # Lamps, bollards and a rail at the side of the deck.
+        d.lamp(m, 0.62, 0.90, 3.10, 0.22, 0.10, bars=False)
+        with m.only(0, 1):
+            parts.handrail(m, [[1.60, 0.96, 1.30], [1.62, 0.96, 0.1], [1.62, 0.96, -1.2]], 0.26, 0.018, "rail")
+        with m.only(0, 1), m.same("bollard"):
+            m.tube([1.18, 0.95, 2.34], [1.18, 1.08, 2.34], 0.055, "gun", 8)
+        d.crate(m, 1.45, 0.98, -1.86, (0.34, 0.30, 0.52), "canvas")
+        # The rudders behind the fan.
+        m.solid([[[0.46, 1.12, -3.06], [0.46, 1.12, -3.44], [0.46, 2.86, -3.44], [0.46, 2.86, -3.16]], [[0.38, 1.12, -3.44], [0.38, 1.12, -3.06], [0.38, 2.86, -3.16], [0.38, 2.86, -3.44]],
+                 [[0.38, 1.12, -3.06], [0.46, 1.12, -3.06], [0.46, 2.86, -3.16], [0.38, 2.86, -3.16]], [[0.46, 1.12, -3.44], [0.38, 1.12, -3.44], [0.38, 2.86, -3.44], [0.46, 2.86, -3.44]],
+                 [[0.38, 2.86, -3.16], [0.46, 2.86, -3.16], [0.46, 2.86, -3.44], [0.38, 2.86, -3.44]]], "enamel", 0.015)
+        parts.aerial(m, 0.40, 1.66, -0.95, 1.1, (0.05, -0.2))
+    m.gap([[-0.50, 1.735, 0.10], [0.50, 1.735, 0.10]], [0, 1, 0], 0.03)
+    d.hatch(m, 0, 1.70, -0.42, 0.25, scopes=0)
+    # The engine behind the cabin, and its shaft.
+    m.box([0, 1.36, -1.62], [0.96, 0.82, 0.62], "gun", bevel=0.05, taper=(0.8, 0.9))
+    d.louvres(m, [[-0.32, 1.775, -1.40], [0.32, 1.775, -1.40], [0.32, 1.775, -1.84], [-0.32, 1.775, -1.84]], count=5, deep=0.05, frame=0.04, material="steel")
+    # The ring of the fan, thick enough to be the first thing that one sees.
+    y = 2.10
+    with m.only(0, 2):
+        drum(m, 0, y, [(-2.98, 0.97), (-2.94, 1.05), (-2.62, 1.15), (-2.02, 1.16), (-1.88, 1.10), (-1.86, 0.98)], "team", 28)
+        drum(m, 0, y, [(-1.86, 0.98), (-2.0, 0.95), (-2.98, 0.97)], "gun", 28)
+    with m.only(3):
+        drum(m, 0, y, [(-2.96, 1.0), (-2.62, 1.15), (-2.02, 1.16), (-1.86, 0.98)], "team", 28)
+        drum(m, 0, y, [(-1.86, 0.98), (-2.96, 1.0)], "gun", 28)
+    # A cage in front of the blades, and pipes from the engine to the guns: only from very near.
+    with m.only(0), m.thin():
+        for r in (0.38, 0.68):
+            m.hose([[r * np.cos(t), y + r * np.sin(t), -1.93] for t in np.linspace(0, 2 * np.pi, 17)], 0.014, "steel", 5)
+        for side in (-1, 1):
+            m.hose([[side * a, b, c] for a, b, c in ((0.40, 1.20, -1.60), (0.62, 1.10, -1.66), (0.86, 1.16, -1.58), (0.96, 1.36, -1.44), (0.98, 1.44, -1.30))], 0.05, "rubber", 8)
+    for t in np.linspace(0, 2 * np.pi, 9)[:-1] + 0.2:
+        m.gap([[1.163 * np.cos(t), y + 1.163 * np.sin(t), -2.02], [1.153 * np.cos(t), y + 1.153 * np.sin(t), -2.62]], [np.cos(t), np.sin(t), 0], 0.03)
+    with m.only(0, 2):
+        for t in np.pi * np.array([0.5, 7 / 6, 11 / 6]):
+            m.tube([0.15 * np.cos(t), y + 0.15 * np.sin(t), -1.98], [0.97 * np.cos(t), y + 0.97 * np.sin(t), -1.98], 0.04, "enamel", 6, ends=False)
+    m.box([0, 1.05, -2.42], [1.10, 0.24, 0.84], "enamel", bevel=0.03, taper=(0.7, 1))
+    m.part = 3
+    drum(m, 0, y, [(-2.52, 0.17), (-2.14, 0.17), (-2.05, 0.10), (-2.02, 0.001)], "enamel", 12, None, "gun")
+    for t in np.linspace(0, 2 * np.pi, 6)[:-1]:
+        c, s = np.cos(t), np.sin(t)
+        at = lambda r, a, z: [r * c - a * s, y + r * s + a * c, z]
+        with m.same("blade"):
+            blade = [at(0.12, -0.08, -2.40), at(0.55, -0.20, -2.42), at(0.91, -0.14, -2.36), at(0.91, 0.12, -2.24), at(0.55, 0.15, -2.18), at(0.12, 0.08, -2.22)]
+            m.face(blade, "steel")
+            m.face(blade[::-1], "steel")
+    m.part = 0
+    m.write("12", [0, 0.97, 2.86], [0, 1, 0], [0, 0, 1], 0.42)
+    return m
+
+
+MODELS = {"lightkeeper": (lightkeeper, "units"), "skiff-lancer": (skiff_lancer, "units")}
