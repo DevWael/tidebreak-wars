@@ -134,6 +134,7 @@ public partial class Battle : Node3D
         _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
         foreach (VentModel vent in _vents) AddChild(vent);
         SetUpPlaces();
+        SetUpHarbour();
         if (Match.HasBases)
         {
             AddChild(_salvage = new SalvageModels(Match.World.Map, _terrain.Land));
@@ -293,6 +294,7 @@ public partial class Battle : Node3D
         if (Replay == null)
         {
             TellPlaces();
+            TellHarbour();
             TellStates();
             Alerts.Update(_clock);
         }

@@ -69,7 +69,7 @@ public static partial class MatchChoice
         (_level, _enemy, _several) = (Level, id, _several && Survival);
         Save();
     }
-    public static void SetBases(bool bases) { (_bases, Survival) = (bases, false); Save(); }
+    public static void SetBases(bool bases) { (_bases, Survival, Harbour) = (bases, false, false); Save(); }
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
     /// <summary>For every computer that plays on this map.</summary>
     public static void SetLevel(BotLevel level)
@@ -100,7 +100,7 @@ public static partial class MatchChoice
     {
         if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Landmarks = Places && HasPlaces, Boons = Boons && Bases }));
+        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Harbour = Harbour }));
     }
 
     private static string Someone(ulong seed)
@@ -134,6 +134,7 @@ public static partial class MatchChoice
         Sea = Read("sea", Sea);
         Weather = Read("weather", Weather);
         Survival = file.GetValue("match", "survival", false).AsBool();
+        Harbour = _bases && !Survival && file.GetValue("match", "harbour", false).AsBool();
         Friend = Enum.TryParse(file.GetValue("match", "friend", "").AsString(), out BotLevel friend) && Enum.IsDefined(friend) ? friend : null;
         ReadSeats(file.GetValue("match", "players", "").AsString());
         _several = file.GetValue("match", "many", false).AsBool();
@@ -146,7 +147,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("many", _several), ("survival", Survival), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

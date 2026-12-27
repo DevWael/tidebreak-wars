@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander, Harbour }
 
     private readonly Match _match;
     private readonly World _world;
@@ -165,6 +165,7 @@ public sealed partial class Builder
         UseHouses();
         if (_many) DefendAll(); else Defend();
         HelpAllies();
+        SeekHarbour();
         CatchHackers();
         FreeCharmed();
         FreeHeld();

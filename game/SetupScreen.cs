@@ -221,7 +221,8 @@ public sealed partial class SetupScreen : Control
         (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
         Rule(body, T("Kind of match"), "",
-            [(T("With bases"), MatchChoice.Many ? "" : T("20 to 25 minutes"), bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
+            [(T("With bases"), MatchChoice.Many ? "" : T("20 to 25 minutes"), bases && !MatchChoice.Survival && !MatchChoice.Harbour, () => MatchChoice.SetBases(true)),
+             (T("King of the harbour"), T("Hold it for 10 minutes"), MatchChoice.Harbour, MatchChoice.SetHarbour),
              (T("Survival"), T("20 waves, about 1 hour"), MatchChoice.Survival, () => MatchChoice.SetSurvival(true)),
              (T("Vents only"), MatchChoice.Many ? T("1,000 points") : T("1,000 points, 6 to 8 minutes"), !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, T("Speed of the sea"), "",
@@ -402,6 +403,7 @@ public sealed partial class SetupScreen : Control
         foreach (ColourKey key in _colours) key.Mark();
         _colour.Text = T($"Your colour: {Sides.ColourNames[MatchChoice.Colour]}");
         _rules[0].Text = _tight || many ? MatchChoice.Bases ? T("With bases") : T("Vents only") : MatchChoice.Bases ? T("With bases, 20 to 25 minutes") : T("Vents only, 6 to 8 minutes");
+        if (MatchChoice.Harbour) _rules[0].Text = T("King of the harbour");
         if (MatchChoice.Survival) _rules[0].Text = _tight ? T("Survival") : T("Survival, 20 waves");
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), SeaSpeed.Slow => T("Slow sea"), _ => T("Very slow sea") };
         _rules[2].Text = MatchChoice.Weather switch { WeatherChoice.None => T("No weather"), WeatherChoice.Sometimes => T("Weather sometimes"), _ => T("Weather often") };

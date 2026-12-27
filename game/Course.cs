@@ -31,5 +31,5 @@ public sealed class Course(int sides)
     }
 
     /// <summary>All sides, the winner first, then who was still there at the end, then the others: who fell last stands higher.</summary>
-    public int[] Ranking(Match match) => [.. Enumerable.Range(0, sides).OrderBy(side => side == match.Winner ? 0 : FellAt[side] < 0 ? 1 : 2).ThenByDescending(side => FellAt[side]).ThenByDescending(side => WorthOf(match, side))];
+    public int[] Ranking(Match match) => [.. Enumerable.Range(0, sides).OrderBy(side => side == match.Winner ? 0 : FellAt[side] < 0 ? 1 : 2).ThenByDescending(side => FellAt[side]).ThenByDescending(side => match.Harbour?.Held[side] ?? 0).ThenByDescending(side => WorthOf(match, side))];
 }

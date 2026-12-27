@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME, TABLES = ROOT / "game", ROOT / "game/languages"
 # Files whose words no player sees: tests, pictures for developers, and lists of names for files.
-INSIDE = re.compile(r"^(Battle\.Saving|SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Pictures|Portraits|Parade|Reel|Budget|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
+INSIDE = re.compile(r"^(Battle\.Saving|SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Pictures|Portraits|Parade|Reel|Budget|DailyCheck|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
 FORMS = {"ar": ["zero", "one", "two", "few", "many", "other"], "es": ["one", "other"], "pt": ["one", "other"], "tr": ["one", "other"], "zh": ["other"], "de": ["one", "other"], "fr": ["one", "other"], "ru": ["one", "few", "many", "other"], "uk": ["one", "few", "many", "other"],
          "ja": ["other"], "ko": ["other"], "fa": ["one", "other"]}
 SOUNDS = GAME / "sounds"

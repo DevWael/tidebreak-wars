@@ -72,6 +72,7 @@ public partial class Main : Node
             GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
             GetTree().Quit(wrong.Count);
         }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) GetTree().Quit(DailyCheck.Run(days[8..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
@@ -159,7 +160,7 @@ public partial class Main : Node
             return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers") }, open);
         }
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers") }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") }, open);
     }
 
     /// <summary>
@@ -194,7 +195,7 @@ public partial class Main : Node
         setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         if (arguments.FirstOrDefault(a => a.StartsWith("--colours="))?[10..].Split(',') is { } colours)
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n < colours.Length && int.TryParse(colours[n], out int colour) ? colour : null })] };
-        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers") };
+        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -318,6 +319,8 @@ public partial class Main : Node
         home.Saves += () => ShowSaves();
         home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
+        home.Today += PlayDaily;
+        home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
         Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
     }
@@ -335,7 +338,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -354,6 +357,8 @@ public partial class Main : Node
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
+            case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
+            case "home-daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowHome(); break;
             case "record-empty": SampleRecord.Use(); ShowRecord(); break;
             case "record-delete": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); ((RecordScreen)_screen!).Ask(); break;
             case "home-continue": SampleSaves.Use(9); ShowHome(); break;
@@ -512,7 +517,7 @@ public partial class Main : Node
         {
             var result = new ResultScreen(battle, news, medals);
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
-            result.Again += () => { if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
+            result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
             result.Harder += () =>
             {
                 if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
@@ -522,6 +527,7 @@ public partial class Main : Node
             };
             result.Home += ShowHome;
             result.Change += ShowStart;
+            result.Calendar += () => ShowDays(Daily.DateOf(battle.Match.Setup.Day) ?? Daily.Today);
             result.Notes += () =>
             {
                 var notes = new NotesScreen(facts, _matches);

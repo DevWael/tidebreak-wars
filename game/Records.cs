@@ -83,6 +83,16 @@ public static partial class Records
         };
     }
 
+    /// <summary>"December 2026".</summary>
+    public static string MonthOf(DateOnly day) => Language.Now.Id switch
+    {
+        "zh" or "ja" => $"{day.Year}年{day.Month}月",
+        "ko" => $"{day.Year}년 {day.Month}월",
+        "ru" or "uk" => $"{day.Month:00}.{day.Year}", // the table has the months as they stand after a day
+        "es" or "pt" => $"{Month(day.Month)} de {day.Year}", // no text
+        _ => Language.Begin($"{Month(day.Month)} {day.Year}"),
+    };
+
     private static string Clock(DateTime local) => local.ToString("HH:mm", CultureInfo.InvariantCulture); // no text
 
     /// <summary>"27 December 2026".</summary>
