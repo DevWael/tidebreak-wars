@@ -1321,6 +1321,8 @@ def mound(m, x0, x1, z0, z1, y, high, material="ore", seed=1):
     r = np.random.default_rng(seed)
     rows = [[[x0 + (x1 - x0) * i / 8, y + high * (1 - abs(i / 4 - 1) ** 2.2) * (1 - abs(j / 3 - 1) ** 2.4) * r.uniform(0.75, 1.15), z1 + (z0 - z1) * j / 6] for i in range(9)] for j in range(7)]
     m.sheet(rows, material, crease=20, coarse=(range(0, 7, 2), range(0, 9, 2)))
+    if material == "ore":
+        m.shapes[-1].lean = (0, 0.56, 0.8285)
 
 
 def bars(m, x, y, z, turned=0.0, rows=(4, 3, 2), long=1.9, wide=0.66, high=0.36):
@@ -1413,6 +1415,7 @@ def goldworks():
              [at(-1.05, 0, -0.35), at(1.05, 0, -0.35), at(1.05, 0, 0.45), at(-1.05, 0, 0.45)], [at(1.05, 1, -0.35), at(-1.05, 1, -0.35), at(-1.05, 1, 0.45), at(1.05, 1, 0.45)], [at(1.05, 0, -0.35), at(-1.05, 0, -0.35), at(-1.05, 1, -0.35), at(1.05, 1, -0.35)]],
             ["steelwork", "steelwork", "steelwork", "steelwork", "steelwork", "blackwork"], 0.04)
     m.sheet([[at(-0.72, t, 0.47), at(-0.3, t, 0.74), at(0.3, t, 0.74), at(0.72, t, 0.47)] for t in (0.02, 0.98)], "ore", crease=50)
+    m.shapes[-1].lean = (0, 0.56, 0.8285)    # or the shader takes level gold for a roof
     with m.only(0, 2):
         for t in (0.36, 0.68):
             p = at(0, t, -0.3)
