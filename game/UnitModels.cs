@@ -98,6 +98,9 @@ public partial class UnitModels : Node3D
         Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
         Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
         Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
+        // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
+        new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
+        new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
         // The ships of the arsenal, from tools/models/ships.py.
         new("splinter", 3, 15, 5) { House = 1, Ring = new(0, 0, -3.3f), Muzzle = new(0.7f, 4.4f, 2.2f), Recoil = 0.1f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 3, -6), Circle = 8.6f },
         new("bristler", 3, 21, 8) { House = 1, Ring = new(0, 0, 1.2f), Muzzle = new(0, 5.4f, 3.2f), Recoil = 0.1f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -5), Circle = 11.6f },

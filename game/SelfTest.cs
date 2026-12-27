@@ -109,6 +109,7 @@ public partial class SelfTest(Main main) : Node
         if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=ships")) { await CheckShips(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
@@ -597,38 +598,27 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.G);
         await Click(card.Buttons[Act.Stop].GetCenter(), MouseButton.Left);
 
-        // Three events, the last one about two tanks.
-        AlertList news = main.Hud!.Part<AlertList>();
-        foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old);
-        // A great fight: losses in five places and three skirmishes are two quiet cards.
-        for (int n = 0; n < 5; n++) battle.Alerts.Add(AlertKind.Lost, new Vector3(100 + 90 * n, 0, 100), type: n % 2);
-        for (int n = 0; n < 3; n++) battle.Alerts.Add(AlertKind.Attacked, new Vector3(100 + 90 * n, 0, 300), type: 0);
-        await Frames(3);
-        Check("a great fight has one card for all losses and one for the newest attack", news.Cards.Count == 2 && news.Cards.Any(c => c.Alert.Text == "5 units lost"), string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
-        Shoot("news-fight");
+        // Three events, the last one about two tanks. No list of them is on the screen, but Space knows them.
         foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old);
         int[] hurt = battle.GroupMembers(5)![..2];
         battle.Alerts.Add(AlertKind.VentLost, battle.VentPlace(0), vent: 0);
         battle.Alerts.Add(AlertKind.Lost, new Vector3(300, 0, 100), type: 0);
         foreach (int i in hurt) battle.Alerts.Add(AlertKind.Attacked, new Vector3(200, 0, 300), i, battle.Now.Type[i]);
         await Frames(3);
-        Check("news of the same kind close by share a card", news.Cards.Count == 3 && Fight() != default, string.Join("; ", news.Cards.Select(c => c.Alert.Text)));
-        Check("a loss stands above a skirmish", news.Cards[2].Alert.Kind == AlertKind.Attacked && news.Cards[0].Box.Size.Y > news.Cards[2].Box.Size.Y);
+        Check("news of the same kind close by are one event", battle.Alerts.Newest.Count() == 3 && battle.Alerts.Newest.First().Text.StartsWith("2 Halberds under attack"), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
         Shoot("news");
+        string said = "";
+        battle.Announced += Hear;
         var seen = new List<Vector3>();
         for (int n = 0; n < 4; n++) { await Tap(Key.Space); seen.Add(battle.Focus); }
+        battle.Announced -= Hear;
         Check("Space steps back through the events and starts again", Near(seen[0], 200, 300) && Near(seen[1], 300, 100) && Near(seen[2], battle.VentPlace(0).X, battle.VentPlace(0).Z) && Near(seen[3], 200, 300), string.Join(" ", seen));
-        await Tap(Key.H);
-        await Click(Fight().Box.GetCenter(), MouseButton.Left);
-        Check("a click on a card goes there and selects the units", Near(battle.Focus, 200, 300) && battle.Selected.SetEquals(hurt));
-        await Click(Fight().Box.GetCenter(), MouseButton.Right);
-        await Frames(2);
-        Check("a right-click takes the card away and orders nothing", news.Cards.Count == 2 && battle.LastOrder?.Kind != OrderKind.Attack);
+        Check("and says what happened there", said.StartsWith("2 Halberds under attack"), said);
         await Tap(Key.Key5);
         battle.LookAt(Flat(battle.VentPlace(1).Lerp(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), 0.2f)));
         await Frames(8);
 
-        (Alert Alert, Rect2 Box) Fight() => news.Cards.FirstOrDefault(c => c.Alert.Text.StartsWith("2 Halberds under attack"));
+        void Hear(string text, Color colour) => said = text;
         bool Near(Vector3 a, float x, float z) => new Vector2(a.X - x, a.Z - z).Length() < 12;
     }
 
@@ -648,9 +638,7 @@ public partial class SelfTest(Main main) : Node
         await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.HoldFire and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
         if (risk == null) return;
         int warned = risk.Count;
-        await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Left);
-        Check("a click on the warning selects exactly those tanks", battle.Selected.Count > 0 && battle.Selected.SetEquals(risk.Units), $"{battle.Selected.Count} of {risk.Count}");
-        await Click(main.Hud!.Part<AlertList>().Cards[0].Box.GetCenter(), MouseButton.Right);
+        battle.Alerts.Drop(risk);
         await Frames(40);
         Check("a warning that was taken away stays away", !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk) && warned > 0);
         await Tap(Key.B);
@@ -968,11 +956,16 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Y);
         await Frames(3);
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Left, shift: true);
-        await Until(() => own.Jobs.Count == 5, 60);
-        int five = own.Jobs.Count;
+        await Until(() => own.Jobs.Count == BuildMenu.WithShift, 60);
+        int ten = own.Jobs.Count;
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
-        await Until(() => own.Jobs.Count == 4, 60);
-        Check("Shift-click orders five, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && five == 5 && own.Jobs.Count == 4, $"{Mine(hangar).Length} {five} {own.Jobs.Count}");
+        await Until(() => own.Jobs.Count == ten - 1, 60);
+        Check("Shift-click orders ten, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && ten == 10 && own.Jobs.Count == 9, $"{Mine(hangar).Length} {ten} {own.Jobs.Count}");
+        for (int n = 8; n >= 4; n--)
+        {
+            await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
+            await Until(() => own.Jobs.Count == n, 60);
+        }
         await Click(At(hangarAt), MouseButton.Left);
         bool chosen = battle.Selected.SetEquals(Mine(hangar));
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
@@ -984,7 +977,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
-        Check("every building has its own news", main.Hud!.Part<AlertList>().Cards.Any(c => c.Alert.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
+        Check("every building has its own news", battle.Alerts.Newest.Any(a => a.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
         UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
         Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived_ship" && Voices.ArrivalOf(Of("kestrel")) == "arrived_air");
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");

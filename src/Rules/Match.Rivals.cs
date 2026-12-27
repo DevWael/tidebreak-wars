@@ -4,7 +4,7 @@ namespace TidebreakWars.Rules;
 // otherwise measure for themselves on a large map.
 public sealed partial class Match
 {
-    private int[]? _camps, _basins, _roads;
+    private int[]? _camps, _basins, _roads, _basePlaces, _dryGround;
 
     /// <summary>The player whom a computer player fights now, or -1. Allies tell each other, and the match tool counts it.</summary>
     internal int RivalOf(int player)
@@ -33,6 +33,35 @@ public sealed partial class Match
                 if (dry) camps.Add(y * Map.Width + x);
             }
         return [.. camps];
+    }
+
+    /// <summary>Where a base fits, on ground that the sea never reaches and with room for factories around it, one for each piece of 32 m.</summary>
+    internal int[] BasePlaces => _basePlaces ??= FindBasePlaces();
+
+    private int[] FindBasePlaces()
+    {
+        const int step = 8, around = 56_000 / Map.CellSize;
+        UnitType command = World.Types[World.Types.Find("nato", Role.Command)], factory = World.Types[World.Types.Find("nato", Role.Factory)];
+        int wide = (Map.Wide + step - 1) / step, high = (Map.High + step - 1) / step, near = around / step;
+        // Ground alone counts: what stands there now may be gone later.
+        bool Fits(UnitType type, int x, int y) => Map.FootingOf(type, y * Map.Width + x) == Footing.Dry && !Map.Under(type, y * Map.Width + x).Any(Map.Hides);
+        var room = new bool[wide * high];
+        for (int n = 0; n < room.Length; n++) room[n] = Fits(factory, n % wide * step + step / 2, n / wide * step + step / 2);
+        var best = new Dictionary<int, (int Room, int Cell)>();
+        var found = new List<int>();
+        for (int n = 0; n < room.Length; n++)
+        {
+            int x = n % wide, y = n / wide, count = 0;
+            if (!room[n]) continue;
+            for (int dy = -near; dy <= near; dy++)
+                for (int dx = -near; dx <= near; dx++)
+                    if (dx * dx + dy * dy <= near * near && (uint)(x + dx) < (uint)wide && (uint)(y + dy) < (uint)high && room[(y + dy) * wide + x + dx]) count++;
+            if (count < 14 || !Fits(command, x * step + step / 2, y * step + step / 2)) continue;
+            int piece = y / 2 * wide + x / 2;
+            if (best.TryGetValue(piece, out (int Room, int Cell) other)) { if (other.Room >= count) continue; } else found.Add(piece);
+            best[piece] = (count, (y * step + step / 2) * Map.Width + x * step + step / 2);
+        }
+        return [.. found.Select(piece => best[piece].Cell)];
     }
 
     /// <summary>How long the way is by land from one start place to another without ever crossing ground that the sea covers, in m, or -1 when there is none.</summary>
@@ -67,7 +96,12 @@ public sealed partial class Match
     /// <summary>For each cell that ships can always sail: the number of its piece of sea, from 1 on.</summary>
     internal int[] Basins => _basins ??= FindBasins();
 
-    private int[] FindBasins()
+    /// <summary>For each cell that the sea never covers: the number of its piece of land, from 1 on.</summary>
+    internal int[] DryGround => _dryGround ??= FindPieces(Mover.Land);
+
+    private int[] FindBasins() => FindPieces(Mover.Ship);
+
+    private int[] FindPieces(Mover mover)
     {
         var basins = new int[Map.Cells];
         var queue = new Queue<int>();
@@ -85,6 +119,6 @@ public sealed partial class Match
                 }
         }
         return basins;
-        bool IsOpen(int c) => Map.Has(c) && Map.NeverCloses(Mover.Ship, c);
+        bool IsOpen(int c) => Map.Has(c) && Map.NeverCloses(mover, c);
     }
 }

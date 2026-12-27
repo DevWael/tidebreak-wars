@@ -269,7 +269,8 @@ public class SurvivalTests
         foreach (WavePart part in landings.SelectMany(g => g.Units))
         {
             Assert.True(world.Types[part.Type].Mover is Mover.Hover or Mover.Ship);
-            Assert.True(world.Map.IsClosed(Mover.Land, part.From, match.Survival.Until));
+            // A ship may come from under a bridge, where tanks could stand too.
+            Assert.True(world.Types[part.Type].Mover == Mover.Ship ? !world.Map.IsClosed(Mover.Ship, part.From, match.Survival.Until) : world.Map.IsClosed(Mover.Land, part.From, match.Survival.Until), $"{world.Types[part.Type].Id} {part.From} depth {Tide.FloodLevel - world.Map.Ground[part.From]} bridge {world.Map.IsDeck(part.From)}");
         }
     }
 

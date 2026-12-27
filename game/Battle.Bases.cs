@@ -90,11 +90,12 @@ public partial class Battle
     public void StartPlacing(int type)
     {
         StopAiming();
+        Unfolding = -1;
         (Placing, PlaceCell, _checkedCell, _legsChosen, PlaceOnLegs, Tool, Pending) = (type, -1, -1, false, false, Tool.None, null);
         _sounds.Play("select");
     }
 
-    private void StopPlacing() => Placing = -1;
+    private void StopPlacing() => Placing = Unfolding = -1;
 
     public void ToggleLegs()
     {
@@ -107,7 +108,7 @@ public partial class Battle
     private void FindPlace()
     {
         if (Placing < 0) return;
-        if (Base == null || !Base.Jobs.Any(j => j.Type == Placing && j.State == JobState.Ready)) { StopPlacing(); return; }
+        if (Base == null || !CanStillPlace()) { StopPlacing(); return; }
         if (PointerOnScreen || Pointer is not { } at) { PlaceCell = -1; return; }
         UnitType type = Match.World.Types[Placing];
         PlaceCell = CellAt(at);
@@ -121,7 +122,7 @@ public partial class Battle
         PlaceGround = Match.GroundUnder(Placing, PlaceCell);
         bool wants = Match.WantsLegs(Placing, PlaceCell);
         if (!_legsChosen || !wants) PlaceOnLegs = wants && Base.Money >= Match.LegsCost(Player, Placing);
-        PlaceState = Now.Knows(PlaceCell) ? Match.CheckPlace(Player, Placing, PlaceCell, PlaceOnLegs) : Site.Unseen;
+        PlaceState = Now.Knows(PlaceCell) ? Unfolding >= 0 ? Match.CheckUnfold(Player, Unfolding, PlaceCell, PlaceOnLegs) : Match.CheckPlace(Player, Placing, PlaceCell, PlaceOnLegs) : Site.Unseen;
         (_checkedCell, _checkedLegs, _checkedTick) = (PlaceCell, PlaceOnLegs, Now.Tick);
     }
 
@@ -142,6 +143,7 @@ public partial class Battle
     {
         if (PlaceCell < 0) return;
         if (PlaceState != Site.Fine) { _sounds.Play("deny"); _sounds.Voices.Announce(RefusalOf(PlaceState)); return; }
+        if (Unfolding >= 0) { UnfoldThere(); return; }
         _orders.Add(new Command(Player, OrderKind.Place, PlaceCell, -1, [], Type: Placing, Legs: PlaceOnLegs));
         Alerts.Settle(Placing);
         Count();

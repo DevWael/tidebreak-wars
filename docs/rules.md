@@ -72,12 +72,20 @@ Three numbers that were the same for a long time and are not any more:
 | `returns` | Only for the eye: its drones fly home after the hit |
 | `flushes` | Woods, houses and digging in do not help against it |
 | `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
+| `hunts=200` | Does this many percent to whatever dives |
 
    `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests` and `WarriorTests` the tests.
 
-3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
+3. Say in `words.txt` what it does, which enemies it is strong and weak against, and what the sea does to it, in simple words: the rules for them stand at the top of the file. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
 5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`, and for a defence `Builder.GoodFor`: `dotnet run -c Release --project src/SpeedTest -- defences` shows what it thinks of each, and `countries 30 Medium plain why` how often each is built).
+
+### Ships
+
+- **`Role.Vessel`** is for the ships of the arsenal. Like a `Warrior`, a ship of one country comes on top of those of its union and replaces none.
+- **The effect `flare`** of an ability sends a light over the nearest enemy building that the side knows of and that its own gun reaches. The place is seen as long as the light burns. `EventKind.FlareUp` tells both sides, and the light and its edge are drawn for both. It fires by itself when the gun is ready and has nothing to shoot at.
+- **The wake** follows `reach_mm`, so a small boat draws a small one.
+- **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
 
 ### Ways of moving
 
@@ -200,12 +208,13 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 | File | What is in it |
 | --- | --- |
-| `data/game/units.csv` | Price, time, supply, `made_by` (any of them), `needs` (all of them), `build_range_m`, `income`, `stands_on` (ground, water or vent), `tab` of the build menu |
+| `data/game/units.csv` | Price, time, supply, `made_by` (any of them), `needs` (all of them), `build_range_m` (only base buildings have one: the circle around them, from middle to middle), `income`, `stands_on` (ground, water or vent), `tab` of the build menu |
 | `Match.Bases.cs` | `PlayerState`, `Job`, the questions of the build menu, and the orders |
 | `Match.Production.cs` | Income, power, work on the queues, new units, repairs, who has lost |
 | `Match.Salvage.cs` | Salvage fields (`match.Fields`) and wrecks (`match.Wrecks`) |
 | `Map.Placement.cs` | Where a building may stand |
 | `Builder.cs` | The first opponent: a fixed list of buildings, honest sight and money |
+| `Builder.Fleet.cs`, `Match.Seaways.cs` | Its ships: what the sea of a map is worth, how early it builds a yard, where a fleet stands to reach a target, who goes along to protect it, and what it does against ships |
 | `Builder.Press.cs` | How it ends a match of more than two players: how large an attack must be, where it gathers, when it goes for the last buildings. `match.Road(start, to)` gives the dry way between two start places in m, or -1 |
 
 | Order | Units | Type | Cell | What it does |
@@ -221,12 +230,22 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 **A lost command structure.** Only the command structure makes buildings, so a player who loses his last one may order a new one from anything he has that makes something (`IsCore`), at the usual price and time and without its `needs`. `match.LacksCommand(player)` says whether that is so now; `MakerFor`, `WhyNot`, `Missing` and `CheckPlace` answer for it by themselves, so nobody has to ask twice. What we decided about it:
 
 - One at a time. It has a line of its own in the building that makes it, as defences do, and goes over to another when that one falls, is sold or captured, or stands still because of the sea or a hacker. It gets its money first: while it waits for some, units wait too. Who takes his old one back gets the money for an unfinished new one back.
-- It may stand within 90 m of any building, on ground that the player knows but does not see now: from a yard in the harbour that is the old high ground, on every map.
-- Buildings that the old one had begun stop, and what was paid comes back. One that was finished waits for its place in another building and keeps nobody from working. `CommandLost` tells the player.
+- It may stand within 130 m of any building (`Match.RebuildReach`), on ground that the player knows but does not see now: from a yard in the harbour that is the old high ground, on every map.
+- Buildings that the old one had begun stop, and what was paid comes back. One that was finished waits in another building until there is a base again, and keeps nobody from working. `CommandLost` tells the player.
 - The staff goes on earning the 150 a minute of the lost structure, so nobody is stuck for good without money and extractors. That is also so for who sells it himself: he gets half the price, and a new one costs all of it. A side is beaten when nothing it has makes anything, as before.
 - One of the other union does not count: it cannot make his buildings. But it makes something, so it can make his own command structure.
 - While one stands nothing of this is so: a second one is made by the first, with its needs.
 - The computer orders it before everything else, on every level, and saves for it.
+
+**Where one builds, and the base vehicle.** Everything but an extractor stands in the circle of 120 m around a base building (`UnitType.BuildRange`, measured from middle to middle). No other building carries the base further, so nobody creeps over the map with turrets. Checked on every map: each start place has room for 22 to 47 factories, a yard, and six piers or more in that one circle.
+
+- **`Match.BaseVehicle.cs`** has the rules, `World.Folding.cs` the time that it takes, `Builder.Settle.cs` what computers do with it. `Role.BaseVehicle` is the vehicle, `match.BaseOf(type)` and `match.VehicleOf(type)` say what becomes what.
+- **`Unfold`** (one vehicle, a cell, `Legs`): it drives there and unfolds in `World.FoldTicks` (10 s). From the first moment it is a building with the same share of health that stands still (`IsFolding`, `UnfoldedOf`). `match.CheckUnfold` answers like `CheckPlace`, only that no base has to be near, that known ground is enough, and that the vehicle must be able to drive there (`Site.NoWay`). `match.Settlers` has those who are under way. Every new order ends it.
+- **`FoldUp`** (base buildings, cell 1, or 0 to stay): the same the other way round. Who turns back halfway needs only the time that has passed. What the base was making is paid back, what it has built stays. It is refused when the vehicle would come out into the sea (`match.CheckFoldUp`).
+- **It drives on land** like a tank and wades to 1.2 m, and drowns at Flood like a tank. We kept it that way instead of letting it swim: so the tide decides when one moves house, and islands stay something for ships and hovercraft. At high water it only gets around on its own high ground.
+- **It is loyal:** no Mesmer takes it over (trait `loyal`), or a base would change hands for good.
+- **Who is out:** a player with a base vehicle is not (`UnitType.KeepsAlive`). While he has one he does not lack a command structure either: he unfolds it instead of buying a new one.
+- **Computers** grow with it: from minute 6 (Admiral), 8 (Hard), 10 (Medium) or 16 (Easy) on, with 3, 2, 2 and 2 bases at most, and until minute 18, 18, 20 or 30: with new bases all the time no match would end. The last two of a match build none any more. They wait until the army is large enough, nobody stands at their walls and no enemy they know of is stronger (who is behind needs an army first), look for a place with vents and places to capture around it that is nearer to them than to any enemy, send guards ahead, turn back when somebody stronger comes, and build a turret, a barracks and from Hard on a battery and a factory there. A computer without buildings unfolds its vehicle where it stands. With unlimited money there is no limit of bases or time: they send one whenever it is safe (`IsSafeToSpread` in `Builder.Growth.cs`).
 
 **In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for the Ebb.
 
@@ -280,7 +299,7 @@ A new map is checked against this list. "Never floods" and so on is what `Map.Fo
 
 - **Home ground** for each player: high ground that never floods, room for the Harbour Command and at least 12 more buildings with their streets of 6 m (about 15,000 m²), level enough that two cells side by side differ by less than 0.45 m.
 - **Two ways up**, each at least 34 m wide. Nobody can build within 8 m of them.
-- **A harbour**: water that stays at least 1.1 m deep at Ebb, with room for a 30 x 26 m yard and ships around it, joined to the open sea at every tide. The yard must fit within 90 m of the walls of the Harbour Command, and the command must see it.
+- **A harbour**: water that stays at least 1.1 m deep at Ebb, with room for a 30 x 26 m yard and ships around it, joined to the open sea at every tide. The yard must fit into the circle of 120 m around the Harbour Command, and the command must see it. `circle map="NAME"` of the match tool counts the places for factories, yards and piers.
 - Which entries of the map file say all this, also for more than two players: [maps.md](maps.md#the-map-file).
 - **Four natural vents for each player**: one on the home ground, one in deep water, one on the lowland and one on the flats. The first is in sight at the start. An extractor needs 10 x 10 m of one kind of ground right at the vent, with 6 m free around it.
 - **Two salvage fields for each player**, on flats that are dry at Ebb and flooded at Flood, nearer to the middle than the vents.

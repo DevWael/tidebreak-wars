@@ -1,16 +1,11 @@
 namespace TidebreakWars.Rules;
 
 // With unlimited money the first base is soon full, and a computer that stays in it grows no more. So it does what a person
-// does: beside an extractor far from home it puts another command structure, and around that factories and guns.
+// does: it sends out base vehicles (Builder.Settle.cs), and puts factories and guns around each base.
 public sealed partial class Builder
 {
-    private const long Apart = 130_000;             // mm between two bases, from middle to middle
     private const long Around1 = 75_000;            // mm: what stands this near to a command structure belongs to its base
-    private const int Tries = 900;                  // places looked at beside one extractor
-
-    private readonly bool[] _tight;                 // vents beside which no command structure fits
-    private int _branch = -1, _sought;              // the vent of the next base, and how many places beside it were tried
-    private int _branchFrom;                        // the tick from which it thinks of another base again
+    private const int Tries = 900;                  // places looked at around one base
 
     private int _full = -1, _fullUntil;             // a base without room, and until when it is left alone
 
@@ -83,45 +78,7 @@ public sealed partial class Builder
 
     private int Around(int cell, Func<int, bool> kind) => _buildings.Count(i => kind(_world.Type[i]) && Far(_world.CellOf(i), cell) < Around1 * Around1);
 
-    private IEnumerable<int> Commands => _buildings.Where(i => _world.Type[i] == _command);
-
-    private bool WantsBase() => Spreads && _world.Tick >= _branchFrom && Count(_command) > 0 && Queued(_command) == 0 && _match.WhyNot(_player, _command) == Lack.None && IsSafeToSpread && NextBranch() >= 0;
-
-    /// <summary>The vent beside which the next base goes: that of its own extractor nearest to home which is far enough from every base, its own and those of others. Or -1.</summary>
-    private int NextBranch()
-    {
-        int best = -1;
-        foreach (int i in _buildings)
-        {
-            if (_world.Type[i] != _extractor) continue;
-            int cell = _world.CellOf(i), vent = Array.FindIndex(_world.Map.Vents, v => v.Cell == cell);
-            if (vent < 0 || _tight[vent] || Commands.Any(c => Far(_world.CellOf(c), cell) < Apart * Apart)) continue;
-            if (best < 0 || Far(Base, cell) < Far(Base, _world.Map.Vents[best].Cell)) best = vent;
-        }
-        return best;
-    }
-
-    /// <summary>Looks for a place for another command structure, a few each time. When there is none beside any extractor, it takes the money back.</summary>
-    private void PlaceBranch(Job job)
-    {
-        if (_branch < 0) (_branch, _sought) = (NextBranch(), 0);
-        if (_branch < 0)
-        {
-            _branchFrom = _world.Tick + 2 * Minute;
-            _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
-            return;
-        }
-        int middle = _world.Map.Vents[_branch].Cell;
-        for (int n = 0; n < 70; n++)
-        {
-            (int x, int y) = Around(_sought++);
-            (x, y) = (middle % Map.Width + 2 * x, middle / Map.Width + 2 * y);
-            if (OnMap(x, y) && TryPlace(job.Type, y * Map.Width + x)) { _branch = -1; return; }
-        }
-        if (_sought < Tries) return;
-        _tight[_branch] = true;
-        _branch = -1;
-    }
+    private IEnumerable<int> Commands => _buildings.Where(i => _world.Type[i] == _command && !_world.IsFolding(i));
 
     /// <summary>The base that gets the next building: the one with the fewest of its kind, so that a new one soon has a factory and guns of its own.</summary>
     private int BaseFor(UnitType building)
@@ -138,8 +95,6 @@ public sealed partial class Builder
         return best;
     }
 
-    private bool IsElsewhere(int cell) => Spreads && Commands.Any(c => _world.CellOf(c) == cell);
-
     /// <summary>There is no room for a building anywhere. It takes the money back, because what waits for a place keeps everything after it waiting.</summary>
     private bool GivesUp(Job job)
     {
@@ -147,7 +102,4 @@ public sealed partial class Builder
         _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
         return true;
     }
-
-    /// <summary>Whether a building goes to another base than the first.</summary>
-    private bool Elsewhere(UnitType building, out int middle) => (middle = BaseFor(building)) != Base;
 }

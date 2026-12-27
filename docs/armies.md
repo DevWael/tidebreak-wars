@@ -17,36 +17,41 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Sky Trooper** | 500 | 11 s | 420 infantry | 4.2 m/s | 80 m | Barracks | — |
 | **Illusionist** | 550 | 12 s | 170 infantry | 3.8 m/s | 70 m | Barracks | Radar Uplink |
 
-- **Riflemen.** Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
+- **Riflemen.** Cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
   - F, Dig In: Takes half the damage and cannot move.
-  - Beware: Tanks that drive over them, and shells.
-  - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons. It leaves the flats in time when it has nothing to do.
-- **Missile Team.** Beats tanks and ships from a little further than they can shoot.
+  - Strong against: Soldiers, vehicles.
+  - Weak against: Tanks, artillery.
+  - Sea: Can swim, but slowly and without shooting.
+- **Missile Team.** Soldiers with guided missiles. They shoot a little further than tanks.
   - Guided rockets: 110 ap every 3.5 s, 60 m. Damage a second: 8 to infantry, 31 to light vehicles, 31 to tanks, 31 to ships.
   - F, Quick Load: Reloads twice as fast for 7 seconds.
-  - Beware: Rifles, and tanks that get too close.
-  - Ebb: Waits where tanks have to pass. Flood: From the shore it hits ships that come over the flats.
-- **Engineers.** Takes enemy buildings that are half destroyed, and repairs buildings, vehicles and ships.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Soldiers with rifles.
+  - Sea: Can swim, but slowly and without shooting.
+- **Engineers.** Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
   - F, Field Workshop: Repairs everything near for 8 seconds.
-  - Beware: Everybody. It has no weapon.
-  - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
-- **Hacker.** Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+  - Weak against: All enemies.
+  - Sea: Can swim, but slowly.
+- **Hacker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
   - F, Cover Tracks: The link cannot be traced for 10 s.
-  - Beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
-  - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
-- **Longshot.** A sniper. One shot, one soldier, from 105 m. Nobody sees him from further than 20 m while he lies still.
+  - Strong against: Turrets, power plants, extractors.
+  - Weak against: All enemies.
+  - Sea: Can swim, but cannot hack in the water.
+- **Longshot.** Sniper. Shoots 105 m far and kills a soldier with one shot. Hard to see while he does not move.
   - Long rifle: 140 bullet every 3 s, 105 m. Damage a second: 47 to infantry, 28 to light vehicles, 47 to aircraft.
-  - Beware: Vehicles, which he cannot hurt, and scouts that look for him.
-  - Ebb: Lies on a dune and holds the flats against soldiers. Flood: Swims badly like all soldiers. High ground over the shore is his place.
-- **Sky Trooper.** Soldiers with jet packs. They jump up to 42 m by themselves when that is shorter: over cliffs, walls, buildings and water.
+  - Strong against: Soldiers.
+  - Weak against: Vehicles, scout drones.
+  - Sea: Can swim, but slowly and without shooting.
+- **Sky Trooper.** Soldiers with jet packs. They jump over cliffs, walls, buildings and water, up to 42 m.
   - Lance carbines: 44 energy every 0.9 s, 42 m. Damage a second: 37 to infantry, 49 to light vehicles, 61 to tanks, 49 to ships, 37 to aircraft.
-  - Beware: Rifles and anti-air while they fly. After a jump the packs load for 8 seconds.
-  - Ebb: Walk like others, and come over the cliff where nobody waits. Flood: Jump over channels that stop everybody else.
-- **Illusionist.** A stage magician with projectors. Makes three copies of the best units around him: they look real, draw fire and hurt nobody.
+  - Strong against: Vehicles, tanks.
+  - Weak against: Soldiers with rifles, anti-air.
+  - Sea: Can jump over narrow water.
+- **Illusionist.** Makes 3 fake copies of your best units near him. Enemies shoot at the copies. No weapon.
   - F, Curtain Up: Makes three copies of the units around for 25 seconds.
-  - Beware: One hit ends a copy, and a drone on a sweep ends all of them. He has no weapon.
-  - Ebb: Makes an attack over the flats look twice as large. Flood: His copies of tanks drown nobody: they are gone before.
+  - Weak against: All enemies.
+  - Sea: Can swim, but slowly.
 
 ### Vehicles
 
@@ -55,22 +60,29 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Halberd** | 1,100 | 16 s | 1,200 heavy | 6.5 m/s | 85 m | War Hangar | Radar Uplink |
 | **Skiff Lancer** | 700 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Lightkeeper** | 850 | 13 s | 520 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
+| **Base Carrier** | 3,500 | 60 s | 3,000 heavy | 4.6 m/s | 60 m | War Hangar | — |
 
-- **Halberd.** Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
+- **Halberd.** Your main tank. Strong in most fights, and it can drive over soldiers.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
   - F, Lock Down: +40% range but no movement.
-  - Beware: Missile teams, ships out of its reach, and the sea.
-  - Ebb: Its time. It crosses the flats and can lock down there for more reach. Flood: Drowns on the flats. It guards high ground.
-- **Skiff Lancer.** Fast raider. Takes vents, finds salvage, hunts light vehicles and lone tanks in a pack.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Missile soldiers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Skiff Lancer.** Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups.
   - Twin lance guns: 64 energy every 1.2 s, 50 m. Damage a second: 40 to infantry, 53 to light vehicles, 67 to tanks, 53 to ships.
   - F, Surge Boost: 60% faster for 4 seconds.
-  - Beware: Turrets, tanks at long range, rifles in numbers.
-  - Ebb: Crosses the flats faster than anybody. Flood: Goes on over the water where tanks have to leave.
-- **Lightkeeper.** Laser truck. Burns drones, and shoots missiles and rockets out of the air before they hit your units.
+  - Strong against: Vehicles, single tanks, ships.
+  - Weak against: Turrets, groups of tanks, groups of soldiers.
+  - Sea: Drives on land and on water.
+- **Lightkeeper.** Laser truck that protects your army. It shoots down drones, missiles and rockets.
   - Defence laser: 22 energy every 0.25 s, 50 m. Damage a second: 66 to aircraft.
   - F, Overcharge: The laser works twice as fast for 6 seconds.
-  - Beware: Tanks and guns: it cannot shoot at the ground. Many missiles at once come through, and jets fly too high.
-  - Ebb: Drives with the tanks across the flats and keeps missiles off them. Flood: Has to leave the flats like every truck. On high ground it guards the base.
+  - Strong against: Drones, missiles, rockets.
+  - Weak against: Tanks, vehicles, soldiers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Base Carrier.** A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
+  - Weak against: All enemies.
+  - Sea: Drowns on low ground when the sea comes.
 
 ### Aircraft
 
@@ -82,29 +94,29 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Shrike** | 650 | 11 s | 160 air | 17 m/s | 90 m | Airfield | — |
 | **Hush** | 900 | 15 s | 320 air | 16 m/s | 90 m | Airfield | — |
 
-- **Gull Drone.** Small scout drone. Sees far, over every cliff, and its full sweep finds who hides: submarines, stealth and soldiers in a wood.
+- **Gull Drone.** Small scout drone. It sees far and finds hidden units. No weapon.
   - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
-  - Beware: Rifles, anti-air and fighters. It has no weapon.
-  - Ebb: Finds vents and salvage on the dry flats. Flood: Follows ships where nobody else can.
-- **Kestrel.** Fighter. Clears the sky of drones and bombers, and rises by itself when something comes near its field.
+  - Strong against: Hidden units, submarines.
+  - Weak against: Soldiers with rifles, anti-air, fighters.
+- **Kestrel.** Fast fighter jet. It shoots down aircraft and protects your base by itself.
   - Air missiles: 95 ap every 0.9 s, 75 m. Damage a second: 106 to aircraft.
   - F, Afterburner: 60% faster for 5 seconds.
-  - Beware: Skyguard batteries and ships. It cannot hit anything on the ground.
-  - Ebb: The tide does not matter to it. It covers tanks on the flats. Flood: Keeps bombers away from the fleet.
-- **Nightjar.** Bomber. Two heavy bombs for tanks, ships and buildings, then it flies home to load.
+  - Strong against: All aircraft.
+  - Weak against: Anti-air turrets, warships.
+- **Nightjar.** Bomber with 2 heavy bombs. After the attack it flies home to reload.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
   - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
-  - Beware: Fighters and anti-air. Alone it does not come back.
-  - Ebb: Hits tanks that queue at a ramp. Flood: Hits what cannot leave: buildings, and ships before the water goes.
-- **Shrike.** Attack drone. Its missiles dive on the weak roof of tanks, vehicles and ships, and most of them cannot shoot back.
+  - Strong against: Buildings, ships.
+  - Weak against: Anti-air, fighters.
+- **Shrike.** Attack drone with missiles. It hits tanks from above, where they are weak.
   - Top-attack missile: 130 ap every 4 s, 45 m. Damage a second: 8 to infantry, 32 to light vehicles, 32 to tanks, 32 to ships.
   - F, Jink: Takes half the damage and flies faster for 5 seconds.
-  - Beware: Riflemen, laser trucks, fighters, and jammers above all.
-  - Ebb: Hunts tanks on the flats, where nothing hides them. Flood: The sea does not stop it, so it raids while the tanks stay at home.
-- **Hush.** Jammer. Enemy drones near it fail and fall, and every second missile at your units misses.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Soldiers with rifles, anti-air, fighters, jammers.
+- **Hush.** Flying jammer that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
   - F, Full Power: Jams half as far again for 8 seconds.
-  - Beware: Everybody with a radar sees where it is. Fighters, Skyguards and rifles bring it down.
-  - Ebb: Flies above the attack on the flats. Flood: Covers ships near the shore against missile teams.
+  - Strong against: Drones, missiles.
+  - Weak against: Soldiers with rifles, anti-air, fighters.
 
 ### Ships
 
@@ -112,18 +124,35 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Lamplighter** | 1,300 | 19 s | 1,500 hull | 8 m/s | 105 m | Naval Yard | Radar Uplink |
 | **Moray** | 1,550 | 23 s | 1,400 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
+| **Coxswain** | 500 | 9 s | 560 hull | 13 m/s | 100 m | Naval Yard | — |
+| **Dovecote** | 2,100 | 27 s | 1,700 hull | 6.4 m/s | 115 m | Naval Yard | Radar Uplink |
 
-- **Lamplighter.** Frigate. Rules the coast and the harbour with a long gun, and hears submarines 40 m away.
+- **Lamplighter.** Warship with a long-range gun. It can also shoot at aircraft and find submarines.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
   - Sea missiles: 60 x 2 ap every 2.5 s, 80 m. Damage a second: 48 to aircraft.
   - F, Sonar Ping: Finds hidden submarines and boats within 60 m for 8 seconds.
-  - Beware: Missile teams on the shore, other ships, and falling water.
-  - Ebb: Kept to deep water. On the sand it still fires but cannot move. Flood: Its time. It sails over the flats and shells the lowland.
-- **Moray.** Hunter submarine. It hears other submarines from 55 m, stays hidden from sonar for longer than a Pike, and sinks ships and yards with homing torpedoes.
+  - Strong against: Ships, tanks, aircraft.
+  - Weak against: Missile soldiers, submarines.
+  - Sea: Cannot move when the water is gone.
+- **Moray.** Hunter submarine. It finds other submarines and is hard to find. It has no gun for targets on land.
   - Homing torpedoes: 370 x 2 ap every 8 s, 66 m. Damage a second: 92 to ships.
   - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
-  - Beware: Everything on land. It has no gun. Scout drones on a sweep find it, and falling water lifts it up.
-  - Ebb: Hides only in the deep channels. When the sea falls it goes there by itself. Flood: Its time. It slips over the flats ahead of the fleet and looks for submarines.
+  - Strong against: Ships, submarines.
+  - Weak against: Scout drones.
+  - Sea: Can hide only in deep water.
+- **Coxswain.** Small, fast patrol boat. It finds submarines and drops charges on them.
+  - 35 mm gun: 36 he every 0.5 s, 50 m. Damage a second: 72 to infantry, 54 to light vehicles, 36 to tanks, 54 to ships, 43 to aircraft.
+  - Rocket charges: 130 ap every 4 s, 54 m. Damage a second: 32 to ships.
+  - F, Sonar Ping: Finds hidden submarines and boats within 60 m for 8 seconds.
+  - Strong against: Submarines, soldiers, drones.
+  - Weak against: Lamplighter, tanks.
+  - Sea: Stops when the water is gone.
+- **Dovecote.** Ship with 6 attack drones. They hit one target from very far away and fly back.
+  - Dive drones: 82 x 6 he every 9 s, 18 to 130 m. Damage a second: 55 to infantry, 41 to light vehicles, 27 to tanks, 41 to ships, 33 to aircraft.
+  - F, Lead Drone: Shows the nearest enemy building within reach for 12 seconds.
+  - Strong against: Tanks, soldiers, turrets.
+  - Weak against: Splinter, submarines, anti-air.
+  - Sea: Stay in deep water. It can attack from there at any time.
 
 ### Buildings
 
@@ -138,22 +167,22 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Barracks** | 500 | 15 s | 1,800 heavy | — | 60 m | Harbour Command | Fusion Plant |
 | **Airfield** | 1,500 | 30 s | 2,400 heavy | — | 90 m | Harbour Command | Radar Uplink |
 
-- **Harbour Command.** The heart of the base. Makes buildings and earns a little.
-  - Beware: Engineers when it is nearly lost.
-- **Fusion Plant.** Makes 50 power. Without enough power everything works at half speed and turrets are silent.
-  - Beware: Anybody who gets near it: it is weak.
-- **Brine Extractor.** Stands on a vent and earns 720 brine-fire a minute.
-  - Beware: Raiders and engineers.
-- **War Hangar.** Makes vehicles and repairs those that stand near it.
-  - Beware: Engineers when it is half destroyed.
-- **Naval Yard.** Makes ships and hovercraft and repairs them. Hears submarines 45 m away. Needs water that is deep at every tide.
-  - Beware: Tanks on the shore at Ebb.
-- **Radar Uplink.** Sees far and opens the next stage: tanks and ships.
-  - Beware: Losing it stops what needs it.
-- **Barracks.** Makes infantry and heals squads that stand near it.
-  - Beware: Tanks at its door.
-- **Airfield.** Makes jets. Three of them have a place here, where they land, load and are repaired.
-  - Beware: Jets on the ground burn with it.
+- **Harbour Command.** Your main building. It lets you build all other buildings and earns a little money.
+  - Weak against: Engineers, bombers, artillery.
+- **Fusion Plant.** Makes power for your base. Without enough power, everything works at half speed and turrets stop shooting.
+  - Weak against: Fast vehicles, bombers, artillery.
+- **Brine Extractor.** Earns money all the time. Build it on a vent that you hold.
+  - Weak against: Fast vehicles, engineers.
+- **War Hangar.** Builds tanks and vehicles. Also repairs vehicles that stand near it.
+  - Weak against: Engineers, bombers, artillery.
+- **Naval Yard.** Builds ships and hovercraft, and repairs them. Also finds hidden submarines within 45 m.
+  - Weak against: Tanks, submarines, bombers.
+- **Radar Uplink.** Unlocks stronger units and buildings: tanks, warships, the airfield and big weapons. Also sees far.
+  - Weak against: Bombers, artillery.
+- **Barracks.** Trains soldiers. Also heals soldiers who stand near it.
+  - Weak against: Tanks, bombers, artillery.
+- **Airfield.** Builds jets and drones. It has places for 3 jets, where they land, reload and are repaired.
+  - Weak against: Bombers, artillery.
 
 ### Defences
 
@@ -165,23 +194,24 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Shield Dome** | 1,300 | 20 s | 1,500 heavy | — | 60 m | Harbour Command | Radar Uplink |
 | **Harpoon Pier** | 1,000 | 16 s | 1,700 hull | — | 90 m | Harbour Command | Naval Yard |
 
-- **Sentinel Turret.** Guards against tanks, ships and vehicles.
+- **Sentinel Turret.** Turret that shoots at tanks, vehicles and ships. Needs power.
   - Twin lance: 180 energy every 2 s, 70 m. Damage a second: 68 to infantry, 90 to light vehicles, 112 to tanks, 90 to ships.
-  - Beware: Too little power, and squads of infantry.
-- **Skyguard Battery.** Shoots down jets and drones. Four missiles at a time.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Groups of soldiers, artillery.
+- **Skyguard Battery.** Turret that shoots down aircraft. Fires 4 missiles at a time. Needs power.
   - Skyguard missiles: 50 x 4 ap every 3 s, 95 m. Damage a second: 67 to aircraft.
-  - Beware: It cannot hit anything on the ground.
-- **Lens Tower.** A beam of light that splits: it burns one target and three more beside it. Each Lens Tower near it makes it a fifth stronger.
+  - Strong against: All aircraft.
+  - Weak against: Soldiers, tanks, artillery.
+- **Lens Tower.** Laser tower. Its beam hits one enemy and jumps to 3 more. Build several close together to make them stronger. Needs power.
   - Lens beam: 150 energy every 2.4 s, 78 m. Damage a second: 47 to infantry, 62 to light vehicles, 78 to tanks, 62 to ships.
-  - Beware: Artillery and ships that reach further, and a loss of power.
-  - Ebb: Tanks come close together over the flats: its best moment. Flood: Reaches ships near the shore, but less far than the large ones shoot.
-- **Shield Dome.** A dome of light, 30 m to each side, that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for 50 seconds. Shots of light and lightning pass.
-  - Beware: Whoever drives in under it, many shots at once, and a loss of power.
-  - Ebb: Tanks can get in under it. Flood: Keeps the shells of ships off the shore while nobody can drive in.
-- **Harpoon Pier.** Stands in the water on legs. Its harpoons break ships and submarines, and hold them where they are for a moment.
+  - Strong against: Tanks, ships, groups of units.
+  - Weak against: Artillery.
+- **Shield Dome.** Makes a shield, 30 m to each side. It stops shells, rockets, missiles and bombs until it is used up. Then it needs 50 seconds to come back. Needs power.
+  - Weak against: Tanks inside the shield, lasers, lightning.
+- **Harpoon Pier.** Defence in the water. Its harpoons damage ships and submarines and hold them in place for a moment. Needs power.
   - Harpoons: 250 ap every 4.5 s, 85 m. Damage a second: 56 to ships.
-  - Beware: Tanks on the shore, hovercraft and aircraft. It only hits what sails.
-  - Ebb: The water stays deep around it, but tanks reach the shore beside it. Flood: Its time. No fleet passes it unhurt.
+  - Strong against: Ships, submarines.
+  - Weak against: Tanks, hovercraft, aircraft.
 
 ## Soviet Union
 
@@ -197,35 +227,41 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Stoker** | 400 | 9 s | 360 infantry | 3.8 m/s | 60 m | Drill Hall | — |
 | **Mesmer** | 900 | 16 s | 190 infantry | 3.6 m/s | 75 m | Drill Hall | Tech Works |
 
-- **Conscripts.** Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
+- **Conscripts.** Very cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
   - F, Dig In: Takes half the damage and cannot move.
-  - Beware: Tanks that drive over them, and shells.
-  - Ebb: Walks over the flats and digs in there. Flood: Swims, slowly and without weapons.
-- **Grenadiers.** Rocket grenades against tanks and buildings. Cheaper than missile teams, but the shots fly to a place and miss who drives on.
+  - Strong against: Soldiers, vehicles.
+  - Weak against: Tanks, artillery.
+  - Sea: Can swim, but slowly and without shooting.
+- **Grenadiers.** Cheap soldiers with rocket grenades. They often miss enemies who keep moving.
   - Rocket grenades: 130 ap every 3.4 s, 50 m, 1.8 m blast. Damage a second: 10 to infantry, 38 to light vehicles, 38 to tanks, 38 to ships.
   - F, Quick Load: Reloads twice as fast for 7 seconds.
-  - Beware: Rifles, and anything that keeps moving.
-  - Ebb: Waits where tanks have to pass. Flood: From the shore it hits ships that come close.
-- **Sappers.** Takes enemy buildings that are half destroyed, and repairs buildings, vehicles and ships.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Soldiers with rifles, fast vehicles.
+  - Sea: Can swim, but slowly and without shooting.
+- **Sappers.** Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
   - F, Field Workshop: Repairs everything near for 8 seconds.
-  - Beware: Everybody. It has no weapon.
-  - Ebb: Can walk to extractors on the flats and take them. Flood: Swims, and can take what stands in the water on legs.
-- **Codebreaker.** Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
+  - Weak against: All enemies.
+  - Sea: Can swim, but slowly.
+- **Codebreaker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
   - F, Cover Tracks: The link cannot be traced for 10 s.
-  - Beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
-  - Ebb: Walks over the flats and opens the way through turrets for the tanks. Flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
-- **Volt Trooper.** A heavy suit with gloves of lightning. Stops a tank for a moment, charges Storm Coils beside him, and no tank drives over him.
+  - Strong against: Turrets, power plants, extractors.
+  - Weak against: All enemies.
+  - Sea: Can swim, but cannot hack in the water.
+- **Volt Trooper.** Soldier in a heavy suit with lightning gloves. Stops a tank for a moment. Tanks cannot drive over him.
   - Lightning: 95 energy every 2.4 s, 34 m. Damage a second: 30 to infantry, 40 to light vehicles, 49 to tanks, 40 to ships.
-  - Beware: Rifles from afar and snipers. He is slow.
-  - Ebb: Holds a ramp against tanks. Flood: Swims in a heavy suit: keep him on land.
-- **Stoker.** Flame thrower. Burns soldiers out of woods, houses and trenches: cover does not help against him.
+  - Strong against: Tanks, vehicles.
+  - Weak against: Soldiers with rifles, snipers.
+  - Sea: Can swim, but slowly and without shooting.
+- **Stoker.** Soldiers with flame throwers. They burn enemies out of houses, woods and trenches.
   - Flame thrower: 26 fire every 0.5 s, 24 m, 4.5 m blast. Damage a second: 78 to infantry, 39 to light vehicles, 18 to tanks, 21 to ships.
-  - Beware: Everybody who keeps further away than 24 m.
-  - Ebb: Clears the woods and houses at the shore. Flood: Useless in the water.
-- **Mesmer.** A hypnotist from the variety theatre. In 3 seconds he takes over the best enemy crew within 55 m, and leads it as long as he lives and stays near.
-  - Beware: Snipers. When he falls the crew is free at once. Drones and buildings do not listen to him.
-  - Ebb: A tank that comes near over the flats may turn round. Flood: Calls ships near the shore.
+  - Strong against: Soldiers.
+  - Weak against: Snipers, tanks, turrets.
+  - Sea: Can swim, but slowly and without shooting.
+- **Mesmer.** Takes control of an enemy unit within 55 m. You keep it as long as he lives and stays near it. No weapon.
+  - Strong against: Strong tanks, strong ships.
+  - Weak against: Snipers, drones, turrets.
+  - Sea: Can swim, but slowly.
 
 ### Vehicles
 
@@ -235,26 +271,34 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Bulwark** | 1,250 | 18 s | 1,850 heavy | 5.6 m/s | 80 m | Foundry | Tech Works |
 | **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
 | **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |
+| **Crawling Bastion** | 3,500 | 65 s | 3,800 heavy | 4 m/s | 55 m | Foundry | — |
 
-- **Mule.** Amphibious raider with an automatic gun. Slower than a Skiff Lancer, but tougher, and it can shoot at drones.
+- **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
   - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
   - F, Surge Boost: 60% faster for 4 seconds.
-  - Beware: Tanks and turrets.
-  - Ebb: Takes vents and salvage on the flats. Flood: Swims on where tanks have to leave.
-- **Bulwark.** Heavy tank with two guns. The toughest thing on tracks, and slow. Drives over infantry.
+  - Strong against: Soldiers, vehicles.
+  - Weak against: Tanks, turrets.
+  - Sea: Drives on land and on water.
+- **Bulwark.** Very strong and slow tank with two guns. It can drive over soldiers.
   - Twin 125 mm guns: 104 x 2 ap every 3.2 s, 52 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
   - F, Ram Speed: 70% faster and tougher for 4 seconds.
-  - Beware: Missile teams, attack drones, and the sea.
-  - Ebb: Its time. Nothing on the flats stops it head-on. Flood: Drowns on the flats, and it is slow to get away. Turn back early.
-- **Thunderhead.** Rocket truck. Twelve rockets over 115 metres on everything in a circle: buildings, soldiers, parked tanks.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Missile soldiers, attack drones.
+  - Sea: Drowns on low ground when the sea comes.
+- **Thunderhead.** Rocket truck that shoots 115 m far. It hits everything in a circle. It must stop to shoot, and another unit has to see the target.
   - Rocket battery: 62 x 12 he every 10 s, 38 to 115 m, 5 m blast. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships.
   - F, Rapid Salvo: Loads twice as fast for 10 seconds.
-  - Beware: Anybody who gets close, and lasers. It has to stand to fire, and needs somebody else's eyes.
-  - Ebb: Shells a base from the flats. Flood: Shells the lowland from high ground.
-- **Static.** Jammer truck. Enemy drones near it fail and fall, and every second missile at your units misses.
+  - Strong against: Soldiers, buildings.
+  - Weak against: Fast vehicles, lasers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Static.** Jammer truck that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
   - F, Full Power: Jams half as far again for 8 seconds.
-  - Beware: Everybody with a radar sees where it is. It has no weapon.
-  - Ebb: Drives behind the tanks across the flats. Flood: Has to leave the flats. On high ground it guards the base.
+  - Strong against: Drones, missiles.
+  - Weak against: Tanks, vehicles, soldiers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Crawling Bastion.** A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
+  - Weak against: All enemies.
+  - Sea: Drowns on low ground when the sea comes.
 
 ### Aircraft
 
@@ -265,38 +309,58 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Iron Zeppelin** | 3,000 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
 | **Comet** | 1,500 | 22 s | 840 air | 33 m/s | 95 m | Airship Mast | — |
 
-- **Sparrow Drone.** The cheapest eyes of the war. Flies for 100 seconds, then its battery is empty.
+- **Sparrow Drone.** Very cheap scout drone. It sees far, but it flies only for 100 seconds. No weapon.
   - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
-  - Beware: Rifles, anti-air, and the clock.
-  - Ebb: Finds vents and salvage on the dry flats. Flood: Follows ships where nobody else can.
-- **Hornets.** Four one-way drones. Each dives at a tank, a ship or a building and is gone.
+  - Weak against: Soldiers with rifles, anti-air, fighters.
+- **Hornets.** Four drones that crash into a target and explode. You can use them only once.
   - Explosive charge: 170 ap every 1.2 s, 28 m, 2.5 m blast. Damage a second: 35 to infantry, 142 to light vehicles, 142 to tanks, 142 to ships.
   - F, Jink: Takes half the damage and flies faster for 5 seconds.
-  - Beware: Riflemen, lasers and jammers. They do not come back.
-  - Ebb: Finds tanks on the flats, where nothing hides them. Flood: Reaches ships and islands.
-- **Iron Zeppelin.** Armoured airship. Slow, and it bombs everything near it by itself. Shot down, it crushes and burns what is below.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Soldiers with rifles, lasers, jammers.
+- **Iron Zeppelin.** Big, slow airship with a lot of health. It drops big bombs on everything near it, by itself. When it falls, it burns what is below.
   - Bomb bay: 320 x 3 he every 6 s, 14 m, 12 m blast. Damage a second: 160 to infantry, 120 to light vehicles, 80 to tanks, 120 to ships.
   - F, Full Steam: Twice as fast for 6 seconds.
-  - Beware: Fighters, Skyguards and frigates. It cannot run.
-  - Ebb: Leads an attack over the flats. Flood: The sea does not matter to it. It goes for the base.
-- **Comet.** Fighter. Tougher and slower than a Kestrel, with five heavy missiles. It guards the sky over the base and parks beside the Airship Mast.
+  - Strong against: Buildings, groups of soldiers.
+  - Weak against: Anti-air, fighters.
+- **Comet.** Strong fighter jet with 5 heavy missiles. It shoots down aircraft and protects your base by itself.
   - Heavy air missiles: 150 ap every 1.3 s, 70 m. Damage a second: 115 to aircraft.
   - F, Head-On: Takes 40% less damage and loads faster for 5 seconds.
-  - Beware: Skyguard batteries and frigates. A Kestrel flies circles around it, and it cannot hit anything on the ground.
-  - Ebb: The tide does not matter to it. It keeps bombers and drones off tanks on the flats. Flood: Covers submarines and airships over the water.
+  - Strong against: All aircraft.
+  - Weak against: Anti-air turrets, warships.
 
 ### Ships
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Pike** | 1,150 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
+| **Splinter** | 520 | 10 s | 460 hull | 13 m/s | 95 m | Dry Dock | — |
+| **Bristler** | 1,200 | 17 s | 1,300 hull | 8 m/s | 115 m | Dry Dock | Drill Hall |
+| **Groundswell** | 2,600 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
 
-- **Pike.** Submarine. Hides in water of 2.5 m and more, where nobody finds it from further than 15 m, and sinks ships with torpedoes. It comes up for its gun.
+- **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
   - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
   - Deck gun: 72 ap every 1.5 s, 64 m. Damage a second: 12 to infantry, 48 to light vehicles, 48 to tanks, 48 to ships.
   - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
-  - Beware: Frigates that listen, scout drones on a sweep, yards, and falling water, which lifts it up for everybody to see.
-  - Ebb: Hides only in the deep channels. When the sea falls it goes there by itself. Flood: Its time. It hides over the flats as well and follows the fleet.
+  - Strong against: Ships.
+  - Weak against: Warships, scout drones.
+  - Sea: Can hide only in deep water.
+- **Splinter.** Small, fast missile boat. Good in groups against big ships.
+  - Ship missiles: 110 x 2 ap every 6 s, 74 m. Damage a second: 9 to infantry, 37 to light vehicles, 37 to tanks, 37 to ships.
+  - F, Surge Boost: 60% faster for 4 seconds.
+  - Strong against: Lamplighter, Dovecote, Harpoon Pier.
+  - Weak against: Coxswain, turrets, drones.
+  - Sea: Stops when the water is gone.
+- **Bristler.** Shoots down aircraft, drones and missiles near it. It protects your other ships.
+  - Forty barrels: 17 x 8 he every 1.5 s, 95 m. Damage a second: 54 to aircraft.
+  - Strong against: Aircraft, drones, missiles.
+  - Weak against: Ships, submarines.
+  - Sea: Stops when the water is gone.
+- **Groundswell.** Big, slow gun ship. It destroys bases from far away. Its star shell shows it where to shoot.
+  - 305 mm guns: 175 x 4 he every 9 s, 28 to 110 m, 6 m blast. Damage a second: 78 to infantry, 58 to light vehicles, 39 to tanks, 58 to ships.
+  - F, Star Shell: Lights up the nearest enemy building within reach for 12 seconds.
+  - Strong against: Turrets, buildings, soldiers.
+  - Weak against: Submarines, small boats, bombers.
+  - Sea: Stay in deep water. It can shoot from there at any time.
 
 ### Buildings
 
@@ -311,22 +375,22 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Tech Works** | 1,050 | 26 s | 2,400 heavy | — | 100 m | Command Bastion | Foundry |
 | **Airship Mast** | 1,300 | 28 s | 2,400 heavy | — | 100 m | Command Bastion | Tech Works |
 
-- **Command Bastion.** The heart of a Soviet base. Tougher than anything NATO builds. Makes buildings and earns a little.
-  - Beware: Engineers when it is nearly lost.
-- **Heat Plant.** Makes 50 power. Without enough power everything works at half speed.
-  - Beware: Raiders at the back door.
-- **Extractor Bunker.** Stands on a vent and earns 720 brine-fire a minute. Its thick walls hold longer than those of NATO.
-  - Beware: Raiders and engineers.
-- **Drill Hall.** Trains infantry and small drones, and heals squads that stand near it.
-  - Beware: Tanks at its door.
-- **Foundry.** Makes vehicles and repairs those that stand near it.
-  - Beware: Engineers when it is half destroyed.
-- **Dry Dock.** Makes ships and amphibious vehicles and repairs them. Needs water that is deep at every tide.
-  - Beware: Tanks on the shore at Ebb.
-- **Tech Works.** Opens the next stage: heavy tanks, rocket trucks, submarines and airships. Its instruments also find jammers.
-  - Beware: Losing it stops what needs it.
-- **Airship Mast.** Launches swarms of drones, fighters and the Iron Zeppelin. Two fighters have a place beside it, where they land, load and are repaired.
-  - Beware: It is tall, and everybody sees it.
+- **Command Bastion.** Your main building. It lets you build all other buildings and earns a little money. Stronger than the NATO one.
+  - Weak against: Engineers, bombers, artillery.
+- **Heat Plant.** Makes power for your base. Without enough power, everything works at half speed and some defences stop.
+  - Weak against: Fast vehicles, bombers, artillery.
+- **Extractor Bunker.** Earns money all the time. Build it on a vent that you hold. Stronger than the NATO one.
+  - Weak against: Fast vehicles, engineers.
+- **Drill Hall.** Trains soldiers. Also heals soldiers who stand near it.
+  - Weak against: Tanks, bombers, artillery.
+- **Foundry.** Builds tanks and vehicles. Also repairs vehicles that stand near it.
+  - Weak against: Engineers, bombers, artillery.
+- **Dry Dock.** Builds ships and hovercraft, and repairs them. Also finds hidden submarines within 45 m.
+  - Weak against: Tanks, submarines, bombers.
+- **Tech Works.** Unlocks stronger units and buildings: heavy tanks, submarines, the airship mast and big weapons.
+  - Weak against: Bombers, artillery.
+- **Airship Mast.** Builds drones, fighters and the Iron Zeppelin. It has places for 2 fighters, where they land, reload and are repaired.
+  - Weak against: Bombers, artillery.
 
 ### Defences
 
@@ -338,24 +402,26 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Siege Mortar** | 1,600 | 24 s | 1,300 heavy | — | 60 m | Command Bastion | Tech Works |
 | **Fire Gate** | 600 | 10 s | 1,500 heavy | — | 50 m | Command Bastion | Drill Hall |
 
-- **Pillbox.** A gun in thick concrete. Guards against tanks, ships and vehicles, and needs no power.
+- **Pillbox.** Gun in a strong bunker. It works without power.
   - 88 mm gun: 150 ap every 2.2 s, 62 m. Damage a second: 17 to infantry, 68 to light vehicles, 68 to tanks, 68 to ships.
-  - Beware: Rockets from further away than it can shoot.
-- **Flak Tower.** Shoots down jets, drones and airships. It also stops a missile or a rocket near it every second.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Artillery.
+- **Flak Tower.** Turret that shoots down aircraft. It also stops missiles and rockets that fly near it. Needs power.
   - Flak guns: 21 x 4 he every 1.2 s, 90 m. Damage a second: 42 to aircraft.
-  - Beware: It cannot hit anything on the ground.
-- **Storm Coil.** Lightning that jumps from one target to three more. Sappers beside it turn it by hand: more reach, and it works without power.
+  - Strong against: All aircraft.
+  - Weak against: Soldiers, tanks, artillery.
+- **Storm Coil.** Lightning tower. Its lightning hits one enemy and jumps to 3 more. Put Sappers beside it: then it reaches further and needs no power.
   - Lightning: 125 energy every 2.8 s, 62 m. Damage a second: 33 to infantry, 45 to light vehicles, 56 to tanks, 45 to ships.
-  - Beware: Missiles and shells from further away, and single strong tanks.
-  - Ebb: Whoever comes over the flats in a crowd is lost. Flood: Hits hovercraft and ships near the shore.
-- **Siege Mortar.** Very heavy shells over 185 m. It is slow, and somebody else has to see the target for it.
+  - Strong against: Groups of vehicles, groups of tanks.
+  - Weak against: Artillery.
+- **Siege Mortar.** Very big gun that shoots 185 m far. Another unit has to see the target for it.
   - 320 mm shells: 420 he every 11 s, 50 to 185 m, 9 m blast. Damage a second: 38 to infantry, 29 to light vehicles, 19 to tanks, 29 to ships.
-  - Beware: Everything that gets nearer than 50 m, whatever is fast, and aircraft.
-  - Ebb: Breaks up tanks that gather on the flats. Flood: Reaches ships that lie still.
-- **Fire Gate.** A wall of flame, cheap and terrible. It burns everybody on a ramp or a road, soldiers first.
+  - Strong against: Buildings, groups of slow units.
+  - Weak against: Fast vehicles.
+- **Fire Gate.** Cheap wall of fire. Burns everybody who comes close. Put it at a ramp or a road.
   - Jets of flame: 34 fire every 0.5 s, 26 m, 5 m blast. Damage a second: 102 to infantry, 51 to light vehicles, 24 to tanks, 27 to ships.
-  - Beware: Anything that shoots from further away than 26 m.
-  - Ebb: Belongs at the top of a ramp, where the tanks come up. Flood: Burns soldiers who swim ashore and hovercraft that land.
+  - Strong against: Soldiers.
+  - Weak against: Tanks, artillery.
 
 ## Only one country has it
 
@@ -369,19 +435,19 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
 | **Exo Ranger** | 650 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
 
-- **Ghost Bomber.** The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
+- **Ghost Bomber.** Stealth bomber with 2 heavy bombs. Enemies see it only when it is very close or drops its bombs.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
   - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
-  - Beware: Anti-air right beside its target: after the first bomb everybody sees it for a moment.
-  - Ebb: Hits what guards a crossing before it knows. Flood: Hits power plants and radar, far from the coast.
-- **Pulse Array.** Switches vehicles, ships, drones and buildings off for four seconds, all in a circle. It hardly hurts them, so put guns beside it.
+  - Strong against: Buildings, ships.
+  - Weak against: Anti-air, fighters.
+- **Pulse Array.** Switches off vehicles, ships, drones and buildings for 4 seconds. It does little damage, so build guns beside it. Needs power.
   - Pulse: 60 energy every 7 s, 70 m, 9 m blast. Damage a second: 9 to light vehicles, 11 to tanks, 9 to ships, 6 to aircraft.
-  - Beware: Soldiers. A pulse does nothing to them.
-  - Ebb: Tanks that it stops on the flats late may meet the sea there. Flood: Stops ships and hovercraft in front of your guns.
-- **Exo Ranger.** Two soldiers in walking armour with a cannon on the shoulder. They leap up to 36 m over cliffs and walls by themselves when that is shorter.
+  - Strong against: Tanks, vehicles, ships.
+- **Exo Ranger.** Soldiers in armoured suits with a cannon. They jump over cliffs and walls, up to 36 m.
   - Shoulder cannon: 100 he every 1.9 s, 54 m. Damage a second: 53 to infantry, 39 to light vehicles, 26 to tanks, 39 to ships.
-  - Beware: Tanks and lightning.
-  - Ebb: Go with the tanks, and leap up the last cliff. Flood: Leap over narrow channels. Otherwise they swim slowly.
+  - Strong against: Soldiers, vehicles.
+  - Weak against: Tanks, lightning.
+  - Sea: Can jump over narrow water.
 
 ### France
 
@@ -391,20 +457,22 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
 | **Blade Dancer** | 500 | 12 s | 480 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
 
-- **Gun Truck.** France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
+- **Gun Truck.** Artillery that shoots 100 m far. It must stop to shoot, and another unit has to see the target.
   - 155 mm guided shells: 200 x 3 he every 8.5 s, 26 to 100 m, 6 m blast. Damage a second: 71 to infantry, 53 to light vehicles, 35 to tanks, 53 to ships.
   - F, Surge Boost: 60% faster for 4 seconds.
-  - Beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs somebody else's eyes.
-  - Ebb: Covers the flats from high ground. Flood: Shells the lowland that nobody can reach.
-- **Vanishing Gun.** A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
+  - Strong against: Soldiers, buildings.
+  - Weak against: Fast vehicles.
+  - Sea: Drowns on low ground when the sea comes.
+- **Vanishing Gun.** Strong gun that hides under the ground. Enemies cannot see it until it shoots. Needs power.
   - 190 mm shells: 220 ap every 5.5 s, 14 to 84 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
-  - Beware: Scout drones, and soldiers beside it: it cannot hit them there.
-  - Ebb: Surprises tanks on the flats from high ground. Flood: Reaches the shipping lanes. On sea legs it breaks more easily.
-- **Blade Dancer.** A fencer with a blade of light. Dashes forward, turns bullets aside for a moment, and cuts vehicles open.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Soldiers.
+- **Blade Dancer.** Fighter with an energy sword. Runs very fast at the enemy and must get close to hit.
   - Blade of light: 150 energy every 0.9 s, 5 m. Damage a second: 125 to infantry, 167 to light vehicles, 208 to tanks, 167 to ships.
   - F, Lunge: Dashes forward and turns bullets aside for 2.5 seconds.
-  - Beware: Fire, and flat open ground where everybody shoots at once.
-  - Ebb: The flats are wide and flat: go at the side of others. Flood: Waits at the shore for who lands.
+  - Strong against: Tanks, vehicles.
+  - Weak against: Fire, turrets, groups of soldiers.
+  - Sea: Can swim, but slowly.
 
 ### Germany
 
@@ -414,19 +482,21 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Iron Watch** | 1,850 | 24 s | 2,500 heavy | — | 85 m | Harbour Command | Radar Uplink |
 | **Shield Bearer** | 500 | 11 s | 620 infantry | 3.6 m/s | 65 m | Barracks | — |
 
-- **Panther.** Germany's own tank, instead of the Halberd. The best in a duel, and the dearest. It shoots down the first guided missile that would hit it, and the next one 9 seconds later.
+- **Panther.** The best tank in a one-to-one fight, but expensive. It shoots down one missile every 9 seconds.
   - 130 mm cannon: 168 ap every 2.6 s, 58 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
   - F, Lock Down: +40% range but no movement.
-  - Beware: Two missile teams at once, bombs, and numbers: it costs as much as one and a half other tanks.
-  - Ebb: Holds a ramp against anybody. Flood: Keep it on high ground. It is too dear to drown.
-- **Iron Watch.** Four guns, and a laser that shoots down missiles, rockets and drones around it. It repairs itself.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Missile soldiers, large groups, bombers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Iron Watch.** Strong turret with 4 guns. It also shoots down missiles, rockets and drones, and it repairs itself. Needs power.
   - Four 57 mm guns: 56 x 4 ap every 2.2 s, 70 m. Damage a second: 25 to infantry, 102 to light vehicles, 102 to tanks, 102 to ships.
-  - Beware: Its price, artillery in numbers, lightning, and too little power.
-  - Ebb: Holds a ramp alone against a few tanks. Flood: Its guns reach ships near the shore.
-- **Shield Bearer.** Walks in front with a tall shield. Friends within 13 m behind take only a third of what comes from the front.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Artillery, lightning.
+- **Shield Bearer.** Walks in front with a big shield. Friends behind take much less damage from the front.
   - Riot gun: 54 he every 1.3 s, 32 m. Damage a second: 42 to infantry, 31 to light vehicles, 21 to tanks, 31 to ships.
-  - Beware: Shots from the side and from behind, bombs, rockets and mortars from above, and flames.
-  - Ebb: Leads soldiers over the open flats. Flood: Holds the shore for those who shoot over the shield.
+  - Strong against: Soldiers.
+  - Weak against: Bombers, artillery, fire.
+  - Sea: Can swim, but slowly and without shooting.
 
 ### Pakistan
 
@@ -436,17 +506,18 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Crystal Spire** | 650 | 13 s | 2,300 heavy | — | 50 m | Harbour Command | Barracks |
 | **Summit Guard** | 400 | 10 s | 320 infantry | 4 m/s | 85 m | Barracks | — |
 
-- **Markhor.** Pakistan's own launcher, named after its wild goat with the great horns. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
+- **Markhor.** Anti-air truck that protects your army. It shoots down aircraft, and it can stop missiles and rockets near it.
   - Shield missiles: 62 x 4 ap every 3 s, 65 m. Damage a second: 83 to aircraft.
-  - Beware: Shells and tanks: it cannot hit anything on the ground. Many rockets at once.
-  - Ebb: Goes with the tanks over the flats. Flood: Guards the base.
-- **Crystal Spire.** Rock salt that grows and glows. It slows every enemy within 38 m and gives a third of each hit back. It heals, but it has no gun.
-  - Beware: Weapons that shoot from more than 62 m away.
-  - Ebb: Slow tanks stay on the flats longer, and the sea comes back. Flood: Slows ships and swimmers near the shore as well.
-- **Summit Guard.** Mountain soldiers. They climb cliffs, and whoever they hit is marked: everybody hits it a quarter harder for 6 seconds.
+  - Strong against: All aircraft, missiles.
+  - Weak against: Tanks, vehicles, soldiers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Crystal Spire.** Slows down all enemies within 38 m and gives back a third of the damage it takes. It has no gun, so build turrets beside it.
+  - Weak against: Artillery, ships.
+- **Summit Guard.** Mountain soldiers. They climb cliffs. Enemies they hit take 25% more damage from everybody for 6 seconds.
   - Marking rifles: 44 bullet every 1.6 s, 64 m. Damage a second: 28 to infantry, 16 to light vehicles, 7 to tanks, 7 to ships, 28 to aircraft.
-  - Beware: A close fight.
-  - Ebb: Sit on a cliff and mark what crosses the flats. Flood: Mark ships for the guns behind them.
+  - Strong against: Soldiers.
+  - Weak against: Tanks, artillery.
+  - Sea: Can swim, but slowly and without shooting.
 
 ### Ukraine
 
@@ -456,19 +527,21 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
 | **Wind Rider** | 450 | 10 s | 400 infantry | 9.5 m/s | 90 m | Barracks | — |
 
-- **Steppe Raider.** Ukraine's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
+- **Steppe Raider.** Very fast pickup with guided missiles. It repairs itself when nobody shoots at it.
   - Guided missiles: 141 ap every 3.5 s, 58 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
   - F, Surge Boost: 60% faster for 4 seconds.
-  - Beware: Rifles and turrets. It is thin, and it cannot swim.
-  - Ebb: Its time. It races over the flats and is gone before the answer comes. Flood: Stays on the high ground, or it drowns.
-- **Windmill Coil.** Lightning that jumps, and 20 power for the base from the wind. It needs none from the base.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Soldiers with rifles, turrets.
+  - Sea: Drowns on low ground when the sea comes.
+- **Windmill Coil.** Lightning tower that makes 20 power for your base. Its lightning jumps from one enemy to 2 more.
   - Lightning: 115 energy every 2.6 s, 66 m. Damage a second: 33 to infantry, 44 to light vehicles, 55 to tanks, 44 to ships.
-  - Beware: Artillery. It stands high and breaks easily.
-  - Ebb: Sees far over the dry flats. Flood: Stands well on sea legs, and sees ships from far away.
-- **Wind Rider.** Two soldiers on electric bikes. Very fast. They throw charges while they ride by and never stop for it.
+  - Strong against: Groups of vehicles, groups of tanks.
+  - Weak against: Artillery.
+- **Wind Rider.** Two soldiers on fast electric bikes. They throw bombs while they drive.
   - Thrown charge: 100 he every 2.6 s, 26 m, 3.5 m blast. Damage a second: 38 to infantry, 29 to light vehicles, 19 to tanks, 29 to ships.
-  - Beware: Turrets, and woods and mud that slow them.
-  - Ebb: Their time: over the hard sand to where nobody guards. Flood: Push their bikes through the water, slowly.
+  - Strong against: Soldiers, vehicles.
+  - Weak against: Turrets, tanks.
+  - Sea: Very slow in the water.
 
 ### Russia
 
@@ -478,18 +551,20 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Frost Walker** | 500 | 12 s | 520 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 
-- **Furnace.** Russia's own launcher. Eight rockets of fire at short range burn out everything in cover.
+- **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
-  - Beware: Whoever reaches further. It has to come close and stand to fire.
-  - Ebb: Breaks a line on the flats. Flood: Keep it on high ground, near a ramp.
-- **Winter Tower.** A stream of cold. Units get slower and slower, then they stand frozen, and frozen ones break easily.
+  - Strong against: Soldiers, buildings.
+  - Weak against: Artillery, missile soldiers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Winter Tower.** Freezes enemies. They get slower and slower, then they stop completely and take more damage. Needs power.
   - Stream of cold: 22 energy every 0.5 s, 48 m, 4 m blast. Damage a second: 33 to infantry, 44 to light vehicles, 55 to tanks, 44 to ships.
-  - Beware: Whoever shoots from further than 48 m, and aircraft.
-  - Ebb: Whoever freezes on the flats waits there for the sea. Flood: Reaches hovercraft and ships that come close.
-- **Frost Walker.** A suit against any winter and a gun of cold. Slows and freezes, and walks over water that freezes under his feet.
+  - Strong against: Tanks, vehicles.
+  - Weak against: Artillery.
+- **Frost Walker.** Soldier with a freezing gun. Enemies get slower and then stop. He can walk over water.
   - Gun of cold: 19 energy every 0.5 s, 32 m, 3.5 m blast. Damage a second: 28 to infantry, 38 to light vehicles, 48 to tanks, 38 to ships.
-  - Beware: Fire and snipers.
-  - Ebb: Freezes tanks on the flats until the sea comes. Flood: Walks over the sea as over land, and shoots there.
+  - Strong against: Tanks, vehicles.
+  - Weak against: Fire, snipers.
+  - Sea: Walks and shoots on the water too.
 
 ### China
 
@@ -499,17 +574,18 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Firework Battery** | 900 | 15 s | 1,400 heavy | — | 85 m | Command Bastion | Drill Hall |
 | **Thunder Drummer** | 450 | 12 s | 360 infantry | 3.8 m/s | 60 m | Barracks | Radar Uplink |
 
-- **Carrier Hunter.** China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
+- **Carrier Hunter.** Fires one very strong missile, 135 m far. Another unit has to see the target. It needs 12 seconds to reload.
   - Hypersonic missile: 780 ap every 12 s, 35 to 135 m. Damage a second: 65 to light vehicles, 65 to tanks, 65 to ships.
-  - Beware: It needs somebody who sees the target, 12 seconds to load, and guards: from near it is helpless.
-  - Ebb: Beached ships cannot run. Flood: Its time. It holds a fleet away from the shore.
-- **Firework Battery.** Sixteen small rockets into the sky and on the ground, far apart, bright and loud. Good against crowds and aircraft.
+  - Strong against: Ships, tanks.
+  - Weak against: Fast vehicles.
+  - Sea: Drowns on low ground when the sea comes.
+- **Firework Battery.** Fires 16 small rockets at once, at the ground and into the sky. Needs power.
   - Firework rockets: 26 x 16 he every 9 s, 8 to 82 m, 3.5 m blast. Damage a second: 46 to infantry, 35 to light vehicles, 23 to tanks, 35 to ships, 28 to aircraft.
-  - Beware: One strong tank: each rocket is weak. Lasers stop some of them.
-  - Ebb: Finds soldiers on the open flats. Flood: Little against ships. Keeps drones away.
-- **Thunder Drummer.** Great drums on his back. Friends within 26 m walk a quarter faster and shoot a quarter faster.
-  - Beware: He has no weapon. Whoever gets him ends the music.
-  - Ebb: Brings the tanks over the flats in time. Flood: Stands behind the guns at the shore.
+  - Strong against: Groups of soldiers, aircraft.
+  - Weak against: Tanks, ships.
+- **Thunder Drummer.** Makes your units near him move and shoot 25% faster. No weapon.
+  - Weak against: All enemies.
+  - Sea: Can swim, but slowly.
 
 ### Egypt
 
@@ -519,18 +595,18 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pharos** | 1,500 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
 | **Sand Conjurer** | 500 | 12 s | 240 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
 
-- **Crossing Rig.** Egypt's own floating engineers. Repairs and captures like a crew on foot, crosses any water, and lays floats: tanks beside it ride out the Flood as long as it stands still.
+- **Crossing Rig.** Repairs buildings, vehicles and ships, and takes enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
   - F, Field Workshop: Repairs everything near for 8 seconds.
-  - Beware: When it is lost, the tanks beside it drown. It has no weapon.
-  - Ebb: Repairs tanks on the flats. Flood: Carries a tank platoon in the middle of the sea.
-- **Pharos.** A lighthouse with a burning mirror. It sees 170 m far, and its beam gets hotter the longer it rests on one target.
+  - Weak against: All enemies.
+  - Sea: Drives on land and on water.
+- **Pharos.** Lighthouse with a burning beam. The longer it stays on one enemy, the more damage it does. It also sees 170 m far. Needs power.
   - Burning mirror: 24 energy every 0.5 s, 80 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
-  - Beware: Many small targets, and a loss of power.
-  - Ebb: Sees tanks long before they are near. Flood: Sees a fleet from far away and burns the first ship.
-- **Sand Conjurer.** A magician of the desert. Raises a sandstorm for 18 seconds: friends in it are only seen from very near, and enemies in it are slow.
+  - Strong against: Tanks, ships.
+  - Weak against: Groups of small units.
+- **Sand Conjurer.** Makes a sandstorm for 18 seconds. It hides your units and slows down enemies. No weapon.
   - F, Sandstorm: Raises a storm that hides everybody near for 18 seconds.
-  - Beware: Whoever is inside the storm already. He has no weapon.
-  - Ebb: On dry ground the storm reaches 28 m to all sides. Flood: Over water there is little sand: the storm is only half as wide.
+  - Weak against: All enemies.
+  - Sea: The storm is only half as wide over water.
 
 ### North Korea
 
@@ -540,19 +616,21 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Mole** | 500 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 
-- **Sea Tigers.** North Korea's own boat, instead of the Mule. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
+- **Sea Tigers.** Fast boat that also drives on land. Enemies see it only when it is close or shoots.
   - Boarding guns and charges: 81 he every 1.2 s, 46 m. Damage a second: 68 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
   - F, Surge Boost: 60% faster for 4 seconds.
-  - Beware: Tanks and turrets in an open fight.
-  - Ebb: Glides over the flats to a base that expects nobody. Flood: Its time. Every shore is a door.
-- **Tunnel Gun.** A gun over the mouth of a tunnel. With two of them soldiers walk in here and come out there: send them to the mouth.
+  - Strong against: Buildings, soldiers, ships.
+  - Weak against: Tanks, turrets.
+  - Sea: Drives on land and on water.
+- **Tunnel Gun.** Gun with a tunnel. Build two: soldiers can walk into one and come out of the other.
   - 105 mm gun: 150 ap every 2.3 s, 64 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
-  - Beware: Engineers, and shells from far away.
-  - Ebb: Soldiers get to the edge of the flats at once. Flood: Soldiers get from one side to the other under the sea.
-- **Mole.** Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.
+  - Strong against: Tanks, vehicles, ships.
+  - Weak against: Engineers, artillery.
+- **Mole.** Soldiers who dig under the ground and come up behind the enemy. Good for breaking buildings.
   - Digging charge: 100 he every 2 s, 24 m, 3 m blast. Damage a second: 50 to infantry, 38 to light vehicles, 25 to tanks, 38 to ships.
-  - Beware: The ground shakes where he digs, and turrets wait there. He cannot shoot below.
-  - Ebb: Digs under the dry flats to the other side. Flood: The sea stops him: he does not dig under water.
+  - Strong against: Buildings, soldiers.
+  - Weak against: Turrets, tanks.
+  - Sea: Cannot dig under water.
 
 ### Iran
 
@@ -562,15 +640,17 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Falcon Loft** | 1,200 | 18 s | 1,300 heavy | — | 95 m | Command Bastion | Foundry |
 | **Falconer** | 600 | 12 s | 280 infantry | 3.8 m/s | 120 m | Barracks | Radar Uplink |
 
-- **Drone Truck.** Iran's own truck. Launches four small drones that dive at one target, over cliffs and houses.
+- **Drone Truck.** Sends 4 attack drones at one target. They fly over cliffs and houses.
   - Attack drones: 118 x 4 he every 7 s, 14 to 88 m. Damage a second: 67 to infantry, 51 to light vehicles, 34 to tanks, 51 to ships.
-  - Beware: Lasers and guards that shoot drones down, and anybody who gets close.
-  - Ebb: Hits tanks that queue at a ramp. Flood: Reaches ships from the shore.
-- **Falcon Loft.** Small drones sit on it. They rise by themselves, hunt what comes near, dive at it and return to load.
+  - Strong against: Buildings, vehicles.
+  - Weak against: Fast vehicles, lasers, jammers.
+  - Sea: Drowns on low ground when the sea comes.
+- **Falcon Loft.** Home of 5 small attack drones. They attack enemies who come near and fly back to reload. Needs power.
   - Falcon drones: 80 x 5 he every 9 s, 95 m. Damage a second: 44 to infantry, 33 to light vehicles, 22 to tanks, 33 to ships, 27 to aircraft.
-  - Beware: Lasers, jamming, and enemies in numbers while the drones load.
-  - Ebb: Its drones find everybody on the flats. Flood: The sea does not matter to its drones.
-- **Falconer.** A robot falcon on her arm. It strikes 74 m away and comes back, and she calls enemy drones within 62 m to her side.
+  - Strong against: Soldiers, vehicles.
+  - Weak against: Lasers, jammers, large groups.
+- **Falconer.** Attacks with a robot falcon, from 74 m away. She also takes over enemy drones near her.
   - Robot falcon: 150 he every 5 s, 74 m. Damage a second: 30 to infantry, 22 to light vehicles, 15 to tanks, 22 to ships, 18 to aircraft.
-  - Beware: Rifles, when the falcon is away.
-  - Ebb: Sees far over the flats. Flood: Her falcon does not mind the sea.
+  - Strong against: Soldiers, vehicles, drones.
+  - Weak against: Soldiers with rifles, tanks.
+  - Sea: Can swim, but slowly and without shooting.
