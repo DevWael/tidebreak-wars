@@ -383,6 +383,12 @@ public class BoonTests
         for (int t = 0; t < 60 * Second && !world.IsAboard(man); t++) match.Step();
         Assert.True(world.IsAboard(man));
         world.Hasten(0, 0, world.X[heli], world.Y[heli], 40_000);
+        world.Harm(man, world.Health[man] / 2);
+        world.Harm(outside, world.Health[outside] / 2);
+        (int inside, int out_) = (world.Health[man], world.Health[outside]);
+        world.RepairAround(0, world.X[heli], world.Y[heli], 40_000, 200, 0);
+        Assert.True(world.Health[outside] > out_);
+        Assert.Equal(inside, world.Health[man]);
         world.Photograph(1, 1, 5, world.X[heli], world.Y[heli], 40_000, world.Tick + Boon.Of(BoonKind.Photo).Lasts);
         Run(match, 2);
         Assert.True(world.IsAboard(man));
