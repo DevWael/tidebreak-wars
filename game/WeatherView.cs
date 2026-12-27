@@ -13,7 +13,7 @@ public sealed partial class WeatherView : Node3D
     /// <summary>How a kind of weather looks.</summary>
     /// <param name="Mist">The colour of what hangs in the air.</param>
     /// <param name="Thick">How much of the ground it covers at most, 0 to 1.</param>
-    /// <param name="Banks">1: clouds with holes, 0: an even haze.</param>
+    /// <param name="Banks">0: an even haze, 1: clouds with holes, more: the holes are clear and the clouds dark and bright.</param>
     /// <param name="Dark">How much of the light of the sun is gone.</param>
     /// <param name="Drift">How fast clouds and mist go over the ground, in m a second.</param>
     /// <param name="Worn">How much of the mist lies over units.</param>
@@ -24,7 +24,7 @@ public sealed partial class WeatherView : Node3D
         [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.66f, 1, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
         [WeatherKind.Rain] = new(new Color(0.20f, 0.25f, 0.29f), 0.20f, 0.8f, 0.55f, new Color("b9cbdc"), 0.55f, 13, 0.20f, 0.84f),
         [WeatherKind.Snow] = new(new Color(0.58f, 0.64f, 0.71f), 0.26f, 0.85f, 0.48f, new Color("d3e2f2"), 0.75f, 17, 0.20f, 0.80f),
-        [WeatherKind.Sand] = new(new Color(0.56f, 0.37f, 0.18f), 0.62f, 1, 0.45f, new Color("ffbf78"), 1, 26, 0.26f, 0.92f),
+        [WeatherKind.Sand] = new(new Color(0.46f, 0.255f, 0.105f), 0.74f, 1.5f, 0.60f, new Color("ffb066"), 1, 26, 0.26f, 0.92f),
     };
 
     private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
@@ -193,7 +193,7 @@ public sealed partial class WeatherView : Node3D
         {
             WeatherKind.Rain => (wind * 16 + Vector3.Down * 74, 0.05f, 4.2f, 0.85f, 0f, new Color(0.76f, 0.84f, 0.92f, 0.46f), 1f),
             WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.42f, 0.42f, 3.2f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
-            _ => (wind * 46 + Vector3.Down * 1.5f, 0.08f, 9f, 0.9f, 0.8f, new Color(0.98f, 0.80f, 0.52f, 0.42f), 0.8f),
+            _ => (wind * 46 + Vector3.Down * 1.5f, 0.10f, 11f, 1.0f, 0.8f, new Color(1, 0.80f, 0.50f, 0.46f), 1f),
         };
         // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
         float wanted = zoom * 1.9f;
@@ -205,6 +205,7 @@ public sealed partial class WeatherView : Node3D
         _paint.SetShaderParameter("box", box);
         _paint.SetShaderParameter("moved", _moved);
         _paint.SetShaderParameter("way", speed.Normalized());
+        _paint.SetShaderParameter("uneven", kind == WeatherKind.Sand ? 0.30f : 0.06f);
         _paint.SetShaderParameter("wide", wide);
         _paint.SetShaderParameter("tall", tall);
         _paint.SetShaderParameter("points", points);

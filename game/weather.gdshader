@@ -11,6 +11,7 @@ uniform vec3 way;         // the direction in which a streak lies
 uniform float wide = 0.05;
 uniform float tall = 3.0;
 uniform float points = 0.7; // the size of one, and how many points of the screen it has at least
+uniform float uneven;     // how much their directions differ
 uniform float flutter;    // m: flakes dance
 uniform vec4 colour : source_color = vec4(0.8, 0.86, 0.92, 0.4);
 varying flat float faint;
@@ -22,11 +23,12 @@ void vertex() {
 	at += flutter * vec3(sin(TIME * (0.9 + own) + own * 40.0), 0.0, cos(TIME * (0.7 + own) + own * 60.0));
 	at = middle + mod(at - middle, box) - vec3(0.5, 0.0, 0.5) * box;
 	vec3 eye = CAMERA_POSITION_WORLD - at;
-	vec3 side = normalize(cross(way, eye));
+	float other = fract(own * 13.7);
+	vec3 lie = normalize(way + uneven * (vec3(own, other, fract(own * 5.3)) - 0.5)), side = normalize(cross(lie, eye)); // no two lie quite the same
 	float point = -(VIEW_MATRIX * vec4(at, 1.0)).z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-	float broad = max(wide * (0.6 + 0.8 * own), points * point), high = max(tall, points * point);
-	faint = weather_here(at.xz, 0.0) * smoothstep(0.0, 0.12, (at.y - middle.y) / box.y) * smoothstep(1.0, 0.8, (at.y - middle.y) / box.y) * smoothstep(12.0, 40.0, length(eye)) * (0.5 + 0.5 * own);
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + side * VERTEX.x * broad + way * VERTEX.y * high, 1.0);
+	float broad = max(wide * (0.6 + 0.8 * own), points * point), high = max(tall * (0.5 + other), points * point);
+	faint = weather_here(at.xz, 0.0) * smoothstep(0.0, 0.12, (at.y - middle.y) / box.y) * smoothstep(1.0, 0.8, (at.y - middle.y) / box.y) * smoothstep(12.0, 40.0, length(eye)) * mix(0.2, 1.0, other);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + side * VERTEX.x * broad + lie * VERTEX.y * high, 1.0);
 }
 
 void fragment() {
