@@ -39,7 +39,7 @@ public class NarratorTests
     public void Every_file_is_used_or_listed_as_unused_and_every_line_has_a_file()
     {
         string[] there = [.. Directory.GetFiles(Path.Combine(Root, "game/sounds"), "a_*.ogg").Select(f => Path.GetFileNameWithoutExtension(f)[2..])];
-        string[] named = [.. Narrator.All.SelectMany(a => a.Files)], later = ["enemy_out0", "ally_out0", "place_taken0", "place_lost0", "wave_coming0", "great_wave0", "goal_reached0", "truck_hit0", "base_unfolded0", "oil_burns0"];
+        string[] named = [.. Narrator.All.SelectMany(a => a.Files)], later = ["enemy_out0", "ally_out0", "place_taken0", "place_lost0", "wave_coming0", "great_wave0", "goal_reached0"];
         Assert.Equal(named.Length, named.Distinct().Count());
         foreach (Country country in Country.All)
         {
@@ -60,13 +60,12 @@ public class NarratorTests
     public void The_texts_and_the_files_are_the_same_list()
     {
         string[] Lines(string file) => [.. File.ReadAllLines(Path.Combine(Root, "tools/sounds", file)).Select(l => Regex.Match(l, @"^a_(\S+)\.ogg \| (.+)$")).Where(m => m.Success).Select(m => m.Groups[1].Value)];
-        string[] first = Lines("Narrator-Voice-Prompt.md"), second = Lines("Narrator-Voice-Prompt-2.md"), third = Lines("Narrator-Voice-Prompt-3.md"), fourth = Lines("Narrator-Voice-Prompt-4.md"), fifth = Lines("Narrator-Voice-Prompt-5.md");
+        string[] first = Lines("Narrator-Voice-Prompt.md"), second = Lines("Narrator-Voice-Prompt-2.md"), third = Lines("Narrator-Voice-Prompt-3.md"), fourth = Lines("Narrator-Voice-Prompt-4.md");
         Assert.Equal(1050, first.Length);
         Assert.Equal(20, second.Length);
         Assert.Equal(20, third.Length);
         Assert.Equal(30, fourth.Length);
-        Assert.Equal(30, fifth.Length);
-        Assert.Equal(Country.All.SelectMany(c => Narrator.All.SelectMany(a => a.Files).Select(f => $"{c.Id}_{f}")).Order(), first.Concat(second).Concat(third).Concat(fourth).Concat(fifth).Order());
+        Assert.Equal(Country.All.SelectMany(c => Narrator.All.SelectMany(a => a.Files).Select(f => $"{c.Id}_{f}")).Order(), first.Concat(second).Concat(third).Concat(fourth).Order());
     }
 
     [Fact]

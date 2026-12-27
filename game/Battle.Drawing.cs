@@ -121,7 +121,6 @@ public partial class Battle
             if (!_crashed.Add((unit, place))) return;
             _effects.Explode(new Vector3(here.X, ground, here.Z), type.Jet ? 1.3f : 0.5f);
             if (ground <= level) _effects.Splash(new Vector3(here.X, level, here.Z), 2); else _terrain.Trails.Stain(here, type.Jet ? 6 : 2.5f, false, 255);
-            _sounds.PlayAt("explode", here);
             return;
         }
         _units.Draw(unit, type, team, player, here, new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Min(0.9f, age * 0.6f)) * new Basis(Vector3.Back, age * 2.2f), heading, null, 0, 0.6f);

@@ -14,10 +14,10 @@ public sealed partial class PointerAdvice
         if (Battle.GoldAt(cell) is not (>= 0 and var field)) return ("unload here", Gold);
         int left = Amount(now, field), at = Battle.Match.Gold[field].Cell;
         // Then they look for other gold, so it says why.
-        if (left < 60) return ("nothing left: it grows again slowly", Quiet);
-        if (IsHeld(now, field)) return ("armed enemies are there: they fetch other gold", Danger);
-        if (Battle.Match.World.Map.IsClosed(Mover.Land, at, now.Tick)) return ("under water now: they fetch other gold", Sea);
-        return ($"fetch gold here: {left:N0} left", Gold);
+        if (left < 60) return ("no gold now, it grows again", Quiet);
+        if (IsHeld(now, field)) return ("enemies there, trucks go elsewhere", Danger);
+        if (Battle.Match.World.Map.IsClosed(Mover.Land, at, now.Tick)) return ("under water, trucks go elsewhere", Sea);
+        return ($"get gold here: {left:N0} left", Gold);
     }
 
     /// <summary>The same question that a truck asks: see IsHeldByEnemy.</summary>
@@ -37,5 +37,5 @@ public sealed partial class PointerAdvice
     private int Amount(Snapshot now, int field) => (int)(now.Gold[field] * Battle.Match.Gold[field].Full);
 
     /// <summary>For a mouse that rests on a field without trucks.</summary>
-    private string RuleOfGold(Snapshot now, int cell) => Battle.GoldAt(cell) is >= 0 and var field ? $"{Battle.Match.Gold[field].Size switch { GoldSize.Small => "Small", GoldSize.Large => "Large", _ => "Great" }} gold field: {Amount(now, field):N0} left. Gold trucks fetch it by themselves" : "";
+    private string RuleOfGold(Snapshot now, int cell) => Battle.GoldAt(cell) is >= 0 and var field ? $"{Battle.Match.Gold[field].Size switch { GoldSize.Small => "Small", GoldSize.Large => "Large", _ => "Very large" }} gold field: {Amount(now, field):N0} left" : "";
 }

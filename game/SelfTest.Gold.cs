@@ -63,7 +63,7 @@ public partial class SelfTest
         {
             await Point(At(match.Gold[second].Cell));
             await Frames(4);
-            Check("the mouse says how much lies there", advice.Said.StartsWith("fetch gold here"), advice.Said);
+            Check("the mouse says how much lies there", advice.Said.StartsWith("get gold here"), advice.Said);
             await Click(At(match.Gold[second].Cell), MouseButton.Right);
             await Until(() => match.TruckOf(slot) is { } t && t.Field == second, 200);
             Check("a right-click sends the truck there", match.TruckOf(slot)?.Field == second, $"{match.TruckOf(slot)}");

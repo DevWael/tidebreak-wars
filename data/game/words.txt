@@ -1,365 +1,343 @@
-# What the game and docs/armies.md say about each unit and building, in the words of a player. One block for each id.
+# What the game and docs/armies.md say about each unit and building. One block for each id. The owner approved these words.
+# Simple words for players whose first language is not English:
+#   job     what it does, in one to three short sentences
+#   strong  only names of enemies, with commas between them; never a sentence
+#   weak    the same
+#   sea     one short line, only when the sea matters to it
+# What it cannot attack is not here: the game knows it from weapons.csv.
 [halberd]
-job: Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
-beware: Missile teams, ships out of its reach, and the sea.
-ebb: Its time. It crosses the flats and can lock down there for more reach.
-flood: Drowns on the flats. It guards high ground.
+job: Your main tank. Strong in most fights, and it can drive over soldiers.
+strong: Tanks, vehicles, ships
+weak: Missile soldiers
+sea: Drowns on low ground when the sea comes
 [skiff-lancer]
-job: Fast raider. Takes vents, finds salvage, hunts light vehicles and lone tanks in a pack.
-beware: Turrets, tanks at long range, rifles in numbers.
-ebb: Crosses the flats faster than anybody.
-flood: Goes on over the water where tanks have to leave.
+job: Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups.
+strong: Vehicles, single tanks, ships
+weak: Turrets, groups of tanks, groups of soldiers
+sea: Drives on land and on water
 [lamplighter]
-job: Frigate. Rules the coast and the harbour with a long gun, and hears submarines 40 m away.
-beware: Missile teams on the shore, other ships, and falling water.
-ebb: Kept to deep water. On the sand it still fires but cannot move.
-flood: Its time. It sails over the flats and shells the lowland.
+job: Warship with a long-range gun. It can also shoot at aircraft and find submarines.
+strong: Ships, tanks, aircraft
+weak: Missile soldiers, submarines
+sea: Cannot move when the water is gone
 [harbour-command]
-job: The heart of the base. Makes buildings and earns a little.
-beware: Engineers when it is nearly lost.
+job: Your main building. It lets you build all other buildings and earns a little money.
+weak: Engineers, bombers, artillery
 [fusion-plant]
-job: Makes 50 power. Without enough power everything works at half speed and turrets are silent.
-beware: Anybody who gets near it: it is weak.
+job: Makes power for your base. Without enough power, everything works at half speed and turrets stop shooting.
+weak: Fast vehicles, bombers, artillery
 [brine-extractor]
-job: Stands on a vent and earns 720 brine-fire a minute.
-beware: Raiders and engineers.
+job: Earns money all the time. Build it on a vent that you hold.
+weak: Fast vehicles, engineers
 [war-hangar]
-job: Makes vehicles and repairs those that stand near it.
-beware: Engineers when it is half destroyed.
+job: Builds tanks and vehicles. Also repairs vehicles that stand near it.
+weak: Engineers, bombers, artillery
 [naval-yard]
-job: Makes ships and hovercraft and repairs them. Hears submarines 45 m away. Needs water that is deep at every tide.
-beware: Tanks on the shore at Ebb.
+job: Builds ships and hovercraft, and repairs them. Also finds hidden submarines within 45 m.
+weak: Tanks, submarines, bombers
 [radar-uplink]
-job: Sees far and opens the next stage: tanks and ships.
-beware: Losing it stops what needs it.
+job: Unlocks stronger units and buildings: tanks, warships, the airfield and big weapons. Also sees far.
+weak: Bombers, artillery
 [sentinel-turret]
-job: Guards against tanks, ships and vehicles.
-beware: Too little power, and squads of infantry.
+job: Turret that shoots at tanks, vehicles and ships. Needs power.
+strong: Tanks, vehicles, ships
+weak: Groups of soldiers, artillery
 [barracks]
-job: Makes infantry and heals squads that stand near it.
-beware: Tanks at its door.
+job: Trains soldiers. Also heals soldiers who stand near it.
+weak: Tanks, bombers, artillery
 [riflemen]
-job: Cheap infantry. Beats other infantry and light vehicles, holds ground, shoots at drones.
-beware: Tanks that drive over them, and shells.
-ebb: Walks over the flats and digs in there.
-flood: Swims, slowly and without weapons. It leaves the flats in time when it has nothing to do.
+job: Cheap soldiers with rifles. They can also shoot at drones.
+strong: Soldiers, vehicles
+weak: Tanks, artillery
+sea: Can swim, but slowly and without shooting
 [missile-team]
-job: Beats tanks and ships from a little further than they can shoot.
-beware: Rifles, and tanks that get too close.
-ebb: Waits where tanks have to pass.
-flood: From the shore it hits ships that come over the flats.
+job: Soldiers with guided missiles. They shoot a little further than tanks.
+strong: Tanks, vehicles, ships
+weak: Soldiers with rifles
+sea: Can swim, but slowly and without shooting
 [engineers]
-job: Takes enemy buildings that are half destroyed, and repairs buildings, vehicles and ships.
-beware: Everybody. It has no weapon.
-ebb: Can walk to extractors on the flats and take them.
-flood: Swims, and can take what stands in the water on legs.
+job: Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
+weak: All enemies
+sea: Can swim, but slowly
 [airfield]
-job: Makes jets. Three of them have a place here, where they land, load and are repaired.
-beware: Jets on the ground burn with it.
+job: Builds jets and drones. It has places for 3 jets, where they land, reload and are repaired.
+weak: Bombers, artillery
 [skyguard]
-job: Shoots down jets and drones. Four missiles at a time.
-beware: It cannot hit anything on the ground.
+job: Turret that shoots down aircraft. Fires 4 missiles at a time. Needs power.
+strong: All aircraft
+weak: Soldiers, tanks, artillery
 [gull]
-job: Small scout drone. Sees far, over every cliff, and its full sweep finds who hides: submarines, stealth and soldiers in a wood.
-beware: Rifles, anti-air and fighters. It has no weapon.
-ebb: Finds vents and salvage on the dry flats.
-flood: Follows ships where nobody else can.
+job: Small scout drone. It sees far and finds hidden units. No weapon.
+strong: Hidden units, submarines
+weak: Soldiers with rifles, anti-air, fighters
 [kestrel]
-job: Fighter. Clears the sky of drones and bombers, and rises by itself when something comes near its field.
-beware: Skyguard batteries and ships. It cannot hit anything on the ground.
-ebb: The tide does not matter to it. It covers tanks on the flats.
-flood: Keeps bombers away from the fleet.
+job: Fast fighter jet. It shoots down aircraft and protects your base by itself.
+strong: All aircraft
+weak: Anti-air turrets, warships
 [nightjar]
-job: Bomber. Two heavy bombs for tanks, ships and buildings, then it flies home to load.
-beware: Fighters and anti-air. Alone it does not come back.
-ebb: Hits tanks that queue at a ramp.
-flood: Hits what cannot leave: buildings, and ships before the water goes.
+job: Bomber with 2 heavy bombs. After the attack it flies home to reload.
+strong: Buildings, ships
+weak: Anti-air, fighters
 [missile-silo]
-job: Holds one nuclear missile. Everybody hears when it is finished and when it is launched.
-beware: Too little power stops its countdown. Destroy it before it is ready.
+job: Fires a nuclear missile. It destroys nearly everything in a wide circle. Everybody sees when you build it. Needs power, and time to get ready.
+strong: Enemy bases
 [high-dam]
-job: Egypt's own weapon. Sends a wall of water from the sea over everything on low ground.
-beware: Too little power stops its countdown. High ground and cliffs stop the wave.
-ebb: The wave sweeps the flats and whoever crosses them.
-flood: It stands three metres higher and reaches the plateaus.
-
+job: Sends a giant wave over the low ground. It destroys what stands there. Needs power, and time to get ready.
+strong: Everything on low ground
+weak: Units on high ground
 [orbital-hammer]
-job: The own weapon of the United States. Heavy rods fall from space along a line that you draw.
-beware: Too little power stops its countdown. The line is narrow: whoever drives out to the side is safe.
+job: Drops heavy metal rods from space along a line that you draw. Needs power, and time to get ready.
+strong: Buildings in a row
 [thunder-gun]
-job: Germany's own weapon. A railgun that fires twelve shots over the whole map while you lead them with the mouse.
-beware: Too little power stops its countdown. It has to stand until its last shot, and whoever keeps moving is hard to hit.
+job: Fires 12 big shells anywhere on the map. You move the target with the mouse while it shoots. Needs power, and time to get ready.
+strong: Buildings, slow units
 [tsar-bomb]
-job: Russia's own weapon. A giant bomber carries the largest bomb of all.
-beware: Too little power stops its countdown. The bomber is slow, and anti-air, fighters and ships can shoot it down.
+job: Sends a big bomber with the strongest bomb in the game. The enemy can shoot the bomber down on the way. Needs power, and time to get ready.
+strong: Enemy bases
+weak: Anti-air, fighters
 [strike-submarine]
-job: France's own weapon. A submarine fires three missiles, and each has its own target. The pen stands in deep water.
-beware: Too little power stops its countdown. Ships can reach it, so guard the water around it.
+job: Fires 3 missiles. You choose a target for each one. Build it in deep water. Needs power, and time to get ready.
+strong: Buildings
+weak: Ships
 [sunflower]
-job: Ukraine's own weapon. Mirrors in orbit open like a sunflower and meet in one beam that follows your mouse.
-beware: Too little power stops its countdown. Units that scatter to all sides are hard to catch.
+job: Burns the ground with a beam from space. The beam follows your mouse. Needs power, and time to get ready.
+strong: Buildings, slow units
 [monsoon]
-job: Pakistan's own weapon. A storm of lightning over a wide circle, half as strong again over water.
-beware: Too little power stops its countdown. It hits at random, your own units too.
+job: Makes a lightning storm over a wide area. The lightning can also hit your own units. Needs power, and time to get ready.
+strong: Groups of units, ships
 [dragon-rain]
-job: China's own weapon. Sixty rockets fall all over a wide circle.
-beware: Too little power stops its countdown. Each rocket is small, and what is left can be repaired.
+job: Drops 60 rockets over a wide area. Needs power, and time to get ready.
+strong: Groups of units, buildings
 [ash-storm]
-job: North Korea's own weapon. A storm of volcanic ash crosses the map. Nobody inside can aim, and light things wear down first.
-beware: Too little power stops its countdown. It is slow, so whoever sees it coming drives out to the side.
+job: Sends a storm of ash across the map. Enemies inside cannot aim and lose health. Needs power, and time to get ready.
+strong: Groups of units
 [thousand-wings]
-job: Iran's own weapon. Drones circle over an area and dive at the enemies they find.
-beware: Too little power stops its countdown. Anti-air shoots the drones down one by one.
+job: Sends many drones to an area. They attack all enemies they find there. Needs power, and time to get ready.
+strong: Groups of units
+weak: Anti-air
 [panther]
-job: Germany's own tank, instead of the Halberd. The best in a duel, and the dearest. It shoots down the first guided missile that would hit it, and the next one 9 seconds later.
-beware: Two missile teams at once, bombs, and numbers: it costs as much as one and a half other tanks.
-ebb: Holds a ramp against anybody.
-flood: Keep it on high ground. It is too dear to drown.
+job: The best tank in a one-to-one fight, but expensive. It shoots down one missile every 9 seconds.
+strong: Tanks, vehicles, ships
+weak: Missile soldiers, large groups, bombers
+sea: Drowns on low ground when the sea comes
 [steppe-raider]
-job: Ukraine's own pickup. Two guided missiles that reach further than a tank gun. It repairs itself when nobody hits it.
-beware: Rifles and turrets. It is thin, and it cannot swim.
-ebb: Its time. It races over the flats and is gone before the answer comes.
-flood: Stays on the high ground, or it drowns.
+job: Very fast pickup with guided missiles. It repairs itself when nobody shoots at it.
+strong: Tanks, vehicles, ships
+weak: Soldiers with rifles, turrets
+sea: Drowns on low ground when the sea comes
 [ghost]
-job: The own bomber of the United States, instead of the Nightjar. Enemies see it only from very near, or when it has dropped its bombs. Two drones fly beside it.
-beware: Anti-air right beside its target: after the first bomb everybody sees it for a moment.
-ebb: Hits what guards a crossing before it knows.
-flood: Hits power plants and radar, far from the coast.
+job: Stealth bomber with 2 heavy bombs. Enemies see it only when it is very close or drops its bombs.
+strong: Buildings, ships
+weak: Anti-air, fighters
 [gun-truck]
-job: France's own artillery. Drives up, fires three guided shells over 100 metres, and is gone before the answer lands.
-beware: Anybody who gets close, and aircraft. It has to stand to fire, and needs somebody else's eyes.
-ebb: Covers the flats from high ground.
-flood: Shells the lowland that nobody can reach.
+job: Artillery that shoots 100 m far. It must stop to shoot, and another unit has to see the target.
+strong: Soldiers, buildings
+weak: Fast vehicles
+sea: Drowns on low ground when the sea comes
 [markhor]
-job: Pakistan's own launcher, named after its wild goat with the great horns. Shoots down aircraft, and its laser stops a missile, a rocket or a drone near it every 4 seconds. It can also stop a falling nuclear missile, but not always.
-beware: Shells and tanks: it cannot hit anything on the ground. Many rockets at once.
-ebb: Goes with the tanks over the flats.
-flood: Guards the base.
+job: Anti-air truck that protects your army. It shoots down aircraft, and it can stop missiles and rockets near it.
+strong: All aircraft, missiles
+weak: Tanks, vehicles, soldiers
+sea: Drowns on low ground when the sea comes
 [sea-tigers]
-job: North Korea's own boat, instead of the Mule. Enemies see it only from very near, or when it has fired. Its charges break buildings and board ships.
-beware: Tanks and turrets in an open fight.
-ebb: Glides over the flats to a base that expects nobody.
-flood: Its time. Every shore is a door.
+job: Fast boat that also drives on land. Enemies see it only when it is close or shoots.
+strong: Buildings, soldiers, ships
+weak: Tanks, turrets
+sea: Drives on land and on water
 [furnace]
-job: Russia's own launcher. Eight rockets of fire at short range burn out everything in cover.
-beware: Whoever reaches further. It has to come close and stand to fire.
-ebb: Breaks a line on the flats.
-flood: Keep it on high ground, near a ramp.
+job: Fires 8 fire rockets at short range. It must stop to shoot.
+strong: Soldiers, buildings
+weak: Artillery, missile soldiers
+sea: Drowns on low ground when the sea comes
 [carrier-hunter]
-job: China's own launcher. One hypersonic missile hits ships and tanks from 135 metres, too fast to run from.
-beware: It needs somebody who sees the target, 12 seconds to load, and guards: from near it is helpless.
-ebb: Beached ships cannot run.
-flood: Its time. It holds a fleet away from the shore.
+job: Fires one very strong missile, 135 m far. Another unit has to see the target. It needs 12 seconds to reload.
+strong: Ships, tanks
+weak: Fast vehicles
+sea: Drowns on low ground when the sea comes
 [crossing-rig]
-job: Egypt's own floating engineers. Repairs and captures like a crew on foot, crosses any water, and lays floats: tanks beside it ride out the Flood as long as it stands still.
-beware: When it is lost, the tanks beside it drown. It has no weapon.
-ebb: Repairs tanks on the flats.
-flood: Carries a tank platoon in the middle of the sea.
+job: Repairs buildings, vehicles and ships, and takes enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
+weak: All enemies
+sea: Drives on land and on water
 [drone-truck]
-job: Iran's own truck. Launches four small drones that dive at one target, over cliffs and houses.
-beware: Lasers and guards that shoot drones down, and anybody who gets close.
-ebb: Hits tanks that queue at a ramp.
-flood: Reaches ships from the shore.
+job: Sends 4 attack drones at one target. They fly over cliffs and houses.
+strong: Buildings, vehicles
+weak: Fast vehicles, lasers, jammers
+sea: Drowns on low ground when the sea comes
 [shrike]
-job: Attack drone. Its missiles dive on the weak roof of tanks, vehicles and ships, and most of them cannot shoot back.
-beware: Riflemen, laser trucks, fighters, and jammers above all.
-ebb: Hunts tanks on the flats, where nothing hides them.
-flood: The sea does not stop it, so it raids while the tanks stay at home.
+job: Attack drone with missiles. It hits tanks from above, where they are weak.
+strong: Tanks, vehicles, ships
+weak: Soldiers with rifles, anti-air, fighters, jammers
 [lightkeeper]
-job: Laser truck. Burns drones, and shoots missiles and rockets out of the air before they hit your units.
-beware: Tanks and guns: it cannot shoot at the ground. Many missiles at once come through, and jets fly too high.
-ebb: Drives with the tanks across the flats and keeps missiles off them.
-flood: Has to leave the flats like every truck. On high ground it guards the base.
+job: Laser truck that protects your army. It shoots down drones, missiles and rockets.
+strong: Drones, missiles, rockets
+weak: Tanks, vehicles, soldiers
+sea: Drowns on low ground when the sea comes
 [hush]
-job: Jammer. Enemy drones near it fail and fall, and every second missile at your units misses.
-beware: Everybody with a radar sees where it is. Fighters, Skyguards and rifles bring it down.
-ebb: Flies above the attack on the flats.
-flood: Covers ships near the shore against missile teams.
+job: Flying jammer that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
+strong: Drones, missiles
+weak: Soldiers with rifles, anti-air, fighters
 [bastion]
-job: The heart of a Soviet base. Tougher than anything NATO builds. Makes buildings and earns a little.
-beware: Engineers when it is nearly lost.
+job: Your main building. It lets you build all other buildings and earns a little money. Stronger than the NATO one.
+weak: Engineers, bombers, artillery
 [heat-plant]
-job: Makes 50 power. Without enough power everything works at half speed.
-beware: Raiders at the back door.
+job: Makes power for your base. Without enough power, everything works at half speed and some defences stop.
+weak: Fast vehicles, bombers, artillery
 [bunker-extractor]
-job: Stands on a vent and earns 720 brine-fire a minute. Its thick walls hold longer than those of NATO.
-beware: Raiders and engineers.
+job: Earns money all the time. Build it on a vent that you hold. Stronger than the NATO one.
+weak: Fast vehicles, engineers
 [drill-hall]
-job: Trains infantry and small drones, and heals squads that stand near it.
-beware: Tanks at its door.
+job: Trains soldiers. Also heals soldiers who stand near it.
+weak: Tanks, bombers, artillery
 [foundry]
-job: Makes vehicles and repairs those that stand near it.
-beware: Engineers when it is half destroyed.
+job: Builds tanks and vehicles. Also repairs vehicles that stand near it.
+weak: Engineers, bombers, artillery
 [dry-dock]
-job: Makes ships and amphibious vehicles and repairs them. Needs water that is deep at every tide.
-beware: Tanks on the shore at Ebb.
+job: Builds ships and hovercraft, and repairs them. Also finds hidden submarines within 45 m.
+weak: Tanks, submarines, bombers
 [tech-works]
-job: Opens the next stage: heavy tanks, rocket trucks, submarines and airships. Its instruments also find jammers.
-beware: Losing it stops what needs it.
+job: Unlocks stronger units and buildings: heavy tanks, submarines, the airship mast and big weapons.
+weak: Bombers, artillery
 [mast]
-job: Launches swarms of drones, fighters and the Iron Zeppelin. Two fighters have a place beside it, where they land, load and are repaired.
-beware: It is tall, and everybody sees it.
+job: Builds drones, fighters and the Iron Zeppelin. It has places for 2 fighters, where they land, reload and are repaired.
+weak: Bombers, artillery
 [pillbox]
-job: A gun in thick concrete. Guards against tanks, ships and vehicles, and needs no power.
-beware: Rockets from further away than it can shoot.
+job: Gun in a strong bunker. It works without power.
+strong: Tanks, vehicles, ships
+weak: Artillery
 [flak-tower]
-job: Shoots down jets, drones and airships. It also stops a missile or a rocket near it every second.
-beware: It cannot hit anything on the ground.
+job: Turret that shoots down aircraft. It also stops missiles and rockets that fly near it. Needs power.
+strong: All aircraft
+weak: Soldiers, tanks, artillery
 [conscripts]
-job: Cheap infantry, four in a squad. Holds ground in numbers and shoots at drones.
-beware: Tanks that drive over them, and shells.
-ebb: Walks over the flats and digs in there.
-flood: Swims, slowly and without weapons.
+job: Very cheap soldiers with rifles. They can also shoot at drones.
+strong: Soldiers, vehicles
+weak: Tanks, artillery
+sea: Can swim, but slowly and without shooting
 [grenadiers]
-job: Rocket grenades against tanks and buildings. Cheaper than missile teams, but the shots fly to a place and miss who drives on.
-beware: Rifles, and anything that keeps moving.
-ebb: Waits where tanks have to pass.
-flood: From the shore it hits ships that come close.
+job: Cheap soldiers with rocket grenades. They often miss enemies who keep moving.
+strong: Tanks, vehicles, ships
+weak: Soldiers with rifles, fast vehicles
+sea: Can swim, but slowly and without shooting
 [sappers]
-job: Takes enemy buildings that are half destroyed, and repairs buildings, vehicles and ships.
-beware: Everybody. It has no weapon.
-ebb: Can walk to extractors on the flats and take them.
-flood: Swims, and can take what stands in the water on legs.
+job: Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
+weak: All enemies
+sea: Can swim, but slowly
 [sparrow]
-job: The cheapest eyes of the war. Flies for 100 seconds, then its battery is empty.
-beware: Rifles, anti-air, and the clock.
-ebb: Finds vents and salvage on the dry flats.
-flood: Follows ships where nobody else can.
+job: Very cheap scout drone. It sees far, but it flies only for 100 seconds. No weapon.
+weak: Soldiers with rifles, anti-air, fighters
 [mule]
-job: Amphibious raider with an automatic gun. Slower than a Skiff Lancer, but tougher, and it can shoot at drones.
-beware: Tanks and turrets.
-ebb: Takes vents and salvage on the flats.
-flood: Swims on where tanks have to leave.
+job: Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
+strong: Soldiers, vehicles
+weak: Tanks, turrets
+sea: Drives on land and on water
 [bulwark]
-job: Heavy tank with two guns. The toughest thing on tracks, and slow. Drives over infantry.
-beware: Missile teams, attack drones, and the sea.
-ebb: Its time. Nothing on the flats stops it head-on.
-flood: Drowns on the flats, and it is slow to get away. Turn back early.
+job: Very strong and slow tank with two guns. It can drive over soldiers.
+strong: Tanks, vehicles, ships
+weak: Missile soldiers, attack drones
+sea: Drowns on low ground when the sea comes
 [thunderhead]
-job: Rocket truck. Twelve rockets over 115 metres on everything in a circle: buildings, soldiers, parked tanks.
-beware: Anybody who gets close, and lasers. It has to stand to fire, and needs somebody else's eyes.
-ebb: Shells a base from the flats.
-flood: Shells the lowland from high ground.
+job: Rocket truck that shoots 115 m far. It hits everything in a circle. It must stop to shoot, and another unit has to see the target.
+strong: Soldiers, buildings
+weak: Fast vehicles, lasers
+sea: Drowns on low ground when the sea comes
 [static]
-job: Jammer truck. Enemy drones near it fail and fall, and every second missile at your units misses.
-beware: Everybody with a radar sees where it is. It has no weapon.
-ebb: Drives behind the tanks across the flats.
-flood: Has to leave the flats. On high ground it guards the base.
+job: Jammer truck that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
+strong: Drones, missiles
+weak: Tanks, vehicles, soldiers
+sea: Drowns on low ground when the sea comes
 [pike]
-job: Submarine. Hides in water of 2.5 m and more, where nobody finds it from further than 15 m, and sinks ships with torpedoes. It comes up for its gun.
-beware: Frigates that listen, scout drones on a sweep, yards, and falling water, which lifts it up for everybody to see.
-ebb: Hides only in the deep channels. When the sea falls it goes there by itself.
-flood: Its time. It hides over the flats as well and follows the fleet.
+job: Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
+strong: Ships
+weak: Warships, scout drones
+sea: Can hide only in deep water
 [hornets]
-job: Four one-way drones. Each dives at a tank, a ship or a building and is gone.
-beware: Riflemen, lasers and jammers. They do not come back.
-ebb: Finds tanks on the flats, where nothing hides them.
-flood: Reaches ships and islands.
+job: Four drones that crash into a target and explode. You can use them only once.
+strong: Tanks, vehicles, ships
+weak: Soldiers with rifles, lasers, jammers
 [zeppelin]
-job: Armoured airship. Slow, and it drops three heavy bombs on whatever is below it. No tank can touch it.
-beware: Fighters, Skyguards and frigates. It cannot run.
-ebb: Leads an attack over the flats.
-flood: The sea does not matter to it. It goes for the base.
+job: Big, slow airship with a lot of health. It drops big bombs on everything near it, by itself. When it falls, it burns what is below.
+strong: Buildings, groups of soldiers
+weak: Anti-air, fighters
 [hacker]
-job: Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
-beware: One hit cuts the link, and the link shows where the hacker is. A Hush beside a building keeps hackers out.
-ebb: Walks over the flats and opens the way through turrets for the tanks.
-flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+job: Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
+strong: Turrets, power plants, extractors
+weak: All enemies
+sea: Can swim, but cannot hack in the water
 [codebreaker]
-job: Breaks into enemy buildings from 75 m away. After 4 seconds the building stands still for 15 seconds: turrets are silent, power is gone, and an extractor pays you.
-beware: One hit cuts the link, and the link shows where the hacker is. A Static beside a building keeps hackers out.
-ebb: Walks over the flats and opens the way through turrets for the tanks.
-flood: Swims, but cannot hack then. From the shore it stops yards and what stands on legs.
+job: Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
+strong: Turrets, power plants, extractors
+weak: All enemies
+sea: Can swim, but cannot hack in the water
 [comet]
-job: Fighter. Tougher and slower than a Kestrel, with five heavy missiles. It guards the sky over the base and parks beside the Airship Mast.
-beware: Skyguard batteries and frigates. A Kestrel flies circles around it, and it cannot hit anything on the ground.
-ebb: The tide does not matter to it. It keeps bombers and drones off tanks on the flats.
-flood: Covers submarines and airships over the water.
+job: Strong fighter jet with 5 heavy missiles. It shoots down aircraft and protects your base by itself.
+strong: All aircraft
+weak: Anti-air turrets, warships
 [moray]
-job: Hunter submarine. It hears other submarines from 55 m, stays hidden from sonar for longer than a Pike, and sinks ships and yards with homing torpedoes.
-beware: Everything on land. It has no gun. Scout drones on a sweep find it, and falling water lifts it up.
-ebb: Hides only in the deep channels. When the sea falls it goes there by itself.
-flood: Its time. It slips over the flats ahead of the fleet and looks for submarines.
+job: Hunter submarine. It finds other submarines and is hard to find. It has no gun for targets on land.
+strong: Ships, submarines
+weak: Scout drones
+sea: Can hide only in deep water
 [lens-tower]
-job: A beam of light that splits: it burns one target and three more beside it. Each Lens Tower near it makes it a fifth stronger.
-beware: Artillery and ships that reach further, and a loss of power.
-ebb: Tanks come close together over the flats: its best moment.
-flood: Reaches ships near the shore, but less far than the large ones shoot.
+job: Laser tower. Its beam hits one enemy and jumps to 3 more. Build several close together to make them stronger. Needs power.
+strong: Tanks, ships, groups of units
+weak: Artillery
 [shield-dome]
-job: A dome of light, 30 m to each side, that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for 50 seconds. Shots of light and lightning pass.
-beware: Whoever drives in under it, many shots at once, and a loss of power.
-ebb: Tanks can get in under it.
-flood: Keeps the shells of ships off the shore while nobody can drive in.
+job: Makes a shield, 30 m to each side. It stops shells, rockets, missiles and bombs until it is used up. Then it needs 50 seconds to come back. Needs power.
+weak: Tanks inside the shield, lasers, lightning
 [harpoon-pier]
-job: Stands in the water on legs. Its harpoons break ships and submarines, and hold them where they are for a moment.
-beware: Tanks on the shore, hovercraft and aircraft. It only hits what sails.
-ebb: The water stays deep around it, but tanks reach the shore beside it.
-flood: Its time. No fleet passes it unhurt.
+job: Defence in the water. Its harpoons damage ships and submarines and hold them in place for a moment. Needs power.
+strong: Ships, submarines
+weak: Tanks, hovercraft, aircraft
 [storm-coil]
-job: Lightning that jumps from one target to three more. Sappers beside it turn it by hand: more reach, and it works without power.
-beware: Missiles and shells from further away, and single strong tanks.
-ebb: Whoever comes over the flats in a crowd is lost.
-flood: Hits hovercraft and ships near the shore.
+job: Lightning tower. Its lightning hits one enemy and jumps to 3 more. Put Sappers beside it: then it reaches further and needs no power.
+strong: Groups of vehicles, groups of tanks
+weak: Artillery
 [siege-mortar]
-job: Very heavy shells over 185 m. It is slow, and somebody else has to see the target for it.
-beware: Everything that gets nearer than 50 m, whatever is fast, and aircraft.
-ebb: Breaks up tanks that gather on the flats.
-flood: Reaches ships that lie still.
+job: Very big gun that shoots 185 m far. Another unit has to see the target for it.
+strong: Buildings, groups of slow units
+weak: Fast vehicles
 [fire-gate]
-job: A wall of flame, cheap and terrible. It burns everybody on a ramp or a road, soldiers first.
-beware: Anything that shoots from further away than 26 m.
-ebb: Belongs at the top of a ramp, where the tanks come up.
-flood: Burns soldiers who swim ashore and hovercraft that land.
+job: Cheap wall of fire. Burns everybody who comes close. Put it at a ramp or a road.
+strong: Soldiers
+weak: Tanks, artillery
 [pulse-array]
-job: Switches vehicles, ships, drones and buildings off for four seconds, all in a circle. It hardly hurts them, so put guns beside it.
-beware: Soldiers. A pulse does nothing to them.
-ebb: Tanks that it stops on the flats late may meet the sea there.
-flood: Stops ships and hovercraft in front of your guns.
+job: Switches off vehicles, ships, drones and buildings for 4 seconds. It does little damage, so build guns beside it. Needs power.
+strong: Tanks, vehicles, ships
 [vanishing-gun]
-job: A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
-beware: Scout drones, and soldiers beside it: it cannot hit them there.
-ebb: Surprises tanks on the flats from high ground.
-flood: Reaches the shipping lanes. On sea legs it breaks more easily.
+job: Strong gun that hides under the ground. Enemies cannot see it until it shoots. Needs power.
+strong: Tanks, vehicles, ships
+weak: Soldiers
 [iron-watch]
-job: Four guns, and a laser that shoots down missiles, rockets and drones around it. It repairs itself.
-beware: Its price, artillery in numbers, lightning, and too little power.
-ebb: Holds a ramp alone against a few tanks.
-flood: Its guns reach ships near the shore.
+job: Strong turret with 4 guns. It also shoots down missiles, rockets and drones, and it repairs itself. Needs power.
+strong: Tanks, vehicles, ships
+weak: Artillery, lightning
 [crystal-spire]
-job: Rock salt that grows and glows. It slows every enemy within 38 m and gives a third of each hit back. It heals, but it has no gun.
-beware: Weapons that shoot from more than 62 m away.
-ebb: Slow tanks stay on the flats longer, and the sea comes back.
-flood: Slows ships and swimmers near the shore as well.
+job: Slows down all enemies within 38 m and gives back a third of the damage it takes. It has no gun, so build turrets beside it.
+weak: Artillery, ships
 [windmill-coil]
-job: Lightning that jumps, and 20 power for the base from the wind. It needs none from the base.
-beware: Artillery. It stands high and breaks easily.
-ebb: Sees far over the dry flats.
-flood: Stands well on sea legs, and sees ships from far away.
+job: Lightning tower that makes 20 power for your base. Its lightning jumps from one enemy to 2 more.
+strong: Groups of vehicles, groups of tanks
+weak: Artillery
 [winter-tower]
-job: A stream of cold. Units get slower and slower, then they stand frozen, and frozen ones break easily.
-beware: Whoever shoots from further than 48 m, and aircraft.
-ebb: Whoever freezes on the flats waits there for the sea.
-flood: Reaches hovercraft and ships that come close.
+job: Freezes enemies. They get slower and slower, then they stop completely and take more damage. Needs power.
+strong: Tanks, vehicles
+weak: Artillery
 [firework-battery]
-job: Sixteen small rockets into the sky and on the ground, far apart, bright and loud. Good against crowds and aircraft.
-beware: One strong tank: each rocket is weak. Lasers stop some of them.
-ebb: Finds soldiers on the open flats.
-flood: Little against ships. Keeps drones away.
+job: Fires 16 small rockets at once, at the ground and into the sky. Needs power.
+strong: Groups of soldiers, aircraft
+weak: Tanks, ships
 [pharos]
-job: A lighthouse with a burning mirror. It sees 170 m far, and its beam gets hotter the longer it rests on one target.
-beware: Many small targets, and a loss of power.
-ebb: Sees tanks long before they are near.
-flood: Sees a fleet from far away and burns the first ship.
+job: Lighthouse with a burning beam. The longer it stays on one enemy, the more damage it does. It also sees 170 m far. Needs power.
+strong: Tanks, ships
+weak: Groups of small units
 [tunnel-gun]
-job: A gun over the mouth of a tunnel. With two of them soldiers walk in here and come out there: send them to the mouth.
-beware: Engineers, and shells from far away.
-ebb: Soldiers get to the edge of the flats at once.
-flood: Soldiers get from one side to the other under the sea.
+job: Gun with a tunnel. Build two: soldiers can walk into one and come out of the other.
+strong: Tanks, vehicles, ships
+weak: Engineers, artillery
 [falcon-loft]
-job: Small drones sit on it. They rise by themselves, hunt what comes near, dive at it and return to load.
-beware: Lasers, jamming, and enemies in numbers while the drones load.
-ebb: Its drones find everybody on the flats.
-flood: The sea does not matter to its drones.
+job: Home of 5 small attack drones. They attack enemies who come near and fly back to reload. Needs power.
+strong: Soldiers, vehicles
+weak: Lasers, jammers, large groups
 [oil-rig]
 job: Earns 300 brine-fire a minute for whoever holds it.
 [lighthouse]
@@ -371,110 +349,108 @@ job: Once a minute it finds the largest group of enemies that you do not see, an
 [fort-gun]
 job: Shoots for whoever holds the fort. When it is shot down it comes back after a while.
 [longshot]
-job: A sniper. One shot, one soldier, from 105 m. Nobody sees him from further than 20 m while he lies still.
-beware: Vehicles, which he cannot hurt, and scouts that look for him.
-ebb: Lies on a dune and holds the flats against soldiers.
-flood: Swims badly like all soldiers. High ground over the shore is his place.
+job: Sniper. Shoots 105 m far and kills a soldier with one shot. Hard to see while he does not move.
+strong: Soldiers
+weak: Vehicles, scout drones
+sea: Can swim, but slowly and without shooting
 [sky-trooper]
-job: Soldiers with jet packs. They jump up to 42 m by themselves when that is shorter: over cliffs, walls, buildings and water.
-beware: Rifles and anti-air while they fly. After a jump the packs load for 8 seconds.
-ebb: Walk like others, and come over the cliff where nobody waits.
-flood: Jump over channels that stop everybody else.
+job: Soldiers with jet packs. They jump over cliffs, walls, buildings and water, up to 42 m.
+strong: Vehicles, tanks
+weak: Soldiers with rifles, anti-air
+sea: Can jump over narrow water
 [illusionist]
-job: A stage magician with projectors. Makes three copies of the best units around him: they look real, draw fire and hurt nobody.
-beware: One hit ends a copy, and a drone on a sweep ends all of them. He has no weapon.
-ebb: Makes an attack over the flats look twice as large.
-flood: His copies of tanks drown nobody: they are gone before.
+job: Makes 3 fake copies of your best units near him. Enemies shoot at the copies. No weapon.
+weak: All enemies
+sea: Can swim, but slowly
 [volt-trooper]
-job: A heavy suit with gloves of lightning. Stops a tank for a moment, charges Storm Coils beside him, and no tank drives over him.
-beware: Rifles from afar and snipers. He is slow.
-ebb: Holds a ramp against tanks.
-flood: Swims in a heavy suit: keep him on land.
+job: Soldier in a heavy suit with lightning gloves. Stops a tank for a moment. Tanks cannot drive over him.
+strong: Tanks, vehicles
+weak: Soldiers with rifles, snipers
+sea: Can swim, but slowly and without shooting
 [stoker]
-job: Flame thrower. Burns soldiers out of woods, houses and trenches: cover does not help against him.
-beware: Everybody who keeps further away than 24 m.
-ebb: Clears the woods and houses at the shore.
-flood: Useless in the water.
+job: Soldiers with flame throwers. They burn enemies out of houses, woods and trenches.
+strong: Soldiers
+weak: Snipers, tanks, turrets
+sea: Can swim, but slowly and without shooting
 [mesmer]
-job: A hypnotist from the variety theatre. In 3 seconds he takes over the best enemy crew within 55 m, and leads it as long as he lives and stays near.
-beware: Snipers. When he falls the crew is free at once. Drones and buildings do not listen to him.
-ebb: A tank that comes near over the flats may turn round.
-flood: Calls ships near the shore.
+job: Takes control of an enemy unit within 55 m. You keep it as long as he lives and stays near it. No weapon.
+strong: Strong tanks, strong ships
+weak: Snipers, drones, turrets
+sea: Can swim, but slowly
 [exo-ranger]
-job: Two soldiers in walking armour with a cannon on the shoulder. They leap up to 36 m over cliffs and walls by themselves when that is shorter.
-beware: Tanks and lightning.
-ebb: Go with the tanks, and leap up the last cliff.
-flood: Leap over narrow channels. Otherwise they swim slowly.
+job: Soldiers in armoured suits with a cannon. They jump over cliffs and walls, up to 36 m.
+strong: Soldiers, vehicles
+weak: Tanks, lightning
+sea: Can jump over narrow water
 [blade-dancer]
-job: A fencer with a blade of light. Dashes forward, turns bullets aside for a moment, and cuts vehicles open.
-beware: Fire, and flat open ground where everybody shoots at once.
-ebb: The flats are wide and flat: go at the side of others.
-flood: Waits at the shore for who lands.
+job: Fighter with an energy sword. Runs very fast at the enemy and must get close to hit.
+strong: Tanks, vehicles
+weak: Fire, turrets, groups of soldiers
+sea: Can swim, but slowly
 [shield-bearer]
-job: Walks in front with a tall shield. Friends within 13 m behind take only a third of what comes from the front.
-beware: Shots from the side and from behind, bombs, rockets and mortars from above, and flames.
-ebb: Leads soldiers over the open flats.
-flood: Holds the shore for those who shoot over the shield.
+job: Walks in front with a big shield. Friends behind take much less damage from the front.
+strong: Soldiers
+weak: Bombers, artillery, fire
+sea: Can swim, but slowly and without shooting
 [summit-guard]
-job: Mountain soldiers. They climb cliffs, and whoever they hit is marked: everybody hits it a quarter harder for 6 seconds.
-beware: A close fight.
-ebb: Sit on a cliff and mark what crosses the flats.
-flood: Mark ships for the guns behind them.
+job: Mountain soldiers. They climb cliffs. Enemies they hit take 25% more damage from everybody for 6 seconds.
+strong: Soldiers
+weak: Tanks, artillery
+sea: Can swim, but slowly and without shooting
 [wind-rider]
-job: Two soldiers on electric bikes. Very fast. They throw charges while they ride by and never stop for it.
-beware: Turrets, and woods and mud that slow them.
-ebb: Their time: over the hard sand to where nobody guards.
-flood: Push their bikes through the water, slowly.
+job: Two soldiers on fast electric bikes. They throw bombs while they drive.
+strong: Soldiers, vehicles
+weak: Turrets, tanks
+sea: Very slow in the water
 [frost-walker]
-job: A suit against any winter and a gun of cold. Slows and freezes, and walks over water that freezes under his feet.
-beware: Fire and snipers.
-ebb: Freezes tanks on the flats until the sea comes.
-flood: Walks over the sea as over land, and shoots there.
+job: Soldier with a freezing gun. Enemies get slower and then stop. He can walk over water.
+strong: Tanks, vehicles
+weak: Fire, snipers
+sea: Walks and shoots on the water too
 [thunder-drummer]
-job: Great drums on his back. Friends within 26 m walk a quarter faster and shoot a quarter faster.
-beware: He has no weapon. Whoever gets him ends the music.
-ebb: Brings the tanks over the flats in time.
-flood: Stands behind the guns at the shore.
+job: Makes your units near him move and shoot 25% faster. No weapon.
+weak: All enemies
+sea: Can swim, but slowly
 [sand-conjurer]
-job: A magician of the desert. Raises a sandstorm for 18 seconds: friends in it are only seen from very near, and enemies in it are slow.
-beware: Whoever is inside the storm already. He has no weapon.
-ebb: On dry ground the storm reaches 28 m to all sides.
-flood: Over water there is little sand: the storm is only half as wide.
+job: Makes a sandstorm for 18 seconds. It hides your units and slows down enemies. No weapon.
+weak: All enemies
+sea: The storm is only half as wide over water
 [mole]
-job: Digs himself in on every longer way without a fight, up to 420 m, and comes up somewhere else: behind the lines. His charges break buildings.
-beware: The ground shakes where he digs, and turrets wait there. He cannot shoot below.
-ebb: Digs under the dry flats to the other side.
-flood: The sea stops him: he does not dig under water.
+job: Soldiers who dig under the ground and come up behind the enemy. Good for breaking buildings.
+strong: Buildings, soldiers
+weak: Turrets, tanks
+sea: Cannot dig under water
 [falconer]
-job: A robot falcon on her arm. It strikes 74 m away and comes back, and she calls enemy drones within 62 m to her side.
-beware: Rifles, when the falcon is away.
-ebb: Sees far over the flats.
-flood: Her falcon does not mind the sea.
+job: Attacks with a robot falcon, from 74 m away. She also takes over enemy drones near her.
+strong: Soldiers, vehicles, drones
+weak: Soldiers with rifles, tanks
+sea: Can swim, but slowly and without shooting
 [base-carrier]
-job: A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
-beware: Everything that shoots. It has no gun and is slow, so send guards with it.
-ebb: Its time to travel. It crosses the flats and wades through shallow water.
-flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+job: A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
+weak: All enemies
+sea: Drowns on low ground when the sea comes
 [crawling-bastion]
-job: A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
-beware: Everything that shoots. It has no gun and is very slow, so send guards with it.
-ebb: Its time to travel. It crosses the flats and wades through shallow water.
-flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+job: A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
+weak: All enemies
+sea: Drowns on low ground when the sea comes
 [gold-refinery]
-job: Gold trucks unload here, and one comes with it. The nearer it stands to the gold, the more it earns.
+job: Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+weak: Engineers, bombers, artillery
 [gold-smelter]
-job: Gold trucks unload here, and one comes with it. The nearer it stands to the gold, the more it earns.
+job: Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+weak: Engineers, bombers, artillery
 [gold-runner]
-job: Fetches gold by itself and brings it to a gold refinery. Fast and light. Drives home when it is shot at.
-beware: Everything that shoots. Its wreck leaves gold for whoever comes.
-ebb: Reaches the gold on the flats.
-flood: Leaves the flats in time and works on dry land.
+job: Truck that brings gold home by itself. Fast but weak. Drives home when enemies shoot at it. No weapon.
+weak: All enemies
+sea: Leaves low ground before the sea comes
 [gold-crawler]
-job: Fetches gold by itself and brings it to a gold smelter. Slow, with armour and a small gun against raiders.
-beware: Tanks and missile teams. Its wreck leaves gold for whoever comes.
-ebb: Reaches the gold on the flats.
-flood: Leaves the flats in time and works on dry land.
+job: Truck that brings gold home by itself. Slow, but strong. Drives home when enemies shoot at it.
+strong: Soldiers
+weak: Tanks, missile soldiers, aircraft
+sea: Leaves low ground before the sea comes
 [oil-refinery]
-job: Earns by itself, without a vent. Each further one in the same base earns less. When it falls it burns what stands beside it.
+job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+weak: Engineers, bombers, artillery
 [oil-works]
-job: Earns by itself, without a vent. Each further one in the same base earns less. When it falls it burns what stands beside it.
+job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+weak: Engineers, bombers, artillery

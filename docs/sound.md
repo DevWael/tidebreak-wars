@@ -20,6 +20,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 - **The alarm** should rise within 6.5 s, stay even until 2.5 s before its end, and be longer than 10 s. The game lets it go on until the hit. A shorter file is repeated as a whole.
 - **Loudness:** all files are equally loud (`tools/sounds/level.py`), and `Level` in the table alone decides what stands out.
 - Speech is in `Voices.cs`: see [narrator.md](narrator.md). Music is in `Music.cs`. They have fixed names.
+- **While the match is paused,** with Esc or with P, the music, the sea and the wind are silent: the player may want to think of something else. The music goes on where it stopped. When a slider for it is moved in the settings, it plays for three seconds.
 
 **The big arsenal** has its sounds from `python3 tools/sounds/arsenal.py FOLDER`: lightning, beams, flames, cold, harpoons, the mortar, fireworks and domes, all made out of nothing. Level them with `tools/sounds/level.py --write FOLDER` and copy them into `game/sounds`.
 
@@ -27,7 +28,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 
 ## What gives way
 
-Not more than 32 sounds of the map play at once. Speech, music, the sea, the tide siren, the alarm, and the sounds without a place have players of their own. The weights, from the top: **Warning** (alerts), **Own** (answers to you), **Big** (weapons of mass destruction), **Near** (shots and explosions in the picture), **Far** (the same outside of the picture or more than 240 m away), **Small** (bullets on armour, misses, falling soldiers, welding, sonar).
+Not more than 32 sounds of the map play at once. Speech, music, the sea, the tide siren, the alarm, and the sounds without a place have players of their own. The weights, from the top: **Warning** (alerts), **Own** (answers to you), **Big** (weapons of mass destruction), **Near** (shots and explosions in the picture), **Far** (the same outside of the picture or more than 240 m away), **Small** (bullets on armour, misses, welding, sonar).
 
 - **A sound never cuts off one that stands above it.** When there is no room, first a sound goes of which only the quiet end is left (20 dB below its loudest moment, about half of most files), then the one that matters least. One that matters as much stays, unless the new one is 18 dB louder. If nothing may go, the new sound is not played.
 - **Many equal ones become one.** Equal sounds at one place in the same picture, or within their gap, are one sound that is up to 6 dB louder. When three quarters of the room is taken, equal ones within a quarter of a second and a wider circle become one too. Not more than four equal sounds play at one place.
@@ -35,6 +36,8 @@ Not more than 32 sounds of the map play at once. Speech, music, the sea, the tid
 - The gap of a sound has to be shorter than the time between two shots. The sound test looks at every weapon.
 
 A volley is heard shot by shot when it leaves, as it is where it lands.
+
+**A unit that is lost makes no sound of its own,** since December 27, 2026: the owner found them too many. The shot that hits it is heard, the picture shows it, and the narrator tells of losses now and then. Buildings and bridges still go with a bang.
 
 ## Measuring without ears
 

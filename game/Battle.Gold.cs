@@ -37,7 +37,7 @@ public partial class Battle
     private void NextTruck()
     {
         int[] trucks = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Player[i] == Player && IsTruck(i)).OrderBy(i => Now.Hauls[i] is TruckJob.Rests or TruckJob.Idle ? 0 : 1).ThenBy(i => i)];
-        if (trucks.Length == 0) { Say(Match.HasGold ? "You have no gold truck. A gold refinery brings one" : "There is no gold in this match"); return; }
+        if (trucks.Length == 0) { Say(Match.HasGold ? "You have no gold truck" : "No gold in this match"); return; }
         int next = trucks[(Array.FindIndex(trucks, Selected.Contains) + 1) % trucks.Length];
         SelectOnly(next);
         LookAt(new Vector2(Now.Place[next].X, Now.Place[next].Z));
@@ -61,9 +61,8 @@ public partial class Battle
         {
             case EventKind.GoldBrought when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
             case EventKind.TruckHit when happened.Unit == Player:
-                // One quiet line and one sentence. The truck knows by itself what to do.
+                // Only a ring on the small map: the truck knows by itself what to do.
                 Alerts.Add(AlertKind.TruckHit, place, happened.Other, Now.Type[happened.Other]);
-                _sounds.Voices.Announce("truck_hit");
                 break;
             case EventKind.OilBurst:
                 UnitType fallen = Match.World.Types[happened.Unit];

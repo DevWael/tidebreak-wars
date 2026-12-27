@@ -31,11 +31,23 @@ public sealed class UnitType
 {
     public readonly int Index;
     public readonly string Id, Name, Model;
-    /// <summary>What a player should know, from data/game/words.txt: what it is for, what beats it, and what it does at Ebb and at Flood. Empty when nobody has written it.</summary>
+    /// <summary>What a player should know, from data/game/words.txt: what it does, which enemies it is strong and weak against (only names), and what the sea does to it. Empty when nobody has written it.</summary>
     public string Job { get; internal set; } = "";
-    public string Beware { get; internal set; } = "";
-    public string AtEbb { get; internal set; } = "";
-    public string AtFlood { get; internal set; } = "";
+    public string Strong { get; internal set; } = "";
+    public string Weak { get; internal set; } = "";
+    public string Sea { get; internal set; } = "";
+    /// <summary>What none of its weapons can aim at, in names for a player: "aircraft", or "anything on the ground". Empty without a weapon, and when there is nothing.</summary>
+    public string CannotAttack
+    {
+        get
+        {
+            if (Guns.Length == 0) return "";
+            string[] names = ["soldiers", "vehicles", "tanks", "ships", "aircraft"];
+            Armour[] never = [.. ((ReadOnlySpan<Armour>)[Armour.Infantry, Armour.Light, Armour.Heavy, Armour.Hull, Armour.Air]).ToArray().Where(a => Prefers[(int)a] == 0)];
+            if (never.Length == 4) return never.Contains(Armour.Air) ? "anything that is not a ship" : "anything on the ground";
+            return string.Join(", ", never.Select(a => names[(int)a]));
+        }
+    }
     /// <summary>The union it belongs to: nato or soviet.</summary>
     public readonly string Army;
     public readonly Role Role;
@@ -315,10 +327,10 @@ public sealed class Catalogue
                 switch (line[..end])
                 {
                     case "job": about.Job = line[(end + 2)..]; break;
-                    case "beware": about.Beware = line[(end + 2)..]; break;
-                    case "ebb": about.AtEbb = line[(end + 2)..]; break;
-                    case "flood": about.AtFlood = line[(end + 2)..]; break;
-                    default: throw new FormatException($"words.txt, {about.Id}: '{line[..end]}' is not job, beware, ebb or flood");
+                    case "strong": about.Strong = line[(end + 2)..]; break;
+                    case "weak": about.Weak = line[(end + 2)..]; break;
+                    case "sea": about.Sea = line[(end + 2)..]; break;
+                    default: throw new FormatException($"words.txt, {about.Id}: '{line[..end]}' is not job, strong, weak or sea");
                 }
         }
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];

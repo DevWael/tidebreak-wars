@@ -79,11 +79,11 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 DrawRect(new Rect2(x, top + 43, room, 1), new Color(Line, 0.6f));
             }
             top += 52;
-            const float names = 96;
+            const float names = 112;
             foreach ((string name, string says, Color colour) in card.Lines)
             {
                 if (draws) Plain(this, new Vector2(x, top + 15), name.ToUpper(), 15, colour, font: Title);
-                if (draws && name == "At Flood" && colour == Gold) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
+                if (draws && name == "Sea" && colour == Gold) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
                 top = Words(new Vector2(x + names, top), says, room - names, 16, Ink, draws) + 5;
             }
             if (card.State != "")

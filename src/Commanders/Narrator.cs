@@ -81,8 +81,6 @@ public sealed class Narrator(NarratorMemory? memory = null)
         new("unit_lost", 2, Matter.Small, 90, Group: "lost"), new("ship_lost", 1, Matter.Small, 90, "unit_lost", "lost"), new("air_lost", 1, Matter.Small, 90, "unit_lost", "lost"),
         new("building_lost", 1, Matter.Grave, 30), new("command_lost", 1, Matter.Grave, 0, "building_lost"), new("capturing", 1, Matter.Grave, 20), new("captured", 1, Matter.News, 5),
         new("hacked", 1, Matter.Grave, 30), new("hack_over", 1, Matter.News, 20), new("promoted", 1, Matter.Small, 90),
-        // Gold, oil and base vehicles.
-        new("truck_hit", 1, Matter.Small, 90), new("base_unfolded", 1, Matter.News, 20, "built"), new("oil_burns", 1, Matter.Grave, 30, "building_lost"),
         // Survival.
         new("wave_coming", 1, Matter.News, 60), new("great_wave", 1, Matter.Grave, 60, "wave_coming"), new("goal_reached", 1, Matter.First, 0, "victory"),
         // The base.
