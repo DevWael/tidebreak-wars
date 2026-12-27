@@ -420,6 +420,7 @@ public sealed partial class World
     public void Step()
     {
         Searches = CellsSearched = 0;
+        FeelWeather();
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
@@ -539,10 +540,10 @@ public sealed partial class World
     public UnitType TypeOf(int i) => Types[Type[i]];
     /// <summary>What a player does better, worked out for each type. The speed, range and sight of a unit are SpeedOf, RangeOf and SightOf.</summary>
     internal Edge EdgeOf(int player) => _edge[player];
-    /// <summary>mm per tick on hard ground, with what its country adds.</summary>
-    public int SpeedOf(int i) => _edge[Player[i]].Speed[Type[i]];
+    /// <summary>mm per tick on hard ground, with what its country adds and what the weather takes.</summary>
+    public int SpeedOf(int i) => OnGround(Kind[i], _edge[Player[i]].Speed[Type[i]]);
     /// <summary>The same for a type that a player has.</summary>
-    public int SpeedOf(int player, int type) => _edge[player].Speed[type];
+    public int SpeedOf(int player, int type) => OnGround(Types[type].Mover, _edge[player].Speed[type]);
     public int SightOf(int i) => _edge[Player[i]].Sight[Type[i]];
     public int SightOf(int player, int type) => _edge[player].Sight[type];
     /// <summary>The cell where a unit stands, or for one that jumps, climbs or digs the one where it comes down.</summary>

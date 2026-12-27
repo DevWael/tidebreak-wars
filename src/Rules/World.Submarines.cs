@@ -44,7 +44,7 @@ public sealed partial class World
     public bool IsSweeping(int i) => TypeOf(i).Ability.Effect == Effect.Sweep && IsActive(i);
 
     /// <summary>How far a unit sees now: a drone on a full sweep sees further.</summary>
-    internal int EyesOf(int i) => IsSweeping(i) ? SightOf(i) * TypeOf(i).Ability.Amount / 100 : _within[i] != 0 ? SightOf(i) * WindowSight / 100 : SightOf(i);
+    internal int EyesOf(int i) => InWeather(i, IsSweeping(i) ? SightOf(i) * TypeOf(i).Ability.Amount / 100 : _within[i] != 0 ? SightOf(i) * WindowSight / 100 : SightOf(i));
 
     /// <summary>How near one unit has to be to find another that hides, in mm.</summary>
     /// <param name="near">How near everybody has to be: TeamView.FoundWithin.</param>
