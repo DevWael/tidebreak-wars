@@ -152,7 +152,7 @@ These have texts and no voices yet: the player hears English, and the lines are 
 | --- | --- | --- | --- | --- |
 | vent | Quelle | geyser | гейзер | гейзер |
 | base | Basis | base | база | база |
-| low water, high water | Ebbe, Flut | marée basse, marée haute | отлив, прилив | мала вода, велика вода |
+| low water, high water | Ebbe, Flut | marée basse, marée haute | отлив, прилив | низька вода, висока вода |
 | the sea comes, leaves | Meer kommt, Meer geht | la mer monte, la mer descend | вода идёт, вода уходит | море прибуває, відходить |
 | sea legs | Stelzen | pilotis | сваи | палі |
 | match | Partie | partie | матч | матч |
@@ -194,7 +194,7 @@ The fonts: Sofia Sans for Russian and Ukrainian, with its narrow letters in titl
 - German: "Watt" for low ground on every map; Neuntöter (Shrike), Funkstille (Hush), Schneise (Beeline).
 - French: Fine Lame (Blade Dancer), Boutefeu (Stoker), Collet (Snare); "Bleu" is the rank of a new crew.
 - Russian: Зерцало (Mirror Tank), Тихоня (Hush), "Юнит" for unit.
-- Ukrainian: "мала вода, велика вода" are words of seamen; "літопис" for the record is playful; Улан (Skiff Lancer), Навпростець (Beeline).
+- Ukrainian: "літопис" for the record is playful; Улан (Skiff Lancer), Навпростець (Beeline).
 - Japanese: 機雷 for mines on land too; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
 - Korean: "본진" for the vents at home is speech of players; 물수제비 (Ricochet), 다우 모선 (Lenj).
 - Persian: "کف دریا" for low ground, also in fields; خدنگ (Mule), پارازیت (Static), چراغ خانه (Hearthlight).
