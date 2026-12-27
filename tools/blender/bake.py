@@ -185,21 +185,18 @@ def repaint(model, out, ground=True, larger=1.0):
     finish(model, out, pickle.loads((KEPT / f"{out.name}.pickle").read_bytes()), ground, larger, 0)
 
 
-def lighter(near, share=0.785):
-    """Which shapes level 1 leaves out: the smallest for their triangles, until it has this share of the triangles of level 0.
-    First those that level 2 does not show either, so that hardly anything comes and goes twice."""
-    size = {id(s): np.linalg.norm(np.ptp(s.places[s.shown].reshape(-1, 3), 0)) for _, _, s in near}
+def lighter(near, share=0.785, most=0.006):
+    """Which shapes level 1 leaves out: those with the least surface for their triangles, until it has this share of the triangles of
+    level 0. Never one that level 2 shows, or it would come and go twice, and none with more than this part of the whole
+    surface: the skin of a wing can be a shape of the near levels too. A small model may stay a little heavier than the share."""
+    area = {id(s): np.linalg.norm(np.cross(s.places[:, 1] - s.places[:, 0], s.places[:, 2] - s.places[:, 0]), axis=1)[s.shown].sum() / 2 for _, _, s in near}
     count = lambda level: sum(int(s.shown.sum()) for (first, last), _, s in near if first <= level <= last)
-    much, most, out = count(1), count(0) * share, set()
-    for (first, last), _, s in sorted(near, key=lambda n: (n[0][1] > 1, size[id(n[2])] ** 2 / n[2].shown.sum())):
-        if much <= most:
-            break
-        if first <= 1 <= last:
+    much, enough, whole, out = count(1), count(0) * share, sum(area.values()), set()
+    for (first, last), _, s in sorted(near, key=lambda n: area[id(n[2])] / n[2].shown.sum()):
+        if much > enough and first <= 1 == last and area[id(s)] < most * whole:
             out.add(id(s))
             much -= int(s.shown.sum())
-    if out:
-        again = [size[id(s)] for (_, last), _, s in near if id(s) in out and last > 1]
-        print(f"  level 1 leaves out {len(out)} shapes, {len(again)} of them are on level 2 again, up to {max(again, default=0):.1f} m long")
+    print(f"  level 1 leaves out {len(out)} shapes with {sum(area[n] for n in out) / whole:.1%} of the surface")
     return out
 
 
