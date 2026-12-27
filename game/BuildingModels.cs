@@ -26,7 +26,7 @@ public partial class BuildingModels : Node3D
     private static readonly Model[] Models =
     [
         new("concord-hq", 26, 1, default, new(8.35f, 0, -8.35f)), new("concord-power", 12, 0, default, new(0, 0, 2.4f)), new("concord-extractor", 10), new("concord-hangar", 24, 1, default, new(7, 0, 4.55f)), new("concord-navalyard", 30, 2),
-        new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
+        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
         new("ironward-bastion", 27) { Chimneys = [new(-8.5f, 18.8f, -8.5f), new(8.5f, 18.8f, -8.5f)] }, new("ironward-furnace", 16, 0, default, new(0, 0, -0.55f)) { Chimneys = [new(-4.7f, 15, -3.45f), new(0, 15, -3.45f), new(4.7f, 15, -3.45f)] }, new("ironward-extractor", 12) { Light = true }, new("ironward-hall", 20, 1) { Chimneys = [new(-7.85f, 10.4f, -4), new(7.85f, 10.4f, -4)] }, new("ironward-foundry", 28, 0, default, new(12.75f, 0, -8.2f)) { Chimneys = [new(-12.1f, 17, -8.1f), new(-7.3f, 17, -8.1f), new(-9.6f, 13.6f, -1.6f)] }, new("ironward-drydock", 30, 2, default, new(-11.2f, 0, -7.4f)) { Chimneys = [new(-2.1f, 14.5f, -9.9f), new(0.6f, 14.5f, -9.9f)] },
         new("ironward-techworks", 18), new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
@@ -45,8 +45,8 @@ public partial class BuildingModels : Node3D
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
         // Gold and oil: tools/models/refineries.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
-        new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Light = true, Mill = true }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true },
-        new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)) { Light = true }, new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true },
+        new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Mill = true, Chimneys = [new(-9.7f, 13.8f, -7.7f)] }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true },
+        new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)), new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
     private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side

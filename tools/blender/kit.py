@@ -447,6 +447,8 @@ def soup_of(model, shape, quality):
             near = np.array(around[v])
             near = near[flat[near] @ flat[f] > limit]
             normals[f, c] = unit((flat[near] * size[near, None]).sum(0)) if len(near) else flat[f]
+    if quality != DENSE and getattr(shape, "lean", None) is not None:
+        normals[:] = shape.lean    # what looks up, but must not take the paint of a roof: see the shaders
     keep = size > 1e-10
     return Soup(places[keep], normals[keep], patch[keep], spots[keep])
 

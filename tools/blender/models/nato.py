@@ -879,5 +879,638 @@ def extractor():
     return m
 
 
+# ---- Airfield ----
+
+def flightpad(s):
+    """The middle of a landing pad: dark, with a white ring and a large H."""
+    x, z = (s.P[..., 0] + 6.5) % 13 - 6.5, s.P[..., 2]
+    ring = smooth(0.20, 0.13, np.abs(np.hypot(x, z) - 3.95))
+    h = np.maximum((np.abs(np.abs(x) - 1.15) < 0.36) * (np.abs(z) < 1.95), (np.abs(z) < 0.34) * (np.abs(x) < 1.3))
+    white = np.maximum(ring, h) * (0.80 + 0.20 * smooth(0.3, 0.5, noise(s.P, 0.4, 8)))
+    burnt = smooth(3.2, 0.4, np.hypot(x, z)) * smooth(0.35, 0.70, noise(s.P, 1.3, 81)) * 0.30
+    return (np.array([0.205, 0.215, 0.235]) * (0.92 + 0.16 * noise(s.P, 0.8, 9) - burnt)[..., None]) * (1 - white[..., None]) + 0.86 * white[..., None], 0.9, 0.0, 0, 0
+
+
+setattr(paints.Paint, "flightpad", staticmethod(flightpad))
+paints.SOFT.add("flightpad")
+
+
+def landing(s):
+    """The ground of a field or a works: the slabs of the apron, but lighter."""
+    colour, rough, metal, glow, lift = apron(s)
+    return np.asarray(colour) * 1.16, rough, metal, glow, lift
+
+
+paints.Paint.landing = staticmethod(landing)
+paints.PAINTED.add("landing")
+CONTROL = (9.3, -12.25)
+
+
+def airfield():
+    """NATO's airfield: three dark pads with broad blue rings, a striped vault for the jets, and a tower whose great blue hat turns a radar."""
+    m = Forge(1024, 98)
+    # The deck. Jets stand on it, so its heights and pads are those of the rules: see World.Air.PadAt and Shift in game/BuildingModels.cs.
+    m.slab(cut(-20, 20, -6.95, 6.95, 1.5, 0.8, 0.8, 1.5), 0, 0.5, "landing", "landing", inset=0.004, bevel=0.06)
+    for x in (-13, 0, 13):
+        with m.same("landing pad"):
+            big(m, [x, 0.5, 0], [(5.55, 0), (5.45, 0.085), (4.55, 0.085)], ["enamel", "team"], 32, None, (0, 1, 2), (0, 2))
+        m.lathe([x, 0.585, 0], [(4.56, 0), (0.01, 0)], "flightpad", 32)    # not shared: its picture depends on the place
+        for k in range(8):
+            t = (k + 0.5) * np.pi / 4
+            a, b = x + 5.0 * np.sin(t), 5.0 * np.cos(t)
+            with m.only(0, 1), m.same("pad light"):
+                m.lathe([a, 0.58, b], [(0.26, 0), (0.20, 0.09)], "beam", 8, cap="beam")
+            with m.only(2, 2), m.same("far pad light"):
+                m.face([[a - 0.3, 0.60, b + 0.3], [a + 0.3, 0.60, b + 0.3], [a + 0.3, 0.60, b - 0.3], [a - 0.3, 0.60, b - 0.3]], "beam")
+    for k, x in enumerate((-7.0, 6.0, 17.9)):
+        m.write(words(str(k + 1)), [x, 0.5, 5.2], UP, [0, 0, -1], 2.3, colour=(0.12, 0.13, 0.15), strong=0.95)
+    m.face([[-18.2, 0.512, -5.70], [18.2, 0.512, -5.70], [18.2, 0.512, -5.98], [-18.2, 0.512, -5.98]], "yellow")    # the line along which they are towed
+    # The ground behind, and the hall of the jets: a vault of four bays.
+    m.slab(cut(-15.6, 17.0, -16.2, -6.8, 0.1, 1.2, 1.2, 0.1), 0, 0.4, "landing", "landing", bevel=0.05)
+    cx = -8.7
+    bow = bow_of(cx, 6.15, 0.4, 1.7, 5.9)
+    edges = np.linspace(-15.75, -8.3, 5)
+    for k in range(4):
+        vault(m, bow, edges[k], edges[k + 1], "enamel" if k % 2 else "team")
+    for k, z in enumerate(edges):
+        if k in (0, 4):
+            arch(m, bow, z - 0.27, z + 0.27, 0.27, name="hall rib")
+        else:
+            with m.only(0, 2):
+                arch(m, bow, z - 0.27, z + 0.27, 0.27, name="inner hall rib")
+    gable(m, bow, -15.75, -1, "enamel")
+    for k in (0, 1, 2, 3):
+        skylight(m, cx, 5.68, (edges[k] + edges[k + 1]) / 2, 1.9, 1.05, 0.55, name="hall ridge")
+    d.louvres(m, [[-5.4, 0.4, -15.75], [-12.0, 0.4, -15.75], [-12.0, 5.0, -15.75], [-5.4, 5.0, -15.75]], (0.2, 0.8), (0.35, 0.75), 7, 0.10, "pale", 0.10)
+    # Its mouth: a dark hall with lamps, and two leaves of the door that stand open.
+    gable(m, bow, -8.35, 1, "workshop")
+    for s in (-1, 1):
+        with m.same(f"leaf {s}"):
+            m.box([cx + s * 4.75, 2.1, -7.95], [2.3, 3.4, 0.34], "enamel", bevel=0.05)
+            m.box([cx + s * 4.75, 2.35, -7.76], [1.8, 1.5, 0.08], "team", bevel=0.02)
+            m.box([cx + s * 4.75, 0.75, -7.76], [2.2, 0.55, 0.08], "stripes", bevel=0.02)
+    # The house below the tower, with a sunken roof.
+    house = cut(1.2, 13.6, -14.6, -8.3, 1.0, 0.8, 0.8, 1.0)
+    walls = flat_house(m, house, 0.4, 3.35, 4.1, 0.42, 0.75)
+    joints(m, walls[0::2])
+    for a in (0.05, 0.24, 0.43, 0.62, 0.81):
+        window(m, walls[6], (a, a + 0.14), (0.34, 0.70))
+    window(m, walls[0], (0.2, 0.8), (0.34, 0.70)), window(m, walls[2], (0.1, 0.4), (0.34, 0.70)), window(m, walls[4], (0.2, 0.8), (0.34, 0.70))
+    for x in (1.9, 5.0, 12.9):
+        with m.only(0, 2):
+            buttress(m, (x, -14.5), (0, -1), 0.6, 0.4, 4.4, 0.95, 0.35, name="house pillar")
+    skylight(m, 5.2, 3.35, -11.3, 1.5, 4.0)
+    fan(m, 2.95, 3.35, -10.2, 0.85, 0.5)
+    aircon(m, 2.95, 3.35, -12.8, 1.7, 1.3, 0.9)
+    # The passage from the hall to the house, under glass.
+    with m.only(0, 2):
+        skylight(m, -0.7, 0.4, -11.6, 3.0, 3.6, 1.5, np.pi / 2, "passage")
+    # The tower: a waisted shaft, a cab of glass that leans out, and a great blue roof.
+    tx, tz = CONTROL
+    big(m, [tx, 3.3, tz], [(2.25, 0), (2.15, 0.6), (1.60, 0.9), (1.45, 4.2), (2.55, 5.6), (2.70, 5.85)], "enamel", 24, None, (0, 2, 3, 5), (0, 3, 5))
+    big(m, [tx, 9.1, tz], [(2.52, 0), (3.05, 1.6)], "aqua", 24)
+    big(m, [tx, 10.62, tz], [(3.2, 0), (3.72, 0.10), (3.72, 0.48), (3.35, 0.62)], "enamel", 24, None, (0, 1, 2, 3), (1, 2, 3))
+    big(m, [tx, 11.2, tz], [(3.37, 0), (2.4, 0.36), (1.1, 0.58)], "team", 24, "team", (0, 1, 2), (0, 2))
+    big(m, [tx, 6.2, tz], [(1.52, 0), (1.72, 0.08), (1.72, 0.72), (1.52, 0.80)], "team", 24, None, (1, 2, 3), ())
+    with m.only(0, 1):
+        for t in np.arange(8) * np.pi / 4:
+            c, s = np.cos(t), np.sin(t)
+            m.tube([tx + 2.55 * c, 9.1, tz + 2.55 * s], [tx + 3.09 * c, 10.7, tz + 3.09 * s], 0.10, "enamel", 6, ends=False)
+    m.part = 3
+    m.lathe([tx, 11.7, tz], [(0.40, 0), (0.30, 0.55)], "gun", 10, cap="gun")
+    m.place(tx, 12.75, tz, 0, -0.30)
+    curve = [[[x, h, 0.07 * x * x] for x in np.linspace(-2.1, 2.1, 7)] for h in (-0.45, 0.62)]
+    m.sheet(curve, "enamel", coarse=(range(2), (0, 2, 3, 4, 6)))
+    m.sheet([[[p[0], p[1], p[2] - 0.14] for p in row[::-1]] for row in curve], "team", coarse=(range(2), (0, 2, 3, 4, 6)))
+    m.box([0, 0.66, 0.05], [4.2, 0.13, 0.30], "enamel"), m.box([0, 0.05, -0.32], [0.6, 0.55, 0.45], "gun", bottom=True)
+    m.place()
+    m.part = 0
+    # Fuel, and the truck that brings it to the pads.
+    tank(m, 15.45, 0.4, -13.9, 1.32, 2.6), tank(m, 15.45, 0.4, -10.6, 1.32, 2.6)
+    with m.only(0, 2):
+        m.hose([[15.45, 0.75, -9.4], [15.45, 0.75, -8.0], [12.5, 0.75, -7.5], [9.0, 0.75, -7.5]], 0.16, "orange", 6)
+        m.place(-6.5, 0.5, -4.35, np.pi / 2)
+        m.tube([0, 1.42, -2.2], [0, 1.42, 1.0], 0.86, "team", 12, bevel=0.03)
+        m.box([0, 0.55, -0.4], [1.5, 0.35, 4.6], "gun", bevel=0.02)
+        m.box([0, 1.20, 1.85], [1.75, 1.35, 1.2], "enamel", bevel=0.06, taper=(0.9, 0.75))
+        m.face([[-0.70, 1.25, 2.40], [0.70, 1.25, 2.40], [0.66, 1.75, 2.33], [-0.66, 1.75, 2.33]], "gun")
+        with m.only(0, 1):
+            for z in (-1.7, -0.6, 1.8):
+                m.tube([-0.85, 0.42, z], [0.85, 0.42, z], 0.42, "rubber", 10)
+        m.place(6.4, 0.5, -4.5, 1.2)
+        m.box([0, 0.55, 0], [1.3, 0.6, 2.2], "yellow", bevel=0.05), m.box([0, 1.0, -0.4], [1.1, 0.5, 0.8], "yellow", "gun", bevel=0.04)
+        m.place()
+    # Walls that turn the hot wind of the engines, lamps, and a windsock.
+    for x in (3.4, 7.2, 11.0, 14.8):
+        with m.same("blast wall"):
+            m.solid([[[x - 1.7, 0.5, -6.0 - 0.3], [x + 1.7, 0.5, -6.3], [x + 1.7, 1.75, -6.85], [x - 1.7, 1.75, -6.85]], [[x + 1.7, 0.4, -7.0], [x - 1.7, 0.4, -7.0], [x - 1.7, 1.75, -6.95], [x + 1.7, 1.75, -6.95]], [[x - 1.7, 1.75, -6.85], [x + 1.7, 1.75, -6.85], [x + 1.7, 1.75, -6.95], [x - 1.7, 1.75, -6.95]],
+                     [[x + 1.7, 0.5, -6.3], [x + 1.7, 0.4, -7.0], [x + 1.7, 1.75, -6.95], [x + 1.7, 1.75, -6.85]], [[x - 1.7, 0.4, -7.0], [x - 1.7, 0.5, -6.3], [x - 1.7, 1.75, -6.85], [x - 1.7, 1.75, -6.95]]], "enamel")
+    for x in (-19.0, 19.0):
+        with m.only(0, 2), m.same("light mast"):
+            m.tube([x, 0.5, -6.2], [x, 7.0, -6.2], 0.17, "enamel", 6, ends=False)
+            m.box([x, 7.1, -6.05], [1.9, 0.75, 0.35], "enamel", bottom=True, bevel=0.03)
+            m.face([[x - 0.8, 6.85, -5.86], [x + 0.8, 6.85, -5.86], [x + 0.8, 7.35, -5.86], [x - 0.8, 7.35, -5.86]], "white_lamp")
+    with m.only(0, 2):
+        m.tube([17.2, 0.5, -6.4], [17.2, 4.2, -6.4], 0.09, "enamel", 5)
+        m.tube([17.2, 4.0, -6.4], [18.9, 3.7, -5.9], 0.36, "orange", 8, thin=0.20)
+    return m
+
+
+# ---- Radar Uplink ----
+
+def radar():
+    """NATO's radar: a slender tower on four white legs, a round room of glass with a blue roof, and on it a great dish with a blue rim that searches the sky."""
+    m = Forge(1024, 99)
+    m.slab(cut(-3.96, 3.96, -3.96, 3.96, 1.0), 0, 0.38, "apron", "apron", inset=0.015, bevel=0.05)
+    # The house at its foot.
+    house = cut(-2.75, 2.75, -2.75, 2.75, 1.3)
+    walls = flat_house(m, house, 0.38, 2.35, 2.85, 0.30, 0.50)
+    window(m, walls[6], (0.62, 0.92), (0.30, 0.66)), window(m, walls[6], (0.12, 0.46), (0.02, 0.66), "shadow")
+    window(m, walls[0], (0.2, 0.8), (0.30, 0.66)), window(m, walls[4], (0.2, 0.8), (0.30, 0.66))
+    d.louvres(m, walls[2], (0.2, 0.8), (0.2, 0.7), 6, 0.08, "pale", 0.06)
+    # The shaft with rings of light, and its four legs.
+    big(m, [0, 2.3, 0], [(1.35, 0), (1.15, 0.5), (1.05, 4.4)], "enamel", 18, None, (0, 1, 2), (0, 2))
+    for y in (3.3, 4.4, 5.5):
+        with m.only(0, 2), m.same("ring of light"):
+            m.lathe([0, y, 0], [(1.12, 0), (1.26, 0.06), (1.26, 0.38), (1.12, 0.44)], ["enamel", "beam", "enamel"], 14)
+    for a, b in ((1, 1), (1, -1), (-1, -1), (-1, 1)):
+        with m.same("foot of a leg"):
+            m.place(a * 3.05, 0.38, b * 3.05, np.arctan2(a, b))
+            m.box([0, 0.35, 0], [1.15, 0.7, 1.15], "concrete", taper=(0.75, 0.75), bevel=0.05)
+        m.place()
+        with m.same("leg of the tower"):
+            m.tube([a * 3.05, 0.8, b * 3.05], [a * 1.60, 7.05, b * 1.60], 0.42, "enamel", 4, False, ends=False, thin=0.34, bevel=0.04)
+    # The room of glass.
+    big(m, [0, 6.35, 0], [(1.05, 0), (2.55, 0.65), (2.75, 0.85), (2.75, 1.0)], ["enamel", "team", "team"], 24, None, (0, 1, 3), (0, 3))
+    big(m, [0, 7.33, 0], [(2.58, 0), (2.92, 1.0)], "aqua", 24)
+    big(m, [0, 8.28, 0], [(3.0, 0), (3.32, 0.08), (3.32, 0.36), (3.05, 0.46)], "enamel", 24, None, (0, 1, 2, 3), (1, 2, 3))
+    big(m, [0, 8.70, 0], [(3.07, 0), (1.9, 0.30), (0.9, 0.42)], "team", 24, "team", (0, 1, 2), (0, 2))
+    # The dish. It looks up aslant, so that from above one sees into it.
+    m.part = 3
+    m.lathe([0, 9.05, 0], [(0.85, 0), (0.70, 0.30), (0.52, 1.0)], "enamel", 12, cap="gun")
+    m.box([0, 10.15, -0.75], [1.5, 0.9, 1.1], "gun", bottom=True, bevel=0.06)
+    m.place(0, 10.25, -0.35, 0, 0.80)
+    bowl = [(2.92, 0.98), (2.42, 0.66), (1.75, 0.34), (0.9, 0.09), (0.02, 0.0)]
+    ring = lambda r, h, n: [[r * np.cos(t), h, -r * np.sin(t)] for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+    n = 26
+    m.sheet([ring(r, h, n) for r, h in bowl[:2]], "team", True, 60)
+    m.sheet([ring(r, h, n) for r, h in bowl[1:]], "enamel", True, 60, coarse=((0, 1, 3), range(0, n, 2)))
+    m.sheet([ring(r, h, n) for r, h in ((2.92, 0.80), (2.98, 0.84), (2.98, 0.96), (2.92, 0.98))], "enamel", True, 30, coarse=((0, 1, 2, 3), range(0, n, 2)))
+    m.sheet([ring(r, h - 0.18, n) for r, h in bowl[::-1]], "enamel", True, 60, coarse=((0, 1, 3, 4), range(0, n, 2)))
+    with m.baked():
+        for r, h in ((1.75, 0.35), (2.42, 0.67)):
+            m.hose([*ring(r, h, 24), ring(r, h, 24)[0]], 0.035, "seam")
+        for t in np.arange(8) * np.pi / 4:
+            m.hose([[r * np.cos(t), h + 0.01, r * np.sin(t)] for r, h in bowl[:4]], 0.03, "seam")
+    for t in np.arange(3) * 2 * np.pi / 3 + np.pi / 2:
+        with m.only(0, 2):
+            m.tube([2.0 * np.cos(t), 0.45, 2.0 * np.sin(t)], [0, 2.15, 0], 0.08, "gun", 5, ends=False)
+    m.lathe([0, 1.95, 0], [(0.20, 0), (0.42, 0.12), (0.42, 0.40), (0.12, 0.62)], ["gun", "orange", "orange"], 10, cap="orange")
+    m.place()
+    m.part = 0
+    with m.only(0, 2):
+        m.box([-1.9, 2.75, -1.2], [0.9, 0.8, 1.0], "pale", bevel=0.04), m.box([1.9, 2.75, 1.0], [0.9, 0.8, 1.0], "pale", "team", bevel=0.04)
+    d.crate(m, 3.2, 0.38, 0.4, (0.8, 0.8, 1.3), "green", "stores")
+    lamp_post(m, 0.9, 0.38, 3.6), lamp_post(m, -0.9, 0.38, 3.6)
+    return m
+
+
+# ---- Gold Refinery ----
+
+def golden(s):
+    """High panes with golden light behind them, brightest below, where the furnaces are."""
+    bar = np.maximum(np.maximum(lines(s.a, 1.14, 0.08), lines(s.b, 1.40, 0.08)), 1 - smooth(0.05, 0.11, s.edge))
+    light = 0.62 + 0.45 * smooth(1.0, 0.0, s.b / np.maximum(s.high, 0.1)) + 0.4 * (noise(s.P, 1.2, 161) - 0.5)
+    colour = np.array([1.0, 0.66, 0.13]) * np.clip(light, 0.3, 1.1)[..., None]
+    return colour * (1 - bar[..., None]) + 0.20 * bar[..., None], 0.25, 0.1, 0.42 * light * (1 - bar), 0.02 * bar
+
+
+def melted(s):
+    """Molten gold: a bright skin that breaks and is brighter still between its floes."""
+    n = np.abs(noise(s.P, 1.5, 162) - 0.5) * 2
+    crack = smooth(0.12, 0.0, n)[..., None]
+    return np.array([0.80, 0.49, 0.0]) * (1 - crack) + np.array([1.0, 0.77, 0.12]) * crack, 0.6, 0.0, 0.50 + 0.05 * crack[..., 0], 0
+
+
+def ore(s):
+    """Gold as it comes from the trucks. It shines a little by itself, because the paint of a country also lies on what looks up."""
+    fine, large = noise(s.P, 0.22, 143, 2), noise(s.P, 0.75, 144)
+    return np.array([0.80, 0.51, 0.01]) * (0.45 + 0.50 * fine + 0.35 * large)[..., None], 0.55, 0.15, 0.40 + 0.12 * fine, 0.05 * fine
+
+
+def bullion(s):
+    return np.array([0.92, 0.66, 0.06]) * (0.88 + 0.2 * noise(s.P, 0.5, 163))[..., None], 0.40, 0.2, 0.24, 0
+
+
+def sieve(s):
+    """The wall of the drum: white plates full of holes, with gold behind them."""
+    row = np.floor(s.b / 0.44)
+    hole = smooth(0.16, 0.13, np.hypot((s.a + (row % 2) * 0.24) % 0.48 - 0.24, s.b % 0.44 - 0.22))
+    plate = np.array([0.70, 0.52, 0.13])
+    return plate * (1 - hole[..., None]) + np.array([1.0, 0.76, 0.16]) * hole[..., None], 0.5, 0.3, 0.05 + 0.28 * hole, -0.03 * hole
+
+
+def bay_floor(s):
+    colour, rough, metal, glow, lift = apron(s)
+    dust = smooth(0.58, 0.78, noise(s.P, 0.5, 164))[..., None] * 0.5
+    return np.asarray(colour) * 0.62 * (1 - dust) + np.array([0.70, 0.52, 0.12]) * dust, rough, metal, glow, lift
+
+
+for _paint in (golden, melted, ore, bullion, sieve, bay_floor):
+    setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+paints.PAINTED.add("bay_floor")
+paints.SOFT |= {"golden", "melted", "ore", "bullion"}
+
+
+def rod(m, a, b, wide, high, material, top=None, bevel=0.0, ends="Zz"):
+    """A beam with four sides from a to b, that stands upright."""
+    a, b, before = np.asarray(a, float), np.asarray(b, float), (m.at, m.way)
+    z = (b - a) / np.linalg.norm(b - a)
+    x = np.cross(UP, z)
+    x /= np.linalg.norm(x)
+    m.at, m.way = m.way @ a + m.at, m.way @ np.stack([x, np.cross(z, x), z], 1)
+    long = float(np.linalg.norm(b - a))
+    m.box([0, 0, long / 2], [wide, high, long], material, top, bottom=True, bevel=bevel)
+    m.at, m.way = before
+
+
+def golden_top(m):
+    """The last shape is gold that lies level. Its normals lean to the front, or the shader takes it for a roof and washes it with the paint of the country."""
+    m.shapes[-1].lean = (0, 0.56, 0.8285)
+
+
+def heap(m, x0, x1, z0, z1, y, high, count=14, seed=1, size=(0.22, 0.42), last=3):
+    """Gold in a pile, with single lumps on it."""
+    r = np.random.default_rng(seed)
+    bump = lambda u, v: high * ((1 - abs(u) ** 2.2) * (1 - abs(v) ** 2.4)) * (0.88 + 0.18 * np.sin(5.1 * u + seed) * np.cos(4.3 * v + seed))
+    at = lambda u, v: np.array([x0 + (x1 - x0) * (u + 1) / 2, y + bump(u, v), z0 + (z1 - z0) * (v + 1) / 2])
+    with m.only(0, last):
+        m.sheet([[at(u, v) for u in np.linspace(-1, 1, 9)] for v in np.linspace(1, -1, 9)], "ore", crease=80, coarse=(range(0, 9, 2), range(0, 9, 2)))
+        golden_top(m)
+    for n in range(count):
+        p, k = at(*r.uniform(-0.78, 0.78, 2)), r.uniform(*size)
+        with m.only(0, 2 if n < 6 else 1), m.same("lump"):
+            m.place(*p, n * 1.7, 0.4 * np.sin(n * 2.3))
+            m.box([0, 0.1 * k, 0], [1.7 * k, 1.2 * k, 1.5 * k], "bullion", taper=(0.6, 0.55))
+        m.place()
+
+
+def bars(m, x, y, z, turned=0.0, rows=(3, 2, 1), name="bars"):
+    """Large bars of gold on a pallet, so large that one sees them from the field."""
+    m.place(x, y, z, turned)
+    with m.same(name):
+        with m.only(0, 2):
+            m.box([0, 0.10, 0], [0.86 * rows[0] + 0.2, 0.20, 2.2], "wood")
+        for level_, count in enumerate(rows):
+            for n in range(count):
+                with m.only(0, 2):
+                    m.box([(n - (count - 1) / 2) * 0.86, 0.45 + level_ * 0.50, 0], [0.80, 0.50, 1.95], "bullion", taper=(0.72, 0.86), bevel=0.03)
+        with m.only(3, 3):
+            m.box([0, 0.2 + 0.25 * len(rows), 0], [0.86 * rows[0], 0.5 * len(rows), 1.95], "bullion", taper=(0.4, 0.9))
+    m.place()
+
+
+def goldworks():
+    """NATO's gold refinery: trucks tip their gold into a pit, a belt lifts it to the top of a round tower of golden glass, and there it melts in an open pool. In front turns the drum that sorts it."""
+    m = Forge(1024, 161)
+    m.rounder = 0.95
+    bay, half, back = 5.5, 2.6, -0.4
+    m.slab([(bay - half, 9.0), (bay - half, -9.0), (-9.8, -9.0), (-11, -7.8), (-11, 7.8), (-9.8, 9.0)], 0, 0.4, "landing", bevel=0.05)
+    m.slab([(9.8, 9.0), (11, 7.8), (11, -7.8), (9.8, -9.0), (bay + half, -9.0), (bay + half, 9.0)], 0, 0.4, "landing", bevel=0.05)
+    m.box([bay, 0.2, (back - 9) / 2], [half * 2, 0.4, back + 9], "landing", skip="xX")
+    m.box([bay, 0.04, (back + 9) / 2], [half * 2, 0.08, 9 - back], "bay_floor", skip="xXz")
+    # The bay: low walls with a blue top, and a gate.
+    for s in (-1, 1):
+        with m.same("wall of the bay"):
+            m.box([bay + s * 2.95, 0.95, 2.7], [0.55, 1.10, 6.2], "enamel", bevel=0.05)
+            m.box([bay + s * 2.95, 1.55, 2.7], [0.70, 0.18, 6.3], "team", bevel=0.03)
+        with m.same("edge of the bay"):
+            m.box([bay + s * 2.82, 0.43, 7.4], [0.44, 0.10, 3.1], "stripes")
+        with m.same("post of the gate"):
+            m.box([bay + s * 3.0, 2.65, 6.5], [0.75, 4.5, 1.0], "enamel", bevel=0.06, taper=(0.8, 0.8))
+    m.box([bay, 5.25, 6.5], [7.2, 0.85, 1.25], "team", bottom=True, bevel=0.07)
+    with m.only(0, 2):
+        for x in (-1.6, 1.6):
+            with m.same("light of the gate"):
+                m.box([bay + x, 5.25, 7.14], [1.9, 0.30, 0.08], "beam", bottom=True)
+    # The pit with its high heap of gold.
+    pit = [(bay + 2.7, -0.4), (bay + 2.7, -3.9), (bay - 2.7, -3.9), (bay - 2.7, -0.4)]
+    rim(m, pit, 0.32, 0.4, 1.8, 0.6, "enamel", "team", "shadow", 0.05)
+    heap(m, bay - 2.4, bay + 2.4, -3.6, -0.7, 1.35, 1.75, 16, 5)
+    # The hall behind it, a vault that lies across, with glass along its ridge.
+    m.place(5.5, 0, -6.55, np.pi / 2)
+    bow = bow_of(0, 2.15, 0.4, 2.5, 5.0)
+    edges = np.linspace(-5.0, 5.0, 4)
+    for k in range(3):
+        vault(m, bow, edges[k], edges[k + 1], "enamel" if k % 2 else "team")
+    for k, z in enumerate(edges):
+        with m.only(0, 3 if k in (0, 3) else 2):
+            arch(m, bow, z - 0.28, z + 0.28, 0.24, name=f"hall rib {k in (0, 3)}")
+    gable(m, bow, -5.0, -1, "enamel"), gable(m, bow, 5.0, 1, "enamel")
+    with m.only(0, 2):
+        for z in (0.0,):
+            m.box([0, 5.25, z], [1.1, 0.5, 2.4], "enamel", "golden", bevel=0.04)
+        m.face([[-1.2, 0.5, 5.03], [1.2, 0.5, 5.03], [1.2, 3.2, 5.03], [-1.2, 3.2, 5.03]], "workshop")
+    m.place()
+    with m.only(0, 2):
+        for x in (2.2, 8.8):
+            with m.same("fan of the hall"):
+                m.box([x, 4.98, -6.55], [1.7, 0.6, 1.7], "pale", bevel=0.04)
+                m.lathe([x, 5.28, -6.55], [(0.72, 0), (0.72, 0.2), (0.60, 0.2), (0.58, 0.05)], ["gun", "gun", "dark"], 14, cap="black")
+    # The tower: golden glass between white ribs, and the open pool on top.
+    tx, tz = -6.4, -4.4
+    big(m, [tx, 0.38, tz], [(3.75, 0), (3.65, 0.7), (3.15, 1.0)], "enamel", 28, None, (0, 1, 2), (0, 2))
+    big(m, [tx, 1.3, tz], [(2.90, 0), (2.90, 8.6)], "golden", 28)
+    for y in (4.0, 6.7):
+        big(m, [tx, y, tz], [(2.90, 0), (3.12, 0.08), (3.12, 0.62), (2.90, 0.70)], "enamel", 28, None, (0, 1, 2, 3), ())
+    big(m, [tx, 9.5, tz], [(2.90, 0), (3.72, 0.75), (3.72, 1.75), (3.45, 1.9), (2.75, 1.9), (2.62, 1.35)], ["enamel", "team", "team", "enamel", "dark"], 28, None, (0, 1, 2, 3, 4, 5), (0, 1, 3, 4, 5))
+    m.disc([tx, 10.95, tz], UP, 2.68, "melted", 28)
+    golden_top(m)
+    for t in np.arange(8) * np.pi / 4 + np.pi / 8:
+        c, q = np.cos(t), np.sin(t)
+        with m.only(0, 2):
+            buttress(m, (tx + 2.92 * c, tz + 2.92 * q), (c, q), 0.60, 0.4, 10.3, 0.72, 0.42, name="tower pillar", bevel=0.05)
+    # Behind it a chimney for the steam.
+    with m.only(0, 2):
+        big(m, [-9.7, 0.4, -7.7], [(0.78, 0), (0.70, 0.6), (0.52, 1.0), (0.46, 12.0), (0.62, 12.2), (0.62, 13.2), (0.40, 13.2)], ["concrete", "concrete", "enamel", "enamel", "team", "gun"], 14, "black", (0, 3, 5, 6))
+    with m.only(3, 3):
+        m.tube([-9.7, 0.4, -7.7], [-9.7, 13.6, -7.7], 0.5, "enamel", 6)
+    # The belt from the pit to the pool, on two frames, with a house for its motor.
+    foot, top = np.array([4.1, 2.1, -2.5]), np.array([tx + 2.7, 12.0, tz + 0.1])
+    rod(m, foot, top, 1.25, 0.34, "dark")
+    way = (top - foot) / np.linalg.norm(top - foot)
+    side = np.cross(UP, way)
+    side /= np.linalg.norm(side)
+    high = np.cross(way, side) * 0.19
+    m.face([foot + high - side * 0.62, top + high - side * 0.62, top + high + side * 0.62, foot + high + side * 0.62], "ore")
+    golden_top(m)
+    for s in (-1, 1):
+        with m.same("side of the belt"):
+            rod(m, foot + side * s * 0.76 + [0, 0.12, 0], top + side * s * 0.76 + [0, 0.12, 0], 0.26, 0.78, "team", bevel=0.03)
+    for t, spread in ((0.36, 0.5), (0.68, 0.8)):
+        p = foot * (1 - t) + top * t
+        for s in (-1, 1):
+            with m.only(0, 2):
+                m.tube([p[0], p[1] - 0.2, p[2] + s * 0.6], [p[0], 0.4, p[2] + s * (0.6 + spread)], 0.24, "enamel", 4, False, ends=False)
+        with m.only(3, 3):
+            m.box([p[0], p[1] / 2, p[2]], [0.35, p[1], 1.0], "enamel")
+    m.box([tx + 2.55, 12.15, tz + 0.1], [1.9, 1.5, 2.5], "enamel", "team", bottom=True, bevel=0.07)
+    # The drum, that turns over rollers in a cradle.
+    dx, dy = -6.4, 2.75
+    m.box([dx, 0.75, 3.1], [3.9, 0.70, 5.9], "pale", bevel=0.05)
+    with m.only(0, 2):
+        for z in (1.3, 4.9):
+            for s in (-1, 1):
+                with m.same("cradle"):
+                    m.box([dx + s * 1.62, 1.45, z], [0.62, 1.1, 0.8], "gun", bevel=0.05)
+    m.part = 3
+    circle = lambda z, r, n: [[dx + r * np.cos(t), dy + r * np.sin(t), z] for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+    n = 24
+    m.sheet([circle(z, 1.58, n) for z in (0.7, 5.6)], "sieve", True, 60)
+    with m.only(0, 2):
+        m.sheet([circle(z, r, n) for z, r in ((5.6, 1.60), (5.65, 1.25), (4.7, 1.15))], "gun", True, 40)
+    m.disc([dx, dy, 4.8], [0, 0, 1], 1.18, "ore", 18)
+    m.disc([dx, dy, 0.72], [0, 0, -1], 1.58, "enamel", 18)
+    for k, z in enumerate((0.98, 3.1, 5.25)):
+        with m.same(f"hoop {k % 2}"), m.only(0, 3 if k == 1 else 2):
+            m.sheet([circle(z + s, r, n) for s, r in ((-0.33, 1.58), (-0.33, 1.80), (0.33, 1.80), (0.33, 1.58))], "team" if k == 1 else "enamel", True, 30)
+    for k in range(6):
+        t = k * np.pi / 3
+        with m.only(0, 2), m.same("rib of the drum"):
+            m.tube([dx + 1.62 * np.cos(t), dy + 1.62 * np.sin(t), 0.8], [dx + 1.62 * np.cos(t), dy + 1.62 * np.sin(t), 5.4], 0.15, "enamel", 4, False, ends=False)
+    m.part = 0
+    bin_ = [(dx + 2.1, 8.6), (dx + 2.1, 6.2), (dx - 2.1, 6.2), (dx - 2.1, 8.6)]
+    rim(m, bin_, 0.24, 0.4, 1.35, 0.6, "enamel", "team", "shadow", 0.04)
+    heap(m, dx - 1.86, dx + 1.86, 6.44, 8.36, 1.0, 0.75, 9, 7, (0.18, 0.32), 2)
+    # Between drum and bay: a round room with a blue roof, and gold that is ready to go.
+    big(m, [-1.1, 0.4, 1.3], [(1.85, 0), (1.85, 1.1)], "enamel", 20)
+    big(m, [-1.1, 1.5, 1.3], [(1.80, 0), (1.80, 0.95)], "aqua", 20)
+    big(m, [-1.1, 2.42, 1.3], [(2.05, 0), (2.05, 0.24)], "enamel", 20)
+    big(m, [-1.1, 2.66, 1.3], [(2.05, 0), (1.35, 0.55), (0.55, 0.80), (0.02, 0.84)], "team", 20, None, (0, 1, 3), (0, 3))
+    bars(m, -2.4, 0.4, 6.6), bars(m, 0.8, 0.4, 6.9, 0.10)
+    bars(m, 0.95, 0.4, 4.2, np.pi / 2 + 0.05, (2, 1), "few bars")
+    for x, z in ((-10.3, 0.6), (2.0, 8.5), (10.2, 7.6)):
+        lamp_post(m, x, 0.4, z)
+    tank(m, 9.75, 0.4, -2.2, 0.95, 2.2)
+    with m.only(0, 2):
+        m.box([9.8, 0.95, 2.2], [1.4, 1.1, 2.4], "pale", "team", bevel=0.05)
+    return m
+
+
+# ---- Oil Refinery ----
+
+def oil(s):
+    """Raw oil: black, with the sheen of the sky on it."""
+    n = noise(s.P, 1.1, 171)
+    sheen = smooth(0.52, 0.62, n)[..., None] * 0.6
+    return np.array([0.045, 0.040, 0.045]) * (1 - sheen) + np.array([0.16, 0.20, 0.30]) * sheen, 0.16, 0.1, 0, 0
+
+
+def flame(s):
+    """Burning gas: bright below, orange above."""
+    up = np.clip(s.b / np.maximum(s.high, 0.01), 0, 1)[..., None]
+    return np.array([0.95, 0.55, 0.06]) * (1 - up) + np.array([0.85, 0.20, 0.0]) * up, 0.8, 0.0, 0.85, 0
+
+
+for _paint in (oil, flame):
+    setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+paints.SOFT |= {"oil", "flame"}
+
+
+def oilworks():
+    """NATO's oil refinery: three white columns like the pipes of an organ, two great balls of gas with blue caps, a cooler with a wide fan, orange pipes between them, and a flame."""
+    m = Forge(1024, 162)
+    m.rounder = 0.68
+    m.slab(cut(-9, 9, -7, 7, 1.2), 0, 0.4, "landing", "landing", inset=0.008, bevel=0.05)
+    # The columns, each with blue bands and platforms.
+    columns = ((-6.75, -4.3, 1.50, 13.3), (-3.05, -4.5, 1.18, 10.4), (-0.15, -4.4, 0.92, 7.7))
+    for k, (x, z, r, high) in enumerate(columns):
+        big(m, [x, 0.4, z], [(r * 1.42, 0), (r * 1.38, 0.6), (r, 1.4), (r, high - 1.2), (r * 1.02, high - 1.2), (r * 0.80, high - 0.55), (r * 0.42, high - 0.3), (r * 0.42, high)], ["concrete", "enamel", "enamel", "team", "team", "team", "gun"], 20 - 2 * k, "black", (0, 1, 2, 3, 5, 6, 7), (0, 3, 6))
+        count = 3 if k == 0 else 2 if k == 1 else 1
+        for n in range(count):
+            y = 2.0 + (high - 2.8) * (n + 0.75) / (count + 0.35)
+            with m.same(f"platform {k}"):
+                big(m, [x, y, z], [(r, -0.45), (r + 0.50, -0.08), (r + 0.50, 0.14), (r, 0.14)], ["enamel", "enamel", "lead"], 18, None, (0, 2, 3), (1, 2))
+                big(m, [x, y + 0.7, z], [(r, 0), (r + 0.06, 0.05), (r + 0.06, 0.95), (r, 1.0)], "team", 18, None, (1, 2), (1, 2))
+                with m.only(0, 1), m.thin():
+                    points = [[x + (r + 0.46) * np.sin(t), y + 0.62, z + (r + 0.46) * np.cos(t)] for t in np.linspace(0, 2 * np.pi, 13)]
+                    m.hose(points, 0.035, "yellow", 4)
+    with m.only(0, 2):
+        for (x, z, r, high), (x2, z2, r2, high2) in zip(columns[:-1], columns[1:]):    # what comes out on top goes into the next one
+            y, y2, mid = high + 0.3, high2 - 2.3, (x + r + x2 - r2) / 2
+            m.hose([[x, y, z], [x, y + 0.75, z], [x + 0.4, y + 1.0, z], [mid - 0.4, y + 1.0, z], [mid, y + 0.6, z], [mid, y2 + 0.4, z2], [mid + 0.2, y2, z2], [x2 - r2 + 0.1, y2, z2]], 0.27, "orange", 7)
+        x, z, r, high = columns[2]
+        m.hose([[x, high + 0.3, z], [x, high + 1.0, z], [x + 0.4, high + 1.25, z], [1.3, high + 1.25, z], [1.75, high + 0.8, z], [1.75, 3.4, z], [1.75, 2.9, z + 0.6], [1.75, 2.9, -1.6]], 0.25, "orange", 7)
+    # Two balls full of gas on their legs.
+    for x, z in ((5.95, 2.25), (5.95, -3.85)):    # the front one first: the other wears its picture
+        y, r = 3.55, 2.60
+        low = [(r * np.cos(t), r * np.sin(t)) for t in np.linspace(-1.30, 0.28, 7)]
+        cap = [(r * 1.015 * np.cos(t), r * 1.015 * np.sin(t)) for t in np.linspace(0.40, 1.36, 6)]
+        with m.same("ball"):
+            big(m, [x, y, z], low, "enamel", 26, None, (0, 2, 4, 6), (0, 3, 6))
+            big(m, [x, y, z], [(r * 0.96, 0.66), (r * 1.07, 0.72), (r * 1.05, 1.05), (r * 0.94, 1.10)], "enamel", 26, None, (0, 1, 2, 3), (0, 1, 3))
+            big(m, [x, y, z], cap, "team", 26, None, (0, 2, 4, 5), (0, 3, 5))
+            with m.only(0, 2):
+                ribs(m, x, y, z, cap, 6, 0.36, 0.10, name="ball rib", far=(0, 2, 5))
+            big(m, [x, y + r - 0.12, z], [(0.72, 0), (0.72, 0.24), (0.40, 0.30), (0.40, 0.62)], ["enamel", "enamel", "gun"], 14, "gun", (0, 1, 2, 3), (0, 1))
+        for t in (np.arange(6) + 0.5) * np.pi / 3:
+            with m.only(0, 2), m.same("leg of a ball"):
+                m.tube([x + 2.52 * np.sin(t), 0.4, z + 2.52 * np.cos(t)], [x + 2.52 * np.sin(t), y + 0.2, z + 2.52 * np.cos(t)], 0.24, "enamel", 6, ends=False)
+        with m.only(3, 3):
+            m.lathe([x, 0.4, z], [(2.4, 0), (2.4, 1.6)], "shadow", 6)
+        with m.only(0, 1), m.same("foot of a ball"):
+            m.lathe([x, 0.4, z], [(2.72, 0), (2.66, 0.28), (2.2, 0.30)], ["concrete", "concrete"], 18, cap="dark")
+    # The rack: broad pipes in several colours run through the works.
+    for z, paint, r in ((-1.62, "orange", 0.27), (-0.98, "enamel", 0.24), (-0.40, "team", 0.27)):
+        with m.only(0, 2):
+            m.tube([-8.2, 2.62 + r, z], [2.7, 2.62 + r, z], r, paint, 8)
+    with m.only(3, 3):
+        m.box([-2.7, 2.85, -1.0], [11.0, 0.4, 1.7], "enamel", "orange", bottom=True)
+    for x in (-7.8, -4.4, -1.0, 2.4):
+        with m.only(0, 2), m.same("frame of the rack"):
+            m.box([x, 2.48, -1.0], [0.34, 0.30, 2.3], "enamel", bottom=True, bevel=0.03)
+            for z in (-1.95, -0.05):
+                m.box([x, 1.4, z], [0.30, 2.1, 0.30], "enamel")
+    with m.only(0, 2):
+        m.hose([[2.6, 2.9, -1.62], [3.0, 2.85, -1.62], [3.15, 2.5, -1.7], [3.15, 1.0, -1.7], [3.4, 0.8, -1.9], [4.4, 0.8, -2.6]], 0.24, "orange", 7)
+        m.hose([[2.6, 2.9, -0.40], [3.0, 2.85, -0.40], [3.15, 2.5, -0.3], [3.15, 1.0, -0.3], [3.4, 0.8, -0.1], [4.4, 0.8, 0.8]], 0.24, "team", 7)
+        for x in (-6.75, -3.05, -0.15):
+            m.hose([[x, 1.6, -3.2], [x, 1.6, -2.4], [x, 1.9, -1.9], [x, 2.7, -1.62]], 0.20, "orange", 6)
+    # The cooler with its great fan.
+    cx, cz = COOLER
+    m.box([cx, 2.10, cz], [5.0, 1.5, 4.9], "enamel", "lead", bottom=True, bevel=0.07)
+    m.box([cx, 1.0, cz], [3.6, 1.3, 3.6], "dark")
+    with m.only(0, 2):
+        for x in (-2.2, 2.2):
+            for z in (-2.15, 2.15):
+                with m.same("leg of the cooler"):
+                    m.box([cx + x, 0.95, cz + z], [0.42, 1.2, 0.42], "enamel")
+    d.louvres(m, [[cx - 2.5, 1.35, cz + 2.45], [cx + 2.5, 1.35, cz + 2.45], [cx + 2.5, 2.85, cz + 2.45], [cx - 2.5, 2.85, cz + 2.45]], (0.08, 0.92), (0.15, 0.85), 6, 0.08, "pale", 0.06)
+    d.louvres(m, [[cx - 2.5, 1.35, cz - 2.45], [cx - 2.5, 1.35, cz + 2.45], [cx - 2.5, 2.85, cz + 2.45], [cx - 2.5, 2.85, cz - 2.45]], (0.08, 0.92), (0.15, 0.85), 6, 0.08, "pale", 0.06)
+    fan(m, cx, 2.84, cz, 1.95, 0.80, "great fan", ring="team", part=3, blade="enamel")
+    # The room of the engineers, and an open basin where oil and water part.
+    room = cut(-2.75, 0.55, 2.7, 6.2, 0.7, 0.05, 0.05, 0.7)
+    walls = flat_house(m, room, 0.4, 2.7, 3.2, 0.28, 0.48)
+    window(m, walls[6], (0.08, 0.60), (0.34, 0.72), "aqua"), window(m, walls[6], (0.70, 0.94), (0.02, 0.70), "shadow")
+    window(m, walls[0], (0.1, 0.9), (0.34, 0.72), "aqua"), window(m, walls[1], (0.2, 0.8), (0.34, 0.72))
+    aircon(m, -1.1, 2.7, 4.3, 1.7, 1.4, 0.8)
+    big(m, [2.05, 0.4, 5.1], [(1.42, 0), (1.42, 0.85), (1.16, 0.85), (1.16, 0.4)], ["enamel", "team", "dark"], 20, None, (0, 1, 2, 3), (0, 1, 2))
+    m.disc([2.05, 0.98, 5.1], UP, 1.17, "oil", 20)
+    # The flame on its thin stack.
+    fx, fz = 2.75, -6.0
+    with m.only(0, 2):
+        m.lathe([fx, 0.4, fz], [(0.62, 0), (0.62, 0.4), (0.27, 0.7), (0.23, 10.2), (0.44, 10.4), (0.44, 11.1)], ["concrete", "concrete", "enamel", "gun", "gun"], 10, cap="black")
+        for t in (0.5, 2.6, 4.7):
+            with m.thin():
+                m.tube([fx, 7.0, fz], [fx + np.sin(t) * 1.0, 0.4, fz + np.cos(t) * 0.8], 0.05, "gun", 4, False, ends=False)
+    with m.only(3, 3):
+        m.tube([fx, 0.4, fz], [fx, 11.5, fz], 0.30, "enamel", 5)
+    m.lathe([fx, 11.45, fz], [(0.32, 0), (0.70, 0.7), (0.46, 1.7), (0.0, 3.0)], "flame", 9)
+    for x, z in ((-8.3, 6.3), (3.9, 6.3), (8.4, 5.6)):
+        lamp_post(m, x, 0.4, z)
+    return m
+
+
+COOLER = (-5.9, 3.8)
+
+
+# ---- Halo: the Sunflower Array ----
+
+def petal(s):
+    """A mirror with a skin of gold in broad plates, darker at its foot, that throws the light of the sky back."""
+    up = s.b / np.maximum(s.high, 0.01)
+    plate = lattice(np.stack([np.floor(s.a / 1.45 + 0.5), s.b * 0, np.floor(s.b / 1.45)], -1), 181)
+    joint = np.maximum(lines(s.a, 1.45, 0.10), lines(s.b - 0.72, 1.45, 0.10))
+    tone = np.array([0.72, 0.36, 0.03]) * (1 - up[..., None]) + np.array([1.0, 0.74, 0.12]) * up[..., None]
+    glint = smooth(0.72, 0.95, np.abs((s.a * 0.35 + s.b * 0.6) % 3.4 - 1.7) / 1.7) * 0.22
+    return tone * (0.86 + 0.22 * plate)[..., None] * (1 - 0.42 * joint[..., None]) + glint[..., None] * np.array([0.6, 0.6, 0.35]), 0.35, 0.25, (0.10 + 0.14 * up) * (1 - joint), 0
+
+
+def heart(s):
+    """The heart of the flower: glowing seeds in two sets of spirals."""
+    x, z = s.P[..., 0], s.P[..., 2]
+    r, t = np.hypot(x, z), np.arctan2(x, z)
+    seeds = np.sin(13 * t + 3.4 * r) * np.sin(8 * t - 3.4 * r)
+    bright = smooth(-0.05, 0.45, np.abs(seeds) - 0.25)[..., None]
+    return np.array([0.34, 0.12, 0.02]) * (1 - bright) + np.array([1.0, 0.62, 0.16]) * bright, 0.5, 0.0, 0.16 + 0.42 * bright[..., 0], 0
+
+
+for _paint in (petal, heart):
+    setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+paints.SOFT |= {"petal", "heart"}
+
+
+def leaf(m, angle, points, front, back, name, y=0.0):
+    """A petal that points outwards. points: (radius, height, half its width, how deep its middle lies) from its foot to its tip."""
+    m.place(0, y, 0, angle)
+    row = lambda r, h, w, deep, low: [[-w, h - low, r], [0, h - deep - low, r], [w, h - low, r]]
+    with m.same(name):
+        m.sheet([row(*p, 0) for p in points][::-1], front, False, 50, coarse=(range(len(points)), range(3)))
+        with m.only(0, 2):
+            m.sheet([row(*p, 0.16) for p in points], back, False, 50, coarse=((0, 2, len(points) - 1), range(3)))
+    m.place()
+
+
+def halo():
+    """NATO's array of mirrors: a great sunflower with golden mirrors for petals on a ring of white legs. The flower turns, its heart glows, and a needle in the middle sends the light to the sky."""
+    m = Forge(1024, 180)
+    m.rounder = 0.9
+    big(m, [0, 0, 0], [(13.45, 0), (13.40, 0.50), (10.9, 0.52)], "apron", 24, None, (0, 1, 2), (0, 1, 2))
+    big(m, [0, 0.50, 0], [(11.0, 0), (10.8, 0.75), (10.2, 0.80), (9.0, 0.80), (8.8, 0.10)], ["enamel", "enamel", "team", "shadow"], 32, None, (0, 1, 2, 3, 4), (0, 1, 3))
+    big(m, [0, 0.60, 0], [(8.85, 0), (4.0, 0.02)], "lead", 24)
+    with m.only(3, 3):
+        m.lathe([0, 1.25, 0], [(10.8, 0), (3.5, 0.02)], "lead", 16)
+    # The core with rings of light.
+    big(m, [0, 0.6, 0], [(4.6, 0), (4.5, 0.9), (3.3, 1.5), (2.3, 3.6), (2.1, 10.6), (3.4, 12.0)], "enamel", 26, None, (0, 1, 2, 3, 4, 5), (0, 2, 4, 5))
+    for y in (4.6, 6.6, 8.6):
+        with m.same("ring of the core"):
+            big(m, [0, y, 0], [(2.2, 0), (2.62, 0.10), (2.62, 0.75), (2.2, 0.85)], ["enamel", "beam", "enamel"], 20, None, (0, 1, 2, 3), ())
+    for k, t in enumerate(np.arange(8) * np.pi / 4 + np.pi / 8):
+        c, q = np.sin(t), np.cos(t)
+        # A leg: broad below, with a blue plate on its back, and a line of light from the core to its foot.
+        with m.same("leg of the flower"):
+            m.place(0, 0, 0, t)
+            f = lambda x, y, z: [x, y, z]
+            outer, inner = [(11.2, 0.5), (9.6, 5.2), (7.0, 12.0)], [(9.0, 0.6), (7.9, 5.2), (5.6, 12.0)]
+            wide = (0.95, 0.75, 0.62)
+            for n in range(2):
+                (ro, yo), (ro2, yo2), (ri, yi), (ri2, yi2), w, w2 = outer[n], outer[n + 1], inner[n], inner[n + 1], wide[n], wide[n + 1]
+                m.solid([[f(-w, yo, ro), f(w, yo, ro), f(w2, yo2, ro2), f(-w2, yo2, ro2)], [f(w, yi, ri), f(-w, yi, ri), f(-w2, yi2, ri2), f(w2, yi2, ri2)],
+                         [f(w, yo, ro), f(w, yi, ri), f(w2, yi2, ri2), f(w2, yo2, ro2)], [f(-w, yi, ri), f(-w, yo, ro), f(-w2, yo2, ro2), f(-w2, yi2, ri2)]], "enamel")
+            m.solid([[f(-0.62, 1.9, 10.86), f(0.62, 1.9, 10.86), f(0.52, 5.0, 9.80), f(-0.52, 5.0, 9.80)], [f(-0.62, 1.9, 10.6), f(0.62, 1.9, 10.6), f(0.62, 1.9, 10.86), f(-0.62, 1.9, 10.86)][::-1]], "team")
+            with m.only(0, 2):
+                m.box([0, 0.72, 6.2], [0.55, 0.22, 5.2], "beam")
+            m.place()
+    # The ring on which the flower turns.
+    big(m, [0, 11.7, 0], [(5.5, 0), (7.3, 0.0), (7.5, 0.25), (7.5, 0.95), (7.2, 1.15), (5.0, 1.15)], ["enamel", "enamel", "team", "enamel", "lead"], 32, None, (1, 2, 3, 4, 5), (1, 3, 5))
+    m.part = 3
+    big(m, [0, 12.87, 0], [(5.0, 0), (4.4, 0.6), (3.6, 1.6), (3.3, 2.3)], "enamel", 26, None, (0, 1, 2, 3), (0, 3))
+    for k in range(12):
+        t = k * np.pi / 6
+        leaf(m, t, [(3.2, 14.3, 0.75, 0.05), (5.2, 14.8, 1.45, 0.22), (7.2, 15.9, 1.62, 0.28), (8.6, 17.1, 1.05, 0.18), (9.35, 18.0, 0.10, 0.0)], "petal", "enamel", "petal")
+        leaf(m, t + np.pi / 12, [(3.4, 13.7, 0.8, 0.0), (6.4, 14.2, 1.35, 0.10), (9.0, 15.6, 0.12, 0.0)], "team", "team", "sepal")
+    big(m, [0, 14.7, 0], [(3.55, -0.5), (3.70, 0.0), (3.55, 0.35), (3.15, 0.45)], "enamel", 26, None, (0, 1, 2, 3), (1, 3))
+    big(m, [0, 15.05, 0], [(3.20, 0), (2.6, 0.55), (1.6, 0.95), (0.6, 1.08)], "heart", 26, None, (0, 1, 2, 3), (0, 2, 3))
+    # The needle.
+    m.lathe([0, 15.9, 0], [(0.95, 0), (0.85, 0.5), (0.42, 1.2), (0.34, 4.0)], "enamel", 12)
+    for y in (17.6, 18.6, 19.5):
+        with m.only(0, 2), m.same("ring of the needle"):
+            m.lathe([0, y, 0], [(0.40, 0), (0.80, 0.08), (0.80, 0.30), (0.40, 0.38)], ["team", "team", "team"], 12)
+    m.lathe([0, 19.9, 0], [(0.36, 0), (0.78, 0.8), (0.50, 1.7), (0.0, 3.0)], "beam", 9)
+    m.part = 0
+    # The house of the crew, tanks and lamps around it.
+    m.place(11.9, 0, 0, np.pi / 2)
+    with m.only(0, 2):
+        m.box([0, 1.35, 0], [2.6, 1.7, 1.9], "enamel", bevel=0.06), m.box([0, 2.28, 0], [2.9, 0.24, 2.2], "team", bevel=0.04)
+        m.face([[-1.0, 1.1, 0.97], [1.0, 1.1, 0.97], [1.0, 1.75, 0.97], [-1.0, 1.75, 0.97]], "homely")
+    m.place()
+    tank(m, -11.8, 0.5, -1.2, 1.0, 1.9), tank(m, -11.8, 0.5, 1.2, 1.0, 1.9)
+    for t in (np.arange(8) * np.pi / 4):
+        lamp_post(m, 12.7 * np.sin(t + 0.16), 0.5, 12.7 * np.cos(t + 0.16), 1.2)
+    m.write(words("07"), [0, 0.52, 12.1], UP, [0, 0, -1], 1.5, colour=(0.93, 0.93, 0.91), strong=0.95)
+    return m
+
+
 MODELS = {"concord-hq": (command, "buildings"), "concord-hangar": (hangar, "buildings"), "concord-navalyard": (navalyard, "buildings"), "concord-sentinel": (sentinel, "buildings"),
-          "concord-skyguard": (skyguard, "buildings"), "concord-power": (power, "buildings"), "concord-extractor": (extractor, "buildings")}
+          "concord-skyguard": (skyguard, "buildings"), "concord-power": (power, "buildings"), "concord-extractor": (extractor, "buildings"),
+          "concord-airfield": (airfield, "buildings"), "concord-radar": (radar, "buildings"), "concord-goldworks": (goldworks, "buildings"), "concord-oilworks": (oilworks, "buildings"), "concord-halo": (halo, "buildings")}
