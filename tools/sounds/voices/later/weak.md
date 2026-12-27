@@ -7,7 +7,7 @@ The files are all right technically. These things are about how the people sound
 - **Accents are too light.** The country of a speaker is often hard to hear. This was the main wish, so it comes first.
 - **Some speakers change between lines** and then sound like somebody else.
 - **Hatem Elgisrawy, the commander of Egypt, sounds too high** in Arabic, English, Portuguese and Turkish: above 200 instead of 110.
-- **The tank crews of both unions are too high** in Arabic, English, Portuguese and Turkish: up to 177 instead of 78 to 90.
+- **The tank crews of both unions are too high** in all of them but Chinese: up to 177 instead of 78 to 90.
 
 ## Arabic
 
@@ -21,6 +21,13 @@ The files are all right technically. These things are about how the people sound
 - Many announcers and some crews sound British instead of foreign. The announcer of Pakistan is very light.
 - The unit of the USA has another voice in its attack lines, and "Return to sender" sounds British.
 - Sea warnings sound too calm, above all France and Germany.
+
+## Spanish
+
+- Pitch: announcers USA 153 (95), China 186 (130), North Korea 188 (140), Iran 156 (105). Units tank 134 (90), ship 156 (115), Red tank 97 (78), Germany 141 (115), Egypt 176 (130). Commanders France 208 (170), Egypt 136 (110), Iran 190 (165).
+- The announcers of the USA, France, Russia, Ukraine and Iran change their voice between lines.
+- Some crews use the c and z of Spain, for example in `v_drone_select3`. The base should be Latin American.
+- Lines to listen to: `e_egypt_victory0` (too high), `a_russia_choose_target0`, `a_egypt_air_raid0`, `a_north-korea_air_raid0`, `e_china_greeting0`, `e_germany_greeting0`, `v_sub_select0`, `v_redfoot_attack4`, `v_france_attack2`, `a_france_attacked0`.
 
 ## Portuguese (Brazil)
 

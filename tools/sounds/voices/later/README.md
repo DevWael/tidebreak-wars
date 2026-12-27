@@ -1,6 +1,6 @@
 # Voices: what is still to do
 
-The first voices for five languages came on December 27, 2026. They are good enough to play with, and the owner decided to start with them and to finish them later. This folder is the list for that day.
+The first voices for six languages came on December 27, 2026. They are good enough to play with, and the owner decided to start with them and to finish them later. This folder is the list for that day.
 
 - [missing.md](missing.md): every line that is not there yet, by language and speaker. Written by `gaps.py`.
 - [weak.md](weak.md): voices that are there but should become better.
@@ -17,4 +17,4 @@ In the game, a gap is filled with another line of the same speaker in the same l
 
 ## Languages without voices
 
-Spanish has started. German, French, Russian, Ukrainian, Korean, Japanese and Persian have not.
+German, French, Russian, Ukrainian, Korean, Japanese and Persian.
