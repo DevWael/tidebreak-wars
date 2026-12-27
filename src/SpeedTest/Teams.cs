@@ -88,7 +88,7 @@ internal static class Teams
         if (jobs.Length == 0) throw new ArgumentException($"no pair of the {starts} start places is in '{only}': write the smaller number first, like 1-2");
         var won = new int[starts, starts];
         var ticks = new long[starts, starts]; // how long all matches of a pair took together
-        Parallel.ForEach(jobs, job =>
+        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, job =>
         {
             int[] seats = job.n % 2 == 0 ? [job.a, job.b] : [job.b, job.a];
             MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level, mode: Environment.GetCommandLineArgs().Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
@@ -110,7 +110,7 @@ internal static class Teams
         var jobs = (from first in Enumerable.Range(0, starts) where only == null || only.Split(',').Contains($"{first + 1}") from n in Enumerable.Range(0, each) select (first, n)).ToArray();
         int[] low = new int[starts], high = new int[starts], open = new int[starts];
         var ticks = new long[starts];
-        Parallel.ForEach(jobs, job =>
+        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, job =>
         {
             int turned = job.n % 2; // 1: the second side has the first two places
             MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "2v2", level) with { Sea = sea, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
