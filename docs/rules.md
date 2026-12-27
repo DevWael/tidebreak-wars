@@ -663,7 +663,7 @@ For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 
 
 ## Day and night
 
-`MatchSetup.Day` is `Day`, `Dusk`, `Night` or `Changing`. A match by day is exactly what it was before there was a night, with the same fingerprint.
+`MatchSetup.Hour` is `Day`, `Dusk`, `Night` or `Changing`. A match by day is exactly what it was before there was a night, with the same fingerprint. The daily challenge is always by day.
 
 | | Sight | How near one must be to find who hides | Aircraft against a target without light |
 | --- | --- | --- | --- |

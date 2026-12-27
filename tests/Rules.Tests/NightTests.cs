@@ -161,6 +161,12 @@ public class NightTests
         for (int t = 0; t < 2 * Second; t++) world.Step();
         Assert.False(world.IsLit(plant));
         world.SetPower(1, true);
+        // A power cut of a commander takes the lamps for as long as it lasts.
+        world.Darken(0, 0, world.X[plant], world.Y[plant], 20_000);
+        world.Step();
+        Assert.False(world.HasLamps(plant));
+        for (int t = 0; t < 14 * Second; t++) world.Step();
+        Assert.True(world.HasLamps(plant));
         world.Add(Types.Find("hacker"), 0, Home + 12);
         world.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(plant), [1]));
         for (int t = 0; t < 40 * Second && !world.IsHacked(plant); t++) world.Step();
