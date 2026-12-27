@@ -69,7 +69,7 @@ public partial class SelfTest
     private static bool IsStrange(string text)
     {
         if (Language.Now.RightToLeft) return true;
-        if (_known.Language != Language.Now.Id) _known = (Language.Now.Id, [.. Language.Table.Values.SelectMany(e => e.Text is { } one ? [one] : e.Forms!.Values.ToArray()).Concat(Language.All.SelectMany(t => (string[])[t.Name, t.English])).SelectMany(WordsOf)]);
+        if (_known.Language != Language.Now.Id) _known = (Language.Now.Id, [.. Language.Table.Values.SelectMany(e => e.Text is { } one ? [one] : e.Forms!.Values.ToArray()).Concat(Language.All.SelectMany(t => (string[])[t.Name, t.English])).Concat(Language.SaidLines).SelectMany(WordsOf)]);
         return WordsOf(text).Any(w => !_known.Words.Contains(w));
     }
 
