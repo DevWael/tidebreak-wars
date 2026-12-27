@@ -86,6 +86,7 @@ public sealed partial class Builder
         points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
         if (_presses) points += Finishing(player, own) + Dying(player);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 450; break; }
+        points += HarbourAppeal(player);
         if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
         return points;
     }
@@ -410,7 +411,7 @@ public sealed partial class Builder
             int here = _world.CellOf(i);
             if (type.Damage == 0 || type.Jet || type.OnlySinks || _world.Aim[i] >= 0 || _world.Tick - _sentAt[i] < 5 * Second || _world.Health[i] < type.Health * 40) continue;
             // An army that is away and does not fight comes back when the heart of the base is in danger.
-            if (_role[i] != Post.Army && !(heart && (_role[i] is Post.Attacker or Post.Taker) && sent < danger * 3 / 2)) continue;
+            if (_role[i] != Post.Army && !(heart && (_role[i] is Post.Attacker or Post.Taker or Post.Harbour) && sent < danger * 3 / 2)) continue;
             if (!MayGo(i, intruder) || _world.Kind[i] == Mover.Land && !CanCross(here, intruder, [i])) continue;
             if (own < 0 && (sent > danger * 3 / 2 || _world.Kind[i] == Mover.Foot && Far(here, intruder) > 300_000L * 300_000)) continue;
             if (own >= 0 && Far(here, intruder) > 900_000L * 900_000) continue;

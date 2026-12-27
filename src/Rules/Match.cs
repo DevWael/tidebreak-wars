@@ -72,6 +72,7 @@ public sealed partial class Match
         Array.Fill(Fields, FieldFull);
         LayLandmarks();
         LayGold();
+        LayHarbour();
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (setup.Survival) StartSurvival();
@@ -120,7 +121,7 @@ public sealed partial class Match
         RunOil();
         RunCalls();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
-        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); RunHarbour(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -159,6 +160,7 @@ public sealed partial class Match
         AddGold(ref hash);
         AddOil(ref hash);
         AddCalls(ref hash);
+        AddHarbour(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);
