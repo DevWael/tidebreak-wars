@@ -86,6 +86,8 @@ Keys count by their place, not by the letter that they write, so everything work
 | ally, enemy | حليف، عدو | |
 | rules of a match | القوانين | قواعد, which are bases |
 | survival | صمود | |
+| king of the harbour | ملك الميناء | |
+| daily challenge | تحدي اليوم | |
 | sea legs | ركائز | |
 | announcer | المعلّق | |
 | attack-move | تقدّم وقتال | |

@@ -39,6 +39,8 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
+| [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
+| [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
 | [Survival](docs/survival.md) | The waves: what comes and when, what ends them, the levels, and what was measured |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |

@@ -41,13 +41,13 @@ All of them are made of what every match can have.
 
 ## How a day is made
 
-`game/Daily.cs`. `Daily.Of(date)` asks only the date. The country, the map and the first special rule come from packs of cards: all come once before one comes again, and never on two days running. The dice are its own, because those of .NET may roll otherwise in a later version.
+`game/Daily.cs`. `Daily.Of(date)` asks only the date. The country, the map and the first special rule come from packs of cards, so all of them come round. Nothing comes on two days running. The dice are its own, because those of .NET may roll otherwise in a later version.
 
 - `Suits` keeps a day from taking away what your country is good at: no "No aircraft" for the United States, no "No ships" for North Korea.
 - `Fit` says which two go together. High water needs ships and aircraft, or nobody reaches anybody. Vents only has nothing to buy.
 - Start places are those of every small match: [maps.md](maps.md#which-start-places-a-small-match-gets).
 
-**Whoever changes how a day is made changes days that people have played.** The part `daily` of the self-test knows the first day of 2027 by heart and fails then. A new map or a new special rule therefore begins at a date of its own.
+**Whoever changes how a day is made changes days that people have played.** So does a change of the start places of a map or of the tables in `MatchChoice.Starts.cs`. The part `daily` of the self-test knows the first eight days of 2027 by heart, some on each map, and fails then: write the new ones there, and run the year again. A new map or a new special rule therefore begins at a date of its own.
 
 The day stands in `MatchSetup.Day` (20261227), so a save, a replay and a new start have it. The record keeps it as `PlayedMatch.Day`, and `src/Record/Days.cs` counts the days and the row.
 

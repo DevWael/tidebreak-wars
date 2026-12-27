@@ -23,15 +23,16 @@ public partial class SelfTest
         Check("in a year of days the special rules go together", wrong.Length == 0, string.Join("; ", wrong.Take(5)));
         Check("every special rule, map, country and level comes up", Enum.GetValues<Twist>().All(t => year.Count(d => d.Twists.Contains(t)) >= 6) && MatchChoice.Open.All(m => year.Count(d => d.Setup.Map == m.Title) > 60)
             && Country.All.All(c => year.Count(d => d.Setup.Players[0].Country == c.Id) > 30) && Enum.GetValues<BotLevel>().All(l => year.Count(d => d.Level == l) > 30));
-        Check("no map and no country comes on two days running", year.Zip(year.Skip(1)).All(p => p.First.Setup.Map != p.Second.Setup.Map && p.First.Setup.Players[0].Country != p.Second.Setup.Players[0].Country));
+        Check("no map, country or special rule comes on two days running", year.Zip(year.Skip(1)).All(p => p.First.Setup.Map != p.Second.Setup.Map && p.First.Setup.Players[0].Country != p.Second.Setup.Players[0].Country && !p.First.Twists.Intersect(p.Second.Twists).Any()));
         // The same day for everybody and for ever: whoever changes how a day is made changes the days that people have played. docs/daily.md
         Daily one = Daily.Of(new DateOnly(2027, 1, 1));
-        string told = $"{one.Setup.Seed} {one.Setup.Map} {string.Join(",", one.Setup.Players.Select(p => $"{p.Country}/{p.Computer}/{p.Start}"))} {string.Join(",", one.Twists)}";
-        Check("the first day of 2027 is what it always was", told == FirstOf2027, told);
+        string[] told = [.. Enumerable.Range(0, KnownDays.Length).Select(n => Daily.Of(one.Date.AddDays(n))).Select(d => $"{d.Setup.Seed} {d.Setup.Map} {string.Join(",", d.Setup.Players.Select(p => $"{p.Country}/{p.Computer}/{p.Start}"))} {string.Join(",", d.Twists)}")];
+        Check("the first days of 2027 are what they always were, some on each map", told.SequenceEqual(KnownDays), "\n     " + string.Join("\n     ", told));
         MatchChoice.SetMap("Great Delta");
         MatchChoice.SetSurvival(true);
         Check("what the player has chosen changes nothing", Daily.Of(one.Date).Setup is var again && again.Seed == one.Setup.Seed && again.Players.SequenceEqual(one.Setup.Players) && again.Map == one.Setup.Map);
         MatchChoice.SetBases(true);
+        Check("every day has dice of its own", year.Select(d => d.Setup.Seed).Distinct().Count() == year.Length);
         Check("a number leads back to its day", year.All(d => Daily.DateOf(d.Setup.Day) == d.Date) && Daily.DateOf(0) == null && Daily.DateOf(20270230) == null);
 
         // ---- One click ----
@@ -106,5 +107,15 @@ public partial class SelfTest
         await Frames(3);
     }
 
-    private const string FirstOf2027 = "";
+    private static readonly string[] KnownDays =
+    [
+        "6733580186417617442 Northern Fjords ukraine//1,egypt/Hard/0 Vents,MapOpen",
+        "8489913772628198748 Salt Coast germany//6,ukraine/Hard/7,north-korea/Hard/0,egypt/Hard/1 Allies,Harbour",
+        "2801468036464070263 Storm Coast egypt//2,pakistan/Admiral/0 MapOpen,NoShips",
+        "4636907676592360618 Northern Fjords north-korea//0,pakistan/Easy/1 Vents,FastSea",
+        "704677086817326421 Storm Coast china//0,usa/Easy/2 UnlimitedMoney",
+        "6224301725852589139 Great Delta russia//5,france/Medium/6 FastSea,Harbour",
+        "253743587165983794 Salt Coast usa//5,iran/Medium/6 MapOpen",
+        "3919780835084623923 Northern Fjords france//7,china/Hard/0 NoShips",
+    ];
 }

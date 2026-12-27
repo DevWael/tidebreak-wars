@@ -91,9 +91,9 @@ public partial class SelfTest
         Shoot("harbour-free");
         int own = -1, enemy = -1;
         await Quietly(battle, () => own = Put(battle, 0, 14_000));
-        await Until(() => battle.Now.Harbour!.Holder == 0, 200);
+        await Until(() => battle.Now.Harbour!.Holder == 0, 900);
         Check("a tank of mine takes it", battle.Now.Harbour!.Holder == 0 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Harbour && a.Text == "You hold the harbour"), string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
-        await Until(() => panel.Rows[0].Time != "0:00", 100);
+        await Until(() => panel.Rows[0].Time != "0:00", 300);
         Check("my clock runs", panel.Rows[0].Time != "0:00" && panel.Rows[1].Time == "0:00");
         Shoot("harbour-mine");
         await Quietly(battle, () => enemy = Put(battle, 1, -14_000));

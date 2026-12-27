@@ -36,7 +36,7 @@ public sealed record Daily(DateOnly Date, MatchSetup Setup, Twist[] Twists)
     public static Daily Of(DateOnly date)
     {
         int day = date.DayNumber;
-        var dice = new Dice((ulong)day * 0x9E3779B97F4A7C15UL + 1711);
+        var dice = new Dice((ulong)day * 0xD1342543DE82EF95UL + 1711); // another number than the step of the dice, or a day would throw what the day before threw second
         Country own = Country.All[Dealt(day, Country.All.Count, 1)];
         string map = Maps[Dealt(day, Maps.Length, 2)];
         Twist[] twists = Pick(day, own, dice);
@@ -94,9 +94,14 @@ public sealed record Daily(DateOnly Date, MatchSetup Setup, Twist[] Twists)
     {
         int all = Enum.GetValues<Twist>().Length;
         int[] pack = Pack(day / all, all, 3);
-        Twist first = Enumerable.Range(0, all).Select(n => (Twist)pack[(day % all + n) % all]).First(t => Suits(t, own));
+        // A card that does not suit is laid aside for another one. What yesterday and tomorrow deal stays away, and even and odd
+        // days choose from different halves: so nothing comes on two days running.
+        int yesterday = Dealt(day - 1, all, 3), tomorrow = Dealt(day + 1, all, 3);
+        Twist[] free = [.. Enum.GetValues<Twist>().Where(t => (int)t % 2 == day % 2 && (int)t != yesterday && (int)t != tomorrow && Suits(t, own))];
+        Twist first = (Twist)pack[day % all];
+        if (!Suits(first, own)) first = free[dice.Throw(free.Length)];
         if (dice.Throw(2) == 0) return [first];
-        Twist[] second = [.. Enum.GetValues<Twist>().Where(t => Suits(t, own) && Fit(first, t))];
+        Twist[] second = [.. free.Where(t => Fit(first, t))];
         return second.Length == 0 ? [first] : [first, second[dice.Throw(second.Length)]];
     }
 

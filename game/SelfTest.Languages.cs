@@ -26,6 +26,7 @@ public partial class SelfTest
         Check("the menu stands at the right", play.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2);
         CheckForms();
         await CheckBothSettings();
+        Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
         foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)))
         {
             Settings.SetLanguage(tongue);
@@ -58,6 +59,7 @@ public partial class SelfTest
             void Told(string what, IEnumerable<string> texts) => Check($"{tongue.English} {what}", !texts.Any(), "\n     " + string.Join("\n     ", texts.Take(40)));
         }
         Language.Watches = false;
+        Daily.Pretended = null;
         Settings.SetLanguage(Language.All[0]);
         main.ShowHome();
         await Frames(2);

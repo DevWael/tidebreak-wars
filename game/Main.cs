@@ -319,7 +319,7 @@ public partial class Main : Node
         home.Saves += () => ShowSaves();
         home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
-        home.Today += () => PlayDaily(Daily.Of(Daily.Today));
+        home.Today += PlayDaily;
         home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
         Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner

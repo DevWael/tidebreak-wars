@@ -73,7 +73,7 @@ internal static class DailyFace
 }
 
 /// <summary>Today's challenge on the first screen: one click plays it.</summary>
-public sealed partial class DailyCard(Action play, Action calendar) : PanelContainer
+public sealed partial class DailyCard(Action<Daily> play, Action calendar) : PanelContainer
 {
     public override void _Ready()
     {
@@ -89,7 +89,7 @@ public sealed partial class DailyCard(Action play, Action calendar) : PanelConta
         Menu.Key(foot, T("Calendar"), calendar, 180, 56, size: 22);
         DailyFace.AddRow(foot, Days.Row(days, today.Date));
         Menu.Gap(foot);
-        Menu.Key(foot, T("Play today"), play, 230, 56, size: 25, icon: "play");
+        Menu.Key(foot, T("Play today"), () => play(today), 230, 56, size: 25, icon: "play");
     }
 }
 

@@ -33,8 +33,8 @@ public sealed partial class Builder
     /// <summary>What speaks for fighting a player because of the harbour: he holds it, or has held it for long.</summary>
     private int HarbourAppeal(int player) => _match.Harbour is not { } harbour ? 0 : HarbourPart(_world.SideOf(player)) + (harbour.Holder == _world.SideOf(player) ? 60 : 0);
 
-    /// <summary>The harbour that counts when they get there.</summary>
-    private int HarbourToGo(Harbour harbour) => harbour.NextCell >= 0 && harbour.MovesAt - _world.Tick < Math.Min(80 * Second, TimeFor(Base, harbour.NextCell, _mine.Where(i => _role[i] == Post.Harbour)) + 10 * Second) ? harbour.NextCell : harbour.Cell;
+    /// <summary>The harbour that counts when they get there. Whoever has nobody at the old one no longer goes there.</summary>
+    private int HarbourToGo(Harbour harbour) => harbour.NextCell >= 0 && harbour.MovesAt - _world.Tick < (_mine.Exists(i => _role[i] == Post.Harbour) ? Math.Min(80 * Second, TimeFor(Base, harbour.NextCell, _mine.Where(i => _role[i] == Post.Harbour)) + 10 * Second) : Harbour.Notice) ? harbour.NextCell : harbour.Cell;
 
     private void SeekHarbour()
     {
@@ -72,6 +72,21 @@ public sealed partial class Builder
         return !Map.IsClosed(Map.Shore(mover), beside, there) && Map.UntilClosed(Map.Shore(mover), beside, there) > StaysOpenFor;
     }
 
+    /// <summary>More than the guard is free for the war again once the harbour is quiet. Before it moves all stay: they go on to the next one.</summary>
+    private int[] Release(int[] there, int more, int cell)
+    {
+        long spare = (long)more * OneStrong;
+        var stay = new List<int>();
+        foreach (int i in there)
+        {
+            int cost = _world.TypeOf(i).Cost;
+            if (cost > spare || _world.Aim[i] >= 0 || _world.Order[i] != OrderKind.None || _world.Tick - _sentAt[i] < Minute || Far(_world.CellOf(i), cell) > InHarbour) { stay.Add(i); continue; }
+            spare -= cost;
+            (_role[i], _way[i]) = (Post.Army, -1);
+        }
+        return [.. stay];
+    }
+
     /// <returns>All who are for the harbour now.</returns>
     private int[] Reinforce(Harbour harbour, HarbourHabits habits, int cell, int[] there, int threat)
     {
@@ -88,7 +103,7 @@ public sealed partial class Builder
         // Free or in the hands of others it is worth a real army. The own one only needs a guard, and the others go on.
         if (!ours) wants = Math.Max(wants, Math.Min(share, Largest) - own);
         int most = Math.Min(wants, share);
-        if (most <= 0) { if (wants <= 0) _harbourWaits = -1; return there; }
+        if (most <= 0) { if (wants <= 0) _harbourWaits = -1; return ours && harbour.MovesAt < 0 ? Release(there, -wants, cell) : there; }
         // Too few would only be lost. But whoever never dares never wins.
         if (_harbourWaits < 0) _harbourWaits = tick;
         bool enough = have + most >= Math.Max(habits.Least, danger * habits.Sure / 100), late = tick - _harbourWaits > (urgent ? Minute / 2 : 3 * Minute);

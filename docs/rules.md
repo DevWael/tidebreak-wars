@@ -449,6 +449,8 @@ Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](team
 
 **Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match.
 
+**King of the harbour** is a match with bases about one place: see [harbour.md](harbour.md). `Match.Harbour` is null in every other match.
+
 ## What a map for bases needs
 
 A new map is checked against this list. "Never floods" and so on is what `Map.FootingOf` says, for the whole building.

@@ -21,6 +21,7 @@ A match with bases about one place: the first team that has held the harbour for
 | Can one build there? | No, not in the ring | A turret would end the fight |
 | When does it move? | At 4 minutes of the first team, with 2 minutes of warning | Nobody can win before it has moved, so every match has both harbours. Whoever is behind gets a second chance, and whoever leads can prepare |
 | Which one is next? | The other pier. Both stand there from the start, only one has a light | Nothing appears out of nowhere |
+| What does everybody know? | Where both harbours lie, all clocks, who holds it and that somebody fights for it. Not with what: units show only to those who see them | The strip is the score of this match, and a score is public |
 | Allies | One clock for the team | They win together |
 | News | One line, when it moves. Everything else is seen: the ring, the strip, the plate | Few messages |
 | Is it a match "with bases" for medals? | No, a kind of its own in the record | A win here does not need a fallen base |
@@ -33,7 +34,7 @@ A match with bases about one place: the first team that has held the harbour for
 
 ## What the computer does
 
-`src/Rules/Builder.Harbour.cs`. Each level sends a share of its army, more of it when the other team is ahead, and before the move to the next harbour. A base that is attacked comes first: those at the harbour go home. It builds more ships than in other matches, because the harbour is also taken from the sea.
+`src/Rules/Builder.Harbour.cs`. Each level sends a share of its army, more of it when another team is ahead. Once the harbour is its own and quiet, a guard stays and the others go back to the war. When it moves, they go there in time. A base that is attacked comes first: those at the harbour go home. It builds more ships than in other matches, because the harbour is also taken from the sea.
 
 ## What was measured
 
