@@ -409,9 +409,9 @@ int Countries(int count, BotLevel level)
                 match.World.KeepEvents = true;
                 foreach (Event happened in match.World.Events)
                 {
-                    bool one = happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised or EventKind.Charging or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush && match.World.Player[happened.Unit] == side;
-                    bool other = happened.Kind is EventKind.Charmed or EventKind.Lifted && match.World.Player[happened.Other] == side || happened.Kind == EventKind.Hauled && happened.Other >= 0 && match.World.Player[happened.Unit] != side;
-                    if (one || other) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
+                    bool did = happened.Kind is EventKind.SetOff or EventKind.Copied or EventKind.StormRaised or EventKind.Charging or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush && match.World.Player[happened.Unit] == side;
+                    bool done = happened.Kind is EventKind.Charmed or EventKind.Lifted && match.World.Player[happened.Other] == side || happened.Kind == EventKind.Hauled && happened.Other >= 0 && match.World.Player[happened.Unit] != side;
+                    if (did || done) tricks.AddOrUpdate((c, happened.Kind), 1, (_, old) => old + 1);
                 }
                 match.World.Events.Clear();
             }
