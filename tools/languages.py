@@ -109,6 +109,9 @@ def owner(literal):
     return None
 
 
+COUNTED = set()  # the texts that P asks for: they need a text for every form
+
+
 def texts():
     """All English texts that the game asks for: {text: where}. Also those of the data."""
     keys = {}
@@ -131,6 +134,7 @@ def texts():
             text = l.text
             if own[0] == "T" and n + 1 < len(calls) and owner(calls[n + 1]) == ("T", 1):
                 text += "#" + calls[n + 1].text
+            if own[0] == "P": COUNTED.add(text)
             add(text, f"game/{file.name}:{l.line}")
     for where, text in data_texts():
         add(text, where)
@@ -247,6 +251,8 @@ def problems():
                 yield f"{file.name}: not used: {key!r}"
                 continue
             forms = value if isinstance(value, dict) else {"": value}
+            if (key in COUNTED) != isinstance(value, dict):
+                yield f"{file.name}: {'needs a text for every form' if key in COUNTED else 'needs one text and no forms'}: {key!r}"
             if isinstance(value, dict) and set(value) != set(FORMS[language]):
                 yield f"{file.name}: needs the forms {', '.join(FORMS[language])}: {key!r}"
             for form, text in forms.items():
@@ -264,7 +270,7 @@ if __name__ == "__main__":
         have = {k for w, k, v in load(TABLES / f"{sys.argv[2]}.json") if k}
         out = {}
         for key, where in texts().items():
-            if key not in have: out.setdefault(where.split(":")[0], {})[key] = ""
+            if key not in have: out.setdefault(where.split(":")[0], {})[key] = dict.fromkeys(FORMS[sys.argv[2]], "") if key in COUNTED else ""
         print(json.dumps(out, ensure_ascii=False, indent=1))
     elif what == "voices":
         for folder in sys.argv[2:] or sorted(f.name for f in SOUNDS.iterdir() if f.is_dir()):

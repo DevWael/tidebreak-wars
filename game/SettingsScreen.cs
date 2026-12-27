@@ -114,7 +114,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Sound: AddSound(); Explain(T("Sound"), T("Gold mark: the normal value."), "sound"); break;
             case Tab.Gameplay: AddGameplay(); break;
             case Tab.Controls: AddControls(); break;
-            case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke()); Explain(T("Language"), T("Texts and voices can speak two languages."), "Commanders"); break;
+            case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke()); Explain(T("Language"), T("Texts and voices can speak two languages."), "Commanders"); break; // no text
         }
         Refresh();
     }
