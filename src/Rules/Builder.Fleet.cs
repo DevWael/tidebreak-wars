@@ -102,6 +102,7 @@ public sealed partial class Builder
             if (_waitsSince < 0) _waitsSince = tick;
             int size = Strength(ready), all = size + Strength(away);
             (int target, int danger) = Quarry(ready, size);
+            if (target >= 0) danger = InCover(danger, target, ready);
             bool enough = size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
             if (target >= 0 && enough)
             {

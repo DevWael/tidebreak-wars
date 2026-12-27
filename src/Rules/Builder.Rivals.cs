@@ -200,7 +200,7 @@ public sealed partial class Builder
     {
         int slowest = int.MaxValue;
         foreach (int i in units) slowest = Math.Min(slowest, Math.Max(1, _world.SpeedOf(i)));
-        return slowest == int.MaxValue ? 0 : Numbers.Sqrt(Far(from, to)) / slowest * 5 / 4;
+        return slowest == int.MaxValue ? 0 : Slowed(Numbers.Sqrt(Far(from, to)) / slowest * 5 / 4);
     }
 
     /// <summary>Whether tanks get from one place to another before the sea comes: over the flats in time, or on the same dry ground.</summary>
@@ -263,7 +263,7 @@ public sealed partial class Builder
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100), expects = needed;
-        needed = _presses ? Dares(needed, sea) : Math.Min(_army, needed);
+        needed = InCover(_presses ? Dares(needed, sea) : Math.Min(_army, needed), goal, ready);
         if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
         int target = Goal(Base, sea, size >= Strong || _presses && IsStronger(size));
         if (target < 0) return;
