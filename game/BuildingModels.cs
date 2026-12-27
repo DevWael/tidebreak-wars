@@ -18,6 +18,7 @@ public partial class BuildingModels : Node3D
         public bool Light; // made with tools/shapes.py: its coarsest level keeps the outline, so it is enough from the normal height and for the shadow
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
         public bool Mill; // what spins (part 3) turns like the sails of a windmill, and not like a dish
+        public Vector3[] Chimneys = []; // the tops of its chimneys, which smoke while it works; a power plant always does
         public string? Beside; // another model that always stands around this one
     }
 
@@ -112,6 +113,9 @@ public partial class BuildingModels : Node3D
 
     /// <summary>Whether a type of building has a model here.</summary>
     public bool Has(UnitType type) => _models.ContainsKey(type.Model);
+
+    /// <summary>Where smoke comes out of it, in m from the middle of its floor.</summary>
+    public Vector3[] ChimneysOf(UnitType type) => Models[_models[type.Model]].Chimneys;
 
     /// <summary>
     /// How high a building stands. Without legs on the ground, under water at Flood. On legs above the highest water. On
