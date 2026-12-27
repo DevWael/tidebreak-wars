@@ -372,6 +372,7 @@ public sealed partial class World
 
     private void Request(int unit)
     {
+        if (TypeOf(unit).IsSnare) { Halt(unit); return; } // it lies where it was laid
         if (Kind[unit] == Mover.Air)
         {
             // Aircraft fly straight, and need nobody to look for a way. Safe for them is home.
