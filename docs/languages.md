@@ -1,6 +1,6 @@
 # The game in other languages
 
-The texts of the game stand in English in the code. For every other language there is one table that says the same in that language: Arabic, Spanish, Portuguese, Turkish and Chinese.
+The texts of the game stand in English in the code. For every other language there is one table that says the same in that language: Arabic, Spanish, Portuguese, Turkish, Chinese, German, French, Russian, Ukrainian, Japanese, Korean and Persian.
 
 ## How to write a text in the code
 
@@ -143,3 +143,58 @@ The Chinese font has only the signs that the texts and the voices use. After a c
 - Portuguese: Lareira (Hearthlight), Laço (Snare), "Sem grana", and "{0} V, {1} D" for won and lost.
 - Turkish: "karne" for the record of the player is playful, "sicil" would be the dry word; Kuş Uçuşu (Beeline) may sound like an aircraft.
 - Chinese: "雷" for mines on land and in water; 九连环战舰 (Ninelink), 伦吉母船 (Lenj, by its sound).
+
+## German, French, Russian, Ukrainian, Japanese, Korean and Persian
+
+These have texts and no voices yet: the player hears English, and the lines are written in his language.
+
+| English | German | French | Russian | Ukrainian |
+| --- | --- | --- | --- | --- |
+| vent | Quelle | geyser | гейзер | гейзер |
+| base | Basis | base | база | база |
+| low water, high water | Ebbe, Flut | marée basse, marée haute | отлив, прилив | мала вода, велика вода |
+| the sea comes, leaves | Meer kommt, Meer geht | la mer monte, la mer descend | вода идёт, вода уходит | море прибуває, відходить |
+| sea legs | Stelzen | pilotis | сваи | палі |
+| match | Partie | partie | матч | матч |
+| your record | Deine Bilanz | palmarès | статистика | літопис |
+| survival | Überleben | survie | выживание | виживання |
+| settings | Optionen | options | настройки | налаштування |
+| big weapons | Superwaffen | superarmes | сверхоружие | суперзброя |
+| attack-move | Vorstoß | avance offensive | наступление | наступ |
+| wall | Mauer | mur | стена | мур |
+| lay mines | Minen legen | poser des mines | ставить мины | мінувати |
+| escort, guard | Geleit, Wache | escorter, garde | эскорт, охрана | супровід, варта |
+| ally | Verbündeter | allié | союзник | союзник |
+| to the player | du | vous | вы | ви |
+
+| English | Japanese | Korean | Persian |
+| --- | --- | --- | --- |
+| vent | 間欠泉 | 분출구 | چشمه |
+| base | 基地 | 기지 | پایگاه |
+| low water, high water | 干潮, 満潮 | 간조, 만조 | آب پایین، آب بالا |
+| the sea comes, leaves | 上げ潮, 下げ潮 | 밀물, 썰물 | آب می‌آید، آب می‌رود |
+| sea legs | 高床 | 지지대 | پایه‌ی دریایی |
+| match | 対戦 | 게임 | نبرد |
+| your record | 戦績 | 내 전적 | کارنامه |
+| survival | 防衛戦 | 생존전 | بقا |
+| settings | 設定 | 설정 | تنظیمات |
+| big weapons | 超兵器 | 전략 무기 | ابرسلاح |
+| attack-move | 攻撃移動 | 공격 이동 | پیشروی رزمی |
+| wall | 防壁 | 방벽 | دیوار |
+| lay mines | 機雷敷設 | 지뢰 매설 | مین‌گذاری |
+| escort, guard | 護衛, 警戒 | 호위, 경계 | اسکورت، نگهبانی |
+| ally | 同盟軍 | 동맹 | متحد |
+| to the player | です/ます, no pronoun | 합니다/하십시오, no pronoun | شما |
+
+The fonts: Sofia Sans for Russian and Ukrainian, with its narrow letters in titles, because it stands closest to Barlow. Noto Sans JP and KR, cut like the Chinese one: run `tools/fonts.py` again after a change of a text. Persian has the font of the Arabic.
+
+**What a native reader should look at**
+
+- All seven: names of units and of vents were chosen freely, for their sense.
+- German: "Watt" for low ground on every map; Neuntöter (Shrike), Funkstille (Hush), Schneise (Beeline).
+- French: Fine Lame (Blade Dancer), Boutefeu (Stoker), Collet (Snare); "Bleu" is the rank of a new crew.
+- Russian: Зерцало (Mirror Tank), Тихоня (Hush), "Юнит" for unit.
+- Ukrainian: "мала вода, велика вода" are words of seamen; "літопис" for the record is playful; Улан (Skiff Lancer), Навпростець (Beeline).
+- Japanese: 機雷 for mines on land too; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
+- Korean: "본진" for the vents at home is speech of players; 물수제비 (Ricochet), 다우 모선 (Lenj).
+- Persian: "کف دریا" for low ground, also in fields; خدنگ (Mule), پارازیت (Static), چراغ خانه (Hearthlight).
