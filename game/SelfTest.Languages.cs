@@ -239,9 +239,14 @@ public partial class SelfTest
             await Frames(3);
             main.Preview("pause");
             await Frames(3);
+            bool menu = FindButton(main, T("Resume").Caps()) is { } on && on.IsVisibleInTree();
+            if (menu) await Click(FindButton(main, T("Resume").Caps())!.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
             Look.Written.Clear();
             await Frames(2);
-            seen.Add($"{Language.Now.Id} {Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == T("Resume").Caps())} {Look.Written.Any(w => IsInstanceValid(w.On) && w.On is TideClock && w.Text == TideClock.NameOf(battle.Tides.Phase(battle.Now.Tick)).Caps())}");
+            string[] clock = [.. Look.Written.Where(w => IsInstanceValid(w.On) && w.On is TideClock).Select(w => w.Text)];
+            seen.Add($"{Language.Now.Id} {menu} {clock.Any(t => t == TideClock.NameOf(battle.Tides.Phase(battle.Now.Tick)).Caps())}");
+            if (!seen[^1].EndsWith("True")) seen.Add(string.Join("/", clock));
         }
         Check($"{tongue.English}: the language changes in the middle of a match", seen.SequenceEqual(["en True True", $"{tongue.Id} True True"]) && IsInstanceValid(battle) && battle.Now.Tick >= tick, string.Join(", ", seen));
         main.ShowHome();
