@@ -42,6 +42,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         HBoxContainer title = Menu.Row(right, 16);
         Menu.Heading(title, battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(title, MatchChoice.KindOf(battle.Match.Setup), 20, Menu.Gold);
+        if (DailyFace.TwistsOf(battle.Match.Setup) is not "" and var special) Menu.Words(right, special, 20, Menu.Gold);
         if (Sides.Many || battle.Match.Players.Length > 2) TeamList.Add(right, battle, 3);
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
@@ -176,7 +177,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Notes;
+    public event Action? Again, Harder, Home, Change, Calendar, Notes;
 
     public override void _Ready()
     {
@@ -234,11 +235,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool harder = won && battle.CanBeHarder, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        bool daily = battle.Match.Setup.Day != 0, harder = won && battle.CanBeHarder && !daily, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
+        else Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");

@@ -81,6 +81,14 @@ public static partial class Records
         };
     }
 
+    /// <summary>"December 2026".</summary>
+    public static string MonthOf(DateOnly day) => Language.Now.Id switch
+    {
+        "zh" => $"{day.Year}年{day.Month}月",
+        "es" or "pt" => $"{Month(day.Month)} de {day.Year}", // no text
+        _ => Language.Begin($"{Month(day.Month)} {day.Year}"),
+    };
+
     private static string Clock(DateTime local) => local.ToString("HH:mm", CultureInfo.InvariantCulture); // no text
 
     /// <summary>"27 December 2026".</summary>

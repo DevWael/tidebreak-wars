@@ -3542,5 +3542,32 @@
   "Time in the harbour": "وقت السيطرة على الميناء",
   "You are king of the harbour": "أنت ملك الميناء",
   "{0} is king of the harbour": "{0} ملك الميناء"
+ },
+ "daily challenge": {
+  "Daily challenge": "تحدي اليوم",
+  "Play today": "العب تحدي اليوم",
+  "Calendar": "التقويم",
+  "Fast sea": "بحر سريع",
+  "Little money": "مال قليل",
+  "No aircraft": "بلا طائرات",
+  "No ships": "بلا سفن",
+  "No towers": "بلا أبراج",
+  "Two against two": "اثنان ضد اثنين",
+  "Four teams": "أربعة فرق",
+  "{0} days in a row": {
+   "zero": "{0} يوم متتالٍ",
+   "one": "يوم واحد",
+   "two": "يومان متتاليان",
+   "few": "{0} أيام متتالية",
+   "many": "{0} يومًا متتاليًا",
+   "other": "{0} يوم متتالٍ"
+  },
+  "Mon#short": "الاثنين",
+  "Tue#short": "الثلاثاء",
+  "Wed#short": "الأربعاء",
+  "Thu#short": "الخميس",
+  "Fri#short": "الجمعة",
+  "Sat#short": "السبت",
+  "Sun#short": "الأحد"
  }
 }
