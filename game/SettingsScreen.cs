@@ -232,9 +232,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         Label share = Menu.Words(place, "", 20, Menu.Ink, Look.Strong);
         share.CustomMinimumSize = new Vector2(62, 0);
         share.HorizontalAlignment = HorizontalAlignment.Right;
-        slider.ValueChanged += value => share.Text = moved(value);
+        slider.ValueChanged += value => share.Text = Shown(moved(value));
         slider.SetMeta("share", share);
-        if (written != "") share.Text = written;
+        if (written != "") share.Text = Shown(written);
         return slider;
     }
 
@@ -395,7 +395,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Head(T("View"));
         AddHabits(Habit.EdgeScroll, Habit.ZoomToMouse, Habit.LowView);
-        Head(T("Speed"));
+        Head(T("Speed", "settings"));
         for (int i = 0; i < Settings.Paces.Length; i++)
         {
             int which = i;
@@ -506,7 +506,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             : T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\", which still has its other key.") : T($"The key is {combo} now."), "key" + place.Act);
     }
 
-    private static string Share(int which) => Settings.Volume(which) < 0.01f ? T("Off") : $"{Settings.Volume(which) * 100:F0}%";
+    private static string Share(int which) => Settings.Volume(which) < 0.01f ? T("Off", "sound") : $"{Settings.Volume(which) * 100:F0}%";
 
     public override void _ExitTree()
     {
