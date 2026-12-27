@@ -11,43 +11,52 @@ public sealed partial class World
     public readonly int[] LostToWater;
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
-    public int RangeOf(int i) => IsActive(i) ? RangeOf(Player[i], Type[i]) * TypeOf(i).Ability.Range / 100 : RangeOf(Player[i], Type[i]);
+    public int RangeOf(int i) => IsActive(i) ? Reaching(i, RangeOf(Player[i], Type[i])) * TypeOf(i).Ability.Range / 100 : Reaching(i, RangeOf(Player[i], Type[i]));
 
     /// <summary>The range of the first weapon of a type that a player has, with what his country adds.</summary>
     public int RangeOf(int player, int type) => _edge[player].Range[type];
 
     /// <summary>The range of a weapon without an ability, with what the country of its owner adds.</summary>
-    private int BaseReach(int i, Weapon gun) => _edge[Player[i]].Reach(gun.Range);
+    private int BaseReach(int i, Weapon gun) => Reaching(i, _edge[Player[i]].Reach(gun.Range));
 
     /// <summary>How far a unit reaches with the weapon that it uses against another. 0: it cannot hit it.</summary>
-    public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Type[enemy]) is { } gun ? IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun) : 0;
+    public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Type[enemy]) is { } gun ? (IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun)) + (gun.Edge ? TypeOf(i).Radius + TypeOf(enemy).Reach : 0) : 0;
 
     /// <summary>What a volley takes away when all of it hits, with everything that changes it now. In 1/100 of a hit point.</summary>
-    private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Type[enemy]) * PowerOf(i) / 100);
+    private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Type[enemy]) * PowerOf(i) / 100, Types.GunFor(Type[i], Type[enemy]));
 
     /// <summary>The strength of a unit's fire, in percent: a squad that has lost men fires less.</summary>
     private int PowerOf(int i)
     {
         UnitType type = TypeOf(i);
         int power = _edge[Player[i]].Damage[Type[i]] * _skill[Rank[i]] / 100;
+        if (_bondDamage[i] > 0) power = power * (100 + _bondDamage[i]) / 100;
         if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
 
     /// <summary>What is left of a blow against a unit. Sea legs are where a building breaks: a third more damage.</summary>
-    private int Taken(int i, int harm)
+    /// <param name="gun">What hit it. A flame gets behind every cover.</param>
+    private int Taken(int i, int harm, Weapon? gun = null)
     {
         if (_edge[Player[i]].Taken[Type[i]] is not 100 and var share) harm = harm * share / 100;
-        if (IsActive(i)) harm = harm * TypeOf(i).Ability.Taken / 100;
+        bool flushed = gun is { Flushes: true };
+        if (IsActive(i) && !(flushed && TypeOf(i).Ability.Holds)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
-        if (Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
+        if (!flushed && Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
+        if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
+        if (IsDown(i)) harm = harm * TypeOf(i).Buried / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
     }
 
     /// <summary>How many of a squad are still there.</summary>
     public int FiguresOf(int i) => TypeOf(i).Figures == 1 ? 1 : (int)Math.Clamp(((long)Health[i] * TypeOf(i).Figures + TypeOf(i).Health * 100 - 1) / (TypeOf(i).Health * 100), 1, TypeOf(i).Figures);
 
-    private int ReloadOf(int i, Weapon gun) => IsActive(i) ? Math.Max(1, gun.Reload * TypeOf(i).Ability.Reload / 100) : gun.Reload;
+    private int ReloadOf(int i, Weapon gun)
+    {
+        int time = IsActive(i) ? Math.Max(1, gun.Reload * TypeOf(i).Ability.Reload / 100) : gun.Reload;
+        return _rapid[i] == 0 ? time : Math.Max(1, time * (100 - _rapid[i]) / 100);
+    }
 
     private int HitChance(int i, int enemy)
     {
@@ -69,27 +78,29 @@ public sealed partial class World
     /// <summary>The cell where another unit is, or where it was when its side last saw it.</summary>
     private int KnownPlace(int i, int other)
     {
-        if (Shows(i, other) || Views.Count == 0) return CellOf(other);
+        // Where it stands and not where it is going to come down: nobody can see that.
+        if (Shows(i, other) || Views.Count == 0) return CellUnder(other);
         (int x, int y, _, _) = Views[Team[i]].LastSeen(other);
         return Map.CellAt(x, y);
     }
 
     private bool InRange(int i, int enemy)
     {
-        if (Types.GunFor(Type[i], Type[enemy]) is not { } gun) return false;
+        if (Types.GunFor(Type[i], Type[enemy]) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
         long range = ReachOf(i, enemy), least = gun.Least, square = DistanceBetween(i, enemy);
         return square <= range * range && square >= least * least;
     }
 
     /// <summary>A unit on attack-move, or with its attack target in range, stands still while it shoots.</summary>
     private bool StopsToFight(int i) => Aim[i] >= 0 && !IsCaught(i) && !OnQuicksand(i) &&
-        !TypeOf(i).Jet && (Order[i] == OrderKind.AttackMove && _step[i] < 0 || Order[i] == OrderKind.Attack && Aim[i] == _target[i]);
+        !TypeOf(i).Jet && !TypeOf(i).Rides && (Order[i] == OrderKind.AttackMove && _step[i] < 0 || Order[i] == OrderKind.Attack && Aim[i] == _target[i]);
 
     private void Fight(int i)
     {
         if (_reload[i] > 0) _reload[i]--;
         if (TypeOf(i).Repairs) { Serve(i); return; }
         if (TypeOf(i).Hacks > 0) { Hack(i); return; }
+        if (TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0) { Entrance(i); return; }
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && HasMore(i) && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
@@ -144,14 +155,16 @@ public sealed partial class World
     private void Hit(int from, int victim, int harm)
     {
         if (!Alive[victim]) return;
+        if (IsCopy(victim)) { Fade(victim); return; } // one hit, and everybody sees that nobody was there
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         Health[victim] -= Math.Max(100, harm);
         _lastHit[victim] = Tick;
+        if (i >= 0 && TypeOf(victim).Returns > 0 && Team[i] != Team[victim]) PayBack(victim, i, harm);
         if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i;
         Nerve[victim] = Math.Max(100, Nerve[victim] - harm * 6 / (TypeOf(victim).Health * 10));
         if (Health[victim] > 0) return;
-        if (Kind[victim] != Mover.Fixed) LostInBattle[Team[victim]]++;
+        if (Kind[victim] != Mover.Fixed) CountLoss(LostInBattle, victim);
         Shake(victim);
         Destroy(victim, EventKind.Destroyed, OwnerOf(from));
     }
@@ -196,9 +209,13 @@ public sealed partial class World
     /// <param name="other">Of what is destroyed: the player who did it, or -1.</param>
     private void Destroy(int i, EventKind how, int other = -1)
     {
+        if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
         Vanish(i, how, other);
         Note(how, i, other);
     }
+
+    /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none.</summary>
+    private void CountLoss(int[] losses, int i) { if (!IsCopy(i)) losses[SideOf(NativeOf(i))]++; }
 
     /// <summary>Takes it off the map without telling anybody.</summary>
     private void Vanish(int i, EventKind how, int other)
@@ -206,6 +223,7 @@ public sealed partial class World
         Alive[i] = false;
         Aim[i] = -1;
         StopWaiting(i);
+        if (IsCopy(i)) _copies--;
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); }
         else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
@@ -242,7 +260,7 @@ public sealed partial class World
         if (_stood[i] <= QuicksandHolds || moves) return;
         Health[i] -= TypeOf(i).Health * QuicksandHarm / Tide.TicksPerSecond;
         if (Health[i] > 0) return;
-        LostToWater[Team[i]]++;
+        CountLoss(LostToWater, i);
         Destroy(i, EventKind.Drowned);
     }
 
@@ -251,7 +269,7 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i]) continue;
+            if (!Alive[i] || _landsAt[i] != 0 || IsCopy(i)) continue;
             if (Map.HasQuicksand) { Sink(i); if (!Alive[i]) continue; }
             int full = TypeOf(i).Health * 100;
             // Some countries repair their vehicles in the field.
@@ -265,7 +283,7 @@ public sealed partial class World
             else if (Kind[i] == Mover.Land && IsCaught(i))
             {
                 Health[i] -= full * (Map.IsIce(CellOf(i)) ? 12 : 3) / 100 / Tide.TicksPerSecond; // 3% a second, and who breaks through the ice sinks in eight seconds
-                if (Health[i] <= 0) { LostToWater[Team[i]]++; Destroy(i, EventKind.Drowned); }
+                if (Health[i] <= 0) { CountLoss(LostToWater, i); Destroy(i, EventKind.Drowned); }
             }
             else if (Health[i] < full && Kind[i] != Mover.Fixed && !Settings.Bases && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond && Map.InBase(Team[i], CellOf(i)))
                 Health[i] = Math.Min(full, Health[i] + full * 2 / 100 / Tide.TicksPerSecond); // 2% a second

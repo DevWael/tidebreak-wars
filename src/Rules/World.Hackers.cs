@@ -18,8 +18,8 @@ public sealed partial class World
     /// <summary>Ticks until a hacked building works again, and until one that was hacked can be hacked again. 0: at once.</summary>
     public int HackLeft(int i) => Math.Max(0, _hackedUntil[i] - Tick);
     public int PasswordsLeft(int i) => Math.Max(0, _passwords[i] - Tick);
-    /// <summary>A building does nothing: the sea stands around it, or somebody has hacked it.</summary>
-    public bool IsStopped(int i) => Offline[i] || IsHacked(i);
+    /// <summary>A building does nothing: the sea stands around it, somebody has hacked it, or a pulse has switched it off.</summary>
+    public bool IsStopped(int i) => Offline[i] || IsHacked(i) || _stunned[i];
     /// <summary>How far a hacker has come with breaking in, from 0 to 1000.</summary>
     public int BreakInOf(int i) => TypeOf(i).Hacks > 0 && Aim[i] >= 0 ? Math.Min(1000, _work[i] * 1000 / BreakInTicks) : 0;
     /// <summary>A friend of the building jams every signal around it.</summary>
@@ -30,7 +30,7 @@ public sealed partial class World
     private bool IsPrey(int i, int target) => TypeOf(i).Hacks > 0 && Team[target] != Team[i] && Kind[target] == Mover.Fixed;
     private bool Reaches(int i, int target) => DistanceTo(target, X[i], Y[i]) <= TypeOf(i).Hacks;
     /// <summary>It has nothing to shoot with, so on an attack-move it goes no further than it is safe.</summary>
-    private bool KeepsBack(int i) => TypeOf(i).Guards > 0 || TypeOf(i).Hacks > 0;
+    private bool KeepsBack(int i) => TypeOf(i).Guards > 0 || TypeOf(i).Hacks > 0 || TypeOf(i).Helps;
     /// <summary>It walks by itself. A friend that brushes past and pushes it aside does not count.</summary>
     private bool Walks(int i) => IsMoving(i) && !StopsToFight(i);
     private bool IsCovered(int hacker) => TypeOf(hacker).Ability.Effect == Effect.Hide && IsActive(hacker);

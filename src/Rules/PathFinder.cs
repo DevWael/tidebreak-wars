@@ -180,7 +180,7 @@ public sealed partial class PathFinder(Map map)
     }
 
     /// <summary>Speed in mm per tick on a cell: by the kind of ground (data/game/ground.csv), and in water by its depth.</summary>
-    /// <param name="wades">Shallow water does not slow it down.</param>
+    /// <param name="wades">Shallow water does not slow it down. For a soldier: water freezes under his feet, so none does.</param>
     public static int SpeedOn(Map map, Tread tread, int speed, int cell, int tick, bool wades = false)
     {
         if (tread == Tread.Keel) return speed;
@@ -189,7 +189,7 @@ public sealed partial class PathFinder(Map map)
         int depth = map.Clock.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
         if (depth <= 0 && map.KindAt(cell) is { Dries: > 0 } soft && map.Clock.SinceLeft(map.Ground[cell], tick) < soft.Dries) speed = speed * soft.Wet / 100;
-        if (tread == Tread.Foot && depth > 0) return depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
+        if (tread == Tread.Foot && depth > 0) return wades ? speed * 95 / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed * 4 / 10; // it swims
         return depth <= 0 || wades && depth <= Map.WadeDepth ? speed * map.SpeedAt(tread, cell) / 100 : depth <= Map.WadeDepth ? speed * Math.Min(70, map.SpeedAt(tread, cell)) / 100 : speed / 4;
     }
 

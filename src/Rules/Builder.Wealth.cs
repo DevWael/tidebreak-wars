@@ -43,6 +43,7 @@ public sealed partial class Builder
             Give(OrderKind.Build, -1, [factory], type);
             _have[type] += _world.Types[type].Cost;
             _ordered[type]++;
+            if (_world.Types[type].Helps) _nextHelper = _world.Tick + HelperRest;
             if (_world.Types[type].Role == Role.Spy) { _nextHacker = _world.Tick + 100 * Second; return; }
         }
     }
@@ -106,6 +107,7 @@ public sealed partial class Builder
                 ready = [.. ready.Except(quick)];
             }
         }
-        Give(OrderKind.AttackMove, target, ready, cautious: true);
+        ready = ThroughTunnel(ready, target);
+        if (ready.Length > 0) Give(OrderKind.AttackMove, target, ready, cautious: true);
     }
 }

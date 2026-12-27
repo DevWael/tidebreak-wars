@@ -12,7 +12,7 @@ public sealed partial class World
     private void FindJammers()
     {
         foreach (List<int> jammers in _jammers) jammers.Clear();
-        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Jams > 0 && Tick >= _blindUntil[i]) _jammers[Team[i]].Add(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Jams > 0 && Tick >= _blindUntil[i] && !_stunned[i]) _jammers[Team[i]].Add(i);
     }
 
     /// <summary>How far a jammer works now.</summary>
@@ -63,7 +63,7 @@ public sealed partial class World
             Health[i] -= TypeOf(i).Health * JammedLoss * WorkEvery / Tide.TicksPerSecond;
             _lastHit[i] = Tick;
             if (Health[i] > 0) continue;
-            LostInBattle[Team[i]]++;
+            CountLoss(LostInBattle, i);
             Destroy(i, EventKind.Destroyed, Player[jammer]);
         }
     }

@@ -81,9 +81,13 @@ public partial class Battle
     }
 
     /// <summary>What is seen and heard when a volley leaves.</summary>
-    private void Launch(Weapon gun, Vector3 from, Vector3 to, int team)
+    /// <param name="heat">What a beam that gets hotter has gained, in percent.</param>
+    private void Launch(Weapon gun, Vector3 from, Vector3 to, int team, int heat = 0)
     {
-        _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
+        // Sunlight is gold for both sides, and it stays until the next shot.
+        if (gun.Heats > 0) _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.8f + heat / 120f, 0.62f);
+        else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
+        else _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
         string sound = _sounds.ShotOf(gun);
         _sounds.PlayAt(sound, from);
         // The rest of the volley follows one by one, as each of them is heard where it lands.
@@ -158,7 +162,7 @@ public partial class Battle
                 if (gun == null) break;
                 Vector3 to = (Now.Alive[other] || !_before.Alive[other] ? Now : _before).Place[other] + Vector3.Up * 1.8f; // it may have fallen to this shot
                 Vector3 from = FireOf(happened.Unit, to);
-                Launch(gun, from, to, Now.Team[happened.Unit]);
+                Launch(gun, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
             case EventKind.Intercepted:
@@ -176,7 +180,8 @@ public partial class Battle
                 bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0;
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
                 _effects.Impact(landed, spot2, struck, wet);
-                if (landed.Flight != Flight.Beam)
+                if (landed.ComesBack) SendHome(landed, spot2);
+                if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))
                 {
                     _sounds.PlayAt(_sounds.ImpactOf(landed, struck), spot2);
                     if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
@@ -253,6 +258,8 @@ public partial class Battle
                 _sounds.PlayAt("promote", Now.Place[happened.Unit]);
                 _sounds.Voices.Announce("promoted");
                 break;
+            case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
+            case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
                 _sounds.PlayAt("rail", Now.Place[happened.Unit]);

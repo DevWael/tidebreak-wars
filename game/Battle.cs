@@ -83,7 +83,7 @@ public partial class Battle : Node3D
         if (!open) Fog = new Fog(Map);
         (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
-        (_units, _buildings, _effects, _missiles, _pontoons) = (new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
+        (_domes, _units, _buildings, _effects, _missiles, _pontoons) = (new DomeModels(land), new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
@@ -109,6 +109,7 @@ public partial class Battle : Node3D
         AddChild(_buildings);
         AddChild(_pontoons);
         AddChild(_missiles);
+        AddChild(_domes);
         AddChild(_flags);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
@@ -147,12 +148,14 @@ public partial class Battle : Node3D
     public Vector3 PlaceOf(int i)
     {
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1);
-        return i < _before.Count && _before.Alive[i] ? _before.Place[i].Lerp(Now.Place[i], blend) : Now.Place[i];
+        // Who walked through a tunnel is there at once: nobody drives 12 m in one tick.
+        return i < _before.Count && _before.Alive[i] && _before.Place[i].DistanceSquaredTo(Now.Place[i]) < 144 ? _before.Place[i].Lerp(Now.Place[i], blend) : Now.Place[i];
     }
 
     public override void _Process(double delta)
     {
         if (!Paused) _time += delta;
+        if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         double played = Paused || Frozen ? 0 : delta * Speed;
         _clock += played;
         if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : Now.Wave != null ? "Build your base, and be ready for the first wave" : "Send units out to find the vents and the enemy", new Color("f5b041")); Welcome(); _lastOrder = 0; }
@@ -251,7 +254,7 @@ public partial class Battle : Node3D
         _sinceTick -= TickLength;
         Base?.Read();
         Book.Follow(Now);
-        Selected.RemoveWhere(i => !Now.Alive[i]);
+        Selected.RemoveWhere(i => !Now.Alive[i] || Now.Player[i] != Player); // also who is led by an enemy, or has gone back to one
         ForgetTheLost();
         FixSubgroup();
         Fog?.Read(Now);

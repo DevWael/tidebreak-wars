@@ -12,18 +12,23 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     private void PaintHack(Snapshot now, HackView hack)
     {
         UnitType type = Battle.Match.World.Types[now.Type[hack.Building]];
-        Vector3 place = now.Place[hack.Building] + Vector3.Up * (5 + type.Wide * 0.5f);
+        Color colour = hack.Ours ? Good : Danger;
+        string text = hack.Done ? $"{(hack.Ours ? "Hacked by you" : "Hacked")}  {Mathf.CeilToInt(hack.Ticks / (float)Tide.TicksPerSecond)} s" : hack.Ours ? "Breaking in" : "Somebody breaks in";
+        Banner(now.Place[hack.Building] + Vector3.Up * (5 + type.Wide * 0.5f), "link", text, colour, hack.Done, hack.Part);
+    }
+
+    /// <summary>A plate over a place: a sign, a few words, and a bar that says how far something has come.</summary>
+    private void Banner(Vector3 place, string icon, string text, Color colour, bool steady, float part)
+    {
         if (Battle.Camera.IsPositionBehind(place)) return;
         Vector2 at = Battle.Camera.UnprojectPosition(place);
         if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
-        Color colour = hack.Ours ? Good : Danger;
-        string text = hack.Done ? $"{(hack.Ours ? "Hacked by you" : "Hacked")}  {Mathf.CeilToInt(hack.Ticks / (float)Tide.TicksPerSecond)} s" : hack.Ours ? "Breaking in" : "Somebody breaks in";
         float wide = Wide(text, 16, Strong) + 34;
         var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
-        Part(this, box, new Color(Dark, 0.88f), hack.Done || Clock % 0.6 < 0.35 ? colour : null);
-        Icon(this, "link", box.Position + new Vector2(14, 12), 17, colour);
+        Part(this, box, new Color(Dark, 0.88f), steady || Clock % 0.6 < 0.35 ? colour : null);
+        Icon(this, icon, box.Position + new Vector2(14, 12), 17, colour);
         Plain(this, box.Position + new Vector2(27, 18), text, 16, Ink, font: Strong);
-        DrawRect(new Rect2(box.Position.X + 3, box.End.Y - 5, (wide - 6) * Mathf.Clamp(hack.Part, 0, 1), 3), colour);
+        DrawRect(new Rect2(box.Position.X + 3, box.End.Y - 5, (wide - 6) * Mathf.Clamp(part, 0, 1), 3), colour);
     }
 
     /// <summary>The level of a crew: one, two or three golden chevrons, one above the other, with a dark edge so that they stand out from everything.</summary>
@@ -86,6 +91,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         _taken.Clear();
         _squads.Clear();
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
+        foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
+        foreach (StormView storm in now.Storms) PaintStorm(storm);
         // The number of the group of each selected unit. The smallest one counts.
         Array.Fill(_group, -1);
         for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;
