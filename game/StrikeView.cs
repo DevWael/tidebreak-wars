@@ -30,6 +30,9 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     /// <summary>What a building at work turns to, and whether it has just fired, by slot.</summary>
     public Dictionary<int, (Vector3 Target, bool Fired)> Turned { get; } = [];
 
+    public override void _EnterTree() => Shock.Clear();
+    public override void _ExitTree() => Shock.Clear();
+
     /// <summary>Places where something was shot down since the last picture.</summary>
     public List<Vector3> Bangs { get; } = [];
 

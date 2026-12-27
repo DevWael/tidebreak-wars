@@ -111,6 +111,7 @@ public partial class Battle
     private void DrawStrikes(float tick, float level, float delta)
     {
         Strikes.Draw(Now, tick, level, Camera, _focus, delta);
+        DrawShock(delta);
         float most = Settings.Has(Habit.BrightFlashes) ? 0.92f : 0.22f;
         foreach (Vector3 place in Strikes.Bangs) _sounds.PlayAt("blast", place);
         if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);
