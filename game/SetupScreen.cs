@@ -224,9 +224,13 @@ public sealed partial class SetupScreen : Control
              (T("Vents only"), MatchChoice.Many ? T("1,000 points") : T("1,000 points, 6 to 8 minutes"), !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
-        Rule(body, T("Money"), bases ? "" : T("Not in this match"),
+        HBoxContainer means = Menu.Row(body, 28);
+        Rule(Half(means), T("Money"), bases ? "" : T("Not in this match"),
             [(T("Earned", "rule"), "", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              (T("Unlimited money"), "", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
+        Rule(Half(means), T("Powers"), bases ? "" : T("Not in this match"),
+            [(T("On", "powers"), "", MatchChoice.Boons, () => MatchChoice.SetBoons(true)),
+             (T("Off", "powers"), "", !MatchChoice.Boons, () => MatchChoice.SetBoons(false))], bases);
         HBoxContainer both = Menu.Row(body, 28);
         Rule(Half(both), T("Map"), "",
             [(T("Hidden"), "", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),

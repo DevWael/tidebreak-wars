@@ -27,6 +27,7 @@ public partial class Battle
         if (Tides.Still) return; // nothing to warn of
         TidePhase phase = Tides.Phase(Now.Tick);
         int left = Tides.TicksToNextPhase(Now.Tick);
+        if (left > 12 * Tide.TicksPerSecond) _warned = false; // somebody has held the sea: it turns later, and is told again
         if (!_warned && left <= 10 * Tide.TicksPerSecond && (phase is TidePhase.Ebb or TidePhase.Flood))
         {
             _warned = true;

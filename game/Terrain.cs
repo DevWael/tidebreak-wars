@@ -93,18 +93,36 @@ public partial class Terrain : Node3D
     {
         level = HeldLevel ?? level;
         _surface.Position = new Vector3(Land.MapWide / 2f, level, Land.MapHigh / 2f);
-        float cycle = Tides.Still ? Tides.At(0) : tick / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
+        float cycle = Tides.Still ? Tides.At(0) : (tick - Tides.HeldUntil((int)tick)) / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
         float damp = Tides.Still ? 0 : cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.SetShaderParameter("level", level);
             part.SetShaderParameter("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
         }
+        // The waves have a time of their own. It is the usual one, only that it can stand still.
+        double now = Time.GetTicksUsec() / 1e6;
+        _flow = (_flow + (now - _flowed) * (1 - _held)) % 3600;
+        _flowed = now;
+        _water.SetShaderParameter("flow", _flow);
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         _ground.SetShaderParameter("warning", warning);
         if (Land.Ice != null) _water.SetShaderParameter("loose", Loose(cycle));
         _sun.DirectionalShadowMaxDistance = zoom * 2.3f;
         _sun.DirectionalShadowSplit1 = 0.55f;
+    }
+
+    private double _flow, _flowed;
+    private float _held;
+
+    /// <summary>Somebody holds the sea: its waves stop, and a light runs over it from a place outwards.</summary>
+    /// <param name="amount">From 0, the sea moves, to 1.</param>
+    /// <param name="reach">How far the light has come, in m.</param>
+    public void Hold(float amount, Vector3 from, float reach)
+    {
+        _held = amount;
+        _water.SetShaderParameter("held", amount);
+        _water.SetShaderParameter("held_from", new Vector3(from.X, from.Z, reach));
     }
 
     /// <summary>How far the ice has come apart: 0 while it carries tanks, 1 when only drifting floes are left.</summary>

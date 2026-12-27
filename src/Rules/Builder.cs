@@ -895,7 +895,7 @@ public sealed partial class Builder
         // When the sea stands still there is no better moment to wait for. But whoever sends every few units at once only loses them
         // one by one, so then it gathers and attacks in the rhythm of the normal tide.
         SeaClock clock = _world.Map.Clock.Still ? SeaClock.Normal : _world.Map.Clock;
-        int tide = (tick + Ahead) / clock.Cycle;
+        int tide = clock.TidesBefore(tick + Ahead);
         // Land units set off so that they reach the flats when the sea leaves them, ships when it has just covered them.
         TidePhase phase = clock.Phase(tick);
         bool land = phase == TidePhase.Ebb && clock.TicksToNextPhase(tick) > 65 * Second || phase == TidePhase.Falling && clock.TicksToNextPhase(tick) < Ahead;

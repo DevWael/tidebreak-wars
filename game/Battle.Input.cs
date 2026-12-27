@@ -57,7 +57,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
-        if (ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
+        if (ClickBoon(button) || ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {

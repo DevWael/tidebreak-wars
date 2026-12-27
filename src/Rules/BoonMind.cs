@@ -55,7 +55,7 @@ public sealed class BoonMind
         bool looked = false;
         foreach (BoonKind kind in own.Chosen)
         {
-            if (_match.WhyNotBoon(_player, kind) != BoonLack.None) continue;
+            if (_match.WhyNotBoon(_player, kind) != BoonLack.None || Only?.Invoke(_match, _player) is { } only && !only.Contains(kind)) continue;
             if (!looked) Look();
             looked = true;
             int cell = kind switch
@@ -75,7 +75,7 @@ public sealed class BoonMind
     private void Choose()
     {
         IReadOnlyList<BoonKind> offers = _match.OffersFor(_player);
-        if (Only?.Invoke(_match, _player) is { } only) offers = [.. offers.Where(only.Contains)];
+        if (Only?.Invoke(_match, _player) is { } only) offers = only.Length == 0 ? [] : offers.Any(only.Contains) ? [.. offers.Where(only.Contains)] : offers; // it takes another one to get on, and never uses it
         if (offers.Count == 0) { _chooseAt = -1; return; }
         if (_chooseAt < 0) _chooseAt = _world.Tick + _habits.Choice;
         if (_world.Tick < _chooseAt) return;

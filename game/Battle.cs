@@ -136,6 +136,7 @@ public partial class Battle : Node3D
         SetUpGold();
         SetUpMines();
         SetUpStrikes();
+        SetUpBoons();
         ReadFirst();
         Fog?.Read(Now);
         _focus = StartView;
@@ -172,6 +173,7 @@ public partial class Battle : Node3D
         FindPlace();
         FindLine();
         FindTarget();
+        FindBoon();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
         ShowTide = Keys.Holds(Act.TidePreview);

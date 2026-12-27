@@ -24,7 +24,8 @@ public sealed class SeaClock(SeaSpeed speed)
 
     // Somebody can hold the sea (Match.Boons.cs): then it stands still for a while and goes on from there. All that this clock says
     // about later ticks takes the hold into account, so ways, forecasts and computers know of it by themselves.
-    private int _held, _holdFrom, _holdFor; // ticks of all holds before the last one, and when that one began and how long it is
+    private readonly List<(int From, int For)> _holds = [];
+    private int _held, _holdFrom, _holdFor; // the last hold, which nearly every question is about, and the ticks of all before it
 
     /// <summary>The sea stands still from a tick on. A second hold while one lasts does nothing.</summary>
     internal void Hold(int tick, int length)
@@ -32,17 +33,34 @@ public sealed class SeaClock(SeaSpeed speed)
         if (Still || HoldLeft(tick) > 0) return;
         _held += _holdFor;
         (_holdFrom, _holdFor) = (tick, length);
+        _holds.Add((tick, length));
     }
 
     /// <summary>Ticks until the sea goes on, or 0 when nobody holds it.</summary>
     public int HoldLeft(int tick) => _holdFor == 0 || tick < _holdFrom ? 0 : Math.Max(0, _holdFrom + _holdFor - tick);
 
     /// <summary>All ticks for which the sea has been held up to a tick.</summary>
-    public int HeldUntil(int tick) => _held + Math.Clamp(tick - _holdFrom, 0, _holdFor);
+    public int HeldUntil(int tick)
+    {
+        if (_holdFor == 0) return 0;
+        if (tick >= _holdFrom) return _held + Math.Min(tick - _holdFrom, _holdFor);
+        int sum = 0;
+        foreach ((int from, int length) in _holds) if (tick > from) sum += Math.Min(tick - from, length);
+        return sum;
+    }
 
-    /// <summary>A tick of the match as a tick of a sea that nobody ever held, and back: the first one that shows it.</summary>
+    /// <summary>A tick of the match as a tick of a sea that nobody ever held.</summary>
     private int Moved(int tick) => _holdFor == 0 ? tick : tick - HeldUntil(tick);
-    private int Real(int moved) => moved + _held > _holdFrom ? moved + _held + _holdFor : moved + _held;
+
+    /// <summary>The first tick of the match in which the sea is as far as it would be at a tick without any hold.</summary>
+    public int TickOf(int moved)
+    {
+        foreach ((int from, int length) in _holds) { if (moved <= from) break; moved += length; }
+        return moved;
+    }
+
+    /// <summary>How many whole tides are over at a tick.</summary>
+    public int TidesBefore(int tick) => Moved(tick) / Cycle;
 
     /// <summary>The moment of the normal tide that a tick shows, from 0 to Tide.Cycle.</summary>
     public int At(int tick) => Still ? Speed == SeaSpeed.HighWater ? Tide.FloodAt : 0 : Slower == 1 ? Moved(tick) % Tide.Cycle : Moved(tick) / Slower % Tide.Cycle;
@@ -61,7 +79,7 @@ public sealed class SeaClock(SeaSpeed speed)
     {
         if (Still) return Never;
         int now = Moved(tick), wait = (moment * Slower - now % Cycle + Cycle) % Cycle;
-        return wait == 0 || _holdFor == 0 ? wait : Real(now + wait) - tick;
+        return wait == 0 || _holdFor == 0 ? wait : TickOf(now + wait) - tick;
     }
 
     /// <summary>Ticks until a phase begins; 0 while it lasts, and Never when it does not come.</summary>

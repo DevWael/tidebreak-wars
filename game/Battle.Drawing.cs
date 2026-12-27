@@ -354,6 +354,7 @@ public partial class Battle
         foreach (CharmView charm in Now.Charms) DrawCharm(charm, delta);
         DrawIce(level);
         DrawStorms(level, delta);
+        DrawBoons(level, delta);
         DrawVehicleViews(level, delta);
         _vehicles.End();
         DrawFlares(level, delta);

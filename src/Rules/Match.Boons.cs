@@ -95,7 +95,7 @@ public sealed partial class Match
         if (!IsBoon(order.Type) || WhyNotBoon(order.Player, (BoonKind)order.Type, order.Cell) != BoonLack.None) return;
         Boon boon = Boon.Of((BoonKind)order.Type);
         BoonState own = _boons[order.Player];
-        int tick = World.Tick, works = tick + boon.Delay;
+        int tick = World.Tick, works = tick + Math.Max(1, boon.Delay); // powers run at the end of a tick
         own.Spent += boon.Price;
         own.ReadyAt[order.Type] = tick + boon.Rest;
         (int x, int y) = boon.Kind == BoonKind.Hold ? (0, 0) : (Map.CentreX(order.Cell), Map.CentreY(order.Cell));

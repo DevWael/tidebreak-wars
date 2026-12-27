@@ -86,6 +86,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Color alarm = Clock % 1 < 0.5 ? Bad : Danger;
         if (danger > 0) { Look.Part(this, box.Grow(-6), new Color(Danger, 0.13f + 0.09f * Mathf.Sin((float)Clock * 6)), alarm, 2); }
         string name = NameOf(phase).Caps();
+        if (sea.HoldLeft(now.Tick) is > 0 and var held) { PaintHeld(now, box, phase, name, held); return; }
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
         string means = danger == 0 ? "" : ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger");
@@ -110,9 +111,42 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
         Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, soft, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);
 
+        PaintCurve(now, box, phase, Gold);
+    }
+
+    /// <summary>Somebody holds the sea. The clock is as light as the water, its marker stands still, and it says how long.</summary>
+    private void PaintHeld(Snapshot now, Rect2 box, TidePhase phase, string name, int held)
+    {
+        var light = new Color("8fe9ff");
+        float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 3.2f), share = held / (float)Boon.Of(BoonKind.Hold).Lasts;
+        _alarmed = false;
+        Look.Part(this, box.Grow(-5), new Color(light, 0.10f + 0.07f * beat), new Color(light, 0.75f + 0.25f * beat), 2.5f);
+        Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
+        string time = Minutes(held + Tide.TicksPerSecond - 1), word = T("Held for", "the sea");
+        Plain(this, box.Position + new Vector2(580, 41), time, 35, light, HorizontalAlignment.Right, Title);
+        float free = 480 - Wide(name, 35, Title) - Wide(time, 35, Title);
+        int size = Shrunk(word, 21, free, Strong);
+        float left = 568 - Wide(time, 35, Title) - Wide(word, size, Strong);
+        Plain(this, box.Position + new Vector2(left, 40), word, size, Colors.White, font: Strong);
+        PaintPause(box.Position + new Vector2(left - 18, 32), 9, light);
+        PaintCurve(now, box, phase, light, share);
+    }
+
+    /// <summary>Two bars: it stands still.</summary>
+    private void PaintPause(Vector2 middle, float size, Color colour)
+    {
+        DrawRect(new Rect2(middle - new Vector2(size * 0.75f, size), new Vector2(size * 0.55f, size * 2)), colour);
+        DrawRect(new Rect2(middle + new Vector2(size * 0.2f, -size), new Vector2(size * 0.55f, size * 2)), colour);
+    }
+
+    /// <summary>The height of the water through the whole tide, and where it is now.</summary>
+    /// <param name="held">How much of a hold is left, from 1 to 0: then a ring around the marker runs out.</param>
+    private void PaintCurve(Snapshot now, Rect2 box, TidePhase phase, Color mark, float held = 0)
+    {
+        SeaClock sea = Battle.Tides;
         var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
-        float at = now.Tick % sea.Cycle / (float)sea.Cycle;
+        float at = (now.Tick - sea.HeldUntil(now.Tick)) % sea.Cycle / (float)sea.Cycle;
         // The height of the water: flat, up, flat, down.
         float X(int tick) => bar.Position.X + bar.Size.X * tick / Tide.Cycle;
         float low = bar.End.Y - 4, high = bar.Position.Y + 3;
@@ -130,8 +164,13 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         }
         DrawRect(bar, new Color(Line, 0.6f), false, 1);
         float marker = bar.Position.X + bar.Size.X * at;
-        DrawRect(new Rect2(marker - 4, bar.Position.Y - 3, 8, bar.Size.Y + 6), new Color(Gold, 0.25f));
-        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y - 3, 3, bar.Size.Y + 6), Gold);
-        DrawColoredPolygon([new(marker - 6, bar.Position.Y - 7), new(marker + 6, bar.Position.Y - 7), new(marker, bar.Position.Y + 1)], Gold);
+        DrawRect(new Rect2(marker - 4, bar.Position.Y - 3, 8, bar.Size.Y + 6), new Color(mark, 0.25f));
+        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y - 3, 3, bar.Size.Y + 6), mark);
+        DrawColoredPolygon([new(marker - 6, bar.Position.Y - 7), new(marker + 6, bar.Position.Y - 7), new(marker, bar.Position.Y + 1)], mark);
+        if (held <= 0) return;
+        Vector2 middle = new(marker, bar.GetCenter().Y);
+        DrawCircle(middle, 15, new Color("06202e"));
+        PaintPause(middle, 7, mark);
+        DrawArc(middle, 15, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * held, 40, mark, 3, true);
     }
 }
