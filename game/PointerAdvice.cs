@@ -151,7 +151,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         int[] units = [.. Battle.Selected.Where(i => now.Kind[i] == mover)];
         if (units.Select(i => now.Type[i]).Distinct().Count() != 1) return $"{units.Length} {(mover == Mover.Ship ? "ships" : "vehicles")}";
         string name = Battle.Match.World.Types[now.Type[units[0]]].Name;
-        return units.Length == 1 ? name : $"{units.Length} {(name.EndsWith('s') ? name : name + "s")}";
+        return units.Length == 1 ? name : $"{units.Length} {Alerts.Many(name)}";
     }
 
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)

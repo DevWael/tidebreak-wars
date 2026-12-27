@@ -30,6 +30,36 @@ public sealed partial class Builder
     /// <summary>Whether it earns something that does not come from a vent.</summary>
     private bool EarnsWithoutVent => _match.HasGold && (Count(OwnOil) > 0 || Count(OwnGold) > 0 && _trucks.Count > 0);
 
+    /// <summary>What leads back to money when nothing earns any more: refineries, a truck, and what makes trucks.</summary>
+    private bool HelpsToEarn(int type) => _match.HasGold && (_world.Types[type].Role is Role.GoldRefinery or Role.GoldTruck or Role.OilRefinery || type == _hangar && Count(_hangar) == 0);
+
+    /// <summary>
+    /// Next to nothing earns any more, but a truck or a refinery would: then everything goes into that. What it has begun and cannot
+    /// pay it calls off, because the little that a base earns, shared among five things, finishes none of them.
+    /// </summary>
+    /// <returns>Whether it makes nothing else now.</returns>
+    private bool EarnsAgain()
+    {
+        // Who lives from gold alone is as good as ruined with one or two trucks, but then he fights off an attack first.
+        bool few = !Ruined && _world.Tick > 3 * Minute && Count(_extractor) == 0 && Count(OwnOil) == 0 && _trucks.Count < 3 && !IsPressed;
+        if (!_match.HasGold || !Ruined && !few || _level == BotLevel.Easy) return false;
+        bool truck = Count(OwnGold) > 0 && Count(_hangar) > 0 && _trucks.Count < Math.Min(few ? 3 : 1, WantedTrucks());
+        if (!truck && (few || !Me.Queue.Any(j => HelpsToEarn(j.Type)))) return false;
+        foreach (Job job in Me.Queue)
+        {
+            if (job.State != JobState.NoMoney || HelpsToEarn(job.Type) || job.Type == _extractor || job.Type == _plant || job.Type == _command) continue;
+            _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
+            _busyAt[_world.SlotOf(job.Maker) is >= 0 and var maker ? maker : 0] = 0;
+            return true;
+        }
+        int type = _match.Own(_player, Role.GoldTruck), factory = _match.MakerFor(_player, type);
+        if (truck && Queued(type) == 0 && factory >= 0 && _match.WhyNot(_player, type) == Lack.None) _match.Give(new Command(_player, OrderKind.Build, -1, -1, [factory], Type: type));
+        return true;
+    }
+
+    /// <summary>Then it lives from gold and oil, and wants more of both.</summary>
+    private bool HasFewVents => Count(_extractor) < 2 && _level > BotLevel.Easy && _world.Tick > 3 * Minute;
+
     /// <summary>The field from which a base lives: the nearest one with enough in it, as far as it knows. Or -1.</summary>
     private int FieldOf(int home)
     {
@@ -54,7 +84,7 @@ public sealed partial class Builder
 
     private int BaseForOil()
     {
-        int oil = OwnOil, best = -1, least = Count(_extractor) < 2 && _level > BotLevel.Easy ? OnGold.Oil + 2 : OnGold.Oil; // who has no vents lives from it
+        int oil = OwnOil, best = -1, least = HasFewVents ? OnGold.Oil + 4 : OnGold.Oil; // who has no vents lives from it
         foreach (int home in Bases.Where(b => !_world.IsFolding(b)).OrderBy(b => _world.Born[b]).ThenBy(b => b).Select(_world.CellOf))
         {
             int has = _buildings.Count(b => _world.Type[b] == oil && Bases.MinBy(h => Far(_world.CellOf(h), _world.CellOf(b))) is var near && _world.CellOf(near) == home);
@@ -106,7 +136,7 @@ public sealed partial class Builder
         int home = Base;
         foreach (GoldField field in _match.Gold)
             if (View.Knows(field.Cell) && !Guarded(field.Cell) && _buildings.Any(b => _world.Type[b] == OwnGold && Far(_world.CellOf(b), field.Cell) < 420_000L * 420_000)) gold += field.Seen[_side];
-        return (int)Math.Min(OnGold.Trucks + 2 * (refineries - 1), gold / 1200);
+        return (int)Math.Min(OnGold.Trucks + 2 * (refineries - 1) + (HasFewVents ? 3 : 0), gold / 1200);
     }
 
     // ---- Those of others ----

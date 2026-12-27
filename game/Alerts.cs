@@ -209,8 +209,12 @@ public sealed class Alerts(Battle battle)
     {
         if (alert.Types.Count > 1) return $"{alert.Count} {(alert.Types.Keys.All(t => battle.Match.World.Types[t].IsBuilding) ? "buildings" : "units")}";
         string name = battle.Match.World.Types[alert.Types.Keys.First()].Name;
-        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {(name.EndsWith("men") || name.EndsWith('s') ? name : name + "s")}";
+        return alert.Count == 1 ? (alert.Kind == AlertKind.Drowned ? "a " : "") + name : $"{alert.Count} {Many(name)}";
     }
+
+    /// <summary>More than one of them: "Halberds", "Oil Refineries", "Riflemen".</summary>
+    public static string Many(string name) =>
+        name.EndsWith("men") || name.EndsWith('s') ? name : name.Length > 1 && name.EndsWith('y') && !"aeiou".Contains(name[^2]) ? name[..^1] + "ies" : name + "s";
 
     private string Where(Vector3 place)
     {

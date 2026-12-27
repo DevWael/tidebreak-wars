@@ -15,7 +15,7 @@ public sealed class GoldField(GoldSize size, int cell, int x, int y, int sides)
     public int Full => Holds(Size);
     public int Radius => Reach(Size);
     /// <summary>What grows in a minute.</summary>
-    public int Grows => Size switch { GoldSize.Small => 60, GoldSize.Large => 90, _ => 140 };
+    public int Grows => Size switch { GoldSize.Small => 90, GoldSize.Large => 250, _ => 450 };
 
     public static int Holds(GoldSize size) => size switch { GoldSize.Small => 9000, GoldSize.Large => 24_000, _ => 45_000 };
     /// <summary>From its middle to its edge, in mm.</summary>
