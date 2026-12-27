@@ -22,7 +22,7 @@ public partial class SelectionPanel
         {
             if (charm.By == i) return charm.Done ? T($"Controls a {Of(charm.Unit).Name}: stay near") : T($"Takes over a {Of(charm.Unit).Name}");
             if (charm.Unit == i) return charm.Done ? charm.By >= 0 ? T($"Obeys you as long as the {Of(charm.By).Name} lives") : T("Obeys you as long as the one lives")
-                : charm.By >= 0 ? T($"A {Of(charm.By).Name} takes it over") : T("A somebody takes it over");
+                : charm.By >= 0 ? T($"A {Of(charm.By).Name} takes it over") : T("Somebody takes it over");
         }
         if (DoingOfVehicle(now, i) is { } vehicle) return vehicle;
         foreach (StormView storm in now.Storms)
