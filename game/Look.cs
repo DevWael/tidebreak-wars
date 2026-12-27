@@ -304,11 +304,14 @@ public static class Look
         return _greyed[type.Model] = ImageTexture.CreateFromImage(image);
     }
 
+    /// <summary>In this match the gold trucks of NATO carry the post: see <see cref="MissionPlan.HasPost"/>.</summary>
+    internal static bool Post { get; set; }
+
     /// <summary>The picture of a type of unit, or nothing when there is none yet.</summary>
     /// <param name="wide">With more shore on both sides, where there is such a picture.</param>
     public static Texture2D? Portrait(UnitType type, bool wide = false)
     {
-        string name = wide ? "wide-" + type.Model : type.Model;
+        string name = wide ? "wide-" + type.Model : Post && type.Model == "gold-runner" ? "post-truck" : type.Model; // no text
         if (_portraits.TryGetValue(name, out Texture2D? ready)) return ready;
         string file = $"res://assets/portraits/{name}.webp";
         if (wide && !ResourceLoader.Exists(file)) return Portrait(type);

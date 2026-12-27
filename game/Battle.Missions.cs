@@ -62,7 +62,11 @@ public partial class Battle
         MissionDeed deed = Mission!.Events[word / 1000].Do[word % 1000];
         var line = new Line(deed.Say!, Occasion.Free, 0, [], deed.Text!, $"m_{Mission.Id}_{Mission.Events[word / 1000].Id}{word % 1000}");
         double voice = Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(line.File) : 0, reading = Math.Max(3, 2.4 + Letters(line) * 0.055);
-        return new Speech(SpeakerOf(Match.Setup, deed.Say!), Nation.Find(deed.Say), Commander.Of(deed.Say) ?? Machine, line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading));
+        // Whose men have joined somebody speaks in the colour of his new friends.
+        int speaker = SpeakerOf(Match.Setup, deed.Say!);
+        for (int n = 0; n < Mission.Events.Length; n++)
+            if (Match.Mission!.Happened[n] >= 0 && Mission.Events[n].Do.FirstOrDefault(d => d.Join == $"player:{speaker}") is { } joined) speaker = joined.Player; // no text
+        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say) ?? Machine, line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading));
     }
 
     /// <summary>How much there is to read. Many languages need more letters than English, and those that need fewer are not read faster.</summary>
