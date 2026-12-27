@@ -15,7 +15,8 @@ public partial class SelfTest
         Map map = world.Map;
         HouseLabels signs = main.Hud!.Part<HouseLabels>();
         PointerAdvice advice = main.Hud!.Part<PointerAdvice>();
-        House house = map.Houses.First(h => !h.IsWall && h.Room == 4 && h.Doors.All(d => map.NeverCloses(Mover.Land, d)) && Beside(h, 18) >= 0 && Beside(h, 34) >= 0);
+        House house = map.Houses.First(h => !h.IsWall && h.Room == 4 && h.Doors.All(d => map.NeverCloses(Mover.Land, d)) && Beside(h, 18) >= 0 && Beside(h, 34) >= 0
+            && battle.Places.All(p => map.Between(p.Cell, map.CellAt(h.X, h.Y)) > 120_000L * 120_000)); // not in a fort: who takes that walks into the picture
         Vector2 Roof() => battle.Camera.UnprojectPosition(battle.RoofOf(house.Index) - Vector3.Up * 1.5f);
         int[] Put(string type, byte player, int count, int metres) => [.. Enumerable.Range(0, count).Select(n => world.Add(world.Types.Find(type), player, Beside(house, metres) + n % 3 * 2))];
         void Choose(int[] units) { battle.Selected.Clear(); battle.Selected.UnionWith(units); battle.Lead(world.Type[units[0]]); }
