@@ -925,10 +925,10 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
-        await Until(() => view.Said.Contains("Something stands here"), 60); // on a busy computer the words for the last place are still there
+        await Until(() => view.Said.Contains("Something is in the way"), 60); // on a busy computer the words for the last place are still there
         string taken = view.Said;
         await Click(At(home), MouseButton.Left);
-        Check("a place that is taken is refused with a reason", taken.Contains("Something stands here") && battle.Placing == plant, taken);
+        Check("a place that is taken is refused with a reason", taken.Contains("Something is in the way") && battle.Placing == plant, taken);
         int plantAt = await Spot(plant);
         await Point(At(plantAt));
         await Until(() => view.Said.Contains("dry"), 30);
@@ -970,15 +970,14 @@ public partial class SelfTest(Main main) : Node
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
         await Until(() => own.Rally[Mine(hangar)[0]] >= 0, 60);
         Check("a click selects the factory, a right-click sends its new units there", chosen && own.Rally[Mine(hangar)[0]] >= 0);
-        Check("a building that is placed is not announced as new vehicles", Mine(plant).Length > 0 && !battle.Sounds.Voices.Asked.Any(a => a is "arrived" or "vehicles"), string.Join(" ", battle.Sounds.Voices.Asked));
+        Check("a building that is placed is no news for the announcer, the player has just placed it", Mine(plant).Length > 0 && battle.Sounds.Voices.Asked.All(a => a is "welcome" or "ready" or "job_cancelled" or "bad_place"), string.Join(" ", battle.Sounds.Voices.Asked));
         int skiffs = Mine(skiff).Length;
         battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 5);
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
         Check("every building has its own news", battle.Alerts.Newest.Any(a => a.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
-        UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
-        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived_ship" && Voices.ArrivalOf(Of("kestrel")) == "arrived_air");
+        Check("new units come with a sound and without words", !battle.Sounds.Voices.Asked.Contains("special_ready"), string.Join(" ", battle.Sounds.Voices.Asked));
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.
@@ -1538,17 +1537,17 @@ public partial class SelfTest(Main main) : Node
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-off-large");
-        Check("the page says that new matches are not saved", Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        Check("the page says that new matches are not saved", Says("Your record is off. Switch it on in Settings.") && Fits() && Inside());
         await Press("Medals");
         await Frames(3);
         Shoot("medals-off-large");
-        Check("the page of the medals says it too", Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Cards().Length == Medal.All.Count && Fits() && Inside());
+        Check("the page of the medals says it too", Says("Your record is off. Switch it on in Settings.") && Cards().Length == Medal.All.Count && Fits() && Inside());
         SampleRecord.Use();
         await Press("Back");
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-off-empty-large");
-        Check("the empty page says it too", Says("NO MATCHES YET") && Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        Check("the empty page says it too", Says("NO MATCHES YET") && Says("Your record is off. Switch it on in Settings.") && Fits() && Inside());
         await Press("Back");
         await Press("SETTINGS");
         await Press("Gameplay");
@@ -1558,7 +1557,7 @@ public partial class SelfTest(Main main) : Node
         await Click(more.GetCenter(), MouseButton.Left);
         await Frames(3);
         Shoot("settings-record-large");
-        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: Matches are saved.")) && Fits() && Inside());
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("Off: no new matches")) && Fits() && Inside());
         await Press("Back");
         Video.Set(Setting.InterfaceSize, 2);
 

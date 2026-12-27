@@ -15,7 +15,7 @@ public sealed record Line(string Country, Occasion On, int Number, string[] Need
 }
 
 /// <summary>An invented person who leads the army of a country: a row of data/commanders/commanders.csv.</summary>
-/// <param name="Plays">One sentence for the loading screen.</param>
+/// <param name="Plays">How he plays, in one sentence. Not used: the loading screen has enough to read.</param>
 public sealed record Commander(string Country, string Name, bool Woman, string Plays)
 {
     public static readonly IReadOnlyList<Commander> All = [.. Read("commanders.csv").Select(r => new Commander(r[0], r[1], r[2] switch { "woman" => true, "man" => false, _ => throw new FormatException($"{r[1]}: '{r[2]}'") }, r[3]))];
@@ -28,7 +28,7 @@ public sealed record Commander(string Country, string Name, bool Woman, string P
 
     private static Occasion OccasionOf(string name) => Enum.GetValues<Occasion>().Cast<Occasion?>().FirstOrDefault(o => NameOf(o!.Value) == name) ?? throw new FormatException($"lines.csv: there is no event '{name}'");
 
-    private static IEnumerable<string[]> Read(string table)
+    internal static IEnumerable<string[]> Read(string table)
     {
         using Stream file = Assembly.GetExecutingAssembly().GetManifestResourceStream(table) ?? throw new FileNotFoundException(table);
         string[] rows = new StreamReader(file).ReadToEnd().Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);

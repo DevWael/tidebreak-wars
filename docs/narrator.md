@@ -1,6 +1,6 @@
 # The narrator
 
-Harbour Control tells the player what happens. Every country has its own narrator with 105 lines. This page says when a line comes, how he is kept from talking too much, and how to add one. The enemy commanders are another matter: see [commanders.md](commanders.md).
+Harbour Control tells the player what happens. Every country has its own narrator with 52 lines. In the game he is called the announcer. This page says when a line comes, how he is kept from talking too much, and how to add one. The enemy commanders are another matter: see [commanders.md](commanders.md).
 
 ## Where things are
 
@@ -9,10 +9,10 @@ Harbour Control tells the player what happens. Every country has its own narrato
 | `src/Commanders/Narrator.cs` | Every line: how much it matters, its pause, what is said instead. And the rules that choose. No Godot, so tests and counts use the same rules as the game |
 | `game/Voices.cs` | Finds the files and plays them |
 | `game/Battle*.cs`, `game/Alerts.cs` | `Voices.Announce("name")` where something happens, `AnnounceWhile("name", now)` for something that lasts |
-| `game/sounds/a_<country>_<name><number>.ogg` | The voices, for example `a_north-korea_vent_lost2.ogg` |
-| `tools/sounds/Narrator-Voice-Prompt.md`, `Narrator-Voice-Prompt-2.md`, `Narrator-Voice-Prompt-4.md` (not recorded yet) | All the words |
+| `game/sounds/a_<country>_<name><number>.ogg` | The voices, for example `a_north-korea_vent_lost1.ogg` |
+| `tools/sounds/Narrator-Voice-Prompt.md` | The words of the old recordings |
 
-**Which file is played.** First the file of the player's country, then the old one that fits everybody (`a_flood.ogg`), then the line that comes nearest: without "we have lost our command structure" it is "we have lost a building". When there is nothing, nothing is said, and the sound and the message on the screen are there as always. A match without countries has the old voice.
+**Which file is played.** First the file of the player's country, then the old one that fits everybody (`a_flood.ogg`), then the line that comes nearest: without "main building lost" it is "building lost". When there is nothing, nothing is said, and a sound tells it. A match without countries has the old voice.
 
 ## When he speaks
 
@@ -20,40 +20,61 @@ Harbour Control tells the player what happens. Every country has its own narrato
 | --- | --- | --- |
 | First | A strike, a launch, victory, defeat | Cuts off everything below |
 | Urgent | The sea turns in ten seconds | Cuts off everything below. Waits 4 s at most |
-| Grave | Base attacked, building lost, headquarters in danger, hacked, units about to drown, too little power, great weapons, an ally or an enemy is out | Is always said, after what he is saying now. Waits 6 s at most. Each has a pause of its own, mostly 20 to 90 s |
-| News | Vents, attacks out of sight, high and low water, a finished building, no money, a submarine, aircraft | Only after 8 s of silence, and only when he has spoken less than 3 times in the last 60 s. Pauses mostly 30 to 240 s |
-| Small | New units, a new building on the map, a unit lost, promoted, an order for a building or a unit | Only after 15 s of silence, and only when he has spoken less than twice in the last 60 s. Pauses 30 to 90 s |
-| Answer | To a click or a key: a refused place with its reason, the queue is full, choose a target, the pause | At once or never, one in 4 s at most, and the same one after 6 to 60 s |
+| Grave | Base attacked, building lost, main building in danger, hacked, units about to drown, too little power, big weapons | Is always said, after what he is saying now. Waits 6 s at most. Each has a pause of its own, mostly 20 to 120 s |
+| News | Vents, attacks out of sight, high and low water, a finished building, no money, a submarine, aircraft | One in 60 s, and only after 20 s of silence. Warnings are not counted, they only break the silence. Pauses mostly 60 to 240 s |
+| Small | A unit lost | One in 120 s, and not when there was news in that time. Only after 20 s of silence |
+| Answer | To a click: a refused place, cancelled, sold, repair, choose a target | At once or never, one in 4 s at most, and the same one after 6 to 60 s |
 
 - **Old news is wrong news.** What cannot be said soon is dropped. It still stands in the list of news on the screen.
-- **Something that lasts is told once.** "No free place for more aircraft" comes when it begins, and again only after it was over.
+- **One event, one channel.** `Announce` returns at once whether he will say it. If not, the game plays a sound instead: `Battle.Hear(line, sound)`. There is no text for what he says, except for big weapons. See [wording.md](wording.md).
+- **Units keep silent** while he or a commander speaks, and stop when he begins. They answer once in ten seconds at most (`Voices.BetweenCrews`).
+- **Something that lasts is told once.** "Ship aground" comes when it begins, and again only after it was over.
 - **Different ways to say the same** follow each other in turn.
 - **An enemy commander and the narrator never speak at the same time.** A commander does not begin while the narrator speaks. While a commander speaks, news, small things and answers are dropped. For something grave he breaks off within half a second, and his words stay on the card.
 - **The pauses count in the time of the player,** not in that of the match: at 4x he does not speak four times as much.
 - **Settings, Sound:** the announcer can be switched off. "How much the announcer says" is All or Few. Few leaves First, Urgent and Grave.
 - **Saves:** what he has said and when is in the save (`BattleMemory.Narrator`), so a loaded match tells no old news.
 
-"We have lost a vent" now comes only when it was ours. Before, it also came when an enemy took a vent that was nobody's.
+## The 52 lines
 
-## Every line has an event
+`Narrator.All` has them with their rules. A test compares the files, the list, the texts and the calls in the code. The words of the old recordings differ a little from country to country. The words here are those of the new, short set that is being recorded; where another text quotes a line, it uses these.
 
-All 105 lines are used, `Narrator.Unused` is empty. A test compares the files, the list, the texts and the calls in the code. What is not plain from the names:
+| Line | Words | When |
+| --- | --- | --- |
+| `welcome` | Harbour Control. | The match begins |
+| `winning`, `losing` | We are close to winning! / The enemy is close to winning! | 85% of the points, once each |
+| `victory`, `defeat` | each country has its own | The end. `victory` also after the last wave that counts |
+| `flood_soon`, `ebb_soon` | The sea returns in ten seconds! / The sea leaves in ten seconds! | With the siren |
+| `flood`, `ebb` | High water. / Low water. | The sea has come, or gone |
+| `tide_risk`, `ship_risk` | Vehicles in danger. Pull back! / Ships in danger. Pull back! | Units stand still where the sea will catch them |
+| `ice_risk`, `ice_ship_risk` | The ice is breaking! / The sea is freezing! | The same on sea ice |
+| `ship_aground` | Ship aground! | A ship of ours stands where it cannot float |
+| `tank_drowned`, `ice_broken` | Vehicle lost to the sea. / Vehicle lost under the ice. | |
+| `sea_stopped` | Building flooded. | The first building that the water stops, once in each high water |
+| `vent_taken` 0, 1 | Vent captured. / The vent is ours. | |
+| `vent_lost` 0, 1 | Vent lost! / They took our vent! | Only when it was ours |
+| `vent_threat` | Enemy at our vent! | |
+| `attacked`, `base_attacked` | Unit under attack. / Our base is under attack! | Hit where the player does not look |
+| `hq_danger` | Main building in danger! | It is hit and has less than 35% of its health. Again only after it had 60% |
+| `building_lost`, `command_lost` | Building lost. / Main building lost! | |
+| `unit_lost`, `ship_lost`, `air_lost` | Unit lost. / Ship lost. / Aircraft lost. | Together once in 2 minutes |
+| `air_raid`, `submarine` | Enemy aircraft! / Enemy submarine! | One comes into sight |
+| `bridge_down` | Bridge destroyed. | |
+| `capturing`, `captured` | They are taking our building! / Building captured. | |
+| `hacked` | Building hacked. | |
+| `ready` | Building ready. | It can be placed |
+| `special_ready` | Special unit ready. | The first special unit of the country, once in a match |
+| `no_money`, `low_power` | Not enough money. / Not enough power. | |
+| `bad_place` | Cannot build there. | A refused place. The reason stands beside the mouse |
+| `job_cancelled`, `sold`, `repair_start` | Cancelled. / Building sold. / Repairing. | |
+| `enemy_power`, `enemy_ready` | Warning. Enemy weapon built. / Warning. Enemy weapon ready. | |
+| `strike`, `strike_stopped` | Strike incoming! / Enemy strike stopped. | |
+| `power_ready`, `choose_target`, `launched` | Weapon ready. / Choose a target. / Weapon launched. | |
+| `our_strike_stopped` | Our strike was stopped. | |
 
-| Line | Event |
-| --- | --- |
-| `start_search`, `start_vents`, `still_sea` | Directly after the welcome, one of the three |
-| `attacked`, `base_attacked` | A unit, or a building, is hit where the player does not look |
-| `hq_danger` | The command structure is hit and has less than 35% of its health. Again only after it had 60% |
-| `submarine` | An enemy submarine comes into sight |
-| `ship_aground` | A ship of ours stands where it cannot float |
-| `special_ready` | The special unit of the country arrives |
-| `map_full`, `no_pad`, `waits_ebb` | Something in the queue waits for this |
-| `power_held` | The countdown of our great weapon stands still, or the player clicks on it then |
-| `own_risk` | Something of ours stands where the mouse aims, before the click |
-| `strike_over` | A strike of an enemy has ended, and nobody has stopped it |
-| `paused`, `go`, `planning`, `planning_go` | The keys for the pause and for planning |
+**Not used.** 53 more recordings of each country lie in `game/sounds` and are listed in `Narrator.Unused` with the reason: he said too much. To bring one back, take it out of that list and give it a row and a call. The 70 later lines of `Narrator-Voice-Prompt-2.md`, `-3.md` and `-4.md` were never recorded and will not be.
 
-**Not recorded yet:** `enemy_out0` and `ally_out0`, 20 texts in `Narrator-Voice-Prompt-2.md`. The game uses them as soon as the files are there. Until then only the sound plays.
+**Cut lines.** Until the new set is there, 195 of the old recordings end after their first words, in the pause behind them: `data/commanders/cuts.csv` has the second, and `Cuts` stops the player there. The files are whole. Lines without a clear pause are left whole. A new recording has another length than the table says, so it plays to its end by itself. When all are replaced, delete the table and `src/Commanders/Cuts.cs`.
 
 ## How much he says
 

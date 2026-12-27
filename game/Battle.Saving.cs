@@ -131,7 +131,7 @@ public partial class Battle
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
             Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
-            Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, Told = _told, FirstUnits = FirstUnits,
+            Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
         };
 
         WaitingOrder[] Waits(List<Command> orders) => [.. orders.Select(o => new WaitingOrder(o, _notes.GetValueOrDefault(o)))];
@@ -156,8 +156,7 @@ public partial class Battle
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
         memory.Held.CopyTo(_held, 0);
         (_heard, _narrated) = (memory.Heard, memory.Narrated);
-        (_warned, TideSaid, _minuteTold, FirstUnits) = (memory.Warned, memory.TideSaid, memory.MinuteTold, memory.FirstUnits);
-        _told.UnionWith(memory.Told);
+        (_warned, TideSaid, FirstUnits) = (memory.Warned, memory.TideSaid, memory.FirstUnits);
         // The view stays as it was, also when the settings have changed since.
         (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
         (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);

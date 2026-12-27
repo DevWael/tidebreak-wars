@@ -76,7 +76,7 @@ public partial class Battle
             case EventKind.DomeDown:
                 _effects.Break(Now.Place[unit], Match.World.Types[Now.Type[unit]].Dome / 1000f);
                 _sounds.PlayAt("dome_down", Now.Place[unit]);
-                if (Now.Player[unit] == Player) Say("The dome is empty. It has to charge before it stands again");
+                if (Now.Player[unit] == Player) Say("Shield down. Recharging");
                 return;
             case EventKind.PaidBack:
                 if (!Shown(other)) return;

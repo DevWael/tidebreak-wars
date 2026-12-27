@@ -183,7 +183,6 @@ public partial class Battle
             case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
-            case Act.NextHauler: Say("Haulers come in a later stage"); break;
         }
     }
 
@@ -191,7 +190,7 @@ public partial class Battle
     {
         string file = $"user://picture-{Time.GetDatetimeStringFromSystem().Replace(':', '-')}.png";
         GetViewport().GetTexture().GetImage().SavePng(file);
-        Say("Picture saved to " + ProjectSettings.GlobalizePath(file));
+        Say("Picture saved");
     }
 
     private void ReadPointer()
