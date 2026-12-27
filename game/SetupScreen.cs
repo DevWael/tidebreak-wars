@@ -241,7 +241,7 @@ public sealed partial class SetupScreen : Control
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         Rule(body, T("Money"), bases ? "" : T("Not in this match"),
-            [(T("Earned"), MatchChoice.Plan.Starts.Length > 2 ? T("From vents, gold, oil and wrecks") : T("From vents and wrecks"), !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
+            [(T("Earned", "rule"), MatchChoice.Plan.Starts.Length > 2 ? T("From vents, gold, oil and wrecks") : T("From vents and wrecks"), !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              (T("Unlimited money"), T("For everybody"), MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
         HBoxContainer both = Menu.Row(body, 28);
         Rule(Half(both), T("Map"), "",
@@ -249,8 +249,8 @@ public sealed partial class SetupScreen : Control
              (T("Known"), T("You see the whole map"), MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
         bool room = MatchChoice.HasPlaces;
         Rule(Half(both), T("Places to capture"), room ? "" : bases ? T("Only on the large maps") : T("Only with bases"),
-            [(T("On"), T("Forts, oil rigs and more"), MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
-             (T("Off"), T("Only vents"), !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
+            [(T("On", "places"), T("Forts, oil rigs and more"), MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
+             (T("Off", "places"), T("Only vents"), !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
         bool national = Nation.All.All(n => n.Armed);
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));

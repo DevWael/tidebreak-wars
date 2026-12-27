@@ -195,11 +195,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             // When the money for it will be there.
             if (dear && ready == 0 && own.Income > 0 && box.Size.X >= 90 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
-                // Beside the price. When the words do not fit there, only the time stands there.
-                string time = Minutes((int)(wait + 1) * Tide.TicksPerSecond), when = T($"in {time}");
+                // Beside the price. English has room for a word more.
+                string time = Minutes((int)(wait + 1) * Tide.TicksPerSecond), when = Language.IsEnglish ? $"in {time}" : time; // no text
                 float free = box.Size.X - tag.Size.X - 17;
                 int small = Shrunk(when, 16, free, Strong);
-                if (!Language.IsEnglish && Wide(when, small, Strong) > free) (when, small) = (time, Shrunk(time, 16, free, Strong));
                 var side = new Rect2(box.End.X - Wide(when, small, Strong) - 11, tag.Position.Y, Wide(when, small, Strong) + 8, 22);
                 Part(this, side, new Color(Dark, 0.85f));
                 Plain(this, side.Position + new Vector2(4, 17), when, small, Ink, font: Strong);

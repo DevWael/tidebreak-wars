@@ -185,7 +185,7 @@ public partial class SelfTest
             }
         }
         float tile = menu.Pictures.Values.First().Size.X - 4;
-        wrong.AddRange(battle.Match.World.Types.Where(t => t.Name != "" && Look.Wide(T(t.Name), 12, Look.Title) > tile).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), 12, Look.Title):F0} and has {tile:F0} in the build menu"));
+        wrong.AddRange(battle.Match.World.Types.All.Where(t => t.Name != "" && Look.Wide(T(t.Name), 12, Look.Title) > tile).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), 12, Look.Title):F0} and has {tile:F0} in the build menu"));
         Shoot($"{tongue.Id}-battle");
         foreach (int unit in Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player).GroupBy(i => battle.Now.Type[i]).Select(g => g.First()).ToArray())
         {

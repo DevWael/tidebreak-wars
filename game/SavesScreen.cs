@@ -44,7 +44,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     private static string FirstName(Battle battle)
     {
         string time = Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond), map = Shown(battle.Match.Setup.Map);
-        string name = battle.Nation is { } own ? T($"{own.Name}, {map} {time}") : $"{map} {time}";
+        string name = battle.Nation is { } own ? $"{Menu.Facts(own.Name, map)} {time}" : $"{map} {time}";
         return SaveShelf.Clean(name) == name ? name : $"{map} {time}";
     }
 
@@ -215,7 +215,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     {
         SavedPlace[] enemies = Enemies(head);
         string?[] levels = [.. enemies.Select(e => e.Computer).Where(l => l != null).Distinct().OrderBy(l => Array.IndexOf(Enum.GetNames<BotLevel>(), l))];
-        string level = levels.Length == 0 ? "" : levels.Length == 1 ? levels[0]! : T($"{levels[0]} to {levels[^1]}");
+        string level = levels.Length == 0 ? "" : levels.Length == 1 ? levels[0]! : T($"{levels[0]} to {levels[^1]}", "levels");
         if (enemies.Length == 1) return levels.Length == 0 ? T("Another player") : head.Mode == Record.PlayedMatch.Survival ? T($"The waves, {level}") : T($"The computer, {level}");
         int teams = enemies.Select(e => e.Side).Distinct().Count();
         return Menu.Facts(P(teams, $"{enemies.Length} on {teams} team", $"{enemies.Length} on {teams} teams"), level);

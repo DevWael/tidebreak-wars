@@ -328,7 +328,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         HBoxContainer results = Menu.Row(tile, 8);
         Menu.Words(results, P(all.Won, $"{all.Won:N0} won", $"{all.Won:N0} won"), 18, Won, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         if (neither > 0) Menu.Words(results, P(neither, $"{neither:N0} other", $"{neither:N0} other"), 18, Soft).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(results, P(all.Lost, $"{all.Lost:N0} lost", $"{all.Lost:N0} lost"), 18, Lost, Look.Strong);
+        Menu.Words(results, P(all.Lost, $"{all.Lost:N0} lost", $"{all.Lost:N0} lost", "matches"), 18, Lost, Look.Strong);
 
         tile = Tile("best", T("Share of wins"), all.Won + all.Lost == 0 ? "–" : $"{all.Percent}%");
         Line(tile, T($"Wins in a row now: {tally.Row:N0}"));
