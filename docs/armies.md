@@ -485,8 +485,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
 | **Exo Ranger** | 650 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
 | **Longhorn** | 1,500 | 20 s | 950 heavy | 6.2 m/s | 95 m | War Hangar | Radar Uplink |
-| **Sky Carrier** | 3,000 | 42 s | 3,000 air | 7 m/s | 120 m | Airfield | — |
-| **Arrow** | 1,500 | 28 s | 420 air | 76 m/s | 110 m | Airfield | — |
+| **Sky Carrier** | 3,600 | 42 s | 3,000 air | 7 m/s | 120 m | Airfield | — |
+| **Arrow** | 1,800 | 28 s | 420 air | 76 m/s | 110 m | Airfield | — |
 
 - **Ghost Bomber.** Stealth bomber with 2 heavy bombs. Enemies see it only when it is very close or drops its bombs.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
@@ -670,7 +670,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Frost Walker** | 500 | 12 s | 520 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 | **Icebreaker** | 1,400 | 20 s | 1,500 heavy | 5.6 m/s | 80 m | War Hangar | Radar Uplink |
-| **Blizzard** | 1,700 | 26 s | 800 air | 31 m/s | 90 m | Airfield | — |
+| **Blizzard** | 1,950 | 26 s | 800 air | 31 m/s | 90 m | Airfield | — |
 
 - **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
@@ -692,7 +692,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Fire.
   - Sea: Drives on land and on water.
 - **Blizzard.** Bomber with 2 cold bombs. They leave a field of ice for 18 seconds. Enemies on it get slow and then freeze.
-  - Frost bombs: 280 he every 0.9 s, 46 m, 8 m blast. Damage a second: 311 to infantry, 233 to light vehicles, 156 to tanks, 233 to ships.
+  - Frost bombs: 220 he every 0.9 s, 46 m, 8 m blast. Damage a second: 244 to infantry, 183 to light vehicles, 122 to tanks, 183 to ships.
   - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
   - Strong against: Groups of units, turrets.
   - Weak against: Fighters, anti-air.
