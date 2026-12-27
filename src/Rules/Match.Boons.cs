@@ -129,7 +129,7 @@ public sealed partial class Match
                 Tell(EventKind.BoonWorks, used.Player, (int)used.Kind, used.X, used.Y);
                 switch (used.Kind)
                 {
-                    case BoonKind.Smoke: World.LaySmoke(used.X, used.Y, boon.Radius, used.Until); break;
+                    case BoonKind.Smoke: World.LaySmoke(side, used.X, used.Y, boon.Radius, used.Until); break;
                     case BoonKind.Hold: World.HoldSea(boon.Lasts); break;
                     case BoonKind.Rush: World.Hasten(side, used.Player, used.X, used.Y, boon.Radius); break;
                     case BoonKind.Dark: World.Darken(side, used.Player, used.X, used.Y, boon.Radius); break;
@@ -162,6 +162,7 @@ public sealed partial class Match
     /// <summary>The soldiers touch the ground. Where the sea has come meanwhile they swim.</summary>
     private void Land(UsedBoon used)
     {
+        if (Players[used.Player].Out) return; // he has fallen meanwhile, and nobody would lead them
         int cell = Map.CellAt(used.X, used.Y);
         foreach (int type in Jumpers(used.Player)) World.Add(type, used.Player, cell);
     }

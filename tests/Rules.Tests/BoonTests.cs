@@ -335,4 +335,41 @@ public class BoonTests
         }
         Assert.Equal(match.Fingerprint(), again.Fingerprint());
     }
+
+    [Theory]
+    [InlineData(100)]   // while it is held
+    [InlineData(900)]   // and long after that
+    public void A_match_in_which_the_sea_was_held_can_be_saved(int later)
+    {
+        Match match = new(Today.Bases(1) with { Boons = true });
+        MatchState state = MatchState.Begin(match);
+        Run(match, 200);
+        match.GiveBoons(0, 100, BoonKind.Hold);
+        Use(match, BoonKind.Hold, 0);
+        Run(match, later);
+        Assert.True(match.World.Map.Clock.HeldUntil(match.World.Tick) > 0);
+        Match loaded = MatchState.Load(state.Save()).Match;
+        Assert.Equal(match.Fingerprint(), loaded.Fingerprint());
+        Assert.Equal((match.World.Map.Clock.HoldLeft(match.World.Tick), match.World.Map.Clock.HeldUntil(match.World.Tick)), (loaded.World.Map.Clock.HoldLeft(match.World.Tick), loaded.World.Map.Clock.HeldUntil(match.World.Tick)));
+        Run(match, 1500);
+        Run(loaded, 1500);
+        Assert.Equal(match.Fingerprint(), loaded.Fingerprint());
+        Assert.Null(MatchState.Difference(match, loaded));
+    }
+
+    [Theory]
+    [InlineData(TeamView.FromAbove, true)]  // an aircraft, a photo, a flare
+    [InlineData(TeamView.Tower, false)]     // the lasting view of a base
+    public void Only_from_the_air_one_sees_into_smoke(int height, bool sees)
+    {
+        Match match = With(BoonKind.Smoke);
+        World world = match.World;
+        Map map = world.Map;
+        int x = map.CentreX(Theirs), y = map.CentreY(Theirs);
+        world.LaySmoke(0, x, y, 28_000, world.Tick + 500);
+        world.Views[0].Light(-1, x - 22_000, y, height, 40_000, world.Tick + 50);
+        Run(match, 2);
+        Assert.Equal(sees, world.Views[0].Vision.Sees(x, y));
+        Assert.True(world.Views[0].Vision.Sees(x - 22_000, y));
+    }
 }

@@ -64,10 +64,11 @@ public partial class Battle
     private bool ClickBoon(InputEventMouseButton button)
     {
         if (BoonAim is not { } kind) return false;
-        if (!button.Pressed) return true;
+        if (!button.Pressed) { _swallow = false; return true; }
         _swallow = true; // letting go of the button is no click of its own
         if (button.ButtonIndex == MouseButton.Right) { DropBoon(); return true; }
         if (GroundUnder(button.Position) is not { } place) return true;
+        _step.Wait(); // a tick of the rules takes a moment, and they must not change what is asked here
         // What the rules said in the last tick. They look again when the order comes.
         if (Match.WhyNotBoon(Player, kind, CellAt(place)) is not BoonLack.None and var lack) { _sounds.Play("deny"); Say(WordsFor(lack)); return true; }
         Send(kind, CellAt(place));

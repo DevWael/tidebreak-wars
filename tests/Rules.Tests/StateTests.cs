@@ -90,7 +90,7 @@ public class StateTests
         var found = new List<object>();
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var match = (Match)root;
-        foreach (object table in new object[] { match.World.Types, match.World.Map.Plan, match.World.Map.Clock, match.Setup }) seen.Add(table);
+        foreach (object table in new object[] { match.World.Types, match.World.Map.Plan, match.Setup }) seen.Add(table);
         Look(root);
         return found;
 

@@ -170,7 +170,7 @@ public sealed class BoonMind
     {
         int radius = Boon.Of(BoonKind.Photo).Radius;
         foreach (Smoke smoke in _world.Smokes)
-            if (View.Knows(Map.CellAt(smoke.X, smoke.Y)) && smoke.Until - _world.Tick > 8 * Second && Worth(_own, (smoke.X, smoke.Y), 80_000) >= Needs(3500) && Worth(_guns, (smoke.X, smoke.Y), 90_000) >= Needs(800)) return Map.CellAt(smoke.X, smoke.Y);
+            if (smoke.Side != _side && View.SeesRim(smoke.X, smoke.Y, smoke.Radius) && smoke.Until - _world.Tick > 8 * Second && Worth(_own, (smoke.X, smoke.Y), 80_000) >= Needs(3500) && Worth(_guns, (smoke.X, smoke.Y), 90_000) >= Needs(800)) return Map.CellAt(smoke.X, smoke.Y);
         List<int> there = [.. _guns.Where(i => _world.Kind[i] != Mover.Fixed)];
         return CellOf(Best(there, Needs(3000), at => Worth(_fighters, at, 80_000) < Needs(2500) ? 0 : Worth(there, at, radius)));
     }
@@ -244,7 +244,7 @@ public sealed class BoonMind
     /// <summary>Turrets that an army stands before. What else stands there counts a little: it stops too.</summary>
     private int PlaceForDark()
     {
-        List<int> stops = [.. _enemies.Where(i => _world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && !_world.IsStunned(i))];
+        List<int> stops = [.. _enemies.Where(i => _world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && !(View.CanSee(i) && _world.IsStunned(i)))];
         return CellOf(Best(stops, Needs(900), at =>
         {
             if (Worth(_fighters, at, 90_000) < Needs(2000)) return 0;

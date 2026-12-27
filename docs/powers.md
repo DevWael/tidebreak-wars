@@ -12,7 +12,7 @@ A player earns points in battle and spends them on powers. Twice in a match he c
 | --- | --- | --- | --- | --- |
 | Smoke | 1 | 15 | 28 m, 25 s. Nobody on the ground sees in or through; who stands in it sees 12 m | Aircraft and an air photo see into it |
 | Repair drop | 1 | 25 | 26 m, 10 s. Your side gets back 60% of its health, buildings 30% | It stays in one place, and it does not save who is shot at once |
-| Air photo | 1 | 15 | 60 m, 15 s. Shows everything, hidden units too. Units there take +25% damage | Leave the circle |
+| Air photo | 1 | 15 | 60 m, 15 s. Shows everything, hidden units too, but not a submarine that runs silent. Units there take +25% damage | Leave the circle |
 | Hold the tide | 2 | 40 | The sea stands still for 30 s, for everybody. Then nobody can hold it for 90 s | It is short, and it helps the enemy as well |
 | Paratroops | 2 | 45 | After 4 s two squads with rifles and two with rockets land on dry ground that you know | Turrets, tanks |
 | Full speed | 2 | 30 | 28 m. Your units there drive +40% and load twice as fast for 15 s | Step back until it is over |

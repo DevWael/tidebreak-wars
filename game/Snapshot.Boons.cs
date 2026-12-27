@@ -31,18 +31,8 @@ public sealed partial class Snapshot
         {
             Boon boon = Boon.Of(used.Kind);
             bool ours = match.World.SideOf(used.Player) == _own;
-            if (all || ours || boon.Radius == 0 || Touches(view, used.X, used.Y, boon.Radius))
+            if (all || ours || boon.Radius == 0 || view.SeesRim(used.X, used.Y, boon.Radius))
                 UsedBoons.Add(new UsedBoonView(used.Number, used.Kind, used.Player, ours, OnGroundAt(match.World.Map, used.X, used.Y, water), boon.Radius / 1000f, Tick - used.Since, Tick - used.Works, used.Until - Tick));
         }
-    }
-
-    // Nobody sees into smoke, so its rim counts too.
-    private static bool Touches(TeamView view, int x, int y, int radius)
-    {
-        if (view.Vision.Sees(x, y)) return true;
-        int rim = radius + 5000;
-        foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(rim, 0), (-rim, 0), (0, rim), (0, -rim), (rim * 7 / 10, rim * 7 / 10), (-rim * 7 / 10, rim * 7 / 10), (rim * 7 / 10, -rim * 7 / 10), (-rim * 7 / 10, -rim * 7 / 10)])
-            if (view.Vision.Sees(x + dx, y + dy)) return true;
-        return false;
     }
 }

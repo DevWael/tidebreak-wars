@@ -86,7 +86,11 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Color alarm = Clock % 1 < 0.5 ? Bad : Danger;
         if (danger > 0) { Look.Part(this, box.Grow(-6), new Color(Danger, 0.13f + 0.09f * Mathf.Sin((float)Clock * 6)), alarm, 2); }
         string name = NameOf(phase).Caps();
-        if (sea.HoldLeft(now.Tick) is > 0 and var held) { PaintHeld(now, box, phase, name, held); return; }
+        int held = sea.HoldLeft(now.Tick);
+        if (held > 0 && danger == 0) { // whoever is in danger all the same must read it
+            PaintHeld(now, box, phase, name, held);
+            return;
+        }
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
         string means = danger == 0 ? "" : ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger");
@@ -111,7 +115,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);
         Plain(this, box.Position + new Vector2(568 - Wide(time, 35, Title), 40), next, soft, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);
 
-        PaintCurve(now, box, phase, Gold);
+        PaintCurve(now, box, phase, held > 0 ? new Color("8fe9ff") : Gold, held / (float)Boon.Of(BoonKind.Hold).Lasts);
     }
 
     /// <summary>Somebody holds the sea. The clock is as light as the water, its marker stands still, and it says how long.</summary>

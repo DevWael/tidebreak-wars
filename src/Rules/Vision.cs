@@ -185,7 +185,7 @@ public sealed class Vision(Sightlines land)
         int words = eye.Span = Math.Min(land.UsedWide - 1, cx + cells) / 64 - eye.Left + 1;
         if (eye.View.Length < eye.Rows * words) eye.View = new ulong[(2 * cells + 1) * Math.Min(Words, 2 * cells / 64 + 2)];
         Array.Clear(eye.View);
-        if (land.IsOpen(eye.Limit)) { FillCircle(eye, cx, cy, cells); return; }
+        if (land.IsOpen(eye.Limit) || eye.Limit > TeamView.Tower + Sightlines.SeesUp) { FillCircle(eye, cx, cy, cells); return; }
         int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
         var around = Sightlines.Around;
         int[] ground = land.Ground, way = land.Way;

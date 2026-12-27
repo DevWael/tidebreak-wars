@@ -1,7 +1,7 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>A bank of smoke: nobody sees into it or through it from the ground. From above one does.</summary>
-public readonly record struct Smoke(int X, int Y, int Radius, int Until);
+public readonly record struct Smoke(byte Side, int X, int Y, int Radius, int Until);
 
 // What the powers of a commander do to units, sight and the sea. Who may use them and when is in Match.Boons.cs.
 public sealed partial class World
@@ -19,10 +19,10 @@ public sealed partial class World
 
     // ---- Smoke ----
 
-    internal void LaySmoke(int x, int y, int radius, int until)
+    internal void LaySmoke(byte side, int x, int y, int radius, int until)
     {
         Views[0].Land.Smoke(x, y, radius, true); // all sides share the ground
-        Smokes.Add(new Smoke(x, y, radius, until));
+        Smokes.Add(new Smoke(side, x, y, radius, until));
     }
 
     private void RunSmokes()
