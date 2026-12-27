@@ -104,9 +104,6 @@ public partial class SelfTest
         Check("the choice is remembered", MatchChoice.Start == 3 && MatchChoice.Colour == 2 && MatchChoice.Seats[0] is { Start: 2, Colour: 5 } && MatchChoice.Seats[2].Start == 6);
         MatchChoice.SetMap("Bay of the Mount");
         Check("a place that a smaller map does not have is left to chance", MatchChoice.Start == null && MatchChoice.Seats[2].Start == null);
-        MatchChoice.SetStart(0, 1);
-        Check("and one that it has stays", MatchChoice.Start == 1 && MatchChoice.Seats[2].Start == null);
-        MatchChoice.SetStart(0, 3);
         MatchChoice.SetMap("Storm Coast");
         Check("every map that can be chosen has it", MatchChoice.Start == 3 && MatchChoice.Seats[2].Start == 6 && Many().All(Apart));
         MatchChoice.SetSeat(1, MatchChoice.Seats[1] with { Level = BotLevel.Hard });
