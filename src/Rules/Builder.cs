@@ -349,6 +349,7 @@ public sealed partial class Builder
             if (_world.Rally[factory] < 0) Give(OrderKind.SetRally, Turn(Turn(Base) + (yard ? 66 - 27 * Map.Width : 26 + 4 * Map.Width)), [factory]);
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
+        if (EarnsAgain()) return;
         if (saving || Strength(_mine) >= MostStrength) return;
         Consider();
         if (_grows) CountQueue();

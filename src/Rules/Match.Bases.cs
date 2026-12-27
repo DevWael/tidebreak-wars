@@ -193,7 +193,7 @@ public sealed partial class Match
     /// <summary>What a building earns a player in a minute. A further oil refinery in the same base earns only a part of that: see OilShareOf.</summary>
     public int IncomeOf(int player, int type) => World.Types[type].Income * Players[player].Bonus.Income / 100 * (World.Types[type].OnVent ? VentShare(player) : 100) / 100;
 
-    private const int VentsBesideGold = 80;         // percent: where gold and oil earn too, a vent brings less, so that all together it is as much as before
+    private const int VentsBesideGold = 75;         // percent: where gold and oil earn too, a vent brings less, so that all together it is as much as before
     private int VentShare(int player) => Players[player].Bonus.Vents * (HasGold ? VentsBesideGold : 100) / 100;
 
     /// <summary>What sea legs under a building would cost a player.</summary>
