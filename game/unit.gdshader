@@ -14,6 +14,8 @@ uniform vec3 ring;
 uniform vec3 axle; // with a soldier: the direction around which his discs turn
 uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
+uniform float strides; // 1: a machine on four legs, parts 4 to 7, each with a hip in joints. INSTANCE_CUSTOM.z is where it is in its stride, plus 10 for each eighth of its speed
+uniform float lifts; // how far the second part rises when it opens, in m: INSTANCE_CUSTOM.y says how far it has
 uniform float walks; // 1: soldiers. INSTANCE_CUSTOM.z is where they are in their stride, below 0 they stand, or their wheels have turned so far below -1
 
 varying flat vec3 team;
@@ -77,11 +79,19 @@ void vertex() {
 			VERTEX.z -= recoil * INSTANCE_CUSTOM.y * smoothstep(0.9, 1.5, VERTEX.y);
 		}
 		VERTEX.y += go * 0.045 * abs(sin(stride));
+	} else if (strides > 0.5 && part >= 4.0 && part < 8.0) {
+		// Two legs across from each other swing forward while the other two carry.
+		float going = floor(INSTANCE_CUSTOM.z / 10.0) / 8.0, step_at = mod(INSTANCE_CUSTOM.z, 10.0) + (part == 4.0 || part == 7.0 ? 0.0 : PI);
+		float swing = going * 0.30 * sin(step_at);
+		VERTEX = bent(VERTEX, joints[int(part) - 4], -swing);
+		VERTEX.y += going * 0.9 * max(0.0, cos(step_at));
+		NORMAL.yz = turned(NORMAL.yz, -swing);
 	} else if (part >= 8.0) {
 		vec3 mast = joints[int(part) - 8];
 		VERTEX.xz = turned(VERTEX.xz - mast.xz, INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0)) + mast.xz;
 	} else if (part == 1.0 || part == 2.0) {
 		if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
+		if (part == 2.0) VERTEX.y += lifts * INSTANCE_CUSTOM.y;
 		VERTEX -= ring;
 		VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 		VERTEX += ring;
@@ -99,6 +109,7 @@ void vertex() {
 		}
 		VERTEX = v + axle;
 	}
+	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += floor(INSTANCE_CUSTOM.z / 10.0) / 8.0 * 0.12 * abs(sin(INSTANCE_CUSTOM.z));
 }
 
 float within(float value, float from, float to) { return step(from, value) * step(value, to); }

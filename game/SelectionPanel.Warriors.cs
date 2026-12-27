@@ -16,12 +16,14 @@ public partial class SelectionPanel
             case Crossing.Leap: return "On a jump";
             case Crossing.Climb: return "Climbing";
             case Crossing.Dig: return $"Under the ground, up in {Seconds(now.DownIn[i])} s";
+            case Crossing.Haul: return "Pulled by a magnet";
         }
         foreach (CharmView charm in now.Charms)
         {
             if (charm.By == i) return charm.Done ? $"Leads a {Of(charm.Unit).Name}: stay near" : $"Takes over a {Of(charm.Unit).Name}";
             if (charm.Unit == i) return charm.Done ? $"Obeys you as long as the {(charm.By >= 0 ? Of(charm.By).Name : "one")} lives" : $"A {(charm.By >= 0 ? Of(charm.By).Name : "somebody")} takes it over";
         }
+        if (DoingOfVehicle(now, i) is { } vehicle) return vehicle;
         foreach (StormView storm in now.Storms)
             if (now.Place[i].DistanceTo(storm.Place) < storm.Radius && now.Kind[i] != Mover.Air) return storm.Ours ? "Hidden in the storm" : "Slow in the enemy's sandstorm";
         if (now.Suffers(i, ConditionLook.Mark)) return "Marked: everybody hits it a quarter harder";
@@ -44,6 +46,7 @@ public partial class SelectionPanel
         if (type.Crosses == Crossing.Leap) yield return ("Jumps", $"{type.CrossReach / 1000} m");
         if (type.Crosses == Crossing.Climb) yield return ("Climbs", $"Rocks of {type.CrossReach / 1000} m");
         if (type.Crosses == Crossing.Dig) yield return ("Digs", $"Up to {type.CrossReach / 1000} m");
+        foreach ((string Name, string Value) one in TalentsOfVehicle(type)) yield return one;
         if (type.Ability.Effect is Effect.Decoys or Effect.Storm) yield return (type.Ability.Effect == Effect.Storm ? "Hides" : "Copies", $"Within {type.Ability.Radius / 1000} m");
     }
 }
