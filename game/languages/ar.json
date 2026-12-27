@@ -673,7 +673,11 @@
   "Win for vents against an Admiral, with at least twice his points.": "اهزم الأميرال في مباراة ينابيع بضعف نقاطه على الأقل.",
   "The Long Swell": "موجة لا تنكسر",
   "Win 5 matches in a row. Hard or better.": "فُز بـ5 مباريات متتالية. صعب فأعلى.",
-  "wins, best row": "انتصارات متتالية"
+  "wins, best row": "انتصارات متتالية",
+  "{0} unit lost to the sea": "وحدات ابتلعها البحر: {0}",
+  "{0} units lost to the sea": "وحدات ابتلعها البحر: {0}",
+  "{0} building lost": "مبانٍ خسرتها: {0}",
+  "{0} buildings lost": "مبانٍ خسرتها: {0}"
  },
  "record and saves": {
   "The file of your record cannot be opened now. It was left as it is.": "تعذّر فتح ملف سجلّك الآن، ولم يتغيّر فيه شيء.",
