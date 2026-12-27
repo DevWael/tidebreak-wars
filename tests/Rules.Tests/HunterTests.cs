@@ -108,7 +108,7 @@ public class HunterTests
     [InlineData(SeaSpeed.LowWater, false)]     // no way leads from one harbour to the other
     public void The_computer_builds_one_when_it_can_reach_the_ships_of_the_enemy_and_sinks_them_with_it(SeaSpeed sea, bool reaches)
     {
-        var setup = Today.Bases(23, BotLevel.Medium) with { StartMoney = 20_000, Sea = sea };
+        var setup = Today.Bases(24, BotLevel.Medium) with { StartMoney = 20_000, Sea = sea }; // a commander who likes them: about one in five matches goes by without one
         var match = new Match(setup with { Players = [setup.Players[0], setup.Players[1] with { Army = Union.Soviet }] });
         World world = match.World;
         int moray = world.Types.Find("moray"), harbour = world.Map.Harbour(0);

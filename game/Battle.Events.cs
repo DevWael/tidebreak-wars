@@ -181,13 +181,14 @@ public partial class Battle
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
                 _effects.Impact(landed, spot2, struck, wet);
                 if (landed.ComesBack) SendHome(landed, spot2);
+                if (landed.Id == "wreck-fire") { if (Now.Tick % 40 < 10) _sounds.PlayAt("flame", spot2, softer: 5); break; } // nobody has attacked: it is no news
                 if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))
                 {
                     _sounds.PlayAt(_sounds.ImpactOf(landed, struck), spot2);
                     if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
-                if (!struck) break;
+                if (!struck || landed.Id == "airship-wreck") break;
                 if (IsEnemy(happened.Other) || Watching) break;
                 _hitAt[happened.Other] = _clock;
                 // The gun of a fort is not the base: one quiet card says that somebody is at the fort.
