@@ -13,6 +13,7 @@ A match can be saved at any moment and goes on later exactly as if nothing had h
 | Go on | CONTINUE on the first screen: the newest save whose match is not over |
 | See, load, delete | SAVED MATCHES on the first screen, or Esc, Load |
 
+- A loaded match goes on at once, also when it was saved in a pause: units that drove drive on, and what was being built is built on.
 - When you have lost everything while other teams fight on, the match is decided for you. It counts, and it cannot be saved any more.
 - When a match is over, its saves by itself are deleted. Those you made stay, but CONTINUE does not offer them.
 - A match can only go on in the version of the game it was saved in: with other rules it would become another match.
