@@ -34,7 +34,7 @@ public sealed partial class Builder
     }
 
     private const int StaysOpen = 5 * Minute, OpenForComputers = 45 * Second; // how long it looks for a way to do what a person, or a computer, wants
-    private const int TimeToSave = 120 * Second, TimeToAttack = 330 * Second; // who needs longer comes too late
+    private const int TimeToSave = 75 * Second, TimeToAttack = 330 * Second; // who needs longer comes too late
     private const int AskRest = 3 * Minute;
     private const long Around110 = 110_000L * 110_000, AtGoal = 75_000L * 75_000;
 
@@ -162,7 +162,7 @@ public sealed partial class Builder
         // What those who were seen near its own base call for stays there, and so does a part of the army.
         int all = Strength(_mine.Where(i => _world.Kind[i] != Mover.Fixed && !_world.TypeOf(i).Jet)), most = Math.Min(all * habits.Share / 100, all - NeededAtHome() * 5 / 4), can = Math.Min(most, Strength(free.Select(f => f.Unit)));
         (_offer, _offeredAt, _offeredFor) = (Math.Max(0, can), _world.Tick, call.From);
-        int danger = Defended(cell), needed = danger * (IsPerson(call.From) && !urgent ? 100 : 120) / 100 * Me.Bonus.Taken / 100;
+        int danger = Defended(cell), needed = danger * (urgent ? 120 : IsPerson(call.From) ? 100 : 140) / 100 * Me.Bonus.Taken / 100;
         int others = Math.Max(Together(call, cell, 600_000), call.From == _player ? 0 : OfferOf(call.From, call.From)), least = call.Kind == CallKind.Hold && danger == 0 ? habits.Least * 3 / 4 : habits.Least;
         for (int p = 0; p < _match.Players.Length; p++) if (IsAlly(p) && p != call.From) others += OfferOf(p, call.From);
         if (Environment.GetEnvironmentVariable("WHY") != null) Console.WriteLine($"    {_world.Tick/1200.0:F2} {_player} for {call.From} {call.Kind}: can {can} most {most} free {Strength(free.Select(f => f.Unit))} of {all}, home {NeededAtHome()}, others {others}, danger {danger}, far {Metres(Base, cell)}, cross {TimeToCross()/20}s reach {CanReach(cell,false)}");
@@ -342,7 +342,7 @@ public sealed partial class Builder
     /// <summary>The computers on its side who fight the same enemy.</summary>
     private IEnumerable<Builder> Partners()
     {
-        if (StaysAlone) yield break;
+        if (StaysAlone || Environment.GetEnvironmentVariable("NOSHARE") != null) yield break;
         for (int p = 0; p < _match.Players.Length; p++) if (IsAlly(p) && _match.BuilderOf(p) is { } other && other._rival == _rival && other._assemblyOf == _rival && other._assembly >= 0 && !other.StaysAlone) yield return other;
     }
 
@@ -398,7 +398,7 @@ public sealed partial class Builder
             else if (_match.BuilderOf(p) is { _errand: null } other && !other.StaysAlone) spare += army;
         }
         int helper = -1;
-        if (own + spare < needed) { if (person < 0 || own + near < needed) return; helper = person; }
+        if (own + spare < needed * 6 / 5) { if (person < 0 || own + near < needed) return; helper = person; }
         _match.Give(new Command(_player, OrderKind.AskAllies, goal, _world.IdOf(target), [], Type: helper));
     }
 }
