@@ -39,7 +39,7 @@ internal static class Allies
         });
         Console.WriteLine($"{map} {teams} {level}: with help {all.Won}, without {all.Lost}, open {all.Open}");
         Console.WriteLine($"bases in danger: asked {all.AskedDefence} times ({all.AskedDefence / (double)(pairs * 2):F1} in a match), somebody went {all.Defends} times, in time {all.SavedInTime}, after it was over {all.Late}, turned round {all.Turned}, {all.Way / 20.0 / Math.Max(1, all.SavedInTime + all.Reached):F0} s on the way");
-        Console.WriteLine($"attacks together: asked {all.AskedAttack} times, went {all.Attacks} times, got there {all.Reached}; rings that a person in place of the first player would see {all.Rings / (double)(pairs * 2):F1} in a match");
+        Console.WriteLine($"attacks together: asked {all.AskedAttack} times, went {all.Attacks} times, got there or destroyed it on the way {all.Reached}; rings that a person in place of the first player would see {all.Rings / (double)(pairs * 2):F1} in a match");
         return 0;
     }
 
@@ -48,7 +48,7 @@ internal static class Allies
         var match = new Match(setup);
         var c = new Counts();
         int players = match.Players.Length, last = 0, rest = 0;
-        var busy = new (CallKind Kind, byte From, int Began, int Arrived, int Cell)?[players];
+        var busy = new (CallKind Kind, byte From, int Began, int Arrived, int Target)?[players];
         while (match.Winner < 0 && match.World.Tick < minutes * 1200)
         {
             long start = Stopwatch.GetTimestamp();
@@ -78,7 +78,7 @@ internal static class Allies
                 }
                 if (now == null && busy[p] is { Arrived: 0 } gone)
                 {
-                    if (gone.Kind == CallKind.Defend && !match.Calls.Any(k => k.From == gone.From && k.Kind == CallKind.Defend)) c.Late++; else c.Turned++;
+                    if (gone.Kind == CallKind.Defend && !match.Calls.Any(k => k.From == gone.From && k.Kind == CallKind.Defend)) c.Late++; else if (gone.Target >= 0 && match.World.SlotOf(gone.Target) < 0) { c.Reached++; c.Way += match.World.Tick - gone.Began; } else c.Turned++;
                     if (story) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: {p} gives up for {gone.From}: {gone.Kind} after {(match.World.Tick - gone.Began) / 20} s");
                 }
                 if (now == null && story && busy[p] is { Arrived: > 0 } done) Console.WriteLine($"  {match.World.Tick / 1200.0:F1} min: {p} is done for {done.From}: {done.Kind} after {(match.World.Tick - done.Arrived) / 20} s there");

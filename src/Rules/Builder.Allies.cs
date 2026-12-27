@@ -62,7 +62,7 @@ public sealed partial class Builder
     }
 
     /// <summary>What it does for whom now, since when, and since when it is there: for tests and the match tool.</summary>
-    internal (CallKind Kind, byte From, int Began, int Arrived, int Cell)? Helping => _errand is { } e ? (e.Kind, e.From, e.Began, e.Arrived, e.Cell) : null;
+    internal (CallKind Kind, byte From, int Began, int Arrived, int Target)? Helping => _errand is { } e ? (e.Kind, e.From, e.Began, e.Arrived, e.Target) : null;
 
     private void HelpAllies()
     {
@@ -95,8 +95,9 @@ public sealed partial class Builder
     {
         int danger = 0;
         foreach ((int at, int more) in _armed) if (Far(at, cell) < Around110) danger += more;
-        if (_world.Tick - LookedAt(cell) < 90 * Second) return danger;
-        for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && Far(cell, HomeOf(p)) < (long)Nearby * Nearby) danger = Math.Max(danger, _power[p] * 2 / 3);
+        // Whoever is attacked at home brings all that he has, and a part of it to whatever stands further out.
+        for (int p = 0; p < _match.Players.Length; p++)
+            if (IsEnemy(p) && Far(cell, HomeOf(p)) is var far) danger = Math.Max(danger, far < 250_000L * 250_000 ? _power[p] : far < 500_000L * 500_000 ? _power[p] / 2 : 0);
         return danger;
     }
 
@@ -110,6 +111,8 @@ public sealed partial class Builder
             if (!_world.Alive[i] || _world.Team[i] != _side || _world.Player[i] == _player || _world.TypeOf(i) is not { Damage: > 0, Jet: false, IsBuilding: false } type || _world.Kind[i] == Mover.Ship) continue;
             long far = Far(_world.CellOf(i), cell);
             if (far > near * near) continue;
+            // Another computer on the same errand gathers first, so its units have another goal for a while.
+            if (_match.BuilderOf(_world.Player[i])?._errand is { } same && same.From == call.From && same.Kind == call.Kind) { if (_match.BuilderOf(_world.Player[i])!._role[i] == Post.Helper) worth += type.Cost; continue; }
             int goal = _world.TargetOf(i) is >= 0 and var prey ? _world.CellOf(prey) : _world.GoalOf(i);
             if (far < 150_000L * 150_000 || goal >= 0 && Far(goal, cell) < 150_000L * 150_000 || goal >= 0 && call.From == _world.Player[i] && Far(goal, cell) * 4 < far) worth += type.Cost;
         }
@@ -163,13 +166,14 @@ public sealed partial class Builder
         for (int p = 0; p < _match.Players.Length; p++) if (IsAlly(p) && p != call.From) others += OfferOf(p, call.From);
         if (Environment.GetEnvironmentVariable("WHY") != null) Console.WriteLine($"    {_world.Tick/1200.0:F2} {_player} for {call.From} {call.Kind}: can {can} most {most} free {Strength(free.Select(f => f.Unit))} of {all}, home {NeededAtHome()}, others {others}, danger {danger}, far {Metres(Base, cell)}, cross {TimeToCross()/20}s reach {CanReach(cell,false)}");
         int[] bombers = call.Target >= 0 && !urgent ? BombersFor(cell) : [];
+        if (call.From == _player && !SomebodyHelps() && !_match.Calls.Any(c => c.From == _player && IsPerson(c.To) && Together(call, cell, 600_000) >= 5)) return; // alone it does what it would do anyway
         if (can < least || can + others < needed)
         {
             // Nobody gets there but aircraft: they alone, when they can finish it.
             if (bombers.Length > 0 && _world.SlotOf(call.Target) is >= 0 and var prey && Harm(bombers, prey) * 2 >= _world.TypeOf(prey).Health * 100L) Begin(call, bombers, -1, water, danger);
             return;
         }
-        int strong = 0, enough = Math.Max(least, Math.Max(urgent ? needed * 3 / 2 : needed * 2, can * 3 / 4));
+        int strong = 0, enough = Math.Max(least, urgent ? needed * 3 / 2 : can);
         var go = new List<int>();
         foreach ((int unit, _) in free)
         {
@@ -252,16 +256,17 @@ public sealed partial class Builder
         Call? call = _match.Calls.FirstOrDefault(c => c.Number == e.Number);
         int slot = _world.SlotOf(e.Target);
         if (slot >= 0 && View.CanSee(slot)) e.Cell = _world.CellOf(slot);
-        if (call == null || _match.IsInAlarm(_player) && e.Stage != Stage.There || tick > e.Until && e.Stage != Stage.There) { End(false); return; }
-        if (Gone(e.Target, e.Cell)) { End(true); return; }
+        if (call == null || _match.IsInAlarm(_player) && e.Stage != Stage.There || tick > e.Until && e.Stage != Stage.There) { Say(call == null ? "nocall" : _match.IsInAlarm(_player) ? "alarm" : "time"); End(false); return; }
+        if (Gone(e.Target, e.Cell)) { Say("gone"); End(true); return; }
         if (e.Kind == CallKind.Defend) e.Cell = call.Cell;
         foreach (int i in _helpers.ToArray())
             if (!_world.TypeOf(i).Jet && _world.Health[i] < _world.TypeOf(i).Health * 25 && _world.Aim[i] < 0) { _role[i] = Post.Army; _helpers.Remove(i); }
         int strong = Strength(_helpers);
-        if (_helpers.Count == 0 || strong * 3 < e.Strength) { End(false); return; }  // beaten
+        if (_helpers.Count == 0 || strong * 3 < e.Strength) { Say($"beaten {strong} of {e.Strength}"); End(false); return; }  // beaten
         // When they learn on the way that far more is waiting there than anybody thought, they turn round.
         int danger = Defended(e.Cell);
-        if (e.Stage != Stage.There && e.Kind != CallKind.Defend && danger > e.Seen * 3 / 2 + 5 && danger * 10 > (strong + Together(call, e.Cell, 600_000)) * 12) { End(false); return; }
+        if (e.Stage != Stage.There && e.Kind != CallKind.Defend && danger > e.Seen * 3 / 2 + 5 && danger * 10 > (strong + Together(call, e.Cell, 600_000)) * 12) { Say($"more {danger} than {e.Seen}, strong {strong} + {Together(call, e.Cell, 600_000)}"); End(e.From == _player); return; }
+        void Say(string why) { if (Environment.GetEnvironmentVariable("WHY") != null) Console.WriteLine($"END {_player} {e.Kind} {e.Stage} {why} after {(tick - e.Began) / 20}"); }
 
         if (e.Stage == Stage.Gathers && Gathered(e, call, strong)) { e.Stage = Stage.Goes; March(e, _helpers); }
         else
