@@ -37,7 +37,7 @@ Harbour Control tells the player what happens. Every country has its own narrato
 
 ## The 52 lines
 
-`Narrator.All` has them with their rules. A test compares the files, the list, the texts and the calls in the code. The words of the old recordings differ a little from country to country. The words here are those of the new, short set that is being recorded; where another text quotes a line, it uses these.
+`Narrator.All` has them with their rules. A test compares the files, the list, the texts and the calls in the code. The words are the same for every country, except at the end of a match.
 
 | Line | Words | When |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Harbour Control tells the player what happens. Every country has its own narrato
 
 **Not used.** 53 more recordings of each country lie in `game/sounds` and are listed in `Narrator.Unused` with the reason: he said too much. To bring one back, take it out of that list and give it a row and a call. The 70 later lines of `Narrator-Voice-Prompt-2.md`, `-3.md` and `-4.md` were never recorded and will not be.
 
-**Cut lines.** Until the new set is there, 195 of the old recordings end after their first words, in the pause behind them: `data/commanders/cuts.csv` has the second, and `Cuts` stops the player there. The files are whole. Lines without a clear pause are left whole. A new recording has another length than the table says, so it plays to its end by itself. When all are replaced, delete the table and `src/Commanders/Cuts.cs`.
+**The recordings.** All 52 lines were recorded again for every country, short and with these words: `tools/sounds/short-voices.csv` has the words, the mood and the voice of each file. The files that are not used are still the old, longer ones, with other speakers.
 
 ## How much he says
 

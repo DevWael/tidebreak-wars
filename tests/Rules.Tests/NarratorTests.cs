@@ -79,22 +79,14 @@ public class NarratorTests
                 Assert.Contains(Narrator.All, a => a.Name == word.Groups[1].Value);
     }
 
-    /// <summary>Old lines end after their first words. A new recording has another length, and nobody cuts it.</summary>
+    /// <summary>The words of the short recordings are in tools/sounds/short-voices.csv: every line that is used, for every country, and the commander of Egypt.</summary>
     [Fact]
-    public void A_cut_belongs_to_one_recording()
+    public void The_short_recordings_have_their_words_in_a_list()
     {
-        string[] files = [.. Country.All.SelectMany(c => Narrator.All.SelectMany(a => a.Files).Select(f => $"a_{c.Id}_{f}"))];
-        Assert.Equal([], Cuts.Files.Except(files));
-        Assert.All(Cuts.Files, file => Assert.True(File.Exists(Path.Combine(Root, "game/sounds", file + ".ogg")), file));
-        string[] rows = File.ReadAllLines(Path.Combine(Root, "data/commanders/cuts.csv"));
-        Assert.All(rows.Skip(1).Select(r => r.Split(',')), r =>
-        {
-            double end = double.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture), of = double.Parse(r[2], System.Globalization.CultureInfo.InvariantCulture);
-            Assert.True(end > 0.6 && end < of - 0.3, r[0]);
-            Assert.Equal(end, Cuts.EndOf(r[0], of));
-            Assert.Equal(of + 0.5, Cuts.EndOf(r[0], of + 0.5));
-        });
-        Assert.Equal(3.3, Cuts.EndOf("a_usa_strike0", 3.3));
+        string[] rows = [.. File.ReadAllLines(Path.Combine(Root, "tools/sounds/short-voices.csv")).Skip(1).Select(l => l.Split(',')[0])];
+        string[] wanted = [.. Country.All.SelectMany(c => Narrator.All.SelectMany(a => a.Files).Select(f => $"a_{c.Id}_{f}.ogg")), "e_egypt_greeting0.ogg", "e_egypt_defeat0.ogg", "e_egypt_victory0.ogg"];
+        Assert.Equal(wanted.Order(), rows.Order());
+        Assert.All(rows, file => Assert.True(File.Exists(Path.Combine(Root, "game/sounds", file)), file));
     }
 
     [Fact]

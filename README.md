@@ -187,7 +187,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Gulls, the launch of seven great weapons (`starts.py`), and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
-| The ten narrators | Made by the owner's audio agent from the texts in `tools/sounds/Narrator-Voice-Prompt.md` | Made for this game |
+| The ten narrators | Computer voices, OpenAI sound generation, from the texts in `tools/sounds/short-voices.csv` | Under the terms of OpenAI for the account that made them |
 | Enemy commanders | Computer voices, OpenAI sound generation | Made for this game |
 
 **Before the game is shared or sold:** the gulls, the launches and the clicks and room sound in the voices still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.
