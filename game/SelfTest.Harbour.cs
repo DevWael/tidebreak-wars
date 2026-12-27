@@ -23,16 +23,13 @@ public partial class SelfTest
             int tick = battle.Now.Tick;
             await Until(() => battle.Now.Tick > tick + 2 || main.HasScreen, 60);
         }
-        MethodInfo add = typeof(World).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).First(m => m.Name == "Add" && m.GetParameters() is [{ ParameterType: var type }, ..] && type == typeof(int));
         MethodInfo remove = typeof(World).GetMethod("Remove", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        // Somebody who is there already goes to the harbour: a new unit outside of a step would be one that no team knows of.
         int Put(Battle battle, byte player, int aside)
         {
             World world = battle.Match.World;
-            ParameterInfo[] all = add.GetParameters();
-            var values = all.Select(p => p.HasDefaultValue ? p.DefaultValue : null).ToArray();
-            (values[0], values[1], values[2]) = (world.Types.Find("halberd"), player, battle.Match.Harbour!.Cell);
-            int unit = (int)add.Invoke(world, values)!;
-            (world.X[unit], world.Y[unit], world.Stances[unit]) = (Map.CentreX(battle.Match.Harbour.Cell) + aside, Map.CentreY(battle.Match.Harbour.Cell) + 9000, Stance.HoldFire);
+            int unit = Enumerable.Range(0, world.Count).First(u => world.Alive[u] && world.Player[u] == player && world.Kind[u] == Mover.Land && world.Types[world.Type[u]].Role == Role.Tank);
+            (world.X[unit], world.Y[unit], world.Stances[unit]) = (Map.CentreX(battle.Match.Harbour!.Cell) + aside, Map.CentreY(battle.Match.Harbour.Cell) + 9000, Stance.HoldFire);
             return unit;
         }
 
