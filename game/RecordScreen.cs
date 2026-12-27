@@ -180,7 +180,23 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         private readonly string _about;
 
         /// <summary>What a medal says about how far it is, and how wide that is.</summary>
-        private static string Far(MedalState state) => state.Medal.InOneMatch ? T($"Best: {state.Progress:N0} of {state.Medal.Goal:N0} {state.Medal.Counts}") : T($"{state.Progress:N0} of {state.Medal.Goal:N0} {state.Medal.Counts}");
+        private static string Far(MedalState state) => state.Medal.InOneMatch ? T($"Best: {Counted(state.Progress, state.Medal.Goal, state.Medal.Counts)}") : Counted(state.Progress, state.Medal.Goal, state.Medal.Counts);
+
+        /// <summary>"3 of 5 maps". Each thing that a medal counts has a text of its own, because its form goes with the number.</summary>
+        private static string Counted(int done, int goal, string what) => what switch
+        {
+            "buildings" => P(goal, $"{done:N0} of {goal:N0} buildings", $"{done:N0} of {goal:N0} buildings"), // no text
+            "countries" => P(goal, $"{done:N0} of {goal:N0} countries", $"{done:N0} of {goal:N0} countries"), // no text
+            "maps" => P(goal, $"{done:N0} of {goal:N0} maps", $"{done:N0} of {goal:N0} maps"), // no text
+            "ranks" => P(goal, $"{done:N0} of {goal:N0} ranks", $"{done:N0} of {goal:N0} ranks"), // no text
+            "sides" => P(goal, $"{done:N0} of {goal:N0} sides", $"{done:N0} of {goal:N0} sides"), // no text
+            "tides" => P(goal, $"{done:N0} of {goal:N0} tides", $"{done:N0} of {goal:N0} tides"), // no text
+            "units" => P(goal, $"{done:N0} of {goal:N0} units", $"{done:N0} of {goal:N0} units"), // no text
+            "vents" => P(goal, $"{done:N0} of {goal:N0} vents", $"{done:N0} of {goal:N0} vents"), // no text
+            "wins, best row" => P(goal, $"{done:N0} of {goal:N0} wins, best row", $"{done:N0} of {goal:N0} wins, best row"), // no text
+            "wrecks" => P(goal, $"{done:N0} of {goal:N0} wrecks", $"{done:N0} of {goal:N0} wrecks"), // no text
+            _ => T($"{done:N0} of {goal:N0}"),
+        };
         public static float FarWide(MedalState state) => state.Won != null || state.Medal.Goal <= 1 ? 0 : Mathf.Ceil(Look.Wide(Far(state), Letters)) + 1;
 
         /// <param name="far">The room for these words in the whole column, so that all its bars are equally long.</param>
