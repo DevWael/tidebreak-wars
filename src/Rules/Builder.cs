@@ -27,8 +27,8 @@ public sealed partial class Builder
     {
         BotLevel.Easy => new(6 * Second, 25 * Second, 3, 2, 5, 8, 16, 18 * Second, false, 0),
         BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
-        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
-        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 70), // with 130 only NATO had what it liked: the Soviet Union won 4 of 60
+        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 12),
+        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 30), // with 130 only NATO had what it liked: the Soviet Union won 4 of 60
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
