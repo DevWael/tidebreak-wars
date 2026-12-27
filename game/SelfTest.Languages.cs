@@ -402,11 +402,12 @@ public partial class SelfTest
         // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
         for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
         {
+            battle.DropSpeech(); // the words last as long as they take to read, however fast the match goes on
             battle.SkipTo(tick);
             await Frames(2);
             if (battle.Spoken?.Commander.Name == "Station Nine") break;
         }
-        if (battle.Spoken?.Commander.Name != "Station Nine") wrong.Add($"Station Nine did not speak: {battle.Spoken?.Commander.Name} at {battle.Now.Tick}, paused {battle.Paused}, {battle.Match.Mission!.Goal}");
+        if (battle.Spoken?.Commander.Name != "Station Nine") wrong.Add("Station Nine did not speak");
         await Read("in the middle of a mission");
         Shoot($"{tongue.Id}-mission-later");
         string[] all = [.. wrong.Distinct()];
