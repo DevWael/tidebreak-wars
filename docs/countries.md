@@ -18,6 +18,7 @@ Later the same day the owner replaced three countries: Pakistan came for Saudi A
 | Nuclear missile | Done: silo, public countdown, red area for everybody, launch, blast, cloud, and fallout that the sea washes away. The computer builds it, uses it, hunts yours and drives out of the red area. Heavy air defence near the target can shoot it down, but never surely |
 | National weapons | Done, all ten: buildings, looks, sounds, controls, and a computer that builds and uses them. The match set-up has "All", "No nuclear missiles" and "None" |
 | Special units | Done, all ten: see "Special units" below. The computer builds and uses them |
+| Upgrades | Done: three for each union and one for each country, that fits its character. See "Upgrades" in [rules.md](rules.md#upgrades) |
 | Voices | Done: the special unit of each country has a crew of its own, with 12 lines |
 | Commanders | Done as written lines, with a place for voices and portraits: see [commanders.md](commanders.md) |
 

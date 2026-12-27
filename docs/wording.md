@@ -26,7 +26,7 @@ An event is told **once**: by the voice, or by a text, or by a sound. The ring o
 | A big weapon is built, ready, on its way or stopped | **Voice and text**, and an alarm until it hits. It is the one exception, because it can end a match |
 | Attack, loss, vent, building ready, too little power, no money | The voice. When the voice is silent, a sound instead: `Battle.Hear(line, sound)` |
 | Something cannot be built or ordered | The text, with the sound for no. The voice says "Cannot build there" only for a refused place |
-| New units, buildings that were placed, a pause, planning, a promotion | What one sees, at most a sound |
+| New units, buildings that were placed, a pause, planning, a promotion, an upgrade | What one sees, at most a sound |
 
 **Who may speak, and how often.** The announcer: news once a minute, small things once in two minutes, warnings always ([narrator.md](narrator.md)). Units: one answer in ten seconds, never while somebody else speaks; the click sounds every time. Enemy commanders: at the start and at the end ([commanders.md](commanders.md)).
 
