@@ -27,11 +27,11 @@
     {"names": ["Tin Vent"], "places": [[[1627000, 935000]]]},
     {"names": ["Reef Keep Vent"], "places": [[[897000, 1667000]]]},
     {"names": ["Lighthouse Fort Vent"], "places": [[[347000, 943000]]]},
-    {"names": ["Cape Vent"], "places": [[[675000, 783000]], [[631000, 839000]]]},
     {"names": ["Oakwater Vent"], "places": [[[1101000, 611000]], [[1095000, 557000]]]},
     {"names": ["Farm Vent"], "places": [[[1285000, 1075000]], [[1309000, 999000]]]},
     {"names": ["Head Vent"], "places": [[[809000, 1305000]], [[859000, 1265000]]]},
     {"names": ["Oyster Vent"], "places": [[[901000, 883000]]]},
+    {"names": ["Mussel Vent"], "places": [[[873000, 809000]]]},
     {"names": ["Polder Vent"], "places": [[[1047000, 1239000]]]},
     {"names": ["South Sea Vent"], "places": [[[869000, 1769000]], [[819000, 1729000]]]}
   ],
