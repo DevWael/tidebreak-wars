@@ -7,7 +7,7 @@ public sealed partial class PathFinder
     /// <summary>How fast soldiers get over a wall, in percent.</summary>
     public const int Climbs = 14;
     /// <summary>Ticks in which the unit whose way comes next breaks a piece of a wall, together with its group. Set it before Begin.</summary>
-    internal int Breaks { get; set; }
+    internal int Breaks { get; set; } = 15 * Tide.TicksPerSecond;
     private int _leadBreaks;                        // the same for the one whose way others may follow
 
     /// <summary>What a wall adds to a step into a cell, in 1/16 ticks. -1: no way.</summary>

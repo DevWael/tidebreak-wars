@@ -224,6 +224,15 @@ public sealed partial class World
         for (int n = first; n < Shots.Count; n++) Shots[n] = Shots[n] with { TargetId = -2 - number };
     }
 
+    /// <summary>Whoever has no weapon for it, such as a truck, does not wait before the wall of an enemy for ever.</summary>
+    private bool GivesUpAtWall(int i)
+    {
+        if (!Map.HasWalls || _idle[i] < 2 || Kind[i] == Mover.Foot || CanBreak(i) || !Map.IsEnemyWall(Team[i], _path[i][_next[i]].Cell)) return false;
+        Halt(i);
+        NextWaypoint(i);
+        return true;
+    }
+
     /// <summary>The first wall on the way of a unit, when it stands near enough to shoot at it, or -1. Beside it a weaker piece will do as well, so that all shoot at the same one.</summary>
     private int WallAhead(int i)
     {

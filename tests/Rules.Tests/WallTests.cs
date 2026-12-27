@@ -144,6 +144,32 @@ public class WallTests
     }
 
     [Fact]
+    public void Who_has_no_weapon_gives_up_before_an_enemy_wall()
+    {
+        int at = Field(0, 12);
+        Ring(0, at);
+        int truck = World.Add(_match.Own(2, Role.BaseVehicle), 2, At(at, 0, 16));
+        _match.Give(new Command(2, OrderKind.Move, at, -1, [World.IdOf(truck)]));
+        Run(60);
+        Assert.Equal((OrderKind.None, false), (World.Order[truck], World.IsMoving(truck)));
+        Assert.Equal(32, Standing.Count());
+    }
+
+    [Fact]
+    public void Enemies_beside_the_target_of_a_shell_and_not_friends_are_hurt_and_the_fallen_wall_frees_the_ground()
+    {
+        int at = Field(0, 12);
+        Order(OrderKind.Wall, At(at, -8, 0), At(at, 8, 0));
+        Run(5);
+        int corner = Land.WallAt(at), friend = World.Add(_match.Own(2, Role.Tank), 2, At(at, 0, 3)), gun = World.Add(_match.Own(2, Role.Tank), 2, At(at, 0, 14));
+        _match.Give(new Command(2, OrderKind.ForceFire, at, -1, [World.IdOf(gun)]));
+        Run(50);
+        Assert.True(World.Walls[corner].Gone);
+        Assert.Equal(World.TypeOf(friend).Health * 100, World.Health[friend]);
+        Assert.True(Land.CanPark(Mover.Land, at));
+    }
+
+    [Fact]
     public void Soldiers_climb_slowly_and_leave_it_whole()
     {
         int at = Field(0, 12);
