@@ -23,6 +23,7 @@ public sealed record ReplayHead
     public string Build { get; init; } = "";
     public string Map { get; init; } = "";
     public string Mode { get; init; } = "";
+    public string Mission { get; init; } = "";
     public int Ticks { get; init; }
     public ReplayResult Result { get; init; }
     public int Me { get; init; }
@@ -31,11 +32,11 @@ public sealed record ReplayHead
     public static ReplayHead Of(Match match, int me, ReplayResult result)
     {
         SaveHead head = SaveHead.Of(match, me);
-        return new() { Map = head.Map, Mode = head.Mode, Ticks = head.Tick, Me = me, Players = head.Players, Result = result };
+        return new() { Map = head.Map, Mode = head.Mode, Mission = head.Mission, Ticks = head.Tick, Me = me, Players = head.Players, Result = result };
     }
 
     internal bool MakesSense =>
-        (object?)Match is not null && Match.Length is > 0 and <= 64 && Played.Year is > 2000 and < 9999 && Number is >= 0 and <= SaveHead.MostNumber && (object?)Game is not null && (object?)Build is not null && (object?)Map is not null && (object?)Mode is not null
+        (object?)Mission is not null && (object?)Match is not null && Match.Length is > 0 and <= 64 && Played.Year is > 2000 and < 9999 && Number is >= 0 and <= SaveHead.MostNumber && (object?)Game is not null && (object?)Build is not null && (object?)Map is not null && (object?)Mode is not null
         && Ticks >= 0 && Enum.IsDefined(Result) && (object?)Players is not null && Players.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && Players.All(p => (object?)p is not null);
 }
 

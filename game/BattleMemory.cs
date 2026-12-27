@@ -40,6 +40,8 @@ public sealed class BattleMemory
     /// <summary>What the narrator has said, and when.</summary>
     public TidebreakWars.Commanders.NarratorMemory Narrator = new();
     public AlertsMemory Alerts = new();
+    /// <summary>What the people of a mission still want to say.</summary>
+    public List<int> Words = [];
     public float[] FieldSeen = [];
     // What was said already.
     public bool Warned, TideSaid;
@@ -56,6 +58,7 @@ public sealed class BattleMemory
             && double.IsFinite(LastOrder) && double.IsFinite(LongestWait) && double.IsFinite(Clock) && double.IsFinite(Time) && Within(SpeedStep, Battle.Speeds.Length)
             && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && Chronicle is { Highlights: not null, Prints: not null } && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated) && TidebreakWars.Commanders.Narrator.Fits(Narrator)
             && Talk?.Memory is { Said: not null, At: not null } talk && talk.Said.Count == talk.At.Count && talk.Lines?.Length == match.Setup.Players.Length && talk.First?.Length == talk.Lines.Length && talk.Last?.Length == talk.Lines.Length && FieldSeen?.Length == (match.HasBases ? match.World.Map.Salvage.Length : 0) && FieldSeen.All(float.IsFinite)
+            && Words != null && Words.All(w => match.MissionPlan is { } mission && Within(w / 1000, mission.Events.Length) && Within(w % 1000, mission.Events[w / 1000].Do.Length) && mission.Events[w / 1000].Do[w % 1000].Say != null)
             && Alerts is { All: not null, Seen: not null } && Alerts.All.All(News) && (Alerts.Shown is null || News(Alerts.Shown)) && double.IsFinite(Alerts.Stepped) && double.IsFinite(Alerts.Clock);
 
         static bool Within(int number, int count) => number >= 0 && number < count;

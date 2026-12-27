@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Changed, Saves, Replays, Play, Again, Help, Record, Options, Credits, Quit, Calendar;
+    public event Action? Changed, Saves, Replays, Missions, Play, Again, Help, Record, Options, Credits, Quit, Calendar;
     /// <summary>The day that the card shows, also when it is past midnight by now.</summary>
     public event Action<Daily>? Today;
     /// <summary>The file of the newest save.</summary>
@@ -38,21 +38,22 @@ public sealed partial class HomeScreen : Control
         Menu.Heading(words, T("Tidebreak"), 82);
         Label wars = Menu.Heading(words, T("W A R S"), 40, Menu.Gold);
         wars.AddThemeConstantOverride("line_spacing", 0);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 4 : 14) });
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 4 : 8) });
 
         // Whoever has begun a match most likely wants to go on with it.
         SaveEntry[] saves = Game.Saves.Shelf.List();
         SaveEntry? newest = saves.FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
         if (newest is { Head: { } head })
         {
-            string country = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
+            string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
         }
         Entry(left, T("PLAY"), "", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
+        Entry(left, T("MISSIONS"), Campaign.Next is var mission && Campaign.Won(mission) == null ? Menu.Facts(Campaign.NameOf(mission.Campaign), T(mission.Title)) : "", () => Missions?.Invoke(), Menu.Kind.Plain, 25, 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
+        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 2) });
         Entry(left, T("SAVED MATCHES"), saves.Length == 0 ? "" : P(saves.Length, $"{saves.Length:N0} save", $"{saves.Length:N0} saves"), () => Saves?.Invoke());
         int replays = Game.Replays.Shelf.List().Length;
         Entry(left, T("REPLAYS"), replays == 0 ? "" : P(replays, $"{replays:N0} match", $"{replays:N0} matches"), () => Replays?.Invoke());
@@ -61,8 +62,10 @@ public sealed partial class HomeScreen : Control
         Sum all = Records.Book.Tally.All;
         int medals = Records.Book.Medals.Count(m => m.Won != null);
         Entry(left, T("YOUR RECORD"), Records.Book.Unread ? T("Cannot be opened now") : all.Matches == 0 ? "" : Menu.Facts(T($"{all.Won:N0} won, {all.Lost:N0} lost"), medals == 0 ? "" : P(medals, $"{medals} medal", $"{medals} medals")), () => Record?.Invoke());
-        Entry(left, T("SETTINGS"), "", () => Options?.Invoke());
-        Entry(left, T("CREDITS"), "", () => Credits?.Invoke());
+        HBoxContainer pair = Menu.Row(left, 10);
+        const int half = (Wide - 10) / 2;
+        Entry(pair, T("SETTINGS"), "", () => Options?.Invoke(), wide: half);
+        Entry(pair, T("CREDITS"), "", () => Credits?.Invoke(), wide: half);
         Entry(left, T("QUIT"), "", () => Quit?.Invoke());
         Menu.Gap(left);
         Menu.Words(left, T($"Version {Main.Version}"), 18, new Color("c3d5de"));
@@ -83,10 +86,10 @@ public sealed partial class HomeScreen : Control
     }
 
     /// <summary>A line of the menu: its name, and in small letters a fact about it: how many saves, the last match.</summary>
-    private static void Entry(VBoxContainer into, string name, string about, Action press, Menu.Kind kind = Menu.Kind.Plain, int size = 25, int high = 52)
+    private static void Entry(Container into, string name, string about, Action press, Menu.Kind kind = Menu.Kind.Plain, int size = 25, int high = 52, int wide = Wide)
     {
-        if (Menu.Tight && high == 52) high = 46;
-        Button key = Menu.Key(into, name, press, Wide, high, kind, size);
+        if (Menu.Tight) high = high switch { 52 => 46, 62 => 56, _ => high };
+        Button key = Menu.Key(into, name, press, wide, high, kind, size);
         key.Alignment = HorizontalAlignment.Left;
         if (about == "") return;
         // A long name ends in dots before it runs into the words at the left.

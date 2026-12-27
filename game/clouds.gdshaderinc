@@ -23,6 +23,7 @@ vec4 clouds(vec2 at) {
 	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, low.y * low.y) * (0.72 + 0.28 * low.x), body * 0.85);
 	colour *= 1.0 - 0.30 * over; // the upper bank throws a shadow
 	colour = mix(colour, mix(CLOUD_SHADE, CLOUD_LIT, high.y * high.y) * (0.80 + 0.35 * high.x), over * 0.90);
+	if (night.x + night.y > 0.0) colour = dusked(colour);
 	return vec4(colour * vec3(0.78, 0.80, 0.83) * (1.0 - 0.45 * weather_falls.z), max(low.y * 0.8, high.y * over));
 }
 

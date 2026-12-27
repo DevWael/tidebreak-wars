@@ -558,6 +558,61 @@ public partial class SelfTest
         return [.. places.Where(p => !seen.Contains(p.On)).Select(p => p.On).Concat(hidden).Select(c => $"{c.Name} '{(c as Button)?.Text}' {c.GetGlobalRect()}")];
     }
 
+    private async Task CheckPadMission()
+    {
+        // The hour of the day, in the rules.
+        MatchChoice.SetDay(DayChoice.Day);
+        main.Preview("rules");
+        await Seconds(0.2);
+        bool row = await PadToButton(b => b.Text == "Night");
+        await PadTap(JoyButton.A, 6);
+        Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{row} {MatchChoice.Day}");
+        MatchChoice.SetDay(DayChoice.Day);
+
+        // From the first screen into the first mission. No other one is open yet.
+        Campaign.Pretend();
+        main.ShowHome();
+        await Seconds(0.2);
+        bool found = await PadToButton(b => b.Text == "MISSIONS");
+        await PadTap(JoyButton.A, 10);
+        Check("the page of the missions begins on its main button", found && Find<MissionScreen>(main).Any() && PadPlace() is { } main1 && main1.Name == "Start", $"{found} {PadPlace()?.Name}");
+        bool level = await PadToButton(b => b.Name == "Level0");
+        await PadTap(JoyButton.A, 6);
+        bool easy = Campaign.Level == BotLevel.Easy, back = await PadToButton(b => b.Name == "Start");
+        await PadShoot("pad-missions");
+        await PadTap(JoyButton.A, 4);
+        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b.Mission != null && !b.Paused) && !main.HasScreen, 900);
+        if (main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion()) is not { } battle) { Check("the mission begins", false, $"{level} {easy} {back} {main.ScreenName} {PadPlace()?.Name}"); return; }
+        HideWorld(battle);
+        await Frames(4);
+        Check("the level is chosen and the mission begins", level && easy && back && battle.Mission is { Number: 1 }, $"{level} {easy} {back}");
+        if (battle.Mission == null) return;
+
+        // The goal is a place to press, and the build button has nothing to build here.
+        GoalPanel goals = main.Hud!.Part<GoalPanel>();
+        await Until(() => goals.Panel != null, 200);
+        battle.LookAt(new Vector2(60, 380));
+        await Frames(4);
+        bool away = !goals.Marked;
+        await PadTo(goals.Panel!.Value.GetCenter());
+        await PadShoot("pad-goal");
+        await PadTap(JoyButton.A, 4);
+        await Until(() => goals.Marked, 200);
+        Check("a press on the goal shows its place", away && goals.Marked && battle.Selected.Count == 0, $"{away} {goals.Marked}");
+        await PadTo(new Vector2(700, 460));
+        await PadHold(JoyButton.RightShoulder, 0.5);
+        await PadTap(JoyButton.RightShoulder);
+        bool none = Hand.Wheel == null && battle.Placing < 0;
+        await PadTap(JoyButton.LeftShoulder);
+        Check("without a base there is no wheel for building, and the army still comes", none && battle.Selected.Count > 0, $"{none} {battle.Selected.Count}");
+        await PadTap(JoyButton.X);
+        await Until(() => battle.LastOrder is { Kind: OrderKind.Move or OrderKind.Attack or OrderKind.AttackMove }, 60);
+        Check("and it takes an order", battle.LastOrder != null, $"{battle.LastOrder}");
+        main.ShowHome();
+        await Frames(4);
+        Campaign.Pretend();
+    }
+
     private async Task CheckPadSave()
     {
         SampleSaves.Use(0);
@@ -594,7 +649,7 @@ public partial class SelfTest
     {
         PadQuick();
         Language.Tongue english = Language.Now;
-        string[] screens = ["home-continue", "start", "opponent", "players", "players-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "language"];
+        string[] screens = ["home-continue", "missions", "missions-won", "start", "opponent", "players", "players-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "language"];
         await PadTap(JoyButton.DpadDown);
         foreach (Language.Tongue tongue in (Language.Tongue[])[english, Language.Find("ar")!])
         {
@@ -735,6 +790,9 @@ public partial class SelfTest
             await PadShoot($"pad-{name}-large");
         }
         Video.Set(Setting.InterfaceSize, 2);
+        PadQuick(); // the settings of the screen took the limit of the pictures away
+
+        await CheckPadMission();
 
         // The name of a save: the good one that stands there is taken, and the field catches nobody.
         await CheckPadSave();

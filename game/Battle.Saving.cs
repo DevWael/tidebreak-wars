@@ -130,7 +130,7 @@ public partial class Battle
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
-            Course = Course, Witness = Witness, Chronicle = Chronicle, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
+            Course = Course, Witness = Witness, Chronicle = Chronicle, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, Words = _words, FieldSeen = _fieldSeen,
             Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
         };
 
@@ -192,7 +192,7 @@ public partial class Battle
         [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
-        [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over",
+        [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Pilot")] = "for pictures only", [(typeof(Battle), "_saidAt")] = "for pictures only", [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over",
         [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "_harbours")] = Made, [(typeof(Battle), "GoalReached")] = Told,
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
@@ -219,7 +219,7 @@ public partial class Battle
         [(typeof(Battle), "_mines")] = Again, [(typeof(Battle), "_mineFrom")] = Hand, [(typeof(Battle), "_minePlan")] = Hand, [(typeof(Battle), "MineBlasts")] = Short,
         [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,
         [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon",
-        [(typeof(Battle), "_weather")] = "the weather follows from the match and its tick",
+        [(typeof(Battle), "_weather")] = "the weather follows from the match and its tick", [(typeof(Battle), "_night")] = "the hour follows from the tick", [(typeof(Battle), "_homes")] = Again, [(typeof(Battle), "_blinked")] = Short,
         [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",

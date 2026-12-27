@@ -34,6 +34,7 @@ public class GoldTests
     [Theory]
     [InlineData("Salt Coast")]
     [InlineData("Northern Fjords")]
+    [InlineData("Coral Isles")]
     [InlineData("Great Delta")]
     [InlineData("Storm Coast")]
     public void The_seed_deals_gold_out_and_everybody_has_his_share(string map)

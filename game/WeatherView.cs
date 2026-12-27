@@ -56,6 +56,8 @@ public sealed partial class WeatherView : Node3D
     public (WeatherKind Kind, float Strength) Now { get; private set; }
     /// <summary>How many drops, flakes or grains are in the air now.</summary>
     public int InTheAir => _pieces.Visible ? _air.VisibleInstanceCount : 0;
+    /// <summary>What the hour leaves of the light in the mist: see NightView.</summary>
+    public Color Night { get; set; } = Colors.White;
     /// <summary>A flash of lightning far away: 1 at its height.</summary>
     public float Flash { get; private set; }
     /// <summary>Set for one frame when its thunder is heard.</summary>
@@ -154,7 +156,8 @@ public sealed partial class WeatherView : Node3D
         (_driftX, _driftY) = (_driftX - way.X * carried, _driftY - way.Y * carried);
         Set("weather", new Vector4(wet, snow, sand, look.Wind * here));
         Set("weather_falls", new Vector4(rain, look.Banks, dark, look.Worn));
-        Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.5f : 1) : 0));
+        Color mist = look.Mist * Night;
+        Set("mist_colour", new Vector4(mist.R, mist.G, mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.5f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
         RenderingServer.GlobalShaderParameterSet("weather_drift", new Vector2((float)_driftX, (float)_driftY));
         RenderingServer.GlobalShaderParameterSet("snow_cover", Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));

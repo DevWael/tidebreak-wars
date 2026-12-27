@@ -64,4 +64,4 @@ Written for a controller of Xbox. Every button can be changed under Settings, Co
 
 ## Tests
 
-`PARTS="pad padmenus" tools/selftest.sh 1600x900 --shots=FOLDER`: a match from the first screen to the result, and every menu in English and Arabic. It also checks that the cross reaches every button on every page.
+`PARTS="pad padmenus" tools/selftest.sh 1600x900 --shots=FOLDER`: a match from the first screen to the result, and every menu in English and Arabic. It also checks that the cross reaches every button on every page. A replay, the saving of a match, the first mission with its goal, a drifting stick and a lost controller are in it too.
