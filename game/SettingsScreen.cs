@@ -199,7 +199,16 @@ public partial class SettingsScreen(bool overBattle) : Control
         return place;
     }
 
-    private static CheckButton AddSwitch(HBoxContainer row, bool on, Action<bool> turn) => Menu.Switch(Place(row), on, turn);
+    private static CheckButton AddSwitch(HBoxContainer row, bool on, Action<bool> turn)
+    {
+        if (Current != Tab.Gameplay || !Menu.Tight) return Menu.Switch(Place(row), on, turn);
+        // A switch is higher than the lines of this page. So it gives up its empty edge, or BACK would leave the screen.
+        var low = new MarginContainer { MouseFilter = MouseFilterEnum.Pass };
+        low.AddThemeConstantOverride("margin_top", -1);
+        low.AddThemeConstantOverride("margin_bottom", -1);
+        Place(row).AddChild(low);
+        return Menu.Switch(low, on, turn);
+    }
 
     /// <param name="moved">Takes the new value and says how it is written.</param>
     /// <param name="first">The value it has when nobody touched it. It gets a mark.</param>
