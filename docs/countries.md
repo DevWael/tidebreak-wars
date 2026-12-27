@@ -138,7 +138,7 @@ And **a vehicle of its own** on top of the three of its union.
 
 | Country | Vehicle | Country | Vehicle |
 | --- | --- | --- | --- |
-| United States | Longhorn: a rail gun through everything in a line | Russia | Icebreaker: a road of ice over the flats |
+| United States | Longhorn: a rail gun through everything in a line | Russia | Icebreaker: a road of ice over low ground |
 | France | Cuirassier: six wheels and a second magazine | China | Clay Guard: three robots of fired clay |
 | Germany | Workshop Walker: repairs in battle, puts up a gun | Egypt | Sun Chariot: draws a line of fire behind it |
 | Pakistan | Indus: a heavy tank that swims | North Korea | Turtle: closed nearly safe, opens to throw flames |

@@ -1,0 +1,6 @@
+v_tank_move1 | grumbles along with his engine, two old friends
+v_hover_ability2 | laughs, because this was only the start
+v_usa_select2 | ticks off two things, sorry about the empty cup
+v_usa_attack0 | serves it like a feast, hearty
+v_france_move1 | sure of the perfect moment, never too early
+v_ukraine_attack1 | sees that they are asking for it, cheeky

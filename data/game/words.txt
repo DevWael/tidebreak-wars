@@ -339,7 +339,7 @@ job: Home of 5 small attack drones. They attack enemies who come near and fly ba
 strong: Soldiers, vehicles
 weak: Lasers, jammers, large groups
 [oil-rig]
-job: Earns 300 brine-fire a minute for whoever holds it.
+job: Earns 300 a minute for the owner.
 [lighthouse]
 job: Shows everything within 170 m of it, over hills and walls.
 [field-hospital]
@@ -563,6 +563,83 @@ job: Ship with 6 attack drones. They hit one target from very far away and fly b
 strong: Soldiers, turrets, tanks
 weak: Splinter, submarines, anti-air
 sea: Stay in deep water. It can attack from there at any time
+[hammerhead]
+job: Attack helicopter. It hides low behind a cliff, comes up, fires 4 missiles and goes down again. It finds the cliff by itself.
+strong: Tanks, vehicles, turrets
+weak: Fighters, soldiers with rifles
+[cloudbreaker]
+job: Big gunship. It flies in a circle over one place and fires down all the time. Send it, and it stays there.
+strong: Soldiers, vehicles, buildings
+weak: Fighters, anti-air
+sea: Good against ships too
+[boar]
+job: Flying tank with rockets and a lot of health. When it is hurt it lands and repairs itself. On the ground everybody can hit it.
+strong: Soldiers, vehicles, buildings
+weak: Fighters, anti-air
+[storm-glider]
+job: Flies low and throws lightning that jumps to 2 more enemies.
+strong: Tanks, ships, groups of enemies
+weak: Anti-air, fighters, long guns
+sea: Half again as strong over water
+[sky-carrier]
+job: An airfield that flies. Its 4 small jets attack by themselves, come back to load, and lost ones are built again. You can have only one.
+strong: Aircraft, tanks, buildings
+weak: Many fighters, many anti-air turrets
+[arrow]
+job: The fastest plane. Every second shot misses it. It drops one very big bomb and shows you everything under its way for 12 seconds.
+strong: Buildings, turrets
+weak: Units that move, many anti-air turrets
+[swallow]
+job: Light jet for the air and the ground. Its flares stop one missile every 5 seconds.
+strong: Aircraft, tanks, vehicles
+weak: Two fighters at once, guns of ships
+[night-owl]
+job: Bomber that turns its engine off and glides in. Enemies see it only from 42 m away, until the bombs fall.
+strong: Buildings, turrets
+weak: Radar, scouts, fighters
+[lammergeier]
+job: Fighter that can lift a small vehicle. It drops enemies into the sea, or carries your own where you want.
+strong: Aircraft, light vehicles
+weak: Anti-air turrets, soldiers with rifles
+sea: At high water what it drops into the water is gone
+[stork]
+job: Helper plane. It lands beside your army and repairs everybody near it. Its crate of ammunition makes friends load faster. No weapon.
+weak: Everybody
+sea: Can land on water too
+[blizzard]
+job: Bomber with 2 cold bombs. They leave a field of ice for 18 seconds. Enemies on it get slow and then freeze.
+strong: Groups of units, turrets
+weak: Fighters, anti-air
+[dragon-kite]
+job: Seven small jets that fly as one long dragon. Each jet that falls makes it shorter and weaker.
+strong: Soldiers, vehicles, aircraft
+weak: Flak, guns that hit many at once
+[solar-ibis]
+job: Flies very high in a circle and sees far. Enemies in its light take more damage, and your Pharos hits harder. No weapon.
+strong: Hidden units
+weak: Fighters, anti-air missiles
+[night-crane]
+job: Two cheap old biplanes with small bombs. They fly low, and hills hide them. Enemies see them only from 36 m away.
+strong: Vehicles, buildings
+weak: Soldiers with rifles, turrets
+[simurgh]
+job: Great robot bird with 5 young ones. They fly out, attack by themselves and come back. New ones hatch when some fall.
+strong: Soldiers, vehicles, buildings
+weak: Fighters, jammers, many soldiers with rifles
+[wren]
+job: Small jet of the Sky Carrier. It attacks by itself and flies back to load.
+strong: Aircraft, tanks, buildings
+weak: Fighters, anti-air
+[fledgling]
+job: Young robot bird of the Simurgh. It dives at enemies near its mother and flies back.
+strong: Soldiers, vehicles
+weak: Jammers, soldiers with rifles
+[boar-grounded]
+job: A Boar that stands on the ground and repairs itself. Click Take Off to fly again.
+weak: Everybody
+[stork-grounded]
+job: A Stork that stands on the ground and repairs everybody near it. It flies again when you send it on.
+weak: Everybody
 [beeline]
 job: Heavy ship with a line gun. The shot goes through everything in its way. It must charge first.
 strong: Tanks, ships, turrets
@@ -582,7 +659,7 @@ sea: Stops when the water is gone
 job: Slow fort. At low water it sits on the ground, takes half damage and shoots faster.
 strong: Soldiers, turrets, buildings
 weak: Bombers, submarines, artillery
-sea: Let it lie on a flat at low water. It is strongest there
+sea: Let it lie on low ground at low water. It is strongest there
 [hearthlight]
 job: Repairs ships near it. When it lies near your base, it also gives the base 45 power.
 weak: All ships, submarines, bombers

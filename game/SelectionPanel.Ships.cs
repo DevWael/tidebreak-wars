@@ -14,7 +14,7 @@ public partial class SelectionPanel
         if (type.Plugs > 0) yield return ("Power", $"+{type.Power} within {type.Plugs / 1000} m");
         if (type.Aura != null) yield return ("Ice", $"Within {type.AuraReach / 1000} m");
         if (type.Breaks >= 0) yield return ("Breaks into", $"{type.Parts} ships");
-        if (type.Broods >= 0) yield return ("Boats", $"{type.Brood}, one each {type.BroodTicks / Tide.TicksPerSecond} s");
+        if (type.Boats >= 0) yield return ("Boats", $"{type.BoatCount}, one each {type.BoatTicks / Tide.TicksPerSecond} s");
     }
 
     /// <summary>The same for one that is on the field: what it does right now.</summary>

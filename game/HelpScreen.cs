@@ -37,14 +37,14 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     // Level: how high the sea stands in the picture, in m. Way: 1 when it comes in, -1 when it goes out.
     private static (TidePhase Phase, float Level, int Way, string Icon, string Text)[] Phases(SeaClock sea) => sea.Speed switch
     {
-        SeaSpeed.LowWater => [(TidePhase.Ebb, 0, 0, "tank", "The seabed is dry for the whole match: tanks drive everywhere, and ships sail only in the deep channels. No tank has to flee from the sea.")],
-        SeaSpeed.HighWater => [(TidePhase.Flood, 3, 0, "ship", "High water for the whole match: ships and hovercraft go everywhere, and tanks stay on high ground. Buildings on the flats need sea legs.")],
+        SeaSpeed.LowWater => [(TidePhase.Ebb, 0, 0, "tank", "No tide. Tanks go everywhere. Ships only in deep water.")],
+        SeaSpeed.HighWater => [(TidePhase.Flood, 3, 0, "ship", "No tide. Ships go everywhere. Tanks only on high ground.")],
         _ =>
         [
-            (TidePhase.Ebb, 0, 0, "tank", $"{Lasts(sea, 0, Tide.RisingAt)} of low water. The seabed is dry: send your tanks across and take the vents."),
-            (TidePhase.Rising, 1.4f, 1, "rise", $"In {Lasts(sea, Tide.RisingAt, Tide.FloodAt)} the sea is back. Get your tanks off the sand. Those that stay will drown."),
-            (TidePhase.Flood, 3, 0, "ship", $"{Lasts(sea, Tide.FloodAt, Tide.FallingAt)} of high water. Ships sail where the tanks drove, and look over the cliffs."),
-            (TidePhase.Falling, 1.4f, -1, "fall", $"In {Lasts(sea, Tide.FallingAt, Tide.Cycle)} the sea is gone. Bring your ships into deep water, or they run aground."),
+            (TidePhase.Ebb, 0, 0, "tank", $"{Lasts(sea, 0, Tide.RisingAt)}. The low ground is dry. Tanks can cross."),
+            (TidePhase.Rising, 1.4f, 1, "rise", $"In {Lasts(sea, Tide.RisingAt, Tide.FloodAt)} the sea is back. Move your tanks away, or they drown."),
+            (TidePhase.Flood, 3, 0, "ship", $"{Lasts(sea, Tide.FloodAt, Tide.FallingAt)}. Ships can go where the tanks were."),
+            (TidePhase.Falling, 1.4f, -1, "fall", $"In {Lasts(sea, Tide.FallingAt, Tide.Cycle)} the sea is gone. Move your ships to deep water."),
         ],
     };
 
@@ -53,19 +53,19 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     private void AddWar()
     {
         SeaClock tide = sea ?? new SeaClock(MatchChoice.Sea);
-        if (tide.Still) Head($"The sea stands still at {(tide.Speed == SeaSpeed.LowWater ? "low" : "high")} water", $"{(sea == null ? "In your next match" : "In this match")}. You choose the speed of the sea in the rules of the match, or in Settings.");
-        else Head($"Every {tide.Cycle / Tide.TicksPerSecond / 60} minutes the sea comes and goes", "One place, four times. The clock at the top of the battle shows what comes next.");
+        if (tide.Still) Head($"The sea stands still at {(tide.Speed == SeaSpeed.LowWater ? "low" : "high")} water", $"{(sea == null ? "In your next match" : "In this match")}. Change it in the rules of the match.");
+        else Head($"Every {tide.Cycle / Tide.TicksPerSecond / 60} minutes the sea comes and goes", "The clock at the top shows what comes next.");
         HBoxContainer tides = Menu.Row(_page, 16);
         tides.SizeFlagsVertical = SizeFlags.ExpandFill;
         foreach ((TidePhase phase, float level, int way, string icon, string text) in Phases(tide))
         {
             VBoxContainer card = Card(tides);
             card.AddChild(new TidePicture(phase, level, way) { CustomMinimumSize = new Vector2(0, 110), SizeFlagsVertical = SizeFlags.ExpandFill });
-            Title(card, icon, !tide.Still ? phase.ToString() : phase == TidePhase.Ebb ? "Low water" : "High water");
+            Title(card, icon, TideClock.NameOf(phase));
             Text(card, text);
         }
-        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.HasGold ? "Vents, gold and oil earn money. Any one of them is enough." : MatchChoice.Places ? "Vents pay for it with brine-fire. On the large maps soldiers also take forts, oil rigs and other places: rest the mouse on one." : "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
-        else Head("How a match for the vents goes", "Vents are hot springs with brine-fire, a salt full of energy. Both unions want them.");
+        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.HasGold ? "Vents, gold and oil give money." : MatchChoice.Places ? "Vents give money. On large maps soldiers can take forts and oil rigs." : "Vents give money.");
+        else Head("How a match for the vents goes", "Hold vents to get points.");
         HBoxContainer steps = Menu.Row(_page, 16);
         steps.SizeFlagsVertical = SizeFlags.ExpandFill;
         Catalogue types = Catalogue.Standard;
@@ -73,18 +73,18 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         UnitType Of(Role role) => types[types.Find(army, role)];
         if (MatchChoice.Bases)
         {
-            Step(1, Of(Role.Power), $"{Of(Role.Power).Name}", "Power first. Without it everything is built at half speed.");
+            Step(1, Of(Role.Power), $"{Of(Role.Power).Name}", "Power first. Without it everything is slow.");
             if (MatchChoice.HasGold) Step(2, Of(Role.GoldRefinery), $"{Of(Role.GoldRefinery).Name}", "Build it close to the gold. Its truck brings gold by itself.");
-            else Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Take a vent: stand on it for 6 seconds. Then build this on it. It digs up brine-fire.");
-            Step(3, Of(Role.Factory), $"{Of(Role.Factory).Name}", "Makes your tanks. A yard in deep water makes your ships.");
-            Step(4, Of(tide.Speed == SeaSpeed.HighWater ? Role.Warship : Role.Tank), "Attack", "Destroy the headquarters and every factory of the enemy, and you win.");
+            else Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Stand on a vent for 6 seconds. Then build this on it for money.");
+            Step(3, Of(Role.Factory), $"{Of(Role.Factory).Name}", "Makes tanks.");
+            Step(4, Of(tide.Speed == SeaSpeed.HighWater ? Role.Warship : Role.Tank), "Attack", "Destroy the main building and all factories of the enemy.");
         }
         else
         {
-            Step(1, Of(Role.Raider), "Look", "Clouds lie over the land. Send fast units out to find the vents.");
-            Step(2, Of(Role.Tank), "Hold", "Stand on a vent for 6 seconds. It earns a point a second for you.");
-            Step(3, tide.Speed == SeaSpeed.LowWater ? Of(Role.Tank) : Of(Role.Warship), "Change", (tide.Speed switch { SeaSpeed.LowWater => "Without a Flood tanks come instead of ships.", SeaSpeed.HighWater => "Without an Ebb ships come instead of tanks.", _ => "At Flood ships take over from the tanks." }) + " New units come every 30 seconds.");
-            Step(4, Of(Role.Extractor), "Win", "The first side to 1,000 points wins, after 6 to 8 minutes.");
+            Step(1, Of(Role.Raider), "Look", "Send fast units to find the vents.");
+            Step(2, Of(Role.Tank), "Hold", "Stand on a vent for 6 seconds. It gives points.");
+            Step(3, tide.Speed == SeaSpeed.LowWater ? Of(Role.Tank) : Of(Role.Warship), "Change", (tide.Speed switch { SeaSpeed.LowWater => "Tanks instead of ships.", SeaSpeed.HighWater => "Ships instead of tanks.", _ => "In high water use ships." }) + " New units come every 30 seconds.");
+            Step(4, Of(Role.Extractor), "Win", "The first side with 1,000 points wins.");
         }
 
         void Step(int number, UnitType type, string name, string text)
@@ -178,21 +178,21 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         ("Click, drag", null, "Select units"), ("", Act.Army, "Select the whole army"), ("", Act.AttackMove, "Attack-move: go there and fight"),
         ("Right-click", null, "Move or attack"), ("", Act.Retreat, "Back to safe ground"), ("", Act.TidePreview, "Hold: see what floods next"),
         ("Wheel", null, "Zoom. Hold it to turn"), ("", Act.Base, "Go to your base"), ("", Act.LastEvent, "Go to the last event"),
-        ("", Act.ScrollLeft, "Move the view"), ("", Act.Structures, "Build structures"), ("", Act.Vehicles, "Build vehicles"),
+        ("", Act.ScrollLeft, "Move the view"), ("", Act.Structures, "Build buildings"), ("", Act.Vehicles, "Build vehicles"),
     ];
 
-    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Right-click", "On a friend: escort him"), ("Both buttons", "Drag a line: formation")];
+    private static readonly (string Keys, string Text)[] MouseKeys = [("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Right-click", "On a friendly unit: protect it"), ("Both buttons", "Drag a line: formation")];
     private static readonly (string Keys, string Text)[] GroupKeys = [("Ctrl + 1 to 0", "Make a group"), ("1 to 0", "Select it. Twice: go there")];
 
     /// <summary>What has several keys for one thing takes one line.</summary>
     private static readonly (string Name, Act[] Acts)[] Together =
-        [("Move the view", [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), ("Turn the view", [Act.TurnLeft, Act.TurnRight]), ("Zoom", [Act.ZoomIn, Act.ZoomOut]), ("Saved views (Ctrl: save)", [Act.View1, Act.View2, Act.View3, Act.View4]), ("Slower, faster", [Act.Slower, Act.Faster]), ("Quick save, quick load", [Act.QuickSave, Act.QuickLoad])];
+        [("Abilities, repairs: by itself", [Act.OwnAbility, Act.GoHome]), ("Move the view", [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), ("Turn the view", [Act.TurnLeft, Act.TurnRight]), ("Zoom", [Act.ZoomIn, Act.ZoomOut]), ("Saved views (Ctrl: save)", [Act.View1, Act.View2, Act.View3, Act.View4]), ("Slower, faster", [Act.Slower, Act.Faster]), ("Quick save, quick load", [Act.QuickSave, Act.QuickLoad])];
 
     /// <summary>Shorter names, so that every one takes one line.</summary>
     private static readonly Dictionary<Act, string> Short = new()
     {
-        [Act.SameType] = "Same type. Twice: all", [Act.OwnAbility] = "Auto-use abilities", [Act.Ability] = "Ability. Unfold a base", [Act.Planning] = "Plan orders, start together",
-        [Act.Power] = "Weapon of mass destruction", [Act.HealthBars] = "All health bars",
+        [Act.SameType] = "Same type. Twice: all", [Act.Ability] = "Ability. Unfold a base", [Act.Planning] = "Plan orders, start together",
+        [Act.Power] = "Big weapon", [Act.HealthBars] = "All health bars",
     };
 
     private void AddKeys()
@@ -202,7 +202,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         VBoxContainer first = Menu.Column(field, Menu.Tight ? 4 : 8);
         HBoxContainer head = Menu.Row(first, 14);
         Menu.Heading(head, "Enough for your first match", 24, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(head, Keys.AllStandard ? "The mouse and the numbers are fixed. You can change all other keys in Settings, Controls." : "Your own keys. Change them in Settings, Controls. The mouse and the numbers are fixed.", 18, new Color("d3e2ea"));
+        Menu.Words(head, Keys.AllStandard ? "Change keys in Settings, Controls." : "Your own keys. Change them in Settings.", 18, new Color("d3e2ea"));
         HBoxContainer basics = Menu.Row(first, 24);
         VBoxContainer[] part = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(basics, Menu.Tight ? 2 : 6, true))];
         for (int n = 0; n < First.Length; n++)

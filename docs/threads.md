@@ -62,7 +62,7 @@ Threads that change the same files do not run at the same time.
 **1. Save and load.** Save at any time with a name, a quick save and quick load key, and a save by itself every three minutes and on leaving. Loading a match of 25 minutes takes under 10 seconds here. After loading, everything goes on exactly as without it: the same fingerprint five minutes later, computers included. A file from another version or a broken one is refused with a clear sentence.
 
 **13. Things to capture.** Engineers and soldiers take neutral places: oil rig (income), lighthouse (sight), old fort (guns and shelter), field hospital (heals soldiers), radio mast (shows a part of the map for a moment), and the fortresses of point 26. Different places in every match, fair for all. The computer fights over them.
-  - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md). Open: the narrators' lines (`tools/sounds/Narrator-Voice-Prompt-3.md`).
+  - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
 
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
 
@@ -109,6 +109,8 @@ Threads that change the same files do not run at the same time.
 - **Care:** hurt units drive to repair when the player allows it, with a switch that is easy to find. Engineers repair by themselves what is near. Abilities by themselves at the right moment.
 - **Never against the player:** his order always wins, at once, and nobody runs after an enemy across half the map.
 Measured with fights of the same armies, old against new, both ways round: the new behaviour has to win clearly, and the time of a tick may not grow.
+
+State: done, as told in "What units do by themselves" in [rules.md](rules.md) and "Unit AI and control" in [object-reference.md](object-reference.md). Left out: engineers, jammers and healers do not choose their place in a fight by whom they help, and a group on a plain move does not wait for its slowest.
 
 **31. Gold, oil and base vehicles.** The owner's wish of December 26: build only around bases, a vehicle from the factory that becomes a base anywhere, gold fields with trucks that grow again slowly, and oil refineries. The plan is in [economy.md](economy.md).
 

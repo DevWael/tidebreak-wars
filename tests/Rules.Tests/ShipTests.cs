@@ -242,7 +242,7 @@ public class ShipTests
         Pass(world, 16);
         Assert.Equal(4, Boats().Length);
 
-        int[] Boats() => [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.MotherOf(i) == ship)];
+        int[] Boats() => [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.KeeperOf(i) == ship)];
     }
 
     [Fact]

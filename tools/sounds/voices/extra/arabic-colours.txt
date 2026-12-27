@@ -1,0 +1,5 @@
+v_redfoot_attack4 | wants a song in the middle of the fight
+v_usa_select1 | wide awake, truly wants to hear the news
+v_usa_select2 | ticks off two things, the coffee is the important one
+v_france_move1 | sure of the perfect entrance, never too early
+v_egypt_attack2 | drops it right on their heads, laughing from the belly

@@ -1,0 +1,7 @@
+v_redtank_move2 | Tinha uma pedra no caminho. Tinha. | the old line is a plain report; this plays with the famous poem by Drummond that every Brazilian knows
+v_redtank_select0 | O grandalhão acordou. | "Blindado pesado. Acordado." sounds translated
+v_redpilot_select0 | Esquadrilha vermelha, pronta. | "asa" is only the wing of one aircraft; the group is "esquadrilha", as the NATO pilot says
+v_redpilot_select4 | Tanque cheio. O do avião também. | "Estou abastecida" is stiff and gives the joke away
+v_redpilot_ability1 | Mais rápida que fofoca! | "que a notícia" is flat; gossip is the fast thing in Brazil
+v_redfoot_attack4 | Acordem a vizinhança! | "Pra ouvirem lá longe" is stiff as a shout
+v_germany_attack0 | Distância medida. Fogo! | one measures the distance, not the target

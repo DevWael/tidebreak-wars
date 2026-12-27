@@ -81,7 +81,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _tight = Menu.Tight;
         _saves = Saves.Shelf.List();
         if (Chosen == null) _chosen = _saves.FirstOrDefault()?.File;
-        (Control root, VBoxContainer body) = Menu.Screen("above", "Saved matches", battle != null ? "Save this match with a name, or go back to an earlier moment" : "Go on where you left off", battle != null, battle != null ? Menu.OverBattle : 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", "Saved matches", "", battle != null, battle != null ? Menu.OverBattle : 0.58f);
         AddChild(root);
         HBoxContainer both = Menu.Row(body, _tight ? 12 : 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -99,7 +99,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private void ShowFoot()
     {
-        _foot!.Text = _said != "" ? _said : battle != null ? $"If you load another moment, this match is saved by itself first. The newest {SaveShelf.Autos} of these are kept." : $"A match is saved by itself {(Settings.Has(Habit.AutoSave) ? "every three minutes and " : "")}when you leave it. The newest {SaveShelf.Autos} of these are kept.";
+        _foot!.Text = _said != "" ? _said : battle != null ? "This match is saved first." : "Matches are saved automatically.";
         _foot.AddThemeColorOverride("font_color", _said == "" ? Soft : _trouble ? Bad : Look.Good);
     }
 
@@ -134,7 +134,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         VBoxContainer words = Menu.Column(into, 8);
         words.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         Menu.Heading(words, "Nothing saved yet", 40).HorizontalAlignment = HorizontalAlignment.Center;
-        Menu.Words(words, $"In a match {Keys.Name(Act.QuickSave)} saves at once, and the menu behind Esc saves with a name.", 20, Soft).HorizontalAlignment = HorizontalAlignment.Center;
+        Menu.Words(words, $"In a match press {Keys.Name(Act.QuickSave)} to save.", 20, Soft).HorizontalAlignment = HorizontalAlignment.Center;
         Menu.Gap(into);
     }
 
@@ -244,7 +244,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
-        if (Chosen is not { } save) { Menu.Words(into, "Here you will see the chosen match.", 20, Soft); Menu.Gap(into); return; }
+        if (Chosen is not { } save) { Menu.Gap(into); return; }
 
         RecordScreen.Cut(Menu.Heading(into, Saves.NameOf(save), 30)).Name = "Title";
         string wrong = WrongWith(save);
@@ -264,7 +264,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             }
             else Menu.Words(into, Sides(head), 21, Menu.Ink, Look.Strong);
             Menu.Line(into);
-            Fact("flag", "Shore", head.Map);
+            Fact("flag", "Map", head.Map);
             Fact("base", "Match", RecordScreen.NameOf(3, head.Mode));
             Fact("person", Enemies(head).Length > 1 ? "Enemies" : "Enemy", Levels(head));
             Fact("clock", "Time", Saves.TimeOf(head));
@@ -334,7 +334,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     {
         int line = Array.FindIndex(_saves, s => s.File == file);
         bool gone = Saves.Shelf.Delete(file);
-        (_said, _trouble) = (gone ? "" : "The save could not be deleted. Close other programs that use its file, and try again.", !gone);
+        (_said, _trouble) = (gone ? "" : "Could not delete it. Try again.", !gone);
         // The next one in the list is chosen then.
         if (gone) { _refused.Remove(file); _chosen = _saves.ElementAtOrDefault(line + 1 < _saves.Length ? line + 1 : line - 1)?.File; }
         Callable.From(Build).CallDeferred();

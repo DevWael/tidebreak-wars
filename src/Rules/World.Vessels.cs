@@ -9,13 +9,13 @@ public readonly record struct Breakup(int Type, byte Player, int X, int Y, int F
 public sealed partial class World
 {
     private bool _hasVessels;                               // most matches ask no further
-    private readonly int[] _mother;                         // of a small boat: the id of the ship that made it, plus 1
-    private readonly int[] _hatches;                        // of that ship: the tick in which its next boat is ready
+    private readonly int[] _keeper;                         // of a small boat: the id of the ship that made it, plus 1
+    private readonly int[] _boatAt;                        // of that ship: the tick in which its next boat is ready
     public readonly List<Breakup> Breakups = [];
 
     private void MeetVessel(UnitType type)
     {
-        _hasVessels |= type.Breaks >= 0 || type.Broods >= 0;
+        _hasVessels |= type.Breaks >= 0 || type.Boats >= 0;
         _hasVehicles |= type.Settles > 0;                   // what its hull does with a hit is asked there
     }
 
@@ -24,7 +24,7 @@ public sealed partial class World
         foreach (Breakup ship in Breakups) Part(ship);
         Breakups.Clear();
         if (Tick % WorkEvery != 0) return;
-        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Broods >= 0 && !_stunned[i] && !IsCopy(i)) Brood(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && TypeOf(i).Boats >= 0 && !_stunned[i] && !IsCopy(i)) LowerBoat(i);
     }
 
     // ---- On wings ----
@@ -75,31 +75,31 @@ public sealed partial class World
     // ---- A mother and her boats ----
 
     /// <summary>The ship that has made a small boat, or -1.</summary>
-    public int MotherOf(int i) => SlotOf(_mother[i] - 1);
+    public int KeeperOf(int i) => SlotOf(_keeper[i] - 1);
 
     /// <summary>One boat after another, up to as many as she can lead. They stay with her until they get an order.</summary>
-    private void Brood(int i)
+    private void LowerBoat(int i)
     {
         UnitType type = TypeOf(i);
         int id = IdOf(i) + 1, have = 0;
-        for (int other = 0; other < Count; other++) if (Alive[other] && _mother[other] == id) have++;
-        if (have >= type.Brood) { _hatches[i] = Tick + type.BroodTicks; return; }
-        if (_hatches[i] == 0) _hatches[i] = Tick + type.BroodTicks / 3; // the first one is nearly ready
-        if (Tick < _hatches[i] || !HasRoom) return;
-        _hatches[i] = Tick + type.BroodTicks;
-        int up = Add(type.Broods, Player[i], Map.CellAt(X[i] - (int)((long)FaceX[i] * type.Reach / 1000), Y[i] - (int)((long)FaceY[i] * type.Reach / 1000)), quietly: true);
+        for (int other = 0; other < Count; other++) if (Alive[other] && _keeper[other] == id) have++;
+        if (have >= type.BoatCount) { _boatAt[i] = Tick + type.BoatTicks; return; }
+        if (_boatAt[i] == 0) _boatAt[i] = Tick + type.BoatTicks / 3; // the first one is nearly ready
+        if (Tick < _boatAt[i] || !HasRoom) return;
+        _boatAt[i] = Tick + type.BoatTicks;
+        int up = Add(type.Boats, Player[i], Map.CellAt(X[i] - (int)((long)FaceX[i] * type.Reach / 1000), Y[i] - (int)((long)FaceY[i] * type.Reach / 1000)), quietly: true);
         if (up < 0) return;
-        _mother[up] = id;
+        _keeper[up] = id;
         (FaceX[up], FaceY[up]) = (FaceX[i], FaceY[i]);
         BeginEscort(up, IdOf(i));
         Note(EventKind.Hatched, up, i);
     }
 
     /// <summary>A mother that another player leads now, or a boat: from here on they have nothing to do with each other.</summary>
-    private void LeaveBrood(int i)
+    private void LeaveBoats(int i)
     {
-        _mother[i] = 0;
-        if (TypeOf(i).Broods >= 0) for (int other = 0; other < Count; other++) if (_mother[other] == IdOf(i) + 1) _mother[other] = 0;
+        _keeper[i] = 0;
+        if (TypeOf(i).Boats >= 0) for (int other = 0; other < Count; other++) if (_keeper[other] == IdOf(i) + 1) _keeper[other] = 0;
     }
 
     /// <summary>What costs nothing never takes the last places on the map.</summary>

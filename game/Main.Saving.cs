@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 public partial class Main
 {
     private const int LongestGoodbye = 4000; // ms: closing the game never waits longer for a save
-    private const string Broken = "The match could not be saved because of a fault in the game. Your older saves are whole.";
+    private const string Broken = "Saving failed. Your older saves are safe.";
 
     private readonly List<Task> _saving = [];
     private double _sinceSave;
@@ -67,8 +67,8 @@ public partial class Main
     {
         if (_battle is not { } battle || _loading) return;
         if (act == Act.QuickLoad) LoadQuickly(battle);
-        else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, $"Saved. {Keys.Name(Act.QuickLoad)} brings you back to this moment");
-        else battle.Tell("This match cannot be saved: the computer plays both sides", true);
+        else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, "Saved");
+        else battle.Tell("This match cannot be saved", true);
     }
 
     private async void LoadQuickly(Battle battle)
@@ -81,7 +81,7 @@ public partial class Main
         if (!IsInsideTree() || _battle != battle) return;
         battle.Paused = paused;
         if (Saves.Shelf.QuickSave() is { } entry) LoadSaved(entry.File, sentence => battle.Tell(sentence, true));
-        else battle.Tell($"There is no quick save yet. {Keys.Name(Act.QuickSave)} makes one", true);
+        else battle.Tell("No quick save yet", true);
     }
 
     /// <summary>
@@ -271,7 +271,7 @@ public sealed partial class UnsavedQuestion(string wrong) : Control
         (Theme, MouseFilter) = (Menu.Theme, MouseFilterEnum.Stop);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (_, VBoxContainer body) = Menu.Question(this, "This match is not saved", 820, () => Say(false));
-        Menu.Words(body, $"{wrong}\nIf you go on now, the progress of this match is lost.", 21, wrap: 740);
+        Menu.Words(body, $"{wrong}\nIf you go on, this match is lost.", 21, wrap: 740);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
         Menu.Key(row, "Go on without it", () => Say(true), 330, 58, Menu.Kind.Danger, 24);

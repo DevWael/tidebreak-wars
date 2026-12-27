@@ -152,6 +152,8 @@ public sealed partial class World
         _plan[i].Clear();
         Halt(i);
         EndStanding(i);
+        ForgetPlans(i);
+        Cares[i] = false;
         _later[i] = _target[i] = _guard[i] = _fireAt[i] = _attacker[i] = Aim[i] = -1;
         if (_queued[i])
         {
@@ -167,7 +169,7 @@ public sealed partial class World
             if (_ward[other] == IdOf(i) + 1) { EndStanding(other); Halt(other); }
             if (_target[other] == i && Alive[other] && Team[other] == Team[i]) { _target[other] = -1; Halt(other); }
         }
-        LeaveBrood(i);
+        LeaveBoats(i);
         if (Kind[i] != Mover.Air) Reserve(i, CellOf(i), 60);
         if (Views.Count == 0) return;
         Views[before].Lose(i);

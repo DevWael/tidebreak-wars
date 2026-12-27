@@ -21,7 +21,7 @@ public sealed partial class World
     private readonly int[] _crossFrom;                      // the tick from which it can do that again
 
     /// <summary>How a unit crosses something at this moment. None: it stands on the ground like everybody else.</summary>
-    public Crossing CrossingOf(int i) => _landsAt[i] == 0 ? Crossing.None : _hauled[i] ? Crossing.Haul : TypeOf(i).Crosses;
+    public Crossing CrossingOf(int i) => _landsAt[i] == 0 || IsLifted(i) ? Crossing.None : _hauled[i] ? Crossing.Haul : TypeOf(i).Crosses;
     /// <summary>How far it has come, from 0 to 1000.</summary>
     public int CrossedOf(int i) => _landsAt[i] == 0 ? 0 : Math.Clamp((Tick - _setOffAt[i]) * 1000 / Math.Max(1, _landsAt[i] - _setOffAt[i]), 0, 1000);
     /// <summary>Where the crossing began and where it ends, as cells.</summary>
@@ -40,7 +40,7 @@ public sealed partial class World
     public bool Holds(int i) => !IsSwimming(i) && _landsAt[i] == 0 && !IsCopy(i) && !TypeOf(i).IsSnare;
 
     /// <summary>On a jump only what shoots at aircraft hits it, and no blast.</summary>
-    private bool CanBeHitBy(int i, Weapon gun) => gun.Flight == Flight.Torpedo && TypeOf(i).Foils && IsOnFoils(i) ? false : _landsAt[i] == 0 || CrossingOf(i) switch { Crossing.Dig => false, Crossing.Leap => gun.Ceiling >= 12, _ => true };
+    private bool CanBeHitBy(int i, Weapon gun) => gun.Flight == Flight.Torpedo && TypeOf(i).Foils && IsOnFoils(i) ? false : _landsAt[i] == 0 || !IsLifted(i) && CrossingOf(i) switch { Crossing.Dig => false, Crossing.Leap => gun.Ceiling >= 12, _ => true };
 
     /// <summary>Goes on with a crossing. Call it for each unit that is on one, in place of moving.</summary>
     private void Cross(int i)

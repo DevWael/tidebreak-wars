@@ -134,6 +134,25 @@ bristler,Bristler,soviet,vessel,ship,hull,,bristler,bristle-guns,,guards=48 shie
 groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2800,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
 coxswain,Coxswain,nato,vessel,ship,hull,sonar-ping,coxswain,coxswain-gun,depth-charges,sonar=50,500,560,13000,90,100,2300,-4600 0 4600,7200,0,0,0,ships,9000,1,naval-yard,,0,0,none
 dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,1900,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
+hammerhead,Hammerhead,nato,flyer,air,air,rapid-salvo,hammerhead,cliff-missiles,,flies=9 pops,1000,520,17000,110,95,2600,0,4600,0,0,0,aircraft,17000,2,airfield,,0,0,none
+cloudbreaker,Cloudbreaker,nato,flyer,air,air,rapid-salvo,cloudbreaker,rain-guns,,flies=26 jet circles=38,3000,1200,16000,40,110,6500,0,9500,0,0,0,aircraft,30000,4,airfield,,0,0,none
+boar,Boar,soviet,flyer,air,air,set-down,boar,boar-rockets,,flies=10 grounded=boar-grounded,1500,1450,11000,80,90,3200,0,5600,0,0,0,aircraft,22000,3,mast,,0,0,none
+storm-glider,Storm Glider,soviet,flyer,air,air,full-steam,storm-glider,glider-lightning,,flies=13 overwater=150,1300,640,7500,90,85,3200,0,4600,0,0,0,aircraft,19000,2,mast,,0,0,none
+sky-carrier,Sky Carrier,usa,flyer,air,air,,sky-carrier,deck-flak,,flies=30 brood=wren:4 launches=95 loyal single,3600,3000,7000,25,120,6500,-6000 6000,12500,0,0,0,aircraft,42000,6,airfield,,0,0,none
+arrow,Arrow,usa,flyer,air,air,,arrow,arrow-bomb,,flies=36 jet ammo=1 rearm=45 dodges=50 photo=44,1800,420,76000,75,110,4000,0,8200,0,0,0,aircraft,28000,2,airfield,,0,0,none
+swallow,Swallow,france,flyer,air,air,afterburner,swallow,swallow-missiles,,flies=17 jet ammo=5 rearm=12 shield=5,1500,500,42000,125,100,3800,0,5200,0,0,0,aircraft,22000,2,airfield,,0,0,none
+night-owl,Night Owl,germany,flyer,air,air,,night-owl,owl-bombs,,flies=20 jet ammo=2 rearm=15 glides=42,1650,600,33000,90,90,6200,0,6800,0,0,0,aircraft,26000,2,airfield,,0,0,none
+lammergeier,Lammergeier,pakistan,flyer,air,air,let-go,lammergeier,vulture-missiles,,flies=18 lifts=2,1200,640,27000,120,105,3800,0,5400,0,0,0,aircraft,21000,2,airfield,,0,0,none
+stork,Stork,ukraine,flyer,air,air,drop-crate,stork,,,flies=12 grounded=stork-grounded serves=26 cheers=supplied:26,750,420,13000,80,90,4600,0,4600,0,0,0,aircraft,13000,1,airfield,,0,0,none
+blizzard,Blizzard,russia,flyer,air,air,wide-drop,blizzard,frost-bombs,,flies=21 jet ammo=2 rearm=16,1950,800,31000,75,90,5600,0,8200,0,0,0,aircraft,26000,3,airfield,,0,0,none
+dragon-kite,Dragon Kite,china,flyer,air,air,afterburner,dragon-kite,dragon-guns,,flies=18 jet ammo=6 rearm=14 figures=7 chain,1900,980,34000,95,95,3000,0,4000,0,0,0,aircraft,26000,3,airfield,,0,0,none
+solar-ibis,Solar Ibis,egypt,flyer,air,air,,solar-ibis,,,flies=46 jet circles=40 aura=lit:62 loyal,1100,360,14000,45,185,7000,0,7000,0,0,0,aircraft,20000,2,airfield,,0,0,none
+night-crane,Night Crane,north-korea,flyer,air,air,,night-crane,crane-bombs,,flies=8 jet ammo=2 rearm=9 figures=2 low stealth=36,750,330,19000,110,80,3000,0,3600,0,0,0,aircraft,12000,1,airfield,,0,0,none
+simurgh,Simurgh,iran,flyer,air,air,,simurgh,sharp-feathers,,flies=23 brood=fledgling:5 launches=85 uncrewed loyal,3100,1300,9500,60,115,6000,0,8000,0,0,0,aircraft,32000,4,airfield,,0,0,none
+wren,Wren,none,fighter,air,air,,wren,wren-missiles,,flies=30 jet ammo=2 rearm=6,250,150,36000,140,60,1900,0,2600,0,0,0,none,0,0,,,0,0,none
+fledgling,Fledgling,none,drone,air,air,,fledgling,talon-charge,,flies=17 jet ammo=1 rearm=5 uncrewed loyal,120,80,27000,150,50,1200,0,1600,0,0,0,none,0,0,,,0,0,none
+boar-grounded,Boar,none,none,land,light,,boar,,,,1500,1450,11000,80,90,3200,0,5600,0,0,0,none,0,0,,,0,0,none
+stork-grounded,Stork,none,none,land,light,,stork,,,,750,420,13000,80,90,3200,0,4600,0,0,0,none,0,0,,,0,0,none
 beeline,Beeline,usa,vessel,ship,hull,,beeline,line-gun,,,2300,1900,7400,32,110,4000,-7600 0 7600,12000,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
 ricochet,Ricochet,france,vessel,ship,hull,,ricochet,skipping-guns,,foils,1000,1000,15000,80,100,2900,-5200 0 5200,8400,0,0,0,ships,16000,2,naval-yard,radar-uplink,0,0,none
 seawall,Seawall,germany,vessel,ship,hull,,seawall,wall-gun,,dome=30 store=2200 refill=45,1700,2000,6400,30,85,4300,-7400 0 7400,11800,0,0,0,ships,24000,3,naval-yard,radar-uplink,0,0,none
@@ -145,5 +164,5 @@ ninelink-part,Link,china,none,ship,hull,,ninelink-part,link-gun,,,400,560,8400,5
 noonday,Noonday,egypt,vessel,ship,hull,,noonday,noon-mirror,,,2000,1800,5200,28,95,4400,-6400 0 6400,10800,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
 night-net,Night Net,north-korea,vessel,ship,hull,lay-snare,night-net,night-torpedoes,,stealth=34 raises=snare,1000,1000,8400,46,95,3000,-5600 0 5600,8600,0,0,0,ships,17000,2,naval-yard,radar-uplink,0,0,none
 snare,Snare,north-korea,none,ship,hull,,snare,snare-hold,,stealth=26 lasts=160 loyal,50,160,20,10,16,1600,0,1800,0,0,0,none,0,0,,,0,0,none
-lenj,Lenj,iran,vessel,ship,hull,,lenj,lenj-rockets,,broods=lenj-boat:4 brood_s=14,1700,1700,6600,32,95,3800,-6200 0 6200,10000,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
+lenj,Lenj,iran,vessel,ship,hull,,lenj,lenj-rockets,,boats=lenj-boat:4 boat_s=14,1700,1700,6600,32,95,3800,-6200 0 6200,10000,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
 lenj-boat,Lenj boat,iran,none,ship,hull,,lenj-boat,boat-rockets,,,60,150,14000,110,80,1300,-900 900,2300,0,0,0,none,0,0,,,0,0,none

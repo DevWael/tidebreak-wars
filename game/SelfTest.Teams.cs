@@ -127,7 +127,7 @@ public partial class SelfTest
         await Quietly(() => Fell(1));
         await Until(() => told.Shown is { Defeat.Ally: true }, 600);
         await Frames(20);
-        Check("and so he does when his ally falls", told.Shown is { Defeat: { Ally: true, Name: "Germany", More: "Its units and its money are yours now. You fight on alone" } } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.AllyOut && a.Text == "Your ally Germany is defeated") && !main.HasScreen, $"{told.Shown}");
+        Check("and so he does when his ally falls", told.Shown is { Defeat: { Ally: true, Name: "Germany", More: "You get its units and money" } } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.AllyOut && a.Text == "Your ally Germany is defeated") && !main.HasScreen, $"{told.Shown}");
         Shoot("defeat-ally");
         Video.Set(Setting.InterfaceSize, 4);
         await Quietly(() => Fell(3));

@@ -19,7 +19,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Riflemen.** Cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
-  - F, Dig In: Takes half the damage and cannot move.
+  - F, Dig In: Half damage. Cannot move.
   - Strong against: Soldiers, vehicles.
   - Weak against: Tanks, artillery.
   - Sea: Can swim, but slowly and without shooting.
@@ -30,11 +30,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Soldiers with rifles.
   - Sea: Can swim, but slowly and without shooting.
 - **Engineers.** Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
-  - F, Field Workshop: Repairs everything near for 8 seconds.
+  - F, Field Workshop: Repairs all nearby for 8 seconds.
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 - **Hacker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
-  - F, Cover Tracks: The link cannot be traced for 10 s.
+  - F, Cover Tracks: Nobody finds the hacker for 10 seconds.
   - Strong against: Turrets, power plants, extractors.
   - Weak against: All enemies.
   - Sea: Can swim, but cannot hack in the water.
@@ -49,7 +49,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Soldiers with rifles, anti-air.
   - Sea: Can jump over narrow water.
 - **Illusionist.** Makes 3 fake copies of your best units near him. Enemies shoot at the copies. No weapon.
-  - F, Curtain Up: Makes three copies of the units around for 25 seconds.
+  - F, Curtain Up: Makes 3 copies of units nearby for 25 seconds.
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 
@@ -68,7 +68,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Halberd.** Your main tank. Strong in most fights, and it can drive over soldiers.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
-  - F, Lock Down: +40% range but no movement.
+  - F, Lock Down: +40% range but cannot move.
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Missile soldiers.
   - Sea: Drowns on low ground when the sea comes.
@@ -115,9 +115,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Nightjar** | 1,500 | 24 s | 620 air | 36 m/s | 90 m | Airfield | — |
 | **Shrike** | 650 | 11 s | 160 air | 17 m/s | 90 m | Airfield | — |
 | **Hush** | 900 | 15 s | 320 air | 16 m/s | 90 m | Airfield | — |
+| **Hammerhead** | 1,000 | 17 s | 520 air | 17 m/s | 95 m | Airfield | — |
+| **Cloudbreaker** | 3,000 | 30 s | 1,200 air | 16 m/s | 110 m | Airfield | — |
 
 - **Gull Drone.** Small scout drone. It sees far and finds hidden units. No weapon.
-  - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
+  - F, Full Sweep: Sees further and finds hidden units for 8 seconds.
   - Strong against: Hidden units, submarines.
   - Weak against: Soldiers with rifles, anti-air, fighters.
 - **Kestrel.** Fast fighter jet. It shoots down aircraft and protects your base by itself.
@@ -127,7 +129,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Anti-air turrets, warships.
 - **Nightjar.** Bomber with 2 heavy bombs. After the attack it flies home to reload.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
-  - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
+  - F, Low Pass: Next bombs +50% damage. Takes more damage.
   - Strong against: Buildings, ships.
   - Weak against: Anti-air, fighters.
 - **Shrike.** Attack drone with missiles. It hits tanks from above, where they are weak.
@@ -136,9 +138,20 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Soldiers with rifles, anti-air, fighters, jammers.
 - **Hush.** Flying jammer that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
-  - F, Full Power: Jams half as far again for 8 seconds.
+  - F, Full Power: Jams +50% further for 8 seconds.
   - Strong against: Drones, missiles.
   - Weak against: Soldiers with rifles, anti-air, fighters.
+- **Hammerhead.** Attack helicopter. It hides low behind a cliff, comes up, fires 4 missiles and goes down again. It finds the cliff by itself.
+  - Cliff missiles: 64 x 4 ap every 5 s, 62 m. Damage a second: 13 to infantry, 51 to light vehicles, 51 to tanks, 51 to ships.
+  - F, Rapid Salvo: Loads twice as fast for 10 seconds.
+  - Strong against: Tanks, vehicles, turrets.
+  - Weak against: Fighters, soldiers with rifles.
+- **Cloudbreaker.** Big gunship. It flies in a circle over one place and fires down all the time. Send it, and it stays there.
+  - Side guns: 40 x 2 he every 0.4 s, 50 m, 2.5 m blast. Damage a second: 200 to infantry, 150 to light vehicles, 100 to tanks, 150 to ships.
+  - F, Rapid Salvo: Loads twice as fast for 10 seconds.
+  - Strong against: Soldiers, vehicles, buildings.
+  - Weak against: Fighters, anti-air.
+  - Sea: Good against ships too.
 
 ### Ships
 
@@ -158,7 +171,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Sea: Cannot move when the water is gone.
 - **Moray.** Hunter submarine. It finds other submarines and is hard to find. It has no gun for targets on land.
   - Homing torpedoes: 370 x 2 ap every 8 s, 66 m. Damage a second: 92 to ships.
-  - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
+  - F, Silent Running: Hard to find for 10 seconds. Slow and cannot shoot.
   - Strong against: Ships, submarines.
   - Weak against: Scout drones.
   - Sea: Can hide only in deep water.
@@ -171,7 +184,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Sea: Stops when the water is gone.
 - **Dovecote.** Ship with 6 attack drones. They hit one target from very far away and fly back.
   - Dive drones: 82 x 6 he every 9 s, 18 to 130 m. Damage a second: 55 to infantry, 41 to light vehicles, 27 to tanks, 41 to ships, 33 to aircraft.
-  - F, Lead Drone: Shows the nearest enemy building within reach for 12 seconds.
+  - F, Lead Drone: Shows the nearest enemy building for 12 seconds.
   - Strong against: Soldiers, turrets, tanks.
   - Weak against: Splinter, submarines, anti-air.
   - Sea: Stay in deep water. It can attack from there at any time.
@@ -257,7 +270,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 - **Conscripts.** Very cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
-  - F, Dig In: Takes half the damage and cannot move.
+  - F, Dig In: Half damage. Cannot move.
   - Strong against: Soldiers, vehicles.
   - Weak against: Tanks, artillery.
   - Sea: Can swim, but slowly and without shooting.
@@ -268,11 +281,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Soldiers with rifles, fast vehicles.
   - Sea: Can swim, but slowly and without shooting.
 - **Sappers.** Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
-  - F, Field Workshop: Repairs everything near for 8 seconds.
+  - F, Field Workshop: Repairs all nearby for 8 seconds.
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 - **Codebreaker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
-  - F, Cover Tracks: The link cannot be traced for 10 s.
+  - F, Cover Tracks: Nobody finds the hacker for 10 seconds.
   - Strong against: Turrets, power plants, extractors.
   - Weak against: All enemies.
   - Sea: Can swim, but cannot hack in the water.
@@ -313,7 +326,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Sea: Drives on land and on water.
 - **Bulwark.** Very strong and slow tank with two guns. It can drive over soldiers.
   - Twin 125 mm guns: 104 x 2 ap every 3.2 s, 52 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
-  - F, Ram Speed: 70% faster and tougher for 4 seconds.
+  - F, Ram Speed: 70% faster and stronger for 4 seconds.
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Missile soldiers, attack drones.
   - Sea: Drowns on low ground when the sea comes.
@@ -324,7 +337,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Fast vehicles, lasers.
   - Sea: Drowns on low ground when the sea comes.
 - **Static.** Jammer truck that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
-  - F, Full Power: Jams half as far again for 8 seconds.
+  - F, Full Power: Jams +50% further for 8 seconds.
   - Strong against: Drones, missiles.
   - Weak against: Tanks, vehicles, soldiers.
   - Sea: Drowns on low ground when the sea comes.
@@ -361,9 +374,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Hornets** | 380 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
 | **Iron Zeppelin** | 3,000 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
 | **Comet** | 1,500 | 22 s | 840 air | 33 m/s | 95 m | Airship Mast | — |
+| **Boar** | 1,500 | 22 s | 1,450 air | 11 m/s | 90 m | Airship Mast | — |
+| **Storm Glider** | 1,300 | 19 s | 640 air | 7.5 m/s | 85 m | Airship Mast | — |
 
 - **Sparrow Drone.** Very cheap scout drone. It sees far, but it flies only for 100 seconds. No weapon.
-  - F, Full Sweep: Sees half as far again and finds hidden units for 8 seconds.
+  - F, Full Sweep: Sees further and finds hidden units for 8 seconds.
   - Weak against: Soldiers with rifles, anti-air, fighters.
 - **Hornets.** Four drones that crash into a target and explode. You can use them only once.
   - Explosive charge: 170 ap every 1.2 s, 28 m, 2.5 m blast. Damage a second: 35 to infantry, 142 to light vehicles, 142 to tanks, 142 to ships.
@@ -380,6 +395,17 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Head-On: Takes 40% less damage and loads faster for 5 seconds.
   - Strong against: All aircraft.
   - Weak against: Anti-air turrets, warships.
+- **Boar.** Flying tank with rockets and a lot of health. When it is hurt it lands and repairs itself. On the ground everybody can hit it.
+  - Rockets: 52 x 8 he every 6 s, 52 m, 3.5 m blast. Damage a second: 69 to infantry, 52 to light vehicles, 35 to tanks, 52 to ships.
+  - F, Set Down: Lands and repairs itself. Easy to hit there.
+  - Strong against: Soldiers, vehicles, buildings.
+  - Weak against: Fighters, anti-air.
+- **Storm Glider.** Flies low and throws lightning that jumps to 2 more enemies.
+  - Lightning: 105 energy every 2.6 s, 46 m. Damage a second: 30 to infantry, 40 to light vehicles, 50 to tanks, 40 to ships.
+  - F, Full Steam: Twice as fast for 6 seconds.
+  - Strong against: Tanks, ships, groups of enemies.
+  - Weak against: Anti-air, fighters, long guns.
+  - Sea: Half again as strong over water.
 
 ### Ships
 
@@ -393,7 +419,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
   - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
   - Deck gun: 72 ap every 1.5 s, 64 m. Damage a second: 12 to infantry, 48 to light vehicles, 48 to tanks, 48 to ships.
-  - F, Silent Running: Twice as hard to find for 10 seconds but slow and unarmed.
+  - F, Silent Running: Hard to find for 10 seconds. Slow and cannot shoot.
   - Strong against: Ships.
   - Weak against: Warships, scout drones.
   - Sea: Can hide only in deep water.
@@ -410,7 +436,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Sea: Stops when the water is gone.
 - **Groundswell.** Big, slow gun ship. It destroys bases from far away. Its star shell shows it where to shoot.
   - 305 mm guns: 175 x 4 he every 9 s, 28 to 110 m, 6 m blast. Damage a second: 78 to infantry, 58 to light vehicles, 39 to tanks, 58 to ships.
-  - F, Star Shell: Lights up the nearest enemy building within reach for 12 seconds.
+  - F, Star Shell: Lights up the nearest enemy building for 12 seconds.
   - Strong against: Turrets, buildings, soldiers.
   - Weak against: Submarines, small boats, bombers.
   - Sea: Stay in deep water. It can shoot from there at any time.
@@ -466,7 +492,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Artillery.
 - **Flak Tower.** Turret that shoots down aircraft. It also stops missiles and rockets that fly near it. Needs power.
-  - Flak guns: 21 x 4 he every 1.2 s, 90 m. Damage a second: 42 to aircraft.
+  - Flak guns: 30 x 4 he every 1.2 s, 90 m. Damage a second: 60 to aircraft.
   - Strong against: All aircraft.
   - Weak against: Soldiers, tanks, artillery.
 - **Storm Coil.** Lightning tower. Its lightning hits one enemy and jumps to 3 more. Put Sappers beside it: then it reaches further and needs no power.
@@ -494,11 +520,13 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
 | **Exo Ranger** | 650 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
 | **Longhorn** | 1,500 | 20 s | 950 heavy | 6.2 m/s | 95 m | War Hangar | Radar Uplink |
+| **Sky Carrier** | 3,600 | 42 s | 3,000 air | 7 m/s | 120 m | Airfield | — |
+| **Arrow** | 1,800 | 28 s | 420 air | 76 m/s | 110 m | Airfield | — |
 | **Beeline** | 2,300 | 25 s | 1,900 hull | 7.4 m/s | 110 m | Naval Yard | Radar Uplink |
 
 - **Ghost Bomber.** Stealth bomber with 2 heavy bombs. Enemies see it only when it is very close or drops its bombs.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
-  - F, Low Pass: The next bombs hit half as hard again but anti-air hits it more.
+  - F, Low Pass: Next bombs +50% damage. Takes more damage.
   - Strong against: Buildings, ships.
   - Weak against: Anti-air, fighters.
 - **Pulse Array.** Switches off vehicles, ships, drones and buildings for 4 seconds. It does little damage, so build guns beside it. Needs power.
@@ -514,6 +542,14 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Fast vehicles, soldiers.
   - Sea: Drowns on low ground when the sea comes.
+- **Sky Carrier.** An airfield that flies. Its 4 small jets attack by themselves, come back to load, and lost ones are built again. You can have only one.
+  - Deck guns: 20 x 4 he every 1.3 s, 62 m. Damage a second: 37 to aircraft.
+  - Strong against: Aircraft, tanks, buildings.
+  - Weak against: Many fighters, many anti-air turrets.
+- **Arrow.** The fastest plane. Every second shot misses it. It drops one very big bomb and shows you everything under its way for 12 seconds.
+  - Arrow bomb: 850 he every 1 s, 60 m, 9 m blast. Damage a second: 850 to infantry, 638 to light vehicles, 425 to tanks, 638 to ships.
+  - Strong against: Buildings, turrets.
+  - Weak against: Units that move, many anti-air turrets.
 - **Beeline.** Heavy ship with a line gun. The shot goes through everything in its way. It must charge first.
   - Line gun: 430 ap every 8 s, 124 m, 4 m blast. Damage a second: 13 to infantry, 54 to light vehicles, 54 to tanks, 54 to ships.
   - Strong against: Tanks, ships, turrets.
@@ -528,6 +564,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
 | **Blade Dancer** | 500 | 12 s | 480 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
 | **Cuirassier** | 950 | 15 s | 1,000 light | 10.5 m/s | 95 m | War Hangar | Radar Uplink |
+| **Swallow** | 1,500 | 22 s | 500 air | 42 m/s | 100 m | Airfield | — |
 | **Ricochet** | 1,000 | 16 s | 1,000 hull | 15 m/s | 100 m | Naval Yard | Radar Uplink |
 
 - **Gun Truck.** Artillery that shoots 100 m far. It must stop to shoot, and another unit has to see the target.
@@ -542,16 +579,21 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Soldiers.
 - **Blade Dancer.** Fighter with an energy sword. Runs very fast at the enemy and must get close to hit.
   - Blade of light: 150 energy every 0.9 s, 5 m. Damage a second: 125 to infantry, 167 to light vehicles, 208 to tanks, 167 to ships.
-  - F, Lunge: Dashes forward and turns bullets aside for 2.5 seconds.
+  - F, Lunge: Fast attack. Bullets do little for 2.5 seconds.
   - Strong against: Tanks, vehicles.
   - Weak against: Fire, turrets, groups of soldiers.
   - Sea: Can swim, but slowly.
 - **Cuirassier.** Fast, with a big gun. Its ability lets it shoot three times as fast for four seconds.
   - 105 mm gun: 134 ap every 2.2 s, 58 m. Damage a second: 15 to infantry, 61 to light vehicles, 61 to tanks, 61 to ships.
-  - F, Second Magazine: Fires at once and loads three times as fast for 4 seconds.
+  - F, Second Magazine: Fires 3 times as fast for 4 seconds.
   - Strong against: Tanks, vehicles.
   - Weak against: Missile soldiers, turrets.
   - Sea: Drowns on low ground when the sea comes.
+- **Swallow.** Light jet for the air and the ground. Its flares stop one missile every 5 seconds.
+  - Swallow missiles: 130 ap every 1 s, 62 m. Damage a second: 32 to infantry, 130 to light vehicles, 130 to tanks, 130 to ships, 130 to aircraft.
+  - F, Afterburner: 60% faster for 5 seconds.
+  - Strong against: Aircraft, tanks, vehicles.
+  - Weak against: Two fighters at once, guns of ships.
 - **Ricochet.** The fastest ship. It rises on wings when it sails, and torpedoes pass below it. Do not let it stop.
   - Skipping guns: 48 x 3 he every 2.2 s, 60 m. Damage a second: 65 to infantry, 49 to light vehicles, 33 to tanks, 49 to ships, 39 to aircraft.
   - Strong against: Vehicles, soldiers, Coxswain.
@@ -567,11 +609,12 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Shield Bearer** | 500 | 11 s | 620 infantry | 3.6 m/s | 65 m | Barracks | — |
 | **Workshop Walker** | 1,000 | 17 s | 850 light | 6 m/s | 75 m | War Hangar | Radar Uplink |
 | **Field Turret** | 250 | 0 s | 420 light | — | 70 m |  | — |
+| **Night Owl** | 1,650 | 26 s | 600 air | 33 m/s | 90 m | Airfield | — |
 | **Seawall** | 1,700 | 24 s | 2,000 hull | 6.4 m/s | 85 m | Naval Yard | Radar Uplink |
 
 - **Panther.** The best tank in a one-to-one fight, but expensive. It shoots down one missile every 9 seconds.
   - 130 mm cannon: 168 ap every 2.6 s, 58 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
-  - F, Lock Down: +40% range but no movement.
+  - F, Lock Down: +40% range but cannot move.
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Missile soldiers, large groups, bombers.
   - Sea: Drowns on low ground when the sea comes.
@@ -585,7 +628,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Bombers, artillery, fire.
   - Sea: Can swim, but slowly and without shooting.
 - **Workshop Walker.** Repairs all your vehicles near it, also in a fight. Its ability puts up a small gun for 50 seconds. It has no weapon.
-  - F, Field Turret: Puts up a small gun beside it that stands for 50 seconds.
+  - F, Field Turret: Builds a small gun for 50 seconds.
   - Weak against: All enemies.
   - Sea: Drowns on low ground when the sea comes.
 - **Field Turret.** A small gun that a Workshop Walker has put up. It is gone after 50 seconds.
@@ -593,6 +636,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Soldiers, vehicles, drones.
   - Weak against: Artillery, tanks.
   - Sea: Stops when the sea comes.
+- **Night Owl.** Bomber that turns its engine off and glides in. Enemies see it only from 42 m away, until the bombs fall.
+  - Silent bombs: 420 he every 0.9 s, 46 m, 7.5 m blast. Damage a second: 467 to infantry, 350 to light vehicles, 233 to tanks, 350 to ships.
+  - Strong against: Buildings, turrets.
+  - Weak against: Radar, scouts, fighters.
 - **Seawall.** Carries a dome of energy. The dome stops shots at all ships and units under it.
   - Rail of guns: 52 he every 0.9 s, 52 m. Damage a second: 58 to infantry, 43 to light vehicles, 29 to tanks, 43 to ships, 35 to aircraft.
   - Strong against: Drones, soldiers.
@@ -607,6 +654,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Crystal Spire** | 650 | 13 s | 2,300 heavy | — | 50 m | Harbour Command | Barracks |
 | **Summit Guard** | 400 | 10 s | 320 infantry | 4 m/s | 85 m | Barracks | — |
 | **Indus** | 1,400 | 20 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar or Naval Yard | Radar Uplink |
+| **Lammergeier** | 1,200 | 21 s | 640 air | 27 m/s | 105 m | Airfield | — |
 | **Saltkeep** | 1,900 | 26 s | 3,200 hull | 4.4 m/s | 85 m | Naval Yard | Radar Uplink |
 
 - **Markhor.** Anti-air truck that protects your army. It shoots down aircraft, and it can stop missiles and rockets near it.
@@ -626,11 +674,17 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Tanks, vehicles.
   - Weak against: Warships.
   - Sea: Drives on land and swims in the sea.
+- **Lammergeier.** Fighter that can lift a small vehicle. It drops enemies into the sea, or carries your own where you want.
+  - Vulture missiles: 105 ap every 1.3 s, 64 m. Damage a second: 81 to aircraft.
+  - F, Let Go: Drops the vehicle here.
+  - Strong against: Aircraft, light vehicles.
+  - Weak against: Anti-air turrets, soldiers with rifles.
+  - Sea: At high water what it drops into the water is gone.
 - **Saltkeep.** Slow fort. At low water it sits on the ground, takes half damage and shoots faster.
   - Keep guns: 130 x 2 he every 4 s, 78 m, 3 m blast. Damage a second: 65 to infantry, 49 to light vehicles, 32 to tanks, 49 to ships.
   - Strong against: Soldiers, turrets, buildings.
   - Weak against: Bombers, submarines, artillery.
-  - Sea: Let it lie on a flat at low water. It is strongest there.
+  - Sea: Let it lie on low ground at low water. It is strongest there.
 
 ### Ukraine
 
@@ -640,6 +694,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
 | **Wind Rider** | 450 | 10 s | 400 infantry | 9.5 m/s | 90 m | Barracks | — |
 | **Wagon Fort** | 750 | 12 s | 780 light | 7.6 m/s | 80 m | War Hangar | — |
+| **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,300 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 
 - **Steppe Raider.** Very fast pickup with guided missiles. It repairs itself when nobody shoots at it.
@@ -662,6 +717,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Soldiers, vehicles, drones.
   - Weak against: Artillery, bombers.
   - Sea: Drowns on low ground when the sea comes.
+- **Stork.** Helper plane. It lands beside your army and repairs everybody near it. Its crate of ammunition makes friends load faster. No weapon.
+  - F, Drop Crate: Friends nearby load 30% faster for 30 seconds.
+  - Weak against: Everybody.
+  - Sea: Can land on water too.
 - **Hearthlight.** Repairs ships near it. When it lies near your base, it also gives the base 45 power.
   - Weak against: All ships, submarines, bombers.
   - Sea: Stops when the water is gone.
@@ -674,6 +733,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Frost Walker** | 500 | 12 s | 520 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 | **Icebreaker** | 1,400 | 20 s | 1,500 heavy | 5.6 m/s | 80 m | War Hangar | Radar Uplink |
+| **Blizzard** | 1,950 | 26 s | 800 air | 31 m/s | 90 m | Airfield | — |
 | **Black Ice** | 1,600 | 23 s | 2,150 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
 
 - **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
@@ -695,6 +755,11 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Tanks, vehicles.
   - Weak against: Fire.
   - Sea: Drives on land and on water.
+- **Blizzard.** Bomber with 2 cold bombs. They leave a field of ice for 18 seconds. Enemies on it get slow and then freeze.
+  - Frost bombs: 220 he every 0.9 s, 46 m, 8 m blast. Damage a second: 244 to infantry, 183 to light vehicles, 122 to tanks, 183 to ships.
+  - F, Low Pass: Next bombs +50% damage. Takes more damage.
+  - Strong against: Groups of units, turrets.
+  - Weak against: Fighters, anti-air.
 - **Black Ice.** Ice grows on enemy ships near it until they cannot move. Keep it close to them.
   - Ice lance: 136 energy every 2.6 s, 62 m. Damage a second: 39 to infantry, 52 to light vehicles, 65 to tanks, 52 to ships.
   - Strong against: Splinter, Coxswain, hovercraft.
@@ -709,6 +774,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Firework Battery** | 900 | 15 s | 1,400 heavy | — | 85 m | Command Bastion | Drill Hall |
 | **Thunder Drummer** | 450 | 12 s | 360 infantry | 3.8 m/s | 60 m | Barracks | Radar Uplink |
 | **Clay Guard** | 1,100 | 16 s | 1,500 light | 4.6 m/s | 75 m | War Hangar | Radar Uplink |
+| **Dragon Kite** | 1,900 | 26 s | 980 air | 34 m/s | 95 m | Airfield | — |
 | **Ninelink** | 2,300 | 27 s | 1,500 hull | 7.2 m/s | 90 m | Naval Yard | Radar Uplink |
 | **Link** | 400 | 0 s | 560 hull | 8.4 m/s | 85 m |  | — |
 
@@ -729,6 +795,11 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Vehicles, soldiers.
   - Weak against: Artillery.
   - Sea: Swims slowly and cannot shoot in deep water.
+- **Dragon Kite.** Seven small jets that fly as one long dragon. Each jet that falls makes it shorter and weaker.
+  - Guns of the dragon: 22 x 7 he every 0.7 s, 44 m. Damage a second: 220 to infantry, 165 to light vehicles, 110 to tanks, 165 to ships, 132 to aircraft.
+  - F, Afterburner: 60% faster for 5 seconds.
+  - Strong against: Soldiers, vehicles, aircraft.
+  - Weak against: Flak, guns that hit many at once.
 - **Ninelink.** Long ship of three parts. When it breaks, the three parts sail on and fight.
   - Chain of guns: 42 x 6 he every 3 s, 68 m. Damage a second: 84 to infantry, 63 to light vehicles, 42 to tanks, 63 to ships.
   - Strong against: Vehicles, soldiers, ships.
@@ -748,10 +819,11 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pharos** | 1,500 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
 | **Sand Conjurer** | 500 | 12 s | 240 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
 | **Sun Chariot** | 850 | 12 s | 420 light | 16 m/s | 100 m | War Hangar | — |
+| **Solar Ibis** | 1,100 | 20 s | 360 air | 14 m/s | 185 m | Airfield | — |
 | **Noonday** | 2,000 | 25 s | 1,800 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
 
 - **Crossing Rig.** Repairs buildings, vehicles and ships, and takes enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
-  - F, Field Workshop: Repairs everything near for 8 seconds.
+  - F, Field Workshop: Repairs all nearby for 8 seconds.
   - Weak against: All enemies.
   - Sea: Drives on land and on water.
 - **Pharos.** Lighthouse with a burning beam. The longer it stays on one enemy, the more damage it does. It also sees 170 m far. Needs power.
@@ -759,7 +831,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Tanks, ships.
   - Weak against: Groups of small units.
 - **Sand Conjurer.** Makes a sandstorm for 18 seconds. It hides your units and slows down enemies. No weapon.
-  - F, Sandstorm: Raises a storm that hides everybody near for 18 seconds.
+  - F, Sandstorm: Hides all units nearby for 18 seconds.
   - Weak against: All enemies.
   - Sea: The storm is only half as wide over water.
 - **Sun Chariot.** Very fast. It shoots while it drives, and the ground burns where its beam hits.
@@ -767,6 +839,9 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Soldiers, vehicles.
   - Weak against: Turrets, tanks.
   - Sea: Drowns on low ground when the sea comes.
+- **Solar Ibis.** Flies very high in a circle and sees far. Enemies in its light take more damage, and your Pharos hits harder. No weapon.
+  - Strong against: Hidden units.
+  - Weak against: Fighters, anti-air missiles.
 - **Noonday.** Burns one target with a mirror. The longer it burns the same target, the more it hurts.
   - Noon mirror: 27 energy every 0.5 s, 82 m. Damage a second: 40 to infantry, 54 to light vehicles, 68 to tanks, 54 to ships.
   - Strong against: Ships, tanks, turrets.
@@ -781,6 +856,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Mole** | 500 | 12 s | 420 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 | **Turtle** | 1,400 | 19 s | 1,700 heavy | 5 m/s | 65 m | War Hangar or Naval Yard | Radar Uplink |
+| **Night Crane** | 750 | 12 s | 330 air | 19 m/s | 80 m | Airfield | — |
 | **Night Net** | 1,000 | 17 s | 1,000 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
 | **Snare** | 50 | 0 s | 160 hull | 0.02 m/s | 16 m |  | — |
 
@@ -804,6 +880,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Groups of soldiers, groups of vehicles.
   - Weak against: Artillery, tanks.
   - Sea: Drives on land and swims in the sea.
+- **Night Crane.** Two cheap old biplanes with small bombs. They fly low, and hills hide them. Enemies see them only from 36 m away.
+  - Hand bombs: 190 x 2 he every 1.4 s, 24 m, 6 m blast. Damage a second: 271 to infantry, 204 to light vehicles, 136 to tanks, 204 to ships.
+  - Strong against: Vehicles, buildings.
+  - Weak against: Soldiers with rifles, turrets.
 - **Night Net.** Hidden torpedo ship. It lays snares that hold the next enemy ship for 6 seconds.
   - Night torpedoes: 230 ap every 5 s, 58 m. Damage a second: 46 to ships.
   - F, Lay Snare: Leaves a snare behind that holds the next enemy ship.
@@ -823,6 +903,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Falcon Loft** | 1,200 | 18 s | 1,300 heavy | — | 95 m | Command Bastion | Foundry |
 | **Falconer** | 600 | 12 s | 280 infantry | 3.8 m/s | 120 m | Barracks | Radar Uplink |
 | **Mirror Tank** | 1,250 | 17 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar | Radar Uplink |
+| **Simurgh** | 3,100 | 32 s | 1,300 air | 9.5 m/s | 115 m | Airfield | — |
 | **Lenj** | 1,700 | 23 s | 1,700 hull | 6.6 m/s | 95 m | Naval Yard | Radar Uplink |
 | **Lenj boat** | 60 | 0 s | 150 hull | 14 m/s | 80 m |  | — |
 
@@ -845,6 +926,10 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Lasers, lightning, tanks.
   - Weak against: Missile soldiers, artillery.
   - Sea: Drowns on low ground when the sea comes.
+- **Simurgh.** Great robot bird with 5 young ones. They fly out, attack by themselves and come back. New ones hatch when some fall.
+  - Sharp feathers: 34 x 2 ap every 1.2 s, 44 m. Damage a second: 14 to infantry, 57 to light vehicles, 57 to tanks, 57 to ships, 57 to aircraft.
+  - Strong against: Soldiers, vehicles, buildings.
+  - Weak against: Fighters, jammers, many soldiers with rifles.
 - **Lenj.** Mother ship. She makes small rocket boats, up to 4, and they fight beside her.
   - Deck rockets: 46 x 4 he every 5 s, 66 m, 2.5 m blast. Damage a second: 37 to infantry, 28 to light vehicles, 18 to tanks, 28 to ships.
   - Strong against: Ships, vehicles, turrets.

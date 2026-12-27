@@ -82,7 +82,7 @@ public sealed partial class World
     private void ThrowBack(Shot shot, Weapon gun, int target)
     {
         if (SlotOf(shot.Shooter) is not (>= 0 and var from) || Team[from] == Team[target] || _stunned[target]) return;
-        int harm = (int)((long)Types.Harm(gun, Type[from]) * shot.Power / 100 * TypeOf(target).Mirrors / 100);
+        int harm = (int)((long)Types.Harm(gun, Body(from)) * shot.Power / 100 * TypeOf(target).Mirrors / 100);
         _hits.Add((IdOf(target), from, Taken(from, harm, gun)));
         if (KeepEvents) Events.Add(new Event(EventKind.ThrownBack, target, from, gun.Index, 0));
     }
@@ -196,7 +196,7 @@ public sealed partial class World
         int reach = SlotOf(shot.Shooter) is >= 0 and var shooter ? BaseReach(shooter, gun) : gun.Range;
         for (int i = 0; i < Count; i++)
         {
-            if (Team[i] == shot.Team || !Alive[i] || Types.Harm(gun, Type[i]) is not (> 0 and var harm) || IsUnder(i) || FarFrom(i, shot.FromX, shot.FromY, reach) >= reach || !CanBeHitBy(i, gun)) continue;
+            if (Team[i] == shot.Team || !Alive[i] || Types.Harm(gun, Body(i)) is not (> 0 and var harm) || IsUnder(i) || FarFrom(i, shot.FromX, shot.FromY, reach) >= reach || !CanBeHitBy(i, gun)) continue;
             _hits.Add((shot.Shooter, i, Taken(i, harm * shot.Power / 100, gun)));
             if (gun.Puts != null) Afflict(i, gun.Puts, OwnerOf(shot.Shooter));
         }
@@ -220,7 +220,7 @@ public sealed partial class World
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                         if (Team[other] != fire.Team && Alive[other] && Kind[other] is not (Mover.Air or Mover.Fixed) && _landsAt[other] == 0 && !IsUnder(other) && FarFrom(other, fire.X, fire.Y, EmberReach) < EmberReach)
-                            _hits.Add((fire.Shooter, other, Taken(other, Types.Harm(gun, Type[other]) * gun.Burns / 100 * WorkEvery / Tide.TicksPerSecond)));
+                            _hits.Add((fire.Shooter, other, Taken(other, Types.Harm(gun, Body(other)) * gun.Burns / 100 * WorkEvery / Tide.TicksPerSecond)));
         }
     }
 

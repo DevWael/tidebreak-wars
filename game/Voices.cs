@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Unit crews answer clicks and orders, and Harbour Control, the narrator, announces what matters with the voice of the
-/// player's country. A crew never talks over itself. <see cref="Narrator"/> decides what is announced and when.
+/// player's country. A crew never talks over him. <see cref="Narrator"/> decides what is announced and when.
 /// </summary>
 public partial class Voices : Node
 {
@@ -17,11 +17,14 @@ public partial class Voices : Node
     private readonly Dictionary<string, AudioStream[]> _lines = [];
     private readonly Dictionary<string, int> _lastPick = [];
     private readonly AudioStreamPlayer _crew = new() { Bus = "Voices", VolumeDb = -3 }, _control = new() { Bus = "Voices", VolumeDb = -3 };
-    private double _clock, _crewStarted = -10;
-    private string _crewSaid = "";
+    private double _clock, _crewStarted = -BetweenCrews;
+
+    /// <summary>Seconds between two answers of crews. They answered every click, and that was the most repeated thing in the game.</summary>
+    public const double BetweenCrews = 10;
 
     /// <summary>How many lines were spoken, for the self-test.</summary>
     public int CrewLines { get; private set; }
+    public bool CrewSpeaks => _crew.Playing;
     public int NewsLines => Said.Count;
     /// <summary>The rules of the narrator, with what he has said in this match.</summary>
     public Narrator Narrator { get; private set; } = new();
@@ -34,7 +37,7 @@ public partial class Voices : Node
     public bool IsSpeaking => Rehearses ? _clock < _until : _control.Playing;
     /// <summary>Development only: time runs faster than the sound, so the length of each line is counted instead.</summary>
     public bool Rehearses { get; set; }
-    private double _until;
+    private double _until; // when he falls silent
     /// <summary>What was asked to be announced so far, also when it was dropped, and the files that were played with their second. For the tests.</summary>
     public List<string> Asked { get; } = [];
     public List<(double At, string Name, string File)> Said { get; } = [];
@@ -74,41 +77,30 @@ public partial class Voices : Node
     public static string CrewOf(UnitType type) => type.Army == "soviet" && !type.IsDrone
         ? type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "redfoot", Mover.Ship => "redboat", Mover.Air => "redpilot", _ => "redtank" }
         : type.Role == Role.Vehicle ? type.Mover == Mover.Foot ? "drone" : "tank" // all of them drive on the ground; nobody sits in a guard of clay, so who leads it speaks
-        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => type.Dives > 0 ? "sub" : "ship", Mover.Air => type.Jet ? "pilot" : "drone", _ => "tank" };
+        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => type.Dives > 0 ? "sub" : "ship", Mover.Air => type.Jet && !type.IsDrone || type.Role == Role.Flyer && !type.IsDrone ? "pilot" : "drone", _ => "tank" };
 
     /// <summary>The name of the lines that a type of unit speaks for an action.</summary>
     public static string SpeakerOf(UnitType type, string action) => $"v_{(Rules.Country.Find(type.Army) != null && CountryActions.Any(a => a.Action == action) ? type.Army : CrewOf(type))}_{action}";
 
-    /// <summary>A crew answers. Fast clicking does not cut a crew off in the middle of a word, but a new kind of order may.</summary>
+    /// <summary>A crew answers, once in ten seconds at most and never while the narrator or a commander speaks. The sound of the click comes every time.</summary>
     public void Answer(UnitType type, string action)
     {
         if (!Settings.CrewsAnswer || type.IsBuilding) return; // buildings have no crew that answers
-        string name = SpeakerOf(type, action);
-        if (_crew.Playing && (name == _crewSaid || action == "select" || _clock - _crewStarted < 0.45)) return;
-        _crewSaid = name;
+        if (_clock - _crewStarted < BetweenCrews || IsAnnouncing || CommanderSpeaks) return;
         _crewStarted = _clock;
-        _crew.Stream = Pick(name);
+        _crew.Stream = Pick(SpeakerOf(type, action));
         _crew.Play();
         CrewLines++;
-    }
-
-    /// <summary>What the narrator says about units that have just come. A building that was placed is no arrival.</summary>
-    /// <param name="country">The country of the player: its special unit has words of its own.</param>
-    public static string? ArrivalOf(UnitType[] came, string country = "")
-    {
-        UnitType[] units = [.. came.Where(t => !t.IsBuilding)];
-        if (units.Length == 0) return null;
-        if (country != "" && units.Any(t => t.Army == country)) return "special_ready";
-        return units.All(t => t.Mover is Mover.Tank or Mover.Hover) ? "vehicles" : units.All(t => t.Mover == Mover.Ship) ? "arrived_ship" : units.All(t => t.Mover == Mover.Air) ? "arrived_air" : "arrived";
     }
 
     /// <summary>Whether somebody has recorded it, for this country or for all.</summary>
     public bool HasVoice(string name) => _news[name].Length > 0;
 
-    public void Announce(string name)
+    /// <summary>Something has happened that he may tell. Returns whether he will: if not, a sound can do it.</summary>
+    public bool Announce(string name)
     {
         Asked.Add(name);
-        if (Settings.AnnouncerSpeaks && HasVoice(name)) Narrator.Ask(name);
+        return Settings.AnnouncerSpeaks && HasVoice(name) && !(CommanderSpeaks && Narrator.Of(name).Matter < Matter.Grave) && Narrator.Ask(name);
     }
 
     /// <summary>A state that lasts, asked again and again: it is announced once when it begins.</summary>
@@ -120,11 +112,13 @@ public partial class Voices : Node
     {
         _clock += delta;
         Narrator.Few = !Settings.AnnouncerSaysAll;
+        if (_crew.Playing && (IsSpeaking || CommanderSpeaks)) _crew.Stop();
         if (Narrator.Next(delta, IsSpeaking, CommanderSpeaks) is not { } what) return;
         (string File, AudioStream Sound)[] ways = _news[what.Name];
         (string file, AudioStream sound) = ways[Narrator.Way(what.Name, ways.Length)];
         Said.Add((Narrator.Memory.Clock, what.Name, file));
         if (Rehearses) { _until = _clock + sound.GetLength(); return; }
+        _crew.Stop();
         _control.Stream = sound;
         _control.Play();
     }

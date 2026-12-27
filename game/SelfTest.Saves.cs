@@ -34,7 +34,7 @@ public partial class SelfTest
 
         await Tap(Key.O, ctrl: true);
         await Until(() => said.Count > 0, 60);
-        Check("without a quick save the key says so, and the match goes on", said.Any(s => s.StartsWith("There is no quick save yet")) && !battle.Paused && Running() == battle, string.Join("; ", said));
+        Check("without a quick save the key says so, and the match goes on", said.Any(s => s.StartsWith("No quick save yet")) && !battle.Paused && Running() == battle, string.Join("; ", said));
         await Tap(Key.Q);
         await Tap(Key.Key1, ctrl: true);
         battle.SelectAll(Mover.Ship);
@@ -57,7 +57,7 @@ public partial class SelfTest
         said.Clear();
         await Tap(Key.S, ctrl: true);
         await Until(() => said.Count > 0, 300);
-        Check("Ctrl and S save, and a message says so", said.Any(s => s.StartsWith("Saved.")) && Saves.Shelf.QuickSave() is { Trouble: SaveTrouble.None }, string.Join("; ", said));
+        Check("Ctrl and S save, and a message says so", said.Any(s => s == "Saved") && Saves.Shelf.QuickSave() is { Trouble: SaveTrouble.None }, string.Join("; ", said));
         GD.Print($"      a save held up the main thread for {main.SaveCost:F1} ms: {battle.SaveCost:F1} ms for the screen, {battle.PictureCost:F1} ms for the picture");
         Check("a save holds up the main thread for less than 50 ms", main.SaveCost < 50, $"{main.SaveCost:F1} ms");
         SaveEntry quick = Saves.Shelf.QuickSave()!;
@@ -110,7 +110,7 @@ public partial class SelfTest
         await Until(() => battle.Now.Tick > tick + 60, 600);
         battle.SkipTo(later);
         Check($"at tick {later} the loaded match is the same as the one that went on", battle.Match.World.Tick == later && battle.Match.Fingerprint() == print && battle.OrdersGiven == given, $"{battle.Match.World.Tick} {battle.Match.Fingerprint():X16} {print:X16}");
-        Check("nobody is welcomed twice", !said.Any(s => s.StartsWith("Take the vents") || s.StartsWith("Send units")), string.Join("; ", said));
+        Check("nobody is welcomed twice", !battle.Sounds.Voices.Asked.Contains("welcome"), string.Join(" ", battle.Sounds.Voices.Asked));
         // The second time nothing had happened since the load, so there was nothing to lose.
         Check("the match that ran was saved by itself before the load", Autos() is [{ Head.Tick: var kept }] && kept >= later, $"{Autos().Length}");
 
@@ -301,7 +301,7 @@ public partial class SelfTest
         int told = battle.Now.Tick;
         await Tap(Key.S); // they stop: a new order works too
         await Until(() => battle.Now.Tick > told + 25, 300);
-        Check("and they listen to a new order", listen.Length > 3 && listen.All(i => battle.Now.Told[i] == OrderKind.None), $"{listen.Count(i => battle.Now.Told[i] != OrderKind.None)} of {listen.Length} go on");
+        Check("and they listen to a new order", listen.Length > 3 && listen.All(i => battle.Now.Told[i] == OrderKind.None), $"{listen.Count(i => battle.Now.Told[i] != OrderKind.None)} of {listen.Length} go on{string.Join("", listen.Where(i => battle.Now.Told[i] != OrderKind.None).Select(i => $", {battle.Match.World.TypeOf(i).Id} {battle.Now.Told[i]}"))}");
         Battle.StillForTests = true;
 
         int files = Saves.Shelf.List().Length;
