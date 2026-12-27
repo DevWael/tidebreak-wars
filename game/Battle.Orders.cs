@@ -55,6 +55,7 @@ public partial class Battle
 
     // While the match stands still its answer to a switch is not back yet, so the last order counts.
     public bool AutoOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetAuto && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Auto[unit];
+    public bool CaresOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetCare && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Cares[unit];
     public Stance StanceOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
 
     private static readonly string[] StanceText =
@@ -112,6 +113,16 @@ public partial class Battle
         bool on = !AutoOf(units[0]);
         Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
         Say(on ? "Ability: automatic" : "Ability: only on your order");
+    }
+
+    /// <summary>Lets the selected units drive home when they are badly hurt, or takes that away again.</summary>
+    private void ToggleCare()
+    {
+        int[] units = [.. Selected.Where(i => Now.Kind[i] != Mover.Fixed).Order()];
+        if (units.Length == 0) return;
+        bool on = !units.All(CaresOf);
+        Submit(new Command(Player, OrderKind.SetCare, on ? 1 : 0, -1, units));
+        Say(on ? "Repairs: automatic" : "Repairs: only on your order");
     }
 
     /// <summary>Puts "wait for the sea" behind the other orders: tanks wait until it is out, ships until it is in.</summary>
@@ -188,7 +199,7 @@ public partial class Battle
     public void Submit(Command order)
     {
         if (_demo || Watching) return;
-        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
+        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetCare or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
         if (Planning && order.Kind == OrderKind.None) TakeFromPlan(order.Units.Contains); // Stop takes back the plan too
         if (Book.Note(order) is { } step) { _notes[order] = step; if (order.Kind == OrderKind.Escort) step.TargetId = Now.Id[order.Target]; }

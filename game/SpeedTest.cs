@@ -21,7 +21,7 @@ public partial class SpeedTest : Node3D
     private const double Spare = 14;                        // ms for a picture that stands still, so that a battle stays under 16.7
     private const string Second = "Bay of the Mount";       // the newest map, with the most kinds of ground in one view
     // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0xFBF18993B1C65064UL;
+    private const ulong Expected = 0x8DAA17A3BF8EFACCUL;
 
     /// <summary>What was measured of one picture, in ms. Steps: how long each part of the work took.</summary>
     private sealed record Reading(double Frame, double Slow, double Card, double Processor, double[] Steps, double Triangles, double Calls)

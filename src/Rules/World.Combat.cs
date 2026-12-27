@@ -132,9 +132,9 @@ public sealed partial class World
         int best = -1, reachable = 0;
         int[] prefers = TypeOf(i).Prefers;
         long bestScore = 0;
-        for (int enemy = 0; enemy < Count; enemy++)
+        foreach (int enemy in InSight(Team[i]))
         {
-            if (Team[enemy] == Team[i] || !Shows(i, enemy)) continue;
+            if (Team[enemy] == Team[i] || !Alive[enemy]) continue;
             if (!InRange(i, enemy) || TypeOf(i).Dives > 0 && KeepsHidden(i, Types.GunFor(Type[i], Type[enemy])!)) continue;
             reachable++;
             long square = DistanceBetween(i, enemy), range = ReachOf(i, enemy), theirs = ReachOf(enemy, i);
@@ -147,6 +147,20 @@ public sealed partial class World
         }
         _inReach[i] = reachable;
         return Order[i] == OrderKind.Attack && _target[i] >= 0 && Shows(i, _target[i]) && InRange(i, _target[i]) ? _target[i] : best;
+    }
+
+    private readonly List<int>[] _inSight;  // of each side: the enemies that it sees, in the order of their slots
+    private readonly int[] _inSightAt;      // the tick after the one for which that was worked out
+
+    /// <summary>All enemies that a side sees in this tick. Some of them may have fallen since it began.</summary>
+    private List<int> InSight(int side)
+    {
+        List<int> list = _inSight[side];
+        if (_inSightAt[side] == Tick + 1) return list;
+        _inSightAt[side] = Tick + 1;
+        list.Clear();
+        for (int other = 0; other < Count; other++) if (Alive[other] && Team[other] != side && (Views.Count == 0 || Views[side].CanSee(other))) list.Add(other);
+        return list;
     }
 
     /// <summary>All hits of a tick land together, so nobody wins by being first in the list.</summary>

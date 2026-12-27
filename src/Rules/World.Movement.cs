@@ -54,6 +54,7 @@ public sealed partial class World
         {
             _idle[i]++;
             if (GivesUpLeg(i)) return;
+            if (_idle[i] >= 2 && Has(i, Wit.Slips)) _slip[i] = Tick + SlipsFor;
             if (_idle[i] >= 2) Request(i);
             // Close enough and blocked by friends: call it done.
             if (_idle[i] >= 3 && Near(i, _path[i][^1].Cell, 20_000) &&
@@ -160,6 +161,7 @@ public sealed partial class World
                 {
                     int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick, Wades(i)) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
+                    if (_calm[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _calm[i]);
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
@@ -244,6 +246,9 @@ public sealed partial class World
         return true;
     }
 
+    private const int SlipsFor = 6 * Tide.TicksPerSecond;
+    private readonly int[] _slip;                   // until this tick friends hardly hold it up, because it got nowhere for a while
+
     /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>
     private void Push(int i)
     {
@@ -251,6 +256,7 @@ public sealed partial class World
         int x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
         long pushX = 0, pushY = 0;
         bool moving = IsMoving(i) && !StopsToFight(i);
+        bool slips = moving && Tick < _slip[i];
         _slow[i] = 1000;
         for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
@@ -267,7 +273,7 @@ public sealed partial class World
                     long square = dx * dx + dy * dy;
                     if (square >= reach * reach) continue;
                     bool otherMoving = IsMoving(other) && !StopsToFight(other);
-                    if (moving && otherMoving && square > 0)
+                    if (moving && otherMoving && square > 0 && !slips)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
                         long ahead = -(FaceX[i] * dx + FaceY[i] * dy) / Numbers.Sqrt(square);
@@ -286,6 +292,7 @@ public sealed partial class World
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
                             int share = moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            if (slips && Team[other] == Team[i]) share /= 6;
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
                             // Step to the right of a unit coming the other way, so two columns can pass.

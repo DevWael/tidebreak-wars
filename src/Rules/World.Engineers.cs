@@ -50,7 +50,7 @@ public sealed partial class World
             if ((Tick + _beat[i]) % 20 == 0 && !_queued[i] && !IsMoving(i)) Follow(i);
             return;
         }
-        if (Order[i] != OrderKind.None || Stances[i] is Stance.HoldFire or Stance.HoldGround || IsSwimming(i)) return;
+        if (Order[i] != OrderKind.None || Stances[i] is Stance.HoldFire or Stance.HoldGround || IsSwimming(i) || Tick < _sally[i]) return;
         if ((Tick + _beat[i]) % 20 == 0) _work[i] = 1 + Neediest(i);  // the slot it looks after, plus one
         int friend = _work[i] - 1;
         if (friend < 0 || !IsMendable(i, friend)) { ServesBridge(i); return; }
