@@ -3237,7 +3237,7 @@
   "Units hit by a vehicle are 45% slower and take 15% more damage": "車両に撃たれた敵は45%減速、受ける損害15%増",
   "Light vehicles raise dust: 28% of shots at them miss": "軽車両が砂煙を上げ、敵弾の28%が外れる",
   "Shots of tanks hurt every enemy within 7 m of the target": "戦車の砲撃が、目標から7m以内の敵すべてに命中",
-  "A lost vehicle gives 28% of its price back": "失った車両の費用が28%戻る",
+  "A lost vehicle gives 20% of its price back": "失った車両の費用が20%戻る",
   "Who is hit by a vehicle shoots 40% slower": "車両に撃たれた敵は射撃が40%遅くなる",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "停車中の車両は見つかりにくい。初弾の威力+80%",
   "A small drone flies beside each vehicle and shoots too": "各車両に小型ドローンが付き、一緒に射撃",

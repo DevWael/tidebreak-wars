@@ -3323,7 +3323,7 @@
   "Units hit by a vehicle are 45% slower and take 15% more damage": "هر که از خودروها گلوله بخورد، 45% کندتر می‌شود و 15% بیشتر آسیب می‌بیند",
   "Light vehicles raise dust: 28% of shots at them miss": "خودروهای سبک گرد و خاک می‌کنند: 28% گلوله‌ها خطا می‌رود",
   "Shots of tanks hurt every enemy within 7 m of the target": "شلیک تانک به همه‌ی دشمنان تا 7 متری هدف آسیب می‌زند",
-  "A lost vehicle gives 28% of its price back": "هر خودروی از دست رفته 28% قیمتش را برمی‌گرداند",
+  "A lost vehicle gives 20% of its price back": "هر خودروی از دست رفته 20% قیمتش را برمی‌گرداند",
   "Who is hit by a vehicle shoots 40% slower": "هر که از خودروها گلوله بخورد، 40% کندتر شلیک می‌کند",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "خودروی ایستاده سخت دیده می‌شود. شلیک اول: +80% آسیب",
   "A small drone flies beside each vehicle and shoots too": "کنار هر خودرو یک پهپاد کوچک می‌پرد و شلیک می‌کند",

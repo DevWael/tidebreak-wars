@@ -3323,7 +3323,7 @@
   "Units hit by a vehicle are 45% slower and take 15% more damage": "Qui est touché par un véhicule ralentit de 45 % et subit 15 % de dégâts en plus",
   "Light vehicles raise dust: 28% of shots at them miss": "Les véhicules légers soulèvent la poussière : 28 % des tirs les ratent",
   "Shots of tanks hurt every enemy within 7 m of the target": "Les tirs des chars blessent tout ennemi à moins de 7 m de la cible",
-  "A lost vehicle gives 28% of its price back": "Un véhicule perdu rend 28 % de son prix",
+  "A lost vehicle gives 20% of its price back": "Un véhicule perdu rend 20 % de son prix",
   "Who is hit by a vehicle shoots 40% slower": "Qui est touché par un véhicule tire 40 % moins vite",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "Les véhicules à l'arrêt se voient mal. Premier tir : +80 % de dégâts",
   "A small drone flies beside each vehicle and shoots too": "Un petit drone vole à côté de chaque véhicule et tire aussi",
