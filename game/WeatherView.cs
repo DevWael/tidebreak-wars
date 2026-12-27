@@ -1,0 +1,201 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Fog, rain, snow and sand as the player sees them. Everything follows from the tick, so a loaded match looks as it did: how far
+/// the front has come, how wet the ground is, how much snow is left. The rules know nothing of this: see World.Sky.cs. What the
+/// ground, the sea, trees and units do with it is in weather.gdshaderinc.
+/// </summary>
+public sealed partial class WeatherView : Node3D
+{
+    /// <summary>How a kind of weather looks.</summary>
+    /// <param name="Mist">The colour of what hangs in the air.</param>
+    /// <param name="Thick">How much of the ground it covers at most, 0 to 1.</param>
+    /// <param name="Banks">1: clouds with holes, 0: an even haze.</param>
+    /// <param name="Dark">How much of the light of the sun is gone.</param>
+    /// <param name="Drift">How fast clouds and mist go over the ground, in m a second.</param>
+    /// <param name="Worn">How much of the mist lies over units.</param>
+    private sealed record Look(Color Mist, float Thick, float Banks, float Dark, Color Sun, float Wind, float Drift, float Worn, float Colour);
+
+    private static readonly Dictionary<WeatherKind, Look> Looks = new()
+    {
+        [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.66f, 1, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
+        [WeatherKind.Rain] = new(new Color(0.20f, 0.25f, 0.29f), 0.20f, 0.8f, 0.55f, new Color("b9cbdc"), 0.55f, 13, 0.20f, 0.84f),
+        [WeatherKind.Snow] = new(new Color(0.58f, 0.64f, 0.71f), 0.26f, 0.85f, 0.48f, new Color("d3e2f2"), 0.75f, 17, 0.20f, 0.80f),
+        [WeatherKind.Sand] = new(new Color(0.52f, 0.33f, 0.15f), 0.50f, 0.85f, 0.45f, new Color("ffbf78"), 1, 26, 0.26f, 0.92f),
+    };
+
+    private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
+    private const int Pieces = 4200;
+
+    private readonly Terrain _terrain;
+    private readonly WeatherClock _clock;
+    private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://weather.gdshader"), RenderPriority = 4 };
+    private readonly MultiMesh _air;
+    private readonly MultiMeshInstance3D _pieces;
+    private readonly Vector2 _way;          // from the sea over the land
+    private readonly float _from, _to;      // where the map begins and ends along that way
+    private Vector2 _drift;
+    private Vector3 _moved;
+    private float _shownBox;
+
+    /// <summary>
+    /// Development only: --weather=Rain:60 shows that weather 60 seconds after it began, Rain:-20 20 seconds after its end. With several of them
+    /// (Rain:60,Fog:60) Views.cs takes every picture in each. The rules know nothing of it.
+    /// </summary>
+    public static readonly (WeatherKind Kind, int Seconds)[] Wanted = [.. (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--weather="))?[10..] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(':')).Select(w => (Enum.Parse<WeatherKind>(w[0]), w[1].ToInt()))];
+    public static int Shows { get; set; }
+    private static (WeatherKind Kind, int Seconds)? Held => Wanted.Length > 0 ? Wanted[Shows] : null;
+
+    /// <summary>What lasts near the view now, and how strongly, for the sound.</summary>
+    public (WeatherKind Kind, float Strength) Now { get; private set; }
+    /// <summary>How many drops, flakes or grains are in the air now.</summary>
+    public int InTheAir => _pieces.Visible ? _air.VisibleInstanceCount : 0;
+    /// <summary>A flash of lightning far away: 1 at its height.</summary>
+    public float Flash { get; private set; }
+    /// <summary>Set for one frame when its thunder is heard.</summary>
+    public bool Thunders { get; private set; }
+
+    public WeatherView(Terrain terrain, WeatherClock clock)
+    {
+        (_terrain, _clock) = (terrain, clock);
+        Landscape land = terrain.Land;
+        _way = FromTheSea(land);
+        float[] corners = [.. ((Vector2[])[new(0, 0), new(land.MapWide, 0), new(0, land.MapHigh), new(land.MapWide, land.MapHigh)]).Select(c => c.Dot(_way))];
+        (_from, _to) = (corners.Min() - Edge, corners.Max() + 2 * Edge);
+        var random = new Random(22);
+        _air = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new QuadMesh { Size = Vector2.One, Material = _paint }, InstanceCount = Pieces };
+        for (int n = 0; n < Pieces; n++) _air.SetInstanceTransform(n, new Transform3D(Basis.Identity, new Vector3(random.NextSingle(), random.NextSingle(), random.NextSingle())));
+        AddChild(_pieces = new MultiMeshInstance3D { Multimesh = _air, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false, CustomAabb = Landscape.Field(land, new Vector3(-400, -50, -400), new Vector3(1500, 500, 1500)) });
+    }
+
+    public override void _EnterTree()
+    {
+        // The mist is made of the clouds of the unknown ground, also where nothing is unknown.
+        if (Any) RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
+        Clear();
+    }
+
+    public override void _ExitTree() => Clear();
+
+    private bool Any => Held != null || _clock.Spells.Length > 0;
+
+    private static void Clear()
+    {
+        foreach (string name in (ReadOnlySpan<string>)["weather", "weather_falls", "mist_colour", "mist_front"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
+        RenderingServer.GlobalShaderParameterSet("weather_drift", Vector2.Zero);
+    }
+
+    /// <summary>The side of the map with the most sea: fog and rain come from there.</summary>
+    private static Vector2 FromTheSea(Landscape land)
+    {
+        Vector2 best = Vector2.Right;
+        int most = -1;
+        for (int n = 0; n < 8; n++)
+        {
+            Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 8 + 0.2f), size = new(land.MapWide, land.MapHigh);
+            int wet = 0;
+            for (int row = 0; row < 24; row++)
+                for (int far = 0; far < 8; far++)
+                {
+                    Vector2 at = size / 2 - way * size.Length() * (0.28f + far * 0.03f) + way.Orthogonal() * (row / 23f - 0.5f) * size.Length() * 0.7f;
+                    if (at.X >= 0 && at.Y >= 0 && at.X < size.X && at.Y < size.Y && land.HeightAt(at.X, at.Y) < -0.5f) wet++;
+                }
+            if (wet > most) (most, best) = (wet, way);
+        }
+        return best;
+    }
+
+    private static float Smooth(float from, float to, float at) => Mathf.SmoothStep(from, to, at);
+
+    /// <summary>Call it in every picture.</summary>
+    /// <param name="delta">Seconds that were played.</param>
+    public void Show(float tick, Vector3 focus, float zoom, float level, float delta)
+    {
+        Thunders = false;
+        if (!Any) return;
+        const float second = Tide.TicksPerSecond;
+        float now = tick / second;
+        // The spell that comes or lasts, or the last one while it still leaves something behind.
+        int next = _clock.NextAt((int)tick);
+        Spell spell = next < 0 ? default : _clock.Spells[next];
+        if (next < 0 || next > 0 && spell.From - tick > (Comes + 5) * second) spell = _clock.Spells.Length == 0 ? default : _clock.Spells[next < 0 ? ^1 : next - 1];
+        if (Held is { } held) spell = held.Seconds >= 0 ? new Spell(held.Kind, (int)tick - held.Seconds * (int)second, int.MaxValue / 2) : new Spell(held.Kind, (int)tick + (held.Seconds - 150) * (int)second, (int)tick + held.Seconds * (int)second);
+        if (!Looks.TryGetValue(spell.Kind, out Look? look)) return;
+        float since = now - spell.From / second, gone = now - spell.Until / second;
+        Vector2 way = spell.Kind == WeatherKind.Sand ? -_way : _way;
+        (float from, float to) = spell.Kind == WeatherKind.Sand ? (-_to + Edge, -_from + Edge) : (_from, _to);
+        // Its face goes over the map before it counts, and its back when it is over.
+        float front = Mathf.Lerp(from, to, Mathf.Clamp((since + Comes) / (Comes + 4), 0, 1)), back = Mathf.Lerp(from, to, Mathf.Clamp((gone + 4) / Goes, 0, 1));
+        if (since < -Comes) front = from - 1000;
+        float along = new Vector2(focus.X, focus.Z).Dot(way), here = Smooth(front, front - 1.6f * Edge, along) * Smooth(back - 1.6f * Edge, back, along);
+        bool calm = Video.Get(Setting.Weather) == 0;
+        float amount = calm ? 0.55f : 1;
+
+        float rain = spell.Kind == WeatherKind.Rain ? here : 0;
+        float wet = spell.Kind == WeatherKind.Rain ? Smooth(-6, 14, since) * Smooth(85, 0, gone) : spell.Kind == WeatherKind.Fog ? 0.25f * here : 0;
+        float snow = spell.Kind == WeatherKind.Snow ? Smooth(-5, 50, since) * Smooth(130, 0, gone) : 0, sand = spell.Kind == WeatherKind.Sand ? 0.75f * Smooth(-5, 45, since) * Smooth(100, 0, gone) : 0;
+        _drift -= way * look.Drift * here * delta;
+        _drift = _drift.PosMod(330 * 215 * 9); // all pictures of the clouds repeat here
+        Set("weather", new Vector4(wet, snow, sand, look.Wind * here));
+        Set("weather_falls", new Vector4(rain, look.Banks, look.Dark * here, look.Worn));
+        Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, here > 0 || since > -Comes && gone < Goes ? look.Thick * (calm ? 0.6f : 1) : 0));
+        Set("mist_front", new Vector4(way.X, way.Y, front, back));
+        RenderingServer.GlobalShaderParameterSet("weather_drift", _drift);
+        RenderingServer.GlobalShaderParameterSet("snow_cover", Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
+        Now = (spell.Kind, here);
+        Storm(spell, now, rain * (calm ? 0 : 1));
+        _terrain.Darken(look.Dark * here, look.Sun, Mathf.Lerp(1, look.Colour, here), Flash);
+        ShowAir(spell.Kind, focus, zoom, level, here * amount, way, delta);
+
+        static void Set(string name, Vector4 value) => RenderingServer.GlobalShaderParameterSet(name, value);
+    }
+
+    /// <summary>Lightning somewhere in the clouds: it lights the land for a moment, and the thunder comes later. The same moments in every picture of a match.</summary>
+    private void Storm(Spell spell, float now, float strength)
+    {
+        Flash = 0;
+        if (strength < 0.3f) return;
+        const float every = 19;
+        int n = (int)((now - spell.From / (float)Tide.TicksPerSecond) / every);
+        if (n < 0) return;
+        var luck = new Random(spell.From + n * 7919);
+        float at = spell.From / (float)Tide.TicksPerSecond + n * every + 2 + luck.NextSingle() * 10, age = now - at, late = 0.8f + 2.5f * luck.NextSingle();
+        if (luck.NextSingle() < 0.25f) return;
+        if (age is >= 0 and < 0.7f) Flash = strength * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.25f) * (Mathf.Exp(-age / 0.09f) + 0.6f * Mathf.Exp(-Math.Abs(age - 0.24f) / 0.05f));
+        if (age >= late && age < late + 1 && _heard != (spell.From, n)) (_heard, Thunders) = ((spell.From, n), true);
+    }
+
+    private (int, int) _heard;
+
+    /// <summary>Rain, flakes or sand in the air around the view.</summary>
+    private void ShowAir(WeatherKind kind, Vector3 focus, float zoom, float level, float strength, Vector2 way, float delta)
+    {
+        _pieces.Visible = strength > 0.02f && kind != WeatherKind.Fog;
+        if (!_pieces.Visible) return;
+        var wind = new Vector3(way.X, 0, way.Y);
+        (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
+        {
+            WeatherKind.Rain => (wind * 16 + Vector3.Down * 74, 0.05f, 4.2f, 0.85f, 0f, new Color(0.76f, 0.84f, 0.92f, 0.46f), 1f),
+            WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.26f, 0.26f, 2.4f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
+            _ => (wind * 46 + Vector3.Down * 1.5f, 0.08f, 9f, 0.9f, 0.8f, new Color(0.98f, 0.80f, 0.52f, 0.42f), 0.8f),
+        };
+        // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
+        float wanted = zoom * 1.9f;
+        if (wanted > _shownBox || wanted < _shownBox * 0.6f) _shownBox = wanted * 1.15f;
+        var box = new Vector3(_shownBox, zoom * (kind == WeatherKind.Sand ? 0.3f : 0.75f), _shownBox);
+        _moved += speed * delta;
+        _air.VisibleInstanceCount = (int)(Pieces * part * strength * (Video.Get(Setting.Effects) == 0 ? 0.6f : 1));
+        _paint.SetShaderParameter("middle", new Vector3(focus.X, Math.Max(level, focus.Y) - 2, focus.Z));
+        _paint.SetShaderParameter("box", box);
+        _paint.SetShaderParameter("moved", _moved);
+        _paint.SetShaderParameter("way", speed.Normalized());
+        _paint.SetShaderParameter("wide", wide);
+        _paint.SetShaderParameter("tall", tall);
+        _paint.SetShaderParameter("points", points);
+        _paint.SetShaderParameter("flutter", flutter);
+        _paint.SetShaderParameter("colour", colour with { A = colour.A * Math.Min(1, 0.4f + strength) });
+    }
+}

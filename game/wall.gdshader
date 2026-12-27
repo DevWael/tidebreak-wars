@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // Walls, gates and what is left of them. There are no pictures: UV2.x says what a face is made of, and the rest is drawn here.
@@ -15,6 +16,7 @@ varying flat float sort;
 varying flat float fresh; // broken concrete is paler inside
 varying flat float stone;
 varying flat float sight;
+varying flat float mist;
 varying vec3 body;
 varying vec3 facing;
 varying vec3 at;
@@ -33,6 +35,7 @@ void vertex() {
 	facing = NORMAL;
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
+	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	// Broken teeth along the top. Points at the same place go down together, so no gap opens.
 	if (hurt > 0.2) {
 		float bite = luck(floor(at.xz * 1.5 + 0.5)), deep = smoothstep(0.2, 0.95, hurt);
@@ -86,12 +89,14 @@ void fragment() {
 	float crack = smoothstep(0.030, 0.012, abs(fine - 0.5)) * smoothstep(0.3, 0.6, hurt) * (1.0 - metal);
 	skin = mix(skin, vec3(0.022, 0.019, 0.017), max(burnt * 0.88, crack * 0.8));
 	skin *= 1.0 - 0.35 * hurt;
-	ALBEDO = remembered(skin, max(sight, 0.25));
+	if (weather.y + weather.z > 0.0) skin = powdered(skin, facing.y, sort > 1.5 && sort < 2.5 ? 0.2 : 0.8);
+	ALBEDO = remembered(skin, max(sight, 0.25)) * (1.0 - mist);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	SPECULAR = 0.35;
 	// The sky lights the side that faces the player, as with buildings.
 	EMISSION = remembered(skin, max(sight, 0.25)) * 0.40 * side * smoothstep(-0.6, -0.1, facing.y);
+	EMISSION += mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	if (sort > 4.5) EMISSION += skin * lamp * 5.0 * sight;
 	if (sort > 1.5 && sort < 2.5) EMISSION += skin * 0.08 * sight;
 }

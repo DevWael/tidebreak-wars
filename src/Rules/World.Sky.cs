@@ -26,5 +26,8 @@ public sealed partial class World
         return Tick - late >= _spell.From && Tick - late < _spell.Until ? sight * Toll.Of(_spell.Kind).Sight / 100 : sight;
     }
 
+    /// <summary>How far a type of a player sees now, for the screen.</summary>
+    public int SightNow(int player, int type) => SightOf(player, type) * Toll.Sight / 100;
+
     private int OnGround(Mover kind, int speed) => Toll.Speed == 100 || kind is Mover.Ship or Mover.Air ? speed : speed * Toll.Speed / 100;
 }

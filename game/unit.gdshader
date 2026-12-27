@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a soldier (left
@@ -28,6 +29,7 @@ varying float paint;
 varying vec3 body;   // the place on the model, before anything turns
 varying vec3 facing; // and the direction it faces
 varying flat float sight;
+varying flat float mist;
 
 vec2 turned(vec2 v, float angle) {
 	float s = sin(angle), c = cos(angle);
@@ -54,6 +56,7 @@ void vertex() {
 	country = country_of(COLOR.a);
 	burnt = INSTANCE_CUSTOM.a;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
+	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 	if (walks > 0.5) {
 		// The legs swing against each other, the knee bends while its leg comes forward, and the body turns to the target.
@@ -189,10 +192,12 @@ void fragment() {
 		painted = mix(coat, mark, trim) * (walks > 0.5 ? 2.3 : 1.15);
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
-	ALBEDO = remembered(painted, max(sight, 0.25));
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * (walks > 0.5 ? 0.15 : 0.42));
+	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
-	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt);
+	ROUGHNESS *= 1.0 - 0.45 * weather.x;
+	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt) + mist_colour.rgb * mist;
 }

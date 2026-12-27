@@ -13,7 +13,7 @@ public partial class Sounds : Node3D
     private const float MasterGain = 3;
     private static bool _busesReady;
 
-    public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships"];
+    public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships", "rain", "sandstorm"];
 
     /// <summary>The names of all files in game/sounds, without their endings. Also right in the finished game, where the files are packed.</summary>
     private static readonly Lazy<HashSet<string>> _files = new(() => [.. ResourceLoader.ListDirectory("res://sounds").Where(f => f.EndsWith(".wav") || f.EndsWith(".ogg")).Select(f => f[..^4])]);
@@ -55,6 +55,7 @@ public partial class Sounds : Node3D
         AddChild(_ear);
         AddChild(_siren);
         AddChild(_surge);
+        AddChild(_thunder);
         foreach (AudioStreamPlayer player in _alarm.Concat(_great)) AddChild(player);
         AddChild(Mixer);
         _ear.MakeCurrent();
@@ -305,6 +306,18 @@ public partial class Sounds : Node3D
         Spent += System.Diagnostics.Stopwatch.GetTimestamp() - began;
     }
 
+    /// <summary>The weather at the view, and how strong it is there, 0 to 1.</summary>
+    public (WeatherKind Kind, float Strength) Weather { get; set; }
+    private readonly AudioStreamPlayer _thunder = new() { Bus = "Ambience" };
+
+    /// <summary>Thunder far away. It belongs to the weather and not to the battle, so it is soft and deep and nothing gives way to it.</summary>
+    public void Rumble()
+    {
+        if (!_sounds.TryGetValue("thunder", out (SoundRow Row, AudioStream[] Clips) sound)) return;
+        (_thunder.Stream, _thunder.VolumeDb, _thunder.PitchScale) = (sound.Clips[GD.RandRange(0, sound.Clips.Length - 1)], -13, (float)GD.RandRange(0.55, 0.75));
+        _thunder.Play();
+    }
+
     /// <summary>A shot or a loss near the view makes the music stronger for a while.</summary>
     public void Excite(float amount) => Heat = Math.Clamp(Heat + amount, 0, 1);
 
@@ -325,6 +338,12 @@ public partial class Sounds : Node3D
         _wanted["surf"] = 0.4f + 0.4f * water;
         _wanted["wind"] = 0.3f + 0.2f * (1 - near);
         _wanted["gulls"] = 0.35f * (1 - Heat);
+        // Fog swallows the gulls and the wind. Snow has no loop of its own yet: it is a strong wind.
+        (WeatherKind kind, float strength) = Weather;
+        _wanted["rain"] = kind == WeatherKind.Rain ? 0.75f * strength : 0;
+        _wanted["sandstorm"] = kind == WeatherKind.Sand ? 0.7f * strength : 0;
+        _wanted["wind"] += strength * kind switch { WeatherKind.Snow => 0.9f, WeatherKind.Sand => 0.4f, WeatherKind.Rain => 0.25f, WeatherKind.Fog => -0.15f, _ => 0 };
+        _wanted["gulls"] *= 1 - strength;
         _wanted["rush"] = phase switch { TidePhase.Rising => 0.8f, TidePhase.Falling => 0.5f, _ => 0 };
         _wanted["tanks"] = Math.Min(1, engines[0] / 6) * near * 0.8f;
         _wanted["hovers"] = Math.Min(1, engines[1] / 4) * near * 0.65f;
