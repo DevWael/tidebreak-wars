@@ -27,6 +27,7 @@ public partial class Battle
         if (Tides.Still) return; // nothing to warn of
         TidePhase phase = Tides.Phase(Now.Tick);
         int left = Tides.TicksToNextPhase(Now.Tick);
+        if (left > 12 * Tide.TicksPerSecond) _warned = false; // somebody has held the sea: it turns later, and is told again
         if (!_warned && left <= 10 * Tide.TicksPerSecond && (phase is TidePhase.Ebb or TidePhase.Flood))
         {
             _warned = true;
@@ -160,6 +161,7 @@ public partial class Battle
                 Vector3 to = (Now.Alive[other] || !_before.Alive[other] ? Now : _before).Place[other] + Vector3.Up * 1.8f; // it may have fallen to this shot
                 Vector3 from = FireOf(happened.Unit, to);
                 Launch(gun, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
+                TingeShot(happened.Unit, gun, from, to);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
             case EventKind.Intercepted:
@@ -217,6 +219,7 @@ public partial class Battle
                 Weapon first = Match.World.Types.Weapons[happened.Other];
                 Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom + (Now.WallAt(CellAt(place)) != null ? WallModels.Middle : 0)), muzzle = FireOf(happened.Unit, ground);
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
+                TingeShot(happened.Unit, first, muzzle, ground);
                 break;
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
@@ -265,6 +268,7 @@ public partial class Battle
             case EventKind.Unfolds or EventKind.Unfolded or EventKind.FoldedUp: ReactToFold(happened); break;
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
+            case EventKind.Upgraded or EventKind.GiftWorks: ReactToUpgrade(happened); break;
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
             case EventKind.FlareUp or EventKind.BrokeOff or EventKind.Hatched: ReactToFleet(happened); break;
             case EventKind.Lifting or EventKind.Lifted or EventKind.Dropped: ReactToFlyers(happened); break;
@@ -320,6 +324,7 @@ public partial class Battle
                 break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
             case EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone: ReactToMission(happened); break;
+            case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;
             case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); break;

@@ -86,6 +86,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | Can the mast be destroyed early? | Yes, with hovercraft at high water. It has guards, and then the mission is won at once | Whoever finds a way of his own is right |
 | Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
 | How large are their armies? | At most 16 to 22 units | They help and do not take it from you |
+| Powers of the commander and upgrades? | No powers. Upgrades can be bought in every mission with a base | A power is one choice more, and a mission has enough to say. Upgrades belong to the buildings, and on the coast they are a temptation while you save |
 | Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
 | Does the enemy cheat? | What a mission sends, it simply sends. Each level has its own numbers in the file | It is a story, and everybody sees where they come from |
@@ -107,10 +108,10 @@ The pilot goes to the mark of the goal with everything it has, lets soldiers int
 
 | Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral |
 | --- | --- | --- |
-| 100% | won 15:00, 14:58, 15:06, 15:57 | won 18:18, 18:02, 17:08, 17:02 |
-| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 19:56, 18:01, 17:28, 17:15 |
-| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 19:56, 18:00, 17:30, 16:59 |
-| nothing | lost 9:30, then 8:45 three times | lost 51:45, 10:30, 6:57, 3:36 |
+| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 18:36, 18:30 |
+| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:23, 18:13 |
+| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 18:27, 18:09 |
+| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 4:45, 3:49 |
 
 On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little.
 

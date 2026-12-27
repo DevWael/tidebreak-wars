@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander, Harbour }
 
     private readonly Match _match;
     private readonly World _world;
@@ -148,7 +148,7 @@ public sealed partial class Builder
         if (_many) { FindSeats(); PickRival(); Recover(); }
         if (!Saves) SpendMore();
         PlaceReady();
-        if (!Saves) { OrderBuildings(); Settle(); OrderUnits(); }
+        if (!Saves) { OrderBuildings(); Settle(); OrderUnits(); BuyUpgrades(); }
         PermitAbilities();
         SendCrews();
         TendNeighbours();
@@ -165,6 +165,7 @@ public sealed partial class Builder
         UseHouses();
         if (_many) DefendAll(); else Defend();
         HelpAllies();
+        SeekHarbour();
         CatchHackers();
         FreeCharmed();
         FreeHeld();
@@ -479,8 +480,11 @@ public sealed partial class Builder
     /// How well a type does for its money against what is expected, from 0 to 1000: for each enemy type the share of the
     /// money that it destroys of all that is destroyed when the two fight.
     /// </summary>
-    private int Worth(UnitType unit)
+    private int Worth(UnitType unit) => (int)(Compare(unit) * Trick(unit) / 100);
+
+    private long Compare(UnitType unit)
     {
+        WearUpgrades(unit);
         long sum = 0, weights = 0, prey = 0;
         foreach (UnitType enemy in _world.Types.All)
         {
@@ -490,6 +494,7 @@ public sealed partial class Builder
             Mirrored(unit, enemy, ref gain, ref loss);
             if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
             gain += Besides(unit, enemy);
+            Upgraded(unit, enemy, ref gain, ref loss);
             weights += weight;
             // Who hides under water is found late, or not at all.
             if (unit.Dives > 0 && enemy.Sonar == 0) loss /= 2;
@@ -502,7 +507,7 @@ public sealed partial class Builder
         long worth = sum / weights;
         // Who is made for one kind of enemy counts for a part by what it does to that kind, as long as there is enough of it.
         if (unit.Role is Role.Warrior or Role.Vehicle or Role.Flyer && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
-        return (int)(worth * Trick(unit) / 100);
+        return worth;
     }
 
     /// <summary>What one type destroys of another in a minute, for each brine-fire that it costs, in 1/1000. Who reaches further shoots longer.</summary>
@@ -675,6 +680,7 @@ public sealed partial class Builder
         foreach ((int enemy, int at) in _known)
         {
             UnitType type = _world.TypeOf(enemy);
+            NoticeUpgrades(enemy);
             if (type.Damage > 0) _armed.Add((at, type.IsBuilding ? 3 : Math.Max(1, type.Cost / OneStrong * (View.CanSee(enemy) && _world.IsInside(enemy) ? 2 : 1))));
             if (type.Prefers[(int)Armour.Air] != 0) _antiAir.Add((at, type.Guns.Max(g => g.Ceiling > 0 ? g.Range : 0) + 10_000L, type.Cost));
         }
@@ -843,7 +849,7 @@ public sealed partial class Builder
         // At Ebb they go with the tanks. But trucks are out at Ebb more than ever.
         _hunting = _level >= BotLevel.Hard && TruckToHunt(Base) >= 0;
         if (!_hunting && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return;
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } or { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } || _world.TypeOf(i).Damage > 0 && _world.Kind[i] == Mover.Foot && _world.Floats(i) || _world.TypeOf(i) is { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (Watches && Prey(Base) is >= 0 and var there) ready = [.. ready.Where(i => !IsTooRough(i, there))];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         // Behind somebody who freezes a road the tanks come along, so he need not wait for others who float.
@@ -902,7 +908,7 @@ public sealed partial class Builder
         // When the sea stands still there is no better moment to wait for. But whoever sends every few units at once only loses them
         // one by one, so then it gathers and attacks in the rhythm of the normal tide.
         SeaClock clock = _world.Map.Clock.Still ? SeaClock.Normal : _world.Map.Clock;
-        int tide = (tick + Ahead) / clock.Cycle;
+        int tide = clock.TidesBefore(tick + Ahead);
         // Land units set off so that they reach the flats when the sea leaves them, ships when it has just covered them.
         TidePhase phase = clock.Phase(tick);
         bool land = phase == TidePhase.Ebb && clock.TicksToNextPhase(tick) > Slowed(65 * Second) || phase == TidePhase.Falling && clock.TicksToNextPhase(tick) < Ahead;

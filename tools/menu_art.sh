@@ -57,8 +57,8 @@ X
 missions) # Before the Mount, and three commanders in a queue at the toll gate.
     shoot "halberd,0,282,336,1,100,0,-50;halberd,0,268,352,1,100,0,-50;halberd,0,296,326,1,100,0,-50;gun-truck,0,290,350,1,100,0,-60" \
         "0.5,300,300,125,mission-nine1,-0.42,9,38" 1328x914 --mission=nine1 --tide=20 --level=0 --aim=9 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
-    shoot "halberd,0,758,500,1,100,0,130;halberd,1,768,488,1,100,0,130;bulwark,2,779,475,1,100,0,130" \
-        "0.5,750,512,95,mission-nine2,2.25,14,40" 1328x914 --mission=nine2 --tide=3 --level=0 --aim=4 --sun=22,100,ffd2a0,3.6,1d4a74,e9b98c
+    shoot "halberd,0,1018,900,1,100,0,130;halberd,1,1028,888,1,100,0,130;bulwark,2,1039,875,1,100,0,130" \
+        "0.5,1010,912,95,mission-nine2,2.25,14,40" 1328x914 --mission=nine2 --tide=3 --level=0 --aim=4 --sun=22,100,ffd2a0,3.6,1d4a74,e9b98c
     save mission-nine1 mission-nine2 ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"

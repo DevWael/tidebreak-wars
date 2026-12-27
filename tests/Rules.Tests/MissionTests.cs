@@ -142,7 +142,7 @@ public class MissionTests
         {
             var match = new Match(plan.Setup(BotLevel.Easy));
             Landmark fort = match.Landmarks[match.Locked];
-            Assert.All(plan.Goals.Where(g => g.At != null), g => Assert.True(match.Map.Between(match.PlaceOf(g.At!), fort.Cell) < 6_000L * 6_000, g.Text));
+            Assert.All(plan.Goals.Where(g => g.At != null), g => Assert.True(match.World.Map.Between(match.PlaceOf(g.At!), fort.Cell) < 6_000L * 6_000, g.Text));
         }
     }
 

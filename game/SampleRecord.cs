@@ -35,6 +35,20 @@ internal static class SampleRecord
             bases with { Deeds = new PlayedDeeds { EbbVents = 2, EbbKills = 11, FloodKills = 13, HeldFlood = 4, FloodRaid = 3, AtSea = 3, Wrecks = 6, TopRank = 2, BuildingsLost = 4 } }];
     }
 
+    /// <summary>Some weeks of daily challenges up to yesterday: some won, some lost, some left out, and the last five won.</summary>
+    public static PlayedMatch[] SomeDays()
+    {
+        var matches = new List<PlayedMatch>(Varied(37));
+        for (int back = 24; back > 0; back--)
+        {
+            DateOnly date = Daily.Today.AddDays(-back);
+            if (date < Daily.First || back is 9 or 16 or 17) continue;
+            Daily day = Daily.Of(date);
+            matches.Add(Match(date.ToDateTime(new TimeOnly(18, 0), DateTimeKind.Utc), 3000 + (ulong)back, day.Setup.Players[0].Country!, day.Setup.Players[^1].Country!, day.Setup.Map, day.Level.ToString(), PlayedMatch.KindOf(day.Setup), back is not (6 or 13), 900 + back * 37, 2, 4) with { Day = day.Setup.Day });
+        }
+        return [.. matches];
+    }
+
     /// <summary>The same matches and then twenty great wins, so that every medal is won.</summary>
     public static PlayedMatch[] AllMedals()
     {

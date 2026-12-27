@@ -77,6 +77,8 @@ def page():
             out += [f"### {heading}", "", *HEAD]
             out += [row(u) for u in part] + [""] + [line for u in part for line in about(u)]
             out.append("")
+    out += ["## Upgrades", "", "Bought once, and all units of that page of the build menu have it. How they work: [rules.md](rules.md#upgrades).", "", "| | Whose | Price | Time | What it does |", "| --- | --- | --- | --- | --- |"]
+    out += [f"| **{u['name']}** | {(ARMIES | COUNTRIES)[u['army']]} | {int(u['cost']):,} | {int(u['build_ms']) // 1000} s | {u['text']} |" for u in table("upgrades")] + [""]
     # The weapons of mass destruction have a page of their own: docs/countries.md.
     out += ["## Only one country has it", "", "What a country has besides that of its union, or instead of it. Where a building is named, the one of its own union with the same task is meant.", ""]
     for army, title in COUNTRIES.items():

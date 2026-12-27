@@ -4,50 +4,67 @@
   "practice": false,
   "mirror": false,
   "starts": [
-    {"land": [843000, 213000], "sea": [651000, 15000], "harbour": [731000, 175000], "front": [815000, 253000], "landReach": 42, "seaReach": 24},
-    {"land": [1027000, 677000], "sea": [913000, 1087000], "harbour": [1055000, 791000], "front": [979000, 677000], "landReach": 42, "seaReach": 24},
-    {"land": [553000, 907000], "sea": [301000, 1171000], "harbour": [439000, 967000], "front": [583000, 867000], "landReach": 42, "seaReach": 24},
-    {"land": [335000, 409000], "sea": [147000, 139000], "harbour": [307000, 303000], "front": [387000, 437000], "landReach": 42, "seaReach": 24}
+    {"land": [1211000, 323000], "sea": [1061000, 63000], "harbour": [1217000, 209000], "front": [1193000, 357000], "landReach": 42, "seaReach": 24},
+    {"land": [1653000, 615000], "sea": [1487000, 85000], "harbour": [1571000, 535000], "front": [1627000, 655000], "landReach": 42, "seaReach": 24},
+    {"land": [1663000, 1211000], "sea": [1391000, 1481000], "harbour": [1551000, 1143000], "front": [1627000, 1199000], "landReach": 42, "seaReach": 24},
+    {"land": [1241000, 1655000], "sea": [1221000, 1855000], "harbour": [1233000, 1761000], "front": [1225000, 1607000], "landReach": 42, "seaReach": 24},
+    {"land": [661000, 1521000], "sea": [437000, 1561000], "harbour": [667000, 1411000], "front": [685000, 1481000], "landReach": 42, "seaReach": 24},
+    {"land": [293000, 1187000], "sea": [83000, 1179000], "harbour": [179000, 1177000], "front": [345000, 1187000], "landReach": 42, "seaReach": 24},
+    {"land": [383000, 709000], "sea": [357000, 467000], "harbour": [493000, 691000], "front": [429000, 709000], "landReach": 42, "seaReach": 24},
+    {"land": [685000, 263000], "sea": [511000, 29000], "harbour": [699000, 157000], "front": [707000, 305000], "landReach": 42, "seaReach": 24}
   ],
   "vents": [
-    {"names": ["Oakwater Vent", "Farm Vent", "Head Vent", "Cape Vent"], "places": [[[895000, 161000], [1081000, 713000], [515000, 961000], [283000, 461000]], [[803000, 151000], [1049000, 603000], [627000, 875000], [409000, 385000]]]},
-    {"names": ["Hill Vent", "Dune Vent", "Polder Side Vent", "West Field Vent"], "places": [[[975000, 245000], [977000, 809000], [687000, 851000], [427000, 301000]], [[899000, 339000], [1015000, 527000], [663000, 983000], [237000, 521000]]]},
-    {"names": ["North Sands Vent", "Beach Vent", "Cove Vent", "Creek Vent"], "places": [[[905000, 13000], [1033000, 881000], [347000, 925000], [355000, 209000]]]},
-    {"names": ["Ria Mouth Vent", "Lee Sea Vent", "Cove Sea Vent", "Stacks Vent"], "places": [[[607000, 15000], [961000, 1081000], [259000, 1147000], [115000, 169000]], [[523000, 13000], [1047000, 1083000], [407000, 1225000], [81000, 247000]]]},
-    {"names": ["Tempest Vent"], "places": [[[699000, 571000]]]},
-    {"names": ["Gun Rock Vent"], "places": [[[403000, 667000]]]},
-    {"names": ["Narrows Vent"], "places": [[[565000, 157000]]]},
-    {"names": ["Moor Vent"], "places": [[[1043000, 409000]]]},
-    {"names": ["Polder Vent"], "places": [[[787000, 839000]]]},
-    {"names": ["Riverhead Vent"], "places": [[[1449000, 279000]], [[1329000, 181000]]]},
-    {"names": ["Mine Vent"], "places": [[[1441000, 895000]], [[1449000, 689000]]]},
-    {"names": ["Oyster Vent"], "places": [[[641000, 483000]]]},
-    {"names": ["Wreck Vent"], "places": [[[695000, 677000]]]},
-    {"names": ["Lighthouse Vent"], "places": [[[59000, 759000]], [[179000, 789000]]]},
-    {"names": ["South Sea Vent"], "places": [[[629000, 1271000]], [[55000, 929000]]]}
+    {"names": ["North Head Vent", "Riverhead Vent", "Far Bank Vent", "Reef Home Vent", "South Head Vent", "Lighthouse Vent", "Storm Point Vent", "Gull Home Vent"], "places": [[[1159000, 291000], [1591000, 619000], [1633000, 1261000], [1291000, 1629000], [617000, 1559000], [257000, 1141000], [339000, 673000], [631000, 235000]], [[1263000, 359000], [1707000, 575000], [1703000, 1157000], [1191000, 1699000], [727000, 1525000], [311000, 1245000], [409000, 771000], [737000, 229000]]]},
+    {"names": ["Hill Vent", "East Field Vent", "Mine Vent", "Reef Field Vent", "South Field Vent", "Isle Field Vent", "West Field Vent", "Gull Field Vent"], "places": [[[1355000, 373000], [1745000, 729000], [1757000, 1093000], [1089000, 1663000], [815000, 1535000], [277000, 1341000], [521000, 757000], [527000, 293000]], [[1313000, 441000], [1487000, 647000], [1747000, 1335000], [1105000, 1713000], [789000, 1439000], [337000, 1337000], [501000, 817000], [533000, 227000]]]},
+    {"names": ["North Sands Vent", "North Beach Vent", "River Mud Vent", "Wreck Vent", "Cove Vent", "Beach Vent", "Creek Vent", "Sound Vent"], "places": [[[1037000, 427000], [1701000, 801000], [1481000, 1275000], [1061000, 1543000], [877000, 1573000], [483000, 1107000], [443000, 923000], [495000, 327000]]]},
+    {"names": ["North Sea Vent", "North Cape Vent", "Ria Mouth Vent", "Reef Sea Vent", "Cove Sea Vent", "Isle Sea Vent", "Stacks Vent", "Gull Sea Vent"], "places": [[[1121000, 83000], [1457000, 141000], [1405000, 1411000], [1275000, 1889000], [379000, 1589000], [65000, 1111000], [295000, 483000], [587000, 29000]], [[1233000, 33000], [1293000, 99000], [1191000, 1481000], [1057000, 1903000], [525000, 1709000], [35000, 1343000], [217000, 609000], [711000, 29000]]]},
+    {"names": ["Tempest Vent"], "places": [[[959000, 971000]]]},
+    {"names": ["Gun Rock Vent"], "places": [[[663000, 1067000]]]},
+    {"names": ["Narrows Vent"], "places": [[[825000, 557000]]]},
+    {"names": ["Moor Vent"], "places": [[[1303000, 809000]]]},
+    {"names": ["Gull Tower Vent"], "places": [[[467000, 393000]]]},
+    {"names": ["North Battery Vent"], "places": [[[1429000, 473000]]]},
+    {"names": ["Tin Vent"], "places": [[[1627000, 935000]]]},
+    {"names": ["Reef Keep Vent"], "places": [[[897000, 1667000]]]},
+    {"names": ["Lighthouse Fort Vent"], "places": [[[347000, 943000]]]},
+    {"names": ["Oakwater Vent"], "places": [[[1101000, 611000]], [[1095000, 557000]]]},
+    {"names": ["Farm Vent"], "places": [[[1285000, 1075000]], [[1309000, 999000]]]},
+    {"names": ["Head Vent"], "places": [[[809000, 1305000]], [[859000, 1265000]]]},
+    {"names": ["Oyster Vent"], "places": [[[901000, 883000]]]},
+    {"names": ["Mussel Vent"], "places": [[[873000, 809000]]]},
+    {"names": ["Polder Vent"], "places": [[[1047000, 1239000]]]},
+    {"names": ["South Sea Vent"], "places": [[[869000, 1769000]], [[819000, 1729000]]]}
   ],
   "salvage": [
-    [[[723000, 399000], [863000, 521000], [569000, 717000], [425000, 593000]], [[785000, 467000], [799000, 653000], [661000, 705000], [263000, 623000]]],
-    [[[829000, 21000], [831000, 693000], [711000, 1031000], [513000, 481000]], [[737000, 459000], [819000, 519000], [527000, 685000], [339000, 639000]]],
-    [[[535000, 533000]]],
-    [[[311000, 719000]]],
-    [[[855000, 467000]]],
-    [[[781000, 697000]]],
-    [[[1199000, 899000]]],
-    [[[1349000, 735000]]],
-    [[[749000, 1181000]]],
-    [[[517000, 729000]]]
+    [[[1021000, 339000], [1613000, 781000], [1511000, 1251000], [1089000, 1569000], [825000, 1593000], [445000, 1113000], [305000, 855000], [825000, 351000]], [[1039000, 465000], [1661000, 831000], [1447000, 1255000], [1291000, 1459000], [517000, 1621000], [519000, 1121000], [329000, 885000], [883000, 311000]]],
+    [[[1005000, 187000], [1513000, 841000], [1413000, 1261000], [1273000, 1407000], [971000, 1433000], [589000, 1091000], [629000, 921000], [817000, 103000]]],
+    [[[795000, 933000]]],
+    [[[579000, 1125000]]],
+    [[[1115000, 867000]]],
+    [[[1041000, 1097000]]],
+    [[[1453000, 1301000]]],
+    [[[1505000, 1193000]]],
+    [[[1005000, 1583000]]],
+    [[[793000, 1105000]]],
+    [[[1557000, 1595000]]],
+    [[[985000, 379000]]],
+    [[[497000, 1059000]]],
+    [[[1259000, 1445000]]]
   ],
   "forts": [
-    {"name": "Tempest Fort", "place": [683000, 573000], "reach": 48, "great": true, "gates": [[745000, 519000]], "weak": [{"place": [623000, 631000], "phase": "Ebb"}]},
-    {"name": "Gun Rock", "place": [407000, 669000], "reach": 24, "great": false, "gates": [[425000, 663000], [423000, 645000]]},
-    {"name": "Old Narrows Tower", "place": [567000, 153000], "reach": 20, "great": false, "gates": [[569000, 179000]], "weak": [{"place": [535000, 139000], "phase": "Ebb"}]},
-    {"name": "Moor Redoubt", "place": [1055000, 411000], "reach": 32, "great": false, "gates": [[1091000, 423000], [1019000, 419000], [1055000, 447000]]}
+    {"name": "Tempest Fort", "place": [943000, 973000], "reach": 48, "great": true, "gates": [[949000, 909000], [1005000, 919000], [1017000, 997000]], "weak": [{"place": [883000, 1031000], "phase": "Ebb"}]},
+    {"name": "Gun Rock", "place": [667000, 1069000], "reach": 24, "great": false, "gates": [[685000, 1063000], [683000, 1045000]]},
+    {"name": "Old Narrows Tower", "place": [827000, 553000], "reach": 20, "great": false, "gates": [[829000, 579000]], "weak": [{"place": [795000, 539000], "phase": "Ebb"}]},
+    {"name": "Moor Redoubt", "place": [1315000, 811000], "reach": 32, "great": false, "gates": [[1351000, 823000], [1279000, 819000], [1315000, 847000]]},
+    {"name": "Gull Tower", "place": [469000, 395000], "reach": 19, "great": false, "gates": [[495000, 391000], [453000, 421000]]},
+    {"name": "North Battery", "place": [1427000, 475000], "reach": 24, "great": false, "gates": [[1411000, 483000], [1417000, 501000]]},
+    {"name": "Tin Fort", "place": [1631000, 937000], "reach": 24, "great": false, "gates": [[1651000, 933000], [1649000, 915000]]},
+    {"name": "Reef Keep", "place": [897000, 1667000], "reach": 23, "great": false, "gates": [[923000, 1689000], [905000, 1633000], [929000, 1653000], [897000, 1703000]]},
+    {"name": "Lighthouse Fort", "place": [359000, 943000], "reach": 30, "great": false, "gates": [[395000, 957000], [323000, 953000], [359000, 981000]]}
   ],
   "bridges": [
-    {"name": "Narrows Bridge", "from": [602000, 226000], "to": [656000, 250000], "wide": 16000, "deck": 3720},
-    {"name": "Sluice", "from": [801000, 967000], "to": [855000, 961000], "wide": 16000, "deck": 3720},
-    {"name": "Tin Bridge", "from": [1258000, 552000], "to": [1312000, 562000], "wide": 16000, "deck": 3720}
+    {"name": "Narrows Bridge", "from": [862000, 626000], "to": [916000, 650000], "wide": 16000, "deck": 3720},
+    {"name": "Sluice", "from": [1061000, 1367000], "to": [1115000, 1361000], "wide": 16000, "deck": 3720}
   ],
   "lands": [
     ["Tidal bay", "At Ebb the fast way to everywhere, and to the fort. The Flood covers all of it."],
@@ -56,6 +73,6 @@
     ["Fields with walls and hedges", "Hedges stop wheels, slow tanks and hide soldiers."],
     ["Oak woods and mud flats", "The ria winds deep into the land. Its bridge keeps ships out until it falls."],
     ["Polders and the sluice", "Low fields behind a dyke, and the Flood takes one row after the other. Break the sluice and ships sail into the basin."],
-    ["The long ria", "A river that the sea has drowned. Its far bank has a village and an old mine, and the Tin Bridge is the short way there."]
+    ["The long ria", "A river that the sea has drowned. Tin Fort guards the ford between its banks."]
   ]
 }

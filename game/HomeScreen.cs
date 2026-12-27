@@ -8,7 +8,9 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Changed, Saves, Replays, Missions, Play, Again, Help, Record, Options, Credits, Quit;
+    public event Action? Changed, Saves, Replays, Missions, Play, Again, Help, Record, Options, Credits, Quit, Calendar;
+    /// <summary>The day that the card shows, also when it is past midnight by now.</summary>
+    public event Action<Daily>? Today;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 490;
@@ -72,6 +74,10 @@ public sealed partial class HomeScreen : Control
         HBoxContainer top = Menu.Row(right);
         Menu.Gap(top);
         LanguageWindow.Key(top, this, () => Changed?.Invoke());
+        Menu.Gap(right);
+        HBoxContainer middle = Menu.Row(right);
+        Menu.Gap(middle);
+        middle.AddChild(new DailyCard(day => Today?.Invoke(day), () => Calendar?.Invoke()) { CustomMinimumSize = new Vector2(690, 0) });
         Menu.Gap(right);
         HBoxContainer low = Menu.Row(right);
         Menu.Gap(low);

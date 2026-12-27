@@ -71,10 +71,11 @@ public sealed partial class Match
             foreach (PlayerState player in Players) player.NextSecond(tick);
             // Who holds a vent sees what happens there, so an extractor can be put on it when the units have gone on.
             for (int v = 0; v < Owner.Length; v++)
-                if (Owner[v] >= 0) World.Views[Owner[v]].Light(World.X.Length + v, World.Map.Vents[v].X, World.Map.Vents[v].Y, TeamView.FromAbove, VentSight, tick + Tide.TicksPerSecond + 1);
+                if (Owner[v] >= 0) World.Views[Owner[v]].Light(World.X.Length + v, World.Map.Vents[v].X, World.Map.Vents[v].Y, TeamView.Tower, VentSight, tick + Tide.TicksPerSecond + 1);
         }
         Pump();
         CollectSalvage();
+        PayForParts();
         for (int p = 0; p < Players.Length; p++) Work((_first + p) % Players.Length);
         if (tick % MendEvery == 0) { MendBase(); MendArmy(); }
     }
@@ -187,7 +188,7 @@ public sealed partial class Match
             JobState state = JobState.Working;
             if (World.IsStopped(maker)) state = JobState.Waiting;
             else if (job.Work == 0 && Missing(p, job.Type) >= 0) state = JobState.NeedsBuilding;
-            else if (job.Work == 0 && !World.Types[job.Type].IsBuilding && World.FreeSlots <= KeptForBuildings) state = JobState.MapFull;
+            else if (job.Work == 0 && World.Types[job.Type] is { IsBuilding: false, Upgrade: null } && World.FreeSlots <= KeptForBuildings) state = JobState.MapFull;
             else if (job.Work == 0 && World.Types[job.Type].NeedsPad && World.FreePads(p) <= player.Queue.Count(j => j.Work > 0 && World.Types[j.Type].NeedsPad)) state = JobState.NoPad;
             else
             {
@@ -201,6 +202,13 @@ public sealed partial class Match
                 }
             }
             if (job.Work < all) { player.Queue[n] = job with { State = state }; continue; }
+            if (World.Types[job.Type].Upgrade is { } upgrade)
+            {
+                World.Grant(p, upgrade);
+                player.Queue.RemoveAt(n--);
+                Tell(EventKind.Upgraded, p, job.Type);
+                continue;
+            }
             if (World.Types[job.Type].IsBuilding)
             {
                 player.Queue[n] = job with { State = JobState.Ready };

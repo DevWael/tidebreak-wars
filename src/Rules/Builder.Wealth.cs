@@ -56,7 +56,7 @@ public sealed partial class Builder
     private void CountQueue()
     {
         Array.Clear(_ordered);
-        foreach (Job job in Me.Queue) if (!_world.Types[job.Type].IsBuilding) _have[job.Type] += _world.Types[job.Type].Cost;
+        foreach (Job job in Me.Queue) if (_world.Types[job.Type] is { IsBuilding: false, Upgrade: null }) _have[job.Type] += _world.Types[job.Type].Cost;
     }
 
     private int Queued(int type) => Me.Queue.Count(j => j.Type == type);

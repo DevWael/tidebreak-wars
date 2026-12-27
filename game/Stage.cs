@@ -47,6 +47,9 @@ public partial class Stage(Main main, string folder) : Node
                 world.Charge(unit);
                 units.Add(unit);
             }
+        // --upgrades="PLAYER,ID,ID;..." gives a player these upgrades.
+        foreach (string[] has in Option("upgrades", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
+            foreach (Upgrade upgrade in world.Types.Upgrades.Where(u => has.Skip(1).Contains(u.Id))) world.Grant(has[0].ToInt(), upgrade);
         // --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays a line of mines.
         foreach (string[] line in Option("mines", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(m => m.Split(',')))
         {
@@ -86,11 +89,21 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else if (Option("drag", "") == "") battle.HideHud();
+        // --uses="KIND,PLAYER,X,Z,SECONDS;..." with --powers: powers of commanders that somebody uses, in the order of time.
+        var uses = new Queue<string[]>(Option("uses", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')));
+        if (Option("earned", "") is { Length: > 0 } earned) battle.Match.GiveBoons(0, earned.ToInt());
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
             // The last two seconds are played in real time without the 3D picture, so that smoke and wrecks are there.
             GetViewport().Disable3D = true;
             int tick = start + (int)(view[0].ToFloat() * Tide.TicksPerSecond);
+            for (; uses.Count > 0 && start + (int)(uses.Peek()[4].ToFloat() * Tide.TicksPerSecond) is var when && when <= tick; uses.Dequeue())
+            {
+                battle.SkipTo(when);
+                (string[] use, BoonKind kind) = (uses.Peek(), Enum.Parse<BoonKind>(uses.Peek()[0]));
+                battle.Match.GiveBoons(use[1].ToInt(), 60, kind);
+                battle.Match.Give(new Command((byte)use[1].ToInt(), OrderKind.UseBoon, world.Map.CellAt((int)(use[2].ToFloat() * 1000), (int)(use[3].ToFloat() * 1000)), -1, [], Type: (int)kind));
+            }
             battle.SkipTo(tick - 40);
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;

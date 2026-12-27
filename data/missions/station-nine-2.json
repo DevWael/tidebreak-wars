@@ -10,16 +10,13 @@
     {"who": "egypt", "text": "We pay, it opens the sea, we all go home. What can go wrong?", "mood": "far too sure"}
   ],
   "players": [
-    {"side": 0, "country": "france", "colour": 0, "base": true, "start": 1},
+    {"side": 0, "country": "france", "colour": 0, "base": true, "start": 4},
     {"side": 0, "country": "usa", "colour": 4, "base": true, "start": 0, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
-    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 2, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
-    {"side": 1, "army": "Soviet", "colour": 2, "start": 3}
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 6, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
+    {"side": 1, "army": "Soviet", "colour": 2, "start": 1}
   ],
   "places": {
-    "fort": [699, 571, 60], "flag": [667, 581, 16], "yard": [690, 600, 25], "gate": [745, 519, 20], "breach": [623, 631, 20],
-    "west-tower": [645, 612, 10], "east-tower": [728, 545, 10],
-    "home": [1027, 677, 60], "west": [540, 560, 25], "south": [700, 720, 25], "beach": [870, 610, 25], "north": [700, 430, 25], "loretta": [815, 253, 40], "hatem": [583, 867, 40],
-    "bay": [800, 480, 25]
+    "fort": [959, 971, 60], "flag": [927, 981, 16], "yard": [950, 1000, 25], "gate": [1005, 919, 20], "breach": [883, 1031, 20], "west-tower": [905, 1012, 10], "east-tower": [988, 945, 10], "beach": [770, 1290, 25], "north": [1080, 540, 25], "south": [560, 850, 25], "bay": [1070, 880, 25]
   },
   "units": [
     {"type": "storm-coil", "player": 3, "at": "yard", "tag": "mast-itself"},
