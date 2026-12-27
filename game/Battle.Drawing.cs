@@ -273,6 +273,7 @@ public partial class Battle
         _buildings.Begin(Camera, delta);
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
+        _vehicles.Begin();
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
@@ -283,14 +284,23 @@ public partial class Battle
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
-            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air)) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            // What swims and drives stands still on the ground.
+            bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
+            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             UnitType type = Match.World.Types[Now.Type[i]];
             if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
             bool aloft = Now.Crosses[i] == Crossing.Leap || Now.OnIce[i];
+            if (DrawPose(i, type, place, heading))
+            {
+                DrawVehicle(i, type, place, level, delta);
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
+                continue;
+            }
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft ? FootAt : null);
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
+            if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             if (kind == Mover.Foot)
             {
                 if (Now.Swims[i] && GD.Randf() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
@@ -337,6 +347,8 @@ public partial class Battle
         foreach (CharmView charm in Now.Charms) DrawCharm(charm, delta);
         DrawIce(level);
         DrawStorms(level, delta);
+        DrawVehicleViews(level, delta);
+        _vehicles.End();
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
         if (_rings == 0) _ringDraw.Multimesh.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));
         _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings);
