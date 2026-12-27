@@ -13,6 +13,7 @@ public partial class SelfTest
             await Click(Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
             await Frames(3);
         }
+        async Task Team(int computer, int team) { await Hit($"TeamOf{computer}"); await Hit($"Team{computer}{team}"); }
         bool Down(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).ButtonPressed;
         string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
         await CheckMaps();
@@ -26,13 +27,13 @@ public partial class SelfTest
         await Hit("Level1Closed");
         Check("the last enemy cannot be sent away", !MatchChoice.Many && Teams(MatchChoice.Setup(7)) == Teams(duel) && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Somebody has to play against you"));
         await Hit("Level2Hard");
-        await Hit("Team21");
+        await Team(2, 1);
         Check("a computer can be a friend", Teams(MatchChoice.Setup(7)) == "0P 1E 0H", Teams(MatchChoice.Setup(7)));
         await Hit("Level3Medium");
         Check("two bases on each side", Teams(MatchChoice.Setup(7)) == "0P 1E 0H 1M", Teams(MatchChoice.Setup(7)));
-        await Hit("Team11");
+        await Team(1, 1);
         Check("a third one does not fit beside you, so one friend changes sides", Teams(MatchChoice.Setup(7)) == "0P 0E 1H 1M", Teams(MatchChoice.Setup(7)));
-        await Hit("Team31");
+        await Team(3, 1);
         Check("who is sent to a full side gets there, and the window says who had to go", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0M" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 1 plays against you now")), Teams(MatchChoice.Setup(7)));
         await Press("You against two");
         await Hit("Level1Closed");
@@ -65,7 +66,7 @@ public partial class SelfTest
         Check("4 against 4 gives you three friends", Teams(MatchChoice.Setup(7)).Count(c => c == '0') == 4 && MatchChoice.Line == "4 against 4");
         await Hit("Level7Closed");
         await Hit("Level4Admiral");
-        await Hit("Team55");
+        await Team(5, 5);
         await Hit("Country2");
         Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any, true).IsVisibleInTree());
         await Click(Find<SetupScreen>(main).Single().KeyOf("china", true).GetGlobalRect().GetCenter(), MouseButton.Left);

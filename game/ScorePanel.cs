@@ -33,7 +33,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         for (int team = 0; team < 2; team++)
         {
             float y = box.Position.Y + 54 + team * 42;
-            Plain(this, new Vector2(x, y), name[team], 23, Sides.Colour(team), font: Title);
+            Plain(this, new Vector2(x, y), name[team], 23, Sides.Ink(Sides.Colour(team)), font: Title);
             // A flame for each vent on the map, lit for those that this side holds.
             int held = now.Owner.Count(o => o == team);
             if (!Dots(now)) { Icon(this, "vent", new Vector2(vents + 8, y - 8), 20, Sides.Colour(team)); Plain(this, new Vector2(vents + 22, y), $"{held} of {now.Owner.Length}", 19, new Color("c9dae2"), font: Strong); }

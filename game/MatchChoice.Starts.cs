@@ -40,7 +40,7 @@ public static partial class MatchChoice
         ["Northern Fjords"] = [2, 7],
     };
 
-    /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Every other match stays as it is.</summary>
+    /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>
     private static MatchSetup Near(MatchSetup match)
     {
         int count = match.Players.Length, places = Plan.Starts.Length;
@@ -49,9 +49,12 @@ public static partial class MatchChoice
         ulong dice = (match.Seed * 0x9E3779B97F4A7C15UL + 2612) * 0xD6E8FEB86659FD93UL;
         int Throw(int sides) { dice ^= dice >> 32; int thrown = (int)(dice % (ulong)sides); dice = dice * 0xD6E8FEB86659FD93UL + 1; return thrown; }
         int[] row;
+        (int One, int Other)[] pairs = PairsOf(match.Map, match.Mode == MatchMode.Bases, match.Landmarks);
+        int[] Four(int first) => [.. Enumerable.Range(0, 4).Select(n => (first - 1 + n) % places + 1)];
+        if (match.Players.Any(p => p.Start != null))
+            return Around(match, count == 2 ? [.. pairs.Select(p => new[] { p.One - 1, p.Other - 1 })] : [.. (Rows.GetValueOrDefault(match.Map) ?? []).Select(first => Four(first).Select(n => n - 1).ToArray())]);
         if (count == 2)
         {
-            (int One, int Other)[] pairs = PairsOf(match.Map, match.Mode == MatchMode.Bases, match.Landmarks);
             if (pairs.Length == 0) return match;
             (int one, int other) = pairs[Throw(pairs.Length)];
             row = [one, other];
@@ -59,8 +62,7 @@ public static partial class MatchChoice
         else
         {
             if (!Rows.TryGetValue(match.Map, out int[]? firsts) || firsts.Length == 0) return match;
-            int first = firsts[Throw(firsts.Length)];
-            row = [.. Enumerable.Range(0, 4).Select(n => (first - 1 + n) % places + 1)];
+            row = Four(firsts[Throw(firsts.Length)]);
         }
         int half = count / 2;
         if (Throw(2) == 1) row = [.. row[half..], .. row[..half]]; // the sides change places

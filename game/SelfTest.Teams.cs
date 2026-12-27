@@ -158,9 +158,9 @@ public partial class SelfTest
     private static bool TeamsLook()
     {
         Sides.Choose(MatchSetup.Duel(1));
-        bool two = Sides.Colour(0) == new Color("5aa9ee") && Sides.Colour(1) == new Color("ef6b57") && Sides.Coat(1) == new Color("b02a1a") && Sides.SignOf(0) == Sign.Circle && Sides.SignOf(1) == Sign.Diamond;
+        bool two = Sides.Colour(0) == new Color("5aa9ee") && Sides.Colour(1) == new Color("ef6b57") && Sides.CoatOf(1, 1) == new Color("b02a1a") && Sides.SignOf(0) == Sign.Circle && Sides.SignOf(1) == Sign.Diamond;
         Sides.Choose(MatchSetup.Teams(1, Map.PracticeEight, "1v1v1v1v1v1v1v1"));
         int[] all = [.. Enumerable.Range(0, World.MostPlayers)];
-        return two && all.Select(Sides.Colour).Distinct().Count() == 8 && all.Select(Sides.Coat).Distinct().Count() == 8 && all.Select(Sides.SignOf).Distinct().Count() == 8;
+        return two && all.Select(Sides.Colour).Distinct().Count() == 8 && all.Select(n => Sides.CoatOf(n, n)).Distinct().Count() == 8 && all.Select(Sides.SignOf).Distinct().Count() == 8;
     }
 }
