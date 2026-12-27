@@ -93,6 +93,7 @@ Threads that change the same files do not run at the same time.
 **17. Mines.** Sea mines laid by ships that wait for keels, and land mines that the Flood washes away. Engineers and drones find and clear them. Own units go around their own. The computer lays them where enemies pass.
 
 **18. Transports.** A landing ship and a transport helicopter for each union, for soldiers and vehicles. Load, unload, and drop on the move. The computer lands behind the lines at Flood.
+  - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
 

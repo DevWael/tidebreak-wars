@@ -427,7 +427,7 @@ public sealed partial class Builder
             UnitType unit = _world.Types[type];
             if (_match.Missing(_player, type) >= 0 || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
             if (unit.Role == Role.GoldTruck) { if (_trucks.Count + Queued(type) + (_grows ? _ordered[type] : 0) < WantedTrucks()) best = Better(best, type, 900); continue; }
-            if (unit.Seats > 0) { if (TransportsWanted(unit) > 0) best = Better(best, type, 620); continue; }
+            if (unit.Seats > 0) { if (TransportsWanted(unit) > 0) best = Better(best, type, Strength(_mine) * 2 > OnLandings.Army * 3 ? 820 : 620); continue; } // a strong army can spare it
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
             if (unit.Single && count + Queued(type) > 0) continue; // a second one is refused, and the factory would wait for nothing
             if (unit.Pulls && !CrossesOver(unit.Mover)) continue; // alone at home it pulls nobody

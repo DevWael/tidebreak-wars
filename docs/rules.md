@@ -116,6 +116,7 @@ The ships of the countries can do more, in `World.Vessels.cs`. All of it hangs o
 | --- | --- |
 | `foils` | While it sails, everything with the flight `torpedo` passes below it: torpedoes, harpoons, charges and snares. `world.IsOnFoils(i)`. Drag of 40% or more takes the wings away |
 | `settles=50` `settled_reload=60` | Where the water leaves it, it sits on the ground: it takes 50% of a hit and loads in 60% of the time. No flat is a trap for it. `world.IsSettled(i)` |
+| `seats=8` | A transport with so many places. See the chapter Transports. `world.PassengersOf(i)`, `world.SeatsTaken(i)` |
 | `plugs=110` | While it lies still within 110 m of a building of its player that makes something, the cell `power` counts for him. `world.IsPluggedIn(i)` |
 | `breaks=ID:3` | When it is destroyed, three ships of that type come up where its parts were, in the next tick. `EventKind.BrokeOff` |
 | `boats=ID:4` `boat_s=14` | Makes up to four boats of that type, one in 14 seconds, and each escorts it. `world.KeeperOf(i)`, `EventKind.Hatched` |
@@ -603,6 +604,23 @@ The same with 40 matches on each of the other maps, first side : second side:
 - The colours are at the top of `clouds.gdshaderinc`. Check them against snow, desert and jungle ground, and against remembered ground.
 - `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME" 960x540 --fog` shows what the blue side would see.
 - `Whereabouts.cs` ("where can he be now?") works out how far a lost enemy can have come. It is tested but not on the screen yet.
+
+
+## Transports
+
+A landing ship and a helicopter for each union (`World.Transports.cs`). It works like soldiers and houses: a right click on it loads, X lets everybody out. No new keys.
+
+- **Places.** A squad takes one, every vehicle two, in a ship and in a helicopter alike (`World.SeatsFor`). Gold trucks, base vehicles, ships, aircraft, other transports, units of which there is only one, and those that nobody can take over stay outside. Only units of the same player get in. Nobody can take a transport over: that would be a whole army for one trick.
+- **In.** `OrderKind.Enter` with the transport as `Target`. When it has nothing to do it comes: a ship to the shore that is best for both, a helicopter to where they are. When some of them do not reach the door, they walk to a free place beside it, and only when there is none does the transport move, to the nearest first. A ship that sits on the ground stays and they come to it. For whom there is no room, he waits beside it.
+- **Out.** `OrderKind.Leave`, at once or as a step of a plan (Shift). It works while the transport moves: a helicopter that crosses a base drops one after the other. A ship puts them on ground up to 13 m away and up to 3 m above the water. With no ground here, a transport that has nothing to do goes to the nearest within 90 m; when there is none, they stay inside. Nobody is put where he would drown now.
+- **Inside** they are safe: nobody sees, hits or orders them, and they see nothing. The number over the transport is for everybody who sees it. So a full one is worth more to whoever aims (`CargoCost`).
+- **When it is lost,** every second one inside gets out with half of his health at most, if there is ground beside it. The others go down with it, and at sea all of them do. A full transport is a prize, but not a coffin for everybody.
+- **A ship** has a flat bottom (`settles=100`): the falling sea leaves it on the ground unharmed, and it is no fort there.
+- **Rules inside:** who is inside hangs on the transport like a vehicle on a hook (`_lifter`), so every question about hooks holds for him too. `IsAboard(i)` asks for it. The screen has him as not alive, with `Snapshot.Aboard`.
+
+**The computer (`Builder.Landings.cs`)** has one transport at Easy and Medium and two at Hard and Admiral, from the 10th, 8th, 7th and 6th minute, once it has an army. It takes the best of those who stand near, at most about a third of its army. The goal is what earns or makes most, where it knows of few guns; near a command building it counts on a garrison that it has not seen. A ship loads shortly before Flood and only goes for what it reaches before the sea falls. A helicopter goes when the army is at the front. Who floats or flies attacks at the front in the same moment. Ashore they go from one building to the next. When there is nothing left, or too much, they are fetched; when nobody comes, they go home by land if they can, and else for the nearest thing that they reach. So nobody stands at a shore for ever. There are no landings in survival. Against landings: ships with somebody inside are met like ships that shell the base, and flying transports count as aircraft against which it wants a defence.
+
+**Measure it:** `SpeedTest -- landings 24 Medium map="Storm Coast"` lets one side land and the other not, and changes sides after each match; `story` tells what happens. `SpeedTest -- shores` shows how near to each base a ship gets.
 
 ## Match
 

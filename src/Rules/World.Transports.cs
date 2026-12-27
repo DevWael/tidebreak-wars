@@ -426,7 +426,6 @@ public sealed partial class World
 
     private void AddTransports(ref Hash hash)
     {
-        if (!_hasTransports) return;
-        for (int i = 0; i < Count; i++) if ((_boards[i] | _letsOut[i] | _doorAt[i]) != 0) { hash.Add((long)_boards[i] << 32 | (uint)i); hash.Add((long)_letsOut[i] << 32 | (uint)_doorAt[i]); hash.Add(_boardsSince[i]); }
+        for (int i = 0; i < Count; i++) if ((_boards[i] | _letsOut[i] | _doorAt[i] | _boardsSince[i]) != 0) { hash.Add((long)_boards[i] << 32 | (uint)i); hash.Add((long)_letsOut[i] << 32 | (uint)_doorAt[i]); hash.Add(_boardsSince[i]); }
     }
 }
