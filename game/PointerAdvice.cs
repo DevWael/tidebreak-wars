@@ -43,12 +43,12 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             shape = kind switch
             {
                 OrderKind.Attack or OrderKind.ForceFire => Cursors.Shape.Attack, OrderKind.AttackMove => Cursors.Shape.AttackMove,
-                OrderKind.Harvest => Cursors.Shape.Place, OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair,
+                OrderKind.Harvest or OrderKind.LayMines => Cursors.Shape.Place, OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair,
                 OrderKind.Patrol => Battle.ClosesHere ? Cursors.Shape.Circle : Cursors.Shape.Patrol, OrderKind.Escort => Battle.CanEscort(Battle.HoverUnit) ? Cursors.Shape.Escort : Cursors.Shape.Blocked, _ => Battle.Pending != null ? Cursors.Shape.Place : Cursors.Shape.Move,
             };
             PointerRoute[] routes = [.. Battle.Routes.Pointers];
             if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
-            else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
+            else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest or OrderKind.LayMines) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
         }
         Cursors.Show(shape, later && cell >= 0);
     }

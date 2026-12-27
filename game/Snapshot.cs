@@ -447,7 +447,7 @@ public sealed partial class Snapshot
     }
 
     /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike has places there.</summary>
-    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
+    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Sees(Vector3 place) => SeesAt((int)(place.X * 1000), (int)(place.Z * 1000));

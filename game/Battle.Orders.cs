@@ -186,6 +186,7 @@ public partial class Battle
     {
         if (Selected.Count == 0 || Pending == null && (SetRally(CellAt(place)) || FetchAt(CellAt(place), -1, queue || Planning))) return;
         if (Pending == OrderKind.Escort) { EscortAt(-1, queue); return; } // a dot there can be ten units
+        if (Pending == OrderKind.LayMines) { LayMines(place, place, false, queue); return; }
         if (Pending == OrderKind.Patrol) PatrolTo(place, queue); else Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
         EndPending(queue);
     }
@@ -217,7 +218,7 @@ public partial class Battle
         string? answer = order.Kind switch
         {
             OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire => "attack",
-            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest => "move",
+            OrderKind.Move or OrderKind.Scatter or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest or OrderKind.LayMines => "move",
             OrderKind.Retreat or OrderKind.Reverse => "retreat",
             // Tanks that are locked down drive off again, so they answer as if told to move.
             OrderKind.Ability => order.Queue || Now.Locked[ready[0]] ? "move" : "ability",

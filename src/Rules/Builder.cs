@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper }
 
     private readonly Match _match;
     private readonly World _world;
@@ -164,6 +164,7 @@ public sealed partial class Builder
         SendDiggers();
         LieInWait();
         FollowRoads();
+        UseMines();
         if (_habits.Thrifty && _match.Survival == null) Raid();
         Prowl();
         RepelShips();
@@ -427,7 +428,7 @@ public sealed partial class Builder
             {
                 int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
                 if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;
-                if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
+                if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (NeedsSweeper && unit.Role == Role.Scout && count == 0 ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
             }
             // A ship with torpedoes alone goes with the fleet, one or two of them, once the enemy has ships.
@@ -522,7 +523,7 @@ public sealed partial class Builder
         if (_level == BotLevel.Easy) return;
         foreach (int crew in _mine)
         {
-            if (!_world.TypeOf(crew).Repairs || _world.Order[crew] != OrderKind.None || IsBesideTaker(crew)) continue;
+            if (!_world.TypeOf(crew).Repairs || _role[crew] == Post.Sweeper || _world.Order[crew] != OrderKind.None || IsBesideTaker(crew)) continue;
             int best = -1;
             long nearest = 160_000L * 160_000;
             foreach ((int enemy, int at) in Enemies())
@@ -571,7 +572,7 @@ public sealed partial class Builder
         bool hides = _presses && Hides(); // then he is not where he started
         foreach (int scout in _mine)
         {
-            if (_world.TypeOf(scout).Role != Role.Scout) continue;
+            if (_world.TypeOf(scout).Role != Role.Scout || _role[scout] == Post.Sweeper) continue;
             int here = _world.CellOf(scout), best = -1;
             if (_world.Order[scout] != OrderKind.None && _way[scout] >= 0 && tick - _sentAt[scout] < 25 * Second && Flak(here, _way[scout]) == 0) continue;
             long most = long.MinValue;

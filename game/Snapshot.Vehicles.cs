@@ -69,6 +69,7 @@ public sealed partial class Snapshot
         Poses.Clear();
         Fires.Clear();
         Roads.Clear();
+        ReadMines(world, all, water);
         for (int i = 0; i < Count; i++)
         {
             UnitType type = world.TypeOf(i);

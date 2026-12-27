@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
 /// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL[,FACE]]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
-/// each other, unless --calm is given. --panels shows the screen as in a match, with the units of the player selected.
+/// each other, unless --calm is given. --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays lines of mines. --panels shows the screen as in a match, with the units of the player selected.
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
@@ -45,6 +45,14 @@ public partial class Stage(Main main, string folder) : Node
                 world.Charge(unit);
                 units.Add(unit);
             }
+        // --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays a line of mines.
+        foreach (string[] line in Option("mines", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(m => m.Split(',')))
+        {
+            int Cell(int n) => world.Map.CellAt((int)(line[n].ToFloat() * 1000), (int)(line[n + 1].ToFloat() * 1000));
+            int layer = world.Add(world.Types.Find(line.Length > 5 ? "lamplighter" : "engineers"), (byte)line[0].ToInt(), Cell(1));
+            foreach (int cell in MineField.Places(world.Map, line.Length > 5, Cell(1), Cell(3), false)) world.PutMine(layer, cell);
+            world.Health[layer] = 1;
+        }
         if (!OS.GetCmdlineUserArgs().Contains("--calm"))
             for (byte player = 0; player < 2; player++)
             {
