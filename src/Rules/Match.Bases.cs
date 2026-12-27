@@ -216,16 +216,17 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Buildings go into the circle around a base building of the player, from middle to middle. Nothing else carries the base
-    /// further. A new command structure may stand that near to whatever is left: from the yard in the harbour that is the old high ground.
+    /// Buildings go into the circle around a base building of the player or of an ally, from middle to middle. Nothing else
+    /// carries the base further. A new command structure may stand that near to whatever is left: from the yard in the harbour that is the old high ground.
     /// </summary>
     private bool InReach(int player, UnitType building, int cell)
     {
         int least = IsRebuild(player, building) ? RebuildReach : 0;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!Owns(player, i) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace || World.IsFolding(i)) continue;
-            long dx = World.X[i] - Map.MiddleX(building, cell), dy = World.Y[i] - Map.MiddleY(building, cell), reach = Math.Max(TypeAt(i).BuildRange, least);
+            bool own = Owns(player, i);
+            if (!own && (!World.Alive[i] || World.Team[i] != Setup.Players[player].Side) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace || World.IsFolding(i)) continue;
+            long dx = World.X[i] - Map.MiddleX(building, cell), dy = World.Y[i] - Map.MiddleY(building, cell), reach = Math.Max(TypeAt(i).BuildRange, own ? least : 0);
             if (dx * dx + dy * dy <= reach * reach) return true;
         }
         return false;
