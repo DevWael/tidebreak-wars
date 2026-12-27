@@ -21,7 +21,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     {
         Box = null;
         if (Battle.Spoken is not { } speech) return;
-        float age = (float)(Battle.Seconds - speech.From), strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(speech.Until - Battle.Seconds) / 0.6f), 0, 1), high = HighOf(speech.Line.Text);
+        float age = (float)(Battle.Seconds - speech.From), strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(speech.Until - Battle.Seconds) / 0.6f), 0, 1), high = HighOf(Words(speech.Line));
         Rect2 units = Hud.Part<SelectionPanel>().Card;
         float foot = units.Position.X >= Side + WideCard + 8 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
@@ -35,14 +35,19 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     /// <summary>How high a card has to be for its words.</summary>
     public static float HighOf(string text) => Math.Max(Least, 2 * Pad + 30 + Lines(text).Count * LineHigh);
 
+    /// <summary>What a commander says, in the language of the texts.</summary>
+    public static string Words(Commanders.Line line) => Language.Said(line.File) ?? T(line.Text);
+
     /// <summary>The words in lines that fit beside the picture.</summary>
     private static List<string> Lines(string text)
     {
         const float room = WideCard - 2 * Pad - Face - 14;
         var lines = new List<string>();
-        foreach (string word in text.Split(' '))
-            if (lines.Count > 0 && Wide($"{lines[^1]} {word}", Letter, Strong) <= room) lines[^1] += " " + word;
-            else lines.Add(word);
+        text = Shown(text);
+        bool spaces = text.Contains(' '); // Chinese has none and breaks between any two letters
+        foreach (string word in spaces ? text.Split(' ') : [.. text.Select(c => c.ToString())])
+            if (lines.Count > 0 && Wide(lines[^1] + (spaces ? " " : "") + word, Letter, Strong) <= room) lines[^1] += (spaces ? " " : "") + word;
+            else lines.Add(Language.Begin(word));
         return lines;
     }
 
@@ -52,6 +57,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null, int side = -1)
     {
         Look.Box(on, box, strength);
+        Turn(on, box);
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
@@ -64,7 +70,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         if (CommanderFace.Portrait(speech.Nation) != null)
         {
             Vector2 flag = speech.Nation.Flag.GetSize() * (20 / speech.Nation.Flag.GetSize().Y);
-            on.DrawTextureRect(speech.Nation.Flag, new Rect2(end - flag.X, y - 17, flag), false, new Color(1, 1, 1, strength));
+            Look.Unmirrored(on, speech.Nation.Flag, new Rect2(end - flag.X, y - 17, flag), new Color(1, 1, 1, strength));
             end -= flag.X + 12;
         }
         for (int n = 0; n < 5 && voice != null; n++)
@@ -72,7 +78,8 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
             float loud = 5 + 13 * Mathf.Abs(Mathf.Sin(voice.Value * (5 + n * 0.9f) + n * 1.7f));
             on.DrawRect(new Rect2(end - 32 + n * 7, y - 7 - loud / 2, 4, loud), new Color(Sea, strength));
         }
-        foreach (string line in Lines(speech.Line.Text)) Plain(on, new Vector2(x, y += LineHigh), line, Letter, new Color(Ink, strength), font: Strong);
+        foreach (string line in Lines(Words(speech.Line))) Plain(on, new Vector2(x, y += LineHigh), line, Letter, new Color(Ink, strength), font: Strong);
+        Straight(on);
     }
 }
 
@@ -85,7 +92,7 @@ public sealed partial class LastWordCard(Battle.Speech speech) : Control
     {
         (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
-        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-CommanderCard.WideCard - 16, -16, 16, 16 + CommanderCard.HighOf(speech.Line.Text));
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-CommanderCard.WideCard - 16, -16, 16, 16 + CommanderCard.HighOf(CommanderCard.Words(speech.Line)));
     }
 
     public override void _Process(double delta) { if (_age < 1) { _age += delta; QueueRedraw(); } }

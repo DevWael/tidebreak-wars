@@ -34,8 +34,8 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Whether somebody takes it now, holds it, or nobody.</summary>
-    private static string StateOf(PlaceView place) => place.Contested ? "Contested" : place.Taker >= 0 ? place.Taker == Sides.Own ? "You are taking it" : $"{Sides.Enemy(place.Taker)} is taking it"
-        : place.Holder < 0 ? "Free" : place.Owner == Battle.Player ? "Yours" : place.Holder == Sides.Own ? "Your ally's" : Sides.Many ? Sides.FullName(place.Holder) : "Enemy";
+    private static string StateOf(PlaceView place) => place.Contested ? T("Contested") : place.Taker >= 0 ? place.Taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(place.Taker)} is taking it")
+        : place.Holder < 0 ? T("Free") : place.Owner == Battle.Player ? T("Yours") : place.Holder == Sides.Own ? T("Your ally's") : Sides.Many ? Sides.FullName(place.Holder) : T("Enemy");
 
     private void Plate(Snapshot now, int n)
     {
@@ -49,7 +49,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) return;
         Color colour = place.Holder < 0 ? Ink : Sides.ColourOf(place.Owner);
         int shown = Sides.Many ? place.Taker >= 0 ? place.Taker : place.Holder : -1;
-        string name = mark.Name.ToUpper(), state = StateOf(place);
+        string name = T(mark.Name).Caps(), state = StateOf(place);
         float wide = Math.Max(Wide(name, 17, Title), Wide(state, 15) + (shown >= 0 ? 18 : 0)) + 46;
         var box = new Rect2(at.X - wide / 2, at.Y - 42, wide, changes ? 50 : 42);
         box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
@@ -71,29 +71,29 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What a place does for whoever holds it.</summary>
-    public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark)?.Job ??
-        $"{mark.Posts.Length} {(mark.Posts.Length == 1 ? "gun" : "guns")} for the owner. Repairs units inside.";
+    public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark) is { } building ? T(building.Job) :
+        P(mark.Posts.Length, $"{mark.Posts.Length} gun for the owner. Repairs units inside.", $"{mark.Posts.Length} guns for the owner. Repairs units inside.");
 
     private void Card(Snapshot now, int n)
     {
         Landmark mark = Battle.Places[n];
         PlaceView place = now.Places[n];
         Rect2 plate = _plates[n].Box;
-        string how = place.Holder == Sides.Own ? "Yours. Enemy soldiers can take it." : "Take it with soldiers. Engineers are faster.";
-        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? " Only at low water." : $" Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.";
+        string how = place.Holder == Sides.Own ? T("Yours. Enemy soldiers can take it.") : T("Take it with soldiers. Engineers are faster.");
+        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : " " + (Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T("Only at low water.") : T($"Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}."));
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
-        Said = $"{mark.Name}. {string.Join(" ", parts.Select(p => p.Text))}";
-        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text) + 5) - 7;
+        Said = $"{T(mark.Name)}. {string.Join(" ", parts.Select(p => p.Text))}";
+        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, 17) + 5) - 7;
         float y = plate.Position.Y - high - 6;
         if (y < 8) y = plate.End.Y + 6;
         var box = new Rect2(new Vector2(plate.GetCenter().X - WideCard / 2, y).Clamp(new Vector2(8, 8), Size - new Vector2(WideCard + 8, high + 8)), new Vector2(WideCard, high));
         Box(this, box);
+        Turn(this, box);
         float down = box.Position.Y + Edge;
         foreach ((string text, Color colour) in parts)
         {
-            DrawMultilineString(Letters, new Vector2(box.Position.X + Edge, down + 13), text, HorizontalAlignment.Left, room, 17, -1, colour);
-            down += Tall(text) + 5;
+            Lines(this, new Vector2(box.Position.X + Edge, down + 13), text, room, 17, colour);
+            down += Tall(text, room, 17) + 5;
         }
-        float Tall(string text) => Letters.GetMultilineStringSize(text, HorizontalAlignment.Left, room, 17).Y;
     }
 }

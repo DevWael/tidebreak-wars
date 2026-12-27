@@ -78,7 +78,7 @@ public partial class Battle
             UnitType type = Match.World.Types[Now.Type[unit]];
             _effects.Leaves(Now.Place[unit] + Vector3.Up * 2, type.Reach / 1000f);
             _sounds.PlayAt("ambush", Now.Place[unit]);
-            if (us) Floats.Add((Now.Place[unit] + Vector3.Up * 3, $"Ambush: it was a {type.Name}", _clock));
+            if (us) Floats.Add((Now.Place[unit] + Vector3.Up * 3, T($"Ambush: it was a {type.Name}"), _clock));
         }
         _ambushes.RemoveAll(a => Now.Alive[a.Unit] || _clock - a.Since > 3);
     }
@@ -158,7 +158,7 @@ public partial class Battle
             case EventKind.LetGo:
                 _effects.Enchant(place + Vector3.Up, size, false);
                 _sounds.PlayAt("magnet_off", place);
-                if (Now.Player[unit] == Player && !Watching) Floats.Add((place, "Free again", _clock));
+                if (Now.Player[unit] == Player && !Watching) Floats.Add((place, T("Free again"), _clock));
                 return;
             case EventKind.ThrownBack:
                 if (!Now.Alive[other] && !_before.Alive[other]) return;
@@ -170,7 +170,7 @@ public partial class Battle
                 // Said over who shot, where his player looks, and not after each shot.
                 if (Now.Player[other] != Player || Watching || _clock < _mirrorSaid + 5) return;
                 _mirrorSaid = _clock;
-                Floats.Add((to, "Thrown back: use shells", _clock));
+                Floats.Add((to, T("Thrown back: use shells"), _clock));
                 return;
             case EventKind.Raised:
                 _effects.Stamp(Now.Place[other], false);

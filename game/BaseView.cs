@@ -89,12 +89,12 @@ public sealed class BaseView(Match match)
     /// <param name="brief">For the narrow strip on the picture.</param>
     public string Why(int type, bool brief = false) => Lack[type] switch
     {
-        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? $"{_types[Command].Name.Split(' ')[^1]} first" : $"Needs {_types[Command].Name}",
-        Rules.Lack.Forbidden => "Not in this match",
-        Rules.Lack.NoMaker => $"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}",
-        Rules.Lack.NeedsBuilding => $"Needs {_types[Missing[type]].Name}",
-        Rules.Lack.QueueFull => "The queue is full",
-        Rules.Lack.OnlyOne => LacksCommand && type == Command ? "Already ordered" : "Only one each",
+        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? T($"{(Language.IsEnglish ? _types[Command].Name.Split(' ')[^1] : _types[Command].Name)} first") : T($"Needs {_types[Command].Name}"),
+        Rules.Lack.Forbidden => T("Not in this match"),
+        Rules.Lack.NoMaker => T($"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}"),
+        Rules.Lack.NeedsBuilding => T($"Needs {_types[Missing[type]].Name}"),
+        Rules.Lack.QueueFull => T("The queue is full"),
+        Rules.Lack.OnlyOne => LacksCommand && type == Command ? T("Already ordered") : T("Only one each"),
         _ => "",
     };
 }

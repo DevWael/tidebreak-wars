@@ -21,7 +21,7 @@ public sealed record SettingInfo(string Name, string Note, string[] Values, int 
 /// <summary>The picture settings: their values, the presets and the file that remembers them.</summary>
 public static class Video
 {
-    public static readonly string[] Presets = ["Low", "Medium", "High", "Ultra"];
+    public static readonly string[] Presets = [N("Low"), N("Medium"), N("High"), N("Ultra")];
     private static readonly int[] Limits = [0, 30, 60, 90, 120, 144];
     private static readonly Vector2I[] Sizes = [new(1280, 720), new(1600, 900), new(1920, 1080), new(2560, 1440), new(3200, 1800)];
     /// <summary>How many lines the 3D picture has, if the screen is 16 wide and 9 high. Other screens get as many points in another shape.</summary>
@@ -31,27 +31,27 @@ public static class Video
 
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
-        [Setting.Mode] = new("Display mode", "Full screen is usually the fastest. A window lets you see other programs.", ["Full screen", "Large window", "Window"], 0),
-        [Setting.WindowSize] = new("Window size", "Only when the display mode is Window. A smaller window is faster", [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
-        [Setting.Monitor] = new("Screen", "Which screen shows the game.", ["1", "2", "3", "4"], 0),
-        [Setting.VSync] = new("V-Sync", "Stops torn pictures.", ["Off", "On"], 1),
-        [Setting.FrameLimit] = new("Frame limit", "A limit keeps the computer quiet.", ["None", .. Limits.Skip(1).Select(l => $"{l}")], 0),
-        [Setting.InterfaceSize] = new("Size of text and panels", "In the menus and over the battle. It changes when you let the slider go.", ["80%", "90%", "100%", "110%", "120%"], 2),
-        [Setting.Brightness] = new("Brightness", "How bright the battle is. The panels stay as they are.", ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
-        [Setting.ShowRate] = new("Show frame rate", "Shows the frames a second in a corner while you play.", ["Off", "On"], 0),
-        [Setting.Resolution] = new("3D resolution", "Lower is much faster.",
+        [Setting.Mode] = new(N("Display mode"), N("Full screen is usually the fastest. A window lets you see other programs."), [N("Full screen"), N("Large window"), N("Window")], 0),
+        [Setting.WindowSize] = new(N("Window size"), N("Only when the display mode is Window. A smaller window is faster"), [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
+        [Setting.Monitor] = new(N("Screen"), N("Which screen shows the game."), ["1", "2", "3", "4"], 0),
+        [Setting.VSync] = new(N("V-Sync"), N("Stops torn pictures."), [N("Off"), N("On")], 1),
+        [Setting.FrameLimit] = new(N("Frame limit"), N("A limit keeps the computer quiet."), [N("None"), .. Limits.Skip(1).Select(l => $"{l}")], 0),
+        [Setting.InterfaceSize] = new(N("Size of text and panels"), N("In the menus and over the battle. It changes when you let the slider go."), ["80%", "90%", "100%", "110%", "120%"], 2),
+        [Setting.Brightness] = new(N("Brightness"), N("How bright the battle is. The panels stay as they are."), ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
+        [Setting.ShowRate] = new(N("Show frame rate"), N("Shows the frames a second in a corner while you play."), [N("Off"), N("On")], 0),
+        [Setting.Resolution] = new(N("3D resolution"), N("Lower is much faster."),
             [.. Lines.Select(l => $"{l}p")], 5, [3, 4, 5, 7], 3),
-        [Setting.Upscaling] = new("Upscaling", "Sharp looks better and costs almost nothing.", ["Soft", "Sharp"], 1, [1, 1, 1, 1], 0),
-        [Setting.Smoothing] = new("Anti-aliasing", "Smooth edges. 4x and 8x are slower.", ["Off", "Fast", "2x", "4x", "8x"], 3, [1, 3, 3, 4], 2),
-        [Setting.Shadows] = new("Shadows", "Off is much faster.", ["Off", "Low", "Medium", "High", "Ultra"], 3, [1, 2, 3, 4], 3),
-        [Setting.Water] = new("Water", "Full has waves.", ["Simple", "Full"], 1, [0, 1, 1, 1], 2),
-        [Setting.Shade] = new("Ambient occlusion", "Small shadows in corners. Slow.", ["Off", "On", "Fine"], 0, [0, 0, 0, 2], 3),
-        [Setting.Glow] = new("Bloom", "A glow around fire, lamps and vents.", ["Off", "On"], 1, [0, 1, 1, 1], 1),
-        [Setting.Filtering] = new("Texture filtering", "Keeps the ground sharp far away.", ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3], 1),
-        [Setting.UnitDetail] = new("Unit detail", "How detailed far units are.", ["Low", "Medium", "High", "Ultra"], 2, [0, 1, 2, 3], 1),
-        [Setting.Scenery] = new("Scenery", "How many plants and small rocks.", ["Few", "Some", "All"], 2, [0, 1, 2, 2], 1),
-        [Setting.Effects] = new("Effects", "How much smoke, fire and spray there is.", ["Low", "Medium", "High"], 2, [0, 1, 2, 2], 1),
-        [Setting.KeepSmooth] = new("Keep the game smooth", "Lowers the quality when the game is slow.", ["Off", "On"], 1),
+        [Setting.Upscaling] = new(N("Upscaling"), N("Sharp looks better and costs almost nothing."), [N("Soft"), N("Sharp")], 1, [1, 1, 1, 1], 0),
+        [Setting.Smoothing] = new(N("Anti-aliasing"), N("Smooth edges. 4x and 8x are slower."), [N("Off"), N("Fast"), "2x", "4x", "8x"], 3, [1, 3, 3, 4], 2),
+        [Setting.Shadows] = new(N("Shadows"), N("Off is much faster."), [N("Off"), N("Low"), N("Medium"), N("High"), N("Ultra")], 3, [1, 2, 3, 4], 3),
+        [Setting.Water] = new(N("Water"), N("Full has waves."), [N("Simple"), N("Full")], 1, [0, 1, 1, 1], 2),
+        [Setting.Shade] = new(N("Ambient occlusion"), N("Small shadows in corners. Slow."), [N("Off"), N("On"), N("Fine")], 0, [0, 0, 0, 2], 3),
+        [Setting.Glow] = new(N("Bloom"), N("A glow around fire, lamps and vents."), [N("Off"), N("On")], 1, [0, 1, 1, 1], 1),
+        [Setting.Filtering] = new(N("Texture filtering"), N("Keeps the ground sharp far away."), ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3], 1),
+        [Setting.UnitDetail] = new(N("Unit detail"), N("How detailed far units are."), [N("Low"), N("Medium"), N("High"), N("Ultra")], 2, [0, 1, 2, 3], 1),
+        [Setting.Scenery] = new(N("Scenery"), N("How many plants and small rocks."), [N("Few"), N("Some"), N("All")], 2, [0, 1, 2, 2], 1),
+        [Setting.Effects] = new(N("Effects"), N("How much smoke, fire and spray there is."), [N("Low"), N("Medium"), N("High")], 2, [0, 1, 2, 2], 1),
+        [Setting.KeepSmooth] = new(N("Keep the game smooth"), N("Lowers the quality when the game is slow."), [N("Off"), N("On")], 1),
     };
 
     private static readonly int[] Chosen = [.. Enum.GetValues<Setting>().Select(s => Infos[s].Usual)];
@@ -65,6 +65,9 @@ public static class Video
     /// <summary>The player changed a graphics setting, or nothing for a whole preset. True: the game had lowered them before.</summary>
     public static event Action<Setting?, bool>? Chose;
     private static bool IsLowered => _lowered != null || _most < NoLimit;
+
+    /// <summary>What a value or a preset is called on the screen. "Medium" is a quality here and not how well a computer plays.</summary>
+    public static string NameOf(string value) => value == "Medium" ? T("Medium", "quality") : Shown(value); // no text
 
     public static SettingInfo Of(Setting setting) => Infos[setting];
     /// <summary>The value in use now.</summary>

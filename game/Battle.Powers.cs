@@ -35,8 +35,8 @@ public partial class Battle
     public void AimStrike(int type = -1)
     {
         if (OwnSteered != null) { _letGo = !_letGo; _sounds.Play("select"); return; }
-        if (_demo || Watching || PowerOf(Player) is not { } own) { Say(Base == null ? "There are no bases in this match" : "You have no big weapon"); return; }
-        if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Hacked ? "Stopped by a hacker" : own.Held ? "Not enough power" : $"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}"); return; }
+        if (_demo || Watching || PowerOf(Player) is not { } own) { Say(Base == null ? T("There are no bases in this match") : T("You have no big weapon")); return; }
+        if (own.Left > 0 || own.Held) { _sounds.Play("deny"); Say(own.Hacked ? T("Stopped by a hacker") : own.Held ? T("Not enough power") : T($"Ready in {Look.Minutes(own.Left + Tide.TicksPerSecond - 1)}")); return; }
         int next = type >= 0 ? type == Aiming ? -1 : type : Array.IndexOf(own.Types, Aiming) + 1 < own.Types.Length ? own.Types[Array.IndexOf(own.Types, Aiming) + 1] : -1;
         StopPlacing();
         StopAiming();
@@ -52,7 +52,7 @@ public partial class Battle
     {
         if (Aiming < 0 || Power.Of(Match.World.Types[Aiming]) is not { } power) return;
         AimClicks.Add(CellAt(place));
-        if (Match.AimAt(power, Guess(power, AimClicks[^1])) is null) { AimClicks.RemoveAt(AimClicks.Count - 1); _sounds.Play("deny"); Say("No sea here"); return; }
+        if (Match.AimAt(power, Guess(power, AimClicks[^1])) is null) { AimClicks.RemoveAt(AimClicks.Count - 1); _sounds.Play("deny"); Say(T("No sea here")); return; }
         if (AimClicks.Count < power.Clicks) { _sounds.Play("select"); return; }
         _orders.Add(new Command(Player, OrderKind.Strike, AimClicks[0], -1, power.Aim == Aim.Places ? [.. AimClicks] : [], CellEnd: power.Clicks > 1 ? AimClicks[1] : -1, Type: Aiming));
         Count();
@@ -129,29 +129,29 @@ public partial class Battle
     {
         bool ours = happened.Kind == EventKind.Struck || Match.World.SideOf(happened.Unit) == Side;
         int side = happened.Kind == EventKind.Struck ? Side : Match.World.SideOf(happened.Unit);
-        string who = Sides.Enemy(side), whose = Sides.Many ? Sides.Whose(side) : "The enemy's";
+        string who = Sides.Enemy(side);
         place.Y = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
         switch (happened.Kind)
         {
             case EventKind.PowerBuilt:
                 Alerts.Add(ours ? AlertKind.PowerBuilt : AlertKind.EnemyPower, place, type: happened.Other, side: side);
-                if (!ours) { Announce($"{who} built a {NameOf(happened.Other)}", Look.Danger); Hear("enemy_power", "alert"); }
+                if (!ours) { Announce(T($"{who} built a {NameOf(happened.Other)}"), Look.Danger); Hear("enemy_power", "alert"); }
                 break;
             case EventKind.PowerReady:
                 Vector3 home = Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == happened.Unit && Now.Type[i] == happened.Other, -1) is >= 0 and var at ? Now.Place[at] : HomePlace;
-                Alerts.Add(ours ? AlertKind.PowerReady : AlertKind.EnemyPower, home, type: happened.Other, side: side).Text = ours ? $"{NameOf(happened.Other)} ready. Choose a target" : $"{who} can strike with {(Sides.Many ? "its" : "his")} {NameOf(happened.Other)}";
-                Announce(ours ? $"{NameOf(happened.Other)} ready: press {Keys.Name(Act.Power)}" : "Enemy weapon ready", ours ? Look.Gold : Look.Danger);
+                Alerts.Add(ours ? AlertKind.PowerReady : AlertKind.EnemyPower, home, type: happened.Other, side: side).Text = ours ? T($"{NameOf(happened.Other)} ready. Choose a target") : Sides.Many ? T($"{who} can strike with its {NameOf(happened.Other)}") : T($"{who} can strike with his {NameOf(happened.Other)}");
+                Announce(ours ? T($"{NameOf(happened.Other)} ready: press {Keys.Name(Act.Power)}") : T("Enemy weapon ready"), ours ? Look.Gold : Look.Danger);
                 Hear(ours ? "power_ready" : "enemy_ready", ours ? "taken" : "alert");
                 break;
             case EventKind.Launched:
-                Alerts.Add(AlertKind.Strike, place, type: happened.Other, side: side).Text = ours ? "Your strike will hit here" : $"{who} strikes here";
-                if (!ours) Announce("Strike! Leave the red area", Look.Danger); // a big weapon is the one thing that is written and said
+                Alerts.Add(AlertKind.Strike, place, type: happened.Other, side: side).Text = ours ? T("Your strike will hit here") : T($"{who} strikes here");
+                if (!ours) Announce(T("Strike! Leave the red area"), Look.Danger); // a big weapon is the one thing that is written and said
                 _sounds.Voices.Announce(ours ? "launched" : "strike");
                 if ((Now.Strikes.LastOrDefault(s => s.Player == happened.Unit)?.Source ?? PowerSource(happened.Other, happened.Unit)) is { } source && Power.Of(Match.World.Types[happened.Other]) is { } launched) _sounds.PlayAt(_sounds.LaunchOf(launched), source);
                 break;
             case EventKind.CalledOff:
-                Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other, side: side).Text = ours ? "Your strike was stopped" : $"{whose} strike was stopped";
-                Announce(ours ? "Your strike was stopped" : "Enemy strike stopped", ours ? Look.Danger : Look.Good);
+                Alerts.Add(ours ? AlertKind.BuildingLost : AlertKind.PowerBuilt, place, type: happened.Other, side: side).Text = ours ? T("Your strike was stopped") : Sides.Many ? T($"{Sides.Whose(side)} strike was stopped") : T("The enemy's strike was stopped");
+                Announce(ours ? T("Your strike was stopped") : T("Enemy strike stopped"), ours ? Look.Danger : Look.Good);
                 _sounds.Voices.Announce(ours ? "our_strike_stopped" : "strike_stopped");
                 break;
             case EventKind.Struck:

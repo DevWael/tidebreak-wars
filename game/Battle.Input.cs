@@ -128,7 +128,7 @@ public partial class Battle
         if (!Watching && Base != null && code is >= Key.Key0 and <= Key.Key9 && !ctrl && BuildMenu.IsHeld(OpenTab)) { BuildNumber((int)(code - Key.Key0), key.ShiftPressed); return; }
         if (!Watching && code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, key.ShiftPressed, again); return; }
         if (Keys.Find(Combo.Of(key)) is { } act) Do(act, key.ShiftPressed, again);
-        else if (ctrl && Keys.Find(new Combo(code)) is >= Act.View1 and <= Act.View4 and var view) { _bookmarks[view - Act.View1] = _focus; Say("View saved"); }
+        else if (ctrl && Keys.Find(new Combo(code)) is >= Act.View1 and <= Act.View4 and var view) { _bookmarks[view - Act.View1] = _focus; Say(T("View saved")); }
     }
 
     /// <summary>Does what a key does. The buttons on the screen use it too.</summary>
@@ -192,7 +192,7 @@ public partial class Battle
     {
         string file = $"user://picture-{Time.GetDatetimeStringFromSystem().Replace(':', '-')}.png";
         GetViewport().GetTexture().GetImage().SavePng(file);
-        Say("Picture saved");
+        Say(T("Picture saved"));
     }
 
     private void ReadPointer()

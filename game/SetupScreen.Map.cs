@@ -43,7 +43,7 @@ public sealed partial class SetupScreen
             while (_keys.Count < places)
             {
                 int start = _keys.Count;
-                var key = new Button { Name = $"{(large ? "Mark" : "Start")}{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None };
+                var key = new Button { Name = $"{(large ? "Mark" : "Start")}{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None }; // no text
                 key.AddThemeFontOverride("font", Look.Strong);
                 key.AddThemeFontSizeOverride("font_size", (int)(Reach * 1.15f));
                 key.Pressed += () => { Main.Click(); choose(start); };

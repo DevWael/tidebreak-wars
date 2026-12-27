@@ -29,17 +29,17 @@ public sealed partial class SetupScreen : Control
     // What the computer does better at each level. In a match with bases it has the money and prices of the player.
     private static readonly string[] WithBases =
     [
-        "Small attacks, long rests",
-        "Earns more, builds faster",
-        "Stronger units",
-        "Much stronger units",
+        N("Small attacks, long rests"),
+        N("Earns more, builds faster"),
+        N("Stronger units"),
+        N("Much stronger units"),
     ];
     private static readonly string[] ForVents =
     [
-        "Slow",
-        "Knows the tide",
-        "Learns. Stronger units",
-        "Much stronger units",
+        N("Slow"),
+        N("Knows the tide"),
+        N("Learns. Stronger units"),
+        N("Much stronger units"),
     ];
 
     public override void _Ready()
@@ -61,7 +61,7 @@ public sealed partial class SetupScreen : Control
         _shores.Clear();
         _rules.Clear();
         _sea = -1;
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", "Match set-up", "", dark: 0.52f);
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), "", dark: 0.52f);
         AddChild(root);
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -72,11 +72,11 @@ public sealed partial class SetupScreen : Control
         AddOpponent(right);
         AddRules(body);
         HBoxContainer foot = Menu.Row(body, 14);
-        Menu.Key(foot, "Back", () => Back?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back");
         Menu.Gap(foot);
         _against = Menu.Words(foot, "", 20, Menu.Ink, Look.Strong);
         foot.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
-        Menu.Key(foot, "START", () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
+        Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         Reach(this);
         FocusOn(focused);
@@ -88,7 +88,7 @@ public sealed partial class SetupScreen : Control
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 8 : 12, 0, true, 24, PanelEdge);
         HBoxContainer head = Menu.Row(panel, 14);
-        _country = Menu.Heading(head, "Your country", 28);
+        _country = Menu.Heading(head, T("Your country"), 28);
         Menu.Gap(head);
         AddColours(head);
         AddFlags(panel, _own, id => { MatchChoice.SetCountry(id); Refresh(); }, _tight ? 72 : 84, true);
@@ -138,7 +138,7 @@ public sealed partial class SetupScreen : Control
         foreach (Union union in Enum.GetValues<Union>())
         {
             VBoxContainer part = Menu.Column(into, 3);
-            Menu.Named(part, Nation.NameOf(union), !about ? "" : union == Union.Nato ? "Fewer and better: aircraft, sensors, shields" : "More and tougher: armour, rockets, fortresses");
+            Menu.Named(part, Nation.NameOf(union), !about ? "" : union == Union.Nato ? T("Fewer and better: aircraft, sensors, shields") : T("More and tougher: armour, rockets, fortresses"));
             HBoxContainer row = Menu.Row(part, 8);
             foreach (Nation nation in Nation.All.Where(n => n.Union == union))
             {
@@ -160,9 +160,9 @@ public sealed partial class SetupScreen : Control
         HBoxContainer head = Menu.Row(panel, 12);
         _computers = Menu.Heading(head, "", 28);
         Menu.Gap(head);
-        _survival = Menu.Key(head, "Survival", () => { MatchChoice.SetSurvival(!MatchChoice.Survival); Callable.From(Build).CallDeferred(); }, 0, 38, size: 19, icon: "shield", option: true);
+        _survival = Menu.Key(head, T("Survival"), () => { MatchChoice.SetSurvival(!MatchChoice.Survival); Callable.From(Build).CallDeferred(); }, 0, 38, size: 19, icon: "shield", option: true);
         _survival.Name = "Survival";
-        _more = Menu.Key(head, "Players, places", () => { if (MatchChoice.Survival) OpenFriend(); else OpenPlayers(); }, 0, 38, size: 19, icon: "plus");
+        _more = Menu.Key(head, T("Players, places"), () => { if (MatchChoice.Survival) OpenFriend(); else OpenPlayers(); }, 0, 38, size: 19, icon: "plus");
         _more.Name = "Players";
         _opponent = new OpponentKey { CustomMinimumSize = new Vector2(0, _tight ? 62 : 72), Name = "Opponent" };
         _opponent.Pressed += () => { Main.Click(); if (MatchChoice.Many) OpenPlayers(); else ChooseOpponent(); };
@@ -173,13 +173,12 @@ public sealed partial class SetupScreen : Control
         panel.AddChild(levels);
         // Of several computers each may have its own level. Then none of these is down.
         var group = new ButtonGroup { AllowUnpress = true };
-        _levels = [.. Enum.GetValues<BotLevel>().Select(level => Menu.Option(levels, level.ToString(), MatchChoice.Survival ? WavesAt(level) : (MatchChoice.Bases ? WithBases : ForVents)[(int)level], false, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62))];
+        _levels = [.. Enum.GetValues<BotLevel>().Select(level => Menu.Option(levels, MatchChoice.NameOf(level), MatchChoice.Survival ? WavesAt(level) : (MatchChoice.Bases ? WithBases : ForVents)[(int)level], false, group, () => { MatchChoice.SetLevel(level); Refresh(); }, 62))];
     }
 
     public void ChooseOpponent()
     {
-        string union = Nation.NameOf(Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? Union.Soviet : Union.Nato);
-        PickCountry("Who plays against you?", "", $"A random country of {union}", MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
+        PickCountry(T("Who plays against you?"), "", Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? T("A random country of Soviet Union and allies") : T("A random country of NATO and partners"), MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
     }
 
     /// <summary>The window with all ten countries.</summary>
@@ -217,7 +216,7 @@ public sealed partial class SetupScreen : Control
     {
         VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 9 : 13);
         HBoxContainer row = Menu.Row(panel, _tight ? 11 : 20);
-        Menu.Heading(row, "Rules", 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
+        Menu.Heading(row, T("Rules"), 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
         foreach (string icon in (ReadOnlySpan<string>)["base", "wave", "vent", "fog", "nuclear"])
         {
             row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
@@ -226,38 +225,38 @@ public sealed partial class SetupScreen : Control
             Menu.Sign(rule, icon, _tight ? 22 : 26, Menu.Sea);
             _rules.Add(Menu.Words(rule, "", _tight ? 18 : 20, Menu.Ink, Look.Strong));
         }
-        Menu.Key(row, "Change rules", OpenRules, 0, 46, size: 21, icon: "gear").Name = "Rules";
+        Menu.Key(row, T("Change rules"), OpenRules, 0, 46, size: 21, icon: "gear").Name = "Rules";
     }
 
     public void OpenRules()
     {
         NoteOpener();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", "", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), "", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
-        Rule(body, "Kind of match", "",
-            [("With bases", $"Destroy the enemy base.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
-             ("Survival", "Hold your base against 20 waves. About 1 hour", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)),
-             ("Vents only", $"No bases. First to 1,000 points.{(MatchChoice.Many ? "" : " 6 to 8 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
-        Rule(body, "Speed of the sea", "",
+        Rule(body, T("Kind of match"), "",
+            [(T("With bases"), MatchChoice.Many ? T("Destroy the enemy base.") : T("Destroy the enemy base. 20 to 25 minutes"), bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
+             (T("Survival"), T("Hold your base against 20 waves. About 1 hour"), MatchChoice.Survival, () => MatchChoice.SetSurvival(true)),
+             (T("Vents only"), MatchChoice.Many ? T("No bases. First to 1,000 points.") : T("No bases. First to 1,000 points. 6 to 8 minutes"), !bases, () => MatchChoice.SetBases(false))]);
+        Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
-        Rule(body, "Money", bases ? "" : "Not in this match",
-            [("Earned", MatchChoice.Plan.Starts.Length > 2 ? "From vents, gold, oil and wrecks" : "From vents and wrecks", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
-             ("Unlimited money", "For everybody", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
+        Rule(body, T("Money"), bases ? "" : T("Not in this match"),
+            [(T("Earned", "rule"), MatchChoice.Plan.Starts.Length > 2 ? T("From vents, gold, oil and wrecks") : T("From vents and wrecks"), !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
+             (T("Unlimited money"), T("For everybody"), MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
         HBoxContainer both = Menu.Row(body, 28);
-        Rule(Half(both), "Map", "",
-            [("Hidden", "You explore the map", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
-             ("Known", "You see the whole map", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
+        Rule(Half(both), T("Map"), "",
+            [(T("Hidden"), T("You explore the map"), !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
+             (T("Known"), T("You see the whole map"), MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
         bool room = MatchChoice.HasPlaces;
-        Rule(Half(both), "Places to capture", room ? "" : bases ? "Only on the large maps" : "Only with bases",
-            [("On", "Forts, oil rigs and more", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
-             ("Off", "Only vents", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
+        Rule(Half(both), T("Places to capture"), room ? "" : bases ? T("Only on the large maps") : T("Only with bases"),
+            [(T("On", "places"), T("Forts, oil rigs and more"), MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
+             (T("Off", "places"), T("Only vents"), !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
         bool national = Nation.All.All(n => n.Armed);
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
-        (string, string, bool, Action) all = Weapon(national ? "All" : "Allowed", "Also nuclear missiles", MassWeapons.All), none = Weapon("None", "For nobody", MassWeapons.None);
-        Rule(body, "Big weapons", bases ? "" : "Not in this match",
-            national ? [all, Weapon("No nuclear missiles", "Only the weapon of each country", MassWeapons.National), none] : [all, none], bases);
+        (string, string, bool, Action) all = Weapon(national ? T("All") : T("Allowed"), T("Also nuclear missiles"), MassWeapons.All), none = Weapon(T("None"), T("For nobody"), MassWeapons.None);
+        Rule(body, T("Big weapons"), bases ? "" : T("Not in this match"),
+            national ? [all, Weapon(T("No nuclear missiles"), T("Only the weapon of each country"), MassWeapons.National), none] : [all, none], bases);
 
         Reach(_window);
 
@@ -313,12 +312,17 @@ public sealed partial class SetupScreen : Control
         _tide.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
         _tide.AddThemeConstantOverride("outline_size", 8);
         _tide.Position = new Vector2(12, 4);
+        if (Language.Rtl)
+        {
+            _tide.SetAnchorsPreset(LayoutPreset.TopWide);
+            (_tide.OffsetLeft, _tide.OffsetRight, _tide.OffsetTop) = (12, -12, 4);
+        }
         VBoxContainer words = Menu.Column(row, _tight ? 2 : 8, true);
-        Menu.Heading(words, "Map", 28, Menu.Gold);
+        Menu.Heading(words, T("Map"), 28, Menu.Gold);
         _mapName = Menu.Heading(words, "", 26);
         _mapAbout = Menu.Words(words, "", _tight ? 18 : 19, new Color("d3e2ea"), wrap: 340);
         _mapAbout.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _duel = [.. Legend("home", Look.TeamColour[0], "You"), .. Legend("attack", Look.TeamColour[1], "The computer")];
+        _duel = [.. Legend("home", Look.TeamColour[0], T("You")), .. Legend("attack", Look.TeamColour[1], T("The computer"))];
         _starts = Legend("home", Open, "");
         _vents = (Label)Legend("", Menu.Gold, "")[1];
         HBoxContainer shores = Menu.Row(panel, 8);
@@ -360,7 +364,7 @@ public sealed partial class SetupScreen : Control
         float sea = Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         _sea = sea;
-        _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water", SeaSpeed.HighWater => "High water", _ => TideClock.NameOf(Tide.Phase(moment)) }).ToUpper();
+        _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water"), SeaSpeed.HighWater => T("High water"), _ => TideClock.NameOf(Tide.Phase(moment)) }).Caps();
         MapPlan plan = MatchChoice.Plan;
         Vector2 before = _mapPicture.GetSize();
         _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
@@ -379,39 +383,41 @@ public sealed partial class SetupScreen : Control
         Nation own = Nation.Find(MatchChoice.Country)!;
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _card.Show(own, MatchChoice.Bases, MatchChoice.Weapons);
-        string union = own.Union == Union.Nato ? "the Soviet Union" : "NATO";
+        bool nato = own.Union == Union.Nato;
         bool many = MatchChoice.Many;
         int computers = many ? MatchChoice.Seats.Count(s => s.Level != null) : 1;
         BotLevel?[] plays = many ? [.. MatchChoice.Seats.Select(s => s.Level).Where(l => l != null).Distinct()] : [MatchChoice.Level];
         for (int n = 0; n < _levels.Length; n++) _levels[n].SetPressedNoSignal(plays.Length == 1 && (int)plays[0]! == n);
-        _computers.Text = many && computers > 1 ? "THE COMPUTERS" : "THE COMPUTER";
-        _more.Text = "PLAYERS, PLACES";
+        _computers.Text = many && computers > 1 ? T("THE COMPUTERS") : T("THE COMPUTER");
+        _more.Text = T("PLAYERS, PLACES");
         // Each heading has the colour of the match. With several computers, or one whose colour is left to chance, it is white.
         int lone = many || MatchChoice.Survival ? -1 : Array.FindIndex(MatchChoice.Seats, s => s.Level != null) + 1;
         _country.AddThemeColorOverride("font_color", Sides.Ink(ShadeOf(0)));
         _computers.AddThemeColorOverride("font_color", lone < 0 ? Menu.Ink : Sides.Ink(ShadeOf(lone)));
         _survival.SetPressedNoSignal(MatchChoice.Survival);
-        if (many) _opponent.Show($"{computers + 1} players", MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
-        else _opponent.Show(enemy?.Name ?? "Surprise", enemy?.Specialty ?? $"A random country of {union}", [enemy]);
-        _against.Text = many ? $"{own.Name}. {MatchChoice.Line}" : $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself" : enemy.Union == own.Union ? $"{enemy.Name}" : enemy.Name)}";
+        if (many) _opponent.Show(P(computers + 1, $"{computers + 1} players", $"{computers + 1} players"), MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
+        else _opponent.Show(enemy?.Name ?? T("Surprise"), enemy?.Specialty ?? (nato ? T("A random country of the Soviet Union") : T("A random country of NATO")), [enemy]);
+        _against.Text = many ? Shown(own.Name) + ". " + MatchChoice.Line
+            : enemy == null ? nato ? T($"{own.Name} against a country of the Soviet Union") : T($"{own.Name} against a country of NATO")
+            : enemy == own ? T($"{own.Name} against itself") : T($"{own.Name} against {enemy.Name}");
         if (MatchChoice.Survival) RefreshSurvival(own);
-        _mapName.Text = MatchChoice.Map.ToUpper();
-        _mapAbout.Text = MatchChoice.Plan.About;
-        _vents.Text = !MatchChoice.Bases ? "New vents each time" : MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? $"Vents, {real} in each match" : "Vents";
+        _mapName.Text = Shown(MatchChoice.Map).Caps();
+        _mapAbout.Text = Shown(MatchChoice.Plan.About);
+        _vents.Text = !MatchChoice.Bases ? T("New vents each time") : MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? P(real, $"Vents, {real} in each match", $"Vents, {real} in each match") : T("Vents");
         int places = MatchChoice.Teams;
         foreach (Control part in _duel) part.Visible = places == 2;
-        (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? ("Your side", "The enemy") : ("You", "The computer");
+        (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? (T("Your side"), T("The enemy")) : (T("You"), T("The computer"));
         foreach (Control part in _starts) part.Visible = places > 2;
-        ((Label)_starts[1]).Text = MatchChoice.Start is { } start ? $"You start at {start + 1}" : "Click a start place";
+        ((Label)_starts[1]).Text = MatchChoice.Start is { } start ? T($"You start at {start + 1}") : T("Click a start place");
         _marks.Show();
         foreach (ColourKey key in _colours) key.Mark();
-        _colour.Text = $"Your colour: {Sides.ColourNames[MatchChoice.Colour]}";
-        _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
-        if (MatchChoice.Survival) _rules[0].Text = _tight ? "Survival" : "Survival, 20 waves";
-        _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
-        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : MatchChoice.HasGold ? "Vents, gold and oil" : "Money from vents";
-        _rules[3].Text = MatchChoice.MapKnown ? "Map open" : "Map hidden";
-        _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No big weapons" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
+        _colour.Text = T($"Your colour: {Sides.ColourNames[MatchChoice.Colour]}");
+        _rules[0].Text = _tight || many ? MatchChoice.Bases ? T("With bases") : T("Vents only") : MatchChoice.Bases ? T("With bases, 20 to 25 minutes") : T("Vents only, 6 to 8 minutes");
+        if (MatchChoice.Survival) _rules[0].Text = _tight ? T("Survival") : T("Survival, 20 waves");
+        _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), SeaSpeed.Slow => T("Slow sea"), _ => T("Very slow sea") };
+        _rules[2].Text = !MatchChoice.Bases ? T("No money needed") : MatchChoice.UnlimitedMoney ? T("Unlimited money") : MatchChoice.HasGold ? T("Vents, gold and oil") : T("Money from vents");
+        _rules[3].Text = MatchChoice.MapKnown ? T("Map open") : T("Map hidden");
+        _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? T("No big weapons") : MatchChoice.Weapons == MassWeapons.All ? T("All weapons") : T("No nuclear missiles");
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
 
@@ -430,6 +436,7 @@ public sealed partial class SetupScreen : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             bool hot = IsHovered();
             var box = new Rect2(Vector2.Zero, Size);
             Look.Part(this, box, Chosen ? new Color("1f5f86") : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : 0.08f), Chosen ? Menu.Sea : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : 0.24f), Chosen ? 3 : 1);
@@ -466,7 +473,7 @@ public sealed partial class SetupScreen : Control
                 return;
             }
             Look.Icon(this, "chance", new Vector2(48, Size.Y / 2), 52, Chosen ? Colors.White : new Color("c3d5de"));
-            Look.Plain(this, new Vector2(92, Size.Y / 2 - 4), "SURPRISE ME", 26, Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(92, Size.Y / 2 - 4), T("SURPRISE ME"), 26, Menu.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(92, Size.Y / 2 + 22), about, 19, new Color("d3e2ea"));
         }
     }
@@ -493,9 +500,11 @@ public sealed partial class SetupScreen : Control
                 x = Math.Max(x, frame.End.X);
             }
             x += 18;
-            Look.Plain(this, new Vector2(x, middle - 3), _name.ToUpper(), 26, Menu.Ink, font: Look.Title);
-            Look.Plain(this, new Vector2(x, middle + 21), _about, 18, new Color("d3e2ea"));
-            Look.Plain(this, new Vector2(Size.X - 44, middle + 7), "CHANGE", 21, IsHovered() ? Colors.White : Menu.Sea, HorizontalAlignment.Right, Look.Title);
+            string name = Shown(_name).Caps();
+            float room = Size.X - 54 - Look.Wide(T("CHANGE"), 21, Look.Title) - x;
+            Look.Plain(this, new Vector2(x, middle - 3), name, Menu.Letters(name, 26, room, Look.Title), Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(x, middle + 21), _about, Menu.Letters(_about, 18, room, Look.Letters), new Color("d3e2ea"));
+            Look.Plain(this, new Vector2(Size.X - 44, middle + 7), T("CHANGE"), 21, IsHovered() ? Colors.White : Menu.Sea, HorizontalAlignment.Right, Look.Title);
             Look.Icon(this, "right", new Vector2(Size.X - 24, middle), 24, IsHovered() ? Colors.White : Menu.Sea);
         }
     }
@@ -507,7 +516,7 @@ public sealed partial class SetupScreen : Control
 
         public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
 
-        private string Called => plan.Practice ? "Plain" : plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ");
+        private string Called => plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
         private bool Narrow => Size.X < 100;
         private string[] Lines => Narrow ? Called.Split(' ', 2) : [Called];
@@ -519,7 +528,7 @@ public sealed partial class SetupScreen : Control
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - (Narrow ? 42 : 37));
             Vector2 size = _picture.GetSize();
             Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-            DrawTextureRectRegion(_picture, room, new Rect2((size - part) / 2, part));
+            Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
             if (!Narrow) Title(Called);
             else
             {
@@ -530,7 +539,7 @@ public sealed partial class SetupScreen : Control
             }
             if (plan.Starts.Length == 2) return;
             // The others are for more than two teams.
-            (string teams, int high) = Look.Fit(room.Size.X - 8, 16, $"{plan.Starts.Length} teams");
+            (string teams, int high) = Look.Fit(room.Size.X - 8, 16, P(plan.Starts.Length, $"{plan.Starts.Length} teams", $"{plan.Starts.Length} teams"));
             DrawRect(new Rect2(room.Position, new Vector2(Look.Wide(teams, high, Look.Strong) + 8, 22)), new Color(Menu.Dark, 0.82f));
             Look.Plain(this, room.Position + new Vector2(4, 17), teams, high, Menu.Gold, font: Look.Strong);
         }
@@ -544,7 +553,7 @@ public sealed partial class SetupScreen : Control
         Rect2 room = frame.Grow(-3);
         Vector2 size = flag.GetSize();
         size *= Math.Min(room.Size.X / size.X, room.Size.Y / size.Y);
-        on.DrawTextureRect(flag, new Rect2(room.GetCenter() - size / 2, size), false);
+        Look.Unmirrored(on, flag, new Rect2(room.GetCenter() - size / 2, size), Colors.White);
     }
 
     /// <summary>The chosen country: its own unit as a picture, its flag, and what makes it special, each line with a name.</summary>
@@ -580,10 +589,10 @@ public sealed partial class SetupScreen : Control
             VBoxContainer name = Menu.Column(words, 0);
             Menu.Heading(name, nation.Name, 40);
             Menu.Words(name, nation.Specialty, 22, Menu.Gold, Look.Strong);
-            Line("shield", "Strength", gifts ? nation.Gift : "Same units for everybody");
-            if (gifts && weapons != MassWeapons.None && nation.Armed) Line("nuclear", "Weapon", nation.Weapon);
-            Line("wave", "Strong at", nation.Strong);
-            Line("warning", "Weak at", nation.Weak);
+            Line("shield", T("Strength"), gifts ? nation.Gift : T("Same units for everybody"));
+            if (gifts && weapons != MassWeapons.None && nation.Armed) Line("nuclear", T("Weapon"), nation.Weapon);
+            Line("wave", T("Strong at"), nation.Strong);
+            Line("warning", T("Weak at"), nation.Weak);
 
             void Line(string icon, string name, string text)
             {
@@ -591,7 +600,8 @@ public sealed partial class SetupScreen : Control
                 Menu.Sign(line, icon, 22, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkBegin;
                 Label tag = Menu.Tag(line, name, size: 19);
                 (tag.CustomMinimumSize, tag.SizeFlagsVertical) = (new Vector2(88, 0), SizeFlags.ShrinkBegin);
-                Label label = Menu.Words(line, text[..1].ToUpper() + text[1..], 19, wrap: 200);
+                text = Shown(text);
+                Label label = Menu.Words(line, text[..1].Caps() + text[1..], 19, wrap: 200);
                 label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             }
         }
@@ -603,11 +613,13 @@ public sealed partial class SetupScreen : Control
 
             public override void _Draw()
             {
+                Look.Turn(this);
                 if (name != "")
                 {
                     DrawRect(new Rect2(0, Size.Y - 42, Size.X, 42), new Color(Menu.Dark, 0.82f));
-                    Look.Plain(this, new Vector2(16, Size.Y - 14), "OWN UNIT", 19, Menu.Gold, font: Look.Title);
-                    Look.Plain(this, new Vector2(102, Size.Y - 14), name, 20, Menu.Ink, font: Look.Strong);
+                    Look.Plain(this, new Vector2(16, Size.Y - 14), T("OWN UNIT"), 19, Menu.Gold, font: Look.Title);
+                    float after = 34 + Look.Wide(T("OWN UNIT"), 19, Look.Title);
+                    Look.Plain(this, new Vector2(after, Size.Y - 14), name, Menu.Letters(name, 20, Size.X - after - 10, Look.Strong), Menu.Ink, font: Look.Strong);
                 }
                 DrawRect(new Rect2(Vector2.Zero, Size), new Color(Look.Brass, 0.8f), false, 2);
             }

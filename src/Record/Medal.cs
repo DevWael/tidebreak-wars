@@ -9,7 +9,11 @@ public enum MedalRank { Bronze, Silver, Gold, Pearl }
 /// <param name="Won">The match that brought it, or null.</param>
 /// <param name="Progress">From 0 to the goal of the medal.</param>
 /// <param name="Closest">In words, how near the best win came, for a medal that has nothing to count. Empty when there is nothing to say.</param>
-public sealed record MedalState(Medal Medal, PlayedMatch? Won, int Progress, string Closest = "");
+public sealed record MedalState(Medal Medal, PlayedMatch? Won, int Progress, FormattableString? Near = null)
+{
+    /// <summary><see cref="Near"/> in English.</summary>
+    public string Closest => Near?.ToString() ?? "";
+}
 
 /// <summary>
 /// A medal and its condition. Nothing about medals is saved: they are counted from the matches again, so a new medal can be
@@ -37,7 +41,7 @@ public sealed class Medal
     // A new counter for each time all matches are counted: it gets every match and says how far the medal is after it.
     private readonly Func<Func<PlayedMatch, int>> _counter;
     // How near a win came: the smaller the better, and the words for it.
-    private Func<PlayedMatch, (double Missing, string Words)?>? _near;
+    private Func<PlayedMatch, (double Missing, FormattableString Words)?>? _near;
 
     private Medal(string id, string name, MedalRank rank, string about, bool tide, int goal, string counts, Func<Func<PlayedMatch, int>> counter) =>
         (Id, Name, Rank, About, Tide, Goal, Counts, _counter) = (id, name, rank, about, tide, goal, counts, counter);
@@ -45,7 +49,7 @@ public sealed class Medal
     // ---- The kinds of conditions ----
 
     /// <summary>Done or not done, in one match.</summary>
-    private static Medal Once(string id, string name, MedalRank rank, string about, Func<PlayedMatch, bool> done, bool tide = false, bool witness = false, Func<PlayedMatch, (double, string)?>? near = null) =>
+    private static Medal Once(string id, string name, MedalRank rank, string about, Func<PlayedMatch, bool> done, bool tide = false, bool witness = false, Func<PlayedMatch, (double, FormattableString)?>? near = null) =>
         new(id, name, rank, about, tide, 1, "", () => match => done(match) ? 1 : 0) { NeedsWitness = witness, _near = near };
 
     /// <summary>So and so much of something in one match that counts. The best match says how far it is.</summary>
@@ -78,8 +82,9 @@ public sealed class Medal
     private static bool Beat(PlayedMatch match, BotLevel level) => match.Won && Against(match, level);
     /// <summary>The sea had its chance to take somebody.</summary>
     private static bool Dry(PlayedMatch match, BotLevel level, int floods) => Beat(match, level) && match.Floods >= floods && match.OwnTeam.LostToSea == 0;
-    private static (double, string)? LostToSea(PlayedMatch match, BotLevel level, int floods) =>
-        Beat(match, level) && match.Floods >= floods && match.OwnTeam.LostToSea is var lost ? (lost, $"{lost:N0} {(lost == 1 ? "unit" : "units")} lost to the sea") : null;
+    private static (double, FormattableString)? LostToSea(PlayedMatch match, BotLevel level, int floods) =>
+        Beat(match, level) && match.Floods >= floods && match.OwnTeam.LostToSea is var lost ? (lost, One(lost, $"{lost:N0} unit lost to the sea", $"{lost:N0} units lost to the sea")) : null;
+    private static FormattableString One(int count, FormattableString one, FormattableString many) => count == 1 ? one : many;
     private static string Clock(double seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
     private const int Swift = 12 * 60; // the same on every sea
 
@@ -112,10 +117,10 @@ public sealed class Medal
 
         // Pearl: for the best.
         Once("admiral", "Admiral of the Shore", MedalRank.Pearl, "Win a match with bases against an Admiral.", m => Beat(m, BotLevel.Admiral) && Bases(m)),
-        Once("swift-tide", "Swift as the Tide", MedalRank.Pearl, "Win with bases on Hard or better in less than 12 minutes.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < Swift, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, $"{Clock(m.Seconds)} minutes") : null),
+        Once("swift-tide", "Swift as the Tide", MedalRank.Pearl, "Win with bases on Hard or better in less than 12 minutes.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < Swift, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, (FormattableString)$"{Clock(m.Seconds)} minutes") : null),
         Once("nothing-for-the-sea", "Nothing for the Sea", MedalRank.Pearl, "Beat Admiral and lose nothing to the sea.", m => Bases(m) && Dry(m, BotLevel.Admiral, 1), tide: true, near: m => Bases(m) ? LostToSea(m, BotLevel.Admiral, 1) : null),
-        Once("not-one-stone", "Not One Stone", MedalRank.Pearl, "Beat an Admiral with bases, without a building lost.", m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: 0 }, witness: true, near: m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: var lost } ? (lost, $"{lost:N0} {(lost == 1 ? "building" : "buildings")} lost") : null),
-        Once("two-to-one", "Two to One", MedalRank.Pearl, "Win for vents against an Admiral, with at least twice his points.", m => Beat(m, BotLevel.Admiral) && Vents(m) && m.OwnTeam.Points >= 2L * TheirPoints(m), near: m => Beat(m, BotLevel.Admiral) && Vents(m) ? (TheirPoints(m), $"{m.OwnTeam.Points:N0} to {TheirPoints(m):N0}") : null),
+        Once("not-one-stone", "Not One Stone", MedalRank.Pearl, "Beat an Admiral with bases, without a building lost.", m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: 0 }, witness: true, near: m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: var lost } ? (lost, One(lost, $"{lost:N0} building lost", $"{lost:N0} buildings lost")) : null),
+        Once("two-to-one", "Two to One", MedalRank.Pearl, "Win for vents against an Admiral, with at least twice his points.", m => Beat(m, BotLevel.Admiral) && Vents(m) && m.OwnTeam.Points >= 2L * TheirPoints(m), near: m => Beat(m, BotLevel.Admiral) && Vents(m) ? (TheirPoints(m), (FormattableString)$"{m.OwnTeam.Points:N0} to {TheirPoints(m):N0}") : null),
         Row("long-swell", "The Long Swell", MedalRank.Pearl, "Win 5 matches in a row. Hard or better.", 5, "wins, best row", m => (Bases(m) || Vents(m)) && Against(m, BotLevel.Hard) && (m.Won || m.Lost) ? m.Won : null),
     ];
 
@@ -131,13 +136,13 @@ public sealed class Medal
     {
         Func<PlayedMatch, int> count = _counter();
         int most = 0;
-        (double Missing, string Words)? best = null;
+        (double Missing, FormattableString Words)? best = null;
         foreach (PlayedMatch match in matches)
         {
             most = Math.Max(most, count(match));
             if (most >= Goal) return new MedalState(this, match, Goal);
             if (_near?.Invoke(match) is { } near && (best == null || near.Missing < best.Value.Missing)) best = near;
         }
-        return new MedalState(this, null, most, best?.Words ?? "");
+        return new MedalState(this, null, most, best?.Words);
     }
 }

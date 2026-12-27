@@ -29,9 +29,12 @@ public static class Icons
         ["speaker"] = "<path fill='#fff' d='M3 9h4.200L12.500 4.500v15L7.200 15H3z'/><path fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' d='M15.500 9c1.500 1.800 1.500 4.200 0 6M18.300 6.500c3 3.300 3 7.700 0 11'/>",
         ["note"] = "<path fill='#fff' d='M8.500 4.200L20.500 2v14.200a3.300 2.700 0 1 1-2.400-2.600V7.200l-7.200 1.300v10.300a3.300 2.700 0 1 1-2.400-2.600z'/>",
         ["back"] = $"<path {Line} d='M20 12H5M11 5.500L4.500 12l6.500 6.500'/>",
+        ["back-rtl"] = $"<path {Line} d='M4 12h15M13 5.500l6.500 6.500-6.500 6.500'/>",
+        ["door-rtl"] = $"<path {Line} d='M11 3h8v18h-8M14 12H3M7 7.500L2.500 12l4.500 4.500'/>",
         ["left"] = $"<path {Line} d='M15.500 4.500L8 12l7.500 7.500'/>",
         ["right"] = $"<path {Line} d='M8.500 4.500L16 12l-7.500 7.500'/>",
         ["chance"] = $"<path {Line} d='M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200zM3.500 7.200L12 12l8.500-4.800M12 12v9.500'/><circle fill='#fff' cx='12' cy='7.200' r='1.300'/><circle fill='#fff' cx='7' cy='12.500' r='1.200'/><circle fill='#fff' cx='8.600' cy='16.600' r='1.200'/><circle fill='#fff' cx='16.200' cy='14.600' r='1.300'/>",
+        ["globe"] = $"<circle {Line} cx='12' cy='12' r='9.500'/><path {Line} d='M2.500 12h19M12 2.500c-5.300 5-5.300 14 0 19M12 2.500c5.300 5 5.300 14 0 19'/>",
         ["clock"] = $"<circle {Line} cx='12' cy='12' r='9'/><path {Line} d='M12 6.500V12l4 2.500'/>",
         ["disk"] = $"<path {Line} d='M4 4h12.500L20 7.500V20H4zM8 4v5.500h7V4M7.500 20v-6.500h9V20'/>",
         ["folder"] = $"<path {Line} d='M3 19V5h6.500l2 2.800H21V19zM12 10.500v5.500M9.500 13.500l2.500 2.500 2.500-2.500'/>",
@@ -107,6 +110,9 @@ public static class Icons
     private static readonly Dictionary<(string, int), Texture2D> _made = [];
 
     /// <param name="points">How many points of the screen the picture will cover.</param>
+    /// <summary>An icon that shows a way points to the other side when the writing goes from right to left.</summary>
+    public static string Way(string name) => !Language.Rtl ? name : name switch { "left" => "right", "right" => "left", "back" => "back-rtl", "door" => "door-rtl", _ => name };
+
     public static Texture2D Get(string name, int points)
     {
         points = Math.Clamp((points + 3) / 4 * 4, 8, 256);

@@ -8,29 +8,29 @@ public static class Settings
 {
     /// <summary>What each slider is called, the sound channel it moves, and how loud it is at first.</summary>
     public static readonly (string Name, string Bus, float First)[] Volumes =
-        [("All sound", "Master", 1), ("Music", "Music", 0.6f), ("Battle effects", "Effects", 0.9f), ("Voices", "Voices", 1), ("Sea, wind and engines", "Ambience", 0.8f), ("Enemy commanders", "Commanders", 1)];
+        [(N("All sound"), "Master", 1), (N("Music"), "Music", 0.6f), (N("Battle effects"), "Effects", 0.9f), (N("Voices"), "Voices", 1), (N("Sea, wind and engines"), "Ambience", 0.8f), (N("Enemy commanders"), "Commanders", 1)]; // no text
 
     /// <summary>What each switch is called, the key it is saved under, and whether it is on at first.</summary>
     public static readonly (string Name, string Key, bool First)[] Switches =
-        [("Units answer", "crews", true), ("Announcer speaks", "announcer", true), ("Silent in the background", "background", false)];
+        [(N("Units answer"), "crews", true), (N("Announcer speaks"), "announcer", true), (N("Silent in the background"), "background", false)];
 
     /// <summary>How the view and the match behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>: first those of the view, on the page Controls, then those of the page Gameplay.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
-        ("Scroll at the edge of the screen", "edge", "The view moves when the mouse is there.", true),
-        ("Zoom towards the mouse", "zoom_to_mouse", "Off: towards the middle of the screen.", true),
-        ("Low camera when near", "low_view", "", true),
-        ("Health bars on all units", "health_bars", "", false),
-        ("Hints in the match", "hints", "Only until your first tank.", true),
-        ("Bright flashes", "bright_flashes", "White screen at a nuclear blast.", true),
-        ("Pause in the background", "pause_away", "The match waits until you come back.", false),
-        ("Automatic abilities", "all_abilities", "For new units.", false),
-        ("Automatic save every 3 minutes", "auto_save", "The newest five are kept.", true),
-        ("Me blue, allies green, enemies red", "plain_sides", "Instead of the chosen colours.", false),
-        ("Automatic repairs", "go_home", "Hurt units drive home. For new units.", false),
+        (N("Scroll at the edge of the screen"), "edge", N("The view moves when the mouse is there."), true),
+        (N("Zoom towards the mouse"), "zoom_to_mouse", N("Off: towards the middle of the screen."), true),
+        (N("Low camera when near"), "low_view", "", true),
+        (N("Health bars on all units"), "health_bars", "", false),
+        (N("Hints in the match"), "hints", N("Only until your first tank."), true),
+        (N("Bright flashes"), "bright_flashes", N("White screen at a nuclear blast."), true),
+        (N("Pause in the background"), "pause_away", N("The match waits until you come back."), false),
+        (N("Automatic abilities"), "all_abilities", N("For new units."), false),
+        (N("Automatic save every 3 minutes"), "auto_save", N("The newest five are kept."), true),
+        (N("Me blue, allies green, enemies red"), "plain_sides", N("Instead of the chosen colours."), false),
+        (N("Automatic repairs"), "go_home", N("Hurt units drive home. For new units."), false),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
-    public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
+    public static readonly (string Name, string Key)[] Paces = [(N("Scroll speed"), "scroll_speed"), (N("Zoom speed"), "zoom_speed")];
 
     private static readonly bool[] _habit = [.. Habits.Select(h => h.First)];
     private static readonly float[] _pace = [.. Paces.Select(_ => 1f)];
@@ -51,34 +51,36 @@ public static class Settings
     /// <summary>What new units of the player do when they have no orders.</summary>
     public static Stance NewStance { get; private set; } = Stance.Guard;
     /// <summary>The stances to choose from. Units that never shoot are no use as a habit.</summary>
-    public static readonly (string Name, Stance Stance)[] Stances = [("Guard", Stance.Guard), ("Aggressive", Stance.Aggressive), ("Hold ground", Stance.HoldGround)];
+    public static readonly (string Name, Stance Stance)[] Stances = [(N("Guard"), Stance.Guard), (N("Aggressive"), Stance.Aggressive), (N("Hold ground"), Stance.HoldGround)];
     public static void SetNewStance(Stance stance) { NewStance = stance; Save(); }
 
     /// <summary>What happens with a finished match: it is saved and the result says what is a new best, it is only saved, or nothing.</summary>
-    public static readonly (string Name, Recording Recording)[] Recordings = [("On", Recording.On), ("On, no praise", Recording.Quiet), ("Off", Recording.Off)];
+    public static readonly (string Name, Recording Recording)[] Recordings = [(N("On"), Recording.On), (N("On, no praise"), Recording.Quiet), (N("Off"), Recording.Off)];
     public static Recording Recording { get; private set; }
     public static void SetRecording(Recording recording) { Recording = recording; Save(); }
 
     /// <summary>How the enemy commanders speak to the player: as a card with a voice, only as a card, or not at all.</summary>
-    public static readonly (string Name, CommanderTalk Talk)[] CommanderTalks = [("Voice and text", CommanderTalk.Voice), ("Text only", CommanderTalk.Text), ("Off", CommanderTalk.Off)];
+    public static readonly (string Name, CommanderTalk Talk)[] CommanderTalks = [(N("Voice and text"), CommanderTalk.Voice), (N("Text only"), CommanderTalk.Text), (N("Off"), CommanderTalk.Off)];
     public static CommanderTalk CommanderTalk { get; private set; }
     public static void SetCommanderTalk(CommanderTalk talk) { CommanderTalk = talk; Save(); }
 
     /// <summary>How much the announcer says: everything that is worth a word, or only what is grave.</summary>
-    public static readonly string[] AnnouncerWords = ["All", "Few"];
+    public static readonly string[] AnnouncerWords = [N("All"), N("Few")];
     public static bool AnnouncerSaysAll { get; private set; } = true;
     public static void SetAnnouncerSaysAll(bool all) { AnnouncerSaysAll = all; Save(); }
 
     /// <summary>How far away the view starts, in the numbers of Battle.Zoom, how steeply it looks down, and how far it is turned to the right, both in degrees.</summary>
-    public static readonly (string Name, float Value)[] Zooms = [("Very near", 100), ("Near", 150), ("Normal", Battle.NormalZoom), ("Far", 265), ("Very far", 330)];
-    public static readonly (string Name, float Value)[] Tilts = [("Very low", 40), ("Low", 47), ("Normal", Battle.NormalTilt), ("Steep", 62), ("Very steep", 70), ("From above", 80)];
-    public static readonly (string Name, float Value)[] Turns = [("Normal", 0), ("45° right", 45), ("90° right", 90), ("135° right", 135), ("Half round", 180), ("135° left", -135), ("90° left", -90), ("45° left", -45)];
+    public static readonly (string Name, float Value)[] Zooms = [(N("Very near"), 100), (N("Near"), 150), (N("Normal"), Battle.NormalZoom), (N("Far"), 265), (N("Very far"), 330)];
+    public static readonly (string Name, float Value)[] Tilts = [(N("Very low"), 40), (N("Low"), 47), (N("Normal"), Battle.NormalTilt), (N("Steep"), 62), (N("Very steep"), 70), (N("From above"), 80)];
+    public static readonly (string Name, float Value)[] Turns = [(N("Normal"), 0), (N("45° right"), 45), (N("90° right"), 90), (N("135° right"), 135), (N("Half round"), 180), (N("135° left"), -135), (N("90° left"), -90), (N("45° left"), -45)];
+    /// <summary>What a tilt is called on the screen. The file has the name in <see cref="Tilts"/>.</summary>
+    public static string NameOfTilt(string name) => name == "Low" ? T("Low", "camera") : Shown(name); // no text
     public static float Zoom { get; private set; } = Battle.NormalZoom;
     public static float Tilt { get; private set; } = Battle.NormalTilt;
     public static float Turn { get; private set; }
     public static void SetTurn(float turn) { Turn = turn; Save(); }
     /// <summary>How many things each building of the player makes at the same time.</summary>
-    public static readonly (string Name, int Count)[] Makes = [("One at a time", 1), ("Two at once", 2), ("Three at once", 3), ("All at once", Match.LongestQueue)];
+    public static readonly (string Name, int Count)[] Makes = [(N("One at a time"), 1), (N("Two at once"), 2), (N("Three at once"), 3), (N("All at once"), Match.LongestQueue)];
     public static int AtOnce { get; private set; } = 1;
     public static void SetAtOnce(int count) { AtOnce = count; Save(); }
     public static void SetZoom(float zoom) { Zoom = zoom; Save(); }
@@ -99,6 +101,11 @@ public static class Settings
         Keys.Reset();
     }
 
+    /// <summary>The language of the voices, which can be another one than that of the texts. "" means the same as the texts.</summary>
+    public static string VoiceLanguage { get; private set; } = "";
+    public static void SetVoiceLanguage(string id) { VoiceLanguage = id; Save(); }
+    public static void SetLanguage(Language.Tongue tongue) { Language.Use(tongue); Save(); }
+
     private const string Path = "user://settings.cfg";
     private static readonly float[] _volume = [.. Volumes.Select(v => v.First)];
     private static readonly bool[] _on = [.. Switches.Select(s => s.First)];
@@ -117,7 +124,12 @@ public static class Settings
         if (_loaded) return;
         _loaded = true;
         var file = new ConfigFile();
-        if (file.Load(Path) == Error.Ok)
+        bool there = file.Load(Path) == Error.Ok;
+        // The first time in the language of the computer, if the game has all of it. Development only: --language=ar.
+        string wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--language="))?[11..] ?? file.GetValue("language", "texts", Language.Find(OS.GetLocaleLanguage()) is { Complete: true } own ? own.Id : "en").AsString();
+        VoiceLanguage = file.GetValue("language", "voices", "").AsString();
+        Language.Use(Language.Find(wanted) is { } tongue && Language.HasTexts(tongue) ? tongue : Language.All[0]);
+        if (there)
         {
             for (int i = 0; i < _volume.Length; i++)
             {
@@ -140,6 +152,9 @@ public static class Settings
         }
         for (int i = 0; i < _volume.Length; i++) Apply(i);
     }
+
+    /// <summary>For the self-test: reads the file again, as after a new start of the game.</summary>
+    internal static void Reread() { _loaded = false; Load(); }
 
     public static void SetVolume(int which, float volume)
     {
@@ -185,6 +200,8 @@ public static class Settings
         file.SetValue("gameplay", "zoom", Zooms.First(z => z.Value == Zoom).Name);
         file.SetValue("gameplay", "tilt", Tilts.First(t => t.Value == Tilt).Name);
         file.SetValue("gameplay", "turn", Turns.First(t => t.Value == Turn).Name);
+        file.SetValue("language", "texts", Language.Now.Id);
+        file.SetValue("language", "voices", VoiceLanguage);
         Keys.Write(file);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The settings could not be saved.");
     }

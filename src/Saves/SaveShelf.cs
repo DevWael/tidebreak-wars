@@ -194,7 +194,7 @@ public sealed class SaveShelf(string folder, string game, string build)
     public SaveEntry? QuickSave() => List().FirstOrDefault(e => e.File == Quick);
 
     /// <summary>Opens a save. It takes a moment, so call it beside the drawing.</summary>
-    /// <returns>What is wrong with it, or its parts. The head counts how often the player went back.</returns>
+    /// <returns>What is wrong with it and its head as far as that is known, or its parts. The head counts how often the player went back.</returns>
     /// <param name="reached">The tick that the player has reached in the match that runs now, if it is the same one.</param>
     public (string? Wrong, SaveHead Head, byte[] Match, byte[] Screen) Open(string name, string? running = null, int reached = 0)
     {
@@ -218,7 +218,7 @@ public sealed class SaveShelf(string folder, string game, string build)
             catch (Exception problem) when (Expected(problem)) { return Not(SaveTrouble.Unreadable); }
         }
 
-        (string?, SaveHead, byte[], byte[]) Not(SaveTrouble trouble, SaveHead? head = null) => (Say(trouble, head), new SaveHead(), [], []);
+        (string?, SaveHead, byte[], byte[]) Not(SaveTrouble trouble, SaveHead? head = null) => (Say(trouble, head), head ?? new SaveHead(), [], []);
     }
 
     /// <summary>Deletes a save, because the player wants it.</summary>

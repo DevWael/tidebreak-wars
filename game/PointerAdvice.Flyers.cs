@@ -11,11 +11,11 @@ public sealed partial class PointerAdvice
     {
         int unit = Battle.HoverUnit;
         if (Battle.Selected.Count == 0 || Battle.SubgroupType is not { Lifts: > 0 } who || Battle.Pending != null) return null;
-        if (unit < 0) return Battle.Selected.Any(i => now.Alive[i] && now.Slung[i] >= 0 && now.Hook[i] >= 1) ? ("drop it here", Good) : null;
+        if (unit < 0) return Battle.Selected.Any(i => now.Alive[i] && now.Slung[i] >= 0 && now.Hook[i] >= 1) ? (T("drop it here"), Good) : null;
         if (!now.Alive[unit] || now.Kind[unit] is not (Mover.Land or Mover.Hover)) return null;
         UnitType prey = Battle.Match.World.Types[now.Type[unit]];
-        if (now.Player[unit] == Battle.Player) return Battle.Lifters(unit).Length > 0 ? ("lift it", Good) : null;
+        if (now.Player[unit] == Battle.Player) return Battle.Lifters(unit).Length > 0 ? (T("lift it"), Good) : null;
         if (now.Team[unit] == Sides.Own) return null;
-        return World.IsLiftable(who, prey) ? ("lift it, drop it in the sea", Good) : (prey.Armour == Armour.Heavy ? "too heavy to lift" : "cannot be lifted", Bad);
+        return World.IsLiftable(who, prey) ? (T("lift it, drop it in the sea"), Good) : (prey.Armour == Armour.Heavy ? T("too heavy to lift") : T("cannot be lifted"), Bad);
     }
 }

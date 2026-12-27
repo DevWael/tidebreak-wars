@@ -13,6 +13,8 @@ public static partial class MatchChoice
     private static bool _loaded;
 
     public static string Country { get; private set; } = "egypt";
+    /// <summary>Whose announcer speaks where nobody has a country: that of the country that the player had last.</summary>
+    public static string Announcer => Nation.Find(Country) != null ? Country : "usa";
     public static string Enemy => Lone?.Country ?? _enemy;
     private static string _enemy = Any;
     /// <summary>With a base for each side, or for the vents with free units.</summary>
@@ -37,13 +39,16 @@ public static partial class MatchChoice
     /// <summary>What each speed is called, and what to expect of it.</summary>
     public static readonly (SeaSpeed Speed, string Name, string About)[] Seas =
     [
-        (SeaSpeed.Normal, "Normal", "8 minutes"),
-        (SeaSpeed.Slow, "Slow", "16 minutes"),
-        (SeaSpeed.VerySlow, "Very slow", "32 minutes"),
-        (SeaSpeed.LowWater, "Off, low water", "Good for tanks"),
-        (SeaSpeed.HighWater, "Off, high water", "Good for ships"),
+        (SeaSpeed.Normal, N("Normal"), N("8 minutes")),
+        (SeaSpeed.Slow, N("Slow"), N("16 minutes")),
+        (SeaSpeed.VerySlow, N("Very slow"), N("32 minutes")),
+        (SeaSpeed.LowWater, N("Off, low water"), N("Good for tanks")),
+        (SeaSpeed.HighWater, N("Off, high water"), N("Good for ships")),
     ];
     public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
+    /// <summary>The levels of a computer, in the order of <see cref="BotLevel"/>. In English, as in the record: who shows one gives it to T.</summary>
+    public static readonly string[] LevelNames = [N("Easy"), N("Medium"), N("Hard"), N("Admiral")];
+    public static string NameOf(BotLevel level) => LevelNames[(int)level];
 
     /// <summary>For development pictures: --sea=LowWater and so on.</summary>
     public static SeaSpeed? SeaOption => Enum.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--sea="))?[6..], out SeaSpeed speed) ? speed : null;
@@ -76,7 +81,7 @@ public static partial class MatchChoice
     /// <summary>The maps to choose from: the big ones, with room for more than two bases.</summary>
     public static readonly MapPlan[] Open = [.. Maps.Where(m => m.Starts.Length > 2)];
     /// <summary>The map of a new player, and of one whose map cannot be chosen any more. It is the smallest of the big ones.</summary>
-    public const string FirstMap = "Storm Coast";
+    public static readonly string FirstMap = "Storm Coast"; // no text
     /// <summary>The title of the map.</summary>
     public static string Map { get; private set; } = FirstMap;
     public static void SetMap(string title) { Map = title; Save(); }

@@ -13,7 +13,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     {
         UnitType type = Battle.Match.World.Types[now.Type[hack.Building]];
         Color colour = hack.Ours ? Good : Danger;
-        string text = hack.Done ? $"{(hack.Ours ? "Hacked by you" : "Hacked")}  {Mathf.CeilToInt(hack.Ticks / (float)Tide.TicksPerSecond)} s" : hack.Ours ? "Breaking in" : "Somebody breaks in";
+        string text = hack.Done ? hack.Ours ? T($"Hacked by you  {Mathf.CeilToInt(hack.Ticks / (float)Tide.TicksPerSecond)} s") : T($"Hacked  {Mathf.CeilToInt(hack.Ticks / (float)Tide.TicksPerSecond)} s") : hack.Ours ? T("Breaking in") : T("Somebody breaks in");
         Banner(now.Place[hack.Building] + Vector3.Up * (5 + type.Wide * 0.5f), "link", text, colour, hack.Done, hack.Part);
     }
 
@@ -43,8 +43,13 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             }
     }
 
-    /// <summary>"France: " in front of the name of a unit that is not the player's.</summary>
-    private static string WhoseIs(Snapshot now, int i) => now.Player[i] == Battle.Player ? "" : now.Team[i] == Sides.Own ? (Sides.NationOf(now.Player[i])?.Name ?? "Ally") + ": " : Sides.NationOf(now.Player[i]) is { } nation ? nation.Name + ": " : Sides.Many ? Sides.FullName(now.Team[i]) + ": " : "Enemy ";
+    /// <summary>The name of a unit. When it is not the player's, it says whose it is: "France: Halberd".</summary>
+    private static string NameOf(Snapshot now, int i, string name)
+    {
+        if (now.Player[i] == Battle.Player) return T(name);
+        string? owner = Sides.NationOf(now.Player[i])?.Name ?? (now.Team[i] == Sides.Own ? T("Ally") : Sides.Many ? Sides.FullName(now.Team[i]) : null);
+        return owner == null ? T($"Enemy {name}") : $"{T(owner)}: {T(name)}";
+    }
 
     private const int Notch = 150; // hit points for each part of a bar, so that a strong unit looks strong
 
@@ -149,11 +154,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             }
             if (now.Rank[i] > 0) Chevrons(this, new Vector2(bar.End.X + 12, at.Y + 3), now.Rank[i], 1.55f);
             if (chosen && _group[i] >= 0) { var tag = new Rect2(at.X - wide / 2 - 22, at.Y - 7, 19, 22); DrawRect(tag, new Color(Dark, 0.85f)); Plain(this, new Vector2(tag.GetCenter().X, tag.End.Y - 4), $"{_group[i]}", 20, Ink, HorizontalAlignment.Center, Title); }
-            if (pointed) Name(at + new Vector2(0, -9), WhoseIs(now, i) + type.Name, now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
-            if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), "Found", Bad);
-            if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), $"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s", Bad);
+            if (pointed) Name(at + new Vector2(0, -9), NameOf(now, i, type.Name), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
+            if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
+            if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
             if (now.Caught[i] && now.Team[i] == Sides.Own && Clock % 0.8 < 0.55)
-                Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? "Aground" : "Drowning", Bad);
+                Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Bad);
         }
 
         foreach ((Vector2 at, int player, string sign, float health, int count) in _squads) MarkSquad(at, player, sign, health / count, count);

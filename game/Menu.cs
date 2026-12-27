@@ -68,11 +68,12 @@ public static partial class Menu
     /// <param name="option">A choice or the name of a page, not an action.</param>
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
-        var button = new Button { Text = option ? text : text.ToUpper(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
+        if (wide > 0) size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
+        var button = new Button { Text = option ? Shown(text) : Shown(text).Caps(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
         {
-            button.Icon = Icons.Get(icon, 48);
+            button.Icon = Icons.Get(Icons.Way(icon), 48);
             button.AddThemeConstantOverride("icon_max_width", (int)(size * 1.15f));
             button.AddThemeConstantOverride("h_separation", 10);
             if (text == "") button.IconAlignment = HorizontalAlignment.Center;
@@ -127,7 +128,7 @@ public static partial class Menu
         VBoxContainer words = Column(head, 2, true);
         Heading(words, title, 34);
         if (line != "") Words(words, line, 19, new Color("d3e2ea"));
-        Key(head, "Done", close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Key(head, T("Done"), close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Line(body);
         return (root, body);
     }
@@ -160,7 +161,7 @@ public static partial class Menu
     /// <summary>A small quiet button without a frame, for what few people need.</summary>
     public static Button Link(Container into, string text, Action press, int size = 18)
     {
-        var button = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        var button = new Button { Text = Shown(text), FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0.55f : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
         button.AddThemeColorOverride("font_color", Quiet);
         button.AddThemeColorOverride("font_hover_color", Ink);
@@ -174,9 +175,26 @@ public static partial class Menu
 
     // ---- Words ----
 
+    /// <summary>Facts beside each other, each in the language of the player: "Egypt, 12:34". What is empty is left out.</summary>
+    public static string Facts(params ReadOnlySpan<string> facts)
+    {
+        var said = new List<string>();
+        foreach (string fact in facts) if (fact != "") said.Add(Language.Apart(Shown(fact)));
+        return string.Join(Language.Now.Id switch { "ar" => "، ", "zh" => "，", _ => ", " }, said);
+    }
+
+    /// <summary>The size of letters with which a text fits into its room. The rooms were made for English, which keeps its size.</summary>
+    public static int Letters(string text, int size, float room, Font font)
+    {
+        if (Language.IsEnglish) return size;
+        string[] lines = Shown(text).Split('\n');
+        while (size > Look.Least && lines.Any(l => Look.Wide(l, size, font) > room)) size--;
+        return size;
+    }
+
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {
-        var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var label = new Label { Text = Shown(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", colour ?? Ink);
         label.AddThemeConstantOverride("line_spacing", 3);
@@ -187,10 +205,10 @@ public static partial class Menu
     }
 
     /// <summary>The heading of a part of a panel.</summary>
-    public static Label Heading(Node into, string text, int size = 24, Color? colour = null) => Words(into, text.ToUpper(), size, colour ?? Ink, Look.Title);
+    public static Label Heading(Node into, string text, int size = 24, Color? colour = null) => Words(into, Shown(text).Caps(), size, colour ?? Ink, Look.Title);
 
     /// <summary>A small name above or beside something.</summary>
-    public static Label Tag(Node into, string text, Color? colour = null, int size = 18) => Words(into, text.ToUpper(), size, colour ?? new Color("c3d5de"), Look.Title);
+    public static Label Tag(Node into, string text, Color? colour = null, int size = 18) => Words(into, Shown(text).Caps(), size, colour ?? new Color("c3d5de"), Look.Title);
 
     /// <summary>A name and beside it, smaller, what there is to say about it. The second part is cut before it makes the panel wider.</summary>
     public static Label Named(Container into, string name, string about = "", Color? colour = null)
@@ -355,6 +373,9 @@ public static partial class Menu
     /// <summary>For the parts that Godot draws by itself.</summary>
     public static Theme Theme => _theme ??= MakeTheme();
 
+    /// <summary>After another language was chosen: the switches have a word on them.</summary>
+    internal static void ForgetTheme() => _theme = null;
+
     private static Theme MakeTheme()
     {
         var theme = new Theme();
@@ -384,6 +405,13 @@ public static partial class Menu
         const string plate = "<path d='M7 1H71L77 7V25L71 31H7L1 25V7z' ";
         Texture2D on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/><path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/><path fill='none' stroke='#fff' stroke-width='2.600' d='M19 10.500h3.500l2.500 2.500v6l-2.500 2.500h-3.500l-2.500-2.500v-6zM31 23V10.500L38.500 21.500V9'/>");
         Texture2D off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/><path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.400' d='M39 10.500h3.500l2.500 2.500v6l-2.500 2.500h-3.500l-2.500-2.500v-6zM51 23V10.500h6.500M51 16.500h5.500M63 23V10.500h6.500M63 16.500h5.500'/>");
+        if (!Language.IsEnglish)
+        {
+            // Signs instead of the English words, and the knob goes the way of the writing.
+            string ways = Language.Rtl ? "<g transform='matrix(-1 0 0 1 78 0)'>" : "<g>";
+            on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/>" + ways + "<path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/></g><path fill='none' stroke='#fff' stroke-width='3' d='" + (Language.Rtl ? "M44 16.500l5 5L59 10.500" : "M19 16.500l5 5L34 10.500") + "'/>");
+            off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/>" + ways + "<path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.800' d='M46 10.500l11 11M57 10.500l-11 11'/></g>");
+        }
         foreach (string mirrored in (ReadOnlySpan<string>)["", "_mirrored"])
         {
             theme.SetIcon("checked" + mirrored, "CheckButton", on); theme.SetIcon("unchecked" + mirrored, "CheckButton", off);
@@ -455,6 +483,7 @@ public sealed partial class Backdrop(string name, float dark, float shade = 0) :
 
     public override void _Draw()
     {
+        if (Language.Rtl) DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, Size.X, 0)); // the menu stands at the right, so the ship and the tank go to the left
         Vector2 size = _picture.GetSize();
         float scale = Math.Max(Size.X / size.X, Size.Y / size.Y) * 1.06f, turn = (float)_clock * 0.045f;
         Vector2 spare = size * scale - Size;

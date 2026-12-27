@@ -14,9 +14,9 @@ public sealed record WaveView(int Wave, bool Fights, int Survived, bool Won, int
     public static WaveView? Of(Match match) => match.Survival is not { } waves ? null
         : new(waves.Wave, waves.Fights, waves.Survived, waves.Won, waves.Left + waves.Waiting, Math.Max(0, waves.Until - match.World.Tick), match.RewardForCalling, [.. waves.Groups]);
 
-    private static readonly string[] _sides = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
-    public static string SideOf(WaveGroup group) => _sides[group.Side];
-    public static string WordOf(WaveKind kind) => kind switch { WaveKind.Land => "Attack", WaveKind.Sea => "Landing", _ => "Air raid" };
+    private static readonly string[] _sides = [N("north"), N("north-east"), N("east"), N("south-east"), N("south"), N("south-west"), N("west"), N("north-west")];
+    public static string SideOf(WaveGroup group) => T(_sides[group.Side]);
+    public static string WordOf(WaveKind kind) => kind switch { WaveKind.Land => T("Attack", "wave"), WaveKind.Sea => T("Landing"), _ => T("Air raid") };
     public static string IconOf(WaveKind kind) => kind switch { WaveKind.Land => "tank", WaveKind.Sea => "ship", _ => "plane" };
     public static Color ColourOf(WaveKind kind) => kind switch { WaveKind.Land => new("f0d28a"), WaveKind.Sea => new("7fc8ff"), _ => new("e8eef2") };
 }
@@ -50,14 +50,16 @@ public partial class Battle
         int wave = happened.Unit;
         if (happened.Kind == EventKind.WaveOver)
         {
-            string paid = happened.Other == 1 && Base is { Unlimited: false } ? $": +{Match.RewardForWave(wave)} money" : "";
-            Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? $"Wave {wave} beaten{paid}" : $"Wave {wave} over. Some enemies left";
+            Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? Base is { Unlimited: false } ? T($"Wave {wave} beaten: +{Match.RewardForWave(wave)} money") : T($"Wave {wave} beaten") : T($"Wave {wave} over. Some enemies left");
             _sounds.Play("taken");
             return;
         }
         if (Now.Wave is not { Groups: [var first, ..] } now) return;
-        string from = string.Join(" and ", now.Groups.Select(WaveView.SideOf).Distinct().Take(2));
-        Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = now.Groups.Select(g => g.Side).Distinct().Count() > 2 ? $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from all sides" : $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from the {from}";
+        string[] sides = [.. now.Groups.Select(WaveView.SideOf).Distinct()];
+        string from = sides.Length > 1 ? T($"{sides[0]} and {sides[1]}") : sides[0];
+        Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = sides.Length > 2
+            ? now.Great ? T($"Great wave {wave} comes from all sides") : T($"Wave {wave} comes from all sides")
+            : now.Great ? T($"Great wave {wave} comes from the {from}") : T($"Wave {wave} comes from the {from}");
         _sounds.Play("alert");
         _sounds.Excite(0.2f);
     }
