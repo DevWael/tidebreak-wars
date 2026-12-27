@@ -255,7 +255,7 @@ public class SurvivalTests
     }
 
     [Theory]
-    [InlineData("ukraine", 1), InlineData("ukraine", 9), InlineData("egypt", 5), InlineData("germany", 9)]
+    [InlineData("ukraine", 1), InlineData("ukraine", 9), InlineData("egypt", 5), InlineData("egypt", 11), InlineData("germany", 9)]
     public void A_landing_comes_in_boats_and_begins_on_the_water(string enemy, int wave)
     {
         Match match = new(MatchSetup.Survive(3, "Salt Coast", BotLevel.Medium).With(enemy == "ukraine" || enemy == "germany" ? "russia" : "france", enemy) with { Sea = SeaSpeed.HighWater });
@@ -269,8 +269,7 @@ public class SurvivalTests
         foreach (WavePart part in landings.SelectMany(g => g.Units))
         {
             Assert.True(world.Types[part.Type].Mover is Mover.Hover or Mover.Ship);
-            // A ship may come from under a bridge, where tanks could stand too.
-            Assert.True(world.Types[part.Type].Mover == Mover.Ship ? !world.Map.IsClosed(Mover.Ship, part.From, match.Survival.Until) : world.Map.IsClosed(Mover.Land, part.From, match.Survival.Until), $"{world.Types[part.Type].Id} {part.From} depth {Tide.FloodLevel - world.Map.Ground[part.From]} bridge {world.Map.IsDeck(part.From)}");
+            Assert.True(world.Map.IsClosed(Mover.Land, part.From, match.Survival.Until));
         }
     }
 
