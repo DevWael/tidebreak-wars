@@ -24,7 +24,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || Setup.Players[World.Player[i]].Computer != null || !World.MayStepOut(i) || FromDanger(strike, World.X[i], World.Y[i]) >= OutOfDanger) continue;
+            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || Setup.Players[World.Player[i]].Computer != null || !World.MayStepOut(i) || IsHauling(i) || FromDanger(strike, World.X[i], World.Y[i]) >= OutOfDanger) continue;
             if (strike.Player == World.Player[i] && strike.Power.Works == Works.Swarm) continue; // hunters know their own side
             if (Falls(strike) && strike.Plan.Count > 0 && StopsMissiles(i, strike)) continue; // air defence stays while there is something to shoot down
             if (WayOut(i, strike, OutOfDanger) is >= 0 and var way) World.StepOut(i, way, OverAt(strike) + CareEvery);
@@ -64,7 +64,7 @@ public sealed partial class Match
             if (World.Health[i] >= World.TypeOf(i).Health * 100 || !World.Cares[i] || World.IsIdle(i) && !IsAtFactory(i)) World.BackFromRepairs(i);
             return;
         }
-        if (World.Health[i] >= (long)World.TypeOf(i).Health * HurtBelow || !World.MayGoForRepairs(i) || IsAtFactory(i)) return;
+        if (World.Health[i] >= (long)World.TypeOf(i).Health * HurtBelow || !World.MayGoForRepairs(i) || IsHauling(i) || IsAtFactory(i)) return;
         int goal = -1;
         long nearest = long.MaxValue;
         for (int f = 0; f < World.Count; f++)

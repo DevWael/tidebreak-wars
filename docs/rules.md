@@ -72,8 +72,17 @@ Three numbers that were the same for a long time and are not any more:
 | `returns` | Only for the eye: its drones fly home after the hit |
 | `flushes` | Woods, houses and digging in do not help against it |
 | `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
+| `poses` `ambush=80` | With `still`: looks like a tree, a rock or a wreck while it lies still, and its first shot from there does 80% more. It needs 4 seconds for that |
+| `joins=15` `joint=14` | Each of its kind that stands within 15 m takes 14% off a direct shot at it, three at most |
+| `paves` | The shallow sea freezes around it: see [Roads of ice](#roads-of-ice) |
+| `mirrors=75` | Three quarters of a beam, a bolt of light or lightning go back to who shot |
+| `swims=60` | For `hover`: it swims with 60% of its speed and takes a quarter more damage there |
+| `stilts` | For `hover`: it stands on the ground of the sea and not on the water. Only for the eye |
+| `single` | Its player has one at a time. No magnet moves it |
+| `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
+| `raises=ID` | The building that its ability `raise` puts up beside it |
 
-   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests` and `WarriorTests` the tests.
+   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests`, `WarriorTests` and `VehicleTests` the tests.
 
 3. Say in `words.txt` what it does, which enemies it is strong and weak against, and what the sea does to it, in simple words: the rules for them stand at the top of the file. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
@@ -130,6 +139,25 @@ One rule for all three, in `World.Crossings.cs`, for everything that stands on t
 - Never: buildings, jets, whoever is `loyal`, and with `charms` drones and all aircraft. `calls` takes nothing but drones.
 - The unit keeps its number and stays in the groups of its player. `world.NativeOf(i)` is whose it is, `world.Player[i]` who leads it now. A loss counts for whose it is.
 - The side that lost it sees the one who did it all the time.
+
+### Charging, magnets, mirrors and fire
+
+`World.Vehicles.cs`. These are words in the `traits` of a weapon (`weapons.csv`), so any unit can have them.
+
+| Word | Meaning |
+| --- | --- |
+| `charge_ms=2000` | The last two seconds of its loading time it has to stand and aim at the same target. Everybody sees the line. `ChargeOf(i)` says how far it is |
+| `pierces` | Hits everybody on the line, as far as it reaches. `blast_mm` is how wide the line is |
+| `pulls` | Whoever gets its condition is pulled to it in a straight line and held for as long as the condition lasts. Let go when the one who pulls is gone, switched off or has to move. Soldiers, aircraft, buildings and whoever is `single` are not pulled |
+| `around` | Hits every enemy around it |
+| `embers=4` `burns=60` | The ground where it hits burns for 4 seconds and does 60% of a shot in each |
+
+- **What is pulled** never lands where it could not drive home again: the same rule as for a jump (`Crossing.Haul`).
+- **What is thrown back** does to the shooter what it would do to one like him, so lightning does little to a Coil Crawler and much to a soldier. A splitting beam does not split at a mirror.
+
+### Roads of ice
+
+`Map.Roads.cs`. A road lies only on ground that is dry at Ebb, so it changes when a tank can go somewhere and never where: regions and ways stay as they are. It lasts 50 seconds after the last one who froze it. Ships break it, fire melts it. Whoever stands on it then is in the sea. Ask `map.IsClosed` and `map.IsFrozen` with the tick, and roads are in the answer.
 
 ### Copies and storms
 
@@ -254,7 +282,7 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - While one stands nothing of this is so: a second one is made by the first, with its needs.
 - The computer orders it before everything else, on every level, and saves for it.
 
-**Where one builds, and the base vehicle.** Everything but an extractor stands in the circle of 120 m around a base building (`UnitType.BuildRange`, measured from middle to middle). No other building carries the base further, so nobody creeps over the map with turrets. Checked on every map: each start place has room for 22 to 47 factories, a yard, and six piers or more in that one circle.
+**Where one builds, and the base vehicle.** Everything but an extractor stands in the circle of 120 m around a base building of the player **or of an ally** (`UnitType.BuildRange`, measured from middle to middle). What stands beside an ally stays when his base falls. The computers do not use the ground of allies on purpose: they look for places around their own bases. No other building carries the base further, so nobody creeps over the map with turrets. Checked on every map: each start place has room for 22 to 47 factories, a yard, and six piers or more in that one circle.
 
 - **`Match.BaseVehicle.cs`** has the rules, `World.Folding.cs` the time that it takes, `Builder.Settle.cs` what computers do with it. `Role.BaseVehicle` is the vehicle, `match.BaseOf(type)` and `match.VehicleOf(type)` say what becomes what.
 - **`Unfold`** (one vehicle, a cell, `Legs`): it drives there and unfolds in `World.FoldTicks` (10 s). From the first moment it is a building with the same share of health that stands still (`IsFolding`, `UnfoldedOf`). `match.CheckUnfold` answers like `CheckPlace`, only that no base has to be near, that known ground is enough, and that the vehicle must be able to drive there (`Site.NoWay`). `match.Settlers` has those who are under way. Every new order ends it.
@@ -263,6 +291,15 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - **It is loyal:** no Mesmer takes it over (trait `loyal`), or a base would change hands for good.
 - **Who is out:** a player with a base vehicle is not (`UnitType.KeepsAlive`). While he has one he does not lack a command structure either: he unfolds it instead of buying a new one.
 - **Computers** grow with it: from minute 6 (Admiral), 8 (Hard), 10 (Medium) or 16 (Easy) on, with 3, 2, 2 and 2 bases at most, and until minute 18, 18, 20 or 30: with new bases all the time no match would end. The last two of a match build none any more. They wait until the army is large enough, nobody stands at their walls and no enemy they know of is stronger (who is behind needs an army first), look for a place with vents and places to capture around it that is nearer to them than to any enemy, send guards ahead, turn back when somebody stronger comes, and build a turret, a barracks and from Hard on a battery and a factory there. A computer without buildings unfolds its vehicle where it stands. With unlimited money there is no limit of bases or time: they send one whenever it is safe (`IsSafeToSpread` in `Builder.Growth.cs`).
+
+**Gold and oil.** Matches with bases on a map with more than two start places have both (`match.HasGold`), unless money is unlimited. `player.EarnedFrom(Source.Gold)` says what each source has brought.
+
+- **Fields** (`match.Gold`, `GoldPlan.cs` lays them from the seed): two small ones near each start place, a large one between every two neighbours, one very large one, or two with more than four players. The plan is drawn eight times and the most even one stays. `dotnet run -c Release --project src/SpeedTest -- gold 8 map="Storm Coast"` shows how far each player has it. A new map needs nothing for it: the plan keeps away from bases, vents, salvage, forts and places to capture.
+- **A field** has `Left` and `Seen`, what each side saw there last. It grows again slowly (`Grows` a minute). Use `Seen` for whatever a player or a computer may know: it grows like the field itself, because everybody knows that gold grows.
+- **Trucks** (`match.Trucks`, `Match.Gold.cs`, `Role.GoldTruck`, trait `holds=` in units.csv) work by themselves: the field that brings most for the time, no field with armed enemies at it, off the flats before the sea comes, home when shot at. An order of the player comes first; after a move the truck waits eight seconds and works again, after Stop it waits until it is told. `OrderKind.Harvest` sends it to the field at a cell, or to unload. A wreck holds half of its gold, for whoever comes.
+- **A gold refinery** (`Role.GoldRefinery`) comes with one truck. It may stand up to 60 m outside the circle of a base when that is beside gold, but only where the truck can drive out: never in deep water, and on the flats only while they are dry.
+- **An oil refinery** (`Role.OilRefinery`, `Match.Oil.cs`) earns by itself, each further one of the same base less: 100, 75, 55, 40, then 30 percent (`match.OilShareOf`, `NextOilShare`). Where there is gold an extractor earns 75% of what it does elsewhere (`IncomeOf` says how much), so that all sources together bring about as much as vents alone did. When it falls it hurts everything within 13 m of its walls at once and burns there for nine seconds (`match.Blazes`). One can light the next.
+- **Computers** (`Builder.Gold.cs`) build a gold refinery behind the first extractor, or before it when there is no vent to have, and oil later. Medium and better send guards after whoever hunts a truck, and raid trucks of others that they have seen a moment ago. A computer without a vent that has gold or oil is not ruined: it goes on as usual.
 
 **In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for the Ebb.
 

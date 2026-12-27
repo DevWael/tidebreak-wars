@@ -469,7 +469,17 @@ Brine-fire is the only currency. A skirmish starts with 6,000 BF, a command stru
 - **What a job needs** is asked again when its turn comes: without a Radar Uplink the next Halberd waits, and the one that was begun is finished.
 - **Supply**: what a unit counts for in the size of the army. There is no cap.
 
-**Where a building may stand.** The ground must be level, free and in sight, and inside the circle of 120 m around a base building of the player, from middle to middle. An extractor may stand on any vent that he holds. A base vehicle from the factory unfolds into one more base building anywhere on land, in 10 seconds, and folds up again. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
+**Gold and oil** (maps for more than two, money not unlimited).
+
+| | Gold field, small / large / very large | Gold Refinery / Gold Smelter | Gold Runner / Gold Crawler | Oil Refinery / Oil Works |
+| --- | --- | --- | --- | --- |
+| Price | | 1,500, with one truck | 600 / 750 | 1,300 |
+| What it brings | Holds 9,000 / 24,000 / 45,000. 90 / 250 / 450 grow again in a minute | The gold of its trucks | 500 / 700 with each load, 25 a second while it loads | 420 a minute for the first one of a base, then 75, 55, 40 and 30% of that |
+| How to hurt it | Stand in it with guns: no truck comes | Break it | Shoot at it: it drives home. Its wreck holds half of its gold | Break it: fire within 13 m for 9 seconds |
+
+A gold refinery may stand up to 60 m outside the circle when that is beside gold. Beside gold a vent brings 75% of what it brings elsewhere.
+
+**Where a building may stand.** The ground must be level, free and in sight, and inside the circle of 120 m around a base building of the player or of an ally, from middle to middle. An extractor may stand on any vent that he holds. A base vehicle from the factory unfolds into one more base building anywhere on land, in 10 seconds, and folds up again. Between two buildings stays a street of 6 m, ramps and vents stay clear, and a place is refused if it would shut anybody in.
 
 | Ground | Without sea legs | With sea legs (+25% of the price, paid when it is placed) |
 | --- | --- | --- |

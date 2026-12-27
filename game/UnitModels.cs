@@ -23,6 +23,9 @@ public partial class UnitModels : Node3D
         public Vector3 Muzzle;              // from the ring
         public float Recoil;
         public bool SpinForward, Turns = true, Walks;
+        public bool Strides;                // a machine on four legs: the joints are its hips
+        public bool Heavy;                  // it walks, and is no soldier: nobody lies there when it falls
+        public float Lifts;                 // its second part rises so far when it opens
         public bool Rides;                  // a soldier on wheels: he takes no steps, and leans into his turns. The sixth and later joints are what rolls and turns
         public float Apart = 1;             // how much more room each one of a squad needs
         public int House;                   // the colour it comes with: 0 blue, 1 red, 2 teal
@@ -98,9 +101,28 @@ public partial class UnitModels : Node3D
         Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
         Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
         Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
+        // The vehicles of the big arsenal, from tools/models/vehicles.py and vehicles_countries.py.
+        new("chameleon", 3, 10, 3.6f) { Ring = new(0, 0, 0), Muzzle = new(0, 1.9f, 5.9f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.9f, -2.8f), Circle = 6.4f },
+        new("refractor", 3, 8.2f, 4.6f) { Ring = new(0, 0, -1.1f), Muzzle = new(0, 2.85f, 2.35f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, 1.2f), Circle = 5.6f },
+        new("strider", 3, 9, 7.4f) { Strides = true, Joints = [new(1, 5, 0.95f), new(-1, 5, 0.95f), new(1, 5, -0.95f), new(-1, 5, -0.95f)], Muzzle = new(0.82f, 4.42f, 3.7f), Recoil = 0.25f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 5.8f, -2), Circle = 5.8f },
+        new("coil-crawler", 3, 9.4f, 5.4f) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.68f, 4.2f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3.4f), Circle = 6.6f },
+        new("colossus", 3, 23, 11.5f) { House = 1, Ring = new(0, 0, 5), Muzzle = new(0.82f, 4.25f, 8.1f), Recoil = 0.7f, FinerAbove = [700, 330, 90], CoarseShadow = 160, Smoke = new(0, 7.3f, -4), Circle = 13 },
+        new("magnet-crane", 3, 11, 7.4f) { House = 1, Ring = new(0, 0, -1), Muzzle = new(0.55f, 2.8f, 6.1f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 3, -2.6f), Circle = 6.8f },
+        new("longhorn", 3, 11.5f, 3.2f) { Muzzle = new(0, 2.05f, 7.6f), Recoil = 0.4f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.8f },
+        new("cuirassier", 3, 9.4f, 3.6f) { Muzzle = new(0, 2.3f, 6.7f), Recoil = 0.5f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6 },
+        new("workshop-walker", 3, 7.6f, 6.2f) { Strides = true, Joints = [new(1.25f, 1.9f, 1.5f), new(-1.25f, 1.9f, 1.5f), new(1.25f, 1.9f, -1.5f), new(-1.25f, 1.9f, -1.5f)], Ring = new(0, 0, -0.3f), Muzzle = new(0, 4.6f, 4), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0.8f, 5.2f, -1.9f), Circle = 5.4f },
+        new("indus", 3, 10.4f, 4.4f) { Ring = new(0, 0, -0.5f), Muzzle = new(0, 2.52f, 6.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(1.1f, 4.4f, -3), Circle = 6.8f },
+        new("wagon-fort", 3, 8.4f, 4.8f) { Ring = new(0, 0, 0.4f), Muzzle = new(0.22f, 4.25f, 2.7f), Recoil = 0.2f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 3.6f, -2), Circle = 5.8f },
+        new("icebreaker", 3, 11.6f, 5.4f) { Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
+        new("clay-guard", 3, 4.6f, 5.2f) { Walks = true, Heavy = true, Joints = [new(0.20f, 0.92f, 0), new(0.21f, 0.51f, 0.02f), new(-0.20f, 0.92f, 0), new(-0.21f, 0.51f, 0.02f)], Muzzle = new(0, 1.2f, 1.3f), Recoil = 0.06f, Scale = 2.3f, Apart = 2.0f, FinerAbove = [1000, 300, 75], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5.2f },
+        new("sun-chariot", 3, 6.4f, 5) { Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
+        new("turtle", 3, 9.4f, 4) { Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
+        new("mirror-tank", 3, 10, 4) { Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
         // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
         new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
         new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
+        new("gold-runner", 3, 8, 3) { Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 2.8f), Circle = 5.4f },
+        new("gold-crawler", 3, 9.4f, 3.4f) { House = 1, Ring = new(0, 2.7f, 1.42f), Muzzle = new(0.09f, 0.25f, 1.55f), Recoil = 0.08f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(-1.52f, 3.2f, 0.9f), Circle = 6 },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>
@@ -120,6 +142,7 @@ public partial class UnitModels : Node3D
     private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length * 2];
     private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length * 2];
     private readonly float[] _turret = new float[Snapshot.Capacity], _spin = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
+    private readonly float[] _opened = new float[Snapshot.Capacity]; // how far a shell is open, or how fast legs step, from 0 to 1
     private readonly float[] _way = new float[Snapshot.Capacity], _lean = new float[Snapshot.Capacity]; // of those who ride: where they went before, and how far they lean
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
@@ -153,6 +176,8 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("recoil", model.Recoil);
             paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
             paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
+            paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
+            paint.SetShaderParameter("lifts", model.Lifts);
             paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
             int most = model.Walks ? capacity * 3 : capacity;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
@@ -212,7 +237,9 @@ public partial class UnitModels : Node3D
         KeepSquad();
         _pose[unit] = new Transform3D(turn, place);
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        if (model.Walks) _spin[unit] = (_spin[unit] + _delta * (model.Rides ? 16 : 9.5f) * speed) % Mathf.Tau;
+        if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
+        if (model.Strides) (_spin[unit], _opened[unit]) = ((_spin[unit] + _delta * 5.2f * speed) % Mathf.Tau, Mathf.MoveToward(_opened[unit], speed, _delta * 2.5f));
+        else if (model.Walks) _spin[unit] = (_spin[unit] + _delta * (model.Rides ? 16 : 9.5f) * speed) % Mathf.Tau;
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
         if (model.Rides && _delta > 0)
         {
@@ -221,7 +248,7 @@ public partial class UnitModels : Node3D
         }
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
 
-        if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit], burnt)); return; }
+        if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt)); return; }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             // Everybody has his own step and looks a little elsewhere.
@@ -247,7 +274,7 @@ public partial class UnitModels : Node3D
             if (_figures[unit] < figures) _figures[unit] = figures;
             // Those who are missing since the last picture have just fallen.
             for (; _figures[unit] > figures; _figures[unit]--)
-                if (_fallen.Count < 200) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, model.Apart, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
+                if (_fallen.Count < 200 && !model.Heavy) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, model.Apart, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
         }
     }
 

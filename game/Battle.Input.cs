@@ -137,7 +137,7 @@ public partial class Battle
         if (Watching && !WorksForWatchers(act)) return;
         switch (act)
         {
-            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role != Role.BaseVehicle); break; // a base on wheels does not go to the front
+            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck)); break; // what works or becomes a base does not go to the front
             case Act.SameType: SelectKinds(everywhere: again); break;
             case Act.NextType: CycleSubgroup(1); break;
             case Act.PreviousType: CycleSubgroup(-1); break;
@@ -184,7 +184,7 @@ public partial class Battle
             case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
-            case Act.NextHauler: Say("Haulers come in a later stage"); break;
+            case Act.NextHauler: NextTruck(); break;
         }
     }
 

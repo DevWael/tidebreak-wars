@@ -14,7 +14,7 @@ public sealed partial class World
     private bool StaysPut(int i) => Locked[i] && !_ownLock[i] || Stances[i] == Stance.HoldGround || _landsAt[i] != 0 || _stunned[i];
 
     /// <summary>Nothing to do, no orders that wait, and free to move.</summary>
-    internal bool MayStepOut(int i) => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i) && !StaysPut(i) && !TypeOf(i).Jet && !_queued[i] && !(_onSally[i] && _step[i] >= 0) && Has(i, Wit.StepsOut);
+    internal bool MayStepOut(int i) => Tick >= _busyUntil[i] && Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i) && !StaysPut(i) && !TypeOf(i).Jet && !_queued[i] && !(_onSally[i] && _step[i] >= 0) && Has(i, Wit.StepsOut);
 
     /// <summary>Leaves its post for a place until a tick, and then goes back.</summary>
     internal void StepOut(int i, int place, int until)
@@ -28,7 +28,7 @@ public sealed partial class World
 
     internal bool IsGoneForRepairs(int i) => _mendFrom[i] != 0;
 
-    internal bool MayGoForRepairs(int i) => Tick >= _asksAgain[i] && !StaysPut(i) && !HasStanding(i) && _plan[i].Count == 0 && Order[i] is OrderKind.None or OrderKind.AttackMove && !IsCopy(i) && !IsCaught(i);
+    internal bool MayGoForRepairs(int i) => Tick >= _asksAgain[i] && Tick >= _busyUntil[i] && !StaysPut(i) && !HasStanding(i) && _plan[i].Count == 0 && Order[i] is OrderKind.None or OrderKind.AttackMove && !IsCopy(i) && !IsCaught(i);
 
     /// <summary>A free place beside a building where a unit can be repaired, on the side where it comes from and not in front of the door; -1: it cannot go there.</summary>
     internal int RepairPlace(int i, int factory)

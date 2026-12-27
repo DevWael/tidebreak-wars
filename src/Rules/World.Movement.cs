@@ -151,7 +151,7 @@ public sealed partial class World
             {
                 int target = path[_next[i]].Cell;
                 if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
-                else if (TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
+                else if (_drag[i] < 100 && TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (path[_next[i]].NotBefore > Tick)
                 {
                     // Pushed off the waiting place: go back to it.
@@ -166,6 +166,7 @@ public sealed partial class World
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
                     speed = Dragged(i, speed);
+                    if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }

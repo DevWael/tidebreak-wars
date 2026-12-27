@@ -27,6 +27,8 @@ public static partial class MatchChoice
     public static bool UnlimitedMoney { get; private set; }
     /// <summary>Neutral places to capture. Only the large maps have them, in a match with bases.</summary>
     public static bool Places { get; private set; } = true;
+    /// <summary>Whether gold and oil are in the next match: see Match.HasGold.</summary>
+    public static bool HasGold => Bases && !UnlimitedMoney && Plan.Starts.Length > 2;
     public static bool HasPlaces => Bases && Open.FirstOrDefault(m => m.Title == Map)?.Starts.Length > 2;
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>

@@ -37,10 +37,10 @@ public sealed partial class Match
     /// <summary>Whether a player can strike with a type of building now.</summary>
     public bool CanStrike(int player, int type) => Countdown(player) == 0 && !IsHeld(player) && PowersOf(player).Any(i => World.Type[i] == type && !World.IsStopped(i));
 
-    /// <summary>A player has one of each weapon of mass destruction at most, those in his queue included.</summary>
+    /// <summary>A player has one of each weapon of mass destruction at most, and of each unit that exists once, those in his queue included.</summary>
     private bool HasTheOne(int player, int type)
     {
-        if (Power.Of(World.Types[type]) == null) return false;
+        if (Power.Of(World.Types[type]) == null && !World.Types[type].Single) return false;
         foreach (Job job in Players[player].Queue) if (job.Type == type) return true;
         for (int i = 0; i < World.Count; i++) if (World.Type[i] == type && Owns(player, i)) return true;
         return false;

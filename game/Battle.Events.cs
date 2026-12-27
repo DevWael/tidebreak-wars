@@ -86,6 +86,7 @@ public partial class Battle
     {
         // Sunlight is gold for both sides, and it stays until the next shot.
         if (gun.Heats > 0) _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.8f + heat / 120f, 0.62f);
+        else if (LaunchOfVehicles(gun, from, to, team == Side)) { }
         else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
         else _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
         string sound = _sounds.ShotOf(gun);
@@ -260,6 +261,7 @@ public partial class Battle
                 break;
             case EventKind.Unfolds or EventKind.Unfolded or EventKind.FoldedUp: ReactToFold(happened); break;
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
+            case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
@@ -308,6 +310,7 @@ public partial class Battle
                 _sounds.Voices.Announce(happened.Kind == EventKind.Offline ? "sea_stopped" : "building_back");
                 break;
             case EventKind.Salvaged when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
+            case EventKind.GoldBrought or EventKind.TruckHit or EventKind.OilBurst: ReactToGold(happened, place); break;
             case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
             case EventKind.BridgeDown or EventKind.BridgeUp:
                 bool down = happened.Kind == EventKind.BridgeDown;
