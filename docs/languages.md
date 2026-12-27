@@ -9,16 +9,18 @@ The texts of the game stand in English in the code. For every other language the
 | `T("Settings")` | `"Settings"` | A text without places |
 | `T($"{won:N0} won, {lost:N0} lost")` | `"{0} won, {1} lost"` | Numbers and names in it. The places are counted from 0, and the table can put them in another order |
 | `P(saves, $"{saves} save", $"{saves} saves")` | `"{0} saves"`, with one text for each form | A number of things. English has 2 forms, Arabic 6 |
-| `T("Close", "door")` | `"Close#door"` | An English word that means two things |
+| `T("Close", "door")` | `"Close#door"` | An English word that means two things. `T($"..", "door")` and `P(n, one, many, "door")` too |
 | `N("Guard")` | `"Guard"` | A list that is made once, when the program starts. Whoever shows it writes `T(name)` |
 
 - A whole sentence is one text. Never put a sentence together from pieces: other languages have another order.
-- A name that is put into a sentence has been through `T` itself: `T($"Order {T(type.Name)}")`.
+- A name that is put into a sentence is looked up by itself: `T($"Order {type.Name}")`.
 - What the player does not read (names of files, of nodes, of settings in the file) stays without `T`. When `tools/check.py` takes it for a text, write `// no text` behind the line.
 - Texts of the libraries in `src/` and of `data/` stay as they are. The game gives them to `T` when it shows them.
 - A text that is missing in a table is shown in English.
 
 `tools/check.py` finds texts that are missing in a table, not used any more, have other places than the English, or go around `T`. `tools/languages.py missing ar` prints what is missing, ready to be filled in.
+
+The part `languages` of the self-test opens every page in every language, with the usual and the largest letters, and a match with every page of the build menu. It finds texts that are missing, too long, or over each other: `PARTS=languages tools/selftest.sh 1600x900 --shots=FOLDER` keeps the pictures too.
 
 ## How to add a language
 
@@ -78,11 +80,29 @@ Keys count by their place, not by the letter that they write, so everything work
 | Commander | أيها القائد. Egyptian: يا سيادة القائد. Crews: يا فندم | |
 | Harbour Control | قيادة الميناء | |
 | ally, enemy | حليف، عدو | |
+| rules of a match | القوانين | قواعد, which are bases |
+| survival | صمود | |
+| sea legs | ركائز | |
+| announcer | المعلّق | |
+| attack-move | تقدّم وقتال | |
+| key places | المواقع الاستراتيجية | |
+| medals | أوسمة | ميداليات |
+| the four stances | مطاردة، حراسة، ثبات، وقف النار | |
+| graphics | الرسومات | الرسوم, which are fees |
+| vents of a map | "نبع" and one or two words of the place, at most 22 letters | |
 
 **Style**
 
 - To the player directly, in the imperative or with "أنت": "اختر دولتك", not "يرجى اختيار الدولة". Never "قم بـ" with a noun, never "تم" with a noun when a verb is there.
 - A button is one or two words. An order is a noun or an imperative, the same kind in one row.
-- Names of units stand for their sense, not for the English sound, and are short: at most 15 letters. They are quoted as they are, so a sentence around a name must be right for a man, a woman and many: "الجاهز الآن: {0}", not "{0} جاهز".
+- Names of units stand for their sense, not for the English sound, and are short: at most 15 letters. In the build menu a unit has room for about 12: the self-test says which are too long. They are quoted as they are, so a sentence around a name must be right for a man, a woman and many: "الجاهز الآن: {0}", not "{0} جاهز".
+- A sentence with a name in it often needs a colon: "تحت النار عند {1}: {0}". The name always comes in the same form.
 - Marks above letters only where a word could be read in two ways, and for a doubled letter where it helps.
 - Punctuation is Arabic: ، ؛ ؟
+
+**Who has read it:** nobody who grew up with Arabic yet, and the settings say so. When the owner has read it, `Read: true`.
+
+**Still open**
+
+- The crews of ships, aircraft and foot soldiers have one set of voices for all countries. So they speak Standard Arabic for a player of Egypt too. The announcer, the Egyptian tank crews and the commander speak Egyptian.
+- Names that the game suggests for a save stay in the language in which they were saved.
