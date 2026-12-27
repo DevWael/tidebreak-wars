@@ -37,7 +37,7 @@ public partial class SettingsScreen
         {
             HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back);
             back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad" + key); }; // no text
-            Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), KeyWide + 30, RowHigh - 2, size: Menu.Tight ? 19 : 22, option: true);
+            Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), KeyWide + 30, RowHigh - 2, size: 19, option: true);
             button.Name = $"Pad{key}";
         }
         ShowPadKeys();
@@ -60,7 +60,7 @@ public partial class SettingsScreen
         foreach ((PadKey key, Button button) in _padKeys)
         {
             button.Text = Pad.Sign(key);
-            button.AddThemeFontSizeOverride("font_size", Menu.Tight ? 19 : 24);
+            button.AddThemeFontSizeOverride("font_size", 19);
             button.SetPressedNoSignal(false);
         }
     }
