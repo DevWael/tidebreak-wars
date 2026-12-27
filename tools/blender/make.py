@@ -18,7 +18,7 @@ import shapes  # noqa: E402
 from pack_models import OUT, write_import_settings  # noqa: E402
 
 
-WAITS = {"panther", "riflemen"}    # new parts are being hung on tanks and soldiers: only made when they are named, and then UnitModels.Fine needs them too
+WAITS = {"panther", "riflemen"}    # they come later, with the parts of game/UpgradeModels.cs: only made when they are named, and then UnitModels.Fine needs them too
 
 
 def main():
