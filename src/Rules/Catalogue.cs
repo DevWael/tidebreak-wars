@@ -43,7 +43,7 @@ public sealed class UnitType
         {
             if (Guns.Length == 0) return "";
             string[] names = ["soldiers", "vehicles", "tanks", "ships", "aircraft"];
-            Armour[] never = [.. ((ReadOnlySpan<Armour>)[Armour.Infantry, Armour.Light, Armour.Heavy, Armour.Hull, Armour.Air]).ToArray().Where(a => Prefers[(int)a] == 0)];
+            Armour[] never = [.. ((ReadOnlySpan<Armour>)[Armour.Infantry, Armour.Light, Armour.Heavy, Armour.Hull, Armour.Air]).ToArray().Where(a => Hits[(int)a] == 0)];
             if (never.Length == 4) return never.Contains(Armour.Air) ? "anything that is not a ship" : "anything on the ground";
             return string.Join(", ", never.Select(a => names[(int)a]));
         }
@@ -70,6 +70,8 @@ public sealed class UnitType
     public readonly int HitChance;          // percent, against a moving target
     /// <summary>How much it likes to shoot at each armour class, in percent. 0: its weapons cannot hit that at all.</summary>
     public readonly int[] Prefers;
+    /// <summary>The same with the guns of the small ones that it carries.</summary>
+    public int[] Hits { get; internal set; } = [];
     // Traits: small rules that any unit can have.
     /// <summary>Soldiers or drones in a group that counts as one unit. The fewer are left, the less it does.</summary>
     public readonly int Figures = 1;
@@ -221,6 +223,7 @@ public sealed class UnitType
         (Speed, Turn, Sight) = (row.Parts("speed_mm_s", Tide.TicksPerSecond), row.Number("turn"), row.Number("sight_m") * 1000);
         if (Guns.Length > 0) (Damage, Reload, Range, HitChance) = (Guns[0].Damage * Guns[0].Volley, Guns[0].Reload, Guns[0].Range, Guns[0].HitChance);
         Prefers = [.. Enum.GetValues<Armour>().Select(a => Guns.Length == 0 ? 0 : Guns.Max(g => g.Prefers[(int)a]))];
+        Hits = Prefers;
         foreach (string trait in row.Text("traits").Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             string[] parts = trait.Split('=');
@@ -363,7 +366,9 @@ public sealed class Catalogue
         foreach (UnitType type in _types)
         {
             if (type.GroundedId != "") type.Grounded = Find(type.GroundedId);
-            if (type.BroodId != "") type.Brood = Find(type.BroodId);
+            if (type.BroodId == "") continue;
+            type.Brood = Find(type.BroodId);
+            type.Hits = [.. type.Prefers.Zip(_types[type.Brood].Prefers, Math.Max)];
         }
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
         foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);

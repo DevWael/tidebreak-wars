@@ -219,9 +219,10 @@ public class FlyerTests
     [Fact]
     public void Few_missiles_hit_an_Arrow()
     {
-        int Hurts(string id)
+        int Hurts(string id) => Enumerable.Range(1, 12).Sum(seed => Once(id, (uint)seed)); // whether one shot hits is luck
+        int Once(string id, uint seed)
         {
-            var world = new World(1, 20, WorldSettings.Match);
+            var world = new World(seed, 20, WorldSettings.Match);
             for (int n = 0; n < 3; n++) world.Add(Type("skyguard"), 1, Home + 60 + (n * 8 - 8) * Grid.Width);
             int plane = world.Add(Type(id), 0, Home - 40);
             world.Stances[plane] = Stance.HoldFire;
