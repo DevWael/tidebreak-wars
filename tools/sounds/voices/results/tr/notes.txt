@@ -1,0 +1,23 @@
+TIDEBREAK WARS   /   TURKISH   /   REVIEW BUILD
+
+Eight checks    •    889 of 922 clips    •    50 lines recorded again, 29 use some or all of a second take
+
+1  Words — incomplete. Audio models checked all 212 recordings against the Turkish script. No independent Turkish speech recognizers were available. The 79 files below need a word or pronunciation check. The file missing.csv lists 33 gaps covering 22 blocked lines, eight generation failures and three unusable readings.
+2  Same person — failed. The supplied pitch test put 23 of 42 medians within 15% of target. Some speakers change register or apparent gender, particularly the US, French, Pakistani, Ukrainian and Egyptian announcers, the Russian unit and the Ukrainian commander.
+3  Distinct voices — unverified. Each role used its own saved voice. No speaker recognition model was available to compare identities across clips.
+4  Accents — failed. Listening found many accents too light to identify reliably. No blind classifier test.
+5  Mood — partial. The readings vary in urgency and warmth. Pitch movement and speed were measured. No matched neutral recordings.
+6  Istanbul Turkish — failed. Most shared NATO lines sound natural, with exceptions listed below.
+7  Repetition — partial. Checked levels and durations for frequent calls. v_usa_select1 lasts 2.67 s, over 1.5 times that crew’s median selection length. No gameplay test.
+8  Technical — passed for included files. The supplied checker found no faults in 889 OGG files. It checked names, timing, levels, silence, edges and duplicates. Loudness ranged from -16.92 to -15.69 LUFS. The highest peak was -1.10 dBTP. Dry sound on review, occasional short breaths. See list.csv for measurements.
+
+Production    •    505 announcer, 354 unit and 30 commander clips
+One saved Sound profile per script role, identified by its filename prefix. The 29 Turkish profiles cover all units except tank and ship, plus all commanders except Egypt. The other roles use matching earlier Arabic profiles, with a separate Norfolk harbour voice for ship. Turkish timed cues, default sampling, role-specific accent and line direction. Reused the cast and prioritized coverage and corrections. Full auditions and multiple takes of every line were not completed.
+FFmpeg, mono Vorbis q7 at 44.1 kHz, gain and peak limiting, pitch adjustment within two semitones. Edited 17 clips for stray sounds, wording or joins. Repeated the final syllable of saniyeye from the same take in the Russian, Iranian and North Korean flood warnings. The Pakistani commander's greeting starts at “Uzun yoldan geldiniz.” Several warnings say “Diktat” for “Dikkat.” Check the Russian strike warning and German and Ukrainian names before release.
+
+Word checks    •    Join each prefix to the endings that follow it and add .ogg. Brackets list separate numbers.
+a_china_ enemy_power0, enemy_ready0, hacked0, tank_drowned0  |  a_egypt_ enemy_power0, flood_soon0, ship_aground0  |  a_germany_ enemy_power0, enemy_ready0, ice_risk0, losing0, low_power0  |  a_iran_ vent_taken0  |  a_north-korea_ bridge_down0, enemy_power0, enemy_ready0, launched0, repair_start0  |  a_pakistan_ capturing0, vent_lost0, welcome0  |  a_russia_ command_lost0, enemy_power0, enemy_ready0, strike0  |  a_usa_ air_lost0, enemy_power0, enemy_ready0, sea_stopped0
+v_china_ select0  |  v_drone_ attack[2,4], retreat2, select4  |  v_egypt_ attack2, move2  |  v_engineer_ attack[1,3,4], move0, select[0,2]  |  v_france_ select1  |  v_germany_ attack1, move0, retreat1  |  v_hover_ ability0  |  v_infantry_ ability[1,2], select4  |  v_iran_ retreat1  |  v_pakistan_ move0  |  v_redboat_ ability[0,2], select[2,3,4]  |  v_redpilot_ move3, retreat0, select2  |  v_redtank_ retreat0  |  v_ship_ move2  |  v_sub_ move[0,1,3], select3  |  v_tank_ select1  |  v_usa_ attack2
+e_china_ greeting0, victory0  |  e_germany_ defeat0, greeting0, victory0  |  e_iran_ defeat0, victory0  |  e_pakistan_ greeting0  |  e_ukraine_ defeat0, greeting0  |  e_usa_ defeat0
+
+OpenAI Sound generated the speech from fictional voice profiles. Disclose AI-generated speech to players, keep origin markers and follow the terms of your account. For a commercial release see openai.com/policies/services-agreement/ §4 and openai.com/policies/service-terms/. This review does not clear third-party rights.

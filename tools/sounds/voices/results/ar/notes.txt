@@ -1,0 +1,56 @@
+TIDEBREAK WARS  /  ARABIC  /  RECORDING REVIEW
+891 of 922 cues. 520 announcer, 341 unit and 30 commander clips. All 42 roles.
+154 distinct cues recorded again. 125 replacement readings selected.
+26 cues blocked by Sound. Generation failed for 5 more. See missing.csv.
+
+1  Words — partial. All 891 selected prompts match the supplied script after
+   vowel marks are removed. Listening covered the units, commanders and key
+   announcements, including all 20 tide warnings. Repeated announcements were
+   also compared by acoustic alignment. No independent Arabic ASR was available.
+2  Same speaker — failed. One reference per role. The supplied pitch test put
+   16 of 42 median pitches outside ±15%. Voice and register can vary between
+   groups. Hatem's victory in particular is high. See the list below.
+3  Distinct speakers — unverified. 584/891 cues were closest to their own role
+   by local spectral features. No trained speaker recognition model was available.
+4  Accents — failed. Many country accents are too slight or inconsistent to
+   identify reliably. No independent blind classifier was available.
+5  Mood — partial. 92/111 available neutral pairs differed enough in length,
+   pitch or pitch range. This alone does not prove the intended emotion.
+6  Native delivery — failed. Egyptian Arabic and standard Arabic were kept
+   separate. Some vowels, consonants and sentence endings still need review.
+7  Repetition — measured 93 common cues against their peers for duration,
+   loudness and pitch range. No in-game fatigue test was possible.
+8  Technical — passed for all included clips. Supplied voices.py and FFmpeg
+   checked the final exports for format, timing, silence, level and duplicates.
+   Mono Vorbis q7, 44.1 kHz, target −16 LUFS. Dry speech. Tail and bandwidth
+   checks flagged some variations, including v_egypt_retreat1.ogg.
+
+CAST AND METHOD
+OpenAI Sound, AI-generated speech. One existing fictional voice per role.
+ID endings follow file order below. A is announcer, V unit and E commander.
+The hover and infantry roles reuse Turkish references. The shared ship uses
+a separate older harbour voice. No new three-way casting round.
+Timed takes were split at pauses, selected and levelled. Pitch adjustment
+was limited to two semitones. No music or radio processing was added.
+usa france germany pakistan ukraine russia china egypt north-korea iran
+A   a3108d d01aac ea7800 64b2e9 f8f03f e07b30 3134de e62747 cfcf06 70733a
+V   870b1a 721728 878c22 7c2267 90249e e61234 c7fcfb ab3dca 665cb3 7ee574
+E   07f545 33676b 4a9746 851e77 db48b4 0025cf e9d941 9ef8b7 86e863 5b2edf
+tank hover ship infantry engineer pilot drone sub redfoot redtank redboat redpilot
+V   9f5461 43ba0b 2278e8 9ceba5 92d79f 87c735 3332cf ddbd6b 6cadf0 35f8c3 1370b6 65c258
+* Outside the pitch range
+  A/usa, A/russia, A/china, A/egypt, A/north-korea, A/iran
+  V/tank, V/pilot, V/redtank, V/germany, V/egypt
+  E/usa, E/france, E/russia, E/egypt, E/north-korea
+
+PRIORITY LISTENING  /  names omit .ogg
+a_egypt_ship_aground0 (شَحَطِت), a_egypt_sold0 (المبنى), v_tank_select1 (ساخن),
+v_redpilot_select1 (دافئ), v_china_attack1 (واحدة), v_usa_move0 (عُلِم),
+v_france_attack2 (فوالا), e_ukraine_victory0 (أتعبتَنا), e_egypt_victory0 (pitch).
+Also review v_drone_retreat1, v_ship_move2, v_north-korea_retreat0 and a few
+unit-loss lines. Keep this build for review before commercial release.
+
+Use is subject to the workspace agreement and OpenAI Service Terms. Disclose
+AI speech to players and preserve provenance indicators. No separate rights
+clearance is included. See openai.com/policies/service-terms/ and
+openai.com/policies/services-agreement/.
