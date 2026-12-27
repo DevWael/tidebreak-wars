@@ -473,7 +473,8 @@ def plan(w, r, h, kind):
     find.between(BETWEEN)
     find.near(middle_)
     find.salvage((40, 46, 52), [lay(q) for q in ((860, 700), (1100, 1000), (1240, 580), (900, 1180))])
-    return find.finish()
+    # Near their own bases. Without this start 4 had its vent where start 5 comes through the marsh and start 6 beside start 7, and both lost 20 of 24 duels there.
+    return find.finish(wish={3: (1743, 725), 5: (1400, 1270)})
 
 
 def ice(w, r):
