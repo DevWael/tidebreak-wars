@@ -10,7 +10,7 @@ public sealed class MatchState
 {
     public Match Match { get; }
     /// <summary>How many orders of the whole match, of players and computers, were given before the state that was loaded. A replay goes on with the next one of <see cref="Match.Log"/>.</summary>
-    public int OrdersBefore { get; private init; }
+    public int OrdersBefore { get; private set; }
     private readonly Origin _origin;
     private readonly bool _replay;
 
@@ -45,8 +45,9 @@ public sealed class MatchState
     /// <summary>Makes the match again as it was saved.</summary>
     /// <param name="watch">Nobody thinks in it: it goes on with the orders that somebody gives it from a log.</param>
     /// <param name="types">The table of units, when the match had another one than the game.</param>
+    /// <param name="fresh">A match with the same set-up before its first tick, which becomes the loaded one. Making it is most of the work, so who loads often has one ready. It can be used once.</param>
     /// <exception cref="BrokenSaveException">The bytes are not the state of a match of this version.</exception>
-    public static MatchState Load(ReadOnlyMemory<byte> bytes, bool watch = false, Catalogue? types = null)
+    public static MatchState Load(ReadOnlyMemory<byte> bytes, bool watch = false, Catalogue? types = null, MatchState? fresh = null)
     {
         try
         {
@@ -57,7 +58,8 @@ public sealed class MatchState
             bool replay = from.Byte() == 1;
             long total = from.Long(), print = from.Long();
             int orders = from.Int();
-            var state = new MatchState(new Match(setup, replay, types), replay) { OrdersBefore = orders };
+            MatchState state = fresh ?? new MatchState(new Match(setup, replay, types), replay);
+            state.OrdersBefore = orders;
             if ((long)state._origin.Total != total) throw new BrokenSaveException("A new match with this set-up does not begin as the saved one did");
             Match match = state.Match;
             var rest = new Reading(bytes[^from.Left..], state._origin);

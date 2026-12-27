@@ -3154,6 +3154,32 @@
   "You {0}, {1} {2}": "Siz {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, kayıt tarihi {3}.",
   "Won#match": "Galibiyet",
-  "Lost#match": "Yenilgi"
+  "Lost#match": "Yenilgi",
+  "REPLAYS": "MAÇ TEKRARLARI",
+  "From the start": "Baştan",
+  "Pause#match": "Duraklat",
+  "The rest cannot be shown.": "Gerisi gösterilemiyor.",
+  "All#sight": "Hepsi",
+  "See everything": "Her şeyi gör",
+  "See what {0} sees": "Görüş: {0}",
+  "{0} events": {
+   "one": "{0} olay",
+   "other": "{0} olay"
+  },
+  "First fight": "İlk çatışma",
+  "{0} loses its main building": "Karargâh düştü: {0}",
+  "This replay is from version {0}. It does not work in version {1}.": "Bu tekrarın sürümü {0}. Şu sürümde çalışmaz: {1}.",
+  "This replay is from another version of the game.": "Bu tekrar oyunun başka bir sürümünden.",
+  "This replay is not there any more.": "Bu tekrar artık yok.",
+  "This replay cannot be opened now.": "Bu tekrar şu anda açılamıyor.",
+  "This replay is damaged.": "Bu tekrar hasarlı.",
+  "Not finished": "Bitmedi",
+  "Replays": "Maç tekrarları",
+  "Result": "Sonuç",
+  "Date": "Tarih",
+  "Unlock": "Kilidi aç",
+  "Lock": "Kilitle",
+  "That did not work. Try again.": "Olmadı. Tekrar deneyin.",
+  "Delete this replay?": "Bu tekrar silinsin mi?"
  }
 }

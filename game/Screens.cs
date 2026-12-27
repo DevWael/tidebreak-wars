@@ -32,6 +32,7 @@ public partial class Screens(Main main, string folder) : Node
         await Commander();
         await Colours();
         await Allies();
+        await Replay();
         await Army();
         await Fleet();
         await Patrol();

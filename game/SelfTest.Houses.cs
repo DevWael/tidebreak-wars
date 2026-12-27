@@ -60,10 +60,11 @@ public partial class SelfTest
         await Skip(0.5);
         Choose([.. storm, .. tank]);
         await Over(Roof());
+        await Until(() => advice.Said.StartsWith("Storm"), 60);
         Check("the mouse says that they would storm it, and how many against how many", advice.Said == "Storm it: 4 against 1", $"'{advice.Said}' {Inside(1)} inside, {world.Alive[holders[0]]} {world.Order[holders[0]]} {world.HouseOf(holders[0])}/{house.Index} at {map.Between(world.CellOf(holders[0]), house.Cells[0]) / 1e6:F0} room {world.RoomFor(1, house.Index)}");
         Shoot("houses-storm");
         await Click(Roof(), MouseButton.Right);
-        await Frames(3);
+        await Until(() => storm.All(i => world.GoesInto(i) == house.Index) && world.Order[tank[0]] == OrderKind.Attack, 30);
         Check("one click: soldiers go in and the tank shoots", storm.All(i => world.GoesInto(i) == house.Index) && world.Order[tank[0]] == OrderKind.Attack, $"{world.Order[storm[0]]} {world.Order[tank[0]]}");
         await Skip(16);
         Check("the house is theirs", Inside(1) == 0 && Inside(0) >= 2, $"{Inside(0)}:{Inside(1)}");
