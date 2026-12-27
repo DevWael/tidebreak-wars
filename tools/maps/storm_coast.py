@@ -480,9 +480,11 @@ def sands(w, r, height, fort):
             r["ford"] = np.maximum(r["ford"], step(70, 40, off) * step(34, 20, far))
         ok = free & (r["shore"] < 1)
         height = np.where(ok, mix(height, np.maximum(height, body), step(wide + 14, wide - 5, far)), height)
-        if ford:                                            # the track itself: 26 m wide, exact, and nothing sticks out of it in the gap
-            height = np.where(ok & (far < 13) & (off < 40), crest, height)
-            height = np.where(ok & (far >= 13), mix(height, np.minimum(height, -1.45 + 0.1 * r["small"]), step(64, 46, far + 16 * ragged) * step(31, 20, off + 5 * noise(x, z, 9, SEED + 99, 2) * step(20, 26, off))), height)
+        if ford:                                            # the track itself: at least 26 m wide, exact, and nothing sticks out of it in the gap. Its edges fray and fall away softly
+            brim = 13 + 9 * np.clip(noise(x, z, 11, SEED + 101, 3) + 0.25, 0, 1)
+            soft = lambda deep: mix(deep, np.minimum(crest, deep + 1.0), step(brim + 7, brim, far))
+            height = np.where(ok & (far < brim) & (off < 40), np.where(far < 13, crest, np.minimum(np.maximum(height, crest), crest + 0.04)), height)
+            height = np.where(ok & (far >= brim), mix(height, soft(np.minimum(height, -1.45 + 0.1 * r["small"])), step(64, 46, far + 16 * ragged) * step(31, 20, off + 5 * noise(x, z, 9, SEED + 99, 2) * step(20, 26, off))), height)
     return height.astype(np.float32)
 
 
