@@ -164,6 +164,7 @@ public partial class SelfTest
         await Frames(10);
         BuildMenu menu = main.Hud!.Part<BuildMenu>();
         var wrong = new List<string>();
+        float tile = 999;
         async Task Read(string what)
         {
             Look.Written.Clear();
@@ -177,6 +178,7 @@ public partial class SelfTest
             await Read($"page {tab}");
             foreach (Rect2 picture in menu.Pictures.Values.ToArray())
             {
+                tile = Math.Min(tile, picture.Size.X - 4);
                 Vector2 at = Window(picture.GetCenter());
                 Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
                 await Until(() => main.Hud!.TipAge > 0.36, 40);
@@ -184,7 +186,6 @@ public partial class SelfTest
                 await Read($"tooltip on {tab}");
             }
         }
-        float tile = menu.Pictures.Values.First().Size.X - 4;
         wrong.AddRange(battle.Match.World.Types.All.Where(t => t.Name != "" && Look.Wide(T(t.Name), 12, Look.Title) > tile).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), 12, Look.Title):F0} and has {tile:F0} in the build menu"));
         Shoot($"{tongue.Id}-battle");
         foreach (int unit in Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player).GroupBy(i => battle.Now.Type[i]).Select(g => g.First()).ToArray())
