@@ -63,15 +63,18 @@ public partial class SelfTest
         Check("then it is yours: the plate, one piece of good news and no other", labels.Plates[light].State == "Yours" && battle.Alerts.Newest.Count(a => a.Kind == AlertKind.PlaceTaken) == 1 && battle.Alerts.Newest.All(a => a.Kind == AlertKind.PlaceTaken || a.Good), string.Join(" ", battle.Alerts.Newest.Select(a => a.Kind)));
         await Until(() => world.Views[0].Sees(cell + 70), 60);
         Check("and it sees far", world.Map.Between(cell, cell + 70) < 170_000L * 170_000 && world.Views[0].Sees(cell + 70));
+        // They go home first, so that none of them stands under the mouse.
+        int home = world.Map.Home(world.StartOf(0), Mover.Land);
+        foreach (int i in squad) (world.X[i], world.Y[i]) = (Map.CentreX(home + 12), Map.CentreY(home + 12));
+        battle.SkipTo(battle.Now.Tick + 2);
+        await Frames(4);
         await Over(On(spot));
         await Until(() => labels.Said != "", 90);
         Check("now the card says that it can be lost", labels.Said.Contains("Yours. Enemy soldiers can take it."), labels.Said);
         Shoot("places-yours");
 
         // The enemy takes it back while the player looks elsewhere.
-        int home = world.Map.Home(0, Mover.Land);
-        foreach (int i in squad) (world.X[i], world.Y[i]) = (Map.CentreX(home + 12), Map.CentreY(home + 12));
-        for (int n = 0; n < 4; n++) world.Add(world.Types.Find("riflemen"), 1, cell + 6 + n * Map.Width);
+        for (int n = 0; n < 4; n++) world.Add(world.Types.Find("sappers"), 1, cell + 6 + n * Map.Width); // they are quick: the computer may call them away
         battle.LookAt(new Vector2(battle.HomePlace.X, battle.HomePlace.Z));
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.PlaceThreat), 200);
         Check("a threat to it is news", battle.Alerts.Newest.Any(a => a.Kind == AlertKind.PlaceThreat && a.Spot == light));

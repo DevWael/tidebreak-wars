@@ -45,7 +45,7 @@ Wave n is worth n x (8 + n) / 9 times the first one: wave 10 is 20 times as larg
 
 ## What was measured
 
-A computer stood in for the player (December 26, 2026, slow sea, places to capture on). **It is one match each, so a wave or two more or less mean nothing.** A dash was not measured with places.
+A computer stood in for the player (December 26, 2026, slow sea, places to capture on). **It is one match each, so a wave or two more or less mean nothing.** A dash was not measured with places. The numbers of Storm Coast are from its smaller land with four start places.
 
 | Waves survived, both on the same level | Storm Coast | Salt Coast | Great Delta | Northern Fjords |
 | --- | --- | --- | --- | --- |

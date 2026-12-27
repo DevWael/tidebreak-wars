@@ -86,6 +86,7 @@ public sealed partial class Builder
         points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
         if (_presses) points += Finishing(player, own) + Dying(player);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 450; break; }
+        points += HarbourAppeal(player);
         if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
         return points;
     }
@@ -122,7 +123,7 @@ public sealed partial class Builder
             if (age < 8 * Second) { if (IsAtBuilding(at, mine: true)) near[player] += type.Cost; else if (IsAtBuilding(at, mine: false)) beside[player] += type.Cost; }
             for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _world.SideOf(p) != _world.Team[i] && Far(at, HomeOf(p)) < (long)Nearby * Nearby) crowd[p] |= 1 << _world.Team[i];
         }
-        int tide = _world.Tick / Map.Clock.Cycle;
+        int tide = Map.Clock.TidesBefore(_world.Tick);
         bool again = tide > _tideThen;
         _tideThen = tide;
         for (int p = 0; p < _match.Players.Length; p++)
@@ -192,7 +193,7 @@ public sealed partial class Builder
         SeaClock clock = Map.Clock;
         if (clock.Still) return clock.Speed == SeaSpeed.LowWater ? 60 * Minute : 0;
         int t = clock.At(_world.Tick);
-        return (t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0) * clock.Slower;
+        return (t < FlatsClose ? FlatsClose - t : t >= FlatsOpen ? Tide.Cycle - t + FlatsClose : 0) is > 0 and var left ? left * clock.Slower + clock.HoldLeft(_world.Tick) : 0;
     }
 
     /// <summary>Ticks that the slowest of some units needs for a way. The real one is a quarter longer than the straight line.</summary>
@@ -246,7 +247,7 @@ public sealed partial class Builder
         bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second, land = !sea && (still || TimeToCross() > 45 * Second) || _presses && OpensByRoad();
         if (_presses && sea && land) sea = tick / _habits.Reaction % 2 == 0; // both can go: they take turns
         if (sea) land = false;
-        int tide = (tick + (Tide.Cycle - FlatsOpen) * clock.Slower) / clock.Cycle; // the one whose Ebb the tanks can use now
+        int tide = clock.TidesBefore(tick + (Tide.Cycle - FlatsOpen) * clock.Slower); // the one whose Ebb the tanks can use now
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             _strikes = tide;
@@ -410,7 +411,7 @@ public sealed partial class Builder
             int here = _world.CellOf(i);
             if (type.Damage == 0 || type.Jet || type.OnlySinks || _world.Aim[i] >= 0 || _world.Tick - _sentAt[i] < 5 * Second || _world.Health[i] < type.Health * 40) continue;
             // An army that is away and does not fight comes back when the heart of the base is in danger.
-            if (_role[i] != Post.Army && !(heart && (_role[i] is Post.Attacker or Post.Taker) && sent < danger * 3 / 2)) continue;
+            if (_role[i] != Post.Army && !(heart && (_role[i] is Post.Attacker or Post.Taker or Post.Harbour) && sent < danger * 3 / 2)) continue;
             if (!MayGo(i, intruder) || _world.Kind[i] == Mover.Land && !CanCross(here, intruder, [i])) continue;
             if (own < 0 && (sent > danger * 3 / 2 || _world.Kind[i] == Mover.Foot && Far(here, intruder) > 300_000L * 300_000)) continue;
             if (own >= 0 && Far(here, intruder) > 900_000L * 900_000) continue;

@@ -45,6 +45,28 @@ public sealed class WatchTests
         Assert.Equal(tape.Ticks, timeline.End);
     }
 
+    [Fact]
+    public async Task Powers_and_a_held_sea_are_the_same_in_a_replay_and_after_a_jump()
+    {
+        var match = new Match(MatchSetup.Teams(5, "Storm Coast", "1v1", BotLevel.Medium) with { Boons = true, StartMoney = 20000 });
+        var chronicle = new Chronicle();
+        match.World.KeepEvents = true;
+        int held = -1;
+        while (match.Winner < 0 && match.World.Tick < 25 * Chronicle.Minute && (held < 0 || match.World.Tick < held + 900))
+        {
+            chronicle.Print(match);
+            // The computer plays for player 0, only the sea is held by the test, as soon as he can.
+            if (match.OffersFor(0).Contains(BoonKind.Hold)) match.Give(new Command(0, OrderKind.ChooseBoon, -1, -1, [], Type: (int)BoonKind.Hold));
+            if (held < 0 && match.WhyNotBoon(0, BoonKind.Hold) == BoonLack.None) { match.Give(new Command(0, OrderKind.UseBoon, 0, -1, [], Type: (int)BoonKind.Hold)); held = match.World.Tick; }
+            match.World.Events.Clear();
+            match.Step();
+            chronicle.Note(match);
+        }
+        Assert.True(held > 0, "nobody could hold the sea");
+        Assert.True(match.World.Map.Clock.HeldUntil(match.World.Tick) > 0);
+        await Compare(Things.Read<Tape>(Things.Write(Tape.Of(match, chronicle))), held + 300, held + 700, held - 100, held + 50);
+    }
+
     public static TheoryData<string, SeaSpeed, bool, bool> Kinds => new()
     {
         { "1v1", SeaSpeed.Normal, true, false }, { "1v1", SeaSpeed.LowWater, false, true }, { "2v2", SeaSpeed.HighWater, true, true }, { "2v1v1", SeaSpeed.Slow, true, false }, { "1v7", SeaSpeed.VerySlow, true, true },

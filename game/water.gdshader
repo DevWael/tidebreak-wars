@@ -18,6 +18,9 @@ uniform vec3 tint = vec3(1.0);
 uniform bool freezes = false;   // this map has sea ice
 uniform sampler2D ice_map : filter_linear, repeat_disable;   // where the sea freezes
 uniform sampler2D floes : filter_linear_mipmap_anisotropic, repeat_enable; // distance to the edge of a floe, its number, snow on it
+uniform float flow;             // the time of the waves: it stands still while somebody holds the sea
+uniform float held;             // how much of that is seen, from 0 to 1
+uniform vec3 held_from;         // where the light began, x and z, and how far it has come
 uniform float loose;            // 0: the ice carries tanks, 1: only drifting floes are left
 const float SHARP = -0.3; // the pictures are not filtered at an angle, which would cost twice as much: this keeps them as crisp
 varying vec3 place;
@@ -25,7 +28,7 @@ varying vec3 place;
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 vec3 wave(vec2 uv, float speed) {
-	float frame = TIME * speed;
+	float frame = flow * speed;
 	return mix(texture(waves, vec3(uv, mod(floor(frame), 16.0)), SHARP), texture(waves, vec3(uv, mod(floor(frame) + 1.0, 16.0)), SHARP), fract(frame)).rgb;
 }
 
@@ -57,13 +60,13 @@ void fragment() {
 	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
-	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(TIME * 0.5), cos(TIME * 0.4)), SHARP).r;
-	float lace = full ? texture(foam_map, uv.yx / 37.0 - TIME * 0.004, SHARP).r : bubbles;
+	float bubbles = texture(foam_map, uv / 14.0 + 0.02 * vec2(sin(flow * 0.5), cos(flow * 0.4)), SHARP).r;
+	float lace = full ? texture(foam_map, uv.yx / 37.0 - flow * 0.004, SHARP).r : bubbles;
 	float shore = depth / max(shape.g, 0.02); // distance to the beach in m
-	float breath = 0.5 + 0.5 * sin(TIME * 0.9 + 9.0 * uneven + 0.05 * (uv.x - uv.y));
+	float breath = 0.5 + 0.5 * sin(flow * 0.9 + 9.0 * uneven + 0.05 * (uv.x - uv.y));
 	float near = smoothstep(0.8 + 1.1 * breath + 1.9 * lace, 0.0, shore) * smoothstep(-0.9, 0.5, uneven + 0.5 * breath); // some shores are quiet
 	float foam = smoothstep(1.0 - near, 1.45 - near, 0.25 + 0.6 * bubbles + 0.25 * lace) * smoothstep(0.0, 0.2, near);
-	float roll = fract(shore / 9.0 + TIME * 0.09 + 1.6 * uneven);
+	float roll = fract(shore / 9.0 + flow * 0.09 + 1.6 * uneven);
 	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.g);
 	foam += (0.35 + 0.35 * weather.w) * smoothstep(0.55 - 0.13 * weather.w, 1.0 - 0.10 * weather.w, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth); // the wind makes white horses
 	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
@@ -84,7 +87,7 @@ void fragment() {
 	if (freezes) {
 		float field = texture(ice_map, (place.xz - world.xy) / world.zw).r;
 		if (field > 0.02) {
-			vec2 drift = loose * 5.0 * vec2(sin(TIME * 0.045 + uneven * 2.0), cos(TIME * 0.037 + uneven * 3.0));
+			vec2 drift = loose * 5.0 * vec2(sin(flow * 0.045 + uneven * 2.0), cos(flow * 0.037 + uneven * 3.0));
 			vec4 floe = texture(floes, (uv + drift) / 118.0), chip = texture(floes, (uv.yx - drift * 1.3) / 43.0 + 0.21);
 			// Large floes break into smaller ones, and more and more of them are gone.
 			float shattered = smoothstep(0.2, 0.7, loose), away = mix(floe.r, min(floe.r, chip.r * 0.45), shattered);
@@ -117,6 +120,16 @@ void fragment() {
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
 	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) * (1.0 - weather_falls.z) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	if (held > 0.0) {
+		// A held sea: glass with light in it, a bright line where it stands on the shore, and a front that has run over it.
+		float far = distance(place.xz, held_from.xy), reached = held * smoothstep(0.0, 12.0, held_from.z - far);
+		float veins = pow(clamp(1.0 - 2.6 * abs(lace - 0.45), 0.0, 1.0), 5.0) * calm * (0.45 + 0.55 * uneven);
+		float line = smoothstep(3.2, 0.4, shore) * smoothstep(0.0, 0.03, depth);
+		float front = held * exp(-abs(held_from.z - far) / 7.0);
+		float light = (max(veins, 0.0) * 0.50 + line * 0.85 + 0.05 * calm) * reached + 0.9 * front;
+		EMISSION += vec3(0.24, 0.80, 1.0) * light * fog.y * dim * (1.0 - covered);
+		ALPHA = max(ALPHA, clamp(light, 0.0, 0.85) * fog.y);
+	}
 	ROUGHNESS = mix(0.12, 0.8, foam);
 	SPECULAR = mix(0.4, 0.2, foam);
 	}

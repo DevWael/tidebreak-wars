@@ -33,7 +33,6 @@ internal sealed class Origin
         _inTables = true;
         Look(match.World.Types);
         Look(match.World.Map.Plan);
-        Look(match.World.Map.Clock);
         Look(Country.All.ToArray());
         Look(Power.All.ToArray());
         Look(GroundKind.All.ToArray());
