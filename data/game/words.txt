@@ -450,3 +450,13 @@ job: A robot falcon on her arm. It strikes 74 m away and comes back, and she cal
 beware: Rifles, when the falcon is away.
 ebb: Sees far over the flats.
 flood: Her falcon does not mind the sea.
+[base-carrier]
+job: A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
+beware: Everything that shoots. It has no gun and is slow, so send guards with it.
+ebb: Its time to travel. It crosses the flats and wades through shallow water.
+flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
+[crawling-bastion]
+job: A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
+beware: Everything that shoots. It has no gun and is very slow, so send guards with it.
+ebb: Its time to travel. It crosses the flats and wades through shallow water.
+flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
