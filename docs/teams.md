@@ -85,6 +85,21 @@ The code is in `game/MatchChoice.Wishes.cs`, `game/SetupScreen.Map.cs` and `game
 
 ![Eight players with places and colours](../design/shots/place-and-colour-setup.jpg) ![Chosen colours in a battle and on its small map](../design/shots/place-and-colour-battle.jpg) ![The same with the switch on](../design/shots/place-and-colour-switch.jpg)
 
+## Marks of allies
+
+Computer allies can be asked for help, and ask for it. Nobody says a word: no text, no card, no sound. The rules are in [rules.md](rules.md#allies-who-help-each-other), the drawing in `game/AllyMarks.cs`, `game/Minimap.Allies.cs` and `game/AllyPanel.cs`.
+
+- **To ask:** the key ' (can be changed), or the button above the pictures of the allies beside the small map. Then a click on an enemy or on the ground, also on the small map. A press on a picture asks only that ally. The same place again takes it back, and while the click is awaited white broken rings show what was asked. Esc or the right button ends it.
+- Every mark has the colour of its player and looks the same on the ground and on the small map:
+
+| Mark | It says |
+| --- | --- |
+| An open ring, and arrows that run into it from where the army is | I am on my way |
+| A closed ring with a flag | I am there |
+| Rings that run outwards, for half a minute | Come and help me here |
+
+- **No mark means that he does not come.** The marks are only for what the player has asked for. What computers do for each other shows none.
+
 ## When a team falls
 
 - With bases, a team that has lost its last building that makes something is out. Its row is struck through.

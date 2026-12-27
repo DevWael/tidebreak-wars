@@ -28,6 +28,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- allies 2v2 [pairs] [level] [minutes=45] [from=1] [threads=1] [story] [both] [nobody] map="Great Delta"     teams who help each other against teams who do not,
+//                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
@@ -53,6 +55,7 @@ if (mode == "teams")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
 }
+if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "waves")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];

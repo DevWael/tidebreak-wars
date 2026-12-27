@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Helper }
 
     private readonly Match _match;
     private readonly World _world;
@@ -156,6 +156,7 @@ public sealed partial class Builder
         SendRunners();
         SeekPlaces();
         if (_many) DefendAll(); else Defend();
+        HelpAllies();
         CatchHackers();
         FreeCharmed();
         FreeHeld();
@@ -585,6 +586,7 @@ public sealed partial class Builder
     /// <summary>Bombers go together for what is worth most and guarded least: what they can destroy, less what is likely to be shot down on the way.</summary>
     private void SendBombers()
     {
+        if (BombsForAlly) return;
         int[] ready = [.. _mine.Where(i => _world.TypeOf(i) is { Jet: true, Role: Role.Bomber } type && _world.Order[i] == OrderKind.None && _world.Ammo[i] == type.Ammo && _world.Health[i] > type.Health * 60)];
         int all = _mine.Count(i => _world.TypeOf(i).Role == Role.Bomber);
         if (ready.Length == 0 || ready.Length < Math.Min(all, 3) && _level >= BotLevel.Hard) return; // better players wait until all are back

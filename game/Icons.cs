@@ -49,6 +49,7 @@ public static class Icons
         ["reverse"] = $"<path {Line} d='M20 18v-5c0-3-2-5-5-5H4M4 8l5-5M4 8l5 5'/>",
         ["patrol"] = $"<path {Line} d='M3.500 8h16M15 3.500L19.500 8 15 12.500M20.500 16h-16M9 11.500L4.500 16 9 20.500'/>",
         ["escort"] = $"<path {Line} d='M8 3L3 5v7c0 4.300 2 7 5 9M16 3l5 2v7c0 4.300-2 7-5 9'/><circle fill='#fff' cx='12' cy='12' r='3'/>",
+        ["call"] = $"<circle fill='#fff' cx='12' cy='12' r='2.6'/><circle {Line} cx='12' cy='12' r='6.400'/><path {Line} d='M12 1.300v1.800M12 20.900v1.800M1.300 12h1.800M20.900 12h1.800'/>",
         ["home"] = $"<path {Line} d='M3 12l9-8 9 8M6 10v10h12V10'/>",
         ["scatter"] = $"<path {Line} d='M9 9L3 3M3 3v5M3 3h5M15 9l6-6M21 3v5M21 3h-5M9 15l-6 6M3 21v-5M3 21h5M15 15l6 6M21 21v-5M21 21h-5'/>",
         ["ability"] = "<path fill='#fff' d='M13.6 1.5L4.5 13.6h6L9 22.5l10-13h-6.4z'/>",

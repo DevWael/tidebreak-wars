@@ -287,6 +287,26 @@ A tick does 100 parts of work on a job, times the speed of the player, or half o
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute. With `without=airfield,skyguard` nobody can make those, which shows what a unit does to the matches, and `from=1000` plays other ones.
 
+## Allies who help each other
+
+Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](teams.md#marks-of-allies) are all that a player sees. Who asks whom is in `Match.Allies.cs`, what a computer does about it in `Builder.Allies.cs`.
+
+- **To ask is an order:** `AskAllies` with `Target` (destroy this) or `Cell` (go there and hold it), and `Type` for one ally, or -1 for all. The same again takes it back: the same target, or a place within 25 m. Something new takes the place of the old. Without `Target` and `Cell` everything is taken back. `match.Calls` has what everybody wants now. Only computers can be asked by a person.
+- **A base that may fall asks by itself.** Every two seconds each player who has allies is looked at: armed enemies in sight within 200 m of a building that makes something, for at least 3,300 brine-fire and a quarter more than the friends within 130 m. It ends when they are gone.
+- **When a computer goes.** It counts the units that get there in time over land and sea: 2 minutes to save a base, 5.5 minutes for the rest. Tanks only go when the way stays dry until they are there, ships only where they float, and hovercraft and drones at any tide. What it needs at home stays there. It goes when that is a real army, and together with the one who asks and with the other allies as strong as what is known there. Until then it says nothing, and there is no mark. It keeps on looking for 5 minutes when a person has asked.
+
+| | Easy | Medium | Hard | Admiral |
+| --- | --- | --- | --- | --- |
+| Thinks about it after | 8 s | 2 s | 1 s | 0.5 s |
+| Lends at most, of its army | 45% | 65% | 75% | 85% |
+| Smallest army, in units of strength | 4 | 8 | 10 | 10 |
+| Holds a place for | 1 min | 2 min | 2.5 min | 3 min |
+
+- **On the way** it gathers on dry ground 170 to 300 m before the enemy, waits there up to 100 seconds for the army of whoever asked when that is near, and goes earlier when he has begun or the sea comes. Bombers strike when the army is there, or alone when nobody else gets there and they can finish it. It turns round when its own base is in danger, when it is beaten, when far more enemies are there than it knew of, or when it is taken back.
+- **A computer asks** when it is too weak for its rival alone and the armies of its allies are what is missing, and when it goes anyway, so that all are there at the same time. It asks a person only when the computers are not enough. One ring at a time, for 30 seconds, and then none for 2 minutes after a base and 5 minutes after an attack.
+- **Fog:** allies share what they see. An ally goes to what his side knows, and an enemy who drives out of sight is given up after 25 seconds. What fell where nobody saw it still counts as there, until somebody looks.
+- In a match without allies nothing of this happens, and its fingerprint is what it was.
+
 ## Places to capture
 
 `MatchSetup.Landmarks` gives a match with bases on a map with more than two start places neutral places, `match.Landmarks`. Without it, on the small maps and in the race for vents there are none, and such a match has the fingerprint it always had. In the code they are called landmarks, because `Places` already chooses where vents lie.

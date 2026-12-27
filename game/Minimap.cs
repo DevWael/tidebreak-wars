@@ -100,6 +100,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AimAt(new Vector3(OnMap(point).X, 0, OnMap(point).Y));
                 GetViewport().SetInputAsHandled();
                 return;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.Asking != Battle.Nobody:
+                Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside: _onMap = true; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _onMap: _onMap = false; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when inside:
@@ -272,6 +276,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Color colour = route.Legs[n].Risk == Risk.None ? Of(route.Legs[n].Kind) : Danger;
                 DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.9f), 1.8f, true);
             }
+        PaintAllies(now, box, scale);
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         // Where a strike will hit, for everybody, and where fallout lies.
         foreach (StrikeState strike in now.Strikes)

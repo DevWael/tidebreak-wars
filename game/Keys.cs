@@ -16,7 +16,7 @@ public enum Act
     // View
     ScrollLeft, ScrollRight, ScrollUp, ScrollDown, TurnLeft, TurnRight, ZoomIn, ZoomOut, ResetView, Base, LastEvent, View1, View2, View3, View4,
     // Base
-    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, NextHauler, Power,
+    Structures, Support, Infantry, Vehicles, Aircraft, Ships, Sell, Repair, NextHauler, Power, AskAllies,
 }
 
 /// <summary>A key with the keys that are held with it. On a Mac, Command counts as Ctrl.</summary>
@@ -133,6 +133,7 @@ public static class Keys
         [Act.Repair] = new("Repair", Key.C, default),
         [Act.NextHauler] = new("Next gold truck", Key.N, default),
         [Act.Power] = new("Weapon of mass destruction", Key.O, default, "Aims it when it is ready"),
+        [Act.AskAllies] = new("Ask allies for help", Key.Apostrophe, default, "Then click an enemy or a place. The same again takes it back"),
     };
 
     private static readonly Dictionary<Act, Combo[]> _set = _info.ToDictionary(i => i.Key, i => new[] { i.Value.First, i.Value.Second });

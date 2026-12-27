@@ -114,7 +114,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         {
             Settings.Set(Habit.Hints, false);
             _byeUntil = Clock + ByeStays;
-            return new Hint("Your first tank", now.Wave != null ? "You know the way now. Keep the factory busy, and stand where the arrows on the small map point. Good luck!" : $"You know the way now. {(Battle.Tides.Still ? "Find" : "Watch the tide clock, find")} the enemy and destroy what makes his units. Good luck!");
+            return new Hint("Your first tank", now.Wave != null ? "You know the way now. Keep the factory busy, and stand where the arrows on the small map point. Good luck!" : $"You know the way now. {(Battle.Tides.Still ? "Find" : "Watch the tide clock, find")} the enemy and destroy what makes his units. {(Battle.HasHelpers ? $"Need your ally? Press {Keys.Name(Act.AskAllies)}, then click an enemy or a place." : "Good luck!")}");
         }
         int refinery = Battle.Match.HasGold ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
