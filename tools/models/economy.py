@@ -1,11 +1,11 @@
-"""The vehicles that carry an economy: the base vehicles of both unions, with a whole headquarters folded up on their backs."""
+"""The vehicles that carry an economy: the base vehicles of both unions, with a whole headquarters folded up on their backs, and the gold trucks."""
 import numpy as np
 
 import parts
-from make_models import lines, smooth
+from make_models import lattice, lines, noise, smooth, turn
 from models.arsenal_soviet import lit, warm_copper  # noqa: F401  their names are kinds of paint
 from models.ironward import brick, iron  # noqa: F401
-from models.trucks import drum, fan, pane, prism, ram, square_lamp, steps
+from models.trucks import arc, axles, drum, fan, flank, frame, handle, mudguard, outside_mirror, pane, prism, ram, square_lamp, stack, steps, tail
 from parts import ring
 from shapes import Fine, Finish
 
@@ -13,6 +13,41 @@ PI = np.pi
 
 
 # ---- Paint ----
+
+def lumps(s, size, seed):
+    """Uneven stones that lie side by side: how far each place is from the edge of its stone, from 0 to 1, and a number for each stone."""
+    a, b = s.a / size, s.b / size
+    i, j = np.floor(a), np.floor(b)
+    first, second, own = np.full(a.shape, 9.0), np.full(a.shape, 9.0), np.zeros(a.shape)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            cell = np.stack([i + di, j + dj, i * 0 + 1], -1)
+            x, y, tone = (lattice(cell, seed + n) for n in range(3))
+            far = np.hypot(i + di + 0.15 + 0.7 * x - a, j + dj + 0.15 + 0.7 * y - b)
+            nearer = far < first
+            second = np.where(nearer, first, np.minimum(second, far))
+            own = np.where(nearer, tone, own)
+            first = np.where(nearer, far, first)
+    return np.clip((second - first) / 0.6, 0, 1), own
+
+
+def gold(s):
+    """Lumps of gold. They hold just enough green, or the red paint of a side would swallow them: see the shaders."""
+    inside, own = lumps(s, 0.30, 141)
+    share = np.clip(0.55 * smooth(0.0, 0.55, inside) + 0.45 * own + 0.35 * (noise(s.P, 0.10, 142, 2) - 0.5), 0, 1)[..., None]
+    colour = np.array([0.34, 0.272, 0.03]) * (1 - share) + np.array([0.95, 0.75, 0.10]) * share
+    return colour, 0.62, 0.15, 0.08, 0.05 * smooth(0.0, 0.6, inside)
+
+
+def nugget_paint(s):
+    fine = noise(s.P, 0.20, 143, 2)[..., None]
+    face = 0.80 + 0.25 * float(np.mean(s.N[1])) + 0.10 * float(np.mean(s.N[0]))
+    return (np.array([0.90, 0.713, 0.10]) * (1 - fine) + np.array([1.0, 0.80, 0.24]) * fine) * face, 0.45, 0.15, 0.09, 0
+
+
+def beacon_light(s):
+    return np.broadcast_to(np.array([1.0, 0.72, 0.16]), s.P.shape), 0.4, 0.0, 0.8, 0
+
 
 def oxide(s):
     """Armour in the red-brown of old brick, with rivets along its edges. Dark enough to keep its colour beside the paint of the side."""
@@ -30,11 +65,62 @@ def riveted_team(s):
     return colour * (1 - 0.25 * rivet)[..., None], rough, metal, glow, bump + 0.02 * rivet
 
 
-for paint in (oxide, riveted_team):
+for paint in (gold, nugget_paint, beacon_light, oxide, riveted_team):
     setattr(Finish, paint.__name__, staticmethod(paint))
 
 
 # ---- Shapes that several of them have ----
+
+def tipped(m, *shape):
+    """Normals that lean to the front. The paint of a country lies on all that looks up on a building, and gold must stay free of it."""
+    return np.broadcast_to(m.way.T @ np.array([0, 0.56, 0.8285]), (*shape, 3))
+
+
+def nugget(m, x, y, z, radius, kind=0, material="nugget_paint"):
+    """A lump with flat sides. There are three shapes of it."""
+    r = np.random.default_rng(kind % 3 + 5)
+    turned, before = r.uniform(-0.2, 0.2, 5) + np.arange(5) * 2 * PI / 5, (m.at, m.way)
+    far = r.uniform(0.75, 1.15, (2, 5))
+    m.at = m.way @ np.array([x, y, z], float) + m.at
+    c, t = np.cos(0.35 * np.sin(kind * 2.3)), np.sin(0.35 * np.sin(kind * 2.3))
+    m.way = m.way @ turn(kind * 1.7) @ np.array([[1, 0, 0], [0, c, -t], [0, t, c]])
+    row = lambda n, y, k: [[np.sin(t) * k * f * radius, y * radius, np.cos(t) * k * f * radius] for t, f in zip(turned, far[n])]
+    with m.same(f"nugget {kind % 3}"):
+        low, high = row(0, -0.25, 1.0), row(1, 0.45, 0.62)
+        m.sheet([low, high], material, True, 1, coarse=([0, 1], range(6)))
+        m.face(high, material, tipped(m, 5) if material.startswith("ore") else None)
+    m.at, m.way = before
+
+
+def heap(m, x0, x1, z0, z1, y, high, count, seed=1, size=(0.13, 0.26), sharp=1.0, materials=("gold", "nugget_paint")):
+    """Gold that lies heaped between walls: y at the walls, high above that in the middle. count: how many single lumps lie on it."""
+    r = np.random.default_rng(seed)
+    bump = lambda u, v: high * ((1 - abs(u) ** 2.2) * (1 - abs(v) ** 2.6)) ** sharp * (0.90 + 0.16 * np.sin(5.1 * u + seed) * np.cos(4.3 * v + seed))
+    at = lambda u, v: [x0 + (x1 - x0) * (u + 1) / 2, y + bump(u, v), z0 + (z1 - z0) * (v + 1) / 2]
+    for first, last, across, along in ((0, 1, 9, 11), (2, 2, 7, 7), (3, 3, 4, 4)):
+        with m.only(first, last), m.same(f"heap {seed} {x0}"):
+            m.sheet([[at(u, v) for u in np.linspace(-1, 1, across)] for v in np.linspace(1, -1, along)], materials[0], crease=80, normals=tipped(m, along, across) if materials[0] == "ore" else None, coarse=(range(along), range(across)))
+    for n in range(count):
+        u, v = r.uniform(-0.80, 0.80), r.uniform(-0.85, 0.85)
+        with m.only(0, 2 if n < count * 0.35 else 1 if n < count * 0.75 else 0):
+            nugget(m, *at(u, v), r.uniform(*size), n, materials[1])
+
+
+def tub(m, low, high, y0, y1, thick, material, inner="shadow", rim="pale", floor=None):
+    """A hopper that is open on top. low and high: its outline below and on top, [(x, z), ...] against the clock as seen from above."""
+    count = len(low)
+    a, b = [np.array([x, y0, z]) for x, z in low], [np.array([x, y1, z]) for x, z in high]
+    middle = np.mean(high, 0)
+    c, d = ([np.array([x - np.sign(x - middle[0]) * thick, y, z - np.sign(z - middle[1]) * thick]) for x, z in line] for line, y in ((high, y1), (low, y0 + 0.1)))
+    paints = material if isinstance(material, (list, tuple)) else [material] * count
+    for n in range(count):
+        k = (n + 1) % count
+        m.face([a[n], a[k], b[k], b[n]], paints[n])
+        m.face([b[n], b[k], c[k], c[n]], rim)
+        m.face([d[k], d[n], c[n], c[k]], inner)
+    if floor:
+        m.face(d, floor)
+
 
 def plank(m, x0, x1, outline, material, bevel=0.03):
     """A plate that stands along the vehicle. outline: [(z, y), ...], first the lower front corner, then the lower back one."""
@@ -376,4 +462,213 @@ def crawling_bastion():
     return m
 
 
-MODELS = {"base-carrier": (base_carrier, "units"), "crawling-bastion": (crawling_bastion, "units")}
+
+# ---- The gold trucks ----
+
+def gold_runner():
+    """NATO's gold truck: six wheels, a cab like a wedge of glass, an open hopper full of gold and a scoop on two yellow arms."""
+    m = Fine(1024, 153)
+    rows = (2.30, -1.05, -2.55)
+    axles(m, rows, 1.27, 0.62, 0.48)
+    frame(m, -3.6, 3.2, 0.95, 0.42)
+    # The cab. Its wheels stand in the sides, and one pane goes from the nose to the roof.
+    low, high = 1.50, 2.74
+    for _ in m.both("cab side"):
+        flank(m, 3.45, 0.98, 0.70, low, (1.48, 1.56, 1.54), [(2.30, 0.62, 0.74)], "enamel")
+        side = [[1.54, low, 3.45], [1.54, low, 0.98], [1.18, high, 1.10], [1.18, high, 1.95]]
+        with m.only(0, 2):
+            pane(m, side, (0.10, 0.88), (0.10, 0.84), rim=0.03)
+        with m.only(0, 1):
+            m.beam([1.50, low + 0.06, 1.98], [1.21, high - 0.12, 1.68], 0.07, "enamel")
+        square_lamp(m, 1.10, 1.24, 3.50, 0.52, 0.16)
+        outside_mirror(m, 1.50, 1.86, 2.55)
+        steps(m, 1.46, (0.42, 0.66), 1.24, 0.42)
+        with m.only(0, 2):
+            m.box([1.56, 1.40, 1.25], [0.05, 0.16, 0.50], "team", bottom=True)
+    m.face([[-1.48, 0.70, 3.45], [1.48, 0.70, 3.45], [1.54, low, 3.45], [-1.54, low, 3.45]], "enamel")
+    with m.only(0, 2):
+        m.face([[1.48, 0.70, 0.98], [-1.48, 0.70, 0.98], [-1.54, low, 0.98], [1.54, low, 0.98]], "shadow")
+        m.box([0, 1.20, 3.47], [1.40, 0.34, 0.06], "grille", bottom=True)
+    prism(m, [(3.45, low, 1.54), (0.98, low, 1.54), (1.10, high, 1.18), (1.95, high, 1.18)], "enamel", 0.05)
+    screen = [[-1.54, low, 3.45], [1.54, low, 3.45], [1.18, high, 1.95], [-1.18, high, 1.95]]
+    pane(m, screen, (0.07, 0.93), (0.24, 0.94), rim=0.03)
+    pane(m, screen, (0.05, 0.95), (0.03, 0.20), "team", 0.02, 0.012)
+    m.box([0, high + 0.04, 1.50], [2.2, 0.10, 0.92], "team", bottom=True, bevel=0.03)
+    with m.only(0, 2):
+        m.lathe([0.75, high + 0.09, 1.40], [(0.13, 0), (0.13, 0.06), (0.10, 0.16), (0.0, 0.20)], ["gun", "beacon_light", "beacon_light"], 8)
+        m.box([-0.35, high + 0.13, 1.40], [0.85, 0.10, 0.34], "gun", bevel=0.02)
+    parts.aerial(m, -1.05, high, 1.14, 0.8)
+    # The hopper: walls that lean outwards, ribs, and a stripe of blue light under the rim.
+    y0, y1 = 1.32, 2.34
+    tub(m, [(-1.12, 0.72), (1.12, 0.72), (1.12, -3.15), (-1.12, -3.15)], [(-1.64, 0.88), (1.64, 0.88), (1.64, -3.85), (-1.64, -3.85)], y0, y1, 0.10, "enamel", "shadow", "team")
+    m.box([0, 1.24, -1.25], [1.9, 0.20, 3.9], "gun", bottom=True)
+    for _ in m.both("hopper side"):
+        wall = [[1.12, y0, 0.72], [1.12, y0, -3.15], [1.64, y1, -3.85], [1.64, y1, 0.88]]
+        pane(m, wall, (0.03, 0.97), (0.60, 0.92), "team", 0.025, 0.014)
+        with m.only(0, 2):
+            for n in range(5):
+                t = 0.05 + n * 0.225
+                p, q = np.array(wall[0]) * (1 - t) + np.array(wall[1]) * t, np.array(wall[3]) * (1 - t) + np.array(wall[2]) * t
+                with m.same("rib" if 0 < n < 4 else f"rib {n}"):
+                    m.beam(p + [0.03, 0, 0], q + [0.03, -0.02, 0], 0.11, "pale")
+            m.box([1.655, y1 - 0.02, -1.48], [0.07, 0.10, 4.6], "enamel", bottom=True, bevel=0.02)
+        with m.only(0, 1):
+            m.box([1.20, 0.72, 0.50], [0.52, 0.42, 0.75], "pale", bottom=True, bevel=0.03)
+            for z in rows[1:]:
+                m.box([1.27, 0.86, z - 0.72], [0.46, 0.44, 0.03], "rubber", bottom=True)
+    heap(m, -1.44, 1.44, -3.50, 0.72, 1.98, 0.88, 40, 3, (0.13, 0.25), 0.8)
+    ram(m, [0, 1.0, 0.86], [0, 1.9, 0.90], 0.09)
+    tail(m, 1.25, 1.02, -3.62)
+    # The scoop, with teeth. Its arms start behind the cab.
+    curve = [(4.12, 0.20), (3.86, 0.17), (3.66, 0.30), (3.58, 0.58), (3.64, 0.92)]
+    across = (-1.50, 1.50)
+    m.sheet([[[x, y, z] for x in across] for z, y in curve], "steel", coarse=(range(5), range(2)))
+    m.sheet([[[x, y - 0.03, z - 0.06] for x in across[::-1]] for z, y in curve], "yellow", coarse=(range(5), range(2)))
+    with m.only(0, 2):
+        m.box([0, 0.94, 3.62], [3.0, 0.08, 0.14], "yellow", bottom=True, bevel=0.02)
+        for x in np.linspace(-1.35, 1.35, 7):
+            with m.same("tooth"):
+                m.box([x, 0.20, 4.18], [0.14, 0.07, 0.22], "gun", bottom=True, bevel=0.01)
+        for n, x in enumerate((-0.9, -0.3, 0.25, 0.8)):
+            nugget(m, x, 0.30, 3.88 - 0.05 * (n % 2), 0.17, n)
+    for _ in m.both("arm"):
+        plank(m, 1.50, 1.57, [(4.10, 0.17), (3.62, 0.17), (3.54, 0.94), (3.72, 0.94)], "yellow", 0.015)
+        plank(m, 1.585, 1.685, [(3.78, 0.42), (3.52, 0.42), (0.78, 1.34), (0.78, 1.62), (1.02, 1.62), (3.30, 0.92), (3.78, 0.72)], "yellow", 0.02)
+        with m.only(0, 1):
+            for z, y in ((0.92, 1.48), (3.64, 0.57)):
+                m.tube([1.55, y, z], [1.70, y, z], 0.10, "gun", 8)
+    return m
+
+
+def gold_crawler():
+    """The Soviet gold truck: armour on tracks. A drum with teeth eats the ground in front, and gold shines through the grate of its iron hopper. A small turret looks after it."""
+    m = Fine(1024, 154)
+    for side in (-1, 1):
+        parts.tracks(m, side * 1.50, [1.90, 0.60, -0.70, -2.00, -3.30], 0.43, 0.80, front=(2.72, 0.86), back=(-4.12, 0.84), ends=0.40)
+    m.box([0, 0.86, -0.6], [2.2, 0.80, 6.8], "iron", bottom=True)
+    m.slab([(-1.55, 3.15), (1.55, 3.15), (1.97, 2.75), (1.97, -4.40), (1.75, -4.65), (-1.75, -4.65), (-1.97, -4.40), (-1.97, 2.75)], 1.30, 1.72, "oxide", "antiskid", bevel=0.05, bottom=True)
+    for _ in m.both("skirt"):
+        for n, z in enumerate((2.0, 0.55, -0.90, -2.35, -3.75)):
+            with m.only(0, 2), m.same("skirt plate" if n < 4 else "last skirt plate"):
+                m.box([1.96, 1.16, z], [0.08, 0.50, 1.40 if n < 4 else 1.20], "oxide", bottom=True, bevel=0.02)
+        with m.only(3):
+            m.box([1.96, 1.16, -0.85], [0.08, 0.50, 7.0], "oxide", bottom=True)
+        square_lamp(m, 1.30, 1.50, 3.10, 0.30, 0.20)
+        parts.lamp(m, 1.55, 1.50, -4.66, 0.09, "tail", -1, "lamp")
+    # The cab: plates with slits, and a chute beside it in which the gold goes up.
+    prism(m, [(2.85, 1.72, 1.18), (0.62, 1.72, 1.18), (0.62, 2.62, 1.04), (2.30, 2.62, 1.00)], "riveted_team", 0.06)
+    nose = [[-1.18, 1.72, 2.85], [1.18, 1.72, 2.85], [1.00, 2.62, 2.30], [-1.00, 2.62, 2.30]]
+    for a in ((0.10, 0.46), (0.54, 0.90)):
+        with m.same("slit"):
+            pane(m, nose, a, (0.50, 0.80), rim=0.05)
+    for _ in m.both("cab side"):
+        side = [[1.18, 1.72, 2.85], [1.18, 1.72, 0.62], [1.04, 2.62, 0.62], [1.00, 2.62, 2.30]]
+        with m.only(0, 2):
+            pane(m, side, (0.36, 0.66), (0.52, 0.80), rim=0.04)
+        with m.only(0, 1):
+            pane(m, side, (0.74, 0.97), (0.05, 0.90), "iron", 0.02, 0.02)
+    with m.only(0, 2):
+        m.box([0, 2.48, 2.50], [2.20, 0.07, 0.36], "iron", bottom=True, bevel=0.015)
+    m.place(1.52, 2.14, 1.62, 0, np.arctan2(1.10, 2.90))
+    m.box([0, -0.02, 0], [0.46, 0.26, 3.20], "iron", bottom=True, bevel=0.03)
+    m.box([0, 0.10, 0], [0.34, 0.06, 3.14], "gold")
+    with m.only(0, 2):
+        for x in (-0.22, 0.22):
+            m.box([x, 0.13, 0], [0.06, 0.14, 3.20], "iron", bottom=True)
+        for n in range(6):
+            m.box([0, 0.15, -1.35 + n * 0.54], [0.40, 0.07, 0.07], "gun")
+    m.place()
+    stack(m, -1.52, 1.72, 1.05, 1.55, 0.11, "steel")
+    with m.only(0, 2):
+        drum(m, -1.52, 1.98, [(1.45, 0.22), (1.50, 0.26), (2.45, 0.26), (2.50, 0.22)], "steel", 10, "steel", "steel")
+    # What turns: a low round turret with a machine gun.
+    m.lathe([0, 2.62, 1.42], [(0.62, 0), (0.62, 0.08)], "gun", 16, cap="gun")
+    m.part = 1
+    with m.only(0, 2):
+        m.lathe([0, 2.70, 1.42], [(0.56, 0), (0.58, 0.10), (0.50, 0.40), (0.38, 0.50)], ["gun", "riveted_team", "riveted_team"], 14, cap="iron")
+        m.box([0, 2.94, 1.90], [0.42, 0.30, 0.30], "iron", bottom=True, bevel=0.03)
+        for x in (-0.09, 0.09):
+            with m.same("barrel"):
+                m.tube([x, 2.95, 2.0], [x, 2.95, 2.95], 0.045, "gun", 7)
+                m.tube([x, 2.95, 2.1], [x, 2.95, 2.55], 0.07, "dark", 7)
+        with m.only(0, 1):
+            m.box([0.36, 2.98, 1.62], [0.22, 0.26, 0.34], "bronze", bottom=True, bevel=0.02)
+    with m.only(3):
+        m.lathe([0, 2.70, 1.42], [(0.58, 0), (0.42, 0.48)], "riveted_team", 8, cap="iron")
+        m.box([0, 2.95, 2.45], [0.26, 0.10, 1.0], "gun", bottom=True)
+    parts.hatch(m, 0, 3.20, 1.34, 0.24)
+    m.part = 0
+    # The hopper: iron walls, and a roof whose middle is a grate.
+    a, b, y0, y1, y2 = 0.42, -4.50, 1.72, 2.66, 3.02
+    low, high, top = ((1.50, a - 0.06), (1.50, b + 0.35)), ((1.92, a), (1.92, b)), ((1.18, a - 0.42), (1.18, b + 0.50))
+    p, q, r_, s_ = [[low[0][0], y0, low[0][1]], [low[1][0], y0, low[1][1]], [high[1][0], y1, high[1][1]], [high[0][0], y1, high[0][1]]]
+    flip = lambda v: [-v[0], v[1], v[2]]
+    t, u = [top[0][0], y2, top[0][1]], [top[1][0], y2, top[1][1]]
+    for _ in m.both("hopper side"):
+        m.face([p, q, r_, s_], "oxide")
+        m.face([s_, r_, u, t], "riveted_team")
+        with m.only(0, 2):
+            for n in range(4):
+                k = 0.05 + n * 0.30
+                e, f = np.array(p) * (1 - k) + np.array(q) * k, np.array(s_) * (1 - k) + np.array(r_) * k
+                with m.same("rib" if 0 < n < 3 else f"rib {n}"):
+                    m.beam(e + [0.03, 0, 0], f + [0.03, 0, 0], 0.15, "iron")
+            m.beam(np.array(s_) + [0, 0.0, 0], np.array(r_) + [0, 0.0, 0], 0.12, "iron")
+    m.face([flip(p), p, s_, flip(s_)], "oxide")
+    m.face([q, flip(q), flip(r_), r_], "oxide")
+    m.face([flip(s_), s_, t, flip(t)], "riveted_team")
+    m.face([r_, flip(r_), flip(u), u], "riveted_team")
+    m.place(0, 0, (t[2] + u[2]) / 2)
+    long = (t[2] - u[2]) / 2
+    for first, last, across, along in ((0, 1, 7, 13), (2, 2, 5, 7), (3, 3, 2, 2)):
+        with m.only(first, last):
+            bump = lambda x, z: 2.96 + (0.10 * np.sin(4.1 * x + 1) * np.cos(3.3 * z) if last < 3 else 0.04)
+            m.sheet([[[x, bump(x, z), z] for x in np.linspace(-1.14, 1.14, across)] for z in np.linspace(long, -long, along)], "gold", crease=80, coarse=(range(along), range(across)))
+    with m.only(0, 1):
+        for n in range(16):
+            nugget(m, -0.9 + 0.6 * (n % 4), 2.98, -long + 0.35 + n * 0.245, 0.19, n)
+    for n in range(6):
+        with m.same("bar"):
+            m.box([0, 3.12, -long + (n + 0.5) * long / 3], [2.44, 0.13, 0.13], "iron", bottom=True)
+    for x in (-1.18, 0, 1.18):
+        with m.same("long bar"):
+            m.box([x, 3.10, 0], [0.16, 0.18, 2 * long + 0.1], "iron", bottom=True)
+    for z in (-long, long):
+        with m.same("end bar"):
+            m.box([0, 3.10, z], [2.5, 0.18, 0.16], "iron", bottom=True)
+    m.place()
+    with m.only(0, 2):     # the flap at the back through which it is emptied
+        m.box([0, 2.16, b + 0.20], [1.9, 0.72, 0.12], "iron", bottom=True, bevel=0.03, shift=(0, -0.28))
+        for x in (-0.7, 0.7):
+            with m.same("strap of the flap"):
+                m.box([x, 2.18, b + 0.11], [0.16, 0.80, 0.08], "gun", bottom=True, shift=(0, -0.28))
+        m.tube([-0.95, 2.56, b - 0.02], [0.95, 2.56, b - 0.02], 0.08, "gun", 8)
+    # The drum with its teeth, between two arms, under a hood.
+    y, z = 1.02, 3.70
+    with m.only(0, 2):
+        m.tube([-1.62, y, z], [1.62, y, z], 0.62, "iron", 16)
+        for row in range(6):
+            for n in range(9):
+                if row % 2 == 0 or n < 8:
+                    angle = row * PI / 3 + (n - 4) * 0.13 + (0.26 if row % 2 else 0)
+                    m.place(-1.44 + 0.36 * n + (0.18 if row % 2 else 0), y, z, 0, angle)
+                    with m.only(0, 2 if (n + row) % 2 == 0 else 1), m.same("tooth"):
+                        m.box([0, 0.74, 0], [0.19, 0.30, 0.24], "steel", taper=(0.25, 0.25), shift=(0, 0.10))
+        m.place()
+        with m.only(0, 1):
+            for x in (-1.0, 0, 1.0):
+                m.tube([x - 0.05, y, z], [x + 0.05, y, z], 0.66, "gun", 16)
+    with m.only(3):
+        m.tube([-1.62, y, z], [1.62, y, z], 0.78, "steel", 8)
+    for _ in m.both("arm of the drum"):
+        plank(m, 1.64, 1.80, [(z + 0.30, y - 0.26), (z - 0.30, y - 0.30), (2.45, 1.12), (2.45, 1.52), (z - 0.1, y + 0.36), (z + 0.30, y + 0.22)], "riveted_team", 0.03)
+        with m.only(0, 2):
+            m.tube([1.80, y, z], [1.90, y, z], 0.24, "gun", 12)
+    hood = arc(z, y, 1.00, -1.25, 0.42, 6)
+    row = lambda x, line: [[x, h, d] for d, h in line]
+    inner = arc(z, y, 0.94, -1.25, 0.42, 6)
+    m.sheet([row(-1.72, hood), row(1.72, hood), row(1.72, inner), row(-1.72, inner)], "caution", crease=30, coarse=(range(4), (0, 2, 4, 6)))
+    return m
+
+
+MODELS = {"base-carrier": (base_carrier, "units"), "crawling-bastion": (crawling_bastion, "units"), "gold-runner": (gold_runner, "units"), "gold-crawler": (gold_crawler, "units")}

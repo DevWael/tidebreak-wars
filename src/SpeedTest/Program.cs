@@ -19,6 +19,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
+//   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
 //   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
@@ -44,6 +45,7 @@ if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.Sta
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
+if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "circle") return Room.Circle(named);
 if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contains("vents"), args.Contains("story"), parallel);
 if (mode == "teams")

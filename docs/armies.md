@@ -64,6 +64,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Refractor** | 1,300 | 18 s | 620 light | 7 m/s | 90 m | War Hangar | Radar Uplink |
 | **Strider** | 1,000 | 17 s | 900 light | 7 m/s | 105 m | War Hangar | Radar Uplink |
 | **Base Carrier** | 3,500 | 60 s | 3,000 heavy | 4.6 m/s | 60 m | War Hangar | — |
+| **Gold Runner** | 600 | 12 s | 700 light | 10.5 m/s | 55 m | War Hangar | Gold Refinery |
 
 - **Halberd.** Your main tank. Strong in most fights, and it can drive over soldiers.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
@@ -101,6 +102,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Base Carrier.** A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
   - Weak against: All enemies.
   - Sea: Drowns on low ground when the sea comes.
+- **Gold Runner.** Truck that brings gold home by itself. Fast but weak. Drives home when enemies shoot at it. No weapon.
+  - Weak against: All enemies.
+  - Sea: Leaves low ground before the sea comes.
 
 ### Aircraft
 
@@ -169,6 +173,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Radar Uplink** | 1,000 | 25 s | 1,800 heavy | — | 120 m | Harbour Command | War Hangar |
 | **Barracks** | 500 | 15 s | 1,800 heavy | — | 60 m | Harbour Command | Fusion Plant |
 | **Airfield** | 1,500 | 30 s | 2,400 heavy | — | 90 m | Harbour Command | Radar Uplink |
+| **Gold Refinery** | 1,500 | 22 s | 2,200 heavy | — | 60 m | Harbour Command | Fusion Plant |
+| **Oil Refinery** | 1,300 | 24 s | 1,500 heavy | — | 60 m | Harbour Command | Fusion Plant |
 
 - **Harbour Command.** Your main building. It lets you build all other buildings and earns a little money.
   - Weak against: Engineers, bombers, artillery.
@@ -186,6 +192,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Tanks, bombers, artillery.
 - **Airfield.** Builds jets and drones. It has places for 3 jets, where they land, reload and are repaired.
   - Weak against: Bombers, artillery.
+- **Gold Refinery.** Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+  - Weak against: Engineers, bombers, artillery.
+- **Oil Refinery.** Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+  - Weak against: Engineers, bombers, artillery.
 
 ### Defences
 
@@ -278,6 +288,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Colossus** | 4,400 | 50 s | 6,500 heavy | 3.6 m/s | 100 m | Foundry | Tech Works |
 | **Magnet Crane** | 1,100 | 17 s | 1,300 heavy | 5.4 m/s | 80 m | Foundry | Tech Works |
 | **Crawling Bastion** | 3,500 | 65 s | 3,800 heavy | 4 m/s | 55 m | Foundry | — |
+| **Gold Crawler** | 750 | 15 s | 1,300 heavy | 7.2 m/s | 55 m | Foundry | Gold Smelter |
 
 - **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
   - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
@@ -321,6 +332,11 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Crawling Bastion.** A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
   - Weak against: All enemies.
   - Sea: Drowns on low ground when the sea comes.
+- **Gold Crawler.** Truck that brings gold home by itself. Slow, but strong. Drives home when enemies shoot at it.
+  - Machine gun: 16 bullet every 0.7 s, 38 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
+  - Strong against: Soldiers.
+  - Weak against: Tanks, missile soldiers, aircraft.
+  - Sea: Leaves low ground before the sea comes.
 
 ### Aircraft
 
@@ -376,6 +392,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Dry Dock** | 1,550 | 30 s | 3,500 hull | — | 60 m | Command Bastion | Heat Plant |
 | **Tech Works** | 1,050 | 26 s | 2,400 heavy | — | 100 m | Command Bastion | Foundry |
 | **Airship Mast** | 1,300 | 28 s | 2,400 heavy | — | 100 m | Command Bastion | Tech Works |
+| **Gold Smelter** | 1,500 | 24 s | 2,800 heavy | — | 60 m | Command Bastion | Heat Plant |
+| **Oil Works** | 1,300 | 26 s | 1,900 heavy | — | 60 m | Command Bastion | Heat Plant |
 
 - **Command Bastion.** Your main building. It lets you build all other buildings and earns a little money. Stronger than the NATO one.
   - Weak against: Engineers, bombers, artillery.
@@ -393,6 +411,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Bombers, artillery.
 - **Airship Mast.** Builds drones, fighters and the Iron Zeppelin. It has places for 2 fighters, where they land, reload and are repaired.
   - Weak against: Bombers, artillery.
+- **Gold Smelter.** Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+  - Weak against: Engineers, bombers, artillery.
+- **Oil Works.** Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+  - Weak against: Engineers, bombers, artillery.
 
 ### Defences
 

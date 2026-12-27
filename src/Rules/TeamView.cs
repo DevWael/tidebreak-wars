@@ -69,7 +69,8 @@ public sealed class TeamView
         EventKind.PlaceShows => happened.Other == Team,
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
-        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost => _world.SideOf(happened.Unit) == Team,
+        EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit => _world.SideOf(happened.Unit) == Team,
+        EventKind.OilBurst => Vision.Sees(happened.X, happened.Y),
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),

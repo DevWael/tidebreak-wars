@@ -22,6 +22,9 @@ public readonly record struct Job(int Type, int Maker, int Paid = 0, int Work = 
 /// <remarks>Forbidden: the set-up of the match leaves it out, or it belongs to another country. OnlyOne: he has it already.</remarks>
 public enum Lack : byte { None, Forbidden, NoMaker, NeedsBuilding, QueueFull, OnlyOne }
 
+/// <summary>What money comes from.</summary>
+public enum Source : byte { Base, Vents, Gold, Oil, Salvage, Places, Waves }
+
 /// <summary>What a player has besides units.</summary>
 public sealed class PlayerState(int money, Bonus? bonus = null)
 {
@@ -54,8 +57,19 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     internal int Stopped, Returned;         // buildings that were given up in this tick because their maker was sold or taken, and what came back
     internal bool HadCommand;               // whether a command structure of his own stood in the last tick
 
-    internal void Earn(int amount, int tick)
+    private const long PartsInOne = 60 * Tide.TicksPerSecond * 100;
+    private readonly long[] _from = new long[Enum.GetValues<Source>().Length]; // what each source has brought, in the same parts
+
+    /// <summary>What a source has brought so far, in brine-fire.</summary>
+    public int EarnedFrom(Source source) => (int)(_from[(int)source] / PartsInOne);
+
+    /// <summary>Income that comes bit by bit, in 1/120000 of a brine-fire.</summary>
+    internal void Owe(int parts, Source source) { Owed += parts; _from[(int)source] += parts; }
+
+    /// <param name="source">Left out when it was counted before, with Owe.</param>
+    internal void Earn(int amount, int tick, Source? source)
     {
+        if (source is { } from) _from[(int)from] += amount * PartsInOne;
         Money += amount;
         Earned += amount;
         _earned[tick / Tide.TicksPerSecond % _earned.Length] += amount;
@@ -84,7 +98,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -160,7 +174,7 @@ public sealed partial class Match
     public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
 
     /// <summary>Whether a player can ever make a type in this match: it is allowed, it is not the special thing of another country, and his own country has nothing instead of it.</summary>
-    public bool IsFor(int player, int type) => !IsForbidden(type) && World.Types[type].Army != (Setup.Players[player].Union == Union.Nato ? "soviet" : "nato") && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
+    public bool IsFor(int player, int type) => !IsForbidden(type) && (HasGold || !IsOfGold(World.Types[type])) && World.Types[type].Army != (Setup.Players[player].Union == Union.Nato ? "soviet" : "nato") && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
 
     /// <summary>What a player has for a type of the union: the special unit of his country, or the type itself.</summary>
     public int OwnType(int player, int type) => World.Types.InsteadOf(type, Setup.Players[player].Country);
@@ -176,8 +190,11 @@ public sealed partial class Match
     /// <summary>What a player pays for a type.</summary>
     public int PriceOf(int player, int type) => World.EdgeOf(player).Price[type];
 
-    /// <summary>What a building earns a player in a minute.</summary>
-    public int IncomeOf(int player, int type) => World.Types[type].Income * Players[player].Bonus.Income / 100 * (World.Types[type].OnVent ? Players[player].Bonus.Vents : 100) / 100;
+    /// <summary>What a building earns a player in a minute. A further oil refinery in the same base earns only a part of that: see OilShareOf.</summary>
+    public int IncomeOf(int player, int type) => World.Types[type].Income * Players[player].Bonus.Income / 100 * (World.Types[type].OnVent ? VentShare(player) : 100) / 100;
+
+    private const int VentsBesideGold = 75;         // percent: where gold and oil earn too, a vent brings less, so that all together it is as much as before
+    private int VentShare(int player) => Players[player].Bonus.Vents * (HasGold ? VentsBesideGold : 100) / 100;
 
     /// <summary>What sea legs under a building would cost a player.</summary>
     public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent * Players[player].Bonus.Legs / 10_000;
@@ -200,6 +217,7 @@ public sealed partial class Match
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
         if (IsAtLandmark(building, cell)) return Site.NearPlace;
+        if (IsOnGold(building, cell)) return Site.OnGold;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site != Site.Fine) return site;
         if (InTheWay(side, building, cell, IsRebuild(player, building))) return Site.Taken;
@@ -216,16 +234,18 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Buildings go into the circle around a base building of the player, from middle to middle. Nothing else carries the base
-    /// further. A new command structure may stand that near to whatever is left: from the yard in the harbour that is the old high ground.
+    /// Buildings go into the circle around a base building of the player or of an ally, from middle to middle. Nothing else
+    /// carries the base further. A new command structure may stand that near to whatever is left: from the yard in the harbour that is the old high ground.
     /// </summary>
     private bool InReach(int player, UnitType building, int cell)
     {
         int least = IsRebuild(player, building) ? RebuildReach : 0;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!Owns(player, i) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace || World.IsFolding(i)) continue;
-            long dx = World.X[i] - Map.MiddleX(building, cell), dy = World.Y[i] - Map.MiddleY(building, cell), reach = Math.Max(TypeAt(i).BuildRange, least);
+            bool own = Owns(player, i);
+            if (!own && (!World.Alive[i] || World.Team[i] != Setup.Players[player].Side) || !TypeAt(i).IsBuilding || TypeAt(i).IsOfPlace || World.IsFolding(i)) continue;
+            long dx = World.X[i] - Map.MiddleX(building, cell), dy = World.Y[i] - Map.MiddleY(building, cell), reach = Math.Max(TypeAt(i).BuildRange, own ? least : 0);
+            if (reach > 0 && IsBesideGold(building, cell)) reach += GoldBeyond;
             if (dx * dx + dy * dy <= reach * reach) return true;
         }
         return false;
@@ -308,6 +328,7 @@ public sealed partial class Match
             case OrderKind.Steer: Steer(order); break;
             case OrderKind.Unfold: Unfold(order); break;
             case OrderKind.FoldUp: FoldUp(order); break;
+            case OrderKind.Harvest: Harvest(order); break;
             case OrderKind.CallWave: CallWave(order.Player); break;
             case OrderKind.EndSurvival: EndSurvival(order.Player); break;
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;
@@ -335,6 +356,7 @@ public sealed partial class Match
                 }
                 if (legs) Spend(player, LegsCost(order.Player, order.Type));
                 player.Queue.RemoveAt(ready);
+                if (World.Types[order.Type].Role == Role.GoldRefinery) BringTruck(order.Player, order.Type, order.Cell);
                 if (Power.Of(World.Types[order.Type]) != null) Tell(EventKind.PowerBuilt, order.Player, order.Type, Map.CentreX(order.Cell), Map.CentreY(order.Cell));
                 break;
             case OrderKind.Sell:

@@ -64,7 +64,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             Title(card, icon, TideClock.NameOf(phase));
             Text(card, text);
         }
-        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.Places ? "Vents give money. On large maps soldiers can take forts and oil rigs." : "Vents give money.");
+        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.HasGold ? "Vents, gold and oil give money." : MatchChoice.Places ? "Vents give money. On large maps soldiers can take forts and oil rigs." : "Vents give money.");
         else Head("How a match for the vents goes", "Hold vents to get points.");
         HBoxContainer steps = Menu.Row(_page, 16);
         steps.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -74,7 +74,8 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         if (MatchChoice.Bases)
         {
             Step(1, Of(Role.Power), $"{Of(Role.Power).Name}", "Power first. Without it everything is slow.");
-            Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Stand on a vent for 6 seconds. Then build this on it for money.");
+            if (MatchChoice.HasGold) Step(2, Of(Role.GoldRefinery), $"{Of(Role.GoldRefinery).Name}", "Build it close to the gold. Its truck brings gold by itself.");
+            else Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Stand on a vent for 6 seconds. Then build this on it for money.");
             Step(3, Of(Role.Factory), $"{Of(Role.Factory).Name}", "Makes tanks.");
             Step(4, Of(tide.Speed == SeaSpeed.HighWater ? Role.Warship : Role.Tank), "Attack", "Destroy the main building and all factories of the enemy.");
         }

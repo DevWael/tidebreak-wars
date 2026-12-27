@@ -50,6 +50,7 @@ An event is told **once**: by the voice, or by a text, or by a sound. The ring o
 | vehicles | land units, machines | |
 | unit | troop, piece | |
 | wreck | salvage | `Salvage` |
+| gold, gold truck, gold refinery, oil refinery | hauler, collector, smelter as a kind | `GoldTruck`, `GoldRefinery`, `OilRefinery` |
 | place to capture | neutral object, landmark | `Landmarks` |
 | the announcer | Harbour Control (he says it himself, once), the narrator | `Narrator` |
 | your record | statistics, career | |

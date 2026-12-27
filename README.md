@@ -79,7 +79,7 @@ Every country also has a weapon of its own: rods from orbit, three missiles from
 
 There are two kinds of match:
 
-- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On low ground a building stops at high water, unless it stands on sea legs.
+- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money (with more than two start places gold and oil do too), Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On low ground a building stops at high water, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at low water and sea at high water. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 6 to 8 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
 **Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of money then, the computer included. Building still takes its time. An army has no limit, with money or without.

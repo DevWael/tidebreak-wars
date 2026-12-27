@@ -38,6 +38,7 @@ public sealed partial class Match
         byte side = Setup.Players[player].Side;
         if (!SeesAll(side, building, cell, known: true)) return Site.Unseen;
         if (IsAtLandmark(building, cell)) return Site.NearPlace;
+        if (IsOnGold(building, cell)) return Site.OnGold;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site is Site.NeedsLegs) return Site.NeedsLand; // it cannot drive there
         if (site != Site.Fine) return site;

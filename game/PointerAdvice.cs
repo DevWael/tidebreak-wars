@@ -43,12 +43,12 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             shape = kind switch
             {
                 OrderKind.Attack or OrderKind.ForceFire => Cursors.Shape.Attack, OrderKind.AttackMove => Cursors.Shape.AttackMove,
-                OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair,
+                OrderKind.Harvest => Cursors.Shape.Place, OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair,
                 OrderKind.Patrol => Battle.ClosesHere ? Cursors.Shape.Circle : Cursors.Shape.Patrol, OrderKind.Escort => Battle.CanEscort(Battle.HoverUnit) ? Cursors.Shape.Escort : Cursors.Shape.Blocked, _ => Battle.Pending != null ? Cursors.Shape.Place : Cursors.Shape.Move,
             };
             PointerRoute[] routes = [.. Battle.Routes.Pointers];
             if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
-            else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
+            else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
         }
         Cursors.Show(shape, later && cell >= 0);
     }
@@ -59,7 +59,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         (_, int cell, bool later) = Battle.Intent();
         if (cell < 0) return;
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(26, 34);
-        if ((StandingAdvice(now) ?? TakingAdvice(now)) is { } taking)
+        if ((StandingAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now)) is { } taking)
         {
             Said = taking.Text;
             Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, 17, Strong) + 14, 24)), new Color(Dark, 0.86f));
@@ -93,6 +93,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         int bridge = map.BridgeAt(cell);
         string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? RuleOf(map, cell) : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: you can destroy it"
             : $"{map.Bridges[bridge].Name}: broken. Engineers repair it";
+        if (RuleOfGold(now, cell) is { Length: > 0 } gold) rule = gold;
         if (rule == "") return;
         Said += rule + "\n";
         Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, 15) + 14, 21)), new Color(Dark, 0.80f));
@@ -150,7 +151,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         int[] units = [.. Battle.Selected.Where(i => now.Kind[i] == mover)];
         if (units.Select(i => now.Type[i]).Distinct().Count() != 1) return $"{units.Length} {(mover == Mover.Ship ? "ships" : "vehicles")}";
         string name = Battle.Match.World.Types[now.Type[units[0]]].Name;
-        return units.Length == 1 ? name : $"{units.Length} {(name.EndsWith('s') ? name : name + "s")}";
+        return units.Length == 1 ? name : $"{units.Length} {Alerts.Many(name)}";
     }
 
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
