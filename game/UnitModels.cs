@@ -86,7 +86,7 @@ public partial class UnitModels : Node3D
         new("hornets", 3, 2.4f * 1.5f, 1.5f) { House = 1, Scale = 1.5f, Axle = new(0, 0.24f, -1.05f), SpinForward = true, Spin = 38, Turns = false, Muzzle = new(0, 0.2f, 1), FinerAbove = [260, 120, 46], CoarseShadow = 260, Smoke = Vector3.Zero, Circle = 5 },
         new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.6f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.44f, 0.5f, -1.7f), Circle = 7.4f, Jets = [new(1.44f, 0.29f, -1.85f), new(-1.44f, 0.29f, -1.85f)] },
         // Special units of the countries.
-        new("panther", 0, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 130], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
+        new("panther", 3, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 130], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
         new("steppe-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.6f, 3.21f, 1.69f), Recoil = 0.1f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.4f, 1.8f), Circle = 4.9f },
         new("gun-truck", 3, 11, 4.6f) { Ring = new(0, 0, -2.7f), Muzzle = new(0, 4.03f, 7.3f), Recoil = 0.7f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.6f, 4.2f), Circle = 6.4f },
         new("markhor", 3, 9.6f, 4.6f) { Ring = new(0, 0, -2.15f), Axle = new(0, 0, 1.5f), Muzzle = new(0.86f, 2.97f, 1.12f), Recoil = 0.1f, FinerAbove = [450, 220, 125], CoarseShadow = 260, Smoke = new(0.6f, 2.6f, 0.9f), Circle = 6.4f },
@@ -177,7 +177,7 @@ public partial class UnitModels : Node3D
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
-    private static readonly HashSet<string> _fine = ["gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo"];
+    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo"];
     public static bool Fine(string file) => _fine.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");

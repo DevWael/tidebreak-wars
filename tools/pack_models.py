@@ -25,12 +25,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
-UNITS = ["halberd", "skiff-lancer"]
 # Later units: name in the game, folder in the pack, first level of detail to keep, texture size.
 # Soldiers are small on the screen and there are many of them, so they start with a coarser level.
 MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
               ("engineers", "meridian/units/tinker", 2, 1024),
-              ("gull", "concord/units/gull", 0, 1024), ("kestrel", "concord/units/kestrel", 0, 1024),
               ("conscripts", "ironward/units/conscript", 2, 1024),
               ("mule", "ironward/units/mule", 0, 1024),
               ("thunderhead", "ironward/units/thunderhead", 0, 1024), ("pike", "ironward/units/pike", 0, 1024),
@@ -265,8 +263,7 @@ def write_import_settings():
 def main():
     pack = Path(sys.argv[1])
     only = set(sys.argv[2:])
-    jobs = [(pack_object, pack / "concord/units" / u, u, OUT / "units" / u, 0, 2048, True) for u in UNITS]
-    jobs += [(pack_object, pack / place, place.split("/")[-1], OUT / "units" / n, first, size, True) for n, place, first, size in MORE_UNITS]
+    jobs = [(pack_object, pack / place, place.split("/")[-1], OUT / "units" / n, first, size, True) for n, place, first, size in MORE_UNITS]
     jobs += [(pack_object, pack / b.split("-")[0] / "structures" / b, b, OUT / "buildings" / b, FIRST.get(b, 0), size, True) for b, size in BUILDINGS]
     jobs += [(pack_object, pack / "environment" / n, n, OUT / "scenery" / n[4:], first, size, False) for n, first, size in SCENERY]
     jobs += [(pack_ground, pack / "terrain", OUT / "terrain"), (pack_water, pack / "terrain", OUT / "terrain")]

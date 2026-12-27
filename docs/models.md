@@ -38,7 +38,7 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 
 ## Decisions
 
-- **Two of the six trial models wait:** the tank Panther and the riflemen. They come with the vehicles, together with the parts that upgrades hang on them (`game/UpgradeModels.cs`). The scripts of other soldiers also take their bodies from the file of the riflemen. `make.py` makes these two only when they are named.
+- **One of the six trial models waits:** the riflemen, because the scripts of other soldiers take their bodies from that file. `make.py` makes it only when it is named.
 - **The 25 weapons and defences of the big arsenal and the countries stay** as `tools/models` makes them. All were baked again with the new light and looked at side by side: nearly no difference, and each is known at once already.
 - **Shipyards:** only the trolley of the crane runs. Before, the whole crane did, and its legs walked over water.
 - **Smoke** is only for the eye and follows what the player may know: a remembered building does not smoke.

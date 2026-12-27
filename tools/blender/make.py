@@ -18,7 +18,7 @@ import shapes  # noqa: E402
 from pack_models import OUT, write_import_settings  # noqa: E402
 
 
-WAITS = {"panther", "riflemen"}    # they come later, with the parts of game/UpgradeModels.cs: only made when they are named, and then UnitModels.Fine needs them too
+WAITS = {"riflemen"}    # other soldiers take their bodies from that file: only made when it is named, and then UnitModels.Fine needs it too
 
 
 def main():
