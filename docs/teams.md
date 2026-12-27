@@ -101,6 +101,8 @@ Computer allies can be asked for help, and ask for it. Nobody says a word: no te
 - The picture of an ally has the same sign in its corner.
 - **No mark means that he does not come.** The marks are only for what the player has asked for. What computers do for each other shows none.
 
+![Two allies on their way](../design/shots/POINT-33-coming.jpg) ![An ally who is there](../design/shots/POINT-33-there.jpg) ![An ally who asks for help](../design/shots/POINT-33-asks.jpg)
+
 ## When a team falls
 
 - With bases, a team that has lost its last building that makes something is out. Its row is struck through.
