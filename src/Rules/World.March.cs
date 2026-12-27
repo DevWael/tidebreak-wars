@@ -63,7 +63,7 @@ public sealed partial class World
             if (Order[i] != OrderKind.AttackMove) continue;
             // Who fights is not on the way: nobody waits for him, and the others hurry to him.
             if (Tick - _lastSeen[i] < 2 * Tide.TicksPerSecond) { _marching.Add((_host[i], -1, i)); continue; }
-            if (IsMoving(i) && _step[i] < 0 && _landsAt[i] == 0 && Has(i, Wit.Together)) _marching.Add((_host[i], _path[i].Count - _next[i], i));
+            if (IsMoving(i) && _step[i] < 0 && _landsAt[i] == 0 && Has(i, Wit.Together)) _marching.Add((_host[i], Kind[i] == Mover.Air ? Numbers.Sqrt(Distance(i, _path[i][^1].Cell)) / 2400 : _path[i].Count - _next[i], i));
         }
         _marching.Sort();
         for (int first = 0, end; first < _marching.Count; first = end)
@@ -71,7 +71,8 @@ public sealed partial class World
             for (end = first + 1; end < _marching.Count && _marching[end].Host == _marching[first].Host; end++) { }
             if (_marching[first].Left < 0 || end - first < 2) continue; // somebody has met the enemy
             // The units stand in the order of what they have before them. A window over those who are near enough moves along.
-            int from = first, to = first;
+            int from = first, to = first, slowest = int.MaxValue;
+            for (int n = first; n < end; n++) slowest = Math.Min(slowest, SpeedOf(_marching[n].Unit));
             long sum = 0;
             for (int n = first; n < end; n++)
             {
@@ -83,8 +84,6 @@ public sealed partial class World
                 long ahead = (sum - Place(_marching[n])) / others - Place(_marching[n]);
                 int ease = Ease + others / 10;               // a long column cannot be short
                 if (ahead <= ease) continue;
-                int slowest = int.MaxValue;
-                for (int m = from; m < to; m++) slowest = Math.Min(slowest, SpeedOf(_marching[m].Unit));
                 _calm[i] = Math.Max(40, slowest * (int)Math.Max(100, 140 - (ahead - ease) * 5) / 100);
             }
         }

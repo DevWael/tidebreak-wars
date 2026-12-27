@@ -68,7 +68,7 @@ public sealed partial class World
     }
 
     /// <summary>One of the 16 directions as the second side sees it, so that the same dice mean the same for both.</summary>
-    private int Turned(int i, int way) => !IsTurned(i) ? way : Map.Plan.Facing ? 8 - way & 15 : way + 8 & 15;
+    internal int Turned(int i, int way) => !IsTurned(i) ? way : Map.Plan.Facing ? 8 - way & 15 : way + 8 & 15;
 
     private readonly List<int> _spent = [];         // groups of one-way drones that have sent one off in this tick
 

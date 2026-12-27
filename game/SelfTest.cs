@@ -1681,7 +1681,7 @@ public partial class SelfTest(Main main) : Node
                 Shoot("mac-settings" + name);
                 Button[] keys = [.. Find<Button>(main).Where(b => b.IsVisibleInTree() && Enum.GetNames<Act>().Any(a => b.Name == a + "0"))];
                 wrong = [.. keys.Where(b => Look.Wide(b.Text, b.GetThemeFontSize("font_size"), Look.Strong) > b.Size.X - 8 || b.Size.X > 147).Select(b => $"{b.Text} {b.Size}")];
-                Check($"and so has Settings, size {size}", keys.Length == 4 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                Check($"and so has Settings, size {size}", keys.Length == 5 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
             }
         }
         Keys.Reset();

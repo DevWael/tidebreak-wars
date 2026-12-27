@@ -17,6 +17,7 @@ public sealed partial class World
             {
                 Stances[i] = (Stance)Math.Clamp(command.Cell, 0, 3);
                 if (Stances[i] is not (Stance.HoldGround or Stance.HoldFire)) continue;
+                _mendFrom[i] = _sally[i] = 0;
                 _guard[i] = -1; // hold this place, not the one it guarded before
                 if (_step[i] >= 0) StopStep(i);
             }
@@ -31,6 +32,7 @@ public sealed partial class World
             // Everybody remembers it for later, and units that have nothing to do start at once.
             int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i))];
             int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
+            foreach (int i in units) _mendFrom[i] = 0;
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
             {
                 int[] all = [.. group];
@@ -72,7 +74,7 @@ public sealed partial class World
                 foreach (int i in units) { Halt(i); Order[i] = OrderKind.AwaitTide; _until[i] = command.Cell; }
                 break;
             default:
-                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
+                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
                 if (command.Kind == OrderKind.AttackMove) Band(units);
                 if (command.CellEnd < 0) break;
                 int slowest = units.Min(SpeedOf);
@@ -100,7 +102,7 @@ public sealed partial class World
         _idle[i] = 0;
         _pace[i] = 0;
         _cautious[i] = cautious;
-        _host[i] = _calm[i] = _sally[i] = _mendFrom[i] = 0;
+        ForgetPlans(i);
         if (_landsAt[i] != 0) CutShort(i);
         if (Order[i] == OrderKind.ForceFire) Halt(i); // it has no place to fire at any more, even if the new order comes to nothing
     }
@@ -140,6 +142,7 @@ public sealed partial class World
             if (IsCaught(i) || IsSwimming(i)) return;
             Halt(i);
             _later[i] = -1;
+            _mendFrom[i] = _sally[i] = 0;
             // Staying here is the order now. A tank that gets free goes on with what was planned behind the lock.
             if (Locked[i]) { Unlock(i); NextWaypoint(i); } else { _plan[i].Clear(); EndStanding(i); LockDown(i); }
             _ownLock[i] = false;
@@ -601,7 +604,7 @@ public sealed partial class World
         if (_step[i] >= 0)
         {
             // A step of its own that turns out to be a detour is not worth it.
-            if (!found || finder.Duration > (_onSally[i] ? 40 : 12) * Tide.TicksPerSecond) StopStep(i);
+            if (!found || finder.Duration > (_onSally[i] || _step[i] == _guard[i] ? 40 : 12) * Tide.TicksPerSecond) StopStep(i);
             return;
         }
         if (Refuses(i, found, finder)) return;

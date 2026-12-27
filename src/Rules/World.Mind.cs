@@ -76,7 +76,7 @@ public sealed partial class World
         if (TypeOf(i).Rides && order == OrderKind.AttackMove) { CarryOn(i); return; } // it shoots while it rides past
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
-        if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && !_gathers && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
         // A hacker at work stays where he is, and that is his post now, unless somebody comes who can hurt him.
         if (_hacks && Aim[i] >= 0 && _step[i] < 0)
         {
@@ -187,7 +187,7 @@ public sealed partial class World
         (long gain, long loss, _) = Judge(X[i], Y[i]);
         long now = gain - loss * _caution / 1000, stay = now + Pull(i, X[i], Y[i]), best = stay;
         int worthIt = Aim[i] >= 0 && Has(i, Wit.Careful) ? 30 : 6; // who has a target and changes his place all the time does not shoot
-        bool holds = Stances[i] is Stance.HoldGround or Stance.HoldFire;
+        bool holds = Stances[i] is Stance.HoldGround or Stance.HoldFire || Tick < _away[i];
         int place = here;
         if (!holds)
         {
@@ -200,7 +200,7 @@ public sealed partial class World
                 if (n == 16 && _step[i] < 0) break;
                 int far = n < 8 ? 10_000 : 22_000, way = IsTurned(i) && Map.Plan.Facing ? (8 - (Tick / MindEvery & 1) - n % 8 * 2) & 15 : (turn + n % 8 * 2) & 15;
                 int x = n == 16 ? Map.CentreX(_step[i]) : X[i] + WayX[way] * (far / 1000), y = n == 16 ? Map.CentreY(_step[i]) : Y[i] + WayY[way] * (far / 1000);
-                if (post >= 0 && Beyond(post, x, y, Leash(i)))
+                if (post >= 0 && Beyond(post, x, y, Leash(i)) && (n == 16 || Map.Between(post, Map.CellAt(Math.Clamp(x, 0, Map.Width * Map.CellSize - 1), Math.Clamp(y, 0, Map.Height * Map.CellSize - 1))) >= Distance(i, post)))   // who is too far away may always come nearer
                 {
                     if (n == 16) continue;
                     far /= 2; // the leash may still allow half the way

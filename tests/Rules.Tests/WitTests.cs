@@ -146,26 +146,29 @@ public class WitTests
     // ---- Danger and care ----
 
     [Theory]
-    [InlineData(Stance.Guard, true)]
-    [InlineData(Stance.HoldGround, false)]
-    public void Idle_units_leave_the_red_area_and_come_back(Stance stance, bool leaves)
+    [InlineData(Stance.Guard, true, "halberd")]
+    [InlineData(Stance.Guard, true, "riflemen")]
+    [InlineData(Stance.HoldGround, false, "halberd")]
+    public void Idle_units_leave_the_red_area_and_come_back(Stance stance, bool leaves, string type)
     {
         var match = new Match(MatchSetup.Bases(1) with { Map = Map.PracticeBases, Weapons = MassWeapons.All });
         World world = match.World;
         int start = world.Map.Home(0, Mover.Land), theirs = world.Map.Home(1, Mover.Land);
         for (int n = 0; n < 2; n++) world.Add(Plant, 0, start - 20 + (n * 14 - 7) * world.Map.Width);
         world.Add(Silo, 0, start + 24 * world.Map.Width - 4);
-        int tank = world.Add(Tank, 1, theirs), post = world.CellOf(tank);
+        int tank = world.Add(Types.Find(type), 1, theirs), post = world.CellOf(tank);
         world.Stances[tank] = stance;
         for (int t = 0; t < Power.FirstCharge + 2; t++) match.Step();
         post = world.CellOf(tank);
-        match.Give(new Command(0, OrderKind.Strike, post, -1, [], Type: Silo));
+        // Soldiers are too slow to come away from the middle.
+        int aim = type == "riflemen" ? post - Power.All.First(p => p.Nuclear).Reach / Map.CellSize + 14 : post;
+        match.Give(new Command(0, OrderKind.Strike, aim, -1, [], Type: Silo));
         match.Step();
         Strike strike = Assert.Single(match.Strikes);
         while (world.Tick < strike.Hits - 1) match.Step();
         Assert.Equal(leaves, Match.FromDanger(strike, world.X[tank], world.Y[tank]) > 0);
         if (!leaves) return;
-        for (int t = 0; t < 60 * Tide.TicksPerSecond + strike.Power.Lasts; t++) match.Step();
+        for (int t = 0; t < 60 * Tide.TicksPerSecond + strike.Power.Lasts + strike.Power.FalloutLasts; t++) match.Step();
         Assert.True(world.Alive[tank] && Metres(world, tank, post) < 10, $"{world.Alive[tank]} {Metres(world, tank, post)} m");
     }
 
@@ -202,5 +205,55 @@ public class WitTests
         world.Give(new Command(0, OrderKind.Move, goal, -1, [tank]));
         for (int t = 0; t < 40; t++) match.Step();
         Assert.Equal(goal, world.GoalOf(tank));
+    }
+
+    /// <summary>A hurt tank that has just come to the workshop.</summary>
+    private static (Match Match, int Tank, int Hangar, int Post) AtTheWorkshop()
+    {
+        Match match = new(MatchSetup.Bases(1) with { Map = Map.PracticeBases });
+        World world = match.World;
+        int start = world.Map.Home(0, Mover.Land), hangar = world.Add(Hangar, 0, start - 20), tank = world.Add(Tank, 0, start + 25), post = world.CellOf(tank);
+        world.Give(new Command(0, OrderKind.SetCare, 1, -1, [tank]));
+        world.Health[tank] = Types[Tank].Health * 10;
+        match.Step();
+        for (int t = 0; t < 60 * Tide.TicksPerSecond && !match.IsAtFactory(tank); t++) match.Step();
+        Assert.True(match.IsAtFactory(tank));
+        for (int t = 0; t < 400 && world.IsMoving(tank); t++) match.Step();
+        return (match, tank, hangar, post);
+    }
+
+    [Fact]
+    public void It_goes_back_to_its_post_when_the_workshop_is_lost()
+    {
+        (Match match, int tank, int hangar, int post) = AtTheWorkshop();
+        match.World.Remove(hangar);
+        for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) match.Step();
+        Assert.True(match.World.Health[tank] < Types[Tank].Health * 100);
+        Assert.True(Metres(match.World, tank, post) < 8, $"{Metres(match.World, tank, post)} m from its post");
+    }
+
+    [Fact]
+    public void Who_is_told_to_hold_the_ground_at_the_workshop_stays_there()
+    {
+        (Match match, int tank, _, _) = AtTheWorkshop();
+        match.World.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldGround, -1, [tank]));
+        match.Step();
+        int here = match.World.CellOf(tank);
+        for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) match.Step();
+        Assert.Equal(Types[Tank].Health * 100, match.World.Health[tank]);
+        Assert.True(Metres(match.World, tank, here) < 3);
+    }
+
+    [Fact]
+    public void Nobody_stays_out_for_good_because_an_enemy_is_in_sight()
+    {
+        (World world, int[] tanks, _, int gun) = Shelled(Stance.Guard);
+        // Something that never shoots stands where the raider was.
+        int post = world.CellOf(tanks[0]);
+        world.Add(Types.Find("brine-extractor"), 1, Home + 23 + 14 * world.Map.Width);
+        for (int t = 0; t < 40 * Tide.TicksPerSecond && world.Alive[gun]; t++) world.Step();
+        Assert.False(world.Alive[gun]);
+        Run(world, 60);
+        Assert.True(Metres(world, tanks[0], post) < 36, $"{Metres(world, tanks[0], post)} m");
     }
 }
