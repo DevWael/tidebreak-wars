@@ -72,9 +72,7 @@ Harbour Control tells the player what happens. Every country has its own narrato
 | `power_ready`, `choose_target`, `launched` | Weapon ready. / Choose a target. / Weapon launched. | |
 | `our_strike_stopped` | Our strike was stopped. | |
 
-**Not used.** 53 more recordings of each country lie in `game/sounds` and are listed in `Narrator.Unused` with the reason: he said too much. To bring one back, take it out of that list and give it a row and a call. The 70 later lines of `Narrator-Voice-Prompt-2.md`, `-3.md` and `-4.md` were never recorded and will not be.
-
-**The recordings.** All 52 lines were recorded again for every country, short and with these words: `tools/sounds/short-voices.csv` has the words, the mood and the voice of each file. The files that are not used are still the old, longer ones, with other speakers.
+**The recordings** of December 27, 2026 are new in every language. The words are in `game/languages/voices/LANGUAGE.json`, how each line is spoken in `tools/sounds/voices/`, and what is still missing in `tools/sounds/voices/later/`. The older recordings, the 53 longer lines of `Narrator.Unused` among them, are no longer in the game.
 
 ## How much he says
 
