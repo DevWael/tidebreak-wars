@@ -140,7 +140,8 @@ public sealed class Alerts(Battle battle)
             int first = units.MinBy(Left), left = Left(first);
             alert.Place = now.Place[first];
             bool ship = mover == Mover.Ship, ice = IsIce(first);
-            if (begins && !(left > 0 && battle.Sounds.Voices.Announce(ship ? ice ? "ice_ship_risk" : "ship_risk" : ice ? "ice_risk" : "tide_risk"))) battle.Sounds.Play("alert");
+            bool told = begins && left > 0 && battle.Sounds.Voices.Announce(ship ? ice ? "ice_ship_risk" : "ship_risk" : ice ? "ice_risk" : "tide_risk");
+            if (begins && !told) battle.Sounds.Play("alert");
             alert.Text = left > 0
                 ? $"{Names(alert)} will {(ship ? ice ? "freeze in" : "run aground" : ice ? "break through the ice" : "drown")} in {Look.Minutes(left)}"
                 : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(ship ? ice ? "held by the ice" : "aground" : ice ? "sinking" : "drowning")}";

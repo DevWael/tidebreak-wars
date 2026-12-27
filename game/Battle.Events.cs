@@ -199,7 +199,8 @@ public partial class Battle
                 Alerts.Add(news, hurt, happened.Other, Now.Type[happened.Other]);
                 if (known) break;
                 // One word or one beep, and never a beep into a word. The ring on the small map comes every time.
-                if (!_sounds.Voices.Announce(building ? "base_attacked" : "attacked") && !_sounds.Voices.IsAnnouncing) _sounds.Play("alert", rest: 20);
+                bool told = _sounds.Voices.Announce(building ? "base_attacked" : "attacked");
+                if (!told && !_sounds.Voices.IsAnnouncing) _sounds.Play("alert", rest: 20);
                 break;
             case EventKind.GroundShot:
                 float bottom = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);

@@ -77,6 +77,12 @@ public class NarratorTests
         foreach (System.Text.RegularExpressions.Match call in Regex.Matches(code, @"Announce(?:While)?\((?!string)[^;]*?\)?;"))
             foreach (System.Text.RegularExpressions.Match word in Regex.Matches(call.Value, "\"([a-z_]+)\""))
                 Assert.Contains(Narrator.All, a => a.Name == word.Groups[1].Value);
+        // "Hear" has the line first, and then the sound for when he does not say it.
+        MatchCollection both = Regex.Matches(code, @"\bHear\((?!string)([^,;]*),");
+        Assert.True(both.Count >= 10);
+        foreach (System.Text.RegularExpressions.Match call in both)
+            foreach (System.Text.RegularExpressions.Match word in Regex.Matches(call.Groups[1].Value, "\"([a-z_]+)\""))
+                Assert.Contains(Narrator.All, a => a.Name == word.Groups[1].Value);
     }
 
     /// <summary>The words of the short recordings are in tools/sounds/short-voices.csv: every line that is used, for every country, and the commander of Egypt.</summary>
