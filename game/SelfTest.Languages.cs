@@ -7,9 +7,9 @@ namespace TidebreakWars.Game;
 public partial class SelfTest
 {
     private static readonly string[] Pages = ["home", "home-continue", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
-        "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
+        "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
-    private async Task CheckLanguages()
+    private async Task CheckLanguages(int third)
     {
         main.ShowHome();
         await Frames(2);
@@ -26,7 +26,7 @@ public partial class SelfTest
         Check("the menu stands at the right", play.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2);
         CheckForms();
         await CheckBothSettings();
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)))
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;
@@ -232,6 +232,7 @@ public partial class SelfTest
             }
         }
         wrong.AddRange(battle.Match.World.Types.All.Where(t => !t.IsBuilding && t.Name != "" && Look.Wide(T(t.Name), 11, Look.Title) > tile).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), 11, Look.Title):F0} and has {tile:F0} in the build menu"));
+        wrong.AddRange(battle.Match.World.Types.All.Where(t => t.Ability.Name != "").Select(t => T(t.Ability.Text) + ".").Distinct().Where(about => !SelectionPanel.FitsAbility(about)).Select(about => $"the ability '{about}' has more than two lines"));
         Shoot($"{tongue.Id}-battle");
         string[] lost = [.. Find<AudioStreamPlayer>(main).Where(p => AudioServer.GetBusIndex(p.Bus) < 0).Select(p => $"{p.GetParent().Name}: {p.Bus}")];
         Check($"{tongue.English}: every sound has its channel, so its volume can be set", lost.Length == 0, string.Join("; ", lost));

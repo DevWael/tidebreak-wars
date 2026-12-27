@@ -63,6 +63,9 @@ public sealed class Weapon
     /// <summary>Light and lightning: a mirror throws it back.</summary>
     public bool IsLight => DamageType == DamageType.Energy && Flight is Flight.Beam or Flight.Lightning or Flight.Bolt;
 
+    /// <summary>Light that rain, dust and fog weaken. Lightning does not care.</summary>
+    public bool IsLaser => DamageType == DamageType.Energy && Flight is Flight.Beam or Flight.Bolt;
+
     /// <summary>It leaves a field on the ground where it hits, this wide, in mm, for so many ticks: whoever is an enemy there gets into the condition. See World.Fields.cs.</summary>
     public readonly Condition? Leaves;
     public readonly int LeavesWide, LeavesFor;

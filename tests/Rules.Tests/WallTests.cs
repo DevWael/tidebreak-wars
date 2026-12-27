@@ -202,6 +202,21 @@ public class WallTests
         Assert.True(shots > 0, Say(at, tank));
     }
 
+    [Theory]
+    [InlineData(WeatherKind.Clear)]
+    [InlineData(WeatherKind.Rain)]
+    public void The_weather_weakens_a_laser_against_a_wall_as_against_all_else(WeatherKind kind)
+    {
+        if (kind != WeatherKind.Clear) World.Sky = new WeatherClock(new Spell(kind, World.Tick, 100_000));
+        int at = Field(0, 12);
+        Order(OrderKind.Wall, At(at, -8, 0), At(at, 8, 0));
+        Run(5);
+        int piece = Land.WallAt(at), full = World.Walls[piece].Health, tank = World.Add(World.Types.Find("halberd"), 2, At(at, 0, 9));
+        _match.Give(new Command(2, OrderKind.ForceFire, at, -1, [World.IdOf(tank)]));
+        Run(20, () => { if (World.Alive[tank] && World.Walls[piece].Health < full) World.Remove(tank); });
+        Assert.Equal(World.Types.Harm(World.TypeOf(tank).Guns[0], World.Types.All.First(t => t.Role == Role.Command).Index) * Toll.Of(kind).Lasers / 100, full - World.Walls[piece].Health);
+    }
+
     [Fact]
     public void Nobody_repairs_under_fire_and_a_repair_gives_what_was_paid_for()
     {

@@ -27,12 +27,12 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     public static Combo Of(InputEventKey key) => new(key.PhysicalKeycode, key.CtrlPressed || key.MetaPressed, key.AltPressed, key.ShiftPressed);
 
     /// <summary>As it is written on the keyboard of the player.</summary>
-    public override string ToString() => Code == Key.None ? T("none") : AsIs((Ctrl ? "Ctrl + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code));
+    public override string ToString() => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName + " + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code));
 
     /// <summary>The same in few letters, for a button or a strip with little room.</summary>
-    public string Short => Code == Key.None ? T("none") : AsIs((Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
+    public string Short => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName[..2] + "+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
     {
-        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "), // no text
+        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => Language.Rtl ? "Del" : T("Del"), _ => Name(Code).Replace("Keypad ", "Pad "), // no text
     });
 
     /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>
@@ -49,7 +49,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
             Key.Semicolon => ";", Key.Comma => ",", Key.Period => ".", Key.Bracketleft => "[", Key.Bracketright => "]", Key.Backslash => "\\", Key.Equal => "=", Key.Minus => "-", Key.Apostrophe => "'", Key.Slash => "/", Key.Quoteleft => "`",
             >= Key.Kp0 and <= Key.Kp9 => $"Keypad {label - Key.Kp0}",
             Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => "Keypad Enter", // no text
-            Key.Left or Key.Right or Key.Up or Key.Down or Key.Space when !Language.Rtl => T(OS.GetKeycodeString(label)), _ => OS.GetKeycodeString(label), // no text
+            Key.Left or Key.Right or Key.Up or Key.Down or Key.Space or Key.End or Key.Enter when !Language.Rtl => T(OS.GetKeycodeString(label)), _ => OS.GetKeycodeString(label), // no text
         };
     }
 
@@ -74,6 +74,9 @@ public static class Keys
     /// <summary>Whether the keys have the names of a Mac. The self-test and --mac set it, so that they can be seen on every computer.</summary>
     public static bool IsMac { get; set; } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
 
+    /// <summary>German keyboards have another name for it.</summary>
+    public static string CtrlName => Language.Rtl ? "Ctrl" : T("Ctrl"); // no text
+
     public static string AltName => IsMac ? "Option" : "Alt"; // no text
 
     public sealed record Info(string Name, Combo First, Combo Second, string Note = "");
@@ -93,7 +96,7 @@ public static class Keys
         [Act.Patrol] = new(N("Patrol"), Key.M, default, N("Click a place. Shift: more places")),
         [Act.Escort] = new(N("Escort"), Key.Slash, default, N("Click a friendly unit. They protect it")),
         [Act.Stop] = new(N("Stop"), Key.S, default),
-        [Act.Scatter] = new(N("Scatter"), Key.X, new(Key.X, Ctrl: true), N("Soldiers in a house come out")),
+        [Act.Scatter] = new(N("Scatter"), Key.X, new(Key.X, Ctrl: true), N("Everybody inside comes out")),
         [Act.Ability] = new(N("Use the ability"), Key.F, default, N("While you place a building: sea legs on or off")),
         [Act.OwnAbility] = new(N("Auto-use abilities, on or off"), new(Key.F, Ctrl: true), default, N("For the selected units of one type")),
         [Act.Retreat] = new(N("Retreat"), Key.B, default, N("They go where they are safe from the sea")),

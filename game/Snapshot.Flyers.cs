@@ -35,13 +35,14 @@ public sealed partial class Snapshot
         int mother = world.MotherOf(i);
         float high = AltitudeOf(world, i, water, mother >= 0 ? HeightInAir(world, mother, water) + UnitModels.DeckOf(world.TypeOf(mother)) : null);
         if (world.Air[i] == AirState.Landed && type.Jet) return high;
-        if (type.Low || type.Pops || type.Grounded >= 0)
+        if (type.Low || type.Pops || type.Grounded >= 0 || type.Seats > 0)
         {
             // The highest ground a little around it, so that it is over an edge before it gets there.
             float under = water;
             for (int n = -1; n < 8; n++) under = Math.Max(under, GroundAt(_map, world.X[i] + (n < 0 ? 0 : (int)(5000 * Mathf.Sin(n * Mathf.Pi / 4))), world.Y[i] + (n < 0 ? 0 : (int)(5000 * Mathf.Cos(n * Mathf.Pi / 4)))));
             if (type.Low && !world.IsRisen(i)) high = under + LowOver;
             else high = Math.Max(high, under + 9);
+            if (type.Seats > 0 && (world.LetsOut(i) || world.IsLoading(i))) high = under + LoadsAt;
             if (Sits[i] > 0) high = Mathf.Lerp(high, Math.Max(GroundAt(_map, world.X[i], world.Y[i]), water) + Feet, Mathf.SmoothStep(0, 1, Sits[i]));
         }
         return high;
@@ -63,7 +64,7 @@ public sealed partial class Snapshot
         if (by >= 0) Place[i].Y = HeightInAir(world, by, water) - Hangs(type);
         // Somebody on a hook goes up and comes down again, a low one climbs over an edge: nothing of that happens in one tick.
         bool known = before != null && i < before.Count && before.Alive[i] && before.Id[i] == Id[i];
-        _drops[i] = by >= 0 || type.Low || type.Pops || type.Grounded >= 0 || known && before!._drops[i] && Math.Abs(before.Place[i].Y - Place[i].Y) > 0.2f;
+        _drops[i] = by >= 0 || type.Low || type.Pops || type.Grounded >= 0 || type.Seats > 0 || known && before!._drops[i] && Math.Abs(before.Place[i].Y - Place[i].Y) > 0.2f;
         if (_drops[i] && known) Place[i].Y = Mathf.Clamp(Place[i].Y, before!.Place[i].Y - FallsBy * (Tick - before.Tick), before.Place[i].Y + ClimbsBy * (Tick - before.Tick));
     }
 

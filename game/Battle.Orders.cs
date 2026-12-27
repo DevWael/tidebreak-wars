@@ -29,7 +29,7 @@ public partial class Battle
     private void ForgetTheLost()
     {
         if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned or EventKind.Sold or EventKind.Unfolds)) return;
-        foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Lent[i] && (!Now.Alive[i] || Now.Player[i] != Player)); // who is under a spell comes back
+        foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Lent[i] && !Now.Aboard[i] && (!Now.Alive[i] || Now.Player[i] != Player)); // who is under a spell comes back
         Alerts.Forget(i => !Now.Alive[i]);
         TakeFromPlan(i => !Now.Alive[i]);
         foreach (Command order in _planned.ToArray())
@@ -86,6 +86,7 @@ public partial class Battle
         if (HouseIntent() is { } inside) return (inside.Kind, inside.Cell, later);
         if (HoverUnit < 0 && CanShootWall(HoverWall)) return (OrderKind.ForceFire, HoverWall, later);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
+        if (BoardAdvice() != null) return (OrderKind.Enter, CellAt(Now.Place[HoverUnit]), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Lifters(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Followed(HoverUnit)) return (OrderKind.Escort, CellAt(Now.Place[HoverUnit]), later);
@@ -166,6 +167,7 @@ public partial class Battle
         if (pending == null && !force && OrderAtHouse(screen, unit, queue)) return;
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
         if (pending == null && !force && _gold != null && UnitAt(screen, team => team == Side) is var house && (house >= 0 ? CellAt(Now.Place[house]) : GroundUnder(screen) is { } soil ? CellAt(soil) : -1) is >= 0 and var gold && FetchAt(gold, house, queue || Planning)) return;
+        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var transport && OrderToTransport(transport, queue)) return;
         if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && (Helpers(friend) is { Length: > 0 } helpers ? helpers : Lifters(friend)) is { Length: > 0 } crews)
         {
             Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[friend]), friend, crews, Queue: queue || Planning));

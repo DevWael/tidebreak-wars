@@ -102,7 +102,10 @@ public sealed partial class Snapshot
     public bool PlayerOut;
     /// <summary>The same for each player: one can fall while his team fights on.</summary>
     public readonly bool[] Fallen = new bool[World.MostPlayers];
-    private readonly int _own; // the side of the player
+    private int _own; // the side of the player, or in a replay the one whose sight is shown
+    /// <summary>The side whose sight this is.</summary>
+    public int Eyes => _own;
+    private bool _replay;
     public bool[] Found = [];              // vents the player has seen
     public PlaceView[] Places = [];        // places to capture
     public readonly ulong[] InSight, Known; // see Vision
@@ -179,18 +182,22 @@ public sealed partial class Snapshot
         (InSight, Known) = (new ulong[_grid.High * _grid.Words], new ulong[_grid.High * _grid.Words]);
     }
 
+    /// <summary>For a replay: the sight of a team, or of everybody.</summary>
+    /// <param name="side">The team, or -1.</param>
+    public void ShowReplay(int side) => (_replay, Open, _own) = (true, side < 0, side < 0 ? Sides.Own : side);
+
     /// <param name="before">The snapshot of the last tick: what is remembered comes from there.</param>
     public void Read(Match match, Snapshot? before = null)
     {
         World world = match.World;
         TeamView view = world.Views[_own];
-        bool all = Open || match.Winner >= 0;
+        bool all = Open || match.Winner >= 0 && !_replay;
         view.Vision.Seen.CopyTo(InSight);
         view.Vision.Found.CopyTo(Known);
         if (all) { Array.Fill(InSight, ulong.MaxValue); Array.Fill(Known, ulong.MaxValue); }
         Count = world.Count;
         Tick = world.Tick;
-        Winner = match.Winner;
+        Winner = _replay ? -1 : match.Winner; // at its end a replay stands still, and one can go back
         LeadChanges = match.LeadChanges;
         Array.Clear(Army);
         float water = world.Map.Clock.Level(Tick) / 1000f;
@@ -205,7 +212,7 @@ public sealed partial class Snapshot
             Kind[i] = world.Kind[i];
             Player[i] = world.Player[i];
             Id[i] = world.IdOf(i);
-            Remembered[i] = !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i);
+            Remembered[i] = !all && !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i); // who sees everything sees too that it is gone
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
@@ -270,6 +277,7 @@ public sealed partial class Snapshot
             (int harder, int farther, _) = world.BondOf(i);
             Gain[i] = harder + farther;
         }
+        ReadTransports(world); // who is inside counts in the army, but is not on the field
         foreach (Suffering one in world.Sufferings)
             if (world.SlotOf(one.Unit) is >= 0 and var slot && Alive[slot] && Tick < one.Until) Ails[slot] |= 1 << (int)world.Types.Conditions[one.What].Look;
         if (Owner.Length != match.Owner.Length) (Owner, Taker, Capture, Contested, Found) = (new int[match.Owner.Length], new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length], new bool[match.Owner.Length]);

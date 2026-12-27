@@ -83,7 +83,7 @@ public partial class Main : Node
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
-        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); } ShowHome(); } // the self-test comes here after the speed test
+        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -139,7 +139,7 @@ public partial class Main : Node
         if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
         if (_back is { } back && !_loading) { back(); GetViewport().SetInputAsHandled(); return; }
         if (_battle == null || _battle.Now.Winner >= 0 || _loading) return;
-        if (_battle.Paused) Resume(); else ShowPause();
+        if (_battle.Replay != null) LeaveReplay(); else if (_battle.Paused) Resume(); else ShowPause();
         GetViewport().SetInputAsHandled();
     }
 
@@ -247,7 +247,8 @@ public partial class Main : Node
     }
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null)
+    /// <param name="replay">The match is only shown.</param>
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null)
     {
         var screen = new LoadingScreen(setup);
         Show(screen);
@@ -263,7 +264,7 @@ public partial class Main : Node
         });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(T("Loading"), 0.55f)) return;
-        Begin(new Battle(land.Result, saved: saved));
+        Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape)));
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
         Enter();
@@ -275,7 +276,7 @@ public partial class Main : Node
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
-        if (_away && Settings.Has(Habit.PauseAway)) ShowPause();
+        if (_away && Settings.Has(Habit.PauseAway) && replay == null) ShowPause();
 
         async Task<bool> Frame()
         {
@@ -293,6 +294,8 @@ public partial class Main : Node
 
     private void EndBattle()
     {
+        Replays.Keep(_battle);
+        if (!_jumping) _battle?.Replay?.Dispose();
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
@@ -313,6 +316,7 @@ public partial class Main : Node
         home.Credits += ShowCredits;
         home.Continue += Continue;
         home.Saves += () => ShowSaves();
+        home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
         Show(home);
         Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
@@ -331,7 +335,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
+    internal static readonly string[] Previews = ["home", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed"];
 
     internal void Preview(string name)
     {
@@ -355,6 +359,8 @@ public partial class Main : Node
             case "home-continue": SampleSaves.Use(9); ShowHome(); break;
             case "saves" or "saves-other" or "saves-damaged" or "saves-delete": SampleSaves.Use(9); SavesScreen saves = ShowSaves(); if (name == "saves-other") saves.Choose(2); if (name == "saves-damaged") saves.Choose(7); if (name == "saves-delete") saves.AskToDelete(); break;
             case "saves-empty": SampleSaves.Use(0); ShowSaves(); break;
+            case "replays" or "replays-other" or "replays-delete": SampleReplays.Use(9); ReplaysScreen replays = ShowReplays(); if (name == "replays-other") replays.Choose(4); if (name == "replays-delete") replays.AskToDelete(); break;
+            case "replays-empty": SampleReplays.Use(0); ShowReplays(); break;
             case "saves-name": ShowSaves(true); break;
             case "medals": SampleRecord.Use(SampleRecord.SomeMedals()); ShowRecord(true); break;
             case "medals-empty": SampleRecord.Use(); ShowRecord(true); break;
@@ -451,7 +457,7 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
-        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false } && _battle.Now.Winner < 0 && !_loading) ShowPause();
+        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false, Replay: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
@@ -482,7 +488,7 @@ public partial class Main : Node
         bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
-        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).ToLower(), map = battle.Match.Setup.Map;
+        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = battle.Match.Setup.Map;
         int waited = (int)Math.Round(battle.LongestWait), leads = now.LeadChanges;
         string facts =
             (battle.Base == null
@@ -497,6 +503,7 @@ public partial class Main : Node
                 : T($"{map}, with bases, speed of the sea: {sea}.")) + " " +
             T($"Graphics {(Video.Preset < 0 ? T("your own mix") : Video.NameOf(Video.Presets[Video.Preset]))} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.");
         SaveMatch(battle, facts);
+        Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
@@ -531,7 +538,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} fingerprint {battle.Match.Fingerprint():X16}"); // no text
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} weather {battle.Match.Setup.Weather} fingerprint {battle.Match.Fingerprint():X16}"); // no text
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

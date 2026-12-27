@@ -17,6 +17,7 @@ internal static class LeftOut
     public static readonly Dictionary<string, string> Statics = new() { ["Builder.Plainly"] = "a switch of the match tool, to let the computer of today play against that of yesterday. In the game nobody sets it",
         ["World.Harmed"] = "the match tool counts with it what each type destroys. In the game nobody sets it",
         ["Builder.WithoutMines"] = "the same, for a computer that lays no mines", ["Builder.WithoutWalls"] = "the same, for one that builds no walls", ["Builder.Homeless"] = "the same: who leaves the houses alone",
+        ["Builder.Landless"] = "the same: who lands nowhere", ["Builder.Skyless"] = "the same, for a computer that does not look at the weather",
         ["Builder.Alone"] = "the same, for a computer that neither helps its allies nor asks them" };
 
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()

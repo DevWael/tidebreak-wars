@@ -100,8 +100,8 @@ The rules on this map (December 25, 2026, one processor):
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 45 | Put two pictures into the channels of one, or look only where it can be seen |
-| The same for the sea | 32 | 28 | |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 40 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 23 | |
 | Units and buildings | 9 | 4 | |
 | Any other shader | 12 | | |
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |

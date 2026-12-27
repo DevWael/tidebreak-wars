@@ -116,6 +116,7 @@ The ships of the countries can do more, in `World.Vessels.cs`. All of it hangs o
 | --- | --- |
 | `foils` | While it sails, everything with the flight `torpedo` passes below it: torpedoes, harpoons, charges and snares. `world.IsOnFoils(i)`. Drag of 40% or more takes the wings away |
 | `settles=50` `settled_reload=60` | Where the water leaves it, it sits on the ground: it takes 50% of a hit and loads in 60% of the time. No flat is a trap for it. `world.IsSettled(i)` |
+| `seats=8` | A transport with so many places. See the chapter Transports. `world.PassengersOf(i)`, `world.SeatsTaken(i)` |
 | `plugs=110` | While it lies still within 110 m of a building of its player that makes something, the cell `power` counts for him. `world.IsPluggedIn(i)` |
 | `breaks=ID:3` | When it is destroyed, three ships of that type come up where its parts were, in the next tick. `EventKind.BrokeOff` |
 | `boats=ID:4` `boat_s=14` | Makes up to four boats of that type, one in 14 seconds, and each escorts it. `world.KeeperOf(i)`, `EventKind.Hatched` |
@@ -543,6 +544,51 @@ The same with 40 matches on each of the other maps, first side : second side:
 - Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
 - **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again. With the slow sea the first side wins 61 of 100 on Malacca and 33 of 100 on the White Sea.
 
+## Weather
+
+`MatchSetup.Weather` is `None`, `Sometimes` or `Often`. The same weather comes over the whole map for everybody, and everybody is told a minute before.
+
+| | Sight | Speed on the ground | Aircraft | Lasers |
+| --- | --- | --- | --- | --- |
+| Fog | -35% | | -20% | -15% |
+| Rain | -15% | -5% | -10% | -25% |
+| Snowstorm | -25% | -10% | -25% | -10% |
+| Sandstorm | -35% | -8% | -35% | -30% |
+
+- **Sight:** units and buildings, aircraft too. What a vent, a place to capture or a flare lights stays as it is, and whoever shoots still shows himself, so a turret that is hit from out of its sight answers.
+- **Speed:** soldiers, vehicles and hovercraft. Ships and aircraft go on as always. It never takes more than 10%, because units leave the low ground with a third of their time to spare.
+- **Aircraft:** what their weapons do. **Lasers:** what beams and bolts of energy do, to walls too; lightning does not care.
+
+| | First | Then one in every | It lasts |
+| --- | --- | --- | --- |
+| Sometimes | 3:30 to 7:30 | 10 minutes | 2:30 to 3:30 |
+| Often | 2:00 to 3:00 | 5:30 | 2:00 to 3:00 |
+
+The times are real minutes at every speed of the sea. Which weather can come depends on the map: `WeatherClock.ClimateOf`. The fjords and the White Sea have snow, fog and rain; the Salt Coast and the Nile Delta sand and fog; the Great Delta rain, fog and sand; all others fog and rain. A new map has fog and rain until it is named there. The same kind never comes twice in a row where there is a choice.
+
+| Code | What it does |
+| --- | --- |
+| `WeatherClock.cs` | When which weather comes. It follows from the seed, the map and the tick, like the tide, so it needs no place in a save or a fingerprint. `At(tick)` is what lasts, `Known(tick)` what everybody has been told: a computer may ask for nothing else |
+| `Toll` | The first table |
+| `World.Sky.cs` | Puts it on sight and speed. Damage: `PowerOf` and `Taken` in `World.Combat.cs`. All eyes would look again in one tick when it begins, so they notice it one after the other, within three seconds |
+| `game/WeatherView.cs`, `weather.gdshaderinc` | How it looks. The rules know nothing of it |
+| `game/WeatherSign.cs` | The sign beside the tide clock |
+
+**What the computers do** (`Builder.Sky.cs`). None of it names a weather: it reads `Toll`, so a new kind needs no line there.
+
+- **Aircraft** on raids stay at home, or turn round, when less than 80% of their damage is left (snow, sand). What comes near their own base they fight in any weather. When it clears they go again. In fog and rain their harm counts for less.
+- **An army** that arrives in bad sight needs less strength to go: half of the sight that is missing. From Medium on. Nobody waits for fog: nearly every way takes longer than the minute of the warning.
+- **Ways** count longer when bad ground comes, so nobody stands on the flats when the sea returns.
+- **What to build:** aircraft and lasers count for less by the share of a match that has weather on this map, for their own units and for those of the enemy.
+
+**Measured** (Wadden Sea, `Often` against `None`; only fog and rain come there). A tick with eight Hard computers on the Salt Coast: 1.2 ms on average with and without. The Soviet Union against NATO in 800 matches: 61.1% and 60.6%, so what is uneven there is not the weather. Countries: every difference is within chance. Computers that look at the weather against those that do not, with an earlier build: 210 to 184 wins, so it does no harm and is not proven to help.
+
+In `src/SpeedTest`: `weather=Often`, and `skyless=half` for computers that look at the weather against those that do not.
+
+**How it looks.** It comes over the map as a wall from the side with the most sea (sand from the other side) in the 35 seconds before it counts, and leaves in the same way. The mist is drawn by the ground, the sea and the trees with the clouds of the unknown ground, so it costs three looks into a picture and only while it is there; units wear a breath of it and stand out. Rain leaves puddles that dry in a minute and a half, snow lies for two minutes and more after the storm and never on roads, tracks go through it. Everything follows from the tick, so a loaded match looks as it did. "Weather: Calm" in the settings of the graphics shows half of it and no lightning.
+
+For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 seconds after it began), `Rain:-20` (20 after its end) or `Rain:20:before`; with several, `Rain:60,Fog:60`, look.sh takes each picture in each weather.
+
 ## What a new map must know about places, sight and the clouds
 
 **A map is a file.**
@@ -603,6 +649,23 @@ The same with 40 matches on each of the other maps, first side : second side:
 - The colours are at the top of `clouds.gdshaderinc`. Check them against snow, desert and jungle ground, and against remembered ground.
 - `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME" 960x540 --fog` shows what the blue side would see.
 - `Whereabouts.cs` ("where can he be now?") works out how far a lost enemy can have come. It is tested but not on the screen yet.
+
+
+## Transports
+
+A landing ship and a helicopter for each union (`World.Transports.cs`). It works like soldiers and houses: a right click on it loads, X lets everybody out. No new keys.
+
+- **Places.** A squad takes one, every vehicle two, in a ship and in a helicopter alike (`World.SeatsFor`). Gold trucks, base vehicles, ships, aircraft, other transports, units of which there is only one, and those that nobody can take over stay outside. Only units of the same player get in. Nobody can take a transport over: that would be a whole army for one trick.
+- **In.** `OrderKind.Enter` with the transport as `Target`. When it has nothing to do it comes: a ship to the shore that is best for both, a helicopter to where they are. When some of them do not reach the door, they walk to a free place beside it, and only when there is none does the transport move, to the nearest first. A ship that sits on the ground stays and they come to it. For whom there is no room, he waits beside it. What is planned behind the loading (Shift) waits for those on their way, 90 seconds at most. Engineers alone repair a hurt transport first. Who is under a spell stays outside.
+- **Out.** `OrderKind.Leave`, at once or as a step of a plan (Shift). It works while the transport moves: a helicopter that crosses a base drops one after the other. A ship puts them on ground up to 13 m away and up to 3 m above the water. With no ground here, a transport that has nothing to do goes to the nearest within 90 m; when there is none, they stay inside. Nobody is put where he would drown now.
+- **Inside** they are safe: nobody sees, hits, repairs or orders them, no weapon of mass destruction reaches them, and they see nothing. The number over the transport is for everybody who sees it. So a full one is worth more to whoever aims (`CargoCost`).
+- **When it is lost,** every second one inside gets out with half of his health at most, if there is ground beside it. The others go down with it, and at sea all of them do. A full transport is a prize, but not a coffin for everybody.
+- **A ship** has a flat bottom (`settles=100`): the falling sea leaves it on the ground unharmed, and it is no fort there.
+- **Rules inside:** who is inside hangs on the transport like a vehicle on a hook (`_lifter`), so every question about hooks holds for him too. `IsAboard(i)` asks for it. The screen has him as not alive, with `Snapshot.Aboard`.
+
+**The computer (`Builder.Landings.cs`)** has one transport at Easy and Medium and two at Hard and Admiral, from the 10th, 8th, 7th and 6th minute, once it has an army. It takes the best of those who stand near, at most about a third of its army. The goal is what earns or makes most, where it knows of few guns; near a command building it counts on a garrison that it has not seen. A ship loads shortly before Flood and only goes for what it reaches before the sea falls. A helicopter goes when the army is at the front. Who floats or flies attacks at the front in the same moment. Ashore they go from one building to the next. When there is nothing left, or too much, they are fetched; when nobody comes, they go home by land if they can, and else for the nearest thing that they reach. So nobody stands at a shore for ever. There are no landings in survival. Against landings: ships with somebody inside are met like ships that shell the base, and flying transports count as aircraft against which it wants a defence.
+
+**Measure it:** `SpeedTest -- landings 24 Medium map="Storm Coast"` lets one side land and the other not, and changes sides after each match; `story` tells what happens. `SpeedTest -- shores` shows how near to each base a ship gets.
 
 ## Match
 

@@ -57,7 +57,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
-        if (ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
+        if (ClickReplay(button) || ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {
@@ -138,7 +138,7 @@ public partial class Battle
         if (Watching && !WorksForWatchers(act)) return;
         switch (act)
         {
-            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck)); break; // what works or becomes a base does not go to the front
+            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck or Role.Transport)); break; // what works or becomes a base does not go to the front
             case Act.SameType: SelectKinds(everywhere: again); break;
             case Act.NextType: CycleSubgroup(1); break;
             case Act.PreviousType: CycleSubgroup(-1); break;
@@ -150,7 +150,7 @@ public partial class Battle
             case Act.LayMines: StartMines(); break;
             case Act.Stop: Pending = null; Give(OrderKind.None, -1, -1); break;
             case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
-            case Act.Scatter: if (!later && ComeOut()) break; Give(OrderKind.Scatter, -1, -1, later); break;
+            case Act.Scatter: if (ComeOut(later)) break; Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;
             case Act.Ability when Placing >= 0: ToggleLegs(); break;
             case Act.Ability: UseAbility(later); break;
@@ -165,7 +165,7 @@ public partial class Battle
             case Act.Slower: ChangeSpeed(-1); break;
             case Act.Faster: ChangeSpeed(1); break;
             case Act.Base: LookAt(new Vector2(HomePlace.X, HomePlace.Z)); break;
-            case Act.LastEvent: LookBack(); break;
+            case Act.LastEvent: if (Replay == null) LookBack(); else LookAtMoment(); break;
             case Act.NextHauler: NextTruck(); break;
             case Act.TurnLeft: _yaw -= 0.26f; break;
             case Act.TurnRight: _yaw += 0.26f; break;

@@ -33,7 +33,12 @@ public partial class Views(Main main, string folder, string wanted) : Node
         if (_warm > 0 && --_warm == 0) GetViewport().Disable3D = false;
         if (_wait-- > 0) return;
         if (_next < 0) _battle = main.StartMatch(Setup(), open: !OS.GetCmdlineUserArgs().Contains("--fog"));
-        else GetViewport().GetTexture().GetImage().SavePng($"{folder}/{_views[_next][4]}.png");
+        else
+        {
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{_views[_next][4]}{(WeatherView.Wanted.Length > 1 ? $"-{WeatherView.Wanted[WeatherView.Shows].Kind}{WeatherView.Wanted[WeatherView.Shows].Seconds}" : "")}.png");
+            if (WeatherView.Shows + 1 < WeatherView.Wanted.Length) { (WeatherView.Shows, _wait) = (WeatherView.Shows + 1, 2); return; }
+            WeatherView.Shows = 0;
+        }
         if (++_next == _views.Length) { GetTree().Quit(); return; }
         string[] view = _views[_next];
         if (!OS.GetCmdlineUserArgs().Contains("--hud")) _battle.HideHud();

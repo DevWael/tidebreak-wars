@@ -27,7 +27,7 @@ public sealed partial class World
     internal int NextLine() => ++_lines;
 
     /// <summary>What a blow does to a wall, in 1/100 of a hit point: as much as to a building.</summary>
-    private int HarmToWall(Weapon gun) => Types.Harm(gun, _wall);
+    private int HarmToWall(Weapon gun) => Types.Harm(gun, _wall) is var harm && gun.IsLaser && Toll.Lasers != 100 ? harm * Toll.Lasers / 100 : harm;
 
     // ---- Building and losing them ----
 

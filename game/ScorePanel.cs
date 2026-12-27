@@ -41,7 +41,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             if (!Dots(now)) { Icon(this, "vent", new Vector2(vents + 8, y - 8), 20, Sides.Colour(team)); Plain(this, new Vector2(vents + 22, y), T($"{held} of {now.Owner.Length}"), 19, new Color("c9dae2"), font: Strong); }
             else for (int v = 0; v < now.Owner.Length; v++) Icon(this, "vent", new Vector2(vents + 8 + v * 20, y - 8), 20, v < held ? Sides.Colour(team) : new Color(1, 1, 1, 0.13f));
             // Of the enemy only what is in sight is known.
-            bool all = team == Sides.Own || now.Open || now.Winner >= 0;
+            bool all = team == now.Eyes || now.Open || now.Winner >= 0;
             Plain(this, new Vector2(army, y), Counted(now.Army[team], all), 19, new Color("c9dae2"), font: Strong);
             Plain(this, new Vector2(right, y), $"{now.Score[team]:N0}", 28, Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, y + 7, right - x, 6), now.Score[team] / (float)Battle.Match.PointsToWin, Sides.Colour(team));
@@ -99,7 +99,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             int held = now.Owner.Count(o => o == side);
             Icon(this, "vent", new Vector2(vents + 7, y - 6), 17, held > 0 ? Sides.Colour(side) : new Color(1, 1, 1, 0.2f));
             Plain(this, new Vector2(vents + 20, y), $"{held}", 18, held > 0 ? Ink : Quiet, font: Strong);
-            bool all = own || now.Open || now.Winner >= 0;
+            bool all = side == now.Eyes || now.Open || now.Winner >= 0;
             Plain(this, new Vector2(army, y), Counted(now.Army[side], all), 17, new Color("c9dae2"), font: Strong);
             if (bases) { string base_ = stands[side] == 0 ? T("not found") : Counted(stands[side], all); Plain(this, new Vector2(right, y), base_, Shrunk(base_, 17, right - army - Wide(Counted(now.Army[side], all), 17, Strong) - 10, Strong), stands[side] == 0 ? Quiet : Ink, HorizontalAlignment.Right, Strong); continue; }
             Plain(this, new Vector2(right, y), $"{now.Score[side]:N0}", 21, Ink, HorizontalAlignment.Right, Title);

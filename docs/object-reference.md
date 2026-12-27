@@ -302,7 +302,7 @@ Units are equally clever on both sides and at every difficulty level.
 | Patrol | M, then click | Goes there and back for ever and fights on the way. Shift adds points, and a click on the first one closes the way into a circle. Points that the sea closes are left out. With other orders behind it, it goes round once. |
 | Escort | / and click a friend, or right-click a friend | Stays with a unit or a building, at its speed, and fights what comes near. Ends when the friend is lost. |
 | Stop | S | Cancels all orders and keeps the stance. |
-| Scatter | X | The group spreads out 10 m from its centre. Soldiers in a house come out. |
+| Scatter | X | The group spreads out 10 m from its centre. Soldiers in a house and everybody in a transport come out. |
 | Go inside | Right click on a house | Soldiers go in, or storm it when enemies hold it. |
 | Ability | F | Uses the unit ability. In a queue it waits its turn; what comes behind a Lock Down waits until the player lets the tank go. |
 | Ability by itself | Ctrl + F | Units use their ability when they see fit, or stop doing so. |

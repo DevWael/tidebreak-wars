@@ -27,13 +27,13 @@ public sealed partial class World
         if (command.Kind == OrderKind.SetCare) { foreach (int i in units) Cares[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
         if (!command.Queue) foreach (int i in units) if (Order[i] == OrderKind.LayMines) _work[i] = 0; // what it did for a mine is not a start of the next work
-        if (command.Kind == OrderKind.Leave) { foreach (int i in units) ComeOut(i); return; }
+        if (command.Kind == OrderKind.Leave && !command.Queue) { foreach (int i in units) if (TypeOf(i).Seats > 0) LetOut(i); else ComeOut(i); return; }
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
         if (command.Kind == OrderKind.LayMines) { ObeyMines(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
-            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i))];
+            int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i) && !IsAwaited(i))];
             int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
             foreach (int i in units) _mendFrom[i] = 0;
             foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
@@ -53,7 +53,7 @@ public sealed partial class World
         switch (command.Kind)
         {
             case OrderKind.None:
-                foreach (int i in units) Halt(i);
+                foreach (int i in units) { Halt(i); _letsOut[i] = 0; }
                 break;
             case OrderKind.Retreat:
                 foreach (int i in units) { Unlock(i); GoToSafety(i, OrderKind.Retreat); }
@@ -65,7 +65,7 @@ public sealed partial class World
                 foreach (int i in units) FireAtPlace(i, command.Cell);
                 break;
             case OrderKind.Enter:
-                foreach (int i in units) GoInside(i, command.Cell);
+                if (command.Target >= 0) Board(units, SlotOf(command.Target)); else foreach (int i in units) GoInside(i, command.Cell);
                 break;
             case OrderKind.Scatter:
                 int middleX = (int)(units.Sum(i => (long)X[i]) / units.Length), middleY = (int)(units.Sum(i => (long)Y[i]) / units.Length);
@@ -83,7 +83,7 @@ public sealed partial class World
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
                 if (command.Kind == OrderKind.AttackMove) Band(units);
                 if (command.CellEnd < 0) break;
-                int slowest = units.Min(SpeedOf);
+                int slowest = units.Min(DrySpeed);
                 foreach (int i in units) _pace[i] = slowest;
                 break;
         }
@@ -105,6 +105,7 @@ public sealed partial class World
         Release(i);
         EndStanding(i);
         _breach[i] = 0;
+        _boards[i] = 0;
         _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
         _idle[i] = 0;
         _pace[i] = 0;
@@ -199,18 +200,19 @@ public sealed partial class World
     {
         _later[i] = -1; // what waited for the tide is over
         if (_ward[i] != 0 || IsOnPatrol(i) && TakeNextLeg(i)) return true;
-        if (_plan[i].Count == 0) return false;
+        if (_plan[i].Count == 0 || IsAwaited(i)) return false;
         (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
         Release(i);
         if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
+        if (kind == OrderKind.Leave) return BeginLetOut(i) || NextWaypoint(i);
         if (kind == OrderKind.Escort) return BeginEscort(i, target) || NextWaypoint(i);
         if (kind == OrderKind.LayMines) return BeginMine(i, cell) || NextWaypoint(i);
         if (kind == OrderKind.Patrol) { BeginPatrol(i, cell, pace); return NextWaypoint(i); }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }
-        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else if (kind == OrderKind.Enter) GoInside(i, cell); else Go(i, kind, cell);
+        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else if (kind == OrderKind.Enter && target >= 0) Board([i], SlotOf(target)); else if (kind == OrderKind.Enter) GoInside(i, cell); else Go(i, kind, cell);
         if (Order[i] == OrderKind.None) return NextWaypoint(i); // it can never get there, or has no weapon
         _pace[i] = pace;
         return true;

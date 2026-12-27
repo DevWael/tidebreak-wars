@@ -25,7 +25,7 @@ public static partial class Records
     /// <summary>Saves a match that is over, or that the player's team has lost while others play on, unless the player has switched that off. It gives back what the result has to say: what is a new best, and which medals this match has brought. A match that the computer played for both sides does not count.</summary>
     public static (Best[] News, Medal[] Medals) Save(Battle battle)
     {
-        if (Settings.Recording == Recording.Off || battle.Match.Winner < 0 && !battle.Match.IsOut(battle.Side) && battle.Match.Survival is not { Won: true } || battle.Match.Setup.Players[Battle.Player].Computer != null) return ([], []);
+        if (battle.Replay != null || Settings.Recording == Recording.Off || battle.Match.Winner < 0 && !battle.Match.IsOut(battle.Side) && battle.Match.Survival is not { Won: true } || battle.Match.Setup.Players[Battle.Player].Computer != null) return ([], []);
         PlayedMatch match = PlayedMatch.Of(battle.Match, Battle.Player, [.. Enumerable.Range(0, battle.Match.World.Sides).Select(battle.Course.MostVents)], DateTime.UtcNow, Main.Version, battle.OrdersGiven, battle.Witness.Deeds, battle.Id, battle.WentBack);
         Best[] news = Book.Add(match);
         if (Book.Trouble != "") GD.PushWarning(Book.Trouble);
@@ -75,8 +75,10 @@ public static partial class Records
         string month = full ? Month(local.Month) : ShortMonth(local.Month);
         return Language.Now.Id switch
         {
-            "zh" => (year ? $"{local.Year}年" : "") + $"{local.Month}月{local.Day}日",
+            "zh" or "ja" => (year ? $"{local.Year}年" : "") + $"{local.Month}月{local.Day}日",
             "es" or "pt" when full => $"{local.Day} de {month}" + (year ? $" de {local.Year}" : ""), // no text
+            "ko" => (year ? $"{local.Year}년 " : "") + $"{local.Month}월 {local.Day}일",
+            "de" => $"{local.Day}. {month}" + (year ? $" {local.Year}" : ""), // no text
             _ => Language.Begin($"{local.Day} {month}" + (year ? $" {local.Year}" : "")),
         };
     }

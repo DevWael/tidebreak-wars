@@ -65,12 +65,14 @@ Threads that change the same files do not run at the same time.
   - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
 
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
+  - State: done. How it works: "Weather" in [rules.md](rules.md#weather). The sounds that are missing are in [sound.md](sound.md#weather).
 
 **20. Patrol and escort.** Patrol between two or more points, with fights on the way. Escort: stay with a unit and protect it, at its speed. Keys, buttons, lines on the ground, and both in planning mode. The computer patrols with scouts and escorts haulers and artillery.
 
 **4. Medals.** 24 medals with clear conditions, from easy to very hard, many about the tide ("win without losing a tank to the sea"). They show on the result and on the record page, with progress. No medal asks for boring repetition.
 
 **2. Replays.** The last 20 matches are kept by themselves and can be locked. Watch with pause, speeds up to 16x, jump to any minute, a free camera, the sight of any team or of all, and a line with the important events. Uses the snapshots of point 1.
+  - State: done. How it works: [replays.md](replays.md).
 
 **8. Survival.** You, alone or with a computer friend, against waves that grow and mix with the tide: landings at Flood, tanks at Ebb. 20 waves and then without end. A break to build between waves, with a preview of the next. Best wave in the record.
 
@@ -93,6 +95,7 @@ Threads that change the same files do not run at the same time.
 **17. Mines.** Sea mines laid by ships that wait for keels, and land mines that the Flood washes away. Engineers and drones find and clear them. Own units go around their own. The computer lays them where enemies pass.
 
 **18. Transports.** A landing ship and a transport helicopter for each union, for soldiers and vehicles. Load, unload, and drop on the move. The computer lands behind the lines at Flood.
+  - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
 
