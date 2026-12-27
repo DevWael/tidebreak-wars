@@ -1394,7 +1394,7 @@
   "Only on the large maps": "Solo en mapas grandes",
   "Only with bases": "Solo con bases",
   "Allowed": "Permitidas",
-  "None": "No",
+  "None": "Sin límite",
   "Big weapons": "Superarmas",
   "No nuclear missiles": "Sin misiles nucleares",
   "THE COMPUTERS": "LAS COMPUTADORAS",
@@ -1451,7 +1451,9 @@
   "20 to 25 minutes": "20 a 25 minutos",
   "20 waves, about 1 hour": "20 oleadas, cerca de 1 hora",
   "1,000 points": "1,000 puntos",
-  "1,000 points, 6 to 8 minutes": "1,000 puntos, 6 a 8 minutos"
+  "1,000 points, 6 to 8 minutes": "1,000 puntos, 6 a 8 minutos",
+  "None#weapons": "Ninguna",
+  "All#weapons": "Todas"
  },
  "battle: orders and units": {
   "Base folds up": "La base se pliega",
@@ -2701,7 +2703,8 @@
   "Wall": "Muro",
   "Drag a line. Click a wall for a gate": "Traza una línea. Clic en un muro: portón",
   "Ask allies for help": "Pedir ayuda a los aliados",
-  "Then click an enemy or a place. Again: take it back": "Luego clic en un enemigo o lugar. Otra vez: cancelar"
+  "Then click an enemy or a place. Again: take it back": "Luego clic en un enemigo o lugar. Otra vez: cancelar",
+  "Off#sound": "Silencio"
  },
  "help": {
   "How to play": "Cómo jugar",

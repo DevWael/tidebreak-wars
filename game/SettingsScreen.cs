@@ -506,7 +506,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             : T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\", which still has its other key.") : T($"The key is {combo} now."), "key" + place.Act);
     }
 
-    private static string Share(int which) => Settings.Volume(which) < 0.01f ? T("Off") : $"{Settings.Volume(which) * 100:F0}%";
+    private static string Share(int which) => Settings.Volume(which) < 0.01f ? T("Off", "sound") : $"{Settings.Volume(which) * 100:F0}%";
 
     public override void _ExitTree()
     {
