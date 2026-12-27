@@ -94,7 +94,7 @@ arrow-bomb,Arrow bomb,he,850,1,0,1000,60,0,95,0,bomb,80000,9000,1500,80,110,120,
 swallow-missiles,Swallow missiles,ap,130,1,0,1000,62,0,90,0,missile,150000,0,0,30,110,130,110,140,100,,
 owl-bombs,Silent bombs,he,420,1,0,900,46,0,90,0,bomb,38000,7500,2000,90,110,120,120,0,0,,
 vulture-missiles,Vulture missiles,ap,105,1,0,1300,64,0,90,0,missile,160000,0,0,0,0,0,0,150,100,,
-frost-bombs,Frost bombs,he,220,1,0,900,46,0,85,0,bomb,38000,8000,2500,100,110,110,110,0,0,,leaves=cold:13:18
+frost-bombs,Frost bombs,he,250,1,0,900,46,0,85,0,bomb,38000,8000,2500,100,110,110,110,0,0,,leaves=cold:13:18
 dragon-guns,Guns of the dragon,he,22,7,50,700,44,0,84,0,bolt,340000,0,0,120,120,80,80,120,100,,
 crane-bombs,Hand bombs,he,190,2,300,1400,24,0,88,0,bomb,34000,6000,2000,120,110,100,100,0,0,,
 sharp-feathers,Sharp feathers,ap,34,2,150,1200,44,0,86,0,bolt,320000,0,0,60,100,80,60,140,100,,

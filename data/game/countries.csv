@@ -4,7 +4,7 @@ france,nato,reach=104
 germany,nato,field_repair=15
 pakistan,nato,vents=101
 ukraine,nato,light_pace=109
-russia,soviet,heavy_damage=108
+russia,soviet,heavy_damage=110
 china,soviet,factories=110 units=97
 egypt,soviet,wading=1 legs=50 buildings=98
 north-korea,soviet,boat_pace=106
