@@ -27,6 +27,16 @@ public sealed partial class World
     /// <summary>Everybody inside is to get out, as soon as there is ground for him.</summary>
     public bool LetsOut(int i) => _letsOut[i] != 0;
 
+    /// <summary>Somebody gets in now, or stands beside it and is about to.</summary>
+    public bool IsLoading(int transport)
+    {
+        if (Tick < _doorAt[transport]) return true;
+        if (IsMoving(transport)) return false;
+        int id = IdOf(transport) + 1;
+        for (int i = 0; i < Count; i++) if (_boards[i] == id && Alive[i] && DistanceBetween(i, transport) < Square(30_000)) return true;
+        return false;
+    }
+
     /// <summary>How many places somebody takes, or 0 when he does not fit: no base, no gold truck, nothing of which there is only one.</summary>
     public static int SeatsFor(UnitType transport, UnitType type)
     {

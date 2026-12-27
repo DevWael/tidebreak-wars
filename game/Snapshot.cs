@@ -270,6 +270,7 @@ public sealed partial class Snapshot
             (int harder, int farther, _) = world.BondOf(i);
             Gain[i] = harder + farther;
         }
+        ReadTransports(world, all);
         foreach (Suffering one in world.Sufferings)
             if (world.SlotOf(one.Unit) is >= 0 and var slot && Alive[slot] && Tick < one.Until) Ails[slot] |= 1 << (int)world.Types.Conditions[one.What].Look;
         if (Owner.Length != match.Owner.Length) (Owner, Taker, Capture, Contested, Found) = (new int[match.Owner.Length], new int[match.Owner.Length], new float[match.Owner.Length], new bool[match.Owner.Length], new bool[match.Owner.Length]);

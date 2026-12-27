@@ -55,6 +55,9 @@ public sealed class OrderBook(Map map)
         if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetCare) return null;
         // A field is many steps at once, and rings on the ground show them: see Battle.Mines.cs.
         if (order.Kind == OrderKind.LayMines) { if (!order.Queue) foreach (int unit in order.Units) _steps[unit].Clear(); return null; }
+        // A transport comes to those who get in, so no line shows a way. Who is let out on the way changes no way either.
+        if (order.Kind == OrderKind.Leave) return null;
+        if (order.Kind == OrderKind.Enter && order.Target >= 0) { if (!order.Queue) foreach (int unit in order.Units) _steps[unit].Clear(); return null; }
         var step = new Step(order, order.CellEnd < 0 ? order.Cell : Middle(order.Cell, order.CellEnd));
         foreach (int unit in order.Units)
         {
