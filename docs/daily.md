@@ -53,7 +53,17 @@ The day stands in `MatchSetup.Day` (20261227), so a save, a replay and a new sta
 
 ## That every day can be won
 
-@@CHECK@@
+**By calculation.** `game/DailyCheck.cs` lays out 366 days from December 1, 2026. For each it asks whether the special rules go together, whether something with a weapon gets from your base to every enemy, whether power plant, extractor, barracks and factory can be built and paid, and whether there is a harbour when it is about one. None of the 366 days failed (December 27, 2026).
+
+**By playing.** Computers played every 10th day, 36 of them, so that every day of the week was there.
+
+| In your place | Days | Won |
+| --- | --- | --- |
+| A computer one level better than the enemy, Monday to Saturday | 31 | 31 |
+| A computer as good as the enemy, Monday to Saturday | 31 | 13, and 6 were open after 70 minutes |
+| Admiral against Admiral, Sunday | 5 | 1 |
+
+So on every day of the sample from Monday to Saturday the rules leave the way open to whoever plays a little better. For Sunday nobody better than Admiral exists, and 1 of 5 is too few to say more than that such a day can be won. What a person does on these days has not been measured.
 
 To do it again (without a picture; with a build made by `-p:Optimize=true` a year takes a few minutes):
 

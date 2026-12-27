@@ -38,7 +38,29 @@ A match with bases about one place: the first team that has held the harbour for
 
 ## What was measured
 
-@@MEASURED@@
+December 27, 2026, computers on Hard, slow sea, with places to capture.
+
+| Match | Length on average | How it ended |
+| --- | --- | --- |
+| One against one, Storm Coast (12) | 20 min | 5 at the harbour, 7 by the fall of the base |
+| Four teams, each map (40 each) | 27 to 28 min | 125 of 160 at the harbour, 35 by the fall of the bases |
+| Eight teams, Salt Coast and Great Delta (24 each) | 35 and 29 min | All finished within 70 minutes |
+
+**Wins of each start place, four teams, 40 matches on each map.** On the maps for eight each start was there 19 to 21 times, so about 5 wins are fair. On Storm Coast each was there 40 times, and 10 are fair.
+
+| Map | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Storm Coast | 12 | 16 | 8 | 4 | | | | |
+| The same matches without the harbour | 20 | 12 | 5 | 3 | | | | |
+| Salt Coast | 4 | 0 | 8 | 6 | 7 | 5 | 2 | 8 |
+| Great Delta | 7 | 3 | 7 | 5 | 0 | 7 | 7 | 4 |
+| Northern Fjords | 9 | 0 | 6 | 12 | 4 | 3 | 2 | 4 |
+
+**Eight teams, 24 matches, 3 wins are fair:** Salt Coast 5, 2, 4, 1, 6, 0, 5, 1. Great Delta 2, 1, 1, 2, 3, 5, 6, 4.
+
+**The starts are not all equal.** On Storm Coast the land is the reason: the harbour makes it more even. On the other maps start 2 of Salt Coast, start 5 of Great Delta and start 2 of Northern Fjords won none of about 20. Whether that is the land or the harbour is not known yet: it needs the same matches without the harbour.
+
+**The time of a tick** with eight computers on Salt Coast, 30 minutes, three matches each, one at a time: 1.33, 1.42 and 1.72 ms on average with the harbour, 1.58, 1.36 and 1.60 ms without. The harbour costs nothing that can be seen.
 
 ## For builders
 
