@@ -300,10 +300,10 @@ public partial class Sounds : Node3D
     public void Excite(float amount) => Heat = Math.Clamp(Heat + amount, 0, 1);
 
     /// <summary>Called every frame: moves the ear with the view and sets how loud each loop should be.</summary>
-    public void Follow(SeaClock sea, Vector3 focus, float yaw, float zoom, Snapshot now, bool paused, float delta)
+    public void Follow(SeaClock sea, Vector3 focus, float yaw, float zoom, Snapshot now, bool over, bool paused, float delta)
     {
         _ear.Transform = new Transform3D(new Basis(Vector3.Up, yaw), focus + Vector3.Up * zoom * 0.3f);
-        if (!paused) Heat = Math.Max(0, Heat - delta * 0.05f);
+        if (!paused && !over) Heat = Math.Max(0, Heat - delta * 0.05f);
         Span<float> engines = stackalloc float[3];
         for (int i = 0; i < now.Count; i++)
         {
@@ -322,8 +322,8 @@ public partial class Sounds : Node3D
         _wanted["ships"] = Math.Min(1, engines[2] / 4) * near * 0.8f;
         foreach ((string name, AudioStreamPlayer player) in _loops)
         {
-            float target = _wanted[name] * (paused ? 0.3f : 1), current = Mathf.DbToLinear(player.VolumeDb);
-            player.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(current, target, 1 - Mathf.Exp(-1.6f * delta))));
+            float target = _wanted[name] * (paused ? 0 : over ? 0.3f : 1), current = Mathf.DbToLinear(player.VolumeDb);
+            player.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(current, target, 1 - Mathf.Exp((paused ? -8 : -1.6f) * delta))));
         }
     }
 }

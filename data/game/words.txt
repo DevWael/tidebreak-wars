@@ -256,7 +256,7 @@ beware: Riflemen, lasers and jammers. They do not come back.
 ebb: Finds tanks on the flats, where nothing hides them.
 flood: Reaches ships and islands.
 [zeppelin]
-job: Armoured airship. Slow, and it drops three heavy bombs on whatever is below it. No tank can touch it.
+job: Armoured airship. Slow, and it bombs everything near it by itself. Shot down, it crushes and burns what is below.
 beware: Fighters, Skyguards and frigates. It cannot run.
 ebb: Leads an attack over the flats.
 flood: The sea does not matter to it. It goes for the base.

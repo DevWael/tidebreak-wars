@@ -30,14 +30,14 @@ public sealed partial class SetupScreen : Control
     private static readonly string[] WithBases =
     [
         "Small attacks, long rests",
-        "Takes 10% less damage",
+        "Earns more, builds faster",
         "Takes a third less, hits harder",
         "Half the damage, builds faster",
     ];
     private static readonly string[] ForVents =
     [
         "Slow, and forgets the tide",
-        "Knows the tide, takes 10% less",
+        "Knows the tide",
         "Learns, takes a third less",
         "Takes only half the damage",
     ];
