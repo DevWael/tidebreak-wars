@@ -119,6 +119,8 @@ The rules on this map (December 25, 2026, one processor):
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 
+Smoke of chimneys only comes while fewer than a third of the 1,400 puffs are in use, so it takes nothing away from a battle.
+
 ## Large armies
 
 An army has no limit. A match with bases has room for 4,000 units and buildings of all players together (`Match.MostThings`); there the factories wait and say so, and nothing is paid. The lists for the graphics card grow by themselves: see `game/Crowds.cs`. Time of the rules for one tick on the computer of the development, of 50 ms that it may take (December 2026):

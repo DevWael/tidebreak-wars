@@ -10,7 +10,7 @@ folder=$(cd "$folder" && pwd)
 exec 9> "${TMPDIR:-/tmp}/tidebreak-pictures.lock"
 flock 9
 game="$(dirname "$0")/../game"
-dotnet build "$game/TidebreakWars.csproj" > "$folder/build.txt" 2>&1 || { grep " error " "$folder/build.txt" | sort -u | head; exit 1; }
+dotnet build "$game/TidebreakWars.csproj" > "$folder/build.txt" 2>&1 9>&- || { grep " error " "$folder/build.txt" | sort -u | head; exit 1; }
 timeout 600 "${GODOT:?set GODOT to the path of the Godot program}" --headless --path "$game" --import > "$folder/import.txt" 2>&1 || tail -5 "$folder/import.txt"
 exec xvfb-run -a -s "-screen 0 640x360x24" timeout -k 5 "${LIMIT:-400}" "$GODOT" --path "$game" --audio-driver Dummy --fixed-fps 15 \
     --rendering-method forward_plus --windowed --resolution 640x360 -- "--portraits=$folder" --views --quality=High ${models:+--models=$models} "$@" > "$folder/log.txt" 2>&1

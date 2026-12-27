@@ -35,6 +35,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
 | [Replays](docs/replays.md) | How the last 20 matches are kept and shown again, and how one jumps in them |
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
+| [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
@@ -164,7 +165,7 @@ The first match with a base shows hints from the first power plant to the first 
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
-| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py` or from the scripts in `tools/models` by `tools/make_models.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
+| `game/assets` | Models and textures, made from the asset pack by `tools/pack_models.py`, from the scripts in `tools/models` by `tools/make_models.py`, or with Blender by `tools/blender/make.py`; the clouds by `tools/make_clouds.py`, the pictures behind the menus by `tools/menu_art.sh`, and the pictures of the units by `tools/portraits.sh`. Do not edit them by hand |
 | `tools` | Scripts that make the assets, sounds and data tables, and pictures for checking the look |
 | `tests` | Automatic tests for the rules |
 
