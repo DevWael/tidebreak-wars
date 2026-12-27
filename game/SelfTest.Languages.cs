@@ -228,6 +228,22 @@ public partial class SelfTest
         main.Preview("pause");
         await Frames(3);
         await Read("pause");
+        // In the middle of a match, to English and back: the same match goes on.
+        int tick = battle.Now.Tick;
+        var seen = new List<string>();
+        foreach (Language.Tongue next in (Language.Tongue[])[Language.All[0], tongue])
+        {
+            main.Preview("language");
+            await Frames(3);
+            await Click(Find<Button>(main).First(b => b.Name == "Texts-" + next.Id && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
+            main.Preview("pause");
+            await Frames(3);
+            Look.Written.Clear();
+            await Frames(2);
+            seen.Add($"{Language.Now.Id} {Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == T("Resume").Caps())} {Look.Written.Any(w => IsInstanceValid(w.On) && w.On is TideClock && w.Text == TideClock.NameOf(battle.Tides.Phase(battle.Now.Tick)).Caps())}");
+        }
+        Check($"{tongue.English}: the language changes in the middle of a match", seen.SequenceEqual(["en True True", $"{tongue.Id} True True"]) && IsInstanceValid(battle) && battle.Now.Tick >= tick, string.Join(", ", seen));
         main.ShowHome();
         await Frames(2);
     }
