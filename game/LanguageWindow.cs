@@ -46,7 +46,6 @@ public static partial class LanguageWindow
             Settings.SetLanguage(tongue);
             changed();
         });
-        if (!Language.Now.Read) Menu.Words(body, T("No native speaker has read these texts yet."), 18, Menu.Quiet);
         body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
 
         var speaker = new AudioStreamPlayer { Bus = "Voices", VolumeDb = -3, Name = "VoiceSample" };
@@ -56,7 +55,6 @@ public static partial class LanguageWindow
         Button play = Menu.Key(head, T("Listen"), Hear, 0, 38, size: 18, icon: "speaker", option: true);
         (play.ToggleMode, play.Name) = (false, "HearVoice");
         Grid(body, "Voice", [.. Language.All.Where(Language.HasVoices)], Language.Voice, tongue => { Settings.SetVoiceLanguage(tongue.Id); Hear(); }); // no text
-        if (!Language.HasVoices(Language.Now)) Menu.Words(body, T("No voices in your language yet. What they say is written on the screen."), 18, Menu.Quiet);
 
         // A short line of the announcer, in what was chosen.
         void Hear()

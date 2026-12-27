@@ -108,6 +108,8 @@ public static partial class Menu
     {
         Button key = Key(into, name, press, 0, high, size: 21, option: true);
         (key.SizeFlagsHorizontal, key.Alignment, key.ButtonGroup) = (Control.SizeFlags.ExpandFill, HorizontalAlignment.Left, group);
+        key.SetPressedNoSignal(chosen);
+        if (about == "") return key;
         // The name stands in the upper part, so that there is room for the words below.
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) key.GetThemeStylebox(state).ContentMarginBottom = high - 38;
         Label words = Words(key, about, 18, new Color("d3e2ea"));
@@ -116,7 +118,6 @@ public static partial class Menu
         words.AddThemeConstantOverride("line_spacing", 0);
         words.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         (words.OffsetLeft, words.OffsetRight, words.OffsetTop) = (16, -12, 33);
-        key.SetPressedNoSignal(chosen);
         return key;
     }
 

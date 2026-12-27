@@ -1410,10 +1410,10 @@ public partial class SelfTest(Main main) : Node
         await Press("Easy");
         await PressRule("Vents only");
         await Press("Back");
-        Check("the first screen says that there is no match yet", Says("No matches yet"));
+        Check("the first screen says nothing about matches before the first one", !Says("No matches yet") && !Says("0 won, 0 lost"));
         await Press("YOUR RECORD");
         await Frames(2);
-        Check("without a match the page says what will be there, and there is nothing to delete", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Fits() && Inside());
+        Check("without a match the page says so, and there is nothing to delete", Says("NO MATCHES YET") && FindButton(main, "Delete the record") == null && Fits() && Inside());
         await Tap(Key.Delete);
         Check("the key Del does nothing then", FindButton(main, "Keep it") == null);
         await Press("Play");

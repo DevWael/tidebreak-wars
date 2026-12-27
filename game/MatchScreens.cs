@@ -33,10 +33,9 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry(T("All keys"), "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
-        Menu.Words(left, battle.WorthSaving ? T("This match is saved first.") : "", 19, new Color("f0c3b9"));
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
         Entry(T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
-        Entry(T("Leave the match"), T("To the main menu"), () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Entry(T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
         VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
@@ -237,7 +236,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Menu.Words(over, Menu.Facts(battle.Match.Setup.Map, T($"{Look.Minutes(now.Tick)} minutes"), battle.Levels), 18, new Color("d3e2ea"));
         course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(Sides.Many ? 500 : tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         // With large text the news need the room of the tip.
-        if (!tight || medals.Length == 0 || news.Length == 0 || Records.Book.Unsaved) AddTip();
+        if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
 
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
@@ -245,31 +244,23 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool harder = won && battle.CanBeHarder, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Next(T("Main menu"), "", () => Home?.Invoke(), 230, "back");
-        Next(T("Change set-up"), "", () => Change?.Invoke(), 270, "gear");
-        Next(T("Play again"), Menu.Facts(chance && !teams ? T("New opponent") : T("Same countries"), battle.Levels), () => Again?.Invoke(), 310, "again", !harder);
-        if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), mixed ? T("Every enemy one level better") : chance && !teams ? T("New opponent, plays better") : T("Same countries, plays better"), () => Harder?.Invoke(), 350, "attack", true);
-        Next(T("Send feedback"), T("Answer three questions"), () => Notes?.Invoke(), 250, "person");
+        Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
+        Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
+        if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
+        Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 
-        void AddTip()
+        void AddTrouble()
         {
             Menu.Line(panel);
             HBoxContainer tip = Menu.Row(panel, 14);
-            bool unsaved = Records.Book.Unsaved; // more important than a tip: who quits now loses this match
-            Menu.Heading(tip, unsaved ? T("Your record") : T("Next time"), 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
-            Menu.Words(tip, unsaved ? Records.Trouble : Tip(won, now), 20, wrap: 1200);
+            Menu.Heading(tip, T("Your record"), 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            Menu.Words(tip, Records.Trouble, 20, wrap: 1200);
         }
 
-        // The name stands in the upper part of the button, what it does in the lower.
-        void Next(string name, string about, Action press, float width, string icon, bool main = false)
+        void Next(string name, Action press, float width, string icon, bool main = false)
         {
-            const int high = 68;
-            Button key = Menu.Key(row, name, press, width, high, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon);
-            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) key.GetThemeStylebox(state).ContentMarginBottom = 28;
-            Label words = Menu.Words(key, about, 18, main ? new Color("3d2903") : new Color("d3e2ea"), main ? Look.Strong : null);
-            words.HorizontalAlignment = HorizontalAlignment.Center;
-            words.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-            (words.OffsetTop, words.OffsetBottom) = (-32, -7);
+            Menu.Key(row, name, press, width, 60, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon);
         }
 
         // The better side is bright, and its bar is longer.
@@ -421,19 +412,6 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             : won ? P(points, $"You were the first to {points:N0} points", $"You were the first to {points:N0} points") : P(points, $"The enemy was the first to {points:N0} points", $"The enemy was the first to {points:N0} points");
     }
 
-    private string Tip(bool won, Snapshot now)
-    {
-        int me = Sides.Own;
-        int Most(int[] of) => of.Where((_, side) => side != me).Max(); // of the others
-        if (!battle.Tides.Still && now.LostToWater[me] > 0 && now.LostToWater[me] * 4 >= now.LostInBattle[me]) return P(now.LostToWater[me], $"The sea took {now.LostToWater[me]} units.", $"The sea took {now.LostToWater[me]} units.") + " " + T($"Press {Keys.Name(Act.Army)}, then {Keys.Name(Act.Retreat)}, when the sea comes.");
-        if (now.Wave is { } wave) return TipOf(wave, now);
-        if (battle.Base != null && Course.WorthOf(battle.Match, me) < Most([.. Enumerable.Range(0, Sides.Count).Select(side => Course.WorthOf(battle.Match, side))])) return T("You had less money. Take more vents early.");
-        if (now.VentsTaken[me] < Most(now.VentsTaken)) return T("You had fewer vents. Send fast units to vents at the start.");
-        if (now.LostInBattle[me] > Most(now.LostInBattle)) return T("You lost more units. Attack with bigger groups.");
-        if (won && battle.Level < BotLevel.Admiral) return T($"Clear win. Try {MatchChoice.NameOf(battle.Level + 1)}.");
-        return won ? T("Well done! Try another country.") : battle.Tides.Still ? T("Attack where the enemy is weak.") : T($"Hold {Keys.Name(Act.TidePreview)} to see what floods next.");
-    }
-
     /// <summary>The flag of the winner over a wave, the word, and how it came to that.</summary>
     private sealed partial class Banner(bool won, Nation? own, Nation? victor, string reason) : Control
     {
@@ -562,7 +540,7 @@ public sealed partial class NotesScreen(string facts, int number) : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("", T("Send feedback"), T("Three questions"), true, 0.86f);
+        (Control root, VBoxContainer body) = Menu.Screen("", T("Send feedback"), "", true, 0.86f);
         AddChild(root);
         VBoxContainer panel = Menu.Panel(body, 16);
         panel.GetParent<Control>().SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
