@@ -135,6 +135,7 @@ public partial class Battle
         {
             Vector3 end = from + (to - from) * (gun.Range / 1000f / Math.Max(1, from.DistanceTo(to)));
             _effects.Rail(from, end, colour);
+            if (gun.Range > 100_000) _effects.Rail(from + Vector3.Up * 0.35f, end + Vector3.Up * 0.35f, colour); // the gun of a ship
             return true;
         }
         if (gun.Around) { _effects.FlameRing(new Vector3(from.X, Math.Max(from.Y - 0.6f, WaterLevel + 0.6f), from.Z), gun.Range / 1000f); return true; }
@@ -173,6 +174,7 @@ public partial class Battle
                 Floats.Add((to, T("Thrown back: use shells"), _clock));
                 return;
             case EventKind.Raised:
+                if (!Now.Alive[other]) return; // the ship was seen, but not what it laid
                 _effects.Stamp(Now.Place[other], false);
                 _sounds.PlayAt("raise", Now.Place[other]);
                 return;

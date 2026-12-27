@@ -35,7 +35,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         Cursors.Shape shape = Cursors.Shape.Arrow;
         if (Battle.Paused || Battle.PointerOnScreen || Battle.DragBox != null) { }
         else if (Battle.Turning) shape = Cursors.Shape.Turn;
-        else if (Battle.Tool != Tool.None) shape = Battle.Tool == Tool.Sell ? Cursors.Shape.Sell : Cursors.Shape.Repair;
+        else if (Battle.Asking != Battle.Nobody) shape = Battle.HoverUnit >= 0 && Battle.IsEnemy(Battle.HoverUnit) ? Cursors.Shape.Attack : Cursors.Shape.Place;
+        else if (Battle.Tool != Tool.None) shape = Battle.Tool switch { Tool.Sell => Cursors.Shape.Sell, Tool.Repair => Cursors.Shape.Repair, _ => Battle.WallProblem == Site.Fine ? Cursors.Shape.Wall : Cursors.Shape.Blocked };
         else if (Battle.Placing >= 0) shape = Battle.PlaceState == Site.Fine ? Cursors.Shape.Place : Cursors.Shape.Blocked;
         else if (cell < 0) shape = Battle.HoverUnit >= 0 && now.Team[Battle.HoverUnit] == Sides.Own ? Cursors.Shape.Unit : Cursors.Shape.Arrow;
         else
@@ -43,12 +44,13 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             shape = kind switch
             {
                 OrderKind.Attack or OrderKind.ForceFire => Cursors.Shape.Attack, OrderKind.AttackMove => Cursors.Shape.AttackMove,
-                OrderKind.Harvest => Cursors.Shape.Place, OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair,
+                OrderKind.Harvest or OrderKind.LayMines => Cursors.Shape.Place, OrderKind.Enter => Battle.HouseAdvice()?.Can == false ? Cursors.Shape.Blocked : Cursors.Shape.Place, OrderKind.Reverse => Cursors.Shape.Reverse, OrderKind.Repair => Cursors.Shape.Repair,
                 OrderKind.Patrol => Battle.ClosesHere ? Cursors.Shape.Circle : Cursors.Shape.Patrol, OrderKind.Escort => Battle.CanEscort(Battle.HoverUnit) ? Cursors.Shape.Escort : Cursors.Shape.Blocked, _ => Battle.Pending != null ? Cursors.Shape.Place : Cursors.Shape.Move,
             };
             PointerRoute[] routes = [.. Battle.Routes.Pointers];
-            if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
-            else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
+            if (kind == OrderKind.ForceFire && Battle.HoverWall >= 0) { } // they stop where their guns reach it
+            else if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
+            else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest or OrderKind.LayMines or OrderKind.Enter) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
         }
         Cursors.Show(shape, later && cell >= 0);
     }
@@ -56,10 +58,10 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     private void DrawAdvice(Snapshot now)
     {
         Said = "";
-        (_, int cell, bool later) = Battle.Intent();
-        if (cell < 0) return;
+        (OrderKind kind, int cell, bool later) = Battle.Intent();
+        if (cell < 0 || kind == OrderKind.ForceFire && Battle.HoverWall >= 0) return;
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(26, 34);
-        if ((StandingAdvice(now) ?? LiftAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now)) is { } taking)
+        if ((StandingAdvice(now) ?? LiftAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now) ?? (Battle.HouseAdvice() is { } house ? (house.Text, house.Can ? Good : Bad) : ((string Text, Color Colour)?)null)) is { } taking)
         {
             Said = taking.Text;
             Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, 17, Strong) + 14, 24)), new Color(Dark, 0.86f));

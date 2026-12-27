@@ -23,6 +23,7 @@ public sealed partial class World
         _hasTunnels |= type.Tunnel;
         _hasMirrors |= type.Guns.Any(g => g.Heats > 0);
         MeetVehicle(type);
+        MeetVessel(type);
         _hasLanders |= type.Grounded >= 0;
         _hasBroods |= type.Brood >= 0;
         _hasLifters |= type.Lifts > 0;
@@ -35,6 +36,7 @@ public sealed partial class World
     {
         if (_hasDomes) FillDomes();
         if (_hasScreens) RaiseScreens();
+        if (_hasVessels || Breakups.Count > 0) RunVessels();
         if (Tick % WorkEvery != 0) return;
         if (_hasVehicles || Map.HasRoads) RunVehicles();
         if (_hasTakers) FindBonds();
@@ -244,7 +246,7 @@ public sealed partial class World
     /// <summary>A neighbour gives it power, so it does not go dark.</summary>
     internal bool IsFed(int i) => _fed[i];
 
-    private int Reaching(int i, int range) => _bondRange[i] == 0 ? range : range * (100 + _bondRange[i]) / 100;
+    private int Reaching(int i, int range) => (_bondRange[i] == 0 ? range : range * (100 + _bondRange[i]) / 100) * (_within[i] == 0 ? 100 : WindowRange) / 100;
 
     // ---- What works on everybody near ----
 

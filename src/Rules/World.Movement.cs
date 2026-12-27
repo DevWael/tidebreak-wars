@@ -14,6 +14,7 @@ public sealed partial class World
         if (!IsMoving(i) || fighting)
         {
             if (!fighting) Reserve(i, cell, 60);
+            if (_within[i] != 0 && Order[i] == OrderKind.None && _later[i] < 0) { _idle[i] = 0; return; } // a house stands above every sea
             if (!fighting && _later[i] >= 0)
             {
                 if (!Map.IsSafe(Team[i], kind, cell)) { GoToSafety(i, OrderKind.Retreat); return; }
@@ -50,10 +51,10 @@ public sealed partial class World
         bool still = dx * dx + dy * dy < 1000L * 1000;
         _checkX[i] = X[i];
         _checkY[i] = Y[i];
-        if (still && !WaitingForTide(i))
+        if (still && !WaitingForTide(i) && _breach[i] == 0)
         {
             _idle[i]++;
-            if (GivesUpLeg(i)) return;
+            if (GivesUpLeg(i) || GivesUpAtWall(i)) return;
             if (_idle[i] >= 2 && Has(i, Wit.Slips)) _slip[i] = Tick + SlipsFor;
             if (_idle[i] >= 2) Request(i);
             // Close enough and blocked by friends: call it done.
@@ -81,7 +82,7 @@ public sealed partial class World
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
-            if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell)) return false; // somebody has built there, or the bridge is gone
+            if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
             time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);
@@ -108,6 +109,7 @@ public sealed partial class World
             Order[i] = _laterOrder[i];
             return;
         }
+        if (Order[i] == OrderKind.LayMines) { StopStep(i); _idle[i] = 0; return; } // now it lays the mine: World.Mines.cs
         ReachPoint(i);
         if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();
@@ -133,7 +135,7 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && _landsAt[i] == 0) Push(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_pushX[i], _pushY[i], _slow[i]) = (0, 0, 1000); }
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
@@ -146,12 +148,12 @@ public sealed partial class World
             if (Map.IsClosed(kind, cell, Tick)) CaughtByKind[(int)kind]++;
             List<PathFinder.Stop> path = _path[i];
             SkipPassedCells(i, path);
-            if (_stunned[i]) { }
+            if (_stunned[i] || _breach[i] != 0) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
-                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
+                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
                 else if (_drag[i] < 100 && TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (path[_next[i]].NotBefore > Tick)
                 {
@@ -166,6 +168,7 @@ public sealed partial class World
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
+                    if (IsOnWall(i)) speed = speed * PathFinder.Climbs / 100;
                     if (_load[i] != 0 && Carries(i)) speed = speed * LoadedPace / 100;
                     speed = Dragged(i, speed);
                     if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
@@ -242,7 +245,7 @@ public sealed partial class World
         for (int n = 1; n <= steps; n++)
         {
             int cell = Map.CellAt((int)(X[i] + dx * n / steps), (int)(Y[i] + dy * n / steps));
-            if (cell != last && !Map.CanStep(Kind[i], last, cell)) return false;
+            if (cell != last && (!Map.CanStep(Kind[i], last, cell) || Map.HasWalls && Map.IsWalled(Team[i], cell))) return false;
             last = cell;
         }
         return true;
@@ -264,7 +267,7 @@ public sealed partial class World
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
-                    if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0) continue; // the ground under a building is closed
+                    if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
                     if (IsUp(i) != IsUp(other) || TypeOf(other).Jet) continue; // they pass over each other
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
@@ -320,7 +323,7 @@ public sealed partial class World
         {
             Mover kind = Kind[i];
             if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
-            if (!Map.CanStep(kind, from, to)) return false;
+            if (!Map.CanStep(kind, from, to) || Map.HasWalls && kind != Mover.Foot && Map.IsWalled(Team[i], to) && !Map.IsWalled(Team[i], from)) return false;
             // A unit never steps from safe ground onto a closed cell.
             if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
         }

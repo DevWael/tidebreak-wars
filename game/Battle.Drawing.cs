@@ -284,6 +284,7 @@ public partial class Battle
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
+            if (Now.Within[i] >= 0) continue; // at a window: DrawHouses
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
@@ -292,6 +293,7 @@ public partial class Battle
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             UnitType type = Match.World.Types[Now.Type[i]];
             if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
+            if (type.Foils) place.Y += RisesOnWings(i, delta);
             bool aloft = Now.Crosses[i] == Crossing.Leap || Now.OnIce[i];
             if (DrawPose(i, type, place, heading))
             {
@@ -299,8 +301,9 @@ public partial class Battle
                 if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
                 continue;
             }
-            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft ? FootAt : null);
+            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
+            if (kind == Mover.Ship) DrawVessel(i, type, place, heading, level, delta);
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             if (kind == Mover.Foot)
             {
@@ -323,6 +326,7 @@ public partial class Battle
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
         DrawPlaces(level, delta);
+        DrawHouses(delta);
         DrawWrecks(level, delta);
         _domes.End();
         _units.End();
@@ -345,6 +349,7 @@ public partial class Battle
                 Mark(lineStart.Lerp(lineEnd, Selected.Count == 1 ? 0.5f : n / (Selected.Count - 1f)), 3, new Color("8ff0a8"));
         ShowSalvage(level);
         ShowGold(level, delta);
+        ShowMines(level);
         foreach (HackView hack in Now.Hacks) DrawLink(hack, level, delta);
         foreach (CharmView charm in Now.Charms) DrawCharm(charm, delta);
         DrawIce(level);
@@ -366,6 +371,7 @@ public partial class Battle
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
         _bridges?.Show(Now, level, _clock, delta, _effects);
+        _walls.Show(Now, level, delta, _effects, _sounds);
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         _effects.Draw(delta);
@@ -386,7 +392,10 @@ public partial class Battle
     }
 
     /// <summary>The height at which a soldier stands, or swims.</summary>
-    private float FootAt(float x, float z) => Math.Max(HeightAt(x, z) + Snapshot.RoofOf(Match.World.Map, Map.CellAt((int)(x * 1000), (int)(z * 1000))), WaterLevel - 1.9f);
+    private float FootAt(float x, float z) => Math.Max(HeightAt(x, z) + Snapshot.RoofOf(Match.World.Map, Map.CellAt((int)(x * 1000), (int)(z * 1000))) + _walls.TopAt(x, z), WaterLevel - 1.9f);
+
+    /// <summary>The same for a squad beside a house: nobody of it stands on the roof.</summary>
+    private float FootBeside(float x, float z) => Math.Max(HeightAt(x, z), WaterLevel - 1.9f);
 
     /// <summary>The ground or the road of a bridge, in m.</summary>
     private float HeightAt(float x, float z) => Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));

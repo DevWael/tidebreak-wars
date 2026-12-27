@@ -77,7 +77,7 @@ public sealed partial class Map
         Cells = Width * Height;
         (Ground, Floor, Kind) = (new int[Cells], new int[Cells], new byte[Cells]);
         (_closedFrom, _closedTo) = ([new int[Cells], new int[Cells], new int[Cells], new int[Cells]], [new int[Cells], new int[Cells], new int[Cells], new int[Cells]]);
-        (_blocked, _tight, _ramp, _ice, _quick, _deck, _reached, _road) = (new bool[Cells], new byte[Cells], new bool[Cells], new bool[Cells], new bool[Cells], new byte[Cells], new int[Cells], new int[Cells]);
+        (_blocked, _tight, _ramp, _ice, _quick, _deck, _reached, _road, _wall) = (new bool[Cells], new byte[Cells], new bool[Cells], new bool[Cells], new bool[Cells], new byte[Cells], new int[Cells], new int[Cells], new int[Cells]);
         Array.Fill(Ground, Nowhere);
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
@@ -108,6 +108,7 @@ public sealed partial class Map
             FindSteps(m);
         }
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
+        Houses = FindHouses(out _houseAt);
         _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
         FindRetreatTimes();
         if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
@@ -295,7 +296,7 @@ public sealed partial class Map
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
     {
-        if (_blocked[cell] || _barred[Lane(mover)][cell] || _deck[cell] > 0 && mover != Mover.Ship) return false; // bridges stay clear
+        if (_blocked[cell] || _wall[cell] != 0 || _barred[Lane(mover)][cell] || _deck[cell] > 0 && mover != Mover.Ship) return false; // bridges stay clear
         if (_quick[cell] && (mover is Mover.Land or Mover.Foot)) return false;
         return mover == Mover.Ship || IsLevel(cell);
     }

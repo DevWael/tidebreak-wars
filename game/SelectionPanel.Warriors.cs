@@ -33,7 +33,7 @@ public partial class SelectionPanel
 
     /// <summary>What a unit can do besides driving and shooting, in a word and a number.</summary>
     /// <param name="rest">The ticks until one unit can jump or dig again. Without them it says how far.</param>
-    private static IEnumerable<(string Name, string Value)> TalentsOf(UnitType type, int rest = 0)
+    private static IEnumerable<(string Name, string Value)> TalentsOf(UnitType type, int rest = 0, Snapshot? now = null, int unit = -1)
     {
         if (type.Charms > 0) yield return (type.Calls ? T("Calls drones") : T("Takes over"), T($"Within {type.Charms / 1000} m"));
         if (type.Cheer != null) yield return (T("Drives on"), T($"Within {type.CheerReach / 1000} m"));
@@ -43,6 +43,7 @@ public partial class SelectionPanel
         if (type.Crosses == Crossing.Climb) yield return (T("Climbs"), T($"Rocks of {type.CrossReach / 1000} m"));
         if (type.Crosses == Crossing.Dig) yield return (T("Digs"), rest > 0 ? T($"Again in {Seconds(rest)} s") : T($"Up to {type.CrossReach / 1000} m"));
         foreach ((string Name, string Value) one in TalentsOfVehicle(type)) yield return one;
+        foreach ((string Name, string Value) one in TalentsOfShip(type, now, unit)) yield return one;
         if (type.Ability.Effect is Effect.Decoys or Effect.Storm) yield return (type.Ability.Effect == Effect.Storm ? T("Hides") : T("Copies"), T($"Within {type.Ability.Radius / 1000} m"));
     }
 }

@@ -48,6 +48,7 @@ public sealed partial class Match
             if (!World.IsCopy(i)) player.Supply += World.TypeOf(i).Supply;
             if (World.IsStopped(i)) continue;
             int power = World.TypeOf(i).Power;
+            if (World.TypeOf(i).Plugs > 0 && !World.IsPluggedIn(i)) continue;
             if (power > 0) player.PowerMade += power; else player.PowerUsed -= power;
         }
         if (!HasBases) return;
@@ -286,6 +287,8 @@ public sealed partial class Match
             Players[p].Money = 0;
             World.EndCharms(p, ally);
             for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == p) World.Player[i] = (byte)ally;
+            for (int n = 0; n < World.Breakups.Count; n++) if (World.Breakups[n].Player == p) World.Breakups[n] = World.Breakups[n] with { Player = (byte)ally };
+            World.GiveWalls(p, (byte)ally);
             Tell(EventKind.PlayerOut, p, ally);
         }
     }
@@ -336,6 +339,9 @@ public sealed partial class Match
             World.EndCharms(p);
         }
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side) World.Remove(i, EventKind.Destroyed);
+        World.Breakups.RemoveAll(ship => Setup.Players[ship.Player].Side == side);
+        World.TakeUpMines(side);
+        for (int n = 0; n < World.Walls.Count; n++) if (World.Walls[n].Side == side) World.RemoveWall(n, broken: true);
         for (int v = 0; v < Owner.Length; v++) if (Owner[v] == side) (Owner[v], Taker[v], Capture[v]) = (-1, -1, 0);
         if (World.Views.Count > 0) World.Views[side].Leave();
         Tell(EventKind.SideOut, side, -1);

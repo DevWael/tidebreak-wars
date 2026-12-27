@@ -148,7 +148,7 @@ public partial class SpeedTest : Node3D
         else Video.SetPreset(level);
         if (Chooses) Video.Set(Setting.Resolution, resolution);
         string found = $"{Named(level)} at {Video.Lines[resolution]}p";
-        Note(Chooses ? $"The game now uses {found} on this computer." : $"Best for this computer: {found}. It is set to {own}; \"Find the best for me\" in the settings changes that.");
+        Note(Chooses ? $"The game now uses {found} on this computer." : $"Best for this computer: {found}. It is set to {own}.");
         Finish();
     }
 
@@ -164,7 +164,7 @@ public partial class SpeedTest : Node3D
         _turns.Visible = false;
         _sheet.Position = new Vector2(60, 60);
         _label.CustomMinimumSize = new Vector2(1400, 0);
-        _label.Text = string.Join("\n", _summary) + (Chooses ? "" : "\n\nThe whole report is copied. Paste it to Claude.");
+        _label.Text = string.Join("\n", _summary) + (Chooses ? "" : "\n\nThe whole report is copied.");
         _leave.Text = "Back to the menu";
         if (OS.GetCmdlineUserArgs().Contains("--quit")) GetTree().Quit();
     }

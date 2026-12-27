@@ -59,7 +59,7 @@ public sealed partial class Snapshot
     public const int Capacity = Match.MostThings;
     public readonly Vector3[] Place = new Vector3[Capacity];
     public readonly float[] Heading = new float[Capacity];
-    public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
+    public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Settled = new bool[Capacity], Winged = new bool[Capacity], Plugged = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
     public readonly float[] Health = new float[Capacity];
     public readonly int[] Type = new int[Capacity]; // its number in the catalogue
     public readonly Mover[] Kind = new Mover[Capacity]; // how it moves
@@ -224,8 +224,11 @@ public sealed partial class Snapshot
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             ReadFlyer(world, i, water, before);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
+            if ((Within[i] = world.HouseOf(i)) >= 0) Place[i] = AtWindow(world.Map, Within[i], Place[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
-            Caught[i] = world.IsCaught(i) && !world.IsLifted(i) || world.SinkingOf(i) > 0;
+            Caught[i] = world.IsCaught(i) && world.TypeOf(i).Settles == 0 && !world.IsLifted(i) || world.SinkingOf(i) > 0;
+            Winged[i] = world.TypeOf(i).Foils && world.IsOnFoils(i);
+            (Settled[i], Plugged[i]) = (world.TypeOf(i).Settles > 0 && world.Alive[i] && world.IsSettled(i), world.TypeOf(i).Plugs > 0 && world.Alive[i] && world.IsPluggedIn(i));
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);
@@ -260,6 +263,7 @@ public sealed partial class Snapshot
             Ails[i] = 0;
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
+            if (Kind[i] == Mover.Ship) (Store[i], Dome[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i));
             if (Kind[i] != Mover.Fixed) continue;
             OilShare[i] = match.OilShareOf(i);
             (Store[i], Dome[i], Down[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i), world.IsDown(i));
@@ -280,6 +284,7 @@ public sealed partial class Snapshot
             Contested[v] = watched && match.Contested[v];
         }
         if (match.Landmarks.Length > 0) Places = PlaceView.Of(match, view, all);
+        ReadHouses(world, view, all);
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
         if (Gold.Length != match.Gold.Length) Gold = new float[match.Gold.Length];
@@ -334,13 +339,15 @@ public sealed partial class Snapshot
             if (all || storm.Side == _own || view.Vision.Sees(storm.X, storm.Y) || view.Vision.Sees(storm.X + half, storm.Y) || view.Vision.Sees(storm.X - half, storm.Y) || view.Vision.Sees(storm.X, storm.Y + half) || view.Vision.Sees(storm.X, storm.Y - half))
                 Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
         }
+        ReadWalls(world, view, all);
         ReadVehicles(world, view, all, water);
+        ReadAllies(match);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
             (int x, int y) = shot.At(Tick);
             if (!all && shot.Team != _own && !view.Vision.Sees(x, y) && !(shot.Target >= 0 && world.Team[shot.Target] == _own)) continue;
-            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water), shot.Start, shot.Land));
+            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water) + (shot.TargetId <= -2 ? Vector3.Up * WallModels.Middle : Vector3.Zero), shot.Start, shot.Land));
         }
         Powers.Clear();
         for (int p = 0; p < match.Players.Length; p++)
@@ -367,7 +374,7 @@ public sealed partial class Snapshot
         Crosses[i] = world.CrossingOf(i);
         OnIce[i] = type.Skates && ground < water - 0.1f && Crosses[i] == Crossing.None;
         if (OnIce[i]) return water + 0.15f;
-        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell), water - 1.9f);
+        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell) + (world.IsOnWall(i) ? WallModels.Top : 0), water - 1.9f);
         (int from, int to) = world.CrossingPlaces(i);
         Vector3 start = OnGround(_map, from), end = OnGround(_map, to);
         (start.Y, end.Y) = (Math.Max(start.Y + RoofOf(_map, from), water - 1.9f), Math.Max(end.Y + RoofOf(_map, to), water - 1.9f));
@@ -444,7 +451,7 @@ public sealed partial class Snapshot
     }
 
     /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike has places there.</summary>
-    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 ? -1 : Id[order.Target] };
+    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Sees(Vector3 place) => SeesAt((int)(place.X * 1000), (int)(place.Z * 1000));
@@ -481,7 +488,7 @@ public sealed partial class Snapshot
     public static float GroundAt(Map map, int x, int y) => map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
-    public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? 6.5f : 0;
+    public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? map.HouseAt(cell) is >= 0 and var house && house < _ruined.Length && _ruined[house] ? 1.2f : 6.5f : 0;
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>

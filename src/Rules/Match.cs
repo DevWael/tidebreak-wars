@@ -113,10 +113,12 @@ public sealed partial class Match
         World.Step();
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
+        PayForMines();
         HoldVents();
         RunLandmarks();
         RunGold();
         RunOil();
+        RunCalls();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
         else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
@@ -156,6 +158,7 @@ public sealed partial class Match
         AddSettlers(ref hash);
         AddGold(ref hash);
         AddOil(ref hash);
+        AddCalls(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);

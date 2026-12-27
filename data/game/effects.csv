@@ -12,3 +12,7 @@ gripped,Held by a magnet,Can shoot but not move. Takes +25% damage,light heavy h
 sheltered,Behind the wagons,Direct shots do 45% less damage,infantry,1000,0,0,,100,100,55,0,0,shelter
 supplied,Supplied,Loads 30% faster near the crate,infantry light heavy hull,1000,0,0,,100,70,100,0,0,supply
 lit,Lit up,Takes +12% damage,infantry light heavy hull,1000,0,0,,100,100,112,0,0,light
+rime,Rime,Ice grows on its hull,hull,2000,0,14,icebound,45,100,100,0,0,frost
+icebound,Icebound,Stands fast in the ice but can shoot,hull,3500,7000,0,,0,100,100,0,0,ice
+snared,In a snare,A snare holds it: shoot or wait,hull,6000,9000,0,,0,100,100,0,0,cable
+mined,Hit a mine,Slow for a moment,light heavy hull,3000,0,0,,35,100,100,0,0,mine

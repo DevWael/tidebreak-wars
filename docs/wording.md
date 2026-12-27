@@ -6,12 +6,12 @@ The owner found the game too wordy, on the screen and in the ear, and approved t
 
 1. **Say only what the player can use now.** What the picture, the clock or a number shows already needs no words. No story, no praise, no jokes in menus and hints.
 2. **Simple words.** Most players do not speak English as their first language. "Build", not "construct". No word that has to be looked up.
-3. **Short.** Aim for 6 words in a message, 12 in a hint, 8 in a note of the settings. If you need a second sentence, ask which one can go.
+3. **Short.** Aim for 6 words in a message, 12 in a hint, 8 in the note of a setting under the mouse. If you need a second sentence, ask which one can go.
 4. **What to do comes first,** then why: "Under water. Use sea legs, or wait".
 5. **One name for one thing,** everywhere: see the table.
 6. **A refused order always says why.** That is the one text that never goes.
 7. **A text that names a key takes it from `Keys`.** Never write a letter into a text.
-8. **No text under a title** unless it says something that the title does not.
+8. **No helper lines** (the owner, December 27, 2026: "this looks too AI"). No line under a title, no note under a setting or on a button that explains its name, no caption that repeats a value, no advice, no praise, nothing that the game says about itself. If a name needs an explanation, it needs a better name. What stays: numbers and facts of the match, warnings, errors, why an order is refused, the page How to play, the hints of the first match, and the cards that open under the mouse.
 9. Numbers instead of words: "+300 a minute", not "earns some money".
 
 ## One event, one channel
@@ -51,6 +51,8 @@ An event is told **once**: by the voice, or by a text, or by a sound. The ring o
 | unit | troop, piece | |
 | wreck | salvage | `Salvage` |
 | gold, gold truck, gold refinery, oil refinery | hauler, collector, smelter as a kind | `GoldTruck`, `GoldRefinery`, `OilRefinery` |
+| mine, lay mines | minefield, charge, trap | `Mine`, `LayMines` |
+| wall, gate | barrier, barricade, fence | `Wall` |
 | place to capture | neutral object, landmark | `Landmarks` |
 | the announcer | Harbour Control (he says it himself, once), the narrator | `Narrator` |
 | your record | statistics, career | |

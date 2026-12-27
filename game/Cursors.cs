@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The mouse pointer says what a click will do, and whether the sea will be in the way.</summary>
 public static class Cursors
 {
-    public enum Shape { Arrow, Unit, Move, Attack, AttackMove, Reverse, Place, Blocked, Floods, Dries, Turn, Sell, Repair, Patrol, Circle, Escort }
+    public enum Shape { Arrow, Unit, Move, Attack, AttackMove, Reverse, Place, Blocked, Floods, Dries, Turn, Sell, Repair, Patrol, Circle, Escort, Wall }
 
     private const string Edge = "stroke='#06121a' stroke-linejoin='round' stroke-linecap='round'";
 
@@ -65,6 +65,7 @@ public static class Cursors
         Shape.Dries => Arrows("#ff5a48") + Badge("anchor", "#f0d28a"),
         Shape.Sell => Tooled("sell", "#f5b041"),
         Shape.Repair => Tooled("repair", "#7df08f"),
+        Shape.Wall => Tooled("wall", "#7df08f"),
         // A dot in the middle says which point is meant.
         Shape.Patrol => Twice("<path d='M4 7.500h15M15.500 3.500l4 4-4 4M20 16.500H5M8.500 12.500l-4 4 4 4'/>", "#f5d76e") + "<circle cx='12' cy='12' r='1.700' fill='#f5d76e'/>",
         Shape.Circle => Twice("<path d='M19.500 12a7.500 7.500 0 1 1-2.300-5.400M18.500 2.500v5h-5'/>", "#f5d76e") + "<circle cx='12' cy='12' r='1.700' fill='#f5d76e'/>",

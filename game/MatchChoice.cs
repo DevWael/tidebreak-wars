@@ -42,8 +42,8 @@ public static partial class MatchChoice
         (SeaSpeed.Normal, N("Normal"), N("8 minutes")),
         (SeaSpeed.Slow, N("Slow"), N("16 minutes")),
         (SeaSpeed.VerySlow, N("Very slow"), N("32 minutes")),
-        (SeaSpeed.LowWater, N("Off, low water"), N("Good for tanks")),
-        (SeaSpeed.HighWater, N("Off, high water"), N("Good for ships")),
+        (SeaSpeed.LowWater, N("Off, low water"), ""),
+        (SeaSpeed.HighWater, N("Off, high water"), ""),
     ];
     public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
     /// <summary>The levels of a computer, in the order of <see cref="BotLevel"/>. In English, as in the record: who shows one gives it to T.</summary>

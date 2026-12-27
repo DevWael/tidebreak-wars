@@ -47,7 +47,7 @@ public sealed class Routes(Battle battle)
             .OrderByDescending(g => g.Count()).Take(MostGroups).Select(g => (Units: g.ToArray(), Steps: battle.Book.Of(g.First()).ToArray(), Key: $"{g.Key} {battle.RoundOf(g.First())}")).ToList();
         (OrderKind kind, int cell, bool later) = battle.Intent();
         bool closes = kind == OrderKind.Patrol && battle.ClosesHere;
-        int[] kinds = cell < 0 || kind == OrderKind.Escort ? [] : [.. battle.Selected.Select(i => now.Type[i]).Distinct().Order().Take(3)];
+        int[] kinds = cell < 0 || kind is OrderKind.Escort or OrderKind.LayMines ? [] : [.. battle.Selected.Select(i => now.Type[i]).Distinct().Order().Take(3)];
         string asked = $"{string.Join(";", groups.Select(g => g.Key))}|{(kinds.Length == 0 ? "" : $"{kind} {(closes ? -1 : cell)} {later} {string.Join(",", kinds)}")}|{string.Join(",", groups.SelectMany(g => g.Steps).Select(s => $"{s.Cell / Map.Width / 5} {s.Cell % Map.Width / 5}"))}";
         if (asked == "||") { Groups = []; Pointers = []; _asked = asked; return; }
         // A new question is answered soon; an old one again after a while, because time goes on. A slow computer gets more rest.

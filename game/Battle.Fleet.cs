@@ -13,6 +13,18 @@ public partial class Battle
 
     private void ReactToFleet(Event happened)
     {
+        if (happened.Kind == EventKind.BrokeOff)
+        {
+            _effects.Splash(new Vector3(happened.X / 1000f, WaterLevel, happened.Y / 1000f), 3);
+            _sounds.PlayAt("breaks", Now.Place[happened.Unit]);
+            return;
+        }
+        if (happened.Kind == EventKind.Hatched)
+        {
+            _effects.Splash(new Vector3(happened.X / 1000f, WaterLevel, happened.Y / 1000f), 1.4f);
+            _sounds.PlayAt("boat_down", Now.Place[happened.Unit]);
+            return;
+        }
         World world = Match.World;
         int unit = happened.Unit;
         Vector3 place = new(happened.X / 1000f, 0, happened.Y / 1000f);
@@ -21,6 +33,68 @@ public partial class Battle
         Vector3 from = Now.Alive[unit] ? Now.Place[unit] + Vector3.Up * 4 : place + Vector3.Up * FlareHigh;
         _flares.Add((from, place, _clock, (float)(happened.Other * TickLength), (world.TypeOf(unit).Ability?.Radius ?? 20_000) / 1000f, world.Team[unit] == Side));
         _sounds.PlayAt("flare", from);
+    }
+
+    // ---- The ships of the countries ----
+
+    private readonly float[] _wings = new float[Snapshot.Capacity];         // how far a ship has risen on its wings, in m
+    private readonly bool[] _wasSettled = new bool[Snapshot.Capacity];
+    private static readonly Color Rime = new(0.72f, 0.95f, 1f), Hearth = new(1f, 0.72f, 0.25f);
+
+    internal float WingsOf(int i) => _wings[i];
+
+    /// <summary>A ship on wings comes out of the water as it gets faster, and sinks back when it stops.</summary>
+    private float RisesOnWings(int i, float delta)
+    {
+        if (!(i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i])) _wings[i] = 0;
+        return _wings[i] = Mathf.MoveToward(_wings[i], Now.Winged[i] && Now.Place[i].Y < WaterLevel ? 1.35f : 0, delta * 1.6f);
+    }
+
+    /// <summary>What a ship shows besides sailing and shooting. Call it for each in sight, in every frame.</summary>
+    private void DrawVessel(int i, UnitType type, Vector3 place, float heading, float level, float delta)
+    {
+        Vector3 water = new(place.X, Math.Max(place.Y, level), place.Z), ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+        if (_wings[i] > 0.6f && type.Foils && _zoom < 220) foreach (float side in (ReadOnlySpan<float>)[-4.2f, 4.2f]) _effects.Bubble(water with { Y = level } + new Vector3(ahead.Z, 0, -ahead.X) * side, 1.2f, delta * 2);
+        if (type.Dome > 0) _domes.Dome(i, new Vector3(place.X, level - 1, place.Z), type.Dome / 1000f, Now.Store[i], Now.Dome[i], IsEnemy(i) ? Foreign : Shielded);
+        if (type.Tends > 0) DrawTending(i, type, place, delta);
+        if (type.Aura != null)
+        {
+            // Both sides see how far the cold goes: whoever is in it must get out.
+            Dots(place, level, type.AuraReach / 1000f, IsEnemy(i) ? new Color(1f, 0.45f, 0.35f, 0.8f) : Rime with { A = 0.6f });
+            if (_zoom < 200) _effects.Freeze(place + Vector3.Up * 4, 0.7f, delta);
+        }
+        if (type.Settles > 0)
+        {
+            if (Now.Settled[i] && !_wasSettled[i] && i < _before.Count && _before.Alive[i]) { _effects.Stamp(place, false); _sounds.PlayAt("settles", place); }
+            _wasSettled[i] = Now.Settled[i];
+            if (Now.Settled[i]) Ring(water + Vector3.Up * 0.5f, Vector3.Up, type.Reach / 1000f + 1, 0.35f, (IsEnemy(i) ? Foreign : Shielded) with { A = 0.7f });
+        }
+        if (Now.Plugged[i] && Now.Team[i] == Side && NearestCore(i, type.Plugs / 1000f) is >= 0 and var core)
+        {
+            // The cable to the base, with light that runs along it.
+            Vector3 from = place + Vector3.Up * 3.5f, to = Now.Place[core] + Vector3.Up * 3;
+            _vehicles.Line(from, to, 0.07f, Hearth with { A = 0.55f });
+            for (int n = 0; n < 4; n++) Ring(from.Lerp(to, (n + Mathf.PosMod((float)_clock * 0.6f, 1)) / 4), (to - from).Normalized(), 0.5f, 0.2f, Hearth with { A = 0.9f });
+        }
+        if (type.IsSnare)
+        {
+            if (Now.Team[i] == Side) Dots(place, level, 5.2f, new Color(0.45f, 1f, 0.8f, 0.6f));
+            else Ring(water + Vector3.Up * 0.5f, Vector3.Up, 5 + 0.4f * Mathf.Sin((float)_clock * 6), 0.35f, Warned with { A = 0.9f });
+        }
+        if (Now.Suffers(i, ConditionLook.Cable)) Ring(water + Vector3.Up * 0.6f, Vector3.Up, Math.Clamp(type.Reach / 1000f, 3, 13) + 0.4f * Mathf.Sin((float)_clock * 8), 0.35f, Gold with { A = 0.9f });
+        if (!Selected.Contains(i)) return;
+        foreach (float radius in HelpsWithin(type)) Dots(place, level, radius, new Color(0.35f, 0.8f, 1f, 0.7f));
+        if (type.Dome > 0) Dots(place, level, type.Dome / 1000f, new Color(0.35f, 0.8f, 1f, 0.7f));
+        if (type.Plugs > 0) Dots(place, level, type.Plugs / 1000f, Hearth with { A = 0.6f });
+    }
+
+    /// <summary>The building to which a ship gives its power, or -1.</summary>
+    private int NearestCore(int i, float reach)
+    {
+        int best = -1;
+        for (int other = 0; other < Now.Count; other++)
+            if (Now.Alive[other] && Now.Player[other] == Now.Player[i] && Now.Kind[other] == Mover.Fixed && Match.World.Types[Now.Type[other]].IsCore && Now.Place[other].DistanceTo(Now.Place[i]) is var far && far < reach) (best, reach) = (other, far);
+        return best;
     }
 
     private void DrawFlares(float level, float delta)

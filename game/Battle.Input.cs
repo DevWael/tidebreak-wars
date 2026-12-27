@@ -45,9 +45,10 @@ public partial class Battle
     private void LetGo()
     {
         _leftDown = _rightDown = null;
-        _formation = _formationEnd = null;
+        _formation = _formationEnd = _mineFrom = null;
         _dragging = _turning = _bothDown = _swallow = false;
         DragBox = null;
+        DropLine();
         if (_pendingStays) (Pending, _pendingStays) = (null, false);
     }
 
@@ -56,7 +57,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
-        if (ClickBase(button)) return;
+        if (ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {
@@ -146,9 +147,10 @@ public partial class Battle
             case Act.ForceMove: Await(OrderKind.Move); break;
             case Act.Patrol: Await(OrderKind.Patrol); break;
             case Act.Escort: Await(OrderKind.Escort); break;
+            case Act.LayMines: StartMines(); break;
             case Act.Stop: Pending = null; Give(OrderKind.None, -1, -1); break;
             case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
-            case Act.Scatter: Give(OrderKind.Scatter, -1, -1, later); break;
+            case Act.Scatter: if (!later && ComeOut()) break; Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;
             case Act.Ability when Placing >= 0: ToggleLegs(); break;
             case Act.Ability: UseAbility(later); break;
@@ -185,6 +187,8 @@ public partial class Battle
             case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
+            case Act.AskAllies: AskAlly(Everybody); break;
+            case Act.Wall: TakeTool(Tool.Wall); break;
         }
     }
 
@@ -200,5 +204,6 @@ public partial class Battle
         Vector2 mouse = GetViewport().GetMousePosition();
         Pointer = GroundUnder(mouse);
         HoverUnit = PointerOnScreen ? -1 : UnitAt(mouse, null);
+        HoverWall = PointerOnScreen ? -1 : WallUnder(mouse);
     }
 }

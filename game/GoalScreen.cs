@@ -20,7 +20,6 @@ public sealed partial class GoalScreen : Control
         Menu.Heading(panel, T("Victory"), 60, Menu.Gold);
         Menu.Words(panel, P(Survival.Goal, $"You survived {Survival.Goal} wave.", $"You survived {Survival.Goal} waves."), 21, wrap: 640);
         Menu.Line(panel);
-        Menu.Words(panel, T("You can go on. The waves get bigger."), 20, new Color("d3e2ea"), wrap: 640);
         HBoxContainer row = Menu.Row(panel, 14);
         Menu.Key(row, T("Go on"), () => GoOn?.Invoke(), 350, 58, Menu.Kind.Main, 25, "play").Name = "GoOn";
         Menu.Key(row, T("Stop here"), () => End?.Invoke(), 350, 58, Menu.Kind.Plain, 25, "best").Name = "End";

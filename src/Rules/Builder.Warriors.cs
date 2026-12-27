@@ -23,6 +23,7 @@ public sealed partial class Builder
         if (gun.Puts != null && gun.Puts.Works(enemy)) gain += enemy.Cost * (long)(Spoils(gun.Puts, gun.Reload) * (gun.Blast > 5000 ? 1 + Math.Min(beside, 3) : 1)) * (10 + 3 * Math.Min(helped, 4)) / cost;
         if (gun.Flushes && enemy.Armour == Armour.Infantry) gain = gain * 6 / 5;
         // Who goes through a line, or hits on all sides, finds one more for every few that the enemy has.
+        gain = OutOfHouses(gun, enemy, gain);
         if (gun.Pierces) gain = gain * (100 + 25 * Math.Min(beside, 4)) / 100;
         if (gun.Around) gain = gain * (100 + 35 * Math.Min(beside, 4)) / 100;
         if (gun.Embers > 0) gain = gain * (100 + gun.Burns * Math.Min(gun.Embers, 2 * Second) / Math.Max(1, gun.Reload) / 2) / 100;
@@ -32,8 +33,9 @@ public sealed partial class Builder
     }
 
     /// <summary>What no duel on open ground shows, in percent: whoever crosses cliffs or water, is not seen, or covers others is worth more than his gun. What only its country has it knows best.</summary>
-    private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle && unit.Army is not ("nato" or "soviet") ? 10 : 0)
-        + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0) + AirTrick(unit);
+    private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle or Role.Vessel && unit.Army is not ("nato" or "soviet") ? 10 : 0)
+        + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0)
+        + (unit.Foils ? 6 : 0) + (unit.Settles > 0 ? 8 : 0) + (unit.Mover == Mover.Ship && unit.Aura != null ? 15 : 0) + (unit.Breaks >= 0 ? 20 : 0) + (unit.Boats >= 0 ? 20 : 0) + AirTrick(unit);
 
     /// <summary>For the match tool: what it thinks of each unit now.</summary>
     internal IEnumerable<(string Id, int Worth)> JudgeUnits()
@@ -46,6 +48,7 @@ public sealed partial class Builder
     private static long Spared(UnitType unit, UnitType enemy, Weapon? theirs, long loss)
     {
         if (unit.Stealth > 0) loss = loss * 7 / 10;
+        if (unit.Foils && theirs?.Flight == Flight.Torpedo) loss = loss * 4 / 10; // it is hit only while it lies still
         if (unit.Buried > 0) loss = loss * (100 + unit.Buried) / 200;
         if (unit.Joins > 0 && theirs is { IsDirect: true }) loss = loss * (100 - unit.Joint) / 100;
         if (unit.Still > 0) loss = loss * 6 / 10;

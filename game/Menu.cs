@@ -108,6 +108,8 @@ public static partial class Menu
     {
         Button key = Key(into, name, press, 0, high, size: 21, option: true);
         (key.SizeFlagsHorizontal, key.Alignment, key.ButtonGroup) = (Control.SizeFlags.ExpandFill, HorizontalAlignment.Left, group);
+        key.SetPressedNoSignal(chosen);
+        if (about == "") return key;
         // The name stands in the upper part, so that there is room for the words below.
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) key.GetThemeStylebox(state).ContentMarginBottom = high - 38;
         Label words = Words(key, about, 18, new Color("d3e2ea"));
@@ -116,18 +118,15 @@ public static partial class Menu
         words.AddThemeConstantOverride("line_spacing", 0);
         words.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         (words.OffsetLeft, words.OffsetRight, words.OffsetTop) = (16, -12, 33);
-        key.SetPressedNoSignal(chosen);
         return key;
     }
 
     /// <summary>A panel over the whole screen, for a choice that is not made every time. What is behind it gets dark, and a click there closes it.</summary>
-    public static (Control Root, VBoxContainer Body) Window(Control over, string title, string line, float wide, Action close)
+    public static (Control Root, VBoxContainer Body) Window(Control over, string title, float wide, Action close)
     {
         (Control root, VBoxContainer body) = Over(over, wide, close);
         HBoxContainer head = Row(body, 18);
-        VBoxContainer words = Column(head, 2, true);
-        Heading(words, title, 34);
-        if (line != "") Words(words, line, 19, new Color("d3e2ea"));
+        Heading(head, title, 34).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         Key(head, T("Done"), close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Line(body);
         return (root, body);
@@ -317,9 +316,8 @@ public static partial class Menu
     public static bool Tight => ((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y < 1000;
 
     /// <summary>A screen of the menu: the picture behind it, its name at the upper left, and the room below for what it shows.</summary>
-    /// <param name="line">What it is about, beside the name.</param>
     /// <param name="over">A battle is behind it, so it needs no picture.</param>
-    public static (Control Root, VBoxContainer Body) Screen(string picture, string title, string line, bool over = false, float dark = 0.60f)
+    public static (Control Root, VBoxContainer Body) Screen(string picture, string title, bool over = false, float dark = 0.60f)
     {
         Control root = Ground(picture, over, dark);
         var edges = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -334,12 +332,8 @@ public static partial class Menu
         VBoxContainer all = Column(edges, Tight ? 10 : 16);
         HBoxContainer head = Row(all, 18);
         head.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
-        VBoxContainer words = Column(head, 0);
-        words.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        Heading(words, title, Tight ? 38 : 44);
-        if (line != "") Words(words, line, 19, Gold);
+        Heading(head, title, Tight ? 38 : 44);
         head.CustomMinimumSize = new Vector2(0, Tight ? 80 : 90);
-        words.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
         return (root, all);
     }
 

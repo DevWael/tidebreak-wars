@@ -302,13 +302,15 @@ Units are equally clever on both sides and at every difficulty level.
 | Patrol | M, then click | Goes there and back for ever and fights on the way. Shift adds points, and a click on the first one closes the way into a circle. Points that the sea closes are left out. With other orders behind it, it goes round once. |
 | Escort | / and click a friend, or right-click a friend | Stays with a unit or a building, at its speed, and fights what comes near. Ends when the friend is lost. |
 | Stop | S | Cancels all orders and keeps the stance. |
-| Scatter | X | The group spreads out 10 m from its centre. |
+| Scatter | X | The group spreads out 10 m from its centre. Soldiers in a house come out. |
+| Go inside | Right click on a house | Soldiers go in, or storm it when enemies hold it. |
 | Ability | F | Uses the unit ability. In a queue it waits its turn; what comes behind a Lock Down waits until the player lets the tank go. |
 | Ability by itself | Ctrl + F | Units use their ability when they see fit, or stop doing so. |
 | Automatic repairs | Ctrl + C | Badly hurt units (below 45%) drive to the nearest building that repairs them, and come back to their post when they are whole. Off at first. |
 | Stance | Alt + A, S, D, F | Aggressive, Guard, Hold Ground, Hold Fire. |
 | Formation move | Both buttons and drag | The group forms a line between the two places and moves at the slowest member's speed. |
 | Retreat to safe ground | B | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
+| Lay mines | Alt + M, then a drag, Ctrl and a drag, or a click | A line, an area or a small patch. Engineers lay them on land, armed ships at sea. High water washes the ones on low ground away. See [rules.md](rules.md#mines). |
 | Wait for the sea | Shift + V | A step in a queue: land units wait until the Ebb begins, ships until the Flood. They wait on safe ground if the sea would catch them. |
 | Tide preview | Hold V | Hatches the ground that floods or dries next. Gives no order. |
 | Queue | Shift (or Alt) + any order | Adds the order after the current ones. |

@@ -87,7 +87,7 @@ public sealed partial class Builder
         foreach (int i in fleet)
         {
             // Badly hurt ones go home to the yard. A flat that falls dry is no place for a ship.
-            bool hurt = _world.Health[i] < _world.TypeOf(i).Health * 40, late = !Afloat(i, tick + 40 * Second);
+            bool hurt = _world.Health[i] < _world.TypeOf(i).Health * 40, late = _world.TypeOf(i).Settles == 0 && !Afloat(i, tick + 40 * Second);
             if (_role[i] != Post.Sailor || !hurt && !late) continue;
             (_role[i], _sentAt[i], _way[i]) = (Post.Army, tick, -1);
             Give(OrderKind.Move, _world.Map.Harbour(_start), [i], cautious: true);
