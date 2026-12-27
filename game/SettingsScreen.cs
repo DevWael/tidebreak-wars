@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
-    public enum Tab { Graphics, Video, Sound, Gameplay, Controls }
+    public enum Tab { Graphics, Video, Sound, Gameplay, Controls, Language }
 
     private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("Controls")];
 
@@ -57,9 +57,12 @@ public partial class SettingsScreen(bool overBattle) : Control
         (Control root, VBoxContainer body) = Menu.Screen("flood", T("Settings"), T("Changes work at once and are remembered"), overBattle, overBattle ? Menu.OverBattle : 0.62f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body, 8);
-        foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 180, 42, size: 20, option: true));
+        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.Language)) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 180, 42, size: 20, option: true));
         Menu.Gap(tabs);
-        LanguageWindow.Key(tabs, this, () => Changed?.Invoke(), 42);
+        // A globe and the names of languages in their own letters, so that it is found by whoever cannot read the rest.
+        Button language = LanguageWindow.Key(tabs, () => Open(Tab.Language), 42);
+        language.ToggleMode = true;
+        _tabs.Add(language);
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, 10, Wide, sides: 24, above: Menu.Tight ? 12 : 20);
@@ -111,6 +114,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Sound: AddSound(); Explain(T("Sound"), T("Gold mark: the normal value."), "sound"); break;
             case Tab.Gameplay: AddGameplay(); break;
             case Tab.Controls: AddControls(); break;
+            case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke()); Explain(T("Language"), T("Texts and voices can speak two languages."), "Commanders"); break;
         }
         Refresh();
     }
@@ -119,6 +123,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         foreach (Node old in _foot.GetChildren()) { _foot.RemoveChild(old); old.QueueFree(); }
         Menu.Key(_foot, T("Back"), GoBack, 170, 56, size: 22, icon: "back");
+        if (tab == Tab.Language) return;
         Menu.Key(_foot, tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), _ => T("Reset controls") }, Reset, 0, 56, size: 22, icon: "again");
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
         Menu.Gap(_foot);

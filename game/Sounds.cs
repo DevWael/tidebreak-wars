@@ -141,7 +141,7 @@ public partial class Sounds : Node3D
     /// <summary>Loads a sound by name. Short effects are .wav files; loops, speech and music are .ogg files.</summary>
     public static AudioStream Load(string name)
     {
-        if (name.StartsWith("a_") || name.StartsWith("v_")) return GD.Load<AudioStream>(Language.VoiceFile(name));
+        if (name.StartsWith("a_") || name.StartsWith("v_")) return Language.LoadVoice(name);
         string path = $"res://sounds/{name}.wav";
         return GD.Load<AudioStream>(ResourceLoader.Exists(path) ? path : $"res://sounds/{name}.ogg");
     }

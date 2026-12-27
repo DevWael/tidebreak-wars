@@ -46,12 +46,18 @@ public static partial class Language
     public static Tongue Voice => Find(Settings.VoiceLanguage) is { } chosen && HasVoices(chosen) ? chosen : HasVoices(Now) ? Now : All[0];
 
     /// <summary>Whether anybody has recorded something in it: then there is a folder with its name in game/sounds.</summary>
-    public static bool HasVoices(Tongue tongue) => tongue.Id == "en" || DirAccess.DirExistsAbsolute($"res://sounds/{tongue.Id}");
+    public static bool HasVoices(Tongue tongue) => tongue.Id == "en" || DirAccess.DirExistsAbsolute(VoiceFolder + tongue.Id);
+
+    /// <summary>Where the folders of the other languages are. The self-test takes another place.</summary>
+    internal static string VoiceFolder { get; set; } = "res://sounds/";
 
     /// <summary>The file of a voice in the chosen language, or the English one when nobody has recorded it.</summary>
     public static string VoiceFile(string name) => InVoice(name) ?? $"res://sounds/{name}.ogg";
 
-    private static string? InVoice(string name) => Voice is { Id: not "en" } tongue && $"res://sounds/{tongue.Id}/{name}.ogg" is var file && ResourceLoader.Exists(file) ? file : null;
+    private static string? InVoice(string name) => Voice is { Id: not "en" } tongue && $"{VoiceFolder}{tongue.Id}/{name}.ogg" is var file && (ResourceLoader.Exists(file) || Godot.FileAccess.FileExists(file)) ? file : null;
+
+    /// <summary>A voice by the name of its file. One that was put into its folder a moment ago can be played as well: Godot has not taken it in yet.</summary>
+    public static AudioStream LoadVoice(string name) => VoiceFile(name) is var file && ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : AudioStreamOggVorbis.LoadFromFile(file);
 
     /// <summary>Of several ways to say the same, those in the chosen language. When there is none, all of them, in English: one speaker never mixes two languages.</summary>
     public static string[] Spoken(string[] ways) => Voice.Id == "en" || !ways.Any(w => InVoice(w) != null) ? ways : [.. ways.Where(w => InVoice(w) != null)];
