@@ -179,7 +179,7 @@ public static partial class Menu
     {
         var said = new List<string>();
         foreach (string fact in facts) if (fact != "") said.Add(Language.Apart(Shown(fact)));
-        return string.Join(Language.Now.Id switch { "ar" => "، ", "zh" => "，", _ => ", " }, said);
+        return string.Join(Language.Now.Id switch { "ar" or "fa" => "، ", "zh" => "，", "ja" => "、", _ => ", " }, said);
     }
 
     /// <summary>The size of letters with which a text fits into its room. The rooms were made for English, which keeps its size.</summary>
