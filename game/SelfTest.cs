@@ -109,6 +109,7 @@ public partial class SelfTest(Main main) : Node
         if (national.Length > 0) { CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicles")) { await CheckVehicles(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
@@ -296,14 +297,17 @@ public partial class SelfTest(Main main) : Node
         bool planning = battle.Planning;
         await Tap(Key.Z, ctrl: true);
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
-        Check("the crews answered", battle.Sounds.Voices.CrewLines > 3, $"{battle.Sounds.Voices.CrewLines}");
+        Check("the crews answered, once in ten seconds at most", battle.Sounds.Voices.CrewLines is >= 2 and var answers && answers <= battle.Seconds / Voices.BetweenCrews + 1, $"{battle.Sounds.Voices.CrewLines} in {battle.Seconds:F0} s");
 
 
         // Same type: once for those on the screen, twice for the whole map, and nothing else that also drives on tracks.
         World field = battle.Match.World;
         int one = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank), type = battle.Now.Type[one];
         int stranger = field.Add(field.Types.All.First(t => t.Mover == Mover.Tank && t.Damage > 0 && t.Index != type).Index, Battle.Player, field.CellOf(one) + 6);
-        int away = field.Add(type, Battle.Player, field.Map.Home(1, Mover.Land)), beside = field.Add(type, Battle.Player, field.CellOf(one) - 6);
+        // The far one stands off the screen and away from the enemies: in their base it was lost before the key was pressed.
+        int home = field.Map.Home(0, Mover.Land), theirs = field.Map.Home(1, Mover.Land);
+        int far = Enumerable.Range(0, field.Map.Width * field.Map.Height).Where(c => field.Map.Region(Mover.Land, c) == field.Map.Region(Mover.Land, home) && !field.Map.IsClosed(Mover.Land, c, field.Tick) && field.Map.Between(c, field.CellOf(one)) > 120_000L * 120_000).MaxBy(c => field.Map.Between(c, theirs));
+        int away = field.Add(type, Battle.Player, far), beside = field.Add(type, Battle.Player, field.CellOf(one) - 6);
         await Until(() => battle.Now.Count > Math.Max(stranger, Math.Max(away, beside)), 60);
         battle.LookFrom(Flat(battle.PlaceOf(one)), 40, 0);
         await Frames(3);
@@ -593,10 +597,16 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Selected.All(i => battle.Now.Auto[i]), 60);
         bool self = battle.Selected.All(i => battle.Now.Auto[i]);
         await Click(card.Buttons[Act.OwnAbility].GetCenter(), MouseButton.Left);
+        await Click(card.Buttons[Act.GoHome].GetCenter(), MouseButton.Left);
+        await Until(() => battle.Selected.All(i => battle.Now.Cares[i]), 60);
+        bool home = battle.Selected.All(i => battle.Now.Cares[i]);
+        await Tap(Key.C, ctrl: true);
+        await Until(() => battle.Selected.All(i => !battle.Now.Cares[i]), 60);
+        Check("the button and the key let hurt units drive home for repairs, or not", home && battle.Selected.All(i => !battle.Now.Cares[i]));
         Check("the buttons of the unit card work", waits && holds && self && battle.Selected.Count == tanks, $"{waits} {holds} {self} {battle.Selected.Count}");
         Input.WarpMouse(Window(card.Buttons[Act.Retreat].GetCenter()));
         await Until(() => main.Hud!.Part<Tooltip>().Said != "", 120);
-        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Back to safe ground B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
+        Check("a button says what it does and which key it has", main.Hud!.Part<Tooltip>().Said == "Retreat B" && battle.PointerOnScreen, main.Hud!.Part<Tooltip>().Said);
         await Tap(Key.G);
         await Click(card.Buttons[Act.Stop].GetCenter(), MouseButton.Left);
 
@@ -637,7 +647,7 @@ public partial class SelfTest(Main main) : Node
         Check("tanks that stay on the flats are named before the sea comes", risk is { Count: > 0 } && risk.Text.Contains("drown"), risk?.Text ?? "no warning");
         await Frames(3);
         Shoot("risk");
-        await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.HoldFire and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
+        await CheckKeyNames("clock", battle, Enum.GetValues<Act>().Where(a => a is >= Act.AttackMove and <= Act.GoHome and not Act.OwnAbility && main.Hud!.Part<SelectionPanel>().Buttons.ContainsKey(a)).Select(a => $"SelectionPanel {a}").Append("TideClock Retreat"));
         if (risk == null) return;
         int warned = risk.Count;
         battle.Alerts.Drop(risk);
@@ -928,10 +938,10 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
-        await Until(() => view.Said.Contains("Something stands here"), 60); // on a busy computer the words for the last place are still there
+        await Until(() => view.Said.Contains("Something is in the way"), 60); // on a busy computer the words for the last place are still there
         string taken = view.Said;
         await Click(At(home), MouseButton.Left);
-        Check("a place that is taken is refused with a reason", taken.Contains("Something stands here") && battle.Placing == plant, taken);
+        Check("a place that is taken is refused with a reason", taken.Contains("Something is in the way") && battle.Placing == plant, taken);
         int plantAt = await Spot(plant);
         await Point(At(plantAt));
         await Until(() => view.Said.Contains("dry"), 30);
@@ -944,7 +954,7 @@ public partial class SelfTest(Main main) : Node
         // The next hint follows from what is missing. The cross ends them for good.
         await Until(() => !guide.Said.Contains("Fusion Plant"), 60);
         string next = guide.Said;
-        await Click(new Vector2(16 + 430 - 24, guide.Bottom - 114 + 22), MouseButton.Left);
+        await Click(guide.Cross.GetCenter(), MouseButton.Left);
         await Frames(3);
         Check("then comes the next hint, and the cross ends them", (next.Contains("vent") || next.Contains("Brine Extractor") || next.Contains("War Hangar")) && guide.Said == "" && !Settings.Has(Habit.Hints), $"{next} / {guide.Said}");
 
@@ -973,15 +983,14 @@ public partial class SelfTest(Main main) : Node
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
         await Until(() => own.Rally[Mine(hangar)[0]] >= 0, 60);
         Check("a click selects the factory, a right-click sends its new units there", chosen && own.Rally[Mine(hangar)[0]] >= 0);
-        Check("a building that is placed is not announced as new vehicles", Mine(plant).Length > 0 && !battle.Sounds.Voices.Asked.Any(a => a is "arrived" or "vehicles"), string.Join(" ", battle.Sounds.Voices.Asked));
+        Check("a building that is placed is no news for the announcer, the player has just placed it", Mine(plant).Length > 0 && battle.Sounds.Voices.Asked.All(a => a is "welcome" or "ready" or "job_cancelled" or "bad_place"), string.Join(" ", battle.Sounds.Voices.Asked));
         int skiffs = Mine(skiff).Length;
         battle.SkipTo(battle.Now.Tick + own.Jobs[0].TicksLeft - 5);
         await Until(() => Mine(skiff).Length > skiffs, 60);
         await Frames(3);
         Shoot("base");
         Check("every building has its own news", battle.Alerts.Newest.Any(a => a.Text == "War Hangar finished") && !battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Ready), string.Join("; ", battle.Alerts.Newest.Select(a => a.Text)));
-        UnitType[] Of(params string[] ids) => [.. ids.Select(id => battle.Match.World.Types[Type(id)])];
-        Check("new vehicles are announced as vehicles, and nobody else is", battle.Sounds.Voices.Asked.Contains("vehicles") && Voices.ArrivalOf(Of("fusion-plant")) == null && Voices.ArrivalOf(Of("riflemen", "fusion-plant")) == "arrived" && Voices.ArrivalOf(Of("lamplighter")) == "arrived_ship" && Voices.ArrivalOf(Of("kestrel")) == "arrived_air");
+        Check("new units come with a sound and without words", !battle.Sounds.Voices.Asked.Contains("special_ready"), string.Join(" ", battle.Sounds.Voices.Asked));
         Check("the first unit drives out", Mine(skiff).Length == skiffs + 1 && own.Jobs.Count == 3, $"{Mine(skiff).Length} {own.Jobs.Count}");
 
         // Selling.
@@ -1070,7 +1079,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Shoot($"rebuild-{country}-lost");
         Check($"{country}: the loss is told at once, with a button and the page of the buildings", own.LacksCommand && guide.Rebuild != null && battle.OpenTab == Tab.Structures && menu.Pictures.Keys.First() == command, $"{own.LacksCommand} {guide.Rebuild} {battle.OpenTab}");
-        Check($"{country}: other buildings say what to do", own.Why(plant) == $"First build a new {name}" && own.Lack[command] == Lack.None, own.Why(plant));
+        Check($"{country}: other buildings say what to do", own.Why(plant) == $"Needs {name}" && own.Lack[command] == Lack.None, own.Why(plant));
         Check($"{country}: what was finished still waits, what was begun is paid back", own.Jobs.Count == 1 && own.Jobs[0] is { State: JobState.Ready } kept && kept.Type == plant, string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}")));
         for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 1 && !world.TypeOf(i).IsBuilding) world.Health[i] = 1; // the turret or the first tank ends it
 
@@ -1541,17 +1550,17 @@ public partial class SelfTest(Main main) : Node
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-off-large");
-        Check("the page says that new matches are not saved", Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        Check("the page says that new matches are not saved", Says("Your record is off. Switch it on in Settings.") && Fits() && Inside());
         await Press("Medals");
         await Frames(3);
         Shoot("medals-off-large");
-        Check("the page of the medals says it too", Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Cards().Length == Medal.All.Count && Fits() && Inside());
+        Check("the page of the medals says it too", Says("Your record is off. Switch it on in Settings.") && Cards().Length == Medal.All.Count && Fits() && Inside());
         SampleRecord.Use();
         await Press("Back");
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-off-empty-large");
-        Check("the empty page says it too", Says("NO MATCHES YET") && Says("New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.") && Fits() && Inside());
+        Check("the empty page says it too", Says("NO MATCHES YET") && Says("Your record is off. Switch it on in Settings.") && Fits() && Inside());
         await Press("Back");
         await Press("SETTINGS");
         await Press("Gameplay");
@@ -1561,7 +1570,7 @@ public partial class SelfTest(Main main) : Node
         await Click(more.GetCenter(), MouseButton.Left);
         await Frames(3);
         Shoot("settings-record-large");
-        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("On: Matches are saved.")) && Fits() && Inside());
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("Off: no new matches")) && Fits() && Inside());
         await Press("Back");
         Video.Set(Setting.InterfaceSize, 2);
 
@@ -1611,7 +1620,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
             Check("behind the question nobody gets to the medals: the click only closes it", FindButton(main, "Keep it") == null && Cards().Length == 0);
             await Press("Delete the record");
-            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and every best time")) && Inside());
+            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and all best times")) && Inside());
             await Tap(Key.Escape);
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);
@@ -1729,7 +1738,7 @@ public partial class SelfTest(Main main) : Node
                 Shoot("mac-settings" + name);
                 Button[] keys = [.. Find<Button>(main).Where(b => b.IsVisibleInTree() && Enum.GetNames<Act>().Any(a => b.Name == a + "0"))];
                 wrong = [.. keys.Where(b => Look.Wide(b.Text, b.GetThemeFontSize("font_size"), Look.Strong) > b.Size.X - 8 || b.Size.X > 147).Select(b => $"{b.Text} {b.Size}")];
-                Check($"and so has Settings, size {size}", keys.Length == 4 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                Check($"and so has Settings, size {size}", keys.Length == 5 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
             }
         }
         Keys.Reset();

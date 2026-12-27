@@ -1,0 +1,4 @@
+v_redpilot_select0 | Красное звено готово. | "звено" is the real word for a group of aircraft; "крыло" is only the wing of one
+v_redpilot_ability1 | Быстрее любой сплетни! | "любых новостей" is flat; gossip is what is fast
+v_north-korea_attack1 | Один удар. Наверняка! | two infinitives sound translated; shorter and tighter, one breath
+e_germany_defeat0 | Вы победили по всем правилам. Я дважды проверил. | "выиграли правильно" is translated; this is the set phrase and makes the check funnier

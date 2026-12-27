@@ -1,0 +1,7 @@
+v_drone_select4 | 다 보여요. 안타깝게도. | the joke (I see everything. Sadly.) was lost
+v_usa_retreat1 | 먼저 들어갈게요. 저녁 남겨 줘요. | "들어가요" can be heard as an order to the player to go home
+v_ukraine_retreat0 | 바람과 함께 사라질게요! | "사라져요" can be heard as "disappear!"; now it is clearly he who goes
+v_russia_select0 | 우리가 왔습니다. 그거면 됩니다. | "충분합니다" is translated; this is the dry Korean way
+v_china_select0 | 마음은 고요히, 귀는 열어 뒀습니다. | three bare nouns sound like a list on a wall; now elegant and with her own ending
+v_iran_select0 | 느긋해 보여도, 깨어 있어요. | "그러나 깨어서" is translated and unfinished; this is soft with a small threat
+e_north-korea_defeat0 | 우리가 졌습니다. 보고서는 내가 쓰겠습니다. 선생 칭찬도 넣겠습니다. | shorter, because in her slow official tone the old one came close to 7 seconds; the last sentence is also funnier

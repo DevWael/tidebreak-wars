@@ -46,6 +46,9 @@ public class NationalWeaponTests
         return unit;
     }
 
+    /// <summary>They stay where they are, or they would leave the red area.</summary>
+    private static void Hold(Match match, params int[] units) => match.World.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldGround, -1, [.. units.Select(match.World.IdOf)]));
+
     private static int Lost(Match match, int unit) => Types[match.World.Type[unit]].Health * 100 - match.World.Health[unit];
 
     [Fact]
@@ -114,6 +117,7 @@ public class NationalWeaponTests
     {
         Match match = Armed("orbital-hammer");
         int on = Add(match, Tank, Theirs + 22), beside = Add(match, Tank, Theirs + 22 + 16 * Grid.Width);
+        Hold(match, on);
         Launch(match, "orbital-hammer", Theirs + 20, Theirs + 40);
         Run(match, The("orbital-hammer").Warning + The("orbital-hammer").Lasts + 2);
         Assert.False(match.World.Alive[on]);
@@ -125,6 +129,7 @@ public class NationalWeaponTests
     {
         Match match = Armed("strike-submarine");
         int[] cells = [Theirs + 22, Theirs - 26, Theirs + 26 * Grid.Width], tanks = [.. cells.Select(c => Add(match, Tank, c))];
+        Hold(match, tanks);
         Strike strike = Launch(match, "strike-submarine", cells);
         Assert.Equal(3, strike.Plan.Count);
         while (match.Strikes.Count > 0) match.Step();
@@ -153,10 +158,12 @@ public class NationalWeaponTests
         Match match = Armed("monsoon", Tide.FloodAt);
         int sea = Today.Home(1, Mover.Ship), ship = Add(match, Ship, sea);
         long Sum(Match m, int unit) { long lost = 0; int before = m.World.Health[unit]; while (m.Strikes.Count > 0) { m.Step(); lost += before - m.World.Health[unit]; m.World.Health[unit] = before; } return lost; }
+        Hold(match, ship);
         Launch(match, "monsoon", sea);
         long wet = Sum(match, ship);
         match = Armed("monsoon", Tide.FloodAt);
         int tank = Add(match, Tank, Theirs + 24 * Grid.Width);
+        Hold(match, tank);
         Launch(match, "monsoon", Theirs + 24 * Grid.Width);
         long dry = Sum(match, tank);
         Assert.True(wet > 0 && dry > 0, $"{wet} {dry}");

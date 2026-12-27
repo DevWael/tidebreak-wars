@@ -301,6 +301,15 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 - **Fair to a person.** Whoever stands under a star shell sees it hang in the air, with its edge drawn in the colour of an enemy, also when the ship is out of sight. The shell does not show where the ship is.
 - **The computer** (`Builder.Fleet.cs`) has no line for a type. It asks the map what the sea is worth, builds its yard earlier where that is much, buys more of what reaches far, and gives a fleet an escort. A fleet sails when it is stronger than what waits for it, stands as far from its target as its guns allow, and goes home to be mended. Ships in front of its own base are answered by everybody who gets there, and by one of its defences that reaches them. Easy builds no ships, as before.
 - **Survival:** from the third wave on, waves over the sea bring ships of the arsenal, the dear ones later.
+### Where 29d stands
+
+**Done: all fifteen,** with models, portraits, shots, sounds, words and a crew that exists.
+
+- **Shared rules,** as traits and rows of tables: hiding behind a cliff, circling, gliding in, dodging, a photo of the way, small ones that fly out and come home, lifting a vehicle, landing anywhere to repair, a crate, a field of ice, one plane made of many. [rules.md](rules.md#aircraft-of-the-big-arsenal) says how they work.
+- **Useful by themselves.** A Hammerhead looks for its cliff. A Cloudbreaker and a Solar Ibis stay over the place where they are sent. The small ones attack what comes near their mother. A hurt Boar lands away from the fight, repairs itself and takes off again. A Stork lands where it is sent, repairs everybody near it, and drops its crate when friends beside it fight.
+- **Fair to a person.** Whoever is about to lose a vehicle reads "Lammergeier: drive away" over it, two seconds before it happens, and then "Shoot down the Lammergeier". A friend who gets off the hook lands softly. The ice shows its edge and its seconds. What hides or glides in is found by radar, scouts and whoever is near. None of this is news in the list.
+- **The computer** (`Builder.Flyers.cs`) has no line for a type. It asks what an aircraft would hit, how much of it comes home from the anti-air that it has seen, and what a helper would bring. It sends bombers only at what they can reach, lifts vehicles, brings crates, and orders anti-air as soon as it has seen aircraft that bite.
+- **Survival:** aircraft of this chapter come with the waves by air from the eighth on, every time another kind.
 
 **What was changed, and why**
 
@@ -328,6 +337,56 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 - **Not as wished:** the Harpoon Pier stays rare, in 0 to 14% of the matches, though ships come more often: ships answer ships. Survival has become a little easier, perhaps because the friend and the player now have fleets too.
 - **All of this is from before** the vehicles (#124) and gold and oil (#125) came in.
 - **Not measured:** other levels, other tides, the two other large maps with the last numbers, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
+| Flak Tower: 30 for each shell, before 21 | It did half the harm of a Skyguard to aircraft: a base of the Soviet Union was worse off than one of NATO |
+| Cloudbreaker 3,000, before 2,400 | The Soviet Union won only 37% against NATO |
+| Sky Carrier 3,600, before 3,800; its small jets 100 for each missile, before 85. Arrow 1,800, before 1,900 | The United States won 26% at first. With 3,000, 115 and 1,500 they won 54%, but 68% when the vehicles and the gold of #125 were there |
+| Arrow: 50 of 100 shots miss, before 85, 45 seconds to load, before 26, and a bomb of 850, before 950 | Two of them took 4,700 from a base in 90 seconds, and not one ever fell, not even to four turrets |
+| Night Owl: bombs of 420, before 360 | Germany won 46% |
+| Simurgh 3,100, before 2,500 | Iran won 72% |
+| Lammergeier 1,200, before 1,400, and the computer counts lifting for more | It was hardly ever built |
+| More fire for Swallow and Dragon Kite | They won too little for their price |
+| Blizzard 1,950, before 1,700, and bombs of 220, before 240 | With the vehicles and the gold Russia won 66% |
+| Hammerhead stays up for one second | With more it never hid |
+| Solar Ibis: enemies in its light take 12% more damage from everybody | So it helps the whole army, not only a Pharos |
+| Night Crane: two old biplanes for one price | The first hit does not end the attack |
+| Fledglings cannot be called | The Falconer called the young ones of the Simurgh |
+| The pointer knows that whatever flies goes straight there | It said "no way there" for every aircraft over land, the old ones too |
+
+**Measured** on December 27, 2026, in the same way as 29a, 29b and 29c: Medium against Medium on Wadden Sea without weapons of mass destruction, each country against its own union without a country. "First" is with the aircraft alone, 100 matches each; "Now" has the vehicles (#124) and the gold (#125) too, 100 matches each, and 200 for the United States and Russia after their last change. One result of 100 can be 5 points off, one of 200 3 points.
+
+| Country | First | Now | Its own aircraft, in how many of 100 matches |
+| --- | --- | --- | --- |
+| United States | 54% | 57% | Sky Carrier 70, Arrow 68 |
+| France | 58% | 58% | Swallow 85 |
+| Germany | 47% | 46% | Night Owl 77 |
+| Pakistan | 52% | 52% | Lammergeier 53 |
+| Ukraine | 52% | 55% | Stork 37 |
+| Russia | 47% | 61% | Blizzard 73 |
+| China | 54% | 56% | Dragon Kite 87 |
+| Egypt | 58% | 51% | Solar Ibis 48 |
+| North Korea | 55% | 51% | Night Crane 25 |
+| Iran | 57% | 60% | Simurgh 81 |
+
+- **The unions:** the Soviet Union won 166 of 300, 55%. Main with #125 but without the aircraft gives 55 of 100. With the aircraft alone it was 49 of 100.
+- **How often each of the shared ones is built,** in 100 matches of one country: Hammerhead 54 to 66, Cloudbreaker 23 to 66, Boar 62 to 78, Storm Glider 69 to 84.
+- **A small base of a beginner:** a base building, two power plants and a factory, with nobody who commands. Aircraft for about 3,000 to 4,200 attack it for 90 seconds. What they take from it, counted in money:
+
+| Attack | No anti-air | 2 Skyguards | 2 Flak Towers | 4 Skyguards | 4 Flak Towers |
+| --- | --- | --- | --- | --- | --- |
+| 4 Hammerheads | 6,100 | 540 | 1,210 | 440 | 310 |
+| 1 Cloudbreaker | 6,850 | 800 | 1,640 | 120 | 780 |
+| 2 Boars | 4,470 | 590 | 1,170 | 210 | 450 |
+| 3 Storm Gliders | 6,800 | 450 | 730 | 530 | 0 |
+| 5 Night Cranes | 2,550 | 1,150 | 1,630 | 850 | 1,040 |
+| 2 Night Owls | 1,940 | 720 | 1,400 | 630 | 1,130 |
+| 2 Arrows | 1,410 | 2,320 | 2,680 | 2,000 | 2,910 |
+
+  Two turrets for 1,800 to 1,900 save the base and shoot down nearly all of them; without any, one Cloudbreaker takes it apart. Only Arrows do more when there are turrets, because they hit those; they are the answer to them. The Sky Carrier and the Simurgh stay out of reach and take nearly nothing from a base with turrets: send fighters after them.
+- **Speed:** eight computers with eight countries, 20 minutes with bases, two matches: 0.77 and 0.81 ms a tick, 0.77 and 0.80 without the new aircraft, all four measured side by side. Up to 38 of them were in the air at once.
+- **The expected fingerprint** of the crowd test did not change: nobody in it is new.
+- **Survival:** a computer on Medium with a friend survived all 20 waves in 6 of 6 matches (measured before the vehicles and the gold).
+- **Not as wished:** Russia is at the upper edge and Germany at the lower one; main gave them 57% and 50%. Flak seldom hits an Arrow. The base of a beginner, the time of a tick and the "First" numbers are from before the vehicles and the gold.
+- **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet; they were only measured.
 
 ## Order
 

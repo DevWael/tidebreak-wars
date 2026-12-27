@@ -114,6 +114,17 @@ public sealed partial class RouteForecast(World world, int player = -1)
         return true;
     }
 
+    /// <summary>Whatever flies goes straight there, over land and sea.</summary>
+    private RouteLeg Flight(UnitType type, int speed, int start, int tick, OrderKind kind, int cell)
+    {
+        long dx = _map.CentreX(cell) - _map.CentreX(start), dy = _map.CentreY(cell) - _map.CentreY(start);
+        int far = Numbers.Sqrt(dx * dx + dy * dy), parts = far / 10_000 + 1;
+        int When(int n) => tick + (int)((long)far * n / parts / Math.Max(1, speed));
+        var points = new List<RoutePoint>(parts);
+        for (int n = 1; n <= parts; n++) points.Add(new RoutePoint(n == parts ? cell : _map.CellAt((int)(_map.CentreX(start) + dx * n / parts), (int)(_map.CentreY(start) + dy * n / parts)), When(n), Risk.None));
+        return new RouteLeg(kind, cell, true, points, When(parts), When(parts) + (kind == OrderKind.ForceFire ? ForceFireTicks : 0), 0, -1);
+    }
+
     private RouteLeg Step(int team, UnitType type, int start, int tick, OrderKind kind, int cell)
     {
         if (type.IsBuilding) return Stay(0);
@@ -121,6 +132,7 @@ public sealed partial class RouteForecast(World world, int player = -1)
         if (kind == OrderKind.Ability) return Stay(type.Ability.Holds ? type.Ability.Setup : 0);
         if (kind == OrderKind.AwaitTide) return Stay(_map.Clock.Still ? 0 : _map.Clock.TicksUntil((TidePhase)cell, tick));
         if (kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Reverse or OrderKind.ForceFire or OrderKind.Patrol)) return Stay(0);
+        if (type.Mover == Mover.Air) return kind == OrderKind.Retreat || cell < 0 ? Stay(0) : Flight(type, player < 0 ? type.Speed : world.SpeedOf(player, type.Index), start, tick, kind, cell);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;
         if (kind != OrderKind.Retreat)

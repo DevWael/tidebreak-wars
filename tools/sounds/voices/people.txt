@@ -1,0 +1,47 @@
+#Announcers
+announcer-usa | A man of about 55 with a deep, warm baritone, about 95 Hz, relaxed. An old Navy hand from Norfolk who has seen every storm and still brings the coffee. In danger he gets lower and firmer. Never louder. In victory you hear a wide smile. Never a cowboy, never a film trailer.
+announcer-france | A man of about 42 with a light, elegant baritone, about 125 Hz, quick and charming. He runs the harbour of Brest as if it were a good restaurant, a little amused by everything. In danger he is suddenly exact and fast.
+announcer-germany | A woman of about 50 with a low, even alto, about 170 Hz. Chief engineer of the harbour of Hamburg: factual, exact, quietly friendly. She knows where every bolt is. Her warnings are clear and level. Never barking.
+announcer-pakistan | A woman of about 38 with a clear, melodic voice, about 205 Hz. The best radar officer of Karachi: polite and warm, and crisp and quick when something is on the screen.
+announcer-ukraine | A woman of about 30 with a bright, lively, high voice, about 230 Hz. From the harbour of Odesa: quick, brave, full of energy, with a grin. She has repaired half of the control room herself.
+announcer-russia | A woman of about 62 with a very low, dark, slow voice, about 145 Hz. The grandmother of the whole fleet, from Saint Petersburg: dry and unshakable. She has seen worse, always. Never shouting. The quieter she gets, the more serious it is.
+announcer-china | A man of about 60 with a calm voice of medium height, about 130 Hz. A teacher of strategy from Qingdao: patient, thoughtful, impossible to surprise. In danger he becomes brief and very clear.
+announcer-egypt | A woman of about 45 with a warm, full voice, about 195 Hz. The heart of the harbour of Alexandria: she knows every captain and his mother. Hearty, lively, full of care. Her warnings sound like a mother at a busy road.
+announcer-north-korea | A man of about 35 with a clear, rather high tenor, about 140 Hz. A model officer from Wonsan: formal, exact, polite, very correct, with a tiny, well hidden sense of humour. Not a robot and not a television announcer.
+announcer-iran | A man of about 48 with a soft, velvet baritone, about 105 Hz. From Bandar Abbas: calm and poetic, his voice sinks gracefully at the end of a sentence. In danger he is short and hard.
+#Shared units of NATO
+unit-tank | A man of about 45 with a deep, rough, grumbling voice, about 90 Hz. A driver of heavy machines who loves his engine and complains about everything else. Dry, tired, reliable. When it counts he is suddenly wide awake.
+unit-hover | A woman of about 22 with a bright, very fast voice, about 250 Hz. She drives the fastest thing on the coast and has had too much coffee. Cheeky, fearless, every sentence is a race.
+unit-ship | A man of about 58 with a fine, dry, courteous voice, about 115 Hz. Captain of the old school who apologises before he makes any noise. Never in a hurry, never impolite.
+unit-infantry | A man of about 32 with a strong, slightly hoarse voice, about 125 Hz. Sergeant of a squad that walks everywhere. Direct, warm, a little breathless. He looks after his people and their socks.
+unit-engineer | A woman of about 42 with a firm, practical voice, about 185 Hz. She repairs everything and shoots at nothing. Sceptical, quick with a sigh, very proud of her toolbox.
+unit-pilot | A man of about 36 with a cool, smooth voice, about 120 Hz. Relaxed at twice the speed of sound. A half smile in every sentence.
+unit-drone | A woman of about 27 with a quiet, flat, deadpan voice, about 190 Hz. She steers aircraft from a chair and is hard to impress. Very precise, with humour as dry as dust.
+unit-sub | A man of about 50 who nearly whispers, about 105 Hz. Captain of a submarine who hates noise. Close, secretive, amused. Even when he is excited he stays quiet, and every word is clear.
+#Shared units of the Soviet Union
+unit-redfoot | A man of about 40 with a big, hearty voice, about 110 Hz. Leader of a group that shares its tea and sings while it walks. Generous, loud, impossible to discourage.
+unit-redtank | A man of about 57 with a huge, rough bass like gravel, about 78 Hz. Every word rolls out of the chest like a stone. He speaks as his big machine rolls: heavy, calm, certain. Few words, and a very dry humour.
+unit-redboat | A man of about 48 with a dark, soft, mysterious voice, about 95 Hz. A sailor of the northern seas. Calm as deep water, polite and slightly mysterious to everybody.
+unit-redpilot | A woman of about 33 with a proud, clear, energetic voice, about 210 Hz. The best pilot of her wing, and she knows it. Brisk, daring, with cold amusement under the words.
+#Units of one country
+unit-usa | A woman of about 34 with a confident, relaxed voice, about 195 Hz. A crew leader from Texas who has breakfast at any hour. Friendly, loud when it counts.
+unit-france | A woman of about 30 with a light, ironic voice, about 210 Hz. She does everything perfectly and pretends that it is no effort.
+unit-germany | A man of about 38 with a clear, dry voice, about 115 Hz. Everything is measured, checked and on time. His joy about a good hit is short and precise.
+unit-pakistan | A man of about 29 with a lively, friendly voice, about 135 Hz. Polite, quick, crazy about sports. A professional with a big heart.
+unit-ukraine | A man of about 26 with a fast, cheerful voice, about 150 Hz. He arrives before he was called, in something he repaired himself.
+unit-russia | A man of about 44 with a cold, dry, dark voice, about 105 Hz. Speaks little, means all of it. His patience is as heavy as a mountain.
+unit-china | A woman of about 40 with an even, elegant voice, about 185 Hz. She has thought of it already. Calm, exact, with a small smile.
+unit-egypt | A man of about 36 with a warm, rich, joking voice, about 130 Hz. From Port Said. He makes friends with everybody and jokes in every situation.
+unit-north-korea | A woman of about 28 with a tight, disciplined voice, about 215 Hz. Every word stands to attention. In the night she is almost silent.
+unit-iran | A woman of about 35 with a soft, melodious voice, about 190 Hz. She speaks like a poem and can be sharp like a hornet for one second.
+#Enemy commanders
+commander-usa | Loretta Tarbrook, a woman of about 60 with a calm, dark, elegant voice, about 175 Hz. An admiral from the coast of Maine who watches first and acts second. Generous, patient, with the ease of somebody who has nothing left to prove.
+commander-france | Solène Courvallon, a woman of about 50 with a cool, musical alto, about 170 Hz. She watches everything from far away. Elegant, exact, with irony like good wine. She admires courage, also on the other side.
+commander-germany | Henning Brinkwerth, a man of about 58 with a firm, dry baritone, about 120 Hz. He wants dry ground and everything repaired by evening. Correct to the last screw, and honestly friendly behind it.
+commander-pakistan | Sarmad Tanoli, a man of about 62 with a gentle, noble, slow voice, about 120 Hz. The perfect host: he offers tea to every opponent and means it. No hurry in any word.
+commander-ukraine | Nazar Stepovenko, a man of about 33 with a loud, laughing tenor, about 165 Hz. He lives for the joy of speed. Open, excited, everybody likes him at once.
+commander-russia | Gleb Zalivnov, a man of about 66 with a smooth, hollow, tired bass, about 90 Hz, quiet and close, with breath around the words. He always goes straight ahead. Short sentences, long pauses. Behind the iron there is a tired, kind man who loves silence.
+commander-china | Qiao Ruolan, a woman of about 55 with a quiet, clear voice, about 190 Hz. She plays long games and counts everything. Friendly like a professor who already knows the answer.
+commander-egypt | Hatem Elgisrawy, a man of about 55 with a big, warm baritone, about 110 Hz, lively and fast. He used to build bridges and leads his people like a building site: loud, generous, proud of everything that stands. He likes his opponent. Never a trader in a bazaar, never an evil laugh.
+commander-north-korea | Ryu Hae-sol, a woman of about 45 with a low, controlled, perfectly correct voice, about 180 Hz. She comes from the sea with the rising water. Very serious, and because of that sometimes very funny.
+commander-iran | Golnar Karvandi, a woman of about 52 with a deep, silky, poetic voice, about 165 Hz. She speaks of her aircraft as birds. Soft, wise, a little melancholic, and always one step ahead.

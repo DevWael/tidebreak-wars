@@ -131,7 +131,7 @@ public partial class Battle
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
             Course = Course, Witness = Witness, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, FieldSeen = _fieldSeen,
-            Warned = _warned, TideSaid = TideSaid, MinuteTold = _minuteTold, Told = _told, FirstUnits = FirstUnits,
+            Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
         };
 
         WaitingOrder[] Waits(List<Command> orders) => [.. orders.Select(o => new WaitingOrder(o, _notes.GetValueOrDefault(o)))];
@@ -156,8 +156,7 @@ public partial class Battle
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
         memory.Held.CopyTo(_held, 0);
         (_heard, _narrated) = (memory.Heard, memory.Narrated);
-        (_warned, TideSaid, _minuteTold, FirstUnits) = (memory.Warned, memory.TideSaid, memory.MinuteTold, memory.FirstUnits);
-        _told.UnionWith(memory.Told);
+        (_warned, TideSaid, FirstUnits) = (memory.Warned, memory.TideSaid, memory.FirstUnits);
         // The view stays as it was, also when the settings have changed since.
         (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
         (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);
@@ -210,6 +209,7 @@ public partial class Battle
         [(typeof(Battle), "_notes")] = "each waiting order is saved together with its step",
         [(typeof(Battle), "GroupMade")] = Short, [(typeof(Battle), "_markTime")] = Short, [(typeof(Battle), "_mark")] = Short, [(typeof(Battle), "_markColour")] = Short, [(typeof(Battle), "_orderTime")] = Short, [(typeof(Battle), "Floats")] = Short,
         [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_flares")] = Short, [(typeof(Battle), "_wings")] = Short, [(typeof(Battle), "_wasSettled")] = Short, [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_oilFires")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
+        [(typeof(Battle), "_flashAt")] = Short, [(typeof(Battle), "_links")] = Again,
         [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
         [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
         [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,

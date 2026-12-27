@@ -1,0 +1,6 @@
+v_drone_select4 | Lo veo todo. Por desgracia. | known wish; the repeated "Todo" had no point
+v_ship_select1 | El té está listo. Los cañones también. | the joke was lost in one flat list; now the guns come as the dry second half
+v_redtank_move2 | Nada en el camino. Ya no. | the old line is a plain report; now it is clear what happened to the obstacle
+v_iran_select1 | Cielo despejado. Una invitación. | "El cielo despejado invita" sounds translated
+v_ukraine_attack2 | ¡Qué lentos, grandotes! | "Muy lentos" is a remark, "Qué lentos" is how one teases
+v_germany_attack0 | Distancia medida. ¡Fuego! | one measures the distance, not the target; "blanco medido" is stiff

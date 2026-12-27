@@ -12,21 +12,22 @@ public static class Settings
 
     /// <summary>What each switch is called, the key it is saved under, and whether it is on at first.</summary>
     public static readonly (string Name, string Key, bool First)[] Switches =
-        [("Unit crews answer clicks and orders", "crews", true), ("Announcer speaks", "announcer", true), ("Silent in the background", "background", false)];
+        [("Units answer", "crews", true), ("Announcer speaks", "announcer", true), ("Silent in the background", "background", false)];
 
     /// <summary>How the view and the match behave: name, key, explanation and whether it is on at first. In the order of <see cref="Habit"/>: first those of the view, on the page Controls, then those of the page Gameplay.</summary>
     public static readonly (string Name, string Key, string Note, bool First)[] Habits =
     [
         ("Scroll at the edge of the screen", "edge", "The view moves when the mouse is there.", true),
         ("Zoom towards the mouse", "zoom_to_mouse", "Off: towards the middle of the screen.", true),
-        ("Lower the camera when you zoom in", "low_view", "So that you see the horizon.", true),
-        ("Health bars on all units", "health_bars", "Also on units that are not hurt.", false),
-        ("Hints in the match", "hints", "They show the way to your first tank. After that they stop by themselves.", true),
-        ("Bright flashes", "bright_flashes", "A nuclear blast fills the screen with white. Off makes it faint.", true),
-        ("Pause when another window is in front", "pause_away", "The match waits until you come back.", false),
-        ("Units use every ability by themselves", "all_abilities", "Also those that hold them back, such as Lock Down of the tanks. For new units.", false),
-        ("Save by itself every three minutes", "auto_save", "The five newest are kept. A match is also saved when you leave it, whatever stands here.", true),
-        ("Me blue, allies green, enemies red", "plain_sides", "Instead of the colours that were chosen before the match. The signs of the teams stay.", false),
+        ("Low camera when near", "low_view", "", true),
+        ("Health bars on all units", "health_bars", "", false),
+        ("Hints in the match", "hints", "Only until your first tank.", true),
+        ("Bright flashes", "bright_flashes", "White screen at a nuclear blast.", true),
+        ("Pause in the background", "pause_away", "The match waits until you come back.", false),
+        ("Automatic abilities", "all_abilities", "For new units.", false),
+        ("Automatic save every 3 minutes", "auto_save", "The newest five are kept.", true),
+        ("Me blue, allies green, enemies red", "plain_sides", "Instead of the chosen colours.", false),
+        ("Automatic repairs", "go_home", "Hurt units drive home. For new units.", false),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [("Scroll speed", "scroll_speed"), ("Zoom speed", "zoom_speed")];
@@ -195,4 +196,4 @@ public enum Recording { On, Quiet, Off }
 /// <summary>How the enemy commanders speak. Text: the card comes without a voice.</summary>
 public enum CommanderTalk { Voice, Text, Off }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave, PlainSides }
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave, PlainSides, GoHome }

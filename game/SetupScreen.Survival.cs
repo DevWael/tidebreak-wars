@@ -25,10 +25,10 @@ public sealed partial class SetupScreen
     {
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
         _computers.Text = "THE WAVES";
-        _more.Text = MatchChoice.Friend is { } friend ? $"FRIEND: {friend.ToString().ToUpper()}" : "ALONE";
+        _more.Text = MatchChoice.Friend is { } friend ? $"ALLY: {friend.ToString().ToUpper()}" : "ALONE";
         int best = MatchChoice.BestWave(MatchChoice.Level);
-        _opponent.Show(enemy?.Name ?? "Surprise", $"They land at Flood and drive at Ebb. {(best > 0 ? $"Your best wave: {best}" : "Not tried yet")}", [enemy]);
-        _against.Text = $"{own.Name}{(MatchChoice.Friend == null ? "" : " and a friend")} against {Survival.Goal} waves";
+        _opponent.Show(enemy?.Name ?? "Surprise", $"{(best > 0 ? $"Best wave: {best}" : "Not tried yet")}", [enemy]);
+        _against.Text = $"{own.Name}{(MatchChoice.Friend == null ? "" : " and an ally")} against {Survival.Goal} waves";
     }
 
     /// <summary>The window in which the player takes a friend, or none.</summary>
@@ -37,13 +37,13 @@ public sealed partial class SetupScreen
         NoteOpener();
         _window?.QueueFree();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, "Alone, or with a friend?", "A computer of your own union starts beside you. The waves are nearly twice as large then, and each of you gets his part", _tight ? 1100 : 1180, Close);
+        (_window, VBoxContainer body) = Menu.Window(this, "Alone, or with an ally?", "With an ally the waves are twice as large", _tight ? 1100 : 1180, Close);
         HBoxContainer row = Menu.Row(body, 10);
         var group = new ButtonGroup();
         Pick("Alone", "All waves come for you", null);
-        foreach (BotLevel level in Enum.GetValues<BotLevel>()) Pick(level.ToString(), level switch { BotLevel.Easy => "Will need your help", BotLevel.Medium => "Holds its base for a while", BotLevel.Hard => "Good crews", _ => "Your best friend" }, level);
+        foreach (BotLevel level in Enum.GetValues<BotLevel>()) Pick(level.ToString(), level switch { BotLevel.Easy => "Will need your help", BotLevel.Medium => "Holds its base for a while", BotLevel.Hard => "Good crews", _ => "Very strong" }, level);
         Reach(_window);
-        Menu.Words(body, "If your friend falls, you get what is left, and the waves become smaller. If you fall, the match is over.", 19, new Color("d3e2ea"));
+        Menu.Words(body, "If you fall, the match is over.", 19, new Color("d3e2ea"));
 
         void Pick(string name, string about, BotLevel? level)
         {

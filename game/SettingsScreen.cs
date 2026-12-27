@@ -17,7 +17,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>Short pages have room to say below each name what it does.</summary>
     private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
     /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
-    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 30 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 36 : 38, _ => Current == Tab.Sound ? 55 : 68 };
+    private static int RowHigh => (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 28 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 34 : 38, _ => Current == Tab.Sound ? 55 : 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -86,7 +86,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
-        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 2 : 3 : tab == Tab.Gameplay ? 5 : 6);
+        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 1 : 3 : tab == Tab.Gameplay ? 4 : 6);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();
@@ -102,7 +102,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             case Tab.Graphics: AddGraphics(); ExplainPreset(); break;
             case Tab.Video: AddVideo(); Explain(Setting.Mode); break;
-            case Tab.Sound: AddSound(); Explain("Sound", "You hear each part while you move its slider. The small gold mark is where it stood at first.", "sound"); break;
+            case Tab.Sound: AddSound(); Explain("Sound", "Gold mark: the normal value.", "sound"); break;
             case Tab.Gameplay: AddGameplay(); break;
             case Tab.Controls: AddControls(); break;
         }
@@ -169,7 +169,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private static readonly string[] VolumeNotes =
         ["Everything together.", "Calm while you build, louder in a fight.", "Guns, explosions and machines.", "The crews of your units and the announcer.", "What you hear while nobody shoots.", "What they say to you in a match."];
     private static readonly string[] SwitchNotes =
-        ["A few words when you select them or give an order.", "A voice tells you what happens on the whole shore.", "No sound from the game while you use another program."];
+        ["When you select them or give an order.", "Reports what happens.", "No sound when you use another program."];
 
     private void AddSound()
     {
@@ -186,7 +186,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             int which = i;
             AddSwitch(Row(Settings.Switches[i].Name, SwitchNotes[i], i == 2 ? "sound" : "sound3"), Settings.IsOn(i), on => Settings.Switch(which, on));
             if (i == 1)
-                Choice("AnnouncerWords", "How much the announcer says", "Few: only what is grave, and the sea.",
+                Choice("AnnouncerWords", "How much the announcer says", "Few: only warnings.",
                     Settings.AnnouncerWords, () => Settings.AnnouncerSaysAll ? 0 : 1, n => Settings.SetAnnouncerSaysAll(n == 0), "sound3");
         }
     }
@@ -199,7 +199,16 @@ public partial class SettingsScreen(bool overBattle) : Control
         return place;
     }
 
-    private static CheckButton AddSwitch(HBoxContainer row, bool on, Action<bool> turn) => Menu.Switch(Place(row), on, turn);
+    private static CheckButton AddSwitch(HBoxContainer row, bool on, Action<bool> turn)
+    {
+        if (Current != Tab.Gameplay || !Menu.Tight) return Menu.Switch(Place(row), on, turn);
+        // A switch is higher than the lines of this page. So it gives up its empty edge, or BACK would leave the screen.
+        var low = new MarginContainer { MouseFilter = MouseFilterEnum.Pass };
+        low.AddThemeConstantOverride("margin_top", -1);
+        low.AddThemeConstantOverride("margin_bottom", -1);
+        Place(row).AddChild(low);
+        return Menu.Switch(low, on, turn);
+    }
 
     /// <param name="moved">Takes the new value and says how it is written.</param>
     /// <param name="first">The value it has when nobody touched it. It gets a mark.</param>
@@ -234,11 +243,11 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private static string AboutPreset(int preset) => preset switch
     {
-        0 => "For laptops and old computers. Fewer lines, simple water, coarse shadows and fewer plants.",
-        1 => "For a good laptop. Rolling water and smooth edges, a little less sharp than High.",
-        2 => "For a recent graphics card. Full water, fine shadows and smooth edges. Only ambient occlusion is off.",
-        3 => "For the strongest graphics cards. Adds ambient occlusion, the finest shadows and up to 2160 lines.",
-        _ => "You changed some settings yourself. Choose a quality to start again from there.",
+        0 => "For old computers.",
+        1 => "For laptops.",
+        2 => "For new computers.",
+        3 => "For the strongest computers.",
+        _ => "Your own choice.",
     };
 
     private void ExplainPreset()
@@ -257,27 +266,27 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("GameSpeed", "Speed at the start", $"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it.",
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
         // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
-        Choice("Sea", overBattle ? "Speed of the sea, next match" : "Speed of the sea", overBattle ? "For the next match that you start. This one keeps the sea that it began with." : "How fast the sea comes and goes, for you and the computer. It is also in the rules of the match.",
+        Choice("Sea", overBattle ? "Speed of the sea, next match" : "Speed of the sea", overBattle ? "For the next match." : "How fast the sea comes and goes.",
             [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.Sea, n => MatchChoice.SetSea((SeaSpeed)n));
-        Choice("AtOnce", "Build queue", "In each building that makes things. More at once uses the money faster. The computer always makes one by one.",
+        Choice("AtOnce", "Build queue", "How many a building makes at once.",
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
-        Choice("NewStance", "Stance of new units", "Guard: fight what comes near, then return. Aggressive: chase enemies on sight. Hold ground: never move without an order, not even when the sea comes.",
+        Choice("NewStance", "Stance of new units", "Guard: fight near. Aggressive: chase. Hold ground: never move.",
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
-        AddHabits(Habit.AllAbilities, Habit.PauseAway, Habit.AutoSave);
-        Choice("Record", "Your record", "On: Matches are saved. New medals and best times are shown after a match.\nOn, no praise: Matches and medals are saved, but the result says nothing about them.\nOff: New matches are not saved and win no medals. What is there stays.",
+        AddHabits(Habit.AllAbilities, Habit.GoHome, Habit.PauseAway, Habit.AutoSave);
+        Choice("Record", "Your record", "Off: no new matches and medals are saved.",
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
-        Choice("Commanders", "Enemy commanders", "They speak to you a few times in a match. Text only: on a card, without the voice. Off: not at all, and the loading screen does not name them.",
+        Choice("Commanders", "Enemy commanders", "At the start and the end of a match.",
             [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk));
         Head("Camera at the start");
         string back = $"{Keys.Name(Act.ResetView)} brings this view back in a match.";
         Choice("Zoom", "Distance", back, [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
-        Choice("Tilt", "Angle", "How steeply the camera looks down. Close to the ground it still goes lower, if you want that: see Controls.",
+        Choice("Tilt", "Angle", "How steep the camera looks down.",
             [.. Settings.Tilts.Select(t => $"{t.Name}, {t.Value:0}°")], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
         Choice("Turn", "Rotation", $"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}. {back}",
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         Head("What you see");
         AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
-        Explain("Gameplay", "How a new match begins, and how your units behave in it. Point at a line to see it.", "GameSpeed");
+        Explain("Gameplay", "Point at a line to see it.", "GameSpeed");
     }
 
     /// <summary>A setting with a few values. Past the last one it starts again.</summary>
@@ -310,7 +319,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     // ---- Controls and keys ----
 
-    private static string KeyHelp => $"Click a key and press the new one, alone or with Ctrl, {Keys.AltName} or Shift. A right-click takes a key away. Numbers are for groups, Esc is for the menu.";
+    private static string KeyHelp => "Click a key, then press the new one. Right-click: remove.";
 
     /// <summary>Opens the page on which the keys of an action stand.</summary>
     public void OpenKeys(Act act)
@@ -360,7 +369,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[("Click, drag", "Select units"), ("Right-click", "Move, or attack"), ("Wheel", "Zoom"), ("Hold the wheel", "Turn the view"), ("Shift + click", "Add a unit, or drop it"), ("Shift + order", "Queue the order"), ("Ctrl + click", "Fire at that place"), ("Both buttons", "Drag a line: a formation")]) Line(keys, text);
         Head("Groups");
         foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[("Ctrl + 1 to 0", "Make a group of what is selected"), ("1 to 0", "Select the group"), ("Twice", "Go to the group")]) Line(keys, text);
-        Explain("Mouse and groups", "These are the same for everybody and cannot be changed. All the keys on the other pages can.", "fixed");
+        Explain("Mouse and groups", "These cannot be changed.", "fixed");
 
         void Line(string keys, string text)
         {
@@ -386,7 +395,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             HBoxContainer row = Row(Settings.Paces[i].Name, "From half as fast to twice as fast.", "pace" + i);
             Slider(row, 0.5, 2, 0.25, Settings.Pace(which), value => { Settings.SetPace(which, (float)value); return $"{Settings.Pace(which) * 100:F0}%"; }, $"{Settings.Pace(which) * 100:F0}%", 1);
         }
-        Explain("Controls", "What the view does by itself, and how fast it moves. Point at a line to see it. The other pages have the keys.", nameof(Habit.EdgeScroll));
+        Explain("Controls", "Point at a line to see it.", nameof(Habit.EdgeScroll));
     }
 
     private void AddKeys(int part)

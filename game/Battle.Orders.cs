@@ -55,6 +55,7 @@ public partial class Battle
 
     // While the match stands still its answer to a switch is not back yet, so the last order counts.
     public bool AutoOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetAuto && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Auto[unit];
+    public bool CaresOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetCare && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Cares[unit];
     public Stance StanceOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
 
     private static readonly string[] StanceText =
@@ -84,6 +85,7 @@ public partial class Battle
         if (!later && Fetchers(CellAt(place), HoverUnit).Length > 0) return (OrderKind.Harvest, HoverUnit >= 0 ? CellAt(Now.Place[HoverUnit]) : CellAt(place), false);
         if (HoverUnit < 0) return (OrderKind.Move, CellAt(place), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
+        if (Lifters(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Followed(HoverUnit)) return (OrderKind.Escort, CellAt(Now.Place[HoverUnit]), later);
         return !IsEnemy(HoverUnit) ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
     }
@@ -92,6 +94,10 @@ public partial class Battle
     private int[] Helpers(int unit) => unit < 0 || IsEnemy(unit) || !Now.Alive[unit] || Now.Kind[unit] == Mover.Foot || Now.Health[unit] >= 0.999f ? []
         : [.. Selected.Where(i => i != unit && Match.World.Types[Now.Type[i]].Repairs).Order()];
 
+    /// <summary>The selected aircraft that could lift an own vehicle under the mouse.</summary>
+    public int[] Lifters(int unit) => unit < 0 || !Now.Alive[unit] || Now.Player[unit] != Player || Now.CarriedBy[unit] >= 0 ? []
+        : [.. Selected.Where(i => i != unit && Now.Alive[i] && Now.Slung[i] < 0 && World.IsLiftable(Match.World.Types[Now.Type[i]], Match.World.Types[Now.Type[unit]])).Order().Take(1)];
+
     /// <summary>The middle of a cell, on the ground as it is drawn.</summary>
     public Vector3 GroundOf(int cell) => Snapshot.OnGround(Match.World.Map, cell);
 
@@ -99,7 +105,7 @@ public partial class Battle
     {
         if (Selected.Count == 0) return;
         if (UseBaseKey()) return;
-        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say($"The {SubgroupType.Name} has no ability yet"); return; }
+        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say("No ability"); return; }
         int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));
     }
@@ -111,28 +117,36 @@ public partial class Battle
         if (units.Length == 0 || SubgroupType.Ability == Ability.None) return;
         bool on = !AutoOf(units[0]);
         Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
-        Say(on ? "They use their ability when they see fit" : "They use their ability only when you say so");
+        Say(on ? "Ability: automatic" : "Ability: only on your order");
+    }
+
+    /// <summary>Lets the selected units drive home when they are badly hurt, or takes that away again.</summary>
+    private void ToggleCare()
+    {
+        int[] units = [.. Selected.Where(i => Now.Kind[i] != Mover.Fixed).Order()];
+        if (units.Length == 0) return;
+        bool on = !units.All(CaresOf);
+        Submit(new Command(Player, OrderKind.SetCare, on ? 1 : 0, -1, units));
+        Say(on ? "Repairs: automatic" : "Repairs: only on your order");
     }
 
     /// <summary>Puts "wait for the sea" behind the other orders: tanks wait until it is out, ships until it is in.</summary>
     private void AwaitTide()
     {
         if (Selected.Count == 0) return;
-        if (Tides.Still) { _sounds.Play("deny"); Say("The sea stands still in this match: there is nothing to wait for"); return; }
+        if (Tides.Still) { _sounds.Play("deny"); Say("No tide in this match"); return; }
         bool land = Selected.Any(i => Now.Kind[i] == Mover.Land), ships = Selected.Any(i => Now.Kind[i] == Mover.Ship);
         // Hovercraft go with the others. Alone they wait for the next great change.
         TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tides.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
         foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
             Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
-        Say(land && ships ? "Tanks wait for the Ebb, ships for the Flood" : $"They wait for the {hover}");
+        Say(land && ships ? "Waiting for the sea" : $"Waiting for {(hover == TidePhase.Ebb ? "low" : "high")} water");
     }
 
     /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>
     private void TogglePlanning()
     {
         Planning = !Planning;
-        Say(Planning ? "Planning mode: give orders, then the same key again to start them all" : "Go!");
-        _sounds.Voices.Announce(Planning ? "planning" : "planning_go");
         if (Planning) return;
         _orders.AddRange(_planned);
         _orderTime = _time;
@@ -148,7 +162,7 @@ public partial class Battle
         int unit = UnitAt(screen, force ? null : team => team != Side);
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
         if (pending == null && !force && _gold != null && UnitAt(screen, team => team == Side) is var house && (house >= 0 ? CellAt(Now.Place[house]) : GroundUnder(screen) is { } soil ? CellAt(soil) : -1) is >= 0 and var gold && FetchAt(gold, house, queue || Planning)) return;
-        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && Helpers(friend) is { Length: > 0 } crews)
+        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && (Helpers(friend) is { Length: > 0 } helpers ? helpers : Lifters(friend)) is { Length: > 0 } crews)
         {
             Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[friend]), friend, crews, Queue: queue || Planning));
             Mark(Now.Place[friend], new Color("7fd0ff"));
@@ -190,7 +204,7 @@ public partial class Battle
     public void Submit(Command order)
     {
         if (_demo || Watching) return;
-        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.None) ? _planned : _orders).Add(order);
+        (Planning && order.Kind is not (OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetCare or OrderKind.None) ? _planned : _orders).Add(order);
         LastOrder = order;
         if (Planning && order.Kind == OrderKind.None) TakeFromPlan(order.Units.Contains); // Stop takes back the plan too
         if (Book.Note(order) is { } step) { _notes[order] = step; if (order.Kind == OrderKind.Escort) step.TargetId = Now.Id[order.Target]; }

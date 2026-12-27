@@ -22,7 +22,7 @@ public partial class Main
     {
         Battle battle = _battle!;
         battle.Paused = true;
-        var screen = new GoalScreen(battle);
+        var screen = new GoalScreen();
         screen.GoOn += Resume;
         screen.End += () => { Resume(); battle.EndSurvival(); };
         Show(screen, Resume);
