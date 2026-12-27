@@ -188,6 +188,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             if (Battle.WallWorth is not { } worth) return;
             if (Battle.Tool == Tool.Sell) SayAt(ref at, $"+{worth.Sells:N0}", Gold, 20);
+            else if (worth.Mends < 0) SayAt(ref at, "Wait until nobody shoots at it", Ink);
             else if (worth.Mends == 0) SayAt(ref at, "Nothing to repair here", Ink);
             else SayAt(ref at, $"Repair: {worth.Mends:N0}", Battle.Base!.Money < worth.Mends ? Bad : Good, 20);
             return;

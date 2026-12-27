@@ -39,8 +39,10 @@ public sealed partial class Map
 
     // ---- Nobody is shut in ----
 
+    /// <summary>For tests: cells that all looks have opened so far.</summary>
+    internal int WallSpread { get; private set; }
     private const int Nook = 6;                 // cells that nobody misses, such as the corner between a wall and a cliff
-    private readonly List<int> _edge = [], _whole = [], _parts = [], _still = [], _much = [];
+    private readonly List<int> _edge = [], _whole = [], _parts = [], _still = [], _much = [], _first = [];
     private readonly Queue<int> _spreads = new();
 
     /// <summary>
@@ -106,6 +108,7 @@ public sealed partial class Map
         while (_spreads.TryDequeue(out int at))
         {
             int part = Root(_parts, _reached[at] - first);
+            WallSpread++;
             _still[part]--;
             _much[part]++;
             bool met = false;
@@ -129,7 +132,7 @@ public sealed partial class Map
                     _spreads.Enqueue(next);
                 }
             }
-            if (met && !IsApart()) return false;
+            if ((met || _still[part] == 0) && !IsApart()) return false;
             if ((met || _still[part] == 0 || _much[part] == Nook + 1) && _much[part] > Nook && IsCut(part)) return true;
         }
         return false;
@@ -138,7 +141,15 @@ public sealed partial class Map
         bool Joined(int a, int b) => CanStep(mover, a, b) && CanStep(mover, b, a);
         bool IsApart()
         {
-            for (int n = 0; n < _edge.Count; n++) if (Root(_parts, n) != Root(_parts, Root(_whole, n))) return true;
+            // A nook that is full counts as met: nobody waits for it.
+            _first.Clear();
+            for (int n = 0; n < _edge.Count; n++) _first.Add(-1);
+            for (int n = 0; n < _edge.Count; n++)
+            {
+                int part = Root(_parts, n), whole = Root(_whole, n);
+                if (_still[part] == 0 && _much[part] <= Nook) continue;
+                if (_first[whole] < 0) _first[whole] = part; else if (_first[whole] != part) return true;
+            }
             return false;
         }
         // A part that cannot grow any more, and another one that belongs to it, both larger than a corner that nobody needs.

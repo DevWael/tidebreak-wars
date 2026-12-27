@@ -14,12 +14,15 @@ public sealed partial class Match
     /// <summary>What a line of wall from one place to another would be for a player now. Ask it between two ticks.</summary>
     /// <param name="gate">Asks for a gate also where nobody would be shut in. The computers do.</param>
     /// <param name="money">What it may cost. Left out: what the player has. A longer line ends where the money ends.</param>
-    public WallPlan PlanWall(int player, int from, int to, bool gate = false, int? money = null)
+    public WallPlan PlanWall(int player, int from, int to, bool gate = false, int? money = null) => PlanWall(player, from, to, gate, money, certain: false);
+
+    /// <param name="certain">For the order itself: enemies that nobody sees stand in the way too. Before, the plan must not betray them.</param>
+    private WallPlan PlanWall(int player, int from, int to, bool gate, int? money, bool certain)
     {
         if (!HasBases || !Map.InGrid(from) || !Map.InGrid(to)) return new WallPlan([], 0, 0, Site.Uneven);
         byte side = Setup.Players[player].Side;
         List<int> line = Wall.Between(Map.Width, from, to);
-        LookAround(side, line);
+        LookAround(side, line, certain);
         var pieces = new WallPiece[line.Count];
         int left = money ?? Players[player].Money, count = 0;
         Site first = Site.Fine;
@@ -80,7 +83,7 @@ public sealed partial class Match
     }
 
     /// <summary>What a line has to know of the match: the circles of the bases, and enemies who stand there.</summary>
-    private void LookAround(byte side, List<int> line)
+    private void LookAround(byte side, List<int> line, bool certain)
     {
         _circles.Clear();
         _theirs.Clear();
@@ -96,6 +99,7 @@ public sealed partial class Match
                 continue;
             }
             if (World.Team[i] == side || World.Kind[i] is Mover.Air || World.CellOf(i) is var cell && (cell % Map.Width < left || cell % Map.Width > right || cell / Map.Width < top || cell / Map.Width > bottom)) continue;
+            if (!certain && World.Views.Count > 0 && !World.Views[side].CanSee(i)) continue;
             _theirs.Add(Wall.Corner(Map.Width, cell));
         }
     }
@@ -141,7 +145,7 @@ public sealed partial class Match
         if (!Map.InGrid(order.Cell)) return;
         if (order.Kind == OrderKind.Wall)
         {
-            WallPlan plan = PlanWall(player, order.Cell, order.CellEnd, order.Legs);
+            WallPlan plan = PlanWall(player, order.Cell, order.CellEnd, order.Legs, null, certain: true);
             if (plan.Problem != Site.Fine) return;
             // Over a gap in an old line it belongs to that line.
             int line = plan.Pieces.FirstOrDefault(p => p.There, new WallPiece(-1, default, false, false)) is { Cell: >= 0 } old ? World.Walls[World.Map.WallAt(old.Cell)].Line : World.NextLine(), turn = 0;
@@ -158,14 +162,14 @@ public sealed partial class Match
                 for (int n = 0; n < World.Walls.Count; n++)
                 {
                     if (!IsOfLine(World.Walls[n], wall)) continue;
-                    Players[player].Money += Wall.Price * World.Walls[n].Health / (Wall.Full * 200);
+                    Players[player].Money += SalePrice(World.Walls[n]);
                     World.RemoveWall(n, broken: false);
                 }
                 break;
             case OrderKind.MendWall:
                 for (int n = 0; n < World.Walls.Count; n++)
                 {
-                    if (!IsOfLine(World.Walls[n], wall) || World.Walls[n].Rises > 0) continue;
+                    if (!IsOfLine(World.Walls[n], wall) || World.Walls[n].Rises > 0 || IsUnderFire(World.Walls[n])) continue;
                     int price = MendPrice(World.Walls[n]);
                     if (price == 0 || price > Players[player].Money) continue;
                     Spend(Players[player], price);
@@ -184,15 +188,24 @@ public sealed partial class Match
 
     private static bool IsOfLine(Wall one, Wall other) => !one.Gone && one.Line == other.Line && one.Player == other.Player;
 
-    /// <summary>What it costs to repair a piece: half the price of what is missing.</summary>
-    private static int MendPrice(Wall wall) => wall.Health >= Wall.Full * 100 ? 0 : (Wall.Price * (Wall.Full * 100 - wall.Health) + Wall.Full * 200 - 1) / (Wall.Full * 200);
+    private static int SalePrice(Wall wall) => wall.Cost * wall.Health / (Wall.Full * 200);
+    private bool IsUnderFire(Wall wall) => World.Tick - wall.HitAt < 5 * Tide.TicksPerSecond;
 
-    /// <summary>What the whole line of a piece brings when it is sold, what its repair costs, and how many pieces it has.</summary>
+    /// <summary>What it costs to repair a piece: half the price of what is missing.</summary>
+    private static int MendPrice(Wall wall) => wall.Health >= Wall.Full * 100 ? 0 : (wall.Cost * (Wall.Full * 100 - wall.Health) + Wall.Full * 200 - 1) / (Wall.Full * 200);
+
+    /// <summary>What the whole line of a piece brings when it is sold, what its repair costs now, and how many pieces it has. Mends is -1 when all that is hurt is under fire.</summary>
     public (int Sells, int Mends, int Pieces) LineOf(int number)
     {
-        (int sells, int mends, int pieces) = (0, 0, 0);
-        foreach (Wall wall in World.Walls) if (IsOfLine(wall, World.Walls[number])) (sells, mends, pieces) = (sells + Wall.Price * wall.Health / (Wall.Full * 200), mends + (wall.Rises > 0 ? 0 : MendPrice(wall)), pieces + 1);
-        return (sells, mends, pieces);
+        (int sells, int mends, int pieces, bool shot) = (0, 0, 0, false);
+        foreach (Wall wall in World.Walls)
+        {
+            if (!IsOfLine(wall, World.Walls[number])) continue;
+            (sells, pieces) = (sells + SalePrice(wall), pieces + 1);
+            if (wall.Rises > 0 || MendPrice(wall) == 0) continue;
+            if (IsUnderFire(wall)) shot = true; else mends += MendPrice(wall);
+        }
+        return (sells, mends == 0 && shot ? -1 : mends, pieces);
     }
 
     /// <summary>The pieces that would change together when a wall becomes a gate or a gate a wall. None: it is a corner.</summary>

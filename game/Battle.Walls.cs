@@ -130,6 +130,7 @@ public partial class Battle
         HoverWall = cell;
         Ask(cell, atOnce: true);
         if (WallWorth is not { } worth) return;
+        if (tool == Tool.Repair && worth.Mends < 0) { Refuse("Wait until nobody shoots at it"); return; }
         if (tool == Tool.Repair && worth.Mends == 0) { Refuse("Nothing to repair here"); return; }
         if (tool == Tool.Repair && Base!.Money < Math.Min(worth.Mends, Wall.Price / 2)) { Refuse("Not enough money"); return; }
         _orders.Add(new Command(Player, tool == Tool.Sell ? OrderKind.SellWall : OrderKind.MendWall, cell, -1, []));

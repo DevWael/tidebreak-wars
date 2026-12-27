@@ -17,7 +17,7 @@ public sealed partial class Snapshot
     /// <summary>The piece on a cell, as far as the player knows.</summary>
     public WallView? WallAt(int cell) => Walls.Count > 0 && cell >= 0 && _wallOn.TryGetValue(Wall.Corner(_map.Width, cell), out int n) ? Walls[n] : null;
 
-    private void ReadWalls(World world, TeamView view, bool all, Snapshot? before)
+    private void ReadWalls(World world, TeamView view, bool all)
     {
         if (!world.Map.HasWalls) return;
         Walls.Clear();
@@ -28,8 +28,8 @@ public sealed partial class Snapshot
             if (all ? wall.Gone : !wall.IsKnownTo(_own)) continue;
             bool sees = all || wall.Side == _own || view.Sees(wall.Cell);
             if (wall.Gone && sees) continue; // he sees the hole. The rules only look a few times a second
-            var now = new WallView(n, wall.Cell, wall.Player, wall.Side, wall.Line, wall.Gate, wall.Gone ? 1 : wall.Health / (Wall.Full * 100f), sees ? wall.Rises : 0);
-            if (!sees && before?.WallAt(wall.Cell) is { } old && old.Number == n) now = old with { Rises = 0 };
+            var now = new WallView(n, wall.Cell, wall.Player, wall.Side, wall.Line, wall.Gate, wall.Health / (Wall.Full * 100f), sees ? wall.Rises : 0);
+            if (!sees && wall.SeenAs(_own) is var last) now = now with { Gate = last.Gate, Health = last.Health / (Wall.Full * 100f) };
             _wallOn[wall.Cell] = Walls.Count;
             Walls.Add(now);
         }

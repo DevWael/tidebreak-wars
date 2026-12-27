@@ -38,7 +38,7 @@ public sealed partial class World
         Wall wall = number < 0 ? new Wall() : Walls[number];
         if (number < 0) { number = Walls.Count; Walls.Add(wall); }
         (wall.Cell, wall.Player, wall.Side, wall.Line, wall.Gate, wall.Gone, wall.SeenBy) = (cell, player, _sides[player], line, gate, false, 0);
-        (wall.Health, wall.Rises) = (Wall.Full * 10, Wall.RisesFor + turn * 2);
+        (wall.Health, wall.Due, wall.Rises, wall.HitAt) = (Wall.Full * 10, Wall.Full * 90, Wall.RisesFor + turn * 2, -10_000);
         _wallsGrow++;
         Map.SetWall(cell, number, wall.Side, gate);
         for (int i = 0; i < Count; i++)
@@ -92,7 +92,7 @@ public sealed partial class World
     internal void MendWall(int number)
     {
         if (Walls[number].Rises == 0) _wallsGrow++;
-        Walls[number].Rises = Math.Max(Walls[number].Rises, Wall.RisesFor);
+        (Walls[number].Rises, Walls[number].Due) = (Wall.RisesFor, Wall.Full * 100 - Walls[number].Health);
     }
 
     /// <summary>Once in every tick: they grow, and the sides look at them.</summary>
@@ -102,7 +102,11 @@ public sealed partial class World
             foreach (Wall wall in Walls)
             {
                 if (wall.Rises == 0) continue;
-                if (wall.Rises <= Wall.RisesFor) wall.Health = Math.Min(Wall.Full * 100, wall.Health + Wall.Full * 90 / Wall.RisesFor + 1);
+                if (wall.Rises <= Wall.RisesFor)
+                {
+                    int more = wall.Rises == 1 ? wall.Due : Math.Min(wall.Due, wall.Due / wall.Rises);
+                    (wall.Health, wall.Due) = (wall.Health + more, wall.Due - more);
+                }
                 if (--wall.Rises == 0) _wallsGrow--;
             }
         if (Tick % 8 != 0) return;
@@ -112,6 +116,7 @@ public sealed partial class World
             foreach (TeamView view in Views)
             {
                 int bit = 1 << view.Team;
+                if (!wall.Gone && view.Team != wall.Side && view.Sees(wall.Cell)) wall.ShowTo(view.Team);
                 if (view.Team == wall.Side && !wall.Gone || (wall.SeenBy & bit) != 0 == !wall.Gone || !view.Sees(wall.Cell)) continue;
                 wall.SeenBy ^= bit;
             }
@@ -125,7 +130,7 @@ public sealed partial class World
     {
         Wall wall = Walls[number];
         if (wall.Gone || harm <= 0) return;
-        wall.Health = (int)Math.Max(0, wall.Health - harm);
+        (wall.Health, wall.HitAt) = ((int)Math.Max(0, wall.Health - harm), Tick);
         if (wall.Health == 0) RemoveWall(number, broken: true);
     }
 
@@ -158,6 +163,8 @@ public sealed partial class World
         if (!Map.HasWalls) return;
         long full = (long)HarmToWall(gun) * shot.Power / 100;
         int aimed = IsAtWall(shot) ? -2 - shot.TargetId : shot.Target < 0 && Map.WallAt(Map.CellAt(shot.ToX, shot.ToY)) is >= 0 and var there ? there : -1;
+        // Its number may belong to another piece by now, somewhere else.
+        if (aimed >= 0 && FarFromWall(Walls[aimed], shot.ToX, shot.ToY) > 0) aimed = -1;
         if (aimed >= 0) HurtWall(aimed, full);
         if (gun.Blast == 0) return;
         // Only the cells that the blast can reach. A piece counts at its north-west cell.
@@ -197,7 +204,8 @@ public sealed partial class World
             int cell = _fireAt[i];
             if (cell >= 0 && Map.IsEnemyWall(Team[i], cell)) _siege[i] = cell + 1;
             else if (_siege[i] != 0 && _siege[i] == cell + 1) { _siege[i] = 0; Halt(i); NextWaypoint(i); }
-            return false;
+            // On its way there it breaks through like everybody else.
+            if (Order[i] == OrderKind.ForceFire && (!IsMoving(i) || Near(i, cell, RangeOf(i)))) { _breach[i] = 0; return false; }
         }
         if ((Tick + _beat[i]) % 4 == 0 || _breach[i] != 0 && Walls[_breach[i] - 1].Gone) _breach[i] = WallAhead(i) + 1;
         if (_breach[i] == 0) return false;
@@ -227,7 +235,7 @@ public sealed partial class World
     /// <summary>Whoever has no weapon for it, such as a truck, does not wait before the wall of an enemy for ever.</summary>
     private bool GivesUpAtWall(int i)
     {
-        if (!Map.HasWalls || _idle[i] < 2 || Kind[i] == Mover.Foot || CanBreak(i) || !Map.IsEnemyWall(Team[i], _path[i][_next[i]].Cell)) return false;
+        if (!Map.HasWalls || _idle[i] < 2 || Kind[i] == Mover.Foot || WallAhead(i) >= 0 || !Map.IsEnemyWall(Team[i], _path[i][_next[i]].Cell)) return false;
         Halt(i);
         NextWaypoint(i);
         return true;
@@ -236,7 +244,7 @@ public sealed partial class World
     /// <summary>The first wall on the way of a unit, when it stands near enough to shoot at it, or -1. Beside it a weaker piece will do as well, so that all shoot at the same one.</summary>
     private int WallAhead(int i)
     {
-        if (!IsMoving(i) || !CanBreak(i) || Locked[i] || IsSwimming(i) || Stances[i] == Stance.HoldFire && Order[i] != OrderKind.Move) return -1;
+        if (!IsMoving(i) || !CanBreak(i) || Locked[i] || IsSwimming(i)) return -1;
         List<PathFinder.Stop> path = _path[i];
         int reach = Math.Max(Map.CellSize * 3, RangeOf(i) - 2000), last = Math.Min(path.Count, _next[i] + LooksAhead);
         for (int n = _next[i]; n < last; n++)
@@ -247,8 +255,7 @@ public sealed partial class World
             int best = Map.WallAt(cell), corner = Walls[best].Cell;
             foreach (int beside in (ReadOnlySpan<int>)[corner - Wall.Wide, corner + Wall.Wide, corner - Wall.Wide * Map.Width, corner + Wall.Wide * Map.Width])
                 if (Map.InGrid(beside) && Map.IsEnemyWall(Team[i], beside) && Map.WallAt(beside) is var other && Walls[other].Health < Walls[best].Health && Near(i, beside, reach)) best = other;
-            int least = TypeOf(i).Guns[0].Least;
-            return least > 0 && Near(i, Walls[best].Cell, least) ? -1 : best;
+            return best; // also from nearer than its weapon likes: else it could be walled in
         }
         return -1;
     }
@@ -266,7 +273,9 @@ public sealed partial class World
         {
             hash.Add((long)wall.Cell << 32 | (uint)wall.Health);
             hash.Add((long)wall.Line << 32 | (uint)(wall.Rises << 16 | wall.Player << 8 | wall.Side << 4 | (wall.Gate ? 2 : 0) | (wall.Gone ? 1 : 0)));
-            hash.Add(wall.SeenBy);
+            hash.Add((long)wall.SeenBy << 32 | (uint)wall.Due);
+            hash.Add(wall.HitAt);
+            for (int side = 0; side < MostPlayers; side++) if (wall.SeenAs(side) is (> 0, _) and var look) hash.Add((long)side << 32 | (uint)(look.Health << 1 | (look.Gate ? 1 : 0)));
         }
         if (Map.HasWalls) for (int i = 0; i < Count; i++) if ((_breach[i] | _siege[i]) != 0) hash.Add((long)_breach[i] << 32 | (uint)_siege[i]);
     }

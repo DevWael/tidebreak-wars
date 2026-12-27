@@ -334,7 +334,7 @@ public sealed partial class Snapshot
             if (all || storm.Side == _own || view.Vision.Sees(storm.X, storm.Y) || view.Vision.Sees(storm.X + half, storm.Y) || view.Vision.Sees(storm.X - half, storm.Y) || view.Vision.Sees(storm.X, storm.Y + half) || view.Vision.Sees(storm.X, storm.Y - half))
                 Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
         }
-        ReadWalls(world, view, all, before);
+        ReadWalls(world, view, all);
         ReadVehicles(world, view, all, water);
         Shots.Clear();
         foreach (Shot shot in world.Shots)

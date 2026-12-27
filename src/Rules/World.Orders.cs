@@ -98,6 +98,7 @@ public sealed partial class World
     {
         Release(i);
         EndStanding(i);
+        _breach[i] = 0;
         _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
         _idle[i] = 0;
         _pace[i] = 0;
@@ -271,6 +272,7 @@ public sealed partial class World
     private void Halt(int i)
     {
         Order[i] = OrderKind.None;
+        _breach[i] = 0;
         StopWaiting(i);
         _path[i].Clear();
         _next[i] = 0;

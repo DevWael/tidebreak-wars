@@ -29,6 +29,18 @@ public sealed class Wall
     public int Health { get; internal set; }
     /// <summary>Ticks for which it still grows, or is repaired. More than RisesFor: its turn comes after the others of the line.</summary>
     public int Rises { get; internal set; }
+    /// <summary>Health that is still to come while it grows or is repaired: no more than what was paid for.</summary>
+    internal int Due;
+    /// <summary>The tick of the last hit. Nobody repairs under fire.</summary>
+    internal int HitAt;
+    /// <summary>For each side how it looked when that side last saw it: its health times two, plus one for a gate.</summary>
+    private readonly int[] _looks = new int[World.MostPlayers];
+    internal void ShowTo(int side) => _looks[side] = Health << 1 | (Gate ? 1 : 0);
+    /// <summary>How a side saw it last.</summary>
+    public (int Health, bool Gate) SeenAs(int side) => (_looks[side] >> 1, (_looks[side] & 1) != 0);
+    /// <summary>What a whole piece like this one has cost: a gate has its share of the price for gates.</summary>
+    public int Cost => Price + (Gate ? GatePrice / GateWide : 0);
+
     /// <summary>It has been broken or sold. Whoever did not see that still believes in it.</summary>
     public bool Gone { get; internal set; }
     /// <summary>The sides that have seen it, one bit for each.</summary>

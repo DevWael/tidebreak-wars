@@ -169,6 +169,97 @@ public class WallTests
         Assert.True(Land.CanPark(Mover.Land, at));
     }
 
+    /// <summary>Whoever is inside of an enemy ring gets out again, whatever he is and whatever he was told.</summary>
+    [Theory]
+    [InlineData("halberd", OrderKind.Move, false)]
+    [InlineData("halberd", OrderKind.Reverse, true)]
+    [InlineData("halberd", OrderKind.ForceFire, false)]
+    [InlineData("thunderhead", OrderKind.Move, false)]
+    [InlineData("gun-truck", OrderKind.Move, false)]
+    public void Nobody_is_held_by_an_enemy_ring(string type, OrderKind kind, bool holdsFire)
+    {
+        int at = Field(0, 12), unit = World.Add(World.Types.Find(type), 2, at), far = Land.Front(World.StartOf(2));
+        Ring(0, at);
+        Assert.True(Inside(at, unit), Say(at, unit));
+        if (holdsFire) World.Give(new Command(2, OrderKind.SetStance, (int)Stance.HoldFire, -1, [World.IdOf(unit)]));
+        _match.Give(new Command(2, kind, far, -1, [World.IdOf(unit)]));
+        Run(80);
+        Assert.False(Inside(at, unit), Say(at, unit));
+    }
+
+    [Fact]
+    public void A_new_order_in_front_of_a_wall_is_obeyed_at_once()
+    {
+        int at = Field(0, 12), tank = World.Add(_match.Own(2, Role.Tank), 2, at);
+        Ring(0, at);
+        _match.Give(new Command(2, OrderKind.Move, At(at, 0, 40), -1, [World.IdOf(tank)]));
+        for (int t = 0; t < 400 && World.BreaksAt(tank) < 0; t++) _match.Step();
+        Assert.True(World.BreaksAt(tank) >= 0);
+        _match.Give(new Command(2, OrderKind.ForceFire, At(at, 0, 5), -1, [World.IdOf(tank)]));
+        int shots = 0;
+        World.KeepEvents = true;
+        Run(8, () => { shots += World.Events.Count(e => e.Kind == EventKind.GroundShot && e.Unit == tank && Math.Abs(e.Y - Land.CentreY(At(at, 0, 5))) < 1000); World.Events.Clear(); });
+        Assert.True(shots > 0, Say(at, tank));
+    }
+
+    [Fact]
+    public void Nobody_repairs_under_fire_and_a_repair_gives_what_was_paid_for()
+    {
+        int at = Field(0, 12);
+        Order(OrderKind.Wall, At(at, -8, 0), At(at, 8, 0));
+        Run(5);
+        int piece = Land.WallAt(at);
+        World.HurtWall(piece, Wall.Full * 10);
+        Assert.Equal(-1, _match.LineOf(piece).Mends);
+        Order(OrderKind.MendWall, at);
+        Run(3);
+        Assert.Equal(Wall.Full * 90, World.Walls[piece].Health);
+        Run(3);
+        Order(OrderKind.MendWall, at);
+        Run(0.2);
+        World.HurtWall(piece, Wall.Full * 50);
+        Run(5);
+        Assert.InRange(World.Walls[piece].Health, Wall.Full * 49, Wall.Full * 50);
+    }
+
+    [Fact]
+    public void A_gate_brings_half_of_its_price_and_a_shell_hits_only_where_it_lands()
+    {
+        int at = Field(0, 12);
+        Order(OrderKind.Wall, At(at, -8, 0), At(at, 8, 0));
+        Order(OrderKind.Gate, at);
+        Run(5);
+        Assert.InRange(_match.LineOf(Land.WallAt(at)).Sells, (9 * Wall.Price + Wall.GatePrice) / 2 - 9, (9 * Wall.Price + Wall.GatePrice) / 2);
+        // The number of a piece that was sold goes to a new one while the shell for the old one flies.
+        Order(OrderKind.SellWall, at);
+        Order(OrderKind.Wall, At(at, 0, -8), At(at, 6, -8));
+        Run(5);
+        World.Shots.Add(new Shot(World.TypeOf(World.Add(_match.Own(2, Role.Tank), 2, At(at, 0, 20))).Guns[0].Index, 0, 1, 100, -1, -2, 0, 0, Land.CentreX(at), Land.CentreY(at), World.Tick, World.Tick, true));
+        Run(0.2);
+        Assert.All(Standing, w => Assert.Equal(Wall.Full * 100, w.Health));
+    }
+
+    [Theory]
+    [InlineData("Great Delta")]
+    [InlineData("Northern Fjords")]
+    public void Looking_at_a_line_costs_little(string name)
+    {
+        var match = new Match(new MatchSetup(4, [.. Enumerable.Range(0, 8).Select(n => new PlayerSetup((byte)n, null))], Map: name, Mode: MatchMode.Bases, MapKnown: true));
+        match.Step();
+        var dice = new Random64(3);
+        Map map = match.World.Map;
+        long most = 0;
+        for (int n = 0; n < 160; n++)
+        {
+            int hall = map.Front(match.World.StartOf(n % 8)), from = hall + (dice.Next(80) - 40) * map.Width + dice.Next(80) - 40, to = from + (dice.Next(60) - 30) * map.Width + dice.Next(60) - 30;
+            if (!map.InGrid(from) || !map.InGrid(to)) continue;
+            int before = map.WallSpread;
+            match.PlanWall(n % 8, from, to);
+            most = Math.Max(most, map.WallSpread - before);
+        }
+        Assert.InRange(most, 1, 250_000);
+    }
+
     [Fact]
     public void Soldiers_climb_slowly_and_leave_it_whole()
     {
@@ -213,6 +304,7 @@ public class WallTests
         Run(0.1);
         Assert.DoesNotContain(Standing, w => w.Gate);
         World.HurtWall(Land.WallAt(at), Wall.Full * 60);
+        Run(5.5);
         Assert.InRange(_match.LineOf(Land.WallAt(at)).Mends, 7, 9);
         Order(OrderKind.MendWall, At(at, 8, 0));
         Run(4);
