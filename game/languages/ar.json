@@ -1973,7 +1973,6 @@
   "place#to put down": "ضعها هنا",
   "Place the {0}": "مكان {0}",
   "build here": "ابنِ هنا",
-  "a building": "مبنى",
   "Force move": "تحرّك فقط",
   "a place": "مكان",
   "Shift": "Shift",
@@ -2121,7 +2120,14 @@
   "Mine! Send engineers": "لغم! أرسِل المهندسين",
   "Your mine hit": "لغمك أصاب العدو",
   "Mine!": "لغم!",
-  "Full#house": "ممتلئ"
+  "Full#house": "ممتلئ",
+  "Ask for help": "اطلب المساعدة",
+  "Then click an enemy or a place. Again: take it back.": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب.",
+  "Asks only this ally.": "الطلب لهذا الحليف وحده.",
+  "Click a wall": "نقرة على سور",
+  "a gate": "بوابة",
+  "end": "إنهاء",
+  "a building or wall": "مبنى أو سور"
  },
  "battle: building and money": {
   "{0} first": "أولًا: {0}",
@@ -2152,9 +2158,7 @@
   "The rest of this page": "بقية هذه الصفحة",
   "Comes in a later stage": "سيأتي في مرحلة قادمة",
   "REPAIR": "إصلاح",
-  "Click a damaged building.": "انقر مبنى متضررًا.",
   "SELL": "بيع",
-  "Click a building. You get half the price back.": "انقر مبنى، ويعود إليك نصف ثمنه.",
   "Ships can cross all the time": "السفن تعبر طوال الوقت",
   "Tanks can cross all the time": "الدبابات تعبر طوال الوقت",
   "No crossing": "لا عبور",
@@ -2253,7 +2257,16 @@
   "Power": "الطاقة",
   "{0} too little. Half speed, turrets off. Build a power plant.": "ينقصك {0}. نصف السرعة، والأبراج متوقفة. ابنِ محطة طاقة.",
   "{0} of {1} used.": "المستخدَم {0} من {1}.",
-  "Size of your army. There is no limit.": "حجم جيشك. لا حد له."
+  "Size of your army. There is no limit.": "حجم جيشك. لا حد له.",
+  "Without this gate somebody is shut in": "بدون هذه البوابة تُحبس وحدة",
+  "No gate at a corner": "لا بوابة في الزاوية",
+  "Wait until nobody shoots at it": "انتظر حتى يتوقف القصف عليه",
+  "WALL": "سور",
+  "Repair: {0}": "إصلاح: {0}",
+  "Make it a wall": "حوّلها إلى سور",
+  "Gate: {0}": "بوابة: {0}",
+  "{0} · {1} m": "{0} · {1} م",
+  "No room for a gate": "لا مكان لبوابة"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: التجمّد بعد {1}",
@@ -3119,7 +3132,11 @@
   "Off: they stay": "إيقاف: تبقى في مكانها",
   "Soldiers in a house come out": "المشاة يخرجون من البيت",
   "Lay mines": "زرع الألغام",
-  "Drag a line, or click for a few": "اسحب خطًا، أو انقر لعدد قليل"
+  "Drag a line, or click for a few": "اسحب خطًا، أو انقر لعدد قليل",
+  "Wall": "سور",
+  "Drag a line. Click a wall for a gate": "اسحب خطًا. انقر سورًا لتفتح بوابة",
+  "Ask allies for help": "طلب المساعدة من الحلفاء",
+  "Then click an enemy or a place. Again: take it back": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب"
  },
  "help": {
   "How to play": "طريقة اللعب",
@@ -3232,7 +3249,8 @@
   "Groups": "المجموعات",
   "Comma": "فاصلة",
   "Full stop": "نقطة",
-  "Abilities, repairs: by itself": "القدرات والإصلاح: تلقائيًا"
+  "Abilities, repairs: by itself": "القدرات والإصلاح: تلقائيًا",
+  "Find the enemy base. {0} and a click ask your ally for help.": "ابحث عن قاعدة العدو. اضغط {0} ثم انقر لتطلب مساعدة حليفك."
  },
  "result, record and saves": {
   "Victory": "النصر",
