@@ -223,6 +223,7 @@ public sealed partial class Builder
     private bool Shells(int enemy, int at)
     {
         UnitType type = _world.TypeOf(enemy);
+        if (type is { Seats: > 0, Mover: Mover.Ship } && _world.SeatsTaken(enemy) > 0) return IsAtBuilding(at, mine: true); // a landing
         if (type.Mover != Mover.Ship || type.Damage == 0 || !HitsGround(type)) return false;
         foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < (type.Range + 6000L) * (type.Range + 6000L)) return true;
         return false;

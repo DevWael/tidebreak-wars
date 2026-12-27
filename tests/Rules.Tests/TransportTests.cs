@@ -41,7 +41,7 @@ public class TransportTests
         UnitType ship = Types[Types.Find("drawbridge")], heli = Types[Types.Find("haversack")];
         int Seats(UnitType of, string id) => World.SeatsFor(of, Types[Types.Find(id)]);
         Assert.Equal((1, 2, 2), (Seats(ship, "riflemen"), Seats(ship, "halberd"), Seats(ship, "skiff-lancer")));
-        Assert.Equal((1, 0, 2), (Seats(heli, "riflemen"), Seats(heli, "halberd"), Seats(heli, "skiff-lancer")));
+        Assert.Equal((1, 2, 2), (Seats(heli, "riflemen"), Seats(heli, "halberd"), Seats(heli, "skiff-lancer")));
         foreach (string never in (string[])["gold-runner", "base-carrier", "colossus", "kestrel", "lamplighter", "barracks"]) Assert.Equal(0, Seats(ship, never));
     }
 

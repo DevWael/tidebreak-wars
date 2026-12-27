@@ -27,7 +27,8 @@ public sealed partial class Builder
     /// <summary>For the match tool: the players who land nowhere, to see what it is worth.</summary>
     internal static Func<Match, byte, bool>? Landless;
 
-    private const int LoadsFor = 75 * Second;       // so long a transport waits for those who are late
+    private const int LoadsFor = 60 * Second;       // so long a transport waits for those who are late
+    private const int SailsBefore = 20 * Second;    // so long before high water a ship begins to load
     private const int GoesFor = 4 * Minute;         // so long it may be on its way
     private const int FetchesFor = 2 * Minute;      // so long somebody waits to be fetched
     private const int FromGoal = 110_000;           // mm: so near to its goal somebody has to come ashore
@@ -36,6 +37,7 @@ public sealed partial class Builder
 
     private Landing _stage;
     private readonly List<int> _party = [], _ferries = []; // as ids: who goes along, and in what
+    private readonly List<int> _theirCores = [];    // only while it looks for a goal
     private int _landing, _shoreAt = -1, _stagedAt, _nextLanding, _looksAt, _landings; // the goal, the ground where they come out, since when this stage goes on
     private readonly Dictionary<(int Goal, int Lane), (int Water, int Shore)> _shores = []; // only looked up
 
@@ -43,6 +45,8 @@ public sealed partial class Builder
     internal int Landings => _landings;
     /// <summary>For tests and the match tool: who is at a foreign shore without a transport.</summary>
     internal IEnumerable<int> Ashore => _stage is Landing.Ashore or Landing.Back ? _party.Select(_world.SlotOf).Where(i => i >= 0 && !_world.IsAboard(i)) : [];
+    /// <summary>For the match tool: everybody who takes part in a landing now, and the transports.</summary>
+    internal IEnumerable<int> OnLanding => _party.Concat(_ferries).Select(_world.SlotOf).Where(i => i >= 0);
 
     internal string LandingNow => $"{_stage} with {_party.Count} in {_ferries.Count}{(_landing > 0 && _stage != Landing.None ? $" for {Enemies().FirstOrDefault(e => e.Cell == _landing) switch { (0, 0) => "nothing", var e => _world.TypeOf(e.Unit).Name }}, {Metres(Base, _landing)} m away" : "")}";
 
@@ -138,10 +142,20 @@ public sealed partial class Builder
         return danger;
     }
 
-    /// <summary>What a landing is worth most: what earns or makes something, far from the guns that it knows of. The goal, or -1.</summary>
-    private int LandingGoal(Mover kind, Mover by, int strength)
+    /// <summary>Nobody has seen who is at home, but somebody always is. Fewer when the armies fight at the front.</summary>
+    private int Garrison(int cell)
     {
-        int best = -1;
+        foreach (int enemy in _theirCores) if (Far(enemy, cell) < 170_000L * 170_000) return Strength(_mine) / (_mine.Any(i => _role[i] == Post.Attacker) ? 8 : 5);
+        return 0;
+    }
+
+    /// <summary>What a landing is worth most: what earns or makes something, far from the guns that it knows of. The goal, or -1.</summary>
+    private int LandingGoal(Mover kind, int ferry, int strength)
+    {
+        Mover by = _world.Kind[ferry];
+        _theirCores.Clear();
+        foreach ((int enemy, int at) in Enemies()) if (_world.TypeOf(enemy).IsCore) _theirCores.Add(at);
+        int best = -1, sea = by == Mover.Ship ? SeaLeft() - LoadsFor / 2 : int.MaxValue;
         long most = 0;
         foreach ((int enemy, int at) in Enemies())
         {
@@ -150,8 +164,8 @@ public sealed partial class Builder
             long worth = type.Cost * (type.IsCore ? 3L : type.OnVent || type.Role is Role.GoldRefinery or Role.OilRefinery or Role.Power ? 3 : 2);
             if (worth <= most) continue;                // before the slower questions
             (int water, int shore) = LandingFor(at, kind, by);
-            if (water < 0) continue;
-            int danger = Guns(shore);
+            if (water < 0 || WayTicks(ferry, water) > sea) continue;
+            int danger = Guns(shore) + Garrison(shore);
             if (danger * 5 > strength * 4) continue;    // they have to win there, alone
             if (by == Mover.Air && Flak(Base, shore) > 1500 || by == Mover.Ship && DangerAtSea(water) > 5) continue;
             worth = worth * 10 / (10 + 10 * danger / Math.Max(1, strength)) * 1000 / (600 + Metres(shore, at) * 4);
@@ -163,13 +177,17 @@ public sealed partial class Builder
 
     // ---- The way of a landing ----
 
-    /// <summary>Whether the sea carries a ship there and back now, or will in a moment.</summary>
-    private bool IsTimeToSail()
+    /// <summary>For so many ticks from now the sea carries ships to a shore: 0 when it does not, or not soon.</summary>
+    private int SeaLeft()
     {
         SeaClock clock = Map.Clock;
-        if (clock.Still) return true;
-        return clock.Phase(_world.Tick) switch { TidePhase.Rising => clock.TicksToNextPhase(_world.Tick) < 50 * Second, TidePhase.Flood => clock.TicksToNextPhase(_world.Tick) > 80 * Second, _ => false };
+        if (clock.Still) return int.MaxValue;
+        int left = clock.TicksToNextPhase(_world.Tick);
+        return clock.Phase(_world.Tick) switch { TidePhase.Rising when left < SailsBefore => clock.TicksUntil(TidePhase.Falling, _world.Tick), TidePhase.Flood => left, _ => 0 };
     }
+
+    /// <summary>About how long a transport needs to a place. A way over the sea has bends.</summary>
+    private int WayTicks(int ferry, int cell) => (int)(Metres(BerthOf(ferry), cell) * 1000L * (_world.Kind[ferry] == Mover.Ship ? 14 : 10) / 10 / Math.Max(1, _world.TypeOf(ferry).Speed));
 
     private void BeginLanding()
     {
@@ -177,14 +195,14 @@ public sealed partial class Builder
         int tick = _world.Tick;
         if (tick < habits.From || tick < _nextLanding || tick < _looksAt || _many && (_rival < 0 || Ruined) || _match.LacksCommand(_player)) return;
         // First the own base.
-        if (Enemies().Any(e => _world.TypeOf(e.Unit) is { IsBuilding: false, Damage: > 0 } && View.CanSee(e.Unit) && IsAtBuilding(e.Cell, mine: true))) return;
+        int all = Strength(_mine);
+        if (Enemies().Where(e => _world.TypeOf(e.Unit) is { IsBuilding: false, Damage: > 0 } && View.CanSee(e.Unit) && IsAtBuilding(e.Cell, mine: true)).Sum(e => _world.TypeOf(e.Unit).Cost) * 3 > all * OneStrong) return;
         _looksAt = tick + 8 * Second;
         int[] ready = [.. _mine.Where(i => _world.TypeOf(i).Seats > 0 && _world.Health[i] > _world.TypeOf(i).Health * 60)];
         if (ready.Length == 0) return;
         foreach (int i in ready) if (_world.Order[i] == OrderKind.None && Far(_world.CellOf(i), BerthOf(i)) > 50_000L * 50_000) GoHome(i);
-        bool front = _mine.Any(i => _role[i] == Post.Attacker), sail = IsTimeToSail();
+        bool front = _mine.Any(i => _role[i] == Post.Attacker), sail = SeaLeft() > LoadsFor;
         int[] army = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i) is { Damage: > 0, OnlyProtects: false } type && HitsGround(type) && _world.Aim[i] < 0 && _world.Health[i] > type.Health * 65 && Far(_world.CellOf(i), Base) < 170_000L * 170_000)];
-        int all = Strength(_mine);
         if (all < habits.Army) return;
         foreach (IGrouping<Mover, int> kind in ready.GroupBy(i => _world.Kind[i]).OrderBy(g => g.Key))
         {
@@ -199,7 +217,7 @@ public sealed partial class Builder
                 int left = transport.Seats - _world.SeatsTaken(ferry);
                 var inside = new List<int>();
                 // The dearest first: who takes a place shall be worth it. Those who land together also move alike.
-                foreach (int i in army.Where(i => !party.Contains(i)).OrderByDescending(i => _world.TypeOf(i).Cost / Math.Max(1, World.SeatsFor(transport, _world.TypeOf(i)))).ThenBy(i => Far(_world.CellOf(i), Base)).ThenBy(i => i))
+                foreach (int i in army.Where(i => !party.Contains(i) && Far(_world.CellOf(i), _world.CellOf(ferry)) < 140_000L * 140_000).OrderByDescending(i => _world.TypeOf(i).Cost / Math.Max(1, World.SeatsFor(transport, _world.TypeOf(i)))).ThenBy(i => Far(_world.CellOf(i), Base)).ThenBy(i => i))
                 {
                     int seats = World.SeatsFor(transport, _world.TypeOf(i));
                     if (seats == 0 || seats > left || sent + _world.TypeOf(i).Cost > most) continue;
@@ -210,9 +228,9 @@ public sealed partial class Builder
                 }
                 if (inside.Count > 0) orders.Add((ferry, [.. inside]));
             }
-            if (party.Count == 0 || Strength(party) < Math.Min(4, 2 + (int)_level)) continue;
+            if (party.Count == 0 || Strength(party) < (_level < BotLevel.Hard ? 2 : 3)) continue;
             Mover slowest = party.Any(i => _world.Kind[i] == Mover.Land) ? Mover.Land : _world.Kind[party[0]];
-            int goal = LandingGoal(slowest, kind.Key, Strength(party));
+            int goal = LandingGoal(slowest, orders[0].Ferry, Strength(party));
             if (goal < 0) continue;
             (_landing, _shoreAt) = (goal, LandingFor(goal, slowest, kind.Key).Shore);
             foreach ((int ferry, int[] units) in orders)
@@ -233,7 +251,7 @@ public sealed partial class Builder
         if (_ferries.Count == 0 || _party.Count == 0) { EndLanding(); return; }
         int[] late = [.. _party.Select(_world.SlotOf).Where(i => !_world.IsAboard(i))];
         int waited = _world.Tick - _stagedAt;
-        if (late.Length > 0 && waited < LoadsFor) return;
+        if (late.Length > 0 && (waited < LoadsFor || waited < LoadsFor * 3 / 2 && late.Any(i => _world.BoardsOf(i) is >= 0 and var ferry && Far(_world.CellOf(i), _world.CellOf(ferry)) < 45_000L * 45_000))) return;
         // Who is not inside stays at home.
         foreach (int i in late) { _party.Remove(_world.IdOf(i)); (_role[i], _sentAt[i]) = (Post.Army, _world.Tick); Give(OrderKind.Move, Map.Front(_start), [i], cautious: true); }
         int[] ferries = [.. _ferries.Select(_world.SlotOf)];
@@ -348,7 +366,7 @@ public sealed partial class Builder
             int[] fit = [.. ashore.Where(i => _world.BoardsOf(i) < 0 && World.SeatsFor(_world.TypeOf(ferry), _world.TypeOf(i)) > 0)];
             int free = _world.TypeOf(ferry).Seats - _world.SeatsTaken(ferry, coming: true);
             fit = [.. fit.TakeWhile(i => (free -= World.SeatsFor(_world.TypeOf(ferry), _world.TypeOf(i))) >= 0)];
-            bool sails = _world.Kind[ferry] == Mover.Air || IsTimeToSail() || Map.Clock.Phase(tick) == TidePhase.Flood;
+            bool sails = _world.Kind[ferry] == Mover.Air || SeaLeft() > WayTicks(ferry, _world.CellOf(party[0]));
             if (fit.Length > 0 && sails && tick - _stagedAt < FetchesFor + 2 * Minute) _match.Give(new Command(_player, OrderKind.Enter, -1, _world.IdOf(ferry), [.. fit.Select(_world.IdOf)]));
             else if (_world.SeatsTaken(ferry) > 0) GoHome(ferry);
         }

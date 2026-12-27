@@ -27,12 +27,11 @@ public sealed partial class World
     /// <summary>Everybody inside is to get out, as soon as there is ground for him.</summary>
     public bool LetsOut(int i) => _letsOut[i] != 0;
 
-    /// <summary>How many places somebody takes, or 0 when he does not fit: no base, no gold truck, nothing of which there is only one, and in an aircraft nothing with thick armour.</summary>
+    /// <summary>How many places somebody takes, or 0 when he does not fit: no base, no gold truck, nothing of which there is only one.</summary>
     public static int SeatsFor(UnitType transport, UnitType type)
     {
         if (transport.Seats == 0 || type.Mover is not (Mover.Foot or Mover.Land or Mover.Hover) || type.Loyal || type.Single || type.Holds > 0 || type.Role == Role.BaseVehicle || type.Life > 0) return 0;
-        if (type.Mover == Mover.Foot && type.Armour == Armour.Infantry) return SquadSeats;
-        return transport.Mover == Mover.Air && type.Armour == Armour.Heavy ? 0 : VehicleSeats;
+        return type.Mover == Mover.Foot && type.Armour == Armour.Infantry ? SquadSeats : VehicleSeats;
     }
 
     /// <summary>The places inside that are taken, with those who are on their way or without.</summary>
@@ -51,6 +50,15 @@ public sealed partial class World
         int id = IdOf(transport) + 1;
         for (int i = 0; i < Count; i++) if (Alive[i] && _lifter[i] == id) inside.Add(i);
         return inside;
+    }
+
+    /// <summary>What sits in a transport is worth a shot too. Everybody sees the number over it.</summary>
+    private int CargoCost(int transport)
+    {
+        if (!_hasTransports || TypeOf(transport).Seats == 0) return 0;
+        int cost = 0;
+        foreach (int i in PassengersOf(transport)) cost += TypeOf(i).Cost;
+        return cost;
     }
 
     // ---- In ----
@@ -143,13 +151,14 @@ public sealed partial class World
         int bank = Map.Floor[shore];
         if (bank - Math.Max(Map.Clock.Level(Tick), Map.Floor[CellOf(ship)]) > HighestBank) return -1;
         int x = shore % Map.Width, y = shore / Map.Width, best = -1, least = int.MaxValue, reach = (BoardReach - 3000) / Map.CellSize;
+        bool stuck = Map.IsClosed(Mover.Ship, CellOf(ship), Tick); // it sits on the ground, and nobody waits for the sea
         for (int dy = -reach; dy <= reach; dy++)
             for (int dx = -reach; dx <= reach; dx++)
             {
                 int far = dx * dx + dy * dy, cx = x + dx, cy = y + dy, cell = cy * Map.Width + cx;
                 if (far >= least || far > reach * reach || (uint)cx >= (uint)Map.Wide || (uint)cy >= (uint)Map.High) continue;
                 if (cell == CellOf(ship)) { if (bank - Math.Max(Map.Clock.Level(Tick), Map.Floor[cell]) <= HighestBank) return cell; continue; } // where it lies already, also on the ground
-                if (Map.Region(Mover.Ship, cell) != region || Map.IsClosed(Mover.Ship, cell, Tick) || !Map.EverOpen(Mover.Ship, cell) || !Map.CanPark(Mover.Ship, cell)) continue;
+                if (stuck || Map.Region(Mover.Ship, cell) != region || Map.IsClosed(Mover.Ship, cell, Tick) || !Map.EverOpen(Mover.Ship, cell) || !Map.CanPark(Mover.Ship, cell)) continue;
                 (least, best) = (far, cell);
             }
         return best;
@@ -301,16 +310,50 @@ public sealed partial class World
         if (_landsAt[i] != 0) return;
         if (IsAtDoor(i, transport)) { if (Tick >= _doorAt[transport]) TakeAboard(i, transport); return; }
         if (IsMoving(i) || _queued[i] || _goal[i] >= 0 || (Tick + _beat[i]) % 20 != 0 || IsMoving(transport) || _queued[transport]) return;
-        // It is not where they were to meet. Whoever can walks there; a transport with nothing to do tries another place.
-        if (FreePlace(i, Player[i], Kind[i], CellOf(transport), Map.Region(Kind[i], CellOf(i)), 9) is >= 0 and var beside && StandsAt(Kind[i], beside)) { _goal[i] = beside; Request(i); return; }
-        if (Order[transport] != OrderKind.None || (Tick - _boardsSince[i]) % 100 >= 20) return;
+        // It is not where they were to meet, or others stand in the way. Whoever finds room at the door walks there.
+        if (DoorPlace(i, transport) is >= 0 and var beside) { _goal[i] = beside; Reserve(i, beside, 10 * Tide.TicksPerSecond); Request(i); return; }
+        // Else a transport with nothing to do comes, to the nearest first, when nobody else is on his way to it.
+        if (Order[transport] != OrderKind.None || Tick < _doorAt[transport] + 2 * Tide.TicksPerSecond || !IsNextToBoard(i, transport)) return;
         if (Kind[transport] == Mover.Air) Go(transport, OrderKind.Move, CellOf(i));
         else if (MeetingPlace(transport, i, CellOf(i), OutSearch) is { Ship: >= 0 } meet)
         {
             if (meet.Ship != CellOf(transport)) Go(transport, OrderKind.Move, meet.Ship);
+            _doorAt[transport] = Tick;
             _goal[i] = meet.Shore;
             Request(i);
         }
+    }
+
+    /// <summary>The nearest free place from which somebody gets in where the transport is now, or -1.</summary>
+    private int DoorPlace(int i, int transport)
+    {
+        int reach = (Kind[transport] == Mover.Air ? FromAboveReach : BoardReach) - 1000, wide = (TypeOf(transport).Reach + reach) / Map.CellSize + 1, region = Map.Region(Kind[i], CellOf(i));
+        int x = CellOf(transport) % Map.Width, y = CellOf(transport) / Map.Width, turned = IsTurned(i) ? -1 : 1, best = -1;
+        long least = long.MaxValue;
+        for (int dy = -wide; dy <= wide; dy++)
+            for (int dx = -wide; dx <= wide; dx++)
+            {
+                int cx = x + dx * turned, cy = y + dy * turned, cell = cy * Map.Width + cx;
+                if ((uint)cx >= (uint)Map.Wide || (uint)cy >= (uint)Map.High || Map.Region(Kind[i], cell) != region || !StandsAt(Kind[i], cell)) continue;
+                long far = Square(Map.CentreX(cell) - X[i]) + Square(Map.CentreY(cell) - Y[i]);
+                if (far >= least || Kind[transport] != Mover.Air && Bank(cell, transport) > HighestBank || FarFrom(transport, Map.CentreX(cell), Map.CentreY(cell), reach) >= reach) continue;
+                if (_finder.ReservedUntil[Team[i]][cell] > Tick && _reservedBy[Team[i]][cell] != i) continue;
+                (least, best) = (far, cell);
+            }
+        return best;
+    }
+
+    /// <summary>Whether a transport comes to him: nobody else walks to it, and none of those who wait is nearer.</summary>
+    private bool IsNextToBoard(int i, int transport)
+    {
+        long far = DistanceBetween(i, transport);
+        for (int other = 0; other < Count; other++)
+        {
+            if (other == i || !Alive[other] || _boards[other] == 0 || BoardsOf(other) != transport || _landsAt[other] != 0) continue;
+            long near = DistanceBetween(other, transport);
+            if ((IsMoving(other) || _queued[other]) && near < Square(40_000) || near < far || near == far && other < i) return false;
+        }
+        return true;
     }
 
     private void Unload(int transport)
