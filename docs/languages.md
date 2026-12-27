@@ -32,6 +32,7 @@ The part `languages` of the self-test opens every page in every language, with t
    - A crew says another line for the same action. Has it none, it says one for the nearest action: `move`, else `select`.
    - The announcer takes another line for the same news, else the one that the list of announcements names for it, else he is silent. A commander is silent too. What stands on the screen stays.
    - What is written is always what is really said. The same holds for the English files.
+   - English, Arabic, Spanish, Portuguese, Turkish and Chinese have voices since December 27, 2026. Which lines are still missing or weak, and how to go on, is in `tools/sounds/voices/later/`.
    - `tools/languages.py voices ID` lists what is missing. `tools/check.py` only finds a wrong name or a wrong format.
 6. `Complete: true` when nothing is missing any more. From then on a new player whose computer speaks the language begins with it.
 7. `Read: true` in `Language.All` only when somebody who grew up with the language has read all of it. Until then the game says so.
