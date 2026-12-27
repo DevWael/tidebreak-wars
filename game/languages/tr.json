@@ -1453,7 +1453,20 @@
   "1,000 points": "1.000 puan",
   "1,000 points, 6 to 8 minutes": "1.000 puan, 6-8 dakika",
   "None#weapons": "Yok",
-  "All#weapons": "Hepsi"
+  "All#weapons": "Hepsi",
+  "Weather": "Hava",
+  "None#weather": "Yok",
+  "Sometimes#weather": "Bazen",
+  "Often#weather": "Sık sık",
+  "No weather": "Hava hep açık",
+  "Weather sometimes": "Bazen kötü hava",
+  "Weather often": "Sık sık kötü hava",
+  "Fog#weather": "Sis",
+  "Rain#weather": "Yağmur",
+  "Snowstorm": "Kar fırtınası",
+  "Lasers": "Lazerler",
+  "Calm": "Sakin",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "Sakin ayarında sis, yağmur ve kar daha az görünür. Kurallar değişmez."
  },
  "battle: orders and units": {
   "Base folds up": "Üs toplanıyor",

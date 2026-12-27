@@ -1453,7 +1453,20 @@
   "1,000 points": "1.000 Punkte",
   "1,000 points, 6 to 8 minutes": "1.000 Punkte, 6 bis 8 Minuten",
   "None#weapons": "Keine",
-  "All#weapons": "Alle"
+  "All#weapons": "Alle",
+  "Weather": "Wetter",
+  "None#weather": "Keins",
+  "Sometimes#weather": "Manchmal",
+  "Often#weather": "Oft",
+  "No weather": "Kein Wetter",
+  "Weather sometimes": "Manchmal Wetter",
+  "Weather often": "Oft Wetter",
+  "Fog#weather": "Nebel",
+  "Rain#weather": "Regen",
+  "Snowstorm": "Schneesturm",
+  "Lasers": "Laser",
+  "Calm": "Ruhig",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "Ruhig zeigt weniger Nebel, Regen und Schnee. Die Regeln bleiben gleich."
  },
  "battle: orders and units": {
   "Base folds up": "Basis klappt ein",
