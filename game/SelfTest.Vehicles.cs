@@ -84,7 +84,7 @@ public partial class SelfTest
         front = Field();
         var row = new List<int>();
         for (int n = 0; n < all.Length; n++) row.Add(await Put(all[n], 0, front + (n % 6 * 5 - 11) + (n / 6 * 5 - 5) * Map.Width, facing: 1.2f));
-        battle.LookFrom(new Vector2(map.CentreX(front + 4) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 90, 0);
+        battle.LookFrom(new Vector2(map.CentreX(front + 8) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 90, 0);
         await Frames(20);
         Check("all sixteen vehicles stand on the field", all.Length == 16 && row.All(i => now().Alive[i] && UnitModels.Has(world.Types[now().Type[i]].Model)), string.Join(' ', all.Where(id => !UnitModels.Has(world.Types[world.Types.Find(id)].Model))));
         await Picture("vehicles");
@@ -106,7 +106,7 @@ public partial class SelfTest
         front = Field();
         int tank = await Put("halberd", 0, front), crane = await Put("magnet-crane", 1, front + 13, Stance.Aggressive);
         Choose(tank);
-        Look(tank, 80);
+        battle.LookFrom(new Vector2(map.CentreX(front + 10) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 80, 0);
         bool warned = await Goes(() => now().Charges.Any(c => c.At == tank && !c.Ours && c.Pulls && c.Part > 0.4f), 8, 2);
         await Frames(6);
         Check("who is about to be pulled is told what to do", warned && bars.SaidOfVehicle.Contains("destroy the crane or drive away"), bars.SaidOfVehicle);
@@ -129,10 +129,9 @@ public partial class SelfTest
         bool charging = await Happens(() => now().Charges.Any(c => c.By == rail && c.Ours && c.Part > 0.7f), 14);
         await Frames(4);
         await Picture("charging");
-        float before1 = now().Health[aimed], before2 = now().Health[behind];
-        bool through = await Happens(() => now().Health[aimed] < before1 && now().Health[behind] < before2, 14);
+        bool through = await Happens(() => now().Alive[aimed] && now().Alive[behind] && now().Health[aimed] < 0.99f && now().Health[behind] < 0.99f, 14);
         await Frames(1);
-        Check("a rail gun charges in sight of all, and goes through two tanks", charging && through, $"{charging} {through}");
+        Check("a rail gun charges in sight of all, and goes through two tanks", charging && through, $"{charging} {now().Health[aimed]} {now().Health[behind]}");
         await Picture("rail");
         int prey = await Put("halberd", 0, front - 4 * Map.Width), hunter = await Put("longhorn", 1, front + 15 - 5 * Map.Width, Stance.Aggressive);
         bool told = await Goes(() => now().Charges.Any(c => c.By == hunter && !c.Ours), 12, 2);

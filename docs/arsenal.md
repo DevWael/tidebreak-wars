@@ -207,7 +207,28 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | A Field Turret cannot be sold | It costs nothing, and a workshop would have been a mint |
 | Colossus for 4400, before 4000 | It was in nine of ten Soviet armies |
 
-@@MEASURED@@
+**Measured** on December 27, 2026, in the same way as 29b: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country. "Before" is main with #119, measured on the same day before anything was added. One result can be 5 points off.
+
+| Country | Before | Now | Its own vehicle, in how many of 100 matches |
+| --- | --- | --- | --- |
+| United States | 52% | 53% | Longhorn 98 |
+| France | 47% | 55% | Cuirassier 47 |
+| Germany | 36% | 47% | Workshop Walker 58 |
+| Pakistan | 57% | 56% | Indus 48 |
+| Ukraine | 56% | 56% | Wagon Fort 100 |
+| Russia | 49% | 54% | Icebreaker 38 |
+| China | 47% | 48% | Clay Guard 25 |
+| Egypt | 52% | 59% | Sun Chariot 73 |
+| North Korea | 57% | 56% | Turtle 100 |
+| Iran | 60% | 50% | Mirror Tank 41 |
+
+- **The unions:** the Soviet Union won 54 of 100, NATO 40, and 6 were not finished.
+- **How often each of the shared ones is built,** in 100 matches of one country: Chameleon 68 to 92, Refractor 53 to 78, Strider 39 to 66, Coil Crawler 69 to 92, Colossus 60 to 78, Magnet Crane 44 to 62.
+- **What they do in one match:** a magnet pulls about two units, a Longhorn country charges 99 shots, Germany puts up 5 Field Turrets, a mirror throws 2 shots back. An ambush succeeds only once in five to ten matches: the computer does not use Chameleons well yet.
+- **Survival,** 6 matches on Storm Coast: 20 waves in the middle, the same as without them.
+- **Speed:** eight computers on Medium, 20 minutes with bases: 0.75 ms a tick, 0.76 without the vehicles, measured side by side; 99% stay below 2.9 ms, before 2.7. A war of 600 units: 6.04 ms and 6.03.
+- **Not as wished:** Longhorn, Wagon Fort and Turtle are in nearly every army of their country. Ways lead over a road of ice also when the one who looks for a way has not seen it. Two tests that play one whole match each got another number for chance, because their match had become a rare long one; over 40 matches at High Water the computer wins as often and as fast as before.
+- **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## 29d. Aircraft
 
