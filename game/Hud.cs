@@ -103,6 +103,9 @@ public abstract partial class HudPart(Hud hud) : Control
     /// <summary>Whether a point lies on a panel of this part, so that the battlefield behind it gets no click.</summary>
     public bool Covers(Vector2 point) => _areas.Any(a => a.HasPoint(point));
 
+    /// <summary>The smallest panel or button around a place, for the self-test.</summary>
+    public Rect2? AreaAt(Vector2 point) => _areas.Where(a => a.HasPoint(point)).OrderBy(a => a.Area).Select(a => (Rect2?)a).FirstOrDefault();
+
     public bool Touches(Rect2 box) => _areas.Any(a => a.Intersects(box));
 
     /// <summary>A panel: clicks on it never reach the battlefield.</summary>

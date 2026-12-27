@@ -76,6 +76,8 @@ public static partial class Language
     /// <summary>For the self-test: remembers what was shown without a text in the table.</summary>
     public static bool Watches { get; set; }
     public static readonly HashSet<string> Around = [];
+    /// <summary>Texts of which the last lines had no room.</summary>
+    public static readonly HashSet<string> Cut = [];
 
     public static Tongue? Find(string id) => All.FirstOrDefault(t => t.Id == id);
 
