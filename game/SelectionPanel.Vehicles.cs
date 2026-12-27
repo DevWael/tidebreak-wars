@@ -12,14 +12,14 @@ public partial class SelectionPanel
         foreach (HoldView hold in now.Holds)
         {
             if (hold.By == i) return $"Holds a {Of(hold.Unit).Name} for {Seconds(hold.Ticks)} s";
-            if (hold.Unit == i) return $"Held by a magnet for {Seconds(hold.Ticks)} s: destroy the crane";
+            if (hold.Unit == i) return $"Held {Seconds(hold.Ticks)} s: destroy the crane";
         }
         foreach (ChargeView charge in now.Charges)
             if (charge.By == i) return charge.Pulls ? charge.At < 0 ? "Reaches for a place" : $"Reaches for a {Of(charge.At).Name}" : $"Charges: {(int)(charge.Part * 100)}%";
-        if (type.Poses && now.Lies[i]) return "Looks like something else: nobody shoots at it";
-        if (now.Joined[i] > 0) return $"Joined with {now.Joined[i]}: direct shots do {now.Joined[i] * type.Joint}% less";
+        if (type.Poses && now.Lies[i]) return "Hidden: nobody shoots at it";
+        if (now.Joined[i] > 0) return $"Joined: {now.Joined[i] * type.Joint}% less damage";
         if (type.Buried > 0 && now.Aim[i] < 0) return now.Afloat[i] ? "Swims, closed" : "Closed: takes little damage";
-        return now.Afloat[i] ? "Swims: slow, and easy to hit" : null;
+        return now.Afloat[i] ? "Swims: slow, easy to hit" : null;
     }
 
     private static IEnumerable<(string Name, string Value)> TalentsOfVehicle(UnitType type)
@@ -29,7 +29,7 @@ public partial class SelectionPanel
         if (type.Mirrors > 0) yield return ("Throws back", $"{type.Mirrors}% of light");
         if (type.Joins > 0) yield return ("Joins armour", $"Within {type.Joins / 1000} m");
         if (type.Tends > 0) yield return ("Repairs", $"Within {type.Tends / 1000} m");
-        if (type.Paves) yield return ("Freezes", "A road over the flats");
+        if (type.Paves) yield return ("Freezes", "A road over water");
         if (type.Swims > 0) yield return ("Swims", $"At {type.Swims}% speed");
         if (type.Stilts) yield return ("Wades", "Through any sea");
         foreach (Weapon gun in type.Guns)

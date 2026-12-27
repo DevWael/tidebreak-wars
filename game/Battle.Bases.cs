@@ -179,7 +179,7 @@ public partial class Battle
         }
         else
         {
-            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say("It cost nothing and cannot be sold"); _sounds.Play("deny"); return; }
+            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say("This cannot be sold"); _sounds.Play("deny"); return; }
             if (buildings.All(CannotBeSold)) { Say("The guns belong to the fort and cannot be sold"); _sounds.Play("deny"); return; }
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");

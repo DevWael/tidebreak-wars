@@ -181,11 +181,11 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 
 - **Shared rules,** again as words in the tables, for every later unit: looking like something else, a first shot out of an ambush, a shot that charges and goes through a line, pulling and holding, a second magazine, armour that joins, a road of ice that others can follow, a closed shell that swims, throwing light back, ground that burns, flames on all sides, repairing others, putting up a building, one at a time. [rules.md](rules.md#charging-magnets-mirrors-and-fire) says how they work. Of 29a and 29b they use the splitting beam, the jumping lightning, the cold, `climbs`, `still`, `rides`, `loyal`, `stout` and `cheers`.
 - **Fair to a person.** Everything shows at the place itself, in words that say what helps, and nothing of it is news in the list:
-  - *Aimed at:* a red line that gets thicker, and "A Longhorn aims: step out of its line".
-  - *Pulled:* a second and a half of warning, "A Magnet Crane reaches for it: destroy the crane or drive away", then "Held by a Magnet Crane for 7 s: destroy the crane to free it" with a red ring around the crane.
-  - *Thrown back:* the beam comes back in sight, with "Thrown back: use shells, missiles or fire".
+  - *Aimed at:* a red line that gets thicker, and "Longhorn aims: move aside".
+  - *Pulled:* a second and a half of warning, "Magnet Crane pulls: drive away", then "Held 7 s: destroy the crane" with a red ring around the crane.
+  - *Thrown back:* the beam comes back in sight, with "Thrown back: use shells".
   - *Fooled:* the tree, rock or wreck stands where none stood before, so whoever looks well sees it. After the first shot leaves fly off and it says "Ambush: it was a Chameleon". A person's screen gets the tree and nothing else, no unit and no number.
-  - *On the ice:* the plates get smaller in their last seconds, and over an own tank on it stands "The ice melts in 9 s".
+  - *On the ice:* the plates get smaller in their last seconds, and over an own tank on it stands "Ice melts in 9 s".
   - *Joined wagons* are tied by chains of light that both sides see.
 - **The computer** (`Builder.Vehicles.cs`) has no line for a type. It counts what goes through or around for more when the enemy has many, takes from a beam what a mirror sends back, buys a magnet when the enemy has dear machines and a workshop when it has some itself, and shoots at the crane that holds one of its own. Whoever is best out of an ambush waits at the vent nearest to the enemy, and at Flood tanks go behind an Icebreaker.
 - **Survival:** from the fifth wave on each wave over land brings vehicles, every time another kind. A Colossus comes alone, from wave 20 on there can be two.

@@ -109,12 +109,12 @@ public partial class SelfTest
         battle.LookFrom(new Vector2(map.CentreX(front + 10) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 80, 0);
         bool warned = await Goes(() => now().Charges.Any(c => c.At == tank && !c.Ours && c.Pulls && c.Part > 0.4f), 8, 2);
         await Frames(6);
-        Check("who is about to be pulled is told what to do", warned && bars.SaidOfVehicle.Contains("destroy the crane or drive away"), bars.SaidOfVehicle);
+        Check("who is about to be pulled is told what to do", warned && bars.SaidOfVehicle.Contains("drive away"), bars.SaidOfVehicle);
         await Picture("reaching");
         float far = now().Place[tank].DistanceTo(now().Place[crane]);
         bool held = await Goes(() => now().Holds.Any(h => h.Unit == tank && h.By == crane && !h.Ours) && now().Crosses[tank] == Crossing.None, 6);
         await Frames(8);
-        Check("who is held is told how to get free", held && bars.SaidOfVehicle.Contains("to free it"), bars.SaidOfVehicle);
+        Check("who is held is told how to get free", held && bars.SaidOfVehicle.Contains("destroy the crane"), bars.SaidOfVehicle);
         Check("it stands beside the crane now", now().Place[tank].DistanceTo(now().Place[crane]) < far * 0.6f, $"{far} {now().Place[tank].DistanceTo(now().Place[crane])}");
         await Picture("held");
         for (int n = 0; n < 4; n++) await Put("longhorn", 0, front - 5 + (n - 1) * 3 * Map.Width, Stance.Aggressive);
@@ -136,7 +136,7 @@ public partial class SelfTest
         int prey = await Put("halberd", 0, front - 4 * Map.Width), hunter = await Put("longhorn", 1, front + 15 - 5 * Map.Width, Stance.Aggressive);
         bool told = await Goes(() => now().Charges.Any(c => c.By == hunter && !c.Ours), 12, 2);
         await Frames(4);
-        Check("whoever is aimed at is told to step aside", told && bars.SaidOfVehicle.Contains("step out of its line"), bars.SaidOfVehicle);
+        Check("whoever is aimed at is told to step aside", told && bars.SaidOfVehicle.Contains("move aside"), bars.SaidOfVehicle);
 
         // A mirror throws lightning back, and says what works.
         front = Field();

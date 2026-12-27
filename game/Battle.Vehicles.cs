@@ -170,7 +170,7 @@ public partial class Battle
                 // Said over who shot, where his player looks, and not after each shot.
                 if (Now.Player[other] != Player || Watching || _clock < _mirrorSaid + 5) return;
                 _mirrorSaid = _clock;
-                Floats.Add((to, "Thrown back: use shells, missiles or fire", _clock));
+                Floats.Add((to, "Thrown back: use shells", _clock));
                 return;
             case EventKind.Raised:
                 _effects.Stamp(Now.Place[other], false);
