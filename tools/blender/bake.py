@@ -185,19 +185,21 @@ def repaint(model, out, ground=True, larger=1.0):
     finish(model, out, pickle.loads((KEPT / f"{out.name}.pickle").read_bytes()), ground, larger, 0)
 
 
-def lighter(near, share=0.72):
-    """Which shapes level 1 leaves out: the smallest for their triangles, until it has this share of the triangles of level 0."""
+def lighter(near, share=0.785):
+    """Which shapes level 1 leaves out: the smallest for their triangles, until it has this share of the triangles of level 0.
+    First those that level 2 does not show either, so that hardly anything comes and goes twice."""
     size = {id(s): np.linalg.norm(np.ptp(s.places[s.shown].reshape(-1, 3), 0)) for _, _, s in near}
     count = lambda level: sum(int(s.shown.sum()) for (first, last), _, s in near if first <= level <= last)
     much, most, out = count(1), count(0) * share, set()
-    for (first, last), _, s in sorted(near, key=lambda n: size[id(n[2])] ** 2 / n[2].shown.sum()):
+    for (first, last), _, s in sorted(near, key=lambda n: (n[0][1] > 1, size[id(n[2])] ** 2 / n[2].shown.sum())):
         if much <= most:
             break
         if first <= 1 <= last:
             out.add(id(s))
             much -= int(s.shown.sum())
     if out:
-        print(f"  level 1 leaves out {len(out)} shapes, up to {max(size[n] for n in out):.1f} m long")
+        again = [size[id(s)] for (_, last), _, s in near if id(s) in out and last > 1]
+        print(f"  level 1 leaves out {len(out)} shapes, {len(again)} of them are on level 2 again, up to {max(again, default=0):.1f} m long")
     return out
 
 
