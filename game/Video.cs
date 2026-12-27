@@ -34,15 +34,15 @@ public static class Video
         [Setting.Mode] = new(N("Display mode"), N("Full screen is usually the fastest. A window lets you see other programs."), [N("Full screen"), N("Large window"), N("Window")], 0),
         [Setting.WindowSize] = new(N("Window size"), N("Only when the display mode is Window. A smaller window is faster"), [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
         [Setting.Monitor] = new(N("Screen"), N("Which screen shows the game."), ["1", "2", "3", "4"], 0),
-        [Setting.VSync] = new("V-Sync", N("Stops torn pictures."), [N("Off"), N("On")], 1),
+        [Setting.VSync] = new(N("V-Sync"), N("Stops torn pictures."), [N("Off"), N("On")], 1),
         [Setting.FrameLimit] = new(N("Frame limit"), N("A limit keeps the computer quiet."), [N("None"), .. Limits.Skip(1).Select(l => $"{l}")], 0),
         [Setting.InterfaceSize] = new(N("Size of text and panels"), N("In the menus and over the battle. It changes when you let the slider go."), ["80%", "90%", "100%", "110%", "120%"], 2),
         [Setting.Brightness] = new(N("Brightness"), N("How bright the battle is. The panels stay as they are."), ["80%", "90%", "100%", "110%", "120%", "130%"], 2),
         [Setting.ShowRate] = new(N("Show frame rate"), N("Shows the frames a second in a corner while you play."), [N("Off"), N("On")], 0),
-        [Setting.Resolution] = new("3D resolution", N("Lower is much faster."),
+        [Setting.Resolution] = new(N("3D resolution"), N("Lower is much faster."),
             [.. Lines.Select(l => $"{l}p")], 5, [3, 4, 5, 7], 3),
         [Setting.Upscaling] = new(N("Upscaling"), N("Sharp looks better and costs almost nothing."), [N("Soft"), N("Sharp")], 1, [1, 1, 1, 1], 0),
-        [Setting.Smoothing] = new("Anti-aliasing", N("Smooth edges. 4x and 8x are slower."), [N("Off"), N("Fast"), "2x", "4x", "8x"], 3, [1, 3, 3, 4], 2),
+        [Setting.Smoothing] = new(N("Anti-aliasing"), N("Smooth edges. 4x and 8x are slower."), [N("Off"), N("Fast"), "2x", "4x", "8x"], 3, [1, 3, 3, 4], 2),
         [Setting.Shadows] = new(N("Shadows"), N("Off is much faster."), [N("Off"), N("Low"), N("Medium"), N("High"), N("Ultra")], 3, [1, 2, 3, 4], 3),
         [Setting.Water] = new(N("Water"), N("Full has waves."), [N("Simple"), N("Full")], 1, [0, 1, 1, 1], 2),
         [Setting.Shade] = new(N("Ambient occlusion"), N("Small shadows in corners. Slow."), [N("Off"), N("On"), N("Fine")], 0, [0, 0, 0, 2], 3),
@@ -65,6 +65,9 @@ public static class Video
     /// <summary>The player changed a graphics setting, or nothing for a whole preset. True: the game had lowered them before.</summary>
     public static event Action<Setting?, bool>? Chose;
     private static bool IsLowered => _lowered != null || _most < NoLimit;
+
+    /// <summary>What a value or a preset is called on the screen. "Medium" is a quality here and not how well a computer plays.</summary>
+    public static string NameOf(string value) => value == "Medium" ? T("Medium", "quality") : Shown(value); // no text
 
     public static SettingInfo Of(Setting setting) => Infos[setting];
     /// <summary>The value in use now.</summary>
