@@ -38,7 +38,7 @@ public static class SoundTable
         new("dome_hit", Weight.Near, 90, -4, "ping", Afar.Nothing),
         new("dome_down", Weight.Near, 400, 2, "zap"),
         new("far", Weight.Far, 220, 0),             // all of them from far away
-        // Losses
+        // Losses. Only buildings and bridges are heard: units fall too often. "drown" and "fall" are kept, and nothing plays them now.
         new("explode", Weight.Near, 60, 3, Afar: Afar.Rumble),
         new("sink", Weight.Near, 60, 3, "explode"),
         new("drown", Weight.Near, 60, 2, "splash"),

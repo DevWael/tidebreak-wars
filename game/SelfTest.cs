@@ -98,7 +98,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); await CheckPace(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
         if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
@@ -183,6 +183,36 @@ public partial class SelfTest(Main main) : Node
 
     private static bool Wants(string part) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=")) is not { } only || only[7..].Split(',').Contains(part);
 
+    /// <summary>The speed of the game is the speed of everything: of who drives as of what is built.</summary>
+    private async Task CheckPace()
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed) with { StartMoney = 50_000 });
+        await Frames(4);
+        HideWorld(battle);
+        World world = battle.Match.World;
+        int tank = world.Add(battle.Match.Own(Battle.Player, Role.Tank), Battle.Player, world.Map.Home(0, Mover.Land)), plant = battle.Match.Own(Battle.Player, Role.Power);
+        while (battle.Speed > 1) battle.ChangeSpeed(-1);
+        while (battle.Speed < 1) battle.ChangeSpeed(1);
+        world.Give(new Command(Battle.Player, OrderKind.Move, world.Map.Home(1, Mover.Land), -1, [world.IdOf(tank)]));
+        battle.Build(plant);
+        long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
+        await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
+        List<(double Speed, double Way, double Work)> seen = [];
+        for (int n = 0; n < 3; n++)
+        {
+            ulong began = Time.GetTicksMsec();
+            Vector3 last = battle.PlaceOf(tank);
+            long work = Built();
+            double way = 0;
+            while (Time.GetTicksMsec() < began + 1200) { await Frames(1); way += battle.PlaceOf(tank).DistanceTo(last); last = battle.PlaceOf(tank); }
+            double real = (Time.GetTicksMsec() - began) / 1000.0;
+            seen.Add((battle.Speed, way / real, (Built() - work) / real));
+            battle.ChangeSpeed(1);
+        }
+        Check("at a higher speed of the game everything is faster, who drives as what is built", seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6,
+            string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
+    }
+
     private async Task CheckOrders(Battle battle)
     {
         Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
@@ -265,6 +295,24 @@ public partial class SelfTest(Main main) : Node
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
         Check("the crews answered", battle.Sounds.Voices.CrewLines > 3, $"{battle.Sounds.Voices.CrewLines}");
 
+
+        // Same type: once for those on the screen, twice for the whole map, and nothing else that also drives on tracks.
+        World field = battle.Match.World;
+        int one = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank), type = battle.Now.Type[one];
+        int stranger = field.Add(field.Types.All.First(t => t.Mover == Mover.Tank && t.Damage > 0 && t.Index != type).Index, Battle.Player, field.CellOf(one) + 6);
+        int away = field.Add(type, Battle.Player, field.Map.Home(1, Mover.Land)), beside = field.Add(type, Battle.Player, field.CellOf(one) - 6);
+        await Until(() => battle.Now.Count > Math.Max(stranger, Math.Max(away, beside)), 60);
+        battle.LookFrom(Flat(battle.PlaceOf(one)), 40, 0);
+        await Frames(3);
+        battle.SelectOnly(one);
+        ulong before = Time.GetTicksMsec();
+        while (Time.GetTicksMsec() < before + 1200) await Frames(1); // the next press is a first one
+        int[] Same(bool seen) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type && (!seen || GetViewport().GetVisibleRect().HasPoint(At(battle.PlaceOf(i)))))];
+        await Tap(Key.W);
+        int first = battle.Selected.Count;
+        Check("W once selects that type on the screen", first >= 2 && first < Same(false).Length && battle.Selected.All(i => battle.Now.Type[i] == type), $"{first} of {Same(false).Length}, {Same(true).Length} on the screen");
+        await Tap(Key.W);
+        Check("W again selects that type on the whole map, and no other tank", battle.Selected.SetEquals(Same(false)) && !battle.Selected.Contains(stranger), $"{battle.Selected.Count} of {Same(false).Length}");
     }
 
     private async Task CheckView(Battle battle)
@@ -335,9 +383,19 @@ public partial class SelfTest(Main main) : Node
         Check("sound settings open during a match", Find<HSlider>(main).Count() == Settings.Volumes.Length && battle.Paused);
         await Click(FindButton(main, "Back")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("Esc pauses", battle.Paused && main.HasScreen && battle.Now.Tick - tick <= 1);
+        AudioStreamPlayer surf = battle.Sounds.GetChildren().OfType<AudioStreamPlayer>().First(p => p.Stream is AudioStreamOggVorbis { Loop: true });
+        await Until(() => main.Music.Silent && surf.VolumeDb < -50, 600);
+        Check("the music and the sea are silent while the match is paused", main.Music.Silent && surf.VolumeDb < -50, $"{surf.VolumeDb:F0} dB");
         await Tap(Key.Escape);
         await Frames(20);
         Check("Esc resumes", !battle.Paused && !main.HasScreen && battle.Now.Tick > tick + 1);
+        await Until(() => main.Music.Playing, 60);
+        Check("then the music goes on", !main.Music.Silent && main.Music.Playing);
+        await Tap(Key.P);
+        await Until(() => main.Music.Silent, 600);
+        Check("it also rests while the player gives orders in a pause", battle.Frozen && main.Music.Silent);
+        await Tap(Key.P);
+        await Until(() => main.Music.Playing, 60);
 
         Sounds sounds = battle.Sounds;
         AudioStreamPlayer[] loops = [.. sounds.GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Stream is AudioStreamOggVorbis { Loop: true })];

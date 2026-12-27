@@ -125,13 +125,15 @@ public partial class Battle
     private void SelectKindAt(Vector2 screen)
     {
         int unit = UnitAt(screen, team => team == Side);
-        if (unit >= 0) Choose(i => Now.Kind[i] == Now.Kind[unit] && OnScreen(i));
+        if (unit >= 0) Choose(i => Now.Type[i] == Now.Type[unit] && OnScreen(i));
     }
 
     private void SelectKinds(bool everywhere)
     {
-        var kinds = Selected.Select(i => Now.Kind[i]).ToHashSet();
-        if (kinds.Count > 0) Choose(i => kinds.Contains(Now.Kind[i]) && (everywhere || OnScreen(i)));
+        var types = Selected.Select(i => Now.Type[i]).ToHashSet();
+        if (types.Count == 0) return;
+        everywhere |= !Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && types.Contains(Now.Type[i]) && OnScreen(i)); // none here: then all of them, and not nobody
+        Choose(i => types.Contains(Now.Type[i]) && (everywhere || OnScreen(i)));
     }
 
     /// <summary>A box takes units. Buildings only come along when there is nothing else in it.</summary>

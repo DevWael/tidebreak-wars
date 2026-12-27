@@ -162,7 +162,7 @@ public partial class Battle : Node3D
         if (!_started) { _started = true; if (Base == null || !Settings.Has(Habit.Hints)) Announce(Now.Found.All(f => f) ? "Take the vents while the sea is out" : Now.Wave != null ? "Build your base, and be ready for the first wave" : "Send units out to find the vents and the enemy", new Color("f5b041")); Welcome(); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
-        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, Paused || Frozen || _done, (float)delta);
+        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen, (float)delta);
         FollowCommanders((float)delta);
         ReadPointer();
         FindPlace();
