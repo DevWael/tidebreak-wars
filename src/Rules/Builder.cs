@@ -121,6 +121,9 @@ public sealed partial class Builder
     /// <summary>The same for the place of a building.</summary>
     private int TurnFor(UnitType building, int cell) => Turn(cell) + _world.Map.ShiftFor(building, _start);
 
+    /// <summary>It spends nothing: the pilot of the tests needs the money for the goal of a mission.</summary>
+    internal bool Saves { get; set; }
+
     public void Think()
     {
         if (_world.Tick < _next) return;
@@ -143,12 +146,9 @@ public sealed partial class Builder
         Survey();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
         if (_many) { FindSeats(); PickRival(); Recover(); }
-        SpendMore();
+        if (!Saves) SpendMore();
         PlaceReady();
-        OrderBuildings();
-        Settle();
-        OrderUnits();
-        BuyUpgrades();
+        if (!Saves) { OrderBuildings(); Settle(); OrderUnits(); BuyUpgrades(); }
         PermitAbilities();
         SendCrews();
         TendNeighbours();
@@ -173,12 +173,12 @@ public sealed partial class Builder
         LieInWait();
         FollowRoads();
         UseMines();
-        if (_habits.Thrifty && _match.Survival == null) Raid();
+        if (_habits.Thrifty && !_match.IsSiege) Raid();
         Prowl();
         RepelShips();
-        if (_match.Survival == null) Sail();
+        if (!_match.IsSiege) Sail();
         Land();
-        if (_match.Survival != null) MendHurt(); // waves have no base to go to: it stays at home
+        if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
         else if (_many) Campaign(); else Attack();
     }
 
@@ -367,7 +367,7 @@ public sealed partial class Builder
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (EarnsAgain()) return;
-        if (saving || Strength(_mine) >= MostStrength) return;
+        if (saving || Strength(_mine) >= MostStrength || _match.HasEnough(_player)) return;
         // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();

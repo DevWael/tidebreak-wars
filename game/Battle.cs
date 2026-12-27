@@ -29,7 +29,8 @@ public partial class Battle : Node3D
     public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2, 4, 8, 16];
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
-    public double Speed => Speeds[SpeedStep];
+    /// <summary>The last words of a mission are heard at the normal speed.</summary>
+    public double Speed => Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;
@@ -90,7 +91,7 @@ public partial class Battle : Node3D
         (_upgrades, _domes, _vehicles, _units, _buildings, _effects, _missiles, _pontoons) = (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land), new UnitModels(land: land), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
-        if (Match.HasBases) { Base = new BaseView(Match); Base.Read(); }
+        if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }
         Routes = new Routes(this);
         Alerts = new Alerts(this) { Kept = saved?.Memory.Alerts ?? new AlertsMemory() };
         _memory = saved?.Memory;
@@ -202,7 +203,7 @@ public partial class Battle : Node3D
     {
         _step.Wait();
         Witness.Note(Match);
-        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Play(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
+        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Pilot?.Think(); Play(); RememberWords(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
         if (Fog == null) return;
         Now.Read(Match);
         Fog.Read(Now);

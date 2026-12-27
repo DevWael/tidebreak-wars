@@ -64,13 +64,13 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         CommanderFace.Draw(on, speech.Nation, face, strength);
         float x = face.End.X + 14, y = box.Position.Y + Pad + 19;
         if (side >= 0) Sides.Draw(on, new Vector2(x + 8, y - 8), 8, side, strength);
-        Plain(on, new Vector2(x + (side >= 0 ? 24 : 0), y), speech.Commander.Name, 22, new Color(colour.Lightened(0.25f), strength), font: Title);
+        Plain(on, new Vector2(x + (side >= 0 ? 24 : 0), y), T(speech.Commander.Name), 22, new Color(colour.Lightened(0.25f), strength), font: Title);
         float end = box.End.X - Pad - 6;
         // The flag stands beside the name when a portrait has its place.
-        if (CommanderFace.Portrait(speech.Nation) != null)
+        if (speech.Nation is { } nation && CommanderFace.Portrait(nation) != null)
         {
-            Vector2 flag = speech.Nation.Flag.GetSize() * (20 / speech.Nation.Flag.GetSize().Y);
-            Look.Unmirrored(on, speech.Nation.Flag, new Rect2(end - flag.X, y - 17, flag), new Color(1, 1, 1, strength));
+            Vector2 flag = nation.Flag.GetSize() * (20 / nation.Flag.GetSize().Y);
+            Look.Unmirrored(on, nation.Flag, new Rect2(end - flag.X, y - 17, flag), new Color(1, 1, 1, strength));
             end -= flag.X + 12;
         }
         for (int n = 0; n < 5 && voice != null; n++)

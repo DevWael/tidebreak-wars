@@ -7,11 +7,12 @@ namespace TidebreakWars.Commanders;
 public enum Occasion : byte { Greeting, Contact, Winning, Losing, TideGood, TideBad, Weapon, Respect, Defeat, Victory, Free }
 
 /// <summary>One line of a commander: a row of data/commanders/lines.csv.</summary>
+/// <param name="Voice">The name of its file when it is a line of a mission.</param>
 /// <param name="Needs">What else must be true, so that the words fit what the player sees. See <see cref="Talk"/>.</param>
-public sealed record Line(string Country, Occasion On, int Number, string[] Needs, string Text)
+public sealed record Line(string Country, Occasion On, int Number, string[] Needs, string Text, string? Voice = null)
 {
     /// <summary>The name of its voice file, without the ending. When there is no such file, the line is only written.</summary>
-    public string File => $"e_{Country}_{Commander.NameOf(On)}{Number}";
+    public string File => Voice ?? $"e_{Country}_{Commander.NameOf(On)}{Number}";
 }
 
 /// <summary>An invented person who leads the army of a country: a row of data/commanders/commanders.csv.</summary>

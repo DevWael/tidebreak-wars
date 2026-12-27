@@ -34,7 +34,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Whether somebody takes it now, holds it, or nobody.</summary>
-    private static string StateOf(PlaceView place) => place.Contested ? T("Contested") : place.Taker >= 0 ? place.Taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(place.Taker)} is taking it")
+    private static string StateOf(PlaceView place) => place.Shut ? T("Closed") : place.Contested ? T("Contested") : place.Taker >= 0 ? place.Taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(place.Taker)} is taking it")
         : place.Holder < 0 ? T("Free") : place.Owner == Battle.Player ? T("Yours") : place.Holder == Sides.Own ? T("Your ally's") : Sides.Many ? Sides.FullName(place.Holder) : T("Enemy");
 
     private void Plate(Snapshot now, int n)

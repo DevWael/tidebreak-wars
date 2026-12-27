@@ -172,6 +172,10 @@ public sealed partial class Snapshot
     public int Count, Tick, Winner, LeadChanges;
     /// <summary>The waves of a match of survival, or null.</summary>
     public WaveView? Wave { get; private set; }
+    /// <summary>What the player has to do now in a mission, or null.</summary>
+    public GoalView? Duty { get; private set; }
+    /// <summary>What a mission shows him for a moment: the clouds are open there.</summary>
+    public Vector3? Sight { get; private set; }
     /// <summary>The harbour that the match is about, or null in every other match.</summary>
     public HarbourView? Harbour { get; private set; }
 
@@ -317,6 +321,8 @@ public sealed partial class Snapshot
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
+        Duty = GoalView.Of(match);
+        Sight = match.LookOfMission() is >= 0 and var sight ? OnGround(match.World.Map, sight) : null;
         Harbour = HarbourView.Of(match);
         ReadFields(world, view, all, water);
         Hacks.Clear();

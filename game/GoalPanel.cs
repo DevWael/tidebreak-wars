@@ -1,0 +1,109 @@
+using Godot;
+using static TidebreakWars.Game.Look;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The goal of a mission: a few words at the upper left, and a mark on the ground and on the small map. A click shows the
+/// place. When the goal is money or the sea, the panel says how far that is.
+/// </summary>
+public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
+{
+    private const float Top = 12, WideBox = 430, Plain_ = 58, Longer = 84;
+
+    /// <summary>Where it ends, or 0 without a goal.</summary>
+    public float Bottom => Battle.Now.Duty is { } goal ? Top + (goal.Money > 0 ? Longer : Plain_) : 0;
+    /// <summary>The panel as it is drawn now, and what it says, for the self-test.</summary>
+    public Rect2? Panel { get; private set; }
+    public string Said { get; private set; } = "";
+    /// <summary>Whether the mark on the ground is in the picture.</summary>
+    public bool Marked { get; private set; }
+
+    protected override void Paint(Snapshot now)
+    {
+        (Panel, Said, Marked) = (null, "", false);
+        if (now.Winner >= 0) return;
+        if (now.Sight is { } sight) PaintMark(sight, 18);
+        if (now.Duty is not { } goal) return;
+        if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
+        var box = new Rect2(16, Top, WideBox, Bottom - Top);
+        Panel = box;
+        // A new goal shines for a moment: nobody has to look for it.
+        float fresh = Mathf.Clamp(1 - (now.Tick - goal.Since) / (4f * Tide.TicksPerSecond), 0, 1);
+        Box(this, box);
+        if (fresh > 0) DrawRect(box.Grow(3), new Color(Gold, fresh * (0.6f + 0.4f * Mathf.Sin((float)Clock * 9))), false, 3);
+        Turn(this, box);
+        Icon(this, "attack", box.Position + new Vector2(30, 29), 30, Gold);
+        string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
+        float room = WideBox - 74 - (left == "" ? 0 : Wide(left, 26, Title) + 14);
+        int size = 24;
+        while (size > Least && Wide(text, size, Title) > room) size--;
+        Plain(this, box.Position + new Vector2(54, 38), text, size, Ink, font: Title);
+        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 39), left, 26, goal.Ticks < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5 ? Danger : Gold, HorizontalAlignment.Right, Title);
+        Said = left == "" ? text : $"{text}: {left}";
+        if (goal.Money > 0)
+        {
+            var bar = new Rect2(box.Position + new Vector2(54, 54), new Vector2(WideBox - 226, 12));
+            Bar(this, bar, Math.Min(1, goal.Have / (float)goal.Money), Gold);
+            string sum = $"{Math.Min(goal.Have, goal.Money):N0} / {goal.Money:N0}";
+            Plain(this, new Vector2(box.End.X - 18, bar.End.Y + 3), sum, 19, Gold, HorizontalAlignment.Right, Strong);
+            Said += $" {sum}";
+        }
+        if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
+        Straight(this);
+    }
+
+    // A ring on the ground and an arrow that comes down on its middle. Beyond the edge of the picture the arrow stands at the edge and points there.
+    private void PaintMark(Vector3 place, float reach)
+    {
+        Marked = false;
+        var points = new Vector2[49];
+        bool whole = true;
+        for (int n = 0; n <= 48 && whole; n++)
+        {
+            Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 48 + (float)Clock * 0.15f) * reach;
+            if (Battle.SignAt(Battle.OnLand(place.X + way.X, place.Z + way.Y)) is { } at) points[n] = at; else whole = false;
+        }
+        if (whole)
+            for (int n = 0; n < 48; n += 4)
+            {
+                DrawPolyline(points[n..(n + 3)], new Color(Dark, 0.55f), 6, true);
+                DrawPolyline(points[n..(n + 3)], new Color(Gold, 0.9f), 2.8f, true);
+            }
+        Rect2 seen = new Rect2(Vector2.Zero, Size).Grow(-60);
+        if (Battle.SignAt(place + Vector3.Up * 26) is { } above && seen.HasPoint(above))
+        {
+            Marked = true;
+            // Not over the plate that says whose the place is.
+            foreach (Rect2 plate in Hud.Part<VentLabels>().Boxes.Concat(Hud.Part<PlaceLabels>().Plates.Values.Select(p => p.Box)))
+                if (plate.GrowIndividual(16, 0, 16, 34).HasPoint(above)) above.Y = plate.Position.Y + 3;
+            Arrow(this, above + Vector2.Up * (10 + 9 * Mathf.Abs(Mathf.Sin((float)Clock * 2.6f))), Vector2.Down, 17);
+            return;
+        }
+        Vector3 to = Battle.Camera.GlobalBasis.Inverse() * (place - Battle.Camera.GlobalPosition);
+        var side = new Vector2(to.X, to.Z < 0 ? -to.Y : Math.Abs(to.Z));
+        if (side.LengthSquared() < 0.01f) return;
+        side = side.Normalized();
+        Vector2 half = seen.Size / 2, edge = seen.GetCenter() + side * Math.Min(half.X / Math.Max(0.001f, Math.Abs(side.X)), half.Y / Math.Max(0.001f, Math.Abs(side.Y)));
+        if (!Hud.IsUnderPanel(new Rect2(edge - new Vector2(20, 20), new Vector2(40, 40)))) Arrow(this, edge, side, 15);
+    }
+
+    private static void Arrow(CanvasItem on, Vector2 tip, Vector2 way, float size)
+    {
+        Vector2 across = way.Orthogonal() * size * 0.85f, back = tip - way * size * 1.4f;
+        Vector2[] corners = [tip, back + across, tip - way * size * 0.95f, back - across];
+        on.DrawPolyline([.. corners, corners[0], corners[1]], new Color(Dark, 0.85f), 6, true);
+        on.DrawColoredPolygon([corners[0], corners[1], corners[2]], Gold);
+        on.DrawColoredPolygon([corners[0], corners[2], corners[3]], Gold.Darkened(0.18f));
+    }
+
+    /// <summary>The same mark for a map.</summary>
+    internal static void Mark(CanvasItem on, Vector2 at, float size, double clock)
+    {
+        float part = (float)(clock * 0.7 % 1);
+        on.DrawArc(at, size * (0.5f + 1.1f * part), 0, Mathf.Tau, 28, new Color(Gold, 1 - part), 2.4f, true);
+        on.DrawCircle(at, size * 0.5f, new Color(Dark, 0.9f), true, -1, true);
+        on.DrawCircle(at, size * 0.34f, Gold, true, -1, true);
+    }
+}
