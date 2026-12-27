@@ -29,6 +29,13 @@ public static partial class Language
         new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French, Complete: true),
         new("tr", "Türkçe", "Turkish", Plural.Two, Complete: true),
         new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC", Complete: true),
+        new("de", "Deutsch", "German", Plural.Two, Complete: true),
+        new("fr", "Français", "French", Plural.French, Complete: true),
+        new("ru", "Русский", "Russian", Plural.Slavic, Fonts: "SofiaSans", Complete: true),
+        new("uk", "Українська", "Ukrainian", Plural.Slavic, Fonts: "SofiaSans", Complete: true),
+        new("ja", "日本語", "Japanese", Plural.None, Fonts: "NotoSansJP", Complete: true),
+        new("ko", "한국어", "Korean", Plural.None, Fonts: "NotoSansKR", Complete: true),
+        new("fa", "فارسی", "Persian", Plural.French, true, "Cairo", Complete: true),
     ];
 
     public static Tongue Now { get; private set; } = All[0];
@@ -167,6 +174,9 @@ public static partial class Texts
     /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
     public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant().Replace("TİDEBREAK", "TIDEBREAK") : text.ToUpper();
 
+    /// <summary>In small letters, for the middle of a line. German keeps the capitals of its nouns.</summary>
+    public static string Lower(this string text) => Language.Now.Id switch { "de" => text, "tr" => text.Replace('I', 'ı').Replace('İ', 'i').ToLowerInvariant(), _ => text.ToLower() };
+
     /// <summary>What was asked for and is not in the table, for the self-test.</summary>
     public static readonly HashSet<string> Missing = [];
 
@@ -231,11 +241,11 @@ public static partial class Texts
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
         if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
-        return Language.Now.Id switch { "zh" => Chinese(text), "pt" => Commas(text), "tr" => Share().Replace(Commas(text), "%$1"), _ => text };
+        return Language.Now.Id switch { "zh" or "ja" => Chinese(text), "pt" or "de" => Commas(text, "."), "fr" or "ru" or "uk" => Commas(text, "\u00A0"), "tr" => Share().Replace(Commas(text, "."), "%$1"), _ => text };
     }
 
-    /// <summary>Numbers as Brazil and Turkey write them: 1.000 and 5,6. The number of the version has two digits behind its point and stays.</summary>
-    private static string Commas(string text) => !text.Any(char.IsDigit) ? text : Tenths().Replace(Thousands().Replace(text, "."), ",");
+    /// <summary>Numbers as Brazil, Turkey and Germany write them, 1.000 and 5,6, or as France, Russia and Ukraine do, 1 000 and 5,6. The number of the version has two digits behind its point and stays.</summary>
+    private static string Commas(string text, string between) => !text.Any(char.IsDigit) ? text : Tenths().Replace(Thousands().Replace(text, between), ",");
 
     // In Turkish the sign stands in front: %50.
     [GeneratedRegex(@"(?<![\d%.,])(\d+(?:[.,]\d+)?)%")]
@@ -247,7 +257,7 @@ public static partial class Texts
     [GeneratedRegex(@"(?<=(?<![\d.])\d+)\.(?=\d(?![\d.]))")]
     private static partial Regex Tenths();
 
-    /// <summary>Sentences that were put side by side: in Chinese there is no space between them, and the full stop is another one.</summary>
+    /// <summary>Sentences that were put side by side: in Chinese and Japanese there is no space between them, and the full stop is another one.</summary>
     private static string Chinese(string text)
     {
         if (!text.Contains('.') && !text.Contains("。 ") && !text.Contains("！ ") && !text.Contains("？ ")) return text;
@@ -265,5 +275,7 @@ public static class Plural
     /// <summary>In French and in the Portuguese of Brazil nothing at all counts as one.</summary>
     public static string French(int n) => n is 0 or 1 ? "one" : "other";
     public static string Two(int n) => n == 1 ? "one" : "other";
+    /// <summary>Russian and Ukrainian: 1, 21, 31; 2 to 4, 22 to 24; and all others.</summary>
+    public static string Slavic(int n) => (n % 100 is >= 11 and <= 14 ? 0 : n % 10) switch { 1 => "one", >= 2 and <= 4 => "few", _ => "many" };
     public static string Arabic(int n) => n switch { 0 => "zero", 1 => "one", 2 => "two", _ => (Math.Abs(n) % 100) switch { >= 3 and <= 10 => "few", >= 11 => "many", _ => "other" } };
 }
