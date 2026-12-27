@@ -6,6 +6,7 @@ Written by `gaps.py`; do not change it by hand.
 |---|---|---|
 | English | 888 of 922 | 34 |
 | Arabic | 891 of 922 | 31 |
+| Spanish | 883 of 922 | 39 |
 | Portuguese (Brazil) | 870 of 922 | 52 |
 | Turkish | 889 of 922 | 33 |
 | Chinese | 922 of 922 | 0 |
@@ -19,10 +20,10 @@ These are the ones to look at first: one change helps several languages.
 | Lines | Languages |
 |---|---|
 | `v_infantry_attack` | English, Arabic, Portuguese (Brazil), Turkish |
+| `v_infantry_retreat` | English, Arabic, Spanish, Portuguese (Brazil) |
+| `v_redfoot_move` | Arabic, Spanish, Portuguese (Brazil), Turkish |
 | `v_hover_select` | Arabic, Portuguese (Brazil), Turkish |
-| `v_infantry_retreat` | English, Arabic, Portuguese (Brazil) |
 | `v_redfoot_attack` | English, Arabic, Portuguese (Brazil) |
-| `v_redfoot_move` | Arabic, Portuguese (Brazil), Turkish |
 | `v_russia_attack` | English, Portuguese (Brazil) |
 
 ## English: 34
@@ -158,6 +159,82 @@ These are the ones to look at first: one change helps several languages.
 | `v_ukraine_attack0` | هدية صغيرة منا! | blocked |
 | `v_ukraine_attack1` | اضربوا حيث يوجع! | blocked |
 | `v_ukraine_attack2` | ما أبطأكم أيها الكبار! | blocked |
+
+## Spanish: 39
+
+### Iran, announcer
+
+| File | Words | Reason |
+|---|---|---|
+| `a_iran_air_lost0` | Aeronave perdida. | failed |
+| `a_iran_building_lost0` | Edificio perdido. | failed |
+| `a_iran_captured0` | Edificio capturado. | failed |
+| `a_iran_ice_broken0` | El hielo se tragó un vehículo. | failed |
+| `a_iran_sea_stopped0` | Edificio inundado. | failed |
+| `a_iran_ship_lost0` | Barco perdido. | failed |
+| `a_iran_special_ready0` | Unidad especial lista. | failed |
+| `a_iran_strike_stopped0` | Arma enemiga interceptada. | failed |
+| `a_iran_tank_drowned0` | El mar se llevó un vehículo. | failed |
+| `a_iran_unit_lost0` | Unidad perdida. | failed |
+| `a_iran_vent_taken0` | Fumarola capturada. | failed |
+| `a_iran_vent_taken1` | La fumarola es nuestra. | failed |
+| `a_iran_victory0` | ¡Victoria! Recuerden esta mañana. | failed |
+| `a_iran_winning0` | ¡Estamos por ganar! | failed |
+
+### Hover, unit
+
+| File | Words | Reason |
+|---|---|---|
+| `v_hover_attack0` | ¡Ya calenté las armas! | blocked |
+| `v_hover_attack1` | ¡Ya perdiste, grandulón! | blocked |
+| `v_hover_attack2` | ¡Pego y me voy! | blocked |
+| `v_hover_attack3` | ¡A molestar a los grandes! | blocked |
+| `v_hover_attack4` | ¡Uy, ese es mío! | blocked |
+
+### Infantry, unit
+
+| File | Words | Reason |
+|---|---|---|
+| `v_infantry_retreat0` | ¡Repliegue! ¡Repliegue! | blocked |
+| `v_infantry_retreat1` | ¡Hoy corremos, mañana marchamos! | blocked |
+| `v_infantry_retreat2` | ¡A tierra seca! | blocked |
+
+### Pilot, unit
+
+| File | Words | Reason |
+|---|---|---|
+| `v_pilot_move0` | Virando ya. | blocked |
+| `v_pilot_move1` | En rumbo y a tiempo. | blocked |
+| `v_pilot_move2` | ¡A toda potencia! | blocked |
+| `v_pilot_move3` | Allá nos vemos. | blocked |
+| `v_pilot_move4` | Por encima del mal tiempo. | blocked |
+
+### Redfoot, unit
+
+| File | Words | Reason |
+|---|---|---|
+| `v_redfoot_move0` | ¡Adelante, todos juntos! | blocked |
+| `v_redfoot_move1` | Toda la línea avanza. | blocked |
+| `v_redfoot_move2` | Marchamos cantando. | blocked |
+| `v_redfoot_move3` | Peores caminatas hemos hecho. | blocked |
+| `v_redfoot_move4` | Un valle a la vez. | blocked |
+
+### Russia, unit
+
+| File | Words | Reason |
+|---|---|---|
+| `v_russia_select0` | Aquí estamos. Con eso basta. | failed |
+| `v_russia_select1` | Hace frío. Bien. | failed |
+| `v_russia_select2` | Respuesta corta. Sí. | failed |
+| `v_russia_select3` | Ya dormimos. Ahora, a trabajar. | failed |
+
+### Tank, unit
+
+| File | Words | Reason |
+|---|---|---|
+| `v_tank_retreat0` | Voy en reversa. No me gusta. | failed |
+| `v_tank_retreat1` | ¡Reversa! ¿Dónde está la reversa? | failed |
+| `v_tank_retreat2` | Nos vamos, pero sin dar la espalda. | failed |
 
 ## Portuguese (Brazil): 52
 
