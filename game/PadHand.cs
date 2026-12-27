@@ -19,6 +19,7 @@ public sealed partial class PadHand : Node
     private Main? _main;
     private readonly PadView _view;
     private readonly float[] _axis = new float[6];
+    private readonly Dictionary<(int Device, int Axis), float> _rests = [], _last = []; // where each stick stood when the mouse took over, and where it is
     private readonly bool[] _down = new bool[Pad.Buttons];
     private readonly Queue<(int Button, bool Down)> _news = [];
     private int _device;
@@ -26,6 +27,7 @@ public sealed partial class PadHand : Node
     private bool _pushing, _away, _leaves;
     private double _clock;
     private Vector2 _strayed; // how far the mouse has moved since somebody took the controller
+    private ulong _strayedAt;
     private ulong _took;      // when somebody took the controller. Hiding the pointer of the computer can look like a move of it
     private readonly Queue<Vector2> _trail = []; // where it sent the pointer of the computer last
     private bool _back;       // the mouse was pushed a little, and the pointer has to go back to its place
@@ -86,6 +88,8 @@ public sealed partial class PadHand : Node
                 // And the pointer of the computer goes along with ours, which it reports as moves of the mouse.
                 if (Time.GetTicksMsec() > _took + 300 && !_trail.Any(p => p.DistanceTo(mouse.Position) < 2.5f / GetViewport().GetScreenTransform().Scale.X))
                 {
+                    if (Time.GetTicksMsec() > _strayedAt + 500) _strayed = Vector2.Zero;
+                    _strayedAt = Time.GetTicksMsec();
                     _strayed += mouse.Relative;
                     if (_strayed.Length() > 10) { Leave(); break; }
                     _back = true;
@@ -109,8 +113,12 @@ public sealed partial class PadHand : Node
     {
         int axis = (int)motion.Axis;
         if (axis is < 0 or > 5) return;
+        // A throttle or a worn stick can stand far from its middle all day. Only one that is moved from where it stood takes over.
+        float rest = _rests.TryGetValue((motion.Device, axis), out float stood) ? stood : _rests[(motion.Device, axis)] = Math.Abs(motion.AxisValue) > 0.9f ? motion.AxisValue : 0;
+        _last[(motion.Device, axis)] = motion.AxisValue;
+        if (!Pad.InUse && Math.Abs(motion.AxisValue) > 0.5f && Math.Abs(motion.AxisValue - rest) > 0.4f) Take(motion.Device);
+        if (!Pad.InUse || motion.Device != _device) return;
         _axis[axis] = motion.AxisValue;
-        if (!Pad.InUse && Math.Abs(motion.AxisValue) > 0.5f) Take(motion.Device);
         if (axis >= 4) Note(Pad.LeftTrigger + axis - 4, motion.AxisValue > (_down[Pad.LeftTrigger + axis - 4] ? 0.25f : 0.5f), motion.Device);
     }
 
@@ -120,6 +128,7 @@ public sealed partial class PadHand : Node
         if (device != _device || !Pad.InUse)
         {
             _device = device;
+            Array.Clear(_axis);
             Godot.Collections.Dictionary about = Input.GetConnectedJoypads().Contains(device) ? Input.GetJoyInfo(device) : [];
             string maker = about.TryGetValue("vendor_id", out Variant id) ? id.AsString() : ""; // no text
             Pad.Kind = Pad.KindOf(Input.GetJoyName(device), int.TryParse(maker, out int number) ? number : 0);
@@ -155,6 +164,7 @@ public sealed partial class PadHand : Node
         (Pad.InUse, Pad.Pushes, Pad.View, _view.Visible, Ring, _leaves) = (false, false, Vector2.Zero, false, null, false);
         Pad.Changed();
         Array.Clear(_axis);
+        foreach (((int, int) stick, float at) in _last) _rests[stick] = at;
         SetProcess(false);
         _view.SetProcess(false);
     }
@@ -173,6 +183,7 @@ public sealed partial class PadHand : Node
         if (connected || !Pad.InUse || device != _device) return;
         // Its battery is empty, or somebody pulled the cable. The match waits.
         bool fights = InBattle && Battle is { Replay: null };
+        if (fights) Battle!.EndModes(); // or the key would only end what waits for a click
         Leave();
         if (fights) Key(Godot.Key.Escape);
     }
@@ -250,6 +261,7 @@ public sealed partial class PadHand : Node
     {
         _clock += delta;
         if (_leaves) { Leave(); return; }
+        if (_away) { _back = true; return; } // the pointer of the computer belongs to another program now
         At = At.Clamp(Vector2.Zero, Edge);
         if (_back) { _back = false; Move(At); }
         bool fights = InBattle;
@@ -309,7 +321,7 @@ public sealed partial class PadHand : Node
     /// <summary>A big strike shakes as long as the picture does, a loss gives one push.</summary>
     private void Tremble()
     {
-        if (!InBattle || Battle is not { } battle) return;
+        if (!InBattle || Battle is not { Frozen: false } battle) return;
         if (battle.Strikes.Shake > 0.05f && _clock - _shaken > 0.15) { _shaken = _clock; Shake(0.4f, Math.Min(1, battle.Strikes.Shake), 0.22f); }
         Alert? news = battle.Alerts.Newest.FirstOrDefault(a => a.Kind is AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Strike);
         if (news != null && news != _lastAlert && _lastAlert != null) Shake(0.5f, 0.7f, 0.25f);

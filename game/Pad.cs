@@ -78,20 +78,21 @@ public static class Pad
 
     /// <summary>The sign of a button while the controller is in use, otherwise what the mouse or the keyboard does.</summary>
     public static string Or(PadKey key, string other) => InUse ? Sign(key) : other;
-    private static readonly List<(Label Label, PadKey Key, string Other)> _followers = [];
+    private static readonly List<(Label Label, string Other)> _followers = [];
 
     /// <summary>A label in a menu that shows a key: its text changes at once when the player takes the controller or the mouse.</summary>
-    public static void Follow(Label label, PadKey key, string other)
+    /// <param name="other">The key that goes back. In menus it is always the same button.</param>
+    public static void Follow(Label label, string other)
     {
         _followers.RemoveAll(f => !GodotObject.IsInstanceValid(f.Label));
-        _followers.Add((label, key, other));
-        label.Text = Or(key, other);
+        _followers.Add((label, other));
+        label.Text = InUse ? Mark(Meant((int)JoyButton.B)) : other;
     }
 
     /// <summary>Somebody took the controller, or the mouse.</summary>
     internal static void Changed()
     {
-        foreach ((Label label, PadKey key, string other) in _followers) if (GodotObject.IsInstanceValid(label)) label.Text = Or(key, other);
+        foreach ((Label label, string other) in _followers) if (GodotObject.IsInstanceValid(label)) label.Text = InUse ? Mark(Meant((int)JoyButton.B)) : other;
     }
 
     /// <summary>What the button for orders does with a picture of the build menu.</summary>

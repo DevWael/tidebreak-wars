@@ -18,7 +18,8 @@ public sealed partial class PadHand
 
     private void Browse(int button, bool down)
     {
-        PadKey? key = Pad.Find(button);
+        // Whatever the buttons do in a match, in a menu A says yes and B goes back. Otherwise a change could lock somebody out.
+        PadKey? key = button == (int)JoyButton.A ? PadKey.Choose : button == (int)JoyButton.B || button == (int)JoyButton.Start ? PadKey.Back : null;
         if (!down)
         {
             if (key == PadKey.Choose && _held.Contains(MouseButton.Left)) { Push(MouseButton.Left, false); _look = 4; }
@@ -36,7 +37,7 @@ public sealed partial class PadHand
             Move(_byCross ? page.GetGlobalRect().GetCenter() : back);
             _look = 4;
         }
-        else if (key is PadKey.Back or PadKey.Menu) { Key(Godot.Key.Escape); _look = 4; }
+        else if (key == PadKey.Back) { Key(Godot.Key.Escape); _look = 4; }
         else if (key == PadKey.Choose)
         {
             // Nothing is chosen yet, for example right after the controller was taken: then this shows where it begins.

@@ -251,6 +251,21 @@ public partial class SelfTest
         PadButton(JoyButton.LeftShoulder, false);
         await Frames(2);
         Check("with the button of the orders held it waits behind the others", Last() == OrderKind.Move && battle.LastOrder!.Queue && Hand.Wheel == null && battle.Selected.Count == grouped);
+        await PadTap(JoyButton.B);
+        await PadTap(JoyButton.B);
+        await Seconds(0.5);
+        await PadTo(battle.Camera.UnprojectPosition(battle.PlaceOf(units[1]) + Vector3.Up * 1.5f), 20);
+        await PadTap(JoyButton.A, 3);
+        PadButton(JoyButton.LeftShoulder, true);
+        await PadTo(battle.Camera.UnprojectPosition(battle.PlaceOf(units[2]) + Vector3.Up * 1.5f), 20);
+        PadButton(JoyButton.A, true);
+        await Frames(1);
+        PadButton(JoyButton.A, false);
+        await Frames(2);
+        PadButton(JoyButton.LeftShoulder, false);
+        await Frames(2);
+        Check("held while the pointer moves it opens no wheel, and a press adds a unit", battle.Selected.Count == 2 && Hand.Wheel == null, $"{battle.Selected.Count}");
+        await PadTap(JoyButton.DpadUp);
         await PadHold(JoyButton.X, 0.6);
         Check("X held is an attack-move", Last() == OrderKind.AttackMove && battle.Pending == null, $"{Last()}");
         await PadWheelTo(false, "Stop", before: async () => { await Frames(2); await PadShoot("pad-orders"); });
@@ -391,7 +406,7 @@ public partial class SelfTest
         Check("the tools are there too", sells && battle.Tool == Tool.None);
 
         World world = match.World;
-        int silo = world.Types.Find("missile-silo"), home = world.Map.Home(0, Mover.Land);
+        int silo = world.Types.Find("missile-silo"), home = world.Map.Home(world.StartOf(0), Mover.Land);
         foreach (int kind in (int[])[world.Types.Find("fusion-plant"), world.Types.Find("fusion-plant"), world.Types.Find("fusion-plant"), silo])
             world.Add(kind, 0, Enumerable.Range(0, world.Map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => world.Map.Between(c, home)));
         for (int n = 0; n < 60 && battle.PowerOf(0) is not { Left: <= 0, Held: false }; n++) { battle.SkipTo(world.Tick + 200); await Frames(1); }
@@ -536,6 +551,9 @@ public partial class SelfTest
         await PadShoot("pad-changed");
         Settings.Reread();
         Check("the change is saved", Pad.Get(PadKey.Order) == (int)JoyButton.Y);
+        // Whatever is changed, the menus can still be used.
+        Pad.Set(PadKey.Choose, (int)JoyButton.DpadUp);
+        Pad.Set(PadKey.Back, (int)JoyButton.LeftShoulder);
         await PadToButton(b => b.Text == "RESET CONTROLS");
         await PadTap(JoyButton.A, 4);
         Check("reset brings the buttons back", Pad.AllStandard);

@@ -34,6 +34,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
 | [Replays](docs/replays.md) | How the last 20 matches are kept and shown again, and how one jumps in them |
+| [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
@@ -111,6 +112,8 @@ The first match with a base shows hints from the first power plant to the first 
 **After a match** you see both sides next to each other: points or money, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
 
 **Saved matches:** Ctrl + S (on a Mac Command + S) saves at any moment and Ctrl + O loads it; F5 and F9 do the same. With a name it goes through Esc, Save. The game also saves by itself every three minutes and when you leave, and CONTINUE on the first screen goes on from there. [What counts, and how it works](docs/saves.md).
+
+**Controller:** the whole game can be played with one. The first press takes it, the first move of the mouse gives it back. [More](docs/controller.md).
 
 **Replays:** the last 20 matches are kept by themselves, and REPLAYS on the first screen shows them again: from half to 16 times as fast, from any moment, with the sight of each team or of all. [More](docs/replays.md).
 

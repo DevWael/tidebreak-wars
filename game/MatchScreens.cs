@@ -76,7 +76,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             key.Alignment = HorizontalAlignment.Left;
             if (about == "") return;
             Label label = Menu.Words(key, about, 18, kind switch { Menu.Kind.Main => new Color("4a3205"), Menu.Kind.Danger => new Color("f0c3b9"), _ => new Color("d3e2ea") }, kind == Menu.Kind.Plain ? null : Look.Strong);
-            if (about == T("Esc")) Pad.Follow(label, PadKey.Back, about);
+            if (about == T("Esc")) Pad.Follow(label, about);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             label.OffsetRight = -18;

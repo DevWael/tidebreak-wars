@@ -12,7 +12,7 @@ public sealed partial class PadHand
     private double Soon => Math.Max(Twice, 7 * GetProcessDeltaTime());
 
     private double _choosing = -1, _ordering = -1, _pauseAt = -1, _viewAt = -1, _shoulderAt, _groupAt, _tapAt = -10, _groupTapAt = -10;
-    private bool _later, _spent, _picked, _tide, _turned;
+    private bool _later, _spent, _picked, _tide, _turned, _calm;
     private int _taps, _group = -1, _lastGroup = -1, _stuck = -1;
     private Vector2 _tapPlace;
     private PadKey? _shoulder;
@@ -28,7 +28,8 @@ public sealed partial class PadHand
         {
             case PadKey.Choose when down:
                 _later = Adds();
-                if (battle.AwaitsClick || battle.PointerOnScreen) { Snap(battle, false); Push(MouseButton.Left, true, _later); } else _choosing = _clock;
+                if (battle.AwaitsClick || battle.PointerOnScreen) { Snap(battle, false); Push(MouseButton.Left, true, _later); }
+                else if (battle.Replay == null) _choosing = _clock;
                 break;
             case PadKey.Choose:
                 if (_held.Contains(MouseButton.Left)) Push(MouseButton.Left, false, _later);
@@ -98,6 +99,7 @@ public sealed partial class PadHand
         if (_shoulder != key) return;
         _shoulder = null;
         if (_spent) { if (battle.Pending != null && _picked == false) battle.EndModes(); return; }
+        if (_clock - _shoulderAt > ForWheel + 0.25) return; // held to add something, and then not used
         if (key == PadKey.Orders) battle.Do(Act.Army); else battle.PlaceReady();
     }
 
@@ -122,8 +124,9 @@ public sealed partial class PadHand
     private void Fight(float delta)
     {
         if (Battle is not { } battle) return;
-        if (_shoulder is { } shoulder && Wheel == null && !_spent && _clock - _shoulderAt > ForWheel)
+        if (_shoulder is { } shoulder && Wheel == null && !_spent && _clock - _shoulderAt > ForWheel && (shoulder == PadKey.Build || Pointing == Vector2.Zero))
         {
+            _calm = false;
             Wheel = new PadWheel(battle, shoulder == PadKey.Build);
             Wheel.Open();
             if (Wheel.Pages == 0) { (Wheel, _spent) = (null, true); battle.Do(Act.Structures); } // it says why there is nothing
@@ -132,7 +135,9 @@ public sealed partial class PadHand
         {
             Vector2 left = new(_axis[0], _axis[1]), right = new(_axis[2], _axis[3]);
             wheel.Fill();
-            wheel.Point(left.Length() > right.Length() ? left : right);
+            // A stick that was pushed already was meant for the pointer or the view, until it has been in its middle.
+            _calm |= left.Length() < 0.35f && right.Length() < 0.35f;
+            if (_calm) wheel.Point(left.Length() > right.Length() ? left : right);
             (Pad.View, Pad.Pushes) = (Vector2.Zero, false);
             return;
         }

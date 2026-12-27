@@ -182,7 +182,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 if (unit >= 0 && away) Battle.Deselect(unit);
                 else if (unit >= 0 && !Battle.HoldsCtrl(press)) Battle.SelectOnly(unit);
                 else Battle.SelectOnly(i => Battle.Now.Type[i] == type.Index != away);
-            }, new Tip(type.Name, T("Click: only these. Right-click: remove these.")));
+            }, new Tip(type.Name, Game.Pad.InUse ? "" : T("Click: only these. Right-click: remove these.")));
         }
     }
 
@@ -399,7 +399,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Role == Role.Command && now.Player[first] == Battle.Player) PaintFoldUp(now, box, first);
         if (!type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) return;
         Icon(this, "flag", new Vector2(box.Position.X + 10, box.End.Y - 12), 20, own.Rally[first] >= 0 ? Good : Quiet);
-        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
+        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(Game.Pad.InUse ? $"{Game.Pad.Sign(PadKey.Order)} {T("Set the flag")}" : own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
     }
 
     private string OilText(Snapshot now, UnitType type, int unit)

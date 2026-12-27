@@ -190,7 +190,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (started && !own.Jobs.Any(j => j.Type == extractor && j.State == JobState.Ready)) return Get(own, types, extractor, "");
         Vector3 home = Battle.HomePlace;
         Vector3? near = found.Length == 0 ? null : found.Select(Battle.VentPlace).MinBy(p => p.DistanceSquaredTo(home));
-        return new Hint(T("Take a vent"), near == null ? T("Send units out to find one.") : (Battle.Match.HasGold ? T("Vents give the most money.") : T("Vents give money.")) + " " + T($"Press {Keys.Name(Act.Army)}, then right-click the glowing vent."), Place: near);
+        return new Hint(T("Take a vent"), near == null ? T("Send units out to find one.") : (Battle.Match.HasGold ? T("Vents give the most money.") : T("Vents give money.")) + " " + (Pad.InUse ? T($"Press {Pad.Sign(PadKey.Orders)}, then {Pad.Sign(PadKey.Order)} on the glowing vent.") : T($"Press {Keys.Name(Act.Army)}, then right-click the glowing vent.")), Place: near);
     }
 
     // ---- The light ----
