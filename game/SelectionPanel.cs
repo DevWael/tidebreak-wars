@@ -11,6 +11,8 @@ namespace TidebreakWars.Game;
 public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 {
     private const int WideCard = 1120, Orderly = 684, High = 164, Pad = 16, Between = 14, AbilityWide = 220, PictureWide = 156, WorkWide = 330, BuildingWide = 340;
+    /// <summary>Whether what an ability does fits into its two lines, in the smallest letters that they may have.</summary>
+    public static bool FitsAbility(string about) => Tall(about, AbilityWide - 22, 13) <= Letters.GetHeight(13) * 2.5f;
     private const int HelpTicks = 150 * Tide.TicksPerSecond;
     private static readonly Color Soft = new("c9dae2");
 
