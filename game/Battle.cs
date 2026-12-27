@@ -54,10 +54,11 @@ public partial class Battle : Node3D
     public Nation? Nation => Nation.Find(Match.Setup.Players[Player].Country);
     public Nation? EnemyNation => Nation.Find(Match.Setup.Players.First(p => p.Side != Side).Country);
     /// <summary>The enemy in words: "France (Medium)".</summary>
-    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : nation.Name)} ({Levels})" : Match.Players.Length > 2 ? $"{Teams} ({Levels})" : Levels;
+    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : T(nation.Name))} ({T(Levels)})" : Match.Players.Length > 2 ? $"{Teams} ({T(Levels)})" : T(Levels);
 
     /// <summary>How well the enemies play: "Hard", or "Easy to Admiral" when they differ. Level is that of the best one, as in the record.</summary>
     public string Levels { get; }
+    private static readonly string[] LevelNames = [N("Easy"), N("Medium"), N("Hard"), N("Admiral")]; // in the order of BotLevel
     /// <summary>At least one enemy could play better.</summary>
     public bool CanBeHarder { get; }
 
@@ -73,7 +74,7 @@ public partial class Battle : Node3D
         (State, Match, Id, WentBack) = (state, state.Match, saved?.Head.Match ?? SaveShelf.NewMatch(), saved?.Head.WentBack ?? 0);
         BotLevel?[] levels = [.. setup.Players.Where(p => p.Side != setup.Players[Player].Side).Select(p => p.Computer).Where(l => l != null)];
         Level = levels.Max() ?? BotLevel.Easy;
-        (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{levels.Min()} to {Level}") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
+        (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{LevelNames[(int)levels.Min()!]} to {LevelNames[(int)Level]}") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
         Course = saved?.Memory.Course ?? new Course(Match.World.Sides);
@@ -268,7 +269,7 @@ public partial class Battle : Node3D
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
             {
                 _sounds.Voices.Announce(team == Side ? "winning" : "losing");
-                if (team != Side) Alerts.Add(AlertKind.Score, StartView, side: team).Text = T($"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more points");
+                if (team != Side) Alerts.Add(AlertKind.Score, StartView, side: team).Text = P(Match.PointsToWin - Now.Score[team], $"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more point", $"{Sides.Enemy(team)} needs only {Match.PointsToWin - Now.Score[team]} more points");
             }
         for (int v = 0; v < Now.Owner.Length; v++)
             if (Now.Contested[v] && !_before.Contested[v] && Now.Owner[v] == Side) { Alerts.Add(AlertKind.VentThreat, VentPlace(v), vent: v, side: Visitor(v)); _sounds.Voices.Announce("vent_threat"); }

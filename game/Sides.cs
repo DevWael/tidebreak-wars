@@ -67,9 +67,6 @@ public static class Sides
     public static Color ColourOf(int player) => Flat[Look(player)];
     public static Color LightOf(int player) => Lights[Look(player)];
     public static Color CoatOf(int side, int player) => Coats[player < _setup.Players.Length && SideOf(player) == side ? Look(player) : LookOf(side)];
-    /// <summary>The name of the colour of a team, for a sentence.</summary>
-    public static string ColourName(int side) => LookOf(side) is var n && n == Friend ? "green" : ColourNames[n].ToLower();
-
     /// <summary>One of the colours that can be chosen, or the green of <see cref="Colours"/>, for menus. Whatever comes out of a file is no fault.</summary>
     public static Color Shade(int colour) => Flat[Math.Clamp(colour, 0, Friend)];
     /// <summary>The same colour for letters on a dark ground: as light as it has to be.</summary>
@@ -83,6 +80,11 @@ public static class Sides
 
     // ---- Names ----
 
+    /// <summary>In the order of the signs: as a name, and in small letters behind the name of a country.</summary>
+    private static readonly string[] SignNames = [N("Circle"), N("Diamond"), N("Triangle"), N("Star"), N("Cross"), N("Square"), N("Hexagon"), N("Bars")];
+    private static readonly string[] SignWords = [N("circle"), N("diamond"), N("triangle"), N("star"), N("cross"), N("square"), N("hexagon"), N("bars")];
+    public static string SignName(int side) => T(SignNames[_sign[side]]);
+
     public static int[] PlayersOf(int side) => [.. Enumerable.Range(0, _setup.Players.Length).Where(p => SideOf(p) == side)];
     public static Nation? NationOf(int player) => Nation.Find(_setup.Players[player].Country);
     /// <summary>The countries of a team, in the order of its players.</summary>
@@ -94,24 +96,24 @@ public static class Sides
     /// <summary>The same with a name for the own team too.</summary>
     public static string FullName(int side)
     {
-        if (PlayersOf(side) is not [var only] || NationOf(only) is not { } nation) return $"Team {SignOf(side)}";
-        return _setup.Players.Count(p => p.Country == nation.Id) > 1 ? $"{nation.Name} ({SignOf(side).ToString().ToLower()})" : nation.Name;
+        if (PlayersOf(side) is not [var only] || NationOf(only) is not { } nation) return T($"Team {SignName(side)}");
+        return _setup.Players.Count(p => p.Country == nation.Id) > 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T(nation.Name);
     }
 
     /// <summary>The country of a player. When others have it too, his team or his place stands behind it.</summary>
     public static string PlayerName(int player)
     {
         int side = SideOf(player);
-        if (NationOf(player) is not { } nation) return $"Player {player + 1}";
+        if (NationOf(player) is not { } nation) return T($"Player {player + 1}");
         int[] same = [.. Enumerable.Range(0, _setup.Players.Length).Where(p => _setup.Players[p].Country == nation.Id)];
-        return same.Length == 1 ? nation.Name : same.Count(p => SideOf(p) == side) == 1 ? $"{nation.Name} ({SignOf(side).ToString().ToLower()})" : $"{nation.Name} (player {player + 1})";
+        return same.Length == 1 ? T(nation.Name) : same.Count(p => SideOf(p) == side) == 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T($"{nation.Name} (player {player + 1})");
     }
 
     /// <summary>The team at the start of a sentence: "The enemy" in a match of two.</summary>
     public static string Enemy(int side) => Many && side >= 0 ? FullName(side) : T("The enemy");
-    /// <summary>The same in the middle of a sentence, and as the owner of something: "the enemy's", "France's".</summary>
+    /// <summary>The same in the middle of a sentence, and as the owner of something: "the enemy's", "France's". Other languages get the name alone, and their sentence says that it is the owner.</summary>
     public static string TheEnemy(int side) => Many && side >= 0 ? FullName(side) : T("the enemy");
-    public static string Whose(int side) => TheEnemy(side) is var name && name.EndsWith('s') ? name + "'" : name + "'s";
+    public static string Whose(int side) => TheEnemy(side) is var name && !Language.IsEnglish ? name : name.EndsWith('s') ? name + "'" : name + "'s";
 
     // ---- Signs ----
 

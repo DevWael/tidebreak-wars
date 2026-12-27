@@ -183,39 +183,39 @@ public partial class Battle
 
     // ---- What is not kept ----
 
-    private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand",
-        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Lost = "whoever has lost everything cannot save that match any more";
+    private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand", // no text
+        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Lost = "whoever has lost everything cannot save that match any more"; // no text
 
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
     {
-        [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
-        [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
-        [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over",
-        [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "GoalReached")] = Told,
-        [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
-        [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
-        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
-        [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
-        [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
-        [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
-        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
-        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
-        [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand,
-        [(typeof(Battle), "Aiming")] = Hand, [(typeof(Battle), "AimPlace")] = Hand, [(typeof(Battle), "AimPlaces")] = Hand, [(typeof(Battle), "AimClicks")] = Hand, [(typeof(Battle), "Pending")] = Hand, [(typeof(Battle), "_pendingStays")] = Hand,
-        [(typeof(Battle), "DragBox")] = Hand, [(typeof(Battle), "Pointer")] = Hand, [(typeof(Battle), "HoverUnit")] = Hand, [(typeof(Battle), "PointerOnScreen")] = Hand, [(typeof(Battle), "_leftDown")] = Hand, [(typeof(Battle), "_rightDown")] = Hand,
-        [(typeof(Battle), "_formation")] = Hand, [(typeof(Battle), "_formationEnd")] = Hand, [(typeof(Battle), "_dragging")] = Hand, [(typeof(Battle), "_turning")] = Hand, [(typeof(Battle), "_bothDown")] = Hand, [(typeof(Battle), "_swallow")] = Hand,
-        [(typeof(Battle), "_lastKey")] = Hand, [(typeof(Battle), "_lastKeyTime")] = Hand, [(typeof(Battle), "LastOrder")] = "only the self-test asks for it",
-        [(typeof(Battle), "_notes")] = "each waiting order is saved together with its step",
-        [(typeof(Battle), "GroupMade")] = Short, [(typeof(Battle), "_markTime")] = Short, [(typeof(Battle), "_mark")] = Short, [(typeof(Battle), "_markColour")] = Short, [(typeof(Battle), "_orderTime")] = Short, [(typeof(Battle), "Floats")] = Short,
-        [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_oilFires")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
-        [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
-        [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
-        [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,
-        [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon",
-        [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
-        [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
-        [(typeof(Alerts), "battle")] = Made,
+        [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save", // no text
+        [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made, // no text
+        [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over", // no text
+        [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "GoalReached")] = Told, // no text
+        [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match", // no text
+        [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick", // no text
+        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved", // no text
+        [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks", // no text
+        [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand, // no text
+        [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now", // no text
+        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told, // no text
+        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand, // no text
+        [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand, // no text
+        [(typeof(Battle), "Aiming")] = Hand, [(typeof(Battle), "AimPlace")] = Hand, [(typeof(Battle), "AimPlaces")] = Hand, [(typeof(Battle), "AimClicks")] = Hand, [(typeof(Battle), "Pending")] = Hand, [(typeof(Battle), "_pendingStays")] = Hand, // no text
+        [(typeof(Battle), "DragBox")] = Hand, [(typeof(Battle), "Pointer")] = Hand, [(typeof(Battle), "HoverUnit")] = Hand, [(typeof(Battle), "PointerOnScreen")] = Hand, [(typeof(Battle), "_leftDown")] = Hand, [(typeof(Battle), "_rightDown")] = Hand, // no text
+        [(typeof(Battle), "_formation")] = Hand, [(typeof(Battle), "_formationEnd")] = Hand, [(typeof(Battle), "_dragging")] = Hand, [(typeof(Battle), "_turning")] = Hand, [(typeof(Battle), "_bothDown")] = Hand, [(typeof(Battle), "_swallow")] = Hand, // no text
+        [(typeof(Battle), "_lastKey")] = Hand, [(typeof(Battle), "_lastKeyTime")] = Hand, [(typeof(Battle), "LastOrder")] = "only the self-test asks for it", // no text
+        [(typeof(Battle), "_notes")] = "each waiting order is saved together with its step", // no text
+        [(typeof(Battle), "GroupMade")] = Short, [(typeof(Battle), "_markTime")] = Short, [(typeof(Battle), "_mark")] = Short, [(typeof(Battle), "_markColour")] = Short, [(typeof(Battle), "_orderTime")] = Short, [(typeof(Battle), "Floats")] = Short, // no text
+        [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_oilFires")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short, // no text
+        [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again, // no text
+        [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again, // no text
+        [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again, // no text
+        [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon", // no text
+        [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving, // no text
+        [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do", // no text
+        [(typeof(Alerts), "battle")] = Made, // no text
     };
 
     /// <summary>For the self-test: what somebody has added to the screen without thinking of the saves, and what is wrong with the list above.</summary>
@@ -226,9 +226,9 @@ public partial class Battle
         {
             string[] kept = [.. memory.GetFields().Select(f => f.Name)], fields = [.. FieldsOf(owner).Select(NameOf)];
             foreach (string field in fields)
-                if (!NotKept.ContainsKey((owner, field)) && !kept.Contains(Plain(field))) wrong.Add($"{owner.Name}.{field} is not in {memory.Name}, and Battle.NotKept does not say why");
-            foreach ((Type of, string field) in NotKept.Keys) if (of == owner && !fields.Contains(field)) wrong.Add($"{owner.Name}.{field} in Battle.NotKept does not exist");
-            if (owner != typeof(OrderBook)) foreach (string field in kept) if (!fields.Any(f => Plain(f) == field)) wrong.Add($"{memory.Name}.{field} belongs to no field of {owner.Name}");
+                if (!NotKept.ContainsKey((owner, field)) && !kept.Contains(Plain(field))) wrong.Add($"{owner.Name}.{field} is not in {memory.Name}, and Battle.NotKept does not say why"); // no text
+            foreach ((Type of, string field) in NotKept.Keys) if (of == owner && !fields.Contains(field)) wrong.Add($"{owner.Name}.{field} in Battle.NotKept does not exist"); // no text
+            if (owner != typeof(OrderBook)) foreach (string field in kept) if (!fields.Any(f => Plain(f) == field)) wrong.Add($"{memory.Name}.{field} belongs to no field of {owner.Name}"); // no text
         }
         return [.. wrong];
     }

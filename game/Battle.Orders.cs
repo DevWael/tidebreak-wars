@@ -124,7 +124,7 @@ public partial class Battle
         TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tides.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
         foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
             Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
-        Say(land && ships ? T("Waiting for the sea") : T($"Waiting for {(hover == TidePhase.Ebb ? "low" : "high")} water"));
+        Say(land && ships ? T("Waiting for the sea") : hover == TidePhase.Ebb ? T("Waiting for low water") : T("Waiting for high water"));
     }
 
     /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>

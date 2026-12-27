@@ -288,7 +288,7 @@ public partial class Battle
             case EventKind.CommandLost when happened.Unit == Player:
                 UnitType command = Match.World.Types[happened.Other];
                 OpenTab = command.Tab;
-                if (happened.X > 0) Announce($"{happened.Y:N0} money back", Look.Gold);
+                if (happened.X > 0) Announce(T($"{happened.Y:N0} money back"), Look.Gold);
                 Hear("command_lost", "lost");
                 break;
             case EventKind.NoMoney when happened.Unit == Player: Alerts.Add(AlertKind.NoMoney, HomePlace); Hear("no_money", "deny"); break;
@@ -303,7 +303,7 @@ public partial class Battle
             case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
             case EventKind.BridgeDown or EventKind.BridgeUp:
                 bool down = happened.Kind == EventKind.BridgeDown;
-                Alerts.Add(down ? AlertKind.BridgeLost : AlertKind.BridgeUp, place).Text = $"The {Match.World.Map.Bridges[happened.Other].Name} {(down ? T("has fallen") : T("carries again"))}";
+                Alerts.Add(down ? AlertKind.BridgeLost : AlertKind.BridgeUp, place).Text = down ? T($"The {Match.World.Map.Bridges[happened.Other].Name} has fallen") : T($"The {Match.World.Map.Bridges[happened.Other].Name} carries again");
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 if (down) _sounds.Voices.Announce("bridge_down");
                 break;

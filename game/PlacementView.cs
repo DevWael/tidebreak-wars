@@ -122,7 +122,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         }
         foreach ((int player, Vector2 at) in tops.OrderBy(t => t.Key))
         {
-            string text = player == Battle.Player ? T("BUILD RANGE") : $"WITH {Sides.NationOf(player)?.Name ?? T("YOUR ALLY")}".ToUpper();
+            string text = player == Battle.Player ? T("BUILD RANGE") : Sides.NationOf(player) is { } nation ? T($"WITH {T(nation.Name).Caps()}") : T("WITH YOUR ALLY");
             Plate(this, at - new Vector2(Wide(text, 15, Strong) / 2, -5), text, 15, Light(player));
         }
 

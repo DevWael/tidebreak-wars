@@ -46,7 +46,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Turn(this, box);
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Gold);
-        Plain(this, box.Position + new Vector2(22, 31), hint.Title.ToUpper(), 21, Gold, font: Title);
+        string title = T(hint.Title).Caps();
+        Plain(this, box.Position + new Vector2(22, 31), title, Shrunk(title, 21, WideCard - 66, Title), Gold, font: Title);
         Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, 18, Ink);
         Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
@@ -71,7 +72,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         bool ordered = job.Type >= 0 || Battle.Waiting(own.Command) > 0, ready = job.Type >= 0 && job.State == JobState.Ready, placing = Battle.Placing == own.Command, poor = job.Type >= 0 && job.State == JobState.NoMoney;
         string text = placing ? T("Click flat ground near your buildings.") : ready ? T("Ready. Place it near your buildings.")
             : poor ? T("Not enough money. Sell something, or collect wrecks.") : job.Type >= 0 && job.State == JobState.Waiting ? T("Work stopped by the sea or a hacker.") : ordered ? T("A new one is being built.")
-            : T("You cannot build without it.") + (own.Money < own.Price[own.Command] ? T(" You need more money.") : "");
+            : own.Money < own.Price[own.Command] ? T("You cannot build without it.") + " " + T("You need more money.") : T("You cannot build without it.");
         float high = Tall(text, WideCard - 44, 18) + 124;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
@@ -79,7 +80,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Turn(this, box);
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Danger);
-        Plain(this, box.Position + new Vector2(22, 31), T($"{command.Name} lost").ToUpper(), 21, Bad, font: Title);
+        string lost = T($"{command.Name} lost").Caps();
+        Plain(this, box.Position + new Vector2(22, 31), lost, Shrunk(lost, 21, WideCard - 44, Title), Bad, font: Title);
         Lines(this, box.Position + new Vector2(22, 54), text, WideCard - 44, 18, Ink);
 
         var key = new Rect2(box.Position.X + 22, box.End.Y - 72, WideCard - 44, 60);
@@ -89,10 +91,12 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Part(this, key, waits ? new Color("12252f") : Dark.Lerp(edge, 0.22f + 0.10f * beat), Hovers(key) ? Ink : edge, waits ? 1.2f : 2);
         Photo(this, command, new Rect2(key.Position + new Vector2(4, 4), 76, 52), Colors.White);
         float x = key.Position.X + 92;
-        Plain(this, new Vector2(x, key.Position.Y + 26), placing ? T("FIND A PLACE") : ready ? T("PLACE IT") : waits ? T("BEING BUILT") : T("BUILD A NEW ONE"), 21, waits ? Ink : edge, font: Title);
+        string call = placing ? T("FIND A PLACE") : ready ? T("PLACE IT") : waits ? T("BEING BUILT") : T("BUILD A NEW ONE"), state = !waits ? "" : job.Type < 0 ? T("ORDERED") : BuildMenu.StateOf(job);
+        int small = Shrunk(state, 19, (key.End.X - x) / 2 - 12, Title);
+        Plain(this, new Vector2(x, key.Position.Y + 26), call, Shrunk(call, 21, key.End.X - x - 22 - (waits ? Wide(state, small, Title) : 0), Title), waits ? Ink : edge, font: Title);
         if (waits)
         {
-            Plain(this, new Vector2(key.End.X - 12, key.Position.Y + 26), job.Type < 0 ? T("ORDERED") : BuildMenu.StateOf(job), 19, poor ? Gold : Ink, HorizontalAlignment.Right, Title);
+            Plain(this, new Vector2(key.End.X - 12, key.Position.Y + 26), state, small, poor ? Gold : Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, key.Position.Y + 38, key.End.X - x - 12, 8), Math.Max(0, job.Share), poor ? Gold : Sea);
         }
         else Plain(this, new Vector2(x, key.Position.Y + 48), placing ? T("Click the ground") : ready ? T("Click, then click the ground") : $"{own.Price[own.Command]:N0}, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", 17, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
@@ -130,7 +134,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (!power && refinery >= 0 && !Has(now, t => t == refinery) && own.Lack[refinery] == Lack.None)
             return Get(own, types, refinery, T("Its truck brings gold by itself."));
         if (!power && !own.Unlimited && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
-        return Get(own, types, next, power ? T("You need power.") : next == tank ? $"Press {Keys.Name(Act.Vehicles)}." : types[next].Makes.Any(t => !types[t].IsBuilding) ? T("It makes your units.") : T("You need it for tanks."));
+        return Get(own, types, next, power ? T("You need power.") : next == tank ? T($"Press {Keys.Name(Act.Vehicles)}.") : types[next].Makes.Any(t => !types[t].IsBuilding) ? T("It makes your units.") : T("You need it for tanks."));
     }
 
     private static bool Has(Snapshot now, Func<int, bool> wanted) => Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && wanted(now.Type[i]));
@@ -155,10 +159,10 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint(T($"The {name} is ready"), types[type].OnVent ? FreeVent() is null ? T("Take a free vent first. Stand on it for 6 seconds.") : T("Click its picture, then the glowing vent.") : T("Click its picture, then the ground near your base."), type, types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0) return new Hint(T($"The {name} is being made"), job.State == JobState.NoMoney ? T("Waiting for money.") : T($"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}."));
         // Advice that cannot be followed now says what to wait for.
-        if (Battle.Base!.Money < own.Price[type]) return new Hint(T($"Save for the {name}"), T($"It costs {own.Price[type]:N0}.") + (own.Income > 0 ? T($" Enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}.") : (Battle.Match.HasGold ? T(" Vents, gold and oil earn money.") : T(" You earn it with a vent."))));
+        if (Battle.Base!.Money < own.Price[type]) return new Hint(T($"Save for the {name}"), T($"It costs {own.Price[type]:N0}.") + " " + (own.Income > 0 ? T($"Enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}.") : Battle.Match.HasGold ? T("Vents, gold and oil earn money.") : T("You earn it with a vent.")));
         if (types[type].Mover == Mover.Land && !Battle.Tides.Still && Battle.Tides.Phase(Battle.Now.Tick) is not TidePhase.Ebb && Battle.Tides.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb)
             return new Hint(T($"{name} for the next low water"), T($"Order it now. The low ground is dry in {Minutes(Battle.Tides.TicksUntil(TidePhase.Ebb, Battle.Now.Tick) + Tide.TicksPerSecond - 1)}."), type);
-        return new Hint($"Order {("AEIOU".Contains(name[0]) ? "an" : "a")} {name}", $"{why} Click its picture.", type);
+        return new Hint(name[0] is 'A' or 'E' or 'I' or 'O' or 'U' ? T($"Order an {name}") : T($"Order a {name}"), $"{why} {T("Click its picture.")}", type);
     }
 
     private Vector3? NearestGold()
@@ -186,7 +190,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (started && !own.Jobs.Any(j => j.Type == extractor && j.State == JobState.Ready)) return Get(own, types, extractor, "");
         Vector3 home = Battle.HomePlace;
         Vector3? near = found.Length == 0 ? null : found.Select(Battle.VentPlace).MinBy(p => p.DistanceSquaredTo(home));
-        return new Hint(T("Take a vent"), near == null ? T("Send units out to find one.") : T($"{(Battle.Match.HasGold ? T("Vents give the most money.") : T("Vents give money."))} Press {Keys.Name(Act.Army)}, then right-click the glowing vent."), Place: near);
+        return new Hint(T("Take a vent"), near == null ? T("Send units out to find one.") : (Battle.Match.HasGold ? T("Vents give the most money.") : T("Vents give money.")) + " " + T($"Press {Keys.Name(Act.Army)}, then right-click the glowing vent."), Place: near);
     }
 
     // ---- The light ----
@@ -221,7 +225,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private void Signpost(Vector3 place, Vector2 at, bool behind)
     {
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
-        string name = VentAt(place).ToUpper();
+        string name = T(VentAt(place)).Caps();
         var half = new Vector2(Wide(name, 20, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
         while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - half, half * 2).Grow(30))) reach -= 12;

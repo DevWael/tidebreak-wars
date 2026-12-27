@@ -12,7 +12,8 @@ public sealed record Tip(string Title, string Text, Act? Act = null, TipCard? Ca
 /// <param name="Lines">A short name and what it says.</param>
 /// <param name="State">What matters now: why it cannot be ordered, or whether it will be in time.</param>
 /// <param name="Foot">What the mouse buttons do.</param>
-public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (string Name, string Text, Color Colour)[] Lines, string State, Color StateColour, string Foot);
+/// <param name="Drowns">Which of the lines gets the sign that the sea is in the way, or -1.</param>
+public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (string Name, string Text, Color Colour)[] Lines, string State, Color StateColour, string Foot, int Drowns = -1);
 
 /// <summary>A small panel next to the button under the mouse.</summary>
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
@@ -28,10 +29,11 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         Said = "";
         if (Hud.TipShown is not { } shown || Hud.TipAge < Rest) return;
         (string title, string text, Act? act, TipCard? card) = shown.Tip;
+        title = T(title);
         string key = act is { } a ? Keys.Name(a) : "";
         Said = $"{title} {key}";
         float cap = key == "" ? 0 : CapWide(key) + 14;
-        float wide = card != null ? Math.Max(Most, Wide(title.ToUpper(), 23, Title) + cap + 2 * Side) : Math.Max(Wide(title.ToUpper(), 23, Title) + cap, text == "" ? 0 : Math.Min(Most - 2 * Side, Wide(text, 17))) + 2 * Side;
+        float wide = card != null ? Math.Max(Most, Wide(title.Caps(), 23, Title) + cap + 2 * Side) : Math.Max(Wide(title.Caps(), 23, Title) + cap, text == "" ? 0 : Math.Min(Most - 2 * Side, Wide(text, 17))) + 2 * Side;
         // First how high everything is, then where it goes.
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
@@ -60,7 +62,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             float x = at.X + Side, top = at.Y + 14, room = wide - 2 * Side;
             if (draws)
             {
-                Plain(this, new Vector2(x, top + 22), title.ToUpper(), 23, Ink, font: Title);
+                Plain(this, new Vector2(x, top + 22), title.Caps(), 23, Ink, font: Title);
                 if (key != "") Look.Cap(this, new Vector2(at.X + wide - Side - cap + 14, top + 1), key);
             }
             top += 32;
@@ -81,10 +83,11 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             }
             top += 52;
             const float names = 112;
-            foreach ((string name, string says, Color colour) in card.Lines)
+            for (int n = 0; n < card.Lines.Length; n++)
             {
-                if (draws) Plain(this, new Vector2(x, top + 15), name.ToUpper(), 15, colour, font: Title);
-                if (draws && name == "Sea" && colour == Gold) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
+                (string name, string says, Color colour) = (T(card.Lines[n].Name).Caps(), card.Lines[n].Text, card.Lines[n].Colour);
+                if (draws) Plain(this, new Vector2(x, top + 15), name, Shrunk(name, 15, names - 6, Title), colour, font: Title);
+                if (draws && n == card.Drowns) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
                 top = Words(new Vector2(x + names, top), says, room - names, 16, Ink, draws) + 5;
             }
             if (card.State != "")

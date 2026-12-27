@@ -21,7 +21,8 @@ public partial class SelectionPanel
         foreach (CharmView charm in now.Charms)
         {
             if (charm.By == i) return charm.Done ? T($"Controls a {Of(charm.Unit).Name}: stay near") : T($"Takes over a {Of(charm.Unit).Name}");
-            if (charm.Unit == i) return charm.Done ? T($"Obeys you as long as the {(charm.By >= 0 ? Of(charm.By).Name : "one")} lives") : T($"A {(charm.By >= 0 ? Of(charm.By).Name : "somebody")} takes it over");
+            if (charm.Unit == i) return charm.Done ? charm.By >= 0 ? T($"Obeys you as long as the {Of(charm.By).Name} lives") : T("Obeys you as long as the one lives")
+                : charm.By >= 0 ? T($"A {Of(charm.By).Name} takes it over") : T("A somebody takes it over");
         }
         if (DoingOfVehicle(now, i) is { } vehicle) return vehicle;
         foreach (StormView storm in now.Storms)
@@ -30,22 +31,17 @@ public partial class SelectionPanel
         return now.Lies[i] && now.Aim[i] < 0 && !now.Moving[i] ? T("Lies still, hard to see") : null;
     }
 
-    private IEnumerable<(string Name, string Value)> FactsOfWarrior(Snapshot now, UnitType type, int unit)
-    {
-        foreach ((string name, string value) in TalentsOf(type))
-            yield return (name, type.Crosses is Crossing.Leap or Crossing.Dig && name is "Jumps" or "Digs" && now.CrossRest[unit] > 0 ? T($"Again in {Seconds(now.CrossRest[unit])} s") : value);
-    }
-
     /// <summary>What a unit can do besides driving and shooting, in a word and a number.</summary>
-    private static IEnumerable<(string Name, string Value)> TalentsOf(UnitType type)
+    /// <param name="rest">The ticks until one unit can jump or dig again. Without them it says how far.</param>
+    private static IEnumerable<(string Name, string Value)> TalentsOf(UnitType type, int rest = 0)
     {
         if (type.Charms > 0) yield return (type.Calls ? T("Calls drones") : T("Takes over"), T($"Within {type.Charms / 1000} m"));
         if (type.Cheer != null) yield return (T("Drives on"), T($"Within {type.CheerReach / 1000} m"));
         if (type.Screen > 0) yield return (T("Covers"), T($"Within {type.Screen / 1000} m"));
         if (type.Still > 0) yield return (T("Lies still"), T($"Seen from {type.Still / 1000} m"));
-        if (type.Crosses == Crossing.Leap) yield return (T("Jumps"), $"{type.CrossReach / 1000} m");
+        if (type.Crosses == Crossing.Leap) yield return (T("Jumps"), rest > 0 ? T($"Again in {Seconds(rest)} s") : T($"{type.CrossReach / 1000} m"));
         if (type.Crosses == Crossing.Climb) yield return (T("Climbs"), T($"Rocks of {type.CrossReach / 1000} m"));
-        if (type.Crosses == Crossing.Dig) yield return (T("Digs"), T($"Up to {type.CrossReach / 1000} m"));
+        if (type.Crosses == Crossing.Dig) yield return (T("Digs"), rest > 0 ? T($"Again in {Seconds(rest)} s") : T($"Up to {type.CrossReach / 1000} m"));
         foreach ((string Name, string Value) one in TalentsOfVehicle(type)) yield return one;
         if (type.Ability.Effect is Effect.Decoys or Effect.Storm) yield return (type.Ability.Effect == Effect.Storm ? T("Hides") : T("Copies"), T($"Within {type.Ability.Radius / 1000} m"));
     }

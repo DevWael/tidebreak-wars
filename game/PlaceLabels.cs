@@ -49,7 +49,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) return;
         Color colour = place.Holder < 0 ? Ink : Sides.ColourOf(place.Owner);
         int shown = Sides.Many ? place.Taker >= 0 ? place.Taker : place.Holder : -1;
-        string name = mark.Name.ToUpper(), state = StateOf(place);
+        string name = T(mark.Name).Caps(), state = StateOf(place);
         float wide = Math.Max(Wide(name, 17, Title), Wide(state, 15) + (shown >= 0 ? 18 : 0)) + 46;
         var box = new Rect2(at.X - wide / 2, at.Y - 42, wide, changes ? 50 : 42);
         box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
@@ -71,8 +71,8 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What a place does for whoever holds it.</summary>
-    public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark)?.Job ??
-        T($"{mark.Posts.Length} {(mark.Posts.Length == 1 ? "gun" : "guns")} for the owner. Repairs units inside.");
+    public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark) is { } building ? T(building.Job) :
+        P(mark.Posts.Length, $"{mark.Posts.Length} gun for the owner. Repairs units inside.", $"{mark.Posts.Length} guns for the owner. Repairs units inside.");
 
     private void Card(Snapshot now, int n)
     {
@@ -80,9 +80,9 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         PlaceView place = now.Places[n];
         Rect2 plate = _plates[n].Box;
         string how = place.Holder == Sides.Own ? T("Yours. Enemy soldiers can take it.") : T("Take it with soldiers. Engineers are faster.");
-        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T(" Only at low water.") : T($" Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.");
+        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : " " + (Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T("Only at low water.") : T($"Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}."));
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
-        Said = $"{mark.Name}. {string.Join(" ", parts.Select(p => p.Text))}";
+        Said = $"{T(mark.Name)}. {string.Join(" ", parts.Select(p => p.Text))}";
         float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, 17) + 5) - 7;
         float y = plate.Position.Y - high - 6;
         if (y < 8) y = plate.End.Y + 6;
