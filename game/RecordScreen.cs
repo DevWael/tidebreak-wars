@@ -496,7 +496,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             PanelContainer field = Menu.Field(list, 11, 3);
             HBoxContainer row = Menu.Row(field, _tight ? 9 : 12);
             Vector2 flag = _tight ? new(46, 30) : new(54, 36);
-            Menu.Tag(row, match.Won ? T("Won") : match.Lost ? T("Lost") : T("Done"), match.Won ? Won : match.Lost ? Lost : Soft, 22).CustomMinimumSize = new Vector2(44, 0);
+            Menu.Tag(row, match.Won ? T("Won", "match") : match.Lost ? T("Lost", "match") : T("Done"), match.Won ? Won : match.Lost ? Lost : Soft, 22).CustomMinimumSize = new Vector2(44, 0);
             PlayedPlace? enemy = match.Enemies.FirstOrDefault();
             row.AddChild(new Sign(0, match.Own.Country ?? "") { CustomMinimumSize = flag });
             if (enemy != null) row.AddChild(new Sign(0, enemy.Country ?? "") { CustomMinimumSize = flag });
