@@ -167,7 +167,7 @@ public sealed partial class World
     }
 
     /// <summary>What a squad counts for hand to hand: its price, what is left of it and what it has learnt. Without a weapon it is a quarter.</summary>
-    private long Fists(int i) => Math.Max(1, (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100L) * _skill[Rank[i]] / (TypeOf(i).Damage > 0 ? 100 : 400));
+    internal long Fists(int i) => Math.Max(1, (long)TypeOf(i).Cost * Health[i] / (TypeOf(i).Health * 100L) * _skill[Rank[i]] / (TypeOf(i).Damage > 0 ? 100 : 400));
 
     /// <summary>Each side loses the faster the more the others are. All blows of a step land together.</summary>
     private void FightInside(int house)
