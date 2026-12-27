@@ -14,6 +14,11 @@ vec3 lamps(vec2 at) {
 }
 
 // Clouds, smoke and mist have a light of their own by day. In the dark little of it is left.
-vec3 dusked(vec3 colour) { return colour * mix(vec3(1.0), vec3(0.26, 0.33, 0.47), night.x) * mix(vec3(1.0), vec3(1.10, 0.84, 0.76), night.y); }
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const vec3 LEFT = vec3(0.72, 0.84, 1.05); // the simple renderer shows them much darker
+#else
+const vec3 LEFT = vec3(0.26, 0.33, 0.47);
+#endif
+vec3 dusked(vec3 colour) { return colour * mix(vec3(1.0), LEFT, night.x) * mix(vec3(1.0), vec3(1.10, 0.84, 0.76), night.y); }
 
 float night_luck(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
