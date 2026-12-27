@@ -253,8 +253,6 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 
 ### Where 29d stands
 
-**State on December 27, 05:00 UTC:** countries, unions, the base of a beginner and the time of a tick are measured (below); open are the merge of main from #123 on, the whole of `tools/test_all.sh`, survival with the new aircraft over many waves, and the pull request.
-
 **Done: all fifteen,** with models, portraits, shots, sounds, words and a crew that exists.
 
 - **Shared rules,** as traits and rows of tables: hiding behind a cliff, circling, gliding in, dodging, a photo of the way, small ones that fly out and come home, lifting a vehicle, landing anywhere to repair, a crate, a field of ice, one plane made of many. [rules.md](rules.md#aircraft-of-the-big-arsenal) says how they work.
@@ -269,35 +267,36 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | --- | --- |
 | Flak Tower: 30 for each shell, before 21 | It did half the harm of a Skyguard to aircraft: a base of the Soviet Union was worse off than one of NATO |
 | Cloudbreaker 3,000, before 2,400 | The Soviet Union won only 37% against NATO |
-| Sky Carrier 3,000, before 3,800; its small jets 115 for each missile, before 85. Arrow 1,500, before 1,900 | The United States won 26% |
+| Sky Carrier 3,600, before 3,800; its small jets 100 for each missile, before 85. Arrow 1,800, before 1,900 | The United States won 26% at first. With 3,000, 115 and 1,500 they won 54%, but 68% when the vehicles and the gold of #125 were there |
 | Arrow: 50 of 100 shots miss, before 85, 45 seconds to load, before 26, and a bomb of 850, before 950 | Two of them took 4,700 from a base in 90 seconds, and not one ever fell, not even to four turrets |
 | Night Owl: bombs of 420, before 360 | Germany won 46% |
 | Simurgh 3,100, before 2,500 | Iran won 72% |
 | Lammergeier 1,200, before 1,400, and the computer counts lifting for more | It was hardly ever built |
-| More fire for Swallow, Dragon Kite and Blizzard | They won too little for their price |
+| More fire for Swallow and Dragon Kite | They won too little for their price |
+| Blizzard 1,950, before 1,700, and bombs of 220, before 240 | With the vehicles and the gold Russia won 66% |
 | Hammerhead stays up for one second | With more it never hid |
 | Solar Ibis: enemies in its light take 12% more damage from everybody | So it helps the whole army, not only a Pharos |
 | Night Crane: two old biplanes for one price | The first hit does not end the attack |
 | Fledglings cannot be called | The Falconer called the young ones of the Simurgh |
 | The pointer knows that whatever flies goes straight there | It said "no way there" for every aircraft over land, the old ones too |
 
-**Measured** on December 27, 2026, in the same way as 29a and 29b: 100 matches for each country, Medium against Medium on Wadden Sea without weapons of mass destruction, against its own union without a country. One result can be 5 points off. The last changes of single types came between the runs, and only the countries that have the type were measured again.
+**Measured** on December 27, 2026, in the same way as 29a, 29b and 29c: Medium against Medium on Wadden Sea without weapons of mass destruction, each country against its own union without a country. "First" is with the aircraft alone, 100 matches each; "Now" has the vehicles (#124) and the gold (#125) too, 100 matches each, and 200 for the United States and Russia after their last change. One result of 100 can be 5 points off, one of 200 3 points.
 
-| Country | Wins | Its own aircraft, in how many of 100 matches |
-| --- | --- | --- |
-| United States | 54% | Sky Carrier 65, Arrow 65 |
-| France | 58% | Swallow 76 |
-| Germany | 47% | Night Owl 72 |
-| Pakistan | 52% | Lammergeier 49 |
-| Ukraine | 52% | Stork 33 |
-| Russia | 47% | Blizzard 77 |
-| China | 54% | Dragon Kite 87 |
-| Egypt | 58% | Solar Ibis 56 |
-| North Korea | 55% | Night Crane 36 |
-| Iran | 57% | Simurgh 85 |
+| Country | First | Now | Its own aircraft, in how many of 100 matches |
+| --- | --- | --- | --- |
+| United States | 54% | 57% | Sky Carrier 70, Arrow 68 |
+| France | 58% | 58% | Swallow 85 |
+| Germany | 47% | 46% | Night Owl 77 |
+| Pakistan | 52% | 52% | Lammergeier 53 |
+| Ukraine | 52% | 55% | Stork 37 |
+| Russia | 47% | 61% | Blizzard 73 |
+| China | 54% | 56% | Dragon Kite 87 |
+| Egypt | 58% | 51% | Solar Ibis 48 |
+| North Korea | 55% | 51% | Night Crane 25 |
+| Iran | 57% | 60% | Simurgh 81 |
 
-- **The unions:** the Soviet Union won 49 of 100, NATO 48, and 3 were not finished.
-- **How often each of the shared ones is built,** in 100 matches of one country: Hammerhead 47 to 64, Cloudbreaker 20 to 69, Boar 67 to 85, Storm Glider 69 to 88.
+- **The unions:** the Soviet Union won 166 of 300, 55%. Main with #125 but without the aircraft gives 55 of 100. With the aircraft alone it was 49 of 100.
+- **How often each of the shared ones is built,** in 100 matches of one country: Hammerhead 54 to 66, Cloudbreaker 23 to 66, Boar 62 to 78, Storm Glider 69 to 84.
 - **A small base of a beginner:** a base building, two power plants and a factory, with nobody who commands. Aircraft for about 3,000 to 4,200 attack it for 90 seconds. What they take from it, counted in money:
 
 | Attack | No anti-air | 2 Skyguards | 2 Flak Towers | 4 Skyguards | 4 Flak Towers |
@@ -313,7 +312,8 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
   Two turrets for 1,800 to 1,900 save the base and shoot down nearly all of them; without any, one Cloudbreaker takes it apart. Only Arrows do more when there are turrets, because they hit those; they are the answer to them. The Sky Carrier and the Simurgh stay out of reach and take nearly nothing from a base with turrets: send fighters after them.
 - **Speed:** eight computers with eight countries, 20 minutes with bases, two matches: 0.77 and 0.81 ms a tick, 0.77 and 0.80 without the new aircraft, all four measured side by side. Up to 38 of them were in the air at once.
 - **The expected fingerprint** of the crowd test did not change: nobody in it is new.
-- **Not as wished:** flak seldom hits an Arrow. One flown by a person was not measured. Each country was measured before 29c and 29e came.
+- **Survival:** a computer on Medium with a friend survived all 20 waves in 6 of 6 matches (measured before the vehicles and the gold).
+- **Not as wished:** Russia is at the upper edge and Germany at the lower one; main gave them 57% and 50%. Flak seldom hits an Arrow. The base of a beginner, the time of a tick and the "First" numbers are from before the vehicles and the gold.
 - **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet; they were only measured.
 
 ## Order
