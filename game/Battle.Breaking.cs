@@ -1,0 +1,266 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// Things break like things: what falls apart, how, and what burns, smokes and splashes while it does. Only for the eye. The
+// pieces: Breakage. Their way: Collapse. Dust and fire: Plumes.
+public partial class Battle
+{
+    /// <summary>What lies there: for smoke, foam and sparks as long as it burns.</summary>
+    private sealed class Remains(UnitType type, Collapse.Scene scene, bool water)
+    {
+        public readonly UnitType Type = type;
+        public readonly Collapse.Scene Scene = scene;
+        public readonly bool Water = water;
+        public bool Banged;
+        public float Arcs;
+    }
+
+    private Breakage _breakage = null!;
+    private Plumes _plumes = null!;
+    private readonly HashSet<int> _known = [];                                      // types that are cut, or have nothing to cut
+    private readonly Dictionary<int, (int Id, int Harm, Breakage.Broken Broken)> _wounds = []; // buildings that stand with holes, by slot
+    private const int MostWounds = 14;
+    /// <summary>For tests and measurements.</summary>
+    public Breakage Breaking => _breakage;
+
+    private void SetUpBreaking()
+    {
+        AddChild(_breakage = new Breakage(_terrain.Land));
+        AddChild(_plumes = new Plumes(_terrain.Land));
+        _breakage.Lands += Land;
+    }
+
+    private static bool Sails(UnitType type) => type.Mover == Mover.Ship;
+
+    /// <summary>How the model of a type is cut.</summary>
+    private static (CutModel.Manner Manner, int Triangles) MannerOf(UnitType type) => type.Mover switch
+    {
+        Mover.Fixed => (new CutModel.Manner(type.Wide > 4 ? 2.4f : 1.6f, type.Wide > 7 ? 34 : type.Wide > 4 ? 26 : 16, 0.45f), 3100),
+        Mover.Ship => (new CutModel.Manner(2, 0, 0.25f, Along: UnitModels.LengthOf(type) > 17 ? 3 : 2), 3400),
+        Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f), 2000),
+        _ => (new CutModel.Manner(1.5f, 6, 0.16f, Whole: true), 2100),
+    };
+
+    private Breakage.Look? LookOf(UnitType type)
+    {
+        if (type.Mover == Mover.Foot || type.Chain || (type.IsBuilding ? !_buildings.Has(type) : !UnitModels.Has(type.Model) || type.Figures > 1)) return null;
+        (CutModel.Manner manner, int triangles) = MannerOf(type);
+        return _breakage.Prepare(type.Model, () => type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type), manner, triangles);
+    }
+
+    /// <summary>Each model is cut when the first of its type is seen, one in each picture, long before one breaks.</summary>
+    private void PrepareToBreak()
+    {
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && _known.Add(Now.Type[i]) && LookOf(Match.World.Types[Now.Type[i]]) != null) return;
+    }
+
+    /// <summary>A building, vehicle, ship or aircraft is lost and breaks. False when nobody could break it: then it burns as a whole.</summary>
+    private bool BreakApart(int unit, UnitType type, Vector3 spot, bool drowned, bool flew)
+    {
+        if (_sounds.Voices.Rehearses || drowned && type.Mover != Mover.Ship || LookOf(type) is not { } look) return false;
+        (Transform3D where, Color moves) = type.IsBuilding ? _buildings.LastOf(unit) : _units.LastOf(unit, type);
+        // Whoever was never drawn stands where the rules have him.
+        if (where.Origin.DistanceTo(spot) > 12 || where.Basis.Determinant() == 0) where = new Transform3D(new Basis(Vector3.Up, _before.Heading[unit]), spot);
+        float level = WaterLevel, heading = _before.Heading[unit];
+        bool wet = _terrain.Land.HeightAt(spot.X, spot.Z) < level - 0.5f;
+        Ruin how = type.IsBuilding ? HowFalls(look, type) : flew ? Ruin.Crash : Sails(type) ? Ruin.Ship : Ruin.Vehicle;
+        bool slow = flew && World.FallsHard(type);
+        var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+        Vector3 speed = flew ? ahead * (type.Jet && !slow ? 26 : slow ? 5 : 9) : default;
+        Landscape land = _terrain.Land;
+        var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at) : UnitModels.Moved(type, moves, part, at), land.HeightAt, level, BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport);
+        if (_wounds.Remove(unit, out var wound)) { _breakage.Free(wound.Broken); _buildings.InPieces.Remove(unit); }
+        float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => 48 };
+        int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), stays, weight, tag: new Remains(type, scene, wet)) is not { } broken) return false;
+        if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
+        return true;
+    }
+
+    /// <summary>Things that are much higher than wide topple; what is round and thin like a shell bursts; everything else folds.</summary>
+    private static Ruin HowFalls(Breakage.Look look, UnitType type)
+    {
+        if (look.Cut is not { } cut) return Ruin.Fold;
+        Vector3 size = cut.Box.Size;
+        if (type.Model.Contains("dome") || type.Model.Contains("uplink") || type.Model.Contains("halo")) return Ruin.Burst;
+        return size.Y > 1.15f * Math.Min(size.X, size.Z) && size.Y > 7 ? Ruin.Topple : Ruin.Fold;
+    }
+
+    /// <summary>Where the last blow came from: the nearest shot that was on its way, or somebody who aimed at it.</summary>
+    private Vector3 BlowFrom(int unit, Vector3 spot)
+    {
+        for (int i = 0; i < _before.Count; i++) if (_before.Alive[i] && _before.Aim[i] == unit) return _before.Place[i];
+        return spot + new Vector3(Mathf.Sin(unit * 2.4f), 0, Mathf.Cos(unit * 2.4f)) * 20;
+    }
+
+    /// <summary>What flies and burns when a building comes down, by what it is.</summary>
+    private void FallDown(UnitType type, Breakage.Look look, Transform3D where, bool wet)
+    {
+        Vector3 size = look.Cut!.Box.Size, foot = where.Origin, middle = foot + Vector3.Up * size.Y * 0.35f;
+        float wide = Math.Max(size.X, size.Z) / 2;
+        bool brick = type.Army == "soviet";
+        Color stone = brick ? new Color(0.30f, 0.17f, 0.12f) : new Color(0.36f, 0.35f, 0.33f), dust = brick ? new Color(0.44f, 0.35f, 0.27f, 0.62f) : new Color(0.47f, 0.45f, 0.42f, 0.60f);
+        _effects.Explode(middle, 0.9f + wide * 0.05f);
+        _plumes.Scatter(middle, wide * 0.6f, 6 + wide * 0.45f, 14 + (int)(wide * 2.2f), stone, 0.35f + wide * 0.025f);
+        _plumes.Scatter(middle, wide * 0.5f, 9 + wide * 0.5f, 7, new Color(0.10f, 0.09f, 0.08f), 0.5f, hot: 1);
+        _plumes.Glass(foot + Vector3.Up, wide * 0.8f, 9, 10 + (int)wide);
+        // The dust comes when the walls hit the ground, and rolls out over land and water.
+        _plumes.Billow(foot, wide, size.Y * 0.7f, dust, 0.5f);
+        _plumes.Roll(foot with { Y = Math.Max(foot.Y, WaterLevel) }, wide, dust, 1.0f);
+        if (size.Y > 9) _plumes.Roll(foot with { Y = Math.Max(foot.Y, WaterLevel) }, wide * 1.2f, dust, 1.7f, 14);
+        bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
+        for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.5f + wide * 0.10f, n * (fuel ? 0.45f : 0.3f));
+        if (wet) return;
+        // Then it burns here and there in the rubble, each fire for its own time.
+        for (int n = 0; n < Math.Clamp((int)(wide / 2.6f), 2, 6) + (fuel ? 3 : 0); n++)
+            _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f + foot.X) * wide * 0.62f, 0.9f, Mathf.Cos(n * 1.9f + foot.Z) * wide * 0.62f), _plumes.Any(0.9f, 1.5f) + (fuel ? 0.9f : 0) + wide * 0.03f, _plumes.Any(18, 34) + (fuel ? 10 : 0), n % 2 == 0 ? 1 : 0.4f, 1.8f + n * 0.4f);
+    }
+
+    /// <summary>A piece hits the ground or the sea.</summary>
+    private void Land(Breakage.Broken broken, Collapse.Landing hit)
+    {
+        if (hit.Speed < 2.5f || broken.Tag is not Remains it) return;
+        float size = Math.Clamp(hit.Size * 0.5f, 0.35f, 3.2f), hard = Math.Clamp(hit.Speed / 9, 0.4f, 1.3f);
+        if (hit.Wet) { if (size > 0.5f) _plumes.Column(hit.Place, size * hard * 0.9f); return; }
+        bool stone = it.Type.IsBuilding;
+        for (int n = 0; n < (stone ? 3 : 2); n++)
+        {
+            Vector3 way = _plumes.Around(1) with { Y = 0.1f };
+            _plumes.Puff(Plumes.Of.Smoke, hit.Place + way * size, way * 5 * hard, size * 0.8f, size * 0.7f, _plumes.Any(1.6f, 3.2f), Plumes.Dust with { A = stone ? 0.5f : 0.4f }, 0.3f);
+        }
+        if (size > 0.8f) _plumes.Scatter(hit.Place, size * 0.5f, 3.5f * hard, 3, stone ? new Color(0.36f, 0.33f, 0.30f) : new Color(0.07f, 0.065f, 0.06f), 0.28f);
+    }
+
+    /// <summary>Everything that is breaking, once in each picture. Before the units and buildings are drawn.</summary>
+    private void DrawWounds()
+    {
+        // Who was repaired, sold or lost is whole again, or gone.
+        foreach (int slot in _wounds.Keys.ToArray())
+            if (!Now.Alive[slot] || Now.Id[slot] != _wounds[slot].Id || Now.Health[slot] > 0.62f) { _breakage.Free(_wounds[slot].Broken); _wounds.Remove(slot); _buildings.InPieces.Remove(slot); }
+    }
+
+    /// <summary>A badly hit building loses some of its pieces and stands with holes, later with a leaning chimney.</summary>
+    private void Wound(int i, UnitType type)
+    {
+        float health = Now.Health[i];
+        int harm = health < 0.24f ? 2 : health < 0.46f ? 1 : 0;
+        bool has = _wounds.TryGetValue(i, out var old);
+        if (has && _breakage.Shows(old.Broken))
+        {
+            (Transform3D where, Color moves) = _buildings.LastOf(i);
+            (old.Broken.Where, old.Broken.Colour) = (where, Paint.Of(Now.Team[i], Now.Player[i]));
+            float burnt = moves.A % 1;
+            old.Broken.Pose = new Color(moves.R, moves.G, burnt, Mathf.Floor(moves.A));
+            _buildings.InPieces.Add(i);
+        }
+        if (harm == 0 || has && old.Harm >= harm || !Now.Alive[i] || Now.Unfolded[i] < 1 || !has && _wounds.Count >= MostWounds || LookOf(type) is not { Cut: not null } look) return;
+        (Transform3D stands, Color pose) = _buildings.LastOf(i);
+        if (stands.Origin.DistanceTo(Now.Place[i]) > 12) return;
+        Color then = pose;
+        var scene = new Collapse.Scene(Ruin.Wound, stands, pose, (part, at) => BuildingModels.Moved(type, then, part, at), _terrain.Land.HeightAt, WaterLevel, BlowFrom(i, stands.Origin), Now.Id[i], Harm: harm);
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[i], Now.Player[i]), float.MaxValue, 3, lives: true, tag: new Remains(type, scene, false)) is not { } broken) return;
+        if (has) _breakage.Free(old.Broken);
+        _wounds[i] = (Now.Id[i], harm, broken);
+        float wide = type.Wide * 0.6f, high = look.Cut!.Box.Size.Y * 0.6f;
+        _plumes.Ball(stands.Origin + Vector3.Up * high, 1.3f + wide * 0.08f);
+        _plumes.Scatter(stands.Origin + Vector3.Up * high, wide, 8, 12, new Color(0.34f, 0.30f, 0.27f), 0.4f, 0.6f);
+        _plumes.Glass(stands.Origin + Vector3.Up * high * 0.4f, wide, 8, 9);
+    }
+
+    /// <summary>Smoke, foam, sparks and light of what lies in pieces.</summary>
+    private void DrawBreaking(float level, float delta)
+    {
+        PrepareToBreak();
+        foreach (Breakage.Broken broken in _breakage.All)
+        {
+            if (broken.Lives || broken.Way is not { } way || broken.Tag is not Remains it) continue;
+            float age = (float)(_clock - broken.Born);
+            if (age > broken.Stays) continue;
+            Vector3 heart = way.PlaceOf(way.Heart, age);
+            switch (it.Scene.How)
+            {
+                case Ruin.Vehicle: SmokeOf(broken, it, way, heart, age, level, delta); break;
+                case Ruin.Ship: Sinking(it, way, heart, age, level, delta); break;
+                case Ruin.Crash: Spiral(broken, it, way, heart, age, level, delta); break;
+                default:
+                    // A plant that made power ends in arcs of light.
+                    if (it.Type.Role is Role.Power && age < 5 && (it.Arcs -= delta) < 0)
+                    {
+                        it.Arcs = _plumes.Any(0.16f, 0.5f) + age * 0.08f;
+                        float wide = it.Type.Wide * 0.8f;
+                        Vector3 from = it.Scene.Stands.Origin + new Vector3(_plumes.Any(-wide, wide), _plumes.Any(1, 5), _plumes.Any(-wide, wide)), to = it.Scene.Stands.Origin + new Vector3(_plumes.Any(-wide, wide), 0.6f, _plumes.Any(-wide, wide)) * 1.3f;
+                        _effects.Lightning(from, to, 0.8f);
+                    }
+                    break;
+            }
+        }
+        _plumes.Draw(_clock, level);
+        _breakage.Draw(_clock, Camera, delta);
+    }
+
+    private void SmokeOf(Breakage.Broken broken, Remains it, Collapse way, Vector3 heart, float age, float level, float delta)
+    {
+        bool wet = heart.Y < level - 0.3f;
+        if (!it.Banged && age >= way.Bang)
+        {
+            it.Banged = true;
+            float size = Math.Clamp(it.Type.Reach / 5000f, 0.6f, 1.6f);
+            if (way.Bang > 0.2f)
+            {
+                // The ammunition goes: a jet of fire straight up, and the turret flies on it.
+                _plumes.Ball(heart + Vector3.Up * 2, 1.5f * size);
+                for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Fire, heart + Vector3.Up * (1.5f + n * 0.5f), Vector3.Up * _plumes.Any(12, 24) * size + _plumes.Around(1.2f), 0.7f * size, 1.2f, _plumes.Any(0.35f, 0.6f), Colors.White, 0, n * 0.05f);
+                _plumes.Scatter(heart + Vector3.Up * 2, 0.6f, 11, 6, new Color(0.08f, 0.07f, 0.06f), 0.22f, hot: 1);
+                _effects.Glow(heart + Vector3.Up * 3, 9 * size, new Color(1f, 0.46f, 0.12f), 0.35f);
+            }
+            if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, 15, 1, 0.3f);
+        }
+        if (wet && age < 14) _effects.Bubble(heart with { Y = level }, 2.5f, delta);
+    }
+
+    private void Sinking(Remains it, Collapse way, Vector3 heart, float age, float level, float delta)
+    {
+        Transform3D stands = it.Scene.Stands;
+        float half = it.Type.Reach / 1000f, size = Math.Clamp(half / 12, 0.5f, 1.5f);
+        Vector3 ahead = stands.Basis.Z.Normalized(), on = stands.Origin with { Y = level };
+        if (!it.Banged && age >= way.Bang)
+        {
+            it.Banged = true;
+            _plumes.Ball(stands.Origin + Vector3.Up * 2.5f, 3.4f * size);
+            _plumes.Column(on, 2.6f * size, 0.05f);
+            _plumes.Column(on + ahead * 3 * size, 1.8f * size, 0.15f);
+            _plumes.Scatter(stands.Origin + Vector3.Up * 3, 2, 16, 14, new Color(0.10f, 0.10f, 0.11f), 0.45f, hot: 1);
+            _effects.Glow(on + Vector3.Up * 4, 22 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
+        }
+        if (age > way.Lasts + (way.Lies ? 0 : 3)) return;
+        // Air comes up all along the hull, most where it goes under.
+        for (int n = -1; n <= 1; n++) _effects.Bubble(on + ahead * half * 0.55f * n, 4 * size, delta * (age < way.Lasts * 0.8f ? 1 : 1.8f));
+        if (age < way.Lasts * 0.6f && heart.Y > level - 3) _effects.Burn(heart + Vector3.Up * 3, 0.95f, delta * 1.6f);
+    }
+
+    private void Spiral(Breakage.Broken broken, Remains it, Collapse way, Vector3 heart, float age, float level, float delta)
+    {
+        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3); return; }
+        if (it.Banged) return;
+        it.Banged = true;
+        bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, small = !it.Type.Jet && it.Type.Role != Role.Flyer && !it.Scene.Slow;
+        float size = it.Scene.Slow ? 2 : small ? 0.5f : 1.2f;
+        Vector3 at = heart with { Y = Math.Max(_terrain.Land.HeightAt(heart.X, heart.Z), level) };
+        _effects.Explode(at, size);
+        if (wet) { _plumes.Column(at, 2.4f * size); return; }
+        _terrain.Trails.Stain(at, 5 * size, false, 255);
+        _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
+        _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
+        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, 1.1f * size, 13, 1, 0.8f);
+    }
+
+    /// <summary>For pictures and tests: a unit is destroyed, whatever its health is.</summary>
+    internal void Wreck(int unit)
+    {
+        _step.Wait();
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]);
+    }
+}

@@ -233,10 +233,11 @@ public partial class Battle
                     break;
                 }
                 bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
+                bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
                 if (flew) _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
-                else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
-                if (Now.Kind[happened.Unit] == Mover.Fixed)
+                else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
+                if (Now.Kind[happened.Unit] == Mover.Fixed && !broke)
                 {
                     // A building goes up in several places and leaves a black patch as wide as itself.
                     UnitType fallen = Match.World.Types[Now.Type[happened.Unit]];
@@ -246,7 +247,7 @@ public partial class Battle
                 if (flew) { }
                 else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
-                if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
+                if (Now.Kind[happened.Unit] != Mover.Fixed && !broke) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (Now.Kind[happened.Unit] == Mover.Fixed) _sounds.PlayAt("explode", spot); // units go without a sound of their own: they are too many, and the narrator tells of them
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back

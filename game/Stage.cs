@@ -107,7 +107,7 @@ public partial class Stage(Main main, string folder) : Node
             battle.SkipTo(tick - 40);
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
-            while (world.Tick < tick) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            while (world.Tick < tick) { Wreck(battle, units, start); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -125,6 +125,19 @@ public partial class Stage(Main main, string folder) : Node
             }
             Video.Set(setting, usual, save: false);
             battle.Paused = false;
+        }
+    }
+
+    private readonly Queue<string[]> _lost = new(Option("wreck", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
+
+    /// <summary>--wreck="SECONDS,NUMBER;..." destroys the units of --units, by their number in that list, and with a third number they only lose so much of their health in percent.</summary>
+    private void Wreck(Battle battle, List<int> units, int start)
+    {
+        for (; _lost.Count > 0 && battle.Match.World.Tick >= start + _lost.Peek()[0].ToFloat() * Tide.TicksPerSecond; _lost.Dequeue())
+        {
+            int unit = units[_lost.Peek()[1].ToInt()];
+            if (_lost.Peek().Length > 2) battle.Match.World.Health[unit] = battle.Match.World.TypeOf(unit).Health * (100 - _lost.Peek()[2].ToInt());
+            else if (battle.Match.World.Alive[unit]) battle.Wreck(unit);
         }
     }
 

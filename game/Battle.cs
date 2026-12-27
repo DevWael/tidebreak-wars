@@ -145,6 +145,7 @@ public partial class Battle : Node3D
         }
         SetUpGold();
         SetUpMines();
+        SetUpBreaking();
         SetUpStrikes();
         SetUpBoons();
         ReadFirst();
