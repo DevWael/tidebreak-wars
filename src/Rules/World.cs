@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -12,6 +12,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <remarks>Patrol adds the point Cell to the patrol, and with a CellEnd no point: then the way becomes a circle. Escort goes with Target. See World.Patrol.cs and World.Escort.cs.</remarks>
 /// <remarks>Unfold: a base vehicle drives to Cell and becomes a base there. FoldUp: a base becomes a vehicle again, or with Cell 0 it stays. See Match.BaseVehicle.cs.</remarks>
+/// <remarks>Enter: soldiers go into the house at Cell, also to storm it. Leave: whoever is in a house comes out. See World.Houses.cs.</remarks>
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <remarks>LayMines: mines from Cell to CellEnd, on a line or, with Target 1, in the rectangle between them. See MineField.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
@@ -59,11 +60,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// It comes once for a while. OilBurst: an oil refinery of the type Unit has fallen and burns at X, Y.
 /// MineLaid: Unit has laid a mine. MineHit: Unit drove on a mine of the player Other. MineGone: a mine is gone without a hit, Unit says how
 /// (MineEnd), and Other has the sides that knew of it, one bit each.
+/// WentIn: the soldiers Unit are inside the house Other now. Stormed: they have thrown the others out of it. HouseBurns, HouseFell: Unit is the house, at X, Y.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -234,6 +236,9 @@ public sealed partial class World
         (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         _folds = new int[capacity];
         (_keeper, _boatAt) = (new int[capacity], new int[capacity]);
+        _within = new int[capacity];
+        (Houses, _burns, _holder, _sidesIn) = ([.. Map.Houses.Select(h => h.Health * 100)], new int[Map.Houses.Length], new int[Map.Houses.Length], new int[Map.Houses.Length]);
+        _brick = Houses.Length > 0 ? Enumerable.Range(0, Types.Count).FirstOrDefault(t => Types[t].Role == Role.Command) : -1;
         (_risen, _sits, _mother, _hatch) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_load, _hook, _lifter, _liftFrom, _heldSince, _delivers) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
@@ -365,7 +370,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
-            _blindUntil[i] = _shieldFrom[i] = _folds[i] = 0;
+            _blindUntil[i] = _shieldFrom[i] = _folds[i] = _within[i] = 0;
             (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             (_haste[i], _rapid[i]) = (0, 0);
@@ -415,7 +420,7 @@ public sealed partial class World
         _commands.Clear();
         FillBuckets();
         March();
-        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); FindJammers(); CountPending(); FindAlarms(); }
+        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); FindJammers(); CountPending(); FindAlarms(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -433,7 +438,7 @@ public sealed partial class World
             if (jet && TypeOf(i).Circles > 0) PilotRound(i);
             else if (jet) { Pilot(i); if (!Alive[i]) continue; }
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
-            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
+            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
         if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); }
         FindPaths();
@@ -458,6 +463,7 @@ public sealed partial class World
             if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
             if (_folds[i] != 0) hash.Add(_folds[i]);
             if ((_keeper[i] | _boatAt[i]) != 0) hash.Add((long)_keeper[i] << 32 | (uint)_boatAt[i]);
+            if (_within[i] != 0) hash.Add(_within[i]);
             if (_store[i] != 0 || _empty[i]) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
             if (_heatOn[i] != 0 || _heat[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
             if (_drag[i] != 0 || _brittle[i] != 0 || _stunned[i]) hash.Add((long)_drag[i] << 32 | (uint)(_brittle[i] << 1) | (_stunned[i] ? 1u : 0));
@@ -493,6 +499,7 @@ public sealed partial class World
         foreach (int cell in Map.Roads) hash.Add((long)cell << 32 | (uint)Map.RoadLeft(cell, 0));
         foreach (Field field in Fields) { hash.Add((long)field.X << 32 | (uint)field.Y); hash.Add((long)field.Until << 32 | (uint)field.Radius); hash.Add(field.What << 9 | field.Player << 1 | (field.Helps ? 1 : 0)); }
         foreach (int left in Bridges) hash.Add(left);
+        AddHouses(ref hash);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
         if (Map.Blocks != null) for (int side = 0; side < Sides; side++)
@@ -580,7 +587,7 @@ public sealed partial class World
     private bool _hasRigs; // most matches have none, and then nobody has to look for one
 
     /// <summary>Infantry in deep water: it is slow and cannot do anything, but it does not drown.</summary>
-    public bool IsSwimming(int i) => Kind[i] == Mover.Foot && Map.IsClosed(Mover.Land, CellOf(i), Tick) && !TypeOf(i).Skates;
+    public bool IsSwimming(int i) => Kind[i] == Mover.Foot && _within[i] == 0 && Map.IsClosed(Mover.Land, CellOf(i), Tick) && !TypeOf(i).Skates;
 
     /// <summary>True when a unit that is at a cell at this tick could no longer leave it before the water comes (or, for a ship, goes).</summary>
     public bool IsTrap(int team, int type, int cell, int tick)

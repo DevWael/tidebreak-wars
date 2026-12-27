@@ -41,6 +41,7 @@ public sealed class TeamView
         (Fallen, _fallen) = (new int[world.Types.Count], new int[world.Sides, world.Types.Count]);
         (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
+        _ruins = new bool[world.Houses.Length];
         if (mapKnown) Vision.KnowAll();
         for (int start = 0; start < Map.Plan.Starts.Length && light; start++)
             if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), FromAbove, BaseSight, int.MaxValue);
@@ -74,6 +75,7 @@ public sealed class TeamView
         EventKind.MineHit => _world.Team[happened.Unit] == Team || _world.SideOf(happened.Other) == Team || Vision.Sees(happened.X, happened.Y),
         EventKind.MineGone => (happened.Other >> Team & 1) != 0,
         EventKind.OilBurst => Vision.Sees(happened.X, happened.Y),
+        EventKind.HouseBurns or EventKind.HouseFell => SeesHouse(happened.Unit),
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
@@ -122,7 +124,7 @@ public sealed class TeamView
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
         int cell = world.CellUnder(unit), ground = world.Map.Floor[cell];
-        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
+        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof && !(world.Map.HouseAt(cell) is >= 0 and var house && world.IsRuin(house))) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, world.Map.Clock.Level(world.Tick))) + EyeHeight;
     }
@@ -159,6 +161,7 @@ public sealed class TeamView
             Add((ulong)i << 2 | (_gone[i] ? 2UL : 0) | (CanSee(i) ? 1UL : 0));
             Add((uint)_lastX[i]); Add((uint)_lastY[i]); Add((uint)_lastHealth[i]); Add((ulong)_seenAt[i]);
         }
+        for (int n = 0; n < _ruins.Length; n++) if (_ruins[n]) Add((ulong)n);
         for (int type = 0; type < Fallen.Length; type++) if (Fallen[type] != 0 || !_world.Types[type].IsOfPlace) Add((ulong)Fallen[type]); // only where there are places, so that other matches keep their number
         return hash;
     }
@@ -173,6 +176,21 @@ public sealed class TeamView
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
         return Vision.Sees(x - wide, y - deep) || Vision.Sees(x + wide, y - deep) || Vision.Sees(x - wide, y + deep) || Vision.Sees(x + wide, y + deep);
+    }
+
+    private readonly bool[] _ruins;             // houses that this side has seen fallen
+    /// <summary>Whether this side knows that a house has fallen.</summary>
+    public bool KnowsRuin(int house) => _ruins[house];
+
+    /// <summary>How many more squads this side thinks fit into a house. It does not know what happened there out of its sight.</summary>
+    /// <param name="but">Somebody who does not count.</param>
+    public int RoomIn(int house, int but = -1) => _ruins[house] ? 0 : _world.IsRuin(house) || _world.Burns(house) && !SeesHouse(house) ? Map.Houses[house].Room : _world.RoomFor(Team, house, but);
+
+    /// <summary>Whether one of its doors is in sight.</summary>
+    public bool SeesHouse(int house)
+    {
+        foreach (int door in Map.Houses[house].Doors) if (Sees(door)) return true;
+        return false;
     }
 
     /// <summary>How near one has to be to see who stands in a wood.</summary>
@@ -233,6 +251,7 @@ public sealed class TeamView
         }
         for (int n = 0; n < _lights.Count; n++) if (_lights[n].Until <= tick) Vision.Close(world.X.Length + n);
         Vision.Combine(tick);
+        for (int n = 0; n < _ruins.Length; n++) if (!_ruins[n] && world.IsRuin(n) && SeesHouse(n)) _ruins[n] = true;
         // Whoever jams shines on every radar.
         bool radar = false;
         for (int i = 0; i < world.Count && !radar; i++) radar = world.Alive[i] && world.Team[i] == Team && world.TypeOf(i).Role == Role.Tech && !world.IsStopped(i);

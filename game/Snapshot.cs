@@ -224,6 +224,7 @@ public sealed partial class Snapshot
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             ReadFlyer(world, i, water, before);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
+            if ((Within[i] = world.HouseOf(i)) >= 0) Place[i] = AtWindow(world.Map, Within[i], Place[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i) && world.TypeOf(i).Settles == 0 && !world.IsLifted(i) || world.SinkingOf(i) > 0;
             Winged[i] = world.TypeOf(i).Foils && world.IsOnFoils(i);
@@ -283,6 +284,7 @@ public sealed partial class Snapshot
             Contested[v] = watched && match.Contested[v];
         }
         if (match.Landmarks.Length > 0) Places = PlaceView.Of(match, view, all);
+        ReadHouses(world, view, all);
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
         if (Gold.Length != match.Gold.Length) Gold = new float[match.Gold.Length];
@@ -484,7 +486,7 @@ public sealed partial class Snapshot
     public static float GroundAt(Map map, int x, int y) => map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
-    public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? 6.5f : 0;
+    public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? map.HouseAt(cell) is >= 0 and var house && house < _ruined.Length && _ruined[house] ? 1.2f : 6.5f : 0;
 
     /// <summary>The middle of a cell, on the ground.</summary>
     public static Vector3 OnGround(Map map, int cell) =>
