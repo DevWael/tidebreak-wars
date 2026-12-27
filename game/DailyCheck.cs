@@ -6,14 +6,15 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Proves that the days can be won, without a picture: godot --headless --path game -- --daily=366 lays out so many days and
-/// asks each what a player needs. With --daily=play,FROM,STEP,DAYS computers play some of them, the one in the player's place as good as the others.
+/// asks each what a player needs. With --daily=play,FROM,STEP,DAYS computers play some of them,
+/// the one in the player's place as good as the others, and with --daily=better,FROM,STEP,DAYS one level better. A step of 7 would only be Tuesdays.
 /// </summary>
 public static class DailyCheck
 {
     public static int Run(string what)
     {
         string[] words = what.Split(',');
-        return words[0] == "play" ? Play(int.Parse(words[1]), int.Parse(words[2]), int.Parse(words[3])) : Year(int.Parse(words[0]));
+        return words[0] is "play" or "better" ? Play(int.Parse(words[1]), int.Parse(words[2]), int.Parse(words[3]), words[0] == "better") : Year(int.Parse(words[0]));
     }
 
     private static int Year(int days)
@@ -67,7 +68,7 @@ public static class DailyCheck
         return wrong;
     }
 
-    private static int Play(int from, int step, int days)
+    private static int Play(int from, int step, int days, bool better)
     {
         var lines = new string[days];
         int won = 0, open = 0;
@@ -75,7 +76,7 @@ public static class DailyCheck
         {
             Daily day = Daily.Of(Daily.First.AddDays(from + n * step));
             long begun = Stopwatch.GetTimestamp();
-            var match = new Match(day.Setup with { Players = [.. day.Setup.Players.Select(p => p with { Computer = day.Level })] });
+            var match = new Match(day.Setup with { Players = [.. day.Setup.Players.Select((p, n) => p with { Computer = n == 0 && better && day.Level < BotLevel.Admiral ? day.Level + 1 : day.Level })] });
             while (match.Winner < 0 && match.World.Tick < 70 * 60 * Tide.TicksPerSecond) match.Step();
             if (match.Winner == 0) Interlocked.Increment(ref won);
             if (match.Winner < 0) Interlocked.Increment(ref open);
