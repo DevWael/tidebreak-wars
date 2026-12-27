@@ -8,6 +8,7 @@ public partial class Battle
 {
     /// <summary>Lights in the air. Both sides see them: whoever stands below knows at once that somebody aims at this place.</summary>
     private readonly List<(Vector3 From, Vector3 Place, double Born, float Burns, float Radius, bool Ours)> _flares = [];
+    internal int Flares => _flares.Count;
     private const float FlareRises = 1.1f, FlareHigh = 24;
 
     private void ReactToFleet(Event happened)
