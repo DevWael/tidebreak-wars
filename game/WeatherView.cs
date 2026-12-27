@@ -146,21 +146,21 @@ public sealed partial class WeatherView : Node3D
         if (since < -Comes || spell.Kind == WeatherKind.Clear) front = from - 1000;
         float along = new Vector2(focus.X, focus.Z).Dot(way), here = Smooth(front, front - 1.6f * Edge, along) * Smooth(back - 1.6f * Edge, back, along);
         bool calm = Video.Get(Setting.Weather) == 0;
-        float amount = calm ? 0.55f : 1;
+        float amount = calm ? 0.35f : 1, dark = look.Dark * here * (calm ? 0.55f : 1);
 
         float rain = spell.Kind == WeatherKind.Rain ? here : 0;
         if (spell.Kind == WeatherKind.Fog) wet = Math.Max(wet, 0.25f * here);
         _drift -= way * look.Drift * here * delta;
         _drift = _drift.PosMod(330 * 215 * 9); // all pictures of the clouds repeat here
         Set("weather", new Vector4(wet, snow, sand, look.Wind * here));
-        Set("weather_falls", new Vector4(rain, look.Banks, look.Dark * here, look.Worn));
-        Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.6f : 1) : 0));
+        Set("weather_falls", new Vector4(rain, look.Banks, dark, look.Worn));
+        Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.5f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
         RenderingServer.GlobalShaderParameterSet("weather_drift", _drift);
         RenderingServer.GlobalShaderParameterSet("snow_cover", Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
         Now = (spell.Kind, here);
         Storm(spell, now, rain * (calm ? 0 : 1));
-        _terrain.Darken(look.Dark * here, look.Sun, Mathf.Lerp(1, look.Colour, here), Flash);
+        _terrain.Darken(dark, look.Sun, Mathf.Lerp(1, look.Colour, here), Flash);
         ShowAir(spell.Kind, focus, zoom, level, here * amount, way, delta);
 
         static void Set(string name, Vector4 value) => RenderingServer.GlobalShaderParameterSet(name, value);
