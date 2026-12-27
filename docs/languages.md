@@ -114,6 +114,18 @@ Keys count by their place, not by the letter that they write, so everything work
 - Most crews have one set of voices for all countries, so they speak Standard Arabic for a player of Egypt too. The announcer, the crews of Egypt's own units and the commander speak Egyptian.
 - Names that the game suggests for a save stay in the language in which they were saved.
 
+## The missions
+
+They are a story, so they are written anew in each language and not translated. Read the whole mission and the `mood` of a line in `data/missions/` before you change one.
+
+- **Station Nine** speaks like the announcements of an old railway station: complete, polite, a little out of date. It says "Sie", "usted", "vous", "вы", and in Japanese ～いたしました, also where everybody else is closer to the player. Its jokes are sentences that everybody knows from a counter: "Facilitem o troco", "Merci de faire l'appoint", "お釣りのないように".
+- **Loretta and Hatem** speak as in their other lines. In Arabic Hatem speaks Egyptian, Loretta does not. In Japanese he says 俺 and she says わたし.
+- **The Mount** has the name that the map has in that language: Monte, Kaya, 孤山, Klosterfels, Mont, Гора, 僧院島, 바위섬, کوه.
+- **The mast** is a mast where the word fits a tower of steel. In Chinese, Japanese and Korean it is 铁塔, 鉄塔, 철탑.
+- A line is at most three lines on the card, about 100 Latin letters. A goal has room for about 40 letters beside its clock.
+
+**What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
+
 ## Spanish, Portuguese, Turkish and Chinese
 
 Spanish is that of Latin America, Portuguese that of Brazil, Chinese is simplified. The measure is the Arabic: short living sentences, never word for word.
