@@ -59,7 +59,7 @@ public partial class SelfTest
         await Hit("Mark7");
         Check("a name and a click on the map put a computer on a place", MatchChoice.Seats[2].Start == 6);
         await Choose("Place0", "Pick3");
-        Check("an enemy at the door is marked and named", MatchChoice.AtTheDoor() is [1] && Says("Computer 1 starts next to you"));
+        Check("an enemy at the door is marked and named", MatchChoice.AtTheDoor() is [1] && Says("Computer 1 starts very near to you"));
         await Hit("Mark4");
         Check("who takes a place that somebody has changes places with him", MatchChoice.Start == 3 && MatchChoice.Seats[0].Start == 2 && Says("Computer 1 goes to place 3"));
         Check("in every match all places and colours are different, and the chosen ones are right", Many().All(m => Apart(m) && m.Players[0].Start == 3 && m.Players[1] is { Start: 2, Colour: 5 } && m.Players[3].Start == 6));

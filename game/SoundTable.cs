@@ -80,7 +80,7 @@ public static class SoundTable
         new("alarm", Weight.Warning, 0, -4, "siren"),
         // The tide, news and buttons: they have no place on the map
         new("siren", Weight.Warning, 0, -3),
-        new("surge", Weight.Warning, 0, -4),
+        new("surge", Weight.Warning, 0, -4),            // kept, and nothing plays it now
         new("alert", Weight.Warning, 0, -5),
         new("taken", Weight.Warning, 0, -5),
         new("lost", Weight.Warning, 0, -5),

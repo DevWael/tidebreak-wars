@@ -27,7 +27,7 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
         KeyBox(this, key, Hovers(key), all);
         Icon(this, "call", key.GetCenter() - new Vector2(4, 0), 27, all ? Dark : Ink);
         KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, all ? Dark : Gold, HorizontalAlignment.Right, 15);
-        Button(key, _ => Battle.AskAlly(Battle.Everybody), new Tip("Ask for help", "Then click an enemy or a place. The same again takes it back.", Act.AskAllies));
+        Button(key, _ => Battle.AskAlly(Battle.Everybody), new Tip("Ask for help", "Then click an enemy or a place. Again: take it back.", Act.AskAllies));
         foreach (int p in allies)
         {
             key = _keys[p] = new Rect2(key.Position + new Vector2(0, Side + Gap), key.Size);

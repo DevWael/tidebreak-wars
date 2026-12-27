@@ -92,8 +92,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (Clock - _since < 1.4 || Said != "" || !now.Knows(cell)) return;
         Map map = Battle.Match.World.Map;
         int bridge = map.BridgeAt(cell);
-        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? RuleOf(map, cell) : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: carries tanks at every tide and stops ships. Fire at the ground breaks it"
-            : $"{map.Bridges[bridge].Name} is broken: ships get through. Engineers beside it build it up again";
+        string rule = bridge < 0 || bridge >= now.BridgeStands.Length ? RuleOf(map, cell) : now.BridgeStands[bridge] ? $"{map.Bridges[bridge].Name} {Mathf.CeilToInt(now.BridgeHealth[bridge] * 100)}%: you can destroy it"
+            : $"{map.Bridges[bridge].Name}: broken. Engineers repair it";
         if (RuleOfGold(now, cell) is { Length: > 0 } gold) rule = gold;
         if (rule == "") return;
         Said += rule + "\n";
@@ -104,11 +104,11 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     /// <summary>What the kind of ground does. Where that comes from the tide, it is something else when the sea stands still.</summary>
     private static string RuleOf(Map map, int cell) => (map.KindAt(cell).Id, map.Clock.Speed) switch
     {
-        ("ice", SeaSpeed.LowWater) => "Sea ice: carries everybody and never breaks in this match. No ship gets through",
-        ("ice", SeaSpeed.HighWater) => "Drifting ice: open water for ships and hovercraft",
-        ("farm", SeaSpeed.LowWater or SeaSpeed.HighWater) => map.IsClosed(Mover.Land, cell, 0) ? "" : "Farmland: open and easy to drive. Roads are faster",
-        ("reef", SeaSpeed.LowWater) => "Reef: rough and slow. No ship passes in this match",
-        ("reef", SeaSpeed.HighWater) => "Reef: the water over it carries ships",
+        ("ice", SeaSpeed.LowWater) => "Ice: no ships",
+        ("ice", SeaSpeed.HighWater) => "",
+        ("farm", SeaSpeed.LowWater or SeaSpeed.HighWater) => "",
+        ("reef", SeaSpeed.LowWater) => "Reef: slow, no ships",
+        ("reef", SeaSpeed.HighWater) => "",
         _ => map.KindAt(cell).Rule,
     };
 
@@ -126,24 +126,24 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         {
             static int Seconds(int ticks) => (ticks + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond;
             return now.Hacks.FirstOrDefault(h => h.Building == unit && h.Done) is { Done: true } held ? ($"hacked for {Seconds(held.Ticks)} s more", Good) : now.Sealed[unit] ? ("a jammer keeps hackers out", Bad)
-                : now.Passwords[unit] > 0 ? ($"new passwords: again in {Seconds(now.Passwords[unit])} s", Gold)
-                : ($"hack it: {Seconds(World.BreakInTicks)} s to break in, then it stands still for {Seconds(World.HackTicks)} s" + (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? " and pays you" : ""), Good);
+                : now.Passwords[unit] > 0 ? ($"again in {Seconds(now.Passwords[unit])} s", Gold)
+                : ($"hack it: stops for {Seconds(World.HackTicks)} s" + (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? " and pays you" : ""), Good);
         }
         if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
-        if (type.IsOfPlace) return ("belongs to the fort: take that, and the gun is yours", Gold);
+        if (type.IsOfPlace) return ("take the fort to get it", Gold);
         int below = type.Role == Role.Command ? World.CaptureCommandBelow : World.CaptureBelow;
-        return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s, the crew stays inside", Good) : ($"too strong to take: shoot it below {below}% first", Gold);
+        return now.Health[unit] * 100 < below ? ($"take it: {World.CaptureTicks / Tide.TicksPerSecond} s", Good) : ($"damage it first: below {below}%", Gold);
     }
 
     /// <summary>Somebody who takes others over, and an enemy under the mouse: whether that works, and what he has to do for it.</summary>
     private (string Text, Color Colour)? CharmAdvice(Snapshot now, int unit)
     {
         UnitType who = Battle.SubgroupType, prey = Battle.Match.World.Types[now.Type[unit]];
-        if (!World.IsCharmable(who, prey)) return who.Damage > 0 ? null : (prey.IsBuilding ? "only a crew can be led, no building" : prey.Loyal ? "nobody can lead this one" : "nobody is in there who could look at him", Bad);
-        if (now.Charms.Any(c => c.Unit == unit && c.Done)) return ("led by an enemy: hit the one who leads it", Bad);
+        if (!World.IsCharmable(who, prey)) return who.Damage > 0 ? null : (prey.IsBuilding ? "not on buildings" : "not on this unit", Bad);
+        if (now.Charms.Any(c => c.Unit == unit && c.Done)) return ("taken by an enemy: shoot him", Bad);
         if (now.CharmRest[unit] > 0) return ($"free since a moment: again in {(now.CharmRest[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s", Gold);
-        return ($"take it over: 3 s in sight within {who.Charms / 1000} m. It is yours as long as {(who.Calls ? "the falconer" : "he")} lives and stays near", Good);
+        return ("take it over: 3 s", Good);
     }
 
     /// <summary>The selected units that move in one way: "9 Halberds", or "12 vehicles" when they are mixed.</summary>
@@ -178,7 +178,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return leg.Risk switch
         {
             Risk.SeaFirst when leg.Wait > 0 => ($"{Who(now, mover)} would wait for {(map.IsIce(end) ? mover == Mover.Ship ? "open water" : "firm ice" : mover == Mover.Ship ? "deep water" : "dry ground")}, {arrives}", Bad),
-            Risk.SeaFirst => ($"{Who(now, mover)} would come too late here", Bad),
+            Risk.SeaFirst => ($"{Who(now, mover)}: too late", Bad),
             Risk.NoWayBack => ($"{Who(now, mover)} would {(mover == Mover.Ship ? "run aground" : "drown")} here", Bad),
             _ => ($"{arrives}, {after}", Ink),
         };

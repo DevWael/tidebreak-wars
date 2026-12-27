@@ -50,8 +50,8 @@ public partial class Battle
         int wave = happened.Unit;
         if (happened.Kind == EventKind.WaveOver)
         {
-            string paid = happened.Other == 1 && Base is { Unlimited: false } ? $": +{Match.RewardForWave(wave)} brine-fire" : "";
-            Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? $"Wave {wave} is beaten{paid}" : $"Wave {wave} is over. The rest of it fights on";
+            string paid = happened.Other == 1 && Base is { Unlimited: false } ? $": +{Match.RewardForWave(wave)} money" : "";
+            Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? $"Wave {wave} beaten{paid}" : $"Wave {wave} over. Some enemies left";
             _sounds.Play("taken");
             return;
         }
@@ -59,7 +59,6 @@ public partial class Battle
         string from = string.Join(" and ", now.Groups.Select(WaveView.SideOf).Distinct().Take(2));
         Alerts.Add(AlertKind.WaveComes, GroundOf(first.From)).Text = now.Groups.Select(g => g.Side).Distinct().Count() > 2 ? $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from all sides" : $"{(now.Great ? "Great wave" : "Wave")} {wave} comes from the {from}";
         _sounds.Play("alert");
-        _sounds.Voices.Announce(now.Great ? "great_wave" : "wave_coming");
         _sounds.Excite(0.2f);
     }
 
@@ -67,7 +66,7 @@ public partial class Battle
     {
         if (_goalTold || _demo || Now.Wave is not { Won: true }) return;
         _goalTold = true;
-        _sounds.Voices.Announce("goal_reached");
+        _sounds.Voices.Announce("victory");
         GoalReached?.Invoke();
     }
 }

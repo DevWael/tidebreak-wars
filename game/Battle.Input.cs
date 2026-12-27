@@ -163,6 +163,7 @@ public partial class Battle
             case Act.Faster: ChangeSpeed(1); break;
             case Act.Base: LookAt(new Vector2(HomePlace.X, HomePlace.Z)); break;
             case Act.LastEvent: LookBack(); break;
+            case Act.NextHauler: NextTruck(); break;
             case Act.TurnLeft: _yaw -= 0.26f; break;
             case Act.TurnRight: _yaw += 0.26f; break;
             case Act.ZoomIn: Zoom(0.8f); break;
@@ -183,7 +184,6 @@ public partial class Battle
             case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
-            case Act.NextHauler: NextTruck(); break;
             case Act.AskAllies: AskAlly(Everybody); break;
         }
     }
@@ -192,7 +192,7 @@ public partial class Battle
     {
         string file = $"user://picture-{Time.GetDatetimeStringFromSystem().Replace(':', '-')}.png";
         GetViewport().GetTexture().GetImage().SavePng(file);
-        Say("Picture saved to " + ProjectSettings.GlobalizePath(file));
+        Say("Picture saved");
     }
 
     private void ReadPointer()
