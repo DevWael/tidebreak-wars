@@ -97,7 +97,7 @@ The first match with a base shows hints from the first power plant to the first 
 
 **The unit card** at the bottom shows a tile for each type you selected, with a small bar for every single unit. Click a tile to keep only that type. The buttons for orders and stances have their keys on them. A selected factory shows what it makes now and what waits behind it.
 
-**News** come in at the left. Bad news are red and come first; a click goes there and selects the units.
+**What happens elsewhere** is told by the narrator and by a ring on the small map. The Space key goes there, again: to the event before.
 
 **Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, the speed of the sea, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, a pause when another window is in front, and whether your matches are saved in your record. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
 

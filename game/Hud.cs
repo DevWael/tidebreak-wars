@@ -14,7 +14,7 @@ public sealed partial class Hud : Control
     public Rect2 MapBox => _minimap.MapBox;
     public Rect2 MapRoom => _minimap.Room;
     public Rect2 MapFrame => _minimap.Frame;
-    /// <summary>Where the panel at the upper left ends.</summary>
+    /// <summary>Where the panels at the upper left end.</summary>
     public float LeftBottom => Math.Max(Part<Guide>().Bottom, Math.Max(Part<ScorePanel>().Bottom, Part<WavePanel>().Bottom));
 
     /// <summary>What the mouse rests on, and for how long.</summary>
@@ -35,7 +35,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new TideClock(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), new AlertList(this), _minimap, new MatchControls(this), new NationPanel(this), new BuildMenu(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new CommanderCard(this), messages, new PointerAdvice(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new TideClock(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new MatchControls(this), new NationPanel(this), new BuildMenu(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new CommanderCard(this), messages, new PointerAdvice(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
