@@ -389,6 +389,7 @@ public sealed partial class Builder
         {
             if (_world.TypeOf(enemy).IsBuilding || !View.CanSee(enemy)) continue;
             foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < 75_000L * 75_000 && Far(at, Base) is var far && far < nearest) (nearest, intruder) = (far, at);
+            if (_trucks.Count > 0 && _world.TypeOf(enemy).Damage > 0 && Far(at, Base) is var there && there < nearest && IsAtTruck(at)) (nearest, intruder) = (there, at);
         }
         own = intruder;
         if (intruder < 0)
@@ -444,14 +445,14 @@ public sealed partial class Builder
     /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
     private bool WantsExtractor()
     {
-        if (Count(_extractor) >= MostExtractors) return false;
+        if (Count(_extractor) >= MostExtractors || _match.WhyNot(_player, _extractor) == Lack.Forbidden) return false;
         int free = 0;
         for (int v = 0; v < Map.Vents.Length; v++) if (MayPump(v) && !Guarded(Map.Vents[v].Cell)) free++;
         return free > Me.Queue.Count(j => j.Type == _extractor);
     }
 
     /// <summary>It earns next to nothing: whatever it has goes into vents first.</summary>
-    private bool Ruined => _world.Tick > 3 * Minute && Count(_extractor) == 0;
+    private bool Ruined => _world.Tick > 3 * Minute && Count(_extractor) == 0 && !EarnsWithoutVent;
 
     /// <summary>Without income and money it sells what it can do without, and begins again.</summary>
     private void Recover()

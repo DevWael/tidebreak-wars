@@ -48,6 +48,25 @@ public class BaseVehicleTests
     }
 
     [Fact]
+    public void One_that_a_magnet_holds_unfolds_only_when_it_is_free()
+    {
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == 0 && World.TypeOf(i).Damage > 0) World.Remove(i); // they would shoot the crane
+        int vehicle = Vehicle(), crane = World.Add(World.Types.Find("magnet-crane"), 1, World.CellOf(vehicle) + 20);
+        _match.Give(new Command(1, OrderKind.Attack, -1, World.IdOf(vehicle), [World.IdOf(crane)]));
+        for (int t = 0; t < 10 * Second && World.HolderOf(vehicle) < 0; t++) Run(1);
+        Assert.Equal(crane, World.HolderOf(vehicle));
+        while (World.CrossingOf(vehicle) != Crossing.None) Run(1);
+        int here = World.CellOf(vehicle), cell = Enumerable.Range(0, World.Map.Cells).Where(c => World.Map.Has(c) && _match.CheckUnfold(0, vehicle, c, false) == Site.Fine).OrderBy(c => World.Map.Between(c, here)).First();
+        Assert.InRange(World.Map.Between(cell, here), 0, 7_000L * 7_000);
+        Give(OrderKind.Unfold, cell, vehicle);
+        Run(2 * Second);
+        Assert.True(World.Alive[vehicle] && World.HolderOf(vehicle) == crane);
+        World.Remove(crane);
+        for (int t = 0; t < 30 * Second && Mine(Role.Command).Length < 2; t++) Run(1);
+        Assert.Equal(2, Mine(Role.Command).Length);
+    }
+
+    [Fact]
     public void It_folds_up_with_the_same_health_and_leaves_the_rest_standing()
     {
         int hall = Mine(Role.Command)[0], plant = World.Add(Own(Role.Power), 0, Near(c => _match.CheckPlace(0, Own(Role.Power), c, false) == Site.Fine));

@@ -154,6 +154,13 @@ public sealed partial class Snapshot
     public readonly List<CharmView> Charms = [];
     public readonly List<StormView> Storms = [];
     public bool Suffers(int i, ConditionLook look) => (Ails[i] & 1 << (int)look) != 0;
+    /// <summary>What lies in each gold field, from 0 to 1, as the side of the player saw it last.</summary>
+    public float[] Gold = [];
+    /// <summary>Of a gold truck: how full it is, from 0 to 1. What it is doing the player knows only of his own.</summary>
+    public readonly float[] Load = new float[Capacity];
+    public readonly TruckJob[] Hauls = new TruckJob[Capacity];
+    /// <summary>What percent of its income an oil refinery earns.</summary>
+    public readonly int[] OilShare = new int[Capacity];
     public readonly List<Event> Events = [];
     /// <summary>What everybody knows of the weapons of mass destruction: who has some, and how long they still need.</summary>
     public readonly List<PowerState> Powers = [];
@@ -211,7 +218,9 @@ public sealed partial class Snapshot
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             // On the floats of a rig it goes up and down with the sea.
             if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => 0, _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => OnHover(world, i, ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => 0, _ => Math.Max(ground, water - 1.1f) };
+            if (Kind[i] is Mover.Land or Mover.Hover or Mover.Ship) height = OnTheWay(world, i, height, water);
+            Joined[i] = world.JoinedOf(i);
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             ReadFlyer(world, i, water, before);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
@@ -251,6 +260,7 @@ public sealed partial class Snapshot
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
             if (Kind[i] != Mover.Fixed) continue;
+            OilShare[i] = match.OilShareOf(i);
             (Store[i], Dome[i], Down[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i), world.IsDown(i));
             (int harder, int farther, _) = world.BondOf(i);
             Gain[i] = harder + farther;
@@ -271,6 +281,10 @@ public sealed partial class Snapshot
         if (match.Landmarks.Length > 0) Places = PlaceView.Of(match, view, all);
         if (Fields.Length != match.Fields.Length) Fields = new float[match.Fields.Length];
         for (int f = 0; f < Fields.Length; f++) Fields[f] = all || view.Sees(world.Map.Salvage[f]) ? match.Fields[f] / (float)Match.FieldFull : -1;
+        if (Gold.Length != match.Gold.Length) Gold = new float[match.Gold.Length];
+        for (int f = 0; f < Gold.Length; f++) Gold[f] = (all ? match.Gold[f].Left : match.Gold[f].Seen[_own]) / (float)match.Gold[f].Full;
+        foreach (Truck truck in match.Trucks)
+            if (world.SlotOf(truck.Unit) is >= 0 and var hauler) (Load[hauler], Hauls[hauler]) = (truck.Load / (float)Math.Max(1, world.TypeOf(hauler).Holds), Player[hauler] == Battle.Player ? truck.Job : TruckJob.ToGold);
         if (BridgeStands.Length != world.Bridges.Length) (BridgeHealth, BridgeStands) = (new float[world.Bridges.Length], new bool[world.Bridges.Length]);
         for (int n = 0; n < BridgeStands.Length; n++) (BridgeHealth[n], BridgeStands[n]) = (world.Bridges[n] / (World.BridgeHealth * 100f), world.Map.Bridges[n].Stands);
         Wrecks.Clear();
@@ -319,6 +333,7 @@ public sealed partial class Snapshot
             if (all || storm.Side == _own || view.Vision.Sees(storm.X, storm.Y) || view.Vision.Sees(storm.X + half, storm.Y) || view.Vision.Sees(storm.X - half, storm.Y) || view.Vision.Sees(storm.X, storm.Y + half) || view.Vision.Sees(storm.X, storm.Y - half))
                 Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
         }
+        ReadVehicles(world, view, all, water);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {

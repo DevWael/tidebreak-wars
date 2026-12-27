@@ -12,7 +12,7 @@ public partial class UnitBars
 
     private void PaintLift(Snapshot now, int by)
     {
-        int load = now.Load[by];
+        int load = now.Slung[by];
         if (load < 0 || !now.Alive[load] || now.Hook[by] <= 0) return;
         bool mine = now.Team[load] == Sides.Own, ours = now.Team[by] == Sides.Own, held = now.Hook[by] >= 1;
         if (mine && ours && held) return;                   // a friend is on his way: that needs no words

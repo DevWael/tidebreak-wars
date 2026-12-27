@@ -144,7 +144,7 @@ public sealed partial class Match
         for (int p = 0; p < Raider; p++)
         {
             if (Players[p].Out) continue;
-            if (!Setup.UnlimitedMoney) Players[p].Earn(reward, World.Tick);
+            if (!Setup.UnlimitedMoney) Players[p].Earn(reward, World.Tick, Source.Waves);
             else for (int i = 0; i < World.Count; i++) if (Owns(p, i)) World.Mend(i, reward * 100);
         }
         waves.Until = World.Tick;
@@ -174,7 +174,7 @@ public sealed partial class Match
         bool beaten = waves.Left == 0 && waves.Coming.Count == 0;
         if (!beaten && tick < waves.Until) return;
         waves.Survived = waves.Wave;
-        if (beaten && !Setup.UnlimitedMoney) for (int p = 0; p < Raider; p++) if (!Players[p].Out) Players[p].Earn(RewardForWave(waves.Wave), tick);
+        if (beaten && !Setup.UnlimitedMoney) for (int p = 0; p < Raider; p++) if (!Players[p].Out) Players[p].Earn(RewardForWave(waves.Wave), tick, Source.Waves);
         Tell(EventKind.WaveOver, waves.Wave, beaten ? 1 : 0);
         waves.Wave++;
         waves.Fights = false;
@@ -231,22 +231,22 @@ public sealed partial class Match
     private bool _anywhere;
 
     /// <summary>What a part of a wave is made of: the unit, from which wave on it comes, and its share of the money.</summary>
-    private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Warrior, 3, 20), (Role.Tank, 4, 45), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
+    private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Warrior, 3, 20), (Role.Tank, 4, 45), (Role.Vehicle, 5, 25), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
     private static readonly (Role Role, int From, int Share)[] _bySea = [(Role.Raider, 1, 70), (Role.Warship, 5, 30), (Role.Submarine, 12, 8)];
     private static readonly (Role Role, int From, int Share)[] _byAir = [(Role.Drone, 1, 40), (Role.Bomber, 6, 60), (Role.Flyer, 8, 45)];
 
     /// <summary>What the waves have for a role. A country whose own raider drives on wheels lands with the hovercraft of its union.</summary>
     private int Comes(Role role, WaveKind kind)
     {
-        if (role is Role.Warrior or Role.Flyer) return OneOfWave(role, Survival!.Wave);
+        if (role is Role.Warrior or Role.Vehicle or Role.Flyer) return InTurn(role, Survival!.Wave);
         int type = Own(Raider, role);
         if (kind != WaveKind.Sea || type < 0 || World.Types[type].Mover is Mover.Hover or Mover.Ship) return type;
         type = World.Types.Find(Setup.Players[Raider].Union == Union.Nato ? "nato" : "soviet", role);
         return type >= 0 && World.Types[type].Mover is Mover.Hover or Mover.Ship ? type : -1;
     }
 
-    /// <summary>Each wave brings another one of the warriors and of the new aircraft that fight: its country's own comes as often as those of the union.</summary>
-    internal int OneOfWave(Role role, int wave)
+    /// <summary>Each wave brings another one of the warriors and of the vehicles and of the new aircraft that fight: its country's own comes as often as those of the union.</summary>
+    internal int InTurn(Role role, int wave)
     {
         UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && IsFor(Raider, t.Index))];
         int turn = role == Role.Flyer ? wave / 3 + wave % 3 : wave; // aircraft come in every third wave, and with three kinds it would always be the same one
@@ -275,6 +275,7 @@ public sealed partial class Match
             bool carries = squad != null && type.Mover == Mover.Hover;
             int each = type.Cost + (carries ? squad!.Cost : 0), count = (int)Math.Min(left, (long)money * share / all + each / 2) / each;
             if (type == kinds.MinBy(k => k.Type.Cost).Type) count = Math.Max(units.Count == 0 ? 1 : 0, Math.Min((left + each / 2) / each, count * 3));
+            if (type.Single) count = Math.Min(count, 1 + waves.Wave / 20); // a land battleship is an event and no crowd
             if (count <= 0) continue;
             left -= count * each;
             if (carries) boats += count;
@@ -489,7 +490,7 @@ public sealed partial class Match
         int i = World.Add(type, (byte)Raider, from);
         if (i < 0) return;
         waves.Left++;
-        Players[Raider].Earn(TypeAt(i).Cost, World.Tick); // what the waves have cost him: the result compares it
+        Players[Raider].Earn(TypeAt(i).Cost, World.Tick, Source.Waves); // what the waves have cost him: the result compares it
         // Late waves are old hands.
         World.Rank[i] = Math.Clamp(Math.Max((waves.Wave - 12) / 5, WorthOfWave(waves.Wave) / 150_000), 0, World.Ranks);
         World.Auto[i] = true;

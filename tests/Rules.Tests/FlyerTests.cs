@@ -239,7 +239,7 @@ public class FlyerTests
     {
         var match = new Match(With(MatchSetup.Survive(1, "Storm Coast", BotLevel.Medium)));
         MatchSetup With(MatchSetup setup) => setup with { Players = [setup.Players[0], setup.Players[1] with { Country = country }] };
-        int[] came = [.. Enumerable.Range(8, 25).Where(w => w % 3 == 0 || w > 12 && w % 3 == 1).Select(w => match.OneOfWave(Role.Flyer, w)).Distinct()];
+        int[] came = [.. Enumerable.Range(8, 25).Where(w => w % 3 == 0 || w > 12 && w % 3 == 1).Select(w => match.InTurn(Role.Flyer, w)).Distinct()];
         Assert.Equal(Types.All.Count(t => t.Role == Role.Flyer && t.Damage > 0 && match.IsFor(1, t.Index)), came.Length);
     }
 

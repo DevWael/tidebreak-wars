@@ -18,7 +18,7 @@ public sealed partial class Snapshot
     /// <summary>Who carries it, as a slot: a small one that stands on its mother, or a vehicle on a hook. -1 for nobody.</summary>
     public readonly int[] CarriedBy = new int[Capacity];
     /// <summary>Whom an aircraft has on its hook or is about to lift, or -1, and how far it is, from 0 to 1.</summary>
-    public readonly int[] Load = new int[Capacity];
+    public readonly int[] Slung = new int[Capacity];
     public readonly float[] Hook = new float[Capacity];
     /// <summary>How many small ones a larger one has now.</summary>
     public readonly int[] Brood = new int[Capacity];
@@ -56,8 +56,8 @@ public sealed partial class Snapshot
         Glides[i] = world.IsGliding(i);
         Young[i] = world.IsYoung(i);
         Brood[i] = type.Brood >= 0 ? world.YoungOf(i) : 0;
-        Load[i] = type.Lifts > 0 && world.LoadOf(i) is >= 0 and var load && Alive[load] | world.Team[load] != _own ? world.LoadOf(i) : -1;
-        Hook[i] = Load[i] < 0 ? 0 : world.HookedOf(i) / 1000f;
+        Slung[i] = type.Lifts > 0 && world.LoadOf(i) is >= 0 and var load && Alive[load] | world.Team[load] != _own ? world.LoadOf(i) : -1;
+        Hook[i] = Slung[i] < 0 ? 0 : world.HookedOf(i) / 1000f;
         CarriedBy[i] = by >= 0 ? by : mother >= 0 && world.Air[i] == AirState.Landed ? mother : -1;
         if (Kind[i] == Mover.Air) Place[i].Y = HeightInAir(world, i, water);
         if (by >= 0) Place[i].Y = HeightInAir(world, by, water) - Hangs(type);

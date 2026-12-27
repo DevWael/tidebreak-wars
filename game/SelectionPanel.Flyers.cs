@@ -11,8 +11,8 @@ public partial class SelectionPanel
         UnitType type = Of(i);
         if (now.CarriedBy[i] is >= 0 and var by && !now.Young[i]) return now.Team[by] == now.Team[i] ? $"Carried by the {Of(by).Name}" : $"Carried off by a {Of(by).Name}: shoot it down";
         for (int other = 0; other < now.Count; other++)
-            if (now.Load[other] == i && now.Alive[other] && now.Team[other] != now.Team[i] && now.Hook[other] is > 0 and < 1) return $"A {Of(other).Name} takes it: shoot it or drive away";
-        if (now.Load[i] >= 0) return now.Hook[i] >= 1 ? now.Team[now.Load[i]] == now.Team[i] ? $"Carries a {Of(now.Load[i]).Name}: right-click where to" : $"Has a {Of(now.Load[i]).Name}: drop it with {Keys.Short(Act.Ability)}" : $"Lifts a {Of(now.Load[i]).Name}";
+            if (now.Slung[other] == i && now.Alive[other] && now.Team[other] != now.Team[i] && now.Hook[other] is > 0 and < 1) return $"A {Of(other).Name} takes it: shoot it or drive away";
+        if (now.Slung[i] >= 0) return now.Hook[i] >= 1 ? now.Team[now.Slung[i]] == now.Team[i] ? $"Carries a {Of(now.Slung[i]).Name}: right-click where to" : $"Has a {Of(now.Slung[i]).Name}: drop it with {Keys.Short(Act.Ability)}" : $"Lifts a {Of(now.Slung[i]).Name}";
         if (now.Sits[i] >= 1) return type.Serves > 0 ? "On the ground, repairs who is near" : "On the ground, repairs itself";
         if (now.Sits[i] > 0) return "Lands or rises";
         if (now.Glides[i]) return $"Engine off, heard from {type.Glides / 1000} m";

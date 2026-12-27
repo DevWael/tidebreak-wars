@@ -22,11 +22,18 @@ public sealed partial class Builder
         if (gun.Heats > 0) gain = gain * (100 + Math.Min(gun.Hottest, gun.Heats * Math.Max(1, enemy.Health * 100 / Math.Max(1, _world.Types.Blow(unit.Index, enemy.Index))) / 2)) / 100;
         if (gun.Puts != null && gun.Puts.Works(enemy)) gain += enemy.Cost * (long)(Spoils(gun.Puts, gun.Reload) * (gun.Blast > 5000 ? 1 + Math.Min(beside, 3) : 1)) * (10 + 3 * Math.Min(helped, 4)) / cost;
         if (gun.Flushes && enemy.Armour == Armour.Infantry) gain = gain * 6 / 5;
+        // Who goes through a line, or hits on all sides, finds one more for every few that the enemy has.
+        if (gun.Pierces) gain = gain * (100 + 25 * Math.Min(beside, 4)) / 100;
+        if (gun.Around) gain = gain * (100 + 35 * Math.Min(beside, 4)) / 100;
+        if (gun.Embers > 0) gain = gain * (100 + gun.Burns * Math.Min(gun.Embers, 2 * Second) / Math.Max(1, gun.Reload) / 2) / 100;
+        if (unit.Ambush > 0) gain = gain * (100 + unit.Ambush / 4) / 100;
+        if (unit.Ability is { Effect: Effect.Magazine } spare) gain = gain * (100 + spare.Lasts * (100 - spare.Reload) / Math.Max(1, spare.Rest)) / 100;
         return gain;
     }
 
     /// <summary>What no duel on open ground shows, in percent: whoever crosses cliffs or water, is not seen, or covers others is worth more than his gun. What only its country has it knows best.</summary>
-    private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role == Role.Warrior && unit.Army is not ("nato" or "soviet") ? 10 : 0) + AirTrick(unit);
+    private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle && unit.Army is not ("nato" or "soviet") ? 10 : 0)
+        + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0) + AirTrick(unit);
 
     /// <summary>For the match tool: what it thinks of each unit now.</summary>
     internal IEnumerable<(string Id, int Worth)> JudgeUnits()
@@ -39,6 +46,8 @@ public sealed partial class Builder
     private static long Spared(UnitType unit, UnitType enemy, Weapon? theirs, long loss)
     {
         if (unit.Stealth > 0) loss = loss * 7 / 10;
+        if (unit.Buried > 0) loss = loss * (100 + unit.Buried) / 200;
+        if (unit.Joins > 0 && theirs is { IsDirect: true }) loss = loss * (100 - unit.Joint) / 100;
         if (unit.Still > 0) loss = loss * 6 / 10;
         if (unit.Low) loss = loss * 7 / 10;
         if (unit.Dodges > 0 && theirs is { IsDirect: false } or { CanBeStopped: true }) loss = loss * (100 - unit.Dodges) / 100;
@@ -56,8 +65,17 @@ public sealed partial class Builder
     private int HelpersWanted(UnitType unit)
     {
         if (_level == BotLevel.Easy || _world.Tick < _nextHelper) return 0;
-        int least = _level >= BotLevel.Hard ? 12 : 16;
+        int least = unit.Tends > 0 ? 10 : _level >= BotLevel.Hard ? 12 : 16;
         if (Me.Supply < least || (_taste + unit.Index * 7) % 10 < 3) return 0; // not every commander likes each of them
+        // Who repairs others has something to do as soon as there are a few machines.
+        if (unit.Tends > 0) return _mine.Where(i => _world.Kind[i] is Mover.Land or Mover.Hover).Sum(i => _world.TypeOf(i).Cost) / 5000;
+        // A magnet needs something dear that sticks to it, and friends who hit it then.
+        if (unit.Pulls)
+        {
+            int iron = 0;
+            foreach (UnitType enemy in _world.Types.All) if (enemy is { Mover: Mover.Land or Mover.Hover or Mover.Ship, Single: false } && enemy.Cost * 10 >= unit.Cost * 8) iron += _expects[enemy.Index];
+            return Math.Min(2, iron / 4000);
+        }
         if (unit.Charms > 0)
         {
             int prey = 0;
