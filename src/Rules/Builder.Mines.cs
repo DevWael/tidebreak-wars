@@ -17,10 +17,10 @@ public sealed partial class Builder
     /// <param name="Keeps">What it has to have: tanks come first, and a field is for money that waits.</param>
     private (int From, int Pause, int Mines, int Most, int Keeps) Minelaying => _level switch
     {
-        BotLevel.Easy => (10 * Minute, 5 * Minute, 5, 10, 1600),
-        BotLevel.Medium => (7 * Minute, 150 * Second, 7, 24, 1700),
-        BotLevel.Hard => (6 * Minute, 90 * Second, 9, 36, 1600),
-        _ => (5 * Minute, 60 * Second, 10, 45, 1500),
+        BotLevel.Easy => (10 * Minute, 5 * Minute, 5, 10, 1000),
+        BotLevel.Medium => (7 * Minute, 150 * Second, 7, 24, 1000),
+        BotLevel.Hard => (6 * Minute, 90 * Second, 9, 36, 900),
+        _ => (5 * Minute, 60 * Second, 10, 45, 800),
     };
 
     /// <summary>For the match tool: who lays none. In the game nobody sets it.</summary>
