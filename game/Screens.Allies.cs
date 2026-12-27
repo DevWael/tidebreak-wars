@@ -44,6 +44,7 @@ public partial class Screens
             _battle.SkipTo(match.World.Tick + after * 20);
             match.ReadMarks(0, marks);
             GD.PrintErr($"{name}: {string.Join(", ", marks)} at {match.World.Tick}");
+            if (marks.Find(m => m.Kind == kind) is { Cell: > 0 } seen) cell = seen.Cell;
             _battle.Paused = false;
             await Frames(3);
             _battle.Paused = true;
