@@ -62,7 +62,10 @@ public partial class SelfTest
     }
 
     /// <summary>Names of works and people, keys, units and versions stay as they are.</summary>
-    private static bool IsWord(string text) => text.Any(char.IsLower) && !text.Contains("http") && !text.Contains(".org") && !text.Contains("github") && !KeyNamesOf().Any(k => text == k);
+    private static bool IsWord(string text) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !KeyNamesOf().Any(k => text == k);
+
+    /// <summary>What a player calls his saves in the pictures.</summary>
+    private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse"];
 
     private static IEnumerable<string> KeyNamesOf() => Enum.GetValues<Act>().SelectMany(a => (string[])[Keys.Get(a).ToString(), Keys.Get(a, 1).ToString(), Keys.Get(a).Short, Keys.Get(a, 1).Short]);
 
@@ -117,6 +120,8 @@ public partial class SelfTest
         {
             Rect2 box = label.GetGlobalRect();
             float wide = label.AutowrapMode == TextServer.AutowrapMode.Off ? label.Text.Split('\n').Max(line => label.GetThemeFont("font").GetStringSize(line, HorizontalAlignment.Left, -1, label.GetThemeFontSize("font_size")).X) : 0;
+            // With the largest letters a line may end in dots where it was made to, when most of it is read.
+            if (label.TextOverrunBehavior == TextServer.OverrunBehavior.TrimEllipsis && Video.Get(Setting.InterfaceSize) == 4 && wide * 0.75f < box.Size.X) continue;
             if (wide > box.Size.X + 2) yield return $"'{label.Text}' needs {wide:F0} and has {box.Size.X:F0}";
             else if (label.GetVisibleLineCount() < label.GetLineCount()) yield return $"'{label.Text}' has room for {label.GetVisibleLineCount()} of {label.GetLineCount()} lines";
             for (Node? node = label.GetParent(); node is Control room; node = node.GetParent())

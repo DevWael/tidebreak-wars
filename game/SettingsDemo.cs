@@ -262,7 +262,7 @@ public sealed partial class Demo : Control
             if (talk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
             {
                 Line line = Commander.Lines.First(l => l.Country == nation.Id && l.On == Occasion.Greeting);
-                CommanderCard.Show(this, new Rect2(24, 24, CommanderCard.WideCard, CommanderCard.HighOf(line.Text)), new Battle.Speech(1, nation, commander, line, 0, 0), Look.TeamColour[1], 1, talk == CommanderTalk.Voice ? (float)demo._clock : null);
+                CommanderCard.Show(this, new Rect2(24, 24, CommanderCard.WideCard, CommanderCard.HighOf(CommanderCard.Words(line))), new Battle.Speech(1, nation, commander, line, 0, 0), Look.TeamColour[1], 1, talk == CommanderTalk.Voice ? (float)demo._clock : null);
             }
             Says(talk switch { CommanderTalk.Voice => T("They write and speak to you"), CommanderTalk.Text => T("They only write to you"), _ => T("Off: nobody writes or speaks") });
         }

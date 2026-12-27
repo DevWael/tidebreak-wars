@@ -46,7 +46,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Turn(this, box);
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Gold);
-        string title = T(hint.Title).Caps();
+        string title = hint.Title.Caps();
         Plain(this, box.Position + new Vector2(22, 31), title, Shrunk(title, 21, WideCard - 66, Title), Gold, font: Title);
         Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, 18, Ink);
         Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
