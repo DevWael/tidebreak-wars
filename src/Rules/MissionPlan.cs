@@ -98,18 +98,17 @@ public sealed record MissionLock(string Place, string Until);
 public sealed record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
     MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null)
 {
-    private static readonly JsonSerializerOptions _options = new()
-    {
-        PropertyNameCaseInsensitive = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, ReadCommentHandling = JsonCommentHandling.Skip, Converters = { new JsonStringEnumConverter(allowIntegerValues: false) },
-    };
-
     /// <summary>All missions, campaign by campaign and in their order.</summary>
     public static readonly MissionPlan[] All = [.. typeof(MissionPlan).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("missions/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
         .Select(n => Read(Catalogue.BuiltIn(n))).OrderBy(m => m.Campaign, StringComparer.Ordinal).ThenBy(m => m.Number)];
 
     public static MissionPlan Read(string text)
     {
-        MissionPlan plan = JsonSerializer.Deserialize<MissionPlan>(text, _options)!;
+        var options = new JsonSerializerOptions // made for each file: StateTests cannot look into a shared one
+        {
+            PropertyNameCaseInsensitive = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, ReadCommentHandling = JsonCommentHandling.Skip, Converters = { new JsonStringEnumConverter(allowIntegerValues: false) },
+        };
+        MissionPlan plan = JsonSerializer.Deserialize<MissionPlan>(text, options)!;
         return Wrong(plan) is { } wrong ? throw new FormatException($"The mission {plan.Id}: {wrong}") : plan;
     }
 
