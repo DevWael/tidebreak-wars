@@ -92,9 +92,11 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
@@ -123,7 +125,9 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Any(a => a is "--only=languages" or "--only=languages-more")) { await CheckLanguages(); CheckErrors(); return; }
+        // Twelve languages take too long for one part: each of the three reads every third.
+        for (int third = 0; third < 3; third++)
+            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await PressRule("Vents only");

@@ -38,7 +38,7 @@ void fragment() {
 	float depth = level - shape.r;
 	if (depth < 0.0) discard;
 	vec2 fog = fog_at(place.xz);
-	vec4 sheet = fog.x < 0.97 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
 	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
@@ -48,12 +48,13 @@ void fragment() {
 	float calm = smoothstep(0.0, 1.6, depth); // small waves in the shallows
 
 	vec3 big = wave(uv / 46.0, 2.0), small = full ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
-	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm);
+	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (1.0 + 0.7 * weather.w);
 	NORMAL_MAP = vec3(0.5 + lean, 1.0);
 
 	vec3 wade = vec3(0.06, 0.34, 0.33), sail = vec3(0.008, 0.095, 0.115), deep = vec3(0.003, 0.026, 0.060);
 	vec3 colour = mix(mix(wade, sail, smoothstep(0.7, 1.4, depth)), deep, smoothstep(2.4, 7.4, depth + 0.8 * uneven));
 	colour *= tint;
+	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.95, 1.05, 1.10) + 0.006, 0.45 * weather_falls.z); // the sea has the colour of the sky
 	colour *= 1.0 + 0.3 * uneven * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm;
 	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
 	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
@@ -67,7 +68,7 @@ void fragment() {
 	float foam = smoothstep(1.0 - near, 1.45 - near, 0.25 + 0.6 * bubbles + 0.25 * lace) * smoothstep(0.0, 0.2, near);
 	float roll = fract(shore / 9.0 + flow * 0.09 + 1.6 * uneven);
 	foam += 0.7 * smoothstep(0.72, 0.97, roll) * smoothstep(14.0, 4.0, shore) * smoothstep(0.25, 0.7, 0.6 * lace + 0.6 * bubbles) * smoothstep(0.02, 0.05, shape.g);
-	foam += 0.35 * smoothstep(0.55, 1.0, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth);
+	foam += (0.35 + 0.35 * weather.w) * smoothstep(0.55 - 0.13 * weather.w, 1.0 - 0.10 * weather.w, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth); // the wind makes white horses
 	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
 	float wake = trail_at(on_map).g * inside;
@@ -111,10 +112,14 @@ void fragment() {
 	colour = mix(mix(colour, vec3(0.80, 0.84, 0.83), foam), ice, iced) * dim;
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
+	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
+	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
+	float mist = 0.0;
+	if (mist_colour.a > 0.0) mist = mist_over(place.xz, level, sheet.a);
 	colour = under_clouds(colour, fog.x);
-	ALBEDO = remembered(colour, fog.y) * (1.0 - covered);
-	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(covered, iced));
-	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) + sheet.rgb * covered;
+	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
+	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
+	EMISSION = vec3(1.0, 0.95, 0.84) * spark * calm * (1.0 - foam) * 0.55 * dim * fog.y * (1.0 - covered) * (1.0 - weather_falls.z) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + sheet.rgb * covered;
 	if (held > 0.0) {
 		// A held sea: glass with light in it, a bright line where it stands on the shore, and a front that has run over it.
 		float far = distance(place.xz, held_from.xy), reached = held * smoothstep(0.0, 12.0, held_from.z - far);
@@ -122,7 +127,7 @@ void fragment() {
 		float line = smoothstep(3.2, 0.4, shore) * smoothstep(0.0, 0.03, depth);
 		float front = held * exp(-abs(held_from.z - far) / 7.0);
 		float light = (max(veins, 0.0) * 0.50 + line * 0.85 + 0.05 * calm) * reached + 0.9 * front;
-		EMISSION += vec3(0.24, 0.80, 1.0) * light * fog.y * dim * (1.0 - covered);
+		EMISSION += vec3(0.24, 0.80, 1.0) * light * fog.y * dim * (1.0 - covered) * (1.0 - mist);
 		ALPHA = max(ALPHA, clamp(light, 0.0, 0.85) * fog.y);
 	}
 	ROUGHNESS = mix(0.12, 0.8, foam);

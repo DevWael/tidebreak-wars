@@ -94,7 +94,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
-        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 1 : 3 : tab == Tab.Gameplay ? 4 : 6);
+        bool full = tab is Tab.Gameplay or Tab.Graphics; // the longest pages
+        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 1 : full ? 2 : 3 : full ? 4 : 6);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();

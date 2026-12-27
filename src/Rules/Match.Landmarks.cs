@@ -192,7 +192,7 @@ public sealed partial class Match
         foreach (Landmark place in Landmarks) if (place is { Kind: LandmarkKind.Hospital, Owner: >= 0 }) heals[HolderOf(place)] = true;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Health[i] >= World.TypeOf(i).Health * 100 || World.Quiet(i) < 5 * Tide.TicksPerSecond) continue;
+            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.IsAboard(i) || World.Health[i] >= World.TypeOf(i).Health * 100 || World.Quiet(i) < 5 * Tide.TicksPerSecond) continue;
             bool soldiers = World.Kind[i] == Mover.Foot;
             int share = soldiers && heals[World.Team[i]] ? HealAll : 0;
             foreach (Landmark place in Landmarks)

@@ -496,7 +496,7 @@ public sealed partial class Match
         long least = long.MaxValue;
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Team[i] == side || World.DistanceTo(i, strike.Places[0].X, strike.Places[0].Y) > strike.Power.Spread) continue;
+            if (!World.Alive[i] || World.IsAboard(i) || World.Team[i] == side || World.DistanceTo(i, strike.Places[0].X, strike.Places[0].Y) > strike.Power.Spread) continue;
             int id = World.IdOf(i), others = 0;
             foreach (Hunter other in strike.Hunters) if (other.Target == id) others++;
             // As many as it needs to fall, and no more.

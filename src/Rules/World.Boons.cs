@@ -7,14 +7,14 @@ public readonly record struct Smoke(byte Side, int X, int Y, int Radius, int Unt
 public sealed partial class World
 {
     /// <summary>What was lost since the match last looked: the type, whose it was, who did it or -1, and whether it is gone and not only taken. Null: nobody counts.</summary>
-    internal List<(int Type, byte Owner, int By, bool Lost)>? Toll;
+    internal List<(int Type, byte Owner, int By, bool Lost)>? LossList;
     public readonly List<Smoke> Smokes = [];
     private const int RepairsUnits = 6000, RepairsBuildings = 3000; // in all, of the full health, in 1/10000
 
-    private void CountToll(int i, EventKind how, int by)
+    private void CountLoss(int i, EventKind how, int by)
     {
         if (how is not (EventKind.Destroyed or EventKind.Drowned or EventKind.Captured) || TypeOf(i).IsFree || TypeOf(i).IsOfPlace || TypeOf(i).IsForNow || IsYoung(i)) return;
-        Toll!.Add((Type[i], (byte)NativeOf(i), how == EventKind.Drowned ? -1 : by, how != EventKind.Captured));
+        LossList!.Add((Type[i], (byte)NativeOf(i), how == EventKind.Drowned ? -1 : by, how != EventKind.Captured));
     }
 
     // ---- Smoke ----
@@ -47,7 +47,8 @@ public sealed partial class World
 
     // ---- What helps and what hurts ----
 
-    private bool IsInside(int i, int x, int y, int radius) => Alive[i] && (Kind[i] == Mover.Fixed ? DistanceTo(i, x, y) < radius : Square(X[i] - x) + Square(Y[i] - y) < Square(radius));
+    /// <summary>In a circle. Whoever is aboard a transport is out of reach of all powers.</summary>
+    private bool IsInside(int i, int x, int y, int radius) => Alive[i] && !IsAboard(i) && (Kind[i] == Mover.Fixed ? DistanceTo(i, x, y) < radius : Square(X[i] - x) + Square(Y[i] - y) < Square(radius));
 
     private Condition Named(string id) => Types.Conditions.First(c => c.Id == id);
 

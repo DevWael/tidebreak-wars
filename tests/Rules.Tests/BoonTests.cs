@@ -372,4 +372,22 @@ public class BoonTests
         Assert.Equal(sees, world.Views[0].Vision.Sees(x, y));
         Assert.True(world.Views[0].Vision.Sees(x - 22_000, y));
     }
+
+    [Fact]
+    public void Who_is_aboard_a_transport_is_out_of_reach()
+    {
+        Match match = With(BoonKind.Photo);
+        World world = match.World;
+        int heli = world.Add(Types.Find("haversack"), 0, Home), outside = world.Add(Tank, 0, Home + 12), man = world.Add(Types.Find("riflemen"), 0, Home + 3);
+        match.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(heli), [world.IdOf(man)]));
+        for (int t = 0; t < 60 * Second && !world.IsAboard(man); t++) match.Step();
+        Assert.True(world.IsAboard(man));
+        world.Hasten(0, 0, world.X[heli], world.Y[heli], 40_000);
+        world.Photograph(1, 1, 5, world.X[heli], world.Y[heli], 40_000, world.Tick + Boon.Of(BoonKind.Photo).Lasts);
+        Run(match, 2);
+        Assert.True(world.IsAboard(man));
+        Assert.Equal((40, 0), (world.HasteOf(outside), world.HasteOf(man)));
+        Assert.Contains(world.Sufferings, s => s.Unit == world.IdOf(outside) && Types.Conditions[s.What].Id == "marked");
+        Assert.DoesNotContain(world.Sufferings, s => s.Unit == world.IdOf(man));
+    }
 }

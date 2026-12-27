@@ -22,7 +22,7 @@ public sealed partial class World
     }
 
     /// <summary>Whether something is a friend that is damaged and can be repaired. Soldiers are no machines.</summary>
-    private bool IsMendable(int i, int other) => Alive[other] && Team[other] == Team[i] && other != i && Kind[other] != Mover.Foot && Health[other] < TypeOf(other).Health * 100;
+    private bool IsMendable(int i, int other) => Alive[other] && Team[other] == Team[i] && other != i && Kind[other] != Mover.Foot && !IsAboard(other) && Health[other] < TypeOf(other).Health * 100;
 
     /// <summary>What repairs around a unit would be worth, in brine-fire.</summary>
     private long WorthMending(int i, int radius)

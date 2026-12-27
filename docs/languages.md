@@ -20,7 +20,7 @@ The texts of the game stand in English in the code. For every other language the
 
 `tools/check.py` finds texts that are missing in a table, not used any more, have other places than the English, or go around `T`. `tools/languages.py missing ar` prints what is missing, ready to be filled in.
 
-The parts `languages` and `languages-more` of the self-test (half of the languages each) open every page in every language, with the usual and the largest letters, and a match with every page of the build menu. They find texts that are missing, too long, or over each other: `PARTS=languages tools/selftest.sh 1600x900 --shots=FOLDER` keeps the pictures too.
+The parts `languages`, `languages2` and `languages3` of the self-test open every page in every language (each takes every third), with the usual and the largest letters, and a match with every page of the build menu. It finds texts that are missing, too long, or over each other: `PARTS=languages tools/selftest.sh 1600x900 --shots=FOLDER` keeps the pictures too.
 
 ## How to add a language
 

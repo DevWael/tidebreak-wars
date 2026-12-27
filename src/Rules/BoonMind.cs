@@ -90,7 +90,7 @@ public sealed class BoonMind
         {
             if (_world.Team[i] == _side)
             {
-                if (!_world.Alive[i] || _world.IsCopy(i)) continue;
+                if (!_world.Alive[i] || _world.IsCopy(i) || _world.IsAboard(i)) continue;
                 _own.Add(i);
                 if (IsFighter(i) && _world.Kind[i] is not (Mover.Fixed or Mover.Air)) _fighters.Add(i);
             }

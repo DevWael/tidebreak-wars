@@ -49,19 +49,27 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- replays [teams=1v1] [level] [minutes=30] [from=1] map="Great Delta"     a match, and the same from its replay: whether it is the same, how large it is, how long everything takes
 //   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check, teams).
+// weather=Often or Sometimes brings fog, rain, snow and sand (teams, bases, countries, bots, ladder). skyless=half lets half of the computers not look at it, skyless=other the other half of
+// the same matches (teams, bases): always play both. threads=2 leaves the other processors alone.
 string? named = args.FirstOrDefault(a => a.StartsWith("map="))?[4..];
 string map = named ?? Map.WaddenSea;
 SeaSpeed sea = Enum.Parse<SeaSpeed>(args.FirstOrDefault(a => a.StartsWith("sea="))?[4..] ?? "Normal", true);
-args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea="))];
+WeatherChoice weather = Enum.Parse<WeatherChoice>(args.FirstOrDefault(a => a.StartsWith("weather="))?[8..] ?? "None", true);
+// Half of the computers do not look at the sky: skyless=half, and skyless=other for the same matches with the sides changed.
+string? skyless = args.FirstOrDefault(a => a.StartsWith("skyless="))?[8..];
+if (skyless != null) Builder.Skyless = (match, player) => skyless == "all" || IsSkyless(match.Setup, match.Setup.Players[player].Side);
+args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea=") && !a.StartsWith("weather=") && !a.StartsWith("skyless="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
-var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? $"{Math.Max(1, Environment.ProcessorCount - 1)}") };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
 if (mode == "replays") return ReplayCheck.Run(args.Length > 1 ? args[1] : "1v1", map, int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "30"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"));
 if (mode == "seas") return SeaCheck.All(named);
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "houses") return HouseCheck.Show(named ?? "Great Delta", Number(1, 6), Level(2), args);
+if (mode == "shores") return LandingCheck.Shores();
+if (mode == "landings") return LandingCheck.Show(named ?? "Wadden Sea", Number(1, 6), Level(2), sea, args);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
@@ -71,7 +79,7 @@ if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contain
 if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
-    return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
+    return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea, weather, skyless is "half" or "other" ? IsSkyless : null);
 }
 if (mode == "mines")
 {
@@ -110,6 +118,8 @@ if (mode == "defences") return Defences(Number(1, 10));
 if (mode == "medals") return MedalCheck.All(Number(1, 10), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), map, sea, args.FirstOrDefault(a => a.StartsWith("kind="))?[5..] ?? "", args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel player) ? player : BotLevel.Admiral, parallel);
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
+
+bool IsSkyless(MatchSetup setup, int side) => skyless != "all" && side % 2 == (int)((setup.Seed + (skyless == "other" ? 1UL : 0)) % 2);
 
 BotLevel Level(int index) => args.Length > index ? Enum.Parse<BotLevel>(args[index], true) : BotLevel.Medium;
 
@@ -247,7 +257,7 @@ int War(int units, int minutes)
 
 Match Play(ulong seed, BotLevel blue, BotLevel red)
 {
-    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map, Sea = sea });
+    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map, Sea = sea, Weather = weather });
     while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
     return match;
 }
@@ -347,6 +357,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"{count} matches with bases on {map}, {blue} against {red}");
     if (args.Contains("change")) Console.WriteLine($"  {blue} wins against {red} {played.Where((p, n) => p.Match.Winner == n % 2).Count()} of {count}");
     Console.WriteLine($"  blue wins          {played.Count(p => p.Match.Winner == 0)}, red {played.Count(p => p.Match.Winner == 1)}, not finished {played.Count(p => p.Match.Winner < 0)}");
+    if (skyless is "half" or "other") Console.WriteLine($"  who looks at the sky wins {played.Count(p => p.Match.Winner >= 0 && !IsSkyless(p.Match.Setup, p.Match.Winner))}, who does not {played.Count(p => p.Match.Winner >= 0 && IsSkyless(p.Match.Setup, p.Match.Winner))} of {count}");
     if (soviet == 1) Console.WriteLine($"  the Soviet Union wins {played.Where((p, n) => p.Match.Winner >= 0 && p.Match.Winner == SovietOf((ulong)(n + from) + 1)).Count()} of {count}");
     Console.WriteLine($"  length             {string.Join(" ", played.Select(p => Minutes(p.Match)).Order().Select(m => $"{m:F0}"))} minutes, average {Each(Minutes):F1}");
     Console.WriteLine($"  earned             {Each(m => m.Players.Average(p => p.Earned) / Minutes(m)):F0} a minute for each player, left at the end {Each(m => m.Players.Average(p => p.Money)):F0}");
@@ -363,7 +374,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int, int, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Boons = args.Contains("powers"), Map = map, Sea = sea, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Boons = args.Contains("powers"), Map = map, Sea = sea, Weather = weather, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
         Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         var first = new Dictionary<string, int>();
@@ -442,7 +453,7 @@ int Countries(int count, BotLevel level)
         Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
-        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Boons = args.Contains("powers"), Sea = sea }, types: types);
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Boons = args.Contains("powers"), Sea = sea, Weather = weather }, types: types);
         Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {

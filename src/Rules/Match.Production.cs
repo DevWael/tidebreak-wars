@@ -250,7 +250,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Health[i] == World.TypeOf(i).Health * 100 || World.Quiet(i) < 5 * Tide.TicksPerSecond) continue;
+            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.IsAboard(i) || World.Health[i] == World.TypeOf(i).Health * 100 || World.Quiet(i) < 5 * Tide.TicksPerSecond) continue;
             if (IsAtFactory(i)) World.Mend(i, MendUnits * MendEvery / Tide.TicksPerSecond * Players[World.Player[i]].Bonus.Repair / 100);
         }
     }

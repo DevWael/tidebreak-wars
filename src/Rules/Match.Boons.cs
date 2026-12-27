@@ -27,7 +27,7 @@ public sealed partial class Match
     {
         if (!Setup.Boons || !HasBases) return;
         _boons = [.. Players.Select(_ => new BoonState())];
-        World.Toll = [];
+        World.LossList = [];
         // The seed draws, but not with the dice of the match. To hold the sea can always be chosen where there is a tide.
         var dice = new Random64(Setup.Seed * 71 + 15);
         _offers = [.. Boon.Opens.Select((_, step) =>
@@ -117,7 +117,7 @@ public sealed partial class Match
     private void RunBoons()
     {
         if (!HasBoons) return;
-        CountPoints(World.Toll!);
+        CountPoints(World.LossList!);
         int tick = World.Tick;
         foreach (UsedBoon used in UsedBoons)
         {

@@ -78,7 +78,7 @@ public sealed partial class Demo : Control
         string file = "home";
         var at = new Vector3(1190, 640, 860); // the middle of the part in points of the picture, and how high the part is
         float wave = Mathf.Sin((float)_clock * 1.6f);
-        if (_setting is { } setting && Video.Of(setting).Levels != null && setting is not (Setting.Resolution or Setting.Upscaling)) (file, at) = ($"set-{setting.ToString().ToLower()}-{Video.Get(setting)}", new Vector3(480, 270, 540));
+        if (_setting is { } setting && (Video.Of(setting).Levels != null || setting == Setting.Weather) && setting is not (Setting.Resolution or Setting.Upscaling)) (file, at) = ($"set-{setting.ToString().ToLower()}-{Video.Get(setting)}", new Vector3(480, 270, 540));
         else if (_setting is Setting.Resolution or Setting.Upscaling && _what != "all") at = new Vector3(1215, 660, 330);
         else if (_what == "all") at = new Vector3(1190, 640, 860);
         else if (Is(Habit.EdgeScroll)) at.X += Settings.Has(Habit.EdgeScroll) ? 210 * Mathf.PosMod((float)_clock * 0.4f, 1) : 0;

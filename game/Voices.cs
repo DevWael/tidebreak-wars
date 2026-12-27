@@ -109,7 +109,7 @@ public partial class Voices : Node
     public static string CrewOf(UnitType type) => type.Army == "soviet" && !type.IsDrone
         ? type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "redfoot", Mover.Ship => "redboat", Mover.Air => "redpilot", _ => "redtank" }
         : type.Role == Role.Vehicle ? type.Mover == Mover.Foot ? "drone" : "tank" // all of them drive on the ground; nobody sits in a guard of clay, so who leads it speaks
-        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => type.Dives > 0 ? "sub" : "ship", Mover.Air => type.Jet && !type.IsDrone || type.Role == Role.Flyer && !type.IsDrone ? "pilot" : "drone", _ => "tank" };
+        : type.Mover switch { Mover.Foot => type.Repairs || type.Hacks > 0 ? "engineer" : "infantry", Mover.Hover => "hover", Mover.Ship => type.Dives > 0 ? "sub" : "ship", Mover.Air => type.Jet && !type.IsDrone || type.Role is Role.Flyer or Role.Transport && !type.IsDrone ? "pilot" : "drone", _ => "tank" };
 
     /// <summary>The name of the lines that a type of unit speaks for an action.</summary>
     public static string SpeakerOf(UnitType type, string action) => $"v_{(Rules.Country.Find(type.Army) != null && CountryActions.Contains(action) ? type.Army : CrewOf(type))}_{action}";

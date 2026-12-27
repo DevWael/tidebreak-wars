@@ -7,7 +7,7 @@ public sealed partial class World
     /// <param name="by">The player who does it.</param>
     internal void Harm(int i, long amount, int by = -1)
     {
-        if (!Alive[i] || amount <= 0 || IsBelow(i)) return;
+        if (!Alive[i] || amount <= 0 || IsBelow(i) || IsAboard(i) || _hasTransports && _landsAt[i] != 0 && _setOffAt[i] == Tick) return; // what hit his transport does not hit him again in the same moment
         if (IsCopy(i)) { Fade(i); return; }
         Health[i] = (int)Math.Max(0, Health[i] - amount);
         _lastHit[i] = Tick;
@@ -25,7 +25,7 @@ public sealed partial class World
     internal void Blind(int i, int ticks) => _blindUntil[i] = Math.Max(_blindUntil[i], Tick + ticks);
 
     /// <summary>Whether a unit or a defence can hit what flies, now.</summary>
-    internal bool ShootsAtAircraft(int i) => TypeOf(i).Damage > 0 && TypeOf(i).Prefers[(int)Armour.Air] > 0 && !IsStopped(i) && !NoPower[i] && Tick >= _blindUntil[i] && !(Kind[i] == Mover.Land && IsCaught(i));
+    internal bool ShootsAtAircraft(int i) => TypeOf(i).Damage > 0 && TypeOf(i).Prefers[(int)Armour.Air] > 0 && !IsAboard(i) && !IsStopped(i) && !NoPower[i] && Tick >= _blindUntil[i] && !(Kind[i] == Mover.Land && IsCaught(i));
 
     /// <summary>The distance from a place to a unit, or to the walls of a building, in mm.</summary>
     public int DistanceTo(int i, int x, int y)

@@ -338,6 +338,7 @@ public partial class SpeedTest : Node3D
         var plainSea = new Shader { Code = "shader_type spatial;\nrender_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;\nvoid fragment() { ALBEDO = vec3(0.01, 0.10, 0.12); ALPHA = 0.8; }" };
         Shader Changed(string add) => _changed.TryGetValue(add, out Shader? ready) ? ready : _changed[add] = new() { Code = _ground.Code.Replace("shader_type spatial;", "shader_type spatial;\n" + add) };
         Action Set(Setting setting, int value) => () => Video.Set(setting, value, save: false);
+        void Clear() => WeatherView.Forced = (WeatherKind.Clear, 0, false);
         void Preset() { Video.SetPreset(Mild, save: false); FreeRate(); }
         void Fog(bool on) => RenderingServer.GlobalShaderParameterSet("fog_on", on ? 1f : 0f);
         void Units(bool on) { foreach (Node3D part in units) part.Visible = on; }
@@ -362,6 +363,7 @@ public partial class SpeedTest : Node3D
             shade, new("contact shading, no smoothing", () => { Video.Set(Setting.Shade, 1, false); Video.Set(Setting.Smoothing, 0, false); }, Preset),
             new("no glow", Set(Setting.Glow, 0), Preset), new("texture sharpness 2x", Set(Setting.Filtering, 0), Preset), new("enlarged softly", Set(Setting.Upscaling, 0), Preset),
             new("no units", () => Units(false), () => Units(true)), new("no plants and rocks", () => Plants(false), () => Plants(true)), new("no smoke and fire", () => effects.Visible = false, () => effects.Visible = true),
+            new("in fog", () => WeatherView.Forced = (WeatherKind.Fog, 60, false), Clear), new("in rain", () => WeatherView.Forced = (WeatherKind.Rain, 60, false), Clear), new("in a snowstorm", () => WeatherView.Forced = (WeatherKind.Snow, 70, false), Clear),
             new("no fog of war", () => Fog(false), () => Fog(true)), new("no panels", () => _panels!.Visible = false, () => _panels!.Visible = true),
             new("without this stopwatch", () => Watch(false), () => Watch(true)),
             new("sea at its lowest", () => _terrain.HeldLevel = 0, () => _terrain.HeldLevel = null), new("sea at its highest", () => _terrain.HeldLevel = Tide.FloodLevel / 1000f, () => _terrain.HeldLevel = null),

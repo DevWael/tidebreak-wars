@@ -103,6 +103,7 @@ public partial class Battle : Node3D
     public override void _Ready()
     {
         AddChild(_terrain = Replay?.TakeGround() ?? new Terrain(Match.World.Map));
+        AddChild(_weather = new WeatherView(_terrain, Match.World.Sky));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
         _sounds = new Sounds();
         _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);
@@ -172,6 +173,8 @@ public partial class Battle : Node3D
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
         if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
+        _sounds.Weather = _weather.Now;
+        if (_weather.Thunders) _sounds.Rumble();
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen, (float)delta);
         FollowCommanders((float)delta);
         ReadPointer();
