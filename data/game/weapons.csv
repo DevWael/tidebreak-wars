@@ -58,3 +58,20 @@ riding-charge,Thrown charge,he,100,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,
 cold-gun,Gun of cold,energy,19,1,0,500,32,0,100,0,flame,0,3500,0,120,130,140,90,0,0,cold,
 mole-charge,Digging charge,he,100,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,120,90,50,0,0,,
 falcon-strike,Robot falcon,he,150,1,0,5000,74,0,94,0,drone,30000,0,0,120,130,110,50,80,15,,returns
+chameleon-cannon,Hidden cannon,ap,125,1,0,2600,56,0,88,0,shell,460000,0,0,50,100,150,120,0,0,,
+prism-beam,Breaking beam,energy,150,1,0,3000,74,0,95,100,beam,0,0,0,90,120,150,110,0,0,,splits=3 over=14 keeps=50
+strider-guns,Twin autocannons,he,52,2,200,1400,50,0,82,0,bolt,380000,0,0,130,130,80,70,60,12,,
+crawler-lightning,Lightning,energy,120,1,0,2600,46,0,96,0,lightning,0,0,0,120,130,120,90,0,0,,jumps=2 over=16 keeps=60
+colossus-guns,Three 180 mm guns,ap,190,3,300,4200,70,0,86,0,shell,440000,3000,0,90,100,150,130,0,0,,
+colossus-flak,Six flak guns,he,30,6,100,1400,70,0,82,0,shell,300000,0,0,0,0,0,0,150,100,,
+magnet,Magnet,ap,60,1,0,14000,62,8,100,0,beam,0,0,0,0,110,150,140,0,0,gripped,pulls charge_ms=1500
+rail-gun,Rail gun,ap,300,1,0,5000,82,0,96,100,beam,0,4000,0,60,110,150,130,0,0,,pierces charge_ms=2000
+cuirassier-gun,105 mm gun,ap,120,1,0,2400,56,0,88,20,shell,480000,0,0,60,110,150,110,0,0,,
+field-gun,Field gun,he,34,1,0,700,52,0,86,0,bolt,360000,0,0,130,120,90,60,60,12,,
+indus-cannon,125 mm cannon,ap,140,1,0,2500,55,0,88,0,shell,470000,0,0,60,100,150,120,0,0,,
+wagon-guns,Wagon guns,he,46,1,0,900,46,0,84,20,bolt,340000,0,0,120,120,80,60,60,12,,
+frost-cannon,Frost cannon,energy,95,1,0,2400,50,0,92,0,bolt,260000,0,0,90,120,150,110,0,0,cold,
+clay-crossbow,Clay crossbows,he,108,1,0,2400,50,0,86,20,bolt,240000,0,0,110,120,110,80,0,0,,
+chariot-beam,Beam of the sun,energy,30,1,0,600,40,0,92,0,beam,0,0,0,130,120,110,80,0,0,,embers=4 burns=60
+turtle-flames,Flames on all sides,fire,46,1,0,500,24,0,100,0,flame,0,6000,0,150,120,70,50,0,0,,around flushes
+mirror-lance,Mirror lance,ap,122,1,0,2600,52,0,88,0,shell,420000,0,0,60,100,150,110,0,0,,

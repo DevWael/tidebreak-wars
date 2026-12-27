@@ -231,24 +231,24 @@ public sealed partial class Match
     private bool _anywhere;
 
     /// <summary>What a part of a wave is made of: the unit, from which wave on it comes, and its share of the money.</summary>
-    private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Warrior, 3, 20), (Role.Tank, 4, 45), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
+    private static readonly (Role Role, int From, int Share)[] _byLand = [(Role.Rifles, 1, 30), (Role.Raider, 1, 25), (Role.Rockets, 2, 20), (Role.Warrior, 3, 20), (Role.Tank, 4, 45), (Role.Vehicle, 5, 25), (Role.Artillery, 7, 15), (Role.Flak, 8, 10), (Role.Missile, 9, 15), (Role.Support, 11, 5)];
     private static readonly (Role Role, int From, int Share)[] _bySea = [(Role.Raider, 1, 70), (Role.Warship, 5, 30), (Role.Submarine, 12, 8)];
     private static readonly (Role Role, int From, int Share)[] _byAir = [(Role.Drone, 1, 40), (Role.Bomber, 6, 60)];
 
     /// <summary>What the waves have for a role. A country whose own raider drives on wheels lands with the hovercraft of its union.</summary>
     private int Comes(Role role, WaveKind kind)
     {
-        if (role == Role.Warrior) return WarriorOfWave();
+        if (role is Role.Warrior or Role.Vehicle) return InTurn(role);
         int type = Own(Raider, role);
         if (kind != WaveKind.Sea || type < 0 || World.Types[type].Mover is Mover.Hover or Mover.Ship) return type;
         type = World.Types.Find(Setup.Players[Raider].Union == Union.Nato ? "nato" : "soviet", role);
         return type >= 0 && World.Types[type].Mover is Mover.Hover or Mover.Ship ? type : -1;
     }
 
-    /// <summary>Each wave brings another one of the warriors that fight: its country's own comes as often as those of the union.</summary>
-    private int WarriorOfWave()
+    /// <summary>Each wave brings another one of the warriors and of the vehicles that fight: its country's own comes as often as those of the union.</summary>
+    private int InTurn(Role role)
     {
-        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == Role.Warrior && t.Damage > 0 && IsFor(Raider, t.Index))];
+        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && IsFor(Raider, t.Index))];
         return fighters.Length == 0 ? -1 : fighters[Survival!.Wave % fighters.Length].Index;
     }
 

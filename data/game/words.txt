@@ -450,3 +450,88 @@ job: A robot falcon on her arm. It strikes 74 m away and comes back, and she cal
 beware: Rifles, when the falcon is away.
 ebb: Sees far over the flats.
 flood: Her falcon does not mind the sea.
+[chameleon]
+job: A tank that looks like a tree, a rock or a wreck when it stands still for four seconds. Its first shot from there does 80% more.
+beware: Scouts, and soldiers who come nearer than 24 m. After a shot everybody sees it for a while.
+ebb: Stands on the flats like an old wreck and waits.
+flood: Waits on the shore. It does not swim.
+[refractor]
+job: A long beam that breaks at the target and hits up to three more beside it. It has to stand to shoot.
+beware: Anything that reaches it: its armour is thin. Mirrors throw the beam back.
+ebb: Burns a column that crosses the flats close together.
+flood: Reaches ships and boats near the shore.
+[strider]
+job: Four long legs. It walks up cliffs, over walls of rock and through the Flood, and shoots at drones too.
+beware: Heavy tanks and missiles.
+ebb: Comes down the cliff where nobody waits.
+flood: Walks through the sea while the tanks have to stay at home.
+[coil-crawler]
+job: A tank with lightning in place of a gun. It jumps on to two more beside the target.
+beware: Reach: its lightning goes 46 m far. Mirrors throw it back.
+ebb: Leads the others over the flats, into the middle of them.
+flood: Stays on land and guards the shore.
+[colossus]
+job: A land battleship on four tracks, with guns against the ground and against aircraft. You can have only one at a time.
+beware: Bombs, many missiles at once, and the clock: it is slow.
+ebb: Let it set off as soon as the flats fall dry. It needs all of the Ebb.
+flood: It drowns like every tank. Keep it on high ground.
+[magnet-crane]
+job: Pulls an enemy vehicle or ship to itself, over water and cliffs, and holds it for 8 seconds. Everybody hits it harder then.
+beware: Soldiers, who do not stick to a magnet. Hit the crane and what it holds is free.
+ebb: Pulls a tank out of a line on the flats.
+flood: Pulls ships to the shore, in front of your guns.
+[longhorn]
+job: A rail gun with a reach of 82 m. The shot goes through everybody in a line. It charges for two seconds, and has to stand for that.
+beware: Whoever comes close between two shots. The line shows where it aims: step out of it.
+ebb: Long lines over the open flats are what it was made for.
+flood: Goes through ships that lie behind each other.
+[cuirassier]
+job: Six wheels, fast, a big gun, and a second magazine: for four seconds it shoots three times as fast.
+beware: Heavy tanks in a long duel, when the second magazine is empty.
+ebb: Races over the hard sand, empties both magazines and is gone.
+flood: Drive it home in time: wheels sink like tracks.
+[workshop-walker]
+job: A workshop on legs. It repairs machines within 24 m, also in a fight, and puts up a small gun beside it for 50 seconds.
+beware: Everybody who gets past its guards. It has no weapon of its own.
+ebb: Walks behind the tanks and keeps them going.
+flood: Works at the shore. It does not swim.
+[field-turret]
+job: A small gun that a Workshop Walker has put up. After 50 seconds it is used up.
+beware: Anything that reaches further than 52 m.
+ebb: Guards a spot on the flats for a moment.
+flood: The sea stops it.
+[indus]
+job: A heavy tank that swims. It goes through the Flood like a boat, and fights there and on land.
+beware: Ships while it swims: there it is slow and takes a quarter more damage.
+ebb: A good tank like others, only dearer.
+flood: Lands where nobody expects tanks.
+[wagon-fort]
+job: Armoured wagons. Standing within 15 m of each other they join their armour, and soldiers beside them are covered.
+beware: Artillery and bombs, which hit all of them at once.
+ebb: Close the ring on a vent and hold it.
+flood: Drive them home in time: a ring does not float.
+[icebreaker]
+job: Freezes the shallow sea around it into a road. Your other tanks and soldiers can follow for 50 seconds, also at Flood.
+beware: Fire melts the ice and ships break it. Whoever stands on it then has to swim.
+ebb: A heavy tank with a gun of cold that slows its target.
+flood: Leads an army over the flats when nobody expects it. Over deep water only it can go.
+[clay-guard]
+job: Three walking robots of fired clay for the price of one tank. They have no crew, so nobody takes them over, and no tank drives over them.
+beware: Shells with a wide blast, and pulses.
+ebb: Walk over the flats beside the soldiers.
+flood: Wade and swim slowly, and cannot shoot in deep water.
+[sun-chariot]
+job: Light and very fast. It never stops to shoot: its beam leaves the ground burning behind it.
+beware: Rifles and rows of guns. It breaks easily.
+ebb: Draws lines of fire over the hard sand.
+flood: Too light for the sea: it stays on land.
+[turtle]
+job: Closed it takes less than a third of the damage. It opens to throw flames on all sides, 24 m far, and it swims.
+beware: Keep further away than 24 m, and shoot when it is open.
+ebb: Crawls into the middle of them and opens.
+flood: Swims slowly and lands closed.
+[mirror-tank]
+job: Plates of mirror work. Three quarters of every beam, bolt of light and lightning go back to where they came from.
+beware: Plain old shells, missiles and fire.
+ebb: Leads the way against lances and lightning.
+flood: Stays on land, and shines back at ships.

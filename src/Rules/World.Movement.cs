@@ -164,6 +164,7 @@ public sealed partial class World
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
                     speed = Dragged(i, speed);
+                    if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }

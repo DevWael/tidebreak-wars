@@ -155,6 +155,7 @@ public sealed partial class Builder
         if (_many) DefendAll(); else Defend();
         CatchHackers();
         FreeCharmed();
+        FreeHeld();
         SendDiggers();
         if (_habits.Thrifty && _match.Survival == null) Raid();
         Prowl();
@@ -442,6 +443,7 @@ public sealed partial class Builder
             int weight = _expects[enemy.Index];
             if (weight == 0) continue;
             long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
+            Mirrored(unit, enemy, ref gain, ref loss);
             if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
             weights += weight;
             // Who hides under water is found late, or not at all.
@@ -454,7 +456,7 @@ public sealed partial class Builder
         if (weights == 0) return 500;
         long worth = sum / weights;
         // Who is made for one kind of enemy counts for a part by what it does to that kind, as long as there is enough of it.
-        if (unit.Role == Role.Warrior && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
+        if (unit.Role is Role.Warrior or Role.Vehicle && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
         return (int)(worth * Trick(unit) / 100);
     }
 
@@ -787,7 +789,7 @@ public sealed partial class Builder
             return;
         }
         if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } or { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);

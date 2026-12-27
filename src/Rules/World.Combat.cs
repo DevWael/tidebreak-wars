@@ -45,6 +45,8 @@ public sealed partial class World
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (!flushed && Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
+        if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
+        if (_hasVehicles) harm = Hulled(i, harm, gun);
         if (IsDown(i)) harm = harm * TypeOf(i).Buried / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
     }
@@ -88,6 +90,7 @@ public sealed partial class World
     {
         if (Types.GunFor(Type[i], Type[enemy]) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
         long range = ReachOf(i, enemy), least = gun.Least, square = DistanceBetween(i, enemy);
+        if (gun.Pulls && !CanPull(enemy, gun)) return false;
         return square <= range * range && square >= least * least;
     }
 
@@ -112,8 +115,8 @@ public sealed partial class World
             if (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], Map.CentreX(there), Map.CentreY(there), ReachOf(i, _target[i]))) Follow(i);
         }
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
-        if ((Tick + _beat[i]) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
-        if (Aim[i] < 0 || _reload[i] > 0 || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
+        if ((Tick + _beat[i]) % LookEvery == 0 && !KeepsAim(i)) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
+        if (Aim[i] < 0 || !IsLoaded(i, Types.GunFor(Type[i], Type[Aim[i]])!, Aim[i]) || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
         if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]] && !RisesToFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) Fire(i, Aim[i]);
@@ -189,7 +192,7 @@ public sealed partial class World
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
         if (TypeOf(i).OnlySinks && Map.IsClosed(Mover.Ship, cell, Tick)) return; // a torpedo waits for the water
         Weapon gun = GunForPlace(i, cell);
-        if (_reload[i] > 0 || !CanFire(i, gun) || RisesToFire(i, gun)) return;
+        if (!IsLoaded(i, gun, -1) || !CanFire(i, gun) || RisesToFire(i, gun)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
         Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));

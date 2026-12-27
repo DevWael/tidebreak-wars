@@ -40,7 +40,10 @@ public sealed partial class World
     {
         _reload[i] = ReloadOf(i, gun);
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
-        int id = IdOf(i), power = IsCopy(i) ? 0 : (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy)) / 100; // one drone does as much as the one before
+        bool waited = TypeOf(i).Ambush > 0 && IsLying(i);
+        int id = IdOf(i), power = IsCopy(i) ? 0 : (TypeOf(i).OneWay ? 100 : PowerOf(i)) * (100 + Heat(i, gun, enemy) + (waited ? TypeOf(i).Ambush : 0)) / 100; // one drone does as much as the one before
+        if (TypeOf(i).Ambush > 0) _movedAt[i] = Tick;       // whoever shoots is no tree any more
+        if (waited && enemy >= 0) Note(EventKind.FromAmbush, i, enemy);
         long dx = x - X[i], dy = y - Y[i];
         int time = gun.FlightTicks(Numbers.Sqrt(dx * dx + dy * dy));
         if (enemy >= 0 && !gun.Follows)
@@ -122,7 +125,9 @@ public sealed partial class World
         }
         StrikeBridges(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
-        if (gun.Flight == Flight.Flame) { Sear(shot, gun); return; }
+        if (gun.DamageType == DamageType.Fire && Map.HasRoads) Map.Melt(shot.ToX, shot.ToY, Math.Max(gun.Blast, 3000));
+        if (gun.Around) { SearAround(shot, gun); return; }
+        if (gun.Flight == Flight.Flame || gun.Pierces) { Sear(shot, gun); return; }
         if (gun.Blast == 0 && shot.Target >= 0)
         {
             if (target >= 0 && shot.Hits && gun.CanBeStopped && Intercepts(target))
@@ -134,8 +139,10 @@ public sealed partial class World
             {
                 harmed = target;
                 _hits.Add((shot.Shooter, target, Screened(target, shot, gun, Taken(target, Types.Harm(gun, Type[target]) * shot.Power / 100, gun))));
-                if (gun.Puts != null) Afflict(target, gun.Puts, OwnerOf(shot.Shooter));
-                if (gun.Arcs > 0) Spread(shot, gun, target);
+                if (gun.Puts != null && Afflict(target, gun.Puts, OwnerOf(shot.Shooter)) && gun.Pulls) Haul(target, SlotOf(shot.Shooter), gun.Puts);
+                if (gun.Embers > 0) SetAlight(shot, gun);
+                if (TypeOf(target).Mirrors > 0 && gun.IsLight && !IsCopy(target)) ThrowBack(shot, gun, target);
+                else if (gun.Arcs > 0) Spread(shot, gun, target);
             }
         }
         else
