@@ -81,6 +81,14 @@ public sealed partial class Match
         return [.. ((int[])[rifles, rockets, rifles, rockets]).Where(t => t >= 0)];
     }
 
+    /// <summary>Development only, for tests and pictures: points as if they were earned, and a power as if it was chosen.</summary>
+    public void GiveBoons(int player, int points, params BoonKind[] powers)
+    {
+        if (BoonsOf(player) is not { } own) return;
+        own.Worth += (long)points * WorthOfPoint;
+        own.Chosen.AddRange(powers.Where(p => !own.Chosen.Contains(p)));
+    }
+
     // ---- Orders ----
 
     private static bool IsBoon(int type) => (uint)type < (uint)Boon.All.Length;

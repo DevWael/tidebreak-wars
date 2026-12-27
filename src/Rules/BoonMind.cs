@@ -129,7 +129,7 @@ public sealed class BoonMind
     /// <summary>Own fighters who drive at enemy guns and are not there yet: smoke goes between them, right before the guns.</summary>
     private int PlaceForSmoke()
     {
-        int best = -1, most = Needs(2600);
+        int best = -1, most = Needs(2000);
         foreach (int gun in _guns)
         {
             if (_world.Kind[gun] != Mover.Fixed || CostOf(gun) < 500) continue;
@@ -241,10 +241,16 @@ public sealed class BoonMind
         return CellOf(Best(fighting, Needs(3500), at => Worth(fighting, at, Boon.Of(BoonKind.Rush).Radius)));
     }
 
-    /// <summary>Turrets that an army stands before.</summary>
+    /// <summary>Turrets that an army stands before. What else stands there counts a little: it stops too.</summary>
     private int PlaceForDark()
     {
-        List<int> turrets = [.. _guns.Where(i => _world.Kind[i] == Mover.Fixed && !_world.IsStunned(i))];
-        return CellOf(Best(turrets, Needs(1500), at => Worth(_fighters, at, 90_000) < Needs(2500) ? 0 : Worth(turrets, at, Boon.Of(BoonKind.Dark).Radius)));
+        List<int> stops = [.. _enemies.Where(i => _world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && !_world.IsStunned(i))];
+        return CellOf(Best(stops, Needs(900), at =>
+        {
+            if (Worth(_fighters, at, 90_000) < Needs(2000)) return 0;
+            int sum = 0;
+            foreach (int i in stops) if (Within(At(i), at, Boon.Of(BoonKind.Dark).Radius)) sum += IsFighter(i) ? CostOf(i) : CostOf(i) / 4;
+            return sum;
+        }));
     }
 }
