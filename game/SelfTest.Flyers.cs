@@ -107,7 +107,7 @@ public partial class SelfTest
         bool held = await Goes(() => now().CarriedBy[mule] == vulture && Over(mule) > 3, 5);
         Look(mule, 60);
         await Frames(6);
-        Check("a vehicle that hangs on a hook is in the air and says who has it", held && now().Alive[mule] && bars.SaidOfLift.Contains("shoot down"), $"{Over(mule)} {bars.SaidOfLift}");
+        Check("a vehicle that hangs on a hook is in the air and says who has it", held && now().Alive[mule] && bars.SaidOfLift.Contains("Shoot down"), $"{Over(mule)} {bars.SaidOfLift}");
         await Picture("lifted");
         Fell(vulture);
         bool free = await Goes(() => now().Alive[mule] && now().CarriedBy[mule] < 0 && Over(mule) < 1, 5);
