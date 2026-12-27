@@ -366,7 +366,7 @@ class Fine(Model):
     def write(self, what, centre, normal, up, height, colour=(0.05, 0.05, 0.055), strong=0.85, depth=0.25):
         """what: words, or a picture as an array from 0 to 1. Dark and strong colours stay; white would take the paint of the country."""
         if isinstance(what, str):
-            font = ImageFont.truetype(str(next(FONT.glob("*Bold*.ttf"), None) or next(FONT.glob("*.ttf"))), 96)
+            font = ImageFont.truetype(str(FONT / "BarlowCondensed-Bold.ttf"), 96)
             box = font.getbbox(what)
             image = Image.new("L", (box[2] - box[0] + 8, box[3] - box[1] + 8))
             ImageDraw.Draw(image).text((4 - box[0], 4 - box[1]), what, 255, font)

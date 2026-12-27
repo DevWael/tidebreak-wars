@@ -61,8 +61,8 @@ public partial class UnitModels : Node3D
 
     private static readonly Model[] Models =
     [
-        new("halberd", 0, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
-        new("skiff-lancer", 1, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
+        new("halberd", 3, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
+        new("skiff-lancer", 3, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
         new("lamplighter", 2, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
         Soldier("riflemen", new(0, 1.1f, 0.9f)), Soldier("missile-team", new(-0.245f, 1.64f, 0.78f), 0.16f), Soldier("engineers", new(0.1f, 1.3f, 0.6f)) with { House = 2 },
         Soldier("hacker", new(-0.1f, 2.21f, -0.02f)) with { High = 4.4f }, Soldier("cracker", new(0, 2.09f, -0.26f)) with { House = 1, High = 4.4f },
@@ -80,13 +80,13 @@ public partial class UnitModels : Node3D
         new("bulwark", 3, 11.7f, 4.4f) { House = 1, Ring = new(0, 2.05f, -0.4f), Muzzle = new(0.5f, 0.63f, 7.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -4), Circle = 7.2f },
         new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 1.2f, 2.6f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
         new("pike", 3, 22.8f, 8) { House = 1, Ring = new(0, 3.9f, 6), Axle = new(0, 2, -10.9f), SpinForward = true, Muzzle = new(0, 0.6f, 3.2f), Recoil = 0.3f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -2), Circle = 12.5f },
-        new("zeppelin", 3, 22, 7) { House = 1, Scale = 0.66f, Muzzle = new(0, -6.4f, -0.6f), Turns = false, FinerAbove = [700, 260, 90], CoarseShadow = 120, Smoke = new(0, -3, -9), Circle = 11 },
+        new("zeppelin", 3, 22, 7) { House = 1, SpinForward = true, Joints = [new(6.7f, -2.6f, 9.2f), new(-6.7f, -2.6f, 9.2f), new(6.7f, -2.6f, -7.4f), new(-6.7f, -2.6f, -7.4f)], Scale = 0.66f, Muzzle = new(0, -6.4f, -0.6f), Turns = false, FinerAbove = [700, 260, 90], CoarseShadow = 120, Smoke = new(0, -3, -9), Circle = 11 },
         new("comet", 3, 12.1f, 3.6f) { House = 1, Muzzle = new(2.02f, -0.8f, 2.2f), Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.9f, -3.6f), Circle = 7, Jets = [new(0, 0.15f, -5.9f)] },
         new("static", 3, 7.6f, 5) { House = 1, Axle = new(0, 3, -2.26f), Spin = 1.1f, Turns = false, FinerAbove = [450, 200, 95], CoarseShadow = 260, Smoke = new(0, 2.5f, -0.2f), Circle = 5.4f },
         new("hornets", 3, 2.4f * 1.5f, 1.5f) { House = 1, Scale = 1.5f, Axle = new(0, 0.24f, -1.05f), SpinForward = true, Spin = 38, Turns = false, Muzzle = new(0, 0.2f, 1), FinerAbove = [260, 120, 46], CoarseShadow = 260, Smoke = Vector3.Zero, Circle = 5 },
         new("nightjar", 3, 14, 3) { Scale = 0.84f, Muzzle = new(0.4f, -0.6f, 0), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.44f, 0.5f, -1.7f), Circle = 7.4f, Jets = [new(1.44f, 0.29f, -1.85f), new(-1.44f, 0.29f, -1.85f)] },
         // Special units of the countries.
-        new("panther", 0, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 130], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
+        new("panther", 3, 10.9f, 4) { Muzzle = new(0, 2.04f, 7.2f), Recoil = 0.6f, FinerAbove = [500, 220, 130], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.7f },
         new("steppe-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.6f, 3.21f, 1.69f), Recoil = 0.1f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.4f, 1.8f), Circle = 4.9f },
         new("gun-truck", 3, 11, 4.6f) { Ring = new(0, 0, -2.7f), Muzzle = new(0, 4.03f, 7.3f), Recoil = 0.7f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.6f, 4.2f), Circle = 6.4f },
         new("markhor", 3, 9.6f, 4.6f) { Ring = new(0, 0, -2.15f), Axle = new(0, 0, 1.5f), Muzzle = new(0.86f, 2.97f, 1.12f), Recoil = 0.1f, FinerAbove = [450, 220, 125], CoarseShadow = 260, Smoke = new(0.6f, 2.6f, 0.9f), Circle = 6.4f },
@@ -176,6 +176,9 @@ public partial class UnitModels : Node3D
         Flyer("humpback", 17, 4, 9, 1) with { Joints = [new(0, 3.5f, -0.2f)], Spin = 17, Smoke = new(0.95f, 2.3f, -1.6f) },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
+    /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
+    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule"];
+    public static bool Fine(string file) => _fine.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
     /// <summary>The pictures for the build menu are made of these.</summary>
@@ -210,7 +213,8 @@ public partial class UnitModels : Node3D
     private readonly Landscape? _land;
 
     /// <param name="capacity">How many of each there is room for at first. It grows: see Crowds.</param>
-    public UnitModels(int capacity = 500, Landscape? land = null)
+    /// <param name="post">The gold trucks of NATO carry letters: it is the same truck in another paint.</param>
+    public UnitModels(int capacity = 500, Landscape? land = null, bool post = false)
     {
         _land = land;
         for (int m = 0; m < Models.Length; m++)
@@ -218,10 +222,12 @@ public partial class UnitModels : Node3D
             Model model = Models[m];
             Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://unit.gdshader") };
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_detail.webp"));
+            string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
+            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
+            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
             paint.SetShaderParameter("kind", model.Paint);
             paint.SetShaderParameter("house", model.House);
+            paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("recoil", model.Recoil);
