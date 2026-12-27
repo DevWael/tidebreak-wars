@@ -257,7 +257,7 @@ def homes(w, height, starts, seed):
     height = np.array(height, np.float32)
     column, row = (lambda v: int((v - land.WEST + BEYOND) / land.GRID)), lambda v: int((v - land.NORTH + BEYOND) / land.GRID)
     for n, s in enumerate(starts):
-        lines = [s["land"], s["harbour"], *s.get("channel", []), *s.get("shape", []), *s.get("water", []), *[p for line in s["ramps"] for p in line]]
+        lines = [s["land"], s.get("harbour", s["land"]), *s.get("channel", []), *s.get("shape", []), *s.get("water", []), *[p for line in s["ramps"] for p in line]]
         xs, zs = [p[0] for p in lines], [p[1] for p in lines]
         part = (slice(max(0, row(min(zs) - 150)), row(max(zs) + 150)), slice(max(0, column(min(xs) - 150)), column(max(xs) + 150)))
         px, pz, h = x[part], z[part], height[part]
@@ -274,8 +274,10 @@ def homes(w, height, starts, seed):
         edge, high = s.get("edge", 5), s.get("high", 7.0) + 0.30 * noise(px, pz, 130, k + 7)
         top = step(-edge, min(2.0, edge * 0.4), p + 1.5 * noise(px, pz, 9, k + 8, 3) * step(14, 2, np.abs(p)))
         h = mix(h, high, top)
-        basin = np.hypot(px - s["harbour"][0], pz - s["harbour"][1]) + 9 * noise(px, pz, 36, k + 9, 3)
-        water = step(43, 31, basin)
+        water = np.zeros(h.shape, np.float32)                       # an old site of a base may lie inland
+        if "harbour" in s:
+            basin = np.hypot(px - s["harbour"][0], pz - s["harbour"][1]) + 9 * noise(px, pz, 36, k + 9, 3)
+            water = step(43, 31, basin)
         if "water" in s:
             water = step(-7, 5, area(px + 5 * noise(px, pz, 40, k + 13, 3), pz + 5 * noise(px, pz, 40, k + 14, 3), s["water"]))
         if "channel" in s and any(len(q) > 2 for q in s["channel"]):

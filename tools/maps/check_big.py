@@ -9,9 +9,7 @@ Closed times, steps, speeds, footing, sites and sight are those of src/Rules (Ma
 same whole numbers: mm, ticks and 1/16 ticks. Starts are numbered from 1, as a player reads them.
 
 The plan may say a little more than the contract: "wet": true at the top (more sea or land than usual, on purpose) and "island": true
-in a start (no tank gets there or away, but hovercraft and ships do at every tide). "ring": 1 in a start says that it lies further out, between two
-of an inner ring, as on Storm Coast. Such a start is far from the great fortress and has fewer neighbours, so these ways are compared inside each ring;
-everything else is compared between all, and matches of eight must show that the two rings are worth the same. A weak side may have "wide" in metres, 20 without it,
+in a start (no tank gets there or away, but hovercraft and ships do at every tide). A weak side may have "wide" in metres, 20 without it,
 and a fort "breaches": [[x, z], ...] for more gaps in its wall than the one that is its weak side.
 """
 import csv
@@ -457,14 +455,9 @@ class Report:
         """A rule for every start: bad is a list of what is wrong, empty when all is well."""
         self.say(rule, not bad, "; ".join(bad) if bad else good_text)
 
-    def spread(self, rule, what, values, limit, unit=" s", slack=0.0, more_is_better=False, who=None, rings=None):
-        """The best and the worst start and how far they are apart. rings: the ring of each start, when only those of one ring are compared."""
+    def spread(self, rule, what, values, limit, unit=" s", slack=0.0, more_is_better=False, who=None):
+        """The best and the worst start and how far they are apart."""
         who = list(range(1, len(values) + 1)) if who is None else who
-        if rings is not None and len(set(rings)) > 1:
-            for ring in sorted(set(rings)):
-                part = [n for n in range(len(values)) if rings[n] == ring]
-                self.spread(rule, f"{what}, {'inner' if ring == 0 else 'outer'} ring", [values[n] for n in part], limit, unit, slack, more_is_better, [who[n] for n in part])
-            return
         if len(values) < 2:
             return
         v = np.array(values, float)
@@ -486,7 +479,6 @@ class Check:
         self.homes = [self.land.cell(s["land"]) for s in self.starts]
         self.island = [bool(s.get("island")) for s in self.starts]
         self.main = [n for n in range(self.count) if not self.island[n]]        # starts that tanks reach
-        self.rings = [int(s.get("ring", 0)) for s in self.starts]
         self.vents = [(v["name"], v["ground"], v["start"], tuple(p)) for v in plan["vents"] for p in v["places"]]
         self.salvage = [(s["start"], tuple(p)) for s in plan["salvage"] for p in s["places"]]
         self.forts = plan.get("forts") or []
@@ -760,15 +752,14 @@ class Check:
             t = np.sort(np.where(np.eye(len(who), dtype=bool), np.inf, times[np.ix_(who, who)]), axis=1)[:, :-1]
             for kind, values in (("to the nearest start", t[:, 0]), ("to the second nearest", t[:, min(1, t.shape[1] - 1)]), ("to all others on average", t.mean(1))):
                 if count > 2 or kind == "to the nearest start":
-                    say.spread(rule, f"{what} {kind}", values, limit, who=[n + 1 for n in who], rings=[self.rings[n] for n in who] if "average" in kind else None)
+                    say.spread(rule, f"{what} {kind}", values, limit, who=[n + 1 for n in who])
         # How hard a neighbour presses: tanks as they are, hovercraft count as if they needed half as long again, because they are weak.
         self.press = np.where(np.eye(count, dtype=bool), np.inf, np.minimum(tank, 1.5 * hover))
         self.usual = float(np.median(self.press.min(1)))
         if not math.isfinite(self.usual):
             self.usual = 60.0
         nearby = (self.press < NEARBY * self.usual).sum(1)
-        same = max(np.ptp(nearby[np.array(self.rings) == ring]) for ring in set(self.rings))
-        say.say("nearby", same <= NEARBY_APART, f"other starts within {NEARBY * self.usual:.0f} s: {' '.join(map(str, nearby))}, at most {NEARBY_APART} apart{' in each ring' if len(set(self.rings)) > 1 else ''}" + (f"; start {nearby.argmax() + 1} has the most, start {nearby.argmin() + 1} the fewest" if nearby.max() > nearby.min() else ""))
+        say.say("nearby", nearby.max() - nearby.min() <= NEARBY_APART, f"other starts within {NEARBY * self.usual:.0f} s: {' '.join(map(str, nearby))}, at most {NEARBY_APART} apart" + (f"; start {nearby.argmax() + 1} has the most, start {nearby.argmin() + 1} the fewest" if nearby.max() > nearby.min() else ""))
 
         self.to_fort = None
         great, small = [f for f in self.forts if f.get("great")], [f for f in self.forts if not f.get("great")]
@@ -779,7 +770,7 @@ class Check:
             for mover, phase, what in ((TANK, 0, "tank at Ebb"), (HOVER, 2, "hovercraft at Flood"), (FOOT, 0, "soldiers at Ebb")) if forts else ():
                 who = everyone if mover == HOVER else self.main
                 values = [min(float(self.times[mover, phase][n].flat[cell]) for cell in inside) for n in who]
-                say.spread(rule, f"{what} to the {'great fortress' if rule == 'fortress' else 'nearest small fort'}", values, limit, who=[n + 1 for n in who], rings=[self.rings[n] for n in who] if rule == "fortress" else None)
+                say.spread(rule, f"{what} to the {'great fortress' if rule == 'fortress' else 'nearest small fort'}", values, limit, who=[n + 1 for n in who])
             if forts and rule == "fortress":
                 self.to_fort = np.array([min(min(float(self.times[TANK, 0][n].flat[cell]), 1.5 * float(self.times[HOVER, 2][n].flat[cell])) for cell in inside) for n in everyone])
 
