@@ -25,9 +25,9 @@ public class GrowthTests
     }
 
     [Fact]
-    public void One_who_earns_his_money_stays_in_his_base()
+    public void One_who_earns_his_money_does_not_begin_with_another_base()
     {
-        Match match = Play(BotLevel.Hard, 12, rich: false);
+        Match match = Play(BotLevel.Hard, 7, rich: false);
         Assert.All(Enumerable.Range(0, 2), p => Assert.True(Count(match, p, t => t.Role == Role.Command) <= 1));
     }
 

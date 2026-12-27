@@ -55,6 +55,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Halberd** | 1,100 | 16 s | 1,200 heavy | 6.5 m/s | 85 m | War Hangar | Radar Uplink |
 | **Skiff Lancer** | 700 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Lightkeeper** | 850 | 13 s | 520 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
+| **Base Carrier** | 3,500 | 60 s | 3,000 heavy | 4.6 m/s | 60 m | War Hangar | — |
 
 - **Halberd.** Main battle tank. Beats other tanks and light vehicles, and drives over infantry.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
@@ -71,6 +72,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Overcharge: The laser works twice as fast for 6 seconds.
   - Beware: Tanks and guns: it cannot shoot at the ground. Many missiles at once come through, and jets fly too high.
   - Ebb: Drives with the tanks across the flats and keeps missiles off them. Flood: Has to leave the flats like every truck. On high ground it guards the base.
+- **Base Carrier.** A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
+  - Beware: Everything that shoots. It has no gun and is slow, so send guards with it.
+  - Ebb: Its time to travel. It crosses the flats and wades through shallow water. Flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
 
 ### Aircraft
 
@@ -235,6 +239,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Bulwark** | 1,250 | 18 s | 1,850 heavy | 5.6 m/s | 80 m | Foundry | Tech Works |
 | **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
 | **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |
+| **Crawling Bastion** | 3,500 | 65 s | 3,800 heavy | 4 m/s | 55 m | Foundry | — |
 
 - **Mule.** Amphibious raider with an automatic gun. Slower than a Skiff Lancer, but tougher, and it can shoot at drones.
   - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
@@ -255,6 +260,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Full Power: Jams half as far again for 8 seconds.
   - Beware: Everybody with a radar sees where it is. It has no weapon.
   - Ebb: Drives behind the tanks across the flats. Flood: Has to leave the flats. On high ground it guards the base.
+- **Crawling Bastion.** A base on tracks. Unfold it anywhere on land, and you can build all around it. It folds up again whenever you like.
+  - Beware: Everything that shoots. It has no gun and is very slow, so send guards with it.
+  - Ebb: Its time to travel. It crosses the flats and wades through shallow water. Flood: Drowns on the flats. Let it unfold on high ground before the sea comes.
 
 ### Aircraft
 

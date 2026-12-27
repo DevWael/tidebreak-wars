@@ -2,33 +2,33 @@ id,name,army,role,mover,armour,ability,model,weapon,weapon2,traits,cost,health,s
 halberd,Halberd,nato,tank,land,heavy,lock-down,halberd,lance-cannon,,crushes,1100,1200,6500,55,85,2900,-2300 2300,5200,0,0,0,vehicles,16000,2,war-hangar,radar-uplink,0,0,none
 skiff-lancer,Skiff Lancer,nato,raider,hover,light,surge-boost,skiff-lancer,lance-guns,,,700,420,13000,140,100,2100,-1300 1300,3400,0,0,0,vehicles,10000,1,war-hangar naval-yard,,0,0,none
 lamplighter,Lamplighter,nato,warship,ship,hull,sonar-ping,lamplighter,deck-gun,sea-missiles,sonar=40,1300,1500,8000,40,105,4000,-8600 0 8600,12600,0,0,0,ships,19000,3,naval-yard,radar-uplink,0,0,none
-harbour-command,Harbour Command,nato,command,fixed,heavy,,concord-hq,,,,3500,5000,0,0,150,13000,0,13000,26,26,20,structures,60000,0,harbour-command,war-hangar,90,150,ground
-fusion-plant,Fusion Plant,nato,power,fixed,heavy,,concord-power,,,,700,1600,0,0,60,4500,0,6000,12,9,50,structures,15000,0,harbour-command,,25,0,ground
-brine-extractor,Brine Extractor,nato,extractor,fixed,heavy,,concord-extractor,,,,1200,1500,0,0,60,5000,0,5000,10,10,-5,structures,20000,0,harbour-command,,30,720,vent
-war-hangar,War Hangar,nato,factory,fixed,heavy,,concord-hangar,,,,1800,3000,0,0,60,9500,0,12000,19,24,-15,structures,30000,0,harbour-command,fusion-plant,25,0,ground
-naval-yard,Naval Yard,nato,yard,fixed,hull,,concord-navalyard,,,sonar=45,1600,3200,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,harbour-command,fusion-plant,25,0,water
-radar-uplink,Radar Uplink,nato,tech,fixed,heavy,,concord-radar,,,,1000,1800,0,0,120,4000,0,4000,8,8,-20,structures,25000,0,harbour-command,war-hangar,80,0,ground
-sentinel-turret,Sentinel Turret,nato,turret,fixed,heavy,,concord-sentinel,twin-lance,,,800,1600,0,0,80,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,fusion-plant,25,0,ground
-barracks,Barracks,nato,barracks,fixed,heavy,,concord-barracks,,,,500,1800,0,0,60,7000,0,9000,16,12,-5,structures,15000,0,harbour-command,fusion-plant,25,0,ground
+harbour-command,Harbour Command,nato,command,fixed,heavy,,concord-hq,,,,3500,5000,0,0,150,13000,0,13000,26,26,20,structures,60000,0,harbour-command,war-hangar,120,150,ground
+fusion-plant,Fusion Plant,nato,power,fixed,heavy,,concord-power,,,,700,1600,0,0,60,4500,0,6000,12,9,50,structures,15000,0,harbour-command,,0,0,ground
+brine-extractor,Brine Extractor,nato,extractor,fixed,heavy,,concord-extractor,,,,1200,1500,0,0,60,5000,0,5000,10,10,-5,structures,20000,0,harbour-command,,0,720,vent
+war-hangar,War Hangar,nato,factory,fixed,heavy,,concord-hangar,,,,1800,3000,0,0,60,9500,0,12000,19,24,-15,structures,30000,0,harbour-command,fusion-plant,0,0,ground
+naval-yard,Naval Yard,nato,yard,fixed,hull,,concord-navalyard,,,sonar=45,1600,3200,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,harbour-command,fusion-plant,0,0,water
+radar-uplink,Radar Uplink,nato,tech,fixed,heavy,,concord-radar,,,,1000,1800,0,0,120,4000,0,4000,8,8,-20,structures,25000,0,harbour-command,war-hangar,0,0,ground
+sentinel-turret,Sentinel Turret,nato,turret,fixed,heavy,,concord-sentinel,twin-lance,,,800,1600,0,0,80,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,fusion-plant,0,0,ground
+barracks,Barracks,nato,barracks,fixed,heavy,,concord-barracks,,,,500,1800,0,0,60,7000,0,9000,16,12,-5,structures,15000,0,harbour-command,fusion-plant,0,0,ground
 riflemen,Riflemen,nato,rifles,foot,infantry,dig-in,riflemen,rifle,,figures=3,200,375,4000,314,70,1500,0,1900,0,0,0,infantry,7000,1,barracks,,0,0,none
 missile-team,Missile Team,nato,rockets,foot,infantry,quick-load,missile-team,rocket-launcher,,figures=2,350,250,3600,314,70,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
 engineers,Engineers,nato,engineer,foot,infantry,field-workshop,engineers,,,figures=2 repairs,500,160,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
 gull,Gull Drone,nato,scout,air,air,sweep,gull,,,flies=8,250,120,20000,157,130,1500,0,1700,0,0,0,aircraft,6000,1,barracks,,0,0,none
 kestrel,Kestrel,nato,fighter,air,air,afterburner,kestrel,air-missiles,,flies=16 jet ammo=6 rearm=12,1200,600,40000,105,100,4000,0,5500,0,0,0,aircraft,20000,2,airfield,,0,0,none
 nightjar,Nightjar,nato,bomber,air,air,wide-drop,nightjar,guided-bombs,,flies=19 jet ammo=2 rearm=14,1500,620,36000,90,90,5000,0,7000,0,0,0,aircraft,24000,2,airfield,,0,0,none
-airfield,Airfield,nato,airfield,fixed,heavy,,concord-airfield,,,pads=3,1500,2400,0,0,90,14000,0,19000,40,24,-20,structures,30000,0,harbour-command,radar-uplink,25,0,ground
-skyguard,Skyguard Battery,nato,antiair,fixed,heavy,,concord-skyguard,skyguard-missiles,,,900,1400,0,0,110,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,barracks,25,0,ground
-missile-silo,Missile Silo,all,silo,fixed,heavy,,missile-silo,,,,3500,3000,0,0,60,7500,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-orbital-hammer,Orbital Uplink,usa,national-weapon,fixed,heavy,,orbital-uplink,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-strike-submarine,Submarine Pen,france,national-weapon,fixed,hull,,submarine-pen,,,,3500,3000,0,0,60,13500,0,15000,30,24,-50,defences,60000,0,harbour-command,radar-uplink,25,0,water
-thunder-gun,Thunder Gun,germany,national-weapon,fixed,heavy,,thunder-gun,,,,3500,3000,0,0,60,9900,0,11000,18,22,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-sunflower,Sunflower Array,ukraine,national-weapon,fixed,heavy,,concord-halo,,,,3500,3000,0,0,60,11700,0,13000,26,26,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-monsoon,Monsoon Tower,pakistan,national-weapon,fixed,heavy,,monsoon-tower,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-tsar-bomb,Bomber Base,russia,national-weapon,fixed,heavy,,bomber-base,,,,3500,3000,0,0,60,12600,0,14000,26,28,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-ash-storm,Ash Mast,north-korea,national-weapon,fixed,heavy,,ash-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
-thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,25,0,ground
+airfield,Airfield,nato,airfield,fixed,heavy,,concord-airfield,,,pads=3,1500,2400,0,0,90,14000,0,19000,40,24,-20,structures,30000,0,harbour-command,radar-uplink,0,0,ground
+skyguard,Skyguard Battery,nato,antiair,fixed,heavy,,concord-skyguard,skyguard-missiles,,,900,1400,0,0,110,3000,0,3000,6,6,-10,defences,15000,0,harbour-command,barracks,0,0,ground
+missile-silo,Missile Silo,all,silo,fixed,heavy,,missile-silo,,,,3500,3000,0,0,60,7500,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+orbital-hammer,Orbital Uplink,usa,national-weapon,fixed,heavy,,orbital-uplink,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+strike-submarine,Submarine Pen,france,national-weapon,fixed,hull,,submarine-pen,,,,3500,3000,0,0,60,13500,0,15000,30,24,-50,defences,60000,0,harbour-command,radar-uplink,0,0,water
+thunder-gun,Thunder Gun,germany,national-weapon,fixed,heavy,,thunder-gun,,,,3500,3000,0,0,60,9900,0,11000,18,22,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+sunflower,Sunflower Array,ukraine,national-weapon,fixed,heavy,,concord-halo,,,,3500,3000,0,0,60,11700,0,13000,26,26,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+monsoon,Monsoon Tower,pakistan,national-weapon,fixed,heavy,,monsoon-tower,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+tsar-bomb,Bomber Base,russia,national-weapon,fixed,heavy,,bomber-base,,,,3500,3000,0,0,60,12600,0,14000,26,28,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+dragon-rain,Dragon Battery,china,national-weapon,fixed,heavy,,dragon-battery,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,3000,0,0,60,10800,0,12000,24,16,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+ash-storm,Ash Mast,north-korea,national-weapon,fixed,heavy,,ash-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
+thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
 panther,Panther,germany,tank,land,heavy,lock-down,panther,panther-cannon,,crushes shield=9,1600,1300,6500,55,90,2900,-2300 2300,5300,0,0,0,vehicles,21000,3,war-hangar,radar-uplink,0,0,none
 steppe-raider,Steppe Raider,ukraine,raider,land,light,surge-boost,steppe-raider,raider-missiles,,mends=120,700,385,14500,130,105,2000,-900 900,2900,0,0,0,vehicles,9000,1,war-hangar,,0,0,none
 ghost,Ghost Bomber,usa,bomber,air,air,wide-drop,ghost,guided-bombs,,flies=22 jet ammo=2 rearm=15 stealth=38,1550,600,36000,90,90,5600,0,8000,0,0,0,aircraft,27000,2,airfield,,0,0,none
@@ -42,16 +42,16 @@ drone-truck,Drone Truck,iran,drone,land,light,,drone-truck,attack-drones,,,850,4
 shrike,Shrike,nato,drone,air,air,jink,shrike,top-attack,,flies=10,650,160,17000,130,90,1700,0,2000,0,0,0,aircraft,11000,1,airfield,,0,0,none
 lightkeeper,Lightkeeper,nato,flak,land,light,overcharge,lightkeeper,defence-laser,,guards=42 shield_ms=400,850,520,9000,90,90,2500,-1900 1900,4200,0,0,0,vehicles,13000,2,war-hangar,radar-uplink,0,0,none
 hush,Hush,nato,support,air,air,full-power,hush,,,flies=14 jams=48,900,320,16000,120,90,2600,0,3200,0,0,0,aircraft,15000,2,airfield,,0,0,none
-bastion,Command Bastion,soviet,command,fixed,heavy,,ironward-bastion,,,,3500,6000,0,0,140,13000,0,13000,26,26,20,structures,65000,0,bastion,foundry,90,150,ground
-heat-plant,Heat Plant,soviet,power,fixed,heavy,,ironward-furnace,,,,650,2000,0,0,60,7000,0,8000,16,12,50,structures,16000,0,bastion,,25,0,ground
-bunker-extractor,Extractor Bunker,soviet,extractor,fixed,heavy,,ironward-extractor,,,,1250,2300,0,0,60,5000,0,5000,10,10,-5,structures,22000,0,bastion,,30,720,vent
-drill-hall,Drill Hall,soviet,barracks,fixed,heavy,,ironward-hall,,,,450,2200,0,0,60,8000,0,10000,20,12,-5,structures,15000,0,bastion,heat-plant,25,0,ground
-foundry,Foundry,soviet,factory,fixed,heavy,,ironward-foundry,,,,1750,3700,0,0,60,12000,0,14000,28,22,-15,structures,32000,0,bastion,heat-plant,25,0,ground
-dry-dock,Dry Dock,soviet,yard,fixed,hull,,ironward-drydock,,,sonar=45,1550,3500,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,bastion,heat-plant,25,0,water
-tech-works,Tech Works,soviet,tech,fixed,heavy,,ironward-techworks,,,,1050,2400,0,0,100,8000,0,9000,18,14,-20,structures,26000,0,bastion,foundry,40,0,ground
-mast,Airship Mast,soviet,airfield,fixed,heavy,,ironward-mast,,,pads=2,1300,2400,0,0,100,10000,0,16000,34,18,-20,structures,28000,0,bastion,tech-works,25,0,ground
-pillbox,Pillbox,soviet,turret,fixed,heavy,,ironward-pillbox,fortress-gun,,,850,2300,0,0,75,4000,0,4500,10,8,0,defences,17000,0,bastion,heat-plant,25,0,ground
-flak-tower,Flak Tower,soviet,antiair,fixed,heavy,,ironward-flak,flak-guns,,guards=34 shield_ms=1200,950,1700,0,0,110,3500,0,4000,8,8,-10,defences,17000,0,bastion,drill-hall,25,0,ground
+bastion,Command Bastion,soviet,command,fixed,heavy,,ironward-bastion,,,,3500,6000,0,0,140,13000,0,13000,26,26,20,structures,65000,0,bastion,foundry,120,150,ground
+heat-plant,Heat Plant,soviet,power,fixed,heavy,,ironward-furnace,,,,650,2000,0,0,60,7000,0,8000,16,12,50,structures,16000,0,bastion,,0,0,ground
+bunker-extractor,Extractor Bunker,soviet,extractor,fixed,heavy,,ironward-extractor,,,,1250,2300,0,0,60,5000,0,5000,10,10,-5,structures,22000,0,bastion,,0,720,vent
+drill-hall,Drill Hall,soviet,barracks,fixed,heavy,,ironward-hall,,,,450,2200,0,0,60,8000,0,10000,20,12,-5,structures,15000,0,bastion,heat-plant,0,0,ground
+foundry,Foundry,soviet,factory,fixed,heavy,,ironward-foundry,,,,1750,3700,0,0,60,12000,0,14000,28,22,-15,structures,32000,0,bastion,heat-plant,0,0,ground
+dry-dock,Dry Dock,soviet,yard,fixed,hull,,ironward-drydock,,,sonar=45,1550,3500,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,bastion,heat-plant,0,0,water
+tech-works,Tech Works,soviet,tech,fixed,heavy,,ironward-techworks,,,,1050,2400,0,0,100,8000,0,9000,18,14,-20,structures,26000,0,bastion,foundry,0,0,ground
+mast,Airship Mast,soviet,airfield,fixed,heavy,,ironward-mast,,,pads=2,1300,2400,0,0,100,10000,0,16000,34,18,-20,structures,28000,0,bastion,tech-works,0,0,ground
+pillbox,Pillbox,soviet,turret,fixed,heavy,,ironward-pillbox,fortress-gun,,,850,2300,0,0,75,4000,0,4500,10,8,0,defences,17000,0,bastion,heat-plant,0,0,ground
+flak-tower,Flak Tower,soviet,antiair,fixed,heavy,,ironward-flak,flak-guns,,guards=34 shield_ms=1200,950,1700,0,0,110,3500,0,4000,8,8,-10,defences,17000,0,bastion,drill-hall,0,0,ground
 conscripts,Conscripts,soviet,rifles,foot,infantry,dig-in,conscripts,bolt-rifle,,figures=4,150,300,4000,314,65,1600,0,2100,0,0,0,infantry,6000,1,drill-hall,,0,0,none
 grenadiers,Grenadiers,soviet,rockets,foot,infantry,quick-load,grenadiers,rpg,,figures=3,300,270,3800,314,65,1500,0,1900,0,0,0,infantry,9000,1,drill-hall,,0,0,none
 sappers,Sappers,soviet,engineer,foot,infantry,field-workshop,engineers,,,figures=2 repairs,450,180,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,drill-hall,,0,0,none
@@ -67,22 +67,22 @@ hacker,Hacker,nato,spy,foot,infantry,cover-tracks,hacker,,,hacks=75,450,140,3800
 codebreaker,Codebreaker,soviet,spy,foot,infantry,cover-tracks,cracker,,,hacks=75,400,150,3800,314,75,1300,0,1700,0,0,0,infantry,11000,1,drill-hall,tech-works,0,0,none
 comet,Comet,soviet,fighter,air,air,head-on,comet,heavy-missiles,,flies=17 jet ammo=5 rearm=14,1500,840,33000,85,95,4000,0,6000,0,0,0,aircraft,22000,2,mast,,0,0,none
 moray,Moray,nato,submarine,ship,hull,silent-running,moray,hunter-torpedoes,,dives=10 quiet=65 sonar=55,1550,1400,8400,42,95,3200,-7600 0 7600,11500,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
-lens-tower,Lens Tower,nato,defence,fixed,heavy,,lens-tower,lens-beam,,,1100,1300,0,0,90,3000,0,3000,6,6,-20,defences,18000,0,harbour-command,radar-uplink,25,0,ground
-shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=3000 refill=60,1300,1500,0,0,60,3500,0,4000,8,8,-25,defences,20000,0,harbour-command,radar-uplink,25,0,ground
-harpoon-pier,Harpoon Pier,nato,defence,fixed,hull,,harpoon-pier,harpoons,,sonar=50,1000,1700,0,0,90,4500,0,5000,10,10,-10,defences,16000,0,harbour-command,naval-yard,25,0,water
-storm-coil,Storm Coil,soviet,defence,fixed,heavy,,storm-coil,storm-lightning,,,1050,1500,0,0,75,3500,0,4000,8,8,-20,defences,18000,0,bastion,tech-works,25,0,ground
-siege-mortar,Siege Mortar,soviet,defence,fixed,heavy,,siege-mortar,siege-shells,,,1600,1300,0,0,60,4500,0,5000,10,10,0,defences,24000,0,bastion,tech-works,25,0,ground
-fire-gate,Fire Gate,soviet,defence,fixed,heavy,,fire-gate,fire-jets,,,600,1500,0,0,50,3500,0,4000,8,4,0,defences,10000,0,bastion,drill-hall,25,0,ground
-pulse-array,Pulse Array,usa,defence,fixed,heavy,,pulse-array,pulse-wave,,,900,1300,0,0,85,3500,0,4000,8,8,-20,defences,18000,0,harbour-command,radar-uplink,25,0,ground
-vanishing-gun,Vanishing Gun,france,defence,fixed,heavy,,vanishing-gun,vanishing-shells,,stealth=28 buried=45,1500,1700,0,0,80,4500,0,5000,10,10,-10,defences,19000,0,harbour-command,war-hangar,25,0,ground
-iron-watch,Iron Watch,germany,defence,fixed,heavy,,iron-watch,watch-guns,,guards=38 shield_ms=1000 mends=100,1850,2500,0,0,85,3500,0,4000,8,8,-20,defences,24000,0,harbour-command,radar-uplink,25,0,ground
-crystal-spire,Crystal Spire,pakistan,defence,fixed,heavy,,crystal-spire,,,aura=salt:38 returns=35 returns_m=62 mends=60,650,2300,0,0,50,3000,0,3000,6,6,0,defences,13000,0,harbour-command,barracks,25,0,ground
-windmill-coil,Windmill Coil,ukraine,defence,fixed,heavy,,windmill-coil,windmill-lightning,,,900,1200,0,0,110,3500,0,4000,8,8,20,defences,17000,0,harbour-command,barracks,25,0,ground
-winter-tower,Winter Tower,russia,defence,fixed,heavy,,winter-tower,cold-stream,,,850,1800,0,0,70,3500,0,4000,8,8,-10,defences,16000,0,bastion,drill-hall,25,0,ground
-firework-battery,Firework Battery,china,defence,fixed,heavy,,firework-battery,firework-rockets,,,900,1400,0,0,85,3500,0,4000,8,8,-5,defences,15000,0,bastion,drill-hall,25,0,ground
-pharos,Pharos,egypt,defence,fixed,heavy,,pharos,burning-mirror,,,1500,1800,0,0,170,4500,0,5000,10,10,-20,defences,22000,0,bastion,tech-works,25,0,ground
-tunnel-gun,Tunnel Gun,north-korea,defence,fixed,heavy,,tunnel-gun,tunnel-cannon,,tunnel,1000,2600,0,0,70,5500,0,6000,12,10,0,defences,17000,0,bastion,drill-hall,25,0,ground
-falcon-loft,Falcon Loft,iran,defence,fixed,heavy,,falcon-loft,falcons,,,1200,1300,0,0,95,3500,0,4000,8,8,-10,defences,18000,0,bastion,foundry,25,0,ground
+lens-tower,Lens Tower,nato,defence,fixed,heavy,,lens-tower,lens-beam,,,1100,1300,0,0,90,3000,0,3000,6,6,-20,defences,18000,0,harbour-command,radar-uplink,0,0,ground
+shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=3000 refill=60,1300,1500,0,0,60,3500,0,4000,8,8,-25,defences,20000,0,harbour-command,radar-uplink,0,0,ground
+harpoon-pier,Harpoon Pier,nato,defence,fixed,hull,,harpoon-pier,harpoons,,sonar=50,1000,1700,0,0,90,4500,0,5000,10,10,-10,defences,16000,0,harbour-command,naval-yard,0,0,water
+storm-coil,Storm Coil,soviet,defence,fixed,heavy,,storm-coil,storm-lightning,,,1050,1500,0,0,75,3500,0,4000,8,8,-20,defences,18000,0,bastion,tech-works,0,0,ground
+siege-mortar,Siege Mortar,soviet,defence,fixed,heavy,,siege-mortar,siege-shells,,,1600,1300,0,0,60,4500,0,5000,10,10,0,defences,24000,0,bastion,tech-works,0,0,ground
+fire-gate,Fire Gate,soviet,defence,fixed,heavy,,fire-gate,fire-jets,,,600,1500,0,0,50,3500,0,4000,8,4,0,defences,10000,0,bastion,drill-hall,0,0,ground
+pulse-array,Pulse Array,usa,defence,fixed,heavy,,pulse-array,pulse-wave,,,900,1300,0,0,85,3500,0,4000,8,8,-20,defences,18000,0,harbour-command,radar-uplink,0,0,ground
+vanishing-gun,Vanishing Gun,france,defence,fixed,heavy,,vanishing-gun,vanishing-shells,,stealth=28 buried=45,1500,1700,0,0,80,4500,0,5000,10,10,-10,defences,19000,0,harbour-command,war-hangar,0,0,ground
+iron-watch,Iron Watch,germany,defence,fixed,heavy,,iron-watch,watch-guns,,guards=38 shield_ms=1000 mends=100,1850,2500,0,0,85,3500,0,4000,8,8,-20,defences,24000,0,harbour-command,radar-uplink,0,0,ground
+crystal-spire,Crystal Spire,pakistan,defence,fixed,heavy,,crystal-spire,,,aura=salt:38 returns=35 returns_m=62 mends=60,650,2300,0,0,50,3000,0,3000,6,6,0,defences,13000,0,harbour-command,barracks,0,0,ground
+windmill-coil,Windmill Coil,ukraine,defence,fixed,heavy,,windmill-coil,windmill-lightning,,,900,1200,0,0,110,3500,0,4000,8,8,20,defences,17000,0,harbour-command,barracks,0,0,ground
+winter-tower,Winter Tower,russia,defence,fixed,heavy,,winter-tower,cold-stream,,,850,1800,0,0,70,3500,0,4000,8,8,-10,defences,16000,0,bastion,drill-hall,0,0,ground
+firework-battery,Firework Battery,china,defence,fixed,heavy,,firework-battery,firework-rockets,,,900,1400,0,0,85,3500,0,4000,8,8,-5,defences,15000,0,bastion,drill-hall,0,0,ground
+pharos,Pharos,egypt,defence,fixed,heavy,,pharos,burning-mirror,,,1500,1800,0,0,170,4500,0,5000,10,10,-20,defences,22000,0,bastion,tech-works,0,0,ground
+tunnel-gun,Tunnel Gun,north-korea,defence,fixed,heavy,,tunnel-gun,tunnel-cannon,,tunnel,1000,2600,0,0,70,5500,0,6000,12,10,0,defences,17000,0,bastion,drill-hall,0,0,ground
+falcon-loft,Falcon Loft,iran,defence,fixed,heavy,,falcon-loft,falcons,,,1200,1300,0,0,95,3500,0,4000,8,8,-10,defences,18000,0,bastion,foundry,0,0,ground
 oil-rig,Oil Rig,none,none,fixed,heavy,,oil-rig,,,,1,1000,0,0,0,5000,0,5000,10,10,0,none,0,0,,,0,300,ground
 lighthouse,Lighthouse,none,none,fixed,heavy,,lighthouse,,,,1,1000,0,0,170,5000,0,4000,8,8,0,none,0,0,,,0,0,ground
 field-hospital,Field Hospital,none,none,fixed,heavy,,field-hospital,,,,1,1000,0,0,0,8000,0,8000,16,12,0,none,0,0,,,0,0,ground
@@ -104,3 +104,5 @@ thunder-drummer,Thunder Drummer,china,warrior,foot,infantry,,thunder-drummer,,,c
 sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,500,240,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 mole,Mole,north-korea,warrior,foot,infantry,,mole,mole-charge,,figures=2 digs=420,500,420,4000,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 falconer,Falconer,iran,warrior,foot,infantry,,falconer,falcon-strike,,calls=62,600,280,3800,314,120,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+base-carrier,Base Carrier,nato,basevehicle,land,heavy,,base-carrier,,,loyal,3500,3000,4600,28,60,3400,-3600 0 3600,7000,0,0,0,vehicles,60000,0,war-hangar,,0,0,none
+crawling-bastion,Crawling Bastion,soviet,basevehicle,land,heavy,,crawling-bastion,,,loyal,3500,3800,4000,24,55,3600,-3800 0 3800,7400,0,0,0,vehicles,65000,0,foundry,,0,0,none

@@ -27,7 +27,21 @@ public sealed partial class Builder
 
     private bool IsEnemy(int player) => _match.Setup.Players[player].Side != _side && !_match.Players[player].Out;
     private bool IsAlly(int player) => player != _player && _match.Setup.Players[player].Side == _side && !_match.Players[player].Out;
-    private int HomeOf(int player) => Map.Home(_world.StartOf(player), Mover.Land);
+    /// <summary>Where a player lives: where he started, or at the base that it knows of when it has seen that he has none there any more.</summary>
+    private int HomeOf(int player) => _seat[player] > 0 ? _seat[player] : Map.Home(_world.StartOf(player), Mover.Land);
+    private readonly int[] _seat = new int[World.MostPlayers];
+
+    /// <summary>Whoever has moved house, or has only his second base left, is looked for there.</summary>
+    private void FindSeats()
+    {
+        for (int p = 0; p < _match.Players.Length; p++)
+        {
+            if (!IsEnemy(p)) continue;
+            int first = Map.Home(_world.StartOf(p), Mover.Land), best = -1;
+            foreach ((int unit, int at) in _known) if (_world.Player[unit] == p && IsBase(unit) && (best < 0 || Far(at, first) < Far(best, first))) best = at;
+            _seat[p] = best >= 0 && Far(best, first) > 150_000L * 150_000 && _world.Tick - LookedAt(first) < 5 * Minute ? best : 0;
+        }
+    }
     private int Metres(int a, int b) => Numbers.Sqrt(Far(a, b)) / 1000;
 
     // ---- Whom to fight ----

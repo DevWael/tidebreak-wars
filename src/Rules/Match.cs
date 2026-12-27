@@ -92,7 +92,9 @@ public sealed partial class Match
     public void Give(Command command)
     {
         Log.Add((World.Tick, command));
-        if (IsForBase(command.Kind)) _baseOrders.Add(command); else World.Give(command);
+        if (IsForBase(command.Kind)) { _baseOrders.Add(command); return; }
+        ForgetSettlers(command);
+        World.Give(command);
     }
 
     public void Step()
@@ -146,6 +148,7 @@ public sealed partial class Match
         AddPowers(ref hash);
         AddSurvival(ref hash);
         AddLandmarks(ref hash);
+        AddSettlers(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);
