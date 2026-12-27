@@ -39,9 +39,13 @@ public partial class BuildingModels : Node3D
         new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
         new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.75f), default, new(0.5f, 2.2f, 0.9f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 14.6f, 0), default, new(0, 1.45f, 1.0f)) { Light = true },
         new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 11, 0)) { Light = true },
+        new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f) { Light = true }, // what a Workshop Walker puts up
         new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
+        // Gold and oil: tools/models/refineries.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
+        new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Light = true, Mill = true }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true },
+        new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)) { Light = true }, new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
     private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side

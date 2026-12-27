@@ -93,8 +93,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
+        foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);
+        foreach (HoldView hold in now.Holds) PaintHold(now, hold);
         foreach (FieldView field in now.Grounds) PaintField(field);
-        for (int i = 0; i < now.Count; i++) if (now.Alive[i] && now.Load[i] >= 0) PaintLift(now, i);
+        for (int i = 0; i < now.Count; i++) if (now.Alive[i] && now.Slung[i] >= 0) PaintLift(now, i);
         // The number of the group of each selected unit. The smallest one counts.
         Array.Fill(_group, -1);
         for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;
@@ -103,7 +105,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (!now.Alive[i] || now.Young[i] && now.CarriedBy[i] >= 0) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit) NoteSquad(i, now.Player[i]);
-            bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i];
+            bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
@@ -139,10 +141,17 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
             // With more than one enemy the sign says which, and with allies a dot says whose it is.
             if (now.Team[i] == Sides.Own ? now.Player[i] != Battle.Player : Sides.Many) Sides.Draw(this, new Vector2(bar.Position.X - 10, bar.GetCenter().Y), 6.5f, Sides.SignOf(now.Team[i]), Sides.ColourOf(now.Player[i]), new Color(0, 0.02f, 0.03f, 0.9f));
+            if (type.Role == Role.GoldTruck && now.Team[i] == Sides.Own)
+            {
+                var gold = new Rect2(bar.Position.X, bar.End.Y + 2, wide, 4);
+                DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
+                DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
+            }
             if (now.Rank[i] > 0) Chevrons(this, new Vector2(bar.End.X + 12, at.Y + 3), now.Rank[i], 1.55f);
             if (chosen && _group[i] >= 0) { var tag = new Rect2(at.X - wide / 2 - 22, at.Y - 7, 19, 22); DrawRect(tag, new Color(Dark, 0.85f)); Plain(this, new Vector2(tag.GetCenter().X, tag.End.Y - 4), $"{_group[i]}", 20, Ink, HorizontalAlignment.Center, Title); }
             if (pointed) Name(at + new Vector2(0, -9), WhoseIs(now, i) + type.Name, now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), "Found", Bad);
+            if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), $"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s", Bad);
             if (now.Caught[i] && now.Team[i] == Sides.Own && Clock % 0.8 < 0.55)
                 Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? "Aground" : "Drowning", Bad);
         }

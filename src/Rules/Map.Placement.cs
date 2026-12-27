@@ -8,7 +8,7 @@ namespace TidebreakWars.Rules;
 public enum Footing : byte { Dry, Floods, Deep, Uneven }
 
 /// <summary>Whether a building may stand at a place, and if not, why.</summary>
-public enum Site : byte { Fine, Unseen, TooFar, Uneven, Taken, OnRamp, NearVent, NeedsVent, NeedsWater, NeedsLegs, UnderWater, ShutsIn, NoMoney, OnIce, NeedsLand, NearPlace, NoWay }
+public enum Site : byte { Fine, Unseen, TooFar, Uneven, Taken, OnRamp, NearVent, NeedsVent, NeedsWater, NeedsLegs, UnderWater, ShutsIn, NoMoney, OnIce, NeedsLand, NearPlace, NoWay, OnGold }
 
 // Where buildings may stand, and that they never shut anybody in.
 public sealed partial class Map
@@ -82,7 +82,7 @@ public sealed partial class Map
                 break;
             case var footing:
                 if (building.OnWater) return Site.NeedsWater;
-                if (footing == Footing.Floods && !legs && IsClosed(Mover.Land, cell, tick)) return Site.UnderWater;
+                if (footing == Footing.Floods && (!legs || building.Role == Role.GoldRefinery) && IsClosed(Mover.Land, cell, tick)) return Site.UnderWater;
                 break;
         }
         foreach (int near in Under(building, cell, rough ? Gap : Street)) if (_blocked[near]) return Site.Taken;

@@ -15,7 +15,7 @@ public partial class Battle
     private void DrawFlyer(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
-        if (Now.Load[i] is >= 0 and var load && Now.Alive[load]) DrawHook(i, load, place, delta);
+        if (Now.Slung[i] is >= 0 and var load && Now.Alive[load]) DrawHook(i, load, place, delta);
         // Close over the ground its wind stirs up dust or spray, and so does one that lands.
         float ground = HeightAt(place.X, place.Z), under = Math.Max(ground, level);
         if (!type.Jet && place.Y - under < 6 && _zoom < 200 && GD.Randf() < delta * 9) _effects.Downwash(new Vector3(place.X, under, place.Z), type.Reach / 1000f, ground < level);

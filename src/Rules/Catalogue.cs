@@ -7,8 +7,8 @@ namespace TidebreakWars.Rules;
 /// </remarks>
 public enum Mover { Land, Hover, Ship, Fixed, Foot, Air, Tank = Land }
 
-/// <summary>How something crosses what is in its way, in a straight line. Leap: through the air. Climb: slowly up and down cliffs. Dig: under the ground.</summary>
-public enum Crossing : byte { None, Leap, Climb, Dig }
+/// <summary>How something crosses what is in its way, in a straight line. Leap: through the air. Climb: slowly up and down cliffs. Dig: under the ground. Haul: a magnet of the enemy pulls it.</summary>
+public enum Crossing : byte { None, Leap, Climb, Dig, Haul }
 
 /// <summary>What it moves on, which decides how it likes each kind of ground.</summary>
 public enum Tread : byte { Foot, Wheels, Tracks, Hover, Keel }
@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Flyer }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Flyer }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -96,6 +96,8 @@ public sealed class UnitType
     public bool OnlyProtects => Guards > 0 && Guns.All(g => g.Ceiling is > 0 and < 50);
     /// <summary>Tanks and trucks this near to it ride out the Flood, in mm, as long as it stands still.</summary>
     public readonly int Carries;
+    /// <summary>For a gold truck: how much it carries, in brine-fire.</summary>
+    public readonly int Holds;
     /// <summary>What it repairs of itself in a second when nobody hits it, in 1/10000 of its health.</summary>
     public readonly int Mends;
     /// <summary>Enemies see it only from this near, in mm, or when it has just fired. 0: as everybody else.</summary>
@@ -150,6 +152,29 @@ public sealed class UnitType
     public readonly bool Skates;
     /// <summary>It shoots while it drives past, and never stops for it.</summary>
     public readonly bool Rides;
+    /// <summary>With Still: while it stands, the enemy sees a tree, a rock or a wreck in its place.</summary>
+    public readonly bool Poses;
+    /// <summary>The first shot after it has lain still does so many percent more.</summary>
+    public readonly int Ambush;
+    /// <summary>Those of its kind that stand this near to each other join their armour, in mm: each neighbour takes Joint percent off a direct shot, up to World.MostJoined.</summary>
+    public readonly int Joins, Joint;
+    /// <summary>Shallow water freezes around it into a road, and stays for a while: see World.Vehicles.cs.</summary>
+    public readonly bool Paves;
+    /// <summary>It throws so many percent of a beam, a bolt of light or lightning back to where it came from.</summary>
+    public readonly int Mirrors;
+    /// <summary>It swims with so many percent of its speed, and takes a quarter more damage there. 0: water changes nothing.</summary>
+    public readonly int Swims;
+    /// <summary>It stands on the bottom of the sea and not on the water. Only for the eye.</summary>
+    public readonly bool Stilts;
+    /// <summary>Its player can have one at a time. It is too heavy for a magnet.</summary>
+    public readonly bool Single;
+    /// <summary>It repairs the machines of friends this near to it, in mm, by so much of their health in a second, in 1/10000.</summary>
+    public readonly int Tends, Tending;
+    /// <summary>The building that its ability puts up beside it, or -1.</summary>
+    public int Raises { get; internal set; } = -1;
+    internal readonly string RaisesId = "";
+    /// <summary>It pulls enemies out of their line. What it does alone is little: the others hit whom it holds.</summary>
+    public bool Pulls { get { foreach (Weapon gun in Guns) if (gun.Pulls) return true; return false; } }
     // ---- Aircraft of the big arsenal: see World.Flight.cs and the files that it names ----
     /// <summary>It flies so low that hills and cliffs hide it. Pops: it stands there and only comes up to shoot.</summary>
     public readonly bool Low, Pops;
@@ -176,11 +201,9 @@ public sealed class UnitType
     public readonly int Serves;
     /// <summary>It has no crew, so jamming brings it down.</summary>
     public readonly bool Uncrewed;
-    /// <summary>Its player can have one at a time.</summary>
-    public readonly bool Single;
     internal readonly string GroundedId = "", BroodId = "";
     /// <summary>It has no weapon and helps those who have one, by what it does to friends or enemies near it.</summary>
-    public bool Helps => Mover != Mover.Fixed && Guns.Length == 0 && (Charms > 0 || Cheer != null || Aura != null || Jams > 0 || Ability.Effect is Effect.Decoys or Effect.Storm);
+    public bool Helps => Mover != Mover.Fixed && Guns.Length == 0 && (Charms > 0 || Cheer != null || Aura != null || Jams > 0 || Tends > 0 || Ability.Effect is Effect.Decoys or Effect.Storm);
     // A hull is a row of circles, so a ship is long and narrow instead of round.
     public readonly int Radius;             // mm
     public readonly int[] Hull;             // where the circles are, in mm from the middle
@@ -211,6 +234,8 @@ public sealed class UnitType
     public bool IsBuilding => Mover == Mover.Fixed;
     /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
     public bool IsOfPlace => IsBuilding && Army == "none";
+    /// <summary>A gun that somebody has put up for a while. It cost nothing, so it cannot be sold.</summary>
+    public bool IsForNow => IsBuilding && Life > 0;
 
     internal UnitType(int index, Row row, Weapon[] weapons, Ability[] abilities, Condition[] conditions)
     {
@@ -234,6 +259,7 @@ public sealed class UnitType
                 if (parts[0] == "aura") (Aura, AuraReach) = (does, wide * 1000); else (Cheer, CheerReach) = (does, wide * 1000);
                 continue;
             }
+            if (parts[0] == "raises" && parts.Length == 2) { RaisesId = parts[1]; continue; }
             if (parts[0] == "grounded" && parts.Length == 2) { GroundedId = parts[1]; continue; }
             if (parts[0] == "brood" && parts.Length == 2 && parts[1].Split(':') is [var young, var size] && int.TryParse(size, out int many)) { (BroodId, BroodSize) = (young, many); continue; }
             if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount)) throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
@@ -252,6 +278,7 @@ public sealed class UnitType
                 case "guards": Guards = amount * 1000; break;
                 case "carries": Carries = amount * 1000; break;
                 case "mends": Mends = amount; break;
+                case "holds": Holds = amount; break;
                 case "stealth": Stealth = amount * 1000; break;
                 case "dives": Dives = amount * 1000; break;
                 case "quiet": Loud = amount; break;
@@ -275,6 +302,17 @@ public sealed class UnitType
                 case "screens": Screens = amount; break;
                 case "skates": Skates = true; break;
                 case "rides": Rides = true; break;
+                case "poses": Poses = true; break;
+                case "ambush": Ambush = amount; break;
+                case "joins": Joins = amount * 1000; break;
+                case "joint": Joint = amount; break;
+                case "paves": Paves = true; break;
+                case "mirrors": Mirrors = amount; break;
+                case "swims": Swims = amount; break;
+                case "stilts": Stilts = true; break;
+                case "single": Single = true; break;
+                case "tends": Tends = amount * 1000; break;
+                case "tending": Tending = amount; break;
                 case "returns": Returns = amount; break;
                 case "returns_m": ReturnsWithin = amount * 1000; break;
                 case "buried": Buried = amount; break;
@@ -292,7 +330,6 @@ public sealed class UnitType
                 case "lifts": Lifts = amount; break;
                 case "serves": Serves = amount * 1000; break;
                 case "uncrewed": Uncrewed = true; break;
-                case "single": Single = true; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
@@ -300,6 +337,11 @@ public sealed class UnitType
         if (Dome > 0 != (Store > 0 && Refill > 0)) throw row.Wrong("traits", "a dome needs store=HIT POINTS and refill=HIT POINTS a second");
         if (Screen > 0 != Screens is > 0 and <= 100) throw row.Wrong("traits", "who covers others needs screen=METRES and screens=PERCENT");
         if (Crosses != Crossing.None && (CrossReach == 0 || Mover is Mover.Air or Mover.Fixed)) throw row.Wrong("traits", "who jumps, climbs or digs needs a reach, and stands on the ground");
+        if ((Poses || Ambush > 0) && Still == 0) throw row.Wrong("traits", "who looks like something else or waits for somebody needs still=METRES");
+        if (Joins > 0 != Joint is > 0 and < 30) throw row.Wrong("traits", "who joins its armour needs joins=METRES and joint=PERCENT, below 30");
+        if (Tends > 0 != Tending > 0) throw row.Wrong("traits", "who repairs others needs tends=METRES and tending=1/10000 a second");
+        if (Mirrors > 100 || Swims > 100) throw row.Wrong("traits", "mirrors and swims are percent");
+        if ((Paves || Swims > 0 || Stilts) && Mover != Mover.Hover) throw row.Wrong("traits", "who freezes the sea, swims or wades on long legs goes everywhere: hover");
         if (Skates && Mover != Mover.Foot) throw row.Wrong("traits", "only who walks makes ice with his feet");
         if (Mover != Mover.Air && (Low || Circles > 0 || Dodges > 0 || Photo > 0 || Glides > 0 || Chain || GroundedId != "" || BroodId != "" || Lifts > 0)) throw row.Wrong("traits", "this is only for aircraft");
         if (Circles > 0 && (!Jet || Ammo > 0)) throw row.Wrong("traits", "who circles for ever is a jet without ammo, because it never lands");
@@ -322,12 +364,12 @@ public sealed class Catalogue
 {
     /// <summary>
     /// The special unit that a country has instead of one of its union: a row with the id of the country as its army, for the
-    /// same role, that moves in the same way. The type itself when there is none. Its own warrior and its aircraft of the big arsenal come on top of the others.
+    /// same role, that moves in the same way. The type itself when there is none. Its own warrior and its vehicle and aircraft of the big arsenal come on top of the others.
     /// </summary>
     public int InsteadOf(int type, string? country)
     {
         UnitType usual = _types[type];
-        if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Role is Role.Warrior or Role.Flyer || usual.Army == country) return type;
+        if (string.IsNullOrEmpty(country) || usual.IsBuilding || usual.Role is Role.Warrior or Role.Vehicle or Role.Flyer || usual.Army == country) return type;
         foreach (UnitType own in _types) if (own.Army == country && own.Role == usual.Role && own.Mover == usual.Mover) return own.Index;
         return type;
     }
@@ -363,6 +405,7 @@ public sealed class Catalogue
             if (type.Army is not ("nato" or "soviet")) type.MadeBy = [.. _types.Where(t => type.MadeBy.Any(m => _types[m].Role == t.Role)).Select(t => t.Index)];
             if (type.MadeBy.Length > 0 && type.BuildTicks == 0) throw made[type.Index].Wrong("build_ms", "it is made, so it takes time");
         }
+        foreach (UnitType type in _types) if (type.RaisesId != "") type.Raises = Find(type.RaisesId);
         foreach (UnitType type in _types)
         {
             if (type.GroundedId != "") type.Grounded = Find(type.GroundedId);
@@ -371,7 +414,7 @@ public sealed class Catalogue
             type.Hits = [.. type.Prefers.Zip(_types[type.Brood].Prefers, Math.Max)];
         }
         foreach (UnitType type in _types) type.Makes = [.. _types.Where(t => t.MadeBy.Contains(type.Index)).Select(t => t.Index)];
-        foreach (UnitType type in _types) type.MakesLandUnits = type.Makes.Any(t => _types[t].Mover == Mover.Land);
+        foreach (UnitType type in _types) type.MakesLandUnits = type.Role == Role.GoldRefinery || type.Makes.Any(t => _types[t].Mover == Mover.Land); // a gold refinery brings a truck
         // A table of a test may know only some of the types.
         Bonds = [.. Row.Read(BuiltIn("bonds.csv")).Where(r => _types.Any(t => t.Id == r.Text("giver")) && _types.Any(t => t.Id == r.Text("taker"))).Select(r => new Bond(Find(r.Text("giver")), Find(r.Text("taker")), r.Number("reach_m", 1) * 1000, r.Number("most", 1), r.Number("damage"), r.Number("range"), r.Number("power") > 0))];
         UnitType? about = null;

@@ -26,6 +26,8 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 
 **The warriors** have theirs from `python3 tools/sounds/warriors.py FOLDER`, in the same way: their weapons, and what they do besides shooting. `drums` is one bar of exactly 2 s without a gap at its end, made to be repeated.
 
+**The vehicles** have theirs from `python3 tools/sounds/vehicles.py FOLDER`: a shot of its own for each, and what they do besides shooting (`charge magnet magnet_off mirror raise ambush`). `charge` rises for as long as the shot charges, so that whoever hears it knows how much time is left.
+
 **The aircraft** have theirs from `python3 tools/sounds/flyers.py FOLDER`: guns, lightning, the cold bomb, and the hook that lifts a vehicle.
 
 ## What gives way

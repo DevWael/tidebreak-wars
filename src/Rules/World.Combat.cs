@@ -46,6 +46,8 @@ public sealed partial class World
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
         if (!flushed && Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
+        if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
+        if (_hasVehicles) harm = Hulled(i, harm, gun);
         if (TypeOf(i).Chain && gun is { Blast: > 0 } or { Arcs: > 0 }) harm *= 2; // several of them are hit at once
         if (IsDown(i)) harm = harm * TypeOf(i).Buried / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
@@ -90,6 +92,7 @@ public sealed partial class World
     {
         if (Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
         long range = ReachOf(i, enemy), least = gun.Least, square = DistanceBetween(i, enemy);
+        if (gun.Pulls && !CanPull(enemy, gun)) return false;
         return square <= range * range && square >= least * least;
     }
 
@@ -114,8 +117,9 @@ public sealed partial class World
             if (!IsMoving(i) || _goal[i] >= 0 && Beyond(_goal[i], Map.CentreX(there), Map.CentreY(there), ReachOf(i, _target[i]))) Follow(i);
         }
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
-        if ((Tick + _beat[i]) % LookEvery == 0) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
-        if (Aim[i] < 0 || _reload[i] > 0 || !CanFire(i, Types.GunFor(Type[i], Body(Aim[i]))!)) return;
+        if ((Tick + _beat[i]) % LookEvery == 0 && !KeepsAim(i)) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
+        if (Aim[i] < 0 || !IsLoaded(i, Types.GunFor(Type[i], Body(Aim[i]))!, Aim[i]) || !CanFire(i, Types.GunFor(Type[i], Body(Aim[i]))!)) return;
+        if (Types.GunFor(Type[i], Body(Aim[i]))!.Charge > 0 && _landing[Aim[i]] >= Health[Aim[i]]) { Aim[i] = ChooseTarget(i); return; } // the next one has to see the line first
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
         if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]] && !RisesToFire(i, Types.GunFor(Type[i], Body(Aim[i]))!) && !PopsUp(i)) Fire(i, Aim[i]);
@@ -191,7 +195,7 @@ public sealed partial class World
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
         if (TypeOf(i).OnlySinks && Map.IsClosed(Mover.Ship, cell, Tick)) return; // a torpedo waits for the water
         Weapon gun = GunForPlace(i, cell);
-        if (_reload[i] > 0 || !CanFire(i, gun) || RisesToFire(i, gun) || PopsUp(i)) return;
+        if (!IsLoaded(i, gun, -1) || !CanFire(i, gun) || RisesToFire(i, gun) || PopsUp(i)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
         Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
@@ -229,7 +233,7 @@ public sealed partial class World
         if (_load[i] != 0) LoseLoad(i);
         if (IsCopy(i)) _copies--;
         if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
-        if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); }
+        if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
         else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);
         Halt(i);

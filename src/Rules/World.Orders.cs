@@ -98,6 +98,7 @@ public sealed partial class World
         _pace[i] = 0;
         _cautious[i] = cautious;
         if (_landsAt[i] != 0) CutShort(i);
+        if (_holdsUntil[i] > Tick) LetDrop(i); // it cannot drive while its magnet holds somebody
         if (_load[i] != 0 && !Carries(i)) (_load[i], _hook[i]) = (0, 0);
         if (Order[i] == OrderKind.ForceFire) Halt(i); // it has no place to fire at any more, even if the new order comes to nothing
     }
@@ -146,6 +147,7 @@ public sealed partial class World
         else if (ability.Use == AbilityUse.Burst)
         {
             if (IsSwimming(i) || _landsAt[i] != 0 || IsCopy(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
+            if (ability.Effect == Effect.Raise && !RaiseBuilding(i)) return; // no ground for it here
             if (ability.Effect == Effect.LetGo) { if (!Carries(i)) return; Drop(i); }
             if (ability.Effect == Effect.Crate) DropCrate(i, ability);
             if (ability.Effect == Effect.Dive) _upUntil[i] = Math.Min(_upUntil[i], Tick + DiveTicks); // the gun is silent from now on
@@ -153,6 +155,7 @@ public sealed partial class World
             _boostUntil[i] = Tick + ability.Lasts;
             AbilityReady[i] = Tick + ability.Rest;
             if (ability.Effect == Effect.Decoys) MakeCopies(i, ability);
+            if (ability.Effect == Effect.Magazine) _reload[i] = 0;
             if (ability.Effect == Effect.Storm) RaiseStorm(i, ability);
             Note(EventKind.Used, i, -1);
         }

@@ -425,6 +425,90 @@ job: Attacks with a robot falcon, from 74 m away. She also takes over enemy dron
 strong: Soldiers, vehicles, drones
 weak: Soldiers with rifles, tanks
 sea: Can swim, but slowly and without shooting
+[chameleon]
+job: A tank that looks like a tree, a rock or a wreck after it has stood still for four seconds. Its first shot from there does much more damage.
+strong: Tanks, vehicles
+weak: Soldiers, drones
+sea: Drowns on low ground when the sea comes
+[refractor]
+job: Shoots a long beam that splits at the target and hits up to three more beside it. It has to stand to shoot.
+strong: Groups of vehicles, groups of tanks
+weak: Fast vehicles, artillery
+sea: Drowns on low ground when the sea comes
+[strider]
+job: Walks on four long legs over cliffs and through the sea. Shoots at drones too.
+strong: Soldiers, vehicles, drones
+weak: Tanks, missile soldiers
+sea: Walks on land and through the sea
+[coil-crawler]
+job: A tank that shoots lightning. The lightning jumps on to two more enemies beside the target.
+strong: Groups of soldiers, groups of vehicles
+weak: Artillery, snipers
+sea: Drowns on low ground when the sea comes
+[colossus]
+job: A huge, slow tank with guns against the ground and against aircraft. You can have only one at a time.
+strong: Tanks, vehicles, aircraft
+weak: Bombers, missile soldiers
+sea: Drowns on low ground when the sea comes
+[magnet-crane]
+job: Pulls one enemy vehicle or ship to itself and holds it for eight seconds. All your units do more damage to it then.
+strong: Tanks, vehicles, ships
+weak: Artillery, snipers
+sea: Drowns on low ground when the sea comes
+[longhorn]
+job: Its shot flies very far and goes through all enemies in a line. It has to stand and charge for two seconds first.
+strong: Tanks, vehicles, ships
+weak: Fast vehicles, soldiers
+sea: Drowns on low ground when the sea comes
+[cuirassier]
+job: Fast, with a big gun. Its ability lets it shoot three times as fast for four seconds.
+strong: Tanks, vehicles
+weak: Missile soldiers, turrets
+sea: Drowns on low ground when the sea comes
+[workshop-walker]
+job: Repairs all your vehicles near it, also in a fight. Its ability puts up a small gun for 50 seconds. It has no weapon.
+weak: All enemies
+sea: Drowns on low ground when the sea comes
+[field-turret]
+job: A small gun that a Workshop Walker has put up. It is gone after 50 seconds.
+strong: Soldiers, vehicles, drones
+weak: Artillery, tanks
+sea: Stops when the sea comes
+[indus]
+job: A heavy tank that can swim. In the water it is slow and easier to destroy.
+strong: Tanks, vehicles
+weak: Warships
+sea: Drives on land and swims in the sea
+[wagon-fort]
+job: Wagons that stand close together protect each other and the soldiers beside them. Only direct shots do less.
+strong: Soldiers, vehicles, drones
+weak: Artillery, bombers
+sea: Drowns on low ground when the sea comes
+[icebreaker]
+job: Makes a road of ice over shallow sea. Your tanks and soldiers can follow it for 50 seconds. Its gun slows enemies down.
+strong: Tanks, vehicles
+weak: Fire
+sea: Drives on land and on water
+[clay-guard]
+job: Three walking robots. Nobody can take them over, and tanks cannot drive over them.
+strong: Vehicles, soldiers
+weak: Artillery
+sea: Swims slowly and cannot shoot in deep water
+[sun-chariot]
+job: Very fast. It shoots while it drives, and the ground burns where its beam hits.
+strong: Soldiers, vehicles
+weak: Turrets, tanks
+sea: Drowns on low ground when the sea comes
+[turtle]
+job: Takes little damage while its shell is closed. It opens to burn all enemies around it.
+strong: Groups of soldiers, groups of vehicles
+weak: Artillery, tanks
+sea: Drives on land and swims in the sea
+[mirror-tank]
+job: Sends most of every beam and lightning aimed at it back to the enemy who shot.
+strong: Lasers, lightning, tanks
+weak: Missile soldiers, artillery
+sea: Drowns on low ground when the sea comes
 [base-carrier]
 job: A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
 weak: All enemies
@@ -433,6 +517,27 @@ sea: Drowns on low ground when the sea comes
 job: A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
 weak: All enemies
 sea: Drowns on low ground when the sea comes
+[gold-refinery]
+job: Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+weak: Engineers, bombers, artillery
+[gold-smelter]
+job: Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+weak: Engineers, bombers, artillery
+[gold-runner]
+job: Truck that brings gold home by itself. Fast but weak. Drives home when enemies shoot at it. No weapon.
+weak: All enemies
+sea: Leaves low ground before the sea comes
+[gold-crawler]
+job: Truck that brings gold home by itself. Slow, but strong. Drives home when enemies shoot at it.
+strong: Soldiers
+weak: Tanks, missile soldiers, aircraft
+sea: Leaves low ground before the sea comes
+[oil-refinery]
+job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+weak: Engineers, bombers, artillery
+[oil-works]
+job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+weak: Engineers, bombers, artillery
 [hammerhead]
 job: Attack helicopter. It hides low behind a cliff, comes up, fires 4 missiles and goes down again. It finds the cliff by itself.
 strong: Tanks, vehicles, turrets

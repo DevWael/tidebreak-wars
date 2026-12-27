@@ -131,7 +131,7 @@ public static class Keys
         [Act.Ships] = new("Ships", Key.I, default),
         [Act.Sell] = new("Sell", Key.Z, default),
         [Act.Repair] = new("Repair", Key.C, default),
-        [Act.NextHauler] = new("Next hauler", Key.N, default),
+        [Act.NextHauler] = new("Next gold truck", Key.N, default),
         [Act.Power] = new("Weapon of mass destruction", Key.O, default, "Aims it when it is ready"),
     };
 

@@ -22,6 +22,7 @@ public sealed partial class World
         _hasTakers |= Types.Bonds.Any(b => b.Taker == type.Index);
         _hasTunnels |= type.Tunnel;
         _hasMirrors |= type.Guns.Any(g => g.Heats > 0);
+        MeetVehicle(type);
         _hasLanders |= type.Grounded >= 0;
         _hasBroods |= type.Brood >= 0;
         _hasLifters |= type.Lifts > 0;
@@ -35,6 +36,7 @@ public sealed partial class World
         if (_hasDomes) FillDomes();
         if (_hasScreens) RaiseScreens();
         if (Tick % WorkEvery != 0) return;
+        if (_hasVehicles || Map.HasRoads) RunVehicles();
         if (_hasTakers) FindBonds();
         if (_hasAuras) RunAuras();
         if (_hasTunnels) RunTunnels();
@@ -57,7 +59,7 @@ public sealed partial class World
             if (next < 0) return;
             _struck.Add(next);
             share = gun.Jumps || n == 0 ? share * gun.Keeps / 100 : share;
-            _hits.Add((shot.Shooter, next, Taken(next, Types.Harm(gun, Body(next)) * shot.Power / 100 * share / 100)));
+            _hits.Add((shot.Shooter, next, Taken(next, Types.Harm(gun, Body(next)) * shot.Power / 100 * share / 100, gun)));
             if (gun.Puts != null) Afflict(next, gun.Puts, OwnerOf(shot.Shooter));
             if (KeepEvents) Events.Add(new Event(EventKind.Arced, from, next, gun.Index, 0));
             if (gun.Jumps) from = next;
@@ -125,9 +127,10 @@ public sealed partial class World
 
     private readonly int[] _movedAt;                // for who hides when he lies still: the tick in which he last moved
     private const int LiesDown = 2 * Tide.TicksPerSecond;
+    private const int Settles = 4 * Tide.TicksPerSecond; // who looks like a tree needs longer, so it is no tree between two shots
 
     /// <summary>It lies still, and is only seen from near.</summary>
-    public bool IsLying(int i) => TypeOf(i).Still > 0 && Tick - Math.Max(_movedAt[i], Born[i]) >= LiesDown;
+    public bool IsLying(int i) => TypeOf(i).Still > 0 && Tick - Math.Max(_movedAt[i], Born[i]) >= (TypeOf(i).Poses ? Settles : LiesDown);
 
     // ---- Flames ----
 
@@ -249,7 +252,7 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || (TypeOf(i).Aura ?? TypeOf(i).Cheer) is not { } what || !IsAtWork(i) || TypeOf(i).Grounded >= 0 && !IsGrounded(i) || IsSwimming(i) || IsCopy(i)) continue;
+            if (!Alive[i] || (TypeOf(i).Aura ?? TypeOf(i).Cheer) is not { } what || !IsAtWork(i) || TypeOf(i).Grounded >= 0 && !IsGrounded(i) || IsSwimming(i) || IsCopy(i) || TypeOf(i).Joins > 0 && _ring[i] == 0) continue; // a single wagon is no fort
             bool cheers = TypeOf(i).Cheer != null;
             int reach = cheers ? TypeOf(i).CheerReach : TypeOf(i).AuraReach, over = reach / BucketSize + 1, bx = X[i] / BucketSize, by = Y[i] / BucketSize;
             for (int cy = Math.Max(0, by - over); cy <= Math.Min(BucketsY - 1, by + over); cy++)

@@ -21,7 +21,7 @@ public sealed partial class World
     private readonly int[] _crossFrom;                      // the tick from which it can do that again
 
     /// <summary>How a unit crosses something at this moment. None: it stands on the ground like everybody else.</summary>
-    public Crossing CrossingOf(int i) => _landsAt[i] == 0 || IsLifted(i) ? Crossing.None : TypeOf(i).Crosses;
+    public Crossing CrossingOf(int i) => _landsAt[i] == 0 || IsLifted(i) ? Crossing.None : _hauled[i] ? Crossing.Haul : TypeOf(i).Crosses;
     /// <summary>How far it has come, from 0 to 1000.</summary>
     public int CrossedOf(int i) => _landsAt[i] == 0 ? 0 : Math.Clamp((Tick - _setOffAt[i]) * 1000 / Math.Max(1, _landsAt[i] - _setOffAt[i]), 0, 1000);
     /// <summary>Where the crossing began and where it ends, as cells.</summary>
@@ -29,7 +29,7 @@ public sealed partial class World
     /// <summary>Ticks until it can jump or dig again.</summary>
     public int CrossRestOf(int i) => Math.Max(0, _crossFrom[i] - Tick);
     /// <summary>It is under the ground, where nothing reaches it.</summary>
-    public bool IsBelow(int i) => _landsAt[i] != 0 && TypeOf(i).Crosses == Crossing.Dig;
+    public bool IsBelow(int i) => _landsAt[i] != 0 && CrossingOf(i) == Crossing.Dig;
     /// <summary>Ticks until somebody who digs comes up.</summary>
     public int UpIn(int i) => IsBelow(i) ? _landsAt[i] - Tick : 0;
     /// <summary>The cell under a unit, also while it jumps, climbs or digs over it. CellOf says where it comes down.</summary>
@@ -40,7 +40,7 @@ public sealed partial class World
     public bool Holds(int i) => !IsSwimming(i) && _landsAt[i] == 0 && !IsCopy(i);
 
     /// <summary>On a jump only what shoots at aircraft hits it, and no blast.</summary>
-    private bool CanBeHitBy(int i, Weapon gun) => _landsAt[i] == 0 || !IsLifted(i) && TypeOf(i).Crosses switch { Crossing.Dig => false, Crossing.Leap => gun.Ceiling >= 12, _ => true };
+    private bool CanBeHitBy(int i, Weapon gun) => _landsAt[i] == 0 || !IsLifted(i) && CrossingOf(i) switch { Crossing.Dig => false, Crossing.Leap => gun.Ceiling >= 12, _ => true };
 
     /// <summary>Goes on with a crossing. Call it for each unit that is on one, in place of moving.</summary>
     private void Cross(int i)
@@ -48,22 +48,34 @@ public sealed partial class World
         int oldX = X[i], oldY = Y[i], toX = Map.CentreX(_downAt[i]), toY = Map.CentreY(_downAt[i]), all = Math.Max(1, _landsAt[i] - _setOffAt[i]), gone = Math.Min(all, Tick + 1 - _setOffAt[i]);
         X[i] = _checkX[i] = _overX[i] + (int)((long)(toX - _overX[i]) * gone / all);
         Y[i] = _checkY[i] = _overY[i] + (int)((long)(toY - _overY[i]) * gone / all);
-        FaceTowards(i, toX - _overX[i], toY - _overY[i]);
+        if (!_hauled[i]) FaceTowards(i, toX - _overX[i], toY - _overY[i]);
         (_wayX[i], _wayY[i], _moved[i], _idle[i]) = (X[i] - oldX, Y[i] - oldY, true, 0);
         if (gone < all) return;
-        bool dug = IsBelow(i);
+        Crossing how = CrossingOf(i);
+        bool dug = how == Crossing.Dig;
         _landsAt[i] = 0;
-        _crossFrom[i] = Tick + (TypeOf(i).Crosses switch { Crossing.Leap => LeapRest, Crossing.Dig => DigRest, _ => 0 });
+        _crossFrom[i] = Math.Max(_crossFrom[i], Tick + (how switch { Crossing.Leap => LeapRest, Crossing.Dig => DigRest, _ => 0 }));
         if (dug) _busyUntil[i] = Tick + BreaksUp;
-        Note(EventKind.Landed, i, (int)TypeOf(i).Crosses);
+        Note(EventKind.Landed, i, (int)how);
+        if (how == Crossing.Haul)
+        {
+            // What was its way lies somewhere else now. It looks for a new one, and drives when it is free.
+            _hauled[i] = false;
+            _step[i] = -1;
+            if (IsMoving(i) && _goal[i] != -1) Request(i);
+            return;
+        }
         // It goes on from here. A longer way may have another shortcut.
         if (IsMoving(i)) { if (_next[i] < _path[i].Count - 1) Request(i); else if (_path[i][_next[i]].Cell == CellOf(i)) Arrive(i); }
     }
 
+    // Long legs step up a cliff faster than a man with a rope.
+    private int ClimbPaceOf(int i) => Kind[i] == Mover.Foot ? ClimbPace : Math.Max(ClimbPace, SpeedOf(i) * 6 / 10);
+
     private void SetOff(int i, int cell)
     {
         long dx = Map.CentreX(cell) - X[i], dy = Map.CentreY(cell) - Y[i];
-        int far = Numbers.Sqrt(dx * dx + dy * dy), pace = TypeOf(i).Crosses switch { Crossing.Leap => LeapPace, Crossing.Climb => ClimbPace, _ => Math.Max(1, SpeedOf(i)) };
+        int far = Numbers.Sqrt(dx * dx + dy * dy), pace = TypeOf(i).Crosses switch { Crossing.Leap => LeapPace, Crossing.Climb => ClimbPaceOf(i), _ => Math.Max(1, SpeedOf(i)) };
         (_overX[i], _overY[i], _downAt[i], _setOffAt[i], _landsAt[i]) = (X[i], Y[i], cell, Tick, Tick + Math.Max(12, far / pace));
         Aim[i] = -1;
         Note(EventKind.SetOff, i, (int)TypeOf(i).Crosses);
@@ -132,7 +144,7 @@ public sealed partial class World
                 long straight = Map.Between(start, path[b].Cell);
                 if (straight > (long)type.CrossReach * type.CrossReach) continue;
                 int over = Numbers.Sqrt(straight);
-                long saved = far[b] - gone - (type.Crosses == Crossing.Climb ? (long)over * speed / ClimbPace : (long)over * speed / LeapPace);
+                long saved = far[b] - gone - (type.Crosses == Crossing.Climb ? (long)over * speed / ClimbPaceOf(i) : (long)over * speed / LeapPace);
                 if (saved <= most || !CanLand(i, path[b].Cell) || type.Crosses == Crossing.Climb && !IsCliff(start, path[b].Cell)) continue;
                 (most, from, to) = (saved, a, b);
             }
