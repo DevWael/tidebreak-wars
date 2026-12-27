@@ -162,6 +162,47 @@ public class StateTests
         Assert.True(moments.Count == 0, $"never seen: {string.Join(", ", moments.Keys)}");
     }
 
+    /// <summary>
+    /// A search over all cells of a large map fills a table with the distances to its goal. While it is under way they are a
+    /// part of the match. When it is over the next one fills the table anew: then they are neither saved nor compared.
+    /// </summary>
+    [Fact]
+    public void The_distances_of_a_search_count_only_while_it_goes_on()
+    {
+        Match Fresh() => new(new MatchSetup(5, [new(0), new(1)], Map: "Great Delta", Mode: MatchMode.Bases));
+        (Match one, Match other) = (Fresh(), Fresh());
+        MatchState state = MatchState.Begin(one);
+        MatchState.Begin(other);
+        PathFinder[] finders = [Search(one), Search(other)];
+        PathFinder first = finders[0], second = finders[1];
+        var distances = Fields.At<PathFinder, (int Left, int Last, int Slow)[]>("_field");
+        var path = new List<PathFinder.Stop>();
+        foreach (PathFinder finder in finders) Assert.Null(finder.Go(50, path));
+        Assert.Null(MatchState.Difference(one, other));
+        int under = state.Save().Length;
+        int part = Array.FindIndex(distances(ref second), d => d.Left < int.MaxValue);
+        distances(ref second)[part].Left++;
+        Assert.Contains("_field", MatchState.Difference(one, other));
+        distances(ref second)[part].Left--;
+        foreach (PathFinder finder in finders) Assert.True(finder.Go(int.MaxValue, path));
+        Assert.Null(MatchState.Difference(one, other));
+        distances(ref second)[part].Left++;
+        Assert.Null(MatchState.Difference(one, other));
+        Assert.True(state.Save().Length < under - 500_000, "the distances of a search that is over are saved");
+
+        // The finder of side 0 that takes its time, sent from one harbour to the other as a ship without a way.
+        static PathFinder Search(Match match)
+        {
+            World world = match.World;
+            Map map = world.Map;
+            var finder = new PathFinder(map);
+            Fields.At<World, PathFinder?[]>("_patient")(ref world)[0] = finder;
+            finder.BeginAgain(0, Tread.Keel, 400, map.Home(world.StartOf(0), Mover.Ship), map.Home(world.StartOf(1), Mover.Ship), 0, false, false, int.MaxValue);
+            typeof(PathFinder).GetMethod("LookEverywhere", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(finder, null);
+            return finder;
+        }
+    }
+
     public static TheoryData<string> Weapons => [.. Power.All.Select(p => p.Id)];
 
     /// <summary>Every weapon of mass destruction, saved on its way and at work.</summary>

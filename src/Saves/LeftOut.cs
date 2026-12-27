@@ -57,8 +57,8 @@ internal sealed class SearchPart : Part
     private static readonly At<PathFinder, (int, int, int)[]> _field = Fields.At<PathFinder, (int, int, int)[]>("_field");
     private static readonly FieldInfo _look = Fields.Of(typeof(PathFinder)).First(f => f.Name == "_look");
 
-    /// <summary>The distances of each part of a large map to the goal: only one kind of search asks for them.</summary>
-    private static Span<byte> FarOf(PathFinder finder) => _look.GetValue(finder)!.ToString() == "Field" ? Plain.Bytes(_field(ref finder).AsSpan()) : [];
+    /// <summary>The distances of each part of a large map to the goal: only one kind of search asks for them, and nobody does when it is over.</summary>
+    private static Span<byte> FarOf(PathFinder finder) => _heapSize(ref finder) > 0 && _look.GetValue(finder)!.ToString() == "Field" ? Plain.Bytes(_field(ref finder).AsSpan()) : [];
 
     public override void Write(Pen pen, object owner)
     {
