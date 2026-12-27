@@ -454,7 +454,7 @@ def houses(w, r):
 
 # Vents that belong to nobody: name, the two starts between them, kind of ground; and those at places drawn by hand.
 BETWEEN = [("Lichen Vent", 0, 1, "any"), ("Bearberry Vent", 1, 2, "any"), ("Reindeer Vent", 2, 3, "any"), ("Bridge Vent", 3, 4, "any"), ("Sedge Vent", 4, 5, "any"), ("Bog Vent", 5, 6, "any"), ("Crowberry Vent", 6, 7, "any"), ("Ice Gate Vent", 7, 0, "any")]
-MIDDLE = [("Shipyard Vent", (984, 906), "yard"), ("Battery Vent", (552, 906), "yard"), ("Tower Vent", (1008, 606), "yard"), ("Ropewalk Vent", (1318, 902), "yard"), ("Kiln Vent", (966, 1246), "yard"), ("Seal Pool Vent", (742, 794), "sea"), ("Salmon Pool Vent", (1120, 800), "sea"), ("Pike Pool Vent", (1300, 1190), "sea")]
+MIDDLE = [("Shipyard Vent", (984, 906), "yard"), ("Battery Vent", (552, 906), "yard"), ("Tower Vent", (1008, 606), "yard"), ("Ropewalk Vent", (1318, 902), "yard"), ("Kiln Vent", (966, 1246), "yard"), ("Seal Pool Vent", (742, 794), "sea"), ("Herring Vent", (1657, 46), "sea"), ("Walrus Vent", (1622, 1772), "sea")]
 WEAK = ["The wall fell towards the river in the south-east. At Ebb the mud leads up to it; at Flood it is a shore for hovercraft.", "The gap looks at the mud, dry at Ebb.", "The gap looks at the mud, dry at Ebb.", "The gap looks at the river, and only the Ebb opens the way to it.", "The gap looks at the mud in the south, dry at Ebb."]
 
 
@@ -463,7 +463,7 @@ def plan(w, r, h, kind):
            "wet": True, "starts": [{k: s[k] for k in ("land", "sea", "harbour", "front")} | {"landReach": 42, "seaReach": 24} for s in STARTS], "vents": [], "salvage": [],
            "bridges": [{"name": n, "from": a, "to": b, "wide": 16, "deck": DECK} for n, a, b in BRIDGES],
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)],
-           "lands": [["River mud", "Dry in low water, slow for tanks. Ships only in high water."], ["Sea ice", "It carries tanks in low water. When the sea rises it breaks."], ["Salt marsh", "The sea covers it in high water. Then ships sail there."], ["Larch forest", "Hides units. Slow, and no hovercraft."], ["Ring road", "Dry at every tide. Fire can break its bridge."], ["Fortresses", "Each has a gap in its wall that opens in low water."]]}
+           "lands": [["River mud", "Dry in low water, slow for tanks. Ships only in high water."], ["Sea ice", "It carries tanks in low water. When the sea rises it breaks."], ["Salt marsh", "The sea covers it in high water. Then ships sail there."], ["Larch forest", "Hides units. Slow, and no hovercraft."], ["Ring road", "Dry at every tide. Where fire breaks its bridge, ships get through."], ["Fortresses", "Each has a gap in its wall that opens in low water."]]}
     middle_ = [(name, lay(place), k) for name, place, k in MIDDLE]
     find = Finder(w, r, h, kind, out, STARTS, soft=("forest", "ice"))
     find.vents("home", "Home", 9, 36)
