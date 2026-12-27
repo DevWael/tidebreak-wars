@@ -11,7 +11,7 @@ public sealed partial class World
 
     /// <summary>What is left of each bridge of the map, in 1/100 of a hit point.</summary>
     public readonly int[] Bridges;
-    private readonly int _wall;                     // a building: what harms its walls harms a bridge
+    private readonly int _wall;                     // a building: what harms it harms a bridge, and a wall
 
     /// <summary>The bridge that a crew works at when it stands at a place with nothing else to do, or -1.</summary>
     public int BridgeNear(int x, int y, int reach)

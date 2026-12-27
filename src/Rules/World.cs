@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, Wall, SellWall, MendWall, Gate }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -12,6 +12,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <param name="Units">Who shall do it, as ids.</param>
 /// <remarks>Patrol adds the point Cell to the patrol, and with a CellEnd no point: then the way becomes a circle. Escort goes with Target. See World.Patrol.cs and World.Escort.cs.</remarks>
 /// <remarks>Unfold: a base vehicle drives to Cell and becomes a base there. FoldUp: a base becomes a vehicle again, or with Cell 0 it stays. See Match.BaseVehicle.cs.</remarks>
+/// <remarks>Wall: a line of wall from Cell to CellEnd. SellWall, MendWall: the whole line that has a piece at Cell. Gate: the wall at Cell becomes a gate, or a gate a wall. See Match.Walls.cs.</remarks>
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
@@ -53,11 +54,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// Unfolds: the building Unit of the player Other stands where his vehicle was, and unfolds. Unfolded: it is ready. FoldedUp: Unit is the vehicle that a base has become.
 /// GoldBrought: a truck has unloaded, Unit is its player, Other the brine-fire. TruckHit: Unit is the player of a gold truck that is shot at, Other the truck.
 /// It comes once for a while. OilBurst: an oil refinery of the type Unit has fallen and burns at X, Y.
+/// WallUp: the piece Unit of a wall comes up or changes, WallDown: it is shot down, WallSold: it is gone without a shot. Other is its player. See World.Walls.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, WallUp, WallDown, WallSold }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -228,7 +230,8 @@ public sealed partial class World
         (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         _folds = new int[capacity];
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
-        _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
+        _wall = Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command);
+        (_breach, _siege) = (new int[capacity], new int[capacity]);
         // These three outlive a unit.
         Generation = new int[capacity];
         _queued = new bool[capacity];
@@ -362,7 +365,7 @@ public sealed partial class World
             (_haste[i], _rapid[i]) = (0, 0);
             (_landsAt[i], _setOffAt[i], _overX[i], _overY[i], _downAt[i], _crossFrom[i]) = (0, 0, 0, 0, 0, 0);
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
-            (_movedAt[i], _watch[i]) = (0, 0);
+            (_movedAt[i], _watch[i], _breach[i], _siege[i]) = (0, 0, 0, 0);
             (_shelter[i], _ring[i], _charge[i], _chargeOn[i], _chargedAt[i], _holdsUntil[i], _hauled[i]) = (0, 0, 0, 0, 0, 0, false);
             for (int other = 0; other < Count; other++)
             {
@@ -402,6 +405,7 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
+        if (Map.HasWalls) RunWalls();
         if (Settings.Combat) { FadeCopies(); RunStorms(); Suffer(); RunDefences(); RunCharms(); FindJammers(); CountPending(); }
         for (int n = 0; n < Count; n++)
         {
@@ -472,6 +476,7 @@ public sealed partial class World
         foreach (int cell in Map.Roads) hash.Add((long)cell << 32 | (uint)Map.RoadLeft(cell, 0));
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
+        if (Walls.Count > 0) AddWalls(ref hash);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
         if (Map.Blocks != null) for (int side = 0; side < Sides; side++)
         {

@@ -50,7 +50,7 @@ public sealed partial class World
         bool still = dx * dx + dy * dy < 1000L * 1000;
         _checkX[i] = X[i];
         _checkY[i] = Y[i];
-        if (still && !WaitingForTide(i))
+        if (still && !WaitingForTide(i) && _breach[i] == 0)
         {
             _idle[i]++;
             if (GivesUpLeg(i)) return;
@@ -80,7 +80,7 @@ public sealed partial class World
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
-            if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell)) return false; // somebody has built there, or the bridge is gone
+            if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
             time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             at = (int)(time >> 4);
@@ -144,7 +144,7 @@ public sealed partial class World
             if (Map.IsClosed(kind, cell, Tick)) CaughtByKind[(int)kind]++;
             List<PathFinder.Stop> path = _path[i];
             SkipPassedCells(i, path);
-            if (_stunned[i]) { }
+            if (_stunned[i] || _breach[i] != 0) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i])
             {
@@ -163,6 +163,7 @@ public sealed partial class World
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
+                    if (IsOnWall(i)) speed = speed * PathFinder.Climbs / 100;
                     speed = Dragged(i, speed);
                     if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
                     Drive(i, target, speed, out moveX, out moveY);
@@ -238,7 +239,7 @@ public sealed partial class World
         for (int n = 1; n <= steps; n++)
         {
             int cell = Map.CellAt((int)(X[i] + dx * n / steps), (int)(Y[i] + dy * n / steps));
-            if (cell != last && !Map.CanStep(Kind[i], last, cell)) return false;
+            if (cell != last && (!Map.CanStep(Kind[i], last, cell) || Map.HasWalls && Map.IsWalled(Team[i], cell))) return false;
             last = cell;
         }
         return true;
@@ -311,7 +312,7 @@ public sealed partial class World
         {
             Mover kind = Kind[i];
             if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
-            if (!Map.CanStep(kind, from, to)) return false;
+            if (!Map.CanStep(kind, from, to) || Map.HasWalls && kind != Mover.Foot && Map.IsWalled(Team[i], to) && !Map.IsWalled(Team[i], from)) return false;
             // A unit never steps from safe ground onto a closed cell.
             if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
         }
