@@ -181,7 +181,7 @@ These have texts and no voices yet: the player hears English, and the lines are 
 | big weapons | 超兵器 | 전략 무기 | ابرسلاح |
 | attack-move | 攻撃移動 | 공격 이동 | پیشروی رزمی |
 | wall | 防壁 | 방벽 | دیوار |
-| lay mines | 機雷敷設 | 지뢰 매설 | مین‌گذاری |
+| lay mines | マイン敷設 | 지뢰 매설 | مین‌گذاری |
 | escort, guard | 護衛, 警戒 | 호위, 경계 | اسکورت، نگهبانی |
 | ally | 同盟軍 | 동맹 | متحد |
 | to the player | です/ます, no pronoun | 합니다/하십시오, no pronoun | شما |
@@ -195,6 +195,6 @@ The fonts: Sofia Sans for Russian and Ukrainian, with its narrow letters in titl
 - French: Fine Lame (Blade Dancer), Boutefeu (Stoker), Collet (Snare); "Bleu" is the rank of a new crew.
 - Russian: Зерцало (Mirror Tank), Тихоня (Hush), "Юнит" for unit.
 - Ukrainian: "літопис" for the record is playful; Улан (Skiff Lancer), Навпростець (Beeline).
-- Japanese: 機雷 for mines on land too; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
+- Japanese: マイン for mines, because they lie on land and in water; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
 - Korean: "본진" for the vents at home is speech of players; 물수제비 (Ricochet), 다우 모선 (Lenj).
 - Persian: "کف دریا" for low ground, also in fields; خدنگ (Mule), پارازیت (Static), چراغ خانه (Hearthlight).
