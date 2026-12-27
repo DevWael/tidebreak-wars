@@ -1530,7 +1530,7 @@
   "Dusk": "夕暮れ",
   "Night": "夜",
   "Day and night": "昼夜交代",
-  "-{0}%, but not for buildings with power": "-{0}%。電力のある建物は除く",
+  "-{0}%, but not for buildings with power": "電力のある建物以外-{0}%",
   "-{0}% distance to find them": "発見距離-{0}%",
   "-{0}% when the target has no light": "目標に明かりがなければ-{0}%"
  },
