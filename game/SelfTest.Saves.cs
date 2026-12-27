@@ -22,6 +22,7 @@ public partial class SelfTest
         Keys.Reset();
         SampleRecord.Use();
         SampleSaves.Use(0);
+        Battle.StillForTests = true; // to compare what was saved with what is loaded
         var said = new List<string>();
         await Press("Easy");
         await PressRule("Vents only");
@@ -81,7 +82,7 @@ public partial class SelfTest
         HideWorld(battle);
         await Frames(3);
 
-        Check("a loaded match stands still until the player lets it go on", battle.Frozen && !battle.Paused);
+        Check("the loaded match can be compared before it goes on", battle.Frozen && !battle.Paused);
         await Tap(Key.Escape);
         await Press("Load");
         Find<SavesScreen>(main).Single().Choose(Array.FindIndex(Saves.Shelf.List(), s => s.File == "match-first.tidesave"));
@@ -263,9 +264,37 @@ public partial class SelfTest
         HideWorld(battle);
         await Frames(3);
         Check("Continue goes on where the match was left", battle.Id == id && battle.Now.Tick - left is 0 or 1 && battle.Frozen && !battle.WorthSaving, $"{battle.Now.Tick} {left}");
+
+        // Units are on their way when the match is saved. Loaded again they drive on, without a key and without a new order.
+        await Tap(Key.P);
+        await Tap(Key.Q);
+        battle.LookAt(Flat(battle.VentPlace(1).Lerp(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land)), 0.2f)));
+        await Frames(8);
+        await Click(battle.Camera.UnprojectPosition(battle.VentPlace(1)) + new Vector2(120, 60), MouseButton.Right);
+        await Until(() => battle.Selected.Count(i => battle.Now.Moving[i]) > battle.Selected.Count / 2, 300);
+        await Tap(Key.P); // saved in a pause it goes on as well
+        await Tap(Key.S, ctrl: true);
+        await Until(() => Saves.Shelf.QuickSave()?.Head?.Tick == battle.Match.World.Tick, 300);
+        int savedAt = battle.Match.World.Tick;
+        int[] drive = [.. battle.Selected.Where(i => battle.Now.Moving[i])];
+        (Vector3 Place, float Health)[] was = [.. drive.Select(i => (battle.Now.Place[i], battle.Now.Health[i]))];
+        Battle driven = battle;
+        Battle.StillForTests = false;
+        await Tap(Key.O, ctrl: true);
+        await Until(() => Running() is { } b && b != driven && !main.HasScreen, 1200);
+        battle = Running()!;
+        HideWorld(battle);
+        bool same = drive.Select((i, n) => battle.Now.Health[i] == was[n].Health && battle.Now.Place[i].DistanceTo(was[n].Place) < 6).All(s => s);
+        await Until(() => battle.Now.Tick > savedAt + 60, 900);
+        int went = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(was[n].Place) > 6).Count();
+        Check("units that were on their way drive on in the loaded match, and nobody has to press a key", drive.Length > 3 && same && !battle.Frozen && went > drive.Length * 2 / 3, $"{same} still {battle.Frozen}, {went} of {drive.Length} went on");
+        await Tap(Key.S); // they stop: a new order works too
+        await Until(() => drive.All(i => !battle.Now.Moving[i]), 300);
+        Check("and they listen to a new order", drive.All(i => !battle.Now.Moving[i]), $"{drive.Count(i => battle.Now.Moving[i])} still drive");
+        Battle.StillForTests = true;
+
         int files = Saves.Shelf.List().Length;
         newest = Autos()[0].Head!.Saved;
-        await Tap(Key.P);
         await Until(() => battle.WorthSaving, 900);
         bool closed = false;
         Main.InsteadOfQuit = () => closed = true;
