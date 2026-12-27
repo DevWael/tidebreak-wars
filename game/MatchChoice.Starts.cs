@@ -40,7 +40,7 @@ public static partial class MatchChoice
         ["Salt Coast"] = [7, 8], // no text
         ["Great Delta"] = [5], // no text
         ["Northern Fjords"] = [2, 7], // no text
-        ["Coral Isles"] = [1, 3, 5, 7], // no text
+        ["Coral Isles"] = [1, 2, 7], // no text
     };
 
     /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>
