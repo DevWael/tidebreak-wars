@@ -185,7 +185,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         // Name and price.
         int letters = 16;
-        while (letters > 12 && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
+        while (letters > (Language.IsEnglish ? 12 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
         Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), Fit(type.Name, letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
         {
             string price = $"{own.Price[index]:N0}";
