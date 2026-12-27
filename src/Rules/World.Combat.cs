@@ -43,7 +43,7 @@ public sealed partial class World
         bool flushed = gun is { Flushes: true };
         if (IsActive(i) && !(flushed && TypeOf(i).Ability.Holds)) harm = harm * TypeOf(i).Ability.Taken / 100;
         if (Rank[i] > 0) harm = harm * _guile[Rank[i]] / 100;
-        if (!flushed && Kind[i] == Mover.Foot && Map.CoverAt(CellOf(i)) is > 0 and var cover) harm = harm * (100 - cover) / 100;
+        if (!flushed && Kind[i] == Mover.Foot && (_within[i] != 0 ? InsideCover : Houses.Length > 0 && Map.HouseAt(CellOf(i)) is >= 0 and var ruin && IsRuin(ruin) ? RuinCover : Map.CoverAt(CellOf(i))) is > 0 and var cover) harm = harm * (100 - cover) / 100;
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
         if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
         if (_hasVehicles) harm = Hulled(i, harm, gun);
@@ -228,6 +228,7 @@ public sealed partial class World
         Alive[i] = false;
         Aim[i] = -1;
         StopWaiting(i);
+        NextInside(i);
         if (IsCopy(i)) _copies--;
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
         else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));

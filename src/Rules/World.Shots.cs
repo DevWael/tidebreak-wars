@@ -124,6 +124,7 @@ public sealed partial class World
             return;
         }
         StrikeBridges(shot, gun);
+        if (Houses.Length > 0) StrikeHouse(shot, gun, target);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.DamageType == DamageType.Fire && Map.HasRoads) Map.Melt(shot.ToX, shot.ToY, Math.Max(gun.Blast, 3000));
         if (gun.Around) { SearAround(shot, gun); return; }
@@ -233,7 +234,7 @@ public sealed partial class World
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                     {
-                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other] || TypeOf(other).Stout || _landsAt[other] != 0) continue;
+                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other] || TypeOf(other).Stout || _landsAt[other] != 0 || _within[other] != 0) continue;
                         long dx = X[other] - X[i], dy = Y[other] - Y[i];
                         long along = (dx * FaceX[i] + dy * FaceY[i]) / 1000, across = (dx * FaceY[i] - dy * FaceX[i]) / 1000;
                         if (Math.Abs(along) < me.Reach && Math.Abs(across) < me.Radius) _hits.Add((IdOf(i), other, TypeOf(other).Health * 100 / CrushTicks));

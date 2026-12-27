@@ -271,6 +271,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
             if (World.Alive[i] && strike.Power.HarmAt(World.DistanceTo(i, x, y), World.Kind[i] == Mover.Fixed) is > 0 and var harm) Hurt(strike, i, harm * (long)percent);
         for (int n = 0; n < World.Bridges.Length; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(x, y), true) * BridgeHarm * (long)percent / 100);
+        if (World.Houses.Length > 0) World.HurtHouses(x, y, far => strike.Power.HarmAt(far, true), percent, strike.Player);
         strike.Done++;
         strike.Landed.Add(new Hit(World.Tick, x, y));
         if (World.KeepEvents) World.Events.Add(new Event(EventKind.Struck, strike.Number, World.Types.Find(strike.Power.Id), x, y));
@@ -394,6 +395,7 @@ public sealed partial class Match
             Hurt(strike, i, harm * 100L * DoseEvery / Tide.TicksPerSecond);
         }
         for (int n = 0; n < World.Bridges.Length && !storm; n++) World.HurtBridge(n, strike.Power.HarmAt(World.Map.Bridges[n].FarFrom(strike.X, strike.Y), true) * (long)BridgeHarm * DoseEvery / Tide.TicksPerSecond);
+        if (World.Houses.Length > 0 && !storm) World.HurtHouses(strike.X, strike.Y, far => strike.Power.HarmAt(far, true), 100 * DoseEvery / Tide.TicksPerSecond, strike.Player);
     }
 
     /// <summary>The wave takes everybody once who stands lower than its top, unless higher ground lies between him and the sea.</summary>

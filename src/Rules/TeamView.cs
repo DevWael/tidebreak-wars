@@ -70,7 +70,7 @@ public sealed class TeamView
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
         EventKind.Ready or EventKind.Refused or EventKind.NoMoney or EventKind.LowPower or EventKind.PowerBack or EventKind.Salvaged or EventKind.CommandLost or EventKind.GoldBrought or EventKind.TruckHit => _world.SideOf(happened.Unit) == Team,
-        EventKind.OilBurst => Vision.Sees(happened.X, happened.Y),
+        EventKind.OilBurst or EventKind.HouseBurns or EventKind.HouseFell => Vision.Sees(happened.X, happened.Y),
         EventKind.ShotAtStrike or EventKind.Intercepted => Witnessed(happened.Unit),
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
@@ -118,7 +118,7 @@ public sealed class TeamView
     {
         if (world.Kind[unit] == Mover.Air) return FromAbove;
         int cell = world.CellUnder(unit), ground = world.Map.Floor[cell];
-        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof) return ground + roof.Tall + EyeHeight; // on the roof
+        if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof && !(world.Map.HouseAt(cell) is >= 0 and var house && world.IsRuin(house))) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
         return (world.Kind[unit] == Mover.Tank ? ground : Math.Max(ground, world.Map.Clock.Level(world.Tick))) + EyeHeight;
     }

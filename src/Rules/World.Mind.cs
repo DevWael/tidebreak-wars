@@ -77,6 +77,7 @@ public sealed partial class World
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.
         if (contact && order == OrderKind.AttackMove && !Locked[i] && !KeepsBack(i) && Tick - Math.Max(_contact[i], _fought[i]) > 8 * Tide.TicksPerSecond) contact = false;
+        if (_within[i] != 0 && order == OrderKind.None) return; // a window is the best place there is
         // A hacker at work stays where he is, and that is his post now, unless somebody comes who can hurt him.
         if (_hacks && Aim[i] >= 0 && _step[i] < 0)
         {

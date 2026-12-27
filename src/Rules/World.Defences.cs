@@ -241,7 +241,7 @@ public sealed partial class World
     /// <summary>A neighbour gives it power, so it does not go dark.</summary>
     internal bool IsFed(int i) => _fed[i];
 
-    private int Reaching(int i, int range) => _bondRange[i] == 0 ? range : range * (100 + _bondRange[i]) / 100;
+    private int Reaching(int i, int range) => (_bondRange[i] == 0 ? range : range * (100 + _bondRange[i]) / 100) * (_within[i] == 0 ? 100 : WindowRange) / 100;
 
     // ---- What works on everybody near ----
 

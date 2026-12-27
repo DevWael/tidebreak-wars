@@ -24,6 +24,7 @@ public sealed partial class World
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
+        if (command.Kind == OrderKind.Leave) { foreach (int i in units) ComeOut(i); return; }
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
@@ -35,7 +36,7 @@ public sealed partial class World
                 int[] all = [.. group];
                 for (int n = 0; n < all.Length; n++)
                 {
-                    bool place = command.Cell >= 0 && command.Kind is not (OrderKind.AwaitTide or OrderKind.ForceFire); // all shells go to one spot
+                    bool place = command.Cell >= 0 && command.Kind is not (OrderKind.AwaitTide or OrderKind.ForceFire or OrderKind.Enter); // all shells go to one spot
                     _plan[all[n]].Add((command.Kind, !place ? command.Cell : command.CellEnd < 0 ? Slot(all, n, command.Cell) : OnLine(all.Length, n, command.Cell, command.CellEnd), command.Target, pace));
                 }
             }
@@ -56,6 +57,9 @@ public sealed partial class World
                 break;
             case OrderKind.ForceFire:
                 foreach (int i in units) FireAtPlace(i, command.Cell);
+                break;
+            case OrderKind.Enter:
+                foreach (int i in units) GoInside(i, command.Cell);
                 break;
             case OrderKind.Scatter:
                 int middleX = (int)(units.Sum(i => (long)X[i]) / units.Length), middleY = (int)(units.Sum(i => (long)Y[i]) / units.Length);
@@ -133,6 +137,7 @@ public sealed partial class World
         Ability ability = TypeOf(i).Ability;
         if (ability.Holds)
         {
+            if (_within[i] != 0) return; // walls are better than a trench
             // For example Lock Down: 2 seconds to lock or unlock, no movement, 40% more range.
             if (IsCaught(i) || IsSwimming(i)) return;
             Halt(i);
@@ -187,7 +192,7 @@ public sealed partial class World
         if (kind == OrderKind.Patrol) { BeginPatrol(i, cell, pace); return NextWaypoint(i); }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }
-        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else Go(i, kind, cell);
+        if (kind == OrderKind.ForceFire) FireAtPlace(i, cell); else if (kind == OrderKind.Enter) GoInside(i, cell); else Go(i, kind, cell);
         if (Order[i] == OrderKind.None) return NextWaypoint(i); // it can never get there, or has no weapon
         _pace[i] = pace;
         return true;
