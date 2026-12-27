@@ -274,6 +274,7 @@ public sealed partial class Match
             bool carries = squad != null && type.Mover == Mover.Hover;
             int each = type.Cost + (carries ? squad!.Cost : 0), count = (int)Math.Min(left, (long)money * share / all + each / 2) / each;
             if (type == kinds.MinBy(k => k.Type.Cost).Type) count = Math.Max(units.Count == 0 ? 1 : 0, Math.Min((left + each / 2) / each, count * 3));
+            if (type.Single) count = Math.Min(count, 1 + waves.Wave / 20); // a land battleship is an event and no crowd
             if (count <= 0) continue;
             left -= count * each;
             if (carries) boats += count;

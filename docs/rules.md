@@ -72,8 +72,17 @@ Three numbers that were the same for a long time and are not any more:
 | `returns` | Only for the eye: its drones fly home after the hit |
 | `flushes` | Woods, houses and digging in do not help against it |
 | `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
+| `poses` `ambush=80` | With `still`: looks like a tree, a rock or a wreck while it lies still, and its first shot from there does 80% more. It needs 4 seconds for that |
+| `joins=15` `joint=14` | Each of its kind that stands within 15 m takes 14% off a direct shot at it, three at most |
+| `paves` | The shallow sea freezes around it: see [Roads of ice](#roads-of-ice) |
+| `mirrors=75` | Three quarters of a beam, a bolt of light or lightning go back to who shot |
+| `swims=60` | For `hover`: it swims with 60% of its speed and takes a quarter more damage there |
+| `stilts` | For `hover`: it stands on the ground of the sea and not on the water. Only for the eye |
+| `single` | Its player has one at a time. No magnet moves it |
+| `tends=24` `tending=150` | Repairs the machines of friends within 24 m, 1.5% of their health a second |
+| `raises=ID` | The building that its ability `raise` puts up beside it |
 
-   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests` and `WarriorTests` the tests.
+   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests`, `WarriorTests` and `VehicleTests` the tests.
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
@@ -104,6 +113,25 @@ One rule for all three, in `World.Crossings.cs`, for everything that stands on t
 - Never: buildings, jets, whoever is `loyal`, and with `charms` drones and all aircraft. `calls` takes nothing but drones.
 - The unit keeps its number and stays in the groups of its player. `world.NativeOf(i)` is whose it is, `world.Player[i]` who leads it now. A loss counts for whose it is.
 - The side that lost it sees the one who did it all the time.
+
+### Charging, magnets, mirrors and fire
+
+`World.Vehicles.cs`. These are words in the `traits` of a weapon (`weapons.csv`), so any unit can have them.
+
+| Word | Meaning |
+| --- | --- |
+| `charge_ms=2000` | The last two seconds of its loading time it has to stand and aim at the same target. Everybody sees the line. `ChargeOf(i)` says how far it is |
+| `pierces` | Hits everybody on the line, as far as it reaches. `blast_mm` is how wide the line is |
+| `pulls` | Whoever gets its condition is pulled to it in a straight line and held for as long as the condition lasts. Let go when the one who pulls is gone, switched off or has to move. Soldiers, aircraft, buildings and whoever is `single` are not pulled |
+| `around` | Hits every enemy around it |
+| `embers=4` `burns=60` | The ground where it hits burns for 4 seconds and does 60% of a shot in each |
+
+- **What is pulled** never lands where it could not drive home again: the same rule as for a jump (`Crossing.Haul`).
+- **What is thrown back** does to the shooter what it would do to one like him, so lightning does little to a Coil Crawler and much to a soldier. A splitting beam does not split at a mirror.
+
+### Roads of ice
+
+`Map.Roads.cs`. A road lies only on ground that is dry at Ebb, so it changes when a tank can go somewhere and never where: regions and ways stay as they are. It lasts 50 seconds after the last one who froze it. Ships break it, fire melts it. Whoever stands on it then is in the sea. Ask `map.IsClosed` and `map.IsFrozen` with the tick, and roads are in the answer.
 
 ### Copies and storms
 

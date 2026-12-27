@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Follower, Waiter }
 
     private readonly Match _match;
     private readonly World _world;
@@ -157,6 +157,8 @@ public sealed partial class Builder
         FreeCharmed();
         FreeHeld();
         SendDiggers();
+        LieInWait();
+        FollowRoads();
         if (_habits.Thrifty && _match.Survival == null) Raid();
         Prowl();
         if (_match.Survival != null) MendHurt(); // waves have no base to go to: it stays at home
@@ -791,9 +793,12 @@ public sealed partial class Builder
         if (_world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return; // then they go with the tanks
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } or { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
-        if (ready.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
+        // Behind somebody who freezes a road the tanks come along, so he need not wait for others who float.
+        int[] behind = ready.FirstOrDefault(i => _world.TypeOf(i).Paves, -1) is >= 0 and var ahead ? FollowersOf(ahead) : [];
+        if (ready.Length + behind.Length < RaidParty || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
         Give(OrderKind.AttackMove, first, ready);
+        if (behind.Length > 0) Follow(behind);
     }
 
     /// <summary>The nearest vent with an enemy extractor that it knows of and that looks unguarded, or -1.</summary>

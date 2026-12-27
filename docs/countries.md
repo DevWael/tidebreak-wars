@@ -134,7 +134,17 @@ And **a warrior of its own,** a soldier or two who can do what nobody else can.
 | Pakistan | Summit Guard: climbs, and marks targets | North Korea | Mole: comes up behind the lines |
 | Ukraine | Wind Rider: throws charges from an electric bike | Iran | Falconer: a robot falcon that calls enemy drones |
 
-They are heroes of the stage, of the workshop and of the mountains, none of them of a religion or of a real army. The magicians are entertainers.
+And **a vehicle of its own** on top of the three of its union.
+
+| Country | Vehicle | Country | Vehicle |
+| --- | --- | --- | --- |
+| United States | Longhorn: a rail gun through everything in a line | Russia | Icebreaker: a road of ice over the flats |
+| France | Cuirassier: six wheels and a second magazine | China | Clay Guard: three robots of fired clay |
+| Germany | Workshop Walker: repairs in battle, puts up a gun | Egypt | Sun Chariot: draws a line of fire behind it |
+| Pakistan | Indus: a heavy tank that swims | North Korea | Turtle: closed nearly safe, opens to throw flames |
+| Ukraine | Wagon Fort: wagons that join their armour | Iran | Mirror Tank: throws light and lightning back |
+
+The warriors are heroes of the stage, of the workshop and of the mountains, none of them of a religion or of a real army. The magicians are entertainers.
 
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py`, `tools/models/trucks.py` and `tools/models/stealth.py`.
 
