@@ -67,8 +67,25 @@ public partial class Battle
         }
     }
 
+    /// <summary>Who shot out of an ambush, and whether at the player's side.</summary>
+    private readonly List<(int Unit, bool AtUs, double Since)> _ambushes = [];
+
+    private void TellAmbushes()
+    {
+        foreach ((int unit, bool us, double since) in _ambushes)
+        {
+            if (!Now.Alive[unit]) continue;
+            UnitType type = Match.World.Types[Now.Type[unit]];
+            _effects.Leaves(Now.Place[unit] + Vector3.Up * 2, type.Reach / 1000f);
+            _sounds.PlayAt("ambush", Now.Place[unit]);
+            if (us) Floats.Add((Now.Place[unit] + Vector3.Up * 3, $"Ambush: it was a {type.Name}", _clock));
+        }
+        _ambushes.RemoveAll(a => Now.Alive[a.Unit] || _clock - a.Since > 3);
+    }
+
     private void DrawVehicleViews(float level, float delta)
     {
+        if (_ambushes.Count > 0) TellAmbushes();
         foreach (PoseView pose in Now.Poses) _vehicles.Prop(pose.Place, pose.Heading, pose.Look, IsWet(pose.Place));
         foreach ((Vector3 place, float left) in Now.Roads) _vehicles.Road(place with { Y = level }, left, (float)_clock * 1.1f);
         foreach (EmberView fire in Now.Fires) _effects.Embers(fire.Place, World.EmberReach / 1000f, fire.Left, delta);
@@ -160,9 +177,8 @@ public partial class Battle
                 _sounds.PlayAt("raise", Now.Place[other]);
                 return;
             case EventKind.FromAmbush:
-                _effects.Leaves(place + Vector3.Up * 2, size);
-                _sounds.PlayAt("ambush", place);
-                if (other >= 0 && !IsEnemy(other) && !Watching) Floats.Add((place + Vector3.Up * 3, $"Ambush: it was a {Match.World.Types[Now.Type[unit]].Name}", _clock));
+                // A moment ago it was only a tree. What it is, the player learns when it shows itself.
+                _ambushes.Add((unit, other >= 0 && !IsEnemy(other) && !Watching, _clock));
                 return;
         }
     }

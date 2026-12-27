@@ -25,6 +25,8 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 
 **The warriors** have theirs from `python3 tools/sounds/warriors.py FOLDER`, in the same way: their weapons, and what they do besides shooting. `drums` is one bar of exactly 2 s without a gap at its end, made to be repeated.
 
+**The vehicles** have theirs from `python3 tools/sounds/vehicles.py FOLDER`: a shot of its own for each, and what they do besides shooting (`charge magnet magnet_off mirror raise ambush`). `charge` rises for as long as the shot charges, so that whoever hears it knows how much time is left.
+
 ## What gives way
 
 Not more than 32 sounds of the map play at once. Speech, music, the sea, the tide siren, the alarm, and the sounds without a place have players of their own. The weights, from the top: **Warning** (alerts), **Own** (answers to you), **Big** (weapons of mass destruction), **Near** (shots and explosions in the picture), **Far** (the same outside of the picture or more than 240 m away), **Small** (bullets on armour, misses, falling soldiers, welding, sonar).
