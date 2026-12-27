@@ -61,7 +61,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 
     private void PaintPlate(Snapshot now, PowerState power, int type, Rect2 box, bool shortened = false)
     {
-        bool own = power.Player == Battle.Player, ready = power.Left == 0 && !power.Held, aiming = own && Battle.Aiming == type, soon = !ready && power.Left < 60 * Tide.TicksPerSecond;
+        bool own = power.Player == Battle.Player && Battle.Replay == null, ready = power.Left == 0 && !power.Held, aiming = own && Battle.Aiming == type, soon = !ready && power.Left < 60 * Tide.TicksPerSecond;
         Color side = Sides.Colour(power.Team), light = ready ? own ? Gold : Danger : power.Held ? Quiet : soon && !own ? Danger : Ink;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
         Box(this, box);
