@@ -136,6 +136,23 @@ internal static class Minds
         return 0;
     }
 
+    /// <summary>Whole matches with bases between two computers of one level: the units of one have all wits, those of the other have none.</summary>
+    public static int Whole(string map, int matches, BotLevel level, Wit wits, Wit others, ulong from)
+    {
+        int won = 0, lost = 0;
+        long ticks = 0;
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = 3 }, n =>
+        {
+            var match = new Match(MatchSetup.Bases(from + (ulong)(n / 2), level, level) with { Map = map });
+            match.World.Wits[n % 2] = wits;
+            match.World.Wits[1 - n % 2] = others;
+            while (match.Winner < 0 && match.World.Tick < 60 * 1200) match.Step();
+            lock (Kinds) { ticks += match.World.Tick; if (match.Winner == n % 2) won++; else if (match.Winner >= 0) lost++; }
+        });
+        Console.WriteLine($"{map}, {level} against {level}: with {wits} {won} won, with {others} {lost} won, {matches - won - lost} open after an hour; {ticks / matches / 1200.0:F0} min on average");
+        return 0;
+    }
+
     /// <summary>What an army is made of: everything of one union that goes on land, more of what is common.</summary>
     private static int[] Army(Catalogue types, string army, int units, Random64 dice, bool sameTanks)
     {
@@ -178,7 +195,19 @@ internal static class Minds
         world.Wits[fresh] = wits;
         world.Wits[1 - fresh] = others;
         int[] place = [a, b];
-        for (int n = 0; n < army.Length; n++) for (byte p = 0; p < players; p++) world.Add(army[n], p, place[p]);
+        // fort: the old ones hold a place with half of the army and with turrets, and the new ones come.
+        bool fort = kind == "fort";
+        for (int n = 0; n < army.Length; n++) for (byte p = 0; p < players; p++) if (!fort || p == fresh || n % 2 == 0) world.Add(army[n], p, place[p]);
+        if (fort)
+        {
+            int[] turrets = [world.Types.Find("sentinel-turret"), world.Types.Find("pillbox")];
+            for (int n = 0, tries = 0; n < Math.Max(2, units / 10) && tries < 2000; tries++)
+            {
+                int cell = place[1 - fresh] + dice.Next(41) - 20 + (dice.Next(41) - 20) * land.Width;
+                if (!land.InGrid(cell) || !world.CanPlace(turrets[n % 2], cell)) continue;
+                world.Add(turrets[n++ % 2], (byte)(1 - fresh), cell);
+            }
+        }
         for (int i = 0; i < world.Count; i++) world.Auto[i] = true;
         world.OpenEyes(mapKnown: true, light: false);
         for (int t = 0; t < 40; t++) world.Step(); // they make room for each other
@@ -186,7 +215,7 @@ internal static class Minds
         // hold: the new ones stand and the old ones come. attack: the other way round.
         bool[] goes = [true, true];
         if (kind == "hold") goes[fresh] = false;
-        if (kind == "attack") goes[1 - fresh] = false;
+        if (kind is "attack" or "fort") goes[1 - fresh] = false;
         var health = new int[world.X.Length];
         var hitAt = new int[world.X.Length];
         var step = new (int X, int Y)[world.X.Length];
