@@ -32,6 +32,20 @@ public partial class Battle
     /// <summary>Why it was lost, or an empty text.</summary>
     public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End != null).Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
 
+    /// <summary>What only stands there for the story. It is drawn like a place, once it has been found, and sleeps when it is the player's.</summary>
+    private void DrawThings()
+    {
+        for (int n = 0; n < Now.Things.Length; n++)
+        {
+            MissionThing thing = Mission!.Things![n];
+            Vector3 foot = Snapshot.OnGround(Map, Match.PlaceOf(thing.At));
+            UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];
+            if (!_buildings.Has(type) || Fog != null && _clock != 0 && Fog.FoundAt(foot) <= 0.6f) continue;
+            (float ground, float low) = Snapshot.BedOf(Map, type, (int)(foot.X * 1000), (int)(foot.Z * 1000));
+            _buildings.Draw(Snapshot.Capacity - 1 - _places.Length - n, type, Match.Setup.Players[Now.Things[n]].Side, Now.Things[n], foot with { Y = ground }, 0, ground, false, false, asleep: Now.Things[n] == 0, footing: ground - low);
+        }
+    }
+
     /// <summary>What is still to be said: 1000 for each event of the mission, and the number of the deed in it. Two never speak at once.</summary>
     private List<int> _words = [];
     private static readonly Commander Machine = new("", N("Station Nine"), false, "");

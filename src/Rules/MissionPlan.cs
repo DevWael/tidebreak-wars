@@ -93,6 +93,10 @@ public sealed record MissionDeed(string? Say = null, string? Text = null, string
 /// <param name="Until">An event after which it never happens any more.</param>
 public sealed record MissionEvent(string Id, MissionDeed[] Do, MissionQuestion[]? When = null, ByLevel? Wait = null, ByLevel? Every = null, int Times = 1, string? Until = null);
 
+/// <summary>A building of the story that only stands there: nobody shoots at it, and nobody drives through it.</summary>
+/// <param name="Then">After this event it wears the colour of the player.</param>
+public sealed record MissionThing(string Type, string At, int Player, string? Then = null);
+
 /// <summary>The place to capture nearest to a place cannot be taken before an event has happened.</summary>
 public sealed record MissionLock(string Place, string Until);
 
@@ -103,7 +107,7 @@ public sealed record MissionLock(string Place, string Until);
 /// <param name="Minutes">How long it usually takes.</param>
 /// <param name="Known">The ground can be seen from the start.</param>
 public sealed record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
-    MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, DayChoice Hour = DayChoice.Day, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null)
+    MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, DayChoice Hour = DayChoice.Day, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null, MissionThing[]? Things = null)
 {
     /// <summary>All missions, campaign by campaign and in their order.</summary>
     public static readonly MissionPlan[] All = [.. typeof(MissionPlan).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("missions/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
@@ -201,6 +205,8 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
                 if ((uint)d.Player >= plan.Players.Length) return $"{e.Id} speaks of a player who is not there";
             }
         }
+        foreach (MissionThing thing in plan.Things ?? [])
+            if (Catalogue.Standard.Find(thing.Type) < 0 || !Place(thing.At) || (uint)thing.Player >= plan.Players.Length || !Happens(thing.Then)) return $"a {thing.Type} stands at '{thing.At}' until '{thing.Then}', and one of these is not there";
         if (plan.Lock is { } shut && (!Place(shut.Place) || !Happens(shut.Until))) return "locks a place that is not there, or for ever";
         foreach (MissionEvent peace in plan.Events.Where(e => e.Do.Any(d => d.Peace)))
             if (!plan.Events.Any(e => e.Do.Any(d => d.End == "won") && (e == peace || (e.When ?? []).Any(q => q.After == peace.Id)))) return $"after {peace.Id} nothing happens but what comes after it, so it is never won";

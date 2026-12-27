@@ -21,7 +21,7 @@ Every spring both unions play for the Mount. It is a contest between neighbours,
 | 2 | The Toll | Storm Coast | Money as a goal, three bases beside each other, a fort that opens at low water | You pay, and the machine says thank you: that was the toll for one. Both partners said that they had paid |
 | 3 | Cold Post | Northern Fjords | The same road twice: over the ice with trucks, and as a sea with a ship. Mines on both, and snow. No base | The letter that lets the machine rest arrives after all these years, and has no stamp. Hatem has one. It is on a postcard to Loretta |
 | 4 | Nine Arms | Great Delta | Night. Landing by boat and by helicopter, two gates at one moment, and a submarine with somebody important in it. No base | The machine takes you for the night shift, 65 years late. Its guards are yours, and you keep the day shift out until your shift is over |
-| 5 | Relieved | planned | Both commanders have to relieve the machine, with the words of 1961 | |
+| 5 | Relieved | Coral Isles | A car with both commanders in it that has to go everywhere, over land and water. Four masts, each with its guards, and dusk | The form needs a witness, and that is you. The guards of each arm become yours. At the end nobody is beaten: somebody very tired goes to sleep |
 
 The second campaign, from the other side, comes after it.
 
@@ -46,6 +46,7 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `players` | The first is the player. `side` 0 or 1, `country` or `army`, `colour`. With `"base": true` he builds, and `start` is his place on the map. `level` is that of a partner, `most` how many units his army may have |
 | `lock` | A fort that nobody can take before an event has happened. Its plate says "Closed" |
 | `places` | Names for places |
+| `things` | What only stands there for the story: `type` of a building, `at`, `player`. Nobody can shoot at it. After the event `then` it wears your colour and its lights go out |
 | `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
 | `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave |
 | `events` | What happens: see below |
@@ -91,7 +92,9 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | Does it have to be a boat? | No. The gates count, however you came | Whoever finds a way of his own is right |
 | What if the submarine sinks? | Both commanders swim and take the next one, twice | As with the stamp |
 | Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
-| How large are their armies? | At most 16 units on Easy, 18 on Medium, 12 on Hard and 9 on Admiral | They help and do not take it from you |
+| What if the car with the commanders is lost? | They are fine, and come again with another car after 12 seconds, as often as it takes | It must be allowed to drive in front |
+| Why can nobody shoot at the four arms? | They are workers who go to bed, not targets. As units they were rubble after seven minutes, before anybody had said good night to them | The story would have ended without its words |
+| How large are their armies? | In The Toll at most 16 units on Easy, 18 on Medium, 12 on Hard and 9 on Admiral; in Relieved 20, 16, 14 and 12 | They help and do not take it from you |
 | Powers of the commander and upgrades? | No powers. Upgrades can be bought in every mission with a base | A power is one choice more, and a mission has enough to say. Upgrades belong to the buildings, and on the coast they are a temptation while you save |
 | Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
@@ -112,16 +115,18 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 
 The pilot goes to the mark of the goal with everything it has, lets soldiers into the walls, and uses no other trick. With a base, a computer of the same level builds for it.
 
-| Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral | Cold Post: Easy, Medium, Hard, Admiral | Nine Arms: Easy, Medium, Hard, Admiral |
-| --- | --- | --- | --- | --- |
-| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 19:24, 18:25 | won 13:02, 14:43, 15:38, 17:09 | won 12:11, 13:25, 14:16, 23:54 |
-| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:38, 18:40 | won 11:51, lost 2:31, lost 2:50, won 15:17 | won 13:20, won 18:16, won 23:17, lost 22:24 |
-| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 19:18, 18:30 | won 11:41, won 15:54, lost 2:39, lost 3:05 | lost 25:00, won 21:26, lost 18:00, lost 18:00 |
-| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 | lost 25:00, 20:00, 18:00, 18:00 |
+Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
-On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead; with a part of the army it sometimes loses all trucks on the first mines.
+| Used of the army | The Mount | The Toll | Cold Post | Nine Arms | Relieved |
+| --- | --- | --- | --- | --- | --- |
+| 100% | 15:00, 14:58, 15:06, 15:57 | 20:02, 19:50, 19:16, 18:57 | 13:09, 14:46, 15:38, 17:09 | 12:11, 13:25, 14:16, 23:54 | 18:00, 23:24, 27:17, 24:29 |
+| 70% | 15:00, 15:08, 15:08, lost 8:45 | 25:14, 18:46, 19:20, 18:45 | 11:41, 15:54, 16:01, 15:17 | 13:20, 18:16, 23:17, lost 22:24 | 33:12, 25:20, 35:18, 25:42 |
+| 40% | 15:04, lost 8:45, lost 8:45, 20:48 | 37:16, 18:43, 19:13, 19:14 | 11:41, 15:54, lost 8:06, 16:29 | lost 25:00, 21:26, lost 18:00, lost 18:00 | lost 55:00, 24:19, 27:58, 40:00 |
+| nothing | lost 9:30, then 8:45 three times | lost 13:34, 9:04, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 | lost 25:00, 20:00, 18:00, 18:00 | lost 55:00, 50:00, 47:00, 38:25 |
 
-A tick takes 0.2 ms on the Mount and 0.7 ms on the coast.
+On the coast and on the isles the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead.
+
+A tick takes 0.2 ms on the Mount and 0.7 ms on the coast. On the isles it is 0.6 ms on Easy and up to 3 ms on Hard and Admiral, because the computer in your place builds more than 200 units.
 
 **Not proven:** how hard it feels for people. The pilot never gets tired and never looks at the wrong place, but it is also not clever.
 

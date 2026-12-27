@@ -59,8 +59,10 @@ public sealed partial class Match
     /// <summary>A place to capture that nobody can take yet, as its number, or -1.</summary>
     public int Locked => Mission != null && MissionPlan!.Lock is { } shut && Landmarks.Length > 0 && !HasHappened(shut.Until) ? Nearest(shut.Place, Landmarks.Select(l => l.Cell)) : -1;
 
-    /// <summary>The computer of a partner has as many units as the mission wants.</summary>
-    internal bool HasEnough(int player) => Mission != null && MissionPlan!.Players[player].Most is { } most && ArmySize(player) >= most.At(MissionLevel);
+    /// <summary>The computer of a partner has as many units as the mission wants, with those that are being made.</summary>
+    /// <param name="ordered">What it has ordered besides, of each type.</param>
+    internal bool HasEnough(int player, int[]? ordered = null) => Mission != null && MissionPlan!.Players[player].Most is { } most
+        && ArmySize(player) + Players[player].Queue.Count(j => !World.Types[j.Type].IsBuilding && World.Types[j.Type].Upgrade == null) + (ordered?.Sum() ?? 0) >= most.At(MissionLevel);
 
     /// <summary>A place of the mission as a cell.</summary>
     public int PlaceOf(string name) => MissionPlan!.Places[name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
@@ -72,7 +74,8 @@ public sealed partial class Match
     public int SpotOfGoal(string at)
     {
         if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
-        int slot = Those(at).DefaultIfEmpty(-1).First();
+        // Of several the first one who is still an enemy, or simply the first.
+        int slot = Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
         return slot < 0 ? -1 : World.CellOf(slot);
     }
 
@@ -86,6 +89,9 @@ public sealed partial class Match
         foreach (MissionUnit unit in Mission.Units)
             if (unit.Tag >= 0 && Array.Find(named, g => g.Tag == tags[unit.Tag]) is { Name: { } name } && World.SlotOf(unit.Id) is >= 0 and var slot) yield return (slot, name);
     }
+
+    /// <summary>Whose colour a thing of the mission wears.</summary>
+    public int OwnerOf(MissionThing thing) => thing.Then is { } then && HasHappened(then) ? 0 : thing.Player;
 
     /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>
     public int LookOfMission()
@@ -108,6 +114,7 @@ public sealed partial class Match
         MissionPlan plan = MissionPlan ?? throw new ArgumentException($"There is no mission '{Setup.Mission}'", nameof(Setup));
         if (!HasBases || plan.Players.Length != Setup.Players.Length) throw new ArgumentException("A mission is started with the set-up that its plan makes", nameof(Setup));
         Mission = new Mission(plan);
+        foreach (MissionThing thing in plan.Things ?? []) Map.Block(World.Types[World.Types.Find(thing.Type)], PlaceOf(thing.At), true);
     }
 
     private void StartMission()

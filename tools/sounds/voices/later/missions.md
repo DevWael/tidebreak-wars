@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-89 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+119 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The two commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New is one voice:
 
@@ -116,3 +116,38 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 | `m_nine4_after0` | Loretta Tarbrook | polite, not brave | After you, Hatem. | بعدك يا حاتم. |
 | `m_nine4_no0` | Hatem Elgisrawy | even more polite, even less brave | No, no. After you. | لا لا، والله إنتِ الأول. |
 | `m_nine4_door0` | Station Nine | patient until now | The door closes in ten seconds. | يُغلق الباب بعد عشر ثوانٍ. |
+
+## Relieved
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_nine5_briefing0` | Station Nine | tired, honest | I want to rest. My four arms do not. They only believe commanders. | أريد أن أرتاح. أذرعي الأربعة لا تريد. وهي لا تصدّق إلا القادة. |
+| `m_nine5_briefing1` | Loretta Tarbrook | calm, she has decided | So we go to each arm, and we say it aloud. Both of us. | إذن نذهب إلى كل ذراع، ونقولها بصوت مسموع. نحن الاثنان. |
+| `m_nine5_briefing2` | Hatem Elgisrawy | as if it were a trip to the beach | You drive, Commander. I bring sandwiches. | إنت تسوق يا قائد. وأنا عليّ السندوتشات. |
+| `m_nine5_hands0` | Station Nine | like a parent | My arms are good workers. They are very bad listeners. | أذرعي تتقن العمل. لكنها لا تجيد الإصغاء. |
+| `m_nine5_army0` | Loretta Tarbrook | relaxed, and that is new | Build an army first, Commander. Today we are only passengers. | ابنِ جيشًا أولًا أيها القائد. نحن اليوم مجرّد راكبين. |
+| `m_nine5_summer0` | Hatem Elgisrawy | curious, mouth full | Nice islands. Who builds a machine in such a place? | جزر حلوة. مين اللي يبني آلة في مكان زي ده؟ |
+| `m_nine5_you0` | Station Nine | remembers it gladly | You did. Both unions, in one summer. There was music. | أنتم. المعسكران معًا، في صيف واحد. وكانت هناك موسيقى. |
+| `m_nine5_together0` | Loretta Tarbrook | quiet, touched | Together? Nobody ever told us that. | معًا؟ لم يخبرنا أحد بذلك قط. |
+| `m_nine5_closing0` | Station Nine | very tired, truly sorry | I am so tired that I close the sea again. I am sorry. | بلغ بي التعب أن أغلق البحر من جديد. أنا آسفة. |
+| `m_nine5_car1` | Hatem Elgisrawy | wet, cheerful, a little sad about lunch | We are fine! The sandwiches are not. Another car, please. | إحنا بخير! السندوتشات لأ. عربية تانية لو سمحت. |
+| `m_nine5_one3` | Loretta Tarbrook | formal and kind | Arm one, your work is done. You may rest. | أيتها الذراع الأولى، انتهى عملك. يمكنك أن ترتاحي. |
+| `m_nine5_one-says1` | Station Nine | passes it on, exactly | Arm one says: finally. | الذراع الأولى تقول: أخيرًا. |
+| `m_nine5_two3` | Hatem Elgisrawy | formal for four words | Arm two, you may rest. Also: what a view. | يا دراع يا تاني، ارتاح. وعلى فكرة: المنظر تحفة. |
+| `m_nine5_two-says1` | Station Nine | a little ashamed of the arm | Arm two is crying. It is only oil. | الذراع الثانية تبكي. إنه مجرّد زيت. |
+| `m_nine5_cake0` | Station Nine | the best memory it has | On the last day there was a cake. Both flags were on it. | في اليوم الأخير كانت هناك كعكة. وعليها العلمان معًا. |
+| `m_nine5_ate0` | Hatem Elgisrawy | suspects somebody | And who ate our flag? | ومين اللي أكل علمنا؟ |
+| `m_nine5_ate20` | Station Nine | just the facts | The others. You ate theirs. | الآخرون. وأنتم أكلتم علمهم. |
+| `m_nine5_three3` | Loretta Tarbrook | she means it | Arm three, thank you for everything. Good night. | أيتها الذراع الثالثة، شكرًا على كل شيء. تصبحين على خير. |
+| `m_nine5_three-says1` | Station Nine | proud | Arm three sends a postcard. It has learnt that from you. | الذراع الثالثة ترسل بطاقة بريدية. تعلّمت ذلك منكم. |
+| `m_nine5_four2` | Hatem Elgisrawy | warm, no joke this time | Arm four, my friend. Sit down. It is enough. | يا دراع يا رابع، يا صاحبي. اقعد. كفاية كده. |
+| `m_nine5_four-says1` | Station Nine | a little afraid | All arms sleep. Now there is only me. I am in the fortress. | نامت كل الأذرع. لم يبقَ سواي. أنا في القلعة. |
+| `m_nine5_sorry2` | Station Nine | embarrassed | My last guards do not know it yet. I am sorry for that. | آخر حرّاسي لا يعلمون بعد. أعتذر عن ذلك. |
+| `m_nine5_witness3` | Station Nine | reads the last page | Two commanders. The form also needs a witness. | قائدان. والاستمارة تحتاج إلى شاهد أيضًا. |
+| `m_nine5_signed0` | Station Nine | it has noticed him long ago | Commander, you were there the whole time. Please sign here. | أيها القائد، كنت حاضرًا طوال الوقت. وقّع هنا من فضلك. |
+| `m_nine5_relieve0` | Loretta Tarbrook | formal, her voice shakes a little | Station Nine, we relieve you. | أيتها المحطة التاسعة، نتسلّم النوبة منك. |
+| `m_nine5_watch0` | Hatem Elgisrawy | formal, for the first time without a joke | We have the sea now. All of us. | البحر في عهدتنا دلوقتي. كلنا. |
+| `m_nine5_stand0` | Station Nine | slowly, like a breath | I am relieved. | سلّمتُ النوبة. |
+| `m_nine5_thanks0` | Station Nine | very soft, the voice fades | Thank you. It was a long shift. | شكرًا. كانت نوبة طويلة. |
+| `m_nine5_spring0` | Hatem Elgisrawy | clears his throat | So. The Mount, next spring? | طيب. الجبل، الربيع الجاي؟ |
+| `m_nine5_card0` | Loretta Tarbrook | smiles, one can hear it | Bring the postcard yourself this time. | أحضر البطاقة بنفسك هذه المرة. |
