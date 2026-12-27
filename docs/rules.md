@@ -573,6 +573,15 @@ The times are real minutes at every speed of the sea. Which weather can come dep
 | `game/WeatherView.cs`, `weather.gdshaderinc` | How it looks. The rules know nothing of it |
 | `game/WeatherSign.cs` | The sign beside the tide clock |
 
+**What the computers do** (`Builder.Sky.cs`). None of it names a weather: it reads `Toll`, so a new kind needs no line there.
+
+- **Aircraft** on raids stay at home, or turn round, when less than 80% of their damage is left (snow, sand). What comes near their own base they fight in any weather. When it clears they go again. In fog and rain their harm counts for less.
+- **An army** that arrives in bad sight needs less strength to go: half of the sight that is missing. From Medium on. Nobody waits for fog: nearly every way takes longer than the minute of the warning.
+- **Ways** count longer when bad ground comes, so nobody stands on the flats when the sea returns.
+- **What to build:** aircraft and lasers count for less by the share of a match that has weather on this map, for their own units and for those of the enemy.
+
+In `src/SpeedTest`: `weather=Often`, and `skyless=half` for computers that look at the weather against those that do not.
+
 **How it looks.** It comes over the map as a wall from the side with the most sea (sand from the other side) in the 35 seconds before it counts, and leaves in the same way. The mist is drawn by the ground, the sea and the trees with the clouds of the unknown ground, so it costs three looks into a picture and only while it is there; units wear a breath of it and stand out. Rain leaves puddles that dry in a minute and a half, snow lies for two minutes and more after the storm and never on roads, tracks go through it. Everything follows from the tick, so a loaded match looks as it did. "Weather: Calm" in the settings of the graphics shows half of it and no lightning.
 
 For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 seconds after it began), `Rain:-20` (20 after its end) or `Rain:20:before`; with several, `Rain:60,Fog:60`, look.sh takes each picture in each weather.
