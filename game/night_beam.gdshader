@@ -1,0 +1,23 @@
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+// A beam of a searchlight or a lighthouse in the air. The place of an instance is the lamp, its third axis reaches to the end of
+// the beam, and the lengths of the first two are how wide it is at both. It turns its flat side to the camera.
+varying float along;
+varying float across;
+varying flat vec4 light;
+
+void vertex() {
+	along = 0.5 - VERTEX.y;
+	across = VERTEX.x * 2.0;
+	light = COLOR;
+	vec3 lamp = MODEL_MATRIX[3].xyz, way = MODEL_MATRIX[2].xyz, at = lamp + way * along;
+	vec3 side = normalize(cross(way, CAMERA_POSITION_WORLD - at) + vec3(0.0001));
+	at += side * across * mix(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), along);
+	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0));
+}
+
+void fragment() {
+	float middle = 1.0 - across * across;
+	ALBEDO = light.rgb * middle * middle * (1.0 - along) * (1.0 - 0.6 * along) * smoothstep(0.0, 0.02, along);
+}

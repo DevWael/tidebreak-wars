@@ -210,7 +210,7 @@ public partial class Main : Node
 
     private void Create(MatchSetup setup, bool open)
     {
-        Begin(new Battle(setup, open));
+        Begin(new Battle(NightView.WantedDay is { } day ? setup with { Day = day } : setup, open));
     }
 
     private void Begin(Battle battle)
@@ -538,7 +538,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} weather {battle.Match.Setup.Weather} fingerprint {battle.Match.Fingerprint():X16}"); // no text
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} weather {battle.Match.Setup.Weather} day {battle.Match.Setup.Day} fingerprint {battle.Match.Fingerprint():X16}"); // no text
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

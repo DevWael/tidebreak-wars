@@ -22,6 +22,7 @@ public sealed partial class SetupScreen : Control
     private Button _more = null!;
     private Button[] _levels = [];
     private readonly List<Label> _rules = [];
+    private (Control Line, Control Rule) _hour;
     private Control? _window;
     private Action? _leave; // what Esc does in the window, when it is not just to close it
 
@@ -201,13 +202,14 @@ public sealed partial class SetupScreen : Control
         VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 9 : 13);
         HBoxContainer row = Menu.Row(panel, _tight ? 11 : 20);
         Menu.Heading(row, T("Rules"), 28, Menu.Gold).CustomMinimumSize = new Vector2(84, 0);
-        foreach (string icon in (ReadOnlySpan<string>)["base", "wave", "w-rain", "vent", "fog", "nuclear"])
+        foreach (string icon in (ReadOnlySpan<string>)["base", "wave", "w-rain", "vent", "fog", "nuclear", "moon"])
         {
             row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
             HBoxContainer rule = Menu.Row(row, _tight ? 7 : 12);
             rule.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             Menu.Sign(rule, icon, _tight ? 22 : 26, Menu.Sea);
             _rules.Add(Menu.Words(rule, "", _tight ? 18 : 20, Menu.Ink, Look.Strong));
+            if (icon == "moon") _hour = (row.GetChild<Control>(row.GetChildCount() - 2), rule); // only there when it is not by day
         }
         Menu.Key(row, T("Change rules"), OpenRules, 0, 46, size: 21, icon: "gear").Name = "Rules";
     }
@@ -226,26 +228,27 @@ public sealed partial class SetupScreen : Control
              (T("Vents only"), MatchChoice.Many ? T("1,000 points") : T("1,000 points, 6 to 8 minutes"), !bases, () => MatchChoice.SetBases(false))]);
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
-        Rule(body, T("Money"), bases ? "" : T("Not in this match"),
+        HBoxContainer first = Menu.Row(body, 28), second = Menu.Row(body, 28), last = Menu.Row(body, 28);
+        Rule(Half(first), T("Money"), bases ? "" : T("Not in this match"),
             [(T("Earned", "rule"), "", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              (T("Unlimited money"), "", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
-        HBoxContainer both = Menu.Row(body, 28);
-        Rule(Half(both), T("Map"), "",
+        Rule(Half(first), T("Map"), "",
             [(T("Hidden"), "", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
              (T("Known"), "", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
-        bool room = MatchChoice.HasPlaces;
-        Rule(Half(both), T("Places to capture"), room ? "" : bases ? T("Only on the large maps") : T("Only with bases"),
-            [(T("On", "places"), "", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
-             (T("Off", "places"), "", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
         bool national = Nation.All.All(n => n.Armed);
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
         (string, string, bool, Action) all = Weapon(national ? T("All", "weapons") : T("Allowed"), "", MassWeapons.All), none = Weapon(T("None", "weapons"), "", MassWeapons.None);
-        HBoxContainer last = Menu.Row(body, 28);
-        Rule(Half(last), T("Big weapons"), bases ? "" : T("Not in this match"),
+        Rule(Half(second), T("Big weapons"), bases ? "" : T("Not in this match"),
             national ? [all, Weapon(T("No nuclear missiles"), "", MassWeapons.National), none] : [all, none], bases);
+        bool room = MatchChoice.HasPlaces;
+        Rule(Half(second), T("Places to capture"), room ? "" : bases ? T("Only on the large maps") : T("Only with bases"),
+            [(T("On", "places"), "", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
+             (T("Off", "places"), "", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         Rule(Half(last), T("Weather"), "",
             [.. Enum.GetValues<WeatherChoice>().Select(w => (WordOf(w), "", w == MatchChoice.Weather, (Action)(() => MatchChoice.SetWeather(w))))]);
+        Rule(Half(last), T("Time of day"), "",
+            [.. Enum.GetValues<DayChoice>().Select(d => (DaySign.NameOf(d), "", d == MatchChoice.Day, (Action)(() => MatchChoice.SetDay(d))))]);
 
         Reach(_window);
 
@@ -265,7 +268,7 @@ public sealed partial class SetupScreen : Control
                     // The kind of match decides whether there are weapons to choose from.
                     if (MatchChoice.Bases != bases || MatchChoice.Survival != survival) Callable.From(() => { Close(); OpenRules(); }).CallDeferred();
                 }, options.All(o => o.About == "") ? 50 : 68);
-                (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(options.Length > 2 && into != body ? 130 : 200, key.CustomMinimumSize.Y), 1, !on);
+                (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(options.Length > 3 && into != body ? 90 : options.Length > 2 && into != body ? 130 : 200, key.CustomMinimumSize.Y), 1, !on);
             }
         }
     }
@@ -397,13 +400,15 @@ public sealed partial class SetupScreen : Control
         _marks.Show();
         foreach (ColourKey key in _colours) key.Mark();
         _colour.Text = T($"Your colour: {Sides.ColourNames[MatchChoice.Colour]}");
-        _rules[0].Text = _tight || many ? MatchChoice.Bases ? T("With bases") : T("Vents only") : MatchChoice.Bases ? T("With bases, 20 to 25 minutes") : T("Vents only, 6 to 8 minutes");
+        _rules[0].Text = _tight || many || MatchChoice.Day != DayChoice.Day ? MatchChoice.Bases ? T("With bases") : T("Vents only") : MatchChoice.Bases ? T("With bases, 20 to 25 minutes") : T("Vents only, 6 to 8 minutes");
         if (MatchChoice.Survival) _rules[0].Text = _tight ? T("Survival") : T("Survival, 20 waves");
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), SeaSpeed.Slow => T("Slow sea"), _ => T("Very slow sea") };
         _rules[2].Text = MatchChoice.Weather switch { WeatherChoice.None => T("No weather"), WeatherChoice.Sometimes => T("Weather sometimes"), _ => T("Weather often") };
         _rules[3].Text = !MatchChoice.Bases ? T("No money needed") : MatchChoice.UnlimitedMoney ? T("Unlimited money") : MatchChoice.HasGold ? T("Vents, gold and oil") : T("Money from vents");
         _rules[4].Text = MatchChoice.MapKnown ? T("Map open") : T("Map hidden");
         _rules[5].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? T("No big weapons") : MatchChoice.Weapons == MassWeapons.All ? T("All weapons") : T("No nuclear missiles");
+        _rules[6].Text = _tight ? "" : DaySign.NameOf(MatchChoice.Day); // with the largest letters there is only room for the sign
+        _hour.Line.Visible = _hour.Rule.Visible = MatchChoice.Day != DayChoice.Day;
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
 

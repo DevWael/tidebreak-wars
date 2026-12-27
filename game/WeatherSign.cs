@@ -7,8 +7,8 @@ namespace TidebreakWars.Game;
 /// <summary>A small sign beside the tide clock: which weather comes, and in how long, or which one lasts, and how long still. It is only there in the minute before and while it lasts.</summary>
 public sealed partial class WeatherSign(Hud hud) : HudPart(hud)
 {
-    /// <summary>Where it stands, right of the clock.</summary>
-    public Rect2 Box { get { Rect2 clock = Hud.Part<TideClock>().Box; return new Rect2(clock.End.X + 8, clock.Position.Y, 100, 88); } }
+    /// <summary>Where it stands, right of the clock, and below the sign of the hour when there is one.</summary>
+    public Rect2 Box { get { Rect2 clock = Hud.Part<TideClock>().Box; return new Rect2(clock.End.X + 8, clock.Position.Y + (Battle.Match.World.Day.Choice == DayChoice.Day ? 0 : 94), 100, 88); } }
 
     /// <summary>What it says now, for the self-test: the weather, whether it lasts already, and the time.</summary>
     public (WeatherKind Kind, bool Lasts, string Time) Shown { get; private set; }

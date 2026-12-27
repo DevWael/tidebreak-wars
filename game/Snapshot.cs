@@ -61,6 +61,7 @@ public sealed partial class Snapshot
     public readonly float[] Heading = new float[Capacity];
     public readonly bool[] Alive = new bool[Capacity], Caught = new bool[Capacity], Settled = new bool[Capacity], Winged = new bool[Capacity], Plugged = new bool[Capacity], Carried = new bool[Capacity], Moving = new bool[Capacity];
     public readonly float[] Health = new float[Capacity];
+    public readonly bool[] Lamps = new bool[Capacity]; // light in its windows: see NightView
     public readonly int[] Type = new int[Capacity]; // its number in the catalogue
     public readonly Mover[] Kind = new Mover[Capacity]; // how it moves
     public readonly byte[] Player = new byte[Capacity], Team = new byte[Capacity];
@@ -237,6 +238,7 @@ public sealed partial class Snapshot
             Winged[i] = world.TypeOf(i).Foils && world.IsOnFoils(i);
             (Settled[i], Plugged[i]) = (world.TypeOf(i).Settles > 0 && world.Alive[i] && world.IsSettled(i), world.TypeOf(i).Plugs > 0 && world.Alive[i] && world.IsPluggedIn(i));
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
+            Lamps[i] = world.HasLamps(i);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);
             CrossRest[i] = Team[i] == _own ? world.CrossRestOf(i) : 0;

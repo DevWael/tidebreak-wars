@@ -10,6 +10,7 @@ uniform float sway;        // how far a tree top moves in the wind, in m
 uniform vec3 tint = vec3(1.0);
 global uniform float snow_cover;
 uniform float glow = 2.2;
+uniform float windows;     // 1: people live here, and at night there is light behind the glass
 varying float shade;
 varying flat float sight;
 varying float mist;
@@ -47,4 +48,14 @@ void fragment() {
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;
 	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	if (night.x > 0.0) {
+		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight);
+		EMISSION += colour.rgb * colour.a * glow * night.x;
+		if (windows > 0.0) {
+			// Glass is what is dark and a little blue on a wall.
+			float side = 1.0 - smoothstep(0.25, 0.5, abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)), glass = smoothstep(0.004, 0.016, colour.b - 0.92 * colour.r) * smoothstep(0.16, 0.07, dot(colour.rgb, vec3(0.3, 0.6, 0.1)));
+			EMISSION += vec3(1.0, 0.50, 0.16) * 1.5 * glass * side * night.x * step(0.38, night_luck(floor(at.xz / 2.6) + floor(at.y / 2.8))) * mix(0.45, 1.0, sight);
+		}
+	}
 }

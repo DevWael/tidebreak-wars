@@ -62,6 +62,22 @@ mist_front={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+night={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+night_area={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+night_map={
+"type": "sampler2D",
+"value": ""
+}
+night_moon={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
 weather={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
