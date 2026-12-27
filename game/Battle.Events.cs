@@ -258,6 +258,7 @@ public partial class Battle
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
             case EventKind.SetOff or EventKind.Landed or EventKind.Copied or EventKind.CopyGone or EventKind.StormRaised or EventKind.Charming or EventKind.Charmed or EventKind.Freed: ReactToWarriors(happened); break;
+            case EventKind.FlareUp: ReactToFleet(happened); break;
             case EventKind.Hacking: _sounds.PlayAt("zap", Now.Place[happened.Unit]); break;
             case EventKind.Hacked:
                 _sounds.PlayAt("rail", Now.Place[happened.Unit]);

@@ -152,6 +152,7 @@ public sealed partial class World
             if (ability.Effect == Effect.Decoys) MakeCopies(i, ability);
             if (ability.Effect == Effect.Magazine) _reload[i] = 0;
             if (ability.Effect == Effect.Storm) RaiseStorm(i, ability);
+            if (ability.Effect == Effect.Flare) RaiseFlare(i, ability);
             Note(EventKind.Used, i, -1);
         }
     }
@@ -281,6 +282,7 @@ public sealed partial class World
         if (Locked[i] && !_ownLock[i]) return; // a tank that the player locked waits for the target to come
         Unlock(i);
         bool seen = Shows(i, _target[i]);
+        if (!seen && WaitsForLight(i)) { _path[i].Clear(); (_next[i], _goal[i]) = (0, -1); return; }
         int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
         // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
         if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }

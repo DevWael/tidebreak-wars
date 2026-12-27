@@ -75,6 +75,7 @@ public sealed class TeamView
         EventKind.Shot or EventKind.Miss => Witnessed(happened.Unit) && Witnessed(happened.Other),
         EventKind.Impact => happened.Other >= 0 && _world.Team[happened.Other] == Team || Vision.Sees(happened.X, happened.Y),
         EventKind.FromAmbush => _world.Team[happened.Other] == Team || Witnessed(happened.Unit), // whoever is hit learns by whom
+        EventKind.FlareUp => Witnessed(happened.Unit) || Vision.Sees(happened.X, happened.Y),
         EventKind.Capturing or EventKind.Captured => _world.Team[happened.Unit] == Team || Witnessed(happened.Unit),
         _ => Witnessed(happened.Unit),
     };
