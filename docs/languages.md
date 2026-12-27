@@ -88,6 +88,7 @@ Keys count by their place, not by the letter that they write, so everything work
 | survival | صمود | |
 | king of the harbour | ملك الميناء | |
 | daily challenge | تحدي اليوم | |
+| powers (of a commander) | القدرات | |
 | sea legs | ركائز | |
 | announcer | المعلّق | |
 | attack-move | تقدّم وقتال | |
@@ -127,6 +128,9 @@ Spanish is that of Latin America, Portuguese that of Brazil, Chinese is simplifi
 | match | partida | partida | maç | 对局 |
 | your record | historial | histórico | karne | 战绩 |
 | survival | supervivencia | sobrevivência | hayatta kalma | 生存战 |
+| king of the harbour | rey del puerto | rei do porto | limanın kralı | 港口之王 |
+| daily challenge | desafío diario | desafio diário | günün görevi | 每日挑战 |
+| powers | poderes | poderes | güçler | 能力 |
 | settings | ajustes | opções | ayarlar | 设置 |
 | big weapons | superarmas | superarmas | süper silahlar | 超级武器 |
 | attack-move | avanzar atacando | avançar lutando | hücum | 攻击移动 |
@@ -141,6 +145,7 @@ The Chinese font has only the signs that the texts and the voices use. After a c
 **What a native reader should look at**
 
 - All four: names of units and of vents. They stand for the sense and were chosen freely.
+- All four: names of the upgrades. They say what the upgrade does (Blast Plates is "reactive armour").
 - Spanish: "tú" on the screen beside "usted" from the announcer; words that differ from country to country ("computadora", "mouse"); Perforador (Beeline), Pez volador (Ricochet), Lumbre (Hearthlight), Cepo (Snare).
 - Portuguese: Lareira (Hearthlight), Laço (Snare), "Sem grana", and "{0} V, {1} D" for won and lost.
 - Turkish: "karne" for the record of the player is playful, "sicil" would be the dry word; Kuş Uçuşu (Beeline) may sound like an aircraft.
@@ -160,6 +165,9 @@ These have texts and no voices yet: the player hears English, and the lines are 
 | match | Partie | partie | матч | матч |
 | your record | Deine Bilanz | palmarès | статистика | літопис |
 | survival | Überleben | survie | выживание | виживання |
+| king of the harbour | König des Hafens | roi du port | царь гавани | цар гавані |
+| daily challenge | Tagesaufgabe | défi du jour | задание дня | завдання дня |
+| powers | Kräfte | pouvoirs | способности | здібності |
 | settings | Optionen | options | настройки | налаштування |
 | big weapons | Superwaffen | superarmes | сверхоружие | суперзброя |
 | attack-move | Vorstoß | avance offensive | наступление | наступ |
@@ -179,6 +187,9 @@ These have texts and no voices yet: the player hears English, and the lines are 
 | match | 対戦 | 게임 | نبرد |
 | your record | 戦績 | 내 전적 | کارنامه |
 | survival | 防衛戦 | 생존전 | بقا |
+| king of the harbour | 港の王者 | 항구의 왕 | سلطان بندر |
+| daily challenge | デイリーチャレンジ | 오늘의 도전 | چالش روز |
+| powers | 能力 | 능력 | توانایی‌ها |
 | settings | 設定 | 설정 | تنظیمات |
 | big weapons | 超兵器 | 전략 무기 | ابرسلاح |
 | attack-move | 攻撃移動 | 공격 이동 | پیشروی رزمی |
@@ -193,6 +204,7 @@ The fonts: Sofia Sans for Russian and Ukrainian, with its narrow letters in titl
 **What a native reader should look at**
 
 - All seven: names of units and of vents were chosen freely, for their sense.
+- All seven: names of the upgrades. They say what the upgrade does (Blast Plates is "reactive armour").
 - German: "Watt" for low ground on every map; Neuntöter (Shrike), Funkstille (Hush), Schneise (Beeline).
 - French: Fine Lame (Blade Dancer), Boutefeu (Stoker), Collet (Snare); "Bleu" is the rank of a new crew.
 - Russian: Зерцало (Mirror Tank), Тихоня (Hush), "Юнит" for unit.
