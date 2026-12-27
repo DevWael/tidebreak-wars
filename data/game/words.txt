@@ -730,12 +730,12 @@ sea: Needs dry ground or sea legs.
 
 [longlight]
 job: A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.
-strong: Tanks, ships, buildings
-weak: Many units at once, bombers
+strong: Tanks, ships
+weak: Many units at once
 sea: Walks everywhere. Only in the sea does its shield come back.
 
 [domna]
 job: A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.
 strong: Buildings, tanks, soldiers
-weak: Aircraft, artillery, ships
+weak: Artillery, ships
 sea: Walks everywhere. In deep water its fire goes out.

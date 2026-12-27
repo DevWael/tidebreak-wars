@@ -132,11 +132,13 @@ public sealed partial class Builder
         _buildings.Clear();
         _theirs.Clear();
         _trucks.Clear();
+        _giant = -1;
         for (int i = 0; i < _world.Count; i++)
         {
             if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.IsYoung(i) || _world.Player[i] == _player && (_world.IsCopy(i) || _world.KeeperOf(i) >= 0)) continue; // the guns of a fort and those that a workshop puts up look after themselves, copies go with those they are like, and small ones with their mother
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
+            if (_world.TypeOf(i).IsGiant) { _giant = i; continue; } // led by itself: Builder.Giants.cs
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
@@ -164,6 +166,7 @@ public sealed partial class Builder
         SeekPlaces();
         UseHouses();
         if (_many) DefendAll(); else Defend();
+        MindGiants();
         HelpAllies();
         SeekHarbour();
         CatchHackers();
@@ -235,7 +238,7 @@ public sealed partial class Builder
                 _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
                 return;
             }
-            if (GivesUp(job)) return;
+            if (GivesUpDock(job) || GivesUp(job)) return;
             if (job.Type != _yard || _match.Players.Length <= 2) return;
             // The harbour is too far from the base. It takes the money back and does without ships.
             _landlocked = true;
@@ -367,7 +370,7 @@ public sealed partial class Builder
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (EarnsAgain()) return;
-        if (saving || Strength(_mine) >= MostStrength || _match.HasEnough(_player)) return;
+        if (saving || SavesForGiant() || Strength(_mine) >= MostStrength || _match.HasEnough(_player)) return;
         // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
@@ -632,6 +635,7 @@ public sealed partial class Builder
             long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * LeftInAir(ready[0], at) / 100 * LeftInDark(ready[0], enemy, at) / 100 * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
             long worth = type.Cost * harm / (type.Health * 100L);
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
+            worth = WorthOfDock(enemy, worth);
             if (_presses && type.IsCore) worth *= 3; // what makes things comes before what stands around
             worth -= Flak(from, at) * 6L * Daring(_world.TypeOf(ready[0])) / 1000 / Math.Max(1, ready.Length);
             if (worth > most) (most, best) = (worth, enemy);
@@ -927,6 +931,7 @@ public sealed partial class Builder
         // A very large army goes in any case.
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100));
         if (Spreads && !sea) needed = Math.Max(needed, Fist);
+        if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
@@ -956,6 +961,7 @@ public sealed partial class Builder
     /// <param name="strong">A strong army goes for what decides the match: the buildings that make buildings and units.</param>
     private int Target(int from, bool ships, bool strong)
     {
+        if (!ships && DockToBreak(from) is >= 0 and var dock) return dock;
         int best = -1;
         long nearest = long.MaxValue;
         if (strong && !ships)
