@@ -58,7 +58,7 @@ public partial class Battle
     /// <summary>A whole team has fallen while others fight on.</summary>
     private void TellOut(int side)
     {
-        if (side == Side) return; // the player gets a screen of his own
+        if (side == Side && Replay == null) return; // the player gets a screen of his own
         int[] players = Sides.PlayersOf(side);
         Tell(new(Sides.FullName(side), players is [var only] ? Sides.NationOf(only) : null, side, false, Watching ? "" : EnemiesLeft()), players[0]);
     }
@@ -67,7 +67,7 @@ public partial class Battle
     /// <param name="heir">The ally who has his units and his money now.</param>
     private void TellOut(int player, int heir)
     {
-        if (player == Player) return; // a screen of his own here too
+        if (player == Player && Replay == null) return; // a screen of his own here too
         int side = Match.World.SideOf(player);
         bool ally = side == Side;
         bool alone = ally && !Sides.PlayersOf(Side).Any(p => p != Player && !Now.Fallen[p]);
@@ -93,7 +93,7 @@ public partial class Battle
     /// <summary>Looks whether the player has just lost his last building. An ally can still fight on then.</summary>
     private void NoteTheFallen()
     {
-        if (_demo) return;
+        if (_demo || Replay != null) return;
         if (!_sideFell && Now.Out[Side]) { _sideFell = true; SideFell?.Invoke(); }
         if (_fell || !Now.PlayerOut) return;
         _fell = true;

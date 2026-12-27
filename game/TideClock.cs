@@ -26,6 +26,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         if (Clock - _counted < 0.3 && Clock >= _counted) return _danger;
         _counted = Clock;
+        if (Battle.Replay != null) return _danger = 0; // nobody can save them any more
         Mover mover = Battle.Tides.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
         _danger = 0;
         for (int i = 0; i < now.Count; i++)

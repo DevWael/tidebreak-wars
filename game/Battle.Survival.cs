@@ -66,7 +66,7 @@ public partial class Battle
 
     private void NoteTheGoal()
     {
-        if (_goalTold || _demo || Now.Wave is not { Won: true }) return;
+        if (_goalTold || _demo || Replay != null || Now.Wave is not { Won: true }) return;
         _goalTold = true;
         _sounds.Voices.Announce("victory");
         GoalReached?.Invoke();

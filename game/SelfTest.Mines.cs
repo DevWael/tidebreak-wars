@@ -104,8 +104,10 @@ public partial class SelfTest
         Check("nobody tells the player of mines that he does not know", battle.Now.Mines.Count == 0 && battle.MinesShown == 0, $"{battle.Now.Mines.Count}");
         battle.SelectOnly(tank);
         await Click(At(field + 8 * map.Width), MouseButton.Right);
-        for (int n = 0; n < 60 && world.MineHits[0] == 0; n++) await Skip(10);
-        await Until(() => battle.MineBlasts.Count > 0, 60);
+        // Skipping tells nobody what happens meanwhile, so the last metres are played as for a player.
+        Vector2 middle = Flat(battle.GroundOf(field - 4 * map.Width));
+        for (int n = 0; n < 60 && Flat(battle.PlaceOf(tank)).DistanceTo(middle) > 22 && world.MineHits[0] == 0; n++) await Skip(10);
+        await Until(() => battle.MineBlasts.Count > 0, 900);
         await Frames(8);
         Check("a hit is told in words at the place", world.MineHits[0] > 0 && bars.SaidOfMine.StartsWith("Mine!"), $"{world.MineHits[0]} '{bars.SaidOfMine}'");
         Check("and the field around it is known from then on", battle.Now.Mines.Count(m => !m.Friend) >= 2, $"{battle.Now.Mines.Count}");

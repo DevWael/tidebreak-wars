@@ -26,7 +26,7 @@ public sealed class SaveShelf(string folder, string game, string build)
     private byte[]? _key;
     private long _number; // of the newest save that this game has made
 
-    private static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or System.Security.SecurityException;
+    internal static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or System.Security.SecurityException;
 
     /// <summary>The sentence for the player about a save that cannot be loaded.</summary>
     /// <param name="head">What is known of it.</param>
@@ -72,7 +72,9 @@ public sealed class SaveShelf(string folder, string game, string build)
     }
 
     /// <summary>Puts a file in its place at one blow.</summary>
-    private void Put(string name, byte[] bytes)
+    private void Put(string name, byte[] bytes) => Put(folder, name, bytes);
+
+    internal static void Put(string folder, string name, byte[] bytes)
     {
         Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, name), fresh = $"{path}.{Convert.ToHexString(RandomNumberGenerator.GetBytes(4))}.new";

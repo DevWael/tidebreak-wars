@@ -47,6 +47,7 @@ public partial class Main
     {
         while (_saving.Count > 0) await Task.WhenAll([.. _saving]);
         await Saves.Written;
+        await Replays.Written;
     }
 
     private void CountToSave(double delta)
@@ -181,6 +182,7 @@ public partial class Main
             // Also while another match is being opened: this one is only saved when that is whole. A save that is on its way is enough.
             Battle? before = _battle;
             bool paused = before?.Paused ?? false;
+            Replays.Keep(before);
             Task<string?> save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.FromResult<string?>(null);
             if (_battle is { } running) running.Paused = true;
             if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen(T("Saving the match")));
