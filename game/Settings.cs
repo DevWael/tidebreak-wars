@@ -8,7 +8,7 @@ public static class Settings
 {
     /// <summary>What each slider is called, the sound channel it moves, and how loud it is at first.</summary>
     public static readonly (string Name, string Bus, float First)[] Volumes =
-        [(N("All sound"), N("Master"), 1), (N("Music"), N("Music"), 0.6f), (N("Battle effects"), N("Effects"), 0.9f), (N("Voices"), N("Voices"), 1), (N("Sea, wind and engines"), N("Ambience"), 0.8f), (N("Enemy commanders"), N("Commanders"), 1)];
+        [(N("All sound"), "Master", 1), (N("Music"), "Music", 0.6f), (N("Battle effects"), "Effects", 0.9f), (N("Voices"), "Voices", 1), (N("Sea, wind and engines"), "Ambience", 0.8f), (N("Enemy commanders"), "Commanders", 1)]; // no text
 
     /// <summary>What each switch is called, the key it is saved under, and whether it is on at first.</summary>
     public static readonly (string Name, string Key, bool First)[] Switches =
@@ -71,7 +71,9 @@ public static class Settings
     /// <summary>How far away the view starts, in the numbers of Battle.Zoom, how steeply it looks down, and how far it is turned to the right, both in degrees.</summary>
     public static readonly (string Name, float Value)[] Zooms = [(N("Very near"), 100), (N("Near"), 150), (N("Normal"), Battle.NormalZoom), (N("Far"), 265), (N("Very far"), 330)];
     public static readonly (string Name, float Value)[] Tilts = [(N("Very low"), 40), (N("Low"), 47), (N("Normal"), Battle.NormalTilt), (N("Steep"), 62), (N("Very steep"), 70), (N("From above"), 80)];
-    public static readonly (string Name, float Value)[] Turns = [(N("Normal"), 0), ("45° right", 45), ("90° right", 90), ("135° right", 135), (N("Half round"), 180), ("135° left", -135), ("90° left", -90), ("45° left", -45)];
+    public static readonly (string Name, float Value)[] Turns = [(N("Normal"), 0), (N("45° right"), 45), (N("90° right"), 90), (N("135° right"), 135), (N("Half round"), 180), (N("135° left"), -135), (N("90° left"), -90), (N("45° left"), -45)];
+    /// <summary>What a tilt is called on the screen. The file has the name in <see cref="Tilts"/>.</summary>
+    public static string NameOfTilt(string name) => name == "Low" ? T("Low", "camera") : Shown(name); // no text
     public static float Zoom { get; private set; } = Battle.NormalZoom;
     public static float Tilt { get; private set; } = Battle.NormalTilt;
     public static float Turn { get; private set; }

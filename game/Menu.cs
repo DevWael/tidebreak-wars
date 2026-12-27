@@ -68,6 +68,7 @@ public static partial class Menu
     /// <param name="option">A choice or the name of a page, not an action.</param>
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
+        if (wide > 0) size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
         var button = new Button { Text = option ? Shown(text) : Shown(text).Caps(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
@@ -160,7 +161,7 @@ public static partial class Menu
     /// <summary>A small quiet button without a frame, for what few people need.</summary>
     public static Button Link(Container into, string text, Action press, int size = 18)
     {
-        var button = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        var button = new Button { Text = Shown(text), FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0.55f : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
         button.AddThemeColorOverride("font_color", Quiet);
         button.AddThemeColorOverride("font_hover_color", Ink);
@@ -173,6 +174,23 @@ public static partial class Menu
     }
 
     // ---- Words ----
+
+    /// <summary>Facts beside each other, each in the language of the player: "Egypt, 12:34". What is empty is left out.</summary>
+    public static string Facts(params ReadOnlySpan<string> facts)
+    {
+        var said = new List<string>();
+        foreach (string fact in facts) if (fact != "") said.Add(Language.Apart(Shown(fact)));
+        return string.Join(Language.Now.Id switch { "ar" => "، ", "zh" => "，", _ => ", " }, said);
+    }
+
+    /// <summary>The size of letters with which a text fits into its room. The rooms were made for English, which keeps its size.</summary>
+    public static int Letters(string text, int size, float room, Font font)
+    {
+        if (Language.IsEnglish) return size;
+        string[] lines = Shown(text).Split('\n');
+        while (size > Look.Least && lines.Any(l => Look.Wide(l, size, font) > room)) size--;
+        return size;
+    }
 
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {

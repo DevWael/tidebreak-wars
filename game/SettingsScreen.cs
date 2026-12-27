@@ -11,9 +11,11 @@ public partial class SettingsScreen(bool overBattle) : Control
 {
     public enum Tab { Graphics, Video, Sound, Gameplay, Controls }
 
+    private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("Controls")];
+
     private static int Wide => Menu.Tight ? 800 : 900;
     /// <summary>All controls stand in one column of this width, in its middle.</summary>
-    private const int ControlWide = 300, KeyWide = 146;
+    private const int ControlWide = 300, KeyWide = 146, ValueWide = 176;
     /// <summary>Short pages have room to say below each name what it does.</summary>
     private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0;
     /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
@@ -55,7 +57,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         (Control root, VBoxContainer body) = Menu.Screen("flood", T("Settings"), T("Changes work at once and are remembered"), overBattle, overBattle ? Menu.OverBattle : 0.62f);
         AddChild(root);
         HBoxContainer tabs = Menu.Row(body, 8);
-        foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Menu.Key(tabs, tab.ToString(), () => Open(tab), 180, 42, size: 20, option: true));
+        foreach (Tab tab in Enum.GetValues<Tab>()) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 180, 42, size: 20, option: true));
         Menu.Gap(tabs);
         LanguageWindow.Key(tabs, this, () => Changed?.Invoke(), 42);
         HBoxContainer both = Menu.Row(body, 18);
@@ -117,7 +119,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         foreach (Node old in _foot.GetChildren()) { _foot.RemoveChild(old); old.QueueFree(); }
         Menu.Key(_foot, T("Back"), GoBack, 170, 56, size: 22, icon: "back");
-        Menu.Key(_foot, $"Reset {tab}", Reset, 0, 56, size: 22, icon: "again");
+        Menu.Key(_foot, tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), _ => T("Reset controls") }, Reset, 0, 56, size: 22, icon: "again");
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
         Menu.Gap(_foot);
         Menu.Key(_foot, T("Speed test"), () => Measure?.Invoke(false), 0, 56, size: 22, icon: "clock");
@@ -145,7 +147,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int level = 0; level < Video.Presets.Length; level++)
         {
             int which = level;
-            _presets.Add(Menu.Key(row, Video.Presets[level], () => { Video.SetPreset(which); Refresh(); ExplainPreset(); }, 124, 40, size: 19, option: true));
+            _presets.Add(Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ExplainPreset(); }, 124, 40, size: 19, option: true));
         }
         _own = Menu.Words(row, "", 18, Menu.Sea, Look.Strong);
         Head(T("Sharpness"));
@@ -248,7 +250,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void ExplainPreset()
     {
-        Explain(Video.Preset < 0 ? T("Your own mix") : $"Quality: {Video.Presets[Video.Preset]}", AboutPreset(Video.Preset), "all");
+        Explain(Video.Preset < 0 ? T("Your own mix") : T($"Quality: {Video.NameOf(Video.Presets[Video.Preset])}"), AboutPreset(Video.Preset), "all");
         _facts.Show(-1, Video.Of(Setting.Resolution), Video.Get(Setting.Resolution), true);
         _demo.Show("all", Setting.Resolution);
     }
@@ -262,23 +264,24 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("GameSpeed", T("Speed at the start"), T($"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it."),
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
         // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
-        Choice(T("Sea"), overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), overBattle ? T("For the next match.") : T("How fast the sea comes and goes."),
+        Choice("Sea", overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), overBattle ? T("For the next match.") : T("How fast the sea comes and goes."), // no text
             [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.Sea, n => MatchChoice.SetSea((SeaSpeed)n));
         Choice("AtOnce", T("Build queue"), T("How many a building makes at once."),
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", T("Stance of new units"), T("Guard: fight near. Aggressive: chase. Hold ground: never move."),
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
         AddHabits(Habit.AllAbilities, Habit.PauseAway, Habit.AutoSave);
-        Choice(T("Record"), T("Your record"), T("Off: no new matches and medals are saved."),
+        Choice("Record", T("Your record"), T("Off: no new matches and medals are saved."), // no text
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
-        Choice(T("Commanders"), T("Enemy commanders"), T("At the start and the end of a match."),
+        Choice("Commanders", T("Enemy commanders"), T("At the start and the end of a match."), // no text
             [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk));
         Head(T("Camera at the start"));
         string back = T($"{Keys.Name(Act.ResetView)} brings this view back in a match.");
-        Choice(T("Zoom"), T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
-        Choice(T("Tilt"), T("Angle"), T("How steep the camera looks down."),
-            [.. Settings.Tilts.Select(t => $"{t.Name}, {t.Value:0}°")], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
-        Choice(T("Turn"), T("Rotation"), T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}. {back}"),
+        Choice("Zoom", T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], // no text
+            () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
+        Choice("Tilt", T("Angle"), T("How steep the camera looks down."), // no text
+            [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
+        Choice("Turn", T("Rotation"), T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.") + " " + back, // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
         Head(T("What you see"));
         AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes);
@@ -291,18 +294,22 @@ public partial class SettingsScreen(bool overBattle) : Control
         Label value = null!;
         value = Arrows(Row(name, note, shows ?? id), id, step => { choose((now() + step + values.Length) % values.Length); Tell(); }, out _);
         Tell();
-        void Tell() => value.Text = values[now()];
+        void Tell()
+        {
+            value.Text = Shown(values[now()]);
+            value.AddThemeFontSizeOverride("font_size", Menu.Letters(value.Text, 20, ValueWide, Look.Strong));
+        }
     }
 
     /// <summary>The value of a setting between two arrows.</summary>
     private static Label Arrows(HBoxContainer row, string id, Action<int> step, out Button[] keys)
     {
         HBoxContainer place = Place(row);
-        Button less = Arrow(T("Less"), "left", -1);
+        Button less = Arrow("Less", "left", -1); // no text
         Label value = Menu.Words(place, "", 20, font: Look.Strong);
         value.HorizontalAlignment = HorizontalAlignment.Center;
-        value.CustomMinimumSize = new Vector2(176, 0);
-        keys = [less, Arrow(T("More"), "right", 1)];
+        value.CustomMinimumSize = new Vector2(ValueWide, 0);
+        keys = [less, Arrow("More", "right", 1)]; // no text
         return value;
 
         Button Arrow(string name, string icon, int way)
@@ -362,9 +369,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void AddFixed()
     {
         Head(T("Mouse"));
-        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Click, drag"), T("Select units")), ("Right-click", T("Move, or attack")), (T("Wheel"), T("Zoom")), (T("Hold the wheel"), T("Turn the view")), ("Shift + click", T("Add a unit, or drop it")), ("Shift + order", T("Queue the order")), ("Ctrl + click", T("Fire at that place")), (T("Both buttons"), T("Drag a line: a formation"))]) Line(keys, text);
+        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Click, drag"), T("Select units")), (T("Right-click"), T("Move, or attack")), (T("Wheel"), T("Zoom")), (T("Hold the wheel"), T("Turn the view")), (T("Shift + click"), T("Add a unit, or drop it")), (T("Shift + order"), T("Queue the order")), (T("Ctrl + click"), T("Fire at that place")), (T("Both buttons"), T("Drag a line: a formation"))]) Line(keys, text);
         Head(T("Groups"));
-        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[("Ctrl + 1 to 0", T("Make a group of what is selected")), ("1 to 0", T("Select the group")), (T("Twice"), T("Go to the group"))]) Line(keys, text);
+        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Ctrl + 1 to 0"), T("Make a group of what is selected")), (T("1 to 0"), T("Select the group")), (T("Twice"), T("Go to the group"))]) Line(keys, text);
         Explain(T("Mouse and groups"), T("These cannot be changed."), "fixed");
 
         void Line(string keys, string text)
@@ -377,7 +384,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void AddHabits(params ReadOnlySpan<Habit> habits)
     {
         foreach (Habit habit in habits)
-            AddSwitch(Row(Settings.Habits[(int)habit].Name, Settings.Habits[(int)habit].Note, habit.ToString()), Settings.Has(habit), on => Settings.Set(habit, on)).Name = T($"{habit}Switch");
+            AddSwitch(Row(Settings.Habits[(int)habit].Name, Settings.Habits[(int)habit].Note, habit.ToString()), Settings.Has(habit), on => Settings.Set(habit, on)).Name = $"{habit}Switch";
     }
 
     private void AddView()
@@ -402,7 +409,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int n = (int)first; n < end; n++)
         {
             var act = (Act)n;
-            HBoxContainer row = Row(Keys.Of(act).Name, Keys.Of(act).Note == "" ? KeyHelp : Keys.Of(act).Note + ".", "key" + act);
+            HBoxContainer row = Row(Keys.Of(act).Name, Keys.Of(act).Note == "" ? KeyHelp : Shown(Keys.Of(act).Note) + ".", "key" + act);
             for (int which = 0; which < 2; which++)
             {
                 (Act, int) place = (act, which);
@@ -450,17 +457,20 @@ public partial class SettingsScreen(bool overBattle) : Control
         Menu.Words(words, name, 20, font: Long ? null : Look.Strong).ClipText = true;
         if (Long || note == "") return row;
         // The first sentence is enough here. The rest stands beside the picture.
-        Label about = Menu.Words(words, note.Split(". ")[0].TrimEnd('.'), 18, new Color("c9dae2"));
+        Label about = Menu.Words(words, FirstOf(note), 18, new Color("c9dae2"));
         (about.ClipText, about.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
         return row;
     }
+
+    /// <summary>The first sentence of a note, without its end.</summary>
+    private static string FirstOf(string note) => Shown(note).Split([". ", "。"], StringSplitOptions.None)[0].TrimEnd('.');
 
     private void Ask((Act Act, int Which) place)
     {
         _asks = place;
         ShowKeys();
         _keys[place].Text = T("Press a key");
-        _keys[place].AddThemeFontSizeOverride("font_size", 18);
+        _keys[place].AddThemeFontSizeOverride("font_size", Menu.Letters(_keys[place].Text, 18, KeyWide - 18, Look.Strong));
         _keys[place].SetPressedNoSignal(true);
         Explain(Keys.Of(place.Act).Name, T("Press the new key. Esc leaves it as it is."), "key" + place.Act);
     }
@@ -494,7 +504,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         _asks = null;
         Act? robbed = Keys.Set(place.Act, place.Which, combo);
         ShowKeys();
-        Explain(name, robbed is { } other ? T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\"{(Keys.Get(other, 0) == default && Keys.Get(other, 1) == default ? T(", which has no key now.") : T(", which still has its other key."))}") : T($"The key is {combo} now."), "key" + place.Act);
+        Explain(name, robbed is { } other ? Keys.Get(other, 0) == default && Keys.Get(other, 1) == default
+            ? T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\", which has no key now.")
+            : T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\", which still has its other key.") : T($"The key is {combo} now."), "key" + place.Act);
     }
 
     private static string Share(int which) => Settings.Volume(which) < 0.01f ? T("Off") : $"{Settings.Volume(which) * 100:F0}%";
@@ -514,12 +526,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         _time = _frames = 0;
         // Below 30 a battle is hard to play, from 50 on it feels smooth.
         bool slow = rate < 30, fair = rate < 50;
-        _rate.Text = T($"{rate:F0} FRAMES A SECOND");
+        int frames = (int)Math.Round(rate, MidpointRounding.AwayFromZero);
+        _rate.Text = P(frames, $"{rate:F0} FRAMES A SECOND", $"{rate:F0} FRAMES A SECOND");
         _rate.AddThemeColorOverride("font_color", slow ? Look.Bad : fair ? Menu.Gold : Look.Good);
         int lower = Math.Max(Video.Preset < 0 ? Video.Nearest : Video.Preset, 0) - 1;
         _advice.Text = slow ? T("Too few for a smooth battle") : fair ? T("Playable, but not smooth") : T("Smooth");
         _help.Visible = fair && (lower >= 0 || Video.Get(Setting.Resolution) > 0);
-        _help.Text = lower >= 0 ? $"USE {Video.Presets[lower].ToUpper()}" : T("FEWER LINES");
+        _help.Text = lower >= 0 ? T($"Use {Video.NameOf(Video.Presets[lower])}").Caps() : T("FEWER LINES");
     }
 
     /// <summary>The advice under the picture: one quality lower, or fewer lines when there is no lower one.</summary>
@@ -535,10 +548,10 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         SettingInfo info = Video.Of(setting);
         HBoxContainer row = Line(info.Name, info.Note, out PanelContainer back);
-        if (info.Values is ["Off", "On"]) // one switch instead of two arrows
+        if (info.Values is ["Off", "On"]) // no text. One switch instead of two arrows
         {
             CheckButton turn = _switches[setting] = AddSwitch(row, Video.Has(setting), on => { Video.Set(setting, on ? 1 : 0); Explain(setting); });
-            turn.Name = T($"{setting}More");
+            turn.Name = $"{setting}More";
         }
         else if (info.Values[0].EndsWith('%'))
         {
@@ -551,7 +564,7 @@ public partial class SettingsScreen(bool overBattle) : Control
                 _demo.QueueRedraw();
                 return info.Values[(int)value];
             }, "", info.Usual);
-            slider.Name = T($"{setting}Slider");
+            slider.Name = $"{setting}Slider";
             slider.DragStarted += () => held = true;
             slider.DragEnded += _ => { held = false; if (Video.Get(setting) != (int)slider.Value) Video.Set(setting, (int)slider.Value); };
         }
@@ -575,7 +588,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void Explain(string title, string note, string picture)
     {
-        (_title.Text, _note.Text) = (title.ToUpper(), note);
+        (_title.Text, _note.Text) = (Shown(title).Caps(), Shown(note));
         _facts.Show(-1, null, -1);
         _demo.Show(picture, null);
     }
@@ -583,7 +596,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Explain(Setting setting)
     {
         SettingInfo info = Video.Of(setting);
-        (_title.Text, _note.Text) = (info.Name.ToUpper(), info.Note);
+        (_title.Text, _note.Text) = (Shown(info.Name).Caps(), Shown(info.Note));
         _facts.Show(info.Cost, info, Video.Get(setting));
         _demo.Show(setting.ToString(), setting);
     }
@@ -591,7 +604,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>What a setting can cost, and which value each quality has.</summary>
     private sealed partial class Facts : Control
     {
-        private static readonly string[] Costs = [N("costs almost nothing"), N("costs a little"), N("costs some speed"), N("costs much speed")];
+        private static readonly string[] Costs = [N("At its highest it costs almost nothing."), N("At its highest it costs a little."), N("At its highest it costs some speed."), N("At its highest it costs much speed.")];
         private int _cost = -1, _now;
         private SettingInfo? _info;
 
@@ -605,23 +618,24 @@ public partial class SettingsScreen(bool overBattle) : Control
             if (_cost < 0) Look.Plain(this, new Vector2(0, 24), T("RESOLUTION AT EACH QUALITY"), 19, Menu.Ink, font: Look.Title);
             else Look.Plain(this, new Vector2(0, 22), T("SPEED"), 19, Menu.Ink, font: Look.Title);
             Color colour = _cost switch { 0 => Look.Good, 1 => Look.Good, 2 => Menu.Gold, _ => Look.Bad };
-            for (int n = 0; n < 3 && _cost >= 0; n++) DrawRect(new Rect2(62 + n * 30, 9, 26, 13), n < Math.Max(_cost, 0) ? colour : new Color(1, 1, 1, 0.13f));
-            if (_cost >= 0) Look.Plain(this, new Vector2(164, 22), T($"At its highest it {Costs[_cost]}."), 18, new Color("d3e2ea"));
+            float bars = Look.Wide(T("SPEED"), 19, Look.Title) + 19;
+            for (int n = 0; n < 3 && _cost >= 0; n++) DrawRect(new Rect2(bars + n * 30, 9, 26, 13), n < Math.Max(_cost, 0) ? colour : new Color(1, 1, 1, 0.13f));
+            if (_cost >= 0) Look.Plain(this, new Vector2(bars + 102, 22), Costs[_cost], Menu.Letters(Costs[_cost], 18, Size.X - bars - 102, Look.Letters), new Color("d3e2ea"));
             // A small table: nothing here can be clicked, so nothing has a frame.
             float wide = Size.X / 4;
             DrawRect(new Rect2(0, 66, Size.X, 1), new Color(0.55f, 0.75f, 0.84f, 0.3f));
             for (int n = 0; n < 4; n++)
             {
                 bool on = levels[n] == _now;
-                Look.Plain(this, new Vector2(n * wide, 58), Video.Presets[n].ToUpper(), 18, on ? Menu.Sea : new Color("c3d5de"), font: Look.Title);
-                Look.Plain(this, new Vector2(n * wide, 91), info.Values[levels[n]], 20, on ? Menu.Sea : Menu.Ink, font: Look.Strong);
+                Look.Plain(this, new Vector2(n * wide, 58), Video.NameOf(Video.Presets[n]).Caps(), 18, on ? Menu.Sea : new Color("c3d5de"), font: Look.Title);
+                Look.Plain(this, new Vector2(n * wide, 91), Video.NameOf(info.Values[levels[n]]), 20, on ? Menu.Sea : Menu.Ink, font: Look.Strong);
             }
         }
     }
 
     private void Refresh()
     {
-        foreach ((Setting setting, Label value) in _values) value.Text = Video.Of(setting).Values[Video.Get(setting)];
+        foreach ((Setting setting, Label value) in _values) value.Text = Video.NameOf(Video.Of(setting).Values[Video.Get(setting)]);
         foreach ((Setting setting, CheckButton turn) in _switches) turn.SetPressedNoSignal(Video.Has(setting));
         foreach ((Setting setting, HSlider slider) in _sliders)
         {
