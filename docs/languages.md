@@ -27,7 +27,8 @@ The texts of the game stand in English in the code. For every other language the
 3. A font with only the letters that are needed: a line in `tools/fonts.py`. Barlow stays in front of it, so digits and Latin names look the same in every language.
 4. What the voices say: `game/languages/voices/ID.json`, the name of each file and its words.
 5. Voices, if there are any: `game/sounds/ID/` with the same names of files as the English ones. What is missing there is spoken in English.
-6. `Read: true` in `Language.All` only when somebody who grew up with the language has read all of it. Until then the game says so.
+6. `Complete: true` when nothing is missing any more. From then on a new player whose computer speaks the language begins with it.
+7. `Read: true` in `Language.All` only when somebody who grew up with the language has read all of it. Until then the game says so.
 
 ## From right to left
 
@@ -67,6 +68,7 @@ Keys count by their place, not by the letter that they write, so everything work
 | Ebb, Flood | جَزْر، مَدّ | |
 | the sea rises, falls | البحر يرتفع، ينحسر | |
 | high water, low water (spoken) | ارتفع البحر، انحسر البحر. Egyptian: المية عليت، المية نزلت | |
+| the four phases on the clock | جَزْر، البحر يرتفع، مَدّ، البحر ينحسر. One system with the voices: "ينحسر" while it falls, "انحسر البحر" the moment جَزْر begins; "يرتفع" while it rises, "ارتفع البحر" the moment مَدّ begins | |
 | flats, low ground | القاع، قاع البحر | |
 | base | القاعدة | |
 | build menu | قائمة البناء | |

@@ -122,8 +122,8 @@ public static class Settings
         _loaded = true;
         var file = new ConfigFile();
         bool there = file.Load(Path) == Error.Ok;
-        // The first time in the language of the computer, if the game has it. Development only: --language=ar.
-        string wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--language="))?[11..] ?? file.GetValue("language", "texts", OS.GetLocaleLanguage()).AsString();
+        // The first time in the language of the computer, if the game has all of it. Development only: --language=ar.
+        string wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--language="))?[11..] ?? file.GetValue("language", "texts", Language.Find(OS.GetLocaleLanguage()) is { Complete: true } own ? own.Id : "en").AsString();
         VoiceLanguage = file.GetValue("language", "voices", "").AsString();
         if (Language.Find(wanted) is { Id: not "en" } tongue) Language.Use(tongue);
         if (there)
