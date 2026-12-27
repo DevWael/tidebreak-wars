@@ -91,7 +91,7 @@ internal static class Teams
         Parallel.ForEach(jobs, job =>
         {
             int[] seats = job.n % 2 == 0 ? [job.a, job.b] : [job.b, job.a];
-            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level, mode: Environment.GetCommandLineArgs().Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
             var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = seats[n] })] });
             while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
             Interlocked.Add(ref ticks[job.a, job.b], match.World.Tick);
