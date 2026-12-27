@@ -19,7 +19,7 @@ internal static class SampleSaves
         Saves.Written.Wait();
         if (Directory.Exists(Folder)) foreach (string old in Directory.GetFiles(Folder)) File.Delete(old);
         var chance = new Random(11);
-        string[] own = ["egypt", "germany", "usa", "ukraine", "north-korea"], names = ["Before the Flood", "Fleet ready", LongName, "Second try", "Last stand", "Harbour taken", "All on one card", "The long way round", "First landing"], pictures = ["home", "flood", "ebb", "victory", "above"];
+        string[] own = ["egypt", "germany", "usa", "ukraine", "north-korea"], names = ["Before high water", "Fleet ready", LongName, "Second try", "Last stand", "Harbour taken", "All on one card", "The long way round", "First landing"], pictures = ["home", "flood", "ebb", "victory", "above"];
         for (int n = count - 1; n >= 0; n--)
         {
             string country = own[n % own.Length];

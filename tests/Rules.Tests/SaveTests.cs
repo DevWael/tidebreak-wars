@@ -198,7 +198,7 @@ public sealed class SaveTests : IDisposable
         // The same file in the folder of somebody else.
         string other = Directory.CreateTempSubdirectory("tidebreak-other-").FullName;
         File.Copy(PathOf(file), Path.Combine(other, file));
-        Assert.Contains("another computer or by another player", new SaveShelf(other, "1.0", "A").Open(file).Wrong);
+        Assert.Contains("another computer", new SaveShelf(other, "1.0", "A").Open(file).Wrong);
         Directory.Delete(other, true);
         Assert.Null(_shelf.Open(file).Wrong);
     }

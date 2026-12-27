@@ -25,25 +25,24 @@ public sealed partial class PauseScreen(Battle battle) : Control
         VBoxContainer words = Menu.Column(head, -4);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, "Paused", 50);
-        Menu.Words(words, "The tide is waiting for you", 19, Menu.Gold);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry("Resume", "Esc", () => Resume?.Invoke(), Menu.Kind.Main, "play");
-        Entry("Save", "With a name", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
-        Entry("Load", "An earlier moment", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
+        Entry("Save", "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
+        Entry("Load", "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry("Settings", "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry("How to play", "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry("All keys", "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
-        Menu.Words(left, battle.WorthSaving ? "These two end the match. It is saved first." : "These two end the match.", 19, new Color("f0c3b9"));
+        Menu.Words(left, battle.WorthSaving ? "Saved first" : "", 19, new Color("f0c3b9"));
         if (battle.Now.Wave is { Won: true }) Entry("Stop as the winner", $"{battle.Now.Wave.Survived} waves", () => Finish?.Invoke(), Menu.Kind.Plain, "best");
-        Entry("Restart match", "Same sides, same shore", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        Entry("Restart match", "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         Entry("Leave the match", "To the main menu", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
         VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
         HBoxContainer title = Menu.Row(right, 16);
         Menu.Heading(title, battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(title, battle.Now.Wave != null ? "Survival" : battle.Base != null ? "Match with bases" : "Match for the vents", 20, Menu.Gold);
+        Menu.Words(title, battle.Now.Wave != null ? "Survival" : battle.Base != null ? "With bases" : "Vents only", 20, Menu.Gold);
         if (Sides.Many || battle.Match.Players.Length > 2) TeamList.Add(right, battle, 3);
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
@@ -60,18 +59,18 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Base is { } mine) Fact("tank", "Army", battle.Watching ? "None. You are watching" : $"{mine.Supply:N0}");
         else Fact("flag", "Points", $"You {now.Score[Sides.Own]:N0}, {Best(now)}. {battle.Match.PointsToWin:N0} win");
         Fact("person", "Enemy", now.Wave is { } wave ? $"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}" : Sides.Many ? $"{now.Out.Where((o, side) => !o && side != Sides.Own).Count()} teams, the computer, {battle.Levels}" : $"The computer, {battle.Levels}");
-        Fact("attack", "Your goal", now.Wave != null ? now.Wave.Won ? "Hold out as long as you can" : $"Hold out against {Survival.Goal} waves" : battle.Base != null ? Sides.Many ? "Be the last team with a headquarters or a factory" : "Destroy the enemy headquarters and factories" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
+        Fact("attack", "Your goal", now.Wave != null ? now.Wave.Won ? "Hold out as long as you can" : $"Hold out against {Survival.Goal} waves" : battle.Base != null ? Sides.Many ? "Destroy all other teams" : "Destroy the enemy base" : $"Hold vents: {battle.Match.PointsToWin:N0} points win");
         // The sea now, as it looks in this phase, and what to do about it.
         SeaClock clock = battle.Tides;
         TidePhase phase = clock.Phase(now.Tick);
         TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
         sea.SizeFlagsVertical = SizeFlags.ExpandFill;
-        sea.AddChild(clock.Still ? new SeaNow(MatchChoice.NameOf(clock.Speed), "The sea stands still", phase == TidePhase.Ebb ? "The seabed stays dry. Tanks cross it all the time, ships keep to the channels." : "Open sea all the time. Ships reach the shore, tanks stay on high ground.") : new SeaNow($"{phase}", $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "Flood", TidePhase.Flood => "The sea leaves", _ => "Ebb" })} in {Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
+        sea.AddChild(clock.Still ? new SeaNow(MatchChoice.NameOf(clock.Speed), "The sea stands still", phase == TidePhase.Ebb ? "Tanks can cross all the time." : "Ships can cross all the time.") : new SeaNow(TideClock.NameOf(phase), $"{(phase switch { TidePhase.Ebb => "The sea returns", TidePhase.Rising => "High water", TidePhase.Flood => "The sea leaves", _ => "Low water" })} in {Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1)}", phase switch
         {
-            TidePhase.Ebb => "The seabed is dry. Now your tanks can cross it.",
-            TidePhase.Rising => "The water comes in. Get your tanks off the sand.",
-            TidePhase.Flood => "Open sea. Now your ships can reach the shore.",
-            _ => "The water goes out. Bring your ships into deep water.",
+            TidePhase.Ebb => "Tanks can cross.",
+            TidePhase.Rising => "Tanks: go back.",
+            TidePhase.Flood => "Ships can cross.",
+            _ => "Ships: go back.",
         }));
 
         void Entry(string name, string about, Action press, Menu.Kind kind, string icon)
@@ -172,7 +171,7 @@ public sealed partial class OutScreen(Battle battle) : Control
         bool all = now.Out[Sides.Own];
         int rank = now.Out.Count(o => !o) + 1;
         Menu.Heading(panel, "You are out", 60, new Color("ff8a75"));
-        Menu.Words(panel, all ? $"You have no headquarters and no factory left.\nYou came {ResultScreen.Place(rank - 1)} of {Sides.Count}." : "You have no headquarters and no factory left. Your allies have what remained of your army, and they can still win.", 21, wrap: 560);
+        Menu.Words(panel, all ? $"You came {ResultScreen.Place(rank - 1)} of {Sides.Count}." : "Your base is gone. Your allies fight on.", 21, wrap: 560);
         Menu.Line(panel);
         Menu.Tag(panel, all ? $"{rank - 1} teams fight on" : "Your allies fight on", Menu.Gold, 21);
         TeamList.Add(panel, battle, 3);
@@ -180,7 +179,6 @@ public sealed partial class OutScreen(Battle battle) : Control
         HBoxContainer row = Menu.Row(panel, 14);
         Menu.Key(row, "Watch", () => Watch?.Invoke(), 270, 58, Menu.Kind.Main, 25, "play");
         Menu.Key(row, "Leave", () => Leave?.Invoke(), 270, 58, Menu.Kind.Plain, 25, "door");
-        Menu.Words(panel, "Who watches sees the whole map. The keys for the game speed still work.", 18, new Color("c3d5de"));
     }
 }
 
@@ -227,8 +225,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         {
             int me = Sides.Own, other = 1 - me;
             if (now.Wave != null) AddWaves(table, now.Wave);
-            if (now.Wave != null) Line("Brine-fire: yours, theirs", Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
-            else Line(battle.Base == null ? "Points" : "Brine-fire earned", Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
+            if (now.Wave != null) Line("Money: you, enemy", Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
+            else Line(battle.Base == null ? "Points" : "Money earned", Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
             if (now.Wave == null) Line("Vents captured", now.VentsTaken[me], now.VentsTaken[other], true);
             if (now.Wave == null) Line("Most vents held at once", battle.Course.MostVents(me), battle.Course.MostVents(other), true);
             Line("Units lost in battle", now.LostInBattle[me], now.LostInBattle[other], false);
@@ -236,7 +234,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         }
 
         HBoxContainer over = Menu.Row(course, 12);
-        Menu.Tag(over, battle.Base == null ? "Points over time" : "Brine-fire over time", Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Tag(over, battle.Base == null ? "Points over time" : "Money over time", Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(over, $"{battle.Match.Setup.Map}, {Look.Minutes(now.Tick)} minutes, {battle.Levels}", 18, new Color("d3e2ea"));
         course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(Sides.Many ? 500 : tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
         // With large text the news need the room of the tip.
@@ -248,8 +246,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool harder = won && battle.CanBeHarder, mixed = battle.Levels != $"{battle.Level}";
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Next("Main menu", "Leave this battle", () => Home?.Invoke(), 230, "back");
-        Next("Change set-up", "Country, map and rules", () => Change?.Invoke(), 270, "gear");
+        Next("Main menu", "", () => Home?.Invoke(), 230, "back");
+        Next("Change set-up", "", () => Change?.Invoke(), 270, "gear");
         Next("Play again", $"{(chance && !teams ? "New opponent" : "Same countries")}, {battle.Levels}", () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? "Play on, harder" : $"Play on {battle.Level + 1}", mixed ? "Every enemy one level better" : chance && !teams ? "New opponent, plays better" : "Same countries, plays better", () => Harder?.Invoke(), 350, "attack", true);
         Next("Send feedback", "Answer three questions", () => Notes?.Invoke(), 250, "person");
@@ -409,12 +407,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         string who = Sides.Many ? Sides.FullName(now.Winner) : "The enemy";
         if (Sides.Many && !won) return (battle.Base != null ? $"{who} is the last team that still stands" : $"{who} was the first to {battle.Match.PointsToWin:N0} points") + $". You came {Place(Array.IndexOf(battle.Course.Ranking(battle.Match), Sides.Own))} of {Sides.Count}";
         if (Sides.Many && battle.Base != null) return $"You outlived {Sides.Count - 1} other teams";
-        string how = battle.Base != null
-            ? won ? "You destroyed every headquarters and factory of the enemy" : "The enemy destroyed your last headquarters and factory"
+        return battle.Base != null
+            ? won ? "You destroyed the enemy base" : "The enemy destroyed your base"
             : won ? $"You were the first to {battle.Match.PointsToWin:N0} points" : $"The enemy was the first to {battle.Match.PointsToWin:N0} points";
-        int mine = now.LostToWater[Sides.Own], theirs = Sides.Many ? 0 : now.LostToWater[1 - Sides.Own];
-        static string Units(int count) => count == 1 ? "one unit" : $"{count} units";
-        return how + (won && theirs > mine ? $", and the sea took {Units(theirs)} from them" : !won && mine > theirs ? $", and the sea took {Units(mine)} from you" : "");
     }
 
     private string Tip(bool won, Snapshot now)
@@ -422,13 +417,13 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         int me = Sides.Own;
         int Most(int[] of) => of.Where((_, side) => side != me).Max(); // of the others
         string others = Sides.Many ? "Another team" : "The enemy";
-        if (!battle.Tides.Still && now.LostToWater[me] > 0 && now.LostToWater[me] * 4 >= now.LostInBattle[me]) return $"The sea took {now.LostToWater[me]} of your units. Select everything with {Keys.Name(Act.Army)} when the tide turns, and press {Keys.Name(Act.Retreat)}: each unit goes to safe ground.";
+        if (!battle.Tides.Still && now.LostToWater[me] > 0 && now.LostToWater[me] * 4 >= now.LostInBattle[me]) return $"The sea took {now.LostToWater[me]} units. Press {Keys.Name(Act.Army)}, then {Keys.Name(Act.Retreat)}, when the sea comes.";
         if (now.Wave is { } wave) return TipOf(wave, now);
-        if (battle.Base != null && Course.WorthOf(battle.Match, me) < Most([.. Enumerable.Range(0, Sides.Count).Select(side => Course.WorthOf(battle.Match, side))])) return $"{others} earned more brine-fire than you. Build extractors on more vents early, before your second factory.";
-        if (now.VentsTaken[me] < Most(now.VentsTaken)) return $"{others} captured more vents. Send two fast units to the nearest free vents as soon as the match starts.";
-        if (now.LostInBattle[me] > Most(now.LostInBattle)) return "You lost more units in battle. Wait until a whole group stands together, then send it with attack-move: " + Keys.Name(Act.AttackMove) + " and a click.";
-        if (won && battle.Level < BotLevel.Admiral) return $"A clear win. On {battle.Level + 1} the computer gives you a better fight.";
-        return won ? "Well fought, Admiral! Try another country: each one is strong at a different tide." : battle.Tides.Still ? "Attack where the enemy cannot help, and where nothing stands in your way." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next, and attack where the enemy cannot help.";
+        if (battle.Base != null && Course.WorthOf(battle.Match, me) < Most([.. Enumerable.Range(0, Sides.Count).Select(side => Course.WorthOf(battle.Match, side))])) return "You had less money. Take more vents early.";
+        if (now.VentsTaken[me] < Most(now.VentsTaken)) return "You had fewer vents. Send fast units to vents at the start.";
+        if (now.LostInBattle[me] > Most(now.LostInBattle)) return "You lost more units. Attack with bigger groups.";
+        if (won && battle.Level < BotLevel.Admiral) return $"Clear win. Try {battle.Level + 1}.";
+        return won ? "Well done! Try another country." : battle.Tides.Still ? "Attack where the enemy is weak." : $"Hold {Keys.Name(Act.TidePreview)} to see what floods next.";
     }
 
     /// <summary>The flag of the winner over a wave, the word, and how it came to that.</summary>
@@ -510,7 +505,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             for (int from = Tide.FloodAt * tides.Slower; !tides.Still && from < end; from += tides.Cycle)
             {
                 float middle = (from + Math.Min(end, from + (Tide.FallingAt - Tide.FloodAt) * tides.Slower)) / 2 / end * box.Size.X;
-                if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), "FLOOD", 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
+                if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), "HIGH WATER", 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
             }
             // Minutes along the foot.
             int step = end > 12 * 60 * Tide.TicksPerSecond ? 5 : 2;
@@ -555,7 +550,7 @@ public sealed partial class NotesScreen(string facts, int number) : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("", "Send feedback", "Three questions. Copy the text and send it to us", true, 0.86f);
+        (Control root, VBoxContainer body) = Menu.Screen("", "Send feedback", "Three questions", true, 0.86f);
         AddChild(root);
         VBoxContainer panel = Menu.Panel(body, 16);
         panel.GetParent<Control>().SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
@@ -591,7 +586,7 @@ public sealed partial class CreditsScreen : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("flood", "Credits", "What the game is made of, and whose work it is", dark: 0.62f);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Credits", "", dark: 0.62f);
         AddChild(root);
         // The words of the file stay as they are: the licences ask for them. Only the list of tracks is taken apart.
         string[] texts = Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Trim().Split("\n\n");

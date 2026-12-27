@@ -33,7 +33,7 @@ public partial class SelfTest
         MatchChoice.SetEnemy("usa");
         await Press("START");
         await Frames(2);
-        Check("the loading screen names the commander", Find<Label>(main).Any(l => l.Text.Contains("Tarbrook", StringComparison.OrdinalIgnoreCase)) && Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
+        Check("the loading screen names the commander, and no more", Find<Label>(main).Any(l => l.Text.Contains("Tarbrook", StringComparison.OrdinalIgnoreCase)) && !Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
         Shoot("commander-loading");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());

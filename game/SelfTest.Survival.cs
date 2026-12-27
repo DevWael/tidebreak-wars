@@ -143,7 +143,7 @@ public partial class SelfTest
         Shoot("survival-goal");
         PlayedMatch? kept = Records.Book.Matches.SingleOrDefault();
         Check("twenty waves are a victory, and the record has it at once", kept is { Won: true, GoesOn: true, Waves: 20, Kind: PlayedMatch.Survival } && Fits() && Inside(), $"{kept?.Line()}");
-        await Press("Go on without end");
+        await Press("Go on");
         await Until(() => !main.HasScreen && battle.Now.Wave is { Wave: 21 }, 100);
         Check("then it goes on", !main.HasScreen && battle.Now is { Winner: -1, Wave.Won: true });
         await Tap(Key.Escape);

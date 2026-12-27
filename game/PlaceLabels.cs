@@ -72,15 +72,15 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
 
     /// <summary>What a place does for whoever holds it.</summary>
     public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark)?.Job ??
-        $"{(mark.Posts.Length == 1 ? "A gun shoots" : $"{(mark.Posts.Length == 4 ? "Four" : mark.Posts.Length == 3 ? "Three" : "Two")} guns shoot")} for whoever holds it, and come back after a while when they are shot down. It sees {(mark.Kind == LandmarkKind.Fortress ? 140 : 100)} m far, and everybody who stands in it is repaired{(mark.Kind == LandmarkKind.Fortress ? " quickly" : "")}.";
+        $"{mark.Posts.Length} {(mark.Posts.Length == 1 ? "gun" : "guns")} for the owner. Repairs units inside.";
 
     private void Card(Snapshot now, int n)
     {
         Landmark mark = Battle.Places[n];
         PlaceView place = now.Places[n];
         Rect2 plate = _plates[n].Box;
-        string how = place.Holder == Sides.Own ? "Enemy soldiers can take it from you. It cannot be sold or destroyed." : $"Soldiers take it: {Match.TakeWork / Tide.TicksPerSecond} s inside the ring, engineers {Match.TakeWork / Tide.TicksPerSecond / 3} s. An enemy in the ring stops them.";
-        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? " The sea stands here now: only at Ebb." : $" The sea comes back in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.";
+        string how = place.Holder == Sides.Own ? "Yours. Enemy soldiers can take it." : "Take it with soldiers. Engineers are faster.";
+        if (place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? " Only at low water." : $" Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}.";
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
         Said = $"{mark.Name}. {string.Join(" ", parts.Select(p => p.Text))}";
         float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text) + 5) - 7;

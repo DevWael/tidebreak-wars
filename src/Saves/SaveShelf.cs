@@ -36,9 +36,9 @@ public sealed class SaveShelf(string folder, string game, string build)
         SaveTrouble.Gone => "This save is not there any more.",
         SaveTrouble.NoSave => "This file is not a saved match.",
         SaveTrouble.Damaged => "This save is damaged and cannot be loaded.",
-        SaveTrouble.OtherVersion when head is { Game: var old } && old != "" && old != game => $"This save is from version {old} of the game, and this is version {game}. A match can only go on in the version it was saved in.",
+        SaveTrouble.OtherVersion when head is { Game: var old } && old != "" && old != game => $"This save is from version {old}. It does not work in version {game}.",
         SaveTrouble.OtherVersion => "This save is from another version of the game. A match can only go on in the version it was saved in.",
-        SaveTrouble.Foreign => "This save was made on another computer or by another player. Only your own matches can be loaded.",
+        SaveTrouble.Foreign => "This save is from another computer.",
         _ => "This save cannot be opened now. Close other programs that use its file, and try again.",
     };
 
@@ -108,7 +108,7 @@ public sealed class SaveShelf(string folder, string game, string build)
         catch (Exception problem) when (Expected(problem))
         {
             bool full = (problem.HResult & 0xFFFF) is 28 or 112 or 39; // on Linux and Mac, and on Windows
-            return full ? "The match could not be saved: the disk is full. Your older saves are whole." : "The match could not be saved: its folder cannot be written to. Your older saves are whole.";
+            return full ? "Not saved: the disk is full." : "The match could not be saved: its folder cannot be written to. Your older saves are whole.";
         }
     }
 

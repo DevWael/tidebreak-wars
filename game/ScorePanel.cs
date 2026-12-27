@@ -44,7 +44,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(right, y), $"{now.Score[team]:N0}", 28, Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, y + 7, right - x, 6), now.Score[team] / (float)Battle.Match.PointsToWin, Sides.Colour(team));
         }
-        Button(new Rect2(box.Position, box.Size.X, High), _ => { }, new Tip($"First to {Battle.Match.PointsToWin:N0} points wins", "Each vent that a side holds earns one point a second."));
+        Button(new Rect2(box.Position, box.Size.X, High), _ => { }, new Tip($"First to {Battle.Match.PointsToWin:N0} points wins", "Each vent gives 1 point a second."));
     }
 
     /// <summary>A flame for each vent has room only on the small maps. On the others a number says it.</summary>
@@ -80,7 +80,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(x + 18, y), name, size, new Color(own ? Ink : Sides.Colour(side).Lightened(0.35f), strength), font: Title);
             _rows.Add((side, name, Wide(name, size, Title), room, gone));
             string tip = $"{Sides.FullName(side)}{(own ? ": you" : "")}";
-            Button(row, _ => { }, new Tip(tip, gone ? "This team has lost everything." : string.Join(", ", Sides.NationsOf(side).Select(n => n.Name)) + (bases ? ". Of the others it says only what you have seen." : $". The first to {Battle.Match.PointsToWin:N0} points wins. Each vent earns one a second.")));
+            Button(row, _ => { }, new Tip(tip, gone ? "This team has lost everything." : string.Join(", ", Sides.NationsOf(side).Select(n => n.Name)) + (bases ? "." : $". The first to {Battle.Match.PointsToWin:N0} points wins. Each vent earns one a second.")));
             if (gone)
             {
                 DrawRect(new Rect2(x + 16, y - 7, Wide(name, size, Title) + 4, 1.6f), new Color(Ink, 0.8f));
