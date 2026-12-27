@@ -257,7 +257,7 @@ public class GoldTests
     public void A_computer_that_lost_what_earns_saves_for_it_and_has_it_again()
     {
         string[] pumps = [.. Catalogue.Standard.All.Where(t => t.Role is Role.Extractor or Role.OilRefinery).Select(t => t.Id)];
-        var match = new Match(MatchSetup.Teams(3, "Storm Coast", "1v1v1", BotLevel.Hard) with { Forbidden = pumps });
+        var match = new Match(MatchSetup.Teams(5, "Storm Coast", "1v1v1", BotLevel.Hard) with { Forbidden = pumps });
         World world = match.World;
         while (world.Tick < 5 * 60 * Second) match.Step();
         Assert.All(match.Players, p => Assert.Equal(0, p.EarnedFrom(Source.Vents)));
