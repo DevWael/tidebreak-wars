@@ -46,10 +46,10 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         if (_defeats.Count > 0) Fall(_defeats[0].Defeat, (float)(Clock - _defeats[0].From));
         foreach ((string text, Color colour, double until) in _messages) Say(text, 21, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
         if (Battle.Watching) Say("You are watching. Esc: menu", 19, Quiet, 1);
-        if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start all orders", 21, Gold, 1);
-        if (Battle.Frozen) Say($"THE MATCH STANDS STILL   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
-        if (Battle.ShowTide && Battle.Tides.Still) Say("The sea stands still in this match: nothing floods and nothing dries", 19, Ink, 1);
-        else if (Battle.ShowTide) Say("Blue stripes: dry now, under water at Flood.   Sand stripes: water now, dry at Ebb", 19, Ink, 1);
+        if (Battle.Planning) Say($"PLANNING   {Keys.Name(Act.Planning)}: start", 21, Gold, 1);
+        if (Battle.Frozen) Say($"PAUSED   {Keys.Name(Act.Freeze)}: go on", 21, Gold, 1);
+        if (Battle.ShowTide && Battle.Tides.Still) Say("No tide in this match", 19, Ink, 1);
+        else if (Battle.ShowTide) Say("Blue: floods later.   Yellow: dries later", 19, Ink, 1);
 
         // The flag, who it is, and what it means now. Green when an enemy is gone, red when it was a friend.
         void Fall(Battle.Defeat defeat, float age)

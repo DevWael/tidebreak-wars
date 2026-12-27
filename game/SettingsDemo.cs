@@ -399,7 +399,7 @@ public sealed partial class Demo : Control
             var box = new Rect2(at, new Vector2(330, 132) * size);
             Look.Part(this, box, new Color("0b1d28", 0.94f), Look.Brass, 2);
             Look.Plain(this, at + new Vector2(20, 40) * size, "HALBERD", (int)(30 * size), Menu.Ink, font: Look.Title);
-            Look.Plain(this, at + new Vector2(20, 70) * size, "Tank. Crosses the flats at Ebb.", (int)(19 * size), new Color("d3e2ea"));
+            Look.Plain(this, at + new Vector2(20, 70) * size, "Tank. Crosses at low water.", (int)(19 * size), new Color("d3e2ea"));
             for (int n = 0; n < 4; n++) Look.Part(this, new Rect2(at + new Vector2(20 + n * 74, 86) * size, new Vector2(66, 32) * size), new Color("1b3240"), new Color("587382"), 1);
             foreach ((int n, string icon) in (ReadOnlySpan<(int, string)>)[(0, "attack"), (1, "move"), (2, "stop"), (3, "shield")]) Look.Icon(this, icon, at + new Vector2(53 + n * 74, 102) * size, 22 * size, Menu.Sea);
         }

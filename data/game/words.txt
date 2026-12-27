@@ -339,7 +339,7 @@ job: Home of 5 small attack drones. They attack enemies who come near and fly ba
 strong: Soldiers, vehicles
 weak: Lasers, jammers, large groups
 [oil-rig]
-job: Earns 300 brine-fire a minute for whoever holds it.
+job: Earns 300 a minute for the owner.
 [lighthouse]
 job: Shows everything within 170 m of it, over hills and walls.
 [field-hospital]

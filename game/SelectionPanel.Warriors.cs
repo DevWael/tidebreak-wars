@@ -19,12 +19,12 @@ public partial class SelectionPanel
         }
         foreach (CharmView charm in now.Charms)
         {
-            if (charm.By == i) return charm.Done ? $"Leads a {Of(charm.Unit).Name}: stay near" : $"Takes over a {Of(charm.Unit).Name}";
+            if (charm.By == i) return charm.Done ? $"Controls a {Of(charm.Unit).Name}: stay near" : $"Takes over a {Of(charm.Unit).Name}";
             if (charm.Unit == i) return charm.Done ? $"Obeys you as long as the {(charm.By >= 0 ? Of(charm.By).Name : "one")} lives" : $"A {(charm.By >= 0 ? Of(charm.By).Name : "somebody")} takes it over";
         }
         foreach (StormView storm in now.Storms)
             if (now.Place[i].DistanceTo(storm.Place) < storm.Radius && now.Kind[i] != Mover.Air) return storm.Ours ? "Hidden in the storm" : "Slow in the enemy's sandstorm";
-        if (now.Suffers(i, ConditionLook.Mark)) return "Marked: everybody hits it a quarter harder";
+        if (now.Suffers(i, ConditionLook.Mark)) return "Marked: takes +25% damage";
         return now.Lies[i] && now.Aim[i] < 0 && !now.Moving[i] ? "Lies still, hard to see" : null;
     }
 

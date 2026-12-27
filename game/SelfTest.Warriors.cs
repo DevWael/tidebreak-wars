@@ -88,11 +88,11 @@ public partial class SelfTest
         Look(tank, 60);
         bool warned = await Goes(() => now().Charms.Any(c => c.Unit == tank && !c.Done && !c.Ours && c.By == mesmer), 6);
         await Frames(6);
-        Check("who is about to be taken over is told what to do", warned && bars.SaidOfCharm.Contains("hit him or drive away"), bars.SaidOfCharm);
+        Check("who is about to be taken over is told what to do", warned && bars.SaidOfCharm.Contains("shoot him!"), bars.SaidOfCharm);
         await Picture("charming");
         bool taken = await Goes(() => now().Lent[tank], 8);
         await Frames(8);
-        Check("a tank that was taken over says who has it, and is no longer chosen", taken && now().Alive[mesmer] && bars.SaidOfCharm.Contains("to free it") && !battle.Selected.Contains(tank), bars.SaidOfCharm);
+        Check("a tank that was taken over says who has it, and is no longer chosen", taken && now().Alive[mesmer] && bars.SaidOfCharm.Contains("shoot him!") && !battle.Selected.Contains(tank), bars.SaidOfCharm);
         await Picture("charmed");
         for (int n = 0; n < 3; n++) await Put("riflemen", 0, front + 14 + n * 3 * Map.Width, Stance.Aggressive);
         bool free = await Goes(() => !now().Lent[tank] && now().Alive[tank] && now().Player[tank] == 0, 20);

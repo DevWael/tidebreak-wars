@@ -31,15 +31,15 @@ public sealed partial class SetupScreen : Control
     [
         "Small attacks, long rests",
         "Earns more, builds faster",
-        "Takes a third less, hits harder",
-        "Half the damage, builds faster",
+        "Stronger units",
+        "Much stronger units",
     ];
     private static readonly string[] ForVents =
     [
-        "Slow, and forgets the tide",
+        "Slow",
         "Knows the tide",
-        "Learns, takes a third less",
-        "Takes only half the damage",
+        "Learns. Stronger units",
+        "Much stronger units",
     ];
 
     public override void _Ready()
@@ -61,7 +61,7 @@ public sealed partial class SetupScreen : Control
         _shores.Clear();
         _rules.Clear();
         _sea = -1;
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", "Match set-up", "2035. The Soviet Union never fell, and both unions want the same shore", dark: 0.52f);
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", "Match set-up", "", dark: 0.52f);
         AddChild(root);
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -179,7 +179,7 @@ public sealed partial class SetupScreen : Control
     public void ChooseOpponent()
     {
         string union = Nation.NameOf(Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? Union.Soviet : Union.Nato);
-        PickCountry("Who plays against you?", "One of these ten, also a friend of your own union. Or let chance decide.", $"A random country of {union}", MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
+        PickCountry("Who plays against you?", "", $"A random country of {union}", MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
     }
 
     /// <summary>The window with all ten countries.</summary>
@@ -233,31 +233,31 @@ public sealed partial class SetupScreen : Control
     {
         NoteOpener();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", MatchChoice.Many || MatchChoice.Survival ? "They are the same for everybody" : "They are the same for both sides", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        (_window, VBoxContainer body) = Menu.Window(this, "Rules of the match", "", _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
         bool bases = MatchChoice.Bases, survival = MatchChoice.Survival;
         Rule(body, "Kind of match", "",
-            [("With bases", $"Build a base and destroy the enemy's.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
-             ("Survival", "Build a base and hold it against 20 waves, and then as many as you can. About an hour", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)),
-             ("Vents only", $"You get free units. Hold vents: 1,000 points win.{(MatchChoice.Many ? "" : " 6 to 8 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
-        Rule(body, "Speed of the sea", "Also in Settings, page Gameplay",
+            [("With bases", $"Destroy the enemy base.{(MatchChoice.Many ? "" : " 20 to 25 minutes")}", bases && !MatchChoice.Survival, () => MatchChoice.SetBases(true)),
+             ("Survival", "Hold your base against 20 waves. About 1 hour", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)),
+             ("Vents only", $"No bases. First to 1,000 points.{(MatchChoice.Many ? "" : " 6 to 8 minutes")}", !bases, () => MatchChoice.SetBases(false))]);
+        Rule(body, "Speed of the sea", "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
-        Rule(body, "Brine-fire, the money of the match", bases ? "" : "You need none for the vents: all units are free",
-            [("Earned", "Extractors on vents and salvage bring it in", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
-             ("Unlimited money", "Nobody runs out, the computer included. Building still takes its time", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
+        Rule(body, "Money", bases ? "" : "Not in this match",
+            [("Earned", "From vents and wrecks", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
+             ("Unlimited money", "For everybody", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
         HBoxContainer both = Menu.Row(body, 28);
-        Rule(Half(both), "The land", "",
-            [("Hidden", "Clouds cover what your units have not seen yet", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
-             ("Known", "You see the whole shore from the start, but not the enemy", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
+        Rule(Half(both), "Map", "",
+            [("Hidden", "You explore the map", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
+             ("Known", "You see the whole map", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
         bool room = MatchChoice.HasPlaces;
         Rule(Half(both), "Places to capture", room ? "" : bases ? "Only on the large maps" : "Only with bases",
-            [("On", "Forts, oil rigs, a hospital and more. Soldiers take them", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
-             ("Off", "Only vents and salvage lie between the bases", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
+            [("On", "Forts, oil rigs and more", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
+             ("Off", "Only vents", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
         bool national = Nation.All.All(n => n.Armed);
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
-        (string, string, bool, Action) all = Weapon(national ? "All" : "Allowed", "Nuclear missiles too. Everyone can see the silo", MassWeapons.All), none = Weapon("None", "Nobody can build any", MassWeapons.None);
-        Rule(body, "Weapons of mass destruction", bases ? "Late in the match. They need a base and much money" : "They need a base, so a match for the vents has none",
-            national ? [all, Weapon("No nuclear missiles", "Only the weapon that each country has for itself", MassWeapons.National), none] : [all, none], bases);
+        (string, string, bool, Action) all = Weapon(national ? "All" : "Allowed", "Also nuclear missiles", MassWeapons.All), none = Weapon("None", "For nobody", MassWeapons.None);
+        Rule(body, "Big weapons", bases ? "" : "Not in this match",
+            national ? [all, Weapon("No nuclear missiles", "Only the weapon of each country", MassWeapons.National), none] : [all, none], bases);
 
         Reach(_window);
 
@@ -314,7 +314,7 @@ public sealed partial class SetupScreen : Control
         _tide.AddThemeConstantOverride("outline_size", 8);
         _tide.Position = new Vector2(12, 4);
         VBoxContainer words = Menu.Column(row, _tight ? 2 : 8, true);
-        Menu.Heading(words, "The shore", 28, Menu.Gold);
+        Menu.Heading(words, "Map", 28, Menu.Gold);
         _mapName = Menu.Heading(words, "", 26);
         _mapAbout = Menu.Words(words, "", _tight ? 18 : 19, new Color("d3e2ea"), wrap: 340);
         _mapAbout.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -393,7 +393,7 @@ public sealed partial class SetupScreen : Control
         _survival.SetPressedNoSignal(MatchChoice.Survival);
         if (many) _opponent.Show($"{computers + 1} players", MatchChoice.Line, [.. MatchChoice.Seats.Where(s => s.Level != null).Select(s => Nation.Find(s.Country))]);
         else _opponent.Show(enemy?.Name ?? "Surprise", enemy?.Specialty ?? $"A random country of {union}", [enemy]);
-        _against.Text = many ? $"{own.Name}. {MatchChoice.Line}" : $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself: an exercise at home" : enemy.Union == own.Union ? $"{enemy.Name}: an exercise between friends" : enemy.Name)}";
+        _against.Text = many ? $"{own.Name}. {MatchChoice.Line}" : $"{own.Name} against {(enemy == null ? $"a country of {union}" : enemy == own ? "itself" : enemy.Union == own.Union ? $"{enemy.Name}" : enemy.Name)}";
         if (MatchChoice.Survival) RefreshSurvival(own);
         _mapName.Text = MatchChoice.Map.ToUpper();
         _mapAbout.Text = MatchChoice.Plan.About;
@@ -409,9 +409,9 @@ public sealed partial class SetupScreen : Control
         _rules[0].Text = (MatchChoice.Bases ? "With bases" : "Vents only") + (_tight || many ? "" : MatchChoice.Bases ? ", 20 to 25 minutes" : ", 6 to 8 minutes");
         if (MatchChoice.Survival) _rules[0].Text = _tight ? "Survival" : "Survival, 20 waves";
         _rules[1].Text = MatchChoice.Sea switch { SeaSpeed.LowWater => "Low water, no tide", SeaSpeed.HighWater => "High water, no tide", _ => $"{MatchChoice.NameOf(MatchChoice.Sea)} sea" };
-        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Income from vents";
-        _rules[3].Text = MatchChoice.MapKnown ? "The land is known" : "Clouds hide the land";
-        _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No mass destruction" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
+        _rules[2].Text = !MatchChoice.Bases ? "No money needed" : MatchChoice.UnlimitedMoney ? "Unlimited money" : "Money from vents";
+        _rules[3].Text = MatchChoice.MapKnown ? "Map open" : "Map hidden";
+        _rules[4].Text = !MatchChoice.Bases || MatchChoice.Weapons == MassWeapons.None ? "No big weapons" : MatchChoice.Weapons == MassWeapons.All ? "All weapons" : "No nuclear missiles";
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
 
@@ -580,7 +580,7 @@ public sealed partial class SetupScreen : Control
             VBoxContainer name = Menu.Column(words, 0);
             Menu.Heading(name, nation.Name, 40);
             Menu.Words(name, nation.Specialty, 22, Menu.Gold, Look.Strong);
-            Line("shield", "Strength", gifts ? nation.Gift : "Same units as everybody in this kind of match");
+            Line("shield", "Strength", gifts ? nation.Gift : "Same units for everybody");
             if (gifts && weapons != MassWeapons.None && nation.Armed) Line("nuclear", "Weapon", nation.Weapon);
             Line("wave", "Strong at", nation.Strong);
             Line("warning", "Weak at", nation.Weak);

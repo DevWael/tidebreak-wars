@@ -65,7 +65,7 @@ public partial class SelfTest
         Check("and it sees far", world.Map.Between(cell, cell + 70) < 170_000L * 170_000 && world.Views[0].Sees(cell + 70));
         await Over(On(spot));
         await Until(() => labels.Said != "", 90);
-        Check("now the card says that it can be lost", labels.Said.Contains("can take it from you") && labels.Said.Contains("cannot be sold"), labels.Said);
+        Check("now the card says that it can be lost", labels.Said.Contains("Yours. Enemy soldiers can take it."), labels.Said);
         Shoot("places-yours");
 
         // The enemy takes it back while the player looks elsewhere.
