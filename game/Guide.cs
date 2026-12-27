@@ -30,13 +30,13 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     public string Said => _hint == null ? "" : $"{_hint.Title}: {_hint.Text}";
 
     /// <summary>It begins below the panel of the teams, or that of the waves.</summary>
-    private float Above => Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : Hud.Part<WavePanel>().Bottom is > 0 and var waves ? waves + 6 : 12;
+    private float Above => Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : Math.Max(Hud.Part<WavePanel>().Bottom, Hud.Part<GoalPanel>().Bottom) is > 0 and var waves ? waves + 6 : 12;
 
     protected override void Paint(Snapshot now)
     {
         (Bottom, Rebuild) = (0, null);
         if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
-        if (Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
+        if (Battle.Mission != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Tall(hint.Text, WideCard - 44, 18) + 54;

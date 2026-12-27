@@ -140,6 +140,13 @@ public sealed partial class World
         }
     }
 
+    /// <summary>A unit goes over to another player for good, as a mission wants it.</summary>
+    internal void Join(int i, byte player)
+    {
+        if (_charmedBy[i] != 0) LetGo(i);
+        if (Player[i] != player) ChangeHands(i, player);
+    }
+
     /// <summary>A unit changes its player where it stands. Whatever it did, and whatever others did with it as a friend or an enemy, is over.</summary>
     private void ChangeHands(int i, byte player)
     {

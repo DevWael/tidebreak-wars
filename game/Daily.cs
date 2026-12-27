@@ -73,8 +73,8 @@ public sealed record Daily(DateOnly Date, MatchSetup Setup, Twist[] Twists)
         return Setup with { Players = [.. Setup.Players.Select((p, n) => p with { Colour = n == 0 ? own : free.Dequeue() })] };
     }
 
-    // In this order for ever: the order of the files may change.
-    private static readonly string[] Maps = ["Storm Coast", "Salt Coast", "Great Delta", "Northern Fjords"]; // no text
+    // In this order for ever: the order of the files may change. A new map does not come in by itself, or it would change the days that people have played.
+    public static readonly string[] Maps = ["Storm Coast", "Salt Coast", "Great Delta", "Northern Fjords"]; // no text
 
     /// <summary>What nobody can make on this day, or null.</summary>
     private static string[]? Forbidden(Twist[] twists)

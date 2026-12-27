@@ -1,5 +1,7 @@
 // Fog, rain, snow and sand. WeatherView.cs says how much of it there is; every shader of the battlefield draws its part of it.
 // Everything is 0 in clear weather, so then it costs nothing but a few questions.
+#include "res://night.gdshaderinc"
+
 global uniform vec4 weather;       // how wet the ground is, how much snow and how much sand lie on it, how hard the wind blows
 global uniform vec4 weather_falls; // rain that falls now; 1: the mist is banks with holes, 0: an even haze; how much darker the day is; how much of the mist units wear
 global uniform vec4 mist_colour;   // the light of fog, dust or driving snow, and how thick it is

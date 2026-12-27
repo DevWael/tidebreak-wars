@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Four styles, and none is a copy of a real place:
+Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Five styles, and none is a copy of a real place:
 
     north-      a cold coast: low sloped walls of grey stone with turf on top, angular bastions, a white round citadel with a copper roof
     delta-      the walled city of a great river: brick on a stone foot, towers with tiled roofs in tiers, a citadel with a flag tower
     desert-     mud brick: walls and round towers that taper, a big gate, a keep with a courtyard and wind towers
     storm-      a granite coast: a sea battery with arched casemates, and what the old pieces of the Mount do not have
+    coral-      a warm sea: the bastions of the north in white lime over coral stone, with green turf and tiled roofs
 
     forts.py                                    all models
     forts.py north-wall delta-gate              only these
@@ -1744,7 +1745,42 @@ def delta_store():
 
 MODELS = {f.__name__.replace("_", "-"): f for f in (north_wall, north_bastion, north_gate, north_breach, north_citadel, north_watch, north_barracks, delta_wall, delta_tower, delta_gate, delta_breach, delta_citadel, delta_watch, delta_barracks,
                                                     desert_wall, desert_tower, desert_gate, desert_breach, desert_keep, desert_watch, desert_barracks, storm_breach, storm_battery, storm_watch, storm_barracks, fort_gun, fort_well, fort_stores, fort_mast, delta_house, delta_store)}
-MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)}
+
+
+# ---------------------------------------------------------------- coral
+
+def dyed(name, old):
+    """The same piece of the north as a warm sea has it. Only the painting changes: grey stone becomes lime wash that peels off coral stone, the turf is green, and copper and red wood become fired tiles."""
+    def make():
+        m = (old() if callable(old) else old)
+        m.name, plain = name, m.paint
+        def paint():
+            colour, detail, where = plain()
+            c = np.asarray(colour, float) / 255
+            light = c @ [0.30, 0.59, 0.11]
+            r, g, b = c[..., 0], c[..., 1], c[..., 2]
+            strong = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 0.02)
+            clip = lambda x: np.clip(x, 0, 1)[..., None]
+            grass, copper, red = clip((g - np.maximum(r, b * 1.12)) * 22) * clip((strong - 0.16) * 9), clip((np.minimum(g, b * 1.06) - r * 1.12) * 14) * clip((strong - 0.16) * 9), clip((r - g * 1.32) * 14)
+            white = np.array([0.93, 0.89, 0.79]) * (0.30 + 1.02 * np.clip(light * 1.35, 0, 1) ** 0.62)[..., None]
+            bare = clip((0.36 - light) * 5)                                 # what was dark is coral stone without its wash, sand coloured with holes
+            wall = white * (1 - 0.45 * bare) + np.array([0.60, 0.50, 0.37]) * (0.45 + 1.1 * light)[..., None] * 0.45 * bare
+            out = wall * (1 - grass) + np.array([0.44, 0.53, 0.26]) * (0.35 + 1.30 * light)[..., None] * grass
+            tile = np.array([0.70, 0.38, 0.25]) * (0.45 + 1.05 * light)[..., None]
+            fired = np.maximum(copper, 0.55 * red)
+            for panel in {"roof", "copper"} & set(where):
+                x, y, wide, high = (int(v) for v in where[panel])
+                fired[max(0, y - 3):y + high + 3, max(0, x - 3):x + wide + 3] = 1.0
+            out = out * (1 - fired) + tile * fired
+            return np.clip(out, 0, 1) * 255, detail, where
+        m.paint = paint
+        return m
+    return make
+
+
+CORAL = {f"coral-{f.__name__[6:]}": dyed(f"coral-{f.__name__[6:]}", f) for f in (north_wall, north_bastion, north_gate, north_breach, north_citadel, north_watch, north_barracks)}
+CORAL |= {f"coral-{f.__name__}": dyed(f"coral-{f.__name__}", lambda f=f: f("north")) for f in (post, drum, bank, ruin, fall)}
+MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | CORAL
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -1,0 +1,41 @@
+using TidebreakWars.Rules;
+
+
+/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [story].</summary>
+internal static class Missions
+{
+    public static void Run(string[] words)
+    {
+        int skill = words.FirstOrDefault(w => w.StartsWith("skill="))?[6..] is { } share ? int.Parse(share) : 100;
+        BotLevel[] levels = words.Select(w => Enum.TryParse(w, true, out BotLevel level) && !int.TryParse(w, out _) ? level : (BotLevel?)null).OfType<BotLevel>().ToArray() is { Length: > 0 } some ? some : Enum.GetValues<BotLevel>();
+        foreach (MissionPlan plan in MissionPlan.All.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
+            foreach (BotLevel level in levels) Play(plan, level, skill, words.Contains("story"));
+    }
+
+    private static void Play(MissionPlan plan, BotLevel level, int skill, bool story)
+    {
+        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
+        var pilot = new MissionPilot(match, skill);
+        World world = match.World;
+        world.KeepEvents = true;
+        string Now() => $"{world.Tick / 1200}:{world.Tick / 20 % 60:00} {world.Map.Clock.Phase(world.Tick)}";
+        string Armies() => string.Join("  ", Enumerable.Range(0, match.Players.Length).Select(p => $"{p}: {match.ArmySize(p)}"));
+        long worst = 0, all = 0;
+        while (match.Winner < 0 && world.Tick < 60 * 1200)
+        {
+            pilot.Think();
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            match.Step();
+            long took = System.Diagnostics.Stopwatch.GetTimestamp() - start;
+            (worst, all) = (Math.Max(worst, took), all + took);
+            foreach (Event e in world.Events)
+                if (!story) break;
+                else if (e.Kind == EventKind.MissionSaid) Console.WriteLine($"  {Now()}  {plan.Events[e.Unit].Do[e.Other].Say}: {plan.Events[e.Unit].Do[e.Other].Text}");
+                else if (e.Kind is EventKind.GoalGiven or EventKind.GoalDone) Console.WriteLine($"  {Now()}  {(e.Kind == EventKind.GoalDone ? "DONE" : "GOAL")} {plan.Goals[e.Unit].Text}   [{Armies()}]");
+            world.Events.Clear();
+            if (story && world.Tick % 1200 == 0) Console.WriteLine($"  {Now()}  [{Armies()}] money {match.Players[0].Money}");
+        }
+        double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        Console.WriteLine($"{plan.Title}, {level}, skill {skill}: {(match.Winner == 0 ? "won" : match.Winner < 0 ? "NOT OVER" : $"lost: {(match.Mission!.LostBy >= 0 ? plan.Events[match.Mission.LostBy].Id : "nobody left")}")} after {Now()}  lost {world.LostInBattle[0]} and {world.LostInBattle[1]}, sea {world.LostToWater[0]} and {world.LostToWater[1]}, tick {all * ms / Math.Max(1, world.Tick):F2} ms, worst {worst * ms:F0}");
+    }
+}

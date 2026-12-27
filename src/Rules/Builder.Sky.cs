@@ -59,6 +59,7 @@ public sealed partial class Builder
     /// <param name="goal">Where it goes. What counts is the weather when it gets there.</param>
     private int InCover(int needed, int goal, IReadOnlyCollection<int> units)
     {
+        needed = InTheDark(needed, goal, units);
         if (_level == BotLevel.Easy || units.Count == 0 || !Watches) return needed;
         return needed * (100 + TollAt(_world.Tick + TimeFor(Base, goal, units)).Sight) / 200;
     }

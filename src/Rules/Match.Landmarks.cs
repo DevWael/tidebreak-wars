@@ -36,6 +36,7 @@ public sealed partial class Match
         _marksFrom = World.X.Length + 500_000;
         _marked = new int[Landmarks.Length * Players.Length];
         for (int n = 0; n < Landmarks.Length; n++) Landmarks[n].NextLook = ListenEvery;
+        foreach (Landmark place in Landmarks) if (place.Kind == LandmarkKind.Lighthouse) World.AddBeacon(Map.CentreX(place.Cell), Map.CentreY(place.Cell));
     }
 
     /// <summary>The side that holds a place, or -1.</summary>
@@ -86,7 +87,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air or Mover.Ship || !World.Holds(i)) continue;
-            bool soldiers = World.Kind[i] == Mover.Foot && !IsRaider(World.Player[i]); // the waves hold nothing, they only stop others
+            bool soldiers = World.Kind[i] == Mover.Foot && (!IsRaider(World.Player[i]) || Mission != null && World.Team[i] == 0); // the waves hold nothing, they only stop others
             if (!soldiers && World.TypeOf(i).Damage == 0) continue;
             for (int n = 0; n < Landmarks.Length; n++)
             {
@@ -96,7 +97,8 @@ public sealed partial class Match
                 work = Math.Max(work == 0 ? -1 : work, !soldiers ? -1 : World.TypeOf(i).Repairs ? CrewWork : 1);
             }
         }
-        for (int n = 0; n < Landmarks.Length; n++) Take(n, _marked.AsSpan(n * Players.Length, Players.Length));
+        int locked = Locked;
+        for (int n = 0; n < Landmarks.Length; n++) if (n != locked) Take(n, _marked.AsSpan(n * Players.Length, Players.Length));
     }
 
     private void Take(int n, Span<int> there)
