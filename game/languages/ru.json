@@ -1493,7 +1493,20 @@
   "1,000 points": "1000 очков",
   "1,000 points, 6 to 8 minutes": "1000 очков, 6–8 минут",
   "None#weapons": "Нет",
-  "All#weapons": "Всё"
+  "All#weapons": "Всё",
+  "Weather": "Погода",
+  "None#weather": "Нет",
+  "Sometimes#weather": "Иногда",
+  "Often#weather": "Часто",
+  "No weather": "Без непогоды",
+  "Weather sometimes": "Непогода иногда",
+  "Weather often": "Непогода часто",
+  "Fog#weather": "Туман",
+  "Rain#weather": "Дождь",
+  "Snowstorm": "Метель",
+  "Lasers": "Лазеры",
+  "Calm": "Мягко",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "«Мягко»: меньше тумана, дождя и снега на экране. Правила те же."
  },
  "battle: orders and units": {
   "Base folds up": "База сворачивается",

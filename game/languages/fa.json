@@ -1453,7 +1453,20 @@
   "1,000 points": "1,000 امتیاز",
   "1,000 points, 6 to 8 minutes": "1,000 امتیاز، 6 تا 8 دقیقه",
   "None#weapons": "هیچ",
-  "All#weapons": "همه"
+  "All#weapons": "همه",
+  "Weather": "هوا",
+  "None#weather": "بدون",
+  "Sometimes#weather": "گاهی",
+  "Often#weather": "زیاد",
+  "No weather": "هوای آرام",
+  "Weather sometimes": "گاهی هوای بد",
+  "Weather often": "هوای ناآرام",
+  "Fog#weather": "مه",
+  "Rain#weather": "باران",
+  "Snowstorm": "کولاک",
+  "Lasers": "لیزر",
+  "Calm": "آرام",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "«آرام» مه و باران و برف کمتری نشان می‌دهد. قانون‌ها همان است."
  },
  "battle: orders and units": {
   "Base folds up": "پایگاه جمع می‌شود",

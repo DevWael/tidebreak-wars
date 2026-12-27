@@ -1433,7 +1433,20 @@
   "1,000 points": "1000分",
   "1,000 points, 6 to 8 minutes": "1000分，6到8分钟",
   "None#weapons": "无",
-  "All#weapons": "全部"
+  "All#weapons": "全部",
+  "Weather": "天气",
+  "None#weather": "无",
+  "Sometimes#weather": "偶尔",
+  "Often#weather": "经常",
+  "No weather": "天气稳定",
+  "Weather sometimes": "偶有天气变化",
+  "Weather often": "天气多变",
+  "Fog#weather": "大雾",
+  "Rain#weather": "大雨",
+  "Snowstorm": "暴风雪",
+  "Lasers": "激光武器",
+  "Calm": "柔和",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "“柔和”会减少雾、雨、雪的画面效果，规则不变。"
  },
  "battle: orders and units": {
   "Base folds up": "基地正在收起",

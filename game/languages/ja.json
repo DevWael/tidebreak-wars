@@ -1433,7 +1433,20 @@
   "1,000 points": "1,000点",
   "1,000 points, 6 to 8 minutes": "1,000点、6～8分",
   "None#weapons": "なし",
-  "All#weapons": "すべて"
+  "All#weapons": "すべて",
+  "Weather": "天候",
+  "None#weather": "なし",
+  "Sometimes#weather": "ときどき",
+  "Often#weather": "頻繁",
+  "No weather": "天候変化なし",
+  "Weather sometimes": "ときどき荒天",
+  "Weather often": "頻繁に荒天",
+  "Fog#weather": "霧",
+  "Rain#weather": "雨",
+  "Snowstorm": "吹雪",
+  "Lasers": "レーザー",
+  "Calm": "控えめ",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "「控えめ」では霧、雨、雪の表示が減ります。ルールは変わりません。"
  },
  "battle: orders and units": {
   "Base folds up": "基地を格納中",

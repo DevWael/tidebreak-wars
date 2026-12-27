@@ -1433,7 +1433,20 @@
   "1,000 points": "1,000점",
   "1,000 points, 6 to 8 minutes": "1,000점, 6~8분",
   "None#weapons": "없음",
-  "All#weapons": "전부"
+  "All#weapons": "전부",
+  "Weather": "날씨",
+  "None#weather": "없음",
+  "Sometimes#weather": "가끔",
+  "Often#weather": "자주",
+  "No weather": "날씨 변화 없음",
+  "Weather sometimes": "가끔 궂은 날씨",
+  "Weather often": "잦은 궂은 날씨",
+  "Fog#weather": "안개",
+  "Rain#weather": "비",
+  "Snowstorm": "눈보라",
+  "Lasers": "레이저",
+  "Calm": "약하게",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "'약하게'는 안개, 비, 눈을 덜 보여 줍니다. 규칙은 그대로입니다."
  },
  "battle: orders and units": {
   "Base folds up": "기지 접는 중",

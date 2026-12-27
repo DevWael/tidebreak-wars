@@ -1493,7 +1493,20 @@
   "1,000 points": "1000 очок",
   "1,000 points, 6 to 8 minutes": "1000 очок, 6–8 хвилин",
   "None#weapons": "Жодної",
-  "All#weapons": "Уся"
+  "All#weapons": "Уся",
+  "Weather": "Погода",
+  "None#weather": "Немає",
+  "Sometimes#weather": "Інколи",
+  "Often#weather": "Часто",
+  "No weather": "Без негоди",
+  "Weather sometimes": "Негода інколи",
+  "Weather often": "Негода часто",
+  "Fog#weather": "Туман",
+  "Rain#weather": "Дощ",
+  "Snowstorm": "Завірюха",
+  "Lasers": "Лазери",
+  "Calm": "М'яко",
+  "Calm shows less fog, rain and snow. The rules stay the same.": "«М'яко»: менше туману, дощу й снігу на екрані. Правила ті самі."
  },
  "battle: orders and units": {
   "Base folds up": "База згортається",
