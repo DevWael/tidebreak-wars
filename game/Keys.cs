@@ -48,7 +48,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
         {
             Key.Semicolon => ";", Key.Comma => ",", Key.Period => ".", Key.Bracketleft => "[", Key.Bracketright => "]", Key.Backslash => "\\", Key.Equal => "=", Key.Minus => "-", Key.Apostrophe => "'", Key.Slash => "/", Key.Quoteleft => "`",
             >= Key.Kp0 and <= Key.Kp9 => $"Keypad {label - Key.Kp0}",
-            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => "Keypad Enter",
+            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => "Keypad Enter", // no text
             Key.Left or Key.Right or Key.Up or Key.Down or Key.Space when !Language.Rtl => T(OS.GetKeycodeString(label)), _ => OS.GetKeycodeString(label), // no text
         };
     }
