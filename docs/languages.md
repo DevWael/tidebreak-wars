@@ -28,7 +28,11 @@ The part `languages` of the self-test opens every page in every language, with t
 2. The table `game/languages/ID.json`. The parts in it are only for order.
 3. A font with only the letters that are needed: a line in `tools/fonts.py`. Barlow stays in front of it, so digits and Latin names look the same in every language.
 4. What the voices say: `game/languages/voices/ID.json`, the name of each file and its words.
-5. Voices, if there are any: `game/sounds/ID/` with the same names of files as the English ones. What is missing there is spoken in English.
+5. Voices, if there are any: `game/sounds/ID/` with the same names of files as the English ones. Not all of them have to be there. Another language never stands in for a line that is missing:
+   - A crew says another line for the same action. Has it none, it says one for the nearest action: `move`, else `select`.
+   - The announcer takes another line for the same news, else the one that the list of announcements names for it, else he is silent. A commander is silent too. What stands on the screen stays.
+   - What is written is always what is really said. The same holds for the English files.
+   - `tools/languages.py voices ID` lists what is missing. `tools/check.py` only finds a wrong name or a wrong format.
 6. `Complete: true` when nothing is missing any more. From then on a new player whose computer speaks the language begins with it.
 7. `Read: true` in `Language.All` only when somebody who grew up with the language has read all of it. Until then the game says so.
 
