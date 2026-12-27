@@ -255,6 +255,7 @@ def build():
     bx, bz = bend(w, SEED + 200, (70, 7), (24, 2.2), (9, 0.6))
     for line in ROADS:
         road = np.minimum(road, near_line(bx, bz, curve(line))[0])
+    ring = np.minimum.reduce([near_line(bx, bz, curve(line))[0] for line in ROADS[:8]])      # the first eight are the ring road, which no tide covers
     height, home = homes(w, height, STARTS, SEED + 100)
     r.update(home)
     for px, pz, radius in HEADS:
@@ -266,6 +267,7 @@ def build():
         height = mix(height, 4.0, step(32 if name != "yard-crane" else 16, 20 if name != "yard-crane" else 7, np.hypot(x - px, z - pz) + 3 * middle)).astype(np.float32)
     even, on = blur(height, 8), step(6, 3.4, road) * (coast > 3) * step(0, -3, foot) * step(-6, -12, river)
     height = mix(height, even, on * (1 - r["ramp"]) * (1 - r["top"]))
+    height = np.maximum(height, mix(height, 3.7 + 0.1 * middle, step(30, 13, ring + 4 * middle) * step(-2, -9, river) * (1 - r["basin"]))).astype(np.float32)
     for _, a, b in BRIDGES:
         u, v = np.array(b, float) - a, np.array(a, float)
         long_ = float(np.hypot(*u))
