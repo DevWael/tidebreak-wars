@@ -174,9 +174,9 @@ def lightkeeper():
 
 
 def sky_glass(s):
-    """Glass that mirrors the sky, lighter towards the top. The shader takes strong blue for the colour of the side and anything light for paint, so it is neither."""
+    """Glass that mirrors the sky, lighter towards the top. The shader takes strong blue for the colour of the side and anything light for paint, so it is neither: its red stays well below what counts as paint."""
     up = smooth(0.1, 1.0, s.b / np.maximum(s.high, 0.01))[..., None]
-    return np.array([0.030, 0.085, 0.100]) * (1 - up) + np.array([0.048, 0.180, 0.208]) * up, 0.16, 0.2, 0, 0
+    return np.array([0.014, 0.080, 0.100]) * (1 - up) + np.array([0.024, 0.170, 0.208]) * up, 0.16, 0.2, 0, 0
 
 
 paints.Paint.sky_glass = staticmethod(sky_glass)

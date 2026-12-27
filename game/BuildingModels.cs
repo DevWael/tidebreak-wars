@@ -44,7 +44,7 @@ public partial class BuildingModels : Node3D
         new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
-        // Gold and oil: tools/models/refineries.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
+        // Gold and oil: tools/blender/models/nato.py and soviet.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
         new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Mill = true, Chimneys = [new(-9.7f, 13.8f, -7.7f)] }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true, Chimneys = [new(10, 17.6f, -6.9f)] },
         new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)), new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true, Chimneys = [new(-8.55f, 14.1f, -5.5f)] },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
