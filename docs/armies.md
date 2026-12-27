@@ -494,7 +494,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
 | **Exo Ranger** | 650 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
 | **Longhorn** | 1,500 | 20 s | 950 heavy | 6.2 m/s | 95 m | War Hangar | Radar Uplink |
-| **Beeline** | 1,900 | 25 s | 1,700 hull | 7.4 m/s | 110 m | Naval Yard | Radar Uplink |
+| **Beeline** | 2,300 | 25 s | 1,900 hull | 7.4 m/s | 110 m | Naval Yard | Radar Uplink |
 
 - **Ghost Bomber.** Stealth bomber with 2 heavy bombs. Enemies see it only when it is very close or drops its bombs.
   - Guided bombs: 340 he every 0.9 s, 48 m, 7 m blast. Damage a second: 378 to infantry, 283 to light vehicles, 189 to tanks, 283 to ships.
@@ -528,7 +528,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
 | **Blade Dancer** | 500 | 12 s | 480 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
 | **Cuirassier** | 950 | 15 s | 1,000 light | 10.5 m/s | 95 m | War Hangar | Radar Uplink |
-| **Ricochet** | 1,100 | 16 s | 950 hull | 15 m/s | 100 m | Naval Yard | Radar Uplink |
+| **Ricochet** | 1,000 | 16 s | 1,000 hull | 15 m/s | 100 m | Naval Yard | Radar Uplink |
 
 - **Gun Truck.** Artillery that shoots 100 m far. It must stop to shoot, and another unit has to see the target.
   - 155 mm guided shells: 200 x 3 he every 8.5 s, 26 to 100 m, 6 m blast. Damage a second: 71 to infantry, 53 to light vehicles, 35 to tanks, 53 to ships.
@@ -696,7 +696,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Fire.
   - Sea: Drives on land and on water.
 - **Black Ice.** Ice grows on enemy ships near it until they cannot move. Keep it close to them.
-  - Ice lance: 136 energy every 2.6 s, 58 m. Damage a second: 39 to infantry, 52 to light vehicles, 65 to tanks, 52 to ships.
+  - Ice lance: 136 energy every 2.6 s, 62 m. Damage a second: 39 to infantry, 52 to light vehicles, 65 to tanks, 52 to ships.
   - Strong against: Splinter, Coxswain, hovercraft.
   - Weak against: Groundswell, bombers, tanks.
   - Sea: Stops when the water is gone.
@@ -748,7 +748,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Pharos** | 1,500 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
 | **Sand Conjurer** | 500 | 12 s | 240 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
 | **Sun Chariot** | 850 | 12 s | 420 light | 16 m/s | 100 m | War Hangar | — |
-| **Noonday** | 1,900 | 25 s | 1,800 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
+| **Noonday** | 2,000 | 25 s | 1,800 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
 
 - **Crossing Rig.** Repairs buildings, vehicles and ships, and takes enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
   - F, Field Workshop: Repairs everything near for 8 seconds.
