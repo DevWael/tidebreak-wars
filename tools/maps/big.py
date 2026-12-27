@@ -478,11 +478,12 @@ def benches(w, height, places, top=1.1, seed=77):
     return height
 
 
-def fair_flats(plan, height, kind, apart=0.035, wish={}):
+def fair_flats(plan, height, kind, apart=0.035, wish={}, room=9):
     """
     Finds places for the own vents on the flats that tanks of every start reach equally soon, also when the sea rises, and ships at Flood at times as equal as the land allows.
     In a race for vents these are the only own ones. Call it in plan(), after everything else has its place.
     wish: for the number of a start the place that its vent has to be near, when the others would lie on the road of a neighbour.
+    room: cells of open ground on each side of the square around a vent. 11 is what the checker asks for: an extractor and 6 m around it.
     apart: how far from the common time the tanks of one start may be, as a part of it.
     """
     from check_big import SHIP, TANK, Land
@@ -490,7 +491,7 @@ def fair_flats(plan, height, kind, apart=0.035, wish={}):
     shape = height.shape
     way = lambda mover, phase, key: np.stack([np.asarray(land_.drive(mover, phase, s[key])).reshape(shape) for s in starts])
     ebb, rising, ship = way(TANK, 0, "land"), way(TANK, 1, "land"), way(SHIP, 2, "sea")
-    even = nd.binary_erosion(land_.level & ~land_.barred[TANK] & (land_.tall == 0) & ~land_.ramp & ~land_.quick & ~land_.deck & ~land_.ice, np.ones((9, 9)))
+    even = nd.binary_erosion(land_.level & ~land_.barred[TANK] & (land_.tall == 0) & ~land_.ramp & ~land_.quick & ~land_.deck & ~land_.ice, np.ones((room, room)))
     even &= (height > 0.45) & (height < 1.6) & (nd.maximum_filter(height, 9) < 1.85) & ~nd.binary_dilation(land_.ramp, np.ones((13, 13)))
     cz, cx = np.mgrid[0:shape[0], 0:shape[1]] * 2 + 1.0
     own = [v for v in plan["vents"] if v["ground"] == "flats" and v["start"] is not None]
