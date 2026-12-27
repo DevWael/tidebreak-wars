@@ -488,7 +488,7 @@ public partial class Main : Node
         bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
-        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).ToLower(), map = battle.Match.Setup.Map;
+        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = battle.Match.Setup.Map;
         int waited = (int)Math.Round(battle.LongestWait), leads = now.LeadChanges;
         string facts =
             (battle.Base == null
