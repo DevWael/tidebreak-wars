@@ -45,7 +45,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             if (gone > 0.6f) continue;
             _bolt.Strike(place, High, hit.Tick);
             Effects.Strike(place, at.Level > ground + 0.3f);
-            if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Scars.Burn(Scars.Kind.Star, place, 9.5f, Seconds(hit.Tick), 30); Terrain.Scenery?.Fell(place, 6, true, 0.1f); }
+            if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 9.5f, Seconds(hit.Tick), 30); Terrain.Scenery?.Fell(place, 6, true, 0.1f); }
         }
         float now = last < 0.6f ? Mathf.Exp(-last / 0.17f) : 0;
         _bolt.Show(last);

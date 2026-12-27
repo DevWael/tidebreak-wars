@@ -4,9 +4,9 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Marks of great heat on the ground: the track of a burning beam that glows and cools to glass, the star that lightning burns,
-/// and the hot edge of a deep hole. All of them are one drawing: see scar.gdshader. They follow the clock of the match.
+/// and the hot edge of a deep hole. All of them are one drawing: see strike_mark.gdshader. They follow the clock of the match.
 /// </summary>
-public sealed partial class Scars : MultiMeshInstance3D
+public sealed partial class StrikeMarks : MultiMeshInstance3D
 {
     public enum Kind { Glass, Star, Hole }
     private const int Most = 160;
@@ -15,9 +15,9 @@ public sealed partial class Scars : MultiMeshInstance3D
     private int _next, _used;
     private bool _drew;
 
-    public Scars(Terrain terrain)
+    public StrikeMarks(Terrain terrain)
     {
-        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scar.gdshader"), RenderPriority = 0 };
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://strike_mark.gdshader"), RenderPriority = 0 };
         terrain.Teach(paint);
         Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 7, SubdivideDepth = 7, Material = paint }, InstanceCount = Most, VisibleInstanceCount = 0 };
         CastShadow = ShadowCastingSetting.Off;

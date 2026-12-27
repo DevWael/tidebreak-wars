@@ -74,15 +74,15 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             _all.RemoveAt(n);
         }
         terrain.Dazzle(dazzle);
-        _scars?.Show(moment.Now);
+        _marks?.Show(moment.Now);
     }
 
-    private Scars? _scars;
+    private StrikeMarks? _marks;
 
     private StrikeLook Marked(StrikeLook look)
     {
-        if (_scars == null) AddChild(_scars = new Scars(terrain));
-        look.Scars = _scars;
+        if (_marks == null) AddChild(_marks = new StrikeMarks(terrain));
+        look.Marks = _marks;
         return look;
     }
 
