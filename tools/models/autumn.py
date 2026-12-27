@@ -23,7 +23,7 @@ def turned(old, new, dark, light):
     all_ = np.asarray(picture).astype(float) / 255
     c = all_[..., :3]
     bright = c @ [0.30, 0.59, 0.11]
-    green = np.clip((c[..., 1] - np.maximum(c[..., 0] * 0.98, c[..., 2])) * 30, 0, 1)[..., None]
+    green = np.clip((c[..., 1] * 1.10 - np.maximum(c[..., 0], c[..., 2])) * 30, 0, 1)[..., None]
     low, high = np.percentile(bright[green[..., 0] > 0.5], (4, 96))
     t = np.clip((bright - low) / (high - low), 0, 1)[..., None]
     out = c * (1 - green) + (np.array(dark) * (1 - t) + np.array(light) * t) * green
@@ -33,6 +33,6 @@ def turned(old, new, dark, light):
 
 
 if __name__ == "__main__":
-    turned("pine", "larch", (0.36, 0.20, 0.05), (0.90, 0.63, 0.18))
-    turned("shrub", "shrub-red", (0.26, 0.08, 0.06), (0.66, 0.26, 0.14))
+    turned("pine", "larch", (0.30, 0.13, 0.01), (0.80, 0.44, 0.03))
+    turned("shrub", "shrub-red", (0.24, 0.05, 0.03), (0.60, 0.16, 0.07))
     write_import_settings()

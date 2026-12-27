@@ -19,7 +19,7 @@ from places import Finder
 NAME = "estuary"
 WIDE, HIGH = 1960, 1960
 SEED = 6211
-LOOK = {"sun": [-38, -52], "sun_colour": "ffe2b8", "sun_energy": 1.95, "sky_top": "6f8fae", "sky_horizon": "e2dccf", "exposure": 0.86, "saturation": 1.0, "snow": 0.10, "water": [0.80, 0.86, 0.80]}
+LOOK = {"sun": [-38, -52], "sun_colour": "ffe2b8", "sun_energy": 1.95, "sky_top": "6f8fae", "sky_horizon": "e2dccf", "exposure": 0.86, "saturation": 0.94, "snow": 0.10, "water": [0.80, 0.86, 0.80]}
 
 # ---- The plan, drawn by hand, in metres ----
 
@@ -347,8 +347,8 @@ def paint(w, r):
     pic = lerp(pic, lerp(c3("7d7a70") * one, c3("a8a294"), 0.5 + 0.8 * noise(x, z, 9, SEED + 126, 3)), 0.9 * stones)
     # The tundra: gold and rust, burgundy bearberry, pale lichen, and bogs in long strings across the slope.
     cover = step(2.5, 3.2, h + 0.35 * small + 0.25 * fine)
-    g = lerp(c3("7a6a3c") * one, c3("a08a4a"), step(-0.5, 0.6, middle + 0.5 * small))
-    g = lerp(g, c3("a8823c"), 0.8 * some(150, 137, -0.1, 0.3))
+    g = lerp(c3("70623a") * one, c3("958250"), step(-0.5, 0.6, middle + 0.5 * small))
+    g = lerp(g, c3("99763c"), 0.7 * some(150, 137, -0.1, 0.3))
     g = lerp(g, c3("a2532c"), 0.62 * some(74, 129, 0.08, 0.50))
     g = lerp(g, c3("74302c"), 0.60 * some(40, 130, 0.22, 0.6))
     g = lerp(g, c3("c2b78e"), 0.60 * some(19, 127, 0.26, 0.6))
@@ -369,7 +369,7 @@ def paint(w, r):
     stone = lerp(c3("5c5852") * one, c3("8f8a80"), 0.5 + 0.7 * noise(x, z, 8, SEED + 135, 4, stretch=2, turn=20))
     stone = lerp(stone, c3("7a6a44"), 0.4 * some(14, 136, 0.1, 0.5))
     pic = lerp(pic, stone, 0.9 * bare)
-    snow = 0.85 * step(19.5, 23.5, h + 5 * middle + 3 * small + 3 * noise(x, z, 9, SEED + 149, 3, stretch=3, turn=60)) * step(1.0, 0.45, lean + 0.3 * fine)
+    snow = 0.85 * step(20.5, 24.0, h + 5 * middle + 4 * small + 6 * noise(x, z, 14, SEED + 149, 4, stretch=3, turn=60)) * step(1.0, 0.45, lean + 0.3 * fine)
     pic = lerp(pic, c3("dfe2e2"), 0.9 * snow)
     # Bases.
     yard = step(-1, 11, r["base"] + 22 * noise(x, z, 46, SEED + 142, 4)) * step(5.4, 6.0, h)
@@ -515,14 +515,16 @@ def things(w, r):
         near &= np.hypot(x - px, z - pz) > 25
     open_ &= near
     add = lambda *a, **k: all_.extend(scatter(dice, *a, **k))
-    add("larch", np.where(open_, 0.9 * r["forest"], 0), 330000, (0.8, 1.55), 0.15, gap=5.0)
+    outside = (x > WIDE - 60) | (x < 0) | (z < 0) | (z > HIGH)
+    add("larch", np.where(open_, np.where(outside, 0.35, 0.85) * r["forest"], 0), 300000, (0.85, 1.6), 0.15, gap=5.4)
     add("pine", np.where(open_, 0.10 * r["forest"], 0), 200000, (0.8, 1.3), 0.15, gap=6)
     lone = (r["coast"] > 18) & (h > 3.2) & open_ & (r["foot"] < 8)
-    add("larch", np.where(lone, 0.02 + 0.14 * step(0.1, 0.5, noise(x, z, 60, SEED + 302, 3)), 0), 160000, (0.45, 1.0), 0.15, gap=6)
-    add("shrub-red", np.where(lone & (r["forest"] < 0.2), 0.04 + 0.45 * step(0.05, 0.5, noise(x, z, 34, SEED + 303, 3)), 0), 170000, (0.3, 0.8), 0.05, power=1.4, gap=2.4)
+    add("larch", np.where(lone, 0.03 + 0.16 * step(0.05, 0.45, noise(x, z, 60, SEED + 302, 3)), 0), 160000, (0.45, 1.0), 0.15, gap=6)
+    add("shrub-red", np.where(lone & (r["forest"] < 0.2), 0.08 + 0.55 * step(0.0, 0.4, noise(x, z, 34, SEED + 303, 3)), 0), 170000, (0.35, 0.95), 0.05, power=1.4, gap=2.4)
     add("reeds", np.where((r["more"]["belt"] > 0.5) & (h > 1.7) & open_, 0.5 * step(0.05, 0.4, noise(x, z, 26, SEED + 305, 3)), 0), 160000, (0.6, 1.1), 0.05, gap=2.2)
     steep = (slope(blur(h, 1.2)) > 0.55) & (h > 1.0) & (r["ramp"] < 0.02) & (r["base"] < -2) & (r["level"] < 0.02)
     add("boulder", np.where(steep, 0.06, 0) + np.where((r["foot"] > -7) & (r["foot"] < 1) & open_, 0.10, 0), 170000, (0.35, 1.1), 0.35, power=2, gap=2.6)
+    add("boulder", np.where(lone & (x < WIDE), 0.10 * step(0.2, 0.5, noise(x, z, 44, SEED + 306, 3)), 0), 60000, (0.35, 0.9), 0.3, power=2.5, gap=4)            # what the ice sheet left behind
     add("stone", np.where((r["more"]["stones"] > 0.5) & near & (h > -0.3), 0.20, 0), 170000, (0.2, 0.7), 0.05, power=2.2)
     put = lambda name, px, pz, size=1.0, turn=0.0, sink=0.1: all_.append((name, px, pz, size, turn, sink))
     for hx, hz, count, spread in VILLAGES:
