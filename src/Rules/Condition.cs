@@ -1,7 +1,7 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What the player sees of a condition.</summary>
-public enum ConditionLook { Frost, Ice, Sparks, Cable, Dust, Mark, Drums, Grip, Shelter }
+public enum ConditionLook { Frost, Ice, Sparks, Cable, Dust, Mark, Drums, Grip, Shelter, Mine }
 
 /// <summary>
 /// Something that a unit can be in for a while, mostly bad: cold, frozen, switched off, held, marked, or carried along by drums. One row of data/game/effects.csv. A

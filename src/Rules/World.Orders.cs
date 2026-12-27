@@ -25,6 +25,7 @@ public sealed partial class World
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
+        if (command.Kind == OrderKind.LayMines) { ObeyMines(command, units); return; }
         if (command.Queue && command.Kind != OrderKind.None) // to stop is always for now
         {
             // Everybody remembers it for later, and units that have nothing to do start at once.
@@ -184,6 +185,7 @@ public sealed partial class World
         if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
         if (kind == OrderKind.Escort) return BeginEscort(i, target) || NextWaypoint(i);
+        if (kind == OrderKind.LayMines) return BeginMine(i, cell) || NextWaypoint(i);
         if (kind == OrderKind.Patrol) { BeginPatrol(i, cell, pace); return NextWaypoint(i); }
         if (kind == OrderKind.Scatter) { kind = OrderKind.Move; cell = Map.CellAt(X[i] + WayX[i * 5 & 15] * 12, Y[i] + WayY[i * 5 & 15] * 12); }
         if (kind is OrderKind.Ability or OrderKind.AwaitTide) { Halt(i); Order[i] = kind; _until[i] = cell; TakeUp(i); return true; }

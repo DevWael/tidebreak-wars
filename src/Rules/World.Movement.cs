@@ -107,6 +107,7 @@ public sealed partial class World
             Order[i] = _laterOrder[i];
             return;
         }
+        if (Order[i] == OrderKind.LayMines) { StopStep(i); _idle[i] = 0; return; } // now it lays the mine: World.Mines.cs
         ReachPoint(i);
         if (Order[i] is not (OrderKind.Attack or OrderKind.ForceFire)) Order[i] = OrderKind.None;
         _path[i].Clear();

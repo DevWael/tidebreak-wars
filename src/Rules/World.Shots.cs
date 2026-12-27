@@ -124,6 +124,7 @@ public sealed partial class World
             return;
         }
         StrikeBridges(shot, gun);
+        if (Mines.Count > 0) SetOffMines(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
         if (gun.DamageType == DamageType.Fire && Map.HasRoads) Map.Melt(shot.ToX, shot.ToY, Math.Max(gun.Blast, 3000));
         if (gun.Around) { SearAround(shot, gun); return; }

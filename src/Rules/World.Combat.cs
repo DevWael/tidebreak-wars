@@ -208,7 +208,7 @@ public sealed partial class World
     }
 
     /// <summary>The player of a unit that shot, also when it has fallen since; -1 when nobody knows any more.</summary>
-    private int OwnerOf(int id) => id >= 0 && (id & 0xFFFF) is var slot && slot < Count && Generation[slot] == id >> 16 ? Player[slot] : -1;
+    private int OwnerOf(int id) => id <= FromMine ? FromMine - id : id >= 0 && (id & 0xFFFF) is var slot && slot < Count && Generation[slot] == id >> 16 ? Player[slot] : -1;
 
     /// <param name="other">Of what is destroyed: the player who did it, or -1.</param>
     private void Destroy(int i, EventKind how, int other = -1)
