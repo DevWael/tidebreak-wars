@@ -121,10 +121,10 @@ class Finder:
             else:
                 print("no place for", name)
 
-    def salvage(self, own, free):
-        """own: seconds of the fields of each start. free: places of those for nobody; the seed takes one of two near each."""
+    def salvage(self, own, free, lead=0.85):
+        """own: seconds of the fields of each start. lead: how much sooner than anybody else it is there: with 0.98 one start of Coral Isles lost its fields to a neighbour, and 32 of 40 duels. free: places of those for nobody; the seed takes one of two near each."""
         for wanted in own:
-            got = self.own("flats", wanted, 24, within=0.09, lead=0.98, inward=0.25, small=True)
+            got = self.own("flats", wanted, 24, within=0.06, lead=lead, inward=0.25, small=True)
             for n in range(len(self.starts)):
                 if got:
                     self.out["salvage"].append({"start": n, "places": [got[n]]})

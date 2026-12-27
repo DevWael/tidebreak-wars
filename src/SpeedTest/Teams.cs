@@ -87,18 +87,28 @@ internal static class Teams
         int starts = MapFile.Plan(map).Starts.Length, open = 0;
         var jobs = (from a in Enumerable.Range(0, starts) from b in Enumerable.Range(a + 1, starts - a - 1) where only == null || only.Split(',').Contains($"{a + 1}-{b + 1}") from n in Enumerable.Range(0, each) select (a, b, n)).ToArray();
         if (jobs.Length == 0) throw new ArgumentException($"no pair of the {starts} start places is in '{only}': write the smaller number first, like 1-2");
+        bool why = Environment.GetCommandLineArgs().Contains("why");
+        var seen = new List<(int A, int B, int Minute, int Start, double[] What)>();
         var won = new int[starts, starts];
         var ticks = new long[starts, starts]; // how long all matches of a pair took together
         Parallel.ForEach(jobs, job =>
         {
             int[] seats = job.n % 2 == 0 ? [job.a, job.b] : [job.b, job.a];
-            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places"), Mode = Environment.GetCommandLineArgs().Contains("vents") ? MatchMode.Vents : MatchMode.Bases };
             var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = seats[n] })] });
-            while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
+            while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond)
+            {
+                match.Step();
+                if (why && match.World.Tick % (3 * 60 * Tide.TicksPerSecond) == 0 && match.World.Tick <= 15 * 60 * Tide.TicksPerSecond)
+                    lock (seen) for (int p = 0; p < 2; p++) seen.Add((job.a, job.b, match.World.Tick / 1200, seats[p], [.. Enum.GetValues<Source>().Select(s => (double)match.Players[p].EarnedFrom(s)), match.ArmySize(p), match.World.LostInBattle[p], match.World.LostToWater[p]]));
+            }
             Interlocked.Add(ref ticks[job.a, job.b], match.World.Tick);
             if (match.Winner < 0) Interlocked.Increment(ref open);
             else Interlocked.Increment(ref won[seats[match.Winner], seats[1 - match.Winner]]);
         });
+        // How the two grow beside each other, to find out what one of them lacks.
+        if (why) Console.WriteLine($"minute, start place: {string.Join(", ", Enum.GetNames<Source>())}, army, lost in battle, lost to the sea");
+        foreach (var row in seen.GroupBy(r => (r.A, r.B, r.Minute, r.Start)).OrderBy(g => g.Key)) Console.WriteLine($"  {row.Key.A + 1}-{row.Key.B + 1} {row.Key.Minute,2} min, {row.Key.Start + 1}: {string.Join(" ", Enumerable.Range(0, row.First().What.Length).Select(k => $"{row.Average(r => r.What[k]),7:F0}"))}");
         foreach ((int a, int b) in jobs.Select(j => (j.a, j.b)).Distinct()) Console.WriteLine($"start place {a + 1} against {b + 1}: {won[a, b]}:{won[b, a]}, {ticks[a, b] / 1200.0 / each:F0} min on average");
         Console.WriteLine($"not finished: {open}");
         return 0;

@@ -18,7 +18,7 @@
     {"names": ["Heron Island Home Vent", "Sunbird Home Vent", "Green Mountain Home Vent", "Lantern Island Home Vent", "Clove Island Home Vent", "Turtle Island Home Vent", "Palm Island Home Vent", "Mangrove Island Home Vent"], "places": [[[391000, 661000], [763000, 367000], [1171000, 291000], [1579000, 533000], [1621000, 1061000], [1385000, 1467000], [775000, 1509000], [339000, 1183000]]]},
     {"names": ["Heron Island Sea Vent", "Sunbird Sea Vent", "Green Mountain Sea Vent", "Lantern Island Sea Vent", "Clove Island Sea Vent", "Turtle Island Sea Vent", "Palm Island Sea Vent", "Mangrove Island Sea Vent"], "places": [[[133000, 367000], [703000, 83000], [1181000, 39000], [1949000, 571000], [1971000, 1037000], [1335000, 1755000], [845000, 1801000], [17000, 1425000]], [[27000, 611000], [443000, 43000], [1445000, 77000], [1849000, 325000], [1983000, 1271000], [1605000, 1799000], [577000, 1833000], [65000, 1477000]]]},
     {"names": ["Heron Island Garden Vent", "Sunbird Garden Vent", "Green Mountain Garden Vent", "Lantern Island Garden Vent", "Clove Island Garden Vent", "Turtle Island Garden Vent", "Palm Island Garden Vent", "Mangrove Island Garden Vent"], "places": [[[449000, 755000], [653000, 503000], [1327000, 409000], [1627000, 729000], [1589000, 953000], [1213000, 1425000], [953000, 1475000], [463000, 1347000]]]},
-    {"names": ["Heron Island Shore Vent", "Sunbird Shore Vent", "Green Mountain Shore Vent", "Lantern Island Shore Vent", "Clove Island Shore Vent", "Turtle Island Shore Vent", "Palm Island Shore Vent", "Mangrove Island Shore Vent"], "places": [[[531000, 491000], [587000, 541000], [1321000, 527000], [1403000, 487000], [1609000, 877000], [1531000, 1341000], [1037000, 1523000], [537000, 1393000]]]},
+    {"names": ["Heron Island Shore Vent", "Sunbird Shore Vent", "Green Mountain Shore Vent", "Lantern Island Shore Vent", "Clove Island Shore Vent", "Turtle Island Shore Vent", "Palm Island Shore Vent", "Mangrove Island Shore Vent"], "places": [[[531000, 491000], [587000, 541000], [1323000, 527000], [1403000, 487000], [1609000, 877000], [1531000, 1341000], [1037000, 1523000], [537000, 1393000]]]},
     {"names": ["Reef Road Vent"], "places": [[[711000, 745000]]]},
     {"names": ["Mirror Reef Vent"], "places": [[[945000, 769000]]]},
     {"names": ["Lantern Gap Vent"], "places": [[[1273000, 683000]]]},
@@ -37,15 +37,13 @@
     {"names": ["Northern Pool Vent"], "places": [[[839000, 659000]]]}
   ],
   "salvage": [
-    [[[455000, 857000], [927000, 491000], [1323000, 563000], [1367000, 537000], [1555000, 853000], [1107000, 1425000], [1041000, 1395000], [493000, 983000]]],
-    [[[553000, 853000], [719000, 661000], [1273000, 611000], [1363000, 697000], [1457000, 863000], [1599000, 1387000], [1057000, 1377000], [663000, 1183000]]],
+    [[[503000, 813000], [911000, 483000], [1005000, 493000], [1425000, 659000], [1455000, 1181000], [1341000, 1273000], [763000, 1343000], [587000, 1303000]]],
+    [[[455000, 857000], [935000, 489000], [1099000, 569000], [1539000, 815000], [1467000, 931000], [1107000, 1425000], [1041000, 1395000], [493000, 983000]]],
+    [[[553000, 853000], [719000, 661000], [1271000, 607000], [1363000, 697000], [1457000, 863000], [1613000, 1417000], [1041000, 1369000], [663000, 1183000]]],
     [[[939000, 739000]], [[1009000, 789000]]],
     [[[1109000, 1035000]], [[1183000, 1035000]]],
     [[[1219000, 679000]], [[1287000, 729000]]],
-    [[[819000, 1041000]], [[911000, 1103000]]],
-    [[[601000, 917000]], [[669000, 969000]]],
-    [[[1431000, 851000]], [[1509000, 929000]]],
-    [[[1045000, 1345000]], [[1115000, 1397000]]]
+    [[[819000, 1041000]], [[911000, 1103000]]]
   ],
   "forts": [
     {"name": "Pearl Fortress", "place": [1009000, 913000], "reach": 48, "great": true, "gates": [[961000, 859000], [1089000, 917000], [943000, 953000]], "weak": [{"place": [1053000, 969000], "phase": "Ebb"}]},

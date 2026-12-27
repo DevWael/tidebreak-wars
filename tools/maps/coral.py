@@ -444,7 +444,7 @@ def plan(w, r, h, kind):
     find.vents("flats", "Shore", 43, 42)
     find.between(BETWEEN)
     find.near(MIDDLE)
-    find.salvage((46, 52), ((940, 740), (1100, 1040), (1220, 680), (820, 1040), (600, 920), (1440, 860), (1050, 1370)))
+    find.salvage((40, 46, 52), ((940, 740), (1100, 1040), (1220, 680), (820, 1040)))
     return find.finish()
 
 
