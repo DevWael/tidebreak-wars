@@ -19,7 +19,7 @@ public static class MineField
     public const int LandGap = 7_000, SeaGap = 12_000;
     /// <summary>How many one order lays at most, and how many of a player can lie at the same time.</summary>
     public const int MostAtOnce = 24, Most = 60;
-    public const int LandPrice = 50, SeaPrice = 100;
+    public const int LandPrice = 40, SeaPrice = 80;
 
     /// <summary>Whether a mine can lie on a cell at a tick: on dry ground, or in water that carries ships.</summary>
     public static bool CanLieAt(Map map, bool sea, int cell, int tick) => cell >= 0 && map.Has(cell) && !map.IsBlocked(cell) && !map.IsDeck(cell) && map.EverOpen(sea ? Mover.Ship : Mover.Land, cell) && !map.IsClosed(sea ? Mover.Ship : Mover.Land, cell, tick);

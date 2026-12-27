@@ -90,16 +90,19 @@ public sealed partial class Builder
         int wide = Map.Width / Square, best = -1;
         int[] passed = _passed[sea ? 1 : 0];
         long most = 0, worth = 0;
+        int[] walls = [.. _buildings.Select(_world.CellOf)];
         Mover mover = sea ? Mover.Ship : Mover.Land;
         for (int n = 0; passed != null && n < passed.Length; n++)
         {
             if (passed[n] == 0) continue;
             long sum = 0;
             for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) if (n + y * wide + x is >= 0 and var at && at < passed.Length) sum += passed[at] / (x == 0 && y == 0 ? 1 : 2);
-            if (sum <= most || Pays(sum, MineField.PriceOf(sea)) < 3) continue;
+            if (sum * 2 <= most || Pays(sum, MineField.PriceOf(sea)) < 3) continue;
             int cell = Turn((n / wide * Square + Square / 2) * Map.Width + n % wide * Square + Square / 2);
             if (!_world.CanLieAt(sea, cell) || !Map.NeverCloses(mover, cell) && Map.UntilClosed(mover, cell, _world.Tick) < 150 * Second || !IsMineGround(cell, sea)) continue;
-            (most, best, worth) = (sum, cell, sum);
+            // Where they stop to shoot at its walls all of them come by; further out each takes another way.
+            long wall = walls.Min(w => Far(w, cell)), rank = wall < 75_000L * 75_000 && wall > 34_000L * 34_000 ? sum * 2 : sum;
+            if (rank > most) (most, best, worth) = (rank, cell, sum);
         }
         return best < 0 && sea ? HarbourMouth() : (best, worth);
     }

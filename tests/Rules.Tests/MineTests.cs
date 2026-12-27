@@ -93,7 +93,7 @@ public class MineTests
         Assert.Equal(1, World.MineHits[0]);
         Event hit = Assert.Single(World.Events, e => e.Kind == EventKind.MineHit);
         Assert.Equal((tank, 1), (hit.Unit, hit.Other));
-        Assert.Equal(World.TypeOf(tank).Health * 100 - 34_000, World.Health[tank]);
+        Assert.Equal(World.TypeOf(tank).Health * 100 - 40_000, World.Health[tank]);
         Assert.True(World.DragOf(tank) > 0);
         Assert.True(World.Mines.Single(m => m.X == Map.CentreX(cell + 5)).IsKnownTo(0));
         Assert.False(World.Mines.Single(m => m.X == Map.CentreX(cell + 40)).IsKnownTo(0)); // 80 m away

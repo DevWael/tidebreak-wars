@@ -109,7 +109,7 @@ public sealed partial class World
     }
 
     /// <summary>The mine is paid: it lies there now.</summary>
-    internal void PutMine(int i, int cell)
+    public void PutMine(int i, int cell)
     {
         bool sea = LaysAtSea(TypeOf(i));
         int known = 1 << Team[i];

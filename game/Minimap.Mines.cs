@@ -13,8 +13,8 @@ public sealed partial class Minimap
             Vector2 at = corner + new Vector2(mine.Place.X, mine.Place.Z) * scale;
             if (mine.Friend)
             {
-                DrawCircle(at, 2.6f, Edge, true, -1, true);
-                DrawCircle(at, 1.7f, Sides.ColourOf(mine.Player).Lightened(0.35f), true, -1, true);
+                DrawCircle(at, 3.2f, Edge, true, -1, true);
+                DrawCircle(at, 2.1f, Sides.ColourOf(mine.Player).Lightened(0.35f), true, -1, true);
                 continue;
             }
             foreach ((Color colour, float wide) in (ReadOnlySpan<(Color, float)>)[(Edge, 3.6f), (Look.Danger, 1.7f)])
