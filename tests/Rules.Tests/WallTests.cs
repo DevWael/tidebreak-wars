@@ -257,6 +257,7 @@ public class WallTests
     [Theory]
     [InlineData("Great Delta")]
     [InlineData("Northern Fjords")]
+    [InlineData("Coral Isles")]
     public void Looking_at_a_line_costs_little(string name)
     {
         var match = new Match(new MatchSetup(4, [.. Enumerable.Range(0, 8).Select(n => new PlayerSetup((byte)n, null))], Map: name, Mode: MatchMode.Bases, MapKnown: true));
