@@ -53,7 +53,8 @@ public partial class SelfTest
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);
             await CheckLanguageOfMissions(tongue);
-            Told("has every text that was asked for", Texts.Missing);
+            // A card asks for the words of its parts, and some come to it already in the language.
+            Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
             Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
             Told("has a sign in its fonts for every letter", new[] { Look.Letters, Look.Strong, Look.Title }.SelectMany(font => Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray()).SelectMany(t => t).Distinct()
