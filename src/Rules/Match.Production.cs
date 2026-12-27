@@ -48,6 +48,7 @@ public sealed partial class Match
             if (!World.IsCopy(i)) player.Supply += World.TypeOf(i).Supply;
             if (World.IsStopped(i)) continue;
             int power = World.TypeOf(i).Power;
+            if (World.TypeOf(i).Plugs > 0 && !World.IsPluggedIn(i)) continue;
             if (power > 0) player.PowerMade += power; else player.PowerUsed -= power;
         }
         if (!HasBases) return;

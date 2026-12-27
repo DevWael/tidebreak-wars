@@ -23,6 +23,7 @@ public sealed partial class World
         _hasTunnels |= type.Tunnel;
         _hasMirrors |= type.Guns.Any(g => g.Heats > 0);
         MeetVehicle(type);
+        MeetVessel(type);
     }
 
     /// <summary>It stands there with power and nothing has stopped it.</summary>
@@ -32,6 +33,7 @@ public sealed partial class World
     {
         if (_hasDomes) FillDomes();
         if (_hasScreens) RaiseScreens();
+        if (_hasVessels || Breakups.Count > 0) RunVessels();
         if (Tick % WorkEvery != 0) return;
         if (_hasVehicles || Map.HasRoads) RunVehicles();
         if (_hasTakers) FindBonds();

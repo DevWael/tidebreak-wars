@@ -10,3 +10,6 @@ drums,Drums,Walks and shoots faster near the drums,infantry light heavy,1000,0,0
 grit,Sand,Slow in the sandstorm,infantry light heavy hull,1000,0,0,,60,100,100,0,0,dust
 gripped,Held by a magnet,It can shoot but not drive and takes a quarter more damage,light heavy hull,8000,12000,0,,0,100,125,0,0,grip
 sheltered,Behind the wagons,Direct shots do little more than half,infantry,1000,0,0,,100,100,55,0,0,shelter
+rime,Rime,Ice grows on its hull,hull,2000,0,14,icebound,45,100,100,0,0,frost
+icebound,Icebound,Stands fast in the ice but can shoot,hull,3500,7000,0,,0,100,100,0,0,ice
+snared,In a snare,A snare holds it: shoot or wait,hull,6000,9000,0,,0,100,100,0,0,cable

@@ -57,6 +57,7 @@ public sealed partial class World
     private int ReloadOf(int i, Weapon gun)
     {
         int time = IsActive(i) ? Math.Max(1, gun.Reload * TypeOf(i).Ability.Reload / 100) : gun.Reload;
+        if (TypeOf(i).Settles > 0 && IsSettled(i)) time = Math.Max(1, time * TypeOf(i).SettledReload / 100);
         return _rapid[i] == 0 ? time : Math.Max(1, time * (100 - _rapid[i]) / 100);
     }
 
@@ -215,6 +216,7 @@ public sealed partial class World
     {
         if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
         else if (how == EventKind.Destroyed && Kind[i] == Mover.Air && IsAirship(i)) Crash(i);
+        else if (how == EventKind.Destroyed && TypeOf(i).Breaks >= 0) BreakUp(i);
         Vanish(i, how, other);
         Note(how, i, other);
     }

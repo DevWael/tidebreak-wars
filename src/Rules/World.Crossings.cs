@@ -40,7 +40,7 @@ public sealed partial class World
     public bool Holds(int i) => !IsSwimming(i) && _landsAt[i] == 0 && !IsCopy(i);
 
     /// <summary>On a jump only what shoots at aircraft hits it, and no blast.</summary>
-    private bool CanBeHitBy(int i, Weapon gun) => _landsAt[i] == 0 || CrossingOf(i) switch { Crossing.Dig => false, Crossing.Leap => gun.Ceiling >= 12, _ => true };
+    private bool CanBeHitBy(int i, Weapon gun) => gun.Flight == Flight.Torpedo && TypeOf(i).Foils && IsOnFoils(i) ? false : _landsAt[i] == 0 || CrossingOf(i) switch { Crossing.Dig => false, Crossing.Leap => gun.Ceiling >= 12, _ => true };
 
     /// <summary>Goes on with a crossing. Call it for each unit that is on one, in place of moving.</summary>
     private void Cross(int i)
