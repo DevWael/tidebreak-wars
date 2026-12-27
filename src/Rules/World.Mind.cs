@@ -373,7 +373,7 @@ public sealed partial class World
         // Copies and a storm are for a fight that others have: there must be some near him, and an enemy who may shoot at them.
         if (ability.Effect == Effect.Decoys) { if (WorthCopying(i, ability.Radius) >= 900) UseAbility(i); return; }
         if (ability.Effect == Effect.Storm) { if (WouldHide(i, ability.Radius)) UseAbility(i); return; }
-        if (ability.Effect == Effect.Raise) { if (!IsMoving(i) || WouldSuffer(i) || StopsToFight(i)) UseAbility(i); return; } // somebody comes: it needs a gun beside it
+        if (ability.Effect == Effect.Raise) { if (Stances[i] == Stance.HoldFire && Kind[i] == Mover.Ship) return; if (!IsMoving(i) || WouldSuffer(i) || StopsToFight(i)) UseAbility(i); return; } // somebody comes: it needs a gun beside it
         if (ability.Speed > 100)
         {
             if (!IsMoving(i) || StopsToFight(i)) return;

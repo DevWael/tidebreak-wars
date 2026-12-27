@@ -106,7 +106,8 @@ public partial class Battle
     public void SelectOnly(Func<int, bool> wanted) { Selected.RemoveWhere(i => !wanted(i)); FixSubgroup(); }
     public void Deselect(int unit) { Selected.Remove(unit); FixSubgroup(); }
     public void SelectOnly(int unit) => Choose(i => i == unit);
-    public void SelectAll(Mover? kind) => Choose(i => kind == null || Now.Kind[i] == kind);
+    public void SelectAll(Mover? kind) => Choose(i => (kind == null || Now.Kind[i] == kind) && !IsSnare(i));
+    private bool IsSnare(int i) => Match.World.Types[Now.Type[i]].IsSnare; // it takes no orders
 
     private void SelectAt(Vector2 screen, bool add)
     {
@@ -133,9 +134,9 @@ public partial class Battle
     private void SelectBox(Rect2 box, bool add)
     {
         bool Inside(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
-        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && Inside(i));
+        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && Inside(i));
         // Trucks go on with their work when soldiers are in the box too.
-        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && Inside(i));
-        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && Inside(i), add);
+        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && Inside(i));
+        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && !IsSnare(i) && Inside(i), add);
     }
 }

@@ -615,7 +615,7 @@ sea: Stops when the water is gone
 [snare]
 job: Lies in the water and holds the next enemy ship. Shoot it from far away. It is gone after 160 seconds.
 strong: Ships
-weak: Tanks, soldiers, ships
+weak: Tanks, soldiers, turrets
 [lenj]
 job: Mother ship. She makes small rocket boats, up to 4, and they fight beside her.
 strong: Ships, vehicles, turrets
