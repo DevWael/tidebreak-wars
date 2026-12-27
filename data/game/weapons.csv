@@ -8,7 +8,7 @@ rocket-launcher,Guided rockets,ap,110,1,0,3500,60,0,85,100,missile,110000,0,0,30
 air-missiles,Air missiles,ap,95,1,0,900,75,0,90,0,missile,160000,0,0,0,0,0,0,150,100,,
 guided-bombs,Guided bombs,he,340,1,0,900,48,0,85,0,bomb,40000,7000,3000,90,110,120,120,0,0,,
 skyguard-missiles,Skyguard missiles,ap,50,4,300,3000,95,0,90,0,missile,160000,0,0,0,0,0,0,150,100,,
-sea-missiles,Sea missiles,ap,60,2,200,2500,80,0,85,0,missile,160000,0,0,0,0,0,0,150,100,,
+sea-missiles,Sea missiles,ap,53,2,200,2500,80,0,85,0,missile,160000,0,0,0,0,0,0,150,100,,
 panther-cannon,130 mm cannon,ap,168,1,0,2600,58,0,90,0,shell,480000,0,0,50,100,150,120,0,0,,
 raider-missiles,Guided missiles,ap,141,1,0,3500,58,0,85,0,missile,120000,0,0,20,120,150,120,0,0,,
 guided-shells,155 mm guided shells,he,200,3,400,8500,100,26,65,100,rocket,95000,6000,4500,130,110,90,100,0,0,,
@@ -83,7 +83,7 @@ bristle-guns,Forty barrels,he,17,8,100,1500,95,0,82,0,shell,300000,0,0,0,0,0,0,1
 swell-guns,305 mm guns,he,175,4,250,9000,110,28,55,60,lob,90000,6000,5000,80,90,110,120,0,0,,
 coxswain-gun,35 mm gun,he,36,1,0,500,50,0,80,0,bolt,360000,0,0,130,120,50,70,60,12,,
 depth-charges,Rocket charges,ap,130,1,0,4000,54,0,88,0,torpedo,50000,0,0,0,0,0,150,0,0,,hunts=200
-dovecote-drones,Dive drones,he,82,6,300,9000,130,18,90,0,drone,34000,0,0,100,130,130,110,70,15,,returns
+dovecote-drones,Dive drones,he,68,6,300,9000,130,18,90,0,drone,34000,0,0,100,130,130,110,70,15,,returns
 cliff-missiles,Cliff missiles,ap,59,4,150,5000,62,0,88,0,missile,120000,0,0,40,120,150,110,0,0,,
 rain-guns,Side guns,he,40,2,150,400,50,0,84,0,bolt,340000,2500,0,130,120,80,80,0,0,,
 boar-rockets,Rockets,he,52,8,150,6000,52,0,80,0,rocket,90000,3500,3000,120,120,90,80,0,0,,
@@ -91,7 +91,7 @@ glider-lightning,Lightning,energy,105,1,0,2600,46,0,96,0,lightning,0,0,0,110,130
 deck-flak,Deck guns,he,20,4,100,1300,62,0,80,0,shell,300000,0,0,0,0,0,0,150,100,,
 wren-missiles,Small missiles,ap,100,1,0,1200,46,0,88,0,missile,130000,0,0,40,120,120,110,130,100,,
 arrow-bomb,Arrow bomb,he,850,1,0,1000,60,0,95,0,bomb,80000,9000,1500,80,110,120,120,0,0,,
-swallow-missiles,Swallow missiles,ap,130,1,0,1000,62,0,90,0,missile,150000,0,0,30,110,130,110,140,100,,
+swallow-missiles,Swallow missiles,ap,145,1,0,1000,62,0,90,0,missile,150000,0,0,30,110,130,110,140,100,,
 owl-bombs,Silent bombs,he,420,1,0,900,46,0,90,0,bomb,38000,7500,2000,90,110,120,120,0,0,,
 vulture-missiles,Vulture missiles,ap,105,1,0,1300,64,0,90,0,missile,160000,0,0,0,0,0,0,150,100,,
 frost-bombs,Frost bombs,he,250,1,0,900,46,0,85,0,bomb,38000,8000,2500,100,110,110,110,0,0,,leaves=cold:13:18
@@ -100,7 +100,7 @@ crane-bombs,Hand bombs,he,190,2,300,1400,24,0,88,0,bomb,34000,6000,2000,120,110,
 sharp-feathers,Sharp feathers,ap,34,2,150,1200,44,0,86,0,bolt,320000,0,0,60,100,80,60,140,100,,
 talon-charge,Diving charge,he,90,1,0,1000,28,0,92,0,rocket,60000,3000,800,110,120,110,90,60,40,,
 line-gun,Line gun,ap,400,1,0,8000,124,0,96,100,beam,0,4000,0,40,90,130,150,0,0,,pierces charge_ms=2500
-skipping-guns,Skipping guns,he,56,3,150,2200,60,0,88,20,bolt,340000,0,0,110,130,70,130,60,12,,
+skipping-guns,Skipping guns,he,63,3,150,2200,60,0,88,20,bolt,340000,0,0,110,130,70,130,60,12,,
 wall-gun,Rail of guns,he,52,1,0,900,52,0,84,0,bolt,360000,0,0,120,120,60,90,60,12,,
 keep-guns,Keep guns,he,130,2,300,4000,78,0,84,0,shell,300000,3000,0,80,100,110,140,0,0,,
 ice-lance,Ice lance,energy,205,1,0,2600,62,0,92,0,bolt,260000,0,0,70,100,120,150,0,0,,
