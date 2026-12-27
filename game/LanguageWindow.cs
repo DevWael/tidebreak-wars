@@ -61,7 +61,7 @@ public static partial class LanguageWindow
         // A short line of the announcer, in what was chosen.
         void Hear()
         {
-            if (Voices.FilesFor(MatchChoice.Announcer, Commanders.Narrator.Of("vent_taken")).FirstOrDefault() is not { } file) return;
+            if (Voices.Sample() is not { } file) return;
             speaker.Stream = Sounds.Load(file);
             speaker.Play();
         }

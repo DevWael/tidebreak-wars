@@ -437,7 +437,7 @@ public partial class Main : Node
     private void Sample(string bus)
     {
         if (bus is "Music" or "Master") _music.Sample(); // no text
-        string? name = bus switch { "Effects" => "lance0", "Voices" => Voices.FilesFor(MatchChoice.Announcer, Narrator.Of("vent_taken")).LastOrDefault() ?? "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null }; // no text
+        string? name = bus switch { "Effects" => "lance0", "Voices" => Voices.Sample(), "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(Language.IsRecorded) ?? Voices.Sample(), _ => null }; // no text
         if (name == null || _sample.Playing && _sample.Bus == bus) return;
         _sample.Stream = Sounds.Load(name);
         _sample.Bus = bus == "Master" ? "Effects" : bus; // no text

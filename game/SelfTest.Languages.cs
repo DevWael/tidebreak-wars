@@ -96,6 +96,8 @@ public partial class SelfTest
                 Settings.Reread();
                 Check($"texts {texts} with voices {voice}: at once, heard, and the same after reading the settings again", now && sounds && Language.Now.Id == texts && Language.Voice.Id == voice && Language.WritesVoices == (texts == "ar" && voice == "en"), $"{Language.Now.Id} {Language.Voice.Id} {now} {sounds}");
             }
+        Settings.SetVoiceLanguage("ar");
+        CheckGaps(folder + "ar/");
         Settings.SetVoiceLanguage("en");
         Settings.SetLanguage(Language.Find("en")!);
         Settings.SetLanguage(Language.Find("ar")!);
@@ -107,6 +109,19 @@ public partial class SelfTest
         DirAccess.RemoveAbsolute(folder);
         main.ShowHome();
         await Frames(2);
+    }
+
+    /// <summary>What is said when a file is missing: the same speaker in the same language, or nobody.</summary>
+    private void CheckGaps(string folder)
+    {
+        string[] there = ["v_infantry_move2", "v_hover_attack0", "v_hover_attack3", "a_egypt_vent_lost0"];
+        byte[] sound = Godot.FileAccess.GetFileAsBytes("res://sounds/v_tank_move0.ogg");
+        foreach (string name in there) using (var file = Godot.FileAccess.Open($"{folder}{name}.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(sound);
+        string Crew(string crew, string action) => string.Join(" ", Voices.FilesFor(crew, action));
+        Check("a missing line of a crew: another number, else its nearest action", Crew("hover", "attack") == "v_hover_attack0 v_hover_attack3" && Crew("infantry", "attack") == "v_infantry_move2" && Crew("infantry", "select") == "v_infantry_move2" && Crew("infantry", "retreat") == "v_infantry_move2" && Crew("ship", "select") == "");
+        Check("a missing line of the announcer: another number, else silence", Voices.FilesFor("egypt", Commanders.Narrator.Of("vent_lost")) is ["a_egypt_vent_lost0"] && Voices.FilesFor("usa", Commanders.Narrator.Of("vent_lost")).Length == 0);
+        Check("a commander without a file is silent", CommanderVoice.Find("e_usa_greeting0") == null);
+        foreach (string name in there) DirAccess.RemoveAbsolute($"{folder}{name}.ogg");
     }
 
     private void CheckForms() => Check("Arabic has its six forms, and numbers in a line keep their order",
@@ -188,6 +203,8 @@ public partial class SelfTest
         }
         wrong.AddRange(battle.Match.World.Types.All.Where(t => !t.IsBuilding && t.Name != "" && Look.Wide(T(t.Name), 11, Look.Title) > tile).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), 11, Look.Title):F0} and has {tile:F0} in the build menu"));
         Shoot($"{tongue.Id}-battle");
+        string[] lost = [.. Find<AudioStreamPlayer>(main).Where(p => AudioServer.GetBusIndex(p.Bus) < 0).Select(p => $"{p.GetParent().Name}: {p.Bus}")];
+        Check($"{tongue.English}: every sound has its channel, so its volume can be set", lost.Length == 0, string.Join("; ", lost));
         foreach (int unit in Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player).GroupBy(i => battle.Now.Type[i]).Select(g => g.First()).ToArray())
         {
             battle.SelectOnly(unit);
