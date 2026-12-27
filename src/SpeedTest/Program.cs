@@ -38,6 +38,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- mines 1v1 [matches] [level] [minutes=45] [who=half|other|all|none] [from=1] [threads=3] [story]     what computers do with mines, and whether they win with them
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [vents] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
 //   dotnet run -c Release --project src/SpeedTest -- rows [matches] [level] [from=1] [places] [only=1,3] map="Storm Coast"     two against two on four start places in a row, from every start place on
+//   dotnet run -c Release --project src/SpeedTest -- starts 4 [matches=40] [level=Hard] [places] [minutes=60] [from=1] [threads=4] [seats=2-4] [out=FILE] map="Salt Coast"     what each start place is worth: 4 or 8 players each for himself, or 2v2 and 4v4.
+//                       The countries take turns over the start places. Also when each is attacked first and by whom, who brings it down, and its money, army, vents and places over time. Slow sea, if sea= does not say otherwise
 //   dotnet run -c Release --project src/SpeedTest -- allies 2v2 [pairs] [level] [minutes=45] [from=1] [threads=1] [story] [both] [nobody] map="Great Delta"     teams who help each other against teams who do not,
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- boons 1v1 [pairs] [level] [minutes=40] [from=1] [threads=3] [only=Smoke,Hold] [both|nobody|off] [story] map="Storm Coast"     computers with powers against computers without them,
@@ -85,6 +87,11 @@ if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea, weather, skyless is "half" or "other" ? IsSkyless : null);
+}
+if (mode == "starts")
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    return StartCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "4", Number(2, 40), args.Length > 3 && Enum.TryParse(args[3], true, out BotLevel strong) ? strong : BotLevel.Hard, int.Parse(Said("minutes") ?? "60"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : SeaSpeed.Slow, args.Contains("places"), ulong.Parse(Said("from") ?? "1"), int.Parse(Said("threads") ?? "4"), Said("out"), Said("seats")?.Split('-').Select(n => int.Parse(n) - 1).ToArray());
 }
 if (mode == "mines")
 {
