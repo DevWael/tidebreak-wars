@@ -404,6 +404,17 @@ public partial class SelfTest
             await Frames(1);
             wrong.AddRange(Outside().Select(w => $"{what}: {w}"));
         }
+        Campaign.Pretend([.. MissionPlan.All.Select(m => (m.Id, BotLevel.Medium, 900))]);
+        foreach (MissionPlan plan in MissionPlan.All)
+        {
+            Video.Set(Setting.InterfaceSize, 4);
+            main.ShowMissions(plan.Id);
+            await Read($"the page of {plan.Id}");
+            if (!Fits()) wrong.Add($"the page of {plan.Id} does not fit");
+            Shoot($"{tongue.Id}-page-{plan.Id}");
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        Campaign.Pretend();
         Battle battle = main.StartMatch(MissionPlan.Find("nine1")!.Setup(BotLevel.Easy));
         HideWorld(battle);
         await Until(() => !battle.Paused, 900);
