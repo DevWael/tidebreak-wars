@@ -82,14 +82,14 @@ Whole matches of Medium computers, heard as the first player: `tools/narrator.py
 
 | Matches | Minutes each | Lines in a minute | Normal minute: mean, most | Grave minute: mean, most | Over a commander |
 | --- | --- | --- | --- | --- | --- |
-| 20 with bases | 22 | 1.62 (2.65 before) | 0.93, 2 | 2.35, 7 | never |
+| 20 with bases | 28 | 1.64 (2.65 before) | 0.95, 2 | 2.40, 6 | never |
 | 12 for the vents | 9 | 1.39 (2.61 before) | 0.97, 2 | 1.94, 3 | never |
-| 8 with bases, "Few" | 21 | 0.90 | 0.18, 1 | 1.78, 7 | never |
+| 8 with bases, "Few" | 30 | 1.00 (0.90 before) | 0.21, 1 | 1.89, 6 | never |
 
 - Measured on December 27, 2026. The lines are also shorter: less than two seconds on average.
-- In 52 of 251 normal minutes of the matches with bases he said nothing, in 164 one line, in 35 two. The second one is the warning of the sea, which is always said.
-- Two thirds of what is left with bases are warnings. Most often: base attacked (5 in a match), a building is ready (4), building lost (4), attacked out of sight (3), no money (3).
-- "Few" is as it was: it had only warnings before, and warnings always come.
+- In 57 of 313 normal minutes of the matches with bases he said nothing, in 215 one line, in 41 two. The second one is the warning of the sea, which is always said.
+- More than half of what is left with bases are warnings. Most often: base attacked (6 in a match), a building is ready (5), building lost (5), attacked out of sight (4), no money (4).
+- "Few" was not cut: it had only warnings before, and warnings always come. "Before" was measured in the matches without gold and the sixteen later vehicles, which were shorter.
 - **What this count does not show.** A computer does not click, so refused places and most other answers are missing. The camera stands still at the base, and a player who looks at his fights hears less of attacks out of sight.
 
 ## Adding a line
