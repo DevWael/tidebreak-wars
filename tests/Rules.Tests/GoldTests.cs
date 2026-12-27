@@ -212,4 +212,28 @@ public class GoldTests
         Assert.Equal(match.Fingerprint(), other.Fingerprint());
         Assert.All(match.Players, p => Assert.True(p.EarnedFrom(Source.Gold) > 1000));
     }
+
+    [Fact]
+    public void A_computer_that_lost_what_earns_saves_for_it_and_has_it_again()
+    {
+        string[] pumps = [.. Catalogue.Standard.All.Where(t => t.Role is Role.Extractor or Role.OilRefinery).Select(t => t.Id)];
+        var match = new Match(MatchSetup.Teams(3, "Storm Coast", "1v1v1", BotLevel.Hard) with { Forbidden = pumps });
+        World world = match.World;
+        while (world.Tick < 5 * 60 * Second) match.Step();
+        Assert.All(match.Players, p => Assert.Equal(0, p.EarnedFrom(Source.Vents)));
+        foreach (int i in Enumerable.Range(0, world.Count)) if (world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).Role is Role.GoldRefinery or Role.GoldTruck) world.Remove(i);
+        int before = match.Players[0].EarnedFrom(Source.Gold);
+        for (int t = 0; t < 10 * 60 * Second && match.Players[0].EarnedFrom(Source.Gold) == before; t++) match.Step();
+        Assert.True(match.Players[0].EarnedFrom(Source.Gold) > before);
+    }
+
+    [Fact]
+    public void In_survival_there_is_gold_but_not_for_the_raiders()
+    {
+        var match = new Match(MatchSetup.Survive(3, "Storm Coast", BotLevel.Medium, BotLevel.Hard, null));
+        while (match.World.Tick < 8 * 60 * Second && match.Winner < 0) match.Step();
+        Assert.True(match.HasGold);
+        Assert.True(match.Players[0].EarnedFrom(Source.Gold) > 1000);
+        Assert.All(match.Trucks, t => Assert.False(match.IsRaider(match.World.Player[match.World.SlotOf(t.Unit)])));
+    }
 }
