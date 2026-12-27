@@ -96,6 +96,7 @@ public static class Sides
     /// <summary>The same with a name for the own team too.</summary>
     public static string FullName(int side)
     {
+        if (_setup.Mission != null && side != Own) return T("The enemy");
         if (PlayersOf(side) is not [var only] || NationOf(only) is not { } nation) return T($"Team {SignName(side)}");
         return _setup.Players.Count(p => p.Country == nation.Id) > 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T(nation.Name);
     }
@@ -104,7 +105,7 @@ public static class Sides
     public static string PlayerName(int player)
     {
         int side = SideOf(player);
-        if (NationOf(player) is not { } nation) return T($"Player {player + 1}");
+        if (NationOf(player) is not { } nation) return _setup.Mission != null ? T("Station Nine") : T($"Player {player + 1}");
         int[] same = [.. Enumerable.Range(0, _setup.Players.Length).Where(p => _setup.Players[p].Country == nation.Id)];
         return same.Length == 1 ? T(nation.Name) : same.Count(p => SideOf(p) == side) == 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T($"{nation.Name} (player {player + 1})");
     }
