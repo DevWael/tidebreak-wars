@@ -640,6 +640,7 @@ public sealed partial class CreditsScreen : Control
         Between();
         Part("book", T("Typeface"), "Barlow"); // no text
         Text("By The Barlow Project Authors (SIL Open Font License 1.1)."); // no text
+        if (Language.Now.Fonts is { } letters) Text($"{letters}: The {letters} Project Authors (SIL Open Font License 1.1)."); // no text
         Between();
         Part("flag", T("Flags"), "Wikimedia Commons"); // no text
         Text(T("Drawings in the public domain."));
@@ -662,12 +663,13 @@ public sealed partial class CreditsScreen : Control
 
         MarginContainer Inset(int above)
         {
+            bool close = Menu.Tight && !Language.IsEnglish; // the letters of other languages are higher
             var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-            foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 212), ("top", above), ("bottom", above)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+            foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[(Language.Rtl ? "right" : "left", close ? 60 : 212), ("top", above), ("bottom", above)]) edges.AddThemeConstantOverride("margin_" + side, wide);
             right.AddChild(edges);
             return edges;
         }
 
-        void Text(string text) => Menu.Words(Inset(0), text, 18, new Color("d3e2ea"), wrap: 400).AddThemeConstantOverride("line_spacing", 5);
+        void Text(string text) => Menu.Words(Inset(0), text, 18, new Color("d3e2ea"), wrap: 400).AddThemeConstantOverride("line_spacing", Menu.Tight && !Language.IsEnglish ? 0 : 5);
     }
 }

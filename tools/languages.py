@@ -170,6 +170,8 @@ def map_texts(plan, where):
         for key, value in plan.items():
             if key in ("name", "title", "about", "text", "line") and isinstance(value, str):
                 yield where, value
+            elif key == "names":
+                yield from ((where, name) for name in value)
             else:
                 yield from map_texts(value, where)
     elif isinstance(plan, list):

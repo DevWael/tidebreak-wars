@@ -312,6 +312,11 @@ public sealed partial class SetupScreen : Control
         _tide.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
         _tide.AddThemeConstantOverride("outline_size", 8);
         _tide.Position = new Vector2(12, 4);
+        if (Language.Rtl)
+        {
+            _tide.SetAnchorsPreset(LayoutPreset.TopWide);
+            (_tide.OffsetLeft, _tide.OffsetRight, _tide.OffsetTop) = (12, -12, 4);
+        }
         VBoxContainer words = Menu.Column(row, _tight ? 2 : 8, true);
         Menu.Heading(words, T("Map"), 28, Menu.Gold);
         _mapName = Menu.Heading(words, "", 26);
