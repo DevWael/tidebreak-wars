@@ -511,7 +511,7 @@ public sealed partial class Builder
         long harm = _world.Types.Blow(from.Index, to.Index) * (long)gun.HitChance / 100 * 1200 / (from.NeedsPad ? (from.RearmTicks + 20 * Second) / from.Ammo : from.OneWay ? 40 * Second / from.Figures : gun.Reload);   // in 1/100 hit points a minute; one-way drones have a shot each and are gone
         int far = _world.Types.GunFor(to.Index, from.Index)?.Range ?? gun.Range;
         if (from.Crushes && to.Mover == Mover.Foot) harm *= 2;
-        return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 60, 180) / 100;
+        return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 40, 180) / 100;
     }
 
     /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better players let units hold their ground too.</summary>
