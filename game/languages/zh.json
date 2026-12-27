@@ -3074,29 +3074,29 @@
   "Won#match": "胜",
   "Lost#match": "负",
   "REPLAYS": "对局回放",
-  "From the start": "从头播放",
-  "Pause#match": "暂停",
-  "The rest cannot be shown.": "后面的内容无法显示。",
-  "All#sight": "全部",
-  "See everything": "显示全部",
-  "See what {0} sees": "{0}的视野",
-  "{0} events": {
-   "other": "{0}个事件"
-  },
-  "First fight": "首次交火",
-  "{0} loses its main building": "{0}失去指挥中心",
+  "Replays": "对局回放",
+  "Not finished": "未打完",
+  "Result": "结果",
+  "Date": "日期",
+  "Lock": "锁定",
+  "Unlock": "解锁",
+  "That did not work. Try again.": "操作失败，请重试。",
+  "Delete this replay?": "删除此回放？",
   "This replay is from version {0}. It does not work in version {1}.": "这是{0}版的回放，{1}版无法播放。",
   "This replay is from another version of the game.": "此回放来自游戏的其他版本。",
   "This replay is not there any more.": "此回放已不存在。",
   "This replay cannot be opened now.": "现在无法打开此回放。",
   "This replay is damaged.": "回放已损坏。",
-  "Not finished": "未打完",
-  "Replays": "对局回放",
-  "Result": "结果",
-  "Date": "日期",
-  "Unlock": "解锁",
-  "Lock": "锁定",
-  "That did not work. Try again.": "操作失败，请重试。",
-  "Delete this replay?": "删除此回放？"
+  "From the start": "从头播放",
+  "All#sight": "全部",
+  "Pause#match": "暂停",
+  "The rest cannot be shown.": "后面的内容无法显示。",
+  "See everything": "显示全部",
+  "See what {0} sees": "{0}的视野",
+  "First fight": "首次交火",
+  "{0} loses its main building": "{0}失去指挥中心",
+  "{0} events": {
+   "other": "{0}个事件"
+  }
  }
 }

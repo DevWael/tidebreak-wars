@@ -3157,6 +3157,32 @@
   "You {0}, {1} {2}": "Du {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "„{0}“, {1}, {2}, gespeichert am {3}.",
   "Won#match": "Gewonnen",
-  "Lost#match": "Verloren"
+  "Lost#match": "Verloren",
+  "REPLAYS": "WIEDERHOLUNGEN",
+  "Replays": "Wiederholungen",
+  "Not finished": "Nicht beendet",
+  "Result": "Ergebnis",
+  "Date": "Datum",
+  "Lock": "Sperren",
+  "Unlock": "Freigeben",
+  "That did not work. Try again.": "Das hat nicht geklappt. Versuch es noch einmal.",
+  "Delete this replay?": "Diese Wiederholung löschen?",
+  "This replay is from version {0}. It does not work in version {1}.": "Diese Wiederholung stammt aus Version {0} und läuft nicht in Version {1}.",
+  "This replay is from another version of the game.": "Diese Wiederholung stammt aus einer anderen Version des Spiels.",
+  "This replay is not there any more.": "Diese Wiederholung gibt es nicht mehr.",
+  "This replay cannot be opened now.": "Diese Wiederholung lässt sich gerade nicht öffnen.",
+  "This replay is damaged.": "Diese Wiederholung ist beschädigt.",
+  "From the start": "Von Anfang an",
+  "All#sight": "Alle",
+  "Pause#match": "Pause",
+  "The rest cannot be shown.": "Der Rest lässt sich nicht zeigen.",
+  "See everything": "Alles sehen",
+  "See what {0} sees": "Sicht von {0}",
+  "First fight": "Erstes Gefecht",
+  "{0} loses its main building": "{0} verliert das Hauptquartier",
+  "{0} events": {
+   "one": "{0} Ereignis",
+   "other": "{0} Ereignisse"
+  }
  }
 }

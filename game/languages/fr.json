@@ -3157,6 +3157,32 @@
   "You {0}, {1} {2}": "Vous {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "« {0} », {1}, {2}, sauvegardée le {3}.",
   "Won#match": "Gagnée",
-  "Lost#match": "Perdue"
+  "Lost#match": "Perdue",
+  "REPLAYS": "REDIFFUSIONS",
+  "Replays": "Rediffusions",
+  "Not finished": "Inachevée",
+  "Result": "Résultat",
+  "Date": "Date",
+  "Lock": "Verrouiller",
+  "Unlock": "Déverrouiller",
+  "That did not work. Try again.": "Ça n’a pas marché. Réessayez.",
+  "Delete this replay?": "Supprimer cette rediffusion ?",
+  "This replay is from version {0}. It does not work in version {1}.": "Cette rediffusion vient de la version {0}. Elle ne marche pas dans la version {1}.",
+  "This replay is from another version of the game.": "Cette rediffusion vient d’une autre version du jeu.",
+  "This replay is not there any more.": "Cette rediffusion n’existe plus.",
+  "This replay cannot be opened now.": "Impossible d’ouvrir cette rediffusion pour l’instant.",
+  "This replay is damaged.": "Cette rediffusion est abîmée.",
+  "From the start": "Depuis le début",
+  "All#sight": "Tout",
+  "Pause#match": "Pause",
+  "The rest cannot be shown.": "La suite ne peut pas être affichée.",
+  "See everything": "Tout voir",
+  "See what {0} sees": "Vue : {0}",
+  "First fight": "Premier combat",
+  "{0} loses its main building": "{0} : bâtiment principal perdu",
+  "{0} events": {
+   "one": "{0} événement",
+   "other": "{0} événements"
+  }
  }
 }

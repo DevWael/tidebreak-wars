@@ -3072,6 +3072,31 @@
   "You {0}, {1} {2}": "나 {0}, {1} {2}",
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, 저장: {3}.",
   "Won#match": "승리",
-  "Lost#match": "패배"
+  "Lost#match": "패배",
+  "REPLAYS": "다시 보기",
+  "Replays": "다시 보기",
+  "Not finished": "끝나지 않음",
+  "Result": "결과",
+  "Date": "날짜",
+  "Lock": "잠금",
+  "Unlock": "잠금 해제",
+  "That did not work. Try again.": "실패했습니다. 다시 시도하십시오.",
+  "Delete this replay?": "이 다시 보기를 삭제하시겠습니까?",
+  "This replay is from version {0}. It does not work in version {1}.": "버전 {0}의 다시 보기입니다. 버전 {1}에서는 재생할 수 없습니다.",
+  "This replay is from another version of the game.": "다른 버전의 다시 보기입니다.",
+  "This replay is not there any more.": "이 다시 보기는 더 이상 없습니다.",
+  "This replay cannot be opened now.": "지금은 이 다시 보기를 열 수 없습니다.",
+  "This replay is damaged.": "다시 보기 파일이 손상되었습니다.",
+  "From the start": "처음부터",
+  "All#sight": "모두",
+  "Pause#match": "일시 정지",
+  "The rest cannot be shown.": "나머지는 표시할 수 없습니다.",
+  "See everything": "모두 보기",
+  "See what {0} sees": "{0} 시야",
+  "First fight": "첫 교전",
+  "{0} loses its main building": "{0}: 본부 상실",
+  "{0} events": {
+   "other": "사건 {0}개"
+  }
  }
 }
