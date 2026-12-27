@@ -13,13 +13,13 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public readonly double Born = born;
     public Vector3 Place { get; set; } = place;
     public double Last { get; set; } = born;
-    /// <summary>Own units that this is about. A click on the news selects those that still live.</summary>
+    /// <summary>Own units that this is about.</summary>
     public HashSet<int> Units { get; } = [];
     public Dictionary<int, int> Types { get; } = []; // how many of each type of unit
     public int Vent { get; set; } = -1;
     /// <summary>The number of a place to capture, or -1.</summary>
     public int Spot { get; set; } = -1;
-    /// <summary>The team that did it, or -1. Its sign stands on the card when there are more than two.</summary>
+    /// <summary>The team that did it, or -1.</summary>
     public int Side { get; set; } = -1;
     /// <summary>It happened in several places, so the text names none.</summary>
     public bool Spread { get; set; }
@@ -27,17 +27,11 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     public int Count => Types.Values.Sum();
     public bool Good => Kind >= AlertKind.VentTaken;
     public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.BridgeLost => Look.Sea, AlertKind.VentThreat or AlertKind.PlaceThreat or AlertKind.PlaceLost or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or AlertKind.PlaceTaken or AlertKind.SideOut or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
-    public string Icon => Kind switch
-    {
-        AlertKind.Strike or AlertKind.EnemyPower or AlertKind.PowerReady or AlertKind.PowerBuilt => "nuclear",
-        AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.Runs or AlertKind.BridgeLost or AlertKind.BridgeUp => "wave", AlertKind.Attacked or AlertKind.BaseAttacked => "attack", AlertKind.Lost or AlertKind.BuildingLost or AlertKind.SideOut or AlertKind.AllyOut => "lost",
-        AlertKind.NoPower or AlertKind.Power => "ability", AlertKind.NoMoney => "sell", AlertKind.Hacked => "link", AlertKind.Ready or AlertKind.Built or AlertKind.Captured or AlertKind.Capturing => "base", AlertKind.Arrived => "arrive", AlertKind.WaveComes => "attack", AlertKind.WaveBeaten => "shield", AlertKind.Score => "warning", _ => "vent",
-    };
 }
 
 /// <summary>
-/// The news of the match, for the list on the screen, the rings on the minimap and the Space key. It only knows what
-/// happened to the player's own units and what is told to everybody, so it can never betray a hidden enemy.
+/// The news of the match, for the rings on the minimap and the Space key. The screen shows no list of them: nobody
+/// looks at one in a fight, and the narrator tells what is grave. It only knows what happened to the player's own units and what is told to everybody, so it can never betray a hidden enemy.
 /// </summary>
 public sealed class Alerts(Battle battle)
 {
@@ -118,9 +112,6 @@ public sealed class Alerts(Battle battle)
         return Shown = _all[_step];
     }
 
-    /// <summary>What the Space key would show now.</summary>
-    public Alert? Next(double time) => _all.Count == 0 ? null : time - _stepped > StepPause || Shown == null || !_all.Contains(Shown) ? _all[^1] : _all[(_all.IndexOf(Shown) + _all.Count - 1) % _all.Count];
-
     public void Rest(double time) { if (time - _stepped > StepPause) Shown = null; }
 
     // Units that stand still where the sea will catch them. Those that nobody holds back leave by themselves in time.
@@ -185,7 +176,7 @@ public sealed class Alerts(Battle battle)
         AlertKind.EnemyPower => $"{Sides.Enemy(alert.Side)} has a {Names(alert)}",
         AlertKind.BaseAttacked => $"{Names(alert)} under attack",
         AlertKind.BuildingLost => $"{Names(alert)} lost",
-        AlertKind.Ready => $"{Names(alert)} ready. Click to find a place",
+        AlertKind.Ready => $"{Names(alert)} ready for its place",
         AlertKind.Built => $"{Names(alert)} finished",
         AlertKind.Stopped => $"The sea stopped {Names(alert)}",
         AlertKind.Runs => $"{Names(alert)} {(alert.Count == 1 ? "works" : "work")} again",
@@ -194,9 +185,6 @@ public sealed class Alerts(Battle battle)
         AlertKind.NoMoney => "Not enough brine-fire to go on building",
         _ => alert.Text,
     };
-
-    /// <summary>A place to capture has the sign that it has on the ground.</summary>
-    public string IconOf(Alert alert) => alert.Spot >= 0 ? PlaceLabels.IconOf(battle.Places[alert.Spot].Kind) : alert.Icon;
 
     /// <summary>"the Oil Rig", and a fort by its own name.</summary>
     private string Spot(int spot) => battle.Places[spot] is var place && (place.IsFort && !place.Name.StartsWith("Fortress") && !place.Name.StartsWith("City") && !place.Name.StartsWith("Fort ")) ? place.Name : $"the {place.Name}";
