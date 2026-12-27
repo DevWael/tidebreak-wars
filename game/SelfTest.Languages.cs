@@ -132,12 +132,12 @@ public partial class SelfTest
         }
         foreach ((CanvasItem on, string text, Rect2 box) in Look.Written.ToArray())
         {
-            if (!IsInstanceValid(on) || on is not Control control || !control.IsVisibleInTree()) continue;
+            if (!IsInstanceValid(on) || on is not Control control || !control.IsVisibleInTree() || OnTheLand(on)) continue;
             Rect2 room = on is HudPart part ? part.AreaAt(box.GetCenter()) ?? screen : new Rect2(Vector2.Zero, control.Size);
             if (box.Position.X < room.Position.X - 2 || box.End.X > room.End.X + 2) yield return $"'{text}' of {on.GetType().Name} from {box.Position.X:F0} to {box.End.X:F0} is not between {room.Position.X:F0} and {room.End.X:F0}";
         }
         // Two texts over each other.
-        foreach (var lines in Look.Written.Where(w => IsInstanceValid(w.On) && w.On is Control { } c && c.IsVisibleInTree()).Distinct().GroupBy(w => w.On))
+        foreach (var lines in Look.Written.Where(w => IsInstanceValid(w.On) && !OnTheLand(w.On) && w.On is Control { } c && c.IsVisibleInTree()).Distinct().GroupBy(w => w.On))
         {
             var all = lines.ToArray();
             for (int a = 0; a < all.Length; a++)
@@ -145,6 +145,9 @@ public partial class SelfTest
                     if (all[a].Text != all[b].Text && all[a].Box.Grow(-2).Intersects(all[b].Box.Grow(-2))) yield return $"'{all[a].Text}' and '{all[b].Text}' of {lines.Key.GetType().Name} lie over each other";
         }
     }
+
+    /// <summary>What stands beside units and places moves with the view, over the edge of the screen too.</summary>
+    private static bool OnTheLand(CanvasItem on) => on is UnitBars or VentLabels or OrderLines or PlacementView or PlaceLabels;
 
     /// <summary>A match with bases: every page of the build menu, units and buildings selected, the tooltips, and keys on an Arabic keyboard.</summary>
     private async Task CheckLanguageInBattle(Language.Tongue tongue)
@@ -171,7 +174,8 @@ public partial class SelfTest
             {
                 Vector2 at = Window(picture.GetCenter());
                 Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
-                await Until(() => main.Hud!.Part<Tooltip>().Said != "", 60);
+                await Until(() => main.Hud!.TipAge > 0.36, 40);
+                await Frames(1);
                 await Read($"tooltip on {tab}");
             }
         }
@@ -187,11 +191,13 @@ public partial class SelfTest
         await Read("everything selected");
         Shoot($"{tongue.Id}-selected");
         // The key A of an Arabic keyboard writes ش, and it stands in the same place.
+        battle = main.StartMatch(MatchSetup.Duel(Seed, null, BotLevel.Easy), true);
+        HideWorld(battle);
+        await Frames(4);
         battle.SelectAll(Mover.Land);
         foreach (bool down in (bool[])[true, false]) Input.ParseInputEvent(new InputEventKey { Keycode = (Key)'ش', KeyLabel = (Key)'ش', Unicode = 'ش', PhysicalKeycode = Key.A, Pressed = down });
         await Frames(2);
         Check($"{tongue.English}: the keys work by their place on an Arabic keyboard", battle.Pending != null);
-        await Tap(Key.Escape);
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text fits in a match", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.Preview("pause");
