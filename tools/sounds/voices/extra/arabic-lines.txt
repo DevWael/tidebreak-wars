@@ -1,0 +1,6 @@
+v_usa_move1 | نتحرك، ونحن لا نمزح. | "بكل جدية" sounds like an office letter; "نحن لا نمزح" is what people say in every good dub, a little smoother than "ولسنا نمزح"
+v_ship_select4 | هنا غرفة القيادة. بماذا تأمر؟ | "تكلّم" is an order and too rude for this gentleman; this is courteous, and "تفضّل" is already in select0
+a_egypt_hacked0 | مبنى عندنا اتهكّر! | what Cairo says today, as in "الأكونت اتهكّر"; no ق, so no doubt how to say it: et-HAK-kar
+v_pilot_ability2 | والآن، مسك الختام! | "اللمسة الذكية" is translated; this is the living idiom for the best that comes last, right for a showman: misk el-khi-TAAM
+v_redpilot_move0 | بسرعة، وفوق الأرض بشبر. | "على ارتفاع منخفض" is a report and too long; "a hand above the ground" is short and daring: bi-SHIBR
+v_hover_select2 | أطفو، والملل يقتلني! | "أشعر بالملل" is flat and from a textbook; this is how one says it

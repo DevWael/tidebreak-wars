@@ -27,7 +27,7 @@ public class WordsTests
             string[] strong = List(type.Strong), weak = List(type.Weak), never = List(type.CannotAttack);
             Assert.False(strong.Intersect(weak).Any(), $"{type.Id}: both strong and weak");
             Assert.False(strong.Intersect(never).Any() || weak.Intersect(never).Any(), $"{type.Id}: named although it cannot attack it");
-            foreach ((string name, Armour armour) in Names) if (strong.Contains(name)) Assert.True(type.Prefers[(int)armour] > 0, $"{type.Id} cannot hit {name}");
+            foreach ((string name, Armour armour) in Names) if (strong.Contains(name)) Assert.True(type.Hits[(int)armour] > 0, $"{type.Id} cannot hit {name}");
         }
     }
 
@@ -38,6 +38,7 @@ public class WordsTests
     [InlineData("carrier-hunter", "soldiers, aircraft")]
     [InlineData("riflemen", "")]
     [InlineData("engineers", "")]
+    [InlineData("sky-carrier", "")]
     public void The_card_says_what_cannot_be_attacked(string id, string names) => Assert.Equal(names, Types[Types.Find(id)].CannotAttack);
 
     private static string[] List(string names) => names.ToLowerInvariant().Split(", ", StringSplitOptions.RemoveEmptyEntries);

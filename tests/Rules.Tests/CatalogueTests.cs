@@ -59,6 +59,7 @@ public class CatalogueTests
         var types = new Catalogue(Units + Hauler, Damage);
         var world = new World(1, 10, WorldSettings.Match, types);
         int home = Today.Home(0, Mover.Land), hauler = world.Add(types.Find("hauler"), 0, home), enemy = world.Add(types.Find("halberd"), 1, home + 20);
+        world.Stances[hauler] = Stance.HoldGround; // else it drives out of reach
         world.Give(new Command(0, OrderKind.Attack, -1, enemy, [hauler]));
         world.Give(new Command(0, OrderKind.ForceFire, home + 20, -1, [hauler], Queue: true));
         for (int t = 0; t < 60 * Tide.TicksPerSecond && world.Alive[hauler]; t++) { world.Step(); Assert.Equal(-1, world.Aim[hauler]); }

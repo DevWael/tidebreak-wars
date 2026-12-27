@@ -1,0 +1,11 @@
+v_tank_select0 | reports dry feet, and does not trust it
+v_ship_attack3 | lets the guns go first, like honoured guests
+v_infantry_retreat1 | a promise while he runs, laughing at himself
+v_redfoot_attack4 | a hand behind his ear, wants it louder
+v_redpilot_ability2 | coaxes her machine like an old friend
+v_france_select1 | now that she is here, it may begin
+v_france_move0 | glad of the distraction, hides a yawn
+v_france_attack2 | fires, then waves the thanks away
+v_france_retreat0 | leaves a party that has become dull
+v_france_retreat1 | slips out without a goodbye, amused
+v_germany_select3 | closes the folder, even the screws please him

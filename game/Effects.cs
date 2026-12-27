@@ -73,7 +73,7 @@ public partial class Effects : Node3D
         float length = way.Length(), size = Math.Clamp(gun.Damage * gun.Volley / 120f, 0.5f, 1.3f);
         if (length < 0.1f) return;
         way /= length;
-        if (ShotOfArsenal(gun, from, way, length)) return;
+        if (ShotOfFleet(gun, from, way, length) || ShotOfArsenal(gun, from, way, length)) return;
         switch (gun.Flight)
         {
             case Flight.Instant:
@@ -153,7 +153,7 @@ public partial class Effects : Node3D
     public void Impact(Weapon gun, Vector3 place, bool hit, bool onWater)
     {
         if (gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame) return; // it has shown already where it burns
-        if (ImpactOfArsenal(gun, place, onWater)) return;
+        if (ImpactOfArsenal(gun, place, onWater) || ImpactOfFleet(gun, place, onWater)) return;
         if (gun.Id == "wreck-fire")
         {
             for (int n = 0; n < 9; n++)

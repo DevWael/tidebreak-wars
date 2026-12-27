@@ -33,7 +33,7 @@ public sealed partial class Builder
 
     /// <summary>What no duel on open ground shows, in percent: whoever crosses cliffs or water, is not seen, or covers others is worth more than his gun. What only its country has it knows best.</summary>
     private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle && unit.Army is not ("nato" or "soviet") ? 10 : 0)
-        + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0);
+        + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0) + AirTrick(unit);
 
     /// <summary>For the match tool: what it thinks of each unit now.</summary>
     internal IEnumerable<(string Id, int Worth)> JudgeUnits()
@@ -49,6 +49,9 @@ public sealed partial class Builder
         if (unit.Buried > 0) loss = loss * (100 + unit.Buried) / 200;
         if (unit.Joins > 0 && theirs is { IsDirect: true }) loss = loss * (100 - unit.Joint) / 100;
         if (unit.Still > 0) loss = loss * 6 / 10;
+        if (unit.Low) loss = loss * 7 / 10;
+        if (unit.Dodges > 0 && theirs is { IsDirect: false } or { CanBeStopped: true }) loss = loss * (100 - unit.Dodges) / 100;
+        if (unit.Shield > 0 && unit.Jet) loss = loss * 7 / 10;
         if (unit.Screen > 0 && theirs is { IsDirect: true }) loss = loss * (100 - unit.Screens / 2) / 100;
         if (unit.Stout && enemy.Crushes) loss /= 2;     // Rate counts what drives over soldiers twice
         if (unit.Ability is { Use: AbilityUse.Burst, Taken: < 100 } dash) loss = loss * (100 - (100 - dash.Taken) * dash.Lasts / Math.Max(1, dash.Rest)) / 100;

@@ -1,0 +1,5 @@
+v_redtank_move3 | Thunder, on tracks. | the old words were the name of a bombing campaign
+v_redpilot_select4 | Well fed. The aircraft, too. | "Full tank" already means the aircraft, so the second half had no point; now the surprise works
+v_pilot_ability2 | Now for the pretty part! | the tank says "Time for the clever part." for the same action; this one belongs to a showman
+v_drone_attack1 | Dropping in. Unannounced. | the pilot has the same two words "Going in!"; now it is her own dry humour
+v_redboat_attack0 | Fire. Every last one. | he is soft, cold and polite when he attacks; two shouts did not fit him

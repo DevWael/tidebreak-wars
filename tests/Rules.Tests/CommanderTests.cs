@@ -81,7 +81,7 @@ public class CommanderTests
     [InlineData("iran", false, SeaSpeed.HighWater)]
     public void Nobody_talks_too_much_or_into_a_warning(string enemy, bool bases, SeaSpeed sea)
     {
-        var match = new TidebreakWars.Rules.Match(Setup(enemy, 3, bases, sea));
+        var match = new TidebreakWars.Rules.Match(Setup(enemy, 4, bases, sea));
         var talk = new Talk(match, 0, everything: true);
         var heard = Listen(match, talk);
         Assert.InRange(heard.Count, 3, Talk.MostLines + 1);

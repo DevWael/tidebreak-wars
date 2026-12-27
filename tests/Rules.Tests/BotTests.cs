@@ -99,7 +99,7 @@ public class BotTests
     [InlineData(BotLevel.Hard)]
     public void Hurt_units_are_not_turned_round_on_their_way_home(BotLevel level)
     {
-        int turned = 0, matches = 4;
+        int turned = 0, matches = 8; // it differs much from match to match
         Parallel.For(1, matches + 1, seed =>
         {
             Match match = Start((ulong)seed, level, BotLevel.Medium);
