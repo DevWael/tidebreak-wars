@@ -26,6 +26,7 @@ In the first choice all three are offered. In the second one, Hold the tide is a
 - The set-up has a switch, On at first. The rules themselves take Off when nobody says anything (`MatchSetup.Boons`), so old tests, measurements and fingerprints stay as they were.
 - No keys, no voice, no text when one is used. A choice that is open glows in gold, and that is all.
 - No power hits a building or a unit by itself. That is what the big weapons do.
+- Units aboard a transport are out of reach of every power, and a photo does not show them.
 
 ## How it works
 
