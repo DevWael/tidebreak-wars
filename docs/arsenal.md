@@ -422,7 +422,20 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 | Noonday | 100% | 6.3 | 72% |
 | Lenj | 90% | 1.0 | 26%, without her boats |
 
-@@REST@@
+**Measured again with the aircraft in,** on December 27, 2026, on Medium, with the same seeds on main (#131) and on main with the ten ships:
+
+| | Main | With the ten ships |
+| --- | --- | --- |
+| The countries, 100 matches each on Wadden Sea: United States, France, Germany, Pakistan, Ukraine | 63, 52, 52, 62, 48% | 60, 46, 52, 54, 47% |
+| Russia, China, Egypt, North Korea, Iran | 58, 52, 49, 45, 54% | 56, 50, 60, @@NK@@, 57% |
+| Eight computers on Salt Coast, 20 minutes, three matches, a tick | 0.64 ms, 99% below 3.3 ms | 0.66 ms, 99% below 3.4 ms |
+| Survival on Storm Coast, four matches | not measured | 20 waves each time |
+
+- **One result can be 5 points off.** France and Egypt moved most, 6 down and 11 up. On Wadden Sea few ships are built, so this is hardly the work of the ships alone.
+- **With two unions without a country,** on Salt Coast: NATO won 7 and the Soviet Union 4 of 24 matches, 13 did not end in 45 minutes.
+- **Night Net:** @@NN@@
+- **Not as wished:** Black Ice, Ninelink and Lenj destroy less than half of their price themselves. What the ice, the parts and the boats do is not counted there.
+- **Not measured:** other levels and tides, the other large maps, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## Order
 
