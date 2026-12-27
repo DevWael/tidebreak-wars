@@ -1544,7 +1544,15 @@
   "Snowstorm": "Nevasca",
   "Lasers": "Lasers",
   "Calm": "Suave",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "Suave mostra menos neblina, chuva e neve. As regras não mudam."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "Suave mostra menos neblina, chuva e neve. As regras não mudam.",
+  "Time of day": "Hora do dia",
+  "Day#time of day": "Dia",
+  "Dusk": "Entardecer",
+  "Night": "Noite",
+  "Day and night": "Dia e noite",
+  "-{0}%, but not for buildings with power": "-{0}%, exceto prédios com energia",
+  "-{0}% distance to find them": "Distância de detecção: -{0}%",
+  "-{0}% when the target has no light": "-{0}% se o alvo está no escuro"
  },
  "battle: orders and units": {
   "Base folds up": "Recolhendo a base",

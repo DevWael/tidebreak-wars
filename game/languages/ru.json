@@ -1584,7 +1584,15 @@
   "Snowstorm": "Метель",
   "Lasers": "Лазеры",
   "Calm": "Мягко",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "«Мягко»: меньше тумана, дождя и снега на экране. Правила те же."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "«Мягко»: меньше тумана, дождя и снега на экране. Правила те же.",
+  "Time of day": "Время суток",
+  "Day#time of day": "День",
+  "Dusk": "Сумерки",
+  "Night": "Ночь",
+  "Day and night": "День и ночь",
+  "-{0}%, but not for buildings with power": "-{0}%, кроме зданий с энергией",
+  "-{0}% distance to find them": "Дальность обнаружения -{0}%",
+  "-{0}% when the target has no light": "-{0}%, если цель без света"
  },
  "battle: orders and units": {
   "Base folds up": "База сворачивается",

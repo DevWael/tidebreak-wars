@@ -1524,7 +1524,15 @@
   "Snowstorm": "吹雪",
   "Lasers": "レーザー",
   "Calm": "控えめ",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "「控えめ」では霧、雨、雪の表示が減ります。ルールは変わりません。"
+  "Calm shows less fog, rain and snow. The rules stay the same.": "「控えめ」では霧、雨、雪の表示が減ります。ルールは変わりません。",
+  "Time of day": "時間帯",
+  "Day#time of day": "昼",
+  "Dusk": "夕暮れ",
+  "Night": "夜",
+  "Day and night": "昼夜交代",
+  "-{0}%, but not for buildings with power": "-{0}%。電力のある建物は除く",
+  "-{0}% distance to find them": "発見距離-{0}%",
+  "-{0}% when the target has no light": "目標に明かりがなければ-{0}%"
  },
  "battle: orders and units": {
   "Base folds up": "基地を格納中",

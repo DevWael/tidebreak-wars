@@ -1584,7 +1584,15 @@
   "Snowstorm": "Завірюха",
   "Lasers": "Лазери",
   "Calm": "М'яко",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "«М'яко»: менше туману, дощу й снігу на екрані. Правила ті самі."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "«М'яко»: менше туману, дощу й снігу на екрані. Правила ті самі.",
+  "Time of day": "Час доби",
+  "Day#time of day": "День",
+  "Dusk": "Сутінки",
+  "Night": "Ніч",
+  "Day and night": "День і ніч",
+  "-{0}%, but not for buildings with power": "-{0}%, крім будівель з енергією",
+  "-{0}% distance to find them": "Відстань виявлення -{0}%",
+  "-{0}% when the target has no light": "-{0}%, якщо ціль без світла"
  },
  "battle: orders and units": {
   "Base folds up": "База згортається",

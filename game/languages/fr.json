@@ -1544,7 +1544,15 @@
   "Snowstorm": "Tempête de neige",
   "Lasers": "Lasers",
   "Calm": "Calme",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "Calme montre moins de brouillard, de pluie et de neige. Les règles ne changent pas."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "Calme montre moins de brouillard, de pluie et de neige. Les règles ne changent pas.",
+  "Time of day": "Moment du jour",
+  "Day#time of day": "Jour",
+  "Dusk": "Crépuscule",
+  "Night": "Nuit",
+  "Day and night": "Jour et nuit",
+  "-{0}%, but not for buildings with power": "-{0} %, sauf les bâtiments alimentés",
+  "-{0}% distance to find them": "Distance de détection : -{0} %",
+  "-{0}% when the target has no light": "-{0} % si la cible est dans le noir"
  },
  "battle: orders and units": {
   "Base folds up": "La base se replie",

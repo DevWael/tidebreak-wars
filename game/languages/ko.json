@@ -1524,7 +1524,15 @@
   "Snowstorm": "눈보라",
   "Lasers": "레이저",
   "Calm": "약하게",
-  "Calm shows less fog, rain and snow. The rules stay the same.": "'약하게'는 안개, 비, 눈을 덜 보여 줍니다. 규칙은 그대로입니다."
+  "Calm shows less fog, rain and snow. The rules stay the same.": "'약하게'는 안개, 비, 눈을 덜 보여 줍니다. 규칙은 그대로입니다.",
+  "Time of day": "시간대",
+  "Day#time of day": "낮",
+  "Dusk": "황혼",
+  "Night": "밤",
+  "Day and night": "낮과 밤",
+  "-{0}%, but not for buildings with power": "-{0}%, 전력이 있는 건물은 제외",
+  "-{0}% distance to find them": "발견 거리 -{0}%",
+  "-{0}% when the target has no light": "목표에 빛이 없으면 -{0}%"
  },
  "battle: orders and units": {
   "Base folds up": "기지 접는 중",

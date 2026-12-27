@@ -292,7 +292,7 @@ public partial class SelfTest
     /// <summary>A match for the harbour with powers of a commander: the choice, the card of every power, the strip, what is announced, and the end.</summary>
     private async Task CheckLanguageOfHarbourAndBoons(Language.Tongue tongue)
     {
-        Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("egypt", "germany") with { Boons = true, Harbour = true });
+        Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("egypt", "germany") with { Boons = true, Harbour = true, Hour = DayChoice.Night });
         HideWorld(battle);
         await Until(() => !battle.Paused && battle.Now.Harbour != null, 900);
         Match match = battle.Match;
@@ -349,6 +349,9 @@ public partial class SelfTest
         }
         void Holder(int side) => typeof(Harbour).GetProperty("Holder")!.SetValue(match.Harbour, side);
         await Point(panel.Strip, "the strip of the harbour");
+        await Point(main.Hud!.Part<DaySign>().Box, "the card of the night");
+        if (main.Hud!.Part<Tooltip>().Said == "" || main.Hud!.Part<DaySign>().Shown?.Light != Daylight.Night) wrong.Add("the card of the night does not open");
+        Shoot($"{tongue.Id}-night");
         await Set(() => { Holder(0); match.Harbour!.Held[0] = Harbour.AnnouncedAt - 2; });
         await Until(() => panel.Moves != "", 60);
         await Frames(3);
