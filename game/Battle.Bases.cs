@@ -158,13 +158,15 @@ public partial class Battle
     {
         if (Base == null) { Say("There are no bases in this match"); return; }
         int[] chosen = [.. Selected.Where(i => Now.Kind[i] == Mover.Fixed)];
-        if (chosen.Length > 0) chosen = [.. chosen.Where(i => tool == Tool.Repair || !Match.World.Types[Now.Type[i]].IsOfPlace)];
+        if (chosen.Length > 0) chosen = [.. chosen.Where(i => tool == Tool.Repair || !CannotBeSold(i))];
         StopPlacing();
         // With buildings selected it happens to them at once.
         if (chosen.Length > 0 && Tool == Tool.None) { Use(tool, chosen); return; }
         Tool = Tool == tool ? Tool.None : tool;
         Pending = null;
     }
+
+    private bool CannotBeSold(int i) => Match.World.Types[Now.Type[i]] is { IsOfPlace: true } or { IsForNow: true };
 
     private void Use(Tool tool, int[] buildings)
     {
@@ -177,7 +179,8 @@ public partial class Battle
         }
         else
         {
-            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsOfPlace)) { Say("The guns belong to the fort and cannot be sold"); _sounds.Play("deny"); return; }
+            if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say("This cannot be sold"); _sounds.Play("deny"); return; }
+            if (buildings.All(CannotBeSold)) { Say("The guns belong to the fort and cannot be sold"); _sounds.Play("deny"); return; }
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");
         }

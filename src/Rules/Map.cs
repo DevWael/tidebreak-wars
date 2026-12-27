@@ -77,7 +77,7 @@ public sealed partial class Map
         Cells = Width * Height;
         (Ground, Floor, Kind) = (new int[Cells], new int[Cells], new byte[Cells]);
         (_closedFrom, _closedTo) = ([new int[Cells], new int[Cells], new int[Cells], new int[Cells]], [new int[Cells], new int[Cells], new int[Cells], new int[Cells]]);
-        (_blocked, _tight, _ramp, _ice, _quick, _deck, _reached) = (new bool[Cells], new byte[Cells], new bool[Cells], new bool[Cells], new bool[Cells], new byte[Cells], new int[Cells]);
+        (_blocked, _tight, _ramp, _ice, _quick, _deck, _reached, _road) = (new bool[Cells], new byte[Cells], new bool[Cells], new bool[Cells], new bool[Cells], new byte[Cells], new int[Cells], new int[Cells]);
         Array.Fill(Ground, Nowhere);
         for (int y = 0; y < High; y++)
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
@@ -136,7 +136,7 @@ public sealed partial class Map
     /// <summary>Sea that freezes at every Ebb.</summary>
     public bool IsIce(int cell) => _ice[cell];
     /// <summary>The ice carries everybody now, and holds ships fast.</summary>
-    public bool IsFrozen(int cell, int tick) => _ice[cell] && Clock.At(tick) < IceBreaks;
+    public bool IsFrozen(int cell, int tick) => _ice[cell] && Clock.At(tick) < IceBreaks || HasRoads && _road[cell] > tick && Clock.Level(tick) > Ground[cell];
     /// <summary>Who stands here is only seen from near.</summary>
     public bool Hides(int cell) => GroundKind.All[Kind[cell]].Tall > 0;
     /// <summary>How much less soldiers suffer here, in percent.</summary>
@@ -261,7 +261,7 @@ public sealed partial class Map
     public int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
     public int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
 
-    public bool IsClosed(Mover mover, int cell, int tick) => IsClosedAt(mover, cell, Clock.At(tick));
+    public bool IsClosed(Mover mover, int cell, int tick) => IsClosedAt(mover, cell, Clock.At(tick)) && !(HasRoads && mover == Mover.Land && _road[cell] > tick);
 
     /// <summary>The same at a moment of the normal tide, whatever the sea does in this match.</summary>
     private bool IsClosedAt(Mover mover, int cell, int t)
@@ -280,6 +280,7 @@ public sealed partial class Map
     /// <summary>Ticks until an open cell closes.</summary>
     public int UntilClosed(Mover mover, int cell, int tick)
     {
+        if (HasRoads && mover == Mover.Land && _road[cell] is var melts && melts > tick && IsClosedAt(mover, cell, Clock.At(melts))) return melts - tick;
         int from = _closedFrom[Sea(mover)][cell];
         return from < 0 ? int.MaxValue : Clock.Until(from, tick);
     }

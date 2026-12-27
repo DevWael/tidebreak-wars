@@ -47,6 +47,20 @@ public sealed class Weapon
     /// <summary>Its drones fly home when they have struck. Only for the eye.</summary>
     public readonly bool ComesBack;
 
+    /// <summary>It goes through everybody on its line, as far as it reaches, and is half of Blast wide to each side.</summary>
+    public readonly bool Pierces;
+    /// <summary>It hits every enemy around whoever fires it, as far as it reaches.</summary>
+    public readonly bool Around;
+    /// <summary>The last part of Reload, in ticks: it has to aim at the same target for so long, standing, and everybody sees the line.</summary>
+    public readonly int Charge;
+    /// <summary>Whoever it puts into its condition is pulled to it, over water and cliffs, and let go when the condition ends or whoever pulls is gone.</summary>
+    public readonly bool Pulls;
+    /// <summary>The ground burns for so many ticks where it hits, and takes so many percent of a shot in a second from every enemy on it.</summary>
+    public readonly int Embers, Burns;
+
+    /// <summary>Light and lightning: a mirror throws it back.</summary>
+    public bool IsLight => DamageType == DamageType.Energy && Flight is Flight.Beam or Flight.Lightning or Flight.Bolt;
+
     /// <summary>It follows its target and hits it wherever it has gone.</summary>
     public bool Follows => Flight is Flight.Missile or Flight.Torpedo or Flight.Drone;
     /// <summary>It comes from the front and not from above, so a shield stops it.</summary>
@@ -89,10 +103,20 @@ public sealed class Weapon
                 case "returns": ComesBack = true; break;
                 case "flushes": Flushes = true; break;
                 case "edge": Edge = true; break;
+                case "pierces": Pierces = true; break;
+                case "around": Around = true; break;
+                case "charge_ms": Charge = amount * Tide.TicksPerSecond / 1000; break;
+                case "pulls": Pulls = true; break;
+                case "embers": Embers = amount * Tide.TicksPerSecond; break;
+                case "burns": Burns = amount; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
         if (Arcs > 0 != (Over > 0 && Keeps > 0) || Over > World.BucketSize) throw row.Wrong("traits", $"what jumps or splits needs over=METRES, up to {World.BucketSize / 1000}, and keeps=PERCENT");
+        if (Charge >= Reload) throw row.Wrong("traits", "charging is the last part of the reload time");
+        if (Pulls && (Puts == null || Blast > 0)) throw row.Wrong("traits", "who pulls one needs an effect that holds it");
+        if (Embers > 0 != Burns > 0) throw row.Wrong("traits", "what sets the ground on fire needs embers=SECONDS and burns=PERCENT");
+        if (Pierces && Blast == 0) throw row.Wrong("blast_mm", "what goes through everybody needs a width");
         if (Heats > 0 != Hottest > 0) throw row.Wrong("traits", "what heats up needs hottest=PERCENT");
     }
 
@@ -108,8 +132,9 @@ public enum AbilityUse : byte { None, Hold, Burst, Place }
 /// Smoke: nobody sees through a cloud. Blind: weapons in a circle do not fire. Mend: repairs everybody near. Sweep: shows
 /// everything in a circle, hidden units too. Barrage: shots walk along a line. Pulse: machines near it stand still.
 /// Hide: it cannot be seen while it stands. Decoys: copies of the units around that hurt nobody. Storm: sand that hides friends and slows enemies.
+/// Magazine: a full magazine more, so the next shot comes at once. Raise: puts up the building that the unit raises.
 /// </remarks>
-public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm }
+public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise }
 
 /// <summary>The one special thing a unit can do (F): one row of data/game/abilities.csv.</summary>
 public sealed class Ability

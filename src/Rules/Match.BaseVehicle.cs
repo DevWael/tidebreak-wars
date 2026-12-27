@@ -107,7 +107,7 @@ public sealed partial class Match
             int type = BaseOf(World.Type[slot]), player = World.Player[slot];
             long far = FarFrom(slot, type, one.Cell);
             bool stands = World.Order[slot] == OrderKind.None && !World.IsMoving(slot);
-            if (far > UnfoldWithin && !stands || World.IsStunned(slot)) continue;
+            if (far > UnfoldWithin && !stands || World.IsStunned(slot) || World.HolderOf(slot) >= 0) continue; // what a magnet holds does not unfold
             if (far > (stands && one.Tries > 0 ? StopsWithin : UnfoldWithin))
             {
                 if (World.Tick < one.Again) continue;

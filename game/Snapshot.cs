@@ -52,7 +52,7 @@ public sealed record StrikeState(int Number, Power Power, int Player, int Team, 
 /// What the player knows of the match after a tick, and nothing more: an enemy out of sight is not Alive here and leaves
 /// no number behind. The drawing side only reads this, never the running rules, so nothing can give him away.
 /// </summary>
-public sealed class Snapshot
+public sealed partial class Snapshot
 {
     private readonly Map _map;
     private readonly Sightlines _grid; // of sight: cells of 4 m
@@ -218,7 +218,9 @@ public sealed class Snapshot
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             // On the floats of a rig it goes up and down with the sea.
             if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
-            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => Math.Max(ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
+            float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => OnHover(world, i, ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => AltitudeOf(world, i, water), _ => Math.Max(ground, water - 1.1f) };
+            if (Kind[i] is Mover.Land or Mover.Hover or Mover.Ship) height = OnTheWay(world, i, height, water);
+            Joined[i] = world.JoinedOf(i);
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
@@ -329,6 +331,7 @@ public sealed class Snapshot
             if (all || storm.Side == _own || view.Vision.Sees(storm.X, storm.Y) || view.Vision.Sees(storm.X + half, storm.Y) || view.Vision.Sees(storm.X - half, storm.Y) || view.Vision.Sees(storm.X, storm.Y + half) || view.Vision.Sees(storm.X, storm.Y - half))
                 Storms.Add(new StormView(OnGroundAt(world.Map, storm.X, storm.Y, water), storm.Radius / 1000f, storm.Since, storm.Until - Tick, storm.Side == _own));
         }
+        ReadVehicles(world, view, all, water);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
