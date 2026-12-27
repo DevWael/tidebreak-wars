@@ -50,7 +50,7 @@ public sealed partial class World
     }
 
     /// <summary>The house a unit is on its way into, or -1.</summary>
-    public int GoesInto(int i) => Order[i] == OrderKind.Enter && _goal[i] >= 0 ? Map.HouseAt(_goal[i]) : -1;
+    public int GoesInto(int i) => Order[i] == OrderKind.Enter && _goal[i] >= 0 && _boards[i] == 0 ? Map.HouseAt(_goal[i]) : -1;
 
     private bool HasFoesInside(int side, int house) => (_sidesIn[house] & ~(1 << side)) != 0;
 

@@ -166,7 +166,7 @@ night-net,Night Net,north-korea,vessel,ship,hull,lay-snare,night-net,night-torpe
 snare,Snare,north-korea,none,ship,hull,,snare,snare-hold,,stealth=26 lasts=160 loyal,50,160,40,10,16,1600,0,1800,0,0,0,none,0,0,,,0,0,none
 lenj,Lenj,iran,vessel,ship,hull,,lenj,lenj-rockets,,boats=lenj-boat:4 boat_s=14,1700,1700,6600,32,95,3800,-6200 0 6200,10000,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
 lenj-boat,Lenj boat,iran,none,ship,hull,,lenj-boat,boat-rockets,,,60,150,14000,110,80,1300,-900 900,2300,0,0,0,none,0,0,,,0,0,none
-drawbridge,Drawbridge,nato,transport,ship,hull,,drawbridge,,,seats=8 settles=100,900,1500,10000,42,85,3800,-6400 0 6400,10200,0,0,0,ships,14000,2,naval-yard,,0,0,none
-oxcart,Oxcart,soviet,transport,ship,hull,,oxcart,,,seats=10 settles=100,1050,2100,8000,34,85,4400,-7200 0 7200,11600,0,0,0,ships,16000,2,dry-dock,,0,0,none
-haversack,Haversack,nato,transport,air,air,,haversack,,,flies=13 seats=4,850,520,20000,95,90,3800,-3000 3000,7000,0,0,0,aircraft,14000,2,airfield,,0,0,none
-humpback,Humpback,soviet,transport,air,air,,humpback,,,flies=13 seats=6,1050,820,15000,70,90,4600,-3600 3600,8600,0,0,0,aircraft,16000,2,mast,,0,0,none
+drawbridge,Drawbridge,nato,transport,ship,hull,,drawbridge,,,seats=8 settles=100 loyal,900,1500,10000,42,85,3800,-6400 0 6400,10200,0,0,0,ships,14000,2,naval-yard,,0,0,none
+oxcart,Oxcart,soviet,transport,ship,hull,,oxcart,,,seats=10 settles=100 loyal,1050,2100,8000,34,85,4400,-7200 0 7200,11600,0,0,0,ships,16000,2,dry-dock,,0,0,none
+haversack,Haversack,nato,transport,air,air,,haversack,,,flies=13 seats=4 loyal,850,520,20000,95,90,3800,-3000 3000,7000,0,0,0,aircraft,14000,2,airfield,,0,0,none
+humpback,Humpback,soviet,transport,air,air,,humpback,,,flies=13 seats=6 loyal,1050,820,15000,70,90,4600,-3600 3600,8600,0,0,0,aircraft,16000,2,mast,,0,0,none
