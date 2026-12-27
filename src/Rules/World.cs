@@ -45,12 +45,13 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// SetOff, Landed: Unit begins or ends a jump, a climb or a tunnel of its own, and Other says which (Crossing). Copied: Unit is a copy of Other.
 /// CopyGone: it has faded. StormRaised: Unit has raised a sandstorm. Charming: Other works on Unit to take it over. Charmed: he leads it now.
 /// Freed: Unit obeys its own player again.
+/// Lifting: the aircraft Other hangs over Unit to carry it away. Lifted: it has it. Dropped: it has let it go.
 /// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Lifting, Lifted, Dropped }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -216,6 +217,8 @@ public sealed partial class World
         (_landsAt, _setOffAt, _overX, _overY, _downAt, _crossFrom) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_copyOf, _copyUntil, _charmedBy, _native, _charmFrom, _lure, _lured) = (new int[capacity], new int[capacity], new int[capacity], new byte[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
+        (_risen, _sits, _mother, _hatch) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
+        (_load, _hook, _lifter, _liftFrom, _heldSince, _delivers) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Bridges.Length > 0 ? Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command) : -1;
         // These three outlive a unit.
@@ -352,6 +355,8 @@ public sealed partial class World
             (_landsAt[i], _setOffAt[i], _overX[i], _overY[i], _downAt[i], _crossFrom[i]) = (0, 0, 0, 0, 0, 0);
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
             (_movedAt[i], _watch[i]) = (0, 0);
+            (_risen[i], _sits[i], _mother[i], _hatch[i]) = (0, 0, 0, 0);
+            (_load[i], _hook[i], _lifter[i], _liftFrom[i], _heldSince[i], _delivers[i]) = (0, 0, 0, 0, 0, false);
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
@@ -390,7 +395,7 @@ public sealed partial class World
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
-        if (Settings.Combat) { FadeCopies(); RunStorms(); Suffer(); RunDefences(); RunCharms(); FindJammers(); CountPending(); }
+        if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); FindJammers(); CountPending(); }
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -404,7 +409,8 @@ public sealed partial class World
             if (_ward[i] != 0 && (Tick + _beat[i]) % EscortEvery == 0) Attend(i);
             if (!Settings.Combat) continue;
             if (TypeOf(i).Life > 0 && Tick - Born[i] >= TypeOf(i).Life) { Destroy(i, EventKind.Used); continue; }
-            if (jet) { Pilot(i); if (!Alive[i]) continue; }
+            if (jet && TypeOf(i).Circles > 0) PilotRound(i);
+            else if (jet) { Pilot(i); if (!Alive[i]) continue; }
             else if (moves && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i]) Aim[i] = -1; else Fight(i);
         }
@@ -439,6 +445,8 @@ public sealed partial class World
             if ((_charmedBy[i] | _charmFrom[i] | _lure[i] | _lured[i] | _native[i]) != 0) { hash.Add((long)_charmedBy[i] << 32 | (uint)_charmFrom[i]); hash.Add((long)_lure[i] << 32 | (uint)(_lured[i] << 8 | _native[i])); }
             if (_haste[i] != 0 || _rapid[i] != 0) hash.Add((long)_haste[i] << 32 | (uint)_rapid[i]);
             if (_movedAt[i] != 0 || _watch[i] != 0) hash.Add((long)_movedAt[i] << 32 | (uint)_watch[i]);
+            if ((_risen[i] | _sits[i] | _mother[i] | _hatch[i]) != 0) { hash.Add((long)_risen[i] << 32 | (uint)_sits[i]); hash.Add((long)_mother[i] << 32 | (uint)_hatch[i]); }
+            if ((_load[i] | _hook[i] | _lifter[i] | _liftFrom[i]) != 0) { hash.Add((long)_load[i] << 32 | (uint)_hook[i]); hash.Add((long)_lifter[i] << 32 | (uint)_liftFrom[i]); hash.Add((long)_heldSince[i] << 1 | (_delivers[i] ? 1L : 0)); }
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
@@ -453,6 +461,7 @@ public sealed partial class World
         hash.Add(_turn);
         foreach (Suffering one in Sufferings) { hash.Add((long)one.Unit << 32 | (uint)one.What); hash.Add((long)one.Until << 32 | (uint)one.Step); }
         foreach (Storm storm in Storms) { hash.Add((long)storm.X << 32 | (uint)storm.Y); hash.Add((long)storm.Until << 32 | (uint)(storm.Radius << 1)); hash.Add(storm.Player); }
+        foreach (Field field in Fields) { hash.Add((long)field.X << 32 | (uint)field.Y); hash.Add((long)field.Until << 32 | (uint)field.Radius); hash.Add(field.What << 9 | field.Player << 1 | (field.Helps ? 1 : 0)); }
         foreach (int left in Bridges) hash.Add(left);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

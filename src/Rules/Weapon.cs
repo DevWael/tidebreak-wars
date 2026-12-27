@@ -47,6 +47,10 @@ public sealed class Weapon
     /// <summary>Its drones fly home when they have struck. Only for the eye.</summary>
     public readonly bool ComesBack;
 
+    /// <summary>It leaves a field on the ground where it hits, this wide, in mm, for so many ticks: whoever is an enemy there gets into the condition. See World.Fields.cs.</summary>
+    public readonly Condition? Leaves;
+    public readonly int LeavesWide, LeavesFor;
+
     /// <summary>It follows its target and hits it wherever it has gone.</summary>
     public bool Follows => Flight is Flight.Missile or Flight.Torpedo or Flight.Drone;
     /// <summary>It comes from the front and not from above, so a shield stops it.</summary>
@@ -77,6 +81,11 @@ public sealed class Weapon
         {
             string[] parts = trait.Split('=');
             int amount = 0;
+            if (parts[0] == "leaves" && parts.Length == 2 && parts[1].Split(':') is [var what, var wide, var seconds] && int.TryParse(wide, out int metres) && int.TryParse(seconds, out int lasts))
+            {
+                (Leaves, LeavesWide, LeavesFor) = (conditions.FirstOrDefault(c => c.Id == what) ?? throw row.Wrong("traits", $"'{what}' is not in effects.csv"), metres * 1000, lasts * Tide.TicksPerSecond);
+                continue;
+            }
             if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount)) throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
             switch (parts[0])
             {
@@ -108,8 +117,9 @@ public enum AbilityUse : byte { None, Hold, Burst, Place }
 /// Smoke: nobody sees through a cloud. Blind: weapons in a circle do not fire. Mend: repairs everybody near. Sweep: shows
 /// everything in a circle, hidden units too. Barrage: shots walk along a line. Pulse: machines near it stand still.
 /// Hide: it cannot be seen while it stands. Decoys: copies of the units around that hurt nobody. Storm: sand that hides friends and slows enemies.
+/// SetDown: an aircraft lands and repairs itself. Crate: a box of ammunition for everybody near. LetGo: what it carries falls.
 /// </remarks>
-public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm }
+public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, SetDown, Crate, LetGo }
 
 /// <summary>The one special thing a unit can do (F): one row of data/game/abilities.csv.</summary>
 public sealed class Ability

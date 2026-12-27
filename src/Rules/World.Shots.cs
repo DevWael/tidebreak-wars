@@ -30,7 +30,7 @@ public sealed partial class World
 
     private void Fire(int i, int enemy)
     {
-        Weapon gun = Types.GunFor(Type[i], Type[enemy])!;
+        Weapon gun = Types.GunFor(Type[i], Body(enemy))!;
         Note(EventKind.Shot, i, enemy);
         Launch(i, gun, enemy, X[enemy], Y[enemy]);
     }
@@ -88,7 +88,7 @@ public sealed partial class World
     private void CountLanding()
     {
         Array.Clear(_landing, 0, Count);
-        foreach (Shot shot in Shots) if (shot.Hits && shot.Target >= 0 && SlotOf(shot.TargetId) >= 0) _landing[shot.Target] += Taken(shot.Target, Types.Harm(Types.Weapons[shot.Gun], Type[shot.Target]) * shot.Power / 100);
+        foreach (Shot shot in Shots) if (shot.Hits && shot.Target >= 0 && SlotOf(shot.TargetId) >= 0) _landing[shot.Target] += Taken(shot.Target, Types.Harm(Types.Weapons[shot.Gun], Body(shot.Target)) * shot.Power / 100);
     }
 
     /// <summary>Shots that are there now do their harm, and those that follow somebody turn towards him.</summary>
@@ -122,6 +122,7 @@ public sealed partial class World
         }
         StrikeBridges(shot, gun);
         if (SlotOf(shot.Shooter) is >= 0 and var shooter && shot.Target >= 0 && target >= 0) ShowsHimself(shooter, target);
+        if (gun.Leaves != null) LeaveField(shot, gun);
         if (gun.Flight == Flight.Flame) { Sear(shot, gun); return; }
         if (gun.Blast == 0 && shot.Target >= 0)
         {
@@ -133,7 +134,7 @@ public sealed partial class World
             if (target >= 0 && shot.Hits && CanBeHitBy(target, gun))
             {
                 harmed = target;
-                _hits.Add((shot.Shooter, target, Screened(target, shot, gun, Taken(target, Types.Harm(gun, Type[target]) * shot.Power / 100, gun))));
+                _hits.Add((shot.Shooter, target, Screened(target, shot, gun, Taken(target, Types.Harm(gun, Body(target)) * shot.Power / 100, gun))));
                 if (gun.Puts != null) Afflict(target, gun.Puts, OwnerOf(shot.Shooter));
                 if (gun.Arcs > 0) Spread(shot, gun, target);
             }
@@ -144,7 +145,7 @@ public sealed partial class World
             for (int i = 0; i < Count; i++)
             {
                 if (!Alive[i] || IdOf(i) == shot.Shooter) continue;
-                int harm = Types.Harm(gun, Type[i]);
+                int harm = Types.Harm(gun, Body(i));
                 if (harm == 0) continue;
                 int far = FarFrom(i, shot.ToX, shot.ToY, reach);
                 if (far >= reach || !CanBeHitBy(i, gun)) continue;

@@ -35,6 +35,9 @@ public partial class UnitModels : Node3D
         public float CoarseShadow = 200;
         public Vector3 Smoke = new(0, 2.2f, -2); // where smoke comes out when it is damaged
         public Vector3[] Jets = [];         // where the engines of an aircraft blow
+        public float Deck = 1;              // where small ones stand on it, over its middle
+        public string Follower = "";        // the model of those behind the first, of a chain
+        public float Flaps;                 // how far its wings beat, in radians. Joints 5 and 6 are the hinges of the right wing
         public float Circle = 5;            // the ring around a selected one
     }
 
@@ -150,6 +153,7 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("recoil", model.Recoil);
             paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
             paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
+            paint.SetShaderParameter("flaps", model.Flaps);
             paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
             int most = model.Walks ? capacity * 3 : capacity;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
@@ -218,6 +222,7 @@ public partial class UnitModels : Node3D
         }
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
 
+        if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit], burnt)); return; }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {

@@ -127,7 +127,7 @@ public sealed partial class Builder
         _theirs.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort look after themselves, and copies go with those they are like
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.IsYoung(i) || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort look after themselves, copies go with those they are like, and small ones with their mother
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
@@ -146,6 +146,7 @@ public sealed partial class Builder
         TendNeighbours();
         SendScouts();
         SendBombers();
+        SendRounds();
         SendSupport();
         HuntSubmarines();
         SendHackers();
@@ -375,7 +376,7 @@ public sealed partial class Builder
             if (_world.Kind[i] == Mover.Air && _world.TypeOf(i) is { OneWay: false, Role: not (Role.Fighter or Role.Scout) }) _aloft += worth;
             seen += worth;
         }
-        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0) _expects[type.Index] += 250 + seen / 40;
+        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
@@ -391,7 +392,7 @@ public sealed partial class Builder
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
-            if (_match.Missing(_player, type) >= 0 || _presses && unit.Damage > 0 && StaysBehind(unit)) continue;
+            if (_match.Missing(_player, type) >= 0 || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && StaysBehind(unit)) continue;
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0)
@@ -408,7 +409,7 @@ public sealed partial class Builder
             if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < (Spreads ? Math.Max(Math.Min(2, _aloft / WorthAFighter), _aloft / 9000) : Math.Min(2, _aloft / WorthAFighter))) { best = Better(best, type, 600); continue; }
             int score = Worth(unit);
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
-            if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
+            if (Strikes(unit) || Rounds(unit)) score = score * 1000 / (1000 + flak * Daring(unit) / 100);
             if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * (Spreads ? Math.Min(35, _habits.Quick) : _habits.Quick) / 100) / 100;
             if (Spreads) score = score * Dear(unit) / 100;
             if (_presses) score = score * Arrives(unit) / 100;
@@ -443,6 +444,7 @@ public sealed partial class Builder
             if (weight == 0) continue;
             long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
             if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
+            gain += Besides(unit, enemy);
             weights += weight;
             // Who hides under water is found late, or not at all.
             if (unit.Dives > 0 && enemy.Sonar == 0) loss /= 2;
@@ -454,7 +456,7 @@ public sealed partial class Builder
         if (weights == 0) return 500;
         long worth = sum / weights;
         // Who is made for one kind of enemy counts for a part by what it does to that kind, as long as there is enough of it.
-        if (unit.Role == Role.Warrior && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
+        if (unit.Role is Role.Warrior or Role.Flyer && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
         return (int)(worth * Trick(unit) / 100);
     }
 
@@ -557,9 +559,13 @@ public sealed partial class Builder
     /// <summary>Bombers go together for what is worth most and guarded least: what they can destroy, less what is likely to be shot down on the way.</summary>
     private void SendBombers()
     {
-        int[] ready = [.. _mine.Where(i => _world.TypeOf(i) is { Jet: true, Role: Role.Bomber } type && _world.Order[i] == OrderKind.None && _world.Ammo[i] == type.Ammo && _world.Health[i] > type.Health * 60)];
-        int all = _mine.Count(i => _world.TypeOf(i).Role == Role.Bomber);
-        if (ready.Length == 0 || ready.Length < Math.Min(all, 3) && _level >= BotLevel.Hard) return; // better players wait until all are back
+        foreach (IGrouping<int, int> wing in _mine.Where(i => Strikes(_world.TypeOf(i))).GroupBy(i => _world.Type[i]).ToArray()) SendWing([.. wing]);
+    }
+
+    private void SendWing(int[] wing)
+    {
+        int[] ready = [.. wing.Where(i => _world.TypeOf(i) is var type && _world.Order[i] == OrderKind.None && _world.Ammo[i] == type.Ammo && _world.Health[i] > type.Health * 60)];
+        if (ready.Length == 0 || ready.Length < Math.Min(wing.Length, 3) && _level >= BotLevel.Hard) return; // better players wait until all are back
         int from = _world.CellOf(ready[0]), best = -1;
         long most = 0;
         foreach ((int enemy, int at) in Enemies())
@@ -573,7 +579,7 @@ public sealed partial class Builder
             long worth = type.Cost * harm / (type.Health * 100L);
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
             if (_presses && type.IsCore) worth *= 3; // what makes things comes before what stands around
-            worth -= Flak(from, at) * 6L / 10 / Math.Max(1, ready.Length);
+            worth -= Flak(from, at) * 6L * Daring(_world.TypeOf(ready[0])) / 1000 / Math.Max(1, ready.Length);
             if (worth > most) (most, best) = (worth, enemy);
         }
         if (best >= 0 && most > 150) _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(best), [.. ready.Select(_world.IdOf)]));

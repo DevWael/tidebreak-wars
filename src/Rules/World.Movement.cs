@@ -136,7 +136,8 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
-            if (TypeOf(i).Jet) { Fly(i); continue; }
+            if (TypeOf(i).Jet) { if (TypeOf(i).Circles > 0) FlyRound(i); else Fly(i); TakePhoto(i); continue; }
+            if (_lifter[i] != 0) { Dangle(i); continue; }
             if (_landsAt[i] != 0) { Cross(i); continue; }
             UnitTicks++;
             Mover kind = Kind[i];
@@ -146,7 +147,7 @@ public sealed partial class World
             SkipPassedCells(i, path);
             if (_stunned[i]) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
-            else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i])
+            else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
                 if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
@@ -163,6 +164,7 @@ public sealed partial class World
                     if (IsActive(i)) speed = speed * TypeOf(i).Ability.Speed / 100;
                     if (IsJammed(i)) speed = speed * JammedPace / 100;
                     if (Order[i] == OrderKind.Reverse) speed /= 2;
+                    if (_load[i] != 0 && Carries(i)) speed = speed * LoadedPace / 100;
                     speed = Dragged(i, speed);
                     Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
@@ -256,7 +258,7 @@ public sealed partial class World
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0) continue; // the ground under a building is closed
-                    if ((Kind[i] == Mover.Air) != (Kind[other] == Mover.Air) || TypeOf(other).Jet) continue; // they pass over each other
+                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet) continue; // they pass over each other
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
