@@ -82,7 +82,7 @@ public sealed partial class Match
     /// <summary>A new order for a base vehicle takes the place of the old one, also of one that comes in the same tick.</summary>
     private void ForgetSettlers(Command order)
     {
-        if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetRally or OrderKind.Ability || order.Queue) return;
+        if (order.Kind is OrderKind.SetStance or OrderKind.SetAuto or OrderKind.SetCare or OrderKind.SetRally or OrderKind.Ability || order.Queue) return;
         foreach (int id in order.Units) if (Settlers.Count > 0 && World.SlotOf(id) is >= 0 and var slot && World.Player[slot] == order.Player) Forget(id);
         if (_baseOrders.Count > 0) _baseOrders.RemoveAll(o => o.Kind == OrderKind.Unfold && o.Player == order.Player && o.Units.Any(order.Units.Contains));
     }

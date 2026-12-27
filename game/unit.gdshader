@@ -16,6 +16,7 @@ uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
 uniform float strides; // 1: a machine on four legs, parts 4 to 7, each with a hip in joints. INSTANCE_CUSTOM.z is where it is in its stride, plus 10 for each eighth of its speed
 uniform float lifts; // how far the second part rises when it opens, in m: INSTANCE_CUSTOM.y says how far it has
+uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 uniform float walks; // 1: soldiers. INSTANCE_CUSTOM.z is where they are in their stride, below 0 they stand, or their wheels have turned so far below -1
 
 varying flat vec3 team;
@@ -88,7 +89,16 @@ void vertex() {
 		NORMAL.yz = turned(NORMAL.yz, -swing);
 	} else if (part >= 8.0) {
 		vec3 mast = joints[int(part) - 8];
-		VERTEX.xz = turned(VERTEX.xz - mast.xz, INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0)) + mast.xz;
+		float spun = INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0);
+		if (spin_forward > 0.5) VERTEX.xy = turned(VERTEX.xy - mast.xy, spun) + mast.xy; // engines on a wing
+		else VERTEX.xz = turned(VERTEX.xz - mast.xz, spun) + mast.xz;
+	} else if (part >= 4.0) {
+		// Wings: each beats around its hinge, and the tip comes a little later.
+		float side = part < 6.0 ? 1.0 : -1.0, beat = INSTANCE_CUSTOM.z, tip = side * flaps * 1.15 * sin(beat - 0.95), root = side * flaps * sin(beat);
+		vec3 hinge = joints[4] * vec3(side, 1.0, 1.0), wrist = joints[5] * vec3(side, 1.0, 1.0);
+		if (part == 5.0 || part == 7.0) { VERTEX.xy = turned(VERTEX.xy - wrist.xy, -tip) + wrist.xy; NORMAL.xy = turned(NORMAL.xy, -tip); }
+		VERTEX.xy = turned(VERTEX.xy - hinge.xy, -root) + hinge.xy;
+		NORMAL.xy = turned(NORMAL.xy, -root);
 	} else if (part == 1.0 || part == 2.0) {
 		if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
 		if (part == 2.0) VERTEX.y += lifts * INSTANCE_CUSTOM.y;

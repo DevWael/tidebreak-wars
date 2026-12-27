@@ -188,12 +188,12 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
 
     /// <summary>What has several keys for one thing takes one line.</summary>
     private static readonly (string Name, Act[] Acts)[] Together =
-        [(N("Move the view"), [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), (N("Turn the view"), [Act.TurnLeft, Act.TurnRight]), (N("Zoom"), [Act.ZoomIn, Act.ZoomOut]), (N("Saved views (Ctrl: save)"), [Act.View1, Act.View2, Act.View3, Act.View4]), (N("Slower, faster"), [Act.Slower, Act.Faster]), (N("Quick save, quick load"), [Act.QuickSave, Act.QuickLoad])];
+        [(N("Abilities, repairs: by itself"), [Act.OwnAbility, Act.GoHome]), (N("Move the view"), [Act.ScrollLeft, Act.ScrollRight, Act.ScrollUp, Act.ScrollDown]), (N("Turn the view"), [Act.TurnLeft, Act.TurnRight]), (N("Zoom"), [Act.ZoomIn, Act.ZoomOut]), (N("Saved views (Ctrl: save)"), [Act.View1, Act.View2, Act.View3, Act.View4]), (N("Slower, faster"), [Act.Slower, Act.Faster]), (N("Quick save, quick load"), [Act.QuickSave, Act.QuickLoad])];
 
     /// <summary>Shorter names, so that every one takes one line.</summary>
     private static readonly Dictionary<Act, string> Short = new()
     {
-        [Act.SameType] = N("Same type. Twice: all"), [Act.OwnAbility] = N("Auto-use abilities"), [Act.Ability] = N("Ability. Unfold a base"), [Act.Planning] = N("Plan orders, start together"),
+        [Act.SameType] = N("Same type. Twice: all"), [Act.Ability] = N("Ability. Unfold a base"), [Act.Planning] = N("Plan orders, start together"),
         [Act.Power] = N("Big weapon"), [Act.HealthBars] = N("All health bars"),
     };
 

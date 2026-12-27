@@ -152,6 +152,8 @@ public sealed partial class World
         _plan[i].Clear();
         Halt(i);
         EndStanding(i);
+        ForgetPlans(i);
+        Cares[i] = false;
         _later[i] = _target[i] = _guard[i] = _fireAt[i] = _attacker[i] = Aim[i] = -1;
         if (_queued[i])
         {

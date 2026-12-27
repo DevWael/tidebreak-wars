@@ -10,7 +10,7 @@ public enum Act
     // Orders
     AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, Planning,
     // Stances
-    Aggressive, Guard, HoldGround, HoldFire,
+    Aggressive, Guard, HoldGround, HoldFire, GoHome,
     // Match
     Freeze, Slower, Faster, TidePreview, HealthBars, HideScreen, Picture, QuickSave, QuickLoad, NextWave,
     // View
@@ -102,6 +102,7 @@ public static class Keys
         [Act.Guard] = new(N("Guard"), new(Key.S, Alt: true), default, N("Fight what comes near, then return")),
         [Act.HoldGround] = new(N("Hold ground"), new(Key.D, Alt: true), default, N("Never move, not even for the tide")),
         [Act.HoldFire] = new(N("Hold fire"), new(Key.F, Alt: true), default, N("Do not shoot")),
+        [Act.GoHome] = new(N("Automatic repairs, on or off"), new(Key.C, Ctrl: true), default, N("Badly hurt units drive home and come back")),
         [Act.Freeze] = new(N("Pause and give orders"), Key.P, Key.Pause),
         [Act.Slower] = new(N("Slower"), Key.Comma, default),
         [Act.Faster] = new(N("Faster"), Key.Period, default),
