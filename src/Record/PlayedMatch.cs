@@ -23,6 +23,10 @@ public sealed record PlayedMatch
     public const string Win = "won", Loss = "lost";
     /// <summary>The kind of a match against waves.</summary>
     public const string Survival = "Survival";
+    /// <summary>The kind of a match about the harbour.</summary>
+    public const string Harbour = "Harbour";
+    /// <summary>The kind of a match, as the record, saves and replays name it.</summary>
+    public static string KindOf(MatchSetup setup) => setup.Survival ? Survival : setup.Harbour ? Harbour : setup.Mode.ToString();
 
     /// <summary>In universal time.</summary>
     public DateTime Ended { get; init; }
@@ -101,7 +105,7 @@ public sealed record PlayedMatch
         MatchSetup setup = match.Setup;
         return new PlayedMatch
         {
-            Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = match.Survival != null ? Survival : setup.Mode.ToString(), Map = setup.Map,
+            Ended = ended.ToUniversalTime(), Game = game, Seed = setup.Seed, Kind = KindOf(setup), Map = setup.Map,
             Result = match.Winner == setup.Players[me].Side || match.Survival is { Won: true } ? Win : Loss, Seconds = match.World.Tick / (double)Tide.TicksPerSecond, Me = me,
             Players = [.. setup.Players.Select((p, n) => new PlayedPlace(p.Side, p.Country, p.Computer?.ToString(), match.HasBases ? match.Players[n].Earned : 0))],
             Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],

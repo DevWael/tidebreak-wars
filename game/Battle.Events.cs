@@ -319,6 +319,7 @@ public partial class Battle
                 if (down) _sounds.Voices.Announce("bridge_down");
                 break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
+            case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;
             case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;

@@ -10,6 +10,7 @@ internal sealed class HarbourPlan
     private const int Grid = 6;                 // cells between two places that are looked at
     private const int FromBase = 200_000, FarFromBase = 320_000, FromFront = 130_000, FromVent = 22_000, FromPlace = 45_000, FromEdge = 60_000; // mm, some of them on top of the ring
     private const int Apart = 260_000, Nearer = 160_000; // between the two; the second when the map has nothing better
+    private const int Middle = 10;             // cells around the pier
     private const int Tank = 325;               // mm a tick
     private const int Each = 60, Good = 6;      // places that are combined, and pairs that are left for chance
     private const int Never = int.MaxValue / 4;
@@ -116,10 +117,14 @@ internal sealed class HarbourPlan
         foreach (int[] way in _drive) if (way[cell] >= Never) return false;
         foreach (int[] way in _sail) if (way[cell] >= Never) return false;
         for (int start = 0; start < _map.Plan.Starts.Length; start++)
-            if (Near(cell, _map.Home(start, Mover.Land), home) || Near(cell, _map.Harbour(start), FromBase / 2) || Near(cell, _map.Front(start), FromFront)) return false;
+            if (Near(cell, _map.Home(start, Mover.Land), home) || Near(cell, _map.Harbour(start), FromBase / 2) || Near(cell, _map.Home(start, Mover.Ship), FromBase / 2) || Near(cell, _map.Front(start), FromFront)) return false;
         foreach (Vent vent in _map.Vents) if (Near(cell, vent.Cell, Match.HarbourRadius + FromVent)) return false;
         foreach (int other in _others) if (Near(cell, other, Match.HarbourRadius + FromPlace)) return false;
         foreach (int field in _map.Salvage) if (Near(cell, field, Match.HarbourRadius)) return false;
+        // Around the pier everybody gets at his time, and so he does in the larger part of the ring.
+        for (int dy = -Middle; dy <= Middle; dy++)
+            for (int dx = -Middle; dx <= Middle; dx++)
+                if (dx * dx + dy * dy <= Middle * Middle && !(Drives(cell + dy * _map.Width + dx) && Sails(cell + dy * _map.Width + dx) && IsLow(cell + dy * _map.Width + dx))) return false;
         const int reach = Match.HarbourRadius / Map.CellSize, step = 3;
         int all = 0, drive = 0, sail = 0, low = 0;
         for (int dy = -reach; dy <= reach; dy += step)
@@ -129,13 +134,20 @@ internal sealed class HarbourPlan
                 int near = cell + dy * _map.Width + dx;
                 if (_map.IsQuicksand(near) || _map.IsDeck(near) || _map.Hides(near)) return false;
                 all++;
-                if (_map.IsTidal(near) || _map.IsIce(near)) low++; // tanks drive over the ice, and ships through what is left of it
-                if (_drive.Length > 0 && _drive[0][near] < Never) drive++;
-                if (_sail.Length > 0 && _sail[0][near] < Never) sail++;
+                if (IsLow(near)) low++;
+                if (Drives(near)) drive++;
+                if (Sails(near)) sail++;
             }
         // Also where the sea stands still a harbour is low ground, or it would be a meadow.
-        return low * 100 >= all * wet && (_drive.Length == 0 || drive * 100 >= all * wet) && (_sail.Length == 0 || sail * 100 >= all * wet);
+        return low * 100 >= all * wet && drive * 100 >= all * wet && sail * 100 >= all * wet;
     }
+
+    private bool Drives(int cell) => _drive.Length == 0 || _drive[0][cell] < Never;
+
+    private bool Sails(int cell) => _sail.Length == 0 || _sail[0][cell] < Never;
+
+    /// <summary>Tanks drive over the ice, and ships through what is left of it.</summary>
+    private bool IsLow(int cell) => _map.IsTidal(cell) || _map.IsIce(cell);
 
     private bool Near(int a, int b, long distance) => _map.Between(a, b) < distance * distance;
 

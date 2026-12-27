@@ -71,11 +71,13 @@ public sealed partial class Match
         if (Harbour is not { } harbour || Winner >= 0) return;
         if (harbour.Holder >= 0 && IsOut(harbour.Holder)) harbour.Holder = -1;
         if (harbour.Taker >= 0 && IsOut(harbour.Taker)) (harbour.Taker, harbour.Taken) = (-1, 0);
+        if (World.Tick == 1) ShowHarbour(harbour.Cell);
         if (World.Tick % WatchHarbour == 0) TakeHarbour(harbour);
         if (harbour.Holder >= 0 && !harbour.Contested && ++harbour.Held[harbour.Holder] >= Harbour.Goal) { Winner = harbour.Holder; return; }
         if (harbour.MovesAt < 0 && harbour.Holder >= 0 && harbour.Held[harbour.Holder] >= Harbour.AnnouncedAt)
         {
             harbour.MovesAt = World.Tick + Harbour.Notice;
+            ShowHarbour(harbour.Places[1]);
             Tell(EventKind.HarbourMoves, harbour.Places[1], harbour.Holder, Map.CentreX(harbour.Places[1]), Map.CentreY(harbour.Places[1]));
         }
         if (harbour.Now == 0 && harbour.MovesAt >= 0 && World.Tick >= harbour.MovesAt)
@@ -85,6 +87,12 @@ public sealed partial class Match
         }
         if (harbour.Holder >= 0 && World.Tick % Tide.TicksPerSecond == 0)
             World.Views[harbour.Holder].Light(World.X.Length + 600_000, Map.CentreX(harbour.Cell), Map.CentreY(harbour.Cell), TeamView.FromAbove, HarbourRadius + 10_000, World.Tick + Tide.TicksPerSecond + 1);
+    }
+
+    /// <summary>Everybody sees the ground of a harbour for a moment, so that from then on it is known.</summary>
+    private void ShowHarbour(int cell)
+    {
+        foreach (TeamView view in World.Views) view.Light(World.X.Length + 600_001, Map.CentreX(cell), Map.CentreY(cell), TeamView.FromAbove, HarbourRadius + 20_000, World.Tick + Tide.TicksPerSecond + 1);
     }
 
     private void TakeHarbour(Harbour harbour)

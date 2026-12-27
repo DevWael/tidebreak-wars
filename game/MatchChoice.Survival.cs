@@ -11,7 +11,7 @@ public static partial class MatchChoice
     /// <summary>How well the friend plays, or null: the player is alone.</summary>
     public static BotLevel? Friend { get; private set; }
 
-    public static void SetSurvival(bool on) { Survival = on; Save(); }
+    public static void SetSurvival(bool on) { (Survival, Harbour) = (on, Harbour && !on); Save(); }
     public static void SetFriend(BotLevel? level) { Friend = level; Save(); }
 
     /// <summary>The most waves survived on the map of the moment at a level, with the friend and the money of the moment.</summary>

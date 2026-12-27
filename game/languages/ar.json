@@ -3527,5 +3527,20 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\"، {1}، {2}، بتاريخ {3}.",
   "Won#match": "فوز",
   "Lost#match": "خسارة"
+ },
+ "king of the harbour": {
+  "King of the harbour": "ملك الميناء",
+  "Hold it for 10 minutes": "سيطر عليه 10 دقائق",
+  "Hold the harbour for 10 minutes": "سيطر على الميناء 10 دقائق",
+  "The first team with 10:00 wins.": "أول فريق يصل إلى 10:00 يفوز.",
+  "The harbour moves in 2 minutes": "ينتقل الميناء بعد دقيقتين",
+  "The harbour moves": "الميناء ينتقل",
+  "The new harbour": "الميناء الجديد",
+  "You hold the harbour": "الميناء تحت سيطرتك",
+  "{0} took the harbour": "{0} استولى على الميناء",
+  "Enemies at the harbour": "أعداء في الميناء",
+  "Time in the harbour": "وقت السيطرة على الميناء",
+  "You are king of the harbour": "أنت ملك الميناء",
+  "{0} is king of the harbour": "{0} ملك الميناء"
  }
 }
