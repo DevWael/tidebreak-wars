@@ -552,7 +552,7 @@
   "Half damage. Cannot move": "Sofre metade do dano. Não anda",
   "Reloads twice as fast for 7 seconds": "Recarrega 2x mais rápido por 7 segundos",
   "Repairs all nearby for 8 seconds": "Conserta todos por perto por 8 segundos",
-  "Sees further and finds hidden units for 8 seconds": "Enxerga mais longe e acha unidades escondidas por 8 segundos",
+  "Sees further and finds hidden units for 8 seconds": "Vê mais longe e acha unidades ocultas por 8 segundos",
   "60% faster for 5 seconds": "60% mais rápido por 5 segundos",
   "Next bombs +50% damage. Takes more damage": "Próximas bombas: +50% de dano. Sofre mais dano",
   "Takes half the damage and flies faster for 5 seconds": "Sofre metade do dano e voa mais rápido por 5 segundos",
@@ -564,7 +564,7 @@
   "Hard to find for 10 seconds. Slow and cannot shoot": "Difícil de achar por 10 segundos. Lento e sem atirar",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "Detecta submarinos e barcos ocultos a 60 m por 8 segundos",
   "Nobody finds the hacker for 10 seconds": "Ninguém acha o hacker por 10 segundos",
-  "Takes 40% less damage and loads faster for 5 seconds": "Sofre 40% menos dano e recarrega mais rápido por 5 segundos",
+  "Takes 40% less damage and loads faster for 5 seconds": "40% menos dano e recarga mais rápida por 5 segundos",
   "Makes 3 copies of units nearby for 25 seconds": "Cria 3 cópias de unidades próximas por 25 segundos",
   "Hides all units nearby for 18 seconds": "Esconde todas as unidades próximas por 18 segundos",
   "Fast attack. Bullets do little for 2.5 seconds": "Ataque veloz. Balas quase não ferem por 2,5 segundos",
@@ -2706,7 +2706,8 @@
   "Ask allies for help": "Pedir ajuda aos aliados",
   "Then click an enemy or a place. Again: take it back": "Depois clique em um inimigo ou lugar. De novo: cancela",
   "Off#sound": "Mudo",
-  "Speed#settings": "Velocidade"
+  "Speed#settings": "Velocidade",
+  "All#sound": "Geral"
  },
  "help": {
   "How to play": "Como jogar",
@@ -3158,30 +3159,30 @@
   "Won#match": "Vitória",
   "Lost#match": "Derrota",
   "REPLAYS": "REPLAYS",
-  "From the start": "Desde o início",
-  "Pause#match": "Pausar",
-  "The rest cannot be shown.": "Não dá para mostrar o resto.",
-  "All#sight": "Todos",
-  "See everything": "Ver tudo",
-  "See what {0} sees": "Ver o que {0} vê",
-  "{0} events": {
-   "one": "{0} evento",
-   "other": "{0} eventos"
-  },
-  "First fight": "Primeiro combate",
-  "{0} loses its main building": "{0} perde o prédio principal",
+  "Replays": "Replays",
+  "Not finished": "Não terminou",
+  "Result": "Resultado",
+  "Date": "Data",
+  "Lock": "Bloquear",
+  "Unlock": "Desbloquear",
+  "That did not work. Try again.": "Não deu certo. Tente de novo.",
+  "Delete this replay?": "Apagar este replay?",
   "This replay is from version {0}. It does not work in version {1}.": "Este replay é da versão {0}. Não funciona na versão {1}.",
   "This replay is from another version of the game.": "Este replay é de outra versão do jogo.",
   "This replay is not there any more.": "Este replay não existe mais.",
   "This replay cannot be opened now.": "Não dá para abrir este replay agora.",
   "This replay is damaged.": "Este replay está danificado.",
-  "Not finished": "Não terminou",
-  "Replays": "Replays",
-  "Result": "Resultado",
-  "Date": "Data",
-  "Unlock": "Desbloquear",
-  "Lock": "Bloquear",
-  "That did not work. Try again.": "Não deu certo. Tente de novo.",
-  "Delete this replay?": "Apagar este replay?"
+  "From the start": "Desde o início",
+  "All#sight": "Todos",
+  "Pause#match": "Pausar",
+  "The rest cannot be shown.": "Não dá para mostrar o resto.",
+  "See everything": "Ver tudo",
+  "See what {0} sees": "Ver o que {0} vê",
+  "First fight": "Primeiro combate",
+  "{0} loses its main building": "{0} perde o prédio principal",
+  "{0} events": {
+   "one": "{0} evento",
+   "other": "{0} eventos"
+  }
  }
 }

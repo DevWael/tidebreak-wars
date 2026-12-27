@@ -75,8 +75,10 @@ public static partial class Records
         string month = full ? Month(local.Month) : ShortMonth(local.Month);
         return Language.Now.Id switch
         {
-            "zh" => (year ? $"{local.Year}年" : "") + $"{local.Month}月{local.Day}日",
+            "zh" or "ja" => (year ? $"{local.Year}年" : "") + $"{local.Month}月{local.Day}日",
             "es" or "pt" when full => $"{local.Day} de {month}" + (year ? $" de {local.Year}" : ""), // no text
+            "ko" => (year ? $"{local.Year}년 " : "") + $"{local.Month}월 {local.Day}일",
+            "de" => $"{local.Day}. {month}" + (year ? $" {local.Year}" : ""), // no text
             _ => Language.Begin($"{local.Day} {month}" + (year ? $" {local.Year}" : "")),
         };
     }
