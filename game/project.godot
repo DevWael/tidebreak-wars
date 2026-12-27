@@ -54,6 +54,26 @@ snow_cover={
 "type": "float",
 "value": 0.0
 }
+mist_colour={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+mist_front={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+weather={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+weather_drift={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+weather_falls={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [importer_defaults]
 

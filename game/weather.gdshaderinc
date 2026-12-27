@@ -1,0 +1,42 @@
+// Fog, rain, snow and sand. WeatherView.cs says how much of it there is; every shader of the battlefield draws its part of it.
+// Everything is 0 in clear weather, so then it costs nothing but a few questions.
+global uniform vec4 weather;       // how wet the ground is, how much snow and how much sand lie on it, how hard the wind blows
+global uniform vec4 weather_falls; // rain that falls now; 1: the mist is banks with holes, 0: an even haze; how much darker the day is; how much of the mist units wear
+global uniform vec4 mist_colour;   // the light of fog, dust or driving snow, and how thick it is
+global uniform vec4 mist_front;    // the way it moves over the map, and between which two lines along that way it is now, in m
+global uniform vec2 weather_drift; // how far the wind has carried clouds and mist, in m
+
+const vec3 SNOW = vec3(0.46, 0.515, 0.575), DUST = vec3(0.42, 0.27, 0.13);
+
+// How far the weather has reached a place, 0 to 1: it comes over the map as a wall with an uneven face, and leaves in the same way.
+float weather_here(vec2 at, float bulge) {
+	float along = dot(at, mist_front.xy) + 90.0 * bulge;
+	return smoothstep(mist_front.z, mist_front.z - 130.0, along) * smoothstep(mist_front.w - 130.0, mist_front.w, along);
+}
+
+// How much of the mist lies over the ground: thick over the sea and low ground, thin on the hills. bank: how high its clouds stand here.
+float mist_over(vec2 at, float height, float bank) {
+	float body = mix(1.0, 0.34 + 0.84 * smoothstep(0.0, 0.95, bank), weather_falls.y);
+	return clamp(mist_colour.a * body * weather_here(at, bank - 0.4) * mix(1.0, 0.62, smoothstep(3.0, 16.0, height)), 0.0, 0.92);
+}
+
+// Its colour, brighter where a bank stands high.
+vec3 mist_light(vec3 bank) { return mist_colour.rgb * mix(1.0, 0.78 + 0.62 * dot(bank, vec3(0.45, 0.45, 0.45)), weather_falls.y); }
+
+// For units and buildings: a breath of it, so that they stand in the weather and are never lost in it.
+float mist_worn(vec3 root) { return mist_colour.a > 0.0 ? mist_colour.a * weather_falls.w * weather_here(root.xz, 0.0) : 0.0; }
+
+// Snow and dust lie on what looks up. up: 0 a wall, 1 a roof.
+vec3 powdered(vec3 skin, float up, float share) {
+	float lies = share * smoothstep(0.35, 0.85, up);
+	skin = mix(skin, SNOW, weather.y * lies);
+	return mix(skin, DUST, weather.z * lies * 0.5);
+}
+
+// Rings where drops fall, on puddles and on the sea. Worked out and not looked up: each cell of 1.3 m has one drop at a time.
+float drop_rings(vec2 at) {
+	vec2 cell = floor(at / 1.3), p = fract(at / 1.3) - 0.5;
+	float luck = fract(sin(dot(cell, vec2(12.99, 78.23))) * 43758.55), age = fract(TIME * 1.7 + luck * 17.0);
+	p += 0.24 * vec2(sin(luck * 40.0), cos(luck * 57.0));
+	return smoothstep(0.07, 0.0, abs(length(p) - 0.42 * age)) * (1.0 - age) * step(0.6, fract(luck * 7.7 + floor(TIME * 1.7 + luck * 17.0) * 0.37));
+}

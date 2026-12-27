@@ -107,6 +107,20 @@ public partial class Terrain : Node3D
         _sun.DirectionalShadowSplit1 = 0.55f;
     }
 
+    /// <summary>The light in bad weather: less sun and softer shadows, and more of the sky.</summary>
+    /// <param name="share">How much of the sun is gone, 0 to 1.</param>
+    /// <param name="flash">Lightning, 0 to 1.</param>
+    public void Darken(float share, Color sun, float colour, float flash)
+    {
+        Air look = Land.Air;
+        bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
+        _sun.LightEnergy = (simple ? 1.6f : look.SunEnergy) * (1 - share + 1.3f * flash);
+        _sun.LightColor = new Color(look.SunColour).Lerp(sun, Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
+        _sun.ShadowOpacity = 1 - 0.75f * share;
+        _air.AmbientLightEnergy = (simple ? 1.5f : 1) * (1 + 0.12f * share + 0.7f * flash);
+        _air.AdjustmentSaturation = look.Saturation * colour;
+    }
+
     /// <summary>How far the ice has come apart: 0 while it carries tanks, 1 when only drifting floes are left.</summary>
     private static float Loose(float cycle)
     {

@@ -197,9 +197,9 @@ public sealed partial class World
     /// <summary>The group travels at the speed of its slowest.</summary>
     private int PaceOfBand(int i)
     {
-        int slowest = SpeedOf(i);
+        int slowest = DrySpeed(i);
         for (int other = 0; other < Count; other++)
-            if (_band[other] == _band[i] && Alive[other] && !TypeOf(other).Jet) slowest = Math.Min(slowest, SpeedOf(other));
+            if (_band[other] == _band[i] && Alive[other] && !TypeOf(other).Jet) slowest = Math.Min(slowest, DrySpeed(other));
         return slowest;
     }
 

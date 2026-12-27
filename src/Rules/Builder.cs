@@ -511,6 +511,7 @@ public sealed partial class Builder
         long harm = _world.Types.Blow(from.Index, to.Index) * (long)gun.HitChance / 100 * 1200 / (from.NeedsPad ? (from.RearmTicks + 20 * Second) / from.Ammo : from.OneWay ? 40 * Second / from.Figures : gun.Reload);   // in 1/100 hit points a minute; one-way drones have a shot each and are gone
         int far = _world.Types.GunFor(to.Index, from.Index)?.Range ?? gun.Range;
         if (from.Crushes && to.Mover == Mover.Foot) harm *= 2;
+        if (Watches) harm = harm * LeftOverAll(from, gun) / 100;
         return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 60, 180) / 100;
     }
 
@@ -603,6 +604,7 @@ public sealed partial class Builder
     /// <summary>Bombers go together for what is worth most and guarded least: what they can destroy, less what is likely to be shot down on the way.</summary>
     private void SendBombers()
     {
+        CallBack();
         if (BombsForAlly) return;
         foreach (IGrouping<int, int> wing in _mine.Where(i => Strikes(_world.TypeOf(i))).GroupBy(i => _world.Type[i]).ToArray()) SendWing([.. wing]);
     }
@@ -619,8 +621,8 @@ public sealed partial class Builder
             int blow = _world.Types.Blow(_world.Type[ready[0]], type.Index);
             // A unit that nobody sees any more has driven on.
             if (blow == 0 || !type.IsBuilding && !View.CanSee(enemy)) continue;
-            if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000) continue;
-            long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
+            if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000 || IsTooRough(ready[0], at)) continue;
+            long harm = Math.Min(View.CanSee(enemy) ? _world.Health[enemy] : View.LastSeen(enemy).Health, (long)blow * LeftInAir(ready[0], at) / 100 * ready.Length * _world.TypeOf(ready[0]).Ammo * 8 / 10);
             long worth = type.Cost * harm / (type.Health * 100L);
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
             if (_presses && type.IsCore) worth *= 3; // what makes things comes before what stands around
@@ -822,7 +824,7 @@ public sealed partial class Builder
         int[] raiders = [.. _mine.Where(i => _role[i] == Post.Raider)];
         if (raiders.Length > 0)
         {
-            int[] fit = [.. raiders.Where(i => _world.Health[i] > _world.TypeOf(i).Health * 40)];
+            int[] fit = [.. raiders.Where(i => _world.Health[i] > _world.TypeOf(i).Health * 40 && !IsTooRough(i, _way[i], away: true))];
             int goal = fit.Length >= 2 || _hunting && fit.Length > 0 ? Prey(_world.CellOf(fit[0])) : -1;
             foreach (int i in raiders)
             {
@@ -841,6 +843,7 @@ public sealed partial class Builder
         _hunting = _level >= BotLevel.Hard && TruckToHunt(Base) >= 0;
         if (!_hunting && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return;
         int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } or { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        if (Watches && Prey(Base) is >= 0 and var there) ready = [.. ready.Where(i => !IsTooRough(i, there))];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         // Behind somebody who freezes a road the tanks come along, so he need not wait for others who float.
         int[] behind = ready.FirstOrDefault(i => _world.TypeOf(i).Paves, -1) is >= 0 and var ahead ? FollowersOf(ahead) : [];
@@ -901,7 +904,7 @@ public sealed partial class Builder
         int tide = (tick + Ahead) / clock.Cycle;
         // Land units set off so that they reach the flats when the sea leaves them, ships when it has just covered them.
         TidePhase phase = clock.Phase(tick);
-        bool land = phase == TidePhase.Ebb && clock.TicksToNextPhase(tick) > 65 * Second || phase == TidePhase.Falling && clock.TicksToNextPhase(tick) < Ahead;
+        bool land = phase == TidePhase.Ebb && clock.TicksToNextPhase(tick) > Slowed(65 * Second) || phase == TidePhase.Falling && clock.TicksToNextPhase(tick) < Ahead;
         bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second;
         if (phase == TidePhase.Rising && _strikes < tide)
         {
@@ -916,6 +919,7 @@ public sealed partial class Builder
         // A very large army goes in any case.
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100));
         if (Spreads && !sea) needed = Math.Max(needed, Fist);
+        needed = InCover(needed, EnemyHome(Base), ready);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
