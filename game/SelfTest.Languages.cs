@@ -50,7 +50,7 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
             Told("has every text that was asked for", Texts.Missing);
-            Told("has a text for everything that was shown", Language.Around.Where(IsWord));
+            Told("has a text for everything that was shown", Language.Around.Where(IsWord).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
             void Told(string what, IEnumerable<string> texts) => Check($"{tongue.English} {what}", !texts.Any(), "\n     " + string.Join("\n     ", texts.Take(40)));
         }
@@ -94,7 +94,7 @@ public partial class SelfTest
                 bool sounds = Find<AudioStreamPlayer>(main).Any(p => p.Name == "VoiceSample" && p.Playing);
                 bool now = Language.Now.Id == texts && Language.Voice.Id == voice && Language.VoiceFile(lines[0]) == (voice == "ar" ? $"{folder}ar/{lines[0]}.ogg" : $"res://sounds/{lines[0]}.ogg");
                 Settings.Reread();
-                Check($"texts {texts} with voices {voice}: at once, heard, and the same after reading the settings again", now && sounds && Language.Now.Id == texts && Language.Voice.Id == voice && Language.WritesVoices == (texts == "ar" && voice == "en"), $"{Language.Now.Id} {Language.Voice.Id} {now} {sounds}");
+                Check($"texts {texts} with voices {voice}: at once, heard, and the same after reading the settings again", now && sounds && Language.Now.Id == texts && Language.Voice.Id == voice && Language.WritesVoices == (texts != voice), $"{Language.Now.Id} {Language.Voice.Id} {now} {sounds}");
             }
         Settings.SetVoiceLanguage("ar");
         CheckGaps(folder + "ar/");
@@ -103,12 +103,26 @@ public partial class SelfTest
         Settings.SetLanguage(Language.Find("ar")!);
         Check("after his own choice the voices never change by themselves", Language.Voice.Id == "en");
         Language.VoiceFolder = "res://sounds/";
+        CheckRealVoices();
         Settings.SetVoiceLanguage("");
         DirAccess.RemoveAbsolute($"{folder}ar/{lines[0]}.ogg");
         DirAccess.RemoveAbsolute(folder + "ar");
         DirAccess.RemoveAbsolute(folder);
         main.ShowHome();
         await Frames(2);
+    }
+
+    /// <summary>The voices that are in the game: in each language every country greets, answers and has its commander, and what somebody says is written down.</summary>
+    private void CheckRealVoices()
+    {
+        foreach (Language.Tongue tongue in Language.All.Where(Language.HasVoices))
+        {
+            Settings.SetVoiceLanguage(tongue.Id);
+            string[] wrong = [.. Rules.Country.All.Select(c => c.Id).SelectMany(c => (string[])[Voices.FilesFor(c, Commanders.Narrator.Of("welcome")).Length == 0 ? c + " welcome" : "", Voices.FilesFor(c, "move").Length == 0 ? c + " move" : "", .. ((string[])["greeting", "victory", "defeat"]).Select(l => CommanderVoice.Find($"e_{c}_{l}0") == null ? $"{c} {l}" : "")]).Where(w => w != "")];
+            Check($"{tongue.English}: every country greets, answers and has its commander", wrong.Length == 0, string.Join(", ", wrong));
+            int silent = Rules.Country.All.Sum(c => Commanders.Narrator.All.Count(a => Voices.FilesFor(c.Id, a).Length == 0));
+            Check($"{tongue.English}: the announcers have nearly every line", silent <= 25, $"{silent} without a voice"); // tools/sounds/voices/later/missing.md
+        }
     }
 
     /// <summary>What is said when a file is missing: the same speaker in the same language, or nobody.</summary>
