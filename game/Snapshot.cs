@@ -216,7 +216,7 @@ public sealed partial class Snapshot
             ReadFlyer(world, i, water, before);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
-            Caught[i] = world.IsCaught(i) || world.SinkingOf(i) > 0;
+            Caught[i] = world.IsCaught(i) && !world.IsLifted(i) || world.SinkingOf(i) > 0;
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);

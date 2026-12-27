@@ -549,7 +549,7 @@ public sealed partial class World
     }
 
     /// <summary>A rig carries until it is ordered away. A step aside while it has nothing to do does not count.</summary>
-    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && (!IsMoving(rig) || Order[rig] == OrderKind.None);
+    public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && !IsLifted(rig) && (!IsMoving(rig) || Order[rig] == OrderKind.None);
 
     private bool _hasRigs; // most matches have none, and then nobody has to look for one
 

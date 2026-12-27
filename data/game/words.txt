@@ -508,5 +508,5 @@ weak: Jammers, soldiers with rifles
 job: A Boar that stands on the ground and repairs itself. Click Take Off to fly again.
 weak: Everybody
 [stork-grounded]
-job: A Stork that stands on the ground and repairs everybody near it. Click Take Off to fly again.
+job: A Stork that stands on the ground and repairs everybody near it. It flies again when you send it on.
 weak: Everybody

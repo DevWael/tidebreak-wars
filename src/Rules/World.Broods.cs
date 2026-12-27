@@ -22,6 +22,15 @@ public sealed partial class World
         return young;
     }
 
+    /// <summary>It has somebody to shoot at, or its small ones have.</summary>
+    internal bool IsFighting(int i)
+    {
+        if (Aim[i] >= 0) return true;
+        if (TypeOf(i).Brood < 0) return false;
+        for (int young = 0; young < Count; young++) if (Alive[young] && MotherOf(young) == i && (Aim[young] >= 0 || Air[young] == AirState.Flying)) return true;
+        return false;
+    }
+
     /// <summary>The place of a small one on its mother: one behind the other on a long deck, and beside each other on broad wings.</summary>
     private (int X, int Y) DeckPlace(int i, int mother)
     {

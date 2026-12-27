@@ -20,25 +20,31 @@ public sealed partial class World
     /// <summary>Whether it could land on a cell now. Who serves others has floats and lands on water as well.</summary>
     private bool CanSit(int i, int cell) => !Map.IsBlocked(cell) && (TypeOf(i).Serves > 0 || Map.CanPark(Mover.Land, cell) && Map.EverOpen(Mover.Land, cell) && !Map.IsClosed(Mover.Land, cell, Tick));
 
-    /// <summary>The nearest place where it can land, or -1.</summary>
+    /// <summary>The nearest place where it can land, also when it comes down one cell beside it, or -1.</summary>
     private int SitPlace(int i)
     {
         int here = CellOf(i), x = here % Map.Width, y = here / Map.Width, best = -1, least = int.MaxValue;
         for (int dy = -NearGround; dy <= NearGround; dy++)
             for (int dx = -NearGround; dx <= NearGround; dx++)
-                if (dx * dx + dy * dy is var far && far < least && (uint)(x + dx) < Map.Width && (uint)(y + dy) < Map.Height && CanSit(i, here + dx + dy * Map.Width)) (least, best) = (far, here + dx + dy * Map.Width);
+                if (dx * dx + dy * dy is var far && far < least && (uint)(x + dx - 1) < Map.Width - 2 && (uint)(y + dy - 1) < Map.Height - 2 && FitsAround(here + dx + dy * Map.Width)) (least, best) = (far, here + dx + dy * Map.Width);
         return best;
+
+        bool FitsAround(int at) => CanSit(i, at) && CanSit(i, at - 1) && CanSit(i, at + 1) && CanSit(i, at - Map.Width) && CanSit(i, at + Map.Width);
     }
 
     /// <summary>The player wants it on the ground: here, or where there is ground near it.</summary>
     /// <returns>True when it has to fly there first.</returns>
-    private bool FliesToLand(int i)
+    private bool FliesToLand(int i, bool queued = false)
     {
         if (!LandsToMend(i) || Locked[i] || CanSit(i, CellOf(i))) return false;
-        if (SitPlace(i) is not (>= 0 and var place)) return true;
-        _plan[i].Clear();
+        if (SitPlace(i) is not (>= 0 and var place))
+        {
+            if (queued) { Order[i] = OrderKind.None; NextWaypoint(i); } // no ground anywhere near: it goes on
+            return true;
+        }
+        if (!queued) _plan[i].Clear();
         Go(i, OrderKind.Move, place);
-        _plan[i].Add((OrderKind.Ability, -1, -1, 0));
+        _plan[i].Insert(0, (OrderKind.Ability, -1, -1, 0));
         return true;
     }
 

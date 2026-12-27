@@ -19,6 +19,16 @@ public sealed partial class World
         if (_supplied != null) Fields.Add(new Field(_supplied.Index, X[i], Y[i], ability.Radius, Tick, Tick + ability.Amount * Tide.TicksPerSecond, Team[i], Player[i], true));
     }
 
+    /// <summary>How many friends beside it shoot at somebody and have no crate yet.</summary>
+    private int FightersBeside(int i, int radius)
+    {
+        int fighters = 0;
+        for (int other = 0; other < Count; other++)
+            if (Alive[other] && Team[other] == Team[i] && Aim[other] >= 0 && !IsYoung(other) && Kind[other] != Mover.Air && !Beyond(CellOf(i), X[other], Y[other], radius)) fighters++;
+        foreach (Field field in Fields) if (field.Helps && field.Side == Team[i] && !Beyond(CellOf(i), field.X, field.Y, radius)) return 0;
+        return fighters;
+    }
+
     private void RunFields()
     {
         if (Fields.Count == 0) return;

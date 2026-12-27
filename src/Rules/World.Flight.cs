@@ -156,7 +156,7 @@ public sealed partial class World
     /// <summary>What it has flown over stays in sight for a while.</summary>
     private void TakePhoto(int i)
     {
-        if (TypeOf(i).Photo > 0 && Air[i] == AirState.Flying && (Tick + _beat[i]) % PhotoEvery == 0 && Views.Count > 0)
+        if (TypeOf(i).Photo > 0 && Air[i] is AirState.Flying or AirState.Returning && (Tick + _beat[i]) % PhotoEvery == 0 && Views.Count > 0)
             Views[Team[i]].Light(-1, X[i], Y[i], TeamView.FromAbove, TypeOf(i).Photo, Tick + PhotoShows);
     }
 

@@ -330,12 +330,12 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Boar.** Flying tank with rockets and a lot of health. When it is hurt it lands and repairs itself. On the ground everybody can hit it.
   - Rockets: 52 x 8 he every 6 s, 52 m, 3.5 m blast. Damage a second: 69 to infantry, 52 to light vehicles, 35 to tanks, 52 to ships.
   - F, Set Down: Lands and repairs itself. On the ground everybody can shoot at it.
-  - Strong against: Tanks, vehicles, buildings.
+  - Strong against: Soldiers, vehicles, buildings.
   - Weak against: Fighters, anti-air.
 - **Storm Glider.** Flies low and throws lightning that jumps to 2 more enemies.
   - Lightning: 105 energy every 2.6 s, 46 m. Damage a second: 30 to infantry, 40 to light vehicles, 50 to tanks, 40 to ships.
   - F, Full Steam: Twice as fast for 6 seconds.
-  - Strong against: Soldiers, ships, groups of enemies.
+  - Strong against: Tanks, ships, groups of enemies.
   - Weak against: Anti-air, fighters, long guns.
   - Sea: Half again as strong over water.
 

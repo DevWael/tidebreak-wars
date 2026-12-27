@@ -105,6 +105,7 @@ public sealed partial class World
     private void Attack(int i, int target)
     {
         if (target < 0 || target == i || !Knows(i, target) || Blow(i, target) == 0 && !SendsAt(i, target) && !CanBeLifted(i, target) && !HasWorkAt(i, target) && !IsPrey(i, target) && !(TypeOf(i).Guns.Length == 0 && CanBeCharmed(i, target))) return;
+        if (Carries(i) && Blow(i, target) == 0 && CanBeLifted(i, target)) Drop(i); // one at a time
         Halt(i); // forget where it was going
         Order[i] = OrderKind.Attack;
         _target[i] = target;
@@ -204,6 +205,7 @@ public sealed partial class World
         else if (TypeOf(i).Ability.Holds && !Locked[i] && !IsCaught(i) && !IsSwimming(i))
         {
             if (Tick < AbilityReady[i]) return; // it has just let go of the ground
+            if (FliesToLand(i, queued: true)) return;
             LockDown(i);
             _ownLock[i] = false;
             Order[i] = OrderKind.None;

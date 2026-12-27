@@ -207,6 +207,43 @@ public class FlyerTests
     }
 
     [Fact]
+    public void It_puts_down_what_it_has_before_it_lifts_another_one()
+    {
+        int bird = Put("lammergeier", 0, 0, 0, Stance.HoldFire), first = Put("lightkeeper", 0, 10, 0, Stance.HoldFire), next = Put("mule", 1, 60, 0, Stance.HoldFire);
+        _world.OpenEyes(mapKnown: true, light: true);
+        Order(OrderKind.Attack, bird, target: first);
+        Order(OrderKind.Move, bird, Home + 40, queue: true);
+        Order(OrderKind.Attack, bird, target: next, queue: true);
+        Until(() => _world.IsLifted(first), 20 * Second);
+        Assert.True(_world.IsLifted(first));
+        Until(() => _world.IsLifted(next), 40 * Second);
+        Assert.True(_world.IsLifted(next) && !_world.IsLifted(first));
+        Assert.InRange(FarFrom(first, Home + 40), 0, 14);
+    }
+
+    [Fact]
+    public void A_Stork_drops_its_crate_by_itself_beside_friends_who_fight()
+    {
+        Put("stork", 0, 0);
+        Run(10 * Second);
+        Assert.Empty(_world.Fields);
+        for (int n = 0; n < 4; n++) Put("halberd", 0, 4, n * 4 - 6);
+        for (int n = 0; n < 4; n++) Put("bulwark", 1, 26, n * 4 - 6);
+        Until(() => _world.Fields.Count > 0, 10 * Second);
+        Assert.Single(_world.Fields);
+    }
+
+    [Theory]
+    [InlineData("usa"), InlineData("france"), InlineData("iran"), InlineData("china")]
+    public void Survival_shows_every_armed_aircraft_of_a_country(string country)
+    {
+        var match = new Match(With(MatchSetup.Survive(1, "Storm Coast", BotLevel.Medium)));
+        MatchSetup With(MatchSetup setup) => setup with { Players = [setup.Players[0], setup.Players[1] with { Country = country }] };
+        int[] came = [.. Enumerable.Range(8, 25).Where(w => w % 3 == 0 || w > 12 && w % 3 == 1).Select(w => match.OneOfWave(Role.Flyer, w)).Distinct()];
+        Assert.Equal(Types.All.Count(t => t.Role == Role.Flyer && t.Damage > 0 && match.IsFor(1, t.Index)), came.Length);
+    }
+
+    [Fact]
     public void Heavy_ones_ships_and_what_exists_once_are_not_lifted()
     {
         UnitType bird = Types[Type("lammergeier")];
