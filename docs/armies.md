@@ -125,7 +125,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Lamplighter** | 1,300 | 19 s | 1,500 hull | 8 m/s | 105 m | Naval Yard | Radar Uplink |
 | **Moray** | 1,550 | 23 s | 1,400 hull | 8.4 m/s | 95 m | Naval Yard | Radar Uplink |
 | **Coxswain** | 500 | 9 s | 560 hull | 13 m/s | 100 m | Naval Yard | — |
-| **Dovecote** | 2,100 | 27 s | 1,700 hull | 6.4 m/s | 115 m | Naval Yard | Radar Uplink |
+| **Dovecote** | 1,900 | 27 s | 1,700 hull | 6.4 m/s | 115 m | Naval Yard | Radar Uplink |
 
 - **Lamplighter.** Warship with a long-range gun. It can also shoot at aircraft and find submarines.
   - 76 mm deck gun: 140 ap every 2 s, 70 m. Damage a second: 18 to infantry, 70 to light vehicles, 70 to tanks, 70 to ships.
@@ -335,7 +335,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Pike** | 1,150 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
 | **Splinter** | 520 | 10 s | 460 hull | 13 m/s | 95 m | Dry Dock | — |
 | **Bristler** | 1,200 | 17 s | 1,300 hull | 8 m/s | 115 m | Dry Dock | Drill Hall |
-| **Groundswell** | 2,600 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
+| **Groundswell** | 2,800 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
 
 - **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
   - Torpedoes: 260 x 2 ap every 8 s, 62 m. Damage a second: 65 to ships.
