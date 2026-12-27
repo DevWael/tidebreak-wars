@@ -19,7 +19,7 @@ public enum Wit
     Slips = 128,
     /// <summary>Idle units leave the red area of a weapon of mass destruction.</summary>
     StepsOut = 256,
-    /// <summary>It takes a place only when that is clearly better, counts its own loss for more, and does not count on friends to draw the fire.</summary>
+    /// <summary>It takes a place only when that is clearly better, and does not count on friends to draw the fire.</summary>
     Careful = 64,
     All = ~0,
 }

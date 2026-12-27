@@ -12,13 +12,13 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
-//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit]   whole matches with bases;
+//   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit] [less=Wit]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
-//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, wits=None lets all crews be as they were before World.Wits.cs
+//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
-//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE]   is every country equally strong?
+//   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE] [less=Wit]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, and of each unit, from 0 to 1000
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
@@ -329,7 +329,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
         bool turned = args.Contains("change") && seed % 2 == 0;
         var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Sea = sea, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
-        Array.Fill(world.Wits, WitsOf("wits", Wit.All));
+        Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
         int lost = 0, cells = 0, things = 0, army = 0;
@@ -406,6 +406,7 @@ int Countries(int count, BotLevel level)
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
         var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Sea = sea }, types: types);
+        Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();

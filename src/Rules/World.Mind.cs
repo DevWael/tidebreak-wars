@@ -145,10 +145,9 @@ public sealed partial class World
         long odds = 2000 * foes / Math.Max(1, foes + friends);
         _caution = Math.Clamp(700 * odds / 1000, 300, 1500) * (1500 - Nerve[i]) / 1000 * (Stances[i] == Stance.Aggressive ? 65 : 100) / 100;
         _gathers = Order[i] == OrderKind.AttackMove && behind * 10 > beside * 3 && foes * 10 > beside * 7 && Tick - _contact[i] < 20 * Tide.TicksPerSecond && Has(i, Wit.Gathers) && !Hurries(i);
-        if (careful) _caution = _caution * 13 / 10;
         if (_gathers) _caution = _caution * 3 / 2;
         // Whoever is hurt can be repaired, but only if he comes back.
-        if (friends > Strength(i)) _caution += _caution * (careful ? 4 : 2) * (100 - Health[i] / TypeOf(i).Health) / 100;
+        if (friends > Strength(i)) _caution += _caution * 2 * (100 - Health[i] / TypeOf(i).Health) / 100;
     }
 
     /// <summary>What a unit counts for in a fight: its price times the health it has left.</summary>
@@ -186,7 +185,7 @@ public sealed partial class World
         int here = CellOf(i), speed = SpeedOf(i);
         (long gain, long loss, _) = Judge(X[i], Y[i]);
         long now = gain - loss * _caution / 1000, stay = now + Pull(i, X[i], Y[i]), best = stay;
-        int worthIt = Aim[i] >= 0 && Has(i, Wit.Careful) ? 30 : 6; // who has a target and changes his place all the time does not shoot
+        int worthIt = Aim[i] >= 0 && Has(i, Wit.Careful) ? 10 : 6; // who has a target and changes his place all the time does not shoot; with 15 and more the dear units of the countries lose too much
         bool holds = Stances[i] is Stance.HoldGround or Stance.HoldFire || Tick < _away[i];
         int place = here;
         if (!holds)

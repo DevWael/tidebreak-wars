@@ -332,7 +332,7 @@ S = \frac{V \times P \times (1 + T) \times K \times O}{1 + d / R}
 | O | Overkill: 0.3 if shots from allies are about to kill it, otherwise 1. |
 | d / R | Distance to the target over this weapon's range. |
 
-**Choosing a place.** A unit on Guard or Aggressive, or on an attack-move, scores the place where it stands and up to 16 places 10 m and 22 m around it. It goes to the best one if that is clearly better, and while it has a target in reach only if it is much better: who changes his place all the time does not shoot.
+**Choosing a place.** A unit on Guard or Aggressive, or on an attack-move, scores the place where it stands and up to 16 places 10 m and 22 m around it. It goes to the best one if that is clearly better, and while it has a target in reach it must be a little better still: who changes his place all the time does not shoot.
 
 ```latex
 W = G - C \times L + Z
