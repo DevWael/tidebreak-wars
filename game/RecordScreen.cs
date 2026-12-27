@@ -360,7 +360,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             if (match == null) return;
             Line(into, NameOf(2, match.Map));
-            Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).ToLower()));
+            Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).Lower()));
         }
     }
 

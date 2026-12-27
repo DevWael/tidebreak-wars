@@ -174,6 +174,9 @@ public static partial class Texts
     /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
     public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant().Replace("TİDEBREAK", "TIDEBREAK") : text.ToUpper();
 
+    /// <summary>In small letters, for the middle of a line. German keeps the capitals of its nouns.</summary>
+    public static string Lower(this string text) => Language.Now.Id switch { "de" => text, "tr" => text.Replace('I', 'ı').Replace('İ', 'i').ToLowerInvariant(), _ => text.ToLower() };
+
     /// <summary>What was asked for and is not in the table, for the self-test.</summary>
     public static readonly HashSet<string> Missing = [];
 
