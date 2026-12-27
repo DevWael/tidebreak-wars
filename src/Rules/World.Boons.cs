@@ -47,7 +47,8 @@ public sealed partial class World
 
     // ---- What helps and what hurts ----
 
-    private bool IsInside(int i, int x, int y, int radius) => Alive[i] && (Kind[i] == Mover.Fixed ? DistanceTo(i, x, y) < radius : Square(X[i] - x) + Square(Y[i] - y) < Square(radius));
+    /// <summary>In a circle. Whoever is aboard a transport is out of reach of all powers.</summary>
+    private bool IsInside(int i, int x, int y, int radius) => Alive[i] && !IsAboard(i) && (Kind[i] == Mover.Fixed ? DistanceTo(i, x, y) < radius : Square(X[i] - x) + Square(Y[i] - y) < Square(radius));
 
     private Condition Named(string id) => Types.Conditions.First(c => c.Id == id);
 
