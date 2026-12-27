@@ -31,8 +31,7 @@ MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
               ("engineers", "meridian/units/tinker", 2, 1024),
               ("conscripts", "ironward/units/conscript", 2, 1024),
               ("mule", "ironward/units/mule", 0, 1024),
-              ("thunderhead", "ironward/units/thunderhead", 0, 1024),
-              ("zeppelin", "ironward/units/zeppelin-forge", 0, 1024)]
+              ("thunderhead", "ironward/units/thunderhead", 0, 1024)]
 # Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
 BUILDINGS = [("ironward-techworks", 1024), ("ironward-mast", 1024)]    # the others come from tools/blender now
 LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
