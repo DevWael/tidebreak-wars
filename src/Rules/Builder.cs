@@ -430,7 +430,7 @@ public sealed partial class Builder
                 continue;
             }
             // A hunter of the sea can do nothing on land: it answers the ships and yards that the enemy is known to have.
-            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 850); continue; } // before one more boat of the usual kind
+            if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, unit.Role == Role.Vessel && count == 0 ? 860 : 850); continue; } // before one more boat of the usual kind
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0)) continue;
             // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
             if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < (Spreads ? Math.Max(Math.Min(2, _aloft / WorthAFighter), _aloft / 9000) : Math.Min(2, _aloft / WorthAFighter))) { best = Better(best, type, 600); continue; }
@@ -446,6 +446,8 @@ public sealed partial class Builder
             if (unit.Screen > 0 && count >= 2 + army / 12_000) score /= 2;
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
+            // No admiral is without the ship that only his country has: the first one comes before more of the usual ones.
+            if (unit.Role == Role.Vessel && count == 0 && unit.Army is not ("nato" or "soviet")) score = score * 9 / 5;
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
