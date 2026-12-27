@@ -114,6 +114,32 @@ internal static class Teams
         return 0;
     }
 
+    /// <summary>Two against two on four places in a row, for each place where such a row can begin: the lists in MatchChoice.Rows come from it.</summary>
+    public static int Rows(string map, int each, BotLevel level, ulong from, string? only, SeaSpeed sea)
+    {
+        int starts = MapFile.Plan(map).Starts.Length;
+        var jobs = (from first in Enumerable.Range(0, starts) where only == null || only.Split(',').Contains($"{first + 1}") from n in Enumerable.Range(0, each) select (first, n)).ToArray();
+        int[] near = new int[starts], far = new int[starts], open = new int[starts];
+        var ticks = new long[starts];
+        Parallel.ForEach(jobs, Threads, job =>
+        {
+            int[] row = [.. Enumerable.Range(0, 4).Select(k => (job.first + k) % starts)];
+            if (job.n % 2 == 1) row = [.. row[2..], .. row[..2]];
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "2v2", level) with { Sea = sea };
+            var next = new int[] { 0, 2 };
+            var match = new Match(setup with { Players = [.. setup.Players.Select(p => p with { Start = row[next[p.Side]++] })] });
+            while (match.Winner < 0 && match.World.Tick < 50 * 60 * Tide.TicksPerSecond) match.Step();
+            Interlocked.Add(ref ticks[job.first], match.World.Tick);
+            Interlocked.Increment(ref (match.Winner < 0 ? open : match.Winner == job.n % 2 ? near : far)[job.first]);
+        });
+        for (int s = 0; s < starts; s++)
+            if (near[s] + far[s] + open[s] > 0) Console.WriteLine($"{s + 1},{(s + 1) % starts + 1} against {(s + 2) % starts + 1},{(s + 3) % starts + 1}: {near[s]}:{far[s]}, {open[s]} open, {ticks[s] / 1200.0 / each:F0} min on average");
+        return 0;
+    }
+
+    /// <summary>threads=2 leaves the other processors alone.</summary>
+    private static ParallelOptions Threads => new() { MaxDegreeOfParallelism = int.Parse(Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3") };
+
     private static (Match, double[], Attacks, int[]) Play(MatchSetup setup, int minutes, bool story)
     {
         var match = new Match(setup);

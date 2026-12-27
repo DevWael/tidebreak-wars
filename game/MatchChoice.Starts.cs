@@ -13,7 +13,7 @@ public static partial class MatchChoice
         ["Salt Coast"] = [(3, 4), (6, 7), (7, 8)], // no text
         ["Great Delta"] = [(1, 2), (4, 5), (5, 6), (6, 7)], // no text
         ["Northern Fjords"] = [(6, 7), (1, 8)], // no text
-        ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (1, 8)], // no text
+        ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (1, 8)], // no text
     };
 
     /// <summary>Neighbours that are even without places to capture and not with them: on Storm Coast the fortress lies better for one of the two.</summary>
@@ -30,7 +30,7 @@ public static partial class MatchChoice
         ["Salt Coast"] = [(1, 2), (4, 5)], // no text
         ["Great Delta"] = [(2, 3), (4, 5)], // no text
         ["Northern Fjords"] = [(1, 2), (5, 6)], // no text
-        ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (1, 8)], // no text
+        ["Coral Isles"] = [(4, 5)], // no text
     };
 
     /// <summary>For two against two: the first of four places in a row. The first two are allies, and so are the last two.</summary>
