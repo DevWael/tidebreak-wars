@@ -108,4 +108,44 @@ public class ShipTests
         Assert.Equal(always, shore.Always <= 105_000);
         Assert.True(shore.AtFlood <= shore.Always);
     }
+
+    [Theory]
+    [InlineData(Stance.Guard, true)]
+    [InlineData(Stance.HoldFire, false)]
+    public void The_light_goes_by_itself_over_the_building_it_was_sent_to_and_never_on_hold_fire(Stance stance, bool lit)
+    {
+        var world = new World(1, 60, WorldSettings.WithBases);
+        int ship = world.Add(Types.Find("groundswell"), 1, Harbour), near = world.Add(Types.Find("drill-hall"), 0, Harbour), far = world.Add(Types.Find("heat-plant"), 0, Harbour + 14 * world.Map.Width);
+        (world.Auto[ship], world.Stances[ship]) = (false, Stance.HoldFire);
+        Place(50);
+        world.OpenEyes(mapKnown: true, light: false);
+        Run(20);
+        Place(96);
+        Run(40);
+        Assert.True(world.Views[1].Remembers(near) && world.Views[1].Remembers(far));
+        (world.Auto[ship], world.Stances[ship]) = (true, stance);
+        world.Give(new Command(1, OrderKind.Attack, -1, world.IdOf(far), [world.IdOf(ship)]));
+        bool seen = false;
+        for (int t = 0; t < 100 && !seen; t++) { Run(1); seen = world.Views[1].CanSee(far); }
+        Assert.Equal(lit, seen);
+
+        void Place(int metres) => (world.X[ship], world.Y[ship]) = (world.Map.CentreX(Harbour) + metres * 1000, world.Map.CentreY(Harbour));
+        void Run(int ticks) { for (int t = 0; t < ticks; t++) { int x = world.X[ship], y = world.Y[ship]; world.Step(); (world.X[ship], world.Y[ship]) = (x, y); } }
+    }
+
+    [Fact]
+    public void Computers_send_ships_to_each_other_where_the_sea_leads_there()
+    {
+        var match = new Match(MatchSetup.Teams(1, "Salt Coast", "1v1"));
+        World world = match.World;
+        bool sails = false;
+        while (match.Winner < 0 && world.Tick < 30 * 60 * Tide.TicksPerSecond && !sails)
+        {
+            match.Step();
+            if (world.Tick % 100 != 0) continue;
+            for (int i = 0; i < world.Count && !sails; i++)
+                sails = world.Alive[i] && world.Kind[i] == Mover.Ship && world.TypeOf(i).Dives == 0 && world.Map.Between(world.CellOf(i), world.Map.Harbour(world.StartOf(1 - world.Player[i]))) < world.Map.Between(world.CellOf(i), world.Map.Harbour(world.StartOf(world.Player[i])));
+        }
+        Assert.True(sails, "no ship came nearer to the harbour of the other than to its own");
+    }
 }

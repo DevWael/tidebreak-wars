@@ -15,8 +15,10 @@ public partial class Battle
     {
         World world = Match.World;
         int unit = happened.Unit;
-        Vector3 from = (Now.Alive[unit] ? Now : _before).Place[unit] + Vector3.Up * 4, place = new(happened.X / 1000f, 0, happened.Y / 1000f);
+        Vector3 place = new(happened.X / 1000f, 0, happened.Y / 1000f);
         place.Y = Math.Max(HeightAt(place.X, place.Z), WaterLevel);
+        // A ship out of sight does not give itself away: then the light only appears.
+        Vector3 from = Now.Alive[unit] ? Now.Place[unit] + Vector3.Up * 4 : place + Vector3.Up * FlareHigh;
         _flares.Add((from, place, _clock, (float)(happened.Other * TickLength), (world.TypeOf(unit).Ability?.Radius ?? 20_000) / 1000f, world.Team[unit] == Side));
         _sounds.PlayAt("flare", from);
     }

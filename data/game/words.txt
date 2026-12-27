@@ -435,7 +435,7 @@ weak: All enemies
 sea: Drowns on low ground when the sea comes
 [splinter]
 job: Small, fast missile boat. Good in groups against big ships.
-strong: Lamplighter, Dovecote, Harpoon Pier
+strong: Dovecote, Groundswell, tanks
 weak: Coxswain, turrets, drones
 sea: Stops when the water is gone
 [bristler]
@@ -455,6 +455,6 @@ weak: Lamplighter, tanks
 sea: Stops when the water is gone
 [dovecote]
 job: Ship with 6 attack drones. They hit one target from very far away and fly back.
-strong: Tanks, soldiers, turrets
+strong: Soldiers, turrets, tanks
 weak: Splinter, submarines, anti-air
 sea: Stay in deep water. It can attack from there at any time

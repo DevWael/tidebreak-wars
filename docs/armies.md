@@ -150,7 +150,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Dovecote.** Ship with 6 attack drones. They hit one target from very far away and fly back.
   - Dive drones: 82 x 6 he every 9 s, 18 to 130 m. Damage a second: 55 to infantry, 41 to light vehicles, 27 to tanks, 41 to ships, 33 to aircraft.
   - F, Lead Drone: Shows the nearest enemy building within reach for 12 seconds.
-  - Strong against: Tanks, soldiers, turrets.
+  - Strong against: Soldiers, turrets, tanks.
   - Weak against: Splinter, submarines, anti-air.
   - Sea: Stay in deep water. It can attack from there at any time.
 
@@ -347,7 +347,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Splinter.** Small, fast missile boat. Good in groups against big ships.
   - Ship missiles: 110 x 2 ap every 6 s, 74 m. Damage a second: 9 to infantry, 37 to light vehicles, 37 to tanks, 37 to ships.
   - F, Surge Boost: 60% faster for 4 seconds.
-  - Strong against: Lamplighter, Dovecote, Harpoon Pier.
+  - Strong against: Dovecote, Groundswell, tanks.
   - Weak against: Coxswain, turrets, drones.
   - Sea: Stops when the water is gone.
 - **Bristler.** Shoots down aircraft, drones and missiles near it. It protects your other ships.

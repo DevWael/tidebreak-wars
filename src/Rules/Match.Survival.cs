@@ -248,7 +248,7 @@ public sealed partial class Match
     /// <summary>Each wave brings another one of the warriors, or of the ships of the arsenal, that fight on the ground: its country's own comes as often as those of the union.</summary>
     private int FighterOfWave(Role role)
     {
-        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && t.Prefers[(int)Armour.Heavy] > 0 && IsFor(Raider, t.Index))];
+        UnitType[] fighters = [.. World.Types.All.Where(t => t.Role == role && t.Damage > 0 && t.Prefers[(int)Armour.Heavy] > 0 && (role != Role.Vessel || t.Cost <= Survival!.Wave * 300) && IsFor(Raider, t.Index))];
         return fighters.Length == 0 ? -1 : fighters[Survival!.Wave % fighters.Length].Index;
     }
 

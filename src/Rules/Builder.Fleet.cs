@@ -94,7 +94,7 @@ public sealed partial class Builder
         }
         if (tick < _sailAt) return;
         _sailAt = tick + 4 * Second;
-        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 65))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army)];
+        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack)];
         if (guns.Length == 0) return;
         if (away.Length > 0) Steer(away);
         if (ready.Length > 0)
@@ -105,7 +105,7 @@ public sealed partial class Builder
             bool enough = size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
             if (target >= 0 && enough)
             {
-                foreach (int i in ready) _role[i] = Post.Sailor;
+                foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
                 _waitsSince = -1;
                 _attacks++;
                 Lead(ready, target);
