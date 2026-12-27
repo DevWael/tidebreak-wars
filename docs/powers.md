@@ -42,4 +42,23 @@ In the first choice all three are offered. In the second one, Hold the tide is a
 
 **Who wins is a poor measure here.** With the countries that the seed draws, the winner of all 20 matches was the same with and without powers, so each power came out as exactly 10 : 10. That says that no power turns a match that is uneven, and nothing about how strong it is. So both sides get the same country (`same=`), and what counts is by how many points the side with powers is ahead at the end.
 
-TABLE
+| Only this power | Ahead, in points | Uses in a match | Wins : losses : open |
+| --- | --- | --- | --- |
+| Smoke | +4 ± 11 | 1.3 | 16 : 13 : 19 |
+| Repair drop at 20 points | +38 ± 11 | 12.8 | 21 : 11 : 16 |
+| **Repair drop at 25 points**, 60 s of rest | +23 ± 8 | 9.3 | 21 : 15 : 12 |
+| Air photo | -5 ± 12 | 10.1 | 13 : 11 : 24 |
+| Hold the tide | +1 ± 8 | 1.3 | 14 : 16 : 18 |
+| Paratroops | -4 ± 12 | 5.9 | 21 : 13 : 14 |
+| Full speed, loading 35% faster | -20 ± 11 | 3.0 | 12 : 17 : 19 |
+| **Full speed**, loading twice as fast | +14 ± 11 | 4.9 | 18 : 12 : 18 |
+| Power cut | -2 ± 9 | 1.6 | 15 : 14 : 19 |
+| All of them | +17 ± 9 | | 21 : 16 : 11 |
+
+24 pairs for each line, with France, Russia, China and the United States, Medium, Storm Coast, on December 27, 2026. A match brings a player about 490 points, so 20 points are 4%. "±" is one standard error. The two bold lines are measured with other seeds than those that led to the change (`from=100`).
+
+**What that says, and what it does not.** Repair drop is the strongest in the hands of a computer. For all others the difference is too small to be told from chance: no power is much too strong, and which of them is a little better is not known. How strong they are for a person was not measured: a person will hold the sea and lay smoke at better moments. After these measurements aircraft and photos learned to see into smoke; the table was not made again for that.
+
+**Time.** Eight computers with bases on Great Delta, 14 minutes, twice each: 0.96 and 0.99 ms a tick without powers, 1.08 and 1.10 with them in one match; 0.70 and 0.70, 0.74 and 0.79 in the other. No tick over 25 ms was one in which a power was used or began.
+
+BALANCE

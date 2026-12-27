@@ -37,6 +37,8 @@ internal static class BoonCheck
                 long start = Stopwatch.GetTimestamp();
                 match.Step();
                 times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+                // Which powers were just used when a tick took long.
+                if (args.Contains("slow") && times[^1] > 25) Console.WriteLine($"  {match.Setup.Seed}/{side} tick {match.World.Tick}: {times[^1]:F0} ms, smokes {match.World.Smokes.Count}, {string.Join(" ", match.World.Events.Where(e => e.Kind is EventKind.BoonUsed or EventKind.BoonWorks).Select(e => $"{e.Kind} {(BoonKind)e.Other}"))} | {string.Join(" ", match.UsedBoons.Select(u => $"{u.Kind} {match.World.Tick - u.Works}"))}");
                 foreach (Event e in match.World.Events)
                 {
                     if (e.Kind == EventKind.BoonOpen) lock (at) at[e.Other].Add(match.World.Tick);
