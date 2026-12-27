@@ -88,6 +88,8 @@ Threads that change the same files do not run at the same time.
   - State: done, 16 upgrades in `data/game/upgrades.csv`. How it works and what was measured: "Upgrades" in [rules.md](rules.md#upgrades).
 
 **23. Night.** A match by day, at dusk, at night, or with the time going on. At night sight is shorter, and searchlights, flares, windows and shots light the battle. It stays easy to read. Submarines, stealth and spies gain, air raids need light.
+  - State: done. How it works: "Day and night" in [rules.md](rules.md#day-and-night). Not done: sounds of the night, and an order to switch off the lamps.
+  - Decided on the way: the first choice is day. A base with power lights itself and sees as by day, so power is worth more at night. The hour is on a sign and nobody announces it.
 
 **9. King of the harbour.** Hold the harbour in the middle for ten minutes in all. The clock stops when somebody contests it. It moves to another harbour once in a match, announced early. For 2 to 8 teams.
   - State: done. How it works: [harbour.md](harbour.md).

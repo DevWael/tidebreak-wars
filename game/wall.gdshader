@@ -99,4 +99,5 @@ void fragment() {
 	EMISSION += mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	if (sort > 4.5) EMISSION += skin * lamp * 5.0 * sight;
 	if (sort > 1.5 && sort < 2.5) EMISSION += skin * 0.08 * sight;
+	if (night.x > 0.0) EMISSION += skin * (lamps(at.xz) * 0.8 + night.x * (sort > 1.5 && sort < 2.5 ? 0.30 : sort > 4.5 ? 4.0 * lamp : 0.05)) * mix(0.15, 1.0, sight);
 }
