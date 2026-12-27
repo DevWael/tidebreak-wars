@@ -81,6 +81,8 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 
 Coral Isles loads like the others. On December 27, 2026, on another cloud machine and with everything that came in since, four of the maps were measured with bases, each in a new program: Coral Isles 6.1 to 6.4 s (4 times), Salt Coast 6.1 to 6.2 s (3 times, and 6.9 s in the very first program of the row), Northern Fjords 6.1 s and Great Delta 7.3 s (once each). Of that the rules take 2.0 to 2.1 s, on Great Delta 3.2 s. All are slower than in the table; whether that is the machine or the game was not looked at. With the first pictures it is 19 to 20 s for each, because there is no graphics card.
 
+**What a day of new things cost** (December 27, 2026, without a picture, both versions on one machine, in turns, three times each): Salt Coast took 5.9 s with the version of December 26 and 7.3 s with that of the evening after, Great Delta 7.0 to 7.6 s and 8.6 to 8.9 s. The rest of the difference to the table is the machine. The 1.4 s are spread over the rules, the battle and what is drawn; no single part stands out.
+
 The computers of a race measure the way from everywhere to every vent (`Roads`), some 90 times on a map for eight. A list for each distance does that many times faster than a sorted queue, with the same result. The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
 
 The rules on this map (December 25, 2026, one processor):
