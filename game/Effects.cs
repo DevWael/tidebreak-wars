@@ -154,6 +154,15 @@ public partial class Effects : Node3D
     {
         if (gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame) return; // it has shown already where it burns
         if (ImpactOfArsenal(gun, place, onWater)) return;
+        if (gun is { Flight: Flight.Bomb, Blast: >= 10_000 })
+        {
+            // The heavy bombs of an airship: a ball of fire as wide as what it destroys, and smoke that is seen from far.
+            float heavy = gun.Blast / 6000f;
+            if (onWater) Splash(place, 2.6f * heavy);
+            if (!onWater || hit) Explode(place, heavy);
+            for (int n = 0; n < 6; n++) Add(Kind.Smoke, place + Around(heavy) + Vector3.Up * 3, Around(1.5f) + Vector3.Up * Any(5, 11), Any(2.2f, 3.4f), 2.6f, Any(2.5f, 4.5f), Soot, Any(0.1f, 0.5f));
+            return;
+        }
         if (gun.Flight == Flight.Instant)
         {
             if (hit) { Sparks(place + Around(1), 2, 6, Ember); return; }
