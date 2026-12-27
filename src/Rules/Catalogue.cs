@@ -183,6 +183,8 @@ public sealed class UnitType
     internal readonly string BreaksId = "", BroodsId = "";
     /// <summary>It lies where somebody has laid it and waits: no army, and nothing to give orders to.</summary>
     public bool IsSnare => Mover == Mover.Ship && Life > 0;
+    /// <summary>A ship that nobody can buy: a snare, a small boat, a part of one that broke. It is no loss of its own and leaves nothing to collect.</summary>
+    public bool IsFree => Mover == Mover.Ship && Tab == Tab.None;
     /// <summary>The building that its ability puts up beside it, or -1.</summary>
     public int Raises { get; internal set; } = -1;
     internal readonly string RaisesId = "";

@@ -198,12 +198,33 @@ public class ShipTests
         World world = Empty();
         int ship = Put(world, "ninelink", 0, Harbour);
         Pass(world, 1);
-        world.Remove(ship, EventKind.Destroyed);
+        world.Harm(ship, long.MaxValue / 4);
         Pass(world, 1);
         Assert.False(world.Alive[ship] && world.TypeOf(ship).Id == "ninelink");
         int[] parts = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).Id == "ninelink-part")];
         Assert.Equal(3, parts.Length);
         Assert.All(parts, i => Assert.Equal(0, world.Player[i]));
+        Assert.Equal(1, world.LostInBattle[0]);
+        int second = Put(world, "ninelink", 0, Harbour);
+        world.Remove(second, EventKind.Destroyed);
+        Pass(world, 1);
+        Assert.Equal(3, Enumerable.Range(0, world.Count).Count(i => world.Alive[i])); // what leaves the match does not come back in parts
+    }
+
+    [Fact]
+    public void In_survival_the_parts_of_a_ship_belong_to_the_wave()
+    {
+        var match = new Match(MatchSetup.Survive(3, "Storm Coast", BotLevel.Medium, BotLevel.Medium));
+        World world = match.World;
+        while (!match.Survival!.Fights && match.Winner < 0) match.Step();
+        int raider = match.Players.Length - 1;
+        int ship = world.Add(Types.Find("ninelink"), (byte)raider, world.Map.Home(0, Mover.Ship));
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == raider && i != ship) world.Remove(i);
+        world.Harm(ship, long.MaxValue / 4);
+        for (int t = 0; t < 60; t++) match.Step();
+        int[] parts = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).Id == "ninelink-part")];
+        Assert.Equal(3, parts.Length);
+        Assert.True(match.Survival.Left >= 3);
     }
 
     [Fact]

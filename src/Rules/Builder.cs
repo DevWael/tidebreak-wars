@@ -129,7 +129,7 @@ public sealed partial class Builder
         _trucks.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort and those that a workshop puts up look after themselves, and copies go with those they are like
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.Player[i] == _player && (_world.IsCopy(i) || _world.MotherOf(i) >= 0)) continue; // the guns of a fort and those that a workshop puts up look after themselves, copies go with those they are like, and small boats with the ship that made them
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
@@ -615,7 +615,7 @@ public sealed partial class Builder
     /// <summary>What helps others without a weapon stays with the army, and at home when none is out.</summary>
     private void SendSupport()
     {
-        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Helps)];
+        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Helps && _world.Kind[i] != Mover.Ship)]; // ships go with the fleet
         if (helpers.Length == 0) return;
         int goal = ArmyPlace();
         int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];

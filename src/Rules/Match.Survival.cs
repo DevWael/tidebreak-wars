@@ -502,8 +502,12 @@ public sealed partial class Match
     /// <summary>Every two seconds: who has nothing to do gets a goal, boats put their soldiers ashore, and nobody stands around for ever.</summary>
     private void Lead(Survival waves)
     {
-        waves.Left = 0;
+        waves.Left = World.Breakups.Count(ship => ship.Player == Raider);
         int tick = World.Tick, count = World.Count;
+        // Parts of a ship that broke, and boats that have lost their mother, go on for the wave.
+        for (int i = 0; i < count; i++)
+            if (World.Alive[i] && World.Player[i] == Raider && waves.Id[i] != World.IdOf(i) && TypeAt(i) is { IsFree: true, IsSnare: false } && World.NativeOf(i) == Raider && !World.IsCopy(i) && World.MotherOf(i) < 0)
+                (waves.Id[i], waves.Against[i], waves.Squad[i], waves.AtX[i], waves.AtY[i], waves.Since[i], waves.Goals[i]) = (World.IdOf(i), 0, -1, World.X[i], World.Y[i], tick, -1);
         for (int i = 0; i < count; i++)
         {
             if (!World.Alive[i] || World.Player[i] != Raider || waves.Id[i] != World.IdOf(i)) continue;

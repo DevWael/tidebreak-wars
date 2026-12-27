@@ -51,14 +51,16 @@ public sealed partial class World
 
     // ---- A ship that breaks into ships ----
 
+    /// <summary>Only what is shot breaks. What leaves the match, or is sold, is gone. The parts go to whose ship it is, whoever led it.</summary>
     private void BreakUp(int i)
     {
+        if (IsCopy(i)) return;
         UnitType type = TypeOf(i);
         int many = type.Parts, step = 2 * type.Reach / many;
         for (int n = 0; n < many; n++)
         {
             int along = -type.Reach + step / 2 + n * step;
-            Breakups.Add(new Breakup(type.Breaks, Player[i], X[i] + (int)((long)FaceX[i] * along / 1000), Y[i] + (int)((long)FaceY[i] * along / 1000), FaceX[i], FaceY[i], Rank[i]));
+            Breakups.Add(new Breakup(type.Breaks, (byte)NativeOf(i), X[i] + (int)((long)FaceX[i] * along / 1000), Y[i] + (int)((long)FaceY[i] * along / 1000), FaceX[i], FaceY[i], Rank[i]));
         }
     }
 
@@ -83,7 +85,7 @@ public sealed partial class World
         for (int other = 0; other < Count; other++) if (Alive[other] && _mother[other] == id) have++;
         if (have >= type.Brood) { _hatches[i] = Tick + type.BroodTicks; return; }
         if (_hatches[i] == 0) _hatches[i] = Tick + type.BroodTicks / 3; // the first one is nearly ready
-        if (Tick < _hatches[i]) return;
+        if (Tick < _hatches[i] || !HasRoom) return;
         _hatches[i] = Tick + type.BroodTicks;
         int up = Add(type.Broods, Player[i], Map.CellAt(X[i] - (int)((long)FaceX[i] * type.Reach / 1000), Y[i] - (int)((long)FaceY[i] * type.Reach / 1000)), quietly: true);
         if (up < 0) return;
@@ -93,13 +95,23 @@ public sealed partial class World
         Note(EventKind.Hatched, up, i);
     }
 
+    /// <summary>A mother that another player leads now, or a boat: from here on they have nothing to do with each other.</summary>
+    private void LeaveBrood(int i)
+    {
+        _mother[i] = 0;
+        if (TypeOf(i).Broods >= 0) for (int other = 0; other < Count; other++) if (_mother[other] == IdOf(i) + 1) _mother[other] = 0;
+    }
+
+    /// <summary>What costs nothing never takes the last places on the map.</summary>
+    private bool HasRoom => FreeSlots > Alive.Length / 8;
+
     // ---- A snare in the water ----
 
     /// <summary>Leaves what it lays behind its stern. False: there is no water for it.</summary>
     private bool LaySnare(int i, UnitType snare)
     {
         int far = TypeOf(i).Reach + snare.Reach + 1000, cell = Map.CellAt(X[i] - (int)((long)FaceX[i] * far / 1000), Y[i] - (int)((long)FaceY[i] * far / 1000));
-        if (!Map.InGrid(cell) || Map.IsClosed(snare.Mover, cell, Tick)) return false;
+        if (!HasRoom || !Map.InGrid(cell) || Map.IsClosed(snare.Mover, cell, Tick)) return false;
         for (int other = 0; other < Count; other++) if (Alive[other] && Type[other] == snare.Index && Team[other] == Team[i] && FarFrom(other, Map.CentreX(cell), Map.CentreY(cell), 14_000) < 14_000) return false; // one is here already
         int up = Add(snare.Index, Player[i], cell, quietly: true);
         if (up < 0) return false;

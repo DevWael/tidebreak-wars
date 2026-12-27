@@ -167,6 +167,7 @@ public sealed partial class World
             if (_ward[other] == IdOf(i) + 1) { EndStanding(other); Halt(other); }
             if (_target[other] == i && Alive[other] && Team[other] == Team[i]) { _target[other] = -1; Halt(other); }
         }
+        LeaveBrood(i);
         if (Kind[i] != Mover.Air) Reserve(i, CellOf(i), 60);
         if (Views.Count == 0) return;
         Views[before].Lose(i);

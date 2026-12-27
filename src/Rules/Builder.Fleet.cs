@@ -15,8 +15,8 @@ public sealed partial class Builder
     private int _sailAt, _waitsSince = -1, _seaTarget = -1;
     private readonly Dictionary<(int Cell, int Reach), int> _stations = []; // only looked up: from where guns of a reach hit a place
 
-    /// <summary>For what lives at sea and is no submarine. Small boats go with their mother for as long as she is there.</summary>
-    private bool IsOfFleet(int i) => _world.Kind[i] == Mover.Ship && _world.TypeOf(i).Dives == 0 && _world.MotherOf(i) < 0;
+    /// <summary>For what lives at sea and is no submarine.</summary>
+    private bool IsOfFleet(int i) => _world.Kind[i] == Mover.Ship && _world.TypeOf(i).Dives == 0;
 
     private static bool HitsGround(UnitType type) => type.Prefers[(int)Armour.Heavy] > 0;
 
