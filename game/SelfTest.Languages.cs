@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class SelfTest
 {
     private static readonly string[] Pages = ["home", "home-continue", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
-        "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "graphics", "video", "sound", "gameplay", "controls", "loading", "loading-teams", "loading-eight"];
+        "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages()
     {
@@ -16,8 +16,8 @@ public partial class SelfTest
         Check("the game speaks English at first", Language.IsEnglish && FindButton(main, "PLAY") != null);
         // Somebody who reads no English finds the globe and his own language behind it.
         await Click(Find<Button>(main).Single(b => b.Name == "LanguageKey").GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the first screen leads to the languages", Find<Button>(main).Any(b => b.Name == "ar" && b.Text == "العربية" && b.IsVisibleInTree()));
-        await Click(Find<Button>(main).First(b => b.Name == "ar").GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the first screen leads to the languages", Find<Button>(main).Any(b => b.Name == "Texts-ar" && b.Text == "العربية" && b.IsVisibleInTree()));
+        await Click(Find<Button>(main).First(b => b.Name == "Texts-ar").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
@@ -25,6 +25,7 @@ public partial class SelfTest
         Check("one click changes the language, and it is saved", Language.Now.Id == "ar" && kept.GetValue("language", "texts").AsString() == "ar" && play.Text != "PLAY");
         Check("the menu stands at the right", play.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2);
         CheckForms();
+        await CheckBothSettings();
         foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)))
         {
             Settings.SetLanguage(tongue);
@@ -64,6 +65,46 @@ public partial class SelfTest
     private static bool IsWord(string text) => text.Any(char.IsLower) && !text.Contains("http") && !text.Contains(".org") && !text.Contains("github") && !KeyNamesOf().Any(k => text == k);
 
     private static IEnumerable<string> KeyNamesOf() => Enum.GetValues<Act>().SelectMany(a => (string[])[Keys.Get(a).ToString(), Keys.Get(a, 1).ToString(), Keys.Get(a).Short, Keys.Get(a, 1).Short]);
+
+    /// <summary>The language of the game and that of the voices: every mix of two, the click that sets it, what is heard, and the same after the settings were read again.</summary>
+    private async Task CheckBothSettings()
+    {
+        // Nobody has to have recorded anything: a folder with one Arabic line stands in for the real one.
+        const string folder = "user://voices-test/";
+        DirAccess.MakeDirRecursiveAbsolute(folder + "ar");
+        string[] lines = Voices.FilesFor("egypt", Commanders.Narrator.Of("vent_taken"));
+        using (var file = Godot.FileAccess.Open($"{folder}ar/{lines[0]}.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(Godot.FileAccess.GetFileAsBytes($"res://sounds/{lines[0]}.ogg"));
+        Language.VoiceFolder = folder;
+        Settings.SetVoiceLanguage("");
+        Settings.SetLanguage(Language.Find("en")!);
+        bool english = Language.Voice.Id == "en";
+        Settings.SetLanguage(Language.Find("ar")!);
+        Check("the voices follow the language of the game until the player chooses them himself", english && Language.Voice.Id == "ar");
+        foreach (string texts in (string[])["en", "ar"])
+            foreach (string voice in (string[])["en", "ar"])
+            {
+                main.Preview("language");
+                await Frames(3);
+                await Click(Find<Button>(main).First(b => b.Name == "Texts-" + texts && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Frames(3);
+                await Click(Find<Button>(main).First(b => b.Name == "Voice-" + voice && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+                bool sounds = Find<AudioStreamPlayer>(main).Any(p => p.Name == "VoiceSample" && p.Playing);
+                bool now = Language.Now.Id == texts && Language.Voice.Id == voice && Language.VoiceFile(lines[0]) == (voice == "ar" ? $"{folder}ar/{lines[0]}.ogg" : $"res://sounds/{lines[0]}.ogg");
+                Settings.Reread();
+                Check($"texts {texts} with voices {voice}: at once, heard, and the same after reading the settings again", now && sounds && Language.Now.Id == texts && Language.Voice.Id == voice && Language.WritesVoices == (texts == "ar" && voice == "en"), $"{Language.Now.Id} {Language.Voice.Id} {now} {sounds}");
+            }
+        Settings.SetVoiceLanguage("en");
+        Settings.SetLanguage(Language.Find("en")!);
+        Settings.SetLanguage(Language.Find("ar")!);
+        Check("after his own choice the voices never change by themselves", Language.Voice.Id == "en");
+        Language.VoiceFolder = "res://sounds/";
+        Settings.SetVoiceLanguage("");
+        DirAccess.RemoveAbsolute($"{folder}ar/{lines[0]}.ogg");
+        DirAccess.RemoveAbsolute(folder + "ar");
+        DirAccess.RemoveAbsolute(folder);
+        main.ShowHome();
+        await Frames(2);
+    }
 
     private void CheckForms() => Check("Arabic has its six forms, and numbers in a line keep their order",
         string.Join(' ', new[] { 0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 111 }.Select(Plural.Arabic)) == "zero one two few few many many other other few many" && Language.Begin("Shift + ا")[0] == '\u200F');

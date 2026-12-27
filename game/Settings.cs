@@ -152,6 +152,9 @@ public static class Settings
         for (int i = 0; i < _volume.Length; i++) Apply(i);
     }
 
+    /// <summary>For the self-test: reads the file again, as after a new start of the game.</summary>
+    internal static void Reread() { _loaded = false; Load(); }
+
     public static void SetVolume(int which, float volume)
     {
         _volume[which] = Math.Clamp(volume, 0, 1);
