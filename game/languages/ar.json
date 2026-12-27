@@ -1466,7 +1466,7 @@
   "Only on the large maps": "في الخرائط الكبيرة فقط",
   "Only with bases": "في مباراة القواعد فقط",
   "Allowed": "مسموحة",
-  "None": "بدون",
+  "None": "بلا حد",
   "Big weapons": "الأسلحة الكبرى",
   "No nuclear missiles": "بلا صواريخ نووية",
   "THE COMPUTERS": "لاعبو الكمبيوتر",
@@ -1531,7 +1531,9 @@
   "20 to 25 minutes": "من 20 إلى 25 دقيقة",
   "20 waves, about 1 hour": "20 موجة، نحو ساعة",
   "1,000 points": "1,000 نقطة",
-  "1,000 points, 6 to 8 minutes": "1,000 نقطة، من 6 إلى 8 دقائق"
+  "1,000 points, 6 to 8 minutes": "1,000 نقطة، من 6 إلى 8 دقائق",
+  "None#weapons": "بدون",
+  "All#weapons": "الكل"
  },
  "battle: orders and units": {
   "Base folds up": "القاعدة تُطوى",
@@ -2921,7 +2923,8 @@
   "Wall": "سور",
   "Drag a line. Click a wall for a gate": "اسحب خطًا. انقر سورًا لتفتح بوابة",
   "Ask allies for help": "طلب المساعدة من الحلفاء",
-  "Then click an enemy or a place. Again: take it back": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب"
+  "Then click an enemy or a place. Again: take it back": "ثم انقر عدوًا أو مكانًا. مرة أخرى: سحب الطلب",
+  "Off#sound": "صامت"
  },
  "help": {
   "How to play": "طريقة اللعب",
