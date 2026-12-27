@@ -98,7 +98,7 @@ public sealed partial class Match
                 if (World.Team[i] == side && type.BuildRange > 0 && !type.IsOfPlace && !World.IsFolding(i)) _circles.Add((World.X[i], World.Y[i], type.BuildRange));
                 continue;
             }
-            if (World.Team[i] == side || World.Kind[i] is Mover.Air || World.CellOf(i) is var cell && (cell % Map.Width < left || cell % Map.Width > right || cell / Map.Width < top || cell / Map.Width > bottom)) continue;
+            if (World.Team[i] == side || World.Kind[i] is Mover.Air || World.IsAboard(i) || World.CellOf(i) is var cell && (cell % Map.Width < left || cell % Map.Width > right || cell / Map.Width < top || cell / Map.Width > bottom)) continue;
             if (!certain && World.Views.Count > 0 && !World.Views[side].CanSee(i)) continue;
             _theirs.Add(Wall.Corner(Map.Width, cell));
         }

@@ -144,7 +144,7 @@ public sealed partial class World
         }
         if (Tick % FindEvery != 0) return;
         _seekers.Clear();
-        for (int i = 0; i < Count; i++) if (Alive[i] && FindsMines(i, sea: true) + FindsMines(i, sea: false) > 0) _seekers.Add(i);
+        for (int i = 0; i < Count; i++) if (Alive[i] && !IsAboard(i) && FindsMines(i, sea: true) + FindsMines(i, sea: false) > 0) _seekers.Add(i);
         if (_seekers.Count == 0) return;
         FindMines();
         if (Tick % ClearEvery == 0) ClearMines();

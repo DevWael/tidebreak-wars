@@ -150,6 +150,9 @@ public partial class UnitModels : Node3D
         new("snare", 3, 7.6f, 2.6f) { Turns = false, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = Vector3.Zero, Circle = 4.8f },
         new("lenj", 3, 24, 12) { Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
         new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.6f, 0.5f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
+        // The landing ships, from tools/models/transports.py.
+        new("drawbridge", 3, 20.4f, 7.8f) { Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
+        new("oxcart", 3, 23.2f, 7.4f) { House = 1, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(2.9f, 7, -9.2f), Circle = 13 },
         // The aircraft of the big arsenal, from tools/models/flyers.py and flyers_countries.py.
         Flyer("hammerhead", 10.5f, 2.6f, 5.4f) with { Joints = [new(0, 1.78f, -0.2f)], Spin = 30, Muzzle = new(2.95f, 0, 5), Smoke = new(0.7f, 1, -1.5f) },
         Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(2.6f, -0.6f, -0.6f), Smoke = new(3, 1.4f, -0.5f) },
@@ -168,6 +171,9 @@ public partial class UnitModels : Node3D
         Flyer("night-crane", 10, 2.8f, 5, 2) with { SpinForward = true, Axle = new(0, 0, 2.95f), Muzzle = new(1.2f, -0.7f, 0.5f), Smoke = new(0, 0.6f, 1.6f) },
         Flyer("simurgh", 16.4f, 4, 9, 2) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
         Flyer("fledgling", 3.1f * 1.3f, 1, 2, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
+        // The transport helicopters, from tools/models/transports.py.
+        Flyer("haversack", 14, 3.8f, 7.6f) with { Joints = [new(0, 2.12f, 4.55f), new(0, 3.32f, -5.4f)], Spin = 24, Smoke = new(0.9f, 1.6f, -6.4f) },
+        Flyer("humpback", 17, 4, 9, 1) with { Joints = [new(0, 3.5f, -0.2f)], Spin = 17, Smoke = new(0.95f, 2.3f, -1.6f) },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>All model files, for the budget.</summary>
