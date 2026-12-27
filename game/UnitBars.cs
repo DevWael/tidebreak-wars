@@ -100,7 +100,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i]) continue;
+            if (!now.Alive[i] || now.Within[i] >= 0) continue; // who is in a house is counted over its roof
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit) NoteSquad(i, now.Player[i]);
             bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);

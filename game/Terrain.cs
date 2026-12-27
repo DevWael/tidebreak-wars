@@ -11,6 +11,8 @@ public partial class Terrain : Node3D
     private readonly DirectionalLight3D _sun;
     private readonly Godot.Environment _air;
     private readonly MeshInstance3D _surface;
+    /// <summary>Trees, rocks and houses, or null in a bare picture.</summary>
+    public Scenery? Scenery { get; private set; }
     public Landscape Land { get; }
     public Trails Trails { get; }
     /// <summary>For the speed test: what draws the ground and the sea.</summary>
@@ -65,7 +67,7 @@ public partial class Terrain : Node3D
         SetTextures();
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(new Scenery(Land));
+        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = new Scenery(Land));
     }
 
     public override void _EnterTree()

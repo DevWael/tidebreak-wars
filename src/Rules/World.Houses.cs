@@ -234,7 +234,7 @@ public sealed partial class World
     }
 
     /// <summary>Takes health from a house, in 1/100 of a hit point. When none is left it falls on those inside.</summary>
-    internal void HurtHouse(int house, long harm, int by = -1)
+    public void HurtHouse(int house, long harm, int by = -1)
     {
         if (Map.Houses[house].IsWall || Houses[house] <= 0 || harm <= 0) return;
         Houses[house] = (int)Math.Max(0, Houses[house] - harm);

@@ -53,6 +53,9 @@ public partial class Stage(Main main, string folder) : Node
                 int there = world.Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
                 battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
             }
+        // --fallen=X,Z;X,Z: houses that have been shot down.
+        foreach (string[] at in Option("fallen", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(',')))
+            if (world.Map.HouseAt(world.Map.CellAt((int)(at[0].ToFloat() * 1000), (int)(at[1].ToFloat() * 1000))) is >= 0 and var house) world.HurtHouse(house, int.MaxValue);
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else battle.HideHud();

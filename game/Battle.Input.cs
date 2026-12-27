@@ -148,7 +148,7 @@ public partial class Battle
             case Act.Escort: Await(OrderKind.Escort); break;
             case Act.Stop: Pending = null; Give(OrderKind.None, -1, -1); break;
             case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
-            case Act.Scatter: Give(OrderKind.Scatter, -1, -1, later); break;
+            case Act.Scatter: if (!later && ComeOut()) break; Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;
             case Act.Ability when Placing >= 0: ToggleLegs(); break;
             case Act.Ability: UseAbility(later); break;

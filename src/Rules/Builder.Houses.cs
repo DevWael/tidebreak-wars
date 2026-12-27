@@ -85,7 +85,7 @@ public sealed partial class Builder
         {
             if (_role[i] != Post.Keeper) continue;
             int house = Map.HouseAt(_way[i]);
-            if (house < 0 || _world.IsRuin(house) || _world.Health[i] < _world.TypeOf(i).Health * 35 || !_world.IsInside(i) && tick - _sentAt[i] > 3 * Minute) { Dismiss(i); continue; }
+            if (house < 0 || View.KnowsRuin(house) || _world.Health[i] < _world.TypeOf(i).Health * 35 || !_world.IsInside(i) && tick - _sentAt[i] > 3 * Minute) { Dismiss(i); continue; }
             if (!held.Contains(house)) held.Add(house);
             if (_world.IsInside(i) || _world.Order[i] != OrderKind.None || tick - _sentAt[i] < 6 * Second || _world.Burns(house)) continue;
             if (_world.RoomFor(_side, house) == 0) { Dismiss(i); continue; }
@@ -105,7 +105,7 @@ public sealed partial class Builder
         foreach (House house in Map.Houses)
         {
             int middle = Map.CellAt(house.X, house.Y), way = Metres(Base, middle);
-            if (way > 700 || held.Contains(house.Index) || Far(Base, middle) * 8 / 10 > Far(EnemyHome(middle), middle) || _world.RoomFor(_side, house.Index) < habits.Squads || !View.Knows(middle)) continue;
+            if (way > 700 || held.Contains(house.Index) || Far(Base, middle) * 8 / 10 > Far(EnemyHome(middle), middle) || View.RoomIn(house.Index) < habits.Squads || !View.Knows(middle)) continue;
             int worth = WorthOf(house);
             if (worth < WorthGuarding || held.Any(h => Far(Map.CellAt(Map.Houses[h].X, Map.Houses[h].Y), middle) < 45_000L * 45_000) || DangerAt(middle) > 2) continue;
             long score = worth * 10_000L / (200 + way) * (_rival >= 0 && Far(HomeOf(_rival), middle) < Far(HomeOf(_rival), Base) ? 3 : 2);
@@ -132,7 +132,7 @@ public sealed partial class Builder
             long nearest = (long)NearWindow * NearWindow;
             foreach (House house in Map.Houses)
             {
-                if (Math.Abs(house.X - _world.X[i]) > 2 * NearWindow || Math.Abs(house.Y - _world.Y[i]) > 2 * NearWindow || _world.RoomFor(_side, house.Index) == 0 || HasFoes(house.Index)) continue;
+                if (Math.Abs(house.X - _world.X[i]) > 2 * NearWindow || Math.Abs(house.Y - _world.Y[i]) > 2 * NearWindow || View.RoomIn(house.Index) == 0 || HasFoes(house.Index)) continue;
                 foreach (int window in house.Windows) if (Far(window, here) < nearest) (nearest, best) = (Far(window, here), window);
             }
             if (best >= 0) { _sentAt[i] = _world.Tick; Give(OrderKind.Enter, best, [i]); }
