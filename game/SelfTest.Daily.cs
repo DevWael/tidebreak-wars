@@ -21,7 +21,7 @@ public partial class SelfTest
         Daily[] year = [.. Enumerable.Range(0, 366).Select(n => Daily.Of(Daily.First.AddDays(n)))];
         string[] wrong = [.. year.SelectMany(d => DailyCheck.Wrong(d, built: false).Select(w => $"{d.Date:yyyy-MM-dd} {w}"))];
         Check("in a year of days the special rules go together", wrong.Length == 0, string.Join("; ", wrong.Take(5)));
-        Check("every special rule, map, country and level comes up", Enum.GetValues<Twist>().All(t => year.Count(d => d.Twists.Contains(t)) >= 6) && MatchChoice.Open.All(m => year.Count(d => d.Setup.Map == m.Title) > 60)
+        Check("every special rule, map, country and level comes up", Enum.GetValues<Twist>().All(t => year.Count(d => d.Twists.Contains(t)) >= 6) && Daily.Maps.All(m => year.Count(d => d.Setup.Map == m) > 60)
             && Country.All.All(c => year.Count(d => d.Setup.Players[0].Country == c.Id) > 30) && Enum.GetValues<BotLevel>().All(l => year.Count(d => d.Level == l) > 30));
         Check("no map, country or special rule comes on two days running", year.Zip(year.Skip(1)).All(p => p.First.Setup.Map != p.Second.Setup.Map && p.First.Setup.Players[0].Country != p.Second.Setup.Players[0].Country && !p.First.Twists.Intersect(p.Second.Twists).Any()));
         // The same day for everybody and for ever: whoever changes how a day is made changes the days that people have played. docs/daily.md
