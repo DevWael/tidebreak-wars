@@ -16,6 +16,6 @@ public sealed partial class PointerAdvice
         UnitType prey = Battle.Match.World.Types[now.Type[unit]];
         if (now.Player[unit] == Battle.Player) return Battle.Lifters(unit).Length > 0 ? ("lift it: then right-click where to", Good) : null;
         if (now.Team[unit] == Sides.Own) return null;
-        return World.IsLiftable(who, prey) ? ("lift it: 2 s over it, then drop it into the sea", Good) : (prey.Armour == Armour.Heavy ? "too heavy to lift" : "cannot be lifted", Bad);
+        return World.IsLiftable(who, prey) ? ("lift it, then drop it into the sea", Good) : (prey.Armour == Armour.Heavy ? "too heavy to lift" : "cannot be lifted", Bad);
     }
 }

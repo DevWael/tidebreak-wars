@@ -23,7 +23,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (Battle.Selected.Count == 0) return WideCard;
         UnitType type = Battle.SubgroupType;
         if (type.IsBuilding && Battle.Base != null) return wide + BuildingWide + (type.Makes.Length > 0 ? Between + WorkWide : 0);
-        return wide + Orderly + (!type.IsBuilding && type.Ability.Name != "" ? Between + AbilityWide : 0);
+        return wide + Orderly + (!type.IsBuilding && (type.Ability.Name != "" || type.Role == Role.BaseVehicle && Battle.Base != null) ? Between + AbilityWide : 0);
     }
 
     /// <summary>The buttons as they are drawn now, for the self-test.</summary>
@@ -47,14 +47,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool alone = same.Length == Battle.Selected.Count;
         PaintPicture(card, type, same.Length, alone && (type.IsBuilding || same.Length == 1));
         bool works = type.IsBuilding && Battle.Base != null;
-        float side = works ? type.Makes.Length > 0 ? WorkWide : 0 : type.IsBuilding || type.Ability.Name == "" ? 0 : AbilityWide;
+        float side = works ? type.Makes.Length > 0 ? WorkWide : 0 : type.IsBuilding || type.Ability.Name == "" && (type.Role != Role.BaseVehicle || Battle.Base == null) ? 0 : AbilityWide;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
         PaintTitle(now, middle, type, same);
         if (works) { PaintBuilding(now, Battle.Base!, middle, type, same); if (side > 0) PaintWork(Battle.Base!, right, type, same); return; }
         if (Battle.Selected.Count == 1) PaintNumbers(now, middle, type, same[0]); else PaintTiles(now, middle);
         PaintOrders(now, middle, same);
-        if (side > 0) PaintAbility(now, right, type, same);
+        if (side > 0 && type.Role == Role.BaseVehicle) PaintUnfold(now, right, type); else if (side > 0) PaintAbility(now, right, type, same);
     }
 
     /// <param name="named">The name stands beside the picture already.</param>
@@ -164,7 +164,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             facts.Add(("Damage", $"{type.Damage * Tide.TicksPerSecond / Math.Max(1, type.Reload)} a second"));
             facts.Add(("Range", $"{Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m"));
-            facts.Add(("Best against", Best(type)));
+            facts.Add(("Strong against", Best(type)));
         }
         if (type.Hacks > 0) { facts.Add(("Hacks up to", $"{type.Hacks / 1000} m")); facts.Add(("One hit", "Cuts the link")); }
         facts.Add(("Speed", $"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s"));
@@ -203,15 +203,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private static string Best(UnitType type)
     {
         int[] against = [.. Enum.GetValues<Armour>().Select(a => type.Prefers[(int)a])];
-        return ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "Infantry", Armour.Light => "Light vehicles", Armour.Heavy => "Tanks", Armour.Hull => "Ships", _ => "Aircraft" };
+        return ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "Soldiers", Armour.Light => "Vehicles", Armour.Heavy => "Tanks", Armour.Hull => "Ships", _ => "Aircraft" };
     }
 
     /// <summary>What a type is good for, for the tooltip of its picture.</summary>
     private TipCard Profile(UnitType type)
     {
         var lines = new List<(string, string, Color)>();
-        if (type.Damage > 0) lines.Add(("Best against", Best(type), Good));
-        if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
+        if (type.Strong != "") lines.Add(("Strong against", type.Strong, Good));
+        if (type.Weak != "") lines.Add(("Weak against", type.Weak, Bad));
+        if (type.CannotAttack is { Length: > 0 } never) lines.Add(("Cannot attack", char.ToUpper(never[0]) + never[1..], Quiet));
         lines.Add(type.Damage > 0 ? ("Range", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", Quiet) : ("Sight", $"{Battle.Match.World.SightOf(Battle.Player, type.Index) / 1000} m", Quiet));
         lines.AddRange(TalentsOf(type).Concat(TalentsOfFlyer(type)).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea, Sea));
@@ -332,10 +333,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float number = bar >= 12 ? after + bar + 10 : after;
         Plain(this, new Vector2(number, y + 18), points, 18, Ink, font: Strong);
         TitleRoom = box.End.X - number - Wide(points, 18, Strong);
-        (string state, Color colour) = own.Hacked[first] > 0 ? ($"Hacked for {own.Hacked[first] / Tide.TicksPerSecond + 1} s more. One hit on the hacker ends it, a jammer keeps him out.", Bad) : own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : now.Suffers(first, ConditionLook.Sparks) ? ("Switched off by a pulse. It starts again in a moment.", Bad) : own.NoPower[first] ? (type.Dome > 0 ? "No power: the dome is off." : "No power: it does not fire.", Bad)
+        (string state, Color colour) = now.Unfolded[first] < 1 ? (now.FoldsUp[first] ? "Folds up into a vehicle." : "Unfolds. Then it works.", Sea) : own.Hacked[first] > 0 ? ($"Hacked for {own.Hacked[first] / Tide.TicksPerSecond + 1} s more. One hit on the hacker ends it, a jammer keeps him out.", Bad) : own.Offline[first] ? ("Stopped by the sea. It goes on when the water leaves.", Sea) : now.Suffers(first, ConditionLook.Sparks) ? ("Switched off by a pulse. It starts again in a moment.", Bad) : own.NoPower[first] ? (type.Dome > 0 ? "No power: the dome is off." : "No power: it does not fire.", Bad)
             : own.Repairing[first] ? ("Being repaired.", Good) : own.LowPower && type.Makes.Length > 0 ? ("Too little power: half speed.", Bad) : own.Legs[first] ? ("Stands on sea legs: takes a third more damage.", Soft)
             : Special(now, type, first) ?? (type.Power > 0 ? $"Makes {type.Power} power." : type.Income > 0 ? $"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index)} a minute." : type.Damage > 0 ? $"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m.{(type.IsOfPlace ? " It belongs to the fort: when it is shot down it comes back after a while." : "")}" : type.Job, Soft);
         DrawMultilineString(Letters, new Vector2(box.Position.X, y + 42), state, HorizontalAlignment.Left, box.Size.X, 17, 2, colour);
+        if (type.Role == Role.Command && now.Player[first] == Battle.Player) PaintFoldUp(now, box, first);
         if (!type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) return;
         Icon(this, "flag", new Vector2(box.Position.X + 10, box.End.Y - 12), 20, own.Rally[first] >= 0 ? Good : Quiet);
         Plain(this, new Vector2(box.Position.X + 28, box.End.Y - 6), own.Rally[first] >= 0 ? "Right-click moves the flag" : "Right-click: where new units go", 16, Soft);
@@ -406,6 +408,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         IReadOnlyList<(string Text, Color Colour)> about = Battle.Aiming >= 0 ? Hud.Part<PowerPanel>().About : [];
         (string Key, string Text)[] keys;
         if (Battle.Aiming >= 0) (title, keys) = ("Choose a target", [("Left-click", "launch"), (esc, "cancel")]);
+        else if (Battle.Unfolding >= 0) (title, keys) = ("Unfold the base", [("Left-click", "drive there and unfold"), (esc, "cancel")]);
         else if (Battle.Placing >= 0) (title, keys) = ($"Place the {Battle.Match.World.Types[Battle.Placing].Name}", [("Left-click", "build here"), (esc, "cancel")]);
         else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? "Sell" : "Repair", [("Left-click", "a building"), (esc, "cancel")]);
         else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => "Attack-move", OrderKind.Reverse => "Reverse", _ => "Force move" }, [("Left-click", "a place"), ("Shift", "more places"), ("Esc", "cancel")]);

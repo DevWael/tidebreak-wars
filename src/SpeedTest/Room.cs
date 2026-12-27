@@ -18,7 +18,7 @@ internal static class Room
         Catalogue types = Catalogue.Standard;
         UnitType command = types[types.Find("harbour-command")], factory = types[types.Find("war-hangar")], turret = types[types.Find("sentinel-turret")];
         var places = new Places(map, 1);
-        int starts = plan.Starts.Length, reach = command.BuildRange + command.Wide * Map.CellSize / 2;
+        int starts = plan.Starts.Length, reach = command.BuildRange;
         Console.WriteLine($"{plan.Title}, {map.Wide * 2} x {map.High * 2} m, {starts} start places. In reach of the command ({reach / 1000} m): ground for a turret, for a factory, and how many factories fit; the same within 200 m; second places nearest to this start");
         bool[] small = Fits(map, turret), large = Fits(map, factory);
         int[] homes = [.. Enumerable.Range(0, starts).Select(s => map.Home(s, Mover.Land))];
@@ -40,6 +40,49 @@ internal static class Room
                 Of("something stands there", c => map.Under(factory, c, 1).Any(map.IsBlocked)), Of("a wood", c => map.Under(factory, c).Any(map.Hides)), Of("a vent", c => NearVent(map, factory, c)))}");
         }
         Console.WriteLine($"  {seconds.Count} second places: {string.Join(" ", seconds.Select(c => $"({map.CentreX(c) / 1000},{map.CentreY(c) / 1000})"))}");
+    }
+
+    /// <summary>For each start place of every map, also those for tests: where the first player may put each building with only his base building standing, by the rules of a match. A place for a yard is worth nothing without the second number, that of places for a pier.</summary>
+    public static int Circle(string? only)
+    {
+        bool fine = true;
+        foreach (MapPlan plan in MapFile.All.Where(p => only == null || p.Title == only))
+        {
+            int starts = plan.Starts.Length;
+            for (int s = 0; s < starts; s++)
+            {
+                MatchSetup setup = MatchSetup.Bases(1, null, null) with { Map = plan.Title, MapKnown = true };
+                if (starts > 2) setup = setup with { Players = [setup.Players[0] with { Start = s }, setup.Players[1] with { Start = (s + 1) % starts }] };
+                var match = new Match(setup);
+                match.Step();
+                int player = starts > 2 ? 0 : s;
+                int home = match.World.Map.Home(s, Mover.Land);
+                string Of(string id)
+                {
+                    int type = match.World.Types.Find(id), known = 0, seen = 0;
+                    var at = new List<int>();
+                    foreach (int cell in Within(match.World.Map, home, 140_000))
+                    {
+                        Site site = match.CheckPlace(player, type, cell, false);
+                        if (site == Site.Fine) { seen++; at.Add(cell); }
+                        else if (site == Site.Unseen) known++;
+                    }
+                    if (seen == 0) fine = false;
+                    // How many fit beside each other.
+                    var taken = new HashSet<int>();
+                    int fit = 0;
+                    foreach (int cell in at)
+                    {
+                        if (match.World.Map.Under(match.World.Types[type], cell).Any(taken.Contains)) continue;
+                        fit++;
+                        taken.UnionWith(match.World.Map.Under(match.World.Types[type], cell, Map.Street));
+                    }
+                    return $"{id} {seen} cells, {fit} fit{(known > 0 ? $" ({known} unseen)" : "")}";
+                }
+                Console.WriteLine($"{plan.Title}, start {s + 1}: {Of("war-hangar")}; {Of("naval-yard")}; {Of("harpoon-pier")}");
+            }
+        }
+        return fine ? 0 : 1;
     }
 
     private static int Nearest(Places places, int starts, int cell) => Enumerable.Range(0, starts).MinBy(s => places.TimeTo(s, false, cell));

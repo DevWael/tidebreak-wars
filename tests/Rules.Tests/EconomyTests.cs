@@ -7,7 +7,7 @@ namespace TidebreakWars.Rules.Tests;
 public class EconomyTests
 {
     // The Harbour Command earns nothing here, so that the sums stay easy.
-    private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv").Replace(",90,150,ground", ",90,0,ground"), Catalogue.BuiltIn("damage.csv"));
+    private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv").Replace(",120,150,ground", ",120,0,ground"), Catalogue.BuiltIn("damage.csv"));
     private static readonly int Command = Types.Find("harbour-command"), Plant = Types.Find("fusion-plant"), Extractor = Types.Find("brine-extractor"), Hangar = Types.Find("war-hangar"),
         Yard = Types.Find("naval-yard"), Uplink = Types.Find("radar-uplink"), Turret = Types.Find("sentinel-turret"), Skiff = Types.Find("skiff-lancer"), Tank = Types.Find("halberd"), Ship = Types.Find("lamplighter");
     private static readonly int Home = Today.Home(0, Mover.Land);

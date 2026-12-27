@@ -17,13 +17,13 @@ public partial class UnitBars
         bool mine = now.Team[load] == Sides.Own, ours = now.Team[by] == Sides.Own, held = now.Hook[by] >= 1;
         if (mine && ours && held) return;                   // a friend is on his way: that needs no words
         string who = Battle.Match.World.Types[now.Type[by]].Name;
-        SaidOfLift = mine && !ours ? held ? $"Carried off: shoot down the {who}" : $"A {who} takes it: shoot it, or drive away" : held ? "Hangs on the hook" : "Lifts it";
+        SaidOfLift = mine && !ours ? held ? $"Shoot down the {who}" : $"{who}: drive away" : held ? "Hangs on the hook" : "Lifts it";
         Banner(Battle.PlaceOf(load) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[load]]) + (held ? 12 : 5)), "link", SaidOfLift, mine && !ours ? Danger : Good, held, now.Hook[by]);
     }
 
     private void PaintField(FieldView field)
     {
         if (field.Ours || field.Helps) return;              // his own ice needs no words, and a crate is easy to see
-        Banner(field.Place + Vector3.Up * 5, "scatter", $"Ice {Mathf.CeilToInt(field.Left / (float)Tide.TicksPerSecond)} s: drive around it", Gold, true, field.Left / (float)Math.Max(1, Battle.Now.Tick - field.Since + field.Left));
+        Banner(field.Place + Vector3.Up * 5, "scatter", $"Ice {Mathf.CeilToInt(field.Left / (float)Tide.TicksPerSecond)} s: drive around", Gold, true, field.Left / (float)Math.Max(1, Battle.Now.Tick - field.Since + field.Left));
     }
 }

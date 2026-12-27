@@ -82,6 +82,9 @@ public sealed partial class Snapshot
     // Of buildings: whether it stands on sea legs, floats, is stopped by the sea or without power, makes something, and since when it stands.
     public readonly bool[] Legs = new bool[Capacity], Floats = new bool[Capacity], Asleep = new bool[Capacity], Works = new bool[Capacity];
     public readonly int[] Born = new int[Capacity];
+    /// <summary>How far a base is unfolded, from 0 to 1, and whether it is on its way back into a vehicle. Every other building is 1.</summary>
+    public readonly float[] Unfolded = new float[Capacity];
+    public readonly bool[] FoldsUp = new bool[Capacity];
     /// <summary>What is left in each salvage field, from 0 to 1, or -1 when the player does not see it now.</summary>
     public float[] Fields = [];
     public readonly List<Vector3> Wrecks = []; // those in sight that can be collected, now or when the water goes
@@ -402,6 +405,7 @@ public sealed partial class Snapshot
         Legs[i] = world.Legs[i] && !Floats[i];
         Asleep[i] = world.IsStopped(i) || world.NoPower[i] || type.Power < 0 && match.Players[world.Player[i]].LowPower && !type.OnVent;
         Born[i] = world.Born[i];
+        (Unfolded[i], FoldsUp[i]) = (world.UnfoldedOf(i) / 1000f, world.FoldsUp(i));
         Works[i] = false;
         // Who watches a factory sees that it is busy, also the enemy's.
         foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
@@ -417,6 +421,7 @@ public sealed partial class Snapshot
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
         if (!Legs[i] && !Floats[i]) ground = BedOf(world.Map, world.TypeOf(i), x, y).Floor;
+        (Unfolded[i], FoldsUp[i]) = (1, false);
         Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
