@@ -280,6 +280,86 @@ job: Hunter submarine. It hears other submarines from 55 m, stays hidden from so
 beware: Everything on land. It has no gun. Scout drones on a sweep find it, and falling water lifts it up.
 ebb: Hides only in the deep channels. When the sea falls it goes there by itself.
 flood: Its time. It slips over the flats ahead of the fleet and looks for submarines.
+[lens-tower]
+job: A beam of light that splits: it burns one target and three more beside it. Each Lens Tower near it makes it a fifth stronger.
+beware: Artillery and ships that reach further, and a loss of power.
+ebb: Tanks come close together over the flats: its best moment.
+flood: Reaches ships near the shore, but less far than the large ones shoot.
+[shield-dome]
+job: A dome of light, 30 m to each side, that swallows shells, rockets, missiles and bombs until it is empty. Then it charges for 50 seconds. Shots of light and lightning pass.
+beware: Whoever drives in under it, many shots at once, and a loss of power.
+ebb: Tanks can get in under it.
+flood: Keeps the shells of ships off the shore while nobody can drive in.
+[harpoon-pier]
+job: Stands in the water on legs. Its harpoons break ships and submarines, and hold them where they are for a moment.
+beware: Tanks on the shore, hovercraft and aircraft. It only hits what sails.
+ebb: The water stays deep around it, but tanks reach the shore beside it.
+flood: Its time. No fleet passes it unhurt.
+[storm-coil]
+job: Lightning that jumps from one target to three more. Sappers beside it turn it by hand: more reach, and it works without power.
+beware: Missiles and shells from further away, and single strong tanks.
+ebb: Whoever comes over the flats in a crowd is lost.
+flood: Hits hovercraft and ships near the shore.
+[siege-mortar]
+job: Very heavy shells over 185 m. It is slow, and somebody else has to see the target for it.
+beware: Everything that gets nearer than 50 m, whatever is fast, and aircraft.
+ebb: Breaks up tanks that gather on the flats.
+flood: Reaches ships that lie still.
+[fire-gate]
+job: A wall of flame, cheap and terrible. It burns everybody on a ramp or a road, soldiers first.
+beware: Anything that shoots from further away than 26 m.
+ebb: Belongs at the top of a ramp, where the tanks come up.
+flood: Burns soldiers who swim ashore and hovercraft that land.
+[pulse-array]
+job: Switches vehicles, ships, drones and buildings off for four seconds, all in a circle. It hardly hurts them, so put guns beside it.
+beware: Soldiers. A pulse does nothing to them.
+ebb: Tanks that it stops on the flats late may meet the sea there.
+flood: Stops ships and hovercraft in front of your guns.
+[vanishing-gun]
+job: A heavy gun that lies under the ground, unseen, and only comes up to shoot. Down there it takes less than half of a hit.
+beware: Scout drones, and soldiers beside it: it cannot hit them there.
+ebb: Surprises tanks on the flats from high ground.
+flood: Reaches the shipping lanes. On sea legs it breaks more easily.
+[iron-watch]
+job: Four guns, and a laser that shoots down missiles, rockets and drones around it. It repairs itself.
+beware: Its price, artillery in numbers, lightning, and too little power.
+ebb: Holds a ramp alone against a few tanks.
+flood: Its guns reach ships near the shore.
+[crystal-spire]
+job: Rock salt that grows and glows. It slows every enemy within 38 m and gives a third of each hit back. It heals, but it has no gun.
+beware: Weapons that shoot from more than 62 m away.
+ebb: Slow tanks stay on the flats longer, and the sea comes back.
+flood: Slows ships and swimmers near the shore as well.
+[windmill-coil]
+job: Lightning that jumps, and 20 power for the base from the wind. It needs none from the base.
+beware: Artillery. It stands high and breaks easily.
+ebb: Sees far over the dry flats.
+flood: Stands well on sea legs, and sees ships from far away.
+[winter-tower]
+job: A stream of cold. Units get slower and slower, then they stand frozen, and frozen ones break easily.
+beware: Whoever shoots from further than 48 m, and aircraft.
+ebb: Whoever freezes on the flats waits there for the sea.
+flood: Reaches hovercraft and ships that come close.
+[firework-battery]
+job: Sixteen small rockets into the sky and on the ground, far apart, bright and loud. Good against crowds and aircraft.
+beware: One strong tank: each rocket is weak. Lasers stop some of them.
+ebb: Finds soldiers on the open flats.
+flood: Little against ships. Keeps drones away.
+[pharos]
+job: A lighthouse with a burning mirror. It sees 170 m far, and its beam gets hotter the longer it rests on one target.
+beware: Many small targets, and a loss of power.
+ebb: Sees tanks long before they are near.
+flood: Sees a fleet from far away and burns the first ship.
+[tunnel-gun]
+job: A gun over the mouth of a tunnel. With two of them soldiers walk in here and come out there: send them to the mouth.
+beware: Engineers, and shells from far away.
+ebb: Soldiers get to the edge of the flats at once.
+flood: Soldiers get from one side to the other under the sea.
+[falcon-loft]
+job: Small drones sit on it. They rise by themselves, hunt what comes near, dive at it and return to load.
+beware: Lasers, jamming, and enemies in numbers while the drones load.
+ebb: Its drones find everybody on the flats.
+flood: The sea does not matter to its drones.
 [oil-rig]
 job: Earns 300 brine-fire a minute for whoever holds it.
 [lighthouse]

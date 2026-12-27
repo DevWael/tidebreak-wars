@@ -1,6 +1,6 @@
 id,union,bonus
 usa,nato,aircraft=90 sight=130
-france,nato,reach=108
+france,nato,reach=106
 germany,nato,field_repair=15
 pakistan,nato,vents=101
 ukraine,nato,light_pace=107

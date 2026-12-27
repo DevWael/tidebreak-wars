@@ -67,6 +67,22 @@ hacker,Hacker,nato,spy,foot,infantry,cover-tracks,hacker,,,hacks=75,450,140,3800
 codebreaker,Codebreaker,soviet,spy,foot,infantry,cover-tracks,cracker,,,hacks=75,400,150,3800,314,75,1300,0,1700,0,0,0,infantry,11000,1,drill-hall,tech-works,0,0,none
 comet,Comet,soviet,fighter,air,air,head-on,comet,heavy-missiles,,flies=17 jet ammo=5 rearm=14,1500,840,33000,85,95,4000,0,6000,0,0,0,aircraft,22000,2,mast,,0,0,none
 moray,Moray,nato,submarine,ship,hull,silent-running,moray,hunter-torpedoes,,dives=10 quiet=65 sonar=55,1550,1400,8400,42,95,3200,-7600 0 7600,11500,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
+lens-tower,Lens Tower,nato,defence,fixed,heavy,,lens-tower,lens-beam,,,1100,1300,0,0,90,3000,0,3000,6,6,-20,defences,18000,0,harbour-command,radar-uplink,25,0,ground
+shield-dome,Shield Dome,nato,defence,fixed,heavy,,shield-dome,,,dome=30 store=3000 refill=60,1300,1500,0,0,60,3500,0,4000,8,8,-25,defences,20000,0,harbour-command,radar-uplink,25,0,ground
+harpoon-pier,Harpoon Pier,nato,defence,fixed,hull,,harpoon-pier,harpoons,,sonar=50,1000,1700,0,0,90,4500,0,5000,10,10,-10,defences,16000,0,harbour-command,naval-yard,25,0,water
+storm-coil,Storm Coil,soviet,defence,fixed,heavy,,storm-coil,storm-lightning,,,1050,1500,0,0,75,3500,0,4000,8,8,-20,defences,18000,0,bastion,tech-works,25,0,ground
+siege-mortar,Siege Mortar,soviet,defence,fixed,heavy,,siege-mortar,siege-shells,,,1600,1300,0,0,60,4500,0,5000,10,10,0,defences,24000,0,bastion,tech-works,25,0,ground
+fire-gate,Fire Gate,soviet,defence,fixed,heavy,,fire-gate,fire-jets,,,600,1500,0,0,50,3500,0,4000,8,4,0,defences,10000,0,bastion,drill-hall,25,0,ground
+pulse-array,Pulse Array,usa,defence,fixed,heavy,,pulse-array,pulse-wave,,,900,1300,0,0,85,3500,0,4000,8,8,-20,defences,18000,0,harbour-command,radar-uplink,25,0,ground
+vanishing-gun,Vanishing Gun,france,defence,fixed,heavy,,vanishing-gun,vanishing-shells,,stealth=28 buried=45,1500,1700,0,0,80,4500,0,5000,10,10,-10,defences,19000,0,harbour-command,war-hangar,25,0,ground
+iron-watch,Iron Watch,germany,defence,fixed,heavy,,iron-watch,watch-guns,,guards=38 shield_ms=1000 mends=100,1850,2500,0,0,85,3500,0,4000,8,8,-20,defences,24000,0,harbour-command,radar-uplink,25,0,ground
+crystal-spire,Crystal Spire,pakistan,defence,fixed,heavy,,crystal-spire,,,aura=salt:38 returns=35 returns_m=62 mends=60,650,2300,0,0,50,3000,0,3000,6,6,0,defences,13000,0,harbour-command,barracks,25,0,ground
+windmill-coil,Windmill Coil,ukraine,defence,fixed,heavy,,windmill-coil,windmill-lightning,,,900,1200,0,0,110,3500,0,4000,8,8,20,defences,17000,0,harbour-command,barracks,25,0,ground
+winter-tower,Winter Tower,russia,defence,fixed,heavy,,winter-tower,cold-stream,,,850,1800,0,0,70,3500,0,4000,8,8,-10,defences,16000,0,bastion,drill-hall,25,0,ground
+firework-battery,Firework Battery,china,defence,fixed,heavy,,firework-battery,firework-rockets,,,900,1400,0,0,85,3500,0,4000,8,8,-5,defences,15000,0,bastion,drill-hall,25,0,ground
+pharos,Pharos,egypt,defence,fixed,heavy,,pharos,burning-mirror,,,1500,1800,0,0,170,4500,0,5000,10,10,-20,defences,22000,0,bastion,tech-works,25,0,ground
+tunnel-gun,Tunnel Gun,north-korea,defence,fixed,heavy,,tunnel-gun,tunnel-cannon,,tunnel,1000,2600,0,0,70,5500,0,6000,12,10,0,defences,17000,0,bastion,drill-hall,25,0,ground
+falcon-loft,Falcon Loft,iran,defence,fixed,heavy,,falcon-loft,falcons,,,1200,1300,0,0,95,3500,0,4000,8,8,-10,defences,18000,0,bastion,foundry,25,0,ground
 oil-rig,Oil Rig,none,none,fixed,heavy,,oil-rig,,,,1,1000,0,0,0,5000,0,5000,10,10,0,none,0,0,,,0,300,ground
 lighthouse,Lighthouse,none,none,fixed,heavy,,lighthouse,,,,1,1000,0,0,170,5000,0,4000,8,8,0,none,0,0,,,0,0,ground
 field-hospital,Field Hospital,none,none,fixed,heavy,,field-hospital,,,,1,1000,0,0,0,8000,0,8000,16,12,0,none,0,0,,,0,0,ground

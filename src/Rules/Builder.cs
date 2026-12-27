@@ -56,7 +56,7 @@ public sealed partial class Builder
     private bool _growing;                          // the base is not finished: money goes there once the guard is strong enough
     private readonly Habits _habits;
     private readonly int[] _plan;
-    private readonly int _flak, _command, _plant, _extractor, _hangar, _yard, _turret, _skiff; // of its own union
+    private readonly int _command, _plant, _extractor, _hangar, _yard, _skiff; // of its own union
     private readonly Post[] _role;
     private readonly int[] _generation, _way, _sentAt, _busyAt; // _busyAt: until when a factory has enough to do
     private Random64 _dice;
@@ -82,7 +82,7 @@ public sealed partial class Builder
         if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
         _plan = [.. _order.Select(role => match.Own(player, role))];
         int Own(Role role) => match.Own(player, role);
-        (_command, _plant, _extractor, _hangar, _yard, _turret, _flak, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Turret), Own(Role.AntiAir), Own(Role.Raider));
+        (_command, _plant, _extractor, _hangar, _yard, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Raider));
         int slots = _world.X.Length;
         (LookWide, LookHigh) = (Map.Width / LookCell, Map.Height / LookCell);
         _looked = new int[LookWide * LookHigh];
@@ -96,6 +96,7 @@ public sealed partial class Builder
         // On a map for many the computers do not all think in the same tick. The seed decides who begins.
         _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? (match.Players.Length > 2 ? match.TurnOf(player) : player) * _habits.Reaction / match.Players.Length : 0);
         _gathers = new bool[slots];
+        _arsenal = [.. match.Offers(player, _command).Where(t => IsDefence(types[t]))];
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
         _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
@@ -139,6 +140,7 @@ public sealed partial class Builder
         OrderUnits();
         PermitAbilities();
         SendCrews();
+        TendNeighbours();
         SendScouts();
         SendBombers();
         SendSupport();
@@ -178,7 +180,7 @@ public sealed partial class Builder
                 continue;
             }
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
-            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? _world.Map.Front(_start) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
+            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? PlaceFor(_world.Types[job.Type]) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -186,8 +188,15 @@ public sealed partial class Builder
                 y = middle / Map.Width + 2 * y;
                 if (OnMap(x, y) && TryPlace(job.Type, TurnFor(_world.Types[job.Type], y * Map.Width + x))) return;
             }
-            if (_tried <= 3000) return;
+            bool guard = _world.Types[job.Type].Role == Role.Defence;
+            if (_tried <= (guard ? 1000 : 3000)) return; // a thousand reach 60 m: further out it would guard nothing
             _tried = 0;
+            if (guard)
+            {
+                _noPlace.Add(job.Type);         // there is no ground for it here
+                _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
+                return;
+            }
             if (job.Type != _yard || _match.Players.Length <= 2) return;
             // The harbour is too far from the base. It takes the money back and does without ships.
             _landlocked = true;
@@ -250,9 +259,8 @@ public sealed partial class Builder
         bool busy = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures), guarding = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Defences);
         // Something against aircraft as soon as it has seen some that bite.
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air, Damage: > 0 }).Sum(i => _world.TypeOf(i).Cost);
-        if (!guarding && flyers > 0 && Count(_flak) < Math.Min(MostFlak, 1 + flyers / 2500) && Me.PowerMade - Me.PowerUsed >= 10 && _match.WhyNot(_player, _flak) == Lack.None) { Order(_flak); guarding = true; }
-        int turrets = Count(_turret), hangars = Count(_hangar);
-        if (!guarding && turrets < (Me.Money > Rich && !_growing ? MostTurrets : 1) && hangars > 0 && Me.PowerMade - Me.PowerUsed >= -_world.Types[_turret].Power) Order(_turret);
+        int hangars = Count(_hangar);
+        if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
@@ -456,7 +464,7 @@ public sealed partial class Builder
         if (_level == BotLevel.Easy) return;
         foreach (int crew in _mine)
         {
-            if (!_world.TypeOf(crew).Repairs || _world.Order[crew] != OrderKind.None) continue;
+            if (!_world.TypeOf(crew).Repairs || _world.Order[crew] != OrderKind.None || IsBesideTaker(crew)) continue;
             int best = -1;
             long nearest = 160_000L * 160_000;
             foreach ((int enemy, int at) in Enemies())

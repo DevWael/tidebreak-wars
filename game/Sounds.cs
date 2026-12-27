@@ -118,7 +118,7 @@ public partial class Sounds : Node3D
     {
         "lance-guns" => "bolt",
         "flak-guns" => "flak",
-        _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam => "laser", Flight.Torpedo => "torpedo", _ => "naval" },
+        _ => gun.Flight switch { Flight.Instant => "rifle", Flight.Missile => "missile", Flight.Rocket => "rocket", Flight.Bolt => "lance", Flight.Beam or Flight.Lightning => "laser", Flight.Flame => "flame", Flight.Torpedo => "torpedo", _ => "naval" },
     });
     public string ImpactOf(Weapon gun, bool struck) => gun.Blast <= 3000 && gun.Flight != Flight.Instant && !struck ? "splash" : Named($"impact_{gun.Id}", gun.Blast > 3000 ? "blast" : gun.Flight == Flight.Instant ? "ping" : "hit");
     public string LaunchOf(Power power) => Named($"launch_{power.Id}", power.Works == Works.Wave ? "gates" : "launch");
@@ -185,6 +185,8 @@ public partial class Sounds : Node3D
     }
 
     public bool Has(string name) => _sounds.ContainsKey(name);
+    /// <summary>The gap of a sound, also of one that a weapon has for itself: that is the one of the usual sound.</summary>
+    public int GapOf(string name) => _sounds[name].Row.Gap;
     private Weight WeightOf(string name) => _sounds.TryGetValue(name, out (SoundRow Row, AudioStream[]) sound) ? sound.Row.Weight : Weight.Small;
 
     /// <summary>A sound without a place, such as a button or a siren.</summary>

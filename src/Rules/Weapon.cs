@@ -2,10 +2,11 @@ namespace TidebreakWars.Rules;
 
 /// <summary>How a shot gets to its target.</summary>
 /// <remarks>
-/// Instant, Beam: there at once. Bolt, Shell: fast and straight. Rocket, Bomb: flies to a place, so whoever has moved on is
-/// not there any more. Missile, Torpedo, Drone: follows its target. Flame: short and wide.
+/// Instant, Beam: there at once. Lightning too, and it can jump on. Bolt, Shell: fast and straight. Rocket, Bomb: flies to a place, so whoever has moved on is
+/// not there any more. Missile, Torpedo, Drone: follows its target. Flame: short, and
+/// it touches everybody on its way, for a stream of cold as well. Lob: a shell that falls from very high up, so no laser stops it.
 /// </remarks>
-public enum Flight : byte { Instant, Bolt, Shell, Rocket, Missile, Torpedo, Bomb, Drone, Flame, Beam }
+public enum Flight : byte { Instant, Bolt, Shell, Rocket, Missile, Torpedo, Bomb, Drone, Flame, Beam, Lightning, Lob }
 
 /// <summary>A weapon: one row of data/game/weapons.csv. Several types of unit may carry the same one.</summary>
 public sealed class Weapon
@@ -31,12 +32,25 @@ public sealed class Weapon
     /// <summary>For what can shoot at aircraft: how high it reaches, in m. A rifle hits a drone but no jet.</summary>
     public readonly int Ceiling;
 
+    /// <summary>What a hit does to its target besides the damage: see effects.csv.</summary>
+    public readonly Condition? Puts;
+    /// <summary>To how many others a hit goes on, over so many mm from one to the next, and how much of the damage each of them gets, in percent of the one before.</summary>
+    public readonly int Arcs, Over, Keeps;
+    /// <summary>It goes on from each one to the next, like lightning. Otherwise it splits at the first, and all others get the same.</summary>
+    public readonly bool Jumps;
+    /// <summary>Each shot at the same target does so many percent more than the one before, up to Hottest.</summary>
+    public readonly int Heats, Hottest;
+    /// <summary>Its drones fly home when they have struck. Only for the eye.</summary>
+    public readonly bool ComesBack;
+
     /// <summary>It follows its target and hits it wherever it has gone.</summary>
     public bool Follows => Flight is Flight.Missile or Flight.Torpedo or Flight.Drone;
     /// <summary>It flies slowly enough to be shot down on its way.</summary>
     public bool CanBeStopped => Flight is Flight.Rocket or Flight.Missile or Flight.Drone;
+    /// <summary>A dome swallows it. Light, lightning, bullets and what swims pass.</summary>
+    public bool CanBeSwallowed => Flight is Flight.Shell or Flight.Rocket or Flight.Missile or Flight.Bomb or Flight.Drone or Flight.Lob;
 
-    internal Weapon(int index, Row row)
+    internal Weapon(int index, Row row, Condition[] conditions)
     {
         Index = index;
         (Id, Name, DamageType, Flight) = (row.Text("id"), row.Text("name"), row.Choice<DamageType>("damage_type"), row.Choice<Flight>("flight"));
@@ -48,10 +62,30 @@ public sealed class Weapon
         Prefers = [.. Enum.GetNames<Armour>().Select(a => row.Number("prefer_" + a.ToLowerInvariant()))];
         Ceiling = row.Number("ceiling_m");
         if ((Ceiling > 0) != (Prefers[(int)Armour.Air] > 0)) throw row.Wrong("ceiling_m", "what shoots at aircraft needs to know how high it reaches");
-        if (Blast == 0 && Flight is Flight.Rocket or Flight.Bomb) throw row.Wrong("blast_mm", "what flies to a place needs a blast");
+        if (Blast == 0 && Flight is Flight.Rocket or Flight.Bomb or Flight.Lob or Flight.Flame) throw row.Wrong("blast_mm", "what flies to a place needs a blast");
         if (Reload == 0) throw row.Wrong("reload_ms", "a weapon needs a reload time");
         if (Spacing * (Volley - 1) >= Reload && Volley > 1) throw row.Wrong("spacing_ms", "the volley takes longer than the reload");
         if (Prefers.All(p => p == 0)) throw row.Wrong("prefer_infantry", "it has to hit something");
+        if (row.Or("effect") is not "" and var puts) Puts = conditions.FirstOrDefault(c => c.Id == puts) ?? throw row.Wrong("effect", $"'{puts}' is not in effects.csv");
+        foreach (string trait in row.Or("traits").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] parts = trait.Split('=');
+            int amount = 0;
+            if (parts.Length > 2 || parts.Length == 2 && !int.TryParse(parts[1], out amount)) throw row.Wrong("traits", $"'{trait}' is not a trait with a whole number");
+            switch (parts[0])
+            {
+                case "jumps": (Arcs, Jumps) = (amount, true); break;
+                case "splits": Arcs = amount; break;
+                case "over": Over = amount * 1000; break;
+                case "keeps": Keeps = amount; break;
+                case "heats": Heats = amount; break;
+                case "hottest": Hottest = amount; break;
+                case "returns": ComesBack = true; break;
+                default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
+            }
+        }
+        if (Arcs > 0 != (Over > 0 && Keeps > 0) || Over > World.BucketSize) throw row.Wrong("traits", $"what jumps or splits needs over=METRES, up to {World.BucketSize / 1000}, and keeps=PERCENT");
+        if (Heats > 0 != Hottest > 0) throw row.Wrong("traits", "what heats up needs hottest=PERCENT");
     }
 
     /// <summary>How long a shot flies, in ticks.</summary>

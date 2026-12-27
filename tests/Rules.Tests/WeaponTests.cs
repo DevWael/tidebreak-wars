@@ -7,8 +7,8 @@ namespace TidebreakWars.Rules.Tests;
 public class WeaponTests
 {
     private const string More =
-        "howitzer,Howitzer,he,200,1,0,4000,100,20,100,0,rocket,60000,8000,3000,100,100,100,100,0,0\n" +
-        "arrow,Arrow,ap,100,1,0,4000,80,0,100,0,missile,40000,0,0,100,100,100,100,0,0\n";
+        "howitzer,Howitzer,he,200,1,0,4000,100,20,100,0,rocket,60000,8000,3000,100,100,100,100,0,0,,\n" +
+        "arrow,Arrow,ap,100,1,0,4000,80,0,100,0,missile,40000,0,0,100,100,100,100,0,0,,\n";
     private const string Rows =
         "cannon,Cannon,nato,none,land,light,,halberd,howitzer,,,900,300,5000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n" +
         "archer,Archer,nato,none,land,light,,halberd,arrow,,,900,300,5000,90,140,2100,0,3400,0,0,0,none,0,0,,,0,0,none\n";

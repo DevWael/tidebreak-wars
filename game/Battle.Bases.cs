@@ -16,6 +16,7 @@ public partial class Battle
     public int Placing { get; private set; } = -1;
     public bool PlaceOnLegs { get; private set; }
     public int PlaceCell { get; private set; } = -1;
+    private int _takesUp = -1; // the building that is ready, while the key of its page is down
     /// <summary>What the rules say about the place under the mouse, and what the ground is there.</summary>
     public Site PlaceState { get; private set; } = Site.Unseen;
     public Footing PlaceGround { get; private set; }
@@ -34,7 +35,9 @@ public partial class Battle
         bool again = OpenTab == tab;
         OpenTab = tab;
         _sounds.Play("click");
-        if (again && Base.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Match.World.Types[j.Type].Tab == tab) is { State: JobState.Ready } ready) StartPlacing(ready.Type);
+        if (!again || Base.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Match.World.Types[j.Type].Tab == tab) is not { State: JobState.Ready } ready) return;
+        // With the key still down a number may follow, so a building is taken up when the key goes up.
+        if (BuildMenu.IsHeld(tab)) _takesUp = ready.Type; else StartPlacing(ready.Type);
     }
 
     /// <summary>Orders something, or takes up a building that is ready.</summary>
@@ -47,6 +50,14 @@ public partial class Battle
         Count();
         _sounds.Play("order");
         _sounds.Voices.Announce(Match.World.Types[type].IsBuilding ? "build_start" : "unit_order");
+    }
+
+    /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
+    private void BuildNumber(int number, bool shift)
+    {
+        _takesUp = -1;
+        int place = (number + 9) % 10 + (shift ? 10 : 0);
+        if (Base!.Offers(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>

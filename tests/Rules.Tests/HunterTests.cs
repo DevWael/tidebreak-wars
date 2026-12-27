@@ -121,6 +121,8 @@ public class HunterTests
         while (world.Tick < 12 * 60 * Tide.TicksPerSecond && !sank && match.Winner < 0)
         {
             match.Step();
+            // The base of the enemy stands, or the match is won on land before the submarine is there.
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).IsBuilding) world.Health[i] = world.TypeOf(i).Health * 100;
             for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Type[i] == moray) { built = true; sank |= world.Views[0].Fallen[world.Types.Find("pike")] > 0; }
         }
         Assert.Equal((reaches, reaches), (built, sank));

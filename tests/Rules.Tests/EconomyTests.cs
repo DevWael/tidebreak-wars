@@ -515,14 +515,14 @@ public class EconomyTests
             var match = new Match(Today.Bases(7) with { MapKnown = true }, replay: true);
             var log = from?.Log.ToLookup(l => l.Tick, l => l.Command);
             var dice = new Random(8);
-            int made = Enumerable.Range(0, Types.Count).Count(n => !Types[n].IsOfPlace); // the last ones in the table belong to places to capture: nobody makes them
             for (int t = 0; t < 4000; t++)
             {
                 if (log != null) foreach (Command order in log[t]) match.Give(order);
                 else if (t % 10 == 0)
                 {
                     byte player = (byte)dice.Next(2);
-                    int type = dice.Next(made), maker = match.MakerFor(player, type), cell = Today.Home(player, Mover.Land) + dice.Next(-35, 35) * Grid.Width + dice.Next(-35, 35);
+                    int[] can = [.. Enumerable.Range(0, Types.Count).Where(n => match.MakerFor(player, n) >= 0)]; // so that a longer table leaves as many orders that work
+                    int type = can.Length > 0 ? can[dice.Next(can.Length)] : 0, maker = match.MakerFor(player, type), cell = Today.Home(player, Mover.Land) + dice.Next(-35, 35) * Grid.Width + dice.Next(-35, 35);
                     OrderKind kind = (OrderKind)dice.Next((int)OrderKind.SetRally, (int)OrderKind.Repair + 1);
                     if (dice.Next(4) == 0 && !(kind == OrderKind.Sell && maker >= 0 && match.World.TypeOf(match.World.SlotOf(maker)).Id == "harbour-command")) match.Give(new Command(player, kind, cell, -1, [maker], Type: type, Legs: dice.Next(2) == 0));
                     if (maker >= 0) match.Give(new Command(player, OrderKind.Build, -1, -1, [maker], Type: type));

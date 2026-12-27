@@ -162,6 +162,7 @@ public partial class Battle
                 _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
         }
         if (age is > 1.3f and < 1.9f && GD.Randf() < delta * 40) _effects.Whirl(place + new Vector3((GD.Randf() - 0.5f) * type.Wide * 2.2f, 0.3f, (GD.Randf() - 0.5f) * type.Deep * 2.2f));
+        if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
 
@@ -272,6 +273,7 @@ public partial class Battle
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);
         _flags.Begin(Camera, delta);
+        _domes.Begin(delta);
         _rings = 0;
         for (int i = 0; i < Now.Count; i++)
         {
@@ -295,6 +297,7 @@ public partial class Battle
             else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
             if (kind == Mover.Air && !Now.Landed[i])
                 foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
+            DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
             if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
@@ -307,6 +310,7 @@ public partial class Battle
         }
         DrawPlaces(level, delta);
         DrawWrecks(level, delta);
+        _domes.End();
         _units.End();
         _buildings.End();
         _pontoons.Begin();
@@ -379,6 +383,7 @@ public partial class Battle
             _effects.Trail(gun.Flight, here, (next - here).Normalized(), delta);
             if (gun.Flight == Flight.Torpedo) _terrain.Trails.Track(here);
         }
+        DrawHoming();
         _missiles.End();
     }
 
