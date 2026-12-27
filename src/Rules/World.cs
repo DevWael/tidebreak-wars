@@ -462,6 +462,7 @@ public sealed partial class World
             if ((_landsAt[i] | _setOffAt[i] | _crossFrom[i] | _overX[i] | _overY[i] | _downAt[i]) != 0) { hash.Add((long)_landsAt[i] << 32 | (uint)_setOffAt[i]); hash.Add((long)_overX[i] << 32 | (uint)_overY[i]); hash.Add((long)_downAt[i] << 32 | (uint)_crossFrom[i]); }
             if ((_copyOf[i] | _copyUntil[i]) != 0) { hash.Add(_copyOf[i]); hash.Add(_copyUntil[i]); }
             if ((_charmedBy[i] | _charmFrom[i] | _lure[i] | _lured[i] | _native[i]) != 0) { hash.Add((long)_charmedBy[i] << 32 | (uint)_charmFrom[i]); hash.Add((long)_lure[i] << 32 | (uint)(_lured[i] << 8 | _native[i])); }
+            if ((_breach[i] | _siege[i]) != 0) hash.Add((long)_breach[i] << 32 | (uint)_siege[i]);
             if (_haste[i] != 0 || _rapid[i] != 0) hash.Add((long)_haste[i] << 32 | (uint)_rapid[i]);
             if (_movedAt[i] != 0 || _watch[i] != 0) hash.Add((long)_movedAt[i] << 32 | (uint)_watch[i]);
             if ((_shelter[i] | _ring[i] | _charge[i] | _chargeOn[i] | _chargedAt[i] | _holdsUntil[i]) != 0 || _hauled[i]) { hash.Add((long)_shelter[i] << 32 | (uint)(_ring[i] << 1) | (_hauled[i] ? 1u : 0)); hash.Add((long)_charge[i] << 32 | (uint)_chargeOn[i]); hash.Add((long)_chargedAt[i] << 32 | (uint)_holdsUntil[i]); }

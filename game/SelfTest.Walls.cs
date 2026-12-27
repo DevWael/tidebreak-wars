@@ -137,14 +137,17 @@ public partial class SelfTest
         float hurt = battle.Now.WallAt(plain)?.Health ?? 0;
         await Tap(Key.C);
         await Point(OnWall(plain));
-        await Until(() => battle.WallWorth != null, 60);
+        await Until(() => battle.WallWorth is { Mends: < 0 } || match.Winner >= 0, 60);
+        await Frames(2);
+        string waits = view.Said; // nobody repairs under fire
+        await Until(() => battle.WallWorth is { Mends: > 0 } || match.Winner >= 0, 600);
         await Frames(2);
         string says = view.Said;
         int lit = battle.Walls.GhostsShown.Arms;
         Shoot("walls-repair");
         await Click(OnWall(plain), MouseButton.Left);
         await Until(() => Mine().All(w => w.Health > 0.99f) || match.Winner >= 0, 900);
-        Check("the tool to repair lights up the whole line, says the price and mends it", hurt is > 0 and < 0.9f && says.Contains("Repair: ") && lit > pieces && Mine().All(w => w.Health > 0.99f), $"{hurt} {says} {lit} {Mine().Min(w => w.Health)}");
+        Check("the tool to repair lights up the whole line, says the price and mends it", hurt is > 0 and < 0.9f && waits.Contains("Wait") && says.Contains("Repair: ") && lit > pieces && Mine().All(w => w.Health > 0.99f), $"{hurt} {waits} {says} {lit} {Mine().Min(w => w.Health)}");
 
         // ---- A save keeps them ----
 

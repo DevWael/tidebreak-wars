@@ -277,6 +277,5 @@ public sealed partial class World
             hash.Add(wall.HitAt);
             for (int side = 0; side < MostPlayers; side++) if (wall.SeenAs(side) is (> 0, _) and var look) hash.Add((long)side << 32 | (uint)(look.Health << 1 | (look.Gate ? 1 : 0)));
         }
-        if (Map.HasWalls) for (int i = 0; i < Count; i++) if ((_breach[i] | _siege[i]) != 0) hash.Add((long)_breach[i] << 32 | (uint)_siege[i]);
     }
 }
