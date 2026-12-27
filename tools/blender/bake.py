@@ -35,7 +35,10 @@ def meet(model, quality):
             base = made[of]
             made.append((shape, base[1].mirrored(), base[2]))
         else:
-            made.append((shape, soup_of(model, shape, quality), n if shape.stamp is None else shape.stamp))
+            soup, of = soup_of(model, shape, quality), shape.stamp
+            if of is not None and (made[of] is None or len(made[of][1].places) != len(soup.places)):
+                of = None    # cut into other triangles than the first one of its name, so it cannot wear the same piece of texture
+            made.append((shape, soup, n if of is None else of))
     return made
 
 
@@ -71,13 +74,14 @@ def quiet(picture):
 def grown(picture, known):
     """Fills what is empty between the pieces with the colours beside it, so that small versions of the picture stay clean."""
     levels, side = [(picture * known[..., None], known.astype(float))], len(picture)
-    while side > 1:
+    while side % 2 == 0:
         side //= 2
         p, k = levels[-1]
         fold = lambda x: x.reshape(side, 2, side, 2, -1).sum((1, 3))
         p, k = fold(p), fold(k)[..., 0]
         levels.append((p / np.maximum(k, 1e-9)[..., None] * (k > 0)[..., None], (k > 0).astype(float)))
-    full = levels[-1][0]
+    p, k = levels[-1]    # 1 point, or 3 x 3 of a picture of 1536
+    full = np.where(k[..., None] > 0, p, p.sum((0, 1)) / max(k.sum(), 1))
     for p, k in levels[-2::-1]:
         full = full.repeat(2, 0).repeat(2, 1)
         full = np.where(k[..., None] > 0, p, full)

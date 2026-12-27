@@ -28,6 +28,8 @@ def main():
     if old:
         shapes.Fine = kit.Forge
     for file in sorted((here.parent / "models" if old else here / "models").glob("*.py")):
+        if file.stem == "forts":
+            continue    # scenery, and a program of its own
         spec = importlib.util.spec_from_file_location(file.stem, file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
