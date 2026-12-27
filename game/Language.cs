@@ -25,7 +25,7 @@ public static partial class Language
     public static readonly Tongue[] All =
     [
         new("en", "English", "English", Plural.Two, Read: true, Complete: true),
-        new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo"),
+        new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo", Complete: true),
         new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two),
         new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French),
         new("tr", "Türkçe", "Turkish", Plural.Two),
