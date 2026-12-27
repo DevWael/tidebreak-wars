@@ -237,6 +237,26 @@ Measured with `dotnet run -c Release --project src/SpeedTest -- seas`, for every
 
 First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tech Works or the Radar Uplink: Groundswell, Dovecote and the ships of the countries.
 
+### Where 29e stands
+
+**Done: the five shared ships,** with models, portraits, shots, sounds, words and crews that exist. The ten ships of the countries come next, in a pull request of their own.
+
+- **Shared rules,** as traits and rows of tables: `Role.Vessel`, a weapon that does more to what dives (`hunts`), and a light over the enemy (`flare`). [rules.md](rules.md#ships) says how they work.
+- **Fair to a person.** Whoever stands under a star shell sees it hang in the air, with its edge drawn in the colour of an enemy, also when the ship is out of sight. The shell does not show where the ship is.
+- **The computer** (`Builder.Fleet.cs`) has no line for a type. It asks the map what the sea is worth, builds its yard earlier where that is much, buys more of what reaches far, and gives a fleet an escort. A fleet sails when it is stronger than what waits for it, stands as far from its target as its guns allow, and goes home to be mended. Ships in front of its own base are answered by everybody who gets there, and by one of its defences that reaches them. Easy builds no ships, as before.
+- **Survival:** from the third wave on, waves over the sea bring ships of the arsenal, the dear ones later.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| Splinter 110 damage over 74 m; charges of the Coxswain do double to submarines and reach 54 m | The Splinter lost to the Lamplighter, and the Coxswain to the Pike that it is made to hunt |
+| Guns of less than 60 m count little for the computer at sea | It made 26 Coxswains in a match, which hit nobody on land |
+| Groundswell 2,800, before 2,600; Dovecote 1,900, before 2,100 | The Groundswell destroyed 121 to 180% of its price, the Dovecote 83 to 123% |
+| The Splinter is not called strong against the Harpoon Pier | The pier reaches further and sinks it with two hits |
+
+**Measured:** the last rows are still being played, and come here before the pull request.
+
 ## Order
 
 29a comes first, because it also lays the ground for the others: room in the build menu for more pictures, own types that come on top for each country, the shared effects (lightning that jumps, freezing, switching off, taking over, a shield with a store) and a computer that chooses by what a type is good for, without a line of code for each. Then 29b, then 29c, then 29d. Two may run at the same time when the first is in. Survival waits for the first parts, because waves are better with more kinds of enemies.
