@@ -49,6 +49,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// Freed: Unit obeys its own player again.
 /// Charging: Unit begins to charge a shot at Other. Hauled: the magnet Other pulls Unit. LetGo: it holds Unit no longer. ThrownBack: the mirror Unit
 /// has thrown a shot of the weapon X back at Other. Raised: Unit has put up the building Other. FromAmbush: Unit stood there unseen and hits Other harder.
+/// BrokeOff: Unit is a part of a ship that broke. Hatched: the mother Other has made the boat Unit.
 /// FlareUp: Unit has sent a light over the place X, Y, and it burns for so many ticks as Other says.
 /// Lifting: the aircraft Other hangs over Unit to carry it away. Lifted: it has it. Dropped: it has let it go.
 /// PlaceTaken: Unit is the number of a place that can be captured, see Match.Landmarks, and Other the player who has it now.
@@ -59,7 +60,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -229,6 +230,7 @@ public sealed partial class World
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
         (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         _folds = new int[capacity];
+        (_keeper, _boatAt) = (new int[capacity], new int[capacity]);
         (_risen, _sits, _mother, _hatch) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_load, _hook, _lifter, _liftFrom, _heldSince, _delivers) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
@@ -364,6 +366,7 @@ public sealed partial class World
             (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             (_haste[i], _rapid[i]) = (0, 0);
+            (_keeper[i], _boatAt[i]) = (0, 0);
             (_landsAt[i], _setOffAt[i], _overX[i], _overY[i], _downAt[i], _crossFrom[i]) = (0, 0, 0, 0, 0, 0);
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
             (_movedAt[i], _watch[i]) = (0, 0);
@@ -450,6 +453,7 @@ public sealed partial class World
             hash.Add(IdOf(i));
             if (_shieldFrom[i] != 0) hash.Add(_shieldFrom[i]);
             if (_folds[i] != 0) hash.Add(_folds[i]);
+            if ((_keeper[i] | _boatAt[i]) != 0) hash.Add((long)_keeper[i] << 32 | (uint)_boatAt[i]);
             if (_store[i] != 0 || _empty[i]) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
             if (_heatOn[i] != 0 || _heat[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
             if (_drag[i] != 0 || _brittle[i] != 0 || _stunned[i]) hash.Add((long)_drag[i] << 32 | (uint)(_brittle[i] << 1) | (_stunned[i] ? 1u : 0));
@@ -477,6 +481,7 @@ public sealed partial class World
         hash.Add(_turn);
         hash.Add(_hosts);
         foreach (Suffering one in Sufferings) { hash.Add((long)one.Unit << 32 | (uint)one.What); hash.Add((long)one.Until << 32 | (uint)one.Step); }
+        foreach (Breakup ship in Breakups) { hash.Add((long)ship.X << 32 | (uint)ship.Y); hash.Add((long)ship.FaceX << 32 | (uint)ship.FaceY); hash.Add((long)ship.Type << 32 | (uint)(ship.Player << 8 | ship.Rank)); }
         foreach (Storm storm in Storms) { hash.Add((long)storm.X << 32 | (uint)storm.Y); hash.Add((long)storm.Until << 32 | (uint)(storm.Radius << 1)); hash.Add(storm.Player); }
         foreach (Hold hold in Holdings) { hash.Add((long)hold.Unit << 32 | (uint)hold.By); hash.Add(hold.What); }
         foreach (Ember fire in Embers) { hash.Add((long)fire.X << 32 | (uint)fire.Y); hash.Add((long)fire.Until << 32 | (uint)(fire.Gun << 8 | fire.Team)); hash.Add(fire.Shooter); }
@@ -576,7 +581,7 @@ public sealed partial class World
     public bool IsTrap(int team, int type, int cell, int tick)
     {
         Mover kind = Map.Shore(Types[type].Mover);
-        if (Map.NeverCloses(kind, cell) || Types[type].Skates) return false;
+        if (Map.NeverCloses(kind, cell) || Types[type].Skates || Types[type].Settles > 0 || Types[type].IsSnare) return false;
         int retreat = Map.RetreatTime(team, kind, Types[type].Speed, cell);
         // Ships are slow to turn, so they start a little earlier.
         int extra = kind == Mover.Ship ? Settings.RetreatExtra + 8 * Tide.TicksPerSecond : Settings.RetreatExtra;

@@ -129,7 +129,7 @@ public sealed partial class Builder
         _trucks.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.IsYoung(i) || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort and those that a workshop puts up look after themselves, copies go with those they are like, and small ones with their mother
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.IsYoung(i) || _world.Player[i] == _player && (_world.IsCopy(i) || _world.KeeperOf(i) >= 0)) continue; // the guns of a fort and those that a workshop puts up look after themselves, copies go with those they are like, and small ones with their mother
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
@@ -423,13 +423,15 @@ public sealed partial class Builder
             if (unit.Single && count + Queued(type) > 0) continue; // a second one is refused, and the factory would wait for nothing
             if (unit.Pulls && !CrossesOver(unit.Mover)) continue; // alone at home it pulls nobody
             // Things that do not fight, or only protect others: a few are enough.
-            if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls)
+            if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls || unit.Dome > 0)
             {
                 int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
                 if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
             }
+            // A ship with torpedoes alone goes with the fleet, one or two of them, once the enemy has ships.
+            if (unit.Role == Role.Vessel && unit.Prefers[(int)Armour.Hull] > 0 && !HitsGround(unit)) { if (_level > BotLevel.Easy && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 860); continue; }
             // A hunter of the sea can do nothing on land: it answers the ships and yards that the enemy is known to have.
             if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 850); continue; } // before one more boat of the usual kind
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0)) continue;
@@ -447,6 +449,8 @@ public sealed partial class Builder
             if (unit.Screen > 0 && count >= 2 + army / 12_000) score /= 2;
             // Light and fast ones find vents and salvage, so the first few are worth more than their guns.
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
+            // No admiral is without the ship that only his country has: the first one comes before more of the usual ones.
+            if (unit.Role == Role.Vessel && count == 0 && unit.Army is not ("nato" or "soviet")) score = score * 9 / 5;
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
@@ -619,7 +623,7 @@ public sealed partial class Builder
     /// <summary>What helps others without a weapon stays with the army, and at home when none is out.</summary>
     private void SendSupport()
     {
-        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Helps)];
+        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Helps && _world.Kind[i] != Mover.Ship)]; // ships go with the fleet
         if (helpers.Length == 0) return;
         int goal = ArmyPlace();
         int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
