@@ -215,7 +215,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Seats > 0) facts.Insert(0, (T("Inside"), T($"{now.Cargo[unit]} of {type.Seats}")));
         if (type.Holds > 0 && !Battle.Baseless) facts.Add((T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}")));
         if (type.Ammo > 0) facts.Add((T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}")));
-        if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {type.Dives / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
+        if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
         else if (type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
         else if (!Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
         // Longer words of another language get smaller, so that the last fact stays on the card.
@@ -276,7 +276,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         lines.Add(type.Damage > 0 ? (T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), Quiet) : (T("Sight"), T($"{Battle.Match.World.SightNow(Battle.Player, type.Index) / 1000} m"), Quiet));
         lines.AddRange(TalentsOf(type).Concat(TalentsOfFlyer(type)).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((T("Sea"), sea, Sea));
-        if (type.Dives > 0) lines.Add((T("Under water"), T($"found within {type.Dives / 1000} m"), Good));
+        if (type.Dives > 0) lines.Add((T("Under water"), T($"found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m"), Good));
         if (type.Loud < 100) lines.Add((T("Quiet"), T($"sonar hears it from {100 - type.Loud}% less far"), Good));
         if (type.Sonar > 0) lines.Add((T("Hears submarines"), T($"within {type.Sonar / 1000} m"), Quiet));
         return new TipCard([], [.. lines], "", Quiet, "");

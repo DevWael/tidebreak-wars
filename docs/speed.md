@@ -79,6 +79,8 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 | Great Delta | 5.4 s | 2.6 s | 2.2 GB | 16.2 s | 4.1 s |
 | Northern Fjords | 4.6 s | 1.6 s | 2.1 GB | 14.9 s | 3.1 s |
 
+Coral Isles loads like the others. On December 27, 2026, on another cloud machine and with everything that came in since, four of the maps were measured with bases, each in a new program: Coral Isles 6.1 to 6.4 s (4 times), Salt Coast 6.1 to 6.2 s (3 times, and 6.9 s in the very first program of the row), Northern Fjords 6.1 s and Great Delta 7.3 s (once each). Of that the rules take 2.0 to 2.1 s, on Great Delta 3.2 s. All are slower than in the table; whether that is the machine or the game was not looked at. With the first pictures it is 19 to 20 s for each, because there is no graphics card.
+
 The computers of a race measure the way from everywhere to every vent (`Roads`), some 90 times on a map for eight. A list for each distance does that many times faster than a sorted queue, with the same result. The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
 
 The rules on this map (December 25, 2026, one processor):
@@ -100,9 +102,9 @@ The rules on this map (December 25, 2026, one processor):
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 40 | Put two pictures into the channels of one, or look only where it can be seen |
-| The same for the sea | 32 | 23 | |
-| Units and buildings | 9 | 4 | |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 41 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 24 | |
+| Units and buildings | 9 | 5 | |
 | Any other shader | 12 | | |
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
 | Triangles of the ground of a map. On a map larger than 640 m the ground may be up to 6 times less exact to get there, see `GroundShape.Fit` | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
@@ -110,6 +112,8 @@ The rules on this map (December 25, 2026, one processor):
 | Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 | Triangles of one unit or building from near | 37,000 | up to 36,129, Halberd | Leave out what nobody sees |
 | The same from far, when hundreds are on the screen | 1,800 | up to 1,757, the Codebreaker | `with m.only(0, 2)` in its script in `tools/models` |
+
+**A night** costs the ground, the sea, units and houses one look more, into the picture of all lights (384 to 896 points a side, one drawing with up to 1,500 lights). By day neither the picture nor the look is there. "At night" in the speed test shows what it costs on a real graphics card; nobody has measured it on one yet.
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 

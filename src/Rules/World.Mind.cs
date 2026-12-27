@@ -128,7 +128,7 @@ public sealed partial class World
                     if (!matters || _seenCount == NearLimit) continue;
                     int n = _seenCount++;
                     _seen[n] = other;
-                    if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives, dived: true);
+                    if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives * Gloom.Finds / 100, dived: true);
                     _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) || IsHacked(other) ? 0 : range; // swamped tanks, swimmers and hacked turrets cannot fire
                     _myReach[n] = Types.GunFor(Type[i], Body(other)) is { } mineGun ? BaseReach(i, mineGun) : 0;
                     _least[n] = Types.GunFor(Type[i], Body(other)) is { Least: > 0 } far && Has(i, Wit.StepsBack) ? far.Least + 1500 : 0;
