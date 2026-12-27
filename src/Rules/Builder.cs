@@ -136,7 +136,7 @@ public sealed partial class Builder
         LookAround();
         Survey();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
-        if (_many) { PickRival(); Recover(); }
+        if (_many) { FindSeats(); PickRival(); Recover(); }
         SpendMore();
         PlaceReady();
         OrderBuildings();

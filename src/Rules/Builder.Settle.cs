@@ -100,6 +100,8 @@ public sealed partial class Builder
         if (tick < habits.From || !_match.UnlimitedMoney && tick > habits.Until || bases >= habits.Bases + Wealth / 4) return false;
         // The last two are there to finish it: then everything goes into the army.
         if (_many && _match.Players.Length > 2 && _match.Players.Count(p => !p.Out) <= 2) return false;
+        // Who is behind puts everything into his army. A weak player with two bases only makes a match long.
+        if (_many && _level > BotLevel.Easy) for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _power[p] > Strength(_mine)) return false;
         if (_many && Ruined || Me.Money < habits.Purse || !Guarding || Strength(_mine) < 6 + 4 * bases || IsPressed) return false;
         return _level == BotLevel.Easy || !Bases.Any(b => !HasOutfit(b)); // the last one is not finished yet
     }
