@@ -33,7 +33,7 @@ public sealed partial class Builder
     {
         long more = 0;
         if (from.Brood >= 0) { UnitType young = _world.Types[from.Brood]; more += Rate(young, to) * young.Cost * from.BroodSize / from.Cost; }
-        if (from.Lifts > 0 && World.IsLiftable(from, to)) more += 500L * to.Cost / from.Cost;
+        if (from.Lifts > 0 && World.IsLiftable(from, to)) more += 900L * to.Cost / from.Cost;
         return more;
     }
 

@@ -267,7 +267,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool calm = by && can && !on;
         if (calm) DrawRect(head, hot ? new Color("3a5666") : new Color("24404f"));
         Color ink = on || !can || calm ? Ink : new Color("1a1200");
-        string name = on ? "LET GO" : type.Ability.Name.ToUpper(), key = Keys.Short(Act.Ability);
+        string end = type.Ability.Effect == Effect.SetDown ? "Take off" : "Let go", name = on ? end.ToUpper() : type.Ability.Name.ToUpper(), key = Keys.Short(Act.Ability);
         Icon(this, "ability", head.Position + new Vector2(19, 16), 21, ink);
         // The name of the ability goes first, and the key takes what is left.
         float cap = CapWide(key, most: Math.Max(46, head.Size.X - 52 - Wide(name, 18, Title)));
@@ -284,7 +284,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         string state = on ? $"Press {key} to end it" : ready == 0 ? $"Again in {soonest / Tide.TicksPerSecond + 1} s" : ready < same.Length ? $"{ready} of {same.Length} ready" : type.Ability.Rest > 5 * Tide.TicksPerSecond ? $"Ready, then rests {type.Ability.Rest / Tide.TicksPerSecond} s" : $"Ready. {key} again ends it";
         (state, size) = Fit(box.Size.X - 22, 16, state, state.Replace($"Press {key}", "Click").Replace($"{key} again", "A click"));
         Plain(this, box.Position + new Vector2(12, 93), state, size, ready == 0 ? Soft : Good, font: Strong);
-        Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? "Let go" : type.Ability.Name, type.Ability.Text + ". With Shift it waits its turn.", Act.Ability));
+        Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? end : type.Ability.Name, type.Ability.Text + ". With Shift it waits its turn.", Act.Ability));
         _shown[Act.Ability] = box;
         // Whether the units decide themselves.
         var self = new Rect2(box.Position.X + 6, box.End.Y - 32, box.Size.X - 12, 28);

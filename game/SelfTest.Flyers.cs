@@ -37,6 +37,7 @@ public partial class SelfTest
             for (int n = 0; n < seconds * Tide.TicksPerSecond / 4 && !done(); n++) { battle.SkipTo(world.Tick + 4); await Frames(1); }
             return done();
         }
+        void Fell(int unit) => typeof(World).GetMethod("Remove", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(world, [unit, EventKind.Destroyed, -1]);
         void Choose(params int[] units) { battle.Selected.Clear(); battle.Selected.UnionWith(units); }
         void Go(int unit, int cell, OrderKind kind = OrderKind.Move, int target = -1) => battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)]));
         void Look(int unit, float zoom, float yaw = 0) => battle.LookFrom(Flat(battle.PlaceOf(unit)), shown ? zoom * 0.7f : zoom, yaw);
@@ -77,11 +78,12 @@ public partial class SelfTest
         await Frames(10);
         Check("all fifteen aircraft fly", all.Length == 15 && row.All(i => now().Alive[i] && UnitModels.Has(world.Types[now().Type[i]].Model)), string.Join(' ', row.Where(i => !UnitModels.Has(world.TypeOf(i).Model)).Select(i => world.TypeOf(i).Id)));
         await Picture("flyers");
-        foreach (int i in row) world.Harm(i, long.MaxValue / 4, 1);
+        foreach (int i in row) Fell(i);
 
         // Small ones stand on the deck of a large one; they cannot be chosen and do not count.
         front = Field();
-        int before = now().Army[0], ship = await Put("simurgh", 0, front);
+        await Goes(() => row.All(i => !now().Alive[i]), 2);
+        int before = now().Army[0], ship = await Put("simurgh", 0, front, Stance.Guard);
         bool brood = await Goes(() => now().Brood[ship] == world.TypeOf(ship).BroodSize && Enumerable.Range(0, now().Count).Count(i => now().Alive[i] && now().CarriedBy[i] == ship) == world.TypeOf(ship).BroodSize, 4);
         int young = Enumerable.Range(0, now().Count).FirstOrDefault(i => now().Alive[i] && now().CarriedBy[i] == ship, ship);
         battle.SelectAll(Mover.Air);
@@ -107,7 +109,7 @@ public partial class SelfTest
         await Frames(6);
         Check("a vehicle that hangs on a hook is in the air and says who has it", held && now().Alive[mule] && bars.SaidOfLift.Contains("shoot down"), $"{Over(mule)} {bars.SaidOfLift}");
         await Picture("lifted");
-        world.Harm(vulture, long.MaxValue / 4, 0);
+        Fell(vulture);
         bool free = await Goes(() => now().Alive[mule] && now().CarriedBy[mule] < 0 && Over(mule) < 1, 5);
         Check("it comes down again when the aircraft is shot", free);
 

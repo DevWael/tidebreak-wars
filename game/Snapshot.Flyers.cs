@@ -41,7 +41,7 @@ public sealed partial class Snapshot
             float under = water;
             for (int n = -1; n < 8; n++) under = Math.Max(under, GroundAt(_map, world.X[i] + (n < 0 ? 0 : (int)(5000 * Mathf.Sin(n * Mathf.Pi / 4))), world.Y[i] + (n < 0 ? 0 : (int)(5000 * Mathf.Cos(n * Mathf.Pi / 4)))));
             if (type.Low || type.Pops && !world.IsRisen(i)) high = under + LowOver;
-            else high = Math.Max(high, under + LowOver);
+            else high = Math.Max(high, under + 9);
             if (Sits[i] > 0) high = Mathf.Lerp(high, Math.Max(GroundAt(_map, world.X[i], world.Y[i]), water) + Feet, Mathf.SmoothStep(0, 1, Sits[i]));
         }
         return high;
@@ -64,7 +64,7 @@ public sealed partial class Snapshot
         // Somebody on a hook goes up and comes down again, a low one climbs over an edge: nothing of that happens in one tick.
         bool known = before != null && i < before.Count && before.Alive[i] && before.Id[i] == Id[i];
         _drops[i] = by >= 0 || type.Low || type.Pops || type.Grounded >= 0 || known && before!._drops[i] && Math.Abs(before.Place[i].Y - Place[i].Y) > 0.2f;
-        if (_drops[i] && known) Place[i].Y = Mathf.Clamp(Place[i].Y, before!.Place[i].Y - FallsBy, before.Place[i].Y + ClimbsBy);
+        if (_drops[i] && known) Place[i].Y = Mathf.Clamp(Place[i].Y, before!.Place[i].Y - FallsBy * (Tick - before.Tick), before.Place[i].Y + ClimbsBy * (Tick - before.Tick));
     }
 
     /// <summary>How far under an aircraft somebody hangs, in m.</summary>

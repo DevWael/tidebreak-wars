@@ -38,7 +38,7 @@ public partial class Effects
 
     public void Sunbeam(Vector3 from, Vector3 to)
     {
-        Add(Kind.Flash, from, to - from, 1.3f, 0, 0.35f, Sunny * 0.16f);
+        Add(Kind.Flash, from, to - from, 0.9f, 0, 0.35f, Sunny * 0.05f);
         Add(Kind.Light, to, Vector3.Zero, Any(3, 6), 0.5f, 0.9f, Sunny * 0.35f);
     }
 

@@ -286,7 +286,8 @@ int Bots(int count, BotLevel blue, BotLevel red)
 int Bases(int count, BotLevel blue, BotLevel red, bool story)
 {
     string? pump = args.FirstOrDefault(a => a.StartsWith("pump="))?[5..];
-    var types = pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
+    string? tried = args.FirstOrDefault(x => x.StartsWith("units="))?[6..]; // another units.csv
+    var types = tried != null ? new Catalogue(File.ReadAllText(tried), Catalogue.BuiltIn("damage.csv")) : pump == null ? null : new Catalogue(Catalogue.BuiltIn("units.csv").Replace(",720,vent", $",{pump},vent"), Catalogue.BuiltIn("damage.csv"));
     var played = new (Match Match, double Tick, double Worst, Dictionary<string, int> First, int Cells, int Things, int Army)[count];
     // soviet=1: every match is NATO against the Soviet Union, with the sides changed each time. soviet=2: both are Soviet.
     int soviet = int.Parse(args.FirstOrDefault(a => a.StartsWith("soviet="))?[7..] ?? "0");
