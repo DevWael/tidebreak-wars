@@ -40,7 +40,7 @@ public sealed partial class World
         CountLanding();
         Array.Clear(_pending, 0, Count);
         for (int i = 0; i < Count; i++)
-            if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12 && !IsCopy(i) && Types.GunFor(Type[i], Type[Aim[i]]) != null) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
+            if (Alive[i] && Aim[i] >= 0 && _reload[i] <= 12 && !IsCopy(i) && Types.GunFor(Type[i], Body(Aim[i])) != null) _pending[Aim[i]] += Blow(i, Aim[i]) * HitChance(i, Aim[i]) / 100;
     }
 
 
@@ -51,7 +51,7 @@ public sealed partial class World
         int left = Math.Max(1, Health[enemy] - Math.Max(0, _pending[enemy] - (Aim[i] == enemy ? Blow(i, enemy) : 0)));
         int shots = (left + Blow(i, enemy) - 1) / Blow(i, enemy);
         // Never nothing: a rifle does little to a building, but it does not ignore it.
-        return Math.Max(1, (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * ReloadOf(i, Types.GunFor(Type[i], Type[enemy])!)));
+        return Math.Max(1, (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * ReloadOf(i, Types.GunFor(Type[i], Body(enemy))!)));
     }
 
     private void Mind(int i)
@@ -73,6 +73,9 @@ public sealed partial class World
         if (Aim[i] >= 0 || Tick - _lastHit[i] < MindEvery) _fought[i] = Tick;
         if (bursts) ConsiderBurst(i);
         if (!free || TurnsRound(i)) return;
+        if (LandsToMend(i) && CareForItself(i) || TypeOf(i).Lifts > 0 && MindLift(i)) return;
+        if (TypeOf(i).Brood >= 0) { KeepOff(i); return; }
+        if (contact && TypeOf(i).Pops && Lurk(i)) return;
         if (IsAirship(i) && !Locked[i]) { if (!Bombard(i)) CarryOn(i); return; }
         if (TypeOf(i).Rides && order == OrderKind.AttackMove) { CarryOn(i); return; } // it shoots while it rides past
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
@@ -126,12 +129,12 @@ public sealed partial class World
                     _seen[n] = other;
                     if (_dives) _hears[n] = FindsWithin(other, i, TypeOf(i).Dives, dived: true);
                     _theirReach[n] = Kind[other] == Mover.Land && IsCaught(other) || IsSwimming(other) || IsHacked(other) ? 0 : range; // swamped tanks, swimmers and hacked turrets cannot fire
-                    _myReach[n] = Types.GunFor(Type[i], Type[other]) is { } mineGun ? BaseReach(i, mineGun) : 0;
-                    _least[n] = Types.GunFor(Type[i], Type[other]) is { Least: > 0 } far && Has(i, Wit.StepsBack) ? far.Least + 1500 : 0;
+                    _myReach[n] = Types.GunFor(Type[i], Body(other)) is { } mineGun ? BaseReach(i, mineGun) : 0;
+                    _least[n] = Types.GunFor(Type[i], Body(other)) is { Least: > 0 } far && Has(i, Wit.StepsBack) ? far.Least + 1500 : 0;
                     // Something it can never reach from its post is a danger but no target, so it does not hang about for it.
                     _prize[n] = post >= 0 && Beyond(post, X[other], Y[other], ReachOf(i, other) + Leash(i)) ? 0 : Prize(i, other) * (helps ? 5 : 4) / 4;
                     int blow = Blow(other, i), shots = blow == 0 ? 0 : Math.Max(1, (Health[i] + blow - 1) / blow);
-                    _threat[n] = blow == 0 ? 0 : mine * (long)Tide.TicksPerSecond * 1000 / (shots * ReloadOf(other, Types.GunFor(Type[other], Type[i])!));
+                    _threat[n] = blow == 0 ? 0 : mine * (long)Tide.TicksPerSecond * 1000 / (shots * ReloadOf(other, Types.GunFor(Type[other], Body(i))!));
                     if (jams) _threat[n] = mine * 1000L * JammedLoss / 100 * 4; // it would fall, and could do nothing there
                 }
         // How soon an enemy would destroy this unit is known. How likely it is to pick this one depends on how many it
@@ -220,7 +223,7 @@ public sealed partial class World
                 place = cell;
             }
         }
-        if (ability.Holds && ConsiderLock(i, here, best, loss)) return;
+        if (ability.Holds && ability.Effect != Effect.SetDown && ConsiderLock(i, here, best, loss)) return;
         if (Locked[i] || Tick < _busyUntil[i]) return;
         if (place == here || best < stay + worthIt + Math.Abs(stay) / 10)
         {
@@ -378,6 +381,7 @@ public sealed partial class World
         if (ability.Effect == Effect.Hide) { if (Aim[i] >= 0 && (HackerOf(Aim[i]) == i || _work[i] > BreakInTicks / 2)) UseAbility(i); return; }
         if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
         if (ability.Effect == Effect.Flare) { if (WantsLight(i)) UseAbility(i); return; }
+        if (ability.Effect == Effect.Crate) { if (FightersBeside(i, ability.Radius) >= 3) UseAbility(i); return; }
         if (_seenCount == 0) return;
         // Copies and a storm are for a fight that others have: there must be some near him, and an enemy who may shoot at them.
         if (ability.Effect == Effect.Decoys) { if (WorthCopying(i, ability.Radius) >= 900) UseAbility(i); return; }
