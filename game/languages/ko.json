@@ -2651,7 +2651,8 @@
   "Ask allies for help": "동맹에게 지원 요청",
   "Then click an enemy or a place. Again: take it back": "그다음 적이나 장소를 클릭하십시오. 한 번 더: 취소",
   "Off#sound": "끔",
-  "Speed#settings": "속도"
+  "Speed#settings": "속도",
+  "All#sound": "전부"
  },
  "help": {
   "How to play": "게임 방법",

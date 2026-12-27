@@ -2651,7 +2651,8 @@
   "Ask allies for help": "同盟軍に援護要請",
   "Then click an enemy or a place. Again: take it back": "続けて敵か場所をクリック。もう一度で取り消し",
   "Off#sound": "オフ",
-  "Speed#settings": "速度"
+  "Speed#settings": "速度",
+  "All#sound": "すべて"
  },
  "help": {
   "How to play": "遊び方",
