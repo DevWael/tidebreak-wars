@@ -22,8 +22,11 @@ public sealed partial class Builder
     internal static Func<Match, byte, bool>? Homeless;
 
     private const int Covers = 50_000;              // mm: what lies this near to a house can be held from it
+    private const long NearHouse = 220_000;         // mm: enemies this near make guards worth it
+    private const int BoredAfter = 2 * Minute;      // guards who had no enemy near for so long go back to the army
     private const int WorthGuarding = 3, NearWindow = 22_000;
     private int[] _standing = [];                   // for each house what it is worth because of the ground: a ford or a bridge beside it, a town around it
+    private int[] _wanted = [];                     // for each house when an enemy was last known near it
     private int _housed;                            // how many of the soldiers it knows of were seen in houses, in percent
     private int _housesAt;                          // when it looks for the next house
 
@@ -93,8 +96,10 @@ public sealed partial class Builder
         }
         if (tick < habits.From || tick < _housesAt || _many && Ruined || _match.LacksCommand(_player)) return;
         _housesAt = tick + 10 * Second;
-        // A house that covers nothing any more is left.
-        foreach (int house in held) if (WorthOf(Map.Houses[house]) < WorthGuarding) foreach (int i in _mine) if (_role[i] == Post.Keeper && Map.HouseAt(_way[i]) == house) Dismiss(i);
+        if (_wanted.Length == 0) _wanted = [.. Enumerable.Repeat(-BoredAfter, Map.Houses.Length)];
+        foreach (House house in Map.Houses) if (_armed.Exists(a => Far(a.Cell, Map.CellAt(house.X, house.Y)) < NearHouse * NearHouse)) _wanted[house.Index] = tick;
+        // A house that covers nothing any more, or where nobody comes, is left.
+        foreach (int house in held) if (WorthOf(Map.Houses[house]) < WorthGuarding || tick - _wanted[house] > BoredAfter) foreach (int i in _mine) if (_role[i] == Post.Keeper && Map.HouseAt(_way[i]) == house) Dismiss(i);
         if (held.Count >= habits.Most) return;
         int[] squads = [.. _mine.Where(i => _role[i] == Post.Army && World.FitsInside(_world.TypeOf(i)) && _world.TypeOf(i).Range > 25_000 && _world.Aim[i] < 0 && !_world.IsInside(i) && _world.Health[i] > _world.TypeOf(i).Health * 60)];
         // Most of the soldiers stay with the army.
@@ -105,7 +110,7 @@ public sealed partial class Builder
         foreach (House house in Map.Houses)
         {
             int middle = Map.CellAt(house.X, house.Y), way = Metres(Base, middle);
-            if (way > 700 || held.Contains(house.Index) || Far(Base, middle) * 8 / 10 > Far(EnemyHome(middle), middle) || View.RoomIn(house.Index) < habits.Squads || !View.Knows(middle)) continue;
+            if (way > 700 || _wanted[house.Index] != tick || held.Contains(house.Index) || Far(Base, middle) * 8 / 10 > Far(EnemyHome(middle), middle) || View.RoomIn(house.Index) < habits.Squads || !View.Knows(middle)) continue;
             int worth = WorthOf(house);
             if (worth < WorthGuarding || held.Any(h => Far(Map.CellAt(Map.Houses[h].X, Map.Houses[h].Y), middle) < 45_000L * 45_000) || DangerAt(middle) > 2) continue;
             long score = worth * 10_000L / (200 + way) * (_rival >= 0 && Far(HomeOf(_rival), middle) < Far(HomeOf(_rival), Base) ? 3 : 2);
