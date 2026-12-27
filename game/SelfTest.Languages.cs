@@ -27,7 +27,8 @@ public partial class SelfTest
         CheckForms();
         await CheckBothSettings();
         Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third))
+        string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--tongues="))?[10..].Split(','); // while one works on them: --tongues=ru,ko
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third).Where(t => only == null || only.Contains(t.Id)))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;
@@ -290,7 +291,7 @@ public partial class SelfTest
     /// <summary>A match for the harbour with powers of a commander: the choice, the card of every power, the strip, what is announced, and the end.</summary>
     private async Task CheckLanguageOfHarbourAndBoons(Language.Tongue tongue)
     {
-        Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("egypt", "germany") with { Boons = true, Harbour = true });
+        Battle battle = main.StartMatch(MatchSetup.Bases(4, null, BotLevel.Easy).With("egypt", "germany") with { Boons = true, Harbour = true });
         HideWorld(battle);
         await Until(() => !battle.Paused && battle.Now.Harbour != null, 900);
         Match match = battle.Match;
@@ -315,6 +316,14 @@ public partial class SelfTest
         await Until(() => bar.Offers.Count == 3, 60);
         foreach ((BoonKind kind, Rect2 at) in bar.Offers.ToArray()) await Point(at, $"the choice of {kind}");
         Shoot($"{tongue.Id}-powers-choice");
+        // At the start nearly everything is locked and says what it needs.
+        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => battle.Base!.Offers(t).Length > 0))
+        {
+            battle.OpenPage(tab);
+            await Frames(2);
+            await Read($"the locked page {tab}");
+            wrong.AddRange(Look.Written.Where(w => IsInstanceValid(w.On) && w.On is BuildMenu && w.Text.EndsWith('…')).Select(w => $"cut on the page {tab}: {w.Text}"));
+        }
         // Every power in turn, in a bar that is never fuller than in a real match.
         BoonState mine = match.BoonsOf(0)!;
         foreach (BoonKind[] some in Boon.All.Select(b => b.Kind).Chunk(3))
@@ -350,7 +359,8 @@ public partial class SelfTest
         await Read("king of the harbour");
         if (!Fits()) wrong.Add("the result of a match for the harbour does not fit");
         Shoot($"{tongue.Id}-harbour-won");
-        wrong.AddRange(match.World.Types.Upgrades.Where(u => Look.Wide(T(u.Name), 11, Look.Title) > 76).Select(u => $"the upgrade '{T(u.Name)}' ({u.Name}) needs {Look.Wide(T(u.Name), 11, Look.Title):F0} and has 76"));
+        int least = Language.Rtl ? 10 : 11;
+        wrong.AddRange(match.World.Types.All.Concat(match.World.Types.Upgrades.Select(u => u.Type)).Where(t => t.IsBuilding && t.Name != "" && Look.Wide(T(t.Name), least, Look.Title) > 76).Select(t => $"the name '{T(t.Name)}' ({t.Name}) needs {Look.Wide(T(t.Name), least, Look.Title):F0} and has 76"));
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text fits with a harbour and with powers", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.ShowHome();

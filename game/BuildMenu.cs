@@ -166,6 +166,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             // What is missing, on a solid strip, and a small lock in the corner.
             string why = own.Why(index, brief: true);
+            if (!Language.IsEnglish && Wide(why, 11, Title) > box.Size.X - 8 && own.Wanted(index) is { } wanted) why = wanted; // "Requiere: Planta t…" says nothing
             int small = Shrunk(why, Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, box.Size.X - 8, Title);
             var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
             DrawRect(strip, new Color("33260f"));
@@ -182,7 +183,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         // Name and price.
         int letters = 16;
-        while (letters > (Language.IsEnglish ? 12 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
+        while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
         Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), Fit(type.Name, letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
         if (!has)
         {

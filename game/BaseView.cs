@@ -87,6 +87,14 @@ public sealed class BaseView(Match match)
         }
     }
 
+    /// <summary>The building that is missing, by its name alone: beside a lock that says enough.</summary>
+    public string? Wanted(int type) => Lack[type] switch
+    {
+        Rules.Lack.NoMaker => _types[LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name,
+        Rules.Lack.NeedsBuilding => _types[Missing[type]].Name,
+        _ => null,
+    };
+
     /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
     /// <param name="brief">For the narrow strip on the picture.</param>
     public string Why(int type, bool brief = false) => Lack[type] switch
