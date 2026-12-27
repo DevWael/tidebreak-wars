@@ -63,7 +63,10 @@ def game_checks():
     for row in table("game/units"):
         say, name = says.get(row["id"], {}), row["name"]
         check(say.get("job"), f"game/words.txt: nobody says what {name} is for")
-        check(row["tab"] in ("structures", "defences", "none") or all(say.get(k) for k in ("beware", "ebb", "flood")), f"game/words.txt: {name} needs beware, ebb and flood")
+        check(row["tab"] in ("structures", "defences", "none") or say.get("weak"), f"game/words.txt: {name} needs a line 'weak'")
+        for key in ("strong", "weak"):
+            check(not re.search(r"[.:;]", say.get(key, "")) and len(say.get(key, "")) <= 50, f"game/words.txt: {name}, '{key}' has only names of enemies, no sentence")
+        check(len(say.get("job", "")) <= 200, f"game/words.txt: the job of {name} is too long to read in a match")
     for game, people in zip(table("game/damage"), table("damage_types")):
         for column in ("Infantry", "Light", "Heavy", "Hull", "Air"):
             check(int(game[column.lower()]) == amount(people[column]), f"game/damage.csv: {game['type']} against {column} differs from the reference")

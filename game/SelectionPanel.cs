@@ -164,7 +164,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             facts.Add(("Damage", $"{type.Damage * Tide.TicksPerSecond / Math.Max(1, type.Reload)} a second"));
             facts.Add(("Range", $"{Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m"));
-            facts.Add(("Best against", Best(type)));
+            facts.Add(("Strong against", Best(type)));
         }
         if (type.Hacks > 0) { facts.Add(("Hacks up to", $"{type.Hacks / 1000} m")); facts.Add(("One hit", "Cuts the link")); }
         facts.Add(("Speed", $"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s"));
@@ -203,15 +203,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private static string Best(UnitType type)
     {
         int[] against = [.. Enum.GetValues<Armour>().Select(a => type.Prefers[(int)a])];
-        return ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "Infantry", Armour.Light => "Light vehicles", Armour.Heavy => "Tanks", Armour.Hull => "Ships", _ => "Aircraft" };
+        return ((Armour)Array.IndexOf(against, against.Max())) switch { Armour.Infantry => "Soldiers", Armour.Light => "Vehicles", Armour.Heavy => "Tanks", Armour.Hull => "Ships", _ => "Aircraft" };
     }
 
     /// <summary>What a type is good for, for the tooltip of its picture.</summary>
     private TipCard Profile(UnitType type)
     {
         var lines = new List<(string, string, Color)>();
-        if (type.Damage > 0) lines.Add(("Best against", Best(type), Good));
-        if (type.Beware != "") lines.Add(("Beware of", type.Beware.TrimEnd('.'), Bad));
+        if (type.Strong != "") lines.Add(("Strong against", type.Strong, Good));
+        if (type.Weak != "") lines.Add(("Weak against", type.Weak, Bad));
+        if (type.CannotAttack is { Length: > 0 } never) lines.Add(("Cannot attack", char.ToUpper(never[0]) + never[1..], Quiet));
         lines.Add(type.Damage > 0 ? ("Range", $"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m", Quiet) : ("Sight", $"{Battle.Match.World.SightOf(Battle.Player, type.Index) / 1000} m", Quiet));
         lines.AddRange(TalentsOf(type).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((type.Mover == Mover.Ship ? "At Ebb" : "At Flood", sea, Sea));

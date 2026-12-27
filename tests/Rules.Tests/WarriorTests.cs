@@ -361,7 +361,7 @@ public class WarriorTests
         foreach (Country country in Country.All) Assert.Single(Types.All, t => t.Role == Role.Warrior && t.Army == country.Id);
         foreach (UnitType type in Types.All.Where(t => t.Role == Role.Warrior))
         {
-            Assert.All(new[] { type.Job, type.Beware, type.AtEbb, type.AtFlood }, text => Assert.False(text == "", type.Id));
+            Assert.All(new[] { type.Job, type.Weak + type.CannotAttack }, text => Assert.False(text == "", type.Id));
             Assert.True(type.Damage > 0 || type.Helps, type.Id);
         }
         var match = new Match(Today.Bases(1).With("germany", "iran"));

@@ -62,10 +62,7 @@ def page():
         if u["ability"]:
             a = abilities[u["ability"]]
             lines.append(f"  - F, {a['name']}: {a['text']}.")
-        if say.get("beware"):
-            lines.append(f"  - Beware: {say['beware']}")
-        if say.get("ebb"):
-            lines.append(f"  - Ebb: {say['ebb']} Flood: {say.get('flood', '')}")
+        lines += [f"  - {name}: {say[key]}." for key, name in (("strong", "Strong against"), ("weak", "Weak against"), ("sea", "Sea")) if say.get(key)]
         return lines
 
     for army, title in ARMIES.items():

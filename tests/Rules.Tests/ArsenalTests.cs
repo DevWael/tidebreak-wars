@@ -261,7 +261,7 @@ public class ArsenalTests
     public void Every_country_has_one_defence_of_its_own_and_everybody_can_read_what_beats_it()
     {
         foreach (Country country in Country.All) Assert.Single(Types.All, t => t.Role == Role.Defence && t.Army == country.Id);
-        foreach (UnitType type in Types.All.Where(t => t.Role == Role.Defence)) Assert.All(new[] { type.Job, type.Beware, type.AtEbb, type.AtFlood }, text => Assert.False(text == "", type.Id));
+        foreach (UnitType type in Types.All.Where(t => t.Role == Role.Defence)) Assert.All(new[] { type.Job, type.Weak + type.CannotAttack }, text => Assert.False(text == "", type.Id));
     }
 
     [Theory]
