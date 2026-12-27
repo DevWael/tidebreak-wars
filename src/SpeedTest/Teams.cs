@@ -103,6 +103,27 @@ internal static class Teams
         return 0;
     }
 
+    /// <summary>Two against two on four start places in a row, from every start place on. Which side sits where changes after each match.</summary>
+    public static int Rows(string map, int each, BotLevel level, ulong from, string? only, SeaSpeed sea)
+    {
+        int starts = MapFile.Plan(map).Starts.Length;
+        var jobs = (from first in Enumerable.Range(0, starts) where only == null || only.Split(',').Contains($"{first + 1}") from n in Enumerable.Range(0, each) select (first, n)).ToArray();
+        int[] low = new int[starts], high = new int[starts], open = new int[starts];
+        var ticks = new long[starts];
+        Parallel.ForEach(jobs, job =>
+        {
+            int turned = job.n % 2; // 1: the second side has the first two places
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "2v2", level) with { Sea = sea, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = (job.first + (n + 2 * turned) % 4) % starts })] });
+            while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond) match.Step();
+            Interlocked.Add(ref ticks[job.first], match.World.Tick);
+            Interlocked.Increment(ref (match.Winner < 0 ? open : match.Winner == turned ? low : high)[job.first]);
+        });
+        foreach (int f in jobs.Select(j => j.first).Distinct())
+            Console.WriteLine($"start places {f + 1},{(f + 1) % starts + 1} against {(f + 2) % starts + 1},{(f + 3) % starts + 1}: {low[f]}:{high[f]}, {open[f]} open, {ticks[f] / 1200.0 / each:F0} min on average");
+        return 0;
+    }
+
     private static (Match, double[], Attacks, int[]) Play(MatchSetup setup, int minutes, bool story)
     {
         var match = new Match(setup);
