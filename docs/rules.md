@@ -79,6 +79,20 @@ Three numbers that were the same for a long time and are not any more:
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
 5. Run `python3 tools/check.py` and the self-test part `units`: they name what is missing. Then `bases 40 Medium Medium change`: the computer builds it by itself when it is worth its money (`Builder.Worth`, and for a defence `Builder.GoodFor`: `dotnet run -c Release --project src/SpeedTest -- defences` shows what it thinks of each, and `countries 30 Medium plain why` how often each is built).
 
+### What units do by themselves
+
+`World.Mind.cs` chooses a place, `World.Combat.cs` a target. Around that:
+
+| File | What |
+| --- | --- |
+| `World.March.cs` | A group with an attack-move goes together, with ranks |
+| `World.Answer.cs` | Fire from out of reach, and buildings that are shot at |
+| `World.Care.cs`, `Match.Care.cs` | Out of red areas, and home for repairs (`SetCare`) |
+| `World.Wits.cs` | A switch for each of these, for each player. Only the match tool uses it |
+
+- Whatever a unit has in mind by itself ends in `ForgetPlans`, which every order calls. A new list of that kind belongs there.
+- **Is a change better?** `minds 50 24 without=Answers` lets crews with all of it fight against crews of before, the same army on both sides and each place both ways round. `march`, `home` and `whole` measure the way, an idle player's base, and whole matches. Measure at least with 10, 50 and 200 units.
+
 ### Ways of moving
 
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.

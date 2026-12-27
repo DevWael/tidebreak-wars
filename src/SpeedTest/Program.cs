@@ -4,8 +4,11 @@ using TidebreakWars.Rules;
 // Runs matches without graphics.
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
-//   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
-//                       all wits of World.Wits.cs against crews without them, each place both ways round. hold: the new ones stand and are attacked. attack: the other way round
+//   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack,fort] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
+//                       all wits of World.Wits.cs against crews without them, each place both ways round. hold: the new ones stand and are attacked. attack: the other way round, fort: they attack turrets
+//   dotnet run -c Release --project src/SpeedTest -- march [units=50] [trips=12] [move] [new=Wit] map="Wadden Sea,Salt Coast"     how an army arrives after a long way: when, how far apart, who is in front, and who is stuck
+//   dotnet run -c Release --project src/SpeedTest -- home [matches=6] [level=Easy] [minutes=6] [new=Wit] [story]     what a computer does to a player who gives no orders at all
+//   dotnet run -c Release --project src/SpeedTest -- whole [matches=20] [level] [new=Wit] [old=Wit] [from=1000]     whole matches of two equal computers, the crews of one with all wits, the other's without
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones

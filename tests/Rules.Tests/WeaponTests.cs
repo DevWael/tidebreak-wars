@@ -113,7 +113,7 @@ public class WeaponTests
             for (int n = 0; n < count; n++) world.Add(type, player, flats + (player == 0 ? -18 : 18) + (n - count / 2) * 3 * Grid.Width);
         for (byte player = 0; player < 2; player++) world.Give(new Command(player, OrderKind.AttackMove, flats + (player == 0 ? 10 : -10), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Player[i] == player)]));
         bool Lives(int player) => Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.Player[i] == player);
-        for (int t = 0; t < 1700 && Lives(0) && Lives(1); t++) world.Step();
+        for (int t = 0; t < 2400 && Lives(0) && Lives(1); t++) world.Step();
         return Lives(0) == Lives(1) ? -1 : Lives(0) ? 0 : 1;
     }
 

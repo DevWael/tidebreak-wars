@@ -208,7 +208,7 @@ public sealed partial class Match
             return false;
         }
         if (flies && tick < strike.Hits) ShootDown(strike);
-        if (power.Works == Works.Hits && !flies && power.Aim != Aim.Line) StopMissiles(strike);
+        if (Falls(strike)) StopMissiles(strike);
         if (power.Works == Works.Hits && strike.Plan.Count == 0 && strike.Done == 0)
         {
             // Everything was shot down.
@@ -297,13 +297,18 @@ public sealed partial class Match
     private const int StoppedBefore = 7;            // ticks before a hit: then it is low enough for air defence, and high enough to do no harm
     private const int ShieldStops = 35, BatteryStops = 9, StopsAtMost = 70; // percent: a guard, any other heavy anti-air, and all of them together
 
+    /// <summary>Whether it falls as a missile that air defence can shoot down.</summary>
+    private static bool Falls(Strike strike) => strike.Power is { Works: Works.Hits, Health: 0, Aim: not Aim.Line };
+
+    /// <summary>Whether a unit is heavy anti-air of the other side.</summary>
+    private bool StopsMissiles(int i, Strike strike) => World.Team[i] != Setup.Players[strike.Player].Side && World.Kind[i] != Mover.Air && World.ShootsAtAircraft(i) && World.TypeOf(i).Guns.Max(g => g.Ceiling) >= 100;
+
     /// <summary>
     /// Heavy anti-air near the target can shoot a falling missile down, but never surely. Rods from orbit are too fast for it.
     /// Against many small rockets each gun is only half as good.
     /// </summary>
     private void StopMissiles(Strike strike)
     {
-        int side = Setup.Players[strike.Player].Side;
         for (int n = strike.Plan.Count - 1; n >= 0; n--)
         {
             Hit hit = strike.Plan[n];
@@ -311,7 +316,7 @@ public sealed partial class Match
             int misses = 1000;
             for (int i = 0; i < World.Count; i++)
             {
-                if (!World.Alive[i] || World.Team[i] == side || World.Kind[i] == Mover.Air || !World.ShootsAtAircraft(i) || World.TypeOf(i).Guns.Max(g => g.Ceiling) < 100 || !Within(World.X[i], World.Y[i], hit.X, hit.Y, World.RangeOf(i))) continue;
+                if (!World.Alive[i] || !StopsMissiles(i, strike) || !Within(World.X[i], World.Y[i], hit.X, hit.Y, World.RangeOf(i))) continue;
                 int stops = World.TypeOf(i).Guards > 0 ? ShieldStops : BatteryStops;
                 misses = misses * (100 - (strike.Power.Spread > 0 ? stops / 2 : stops)) / 100;
             }

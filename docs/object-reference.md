@@ -305,6 +305,7 @@ Units are equally clever on both sides and at every difficulty level.
 | Scatter | X | The group spreads out 10 m from its centre. |
 | Ability | F | Uses the unit ability. In a queue it waits its turn; what comes behind a Lock Down waits until the player lets the tank go. |
 | Ability by itself | Ctrl + F | Units use their ability when they see fit, or stop doing so. |
+| Repair themselves | Ctrl + C | Badly hurt units (below 45%) drive to the nearest building that repairs them, and come back to their post when they are whole. Off at first. |
 | Stance | Alt + A, S, D, F | Aggressive, Guard, Hold Ground, Hold Fire. |
 | Formation move | Both buttons and drag | The group forms a line between the two places and moves at the slowest member's speed. |
 | Retreat to safe ground | B | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
@@ -331,7 +332,7 @@ S = \frac{V \times P \times (1 + T) \times K \times O}{1 + d / R}
 | O | Overkill: 0.3 if shots from allies are about to kill it, otherwise 1. |
 | d / R | Distance to the target over this weapon's range. |
 
-**Choosing a place.** A unit on Guard or Aggressive, or on an attack-move, scores the place where it stands and up to 16 places 10 m and 22 m around it. It goes to the best one if that is clearly better.
+**Choosing a place.** A unit on Guard or Aggressive, or on an attack-move, scores the place where it stands and up to 16 places 10 m and 22 m around it. It goes to the best one if that is clearly better, and while it has a target in reach only if it is much better: who changes his place all the time does not shoot.
 
 ```latex
 W = G - C \times L + Z
@@ -340,7 +341,7 @@ W = G - C \times L + Z
 | Term | Meaning |
 | --- | --- |
 | G | Gain: the best V it could have from there. A target up to 40 m out of range still counts a little, so units close in. |
-| L | Loss: for every enemy that could hit it there, the unit's own price over the time that enemy needs to kill it, times the chance that the enemy picks this unit out of all it can reach. |
+| L | Loss: for every enemy that could hit it there, the unit's own price over the time that enemy needs to kill it, times the chance that the enemy picks this unit out of all it can reach. It does not count on friends to draw the fire. |
 | C | Caution, 0.2 to 2: higher against bad odds within 80 m and for a shaken unit, 35% lower on Aggressive. |
 | Z | Pull towards the goal of the attack-move, which grows the longer the attack hangs back, or towards the guard point. |
 
@@ -350,6 +351,12 @@ W = G - C \times L + Z
 - **Nerve**: Every unit has a nerve from 0 to 1000, about 500 at rest and a little different for each. A friend lost within 40 m costs 90 and an enemy destroyed adds 60; hits cost a little too. It recovers in about 10 s for each 90 points. Nerve only changes caution: a shaken unit still obeys every order.
 - **Ties**: Equal scores go to the first one found, in an order that favours neither side.
 - **Calls for help**: An enemy that shoots at an ally within 30 m counts as near, even when it is out of the unit's own reach.
+- **Help for buildings**: Idle units on Guard or Aggressive within 60 m of a building of their side that is shot at go to where they can hit the attacker, when that is within 60 m (Aggressive 110 m) of their post or of the walls, and when they are strong enough together. Then they go back.
+- **Fire from out of reach**: Who is hit and cannot shoot back goes there in the same way, or out of that reach when it is near. Nobody does it on Hold Position.
+- **Going together**: A group on an attack-move goes as one: who is ahead slows down to the pace of the slowest, tanks stop beyond the goal and guns, engineers and helpers before it. The first who meet a stronger enemy wait up to 20 s for the others. A plain move waits for nobody.
+- **Jams**: Friends who block each other for four seconds squeeze past.
+- **Guns too close**: A gun with a least distance steps back until it can shoot.
+- **Red areas**: Idle units of a person leave the target area of a weapon of mass destruction, and come back when the air is clean. Air defence stays as long as there is a missile to shoot down.
 - **Focus fire**: An attack order from the player makes the whole selection fire at one target.
 - **Garrisons**: Infantry inside a building pick their own targets from the building's position, using the building's sight.
 
@@ -418,9 +425,9 @@ W = G - C \times L + Z
 - **Escorting**: A unit on Guard of another unit follows it at 8 m and engages anything that attacks it. Escorting ships keep to the seaward side.
 - **Allied players**: In team games, allied players' units are allies: shared sight, 25% friendly fire, and no shared control unless the lobby allows it.
 - **Leaving production**: New units leave by the building's exit point (the SOCKET\_exit sockets in the 3D models) and go to the rally point. If the rally point will be under water when a non-amphibious unit arrives, the unit waits at the exit and the rally flag flashes.
-- **Repairs**: Vehicles and ships within 28 m of a building that makes them repair for free. With auto-repair on, a unit with no order below 30% health drives to the nearest one, and aircraft fly to their pad or mast. Auto-repair is off by default for players and on for the computer.
+- **Repairs**: Vehicles and ships within 28 m of a building that makes them repair for free. With "Repair themselves" on, a unit below 45% health that stands idle or is on an attack-move drives to the nearest one. The switch is beside the stances, and in Settings for all new units. It is off by default; a computer sends its hurt units home itself.
 - **Garrisons**: Infantry garrison on order: Pillbox 2, Extractor Bunker 4, Tide Station 4, Lighthouse 6, Fishing hut 3. They leave by themselves when the building falls below 20% health. Fire damage on a garrisoned building also burns the occupants at 50%.
-- **Base defence**: Idle units on Guard within 40 m of your structures answer attacks on those structures.
+- **Base defence**: Idle units on Guard within 60 m of your structures answer attacks on those structures.
 - **Construction**: Units keep clear of building footprints and Skylift drop zones. A builder whose site is under fire waits 40 m away until it is quiet, unless it was ordered to go anyway.
 - **Haulers**: Haulers run a loop to the nearest extractor holding at least 250 BF, or a salvage field, and then to the nearest drop-off. Two haulers do not queue at one extractor: the second goes to the next. When attacked, a hauler runs to the nearest friendly defence or army group and goes back to work after 10 s without damage.
 - **Docking**: Kestrels land on free Airfield pads and circle when all three are taken. Zeppelin Forges dock at their mast, and Lanterns land on a Gyro Pad.

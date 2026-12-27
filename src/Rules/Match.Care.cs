@@ -26,6 +26,7 @@ public sealed partial class Match
         {
             if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || Setup.Players[World.Player[i]].Computer != null || !World.MayStepOut(i) || FromDanger(strike, World.X[i], World.Y[i]) >= OutOfDanger) continue;
             if (strike.Player == World.Player[i] && strike.Power.Works == Works.Swarm) continue; // hunters know their own side
+            if (Falls(strike) && strike.Plan.Count > 0 && StopsMissiles(i, strike)) continue; // air defence stays while there is something to shoot down
             if (WayOut(i, strike, OutOfDanger) is >= 0 and var way) World.StepOut(i, way, OverAt(strike) + CareEvery);
         }
     }

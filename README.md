@@ -139,6 +139,7 @@ The first match with a base shows hints from the first power plant to the first 
 | **P** | The match stands still while you look around and give orders |
 | **,** and **.** | Slower and faster: 0.5, 0.75, 1, 1.5, 2, 4, 8 and 16 times. A computer that cannot keep up plays as fast as it can |
 | **Ctrl + F** | Units use their ability by themselves, or stop doing so |
+| **Ctrl + C** | Badly hurt units drive to repair by themselves, or stop doing so |
 
 ## Code
 
@@ -257,7 +258,7 @@ Raise the version in `game/project.godot` and `game/export_presets.cfg` first. T
 
 Nothing follows a script. A unit near the enemy compares the places around it twice a second: what it would destroy there, what it would lose, and whether the sea lets it leave again. The commander sorts units into groups, plays many plans forward in a rough copy of the match and orders the best one. The [object reference](docs/object-reference.md#unit-ai-and-control) has the formulas and the numbers.
 
-A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves.
+A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves, Ctrl + C lets hurt units drive home for repairs.
 
 **The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
 
