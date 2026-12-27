@@ -160,10 +160,10 @@ public static class Texts
     }
 
     /// <summary>A text with numbers and names in it. In the table each has a number: "{0} won, {1} lost".</summary>
-    public static string T(Filled text) => text.In(null);
+    public static string T(Filled text, string about = "") => text.In(null, about);
 
     /// <summary>A text about a number of things: English has two forms, Arabic six. The table has it under the second one.</summary>
-    public static string P(int number, Filled one, Filled many) => Language.IsEnglish ? (number == 1 ? one : many).In(null) : many.In(number);
+    public static string P(int number, Filled one, Filled many, string about = "") => Language.IsEnglish ? (number == 1 ? one : many).In(null) : many.In(number, about);
 
     /// <summary>Marks an English text in a list that is made once. Whoever shows it asks <see cref="T(string, string)"/>.</summary>
     public static string N(string english) => english;
@@ -199,16 +199,25 @@ public static class Texts
             _values.Add(value);
         }
 
-        internal string In(int? number)
+        internal string In(int? number, string about = "")
         {
             if (_key == null) return _plain.ToStringAndClear();
             string key = _key.ToString(), text = key;
+            if (about != "" && Language.Table.ContainsKey(key + "#" + about)) key += "#" + about;
             if (Language.Table.TryGetValue(key, out Language.Entry? entry)) text = entry.Forms == null ? entry.Text! : entry.Forms.GetValueOrDefault(number is { } n ? Language.Now.Form(n) : "other") ?? entry.Forms["other"];
             else Missing.Add(key);
             var made = new StringBuilder(text.Length + 16);
             for (int i = 0; i < text.Length; i++)
             {
-                if (text[i] == '{' && i + 2 < text.Length && text[i + 2] == '}' && text[i + 1] - '0' is >= 0 and < 10 and var place && place < _values!.Count) { made.Append(Language.Apart(_values[place])); i += 2; }
+                if (text[i] == '{' && i + 2 < text.Length && text[i + 2] == '}' && text[i + 1] - '0' is >= 0 and < 10 and var place && place < _values!.Count) 
+                {
+                    string value = _values[place];
+                    i += 2;
+                    // The signs of a number stay on its sides: +50%.
+                    if (value != "" && char.IsDigit(value[0]) && made.Length > 0 && made[^1] is '+') { made.Length--; value = "+" + value; }
+                    if (value != "" && char.IsDigit(value[^1]) && i + 1 < text.Length && text[i + 1] == '%') { value += "%"; i++; }
+                    made.Append(Language.Apart(value));
+                }
                 else made.Append(text[i]);
             }
             return made.ToString();

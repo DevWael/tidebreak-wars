@@ -243,7 +243,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         static void Heading(VBoxContainer into, string name)
         {
             Label label = Menu.Heading(into, name, 22, Menu.Sea);
-            (label.CustomMinimumSize, label.VerticalAlignment) = (new Vector2(0, Menu.Tight ? 32 : 44), VerticalAlignment.Bottom);
+            (label.CustomMinimumSize, label.VerticalAlignment) = (new Vector2(0, Menu.Tight ? 32 : Language.IsEnglish ? 44 : 36), VerticalAlignment.Bottom);
         }
     }
 
@@ -253,7 +253,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     private static HBoxContainer AddLine(VBoxContainer into, (string Long, string Short)[] keys, string text, bool first)
     {
         HBoxContainer line = Menu.Row(into, 12);
-        line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 30 : 35);
+        line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 30 : Language.IsEnglish ? 35 : 33);
         HBoxContainer caps = Menu.Row(line, 4);
         (caps.CustomMinimumSize, caps.Alignment) = (new Vector2(first ? 116 : 134, 0), BoxContainer.AlignmentMode.End);
         // In full when all of them fit, otherwise the short names, and those as small as they must be.

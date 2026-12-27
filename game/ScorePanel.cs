@@ -64,12 +64,13 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         Box(this, box);
         Turn(this, box);
         Area(box);
-        float x = box.Position.X + 20, right = box.End.X - 16, vents = x + 190, army = x + 262, y = box.Position.Y + 24;
+        float x = box.Position.X + 20, right = box.End.X - 16, vents = x + 190, army = x + 262, y = box.Position.Y + 24, up = Language.IsEnglish ? 0 : 3;
         string teams = P(Sides.Count, $"{now.Out.Count(o => !o)} OF {Sides.Count} TEAM", $"{now.Out.Count(o => !o)} OF {Sides.Count} TEAMS");
-        Plain(this, new Vector2(x, y), teams, Shrunk(teams, 16, vents - x - 8, Title), Quiet, font: Title);
-        Plain(this, new Vector2(vents, y), T("VENTS"), Shrunk(T("VENTS"), 16, army - vents - 6, Title), Quiet, font: Title);
-        Plain(this, new Vector2(army, y), T("ARMY"), 16, Quiet, font: Title);
-        Plain(this, new Vector2(right, y), bases ? T("BASE") : T($"{Battle.Match.PointsToWin:N0} WIN"), 16, Quiet, HorizontalAlignment.Right, Title);
+        Plain(this, new Vector2(x, y - up), teams, Shrunk(teams, 16, vents - x - 8, Title), Quiet, font: Title);
+        Plain(this, new Vector2(vents, y - up), T("VENTS"), Shrunk(T("VENTS"), 16, army - vents - 6, Title), Quiet, font: Title);
+        Plain(this, new Vector2(army, y - up), T("ARMY"), 16, Quiet, font: Title);
+        string goal = bases ? T("BASE") : T($"{Battle.Match.PointsToWin:N0} WIN");
+        Plain(this, new Vector2(right, y - up), goal, Shrunk(goal, 16, right - army - Wide(T("ARMY"), 16, Title) - 16, Title), Quiet, HorizontalAlignment.Right, Title);
         var stands = new int[Sides.Count];
         if (bases) for (int i = 0; i < now.Count; i++) if (now.Kind[i] == Mover.Fixed && (now.Alive[i] || now.Remembered[i])) stands[now.Team[i]]++;
         foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1))

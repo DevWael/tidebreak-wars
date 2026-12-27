@@ -74,7 +74,7 @@ public partial class Battle : Node3D
         (State, Match, Id, WentBack) = (state, state.Match, saved?.Head.Match ?? SaveShelf.NewMatch(), saved?.Head.WentBack ?? 0);
         BotLevel?[] levels = [.. setup.Players.Where(p => p.Side != setup.Players[Player].Side).Select(p => p.Computer).Where(l => l != null)];
         Level = levels.Max() ?? BotLevel.Easy;
-        (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{LevelNames[(int)levels.Min()!]} to {LevelNames[(int)Level]}") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
+        (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{LevelNames[(int)levels.Min()!]} to {LevelNames[(int)Level]}", "levels") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
         Course = saved?.Memory.Course ?? new Course(Match.World.Sides);

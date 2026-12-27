@@ -127,12 +127,12 @@ def texts():
             own = owner(l)
             if own is None:
                 continue
-            if own[0] == "T" and own[1] == 1:
+            if own in (("T", 1), ("P", 3)):
                 continue  # says what the text before it is about
             if own[0] == "P" and own[1] == 1:
                 continue  # the English form for one
             text = l.text
-            if own[0] == "T" and n + 1 < len(calls) and owner(calls[n + 1]) == ("T", 1):
+            if (own[0], n + 1 < len(calls) and owner(calls[n + 1])) in (("T", ("T", 1)), ("P", ("P", 3))):
                 text += "#" + calls[n + 1].text
             if own[0] == "P": COUNTED.add(text)
             add(text, f"game/{file.name}:{l.line}")
