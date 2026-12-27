@@ -32,7 +32,7 @@ MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
               ("engineers", "meridian/units/tinker", 2, 1024),
               ("gull", "concord/units/gull", 0, 1024), ("kestrel", "concord/units/kestrel", 0, 1024),
               ("conscripts", "ironward/units/conscript", 2, 1024),
-              ("mule", "ironward/units/mule", 0, 1024), ("bulwark", "ironward/units/bulwark", 0, 2048),
+              ("mule", "ironward/units/mule", 0, 1024),
               ("thunderhead", "ironward/units/thunderhead", 0, 1024), ("pike", "ironward/units/pike", 0, 1024),
               ("zeppelin", "ironward/units/zeppelin-forge", 0, 1024)]
 # Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
@@ -173,7 +173,6 @@ def save(path, pixels, quality=90):
 # Where red paint gives way to dark steel, so that red is the accent and not everything. For each triangle: its middle, the
 # way it faces, and its part (1 and 2 turn with the turret). The front, the turret and the edges of the roof stay red.
 STEEL = {
-    "bulwark": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) | (np.abs(at[:, 0]) < 1.5) & (at[:, 2] < 0.4)),
     "mule": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) & (at[:, 1] < 2.0) | (way[:, 1] > 0.5) & (at[:, 2] < -0.4) & (np.abs(at[:, 0]) < 0.55)),
 }
 
