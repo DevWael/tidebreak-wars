@@ -355,6 +355,9 @@ public static partial class Menu
     /// <summary>For the parts that Godot draws by itself.</summary>
     public static Theme Theme => _theme ??= MakeTheme();
 
+    /// <summary>After another language was chosen: the switches have a word on them.</summary>
+    internal static void ForgetTheme() => _theme = null;
+
     private static Theme MakeTheme()
     {
         var theme = new Theme();
@@ -384,6 +387,13 @@ public static partial class Menu
         const string plate = "<path d='M7 1H71L77 7V25L71 31H7L1 25V7z' ";
         Texture2D on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/><path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/><path fill='none' stroke='#fff' stroke-width='2.600' d='M19 10.500h3.500l2.500 2.500v6l-2.500 2.500h-3.500l-2.500-2.500v-6zM31 23V10.500L38.500 21.500V9'/>");
         Texture2D off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/><path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.400' d='M39 10.500h3.500l2.500 2.500v6l-2.500 2.500h-3.500l-2.500-2.500v-6zM51 23V10.500h6.500M51 16.500h5.500M63 23V10.500h6.500M63 16.500h5.500'/>");
+        if (!Language.IsEnglish)
+        {
+            // Signs instead of the English words, and the knob goes the way of the writing.
+            string ways = Language.Rtl ? "<g transform='matrix(-1 0 0 1 78 0)'>" : "<g>";
+            on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/>" + ways + "<path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/></g><path fill='none' stroke='#fff' stroke-width='3' d='" + (Language.Rtl ? "M44 16.500l5 5L59 10.500" : "M19 16.500l5 5L34 10.500") + "'/>");
+            off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/>" + ways + "<path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.800' d='M46 10.500l11 11M57 10.500l-11 11'/></g>");
+        }
         foreach (string mirrored in (ReadOnlySpan<string>)["", "_mirrored"])
         {
             theme.SetIcon("checked" + mirrored, "CheckButton", on); theme.SetIcon("unchecked" + mirrored, "CheckButton", off);
