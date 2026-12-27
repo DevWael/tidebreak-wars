@@ -364,7 +364,33 @@ Something that a player buys once and that all his units of some kinds have from
 
 - **The computers** (`Builder.Upgrades.cs`) ask every 12 s what their army would be worth with each upgrade, with the same question with which they choose units (`Compare`). They buy one when that is more than its price. A better level thinks further ahead, because later units have it too. A building that waits for money comes first. What they see on enemies they reckon with.
 - **Measure it:** `upgrades` of the match tool lets an army with an upgrade fight one with more units for the same money, and `upgrades matches` whole matches in which only one of two computers may buy.
-@@MEASURED@@
+
+**No must, measured on December 27, 2026, on Wadden Sea.** Whole matches of two equal computers of one country, of which only one may buy: with upgrades 245 won and 223 lost of 480 (Easy 58:55, Medium 60:60, Hard 62:56, Admiral 65:52), 52% ± 2. That was with 28% for spare parts; with 20% China won 38 and lost 40.
+
+An army for 8,000 with an upgrade against the same army with more units for that money, 40 places both ways round. Points are what is left of one less what is left of the other, in percent; each is ± 3 to 5. Below 8,000 more units are better, above it the upgrade.
+
+| | Against its own union | Against the other, better by |
+| --- | --- | --- |
+| Arc Rounds | -1 | -6 |
+| Shield Packs | +21 | -9 |
+| Water Jets | +3 | +1 |
+| Fire Shells | -5 | +2 |
+| Blast Plates | -4 | +3 |
+| Marker Shells | 0 | +3 |
+| Repair Arms | +7 | -1 |
+| Salt Shells | -4 | +2 |
+| Dust Wheels | +5 | -6 |
+| Shock Shells | +5 | -8 |
+| Spare Parts | -5 | -9 |
+| Sun Dishes | +1 | -3 |
+| Leaf Nets | -4 | -8 |
+| Wing Drones | -1 | 0 |
+| Sky Flares | aircraft do not fight each other here | +7 |
+
+Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are for who waits, and here both attack. Swim Vests do nothing on land, so only the matches say something about them.
+
+**The countries** (`countries 200 Medium plain`): United States 54%, France 48%, Germany 46%, Pakistan 58%, Ukraine 52%, Russia 58%, China 53%, Egypt 65%, North Korea 53%, Iran 61%. Before upgrades Germany had 46%, Egypt 61% and Iran 62%, so these three were outside of 47 to 60% already. The Soviet Union won 109 of 200 matches (107 before). **A tick** with eight computers takes 1.7 ms on average, as before.
+
 ## Matches with bases
 
 `MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`); with more than two sides the others go on.
