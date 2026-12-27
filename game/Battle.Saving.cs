@@ -117,6 +117,9 @@ public partial class Battle
         Match.World.Events.AddRange(unseen);
     }
 
+    /// <summary>Only for the self-test: a loaded match stands still at first, so that it can be compared with the one that was saved.</summary>
+    internal static bool StillForTests { get; set; }
+
     /// <summary>What the screen has to remember. It holds the living things themselves, so write it before anything goes on.</summary>
     internal BattleMemory Remember()
     {
@@ -135,9 +138,8 @@ public partial class Battle
     }
 
     /// <summary>
-    /// Puts back what the screen remembered. The match then stands still, however it was saved: whoever loads one has to find
-    /// his way about first, and in a battle seconds count. He can look around and give orders, and the key for the pause lets
-    /// it go on. The screen says so.
+    /// Puts back what the screen remembered. The match goes on at once, also when it was saved in a pause: who drove drives on.
+    /// It used to stand still until a key was pressed, and then units that answered and did not move looked like a fault.
     /// </summary>
     private void Recall(BattleMemory memory)
     {
@@ -148,7 +150,7 @@ public partial class Battle
         (Subgroup, OpenTab) = (memory.Subgroup, memory.OpenTab);
         Wait(_orders, memory.Orders);
         Wait(_planned, memory.Planned);
-        (Planning, _letGo, _steered) = (memory.Planning, memory.LetGo, memory.Steered);
+        (Planning, _letGo, _steered) = (memory.Planning && memory.Planned.Length > 0, memory.LetGo, memory.Steered); // an empty plan would only swallow the first orders
         (OrdersGiven, _lastOrder, LongestWait) = (memory.OrdersGiven, memory.LastOrder, memory.LongestWait);
         (SpeedStep, _atOnce, _follows, _greeted, _clock, _time) = (memory.SpeedStep, memory.AtOnce, memory.Follows, memory.Greeted, memory.Clock, memory.Time);
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
@@ -160,7 +162,7 @@ public partial class Battle
         (_chosenZoom, _chosenTurn) = (ChosenZoom, ChosenTurn);
         (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);
         _started = true; // no welcome a second time
-        Frozen = Match.Winner < 0;
+        Frozen = StillForTests && Match.Winner < 0;
         _sinceTick = TickLength; // the first tick comes at once when it goes on
         Fog?.ShowNow(Now);
         _memory = null;
@@ -194,7 +196,7 @@ public partial class Battle
         [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "GoalReached")] = Told,
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
-        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match always stands still at first", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
+        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
         [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
         [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
