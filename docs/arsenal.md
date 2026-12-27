@@ -197,6 +197,8 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 
 ### Where 29d stands
 
+**State on December 27, 05:00 UTC:** countries, unions, the base of a beginner and the time of a tick are measured (below); open are the merge of main from #123 on, the whole of `tools/test_all.sh`, survival with the new aircraft over many waves, and the pull request.
+
 **Done: all fifteen,** with models, portraits, shots, sounds, words and a crew that exists.
 
 - **Shared rules,** as traits and rows of tables: hiding behind a cliff, circling, gliding in, dodging, a photo of the way, small ones that fly out and come home, lifting a vehicle, landing anywhere to repair, a crate, a field of ice, one plane made of many. [rules.md](rules.md#aircraft-of-the-big-arsenal) says how they work.
