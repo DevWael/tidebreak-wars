@@ -60,3 +60,9 @@ mole-charge,Digging charge,he,100,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,
 falcon-strike,Robot falcon,he,150,1,0,5000,74,0,94,0,drone,30000,0,0,120,130,110,50,80,15,,returns
 airship-wreck,Falling airship,he,900,1,0,1000,1,0,100,0,instant,0,16000,0,100,100,100,100,0,0,,
 wreck-fire,Burning wreck,fire,20,1,0,1000,1,0,100,0,instant,0,12000,0,100,100,100,100,0,0,,
+splinter-missiles,Ship missiles,ap,110,2,300,6000,74,0,86,10,missile,120000,0,0,20,100,110,150,0,0,,
+bristle-guns,Forty barrels,he,17,8,100,1500,95,0,82,0,shell,300000,0,0,0,0,0,0,150,100,,
+swell-guns,305 mm guns,he,175,4,250,9000,110,28,55,60,lob,90000,6000,5000,80,90,110,120,0,0,,
+coxswain-gun,35 mm gun,he,36,1,0,500,50,0,80,0,bolt,360000,0,0,130,120,50,70,60,12,,
+depth-charges,Rocket charges,ap,130,1,0,4000,54,0,88,0,torpedo,50000,0,0,0,0,0,150,0,0,,hunts=200
+dovecote-drones,Dive drones,he,82,6,300,9000,130,18,90,0,drone,34000,0,0,100,130,130,110,70,15,,returns

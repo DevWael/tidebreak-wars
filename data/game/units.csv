@@ -104,3 +104,8 @@ thunder-drummer,Thunder Drummer,china,warrior,foot,infantry,,thunder-drummer,,,c
 sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,500,240,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 mole,Mole,north-korea,warrior,foot,infantry,,mole,mole-charge,,figures=2 digs=420,500,420,4000,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 falconer,Falconer,iran,warrior,foot,infantry,,falconer,falcon-strike,,calls=62,600,280,3800,314,120,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
+splinter,Splinter,soviet,vessel,ship,hull,surge-boost,splinter,splinter-missiles,,,520,460,13000,90,95,2300,-4800 0 4800,7400,0,0,0,ships,10000,1,dry-dock,,0,0,none
+bristler,Bristler,soviet,vessel,ship,hull,,bristler,bristle-guns,,guards=48 shield_ms=900,1200,1300,8000,45,115,3600,-6600 0 6600,10600,0,0,0,ships,17000,2,dry-dock,drill-hall,0,0,none
+groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2600,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
+coxswain,Coxswain,nato,vessel,ship,hull,sonar-ping,coxswain,coxswain-gun,depth-charges,sonar=50,500,560,13000,90,100,2300,-4600 0 4600,7200,0,0,0,ships,9000,1,naval-yard,,0,0,none
+dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,2100,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none

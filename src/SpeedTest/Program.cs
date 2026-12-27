@@ -27,6 +27,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
+//   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
@@ -48,6 +49,11 @@ if (mode == "teams")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return Teams.Show(named ?? Map.PracticeEight, args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 1), Level(3), int.Parse(Word("minutes", "45")), args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases, args.Contains("story"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "1")), sea);
+}
+if (mode == "fleets")
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
 if (mode == "waves")
 {

@@ -450,3 +450,28 @@ job: A robot falcon on her arm. It strikes 74 m away and comes back, and she cal
 beware: Rifles, when the falcon is away.
 ebb: Sees far over the flats.
 flood: Her falcon does not mind the sea.
+[splinter]
+job: A small, fast missile boat. Hunts larger ships in packs, and is made without Tech Works.
+beware: Coxswain, Sentinel Turret, Shrike.
+ebb: Runs aground at Ebb if it leaves the deep channels.
+flood: It sails over the flats.
+[bristler]
+job: Shoots down aircraft, drones and missiles for all friends near it. It cannot hurt ships or anything on land.
+beware: Lamplighter, Moray, Coxswain.
+ebb: Runs aground at Ebb if it leaves the deep channels.
+flood: It sails over the flats.
+[groundswell]
+job: A heavy gun ship. Shells a base from far out at sea. Slow, and helpless against what comes close.
+beware: Moray, Coxswain, Nightjar.
+ebb: Long guns: from the deep channel it reaches the shore even at Ebb.
+flood: It sails over the flats.
+[coxswain]
+job: A small, fast patrol boat. Hears submarines and drops charges on them. Its gun is good against boats, soldiers and drones.
+beware: Groundswell, Pillbox, Bulwark.
+ebb: Runs aground at Ebb if it leaves the deep channels.
+flood: It sails over the flats.
+[dovecote]
+job: Carries six drones. They strike together from very far away, and fly home to load again.
+beware: Splinter, Bristler, Flak Tower, Static.
+ebb: Long reach: from the deep channel it hits the shore even at Ebb.
+flood: It sails over the flats.

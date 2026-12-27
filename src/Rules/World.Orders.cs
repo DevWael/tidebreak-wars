@@ -149,6 +149,7 @@ public sealed partial class World
             AbilityReady[i] = Tick + ability.Rest;
             if (ability.Effect == Effect.Decoys) MakeCopies(i, ability);
             if (ability.Effect == Effect.Storm) RaiseStorm(i, ability);
+            if (ability.Effect == Effect.Flare) RaiseFlare(i, ability);
             Note(EventKind.Used, i, -1);
         }
     }

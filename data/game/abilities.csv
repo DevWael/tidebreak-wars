@@ -20,3 +20,5 @@ head-on,Head-On,Takes 40% less damage and loads faster for 5 seconds,burst,0,500
 curtain-up,Curtain Up,Makes three copies of the units around for 25 seconds,burst,0,25000,45000,0,32,100,100,100,100,100,0,decoys,3,1
 sandstorm,Sandstorm,Raises a storm that hides everybody near for 18 seconds,burst,0,18000,45000,0,28,100,100,100,100,100,0,storm,0,1
 lunge,Lunge,Dashes forward and turns bullets aside for 2.5 seconds,burst,0,2500,9000,0,0,260,100,100,100,25,0,none,0,1
+star-shell,Star Shell,Lights up the nearest enemy building within reach for 12 seconds,burst,0,12000,28000,0,30,100,100,100,100,100,0,flare,0,1
+lead-drone,Lead Drone,Shows the nearest enemy building within reach for 12 seconds,burst,0,12000,28000,0,30,100,100,100,100,100,0,flare,0,1

@@ -368,6 +368,7 @@ public sealed partial class World
         if (ability.Effect == Effect.Sweep) { if (Suspects(i, ability.Radius)) UseAbility(i); return; }
         if (ability.Effect == Effect.Hide) { if (Aim[i] >= 0 && (HackerOf(Aim[i]) == i || _work[i] > BreakInTicks / 2)) UseAbility(i); return; }
         if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
+        if (ability.Effect == Effect.Flare) { if (WantsLight(i)) UseAbility(i); return; }
         if (_seenCount == 0) return;
         // Copies and a storm are for a fight that others have: there must be some near him, and an enemy who may shoot at them.
         if (ability.Effect == Effect.Decoys) { if (WorthCopying(i, ability.Radius) >= 900) UseAbility(i); return; }
