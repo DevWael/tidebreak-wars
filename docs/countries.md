@@ -144,6 +144,16 @@ And **a vehicle of its own** on top of the three of its union.
 | Pakistan | Indus: a heavy tank that swims | North Korea | Turtle: closed nearly safe, opens to throw flames |
 | Ukraine | Wagon Fort: wagons that join their armour | Iran | Mirror Tank: throws light and lightning back |
 
+And **a ship of its own** on top of those of its union.
+
+| Country | Ship | Country | Ship |
+| --- | --- | --- | --- |
+| United States | Beeline: one shot through everything in a line | Russia | Black Ice: freezes ships near it |
+| France | Ricochet: sails on wings, over torpedoes | China | Ninelink: breaks into three ships |
+| Germany | Seawall: a dome at sea | Egypt | Noonday: a burning mirror |
+| Pakistan | Saltkeep: a fort that sits on the flats | North Korea | Night Net: lays snares |
+| Ukraine | Hearthlight: repairs ships, powers a base | Iran | Lenj: makes small boats |
+
 The warriors are heroes of the stage, of the workshop and of the mountains, none of them of a religion or of a real army. The magicians are entertainers.
 
 **The parts they are made of** are traits that any unit can have: `shield=SECONDS` (stops one missile, then recharges), `guards=METRES` (does that for everybody near it), `stealth=METRES`, `mends=N` and `carries=METRES`. The models come from `tools/models/special.py`, `tools/models/trucks.py` and `tools/models/stealth.py`.

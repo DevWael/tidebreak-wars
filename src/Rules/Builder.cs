@@ -422,7 +422,7 @@ public sealed partial class Builder
             if (unit.Single && count + Queued(type) > 0) continue; // a second one is refused, and the factory would wait for nothing
             if (unit.Pulls && !CrossesOver(unit.Mover)) continue; // alone at home it pulls nobody
             // Things that do not fight, or only protect others: a few are enough.
-            if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls)
+            if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls || unit.Dome > 0)
             {
                 int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
                 if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;

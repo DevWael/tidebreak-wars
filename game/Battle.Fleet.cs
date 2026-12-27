@@ -41,6 +41,8 @@ public partial class Battle
     private readonly bool[] _wasSettled = new bool[Snapshot.Capacity];
     private static readonly Color Rime = new(0.72f, 0.95f, 1f), Hearth = new(1f, 0.72f, 0.25f);
 
+    internal float WingsOf(int i) => _wings[i];
+
     /// <summary>A ship on wings comes out of the water as it gets faster, and sinks back when it stops.</summary>
     private float RisesOnWings(int i, float delta)
     {

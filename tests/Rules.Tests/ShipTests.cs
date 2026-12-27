@@ -238,8 +238,11 @@ public class ShipTests
         Assert.Equal(0, world.DragOf(ice));
     }
 
-    [Fact]
-    public void A_snare_holds_the_next_enemy_ship_and_goes_away_by_itself()
+    [Theory]
+    [InlineData("lamplighter")]
+    [InlineData("coxswain")]
+    [InlineData("groundswell")]
+    public void A_snare_holds_the_next_enemy_ship_and_goes_away_by_itself(string id)
     {
         World world = Empty();
         int ship = Put(world, "night-net", 0, Harbour, Stance.HoldFire);
@@ -247,9 +250,10 @@ public class ShipTests
         world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(ship)]));
         Pass(world, 1);
         int snare = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.TypeOf(i).IsSnare);
-        int foe = Put(world, "lamplighter", 1, world.CellOf(snare) + 1, Stance.HoldFire);
-        Pass(world, 3);
-        Assert.Equal(100, world.DragOf(foe));
+        int foe = Put(world, id, 1, world.CellOf(snare) + 1, Stance.HoldFire);
+        int most = 0;
+        for (int t = 0; t < 80; t++) { world.Step(); most = Math.Max(most, world.DragOf(foe)); }
+        Assert.True(most == 100, $"{Numbers.Sqrt(world.DistanceBetween(foe, snare))} mm away, aim {world.Aim[snare]}");
         Assert.True(world.Alive[ship]);
         Pass(world, 165);
         Assert.DoesNotContain(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.TypeOf(i).IsSnare);

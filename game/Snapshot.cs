@@ -259,6 +259,7 @@ public sealed partial class Snapshot
             Ails[i] = 0;
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
+            if (Kind[i] == Mover.Ship) (Store[i], Dome[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i));
             if (Kind[i] != Mover.Fixed) continue;
             OilShare[i] = match.OilShareOf(i);
             (Store[i], Dome[i], Down[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i), world.IsDown(i));
