@@ -255,7 +255,22 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 | Groundswell 2,800, before 2,600; Dovecote 1,900, before 2,100 | The Groundswell destroyed 121 to 180% of its price, the Dovecote 83 to 123% |
 | The Splinter is not called strong against the Harpoon Pier | The pier reaches further and sinks it with two hits |
 
-**Measured:** the last rows are still being played, and come here before the pull request.
+**Measured** on December 27, 2026, all on Medium, main beside it with the same seeds:
+
+| | Main | With the five ships |
+| --- | --- | --- |
+| Salt Coast, one against one: NATO to Soviet Union | 2 to 8, 10 of 16 finished | 9 to 9, 18 of 32 finished |
+| Storm Coast, four players: the same | 3 to 9, 12 of 16 finished | 7 to 6, 13 of 16 finished |
+| Yards on Storm Coast, NATO and Soviet Union | in 53% and 75%, after 13 min | in 84% and 93%, after 8 min |
+| Ships of what is spent on units, on Salt Coast | 19% and 10% | 26% and 24% |
+| Soviet Union on Wadden Sea, 100 matches | 64% | 58% |
+| Survival on Storm Coast, four matches | 17, 18, 19 and 20 waves | 20 waves each time |
+| Eight computers on Salt Coast, 20 minutes, a tick | 0.55 ms, 99% below 2.6 ms | 0.60 ms, 99% below 3.1 ms |
+
+- **The countries** (`countries 100 Medium plain why`): 46 to 54%, only North Korea 64%. In 150 other matches it won 56%, exactly as on main.
+- **Which prices:** the first two rows and the yards are with the last prices. The others are from before the Groundswell became dearer and the Dovecote cheaper.
+- **Not as wished:** the Harpoon Pier stays rare, in 0 to 14% of the matches, though ships come more often: ships answer ships. Survival has become a little easier, perhaps because the friend and the player now have fleets too.
+- **Not measured:** other levels, other tides, the two other large maps with the last numbers, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## Order
 
