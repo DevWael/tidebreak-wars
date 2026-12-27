@@ -167,7 +167,7 @@ public static class Texts
     public static string N(string english) => english;
 
     /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
-    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').ToUpperInvariant() : text.ToUpper();
+    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant() : text.ToUpper();
 
     /// <summary>What was asked for and is not in the table, for the self-test.</summary>
     public static readonly HashSet<string> Missing = [];
@@ -233,6 +233,16 @@ public static class Texts
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
         if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
+        return Language.Now.Id == "zh" ? Chinese(text) : text;
+    }
+
+    /// <summary>Sentences that were put side by side: in Chinese there is no space between them, and the full stop is another one.</summary>
+    private static string Chinese(string text)
+    {
+        if (!text.Contains('.') && !text.Contains("。 ") && !text.Contains("！ ") && !text.Contains("？ ")) return text;
+        text = text.Replace("。 ", "。").Replace("！ ", "！").Replace("？ ", "？").Replace(" ...", "……");
+        for (int i = text.IndexOf('.'); i >= 0; i = text.IndexOf('.', i + 1))
+            if (i > 0 && text[i - 1] is >= '\u3000' and <= '\u9FFF' && (i + 1 == text.Length || text[i + 1] is ' ' or '\n')) text = text[..i] + "。" + text[(i + 1 < text.Length && text[i + 1] == ' ' ? i + 2 : i + 1)..];
         return text;
     }
 }

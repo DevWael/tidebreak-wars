@@ -55,7 +55,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Part(this, row, new Color(colour, Hovers(row) ? 0.20f : 0.08f));
             Icon(this, WaveView.IconOf(group.Kind), row.Position + new Vector2(19, row.Size.Y / 2), 24, colour);
             string title = group.Against == Battle.Player ? T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}") : T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}, against your ally");
-            string[] parts = [.. group.Units.Append(group.Squads).OfType<WavePart>().Select(u => $"{u.Count} {T(Battle.Match.World.Types[u.Type].Name)}")];
+            string[] parts = [.. group.Units.Append(group.Squads).OfType<WavePart>().Select(u => T(Battle.Match.World.Types[u.Type].Name) is var name && Language.IsEnglish ? $"{u.Count} {name}" : $"{name} ×{u.Count}")];
             string units = string.Join(T(", ", "list"), parts);
             if (group.Squads != null) units = T($"{units} on board");
             float room = right - row.Position.X - 42;
