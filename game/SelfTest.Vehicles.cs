@@ -108,7 +108,7 @@ public partial class SelfTest
         Choose(tank);
         battle.LookFrom(new Vector2(map.CentreX(front + 10) / 1000f, map.CentreY(front) / 1000f), shown ? 62 : 80, 0);
         bool warned = await Goes(() => now().Charges.Any(c => c.At == tank && !c.Ours && c.Pulls && c.Part > 0.4f), 8, 2);
-        await Frames(6);
+        await Until(() => bars.SaidOfVehicle.Contains("drive away"), 6); // the warning lasts less than a second from here: on a busy computer that can be a few frames
         Check("who is about to be pulled is told what to do", warned && bars.SaidOfVehicle.Contains("drive away"), bars.SaidOfVehicle);
         await Picture("reaching");
         float far = now().Place[tank].DistanceTo(now().Place[crane]);

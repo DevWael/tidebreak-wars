@@ -29,13 +29,13 @@ public static class Look
 
     public static Color OfHealth(float health) => health > 0.6f ? Good : health > 0.3f ? Gold : Bad;
 
-    public static float Wide(string text, int size, Font? font = null) => (font ?? Letters).GetStringSize(Rough(text), HorizontalAlignment.Left, -1, size).X;
+    public static float Wide(string text, int size, Font? font = null) => (font ?? Letters).GetStringSize(Shown(text), HorizontalAlignment.Left, -1, size).X;
 
     /// <summary>Text with a dark edge, for use straight on the battlefield.</summary>
     public static void Text(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
     {
         font ??= Letters;
-        text = Rough(text);
+        text = Shown(text);
         place = Upright(on, Aligned(place, text, size, align, font), text, size, font);
         on.DrawStringOutline(font, place, text, HorizontalAlignment.Left, -1, size, 6, new Color(0, 0, 0, 0.75f * colour.A));
         on.DrawString(font, place, text, HorizontalAlignment.Left, -1, size, colour);
@@ -120,7 +120,7 @@ public static class Look
     public static void Plain(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
     {
         font ??= Letters;
-        text = Rough(text);
+        text = Shown(text);
         on.DrawString(font, Upright(on, Aligned(place, text, size, align, font), text, size, font), text, HorizontalAlignment.Left, -1, size, colour);
         TurnedAgain(on);
     }
@@ -129,14 +129,14 @@ public static class Look
     /// <param name="place">Where the first line begins, as for a language from left to right.</param>
     public static void Lines(CanvasItem on, Vector2 place, string text, float room, int size, Color colour, int most = -1)
     {
-        text = Rough(text);
+        text = Shown(text);
         if (IsTurned(on)) { float axis = _turned!.Value.Axis; place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
         on.DrawMultilineString(Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
         TurnedAgain(on);
     }
 
     /// <summary>How high a text is in lines of this length.</summary>
-    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Rough(text), HorizontalAlignment.Left, room, size).Y;
+    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Shown(text), HorizontalAlignment.Left, room, size).Y;
 
     // ---- From right to left ----
 

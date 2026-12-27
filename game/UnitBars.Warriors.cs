@@ -18,9 +18,9 @@ public partial class UnitBars
         SaidOfCharm = (charm.Ours, charm.Done) switch
         {
             (true, true) => "Obeys you",
-            (true, false) => caller ? "Is called" : "Looks into his eyes",
-            (false, true) => lost ? $"Taken by a {who}: hit {them} to free it" : $"Obeys a {who}",
-            (false, false) => $"A {who} takes it over: hit {them} or drive away",
+            (true, false) => caller ? "Is called" : "Taking control",
+            (false, true) => lost ? $"Taken by {who}: shoot {them}!" : $"Obeys a {who}",
+            (false, false) => $"{who} takes it over: shoot {them}!",
         };
         Banner(Battle.PlaceOf(charm.Unit) + Vector3.Up * (UnitModels.HeightOf(type) + 5), "link", SaidOfCharm, charm.Ours ? Good : Danger, charm.Done, charm.Part);
         // Over the one who does it, so that he is found among many soldiers.
@@ -30,6 +30,6 @@ public partial class UnitBars
     private void PaintStorm(StormView storm)
     {
         int seconds = Mathf.CeilToInt(storm.Ticks / (float)Tide.TicksPerSecond);
-        Banner(storm.Place + Vector3.Up * 9, "scatter", storm.Ours ? $"Hides you for {seconds} s" : $"Sandstorm {seconds} s: seen only from {World.StormSight / 1000} m", storm.Ours ? Good : Gold, true, storm.Ticks / (float)Math.Max(1, Battle.Now.Tick - storm.Since + storm.Ticks));
+        Banner(storm.Place + Vector3.Up * 9, "scatter", storm.Ours ? $"Hides you for {seconds} s" : $"Sandstorm {seconds} s", storm.Ours ? Good : Gold, true, storm.Ticks / (float)Math.Max(1, Battle.Now.Tick - storm.Since + storm.Ticks));
     }
 }

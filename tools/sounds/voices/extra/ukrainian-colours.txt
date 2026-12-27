@@ -1,0 +1,29 @@
+v_tank_move1 | to himself, comfortable at crawling speed
+v_tank_move4 | warns the street, his whole house is coming
+v_tank_attack3 | promises them fresh air, grimly cheerful
+v_tank_retreat0 | votes against it, and drives back anyway
+v_hover_select3 | wide awake at once, ready for anything
+v_ship_attack2 | one shot, and the apology is ready
+v_engineer_select4 | repairs everything except her own nerves
+v_engineer_attack3 | a craftsman's promise, without a wink
+v_drone_select1 | reports her own mood like a number
+v_drone_select2 | a plain fact, slightly above everybody
+v_drone_select4 | watches everybody, disapproves of their backs
+v_drone_attack4 | calmly expects everybody to wait for her
+v_sub_attack2 | speaks of the torpedo like a stubborn child
+v_redfoot_select1 | a host with two things to offer
+v_redfoot_select4 | warmly gives away the one without a boot
+v_redfoot_ability2 | grandmother would be proud
+v_redtank_move3 | lets you listen, then names himself
+v_usa_select2 | two things are loaded, the coffee matters more
+v_usa_move1 | this time she means it, grinning
+v_france_select1 | now that she is here, it may begin
+v_germany_select0 | checked the check as well, completely serious
+v_germany_select3 | everything is fine, and he can prove it
+v_ukraine_select0 | here before the call, very pleased
+v_ukraine_select3 | knows every hole in the road personally
+v_ukraine_move2 | shouts to his passengers, confesses the bad brakes
+v_china_retreat0 | shows you that this page was planned too
+v_egypt_select1 | reads from his own job application, laughing
+v_egypt_attack2 | a kind warning that comes too late
+v_iran_attack1 | praises the small bee, then stings

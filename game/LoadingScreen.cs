@@ -12,16 +12,16 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
 
     private static readonly string[] Tips =
     [
-        "Hold {0} to see what floods next, and what dries.",
-        "A tank on the sand at Flood is lost. {1} sends the selected units to safe ground.",
-        "At Flood ships look over the cliffs. At Ebb nobody does.",
-        "Hovercraft go over land and sea, but they are fragile.",
-        "Put an extractor on every vent you hold. Each one pays for a tank every minute or two.",
-        "Hold Shift to give several orders. The way turns red where the sea gets there first.",
-        "On the flats a building stops at Flood, unless it stands on sea legs: long stilts.",
-        "{2} and a click make a patrol, there and back. Hold Shift for more points, and click the start to make it a circle.",
-        "Right-click a friend, and the selected units escort him: they go at his speed and guard him.",
-        "Wrecks hold brine-fire, also a ship that sank. Whoever stands beside one gets it.",
+        "Hold {0} to see what floods next.",
+        "Sea coming? Press {1}: units go to safe ground.",
+        "Ships see further in high water.",
+        "Hovercraft drive on land and on water.",
+        "Build an extractor on every vent you hold.",
+        "Hold Shift to give several orders.",
+        "Buildings on low ground need sea legs.",
+        "Press {2} and click: a patrol.",
+        "Right-click a friendly unit to protect it.",
+        "Stand beside a wreck to get money.",
     ];
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
@@ -39,9 +39,9 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
 
         HBoxContainer top = Menu.Row(all);
         VBoxContainer place = Menu.Panel(top, 2, sides: 30, above: 16);
-        Menu.Tag(place, setup.Survival ? $"Survival, {Survival.Goal} waves" : setup.Mode == MatchMode.Bases ? "Match with bases" : "Match for the vents", Menu.Gold);
+        Menu.Tag(place, setup.Survival ? $"Survival, {Survival.Goal} waves" : setup.Mode == MatchMode.Bases ? "With bases" : "Vents only", Menu.Gold);
         Menu.Heading(place, setup.Map, 54);
-        Menu.Words(place, $"{(setup.Sea switch { SeaSpeed.LowWater => "The sea stands still at low water.", SeaSpeed.HighWater => "The sea stands still at high water.", _ => "The match starts at Ebb." })} {(setup.MapKnown ? "The land is known." : "Clouds lie over the land.")}", 18, new Color("c9dae2"));
+        if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? "No tide: low water" : "No tide: high water", 18, new Color("c9dae2"));
         Menu.Gap(all);
 
         if (setup.Players.Length > 2) AddTeams(all);
@@ -92,10 +92,9 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
                 line.AddChild(new ColorRect { Color = Sides.ColourOf(p), CustomMinimumSize = new Vector2(6, 31), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
                 VBoxContainer words = Menu.Column(line, -4, true);
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? $"Player {p + 1}", 21, Menu.Ink, Look.Strong);
-                // Every enemy has his commander. With few of them there is room to say how he plays.
+                // Every enemy has his commander.
                 Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
                 Menu.Words(words, setup.Players[p].Computer is { } level ? $"{leads?.Name ?? "The computer"}, {level}" : "You", 17, new Color("c3d5de"));
-                if (leads != null && setup.Players.Length <= 4) Menu.Words(list, leads.Plays, 17, new Color("e6dcc6"), wrap: 290);
             }
         }
     }
@@ -113,7 +112,6 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Tag(about, "Enemy commander", colour, 19);
             Menu.Heading(about, commander.Name, 28);
-            Menu.Words(about, commander.Plays, 19, new Color("d3e2ea"), wrap: 300);
             Menu.Line(panel);
         }
         HBoxContainer inside = Menu.Row(panel, 20);
@@ -135,11 +133,11 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         VBoxContainer lines = Menu.Column(panel, 5);
         if (bases)
         {
-            Line("shield", "Strength", nation.Gift.Replace(", the stilts under buildings,", "")); // one line, and a tip says what they are
+            Line("shield", "Strength", nation.Gift);
             if (nation.OwnUnit != "") Line("tank", "Own unit", nation.OwnUnit);
             if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
         }
-        else Line("tank", "Units", "The same free units for both sides");
+        else Line("tank", "Units", "Same for both sides");
         Line("wave", "Strong at", nation.Strong);
         Line("warning", "Weak at", nation.Weak);
 

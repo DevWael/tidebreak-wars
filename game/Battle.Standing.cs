@@ -18,7 +18,7 @@ public partial class Battle
 
     private void EscortAt(int friend, bool queue)
     {
-        string? wrong = !Friend(friend) ? "Click a friend: a unit or a building" : !CanEscort(friend) ? "Nobody escorts himself. Click another friend" : null;
+        string? wrong = !Friend(friend) ? "Click a friendly unit or building" : !CanEscort(friend) ? "Click another unit" : null;
         if (wrong != null) { _sounds.Play("deny"); Say(wrong); return; } // the order still waits for a click
         EndPending(queue);
         Give(OrderKind.Escort, CellAt(Now.Place[friend]), friend, queue);
@@ -29,7 +29,7 @@ public partial class Battle
     {
         (int[] units, int start, bool closed) = CircleAt(place);
         if (units.Length == 0) Give(OrderKind.Patrol, CellAt(place), -1, queue);
-        else if (closed) { _sounds.Play("deny"); Say("This patrol is a circle already"); return; }
+        else if (closed) { _sounds.Play("deny"); Say("Patrol is complete"); return; }
         else Submit(new Command(Player, OrderKind.Patrol, start, -1, units, CellEnd: start, Queue: true));
         Mark(units.Length == 0 ? place : GroundOf(start), Look.Of(OrderKind.Patrol));
     }

@@ -50,20 +50,20 @@ public partial class Battle
         _orders.Add(new Command(Player, OrderKind.FoldUp, up ? 1 : 0, -1, bases));
         Count();
         _sounds.PlayAt("lock", Now.Place[bases[0]]);
-        Say(up ? $"The base folds up in {World.FoldTicks / Tide.TicksPerSecond} seconds. What stands around it stays" : "The base stays");
+        Say(up ? "Base folds up" : "The base stays");
     }
 
     /// <summary>One line that says why a base cannot fold up now, or nothing.</summary>
     public string? WhyNotFoldUp(int unit) => Base!.Hacked[unit] > 0 ? "It is hacked" : Base.FoldState[unit] switch
     {
-        Site.UnderWater => "Not now: the vehicle would come out into the sea", Site.NeedsLand => "Not here: the vehicle cannot drive over deep water", _ => null,
+        Site.UnderWater => "Not now: water around the base", Site.NeedsLand => "Not here: water around the base", _ => null,
     };
 
     private void ReactToFold(Event happened)
     {
         if (happened.Kind != EventKind.Unfolded) _sounds.PlayAt("lock", Now.Place[happened.Unit]);
         if (happened.Other != Player) return;
-        if (happened.Kind == EventKind.Unfolded) { Alerts.Add(AlertKind.Built, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]); _sounds.Voices.Announce("built"); }
+        if (happened.Kind == EventKind.Unfolded) { Alerts.Add(AlertKind.Built, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]); }
         // The card stays with it when nothing else is selected.
         else if (Selected.Count == 0) SelectOnly(happened.Unit);
     }

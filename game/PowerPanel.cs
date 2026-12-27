@@ -53,7 +53,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
         Bottom = y - 6;
         if (Battle.Aiming >= 0) PaintAdvice(now);
-        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), "It follows your mouse. A right-click lets it go", 17, Gold);
+        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), "Move the mouse to steer", 17, Gold);
     }
 
     private string NameOf(int type) => Battle.Match.World.Types[type].Name;
@@ -78,8 +78,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, 25, light, HorizontalAlignment.Right, Title);
         string who = Sides.Enemy(power.Team), whose = Sides.Whose(power.Team);
         string about = own
-            ? ready ? $"Click or press {Keys.Name(Act.Power)}, then choose a target. Everybody sees it and has {Rules.Power.Of(Battle.Match.World.Types[type])!.Warning / Tide.TicksPerSecond} seconds to leave." : power.Hacked ? "A hacker has stopped it. One hit on him ends that." : power.Held ? "The countdown stands still. It needs power, and dry feet." : "The enemy sees this countdown too, and where the building stands."
-            : ready ? $"{who} can strike at any moment. Spread out, and destroy the building." : power.Hacked ? $"A hacker holds {whose} countdown." : power.Held ? $"{(Sides.Many ? Sides.Whose(power.Team) : "The enemy's")} countdown stands still: {(Sides.Many ? "it" : "he")} has too little power." : $"{who} can strike when this is over. Destroy the building, or {(Sides.Many ? "its" : "his")} power plants, before that.";
+            ? ready ? "Click, then choose a target." : power.Hacked ? "Hacked. Shoot the hacker." : power.Held ? "Stopped. It needs power and dry ground." : "The enemy sees this too. Protect it."
+            : ready ? "Ready to strike. Destroy it!" : power.Hacked ? "Stopped by a hacker." : power.Held ? "Stopped: not enough power." : "Destroy it, or the power plants, in time.";
         Button(box, _ => { if (own) Battle.AimStrike(type); else LookAt(now, type, power.Player); }, new Tip(NameOf(type), about, own ? Act.Power : null));
         if (own) Own = box;
     }
@@ -97,7 +97,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     {
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
         int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
-        string text = $"IMPACT IN {Math.Max(0, left):0}", more = inside > 0 ? $"{inside} of yours {(inside == 1 ? "is" : "are")} in the red area" : "Nothing of yours is in the red area";
+        string text = $"IMPACT IN {Math.Max(0, left):0}", more = inside > 0 ? $"{inside} of yours in danger!" : "None of yours in danger";
         float wide = Math.Max(Wide(text, 34, Title), Wide(more, 17, Strong)) + 60;
         var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
         Part(this, box, new Color(0.20f, 0.02f, 0.01f, 0.86f), new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)), 2);
@@ -123,18 +123,18 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What helps against it.</summary>
-    private static string Escape(Power power) => "A click shows the place. " + power.Works switch
+    private static string Escape(Power power) => power.Works switch
     {
-        Works.Wave => "The wave takes everything that stands lower than its top. Drive up to high ground, or out to the side.",
-        Works.Hits when power.Aim == Aim.Line => "Heavy rods fall along the line. Drive out to the side.",
-        Works.Hits when power.Health > 0 => "A giant bomber brings one huge bomb. Anti-air, fighters and ships can shoot it down on its way.",
-        Works.Hits when power.Spread > 0 => "Many rockets fall all over the red area. Each one is small, so repair what they hit.",
-        Works.Shells => "One shell falls after the other, and the enemy leads them. Keep moving.",
-        Works.Beam => "A beam burns what it touches, and the enemy leads it. Scatter to all sides.",
-        Works.Bolts => "Lightning strikes at random, harder over water and where units stand. Leave the circle, and the sea first.",
-        Works.Storm => "A storm of ash crosses the map. Nobody inside can aim. Drive out to the side.",
-        Works.Swarm => "Drones look for your units in the red area. Anti-air shoots them down one by one.",
-        _ => "Everything in the red area is hurt, most in the middle.",
+        Works.Wave => "Giant wave. Go to high ground or to the side.",
+        Works.Hits when power.Aim == Aim.Line => "Heavy rods. Leave the line.",
+        Works.Hits when power.Health > 0 => "One bomber with a huge bomb. Shoot it down.",
+        Works.Hits when power.Spread > 0 => "Many small rockets. Leave the red area.",
+        Works.Shells => "Big shells. Keep moving.",
+        Works.Beam => "Burning beam. Spread out.",
+        Works.Bolts => "Lightning. Leave the circle, first the sea.",
+        Works.Storm => "Ash storm. Go to the side.",
+        Works.Swarm => "Many drones. Use anti-air.",
+        _ => "Leave the red area.",
     };
 
     private static readonly string[] Counted = ["first", "second", "third", "fourth"];
@@ -142,11 +142,11 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     /// <summary>What the next click means.</summary>
     private static string NextClick(Power power, int clicks) => power.Aim switch
     {
-        Aim.Line => clicks == 0 ? "Click the middle of the line, or draw it" : "Click where it should lead",
-        Aim.Way when power.Works == Works.Wave => clicks == 0 ? "Click where the wave should come from, or draw its way" : "Click where it should run",
-        Aim.Way => clicks == 0 ? "Click where it begins, or draw its way" : "Click where it should go",
+        Aim.Line => clicks == 0 ? "Click, or draw a line" : "Click the direction",
+        Aim.Way when power.Works == Works.Wave => clicks == 0 ? "Click where the wave starts" : "Click where it should run",
+        Aim.Way => clicks == 0 ? "Click where it starts" : "Click where it should go",
         Aim.Places => $"Choose the {Counted[clicks]} of {power.Shots} targets",
-        Aim.Steered => "Click where it begins. Then lead it with the mouse",
+        Aim.Steered => "Click the start, then steer",
         _ => "",
     };
 
@@ -157,17 +157,10 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (NextClick(power, Battle.AimClicks.Count) is { Length: > 0 } next) Say(next, Ink);
         if (Battle.AimPlaces is not { } places) { Say("There is no sea near this place", Bad); return; }
         int own = Inside(now, power, places, now.Tick + power.Warning, true), theirs = Inside(now, power, places, now.Tick + power.Warning, false);
-        Say(theirs > 0 ? $"Hits {theirs} known enemy {(theirs == 1 ? "target" : "targets")}" : "No known enemy here", theirs > 0 ? Gold : Quiet);
-        Say(own > 0 ? $"Also hits {own} of your own" : "None of yours", own > 0 ? Bad : Good);
+        Say(theirs > 0 ? $"Enemies: {theirs}" : "No enemy seen here", theirs > 0 ? Gold : Quiet);
+        if (own > 0) Say($"Your own: {own}", Bad);
         NameRings(power, place);
-        if (power.Works == Works.Wave) Say(Battle.Tides.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "At Flood it reaches the plateaus" : Battle.Tides.Still ? "At low water it sweeps the flats, not the plateaus" : "At Flood it would reach higher ground", Sea);
-        if (power.Fallout > 0 && now.Knows(place))
-        {
-            Map map = Battle.Match.World.Map;
-            int cell = Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), hits = now.Tick + power.Warning;
-            string sea = map.Clock.Level(hits) > map.Ground[cell] ? "Over water: no fallout" : map.Ground[cell] >= Tide.FloodLevel ? "High ground: fallout stays a full minute" : Washes(map, map.Ground[cell], hits) is var ticks && ticks < power.FalloutLasts ? $"The sea washes the fallout away after {Minutes(ticks)}" : "Fallout for a full minute";
-            Say(sea, Sea);
-        }
+        if (power.Works == Works.Wave) Say(Battle.Tides.Phase(now.Tick + power.Warning) == TidePhase.Flood ? "High water: reaches high ground" : "Only low ground", Sea);
 
         void Say(string text, Color colour)
         {
@@ -193,12 +186,5 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             Part(this, box, full ? new Color("a81f14") : new Color(Dark, 0.88f), full ? new Color("ffe9e2") : new Color(Gold, 0.7f), 1.5f);
             Plain(this, new Vector2(at.X, box.End.Y - 7), text, 17, full ? Colors.White : colour, HorizontalAlignment.Center, Strong);
         }
-    }
-
-    /// <summary>Ticks from a moment until the sea stands higher than a place.</summary>
-    private static int Washes(Map map, int ground, int from)
-    {
-        for (int t = 0; t < map.Clock.Cycle; t += Tide.TicksPerSecond) if (map.Clock.Level(from + t) > ground) return t;
-        return int.MaxValue;
     }
 }
