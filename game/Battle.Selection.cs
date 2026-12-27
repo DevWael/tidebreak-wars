@@ -80,7 +80,7 @@ public partial class Battle
             nearest = distance;
             best = i;
         }
-        return best >= 0 ? best : building;
+        return best >= 0 ? best : building >= 0 ? building : InsideAt(screen, wanted);
     }
 
     private void Choose(Func<int, bool> wanted, bool add = false)
@@ -113,6 +113,7 @@ public partial class Battle
     {
         int unit = UnitAt(screen, team => team == Side);
         if (unit < 0) { if (!add) Selected.Clear(); return; }
+        if (!Selected.Contains(unit) && Now.Within[unit] is >= 0 and var house) { Choose(i => Now.Within[i] == house, add); return; } // all of them, and a second click takes one
         if (add && Selected.Contains(unit)) Deselect(unit); else Choose(i => i == unit, add);
     }
 

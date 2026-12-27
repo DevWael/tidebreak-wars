@@ -21,7 +21,7 @@ farm,Farmland,95,85,90,100,100,0,0,50,60,Farmland: floods. Muddy after high wate
 desert,Desert,80,100,85,100,100,0,0,100,0,Desert: fast for wheels
 reeds,Reeds,75,0,40,80,0,3,0,60,60,Reeds: hide units. No wheels or ships
 grove,Palm grove,95,75,75,70,100,4,20,60,60,Palm grove: slow. Hides units
-house,Houses,55,0,0,0,0,7,50,100,0,Houses: soldiers inside take half damage
+house,Houses,55,0,0,0,0,7,50,100,0,Houses: soldiers inside take a quarter of the damage
 quicksand,Quicksand,65,50,60,100,100,0,0,100,0,Quicksand: do not stop here!
 hedge,Hedges,70,0,45,0,0,3,30,100,0,Hedges: cover for soldiers. No wheels
-wall,Town wall,60,0,0,0,0,7,60,100,0,Wall: soldiers on it take half damage
+wall,Town wall,60,0,0,0,0,7,60,100,0,Wall: soldiers inside take a quarter of the damage

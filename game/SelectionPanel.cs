@@ -289,7 +289,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Stance stance = Battle.StanceOf(same[0]);
         int letters = 17;
         while (letters > (Language.IsEnglish ? Least : 10) && Orders.Select(o => o.Name).Concat(Stances.Select(s => s.Name)).Max(n => Wide(n, letters, Title)) > side - 5) letters--;
-        foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, name, icon, waits != OrderKind.None && Battle.Pending == waits);
+        foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, act == Act.Scatter && Battle.AnyoneInside ? T("Out", "of a house") : name, icon, waits != OrderKind.None && Battle.Pending == waits);
         if (mines) Key(Act.LayMines, T("Mines"), "o-mine", Battle.Pending == OrderKind.LayMines);
         x += 12;
         // The four stances are one switch: exactly one of them is on.
@@ -307,7 +307,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Relief(this, icon, new Vector2(key.GetCenter().X, y + 16), 24, lit ? new Color("241400") : Brass.Lightened(0.25f));
             Plain(this, new Vector2(key.GetCenter().X, y + 42), name, letters, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
             KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 57), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
-            Button(key, press => Battle.Do(act, press.ShiftPressed), new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
+            Button(key, press => Battle.Do(act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Come out of the house"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = Seen(key);
             x += side + 4;
         }

@@ -23,6 +23,7 @@ public sealed partial class Builder
         if (gun.Puts != null && gun.Puts.Works(enemy)) gain += enemy.Cost * (long)(Spoils(gun.Puts, gun.Reload) * (gun.Blast > 5000 ? 1 + Math.Min(beside, 3) : 1)) * (10 + 3 * Math.Min(helped, 4)) / cost;
         if (gun.Flushes && enemy.Armour == Armour.Infantry) gain = gain * 6 / 5;
         // Who goes through a line, or hits on all sides, finds one more for every few that the enemy has.
+        gain = OutOfHouses(gun, enemy, gain);
         if (gun.Pierces) gain = gain * (100 + 25 * Math.Min(beside, 4)) / 100;
         if (gun.Around) gain = gain * (100 + 35 * Math.Min(beside, 4)) / 100;
         if (gun.Embers > 0) gain = gain * (100 + gun.Burns * Math.Min(gun.Embers, 2 * Second) / Math.Max(1, gun.Reload) / 2) / 100;

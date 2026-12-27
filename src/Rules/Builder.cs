@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper }
 
     private readonly Match _match;
     private readonly World _world;
@@ -52,6 +52,7 @@ public sealed partial class Builder
     private readonly int _start;                    // its place on the map
     private readonly bool _turned;                  // and whether that is turned half around
     private readonly BotLevel _level;
+    private readonly bool _shelters;                // it uses houses
     private bool _landlocked;                       // it found no place for a yard
     private bool _growing;                          // the base is not finished: money goes there once the guard is strong enough
     private readonly Habits _habits;
@@ -77,6 +78,7 @@ public sealed partial class Builder
         Catalogue types = _world.Types;
         _level = level;
         bool old = Plainly?.Invoke(match, player) == true;
+        _shelters = !old && Homeless?.Invoke(match, player) != true;
         // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money every level spends, each as well as it can.
         _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many && level >= BotLevel.Medium);
         _settles = !match.UnlimitedMoney ? 150 * Second : Mind.Settles;
@@ -157,6 +159,7 @@ public sealed partial class Builder
         Mend();
         SendRunners();
         SeekPlaces();
+        UseHouses();
         if (_many) DefendAll(); else Defend();
         CatchHackers();
         FreeCharmed();
@@ -663,7 +666,7 @@ public sealed partial class Builder
         foreach ((int enemy, int at) in _known)
         {
             UnitType type = _world.TypeOf(enemy);
-            if (type.Damage > 0) _armed.Add((at, type.IsBuilding ? 3 : Math.Max(1, type.Cost / OneStrong)));
+            if (type.Damage > 0) _armed.Add((at, type.IsBuilding ? 3 : Math.Max(1, type.Cost / OneStrong * (View.CanSee(enemy) && _world.IsInside(enemy) ? 2 : 1))));
             if (type.Prefers[(int)Armour.Air] != 0) _antiAir.Add((at, type.Guns.Max(g => g.Ceiling > 0 ? g.Range : 0) + 10_000L, type.Cost));
         }
     }
