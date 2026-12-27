@@ -180,7 +180,7 @@ public partial class Battle
         {
             if (broken.Lives || broken.Way is not { } way || broken.Tag is not Remains it) continue;
             float age = (float)(_clock - broken.Born);
-            if (age > broken.Stays) continue;
+            if (age > broken.Stays || it == _ofHouses) continue;
             Vector3 heart = way.PlaceOf(way.Heart, age);
             switch (it.Scene.How)
             {
@@ -258,6 +258,36 @@ public partial class Battle
         _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
         _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, 1.1f * size, 13, 1, 0.8f);
     }
+
+    // ---- Houses of the land ----
+
+    private const int MostOfHouse = 5; // models of one house that break: a block of flats is one, a farm three
+
+    private IEnumerable<Landscape.Thing> ThingsOf(int house) => _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse);
+
+    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (UnitModels.LoadLevels($"res://assets/scenery/{thing.Name}.glb"), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
+
+    /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
+    private void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }
+
+    /// <summary>A house of the land comes down. What is left of it under the pieces: see Scenery.Fall.</summary>
+    private void BreakHouse(int house, Vector3 middle)
+    {
+        foreach (Landscape.Thing thing in ThingsOf(house).ToArray())
+        {
+            var where = new Transform3D(new Basis(Vector3.Up, thing.Turn).Scaled(Vector3.One * thing.Size), new Vector3(thing.X, _terrain.Land.HeightAt(thing.X, thing.Z) - thing.Sink, thing.Z));
+            Breakage.Look look = LookOf(thing);
+            var scene = new Collapse.Scene(look.Cut is { } cut && cut.Box.Size.Y > 1.4f * Math.Min(cut.Box.Size.X, cut.Box.Size.Z) && cut.Box.Size.Y * thing.Size > 7 ? Ruin.Topple : Ruin.Fold, where, default, (_, at) => at, _terrain.Land.HeightAt, WaterLevel, middle + _plumes.Around(20), house * 31 + (int)thing.X);
+            _breakage.Break(look, scene, new Color(0.85f, 0, 0), 30, 2, tag: _bricks);
+        }
+        float high = 5;
+        _plumes.Scatter(middle, 4, 9, 26, new Color(0.42f, 0.30f, 0.23f), 0.42f);
+        _plumes.Glass(middle + Vector3.Down * 3, 5, 9, 22);
+        _plumes.Billow(middle with { Y = middle.Y - high }, 7, 5, new Color(0.50f, 0.43f, 0.35f, 0.42f), 0.35f);
+        _plumes.Roll(middle with { Y = middle.Y - high }, 7, new Color(0.50f, 0.43f, 0.35f, 0.42f), 0.8f);
+    }
+    private Remains _bricks => _ofHouses ??= new Remains(Match.World.Types[Match.World.Types.Find("barracks")], new Collapse.Scene(Ruin.Fold, Transform3D.Identity, default, (_, at) => at, _terrain.Land.HeightAt, 0, default, 0), false);
+    private Remains? _ofHouses;
 
     /// <summary>For pictures and tests: a unit is destroyed, whatever its health is.</summary>
     internal void Wreck(int unit)

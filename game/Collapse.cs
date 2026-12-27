@@ -61,6 +61,7 @@ public sealed class Collapse
     private readonly Body[] _bodies;
     private readonly Random _dice;
     private readonly Vector3 _root, _size;
+    private readonly HashSet<int> _gone = [];
     private float _pile, _reach, _pull = 9.8f;
     private int _landed, _steps;
     private Func<int, float, Transform3D>? _carry;
@@ -122,7 +123,7 @@ public sealed class Collapse
                     body.KickSpin = Vector3.Up.Cross(-flat) * Any(0.1f, 0.7f) + Around(0.25f);
                     break;
                 case Piece.Tower or Piece.Mast: _ = 0; break; // below
-                case Piece.Turret or Piece.Spinner:
+                case Piece.Turret or Piece.Spinner when body.Half.Length() < 4.5f: // a gate or a crane is as heavy as a wall
                     body.Kick = Vector3.Up * Any(3, 8) + flat * Any(1, 4) + Around(1.5f);
                     body.KickSpin = Around(2.6f);
                     break;
@@ -250,7 +251,8 @@ public sealed class Collapse
         {
             Body body = _bodies[order[n]];
             Vector3 flat = Flat(body.First - _root);
-            body.Release = _scene.Harm > 1 && n < 3 ? 0 : Any(0.02f, 0.5f);
+            if (_scene.Harm > 1 && n < 3) { _gone.Add(order[n]); continue; } // these fell the first time
+            body.Release = Any(0.02f, 0.5f);
             (body.Kick, body.KickSpin) = (flat * Any(2.5f, 5.5f) + Vector3.Up * Any(1, 4), Vector3.Up.Cross(flat) * Any(1, 3) + Around(1));
         }
         if (_scene.Harm > 1) _carry = Masts(0.20f, 0.1f);
@@ -265,7 +267,7 @@ public sealed class Collapse
         bool cooks = _model.Pieces.Any(p => p.Kind == Piece.Turret) && !_scene.Quiet;
         // Many stop and burn, then the ammunition goes up. Some lose the turret at once, and some never do.
         float luck = _dice.NextSingle();
-        Bang = !cooks || luck > 0.80f ? 0 : luck < 0.28f ? 0.03f : Any(0.9f, 2.6f);
+        Bang = !cooks || luck > 0.62f ? 0 : luck < 0.22f ? 0.03f : Any(0.9f, 2.6f);
         for (int n = 0; n < _bodies.Length; n++)
         {
             Body body = _bodies[n];
@@ -278,7 +280,7 @@ public sealed class Collapse
                     body.Kick = Vector3.Up * Any(8, 14) + Flat(Around(1)) * Any(1, 4);
                     body.KickSpin = Around(1) .Normalized() * Any(2.5f, 6) + Vector3.Up * Any(-3, 3);
                     break;
-                case Piece.Panel when _dice.NextSingle() < (_scene.Quiet ? 0.3f : 0.62f):
+                case Piece.Panel when _dice.NextSingle() < (_scene.Quiet ? 0.25f : 0.42f):
                     body.Release = Bang > 0.2f && _dice.NextSingle() < 0.35f ? Bang : Any(0, 0.05f);
                     body.Kick = flat * Any(4, 10) + Vector3.Up * Any(4, 10);
                     body.KickSpin = Around(9);
@@ -560,7 +562,9 @@ public sealed class Collapse
                 Quaternion turn = undo * _turns[n][step].Slerp(_turns[n][next], at - step) * stands;
                 if (turn.Dot(last) < 0) turn = -turn; // the shorter way from one moment to the next
                 last = turn;
-                Put(key, n * 2, place.X, place.Y, place.Z, 1);
+                // The small parts of a vehicle do not lie around for long, or nobody would find his units between them.
+                bool litter = _scene.How is Ruin.Vehicle or Ruin.Crash && _model.Pieces[n].Kind is not (Piece.Hull or Piece.Turret) && _bodies[n].Free && _model.Pieces[n].Half.Length() < 1.6f;
+                Put(key, n * 2, place.X, place.Y, place.Z, _gone.Contains(n) ? 0 : litter ? Mathf.SmoothStep(1, 0.75f, key / (Keys - 1f)) : 1);
                 Put(key, n * 2 + 1, turn.X, turn.Y, turn.Z, turn.W);
             }
             Vector3 middle = _scene.Turned(_model.Pieces[n].Part, _model.Pieces[n].Middle);
