@@ -89,7 +89,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | How long does the ice carry the post? | Five minutes, and the sea waits up to five more. It goes on as soon as the letter is there | Who looks for mines needs time, and who is quick must not wait |
 | What if the ship with the stamp sinks? | Hatem sends another one, twice | One torpedo must not decide a quarter of an hour |
 | Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
-| How large are their armies? | At most 16 to 22 units | They help and do not take it from you |
+| How large are their armies? | At most 16 units on Easy, 18 on Medium, 12 on Hard and 9 on Admiral | They help and do not take it from you |
 | Powers of the commander and upgrades? | No powers. Upgrades can be bought in every mission with a base | A power is one choice more, and a mission has enough to say. Upgrades belong to the buildings, and on the coast they are a temptation while you save |
 | Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
@@ -112,10 +112,10 @@ The pilot goes to the mark of the goal with everything it has, lets soldiers int
 
 | Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral | Cold Post: Easy, Medium, Hard, Admiral |
 | --- | --- | --- | --- |
-| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 18:36, 18:30 | won 13:02, 14:43, 15:38, 17:09 |
-| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:23, 18:13 | won 11:51, lost 2:31, lost 2:50, won 15:17 |
-| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 18:27, 18:09 | won 11:41, won 15:54, lost 2:39, lost 3:05 |
-| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 4:45, 3:49 | lost 13:00, 12:00, 11:30, 11:00 |
+| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 19:24, 18:25 | won 13:02, 14:43, 15:38, 17:09 |
+| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:38, 18:40 | won 11:51, lost 2:31, lost 2:50, won 15:17 |
+| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 19:18, 18:30 | won 11:41, won 15:54, lost 2:39, lost 3:05 |
+| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 |
 
 On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead; with a part of the army it sometimes loses all trucks on the first mines.
 
