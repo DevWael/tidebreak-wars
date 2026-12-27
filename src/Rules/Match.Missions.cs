@@ -256,7 +256,7 @@ public sealed partial class Match
         {
             int i = World.Add(type, (byte)group.Player, cell, group.Legs, quietly);
             if (i < 0) return;
-            if (group.Health < 100) World.Health[i] = World.Health[i] / 100 * group.Health;
+            if (group.Health is { } health) World.Health[i] = World.Health[i] / 100 * health.At(MissionLevel);
             if (group.Player != 0) World.Auto[i] = true;
             var unit = new MissionUnit(World.IdOf(i), tag) { Task = group.Order, Cell = group.To == null ? -1 : PlaceOf(group.To), X = World.X[i], Y = World.Y[i], Since = World.Tick };
             Mission!.Units.Add(unit);
