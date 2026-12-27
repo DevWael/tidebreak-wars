@@ -562,7 +562,7 @@
   "Loads twice as fast for 10 seconds": "Recarrega em dobro por 10 segundos",
   "Twice as fast for 6 seconds": "Velocidade em dobro por 6 segundos",
   "Hard to find for 10 seconds. Slow and cannot shoot": "Difícil de achar por 10 segundos. Lento e sem atirar",
-  "Finds hidden submarines and boats within 60 m for 8 seconds": "Acha submarinos e barcos escondidos a até 60 m por 8 segundos",
+  "Finds hidden submarines and boats within 60 m for 8 seconds": "Detecta submarinos e barcos ocultos a 60 m por 8 segundos",
   "Nobody finds the hacker for 10 seconds": "Ninguém acha o hacker por 10 segundos",
   "Takes 40% less damage and loads faster for 5 seconds": "Sofre 40% menos dano e recarrega mais rápido por 5 segundos",
   "Makes 3 copies of units nearby for 25 seconds": "Cria 3 cópias de unidades próximas por 25 segundos",
@@ -2445,7 +2445,7 @@
   "Health bars on all units": "Ver barras de vida",
   "Hide the panels": "Esconder os painéis",
   "Save a picture": "Salvar uma imagem",
-  "Quick save": "Salvar rápido",
+  "Quick save": "Salvamento rápido",
   "Replaces the old quick save": "Substitui o salvamento rápido anterior",
   "Quick load": "Carregar rápido",
   "Loads the quick save": "Carrega o salvamento rápido",
@@ -2704,7 +2704,8 @@
   "Drag a line. Click a wall for a gate": "Arraste uma linha. Clique no muro para um portão",
   "Ask allies for help": "Pedir ajuda aos aliados",
   "Then click an enemy or a place. Again: take it back": "Depois clique em um inimigo ou lugar. De novo: cancela",
-  "Off#sound": "Mudo"
+  "Off#sound": "Mudo",
+  "Speed#settings": "Velocidade"
  },
  "help": {
   "How to play": "Como jogar",
@@ -3113,7 +3114,7 @@
   "Save that cannot be opened": "Partida salva que não abre",
   "Save of another version": "Partida salva de outra versão",
   "Damaged save": "Partida salva danificada",
-  "Saved by itself": "Salva pelo jogo",
+  "Saved by itself": "Salvamento automático",
   "Without a name": "Sem nome",
   "Saved as \"{0}\".": "Salva como \"{0}\".",
   "Saved matches": "Jogos salvos",

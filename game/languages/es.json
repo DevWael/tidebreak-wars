@@ -2704,7 +2704,8 @@
   "Drag a line. Click a wall for a gate": "Traza una línea. Clic en un muro: portón",
   "Ask allies for help": "Pedir ayuda a los aliados",
   "Then click an enemy or a place. Again: take it back": "Luego clic en un enemigo o lugar. Otra vez: cancelar",
-  "Off#sound": "Silencio"
+  "Off#sound": "Silencio",
+  "Speed#settings": "Velocidad"
  },
  "help": {
   "How to play": "Cómo jugar",
