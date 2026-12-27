@@ -113,7 +113,9 @@ public partial class Battle
         if (size.Y > 9) _plumes.Roll(foot with { Y = Math.Max(foot.Y, WaterLevel) }, wide * 1.2f, dust, 1.7f, 14);
         bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.5f + wide * 0.10f, n * (fuel ? 0.45f : 0.3f));
-        if (wet) return;
+        Jolt(foot, 1.4f + wide * 0.22f);
+        if (wet) { WaterMarks.Ring(foot with { Y = WaterLevel }, Math.Min(7, wide * 0.6f)); WaterMarks.Foam(foot with { Y = WaterLevel }, wide * 1.3f, 9); if (fuel) WaterMarks.Oil(foot with { Y = WaterLevel }, wide * 1.2f, 45); return; }
+        Scars.Burn(foot, wide * 1.25f, 170);
         // A column of black smoke that is seen from far.
         for (int n = 0; n < 5; n++) _plumes.Puff(Plumes.Of.Smoke, foot + Vector3.Up * 2, new Vector3(_plumes.Any(-1, 1), 4, _plumes.Any(-1, 1)), 1.2f + wide * 0.10f, 0.9f + wide * 0.05f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.6f }, 2.6f, 2.5f + n * 1.4f, fuel ? 50 : 32);
         // Then it burns here and there in the rubble, each fire for its own time.
@@ -126,7 +128,7 @@ public partial class Battle
     {
         if (hit.Speed < 2.5f || broken.Tag is not Remains it) return;
         float size = Math.Clamp(hit.Size * 0.5f, 0.35f, 3.2f), hard = Math.Clamp(hit.Speed / 9, 0.4f, 1.3f);
-        if (hit.Wet) { if (size > 0.5f) _plumes.Column(hit.Place, size * hard * 0.9f); return; }
+        if (hit.Wet) { if (size > 0.5f) { _plumes.Column(hit.Place, size * hard * 0.9f); WaterMarks.Ring(hit.Place, Math.Min(5, size * 1.6f)); } return; }
         bool stone = it.Type.IsBuilding;
         for (int n = 0; n < (stone ? 3 : 2); n++)
         {
@@ -218,6 +220,7 @@ public partial class Battle
                 _plumes.Scatter(heart + Vector3.Up * 2, 0.6f, 11, 6, new Color(0.08f, 0.07f, 0.06f), 0.22f, hot: 1);
                 _effects.Glow(heart + Vector3.Up * 3, 9 * size, new Color(1f, 0.46f, 0.12f), 0.35f);
             }
+            if (!wet && way.Bang > 0) Scars.Burn(heart, 2.6f * size, 80);
             if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, 15, 1, 0.3f);
         }
         if (wet && age < 14) _effects.Bubble(heart with { Y = level }, 2.5f, delta);
@@ -235,11 +238,22 @@ public partial class Battle
             _plumes.Column(on, 2.6f * size, 0.05f);
             _plumes.Column(on + ahead * 3 * size, 1.8f * size, 0.15f);
             _plumes.Scatter(stands.Origin + Vector3.Up * 3, 2, 16, 14, new Color(0.10f, 0.10f, 0.11f), 0.45f, hot: 1);
+            WaterMarks.Ring(on, 5 * size);
+            WaterMarks.Foam(on, half * 0.9f, 8);
+            Jolt(on, 2.1f * size);
+            // The tanks run out, and the sea burns long after the ship is gone.
+            if (half > 7) WaterMarks.Oil(on + ahead * _plumes.Any(-0.3f, 0.3f) * half, half * 0.8f, 40 + 14 * size);
             _effects.Glow(on + Vector3.Up * 4, 12 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
         }
         if (age > way.Lasts + (way.Lies ? 0 : 3)) return;
         // Air comes up all along the hull, most where it goes under.
-        for (int n = -1; n <= 1; n++) _effects.Bubble(on + ahead * half * 0.55f * n, 4 * size, delta * (age < way.Lasts * 0.8f ? 1 : 1.8f));
+        if ((it.Arcs -= delta) < 0 && age < way.Lasts)
+        {
+            it.Arcs = 1.5f;
+            WaterMarks.Foam(on + ahead * half * _plumes.Any(-0.5f, 0.5f), half * _plumes.Any(0.35f, 0.6f), 4.5f);
+            if (!way.Lies && age > way.Lasts * 0.7f) { WaterMarks.Ring(on, 3.5f * size); _plumes.Column(on + ahead * half * _plumes.Any(-0.4f, 0.4f), 1.1f * size); }
+        }
+        _effects.Bubble(on + ahead * half * _plumes.Any(-0.5f, 0.5f), 3 * size, delta);
         if (age < way.Lasts * 0.6f && heart.Y > level - 3) _effects.Burn(heart + Vector3.Up * 3, 0.95f, delta * 1.6f);
     }
 
@@ -252,7 +266,10 @@ public partial class Battle
         float size = it.Scene.Slow ? 2 : small ? 0.5f : 1.2f;
         Vector3 at = heart with { Y = Math.Max(_terrain.Land.HeightAt(heart.X, heart.Z), level) };
         _effects.Explode(at, size);
-        if (wet) { _plumes.Column(at, 2.4f * size); return; }
+        if (size > 1) Jolt(at, 1.6f * size);
+        if (wet) { _plumes.Column(at, 2.4f * size); WaterMarks.Ring(at, 3 * size); WaterMarks.Foam(at, 4 * size, 5); if (size > 1) WaterMarks.Oil(at, 4.5f * size, 25); return; }
+        Scars.Burn(at, 3.6f * size, 90);
+        if (size > 1) Scars.Crater(at, 2.2f * size);
         _terrain.Trails.Stain(at, 5 * size, false, 255);
         _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
         _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
