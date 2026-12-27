@@ -75,6 +75,7 @@ public sealed partial class Builder
         foreach (Call call in _match.Calls)
         {
             bool own = call.From == _player && call.Kind == CallKind.Attack;
+            if (call.Kind == CallKind.Defend && Environment.GetEnvironmentVariable("NODEFEND") != null) continue;
             if (call.To != _player && !own || _answered.Contains(call.Number)) continue;
             int age = _world.Tick - call.Since;
             if (age < OnHelp.Delay || call.Kind != CallKind.Defend && age > (IsPerson(call.From) ? StaysOpen : OpenForComputers)) continue;
@@ -345,6 +346,8 @@ public sealed partial class Builder
         int own = Strength(ready);
         if (!_presses || _errand != null || _world.Tick < _askAgain || own < 8 || !goes && own * 3 < needed || StaysAlone || !HasAllies || _match.IsInAlarm(_player) || !CanCross(Base, goal, ready)) return;
         if (_match.Calls.Any(c => c.From == _player && c.Kind != CallKind.Defend)) return;
+        // Two armies go for what decides the match: what makes the buildings and units of their rival.
+        if (Goal(Base, false, true) is >= 0 and var heart && CanCross(Base, heart, ready)) goal = heart;
         int target = -1, spare = 0, person = -1, near = 0;
         foreach ((int enemy, int at) in Enemies()) if (_world.TypeOf(enemy).IsBuilding && _world.Player[enemy] == _rival && Far(at, goal) < 12_000L * 12_000) { target = enemy; break; }
         if (target < 0) return; // it does not know what is there
