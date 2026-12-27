@@ -32,19 +32,12 @@ public partial class Battle
         if (jump && GroupMembers(number) is { Length: > 0 } there && Middle(there) is var middle) LookAt(new Vector2(middle.X, middle.Z));
     }
 
-    /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
+    /// <summary>Goes to the last event and says what it was, and to older ones when it is called again soon.</summary>
     private void LookBack()
     {
         if (Alerts.StepBack(_time) is not { } alert) { Say("Nothing has happened yet"); return; }
         LookAt(new Vector2(alert.Place.X, alert.Place.Z));
-    }
-
-    /// <summary>Shows the place of an event and selects the units it is about.</summary>
-    public void LookInto(Alert alert)
-    {
-        LookAt(new Vector2(alert.Place.X, alert.Place.Z));
-        if (alert.Kind == AlertKind.Ready && alert.Types.Count > 0) StartPlacing(alert.Types.Keys.Last());
-        else if (alert.Units.Any(i => Now.Alive[i])) Choose(alert.Units.Contains);
+        Say(alert.Text);
     }
 
     public IReadOnlyCollection<int> UnitsOf(int number) => _groups[number] ?? (IReadOnlyCollection<int>)[];
@@ -125,13 +118,15 @@ public partial class Battle
     private void SelectKindAt(Vector2 screen)
     {
         int unit = UnitAt(screen, team => team == Side);
-        if (unit >= 0) Choose(i => Now.Kind[i] == Now.Kind[unit] && OnScreen(i));
+        if (unit >= 0) Choose(i => Now.Type[i] == Now.Type[unit] && OnScreen(i));
     }
 
     private void SelectKinds(bool everywhere)
     {
-        var kinds = Selected.Select(i => Now.Kind[i]).ToHashSet();
-        if (kinds.Count > 0) Choose(i => kinds.Contains(Now.Kind[i]) && (everywhere || OnScreen(i)));
+        var types = Selected.Select(i => Now.Type[i]).ToHashSet();
+        if (types.Count == 0) return;
+        everywhere |= !Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && types.Contains(Now.Type[i]) && OnScreen(i)); // none here: then all of them, and not nobody
+        Choose(i => types.Contains(Now.Type[i]) && (everywhere || OnScreen(i)));
     }
 
     /// <summary>A box takes units. Buildings only come along when there is nothing else in it.</summary>

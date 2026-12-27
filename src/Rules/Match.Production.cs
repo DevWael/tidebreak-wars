@@ -289,9 +289,10 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Something that makes buildings or units, or a vehicle that can become a base.</summary>
     private bool HasCore(int player)
     {
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player && World.TypeOf(i).IsCore) return true;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == player && World.TypeOf(i).KeepsAlive) return true;
         return false;
     }
 
@@ -303,14 +304,14 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// A player is out when nothing is left that makes buildings or units, and a side when all its players are. The last side
+    /// A player is out when nothing is left that makes buildings or units, and no base vehicle, and a side when all its players are. The last side
     /// wins. When more than two were left, what the lost one still has goes with it, so that no turret or ship without a
     /// master stands in the way of the others.
     /// </summary>
     private void FindWinner()
     {
         Span<bool> stands = stackalloc bool[World.Sides];
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.TypeOf(i).IsCore) stands[World.Team[i]] = true;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.TypeOf(i).KeepsAlive) stands[World.Team[i]] = true;
         int left = 0, winner = -1;
         for (int side = 0; side < stands.Length; side++) if (stands[side]) { left++; winner = side; }
         if (left == 1) { Winner = winner; return; }

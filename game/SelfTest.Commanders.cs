@@ -96,7 +96,7 @@ public partial class SelfTest
                 await Frames(2);
                 Rect2? at = card.Box;
                 await Until(() => (at = card.Box) is { } b && b.Position.X >= 15.9f, 60); // it has slid in
-                HudPart[] others = [main.Hud!.Part<SelectionPanel>(), main.Hud!.Part<GroupBar>(), main.Hud!.Part<AlertList>(), main.Hud!.Part<Minimap>(), main.Hud!.Part<TideClock>(), main.Hud!.Part<PowerPanel>(), main.Hud!.Part<ScorePanel>()];
+                HudPart[] others = [main.Hud!.Part<SelectionPanel>(), main.Hud!.Part<GroupBar>(), main.Hud!.Part<Minimap>(), main.Hud!.Part<TideClock>(), main.Hud!.Part<PowerPanel>(), main.Hud!.Part<ScorePanel>()];
                 string[] touched = at is { } place ? [.. others.Where(o => o.Touches(place)).Select(o => o.GetType().Name)] : ["no card"];
                 bool inside = at is { } b2 && GetViewport().GetVisibleRect().Encloses(b2);
                 if (touched.Length > 0 || !inside || commander == Commander.All[^1]) Check($"the words of {(touched.Length == 0 && inside ? "all commanders" : commander.Name)} cover no other panel, size {size}", touched.Length == 0 && inside, string.Join(", ", touched));
@@ -135,7 +135,7 @@ public partial class SelfTest
             Say("usa", Occasion.Greeting, 0);
             await Until(() => battle.Spoken is { } now && battle.Seconds > now.From + 0.4, 60);
             Guide guide = main.Hud!.Part<Guide>();
-            HudPart[] others = [guide, main.Hud!.Part<ResourcePanel>(), main.Hud!.Part<AlertList>(), main.Hud!.Part<SelectionPanel>(), main.Hud!.Part<BuildMenu>(), main.Hud!.Part<Minimap>()];
+            HudPart[] others = [guide, main.Hud!.Part<ResourcePanel>(), main.Hud!.Part<SelectionPanel>(), main.Hud!.Part<BuildMenu>(), main.Hud!.Part<Minimap>()];
             Check($"the card leaves the button for a new command structure free, size {size}", guide.Rebuild != null && card.Box is { } free && !others.Any(o => o.Touches(free)), $"{guide.Rebuild} {card.Box} {string.Join(", ", others.Where(o => card.Box is { } b && o.Touches(b)).Select(o => o.GetType().Name))}");
             Shoot($"commander-rebuild-{size}");
         }

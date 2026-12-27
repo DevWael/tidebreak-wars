@@ -190,7 +190,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     /// <summary>Shorter names, so that every one takes one line.</summary>
     private static readonly Dictionary<Act, string> Short = new()
     {
-        [Act.SameType] = "Same type. Twice: all", [Act.Planning] = "Plan orders, start together",
+        [Act.SameType] = "Same type. Twice: all", [Act.Ability] = "Ability. Unfold a base", [Act.Planning] = "Plan orders, start together",
         [Act.Power] = "Weapon of mass destruction", [Act.HealthBars] = "All health bars",
     };
 

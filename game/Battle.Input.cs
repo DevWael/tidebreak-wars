@@ -120,7 +120,8 @@ public partial class Battle
     {
         bool ctrl = key.CtrlPressed || key.MetaPressed;
         Key code = key.PhysicalKeycode;
-        bool again = code == _lastKey && _time - _lastKeyTime < 0.4;
+        // Same type has a little longer: the first press takes those on the screen, the second all on the map.
+        bool again = code == _lastKey && _time - _lastKeyTime < (Keys.Find(Combo.Of(key)) == Act.SameType ? 1 : 0.4);
         _lastKey = code;
         _lastKeyTime = _time;
         // While the key of a page of the build menu is held, the numbers choose from it.
@@ -136,7 +137,7 @@ public partial class Battle
         if (Watching && !WorksForWatchers(act)) return;
         switch (act)
         {
-            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed); break;
+            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role != Role.BaseVehicle); break; // a base on wheels does not go to the front
             case Act.SameType: SelectKinds(everywhere: again); break;
             case Act.NextType: CycleSubgroup(1); break;
             case Act.PreviousType: CycleSubgroup(-1); break;

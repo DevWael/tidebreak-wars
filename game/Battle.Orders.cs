@@ -28,7 +28,7 @@ public partial class Battle
     /// <summary>Another unit can have the slot of a lost one some seconds later, so groups and plans must drop it before that.</summary>
     private void ForgetTheLost()
     {
-        if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned or EventKind.Sold)) return;
+        if (!Now.Events.Any(e => e.Kind is EventKind.Destroyed or EventKind.Drowned or EventKind.Sold or EventKind.Unfolds)) return;
         foreach (HashSet<int>? group in _groups) group?.RemoveWhere(i => !Now.Lent[i] && (!Now.Alive[i] || Now.Player[i] != Player)); // who is under a spell comes back
         Alerts.Forget(i => !Now.Alive[i]);
         TakeFromPlan(i => !Now.Alive[i]);
@@ -98,6 +98,7 @@ public partial class Battle
     private void UseAbility(bool queue)
     {
         if (Selected.Count == 0) return;
+        if (UseBaseKey()) return;
         if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say($"The {SubgroupType.Name} has no ability yet"); return; }
         int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));

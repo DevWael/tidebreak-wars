@@ -73,6 +73,7 @@ public sealed partial class World
         if (Aim[i] >= 0 || Tick - _lastHit[i] < MindEvery) _fought[i] = Tick;
         if (bursts) ConsiderBurst(i);
         if (!free || TurnsRound(i)) return;
+        if (IsAirship(i) && !Locked[i]) { if (!Bombard(i)) CarryOn(i); return; }
         if (TypeOf(i).Rides && order == OrderKind.AttackMove) { CarryOn(i); return; } // it shoots while it rides past
         // An attack that only looks at the enemy is no attack: after a while it goes on, whatever it costs.
         // Who only protects others does not have to shoot, so it may wait.

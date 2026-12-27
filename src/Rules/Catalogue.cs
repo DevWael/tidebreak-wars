@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -31,11 +31,23 @@ public sealed class UnitType
 {
     public readonly int Index;
     public readonly string Id, Name, Model;
-    /// <summary>What a player should know, from data/game/words.txt: what it is for, what beats it, and what it does at Ebb and at Flood. Empty when nobody has written it.</summary>
+    /// <summary>What a player should know, from data/game/words.txt: what it does, which enemies it is strong and weak against (only names), and what the sea does to it. Empty when nobody has written it.</summary>
     public string Job { get; internal set; } = "";
-    public string Beware { get; internal set; } = "";
-    public string AtEbb { get; internal set; } = "";
-    public string AtFlood { get; internal set; } = "";
+    public string Strong { get; internal set; } = "";
+    public string Weak { get; internal set; } = "";
+    public string Sea { get; internal set; } = "";
+    /// <summary>What none of its weapons can aim at, in names for a player: "aircraft", or "anything on the ground". Empty without a weapon, and when there is nothing.</summary>
+    public string CannotAttack
+    {
+        get
+        {
+            if (Guns.Length == 0) return "";
+            string[] names = ["soldiers", "vehicles", "tanks", "ships", "aircraft"];
+            Armour[] never = [.. ((ReadOnlySpan<Armour>)[Armour.Infantry, Armour.Light, Armour.Heavy, Armour.Hull, Armour.Air]).ToArray().Where(a => Prefers[(int)a] == 0)];
+            if (never.Length == 4) return never.Contains(Armour.Air) ? "anything that is not a ship" : "anything on the ground";
+            return string.Join(", ", never.Select(a => names[(int)a]));
+        }
+    }
     /// <summary>The union it belongs to: nato or soviet.</summary>
     public readonly string Army;
     public readonly Role Role;
@@ -149,7 +161,7 @@ public sealed class UnitType
     public readonly Ground StandsOn;
     public bool OnWater => StandsOn == Ground.Water;
     public bool OnVent => StandsOn == Ground.Vent;
-    public readonly int BuildRange;         // new buildings may stand this near to it, in mm from wall to wall
+    public readonly int BuildRange;         // for a base building: new buildings stand in this circle around it, in mm from middle to middle
     // How it is made.
     public readonly Tab Tab;                // where the build menu shows it
     public readonly int BuildTicks;         // with enough power
@@ -163,6 +175,8 @@ public sealed class UnitType
     public bool MakesLandUnits { get; internal set; }
     /// <summary>A player lives as long as one of these stands: what makes buildings or units.</summary>
     public bool IsCore => Makes.Length > 0;
+    /// <summary>A player is not out as long as he has one of these: what makes something, or a vehicle that becomes a base.</summary>
+    public bool KeepsAlive => IsCore || Role == Role.BaseVehicle;
     public bool IsBuilding => Mover == Mover.Fixed;
     /// <summary>It belongs to a place that can be captured, see Landmark: nobody builds, sells or takes it by itself.</summary>
     public bool IsOfPlace => IsBuilding && Army == "none";
@@ -310,10 +324,10 @@ public sealed class Catalogue
                 switch (line[..end])
                 {
                     case "job": about.Job = line[(end + 2)..]; break;
-                    case "beware": about.Beware = line[(end + 2)..]; break;
-                    case "ebb": about.AtEbb = line[(end + 2)..]; break;
-                    case "flood": about.AtFlood = line[(end + 2)..]; break;
-                    default: throw new FormatException($"words.txt, {about.Id}: '{line[..end]}' is not job, beware, ebb or flood");
+                    case "strong": about.Strong = line[(end + 2)..]; break;
+                    case "weak": about.Weak = line[(end + 2)..]; break;
+                    case "sea": about.Sea = line[(end + 2)..]; break;
+                    default: throw new FormatException($"words.txt, {about.Id}: '{line[..end]}' is not job, strong, weak or sea");
                 }
         }
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];

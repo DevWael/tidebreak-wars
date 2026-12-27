@@ -99,7 +99,7 @@ public partial class SelfTest
         await Until(() => battle.Now.Wave!.Fights, 60);
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveComes), 60);
         Check("a click calls the wave, and it is paid", battle.Now.Wave!.Fights && battle.Base.Money > money + 1000 && panel.CallKey == null, $"{money} {battle.Base.Money}");
-        Check("one quiet card tells of it", battle.Alerts.Newest.Count(a => a.Kind == AlertKind.WaveComes) == 1, string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
+        Check("it is one piece of news", battle.Alerts.Newest.Count(a => a.Kind == AlertKind.WaveComes) == 1, string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
         await Quietly(battle, () => { Hold(battle); Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i])); });
         await Until(() => battle.Now.Wave is { Survived: 1 }, 200);
         Check("a beaten wave is told and the next one shows", battle.Now.Wave is { Survived: 1, Wave: 2, Fights: false, Groups.Length: > 0 } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveBeaten && a.Text.Contains("+250")), string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
@@ -134,7 +134,6 @@ public partial class SelfTest
         HideWorld(battle);
         await Frames(4);
         Check("a loaded match is in the same wave", battle.Now.Wave is { Wave: 15, Fights: true, Left: > 0 } && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Survival);
-        await Tap(Key.P);
 
         // ---- The goal ----
 

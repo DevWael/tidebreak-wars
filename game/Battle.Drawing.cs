@@ -121,7 +121,6 @@ public partial class Battle
             if (!_crashed.Add((unit, place))) return;
             _effects.Explode(new Vector3(here.X, ground, here.Z), type.Jet ? 1.3f : 0.5f);
             if (ground <= level) _effects.Splash(new Vector3(here.X, level, here.Z), 2); else _terrain.Trails.Stain(here, type.Jet ? 6 : 2.5f, false, 255);
-            _sounds.PlayAt("explode", here);
             return;
         }
         _units.Draw(unit, type, team, player, here, new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Min(0.9f, age * 0.6f)) * new Basis(Vector3.Back, age * 2.2f), heading, null, 0, 0.6f);
@@ -141,7 +140,7 @@ public partial class Battle
     {
         UnitType type = Match.World.Types[Now.Type[i]];
         if (!_buildings.Has(type)) return;
-        float ground = Snapshot.GroundAt(Match.World.Map, (int)(place.X * 1000), (int)(place.Z * 1000)), age = Now.Born[i] == 0 ? 100 : (Now.Tick - Now.Born[i]) / (float)Tide.TicksPerSecond;
+        float ground = Snapshot.GroundAt(Match.World.Map, (int)(place.X * 1000), (int)(place.Z * 1000)), age = Now.Born[i] == 0 || Now.Unfolded[i] < 1 ? 100 : (Now.Tick - Now.Born[i]) / (float)Tide.TicksPerSecond;
         float footing = 0;
         if (!Now.Legs[i] && !Now.Floats[i]) { (ground, float low) = Snapshot.BedOf(Match.World.Map, type, (int)(place.X * 1000), (int)(place.Z * 1000)); footing = ground - low; }
         place.Y = BuildingModels.HeightOf(ground, level, Now.Legs[i], Now.Floats[i]) + (Now.Floats[i] ? 0.05f * Mathf.Sin((float)_clock * 0.9f + i) : 0);
@@ -152,8 +151,8 @@ public partial class Battle
             aim = Mathf.Atan2(turned.Target.X - place.X, turned.Target.Z - place.Z);
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.45f - Now.Health[i]), age, footing);
-        if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.45f - Now.Health[i]), age, footing, Now.Unfolded[i]);
+        if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
         if (Now.Health[i] < 0.5f && Now.Alive[i])
         {
             // The worse it is, the more places burn.
