@@ -14,7 +14,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit] [less=Wit]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
-//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
+//                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, powers are those of the commanders (countries too), wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
@@ -29,15 +29,19 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
 //   dotnet run -c Release --project src/SpeedTest -- walls [map="Salt Coast"]     where the computers would build walls: the narrow places near each start place
 //   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
+//   dotnet run -c Release --project src/SpeedTest -- harbours [seeds=6] [story] [from=1] [players=2,4,8] [map="Salt Coast"]     king of the harbour: where the harbours lie, and how far each player has it to them
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
-//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places]   matches of several teams on "Practice for eight" or another large map;
+//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places] [harbour]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- mines 1v1 [matches] [level] [minutes=45] [who=half|other|all|none] [from=1] [threads=3] [story]     what computers do with mines, and whether they win with them
-//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [vents] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- rows [matches] [level] [from=1] [places] [only=1,3] map="Storm Coast"     two against two on four start places in a row, from every start place on
 //   dotnet run -c Release --project src/SpeedTest -- allies 2v2 [pairs] [level] [minutes=45] [from=1] [threads=1] [story] [both] [nobody] map="Great Delta"     teams who help each other against teams who do not,
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
+//   dotnet run -c Release --project src/SpeedTest -- boons 1v1 [pairs] [level] [minutes=40] [from=1] [threads=3] [only=Smoke,Hold] [both|nobody|off] [story] map="Storm Coast"     computers with powers against computers without them,
+//                       each match twice with the sides changed: who wins, what they earn, and how often each power is used. off: a match without powers, both and nobody: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
@@ -46,6 +50,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- replays [teams=1v1] [level] [minutes=30] [from=1] map="Great Delta"     a match, and the same from its replay: whether it is the same, how large it is, how long everything takes
 //   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
+//   dotnet run -c Release --project src/SpeedTest -- upgrades [count=20] [worth=8000] [only=arc-rounds,fire-shells] [threads=3] [from=1]     an army with an upgrade against one with more units for the same money
+//   dotnet run -c Release --project src/SpeedTest -- upgrades matches [count=20] [level=Medium] [only=usa,iran] [threads=3] [from=1]     whole matches of two equal computers, of which one buys upgrades: who wins, what is bought and when
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check, teams).
 // weather=Often or Sometimes brings fog, rain, snow and sand (teams, bases, countries, bots, ladder). skyless=half lets half of the computers not look at it, skyless=other the other half of
 // the same matches (teams, bases): always play both. threads=2 leaves the other processors alone.
@@ -65,6 +71,7 @@ var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.Fir
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
 if (mode == "replays") return ReplayCheck.Run(args.Length > 1 ? args[1] : "1v1", map, int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "30"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"));
+if (mode == "harbours") return HarbourCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : null);
 if (mode == "seas") return SeaCheck.All(named);
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "houses") return HouseCheck.Show(named ?? "Great Delta", Number(1, 6), Level(2), args);
@@ -86,6 +93,15 @@ if (mode == "mines")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return MineCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), int.Parse(Word("minutes", "45")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), sea, args.Contains("story"));
 }
+if (mode == "boons") return BoonCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), sea, args);
+if (mode == "upgrades")
+{
+    string? Word(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    int threads = int.Parse(Word("threads") ?? "3");
+    ulong from = ulong.Parse(Word("from") ?? "1");
+    return args.Contains("matches") ? UpgradeCheck.Matches(map, int.Parse(Word("count") ?? "20"), Enum.Parse<BotLevel>(Word("level") ?? "Medium", true), Word("only"), from, threads, sea)
+        : UpgradeCheck.Fights(int.Parse(Word("count") ?? "20"), int.Parse(Word("worth") ?? "8000"), Word("only"), map, threads, from);
+}
 if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "fleets")
@@ -99,6 +115,7 @@ if (mode == "waves")
     return Waves.Show(named ?? "Storm Coast", Number(1, 6), Level(2), Level(3), Said("friend") is { } ally ? Enum.Parse<BotLevel>(ally, true) : null, args.Contains("rich"), args.Contains("places"), args.Contains("story"), int.Parse(Said("most") ?? "40"), ulong.Parse(Said("from") ?? "1"), sea, parallel);
 }
 if (mode == "pairs") return Teams.Pairs(map, Number(1, 20), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel each) ? each : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("known"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
+if (mode == "rows") return Teams.Rows(map, Number(1, 12), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel all) ? all : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
 if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 20), Number(4, 0));
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
@@ -256,7 +273,7 @@ int War(int units, int minutes)
 
 Match Play(ulong seed, BotLevel blue, BotLevel red)
 {
-    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map, Sea = sea, Weather = weather, Day = day });
+    var match = new Match(MatchSetup.Duel(seed, blue, red) with { Map = map, Sea = sea, Weather = weather, Hour = day });
     while (match.Winner < 0 && match.World.Tick < 40 * 60 * Tide.TicksPerSecond) match.Step();
     return match;
 }
@@ -373,7 +390,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     (Match, double, double, Dictionary<string, int>, int, int, int) PlayBases(ulong seed, List<string>? tell)
     {
         bool turned = args.Contains("change") && seed % 2 == 0;
-        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Map = map, Sea = sea, Weather = weather, Day = day, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
+        var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Boons = args.Contains("powers"), Map = map, Sea = sea, Weather = weather, Hour = day, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
         Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         var first = new Dictionary<string, int>();
@@ -452,7 +469,7 @@ int Countries(int count, BotLevel level)
         Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
-        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Sea = sea, Weather = weather, Day = day }, types: types);
+        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Boons = args.Contains("powers"), Sea = sea, Weather = weather, Hour = day }, types: types);
         Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {

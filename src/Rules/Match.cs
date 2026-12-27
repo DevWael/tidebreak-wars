@@ -55,7 +55,7 @@ public sealed partial class Match
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
-        World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Day) };
+        World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
@@ -72,9 +72,11 @@ public sealed partial class Match
         Array.Fill(Fields, FieldFull);
         LayLandmarks();
         LayGold();
+        LayHarbour();
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (setup.Survival) StartSurvival();
+        StartBoons();
         if (HasBases) StartBases();
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
@@ -82,7 +84,7 @@ public sealed partial class Match
         World.OpenEyes(setup.MapKnown, light: !HasBases);
         if (HasBases)
         {
-            if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); }
+            if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); if (HasBoons) _boonMinds.Add(new BoonMind(this, player, level, setup.Seed)); }
             return;
         }
         if (replay || setup.Players.All(p => p.Computer == null)) return;
@@ -107,6 +109,7 @@ public sealed partial class Match
         for (int n = 0; n < _bots.Count; n++) _bots[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
         for (int n = 0; n < _builders.Count; n++) _builders[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
         for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
+        for (int n = 0; n < _boonMinds.Count; n++) _boonMinds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _boonMinds.Count].Think();
         RunBases();
         RunSurvival();
         RunPowers();
@@ -119,8 +122,9 @@ public sealed partial class Match
         RunGold();
         RunOil();
         RunCalls();
+        RunBoons();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
-        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); RunHarbour(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -159,6 +163,8 @@ public sealed partial class Match
         AddGold(ref hash);
         AddOil(ref hash);
         AddCalls(ref hash);
+        AddBoons(ref hash);
+        AddHarbour(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);

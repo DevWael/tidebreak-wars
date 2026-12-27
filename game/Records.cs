@@ -62,6 +62,13 @@ public static partial class Records
         7 => T("July"), 8 => T("August"), 9 => T("September"), 10 => T("October"), 11 => T("November"), _ => T("December"),
     };
 
+    // Without a day: января, but Январь 2027.
+    private static string MonthAlone(int month) => month switch
+    {
+        1 => T("January", "alone"), 2 => T("February", "alone"), 3 => T("March", "alone"), 4 => T("April", "alone"), 5 => T("May", "alone"), 6 => T("June", "alone"),
+        7 => T("July", "alone"), 8 => T("August", "alone"), 9 => T("September", "alone"), 10 => T("October", "alone"), 11 => T("November", "alone"), _ => T("December", "alone"),
+    };
+
     private static string ShortMonth(int month) => month switch
     {
         1 => T("Jan", "short"), 2 => T("Feb", "short"), 3 => T("Mar", "short"), 4 => T("Apr", "short"), 5 => T("May", "short"), 6 => T("Jun", "short"),
@@ -82,6 +89,15 @@ public static partial class Records
             _ => Language.Begin($"{local.Day} {month}" + (year ? $" {local.Year}" : "")),
         };
     }
+
+    /// <summary>"December 2026".</summary>
+    public static string MonthOf(DateOnly day) => Language.Now.Id switch
+    {
+        "zh" or "ja" => $"{day.Year}年{day.Month}月",
+        "ko" => $"{day.Year}년 {day.Month}월",
+        "es" or "pt" => $"{MonthAlone(day.Month)} de {day.Year}", // no text
+        _ => Language.Begin($"{MonthAlone(day.Month)} {day.Year}"),
+    };
 
     private static string Clock(DateTime local) => local.ToString("HH:mm", CultureInfo.InvariantCulture); // no text
 

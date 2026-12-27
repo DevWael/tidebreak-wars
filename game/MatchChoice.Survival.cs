@@ -11,7 +11,7 @@ public static partial class MatchChoice
     /// <summary>How well the friend plays, or null: the player is alone.</summary>
     public static BotLevel? Friend { get; private set; }
 
-    public static void SetSurvival(bool on) { Survival = on; Save(); }
+    public static void SetSurvival(bool on) { (Survival, Harbour) = (on, Harbour && !on); Save(); }
     public static void SetFriend(BotLevel? level) { Friend = level; Save(); }
 
     /// <summary>The most waves survived on the map of the moment at a level, with the friend and the money of the moment.</summary>
@@ -24,6 +24,6 @@ public static partial class MatchChoice
         // The friend comes from the own union, and is somebody else.
         Rules.Country[] friends = [.. Rules.Country.All.Where(c => c.Union == Rules.Country.Find(Country)!.Union && c.Id != Country)];
         match = Friend == null ? match.With(Country, enemy) : match.With(Country, friends[seed % (ulong)friends.Length].Id, enemy);
-        return Wished(match) with { MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Day = Day, Landmarks = Places && HasPlaces };
+        return Wished(match) with { MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons };
     }
 }

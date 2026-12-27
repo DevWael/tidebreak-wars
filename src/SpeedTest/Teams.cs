@@ -10,7 +10,7 @@ internal static class Teams
         bool person = words.Contains("person"), rich = words.Contains("rich"); // the first player does nothing; everybody has unlimited money
         BotLevel? first = words.FirstOrDefault(w => w.StartsWith("first=")) is { } word ? Enum.Parse<BotLevel>(word[6..], true) : null; // the level of the first team
         var results = new (Match Match, double[] Times, Attacks Attacks, int[] Fell)[matches];
-        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) is var plain && first is { } mine ? plain with { Sea = sea, Weather = weather, Day = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Players = [.. plain.Players.Select(p => p.Side == 0 ? p with { Computer = mine } : p)] } : plain with { Sea = sea, Weather = weather, Day = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich }, minutes, story && n == 0));
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) is var plain && first is { } mine ? plain with { Sea = sea, Weather = weather, Hour = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Harbour = words.Contains("harbour"), Players = [.. plain.Players.Select(p => p.Side == 0 ? p with { Computer = mine } : p)] } : plain with { Sea = sea, Weather = weather, Hour = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Harbour = words.Contains("harbour") }, minutes, story && n == 0));
         int places = results[0].Match.World.Map.Plan.Starts.Length;
         int[] played = new int[places], won = new int[places], place = new int[places], sideWon = new int[results[0].Match.World.Sides];
         var lengths = new List<double>();
@@ -89,10 +89,10 @@ internal static class Teams
         if (jobs.Length == 0) throw new ArgumentException($"no pair of the {starts} start places is in '{only}': write the smaller number first, like 1-2");
         var won = new int[starts, starts];
         var ticks = new long[starts, starts]; // how long all matches of a pair took together
-        Parallel.ForEach(jobs, job =>
+        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, job =>
         {
             int[] seats = job.n % 2 == 0 ? [job.a, job.b] : [job.b, job.a];
-            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level, mode: Environment.GetCommandLineArgs().Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
             var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = seats[n] })] });
             while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
             Interlocked.Add(ref ticks[job.a, job.b], match.World.Tick);
@@ -101,6 +101,27 @@ internal static class Teams
         });
         foreach ((int a, int b) in jobs.Select(j => (j.a, j.b)).Distinct()) Console.WriteLine($"start place {a + 1} against {b + 1}: {won[a, b]}:{won[b, a]}, {ticks[a, b] / 1200.0 / each:F0} min on average");
         Console.WriteLine($"not finished: {open}");
+        return 0;
+    }
+
+    /// <summary>Two against two on four start places in a row, from every start place on. Which side sits where changes after each match.</summary>
+    public static int Rows(string map, int each, BotLevel level, ulong from, string? only, SeaSpeed sea)
+    {
+        int starts = MapFile.Plan(map).Starts.Length;
+        var jobs = (from first in Enumerable.Range(0, starts) where only == null || only.Split(',').Contains($"{first + 1}") from n in Enumerable.Range(0, each) select (first, n)).ToArray();
+        int[] low = new int[starts], high = new int[starts], open = new int[starts];
+        var ticks = new long[starts];
+        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, job =>
+        {
+            int turned = job.n % 2; // 1: the second side has the first two places
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "2v2", level) with { Sea = sea, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = (job.first + (n + 2 * turned) % 4) % starts })] });
+            while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond) match.Step();
+            Interlocked.Add(ref ticks[job.first], match.World.Tick);
+            Interlocked.Increment(ref (match.Winner < 0 ? open : match.Winner == turned ? low : high)[job.first]);
+        });
+        foreach (int f in jobs.Select(j => j.first).Distinct())
+            Console.WriteLine($"start places {f + 1},{(f + 1) % starts + 1} against {(f + 2) % starts + 1},{(f + 3) % starts + 1}: {low[f]}:{high[f]}, {open[f]} open, {ticks[f] / 1200.0 / each:F0} min on average");
         return 0;
     }
 
@@ -113,6 +134,7 @@ internal static class Teams
         int[] owners = [.. match.Landmarks.Select(l => l.Owner)];
         var held = new long[match.Players.Length];
         int taken = 0, retaken = 0;
+        var fight = match.Harbour is { } about ? new HarbourFight(about) : null;
         if (story) match.World.KeepEvents = true;
         while (match.Winner < 0 && match.World.Tick < minutes * 1200)
         {
@@ -120,6 +142,7 @@ internal static class Teams
             match.Step();
             times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
             if (match.HasBases && match.World.Tick % 40 == 0) attacks.Look();
+            fight?.Look(match, story);
             for (int n = 0; n < owners.Length; n++)
             {
                 if (match.Landmarks[n].Owner is >= 0 and var owner) held[owner]++;
@@ -142,6 +165,7 @@ internal static class Teams
                 (match.HasBases ? "army and income: " + string.Join("  ", match.Players.Select((p, n) => $"{match.ArmySize(n)}/{p.Income}>{match.RivalOf(n)}")) : "points: " + string.Join(" ", match.Points.Select(p => p / 20))));
         }
         if (owners.Length > 0) Console.WriteLine($"seed {setup.Seed}: {owners.Length} places, taken {taken} times, {retaken} of them from somebody else; held by each player on average {string.Join(" ", held.Select(h => $"{(double)h / match.World.Tick:F1}"))}, winner {match.Winner}");
+        fight?.Tell(match);
         return (match, [.. times], attacks, fell);
     }
 }

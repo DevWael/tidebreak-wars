@@ -41,7 +41,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
         VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
         HBoxContainer title = Menu.Row(right, 16);
         Menu.Heading(title, battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(title, battle.Now.Wave != null ? T("Survival") : battle.Base != null ? T("With bases") : T("Vents only"), 20, Menu.Gold);
+        Menu.Words(title, MatchChoice.KindOf(battle.Match.Setup), 20, Menu.Gold);
+        if (DailyFace.TwistsOf(battle.Match.Setup) is not "" and var special) Menu.Words(right, special, 20, Menu.Gold);
         if (Sides.Many || battle.Match.Players.Length > 2) TeamList.Add(right, battle, 3);
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
@@ -60,7 +61,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Base is { } mine) Fact("tank", T("Army"), $"{mine.Supply:N0}");
         else Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
         Fact("person", T("Enemy"), now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
-        Fact("attack", T("Your goal"), now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
+        Fact("attack", T("Your goal"), now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
         // The sea now, as it looks in this phase.
         SeaClock clock = battle.Tides;
         TidePhase phase = clock.Phase(now.Tick);
@@ -176,7 +177,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Notes;
+    public event Action? Again, Harder, Home, Change, Calendar, Notes;
 
     public override void _Ready()
     {
@@ -215,6 +216,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         {
             int me = Sides.Own, other = 1 - me;
             if (now.Wave != null) AddWaves(table, now.Wave);
+            if (now.Harbour is { } held) Line(T("Time in the harbour"), held.Held[me], held.Held[other], true, Look.Minutes);
             if (now.Wave != null) Line(T("Money: you, enemy"), Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
             else Line(battle.Base == null ? T("Points") : T("Money earned"), Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
             if (now.Wave == null) Line(T("Vents captured"), now.VentsTaken[me], now.VentsTaken[other], true);
@@ -233,11 +235,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool harder = won && battle.CanBeHarder, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        bool daily = battle.Match.Setup.Day != 0, harder = won && battle.CanBeHarder && !daily, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
+        else Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
@@ -256,23 +259,23 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         }
 
         // The better side is bright, and its bar is longer.
-        void Line(string name, int mine, int theirs, bool more)
+        void Line(string name, int mine, int theirs, bool more, Func<int, string>? written = null)
         {
             HBoxContainer line = Menu.Row(table, 12);
             bool first = more ? mine > theirs : mine < theirs, second = more ? theirs > mine : theirs < mine;
-            Number(line, mine, first, HorizontalAlignment.Left);
+            Number(line, written?.Invoke(mine) ?? $"{mine:N0}", first, HorizontalAlignment.Left);
             float most = Math.Max(1, Math.Max(mine, theirs));
             line.AddChild(new Share(mine / most, Sides.Colour(Sides.Own), true) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
             HBoxContainer middle = Menu.Row(line, 8);
             (middle.SizeFlagsHorizontal, middle.Alignment) = (SizeFlags.ExpandFill, BoxContainer.AlignmentMode.Center);
             Menu.Tag(middle, name, Menu.Ink, 21);
             line.AddChild(new Share(theirs / most, Sides.Colour(1 - Sides.Own), false) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
-            Number(line, theirs, second, HorizontalAlignment.Right);
+            Number(line, written?.Invoke(theirs) ?? $"{theirs:N0}", second, HorizontalAlignment.Right);
         }
 
-        static void Number(HBoxContainer into, int value, bool better, HorizontalAlignment side)
+        static void Number(HBoxContainer into, string value, bool better, HorizontalAlignment side)
         {
-            Label label = Menu.Words(into, $"{value:N0}", 30, better ? Menu.Ink : Menu.Quiet, Look.Title);
+            Label label = Menu.Words(into, value, 30, better ? Menu.Ink : Menu.Quiet, Look.Title);
             label.HorizontalAlignment = side;
             label.CustomMinimumSize = new Vector2(84, 0);
         }
@@ -390,6 +393,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     private string Reason(bool won, Snapshot now)
     {
         if (now.Wave is { } wave) return ReasonOf(wave);
+        if (now.Harbour is { } harbour && harbour.Held[now.Winner] >= Harbour.Goal) return ReasonOf(won);
         string who = Sides.Many ? Sides.FullName(now.Winner) : T("The enemy");
         int points = battle.Match.PointsToWin, others = Sides.Count - 1;
         if (Sides.Many && !won)
@@ -483,9 +487,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * tides.Level((int)(end * n / 160)) / Tide.FloodLevel));
             DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
             DrawPolyline([.. sea], new Color(Menu.Sea, 0.35f), 1.5f, true);
-            for (int from = Tide.FloodAt * tides.Slower; !tides.Still && from < end; from += tides.Cycle)
+            for (int moved = Tide.FloodAt * tides.Slower, from; !tides.Still && (from = tides.TickOf(moved)) < end; moved += tides.Cycle)
             {
-                float middle = (from + Math.Min(end, from + (Tide.FallingAt - Tide.FloodAt) * tides.Slower)) / 2 / end * box.Size.X;
+                float middle = (from + Math.Min(end, tides.TickOf(moved + (Tide.FallingAt - Tide.FloodAt) * tides.Slower))) / 2 / end * box.Size.X;
                 if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), T("HIGH WATER"), 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
             }
             // Minutes along the foot.

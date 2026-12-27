@@ -102,8 +102,10 @@ public partial class SelfTest
         await Frames(3);
         MatchChoice.LoadAgain();
         Check("the choice is remembered", MatchChoice.Start == 3 && MatchChoice.Colour == 2 && MatchChoice.Seats[0] is { Start: 2, Colour: 5 } && MatchChoice.Seats[2].Start == 6);
+        MatchChoice.SetMap("Bay of the Mount");
+        Check("a place that a smaller map does not have is left to chance", MatchChoice.Start == null && MatchChoice.Seats[2].Start == null);
         MatchChoice.SetMap("Storm Coast");
-        Check("a place that a smaller map does not have is left to chance", MatchChoice.Start == 3 && MatchChoice.Seats[2].Start == null && Many().All(Apart));
+        Check("every map that can be chosen has it", MatchChoice.Start == 3 && MatchChoice.Seats[2].Start == 6 && Many().All(Apart));
         MatchChoice.SetSeat(1, MatchChoice.Seats[1] with { Level = BotLevel.Hard });
         MatchChoice.SetMap("Salt Coast");
         Check("and the large map has it again, also when something else was changed meanwhile", MatchChoice.Seats[2].Start == 6 && MatchChoice.Seats[1].Level == BotLevel.Hard);

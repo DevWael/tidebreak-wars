@@ -98,7 +98,7 @@ public sealed partial class Match
     public const int Plenty = 1_000_000;
     public bool UnlimitedMoney => HasBases && Setup.UnlimitedMoney;
 
-    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest or OrderKind.AskAllies or OrderKind.Wall or OrderKind.SellWall or OrderKind.MendWall or OrderKind.Gate;
+    private static bool IsForBase(OrderKind kind) => kind is OrderKind.Build or OrderKind.Cancel or OrderKind.Place or OrderKind.Sell or OrderKind.Repair or OrderKind.Strike or OrderKind.Steer or OrderKind.SetAtOnce or OrderKind.CallWave or OrderKind.EndSurvival or OrderKind.Unfold or OrderKind.FoldUp or OrderKind.Harvest or OrderKind.AskAllies or OrderKind.Wall or OrderKind.SellWall or OrderKind.MendWall or OrderKind.Gate or OrderKind.ChooseBoon or OrderKind.UseBoon;
 
     // ---- What the build menu asks. Only between two ticks, not while a step runs ----
 
@@ -216,7 +216,7 @@ public sealed partial class Match
         int vent = building.OnVent ? Array.FindIndex(World.Map.Vents, v => v.Cell == cell) : -1;
         if (building.OnVent && (vent < 0 || Owner[vent] != side)) return Site.NeedsVent;
         if (!building.OnVent && !InReach(player, building, cell)) return Site.TooFar;
-        if (IsAtLandmark(building, cell)) return Site.NearPlace;
+        if (IsAtLandmark(building, cell) || IsAtHarbour(building, cell)) return Site.NearPlace;
         if (IsOnGold(building, cell)) return Site.OnGold;
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site != Site.Fine) return site;
@@ -321,7 +321,7 @@ public sealed partial class Match
         if (order.Player >= Players.Length || Players[order.Player].Out) return;
         PlayerState player = Players[order.Player];
         int[] buildings = [.. order.Units.Select(World.SlotOf).Where(i => i >= 0 && World.Player[i] == order.Player && World.TypeOf(i).IsBuilding)];
-        bool known = order.Type >= 0 && order.Type < World.Types.Count;
+        bool known = order.Type >= 0 && order.Type < World.Types.Kinds.Count;
         switch (order.Kind)
         {
             case OrderKind.Strike: Launch(order); break;
@@ -331,6 +331,8 @@ public sealed partial class Match
             case OrderKind.Harvest: Harvest(order); break;
             case OrderKind.AskAllies: Ask(order); break;
             case OrderKind.Wall or OrderKind.SellWall or OrderKind.MendWall or OrderKind.Gate: ObeyWall(order); break;
+            case OrderKind.ChooseBoon: ChooseBoon(order); break;
+            case OrderKind.UseBoon: UseBoon(order); break;
             case OrderKind.CallWave: CallWave(order.Player); break;
             case OrderKind.EndSurvival: EndSurvival(order.Player); break;
             case OrderKind.SetAtOnce: player.AtOnce = Math.Clamp(order.Cell, 1, LongestQueue); break;

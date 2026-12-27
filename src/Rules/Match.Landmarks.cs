@@ -67,7 +67,7 @@ public sealed partial class Match
                 if (place.IsFort) ManGuns(place);
                 int sight = place.Kind switch { LandmarkKind.Fortress => FortressSight, LandmarkKind.Fort => FortSight, LandmarkKind.Lighthouse => _farSight, _ => 30_000 };
                 if (place.Owner < 0) continue;
-                World.Views[HolderOf(place)].Light(_marksFrom + n, Map.CentreX(place.Cell), Map.CentreY(place.Cell), TeamView.FromAbove, sight, tick + Tide.TicksPerSecond + 1);
+                World.Views[HolderOf(place)].Light(_marksFrom + n, Map.CentreX(place.Cell), Map.CentreY(place.Cell), TeamView.Tower, sight, tick + Tide.TicksPerSecond + 1);
                 if (place.Kind == LandmarkKind.RadioMast && tick >= place.NextLook) Listen(n);
             }
         if (tick % MendEvery == 0) MendAtLandmarks();

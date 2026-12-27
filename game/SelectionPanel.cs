@@ -75,9 +75,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? 13 : 10, (int)(20 * left / wide)) : 20, Ink, font: Title);
             if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", 20, Gold, HorizontalAlignment.Right, Title);
         }
+        PaintUpgrades(frame, type);
         DrawRect(frame, new Color(Line, Hovers(frame) ? 0.9f : 0.5f), false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
         Button(frame, _ => Battle.Do(more ? Act.NextType : Act.SameType), more ? new Tip($"{type.Name}", T("Click: next type."), Act.NextType, Profile(type)) : new Tip(type.IsBuilding ? Keys.Of(Act.SameType).Name : $"{type.Name}", type.IsBuilding ? "" : T("Click: all of this type."), Act.SameType, type.IsBuilding ? null : Profile(type)));
+        NameUpgrades(more ? Act.NextType : Act.SameType);
     }
 
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
@@ -215,7 +217,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Ammo > 0) facts.Add((T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}")));
         if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
         else if (type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
-        else if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
+        else if (!Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
         // Longer words of another language get smaller, so that the last fact stays on the card.
         int small = 16, large = 19;
         while (!Language.IsEnglish && small > 10 && facts.Sum(f => Room(f)) + 10 * (facts.Count - 1) > box.Size.X) (small, large) = (small - 1, large - 1);
@@ -244,7 +246,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(strip, _ => { }, new Tip(rank == 0 ? T("A new crew") : T($"{RankNames[rank]}: +{World.SkillOf(rank) - 100}% damage, {100 - World.GuileOf(rank)}% less harm"), next));
     }
 
-    private static string AtSea(UnitType type) => type.Mover switch { Mover.Land => T("Drowns on low ground"), Mover.Ship when type.Seats > 0 => T("Sits down"), Mover.Ship when type.Settles > 0 => T("Sits down, a fort"), Mover.Ship => T("Runs aground"), Mover.Hover => T("Swims on"), Mover.Foot when type.Skates => T("Walks over the water"), Mover.Foot => T("Swims, cannot fight"), _ => "" };
+    private string AtSea(UnitType type, int upgrades = 0) => type.Mover == Mover.Foot && Battle.Match.World.Types.Upgrades.Any(u => u.Gift == Gift.Vests && (upgrades >> u.Number & 1) != 0) ? T("Swims and shoots") : type.Mover switch { Mover.Land => T("Drowns on low ground"), Mover.Ship when type.Seats > 0 => T("Sits down"), Mover.Ship when type.Settles > 0 => T("Sits down, a fort"), Mover.Ship => T("Runs aground"), Mover.Hover => T("Swims on"), Mover.Foot when type.Skates => T("Walks over the water"), Mover.Foot => T("Swims, cannot fight"), _ => "" };
 
     private static string Best(UnitType type)
     {

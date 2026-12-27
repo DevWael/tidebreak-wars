@@ -522,6 +522,29 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Soldiers.
   - Weak against: Tanks, artillery.
 
+## Upgrades
+
+Bought once, and all units of that page of the build menu have it. How they work: [rules.md](rules.md#upgrades).
+
+| | Whose | Price | Time | What it does |
+| --- | --- | --- | --- | --- |
+| **Arc Rounds** | NATO | 1,000 | 30 s | Hits of vehicles jump to one more enemy close by |
+| **Shield Packs** | NATO | 1,000 | 30 s | Soldiers carry a shield. It comes back when nobody hits them |
+| **Water Jets** | NATO | 1,000 | 30 s | Ships and hovercraft are 22% faster |
+| **Fire Shells** | Soviet Union | 1,000 | 30 s | The ground burns where shots of vehicles land |
+| **Blast Plates** | Soviet Union | 1,000 | 30 s | The first 4 hard hits on a tank do 65% less |
+| **Swim Vests** | Soviet Union | 700 | 30 s | Soldiers shoot while they swim and are as fast as on land |
+| **Sky Flares** | United States | 1,200 | 30 s | Flares: for 2 s no shot hits. Ready again after 9 s |
+| **Marker Shells** | France | 800 | 30 s | Units hit by a vehicle take 25% more damage |
+| **Repair Arms** | Germany | 1,000 | 30 s | Vehicles repair themselves all the time and also in battle |
+| **Salt Shells** | Pakistan | 1,000 | 30 s | Units hit by a vehicle are 45% slower and take 15% more damage |
+| **Dust Wheels** | Ukraine | 1,000 | 30 s | Light vehicles raise dust: 28% of shots at them miss |
+| **Shock Shells** | Russia | 900 | 30 s | Shots of tanks hurt every enemy within 7 m of the target |
+| **Spare Parts** | China | 1,000 | 30 s | A lost vehicle gives 20% of its price back |
+| **Sun Dishes** | Egypt | 1,000 | 30 s | Who is hit by a vehicle shoots 40% slower |
+| **Leaf Nets** | North Korea | 800 | 30 s | Vehicles that stand still are hard to see. First shot: +80% damage |
+| **Wing Drones** | Iran | 1,000 | 30 s | A small drone flies beside each vehicle and shoots too |
+
 ## Only one country has it
 
 What a country has besides that of its union, or instead of it. Where a building is named, the one of its own union with the same task is meant.

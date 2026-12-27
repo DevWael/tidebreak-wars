@@ -8,7 +8,7 @@ public partial class SelfTest
 {
     private async Task CheckNight()
     {
-        Check("a new player plays by day", MatchChoice.Day == DayChoice.Day && MatchChoice.Setup(1).Day == DayChoice.Day);
+        Check("a new player plays by day", MatchChoice.Day == DayChoice.Day && MatchChoice.Setup(1).Hour == DayChoice.Day);
         await Press("Change rules");
         await Press("Day and night");
         await Frames(2);
@@ -19,7 +19,7 @@ public partial class SelfTest
         Shoot("night-setup");
         Check("the choice stands on the set-up screen, and it fits", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Day and night") && Fits());
         MatchChoice.LoadAgain();
-        Check("the choice is kept, and the match gets it", MatchChoice.Day == DayChoice.Changing && MatchChoice.Setup(5).Day == DayChoice.Changing);
+        Check("the choice is kept, and the match gets it", MatchChoice.Day == DayChoice.Changing && MatchChoice.Setup(5).Hour == DayChoice.Changing);
         MatchChoice.SetDay(DayChoice.Day);
 
         Battle day = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast" });
@@ -29,7 +29,7 @@ public partial class SelfTest
         Check("by day there is no sign and no night", main.Hud!.Part<DaySign>().Shown == null && day.Night == null);
 
         const int second = Tide.TicksPerSecond;
-        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast", Day = DayChoice.Changing });
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast", Hour = DayChoice.Changing });
         DaySign sign = main.Hud!.Part<DaySign>();
         battle.SkipTo(20 * second);
         await Until(() => sign.Shown != null, 30);
@@ -60,7 +60,7 @@ public partial class SelfTest
         Check("its card says its name", main.Hud!.Part<Tooltip>().Said.StartsWith("Night"), main.Hud!.Part<Tooltip>().Said);
         Shoot("night-card");
 
-        battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast", Day = DayChoice.Night });
+        battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast", Hour = DayChoice.Night });
         await Frames(4);
         battle.SkipTo(40 * second);
         await Frames(2);

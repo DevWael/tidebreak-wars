@@ -173,6 +173,8 @@ public sealed partial class Snapshot
     public int Count, Tick, Winner, LeadChanges;
     /// <summary>The waves of a match of survival, or null.</summary>
     public WaveView? Wave { get; private set; }
+    /// <summary>The harbour that the match is about, or null in every other match.</summary>
+    public HarbourView? Harbour { get; private set; }
 
     public Snapshot(Match match)
     {
@@ -317,6 +319,7 @@ public sealed partial class Snapshot
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
+        Harbour = HarbourView.Of(match);
         ReadFields(world, view, all, water);
         Hacks.Clear();
         for (int i = 0; i < Count; i++)
@@ -351,7 +354,9 @@ public sealed partial class Snapshot
         }
         ReadWalls(world, view, all);
         ReadVehicles(world, view, all, water);
+        ReadUpgrades(world);
         ReadAllies(match);
+        ReadBoons(match, view, all, water);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
@@ -384,7 +389,7 @@ public sealed partial class Snapshot
         Crosses[i] = world.CrossingOf(i);
         OnIce[i] = type.Skates && ground < water - 0.1f && Crosses[i] == Crossing.None;
         if (OnIce[i]) return water + 0.15f;
-        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell) + (world.IsOnWall(i) ? WallModels.Top : 0), water - 1.9f);
+        if (Crosses[i] == Crossing.None) return Math.Max(ground + RoofOf(world.Map, cell) + (world.IsOnWall(i) ? WallModels.Top : 0), water - (type.Skates || !world.Floats(i) ? 1.9f : 1.2f));
         (int from, int to) = world.CrossingPlaces(i);
         Vector3 start = OnGround(_map, from), end = OnGround(_map, to);
         (start.Y, end.Y) = (Math.Max(start.Y + RoofOf(_map, from), water - 1.9f), Math.Max(end.Y + RoofOf(_map, to), water - 1.9f));

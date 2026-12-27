@@ -6,7 +6,7 @@
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 uniform float level;    // of the sea, in m
-uniform int mode;       // 0 the target area, 1 fallout, 2 the shock
+uniform int mode;       // 0 the target area, 1 fallout, 2 the shock, 3 a power of a commander at work
 uniform vec3 colour : source_color;
 uniform vec3 middle;    // or where the line begins
 uniform vec3 ending;    // where the line ends
@@ -82,6 +82,14 @@ vec4 look() {
 		float breath = 0.82 + 0.18 * sin(TIME * 1.7 + lumps * 9.0);
 		float all = (body * 0.62 + ring(far, outer - 0.6, 0.5) * 0.35) * dry * breath * strength;
 		return vec4(colour * (all * 0.9 + rim * 0.8), all * 0.72);
+	}
+	if (mode == 3) {
+		// A bright border, a breath of light inside it, and waves that run from the middle outwards.
+		float edge = ring(far, outer - 0.6, 0.9) + 0.55 * smoothstep(outer - 7.0, outer - 0.6, far) * step(far, outer - 0.6);
+		float wave = fract(far / outer * 1.5 - turn), run = 0.30 * smoothstep(0.72, 1.0, wave) * smoothstep(0.0, 0.35, far / outer);
+		float dashes = 0.6 * ring(far, outer - 3.0, 0.8) * step(0.5, fract(angle * floor(outer * 0.8) + turn * 0.6));
+		float all = clamp(edge * 0.75 + run + dashes + 0.10, 0.0, 1.0) * strength;
+		return vec4(colour * all, all * 0.55);
 	}
 	float behind = far - turn; // the shock is where "turn" says, in m
 	float front = exp(-behind * behind / 9.0) + 0.45 * smoothstep(-26.0, 0.0, behind) * step(behind, 0.0);

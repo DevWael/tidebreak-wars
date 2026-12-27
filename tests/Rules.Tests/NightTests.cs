@@ -139,7 +139,7 @@ public class NightTests
     [InlineData(MatchMode.Bases, DayChoice.Changing)]
     public void A_match_is_the_same_every_time_and_also_after_a_save(MatchMode mode, DayChoice day)
     {
-        MatchSetup setup = MatchSetup.Duel(5, BotLevel.Hard, BotLevel.Hard) with { Mode = mode, Day = day, Weather = WeatherChoice.Often, StartMoney = 20_000 };
+        MatchSetup setup = MatchSetup.Duel(5, BotLevel.Hard, BotLevel.Hard) with { Mode = mode, Hour = day, Weather = WeatherChoice.Often, StartMoney = 20_000 };
         Match one = new(setup);
         MatchState two = MatchState.Begin(new Match(setup));
         int until = day == DayChoice.Changing ? DayClock.DuskAt + 30 : 3 * Minute + 7;
@@ -171,7 +171,7 @@ public class NightTests
     [Fact]
     public void A_lighthouse_and_a_flare_light_the_ground()
     {
-        var match = new Match(MatchSetup.Teams(3, "Salt Coast", "1v1v1v1") with { Day = DayChoice.Night, Landmarks = true });
+        var match = new Match(MatchSetup.Teams(3, "Salt Coast", "1v1v1v1") with { Hour = DayChoice.Night, Landmarks = true });
         match.Step();
         Landmark[] towers = [.. match.Landmarks.Where(p => p.Kind == LandmarkKind.Lighthouse)];
         Assert.NotEmpty(towers);
@@ -198,7 +198,7 @@ public class NightTests
     [InlineData("", true)]
     public void Many_players_and_survival_know_the_night_too(string teams, bool survival)
     {
-        MatchSetup setup = (survival ? MatchSetup.Survive(3, "Salt Coast", BotLevel.Hard, BotLevel.Hard, BotLevel.Medium) : MatchSetup.Teams(3, "Salt Coast", teams, BotLevel.Hard)) with { Day = DayChoice.Night, StartMoney = 20_000, Landmarks = true };
+        MatchSetup setup = (survival ? MatchSetup.Survive(3, "Salt Coast", BotLevel.Hard, BotLevel.Hard, BotLevel.Medium) : MatchSetup.Teams(3, "Salt Coast", teams, BotLevel.Hard)) with { Hour = DayChoice.Night, StartMoney = 20_000, Landmarks = true };
         Match one = new(setup), two = new(setup);
         for (int t = 0; t < 4 * Minute && one.Winner < 0; t++) { one.Step(); two.Step(); }
         Assert.Equal(one.Fingerprint(), two.Fingerprint());

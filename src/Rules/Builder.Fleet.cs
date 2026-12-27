@@ -35,13 +35,14 @@ public sealed partial class Builder
                 SeaWorth worth = reach <= UsualGuns ? SeaWorth.Great : reach <= LongGuns ? SeaWorth.Good : !low && shore.AtFlood <= LongGuns ? SeaWorth.Little : SeaWorth.None;
                 if (worth > best) best = worth;
             }
+            if (FightsAtSea && best < SeaWorth.Good) best = SeaWorth.Good;
             _sea = best;
             return best;
         }
     }
 
     /// <summary>How much of the army may be ships, in tenths of its price.</summary>
-    private int FleetShare => Sea switch
+    private int FleetShare => FightsAtSea ? Map.Clock.Still ? 6 : 4 : Sea switch
     {
         SeaWorth.Great => 3 + _taste % 2,
         SeaWorth.Good => 2 + _taste % 3,            // some commanders love the sea more than others
@@ -82,7 +83,7 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy) return;
         int tick = _world.Tick;
-        int[] fleet = [.. _mine.Where(IsOfFleet)];
+        int[] fleet = [.. _mine.Where(i => IsOfFleet(i) && _role[i] != Post.Harbour)];
         if (fleet.Length == 0) { _waitsSince = -1; return; }
         foreach (int i in fleet)
         {
