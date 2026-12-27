@@ -358,7 +358,7 @@ Something that a player buys once and that all his units of some kinds have from
 | Salt Shells | Pakistan | Who is hit is 45% slower and takes 15% more for 3 s. Not aircraft and buildings | White tips, white shots |
 | Dust Wheels | Ukraine | 28% of the shots at light vehicles that drive miss | Wheels with blades, a wall of dust |
 | Shock Shells | Russia | A shot of a tank (one without a blast of its own) also hurts all enemies within 7 m, with 55% | A drum of rings, a ring that runs outwards |
-| Spare Parts | China | A lost vehicle gives 28% of its price back | Yellow crates, "+300" |
+| Spare Parts | China | A lost vehicle gives 20% of its price back | Yellow crates, "+300" |
 | Sun Dishes | Egypt | Who is hit shoots 40% slower for 5 s | A golden dish, golden shots |
 | Leaf Nets | North Korea | Vehicles that stand still are seen from 26 m only, and their first shot does 80% more | Leaves that spread when it stands |
 | Wing Drones | Iran | A small drone beside each armed vehicle shoots too | The drone and its green shots |
