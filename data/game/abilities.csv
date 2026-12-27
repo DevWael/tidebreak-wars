@@ -1,27 +1,27 @@
 id,name,text,use,setup_ms,lasts_ms,rest_ms,reach_m,radius_m,speed,range,damage,reload,taken,hit,effect,amount,auto
-lock-down,Lock Down,+40% range but no movement,hold,2000,0,2000,0,0,0,140,100,100,100,10,none,0,0
+lock-down,Lock Down,+40% range but cannot move,hold,2000,0,2000,0,0,0,140,100,100,100,10,none,0,0
 surge-boost,Surge Boost,60% faster for 4 seconds,burst,0,4000,20000,0,0,160,100,100,100,100,0,none,0,1
-dig-in,Dig In,Takes half the damage and cannot move,hold,1500,0,1500,0,0,0,100,100,100,50,0,none,0,0
+dig-in,Dig In,Half damage. Cannot move,hold,1500,0,1500,0,0,0,100,100,100,50,0,none,0,0
 quick-load,Quick Load,Reloads twice as fast for 7 seconds,burst,0,7000,30000,0,0,100,100,100,50,100,0,none,0,1
-field-workshop,Field Workshop,Repairs everything near for 8 seconds,burst,0,8000,40000,0,18,0,100,100,100,100,0,mend,400,1
-sweep,Full Sweep,Sees half as far again and finds hidden units for 8 seconds,burst,0,8000,35000,0,60,60,100,100,100,100,0,sweep,150,1
+field-workshop,Field Workshop,Repairs all nearby for 8 seconds,burst,0,8000,40000,0,18,0,100,100,100,100,0,mend,400,1
+sweep,Full Sweep,Sees further and finds hidden units for 8 seconds,burst,0,8000,35000,0,60,60,100,100,100,100,0,sweep,150,1
 afterburner,Afterburner,60% faster for 5 seconds,burst,0,5000,30000,0,0,160,100,100,100,100,0,none,0,1
-wide-drop,Low Pass,The next bombs hit half as hard again but anti-air hits it more,burst,0,6000,30000,0,0,80,100,150,100,130,10,none,0,0
+wide-drop,Low Pass,Next bombs +50% damage. Takes more damage,burst,0,6000,30000,0,0,80,100,150,100,130,10,none,0,0
 jink,Jink,Takes half the damage and flies faster for 5 seconds,burst,0,5000,25000,0,0,130,100,100,100,50,0,none,0,1
 overcharge,Overcharge,The laser works twice as fast for 6 seconds,burst,0,6000,30000,0,0,100,100,100,50,100,0,none,0,1
-full-power,Full Power,Jams half as far again for 8 seconds,burst,0,8000,35000,0,0,60,150,100,100,100,0,none,0,1
-ram-speed,Ram Speed,70% faster and tougher for 4 seconds,burst,0,4000,25000,0,0,170,100,100,100,70,0,none,0,1
+full-power,Full Power,Jams +50% further for 8 seconds,burst,0,8000,35000,0,0,60,150,100,100,100,0,none,0,1
+ram-speed,Ram Speed,70% faster and stronger for 4 seconds,burst,0,4000,25000,0,0,170,100,100,100,70,0,none,0,1
 rapid-salvo,Rapid Salvo,Loads twice as fast for 10 seconds,burst,0,10000,45000,0,0,100,100,100,50,100,0,none,0,1
 full-steam,Full Steam,Twice as fast for 6 seconds,burst,0,6000,40000,0,0,200,100,100,100,100,0,none,0,1
-silent-running,Silent Running,Twice as hard to find for 10 seconds but slow and unarmed,burst,0,10000,40000,0,0,60,100,100,100,100,0,dive,0,1
+silent-running,Silent Running,Hard to find for 10 seconds. Slow and cannot shoot,burst,0,10000,40000,0,0,60,100,100,100,100,0,dive,0,1
 sonar-ping,Sonar Ping,Finds hidden submarines and boats within 60 m for 8 seconds,burst,0,8000,35000,0,60,100,100,100,100,100,0,sweep,100,1
-cover-tracks,Cover Tracks,The link cannot be traced for 10 s,burst,0,10000,45000,0,0,100,100,100,100,100,0,hide,0,1
+cover-tracks,Cover Tracks,Nobody finds the hacker for 10 seconds,burst,0,10000,45000,0,0,100,100,100,100,100,0,hide,0,1
 head-on,Head-On,Takes 40% less damage and loads faster for 5 seconds,burst,0,5000,30000,0,0,100,100,100,70,60,0,none,0,1
-curtain-up,Curtain Up,Makes three copies of the units around for 25 seconds,burst,0,25000,45000,0,32,100,100,100,100,100,0,decoys,3,1
-sandstorm,Sandstorm,Raises a storm that hides everybody near for 18 seconds,burst,0,18000,45000,0,28,100,100,100,100,100,0,storm,0,1
-lunge,Lunge,Dashes forward and turns bullets aside for 2.5 seconds,burst,0,2500,9000,0,0,260,100,100,100,25,0,none,0,1
-second-magazine,Second Magazine,Fires at once and loads three times as fast for 4 seconds,burst,0,4000,24000,0,0,100,100,100,35,100,0,magazine,0,1
-field-turret,Field Turret,Puts up a small gun beside it that stands for 50 seconds,burst,0,50,40000,0,8,100,100,100,100,100,0,raise,0,1
-set-down,Set Down,Lands and repairs itself. On the ground everybody can shoot at it,hold,1200,0,3000,0,0,0,100,100,100,100,0,set-down,300,1
-drop-crate,Drop Crate,A crate of ammunition: friends beside it load a third faster for 30 seconds,burst,0,1000,40000,0,20,100,100,100,100,100,0,crate,30,1
-let-go,Let Go,Drops what it carries right here,burst,0,500,1000,0,0,100,100,100,100,100,0,let-go,0,0
+curtain-up,Curtain Up,Makes 3 copies of units nearby for 25 seconds,burst,0,25000,45000,0,32,100,100,100,100,100,0,decoys,3,1
+sandstorm,Sandstorm,Hides all units nearby for 18 seconds,burst,0,18000,45000,0,28,100,100,100,100,100,0,storm,0,1
+lunge,Lunge,Fast attack. Bullets do little for 2.5 seconds,burst,0,2500,9000,0,0,260,100,100,100,25,0,none,0,1
+second-magazine,Second Magazine,Fires 3 times as fast for 4 seconds,burst,0,4000,24000,0,0,100,100,100,35,100,0,magazine,0,1
+field-turret,Field Turret,Builds a small gun for 50 seconds,burst,0,50,40000,0,8,100,100,100,100,100,0,raise,0,1
+set-down,Set Down,Lands and repairs itself. Easy to hit there,hold,1200,0,3000,0,0,0,100,100,100,100,0,set-down,300,1
+drop-crate,Drop Crate,Friends nearby load 30% faster for 30 seconds,burst,0,1000,40000,0,20,100,100,100,100,100,0,crate,30,1
+let-go,Let Go,Drops the vehicle here,burst,0,500,1000,0,0,100,100,100,100,100,0,let-go,0,0

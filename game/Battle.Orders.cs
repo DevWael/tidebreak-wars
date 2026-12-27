@@ -104,7 +104,7 @@ public partial class Battle
     {
         if (Selected.Count == 0) return;
         if (UseBaseKey()) return;
-        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say($"The {SubgroupType.Name} has no ability yet"); return; }
+        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say("No ability"); return; }
         int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));
     }
@@ -116,28 +116,26 @@ public partial class Battle
         if (units.Length == 0 || SubgroupType.Ability == Ability.None) return;
         bool on = !AutoOf(units[0]);
         Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
-        Say(on ? "They use their ability when they see fit" : "They use their ability only when you say so");
+        Say(on ? "Ability: automatic" : "Ability: only on your order");
     }
 
     /// <summary>Puts "wait for the sea" behind the other orders: tanks wait until it is out, ships until it is in.</summary>
     private void AwaitTide()
     {
         if (Selected.Count == 0) return;
-        if (Tides.Still) { _sounds.Play("deny"); Say("The sea stands still in this match: there is nothing to wait for"); return; }
+        if (Tides.Still) { _sounds.Play("deny"); Say("No tide in this match"); return; }
         bool land = Selected.Any(i => Now.Kind[i] == Mover.Land), ships = Selected.Any(i => Now.Kind[i] == Mover.Ship);
         // Hovercraft go with the others. Alone they wait for the next great change.
         TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tides.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
         foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
             Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
-        Say(land && ships ? "Tanks wait for the Ebb, ships for the Flood" : $"They wait for the {hover}");
+        Say(land && ships ? "Waiting for the sea" : $"Waiting for {(hover == TidePhase.Ebb ? "low" : "high")} water");
     }
 
     /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>
     private void TogglePlanning()
     {
         Planning = !Planning;
-        Say(Planning ? "Planning mode: give orders, then the same key again to start them all" : "Go!");
-        _sounds.Voices.Announce(Planning ? "planning" : "planning_go");
         if (Planning) return;
         _orders.AddRange(_planned);
         _orderTime = _time;

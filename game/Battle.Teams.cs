@@ -71,7 +71,7 @@ public partial class Battle
         int side = Match.World.SideOf(player);
         bool ally = side == Side;
         bool alone = ally && !Sides.PlayersOf(Side).Any(p => p != Player && !Now.Fallen[p]);
-        string more = Watching ? "" : !ally ? EnemiesLeft() : heir == Player ? $"Its units and its money are yours now{(alone ? ". You fight on alone" : "")}" : $"{Sides.PlayerName(heir)} has its units and its money now";
+        string more = Watching ? "" : !ally ? EnemiesLeft() : heir == Player ? "You get its units and money" : "";
         Tell(new(Sides.PlayerName(player), Sides.NationOf(player), side, ally, more), player);
     }
 
@@ -82,7 +82,6 @@ public partial class Battle
         Alerts.Add(defeat.Ally ? AlertKind.AllyOut : AlertKind.SideOut, GroundOf(Map.Home(Match.World.StartOf(player), Mover.Land)), side: defeat.Side).Text = $"{(defeat.Ally ? "Your ally " : "")}{defeat.Name} is defeated";
         Defeated?.Invoke(defeat);
         _sounds.Play(defeat.Ally ? "lost" : "taken");
-        _sounds.Voices.Announce(defeat.Ally ? "ally_out" : "enemy_out");
         _sounds.Excite(0.3f);
     }
 

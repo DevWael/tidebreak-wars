@@ -21,10 +21,10 @@ public sealed partial class SelectionPanel
         Plain(this, head.Position + new Vector2(36, 25), "UNFOLD", 24, ink, font: Title);
         float cap = CapWide(key, most: 90);
         Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key, most: 90);
-        string about = looks ? "Left-click where the base shall stand." : $"Becomes a {becomes.Name}: new buildings around it.";
+        string about = looks ? "Click a place." : $"Becomes a {becomes.Name}.";
         DrawMultilineString(Letters, box.Position + new Vector2(12, 51), about, HorizontalAlignment.Left, box.Size.X - 22, 16, 3, Ink);
         Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), $"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds", 16, Soft, font: Strong);
-        Button(box, _ => Battle.Do(Act.Ability), new Tip("Unfold", $"Shows where a {becomes.Name} fits. Click a place, and the vehicle drives there and unfolds. It can stand anywhere on land, near no other building of yours.", Act.Ability));
+        Button(box, _ => Battle.Do(Act.Ability), new Tip("Unfold", "Click a place. It drives there and becomes a base.", Act.Ability));
         _shown[Act.Ability] = box;
     }
 
@@ -42,7 +42,7 @@ public sealed partial class SelectionPanel
         Look.Cap(this, new Vector2(strip.End.X - cap - 7, strip.Position.Y + 4), key, most: 70);
         string left = busy ? $"{Math.Ceiling((up ? now.Unfolded[unit] : 1 - now.Unfolded[unit]) * World.FoldTicks / Tide.TicksPerSecond)} s" : "";
         if (left != "") Plain(this, new Vector2(strip.End.X - cap - 16, strip.Position.Y + 23), left, 18, Sea, HorizontalAlignment.Right, Strong);
-        Button(strip, _ => Battle.Do(Act.Ability), new Tip(up ? "Stay here" : "Fold up", up ? "The base unfolds again." : "The base becomes a vehicle again, with the same health. What stands around it stays, but nothing new can be built there without a base.", Act.Ability));
+        Button(strip, _ => Battle.Do(Act.Ability), new Tip(up ? "Stay here" : "Fold up", up ? "The base unfolds again." : "The base becomes a vehicle. You cannot build until it unfolds.", Act.Ability));
         _shown[Act.Ability] = strip;
     }
 }
