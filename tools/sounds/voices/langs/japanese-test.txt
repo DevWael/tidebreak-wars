@@ -1,0 +1,10 @@
+a_russia_defeat0 | Russian accent, the old lady like a kind grandmother, low and slow, sad and warm at once
+a_ukraine_flood_soon0 | the most important warning, quick and clear with a Ukrainian melody, "agarimasu" and "mizu" are heard at once
+a_china_strike0 | the most urgent line of all with a Mandarin accent, still understood in the noise of battle
+a_usa_vent_lost0 | American accent and the difficult word "kan-ketsu-sen"
+v_ship_select1 | clean standard Japanese and a dry joke: the tea is served, and the shells are loaded
+v_tank_attack1 | clean native voice, first the polite call at the door and then at once the order to fire
+v_france_retreat1 | French accent and a real French Au revoir, the r in the throat
+v_north-korea_select2 | Korean accent, long "u" and small pauses, perfectly serious and because of that funny
+v_germany_attack2 | German accent, the small tsu in "ippatsu" against "nihatsu", exact and dry
+e_egypt_greeting0 | commander greeting, Egyptian accent, p becomes b in "penki", loud and warm like a building site

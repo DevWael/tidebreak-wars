@@ -88,24 +88,24 @@ public sealed class Medal
     [
         // Bronze: at any level.
         Once("landfall", "Landfall", MedalRank.Bronze, "Win a match.", m => m.Won),
-        Each("both-tides", "Both Tides", MedalRank.Bronze, "Win a match that ends at Ebb, and one that ends at Flood.", 2, "tides", m => m.Won && m.LastPhase is TidePhase.Ebb or TidePhase.Flood ? m.LastPhase.ToString() : null, tide: true),
+        Each("both-tides", "Both Tides", MedalRank.Bronze, "Win once in low water and once in high water.", 2, "tides", m => m.Won && m.LastPhase is TidePhase.Ebb or TidePhase.Flood ? m.LastPhase.ToString() : null, tide: true),
         Each("two-flags", "Two Flags", MedalRank.Bronze, "Win with a NATO country, and with one of the Soviet Union.", 2, "sides", m => m.Won ? Country.Find(m.Own.Country)?.Union.ToString() : null),
-        Once("turn-of-the-tide", "Turn of the Tide", MedalRank.Bronze, "Take a vent at Ebb and one at Flood, and win that match.", m => m.Won && Moves(m) && m.Deeds is { EbbVents: > 0, FloodVents: > 0 }, tide: true, witness: true),
+        Once("turn-of-the-tide", "Turn of the Tide", MedalRank.Bronze, "Take a vent in low water and one in high water. Win.", m => m.Won && Moves(m) && m.Deeds is { EbbVents: > 0, FloodVents: > 0 }, tide: true, witness: true),
         Most("beachcomber", "Beachcomber", MedalRank.Bronze, "Collect 10 wrecks in one match with bases, won or lost.", 10, "wrecks", Bases, m => m.Deeds?.Wrecks ?? 0),
         Once("new-owner", "New Owner", MedalRank.Bronze, "Take an enemy building with engineers, in a match won or lost.", m => m.Deeds is { Captured: > 0 }, witness: true),
 
         // Silver: against Medium or better.
-        Once("dry-boots", "Dry Boots", MedalRank.Silver, "Win on Medium or better after a whole Flood, losing nothing to the sea.", m => Dry(m, BotLevel.Medium, 1), tide: true, near: m => LostToSea(m, BotLevel.Medium, 1)),
-        Once("sea-as-ally", "The Sea as Ally", MedalRank.Silver, "Win on Medium or better. The sea takes a unit from the enemy, and none from you.", m => Beat(m, BotLevel.Medium) && Moves(m) && m.OwnTeam.LostToSea == 0 && m.TheirsToSea > 0, tide: true),
-        Most("sand-and-sea", "Sand and Sea", MedalRank.Silver, "Destroy 15 units at Ebb and 15 at Flood, and win on Medium or better.", 30, "units", m => Beat(m, BotLevel.Medium) && Moves(m), m => Math.Min(15, m.Deeds?.EbbKills ?? 0) + Math.Min(15, m.Deeds?.FloodKills ?? 0), tide: true),
-        Most("above-the-waves", "Above the Waves", MedalRank.Silver, "Win on Medium or better with 5 buildings at work in the sea during one Flood.", 5, "buildings", m => Beat(m, BotLevel.Medium) && Moves(m) && Bases(m), m => m.Deeds?.AtSea ?? 0, tide: true),
+        Once("dry-boots", "Dry Boots", MedalRank.Silver, "Win and lose nothing to the sea. Medium or better.", m => Dry(m, BotLevel.Medium, 1), tide: true, near: m => LostToSea(m, BotLevel.Medium, 1)),
+        Once("sea-as-ally", "The Sea as Ally", MedalRank.Silver, "The sea takes only enemy units. Win on Medium or better.", m => Beat(m, BotLevel.Medium) && Moves(m) && m.OwnTeam.LostToSea == 0 && m.TheirsToSea > 0, tide: true),
+        Most("sand-and-sea", "Sand and Sea", MedalRank.Silver, "Destroy 15 units in low water and 15 in high water. Win on Medium or better.", 30, "units", m => Beat(m, BotLevel.Medium) && Moves(m), m => Math.Min(15, m.Deeds?.EbbKills ?? 0) + Math.Min(15, m.Deeds?.FloodKills ?? 0), tide: true),
+        Most("above-the-waves", "Above the Waves", MedalRank.Silver, "Win with 5 buildings working in high water. Medium or better.", 5, "buildings", m => Beat(m, BotLevel.Medium) && Moves(m) && Bases(m), m => m.Deeds?.AtSea ?? 0, tide: true),
         Most("old-hands", "Old Hands", MedalRank.Silver, "Bring one unit to the highest rank on Medium or better, won or lost.", World.Ranks, "ranks", m => Against(m, BotLevel.Medium), m => m.Deeds?.TopRank ?? 0),
         Each("five-shores", "Five Shores", MedalRank.Silver, "Win on five different maps, on Medium or better.", 5, "maps", m => Beat(m, BotLevel.Medium) ? m.Map : null),
 
         // Gold: against Hard or better, apart from the one for ten countries.
         Once("hard-water", "Hard Water", MedalRank.Gold, "Win a match with bases against Hard or better.", m => Beat(m, BotLevel.Hard) && Bases(m)),
-        Most("rock-in-the-surf", "Rock in the Surf", MedalRank.Gold, "Hold 5 vents through a whole Flood, and win on Hard or better.", 5, "vents", m => Beat(m, BotLevel.Hard) && Moves(m), m => m.Deeds?.HeldFlood ?? 0, tide: true),
-        Most("high-water-raid", "High-Water Raid", MedalRank.Gold, "Destroy 5 enemy buildings during one Flood, and win on Hard or better.", 5, "buildings", m => Beat(m, BotLevel.Hard) && Moves(m), m => m.Deeds?.FloodRaid ?? 0, tide: true),
+        Most("rock-in-the-surf", "Rock in the Surf", MedalRank.Gold, "Hold 5 vents for one whole high water. Win on Hard or better.", 5, "vents", m => Beat(m, BotLevel.Hard) && Moves(m), m => m.Deeds?.HeldFlood ?? 0, tide: true),
+        Most("high-water-raid", "High-Water Raid", MedalRank.Gold, "Destroy 5 buildings in one high water. Win on Hard or better.", 5, "buildings", m => Beat(m, BotLevel.Hard) && Moves(m), m => m.Deeds?.FloodRaid ?? 0, tide: true),
         Once("against-the-current", "Against the Current", MedalRank.Gold, "Win for vents on Hard or better after you were 100 points behind.", m => Beat(m, BotLevel.Hard) && Vents(m) && m.Deeds is { Behind: >= 100 }, witness: true),
         Most("from-the-ruins", "From the Ruins", MedalRank.Gold, "Win with bases on Hard or better, although you lost 4 buildings.", 4, "buildings", m => Beat(m, BotLevel.Hard) && Bases(m), m => m.Deeds?.BuildingsLost ?? 0),
         Each("ten-flags", "Ten Flags", MedalRank.Gold, "Win with ten different countries, on Medium or better.", 10, "countries", m => Beat(m, BotLevel.Medium) ? m.Own.Country : null),
@@ -113,10 +113,10 @@ public sealed class Medal
         // Pearl: for the best.
         Once("admiral", "Admiral of the Shore", MedalRank.Pearl, "Win a match with bases against an Admiral.", m => Beat(m, BotLevel.Admiral) && Bases(m)),
         Once("swift-tide", "Swift as the Tide", MedalRank.Pearl, "Win with bases on Hard or better in less than 12 minutes.", m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) && m.Seconds < Swift, tide: true, near: m => Beat(m, BotLevel.Hard) && Bases(m) && Moves(m) ? (m.Seconds, $"{Clock(m.Seconds)} minutes") : null),
-        Once("nothing-for-the-sea", "Nothing for the Sea", MedalRank.Pearl, "Beat an Admiral with bases after a whole Flood, losing nothing to the sea.", m => Bases(m) && Dry(m, BotLevel.Admiral, 1), tide: true, near: m => Bases(m) ? LostToSea(m, BotLevel.Admiral, 1) : null),
+        Once("nothing-for-the-sea", "Nothing for the Sea", MedalRank.Pearl, "Beat Admiral and lose nothing to the sea.", m => Bases(m) && Dry(m, BotLevel.Admiral, 1), tide: true, near: m => Bases(m) ? LostToSea(m, BotLevel.Admiral, 1) : null),
         Once("not-one-stone", "Not One Stone", MedalRank.Pearl, "Beat an Admiral with bases, without a building lost.", m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: 0 }, witness: true, near: m => Beat(m, BotLevel.Admiral) && Bases(m) && m.Deeds is { BuildingsLost: var lost } ? (lost, $"{lost:N0} {(lost == 1 ? "building" : "buildings")} lost") : null),
         Once("two-to-one", "Two to One", MedalRank.Pearl, "Win for vents against an Admiral, with at least twice his points.", m => Beat(m, BotLevel.Admiral) && Vents(m) && m.OwnTeam.Points >= 2L * TheirPoints(m), near: m => Beat(m, BotLevel.Admiral) && Vents(m) ? (TheirPoints(m), $"{m.OwnTeam.Points:N0} to {TheirPoints(m):N0}") : null),
-        Row("long-swell", "The Long Swell", MedalRank.Pearl, "Win five matches in a row on Hard or better. Easier ones do not count.", 5, "wins, best row", m => (Bases(m) || Vents(m)) && Against(m, BotLevel.Hard) && (m.Won || m.Lost) ? m.Won : null),
+        Row("long-swell", "The Long Swell", MedalRank.Pearl, "Win 5 matches in a row. Hard or better.", 5, "wins, best row", m => (Bases(m) || Vents(m)) && Against(m, BotLevel.Hard) && (m.Won || m.Lost) ? m.Won : null),
     ];
 
     private static int TheirPoints(PlayedMatch match) => match.Teams.Where((_, team) => team != match.Own.Team).Max(t => t.Points);

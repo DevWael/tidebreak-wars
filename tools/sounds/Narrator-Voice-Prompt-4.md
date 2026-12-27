@@ -1,5 +1,7 @@
 # Prompt 4: thirty more lines for the narrators of Tidebreak Wars
 
+**Cancelled on December 27, 2026: do not record these.** The owner found that the game talks too much ([docs/wording.md](../../docs/wording.md)). The file stays as a record.
+
 The game has a new kind of match, survival: one player against waves of enemies that land, drive and fly at his base, with a break to build after each. The panel on the screen says what comes. The narrators say nothing about it yet. Please make **3 more lines for each of the 10 countries: 30 files.**
 
 - **The voices are the ones you already made.** Role, voice, character and accent of each country stand in `Narrator-Voice-Prompt.md`. Use the finished files of that country as the reference: the new lines must sound like the same person on the same day.

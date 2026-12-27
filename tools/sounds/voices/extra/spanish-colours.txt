@@ -1,0 +1,6 @@
+v_tank_move2 | a small joke about himself, content
+v_usa_select1 | cheerful, curious what the day brings
+v_usa_select2 | two things are loaded, the coffee matters more
+v_france_select3 | a tiny reproach, then all ears
+v_france_attack0 | serves it as a present from the house
+v_germany_retreat0 | sorts everybody by the alphabet, completely serious

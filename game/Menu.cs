@@ -68,7 +68,7 @@ public static partial class Menu
     /// <param name="option">A choice or the name of a page, not an action.</param>
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
-        var button = new Button { Text = Rough(option ? text : text.ToUpper()), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
+        var button = new Button { Text = option ? Shown(text) : Shown(text).Caps(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
         {
@@ -126,7 +126,7 @@ public static partial class Menu
         HBoxContainer head = Row(body, 18);
         VBoxContainer words = Column(head, 2, true);
         Heading(words, title, 34);
-        Words(words, line, 19, new Color("d3e2ea"));
+        if (line != "") Words(words, line, 19, new Color("d3e2ea"));
         Key(head, "Done", close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Line(body);
         return (root, body);
@@ -176,7 +176,7 @@ public static partial class Menu
 
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {
-        var label = new Label { Text = Rough(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var label = new Label { Text = Shown(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", colour ?? Ink);
         label.AddThemeConstantOverride("line_spacing", 3);
@@ -187,10 +187,10 @@ public static partial class Menu
     }
 
     /// <summary>The heading of a part of a panel.</summary>
-    public static Label Heading(Node into, string text, int size = 24, Color? colour = null) => Words(into, text.ToUpper(), size, colour ?? Ink, Look.Title);
+    public static Label Heading(Node into, string text, int size = 24, Color? colour = null) => Words(into, Shown(text).Caps(), size, colour ?? Ink, Look.Title);
 
     /// <summary>A small name above or beside something.</summary>
-    public static Label Tag(Node into, string text, Color? colour = null, int size = 18) => Words(into, text.ToUpper(), size, colour ?? new Color("c3d5de"), Look.Title);
+    public static Label Tag(Node into, string text, Color? colour = null, int size = 18) => Words(into, Shown(text).Caps(), size, colour ?? new Color("c3d5de"), Look.Title);
 
     /// <summary>A name and beside it, smaller, what there is to say about it. The second part is cut before it makes the panel wider.</summary>
     public static Label Named(Container into, string name, string about = "", Color? colour = null)

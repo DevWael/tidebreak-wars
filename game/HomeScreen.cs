@@ -36,7 +36,6 @@ public sealed partial class HomeScreen : Control
         Menu.Heading(words, "Tidebreak", 82);
         Label wars = Menu.Heading(words, "W A R S", 40, Menu.Gold);
         wars.AddThemeConstantOverride("line_spacing", 0);
-        Menu.Words(left, "2035. The sea comes, the sea goes,\nand two unions want the same shore.", 20, new Color("d3e2ea"));
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 4 : 14) });
 
         // Whoever has begun a match most likely wants to go on with it.
@@ -47,7 +46,7 @@ public sealed partial class HomeScreen : Control
             string country = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             Entry(left, "CONTINUE", $"{country}, {Game.Saves.TimeOf(head)}\n{head.Map}", () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
         }
-        Entry(left, "PLAY", "Choose your country, the shore and the rules", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
+        Entry(left, "PLAY", "Choose country, map and rules", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
         Entry(left, "QUICK MATCH", $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? $"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players" : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
@@ -95,7 +94,7 @@ public sealed partial class HomeScreen : Control
 public sealed partial class TideStrip : Control
 {
     private static readonly (TidePhase Phase, string Icon, string First, string Second)[] Parts =
-        [(TidePhase.Ebb, "tank", "The seabed is dry.", "Tanks cross it."), (TidePhase.Rising, "rise", "The sea returns.", "Get your tanks out!"), (TidePhase.Flood, "ship", "Ships sail over", "the same ground."), (TidePhase.Falling, "fall", "The sea leaves.", "Ships run aground.")];
+        [(TidePhase.Ebb, "tank", "Low ground is dry.", "Tanks cross it."), (TidePhase.Rising, "rise", "The sea returns.", "Get your tanks out!"), (TidePhase.Flood, "ship", "Ships sail over", "the same ground."), (TidePhase.Falling, "fall", "The sea leaves.", "Ships run aground.")];
     private static double _clock = 12 * 0.62;
 
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
@@ -121,7 +120,7 @@ public sealed partial class TideStrip : Control
             if (on) DrawRect(new Rect2(x, 0, part, Size.Y), new Color(Menu.Sea, 0.10f));
             if (n > 0) DrawRect(new Rect2(x, 0, 1, Size.Y), new Color(0.55f, 0.75f, 0.84f, 0.25f));
             Look.Icon(this, Parts[n].Icon, new Vector2(x + 30, 24), 30, on ? Menu.Gold : Menu.Quiet);
-            Look.Plain(this, new Vector2(x + 54, 32), Parts[n].Phase.ToString().ToUpper(), 25, on ? Menu.Gold : Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(x + 54, 32), TideClock.NameOf(Parts[n].Phase), 25, on ? Menu.Gold : Menu.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(x + 14, 58), Parts[n].First, 18, on ? Menu.Ink : new Color("c9dae2"));
             Look.Plain(this, new Vector2(x + 14, 78), Parts[n].Second, 18, on ? Menu.Ink : new Color("c9dae2"));
         }

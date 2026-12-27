@@ -56,6 +56,9 @@ public static partial class Language
     /// <summary>Of several ways to say the same, those in the chosen language. When there is none, all of them, in English: one speaker never mixes two languages.</summary>
     public static string[] Spoken(string[] ways) => Voice.Id == "en" || !ways.Any(w => InVoice(w) != null) ? ways : [.. ways.Where(w => InVoice(w) != null)];
 
+    /// <summary>The table for English has the words of the new recordings. It counts from the day when their files are in game/sounds.</summary>
+    private const bool NewEnglishVoices = false;
+
     private static Dictionary<string, string> _said = [];
 
     /// <summary>What is said in the file of a voice, in the language of the texts, or nothing when nobody has written it down.</summary>
@@ -70,6 +73,10 @@ public static partial class Language
     /// <summary>Whether its letters can be shown: a language of which there are only voices has no font yet.</summary>
     public static bool HasLetters(Tongue tongue) => tongue.Fonts == null || ResourceLoader.Exists($"res://fonts/{tongue.Fonts}-SemiBold.ttf");
 
+    /// <summary>For the self-test: remembers what was shown without a text in the table.</summary>
+    public static bool Watches { get; set; }
+    public static readonly HashSet<string> Around = [];
+
     public static Tongue? Find(string id) => All.FirstOrDefault(t => t.Id == id);
 
     /// <summary>Changes the language. What is on the screen has to be made again after it.</summary>
@@ -79,7 +86,7 @@ public static partial class Language
         IsEnglish = tongue.Id == "en";
         Table = IsEnglish ? [] : Load($"res://languages/{tongue.Id}.json");
         string voices = $"res://languages/voices/{tongue.Id}.json";
-        _said = !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
+        _said = IsEnglish && !NewEnglishVoices || !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
         GiveLetters(tongue);
         Menu.ForgetTheme();
         ((SceneTree)Engine.GetMainLoop()).Root.SetLayoutDirection(tongue.RightToLeft ? Window.LayoutDirection.Rtl : Window.LayoutDirection.Ltr);
@@ -174,7 +181,8 @@ public static class Texts
         }
 
         public void AppendLiteral(string text) { if (_key == null) _plain.AppendLiteral(text); else _key.Append(text); }
-        public void AppendFormatted<V>(V value) { if (_key == null) _plain.AppendFormatted(value); else Add(value is IFormattable number ? number.ToString(null, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
+        // A name that has its own line in the table comes in the language of the player by itself.
+        public void AppendFormatted<V>(V value) { if (_key == null) _plain.AppendFormatted(value); else Add(value is string name ? Shown(name) : value is IFormattable number ? number.ToString(null, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
         public void AppendFormatted<V>(V value, string? format) { if (_key == null) _plain.AppendFormatted(value, format); else Add(value is IFormattable number ? number.ToString(format, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
 
         private readonly void Add(string value)
@@ -199,27 +207,13 @@ public static class Texts
         }
     }
 
-    // ---- For the first pictures only: the texts do not go through T yet ----
-
-    private static readonly Dictionary<string, string> _rough = [];
-    private static List<(Regex Like, string Key)>? _like;
-
-    public static string Rough(string text)
+    /// <summary>What everything goes through that is drawn or stands on a button: names from the data and texts from lists get their translation here.</summary>
+    public static string Shown(string text)
     {
-        if (Language.IsEnglish || text == "" || text.Any(Language.IsRight)) return text;
-        if (_rough.TryGetValue(text, out string? known)) return known;
-        var same = Language.Table.Keys.FirstOrDefault(k => string.Equals(k, text, StringComparison.OrdinalIgnoreCase));
-        if (same != null) return _rough[text] = Language.Table[same].Text!;
-        _like ??= [.. Language.Table.Keys.Where(k => k.Contains("{0}")).Select(k => (new Regex("^" + Regex.Replace(Regex.Escape(k), @"\\\{\d}", "(.+?)") + "$", RegexOptions.IgnoreCase | RegexOptions.Singleline), k))];
-        foreach ((Regex like, string key) in _like)
-            if (like.Match(text) is { Success: true } found)
-            {
-                string made = Language.Table[key].Text!;
-                for (int n = 1; n < found.Groups.Count; n++) made = made.Replace($"{{{n - 1}}}", Language.Apart(Rough(found.Groups[n].Value)));
-                return _rough[text] = made;
-            }
-        if (text.Any(char.IsLetter)) GD.PrintErr("NO TEXT " + text);
-        return _rough[text] = text;
+        if (Language.IsEnglish || text == "") return text;
+        if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
+        if (Language.Watches && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
+        return text;
     }
 }
 

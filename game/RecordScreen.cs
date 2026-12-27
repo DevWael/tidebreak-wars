@@ -13,7 +13,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
     /// <summary>More are saved, but nobody reads further back, and each one costs time to show.</summary>
     private const int MostShown = 50;
-    private const string NotSaved = "New matches are not saved now, and no medals are won. Switch it on in Settings, Gameplay.";
+    private const string NotSaved = "Your record is off. Switch it on in Settings.";
     private static readonly Color Soft = new("d3e2ea"), Won = new("7fd6a2"), Lost = new("ff9a86");
     private static readonly string[] Groups = ["Countries", "Levels", "Maps", "Kinds of match"];
 
@@ -43,7 +43,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         RecordBook book = Records.Book;
         Tally tally = book.Tally;
         bool empty = tally.All.Matches == 0;
-        (Control root, VBoxContainer body) = Menu.Screen("above", "Your record", _medals ? "Each medal is won in a match that you play to its end" : empty ? "Every match that you finish" : $"{Count(tally.All.Matches, "match", "matches")} since {Day(book.Matches.Min(m => m.Ended))}", dark: 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", "Your record", _medals ? "" : empty ? "Every match that you finish" : $"{Count(tally.All.Matches, "match", "matches")} since {Day(book.Matches.Min(m => m.Ended))}", dark: 0.58f);
         AddChild(root);
         AddPages(body.GetChild<HBoxContainer>(0), book);
         if (_medals) AddMedals(body, book);
@@ -66,7 +66,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         if (trouble) Menu.Sign(line, "warning", 26, Menu.Gold);
         if (trouble || !empty)
         {
-            Label words = Menu.Words(line, trouble ? book.Trouble : off ? NotSaved : "Only finished matches count. A match that you leave early is not recorded.", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
+            Label words = Menu.Words(line, trouble ? book.Trouble : off ? NotSaved : "Only finished matches count.", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center);
         }
         if (empty) return;
@@ -253,9 +253,9 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         notes.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         HBoxContainer tide = Menu.Row(notes, 8);
         Menu.Sign(tide, "wave", 22, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Words(tide, "Medals with this sign need a tide that moves. They cannot be won when the sea stands still.", 18, Soft);
+        Menu.Words(tide, "Medals with this sign need a tide.", 18, Soft);
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
-        string more = trouble ? book.Trouble : off ? NotSaved : book.Matches.Any(m => m.Deeds == null) && book.Medals.Any(m => m.Won == null && m.Medal.NeedsWitness) ? "Older matches lack some details, so they do not count for every medal." : "";
+        string more = trouble ? book.Trouble : off ? NotSaved : "";
         if (more == "") return;
         HBoxContainer line = Menu.Row(notes, 8);
         if (trouble || off) Menu.Sign(line, "warning", 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -277,7 +277,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         bool unread = Records.Book.Unread;
         Menu.Heading(words, unread ? "Not readable now" : "No matches yet", 46);
-        Menu.Words(words, unread ? "Your matches are still in the file. Close other programs that use it." : Settings.Recording == Recording.Off ? NotSaved : "Finish your first match, won or lost, and this page begins to fill.", 20, Menu.Gold, Look.Strong);
+        Menu.Words(words, unread ? "Your matches are still in the file. Close other programs that use it." : Settings.Recording == Recording.Off ? NotSaved : "Finish a match first.", 20, Menu.Gold, Look.Strong);
         Menu.Line(panel);
         Will("flag", "Your matches", "Won and lost, by country, level, map and kind of match");
         Will("best", "Your best", "The fastest win, the longest match, the most wins in a row");
@@ -517,7 +517,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         Sum all = Records.Book.Tally.All;
         int medals = Records.Book.Medals.Count(m => m.Won != null);
         (_question, VBoxContainer body) = Menu.Question(this, "Delete the record?", 760, Keep);
-        Menu.Words(body, $"{Count(all.Matches, "match", "matches")}, {Count(all.Won, "win", "wins")}{(medals == 0 ? "" : $", {Count(medals, "medal", "medals")}")} and every best time will be gone.\nThey cannot be brought back.", 21);
+        Menu.Words(body, $"{Count(all.Matches, "match", "matches")}, {Count(all.Won, "win", "wins")}{(medals == 0 ? "" : $", {Count(medals, "medal", "medals")}")} and all best times will be gone for ever.", 21);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
         Menu.Key(row, "Delete", Delete, 280, 58, Menu.Kind.Danger, 24);
@@ -618,7 +618,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             const float head = 40, foot = 26;
             if (Size.Y < head + foot + 40) return;
             Look.Plain(this, new Vector2(12, 28), "HOW IT WENT", 20, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(12 + Look.Wide("HOW IT WENT", 20, Look.Title) + 14, 28), "Wins minus losses, all matches from the first to the last", 18, Soft);
+            Look.Plain(this, new Vector2(12 + Look.Wide("HOW IT WENT", 20, Look.Title) + 14, 28), "Wins minus losses", 18, Soft);
             var box = new Rect2(0, head, Size.X, Size.Y - head - foot);
             DrawRect(box, new Color(0, 0, 0, 0.30f));
             float most = Math.Max(1, _lead.Max()), least = Math.Min(0, _lead.Min()), part = (box.Size.Y - 28) / (most - least);

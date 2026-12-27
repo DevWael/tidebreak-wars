@@ -39,11 +39,11 @@ public static partial class MatchChoice
     /// <summary>What each speed is called, and what to expect of it.</summary>
     public static readonly (SeaSpeed Speed, string Name, string About)[] Seas =
     [
-        (SeaSpeed.Normal, "Normal", "A whole tide in 8 minutes. Be quick"),
-        (SeaSpeed.Slow, "Slow", "A whole tide in 16 minutes. Time for a plan"),
-        (SeaSpeed.VerySlow, "Very slow", "A whole tide in 32 minutes. Often only one Flood"),
-        (SeaSpeed.LowWater, "Off, low water", "Tanks everywhere, ships only in deep channels"),
-        (SeaSpeed.HighWater, "Off, high water", "Ships and hovercraft everywhere, tanks only on high ground"),
+        (SeaSpeed.Normal, "Normal", "8 minutes"),
+        (SeaSpeed.Slow, "Slow", "16 minutes"),
+        (SeaSpeed.VerySlow, "Very slow", "32 minutes"),
+        (SeaSpeed.LowWater, "Off, low water", "Good for tanks"),
+        (SeaSpeed.HighWater, "Off, high water", "Good for ships"),
     ];
     public static string NameOf(SeaSpeed speed) => Seas[(int)speed].Name;
 

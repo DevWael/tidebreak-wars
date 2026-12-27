@@ -1,0 +1,10 @@
+egypt|Victory! I knew it!|كسبنا! كنت عارفة!|Defeat. Come home, all of you.|خسرنا. ارجعوا كلكم بالسلامة.
+usa|Victory! Fine work, everybody.|النصر لنا! أحسنتم جميعًا.|Defeat. That's the day, folks.|هُزمنا. انتهى الأمر يا رفاق.
+france|Victory! Beautiful!|النصر لنا! يا للروعة!|Defeat. We keep our dignity.|هُزمنا. لكن بكرامة.
+germany|Victory! Everything according to plan.|النصر لنا! كل شيء حسب الخطة.|Defeat. We will find the mistake.|هُزمنا. سنجد الخطأ.
+pakistan|Victory! Well played, all of you!|النصر لنا! أبدعتم جميعًا!|Defeat. Hold your heads high.|هُزمنا. ارفعوا رؤوسكم.
+ukraine|Victory! We did it!|النصر لنا! لقد فعلناها!|Defeat. Next time, Commander.|هُزمنا. في المرة القادمة، أيها القائد.
+russia|Victory. I was never worried.|النصر لنا. لم أقلق لحظة.|Defeat. Sit. Drink something hot.|هُزمنا. اجلس. اشرب شيئًا ساخنًا.
+china|Victory. Well done.|النصر لنا. أحسنتم.|Defeat. We remember every move.|هُزمنا. سنتذكّر كل خطوة.
+north-korea|Victory! Permission to smile, Commander?|النصر لنا! هل تأذن لنا بالابتسام؟|Defeat. We stand straight.|هُزمنا. لكننا واقفون.
+iran|Victory! Remember this morning.|النصر لنا! تذكّروا هذا الصباح.|Defeat. The page turns.|هُزمنا. وتُطوى الصفحة.

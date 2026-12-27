@@ -1,0 +1,7 @@
+v_engineer_select2 | pleased that she left the gun at home
+v_engineer_move2 | a little annoyed, nobody hurries her
+v_sub_retreat1 | on the tips of his toes, holding his breath
+v_redtank_move2 | sees something in the way, almost pities it
+v_usa_select2 | ticks off two things, the coffee is the important one
+v_china_move0 | takes one step, her eyes already on the third
+v_north-korea_retreat1 | asks you to forget it, completely serious

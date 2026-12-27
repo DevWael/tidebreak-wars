@@ -190,14 +190,22 @@ public partial class Sounds : Node3D
     public int GapOf(string name) => _sounds[name].Row.Gap;
     private Weight WeightOf(string name) => _sounds.TryGetValue(name, out (SoundRow Row, AudioStream[]) sound) ? sound.Row.Weight : Weight.Small;
 
+    /// <summary>Whether it began less than so many seconds ago. If not, it begins now.</summary>
+    private bool Rests(string name, double seconds)
+    {
+        ulong now = Time.GetTicksMsec();
+        if (_begun.TryGetValue(name, out ulong last) && now - last < seconds * 1000) return true;
+        _begun[name] = now;
+        return false;
+    }
+
     /// <summary>A sound without a place, such as a button or a siren.</summary>
-    public void Play(string name)
+    /// <param name="rest">For so many seconds after itself it is not played again.</param>
+    public void Play(string name, double rest = 0)
     {
         if (!_sounds.TryGetValue(name, out (SoundRow Row, AudioStream[] Clips) sound)) return;
         // Many alerts in one moment are one alert.
-        ulong now = Time.GetTicksMsec();
-        if (_begun.TryGetValue(name, out ulong last) && now - last < (ulong)Math.Max(100, sound.Row.Gap)) return;
-        _begun[name] = now;
+        if (Rests(name, Math.Max(rest, Math.Max(100, sound.Row.Gap) / 1000.0))) return;
         // The tide and the great blasts have their own players, so that quick clicking can never cut them off.
         AudioStreamPlayer? player = name switch { "siren" => _siren, "surge" => _surge, _ when sound.Row.Weight == Weight.Big => _great.FirstOrDefault(p => !p.Playing) ?? _great.MaxBy(p => p.GetPlaybackPosition()), _ => FreePlain(name, sound.Row.Weight) };
         if (player == null) return;
@@ -282,9 +290,9 @@ public partial class Sounds : Node3D
     /// <param name="weight">When it matters more than this sound does otherwise.</param>
     /// <param name="softer">In dB.</param>
     /// <param name="again">The same thing asks in every picture.</param>
-    public void PlayAt(string name, Vector3 place, Weight? weight = null, float softer = 0, bool again = false)
+    public void PlayAt(string name, Vector3 place, Weight? weight = null, float softer = 0, bool again = false, double rest = 0)
     {
-        if (!_sounds.TryGetValue(name, out (SoundRow Row, AudioStream[] Clips) sound)) return;
+        if (!_sounds.TryGetValue(name, out (SoundRow Row, AudioStream[] Clips) sound) || rest > 0 && Rests(name, rest)) return;
         Weight matters = weight ?? sound.Row.Weight;
         // Heard from far above, single shots melt into a distant rumble.
         if (matters < Weight.Big && sound.Row.Afar != Afar.Same && (place - _ear.Position).Length() > Mixer.FarAway)

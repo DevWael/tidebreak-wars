@@ -14,10 +14,10 @@ public sealed partial class PointerAdvice
         if (kind == OrderKind.Escort)
         {
             int friend = Battle.HoverUnit;
-            if (!Battle.CanEscort(friend)) return ("click a friend: a unit or a building", Quiet);
+            if (!Battle.CanEscort(friend)) return ("click a friendly unit or building", Quiet);
             return ($"{(later && Battle.Selected.Any(i => Battle.Book.Of(i).Count > 0) ? "then " : "")}stays with {Battle.Match.World.Types[now.Type[friend]].Name}", Good);
         }
-        if (kind != OrderKind.Patrol) return Battle.Selected.Any(i => later && Battle.Book.Of(i).Any(s => s.Order.Kind == OrderKind.Escort)) ? ("only when the friend is gone", Quiet) : null;
+        if (kind != OrderKind.Patrol) return Battle.Selected.Any(i => later && Battle.Book.Of(i).Any(s => s.Order.Kind == OrderKind.Escort)) ? ("not while they protect somebody", Quiet) : null;
         if (Battle.ClosesHere) return ("closes the circle", Of(OrderKind.Patrol));
         bool more = later && Battle.Selected.Any(i => Battle.Book.Of(i) is [.., { Order.Kind: OrderKind.Patrol }]);
         string text = more ? "one more point" : "patrol there and back";
@@ -25,6 +25,6 @@ public sealed partial class PointerAdvice
         if (legs.Length == 0) return (text, Ink);
         if (legs.Any(l => l.Blind)) return ($"{text}, not explored yet", Quiet);
         if (legs.All(l => !l.Found)) return ("no way there", Quiet);
-        return legs.Any(l => l.LeftOut) ? ($"{text}, left out while the sea is in the way", Sea) : ($"{text}, there in {Minutes(Math.Max(0, legs.Max(l => l.Arrive) - now.Tick))}", Ink);
+        return legs.Any(l => l.LeftOut) ? ($"{text}, not in high water", Sea) : ($"{text}, there in {Minutes(Math.Max(0, legs.Max(l => l.Arrive) - now.Tick))}", Ink);
     }
 }
