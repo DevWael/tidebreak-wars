@@ -43,6 +43,10 @@ public static class SoundTable
         new("sink", Weight.Near, 60, 3, "explode"),
         new("drown", Weight.Near, 60, 2, "splash"),
         new("fall", Weight.Small, 120, -4, Afar: Afar.Nothing),
+        // Walls: they borrow until they have sounds of their own
+        new("wall_down", Weight.Near, 90, 4, "explode", Afar.Rumble),
+        new("wall_up", Weight.Near, 500, -2, "raise", Afar.Nothing),
+        new("gate", Weight.Small, 700, -5, "lock", Afar.Nothing),
         // Units at work
         new("lock", Weight.Own, 40, 1),
         new("boost", Weight.Own, 40, 1),

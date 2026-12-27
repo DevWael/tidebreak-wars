@@ -309,6 +309,25 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 
 **Where it may stand.** `Map.SiteFor` asks the ground, the sea and the neighbours, `match.CheckPlace` adds sight, distance, vents and money. Both answer with a reason (`Site`). `Map.Cuts` makes sure that nobody is shut in: it looks at the ring of cells around the new building and only searches further when the ring falls apart. An average check takes 0.04 ms.
 
+## Walls and gates
+
+`Wall.cs`, `Map.Walls.cs`, `World.Walls.cs`, `Match.Walls.cs`, `PathFinder.Walls.cs`, `Builder.Walls.cs`. Walls are **no units**: they lie on the map like bridges, in pieces of 2 x 2 cells. So they take no slot, nobody aims at them by himself, and a hundred of them cost a tick next to nothing.
+
+| Order | Cell | CellEnd | What it does |
+| --- | --- | --- | --- |
+| `Wall` | from | to | Builds a line, paid at once. `Legs`: with a gate in any case, as the computers want it |
+| `Gate` | a piece | | The wall becomes a gate there, or the gate a wall |
+| `SellWall`, `MendWall` | a piece | | Sells or repairs the whole line. Half the price of what is left or missing. Nobody repairs a piece that was hit in the last 5 seconds |
+
+- **A line** is straight or has one corner. `match.PlanWall(player, from, to)` says before what it would be: each piece with the reason why it cannot stand, the gate, the price and the length. What cannot stand is left out, so a line may run up to a cliff or a building. It ends where the money ends.
+- **Where:** the rules for buildings (own bases and those of allies, ground in sight, no vent, gold or place to capture), but also on slopes, ramps and the flats. The sea does not harm it. Factories, the main building and gold refineries keep four cells free.
+- **Nobody is shut in.** `Map.CutsWalls` looks whether ground that belongs together would fall apart, for tanks, hovercraft and ships, and for tanks at high water too. Then the line gets a gate by itself, near its middle. Without room for one nothing is built. A gate cannot be made a wall again when that would shut somebody in.
+- **Who gets through:** its own side through gates, soldiers of everybody over all walls with 14% of their speed, everybody else by breaking it. Ask `map.IsWalled(side, cell)`. `map.IsBlocked` does not know walls.
+- **The way:** a wall of the enemy costs the search the time to break it, a third of what one unit needs (`World.BreakTime`). So who does much harm to buildings goes through more often, and others go round. Whoever comes to a wall on his way stops where his gun reaches it and shoots. On an attack-move enemies in reach come first. When a piece falls, all beside it go through the hole.
+- **Harm:** as to a building. A shot at a unit does a quarter to walls inside its blast. Big weapons break walls too.
+- **Who knows of it:** `Wall.IsKnownTo(side)`. `SeenAs(side)` is how it looked then. Whoever saw it believes in it until he sees that it is gone. As with buildings, a way can give away a wall that nobody has seen.
+- **The computers** look for narrow places near their base that a line of up to 64 m closes from cliff to cliff, and otherwise put a line before a gun, on the side where enemies came from. Always with a gate. They repair and close gaps when it is quiet. `walls` of the match tool shows the narrow places of each map.
+
 ## Matches with bases
 
 `MatchSetup.Bases(seed, blue, red)` starts one: `Mode` is `Bases`. Every map works for both kinds of match. There are no points and no free waves. A side loses when none of its buildings makes anything (`UnitType.IsCore`); with more than two sides the others go on.
@@ -374,6 +393,27 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 A tick does 100 parts of work on a job, times the speed of the player, or half of that when power is short. The questions (`WhyNot`, `Missing`, `CheckPlace`, `TicksFor`, `TicksLeft`, `Progress`) may only be asked between two ticks.
 
 `bases 24 Medium Medium story` of the match tool plays whole matches and prints the first one minute by minute. With `without=airfield,skyguard` nobody can make those, which shows what a unit does to the matches, and `from=1000` plays other ones.
+
+## Allies who help each other
+
+Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](teams.md#marks-of-allies) are all that a player sees. Who asks whom is in `Match.Allies.cs`, what a computer does about it in `Builder.Allies.cs`.
+
+- **To ask is an order:** `AskAllies` with `Target` (destroy this) or `Cell` (go there and hold it), and `Type` for one ally, or -1 for all. The same again takes it back: the same target, or a place within 25 m. Something new takes the place of the old. Without `Target` and `Cell` everything is taken back. `match.Calls` has what everybody wants now. Only computers can be asked by a person.
+- **A base that may fall asks by itself.** Every two seconds each player who has allies is looked at: armed enemies in sight within 200 m of a building that makes something, for at least 3,300 brine-fire and a quarter more than the friends within 130 m. It ends when they are gone.
+- **When a computer goes.** It counts the units that get there in time over land and sea: 2 minutes to save a base, 5.5 minutes for the rest. Tanks only go when the way stays dry until they are there, ships only where they float, and hovercraft and drones at any tide. What it needs at home stays there. It goes when that is a real army, and together with the one who asks and with the other allies as strong as what is known there. Until then it says nothing, and there is no mark. It keeps on looking for 5 minutes when a person has asked.
+
+| | Easy | Medium | Hard | Admiral |
+| --- | --- | --- | --- | --- |
+| Thinks about it after | 8 s | 2 s | 1 s | 0.5 s |
+| Lends at most, of its army | 45% | 65% | 75% | 85% |
+| Smallest army, in units of strength | 4 | 8 | 10 | 10 |
+| Holds a place for | 1 min | 2 min | 2.5 min | 3 min |
+
+- **On the way** it gathers on dry ground 170 to 300 m before the enemy, waits there up to 100 seconds for the army of whoever asked when that is near, and goes earlier when he has begun or the sea comes. Bombers strike when the army is there, or alone when nobody else gets there and they can finish it. It turns round when its own base is in danger, when it is beaten, when far more enemies are there than it knew of, or when it is taken back.
+- **A computer asks** when it is too weak for its rival alone and the armies of its allies are what is missing, and when it goes anyway, so that all are there at the same time. It asks a person only when the computers are not enough. One ring at a time, for 30 seconds, and then none for 2 minutes after a base and 5 minutes after an attack.
+- **What it brings:** `allies 2v2 30 Hard map="Great Delta"` plays teams with help against teams without, `asked 3v3 4 Hard` counts how often a person gets help. Results: point 33 of [threads.md](threads.md).
+- **Fog:** allies share what they see. An ally goes to what his side knows, and an enemy who drives out of sight is given up after 25 seconds. What fell where nobody saw it still counts as there, until somebody looks.
+- In a match without allies nothing of this happens, and its fingerprint is what it was.
 
 ## Places to capture
 

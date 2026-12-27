@@ -104,6 +104,7 @@ public sealed partial class World
     {
         Release(i);
         EndStanding(i);
+        _breach[i] = 0;
         _later[i] = _target[i] = _guard[i] = _fireAt[i] = -1;
         _idle[i] = 0;
         _pace[i] = 0;
@@ -280,6 +281,7 @@ public sealed partial class World
     private void Halt(int i)
     {
         Order[i] = OrderKind.None;
+        _breach[i] = 0;
         StopWaiting(i);
         _path[i].Clear();
         _next[i] = 0;
@@ -435,6 +437,7 @@ public sealed partial class World
                         if (!Alive[next] || _goal[next] == -1) continue;
                         if (TypeOf(next).IsSnare) { Halt(next); continue; } // it lies where it was laid
                         GoBeside(next);
+                        finder.Breaks = BreakTime(next);
                         finder.Begin(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
                         before = 0; // on a large map it has looked at the blocks already
                         _searching[side] = (IdOf(next), _goal[next]);
@@ -496,6 +499,7 @@ public sealed partial class World
                 if (!NextToLook(side, out now)) { now.Unit = -1; return; }
                 if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
                 int next = SlotOf(now.Unit);
+                finder.Breaks = BreakTime(next);
                 finder.BeginAgain(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), now.Goal, Tick, Wades(next), IsTurned(next), now.Arrive == int.MaxValue ? int.MaxValue : Math.Max(0, now.Arrive - Tick));
                 before = 0;
                 Searches++;
@@ -591,6 +595,7 @@ public sealed partial class World
     private void FindPath(int i)
     {
         GoBeside(i);
+        _finder.Breaks = BreakTime(i);
         bool found = _finder.Find(Team[i], TypeOf(i).Tread, TravelSpeed(i), CellOf(i), _goal[i], Tick, _path[i], Wades(i), IsTurned(i));
         CellsSearched += _finder.Opened;
         TakeWay(i, found, _finder);

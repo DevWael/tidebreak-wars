@@ -468,7 +468,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (Battle.Aiming >= 0) (title, keys) = (T("Choose a target"), [(click, T("launch")), (esc, cancel)]);
         else if (Battle.Unfolding >= 0) (title, keys) = (T("Unfold the base"), [(click, T("place", "to put down")), (esc, cancel)]);
         else if (Battle.Placing >= 0) (title, keys) = (T($"Place the {Battle.Match.World.Types[Battle.Placing].Name}"), [(click, T("build here")), (esc, cancel)]);
-        else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? T("Sell") : T("Repair"), [(click, T("a building")), (esc, cancel)]);
+        else if (Battle.Tool == Tool.Wall) (title, keys) = (T("Wall"), [(T("Drag"), T("a line")), (T("Click a wall"), T("a gate")), (esc, T("end"))]);
+        else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? T("Sell") : T("Repair"), [(click, T("a building or wall")), (esc, cancel)]);
         else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => T("Attack-move"), OrderKind.Reverse => T("Reverse"), _ => T("Force move") }, [(click, T("a place")), (T("Shift"), T("more places")), (T("Esc"), cancel)]);
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (T("Shift"), T("more points")), (T("Click the start"), T("a circle")), (T("Esc"), cancel)]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (T("Esc"), cancel)]);

@@ -48,6 +48,7 @@ public partial class Battle
         _formation = _formationEnd = _mineFrom = null;
         _dragging = _turning = _bothDown = _swallow = false;
         DragBox = null;
+        DropLine();
         if (_pendingStays) (Pending, _pendingStays) = (null, false);
     }
 
@@ -56,7 +57,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
-        if (ClickBase(button) || ClickMines(button)) return;
+        if (ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {
@@ -186,6 +187,8 @@ public partial class Battle
             case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
+            case Act.AskAllies: AskAlly(Everybody); break;
+            case Act.Wall: TakeTool(Tool.Wall); break;
         }
     }
 
@@ -201,5 +204,6 @@ public partial class Battle
         Vector2 mouse = GetViewport().GetMousePosition();
         Pointer = GroundUnder(mouse);
         HoverUnit = PointerOnScreen ? -1 : UnitAt(mouse, null);
+        HoverWall = PointerOnScreen ? -1 : WallUnder(mouse);
     }
 }

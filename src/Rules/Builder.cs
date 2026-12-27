@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper }
 
     private readonly Match _match;
     private readonly World _world;
@@ -157,10 +157,12 @@ public sealed partial class Builder
         HuntSubmarines();
         SendHackers();
         Mend();
+        if (Plainly?.Invoke(_match, _player) != true) BuildWalls();
         SendRunners();
         SeekPlaces();
         UseHouses();
         if (_many) DefendAll(); else Defend();
+        HelpAllies();
         CatchHackers();
         FreeCharmed();
         FreeHeld();
@@ -598,6 +600,7 @@ public sealed partial class Builder
     /// <summary>Bombers go together for what is worth most and guarded least: what they can destroy, less what is likely to be shot down on the way.</summary>
     private void SendBombers()
     {
+        if (BombsForAlly) return;
         foreach (IGrouping<int, int> wing in _mine.Where(i => Strikes(_world.TypeOf(i))).GroupBy(i => _world.Type[i]).ToArray()) SendWing([.. wing]);
     }
 
