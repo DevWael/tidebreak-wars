@@ -10,10 +10,10 @@ namespace TidebreakWars.Game;
 public partial class Main : Node
 {
     // How the computer led its army, in the order of Temper.
-    private static readonly string[] TemperText = [N("carefully, sparing its units"), N("boldly, trading units for ground"), N("patiently, playing for the next tide")];
+    private static readonly string[] TemperText = [N("At the end the enemy played carefully, sparing its units."), N("At the end the enemy played boldly, trading units for ground."), N("At the end the enemy played patiently, playing for the next tide.")];
 
     /// <summary>What the computer made of the player. Only Hard and Admiral learn.</summary>
-    private static string Opinion(Bot bot) => bot.Lessons < 4 || Math.Abs(bot.Respect - 100) < 15 ? "" : T($" It found that your army fights {(bot.Respect > 100 ? "better" : "worse")} than it had expected.");
+    private static string Opinion(Bot bot) => bot.Lessons < 4 || Math.Abs(bot.Respect - 100) < 15 ? "" : " " + (bot.Respect > 100 ? T("It found that your army fights better than it had expected.") : T("It found that your army fights worse than it had expected."));
 
     private Battle? _battle;
     private CanvasLayer _layer = null!;
@@ -38,7 +38,7 @@ public partial class Main : Node
     {
         GetTree().AutoAcceptQuit = false; // closing the window saves the match first: see CloseGame
         AddChild(_music);
-        AddChild(_click = new AudioStreamPlayer { Bus = T("Effects"), Stream = Sounds.Load("click"), VolumeDb = -2 });
+        AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 }); // no text
         AddChild(_sample);
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         string[] arguments = OS.GetCmdlineUserArgs();
@@ -361,12 +361,12 @@ public partial class Main : Node
             case "medals-all": SampleRecord.Use(SampleRecord.AllMedals()); ShowRecord(true); break;
             case "medals-old": SampleRecord.Use([.. SampleRecord.Varied(37).Select(m => m with { Deeds = null })]); ShowRecord(true); break;
             case "medal-art": Show(new MedalSheet()); break;
-            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show("Planting trees and houses", 0.62f); break;
+            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show(T("Loading"), 0.62f); break;
             case "loading-teams" or "loading-eight":
                 string[] countries = ["egypt", "germany", "usa", "france", "pakistan", "ukraine", "russia", "iran"];
                 var many = new LoadingScreen(new MatchSetup(1, [.. countries.Take(name == "loading-teams" ? 4 : 8).Select((c, n) => new PlayerSetup((byte)n, n == 0 ? null : BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Bases));
                 Show(many);
-                many.Show(T("Planting trees and houses"), 0.62f);
+                many.Show(T("Loading"), 0.62f);
                 break;
             case "pause": ShowPause(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls" or "language": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
@@ -436,11 +436,11 @@ public partial class Main : Node
     // Lets the player hear what a slider does. Music needs no sample of its own: it plays, or goes on for a moment.
     private void Sample(string bus)
     {
-        if (bus is "Music" or "Master") _music.Sample();
-        string? name = bus switch { "Effects" => "lance0", "Voices" => Voices.FilesFor(MatchChoice.Announcer, Narrator.Of("vent_taken")).LastOrDefault() ?? "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null };
+        if (bus is "Music" or "Master") _music.Sample(); // no text
+        string? name = bus switch { "Effects" => "lance0", "Voices" => Voices.FilesFor(MatchChoice.Announcer, Narrator.Of("vent_taken")).LastOrDefault() ?? "a_vent_taken1", "Ambience" => "surf", "Master" => "lance1", "Commanders" => Commander.All.Select(c => $"e_{c.Country}_greeting0").FirstOrDefault(n => ResourceLoader.Exists($"res://sounds/{n}.ogg") || ResourceLoader.Exists($"res://sounds/{n}.wav")) ?? "a_vent_taken1", _ => null }; // no text
         if (name == null || _sample.Playing && _sample.Bus == bus) return;
         _sample.Stream = Sounds.Load(name);
-        _sample.Bus = bus == "Master" ? T("Effects") : bus;
+        _sample.Bus = bus == "Master" ? "Effects" : bus; // no text
         _sample.Play();
         _sampleLeft = 2;
     }
@@ -481,16 +481,21 @@ public partial class Main : Node
         Snapshot now = battle.Now;
         bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
-        int seconds = now.Tick / Tide.TicksPerSecond;
         int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
-        string them = Sides.Many ? Sides.FullName(other) : "enemy";
+        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).ToLower(), map = battle.Match.Setup.Map;
+        int waited = (int)Math.Round(battle.LongestWait), leads = now.LeadChanges;
         string facts =
-            T($"{(won ? T("Won") : T("Lost"))} {(battle.Base == null ? $"{now.Score[me]} to {now.Score[other]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n") +
-            T($"Vents taken: you {now.VentsTaken[me]}, {them} {now.VentsTaken[other]}. ") + (battle.Base == null ? T($"The lead changed {now.LeadChanges} times.\n") : T($"Money earned: you {Course.WorthOf(battle.Match, me):N0}, {them} {Course.WorthOf(battle.Match, other):N0}.\n")) +
-            T($"Lost in battle: you {now.LostInBattle[me]}, {them} {now.LostInBattle[other]}. Lost to the sea: you {now.LostToWater[me]}, {them} {now.LostToWater[other]}.\n") +
-            (battle.Match.Bots.Count > 0 && !Sides.Many ? T($"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n") : "") +
-            T($"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n") +
-            T($"Version {Version}. {battle.Match.Setup.Map}, {(battle.Base == null ? T("vents only") : battle.Match.Survival is { } waves ? T($"survival, {waves.Survived} waves") : T("with bases"))}, speed of the sea: {MatchChoice.NameOf(battle.Match.Setup.Sea).ToLower()}. Graphics {Graphics.Level?.ToString() ?? T("your own mix")} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.");
+            (battle.Base == null
+                ? won ? T($"Won {now.Score[me]} to {now.Score[other]} against {battle.EnemyName} in {time}") : T($"Lost {now.Score[me]} to {now.Score[other]} against {battle.EnemyName} in {time}")
+                : won ? T($"Won against {battle.EnemyName} in {time}") : T($"Lost against {battle.EnemyName} in {time}")) + "\n" +
+            T($"Vents taken: you {now.VentsTaken[me]}, {them} {now.VentsTaken[other]}.") + " " + (battle.Base == null ? P(leads, $"The lead changed {leads} times.", $"The lead changed {leads} times.") : T($"Money earned: you {Course.WorthOf(battle.Match, me):N0}, {them} {Course.WorthOf(battle.Match, other):N0}.")) + "\n" +
+            T($"Lost in battle: you {now.LostInBattle[me]}, {them} {now.LostInBattle[other]}.") + " " + T($"Lost to the sea: you {now.LostToWater[me]}, {them} {now.LostToWater[other]}.") + "\n" +
+            (battle.Match.Bots.Count > 0 && !Sides.Many ? Shown(TemperText[(int)battle.Match.Bots[0].Temper]) + Opinion(battle.Match.Bots[0]) + "\n" : "") +
+            T($"Orders given: {battle.OrdersGiven}.") + " " + P(waited, $"Longest time without an order: {battle.LongestWait:F0} seconds.", $"Longest time without an order: {battle.LongestWait:F0} seconds.") + "\n" +
+            T($"Version {Version}.") + " " + (battle.Base == null ? T($"{map}, vents only, speed of the sea: {sea}.")
+                : battle.Match.Survival is { Survived: var waves } ? P(waves, $"{map}, survival, {waves} waves, speed of the sea: {sea}.", $"{map}, survival, {waves} waves, speed of the sea: {sea}.")
+                : T($"{map}, with bases, speed of the sea: {sea}.")) + " " +
+            T($"Graphics {(Video.Preset < 0 ? T("your own mix") : Video.NameOf(Video.Presets[Video.Preset]))} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.");
         SaveMatch(battle, facts);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
@@ -526,7 +531,7 @@ public partial class Main : Node
         using var file = Godot.FileAccess.Open("user://last-match.txt", Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine(facts);
-        file.StoreLine(T($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} fingerprint {battle.Match.Fingerprint():X16}"));
+        file.StoreLine($"seed {battle.Seed} level {battle.Level} countries {string.Join(" ", battle.Match.Setup.Players.Select(p => p.Country ?? "none"))} weapons {battle.Match.Setup.Weapons} money {(battle.Match.UnlimitedMoney ? "unlimited" : "earned")} map {(battle.Match.Setup.MapKnown ? "known" : "hidden")} mode {battle.Match.Setup.Mode} sea {battle.Match.Setup.Sea} fingerprint {battle.Match.Fingerprint():X16}"); // no text
         foreach ((int tick, Command order) in battle.Match.Log)
             if (order.Player == Battle.Player) file.StoreLine($"{tick} {order.Kind} {order.Cell} {order.Target} {string.Join(",", order.Units)}");
     }

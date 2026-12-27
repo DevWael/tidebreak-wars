@@ -25,21 +25,21 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
         {
             Bonus bonus = Country.Find(Id)!.Bonus;
             var gifts = new List<string>();
-            void Add(int percent, string words) { if (percent != 100) gifts.Add(string.Format(words, Math.Abs(percent - 100))); }
-            Add(bonus.Aircraft, T("Aircraft cost {0}% less"));
-            Add(bonus.Sight, T("Units see {0}% further"));
-            Add(bonus.Reach, T("Ships and turrets reach {0}% further"));
+            void Add(int percent, Func<int, string> words) { if (percent != 100) gifts.Add(words(Math.Abs(percent - 100))); }
+            Add(bonus.Aircraft, n => T($"Aircraft cost {n}% less"));
+            Add(bonus.Sight, n => T($"Units see {n}% further"));
+            Add(bonus.Reach, n => T($"Ships and turrets reach {n}% further"));
             if (bonus.FieldRepair > 0) gifts.Add(T("Vehicles repair themselves"));
-            Add(bonus.Vents, T("Extractors pay {0}% more"));
-            Add(bonus.BoatPace, T("Ships and hovercraft are {0}% faster"));
-            Add(bonus.HeavyDamage, T("Tanks do {0}% more damage"));
-            Add(bonus.Units, T("Every unit costs {0}% less"));
-            Add(bonus.Factories, T("Factories make units {0}% faster"));
-            Add(bonus.Buildings, T("Buildings cost {0}% less"));
+            Add(bonus.Vents, n => T($"Extractors pay {n}% more"));
+            Add(bonus.BoatPace, n => T($"Ships and hovercraft are {n}% faster"));
+            Add(bonus.HeavyDamage, n => T($"Tanks do {n}% more damage"));
+            Add(bonus.Units, n => T($"Every unit costs {n}% less"));
+            Add(bonus.Factories, n => T($"Factories make units {n}% faster"));
+            Add(bonus.Buildings, n => T($"Buildings cost {n}% less"));
             if (bonus.Wading > 0) gifts.Add(T("Tanks wade at full speed"));
-            Add(bonus.Legs, T("Sea legs cost {0}% less"));
-            Add(bonus.LightPace, T("Light vehicles are {0}% faster"));
-            Add(bonus.BoatPrice, T("Hovercraft cost {0}% less"));
+            Add(bonus.Legs, n => T($"Sea legs cost {n}% less"));
+            Add(bonus.LightPace, n => T($"Light vehicles are {n}% faster"));
+            Add(bonus.BoatPrice, n => T($"Hovercraft cost {n}% less"));
             return string.Join(". ", gifts);
         }
     }

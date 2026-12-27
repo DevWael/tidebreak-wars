@@ -60,7 +60,7 @@ public partial class Main
     private async void SaveAndTell(Battle battle, SaveKind kind, string? well)
     {
         string? wrong = await SaveMatch(battle, kind);
-        if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(text, wrong != null);
+        if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(Shown(text), wrong != null);
     }
 
     private void SaveOrLoadQuickly(Act act)
@@ -80,7 +80,7 @@ public partial class Main
         _loading = false;
         if (!IsInsideTree() || _battle != battle) return;
         battle.Paused = paused;
-        if (Saves.Shelf.QuickSave() is { } entry) LoadSaved(entry.File, sentence => battle.Tell(sentence, true));
+        if (Saves.Shelf.QuickSave() is { } entry) LoadSaved(entry.File, sentence => battle.Tell(Shown(sentence), true));
         else battle.Tell(T("No quick save yet"), true);
     }
 
@@ -271,7 +271,7 @@ public sealed partial class UnsavedQuestion(string wrong) : Control
         (Theme, MouseFilter) = (Menu.Theme, MouseFilterEnum.Stop);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (_, VBoxContainer body) = Menu.Question(this, T("This match is not saved"), 820, () => Say(false));
-        Menu.Words(body, T($"{wrong}\nIf you go on, this match is lost."), 21, wrap: 740);
+        Menu.Words(body, Shown(wrong) + "\n" + T("If you go on, this match is lost."), 21, wrap: 740);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
         Menu.Key(row, T("Go on without it"), () => Say(true), 330, 58, Menu.Kind.Danger, 24);

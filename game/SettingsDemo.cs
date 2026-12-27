@@ -66,7 +66,7 @@ public sealed partial class Demo : Control
 
     private bool Is(Habit habit) => _what == habit.ToString();
     private bool OnScreen => _setting is Setting.Mode or Setting.WindowSize or Setting.Monitor;
-    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("sound") || OnScreen || _what is "AtOnce" or "Tilt" or "Turn" or nameof(Habit.PauseAway);
+    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("sound") || OnScreen || _what is "AtOnce" or "Tilt" or "Turn" or nameof(Habit.PauseAway); // no text
 
     // Which picture, which part of it, and how it is changed.
     private void Update()
@@ -92,8 +92,8 @@ public sealed partial class Demo : Control
             at = new Vector3(now.X, now.Y, 860 - 500 * near);
         }
         else if (_what == "GameSpeed") at.X += 210 * Mathf.PosMod((float)_clock * 0.16f * Mathf.Sqrt((float)Settings.GameSpeed), 1);
-        else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f);
-        else if (_what == "Record") (file, at) = ("victory", new Vector3(960, 540, 1080));
+        else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f); // no text
+        else if (_what == "Record") (file, at) = ("victory", new Vector3(960, 540, 1080)); // no text
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
         if (_picture.Texture?.ResourcePath != path) _picture.Texture = GD.Load<Texture2D>(ResourceLoader.Exists(path) ? path : "res://assets/menu/home.webp");
@@ -122,10 +122,10 @@ public sealed partial class Demo : Control
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
             else if (demo._what == "GameSpeed") Fast();
-            else if (demo._what == "Sea") Tides();
+            else if (demo._what == "Sea") Tides(); // no text
             else if (demo._what == "AtOnce") Yard();
-            else if (demo._what == "Tilt") Lookout();
-            else if (demo._what == "Turn") Compass();
+            else if (demo._what == "Tilt") Lookout(); // no text
+            else if (demo._what == "Turn") Compass(); // no text
             else if (demo.Is(Habit.PauseAway)) Away();
             else Over();
             DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), new Color("8c7440"), false, 2);
@@ -136,9 +136,10 @@ public sealed partial class Demo : Control
         /// <summary>A line of words on a dark ground in the lower left corner: which value the picture shows.</summary>
         private void Says(string text, Color? colour = null)
         {
-            float wide = Look.Wide(text, 20, Look.Strong) + 32;
+            int letters = Menu.Letters(text, 20, Size.X - 36, Look.Strong);
+            float wide = Look.Wide(text, letters, Look.Strong) + 32;
             DrawRect(new Rect2(2, Size.Y - 42, wide, 40), new Color(Menu.Dark, 0.82f));
-            Look.Plain(this, new Vector2(18, Size.Y - 15), text, 20, colour ?? Menu.Ink, font: Look.Strong);
+            Look.Plain(this, new Vector2(18, Size.Y - 15), text, letters, colour ?? Menu.Ink, font: Look.Strong);
         }
 
         private void Pointer(Vector2 at)
@@ -153,23 +154,23 @@ public sealed partial class Demo : Control
             Vector2 middle = Size / 2;
             if (demo._setting is { } setting)
             {
-                string value = Video.Of(setting).Values[Video.Get(setting)];
+                string value = Video.NameOf(Video.Of(setting).Values[Video.Get(setting)]);
                 switch (setting)
                 {
                     case Setting.InterfaceSize: Panel(new Vector2(28, 28), Video.InterfaceScale); Says(T($"Text and panels at {value}")); return;
                     case Setting.ShowRate:
-                        if (Video.Has(setting)) { DrawRect(new Rect2(Size.X - 104, 14, 90, 34), new Color(Menu.Dark, 0.7f)); Look.Plain(this, new Vector2(Size.X - 59, 39), "60 fps", 21, Look.Good, HorizontalAlignment.Center, Look.Strong); }
+                        if (Video.Has(setting)) { DrawRect(new Rect2(Size.X - 104, 14, 90, 34), new Color(Menu.Dark, 0.7f)); Look.Plain(this, new Vector2(Size.X - 59, 39), T($"{60} fps"), 21, Look.Good, HorizontalAlignment.Center, Look.Strong); }
                         Says(Video.Has(setting) ? T("On: the number stands in the corner") : T("Off: no number in the corner")); return;
                     case Setting.FrameLimit: Rates(); return;
                     case Setting.KeepSmooth: Smooth(); return;
                     case Setting.VSync: Says(Video.Has(setting) ? T("On: one whole picture") : T("Off: the picture can tear")); return;
-                    default: Says(demo._what == "all" ? T($"The battle at {value}") : setting is Setting.Smoothing or Setting.Filtering ? $"{Video.Of(setting).Name}: {value} (enlarged)" : $"{Video.Of(setting).Name}: {value}"); return;
+                    default: Says(demo._what == "all" ? T($"The battle at {value}") : setting is Setting.Smoothing or Setting.Filtering ? T($"{Video.Of(setting).Name}: {value} (enlarged)") : $"{Shown(Video.Of(setting).Name)}: {value}"); return;
                 }
             }
-            if (demo._what == "Zoom") { Says($"{Settings.Zooms.First(z => z.Value == Settings.Zoom).Name}"); return; }
+            if (demo._what == "Zoom") { Says($"{Settings.Zooms.First(z => z.Value == Settings.Zoom).Name}"); return; } // no text
             if (demo._what == "NewStance") { Stances(); return; }
-            if (demo._what == "Record") { Kept(); return; }
-            if (demo._what == "Commanders") { Speaks(); return; }
+            if (demo._what == "Record") { Kept(); return; } // no text
+            if (demo._what == "Commanders") { Speaks(); return; } // no text
             if (demo._what == "pace0") { Says(T($"Scrolling at {Settings.ScrollSpeed * 100:F0}%")); return; }
             if (demo._what == "pace1") { Says(T($"Zooming at {Settings.ZoomSpeed * 100:F0}%")); return; }
             if (!Enum.TryParse(demo._what, out Habit habit)) return;
@@ -211,7 +212,7 @@ public sealed partial class Demo : Control
                     var plate = new Rect2(middle.X - 130, 34, 260, 66);
                     Look.Part(this, plate, on ? Menu.Gold : new Color("0b1d28", 0.94f), Menu.Gold, 2);
                     Look.Icon(this, "ability", plate.Position + new Vector2(34, 33), 30, on ? Menu.Dark : Menu.Gold);
-                    Look.Plain(this, plate.Position + new Vector2(62, 43), T("LOCK DOWN"), 28, on ? Menu.Dark : Menu.Ink, font: Look.Title);
+                    Look.Plain(this, plate.Position + new Vector2(62, 43), T("Lock Down").Caps(), 28, on ? Menu.Dark : Menu.Ink, font: Look.Title);
                     Says(on ? T("On: units use it when they see fit") : T("Off: units wait for your order"));
                     break;
                 case Habit.AutoSave:
@@ -280,7 +281,7 @@ public sealed partial class Demo : Control
             DrawCircle(middle, 5, Menu.Gold, true, -1, true);
             float x = middle.X + r + 26;
             Look.Plain(this, new Vector2(x, middle.Y + 8), $"{Settings.GameSpeed:0.##}x", 52, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(x, middle.Y + 38), new SeaClock(MatchChoice.Sea) is { Still: false } sea ? T($"A tide in {sea.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60:0.#} minutes") : T("The sea stands still"), 19, new Color("d3e2ea"));
+            Look.Plain(this, new Vector2(x, middle.Y + 38), new SeaClock(MatchChoice.Sea) is { Still: false } sea && sea.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60 is var minutes ? P((int)Math.Ceiling(minutes), $"A tide in {minutes:0.#} minutes", $"A tide in {minutes:0.#} minutes") : T("The sea stands still"), 19, new Color("d3e2ea"));
             Says(Settings.GameSpeed == 1 ? T("Normal speed") : Settings.GameSpeed < 1 ? T("Slower: more time to think") : T("Faster"));
         }
 
@@ -303,7 +304,8 @@ public sealed partial class Demo : Control
             Vector2 at = line[(int)(now * 320)];
             DrawRect(new Rect2(at.X - 1.5f, box.Position.Y, 3, box.Size.Y), Menu.Gold);
             DrawCircle(at, 7, Menu.Gold, true, -1, true);
-            Says(sea.Speed switch { SeaSpeed.LowWater => T("Tanks everywhere, ships only in deep channels"), SeaSpeed.HighWater => T("Ships everywhere, tanks only on high ground"), _ => T($"A whole tide in {sea.Cycle / Rules.Tide.TicksPerSecond / 60} minutes") });
+            int whole = sea.Cycle / Rules.Tide.TicksPerSecond / 60;
+            Says(sea.Speed switch { SeaSpeed.LowWater => T("Tanks everywhere, ships only in deep channels"), SeaSpeed.HighWater => T("Ships everywhere, tanks only on high ground"), _ => P(whole, $"A whole tide in {whole} minutes", $"A whole tide in {whole} minutes") });
         }
 
         /// <summary>What waits in a factory, and how many of them are worked on together.</summary>
@@ -321,7 +323,7 @@ public sealed partial class Demo : Control
                 DrawRect(new Rect2(tile.Position.X + 6, tile.End.Y - 13, wide - 12, 7), new Color(1, 1, 1, 0.12f));
                 if (works) DrawRect(new Rect2(tile.Position.X + 6, tile.End.Y - 13, (wide - 12) * (float)((demo._clock * 0.18 + n * 0.23) % 1), 7), Menu.Sea);
             }
-            Says(Settings.AtOnce == 1 ? T("One by one: the others wait") : Settings.AtOnce >= all ? T("All at the same time") : T($"{Settings.AtOnce} at the same time: the others wait"));
+            Says(Settings.AtOnce == 1 ? T("One by one: the others wait") : Settings.AtOnce >= all ? T("All at the same time") : P(Settings.AtOnce, $"{Settings.AtOnce} at the same time: the others wait", $"{Settings.AtOnce} at the same time: the others wait"));
         }
 
         /// <summary>From the side: how steeply the camera looks down on the shore.</summary>
@@ -388,7 +390,8 @@ public sealed partial class Demo : Control
                 var key = new Rect2(left + n * each + 5, 30, each - 10, 82);
                 Look.Part(this, key, on ? Menu.Gold : new Color("0b1d28", 0.94f), on ? Colors.White : Look.Brass, 2);
                 Look.Icon(this, icons[n], new Vector2(key.GetCenter().X, key.Position.Y + 30), 34, on ? Menu.Dark : Menu.Ink);
-                Look.Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 12), Settings.Stances[n].Name.ToUpper(), 17, on ? Menu.Dark : Menu.Ink, HorizontalAlignment.Center, Look.Title);
+                string name = Shown(Settings.Stances[n].Name).Caps();
+                Look.Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 12), name, Menu.Letters(name, 17, key.Size.X - 8, Look.Title), on ? Menu.Dark : Menu.Ink, HorizontalAlignment.Center, Look.Title);
             }
             Says(Settings.NewStance switch { Rules.Stance.Guard => T("They fight, then return"), Rules.Stance.Aggressive => T("They chase what they see"), _ => T("They never leave their place") });
         }
@@ -398,7 +401,7 @@ public sealed partial class Demo : Control
         {
             var box = new Rect2(at, new Vector2(330, 132) * size);
             Look.Part(this, box, new Color("0b1d28", 0.94f), Look.Brass, 2);
-            Look.Plain(this, at + new Vector2(20, 40) * size, T("HALBERD"), (int)(30 * size), Menu.Ink, font: Look.Title);
+            Look.Plain(this, at + new Vector2(20, 40) * size, T("Halberd").Caps(), (int)(30 * size), Menu.Ink, font: Look.Title);
             Look.Plain(this, at + new Vector2(20, 70) * size, T("Tank. Crosses at low water."), (int)(19 * size), new Color("d3e2ea"));
             for (int n = 0; n < 4; n++) Look.Part(this, new Rect2(at + new Vector2(20 + n * 74, 86) * size, new Vector2(66, 32) * size), new Color("1b3240"), new Color("587382"), 1);
             foreach ((int n, string icon) in (ReadOnlySpan<(int, string)>)[(0, "attack"), (1, "move"), (2, "stop"), (3, "shield")]) Look.Icon(this, icon, at + new Vector2(53 + n * 74, 102) * size, 22 * size, Menu.Sea);
@@ -449,7 +452,7 @@ public sealed partial class Demo : Control
                 double time = Math.Floor(demo._clock * rates[n] / 8) * 8 / rates[n]; // eight times slower, so that the steps can be seen
                 Look.Icon(this, "ship", new Vector2(140 + (float)(time * 0.16 % 1) * (Size.X - 200), y), 40, colour);
             }
-            Says(limit == 0 ? T("No limit: as many frames as the computer can") : T($"At most {limit} frames a second"));
+            Says(limit == 0 ? T("No limit: as many frames as the computer can") : P(limit, $"At most {limit} frames a second", $"At most {limit} frames a second"));
         }
 
         /// <summary>The frame rate in a large battle, with and without help.</summary>
@@ -533,14 +536,14 @@ public sealed partial class Demo : Control
                     bool lit = gold.Contains(key), blue = used.Contains(key);
                     Look.Part(this, box, lit ? new Color("e2931f") : blue ? new Color("1f6f9c") : new Color("14242e"), lit ? new Color("fff0c4") : blue ? Menu.Sea : new Color("33485a"), lit || blue ? 2 : 1);
                     // The letters of the player's own keyboard.
-                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : key == Key.Alt ? Game.Keys.AltName : name;
+                    string says = name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? T("Back", "key") : name;
                     int size = name.Length > 3 && wide < 1.5f ? 14 : 18;
-                    if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, T("Opt"));
+                    if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     Look.Plain(this, box.GetCenter() + new Vector2(0, 7), says, size, lit ? new Color("1d1200") : blue ? Colors.White : new Color("8fa6b3"), HorizontalAlignment.Center, Look.Strong);
                 }
             }
-            string text = mouse ? T("The numbers are for groups. The mouse stays as it is") : gold.Count > 0 ? T("Gold: the key for this") + (pad ? T(", or on the number pad") : "") : T("Blue: the keys on this page");
-            Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 18), text, 20, gold.Count > 0 ? Menu.Gold : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+            string text = mouse ? T("The numbers are for groups. The mouse stays as it is") : gold.Count > 0 ? pad ? T("Gold: the key for this, or on the number pad") : T("Gold: the key for this") : T("Blue: the keys on this page");
+            Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 18), text, Menu.Letters(text, 20, Size.X - 20, Look.Strong), gold.Count > 0 ? Menu.Gold : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
 
             void Group(int part)
             {

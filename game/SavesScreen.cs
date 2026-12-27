@@ -1,4 +1,3 @@
-using System.Globalization;
 using Godot;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
@@ -99,7 +98,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private void ShowFoot()
     {
-        _foot!.Text = _said != "" ? _said : battle != null ? T("This match is saved first.") : T("Matches are saved automatically.");
+        _foot!.Text = _said != "" ? Shown(_said) : battle != null ? T("This match is saved first.") : T("Matches are saved automatically.");
         _foot.AddThemeColorOverride("font_color", _said == "" ? Soft : _trouble ? Bad : Look.Good);
     }
 
@@ -179,12 +178,12 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         VBoxContainer words = Menu.Column(row, 0, true);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         RecordScreen.Cut(Menu.Words(words, Saves.NameOf(save), 21, Menu.Ink, Look.Strong));
-        RecordScreen.Cut(Menu.Words(words, save.Head is { } facts ? $"{Sides(facts)}, {facts.Map}" : WrongWith(save), 18, Soft));
+        RecordScreen.Cut(Menu.Words(words, save.Head is { } facts ? Menu.Facts(Sides(facts), facts.Map) : WrongWith(save), 18, Soft));
         if (Kind(save) is { } kind) Menu.Tag(row, kind, WrongWith(save) != "" ? Bad : save.Ended ? Menu.Quiet : Menu.Sea, 18);
         VBoxContainer when = Menu.Column(row, 0);
         when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         RecordScreen.Right(Menu.Words(when, save.Head is { } played ? Saves.TimeOf(played) : "", 21, Menu.Gold, Look.Strong), 126);
-        RecordScreen.Right(Menu.Words(when, RecordScreen.Moment(save.Head?.Saved ?? save.Changed), 18, Soft), 126);
+        RecordScreen.Right(Menu.Words(when, Records.Moment(save.Head?.Saved ?? save.Changed), 18, Soft), 126);
     }
 
     private string? Kind(SaveEntry save) => _refused.ContainsKey(save.File) ? T("Cannot be loaded") : save.Trouble switch { SaveTrouble.OtherVersion => T("Other version"), SaveTrouble.None => null, _ => T("Damaged") } ?? (save.Ended ? T("Played to its end") : save.Head?.Kind switch { SaveKind.Quick => T("Quick"), SaveKind.Auto => T("Auto"), _ => null });
@@ -207,17 +206,21 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     {
         SavedPlace[] enemies = Enemies(head);
         int allies = head.Players.Length - enemies.Length - 1;
-        return RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "") + (allies > 0 ? $" and {allies} {(allies == 1 ? "ally" : "allies")}" : "") + (enemies.Length == 0 ? "" : enemies.Length == 1 ? T($" vs {RecordScreen.NameOf(0, enemies[0].Country ?? "")}") : T($" vs {enemies.Length} enemies"));
+        string own = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
+        own = allies > 0 ? P(allies, $"{own} and {allies} ally", $"{own} and {allies} allies") : Shown(own);
+        return enemies.Length == 0 ? own : enemies.Length == 1 ? T($"{own} vs {RecordScreen.NameOf(0, enemies[0].Country ?? "")}") : P(enemies.Length, $"{own} vs {enemies.Length} enemies", $"{own} vs {enemies.Length} enemies");
     }
 
     private static string Levels(SaveHead head)
     {
         SavedPlace[] enemies = Enemies(head);
         string?[] levels = [.. enemies.Select(e => e.Computer).Where(l => l != null).Distinct().OrderBy(l => Array.IndexOf(Enum.GetNames<BotLevel>(), l))];
-        string level = levels.Length == 0 ? "" : levels.Length == 1 ? $", {levels[0]}" : $", {levels[0]} to {levels[^1]}";
-        return enemies.Length == 1 ? levels.Length == 0 ? T("Another player") : $"The {(head.Mode == Record.PlayedMatch.Survival ? "waves" : "computer")}{level}" : $"{enemies.Length} on {enemies.Select(e => e.Side).Distinct().Count()} {(enemies.Select(e => e.Side).Distinct().Count() == 1 ? "team" : "teams")}{level}";
+        string level = levels.Length == 0 ? "" : levels.Length == 1 ? levels[0]! : T($"{levels[0]} to {levels[^1]}");
+        if (enemies.Length == 1) return levels.Length == 0 ? T("Another player") : head.Mode == Record.PlayedMatch.Survival ? T($"The waves, {level}") : T($"The computer, {level}");
+        int teams = enemies.Select(e => e.Side).Distinct().Count();
+        return Menu.Facts(P(teams, $"{enemies.Length} on {teams} team", $"{enemies.Length} on {teams} teams"), level);
     }
-    private string WrongWith(SaveEntry save) => _refused.TryGetValue(save.File, out string? said) ? said : Saves.Shelf.Say(save.Trouble, save.Head);
+    private string WrongWith(SaveEntry save) => _refused.TryGetValue(save.File, out string? said) ? said : Saves.Say(save.Trouble, save.Head);
 
     private void Choose(string file)
     {
@@ -251,7 +254,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         if (wrong != "")
         {
             Label words = Menu.Words(into, wrong, 20, Bad, wrap: 300);
-            (words.Name, words.SizeFlagsHorizontal) = (T("Wrong"), SizeFlags.ExpandFill);
+            (words.Name, words.SizeFlagsHorizontal) = ("Wrong", SizeFlags.ExpandFill); // no text
         }
         if (save.Head is { } head)
         {
@@ -259,7 +262,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             {
                 HBoxContainer sides = Menu.Row(into, 12);
                 Side(sides, own, Shade(head.Players[head.Me].Colour, 0));
-                Menu.Heading(sides, "vs", 22, Menu.Quiet);
+                Menu.Heading(sides, T("vs"), 22, Menu.Quiet);
                 Side(sides, other, Shade(enemy.Colour, 1));
             }
             else Menu.Words(into, Sides(head), 21, Menu.Ink, Look.Strong);
@@ -271,7 +274,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             if (save.Ended) Fact("best", T("Record"), T("Played to its end. It does not count again"));
         }
         else { Menu.Line(into); Fact("folder", T("File"), save.File); }
-        Fact("disk", T("Saved"), (save.Head?.Saved ?? save.Changed).ToLocalTime().ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture));
+        Fact("disk", T("Saved", "date"), Records.DayAndTime(save.Head?.Saved ?? save.Changed));
         Menu.Gap(into);
         HBoxContainer keys = Menu.Row(into, 14);
         Button load = Menu.Key(keys, T("Load"), LoadChosen, 0, 58, Menu.Kind.Main, 26, "play");
@@ -302,14 +305,14 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         string name = SaveShelf.Clean(_name);
         if (_question != null || name == "" || battle == null) return;
         if (Saves.Shelf.Named(name) is not { } old) { Save?.Invoke(name); return; }
-        Ask(T("Replace the save?"), T($"There is a save with the name \"{old.Head!.Name}\" already: {Sides(old.Head)}, {Saves.TimeOf(old.Head)}, saved on {RecordScreen.Moment(old.Head.Saved)}.\nThe new one takes its place."), T("Replace"), () => Save?.Invoke(name));
+        Ask(T("Replace the save?"), T($"There is a save with the name \"{old.Head!.Name}\" already: {Sides(old.Head)}, {Saves.TimeOf(old.Head)}, saved on {Records.Moment(old.Head.Saved)}.\nThe new one takes its place."), T("Replace"), () => Save?.Invoke(name));
     }
 
     /// <summary>Nothing is deleted without this question.</summary>
     public void AskToDelete()
     {
         if (_question != null || Chosen is not { } save) return;
-        Ask(T("Delete this save?"), T($"\"{Saves.NameOf(save)}\"{(save.Head is { } head ? $", {Sides(head)}, {Saves.TimeOf(head)}" : "")}.\nIt cannot be brought back."), T("Delete"), () => Delete(save.File));
+        Ask(T("Delete this save?"), save.Head is { } head ? T($"\"{Saves.NameOf(save)}\", {Sides(head)}, {Saves.TimeOf(head)}.\nIt cannot be brought back.") : T($"\"{Saves.NameOf(save)}\".\nIt cannot be brought back."), T("Delete"), () => Delete(save.File));
     }
 
     private void Ask(string title, string text, string yes, Action act)

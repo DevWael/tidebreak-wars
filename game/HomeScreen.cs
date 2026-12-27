@@ -34,7 +34,7 @@ public sealed partial class HomeScreen : Control
         VBoxContainer words = Menu.Column(name, -14);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T("Tidebreak"), 82);
-        Label wars = Menu.Heading(words, "W A R S", 40, Menu.Gold);
+        Label wars = Menu.Heading(words, T("W A R S"), 40, Menu.Gold);
         wars.AddThemeConstantOverride("line_spacing", 0);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 4 : 14) });
 
@@ -44,23 +44,24 @@ public sealed partial class HomeScreen : Control
         if (newest is { Head: { } head })
         {
             string country = RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
-            Entry(left, T("CONTINUE"), $"{country}, {Game.Saves.TimeOf(head)}\n{head.Map}", () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
+            Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 34, 82);
         }
         Entry(left, T("PLAY"), T("Choose country, map and rules"), () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
-        Entry(left, T("QUICK MATCH"), $"{own.Name}, {MatchChoice.Map}, {(MatchChoice.Many ? T($"{MatchChoice.Seats.Count(s => s.Level != null) + 1} players") : MatchChoice.Level)}", () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
+        int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
+        Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 0 : 4) });
-        Entry(left, T("SAVED MATCHES"), saves.Length == 0 ? T("None yet") : saves.Length == 1 ? "1 save" : T($"{saves.Length:N0} saves"), () => Saves?.Invoke());
+        Entry(left, T("SAVED MATCHES"), saves.Length == 0 ? T("None yet") : P(saves.Length, $"{saves.Length:N0} save", $"{saves.Length:N0} saves"), () => Saves?.Invoke());
         Entry(left, T("HOW TO PLAY"), T("The tide, your base, all keys"), () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
         int medals = Records.Book.Medals.Count(m => m.Won != null);
-        Entry(left, T("YOUR RECORD"), Records.Book.Unread ? T("Cannot be opened now") : all.Matches == 0 ? T("No matches yet") : T($"{all.Won:N0} won, {all.Lost:N0} lost{(medals == 0 ? "" : medals == 1 ? ", 1 medal" : $", {medals} medals")}"), () => Record?.Invoke());
+        Entry(left, T("YOUR RECORD"), Records.Book.Unread ? T("Cannot be opened now") : all.Matches == 0 ? T("No matches yet") : Menu.Facts(T($"{all.Won:N0} won, {all.Lost:N0} lost"), medals == 0 ? "" : P(medals, $"{medals} medal", $"{medals} medals")), () => Record?.Invoke());
         Entry(left, T("SETTINGS"), T("Graphics, sound, controls"), () => Options?.Invoke());
         Entry(left, T("CREDITS"), T("Music, sounds and voices"), () => Credits?.Invoke());
         Entry(left, T("QUIT"), "", () => Quit?.Invoke());
         Menu.Gap(left);
-        Menu.Words(left, $"Version {Main.Version}", 18, new Color("c3d5de"));
+        Menu.Words(left, T($"Version {Main.Version}"), 18, new Color("c3d5de"));
 
         VBoxContainer right = Menu.Column(both, 12, true);
         HBoxContainer top = Menu.Row(right);
@@ -80,12 +81,14 @@ public sealed partial class HomeScreen : Control
         Button key = Menu.Key(into, name, press, Wide, high, kind, size);
         key.Alignment = HorizontalAlignment.Left;
         if (about == "") return;
-        Label words = Menu.Words(key, about, 18, kind == Menu.Kind.Main ? new Color("3d2903") : new Color("d3e2ea"), kind == Menu.Kind.Main ? Look.Strong : null);
+        // A long name ends in dots before it runs into the words at the left.
+        float begins = 34 + Look.Wide(name, size, Look.Title);
+        Font letters = kind == Menu.Kind.Main ? Look.Strong : Look.Letters;
+        Label words = Menu.Words(key, about, Menu.Letters(about, 18, Wide - 18 - begins, letters), kind == Menu.Kind.Main ? new Color("3d2903") : new Color("d3e2ea"), kind == Menu.Kind.Main ? letters : null);
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -18;
-        // A long name ends in dots before it runs into the words at the left.
-        words.OffsetLeft = 34 + Look.Wide(name, size, Look.Title);
+        words.OffsetLeft = begins;
         (words.ClipText, words.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
     }
 }
@@ -93,8 +96,8 @@ public sealed partial class HomeScreen : Control
 /// <summary>The four phases of the sea in one picture, with a marker that wanders through them. It says what each one is good for.</summary>
 public sealed partial class TideStrip : Control
 {
-    private static readonly (TidePhase Phase, string Icon, string First, string Second)[] Parts =
-        [(TidePhase.Ebb, "tank", N("Low ground is dry."), N("Tanks cross it.")), (TidePhase.Rising, "rise", N("The sea returns."), N("Get your tanks out!")), (TidePhase.Flood, "ship", N("Ships sail over"), N("the same ground.")), (TidePhase.Falling, "fall", N("The sea leaves."), N("Ships run aground."))];
+    private static readonly (TidePhase Phase, string Icon, string Lines)[] Parts =
+        [(TidePhase.Ebb, "tank", N("Low ground is dry.\nTanks cross it.")), (TidePhase.Rising, "rise", N("The sea returns.\nGet your tanks out!")), (TidePhase.Flood, "ship", N("Ships sail over\nthe same ground.")), (TidePhase.Falling, "fall", N("The sea leaves.\nShips run aground."))];
     private static double _clock = 12 * 0.62;
 
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
@@ -120,9 +123,11 @@ public sealed partial class TideStrip : Control
             if (on) DrawRect(new Rect2(x, 0, part, Size.Y), new Color(Menu.Sea, 0.10f));
             if (n > 0) DrawRect(new Rect2(x, 0, 1, Size.Y), new Color(0.55f, 0.75f, 0.84f, 0.25f));
             Look.Icon(this, Parts[n].Icon, new Vector2(x + 30, 24), 30, on ? Menu.Gold : Menu.Quiet);
-            Look.Plain(this, new Vector2(x + 54, 32), TideClock.NameOf(Parts[n].Phase), 25, on ? Menu.Gold : Menu.Ink, font: Look.Title);
-            Look.Plain(this, new Vector2(x + 14, 58), Parts[n].First, 18, on ? Menu.Ink : new Color("c9dae2"));
-            Look.Plain(this, new Vector2(x + 14, 78), Parts[n].Second, 18, on ? Menu.Ink : new Color("c9dae2"));
+            string name = TideClock.NameOf(Parts[n].Phase), about = Shown(Parts[n].Lines);
+            Look.Plain(this, new Vector2(x + 54, 32), name, Menu.Letters(name, 25, part - 60, Look.Title), on ? Menu.Gold : Menu.Ink, font: Look.Title);
+            int letters = Menu.Letters(about, 18, part - 22, Look.Letters);
+            string[] lines = about.Split('\n');
+            for (int l = 0; l < lines.Length; l++) Look.Plain(this, new Vector2(x + 14, 58 + 20 * l), lines[l], letters, on ? Menu.Ink : new Color("c9dae2"));
         }
         var at = new Vector2(now * part, Height(now));
         DrawCircle(at, 9, Menu.Dark, true, -1, true);

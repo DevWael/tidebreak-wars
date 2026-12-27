@@ -62,14 +62,14 @@ public static class Saves
     public static (string? Wrong, MatchState? State, SavedBattle? Saved) Open(SaveShelf shelf, string file, string? running, int reached)
     {
         (string? wrong, SaveHead head, byte[] match, byte[] screen) = shelf.Open(file, running, reached);
-        if (wrong != null) return (wrong, null, null);
+        if (wrong != null) return (wrong == shelf.Say(SaveTrouble.OtherVersion, head) ? Say(SaveTrouble.OtherVersion, head) : wrong, null, null);
         try
         {
             var (state, memory) = (MatchState.Load(match), Things.Read<BattleMemory>(screen));
             // The screen has a person on the first place, and somebody against him.
             PlayerSetup[] players = state.Match.Setup.Players;
-            if (players[Battle.Player].Computer != null || players.All(p => p.Side == players[Battle.Player].Side)) throw new BrokenSaveException("Nobody can play this match");
-            if (!memory.Fits(state.Match)) throw new BrokenSaveException("What the screen remembers does not fit the match");
+            if (players[Battle.Player].Computer != null || players.All(p => p.Side == players[Battle.Player].Side)) throw new BrokenSaveException("Nobody can play this match"); // no text
+            if (!memory.Fits(state.Match)) throw new BrokenSaveException("What the screen remembers does not fit the match"); // no text
             return (null, state, new SavedBattle(head, memory));
         }
         catch (BrokenSaveException problem)
@@ -92,6 +92,10 @@ public static class Saves
         state.Save();
         Things.Read<BattleMemory>(Things.Write(new BattleMemory()));
     }
+
+    /// <summary>The sentence of the shelf about a save that cannot be loaded, in the language of the player. The versions in it have places of their own in the table.</summary>
+    public static string Say(SaveTrouble trouble, SaveHead? head) =>
+        trouble == SaveTrouble.OtherVersion && head is { Game: var old } && old != "" && old != Main.Version ? T($"This save is from version {old}. It does not work in version {Main.Version}.") : Shown(Shelf.Say(trouble, head));
 
     /// <summary>What a save is called in the list.</summary>
     public static string NameOf(SaveEntry entry) => entry.Head switch

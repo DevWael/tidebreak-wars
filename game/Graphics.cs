@@ -233,7 +233,7 @@ public partial class Graphics : Node
     {
         (int level, float fewer) = Easier(Video.Nearest, Video.DrawnLines, share);
         if (Video.LowerTo(level, fewer) != Video.Lowering.Settings) return;
-        Lowered?.Invoke($"Graphics lowered{(Level is { } now ? $" to {now}" : "")}");
+        Lowered?.Invoke(Video.Preset is >= 0 and var now ? T($"Graphics lowered to {Video.NameOf(Video.Presets[now])}") : T("Graphics lowered"));
     }
 
     /// <summary>How often the graphics card had to get a new program. It works slower until that is ready.</summary>

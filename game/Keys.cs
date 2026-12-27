@@ -27,12 +27,12 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     public static Combo Of(InputEventKey key) => new(key.PhysicalKeycode, key.CtrlPressed || key.MetaPressed, key.AltPressed, key.ShiftPressed);
 
     /// <summary>As it is written on the keyboard of the player.</summary>
-    public override string ToString() => Code == Key.None ? "none" : (Ctrl ? "Ctrl + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code);
+    public override string ToString() => Code == Key.None ? T("none") : (Ctrl ? "Ctrl + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code);
 
     /// <summary>The same in few letters, for a button or a strip with little room.</summary>
-    public string Short => Code == Key.None ? "none" : (Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
+    public string Short => Code == Key.None ? T("none") : (Ctrl ? "Ct+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
     {
-        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => T("Back"), Key.Insert => T("Ins"), Key.Delete => T("Del"), _ => Name(Code).Replace("Keypad ", "Pad "),
+        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => T("Back", "key"), Key.Insert => "Ins", Key.Delete => "Del", _ => Name(Code).Replace("Keypad ", "Pad "), // no text
     };
 
     /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>
@@ -48,7 +48,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
         {
             Key.Semicolon => ";", Key.Comma => ",", Key.Period => ".", Key.Bracketleft => "[", Key.Bracketright => "]", Key.Backslash => "\\", Key.Equal => "=", Key.Minus => "-", Key.Apostrophe => "'", Key.Slash => "/", Key.Quoteleft => "`",
             >= Key.Kp0 and <= Key.Kp9 => $"Keypad {label - Key.Kp0}",
-            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => T("Keypad Enter"), _ => OS.GetKeycodeString(label),
+            Key.KpMultiply => "Keypad *", Key.KpDivide => "Keypad /", Key.KpAdd => "Keypad +", Key.KpSubtract => "Keypad -", Key.KpPeriod => "Keypad .", Key.KpEnter => "Keypad Enter", _ => OS.GetKeycodeString(label), // no text
         };
     }
 
@@ -59,7 +59,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
         combo = default;
         string[] parts = text.Split('+');
         if (!Enum.TryParse(parts[^1], out Key code)) return false;
-        combo = new Combo(code, parts.Contains("Ctrl"), parts.Contains("Alt"), parts.Contains("Shift"));
+        combo = new Combo(code, parts.Contains("Ctrl"), parts.Contains("Alt"), parts.Contains("Shift")); // no text
         return true;
     }
 }
@@ -73,7 +73,7 @@ public static class Keys
     /// <summary>Whether the keys have the names of a Mac. The self-test and --mac set it, so that they can be seen on every computer.</summary>
     public static bool IsMac { get; set; } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
 
-    public static string AltName => IsMac ? T("Option") : T("Alt");
+    public static string AltName => IsMac ? "Option" : "Alt"; // no text
 
     public sealed record Info(string Name, Combo First, Combo Second, string Note = "");
 
@@ -86,7 +86,7 @@ public static class Keys
         [Act.SameType] = new(N("Same type on the screen, twice: all"), Key.W, default),
         [Act.NextType] = new(N("Next unit type"), Key.Tab, default),
         [Act.PreviousType] = new(N("Previous unit type"), new(Key.Tab, Shift: true), default),
-        [Act.AttackMove] = new("Attack-move", Key.A, default, N("Click a place. They fight on the way")),
+        [Act.AttackMove] = new(N("Attack-move"), Key.A, default, N("Click a place. They fight on the way")),
         [Act.ReverseMove] = new(N("Reverse"), Key.D, default, N("Click a place. They drive backwards")),
         [Act.ForceMove] = new(N("Move, never attack"), Key.G, default, N("Click a place. They do not attack")),
         [Act.Patrol] = new(N("Patrol"), Key.M, default, N("Click a place. Shift: more places")),
