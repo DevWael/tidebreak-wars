@@ -134,16 +134,16 @@ bristler,Bristler,soviet,vessel,ship,hull,,bristler,bristle-guns,,guards=48 shie
 groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2800,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
 coxswain,Coxswain,nato,vessel,ship,hull,sonar-ping,coxswain,coxswain-gun,depth-charges,sonar=50,500,560,13000,90,100,2300,-4600 0 4600,7200,0,0,0,ships,9000,1,naval-yard,,0,0,none
 dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,1900,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
-beeline,Beeline,usa,vessel,ship,hull,,beeline,line-gun,,,2000,1500,7400,32,110,4000,-7600 0 7600,12000,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
-ricochet,Ricochet,france,vessel,ship,hull,,ricochet,skipping-guns,,foils,1100,850,15000,80,100,2900,-5200 0 5200,8400,0,0,0,ships,16000,2,naval-yard,radar-uplink,0,0,none
-seawall,Seawall,germany,vessel,ship,hull,,seawall,wall-gun,,dome=30 store=2200 refill=45,1800,1900,6400,30,85,4300,-7400 0 7400,11800,0,0,0,ships,24000,3,naval-yard,radar-uplink,0,0,none
-saltkeep,Saltkeep,pakistan,vessel,ship,hull,,saltkeep,keep-guns,,settles=50 settled_reload=60,2000,3000,4400,24,85,4500,-5600 0 5600,10000,0,0,0,ships,26000,4,naval-yard,radar-uplink,0,0,none
+beeline,Beeline,usa,vessel,ship,hull,,beeline,line-gun,,,1900,1700,7400,32,110,4000,-7600 0 7600,12000,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
+ricochet,Ricochet,france,vessel,ship,hull,,ricochet,skipping-guns,,foils,1100,950,15000,80,100,2900,-5200 0 5200,8400,0,0,0,ships,16000,2,naval-yard,radar-uplink,0,0,none
+seawall,Seawall,germany,vessel,ship,hull,,seawall,wall-gun,,dome=30 store=2200 refill=45,1700,2000,6400,30,85,4300,-7400 0 7400,11800,0,0,0,ships,24000,3,naval-yard,radar-uplink,0,0,none
+saltkeep,Saltkeep,pakistan,vessel,ship,hull,,saltkeep,keep-guns,,settles=50 settled_reload=60,1900,3200,4400,24,85,4500,-5600 0 5600,10000,0,0,0,ships,26000,4,naval-yard,radar-uplink,0,0,none
 hearthlight,Hearthlight,ukraine,vessel,ship,hull,,hearthlight,,,tends=36 tending=150 plugs=110,1300,1500,6800,34,110,4000,-6600 0 6600,10600,0,0,45,ships,20000,2,naval-yard,radar-uplink,0,0,none
-black-ice,Black Ice,russia,vessel,ship,hull,,black-ice,ice-lance,,aura=rime:42,1700,1900,6000,30,90,4300,-7400 0 7400,11800,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
-ninelink,Ninelink,china,vessel,ship,hull,,ninelink,chain-guns,,breaks=ninelink-part:3,2200,1500,7200,28,90,3400,-10200 -3400 3400 10200,13600,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
+black-ice,Black Ice,russia,vessel,ship,hull,,black-ice,ice-lance,,aura=rime:42,1600,2150,6000,30,90,4300,-7400 0 7400,11800,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
+ninelink,Ninelink,china,vessel,ship,hull,,ninelink,chain-guns,,breaks=ninelink-part:3,2300,1500,7200,28,90,3400,-10200 -3400 3400 10200,13600,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
 ninelink-part,Link,china,none,ship,hull,,ninelink-part,link-gun,,,400,560,8400,50,85,3000,-1600 1600,4600,0,0,0,none,0,1,,,0,0,none
 noonday,Noonday,egypt,vessel,ship,hull,,noonday,noon-mirror,,,1900,1800,5200,28,95,4400,-6400 0 6400,10800,0,0,0,ships,25000,4,naval-yard,radar-uplink,0,0,none
-night-net,Night Net,north-korea,vessel,ship,hull,lay-snare,night-net,night-torpedoes,,stealth=34 raises=snare,1100,900,8400,46,95,3000,-5600 0 5600,8600,0,0,0,ships,17000,2,naval-yard,radar-uplink,0,0,none
+night-net,Night Net,north-korea,vessel,ship,hull,lay-snare,night-net,night-torpedoes,,stealth=34 raises=snare,1000,1000,8400,46,95,3000,-5600 0 5600,8600,0,0,0,ships,17000,2,naval-yard,radar-uplink,0,0,none
 snare,Snare,north-korea,none,ship,hull,,snare,snare-hold,,stealth=26 lasts=160 loyal,50,160,20,10,16,1600,0,1800,0,0,0,none,0,0,,,0,0,none
 lenj,Lenj,iran,vessel,ship,hull,,lenj,lenj-rockets,,broods=lenj-boat:4 brood_s=14,1700,1700,6600,32,95,3800,-6200 0 6200,10000,0,0,0,ships,23000,3,naval-yard,radar-uplink,0,0,none
 lenj-boat,Lenj boat,iran,none,ship,hull,,lenj-boat,boat-rockets,,,60,150,14000,110,80,1300,-900 900,2300,0,0,0,none,0,0,,,0,0,none

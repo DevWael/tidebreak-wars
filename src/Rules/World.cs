@@ -569,7 +569,7 @@ public sealed partial class World
     public bool IsTrap(int team, int type, int cell, int tick)
     {
         Mover kind = Map.Shore(Types[type].Mover);
-        if (Map.NeverCloses(kind, cell) || Types[type].Skates || Types[type].Settles > 0) return false;
+        if (Map.NeverCloses(kind, cell) || Types[type].Skates || Types[type].Settles > 0 || Types[type].IsSnare) return false;
         int retreat = Map.RetreatTime(team, kind, Types[type].Speed, cell);
         // Ships are slow to turn, so they start a little earlier.
         int extra = kind == Mover.Ship ? Settings.RetreatExtra + 8 * Tide.TicksPerSecond : Settings.RetreatExtra;
