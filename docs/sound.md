@@ -46,6 +46,20 @@ A volley is heard shot by shot when it leaves, as it is where it lands.
 
 **What the voice says makes no sound of its own,** since the same day: one event, one channel ([wording.md](wording.md)). `Battle.Hear(line, sound)` plays the sound only when the announcer does not say it. `Play` and `PlayAt` take a `rest`: for so many seconds after itself a sound is not played again. The beep for an attack outside of the picture has 20 s, a promotion 10 s, new units 5 s. `surge`, the wave after the siren, is kept, and nothing plays it now.
 
+## Weather
+
+What is there: `rain` and `sandstorm`, the loops of the strikes, run in the background with the strength of the weather; `wind` gets louder in every storm, most in snow; `thunder0` to `2` play softly and deeper from the channel of the sea, one to four seconds after a flash. The gulls are silent. In fog the wind goes down.
+
+Missing, for the sound agent. All are quiet beds of 30 to 60 seconds without anything that stands out, as .ogg loops:
+
+| File | What | Until then |
+| --- | --- | --- |
+| `snowstorm` | Wind with hiss and a low howl, no whistling | `wind`, louder |
+| `fog` | Muffled air, a far foghorn at most once in the loop | silence |
+| `rain_far` | Steady rain from above, softer and wider than `rain`, which was made for a storm cloud nearby | `rain` |
+| `thunder_far0` to `2` | Rolling far away, 4 to 6 seconds, no crack | `thunder`, slower |
+| `storm_comes` | One gust that swells for 4 seconds, when the front reaches the view | nothing |
+
 ## Measuring without ears
 
 `$GODOT --headless --path game -- --soundtest [--soundfile=/tmp/battle.wav]` takes about a minute. It plays a battle of 300 units with nearly every weapon and two strikes in real time and listens to what leaves the game: counts by weight, loudness, peaks, time. Then it checks the rules above one by one. `tools/test_all.sh` runs it.

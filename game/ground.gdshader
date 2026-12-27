@@ -155,11 +155,11 @@ void fragment() {
 	colour *= mix(1.0, 0.68, wet) * mix(1.0, 0.72, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
 	float rough = mix(detail.b, 0.45, wet);
 
-	// Weather: puddles where it is flat, and snow or sand that lies until it melts or blows away. Tracks go through both.
+	// Weather: puddles where it is flat, and snow or sand that lies until it melts or blows away. Tracks go through both, and roads are swept.
 	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y);
 	float shine = 0.0;
 	if (weather.x > 0.0) {
-		float puddle = weather.x * flat_here * smoothstep(0.10, 0.20, uneven - 0.7 * specks + 0.06 * weather.x) * step(level, height);
+		float puddle = weather.x * flat_here * smoothstep(0.11, 0.27, uneven - 0.8 * specks + 0.06 * weather.x) * step(level, height);
 		colour *= mix(1.0, 0.58, weather.x * step(level, height) * (1.0 - wet)) * mix(1.0, 0.50, puddle);
 		rough = mix(rough, 0.42, weather.x);
 		rough = mix(rough, 0.30, puddle);
@@ -168,7 +168,7 @@ void fragment() {
 	}
 	float lies = max(weather.y, weather.z);
 	if (lies > 0.0) {
-		lies = smoothstep(0.0, 0.30, lies * 1.18 - 0.50 + 1.1 * uneven + 1.5 * specks - 0.25 * smoothstep(0.30, 0.42, bright.r * land.r)) * smoothstep(0.62, 0.90, up.y) * above * (1.0 - 0.8 * track);
+		lies = smoothstep(0.0, 0.30, lies * 1.12 - 0.50 + 1.1 * uneven + 1.5 * specks - (kinds.x == 11 || kinds.x == 13 ? 0.42 : 0.0)) * smoothstep(0.62, 0.90, up.y) * above * (1.0 - 0.8 * track);
 		vec3 cover = weather.y > weather.z ? SNOW * (0.92 + 0.35 * specks) * mix(1.0, shade, 0.5) : DUST * (0.9 + 0.8 * specks + 0.10 * sin((place.x * mist_front.x + place.z * mist_front.y) * 1.7 + 14.0 * uneven) * close);
 		colour = mix(colour, cover * mix(vec3(1.0), bright, 0.30), lies * (weather.y > weather.z ? 0.90 : 0.55));
 		rough = mix(rough, 0.85, lies);

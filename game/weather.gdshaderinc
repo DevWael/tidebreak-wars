@@ -6,7 +6,7 @@ global uniform vec4 mist_colour;   // the light of fog, dust or driving snow, an
 global uniform vec4 mist_front;    // the way it moves over the map, and between which two lines along that way it is now, in m
 global uniform vec2 weather_drift; // how far the wind has carried clouds and mist, in m
 
-const vec3 SNOW = vec3(0.52, 0.57, 0.62), DUST = vec3(0.42, 0.27, 0.13);
+const vec3 SNOW = vec3(0.46, 0.515, 0.575), DUST = vec3(0.42, 0.27, 0.13);
 
 // How far the weather has reached a place, 0 to 1: it comes over the map as a wall with an uneven face, and leaves in the same way.
 float weather_here(vec2 at, float bulge) {

@@ -40,14 +40,17 @@ public sealed partial class WeatherView : Node3D
     private Vector2 _drift;
     private Vector3 _moved;
     private float _shownBox;
+    private bool _shown;
 
     /// <summary>
-    /// Development only: --weather=Rain:60 shows that weather 60 seconds after it began, Rain:-20 20 seconds after its end. With several of them
+    /// Development only: --weather=Rain:60 shows that weather 60 seconds after it began, Rain:-20 20 seconds after its end, and Rain:20:before 20 seconds before it begins. With several of them
     /// (Rain:60,Fog:60) Views.cs takes every picture in each. The rules know nothing of it.
     /// </summary>
-    public static readonly (WeatherKind Kind, int Seconds)[] Wanted = [.. (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--weather="))?[10..] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(':')).Select(w => (Enum.Parse<WeatherKind>(w[0]), w[1].ToInt()))];
+    public static readonly (WeatherKind Kind, int Seconds, bool Before)[] Wanted = [.. (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--weather="))?[10..] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(':')).Select(w => (Enum.Parse<WeatherKind>(w[0]), w[1].ToInt(), w.Length > 2))];
     public static int Shows { get; set; }
-    private static (WeatherKind Kind, int Seconds)? Held => Wanted.Length > 0 ? Wanted[Shows] : null;
+    private static (WeatherKind Kind, int Seconds, bool Before)? Held => Forced ?? (Wanted.Length > 0 ? Wanted[Shows] : null);
+    /// <summary>For the speed test: this weather, whatever the match has.</summary>
+    public static (WeatherKind Kind, int Seconds, bool Before)? Forced { get; set; }
 
     /// <summary>What lasts near the view now, and how strongly, for the sound.</summary>
     public (WeatherKind Kind, float Strength) Now { get; private set; }
@@ -115,33 +118,43 @@ public sealed partial class WeatherView : Node3D
     public void Show(float tick, Vector3 focus, float zoom, float level, float delta)
     {
         Thunders = false;
-        if (!Any) return;
+        if (!Any) { if (_shown) (_shown, _pieces.Visible) = (false, false); return; }
+        if (!_shown) _shown = true;
         const float second = Tide.TicksPerSecond;
         float now = tick / second;
-        // The spell that comes or lasts, or the last one while it still leaves something behind.
+        // The spell that comes or lasts, and the one before, of which something may still lie on the ground.
         int next = _clock.NextAt((int)tick);
-        Spell spell = next < 0 ? default : _clock.Spells[next];
-        if (next < 0 || next > 0 && spell.From - tick > (Comes + 5) * second) spell = _clock.Spells.Length == 0 ? default : _clock.Spells[next < 0 ? ^1 : next - 1];
-        if (Held is { } held) spell = held.Seconds >= 0 ? new Spell(held.Kind, (int)tick - held.Seconds * (int)second, int.MaxValue / 2) : new Spell(held.Kind, (int)tick + (held.Seconds - 150) * (int)second, (int)tick + held.Seconds * (int)second);
-        if (!Looks.TryGetValue(spell.Kind, out Look? look)) return;
+        if (next < 0) next = _clock.Spells.Length;
+        Spell spell = next < _clock.Spells.Length ? _clock.Spells[next] : default, old = next > 0 ? _clock.Spells[next - 1] : default;
+        if (Held is { } held)
+            (spell, old) = (held.Seconds >= 0 ? new Spell(held.Kind, (int)tick - held.Seconds * (held.Before ? -1 : 1) * (int)second, int.MaxValue / 2) : new Spell(held.Kind, (int)tick + (held.Seconds - 150) * (int)second, (int)tick + held.Seconds * (int)second), default);
+        else if (spell.Kind == WeatherKind.Clear || spell.From - tick > (Comes + 5) * second) (spell, old) = (old, default);
+        float wet = 0, snow = 0, sand = 0;
+        foreach (Spell one in (ReadOnlySpan<Spell>)[spell, old])
+        {
+            float after = now - one.From / second, over = now - one.Until / second;
+            if (one.Kind == WeatherKind.Rain) wet = Math.Max(wet, Smooth(-6, 14, after) * Smooth(85, 0, over));
+            if (one.Kind == WeatherKind.Snow) snow = Math.Max(snow, Smooth(-5, 50, after) * Smooth(130, 0, over));
+            if (one.Kind == WeatherKind.Sand) sand = Math.Max(sand, 0.75f * Smooth(-5, 45, after) * Smooth(100, 0, over));
+        }
+        if (!Looks.TryGetValue(spell.Kind, out Look? look)) look = Looks[WeatherKind.Rain]; // clear: nothing of it counts
         float since = now - spell.From / second, gone = now - spell.Until / second;
         Vector2 way = spell.Kind == WeatherKind.Sand ? -_way : _way;
         (float from, float to) = spell.Kind == WeatherKind.Sand ? (-_to + Edge, -_from + Edge) : (_from, _to);
         // Its face goes over the map before it counts, and its back when it is over.
         float front = Mathf.Lerp(from, to, Mathf.Clamp((since + Comes) / (Comes + 4), 0, 1)), back = Mathf.Lerp(from, to, Mathf.Clamp((gone + 4) / Goes, 0, 1));
-        if (since < -Comes) front = from - 1000;
+        if (since < -Comes || spell.Kind == WeatherKind.Clear) front = from - 1000;
         float along = new Vector2(focus.X, focus.Z).Dot(way), here = Smooth(front, front - 1.6f * Edge, along) * Smooth(back - 1.6f * Edge, back, along);
         bool calm = Video.Get(Setting.Weather) == 0;
         float amount = calm ? 0.55f : 1;
 
         float rain = spell.Kind == WeatherKind.Rain ? here : 0;
-        float wet = spell.Kind == WeatherKind.Rain ? Smooth(-6, 14, since) * Smooth(85, 0, gone) : spell.Kind == WeatherKind.Fog ? 0.25f * here : 0;
-        float snow = spell.Kind == WeatherKind.Snow ? Smooth(-5, 50, since) * Smooth(130, 0, gone) : 0, sand = spell.Kind == WeatherKind.Sand ? 0.75f * Smooth(-5, 45, since) * Smooth(100, 0, gone) : 0;
+        if (spell.Kind == WeatherKind.Fog) wet = Math.Max(wet, 0.25f * here);
         _drift -= way * look.Drift * here * delta;
         _drift = _drift.PosMod(330 * 215 * 9); // all pictures of the clouds repeat here
         Set("weather", new Vector4(wet, snow, sand, look.Wind * here));
         Set("weather_falls", new Vector4(rain, look.Banks, look.Dark * here, look.Worn));
-        Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, here > 0 || since > -Comes && gone < Goes ? look.Thick * (calm ? 0.6f : 1) : 0));
+        Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.6f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
         RenderingServer.GlobalShaderParameterSet("weather_drift", _drift);
         RenderingServer.GlobalShaderParameterSet("snow_cover", Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
@@ -179,7 +192,7 @@ public sealed partial class WeatherView : Node3D
         (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
         {
             WeatherKind.Rain => (wind * 16 + Vector3.Down * 74, 0.05f, 4.2f, 0.85f, 0f, new Color(0.76f, 0.84f, 0.92f, 0.46f), 1f),
-            WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.26f, 0.26f, 2.4f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
+            WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.30f, 0.30f, 3.0f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
             _ => (wind * 46 + Vector3.Down * 1.5f, 0.08f, 9f, 0.9f, 0.8f, new Color(0.98f, 0.80f, 0.52f, 0.42f), 0.8f),
         };
         // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
