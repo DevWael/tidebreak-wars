@@ -52,22 +52,31 @@ public sealed partial class Match
         return World.Map.CutsWalls(side, _solid);
     }
 
-    /// <summary>Makes two pieces a gate, as near to the middle of the line as it helps.</summary>
+    /// <summary>Makes some pieces a gate, as near to the middle of the line as it helps. Where there is no room for a whole one, a narrower one has to do.</summary>
     private bool PutGate(byte side, WallPiece[] pieces)
     {
-        int last = pieces.Length - 1, tries = 0;
-        for (int away = 0; away <= last && tries < GateTries; away++)
-            for (int n = (last - 1 - away) / 2; (last - 1 - away) % 2 == 0 && n <= (last - 1 + away) / 2; n += Math.Max(1, away))
-            {
-                if (n < 0 || n >= last || !IsNew(pieces[n]) || !IsNew(pieces[n + 1])) continue;
-                int way = pieces[n + 1].Cell - pieces[n].Cell;
-                if (n > 0 && pieces[n].Cell - pieces[n - 1].Cell != way || n + 2 <= last && pieces[n + 2].Cell - pieces[n + 1].Cell != way) continue; // a corner
-                (pieces[n], pieces[n + 1]) = (pieces[n] with { Gate = true }, pieces[n + 1] with { Gate = true });
-                if (!Cuts(side, pieces)) return true;
-                (pieces[n], pieces[n + 1]) = (pieces[n] with { Gate = false }, pieces[n + 1] with { Gate = false });
-                if (++tries >= GateTries) break;
-            }
+        int tries = 0;
+        for (int wide = Wall.GateWide; wide >= 2; wide--)
+            for (int away = 0, last = pieces.Length - wide; away <= last && tries < GateTries; away++)
+                for (int n = (last - away) / 2; (last - away) % 2 == 0 && n <= (last + away) / 2; n += Math.Max(1, away))
+                {
+                    if (!Fits(n, wide)) continue;
+                    Set(n, wide, true);
+                    if (!Cuts(side, pieces)) return true;
+                    Set(n, wide, false);
+                    if (++tries >= GateTries) break;
+                }
         return false;
+
+        void Set(int n, int wide, bool gate) { for (int k = n; k < n + wide; k++) pieces[k] = pieces[k] with { Gate = gate }; }
+        // New pieces in a straight line, and no corner beside them.
+        bool Fits(int n, int wide)
+        {
+            int way = pieces[n + 1].Cell - pieces[n].Cell;
+            for (int k = n; k < n + wide; k++) if (!IsNew(pieces[k])) return false;
+            for (int k = Math.Max(1, n); k <= Math.Min(pieces.Length - 1, n + wide); k++) if (pieces[k].Cell - pieces[k - 1].Cell != way) return false;
+            return true;
+        }
     }
 
     /// <summary>What a line has to know of the match: the circles of the bases, and enemies who stand there.</summary>

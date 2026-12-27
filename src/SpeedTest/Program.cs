@@ -21,6 +21,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
+//   dotnet run -c Release --project src/SpeedTest -- walls [map="Salt Coast"]     where the computers would build walls: the narrow places near each start place
 //   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
@@ -46,6 +47,7 @@ if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(ar
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
+if (mode == "walls") { WallCheck.Show(named); return 0; }
 if (mode == "circle") return Room.Circle(named);
 if (mode == "talk") return TalkCheck.Show(Number(1, 40), map, sea, !args.Contains("vents"), args.Contains("story"), parallel);
 if (mode == "teams")
@@ -313,6 +315,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
     Console.WriteLine($"  stuck              {Each(m => 100.0 * m.World.Stuck / m.World.UnitTicks):F1}% of unit time, caught by water {Each(m => 100.0 * m.World.CaughtByWater / m.World.UnitTicks):F1}%");
     Console.WriteLine($"  time per tick      average {played.Average(p => p.Tick):F2} ms, worst {played.Max(p => p.Worst):F1} ms; most cells searched in one tick {played.Max(p => p.Cells)}");
     Console.WriteLine($"  most at one time   {played.Max(p => p.Things)} units and buildings, {played.Average(p => p.Things):F0} on average; largest army {played.Max(p => p.Army)}, on average {played.Average(p => p.Army):F0}");
+    Console.WriteLine($"  walls              {Each(m => m.World.Walls.Count):F0} pieces, {Each(m => m.World.Walls.Count(w => w.Gate)):F1} of gates, {Each(m => m.World.Walls.Count(w => w.Gone)):F0} gone at the end; none in {played.Count(p => p.Match.World.Walls.Count == 0)} matches");
     foreach (string id in played.SelectMany(p => p.First.Keys).Distinct())
         Console.WriteLine($"  first {id,-16} {TimeSpan.FromSeconds(played.Where(p => p.First.ContainsKey(id)).Average(p => p.First[id]) / Tide.TicksPerSecond):m\\:ss} (in {played.Count(p => p.First.ContainsKey(id))} matches)");
     Console.WriteLine($"  all matches        fingerprint {played.Aggregate(0UL, (sum, p) => sum * 1099511628211UL ^ p.Match.Fingerprint()):X16}");

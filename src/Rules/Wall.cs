@@ -12,8 +12,8 @@ public sealed class Wall
     public const int Price = 25, GatePrice = 75;
     /// <summary>The longest line of one order, in pieces.</summary>
     public const int Longest = 40;
-    /// <summary>Pieces that one gate takes: two tanks fit beside each other.</summary>
-    public const int GateWide = 2;
+    /// <summary>Pieces that one gate takes: three tanks fit beside each other.</summary>
+    public const int GateWide = 3;
     /// <summary>Ticks until a new piece has all of its health.</summary>
     public const int RisesFor = 3 * Tide.TicksPerSecond;
 
