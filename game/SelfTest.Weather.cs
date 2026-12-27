@@ -73,6 +73,7 @@ public partial class SelfTest
             Video.Set(Setting.Weather, 0, save: false);
             await Frames(3);
             Check($"{name}: the setting calms it down", battle.Weather.InTheAir < many * 0.7f && battle.Weather.InTheAir > 0, $"{many} {battle.Weather.InTheAir}");
+            if (Video.Preset is >= 0 and var level) { Video.SetPreset(level, save: false); Check($"{name}: a preset leaves it calm", Video.Get(Setting.Weather) == 0); }
             Video.Set(Setting.Weather, 1, save: false);
         }
         battle.SkipTo(spell.Until + 2 * second);

@@ -37,7 +37,7 @@ public sealed partial class WeatherView : Node3D
     private readonly MultiMeshInstance3D _pieces;
     private readonly Vector2 _way;          // from the sea over the land
     private readonly float _from, _to;      // where the map begins and ends along that way
-    private Vector2 _drift;
+    private double _driftX, _driftY; // in float the small steps of a fast screen would be lost
     private Vector3 _moved;
     private float _shownBox;
     private bool _shown;
@@ -150,13 +150,13 @@ public sealed partial class WeatherView : Node3D
 
         float rain = spell.Kind == WeatherKind.Rain ? here : 0;
         if (spell.Kind == WeatherKind.Fog) wet = Math.Max(wet, 0.25f * here);
-        _drift -= way * look.Drift * here * delta;
-        _drift = _drift.PosMod(330 * 215 * 9); // all pictures of the clouds repeat here
+        double carried = look.Drift * here * (double)delta; // a few km in a whole match, so it never starts again
+        (_driftX, _driftY) = (_driftX - way.X * carried, _driftY - way.Y * carried);
         Set("weather", new Vector4(wet, snow, sand, look.Wind * here));
         Set("weather_falls", new Vector4(rain, look.Banks, dark, look.Worn));
         Set("mist_colour", new Vector4(look.Mist.R, look.Mist.G, look.Mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.5f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
-        RenderingServer.GlobalShaderParameterSet("weather_drift", _drift);
+        RenderingServer.GlobalShaderParameterSet("weather_drift", new Vector2((float)_driftX, (float)_driftY));
         RenderingServer.GlobalShaderParameterSet("snow_cover", Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
         Now = (spell.Kind, here);
         Storm(spell, now, rain * (calm ? 0 : 1));
@@ -174,14 +174,19 @@ public sealed partial class WeatherView : Node3D
         const float every = 19;
         int n = (int)((now - spell.From / (float)Tide.TicksPerSecond) / every);
         if (n < 0) return;
-        var luck = new Random(spell.From + n * 7919);
-        float at = spell.From / (float)Tide.TicksPerSecond + n * every + 2 + luck.NextSingle() * 10, age = now - at, late = 0.8f + 2.5f * luck.NextSingle();
-        if (luck.NextSingle() < 0.25f) return;
+        if (_rolled != (spell.From, n))
+        {
+            var luck = new Random(spell.From + n * 7919);
+            (_rolled, _luck) = ((spell.From, n), (luck.NextSingle(), luck.NextSingle(), luck.NextSingle()));
+        }
+        float at = spell.From / (float)Tide.TicksPerSecond + n * every + 2 + _luck.When * 10, age = now - at, late = 0.8f + 2.5f * _luck.Late;
+        if (_luck.Any < 0.25f) return;
         if (age is >= 0 and < 0.7f) Flash = strength * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.25f) * (Mathf.Exp(-age / 0.09f) + 0.6f * Mathf.Exp(-Math.Abs(age - 0.24f) / 0.05f));
         if (age >= late && age < late + 1 && _heard != (spell.From, n)) (_heard, Thunders) = ((spell.From, n), true);
     }
 
-    private (int, int) _heard;
+    private (int, int) _heard, _rolled = (-1, -1);
+    private (float When, float Late, float Any) _luck;
 
     /// <summary>Rain, flakes or sand in the air around the view.</summary>
     private void ShowAir(WeatherKind kind, Vector3 focus, float zoom, float level, float strength, Vector2 way, float delta)

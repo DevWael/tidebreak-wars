@@ -556,7 +556,7 @@ The same with 40 matches on each of the other maps, first side : second side:
 
 - **Sight:** units and buildings, aircraft too. What a vent, a place to capture or a flare lights stays as it is, and whoever shoots still shows himself, so a turret that is hit from out of its sight answers.
 - **Speed:** soldiers, vehicles and hovercraft. Ships and aircraft go on as always. It never takes more than 10%, because units leave the low ground with a third of their time to spare.
-- **Aircraft:** what their weapons do. **Lasers:** what beams and bolts of energy do; lightning does not care.
+- **Aircraft:** what their weapons do. **Lasers:** what beams and bolts of energy do, to walls too; lightning does not care.
 
 | | First | Then one in every | It lasts |
 | --- | --- | --- | --- |

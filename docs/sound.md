@@ -48,7 +48,7 @@ A volley is heard shot by shot when it leaves, as it is where it lands.
 
 ## Weather
 
-What is there: `rain` and `sandstorm`, the loops of the strikes, run in the background with the strength of the weather; `wind` gets louder in every storm, most in snow; `thunder0` to `2` play softly and deeper from the channel of the sea, one to four seconds after a flash. The gulls are silent. In fog the wind goes down.
+What is there: `rain` and `sandstorm`, the loops of the strikes, run in the background with the strength of the weather; `wind` gets louder in every storm, most in snow; `thunder0` to `2` play softly and deeper from the channel of the sea, one to three seconds after a flash. The gulls are silent. In fog the wind goes down.
 
 Missing, for the sound agent. All are quiet beds of 30 to 60 seconds without anything that stands out, as .ogg loops:
 

@@ -109,4 +109,25 @@ public class WeatherTests
         Assert.Equal(one.Fingerprint(), loaded.Fingerprint());
         Assert.Null(MatchState.Difference(loaded, one));
     }
+
+    [Fact]
+    public void A_swarm_that_flies_once_loses_as_much_as_every_aircraft()
+    {
+        int clear = Hit(WeatherKind.Clear), storm = Hit(WeatherKind.Sand);
+        Assert.True(clear > 0);
+        Assert.InRange(storm, clear * (Toll.Of(WeatherKind.Sand).Aircraft - 2) / 100, clear * (Toll.Of(WeatherKind.Sand).Aircraft + 2) / 100);
+
+        static int Hit(WeatherKind kind)
+        {
+            var world = new World(1, 20, WorldSettings.WithBases);
+            if (kind != WeatherKind.Clear) world.Sky = new WeatherClock(new Spell(kind, 2, 100_000));
+            var types = world.Types;
+            int home = world.Map.Home(0, Mover.Tank), target = world.Add(types.Find("bastion"), 1, home + 24), full = world.Health[target];
+            int swarm = world.Add(types.Find("hornets"), 0, home);
+            for (int t = 0; t < 10; t++) world.Step(); // so that the storm is there
+            world.Give(new Command(0, OrderKind.Attack, -1, target, [swarm]));
+            for (int t = 0; t < 400; t++) world.Step();
+            return full - world.Health[target];
+        }
+    }
 }
