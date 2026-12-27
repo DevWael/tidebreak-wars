@@ -80,7 +80,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _tight = Menu.Tight;
         _saves = Saves.Shelf.List();
         if (Chosen == null) _chosen = _saves.FirstOrDefault()?.File;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Saved matches"), "", battle != null, battle != null ? Menu.OverBattle : 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", T("Saved matches"), battle != null, battle != null ? Menu.OverBattle : 0.58f);
         AddChild(root);
         HBoxContainer both = Menu.Row(body, _tight ? 12 : 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -88,6 +88,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         if (battle != null) AddName(panel);
         if (_saves.Length == 0) AddNothing(panel); else AddList(panel);
         _about = Menu.Panel(both, _tight ? 7 : 10, _tight ? 540 : 600, false, 26, _tight ? 18 : 26);
+        _about.GetParent<Control>().Visible = _saves.Length > 0;
         ShowChosen();
 
         HBoxContainer foot = Menu.Row(body, 18);
@@ -98,7 +99,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private void ShowFoot()
     {
-        _foot!.Text = _said != "" ? Shown(_said) : battle != null ? T("This match is saved first.") : T("Matches are saved automatically.");
+        _foot!.Text = Shown(_said);
         _foot.AddThemeColorOverride("font_color", _said == "" ? Soft : _trouble ? Bad : Look.Good);
     }
 
@@ -133,7 +134,6 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         VBoxContainer words = Menu.Column(into, 8);
         words.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T("Nothing saved yet"), 40).HorizontalAlignment = HorizontalAlignment.Center;
-        Menu.Words(words, T($"In a match press {Keys.Name(Act.QuickSave)} to save."), 20, Soft).HorizontalAlignment = HorizontalAlignment.Center;
         Menu.Gap(into);
     }
 
@@ -305,7 +305,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         string name = SaveShelf.Clean(_name);
         if (_question != null || name == "" || battle == null) return;
         if (Saves.Shelf.Named(name) is not { } old) { Save?.Invoke(name); return; }
-        Ask(T("Replace the save?"), T($"There is a save with the name \"{old.Head!.Name}\" already: {Sides(old.Head)}, {Saves.TimeOf(old.Head)}, saved on {Records.Moment(old.Head.Saved)}.\nThe new one takes its place."), T("Replace"), () => Save?.Invoke(name));
+        Ask(T("Replace the save?"), T($"\"{old.Head!.Name}\", {Sides(old.Head)}, {Saves.TimeOf(old.Head)}, saved on {Records.Moment(old.Head.Saved)}."), T("Replace"), () => Save?.Invoke(name));
     }
 
     /// <summary>Nothing is deleted without this question.</summary>

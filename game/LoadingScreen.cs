@@ -140,7 +140,6 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             if (nation.OwnUnit != "") Line("tank", T("Own unit"), nation.OwnUnit);
             if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? T("Beware of") : T("Weapon"), nation.Weapon);
         }
-        else Line("tank", T("Units"), T("Same for both sides"));
         Line("wave", T("Strong at"), nation.Strong);
         Line("warning", T("Weak at"), nation.Weak);
 
