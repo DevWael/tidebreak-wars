@@ -72,6 +72,7 @@ Threads that change the same files do not run at the same time.
 **4. Medals.** 24 medals with clear conditions, from easy to very hard, many about the tide ("win without losing a tank to the sea"). They show on the result and on the record page, with progress. No medal asks for boring repetition.
 
 **2. Replays.** The last 20 matches are kept by themselves and can be locked. Watch with pause, speeds up to 16x, jump to any minute, a free camera, the sight of any team or of all, and a line with the important events. Uses the snapshots of point 1.
+  - State: done. How it works: [replays.md](replays.md).
 
 **8. Survival.** You, alone or with a computer friend, against waves that grow and mix with the tide: landings at Flood, tanks at Ebb. 20 waves and then without end. A break to build between waves, with a preview of the next. Best wave in the record.
 
