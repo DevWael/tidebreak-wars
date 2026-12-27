@@ -297,11 +297,13 @@ public partial class SelfTest
         // One picture can show a tick more than the other, so a little may lie between them.
         int went = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(was[n].Place) > 6).Count(), astray = drive.Where((i, n) => battle.Now.Place[i].DistanceTo(would[n]) > 2).Count();
         Check("units that were on their way drive on in the loaded match as in the saved one, and nobody has to press a key", went > 3 && same && astray == 0 && !battle.Frozen, $"{same} {looked - savedAt} ticks later, still {battle.Frozen}, {went} of {drive.Length} went on, {astray} elsewhere");
-        int[] listen = [.. drive.Where(i => battle.Selected.Contains(i) && battle.Now.Moving[i])];
+        int[] listen = [.. drive.Where(i => battle.Selected.Contains(i) && battle.Now.Moving[i])], ids = [.. listen.Select(i => battle.Now.Id[i])];
         int told = battle.Now.Tick;
         await Tap(Key.S); // they stop: a new order works too
         await Until(() => battle.Now.Tick > told + 25, 300);
-        Check("and they listen to a new order", listen.Length > 3 && listen.All(i => battle.Now.Told[i] == OrderKind.None), $"{listen.Count(i => battle.Now.Told[i] != OrderKind.None)} of {listen.Length} go on{string.Join("", listen.Where(i => battle.Now.Told[i] != OrderKind.None).Select(i => $", {battle.Match.World.TypeOf(i).Id} {battle.Now.Told[i]}"))}");
+        // They stand in a fight. Who falls in this second keeps in the snapshot what it was last told, so only those that live count.
+        int[] live = [.. listen.Where((i, n) => battle.Now.Alive[i] && battle.Now.Id[i] == ids[n])], deaf = [.. live.Where(i => battle.Now.Told[i] != OrderKind.None)];
+        Check("and they listen to a new order", listen.Length > 3 && live.Length > 0 && deaf.Length == 0, $"{deaf.Length} of {live.Length} go on{string.Join("", deaf.Select(i => $", {battle.Match.World.TypeOf(i).Id} {battle.Now.Told[i]}"))}");
         Battle.StillForTests = true;
 
         int files = Saves.Shelf.List().Length;
