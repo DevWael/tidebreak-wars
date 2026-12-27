@@ -79,7 +79,7 @@ public static partial class Language
         IsEnglish = tongue.Id == "en";
         Table = IsEnglish ? [] : Load($"res://languages/{tongue.Id}.json");
         string voices = $"res://languages/voices/{tongue.Id}.json";
-        _said = IsEnglish || !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
+        _said = !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
         GiveLetters(tongue);
         Menu.ForgetTheme();
         ((SceneTree)Engine.GetMainLoop()).Root.SetLayoutDirection(tongue.RightToLeft ? Window.LayoutDirection.Rtl : Window.LayoutDirection.Ltr);

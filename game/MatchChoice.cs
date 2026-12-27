@@ -13,6 +13,8 @@ public static partial class MatchChoice
     private static bool _loaded;
 
     public static string Country { get; private set; } = "egypt";
+    /// <summary>Whose announcer speaks where nobody has a country: that of the country that the player had last.</summary>
+    public static string Announcer => Nation.Find(Country) != null ? Country : "usa";
     public static string Enemy => Lone?.Country ?? _enemy;
     private static string _enemy = Any;
     /// <summary>With a base for each side, or for the vents with free units.</summary>

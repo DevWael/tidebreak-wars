@@ -100,7 +100,7 @@ public partial class Battle : Node3D
         AddChild(_terrain = new Terrain(Match.World.Map));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
         _sounds = new Sounds();
-        _sounds.Voices.Use(_narrator, Nation?.Id ?? "");
+        _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);
         AddChild(_sounds);
         AddChild(Commanders);
         if (Fog != null) AddChild(Fog);

@@ -125,7 +125,7 @@ public static class Settings
         // The first time in the language of the computer, if the game has all of it. Development only: --language=ar.
         string wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--language="))?[11..] ?? file.GetValue("language", "texts", Language.Find(OS.GetLocaleLanguage()) is { Complete: true } own ? own.Id : "en").AsString();
         VoiceLanguage = file.GetValue("language", "voices", "").AsString();
-        if (Language.Find(wanted) is { Id: not "en" } tongue && Language.HasTexts(tongue)) Language.Use(tongue);
+        Language.Use(Language.Find(wanted) is { } tongue && Language.HasTexts(tongue) ? tongue : Language.All[0]);
         if (there)
         {
             for (int i = 0; i < _volume.Length; i++)
