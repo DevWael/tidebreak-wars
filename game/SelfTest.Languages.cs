@@ -52,6 +52,9 @@ public partial class SelfTest
             Told("has every text that was asked for", Texts.Missing);
             Told("has a text for everything that was shown", Language.Around.Where(IsWord));
             Told("cuts no text", Language.Cut);
+            Told("has a sign in its fonts for every letter", new[] { Look.Letters, Look.Strong, Look.Title }.SelectMany(font => Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray()).SelectMany(t => t).Distinct()
+                .Where(c => c > ' ' && !char.IsControl(c) && c is not (>= '\u200B' and <= '\u200F') && c is not (>= '\u2066' and <= '\u2069') && !Has(font, c)).Select(c => $"{c}")).Distinct());
+            static bool Has(Font font, char c) => font.HasChar(c) || font.Fallbacks.Any(f => f.HasChar(c));
             void Told(string what, IEnumerable<string> texts) => Check($"{tongue.English} {what}", !texts.Any(), "\n     " + string.Join("\n     ", texts.Take(40)));
         }
         Language.Watches = false;
