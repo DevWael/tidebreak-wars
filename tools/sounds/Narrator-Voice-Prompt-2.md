@@ -1,5 +1,7 @@
 # Prompt 2: twenty more lines for the narrators of Tidebreak Wars
 
+**Cancelled on December 27, 2026: do not record these.** The owner found that the game talks too much ([docs/wording.md](../../docs/wording.md)). The file stays as a record.
+
 The ten narrators of `Narrator-Voice-Prompt.md` are finished. The game can now tell the player that a whole side is out of the battle while others fight on, and nobody says it yet. Please make **2 more lines for each of the 10 countries: 20 files.**
 
 - **The voices are the ones you already made.** Role, voice, character and accent of each country stand in `Narrator-Voice-Prompt.md`. Use the finished files of that country as the reference: the new lines must sound like the same person on the same day.

@@ -91,7 +91,7 @@ public partial class SelfTest
         await Until(() => battle.Now.Health[plant] < 0.5f, 60);
         await Frames(4);
         string weak = advice.Said;
-        Check("the pointer says whether engineers can take a building", strong.Contains("too strong") && weak.Contains("take it"), $"{strong} / {weak}");
+        Check("the pointer says whether engineers can take a building", strong.Contains("damage it first") && weak.Contains("take it"), $"{strong} / {weak}");
         Shoot("capture");
         await Click(battle.Camera.UnprojectPosition(battle.Now.Place[plant] + Vector3.Up * 2), MouseButton.Right);
         for (int n = 0; n < 30 && Mine(Type("fusion-plant")).Length == 0; n++) { await Frames(10); }

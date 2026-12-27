@@ -9,18 +9,18 @@ public partial class SelectionPanel
     {
         UnitType Of(int unit) => Battle.Match.World.Types[now.Type[unit]];
         UnitType type = Of(i);
-        if (now.CarriedBy[i] is >= 0 and var by && !now.Young[i]) return now.Team[by] == now.Team[i] ? $"Carried by the {Of(by).Name}" : $"Carried off by a {Of(by).Name}: shoot it down";
+        if (now.CarriedBy[i] is >= 0 and var by && !now.Young[i]) return now.Team[by] == now.Team[i] ? $"Carried by the {Of(by).Name}" : $"Shoot down the {Of(by).Name}";
         for (int other = 0; other < now.Count; other++)
-            if (now.Slung[other] == i && now.Alive[other] && now.Team[other] != now.Team[i] && now.Hook[other] is > 0 and < 1) return $"A {Of(other).Name} takes it: shoot it or drive away";
+            if (now.Slung[other] == i && now.Alive[other] && now.Team[other] != now.Team[i] && now.Hook[other] is > 0 and < 1) return $"{Of(other).Name}: drive away";
         if (now.Slung[i] >= 0) return now.Hook[i] >= 1 ? now.Team[now.Slung[i]] == now.Team[i] ? $"Carries a {Of(now.Slung[i]).Name}: right-click where to" : $"Has a {Of(now.Slung[i]).Name}: drop it with {Keys.Short(Act.Ability)}" : $"Lifts a {Of(now.Slung[i]).Name}";
-        if (now.Sits[i] >= 1) return type.Serves > 0 ? "On the ground, repairs who is near" : "On the ground, repairs itself";
+        if (now.Sits[i] >= 1) return type.Serves > 0 ? "Landed. Repairs units nearby" : "Landed. Repairs itself";
         if (now.Sits[i] > 0) return "Lands or rises";
         if (now.Glides[i]) return $"Engine off, heard from {type.Glides / 1000} m";
         if (type.Pops && now.Aim[i] >= 0) return now.Risen[i] ? "Up, shoots" : "Low, out of sight";
         if (type.Circles > 0) return now.Order[i] is OrderKind.Move or OrderKind.AttackMove ? "On its way" : "Circles here";
-        if (type.Brood >= 0) return $"{now.Brood[i]} of {type.BroodSize} {Battle.Match.World.Types[type.Brood].Name}s on board or out";
-        if (now.Suffers(i, ConditionLook.Supply)) return "Loads faster beside a crate";
-        if (now.Suffers(i, ConditionLook.Light)) return "Takes more damage: shoot down the Solar Ibis";
+        if (type.Brood >= 0) return $"{now.Brood[i]} of {type.BroodSize} {Battle.Match.World.Types[type.Brood].Name}s";
+        if (now.Suffers(i, ConditionLook.Supply)) return "Loads faster";
+        if (now.Suffers(i, ConditionLook.Light)) return "Shoot down the Solar Ibis";
         return null;
     }
 
@@ -30,7 +30,7 @@ public partial class SelectionPanel
         if (type.Brood >= 0) yield return ($"{Battle.Match.World.Types[type.Brood].Name}s", $"{type.BroodSize}, within {type.BroodReach / 1000} m");
         if (type.Lifts > 0) yield return ("Lifts", "Small vehicles");
         if (type.Circles > 0) yield return ("Circles", $"{type.Circles / 1000} m around a place");
-        if (type.Pops) yield return ("Hides", "Behind cliffs, comes up to shoot");
+        if (type.Pops) yield return ("Hides", "Behind cliffs");
         if (type.Low) yield return ("Flies low", "Hills hide it");
         if (type.Glides > 0) yield return ("Glides in", $"Heard from {type.Glides / 1000} m");
         if (type.Dodges > 0) yield return ("Too fast", $"{type.Dodges}% of shots miss");

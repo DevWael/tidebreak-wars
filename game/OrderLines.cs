@@ -160,7 +160,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         {
             // Counted from now, because the time of arrival would tell how far an unknown way is.
             int turns = Battle.Tides.Still ? 0 : Battle.Tides.TicksUntil((TidePhase)step.Order.Cell, now.Tick);
-            if (turns > 0) Plate(this, at + new Vector2(30, 1), $"{(TidePhase)step.Order.Cell} in {Minutes(turns)}", 17, new Color(Ink, strength));
+            if (turns > 0) Plate(this, at + new Vector2(30, 1), $"{TideClock.NameOf((TidePhase)step.Order.Cell)} in {Minutes(turns)}", 17, new Color(Ink, strength));
             return;
         }
         if (leg == null || leg.Blind || !details && leg.Risk == Risk.None && leg.Found) return;

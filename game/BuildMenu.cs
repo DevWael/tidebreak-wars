@@ -14,9 +14,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     public const int WithShift = 10;
     private const int Gap = 6, High = 96, Rows = 3, Usual = 9, Most = 16, QueueHigh = 54, Head = 196;
     private int _leaf;                              // which part of a very long page is open
-    private static readonly (string Name, string About)[] Titles = [("BUILDINGS", "power, money, factories"), ("DEFENCES", "turrets and weapons"), ("INFANTRY", "they take and hold"), ("VEHICLES", "for dry ground"), ("AIRCRAFT", "the sea does not matter"), ("SHIPS", "for deep water")];
+    private static readonly (string Name, string About)[] Titles = [("BASE", ""), ("DEFENCE", ""), ("SOLDIERS", ""), ("VEHICLES", "for dry ground"), ("AIRCRAFT", ""), ("SHIPS", "for deep water")];
     private static readonly (Tab Tab, string Icon, Act Act, string Short)[] Pages =
-        [(Tab.Structures, "base", Act.Structures, "BASE"), (Tab.Defences, "shield", Act.Support, "GUNS"), (Tab.Infantry, "person", Act.Infantry, "SQUADS"), (Tab.Vehicles, "tank", Act.Vehicles, "TANKS"), (Tab.Aircraft, "plane", Act.Aircraft, "AIR"), (Tab.Ships, "ship", Act.Ships, "SHIPS")];
+        [(Tab.Structures, "base", Act.Structures, "BASE"), (Tab.Defences, "shield", Act.Support, "DEFENCE"), (Tab.Infantry, "person", Act.Infantry, "SOLDIERS"), (Tab.Vehicles, "tank", Act.Vehicles, "TANKS"), (Tab.Aircraft, "plane", Act.Aircraft, "AIR"), (Tab.Ships, "ship", Act.Ships, "SHIPS")];
 
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
@@ -52,7 +52,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Titles[open].Name, 19, Ink, font: Title);
         // For what drives or sails the tide is the first question, so the line says when the way is open.
-        (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, TidePhase.Ebb, TidePhase.Rising, "Flats dry"), Tab.Ships => Crossing(now.Tick, TidePhase.Flood, TidePhase.Falling, "Flats deep"), _ => (Titles[open].About, Quiet) };
+        (string about, Color soft) = Battle.OpenTab switch { Tab.Vehicles => Crossing(now.Tick, TidePhase.Ebb, TidePhase.Rising, "Tanks can cross"), Tab.Ships => Crossing(now.Tick, TidePhase.Flood, TidePhase.Falling, "Ships can cross"), _ => (Titles[open].About, Quiet) };
         Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), about, 17, soft, HorizontalAlignment.Right, soft == Quiet ? null : Strong);
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
@@ -79,8 +79,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
         PaintQueue(own, new Rect2(x, box.Position.Y + 118, box.Size.X - 24, QueueHigh - 6));
         float half = (box.Size.X - 24 - Gap) / 2;
-        PaintTool(new Rect2(x, box.Position.Y + 76, half, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a building. It costs a quarter of the price for a repair from nothing to whole.");
-        PaintTool(new Rect2(x + half + Gap, box.Position.Y + 76, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. It pays half the price of what is left of it.");
+        PaintTool(new Rect2(x, box.Position.Y + 76, half, 36), Tool.Repair, "repair", "REPAIR", Act.Repair, "Click a damaged building.");
+        PaintTool(new Rect2(x + half + Gap, box.Position.Y + 76, half, 36), Tool.Sell, "sell", "SELL", Act.Sell, "Click a building. You get half the price back.");
     }
 
     /// <summary>How so many pictures stand on a page: columns, the height of one, and whether it takes more than one leaf.</summary>
@@ -94,7 +94,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     public static string? NumberOf(int place) => place >= 20 ? null : (place >= 10 ? "+" : "") + (place + 1) % 10;
 
     private (string, Color) Crossing(int tick, TidePhase opens, TidePhase closes, string what) => Battle.Tides is var sea && sea.Still
-        ? (sea.Phase(tick) == opens ? $"{what} all the time" : opens == TidePhase.Ebb ? "Flats under water" : "Flats dry: deep water only", sea.Phase(tick) == opens ? Good : Sea)
+        ? (sea.Phase(tick) == opens ? $"{what} all the time" : "No crossing", sea.Phase(tick) == opens ? Good : Sea)
         : sea.Phase(tick) == opens
         ? ($"{what} for {Minutes(sea.TicksUntil(closes, tick) + Tide.TicksPerSecond - 1)}", Good) : ($"{what} in {Minutes(sea.TicksUntil(opens, tick) + Tide.TicksPerSecond - 1)}", Sea);
 
@@ -114,10 +114,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             bool beside = Wide(Keys.Short(act), 16, Strong) <= wide / 2 - 12;
             Icon(this, icon, key.Position + (beside ? new Vector2(wide / 2 - 7, 22) : new Vector2(wide / 2, 29)), beside ? 25 : 20, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
             KeyName(this, act, key, beside ? new Vector2(key.End.X - 6, key.Position.Y + 20) : new Vector2(key.GetCenter().X, key.Position.Y + 16), wide - 6, new Color(Gold, some ? 1 : 0.5f), beside ? HorizontalAlignment.Right : HorizontalAlignment.Center, beside ? 16 : 14);
-            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, 16, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, 14, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
             // Work on another page stays visible as a thin line.
             if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
-            Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? "A building is ready. Press again to find a place for it." : "" : "Comes in a later stage.", act));
+            Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? "A building is ready. Press again to place it." : "" : "Not in this match.", act));
             _keys[act] = key;
         }
     }
@@ -146,7 +146,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             {
                 var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
                 DrawRect(strip, new Color("123f5c"));
-                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), type.IsBuilding ? "BEING BUILT" : "BEING MADE", 15, new Color("cdefff"), HorizontalAlignment.Center, Title);
+                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), "BUILDING", 15, new Color("cdefff"), HorizontalAlignment.Center, Title);
             }
             if (!text.Contains(':')) Part(this, plate, new Color(Dark, 0.80f));
             if (!text.Contains(':')) Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
@@ -158,7 +158,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             DrawRect(picture, new Color(Good, 0.10f + 0.12f * beat));
             var strip = new Rect2(picture.Position.X, picture.End.Y - 26, picture.Size.X, 26);
             DrawRect(strip, Good.Darkened(0.12f));
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 7), placing ? box.Size.X < 90 ? "PLACE IT" : "FIND A PLACE" : "READY", box.Size.X < 90 ? 16 : 19, Dark, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 7), placing ? "PLACE IT" : "READY", box.Size.X < 90 ? 16 : 19, Dark, HorizontalAlignment.Center, Title);
         }
         if (!can)
         {
@@ -222,7 +222,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What a job is doing, in one or two words, or the time it still takes.</summary>
-    public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => "NO MONEY", JobState.MapFull => "MAP IS FULL", JobState.NoPad => "NO FREE PAD", JobState.WaitsForEbb => "WAITS FOR EBB", JobState.NeedsBuilding => "STOPPED", JobState.Ready => "READY", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
+    public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => "NO MONEY", JobState.MapFull => "UNIT LIMIT", JobState.NoPad => "NO ROOM", JobState.WaitsForEbb => "WAITS FOR SEA", JobState.NeedsBuilding => "STOPPED", JobState.Ready => "READY", JobState.Waiting when job.Share == 0 => "WAITS", _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
 
     private static string Fit(string text, int size, float room)
     {
@@ -297,7 +297,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(job.Type);
         else if (ready) Battle.StartPlacing(job.Type);
         else if (type.Tab != Battle.OpenTab) Battle.OpenPage(type.Tab);
-    }, new Tip(type.Name, ready ? "Ready. Click to find a place for it." : (stuck ? StateOf(job)[..1] + StateOf(job)[1..].ToLower() + ". " : "") + "Click opens its page. A right-click cancels one and pays back."));
+    }, new Tip(type.Name, ready ? "Ready. Click to place it." : (stuck ? StateOf(job)[..1] + StateOf(job)[1..].ToLower() + ". " : "") + "Right-click: cancel."));
 
     /// <summary>The part of the picture that is not made yet stays dark. The border turns like the hand of a clock.</summary>
     private void Sweep(Rect2 box, float share)
@@ -339,26 +339,17 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Mover.Land when Battle.Tides.Phase(ready) != TidePhase.Ebb => "drowns", Mover.Ship when Battle.Tides.Phase(ready) != TidePhase.Flood => "anchor", _ => null,
     };
 
-    /// <summary>Whether a unit is ready in time, in one sentence.</summary>
+    /// <summary>Whether a tank or a ship is ready in time, in one sentence. Nothing for those to whom the sea does not matter.</summary>
     public static string InTime(UnitType type, int tick, int ready, SeaClock sea)
     {
         TidePhase phase = sea.Phase(ready);
-        if (sea.Still && type.Mover is (Mover.Land or Mover.Ship)) return phase == TidePhase.Ebb
-            ? type.Mover == Mover.Land ? "The flats stay dry for the whole match." : "The flats stay dry for the whole match: it sails only in the deep channels."
-            : type.Mover == Mover.Ship ? "The flats carry ships for the whole match." : "The flats stay under water for the whole match: it drives only on high ground.";
+        if (sea.Still) return ""; // the card has a line about the sea
         return type.Mover switch
         {
-            Mover.Land when phase == TidePhase.Ebb => $"Then the flats stay dry for {Minutes(sea.TicksUntil(TidePhase.Rising, ready))}.",
-            Mover.Land => $"Then the flats are under water, until {Minutes(ready + sea.TicksUntil(TidePhase.Ebb, ready) - tick)} from now.",
-            Mover.Ship when phase == TidePhase.Flood => $"Then the flats carry ships for {Minutes(sea.TicksUntil(TidePhase.Falling, ready))}.",
-            Mover.Ship => $"The flats carry ships from {Minutes(ready + sea.TicksUntil(TidePhase.Flood, ready) - tick)} on.",
-            Mover.Hover when type.Swims > 0 => "Drives on land, swims slowly.",
-            Mover.Hover when type.Stilts => "Walks through the sea.",
-            Mover.Hover => "It goes over land and sea.",
-            Mover.Foot when type.Skates => "It walks over the flats at every tide.",
-            Mover.Foot when phase is TidePhase.Flood or TidePhase.Rising => "The flats are under water then. Infantry can swim, but slowly and without its weapons.",
-            Mover.Foot => "Then it can walk over the flats.",
-            Mover.Air => "The sea does not matter to it.",
+            Mover.Land when phase == TidePhase.Ebb => $"Can cross for {Minutes(sea.TicksUntil(TidePhase.Rising, ready))}.",
+            Mover.Land => $"Too late to cross. Next chance in {Minutes(ready + sea.TicksUntil(TidePhase.Ebb, ready) - tick)}.",
+            Mover.Ship when phase == TidePhase.Flood => $"Can cross for {Minutes(sea.TicksUntil(TidePhase.Falling, ready))}.",
+            Mover.Ship => $"Can cross in {Minutes(ready + sea.TicksUntil(TidePhase.Flood, ready) - tick)}.",
             _ => "",
         };
     }
@@ -387,8 +378,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.IsBuilding && !type.OnVent) lines.Add(("Build it on", type.OnWater ? "Deep water" : "Land", Sea));
 
         string why = why0;
-        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Any building that makes units can build it now", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasGold ? "Not enough money" : "Enough brine-fire when you hold a vent", Bad)
+        (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? ("Click to build it", Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasGold ? "Not enough money" : "You need a vent for money", Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? NumberOf(place) is { Length: 1 } number ? $"Hold {Keys.Name(Pages.First(p => p.Tab == type.Tab).Act)} and press {number}: order.  Right-click: cancel" : "Right-click: cancel, pays back" : all ? $"Shift-click: order {WithShift}.  Right-click: cancel" : $"Shift-click: order {WithShift}.  {Keys.AltName}: more about it");
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding ? "Right-click: cancel" : all ? $"Shift-click: order {WithShift}.  Right-click: cancel" : $"Shift-click: order {WithShift}.  {Keys.AltName}: more");
     }
 }

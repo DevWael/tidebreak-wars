@@ -252,7 +252,7 @@ public partial class Main : Node
         var screen = new LoadingScreen(setup);
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
-        if (!await Step("Drawing the shore", 0.35f)) return;
+        if (!await Step("Loading", 0.35f)) return;
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task<MatchState> land = Task.Run(() =>
         {
@@ -262,14 +262,14 @@ public partial class Main : Node
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
-        if (!await Step(setup.Players.Length > 2 ? "Calling the armies" : "Calling both armies", 0.55f)) return;
+        if (!await Step("Loading", 0.55f)) return;
         Begin(new Battle(land.Result, saved: saved));
         Battle battle = _battle!;
-        if (!await Step("Planting trees and houses", 0.8f)) { battle.Free(); return; }
+        if (!await Step("Loading", 0.8f)) { battle.Free(); return; }
         Enter();
         if (saved == null) battle.FollowSettings();
         battle.Paused = true;
-        if (!await Step("Letting the water in", 1)) return;
+        if (!await Step("Loading", 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
         _loading = false;
         if (_battle != battle) return;
@@ -484,7 +484,7 @@ public partial class Main : Node
         string them = Sides.Many ? Sides.FullName(other) : "enemy";
         string facts =
             $"{(won ? "Won" : "Lost")} {(battle.Base == null ? $"{now.Score[me]} to {now.Score[other]} " : "")}against {battle.EnemyName} in {seconds / 60}:{seconds % 60:00}\n" +
-            $"Vents taken: you {now.VentsTaken[me]}, {them} {now.VentsTaken[other]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Brine-fire earned: you {Course.WorthOf(battle.Match, me):N0}, {them} {Course.WorthOf(battle.Match, other):N0}.\n") +
+            $"Vents taken: you {now.VentsTaken[me]}, {them} {now.VentsTaken[other]}. " + (battle.Base == null ? $"The lead changed {now.LeadChanges} times.\n" : $"Money earned: you {Course.WorthOf(battle.Match, me):N0}, {them} {Course.WorthOf(battle.Match, other):N0}.\n") +
             $"Lost in battle: you {now.LostInBattle[me]}, {them} {now.LostInBattle[other]}. Lost to the sea: you {now.LostToWater[me]}, {them} {now.LostToWater[other]}.\n" +
             (battle.Match.Bots.Count > 0 && !Sides.Many ? $"At the end the enemy played {TemperText[(int)battle.Match.Bots[0].Temper]}.{Opinion(battle.Match.Bots[0])}\n" : "") +
             $"Orders given: {battle.OrdersGiven}. Longest time without an order: {battle.LongestWait:F0} seconds.\n" +
