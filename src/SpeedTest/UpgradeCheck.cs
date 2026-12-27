@@ -67,7 +67,7 @@ internal static class UpgradeCheck
         UnitType[] fit = [.. types.All.Where(t => (t.Army == union || suited && t.Army == upgrade.Army) && !t.IsBuilding && t.Damage > 0 && t.Tab != Tab.None && !t.Single && !_never.Contains(t.Role) && !t.OnlySinks && !t.OneWay
             && (suited ? upgrade.Suits(t) && (!sea || t.Mover == Mover.Ship) : sea ? t.Mover == Mover.Ship : t.Mover is Mover.Land or Mover.Hover or Mover.Foot) && !(t.Jet && t.Ammo > 0))];
         // Something that shoots at aircraft has to be there, or flares are for nothing.
-        if (air && !suited) fit = [.. types.All.Where(t => t.Army == union && t.Role is Role.AntiAir or Role.Rifles)];
+        if (air && !suited) fit = [.. types.All.Where(t => t.Army == union && !t.OnWater && t.Mover != Mover.Ship && t.Cost < 2000 && t.Guns.Any(g => g.Prefers[(int)Armour.Air] > 0))];
         var list = new List<int>();
         while (money > 0)
         {

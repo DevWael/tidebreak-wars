@@ -177,15 +177,17 @@ public class UpgradeTests
     }
 
     [Fact]
-    public void Flares_let_one_strong_shot_after_another_miss()
+    public void While_flares_burn_no_shot_hits()
     {
         Upgrade flares = Of("sky-flares");
         _world.Grant(0, flares);
         int target = Quiet(Put("hammerhead", 0, 0)), other = Quiet(Put("hammerhead", 1, 40, 0));
         Still(Put("flak-tower", 1, 0, 14));
-        int dodged = Until(() => _world.Events.Exists(e => e.Kind == EventKind.Intercepted && e.Unit == target), 20 * Second);
+        int dodged = Until(() => Heard(Gift.Flares), 20 * Second);
         Assert.True(dodged < 20 * Second);
         Assert.Equal(0, Lost(target));                          // it was the first shot
+        Run((flares.Amount - 1) * Second);
+        Assert.Equal(0, Lost(target));
         Until(() => Lost(target) > 0 || !_world.Alive[target], 10 * Second);
         Assert.True(Lost(target) > 0 || !_world.Alive[target]);
         Assert.Equal(0, Lost(other));

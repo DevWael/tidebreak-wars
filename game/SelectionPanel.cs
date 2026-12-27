@@ -214,7 +214,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Ammo > 0) facts.Add((T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}")));
         if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {type.Dives / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
         else if (type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
-        else if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
+        else if (!Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
         // Longer words of another language get smaller, so that the last fact stays on the card.
         int small = 16, large = 19;
         while (!Language.IsEnglish && small > 10 && facts.Sum(f => Room(f)) + 10 * (facts.Count - 1) > box.Size.X) (small, large) = (small - 1, large - 1);
@@ -243,7 +243,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(strip, _ => { }, new Tip(rank == 0 ? T("A new crew") : T($"{RankNames[rank]}: +{World.SkillOf(rank) - 100}% damage, {100 - World.GuileOf(rank)}% less harm"), next));
     }
 
-    private static string AtSea(UnitType type) => type.Mover switch { Mover.Land => T("Drowns on low ground"), Mover.Ship when type.Settles > 0 => T("Sits down, a fort"), Mover.Ship => T("Runs aground"), Mover.Hover => T("Swims on"), Mover.Foot when type.Skates => T("Walks over the water"), Mover.Foot => T("Swims, cannot fight"), _ => "" };
+    private string AtSea(UnitType type, int upgrades = 0) => type.Mover == Mover.Foot && Battle.Match.World.Types.Upgrades.Any(u => u.Gift == Gift.Vests && (upgrades >> u.Number & 1) != 0) ? T("Swims and shoots") : type.Mover switch { Mover.Land => T("Drowns on low ground"), Mover.Ship when type.Settles > 0 => T("Sits down, a fort"), Mover.Ship => T("Runs aground"), Mover.Hover => T("Swims on"), Mover.Foot when type.Skates => T("Walks over the water"), Mover.Foot => T("Swims, cannot fight"), _ => "" };
 
     private static string Best(UnitType type)
     {

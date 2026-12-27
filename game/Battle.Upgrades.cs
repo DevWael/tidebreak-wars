@@ -61,6 +61,10 @@ public partial class Battle
             case Gift.Arc when Now.Alive[happened.X] || _before.Alive[happened.X]:
                 _effects.Lightning(place, (Now.Alive[happened.X] ? Now : _before).Place[happened.X] + Vector3.Up * 1.6f, 0.75f);
                 break;
+            case Gift.Flares:
+                _effects.Flares(place, new Vector3(Mathf.Sin(seen.Heading[unit]), 0, Mathf.Cos(seen.Heading[unit])));
+                _sounds.PlayAt("flak", place, softer: 4);
+                break;
             case Gift.Pack: _effects.Held(place, size + 1.4f, new Color("59b8ff")); break;
             case Gift.Plates: _effects.Shed(place); break;
             case Gift.Shock: _effects.Shock(place with { Y = Math.Max(place.Y - 1, WaterLevel + 0.4f) }, 6, new Color("ffe2b0")); break;

@@ -19,7 +19,7 @@ public sealed partial class Builder
     /// How many times its army an upgrade counts for: those that come later have it too, and a better player thinks further
     /// ahead. In percent.
     /// </summary>
-    private int Foresight => _level switch { BotLevel.Easy => 90, BotLevel.Medium => 130, BotLevel.Hard => 150, _ => 170 };
+    private int Foresight => _level switch { BotLevel.Easy => 150, BotLevel.Medium => 180, BotLevel.Hard => 200, _ => 220 };
 
     private void WearUpgrades(UnitType unit)
     {
@@ -45,24 +45,24 @@ public sealed partial class Builder
         switch (upgrade.Gift)
         {
             case Gift.Arc when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 3) / 4) / 100; break;
-            case Gift.Shock when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 4) / 4) / 100; break;
-            case Gift.Fire when ours != null && enemy.Mover is not (Mover.Air or Mover.Ship or Mover.Fixed): gain += Beats(upgrade.Gun!) / 2; break; // several burn the same ground, and not everybody stays in it
-            case Gift.Wing: gain += Beats(upgrade.Gun!) * upgrade.Gun!.HitChance / 100; break;
-            case Gift.Pack: loss = loss * 100 / (100 + 2 * upgrade.Amount * upgrade.Percent / (100 - upgrade.Percent)); break;
+            case Gift.Shock when ours is { Blast: 0 }: gain = gain * (100 + upgrade.Percent * Math.Min(beside, 4) * 2 / 5) / 100; break;
+            case Gift.Fire when ours != null && enemy.Mover is not (Mover.Air or Mover.Ship or Mover.Fixed): gain += Beats(upgrade.Gun!) * 2 / 3; break; // several burn the same ground, and not everybody stays in it
+            case Gift.Wing: gain += Beats(upgrade.Gun!) * upgrade.Gun!.HitChance / 135; break;
+            case Gift.Pack: loss = loss * 100 / (100 + 4 * upgrade.Amount * upgrade.Percent / (100 - upgrade.Percent)); break;
             case Gift.Plates when theirs != null:
                 int hit = _world.Types.Harm(theirs, unit.Index) / unit.Health; // percent of its health
-                if (hit >= 3) loss = loss * 100 / (100 + Math.Min(100, hit * upgrade.Amount) * upgrade.Percent / 50);
+                if (hit >= 3) loss = loss * 100 / (100 + Math.Min(100, hit * upgrade.Amount) * upgrade.Percent / 35);
                 break;
-            case Gift.Arms: loss = loss * 100 / (100 + upgrade.Amount * 3 / 10); break; // so much in the thirty seconds of a fight
-            case Gift.Flares when theirs is { Flight: not (Flight.Beam or Flight.Lightning or Flight.Flame) }: loss = loss * (100 - Math.Min(60, theirs.Reload * 100 / (upgrade.Time * theirs.Volley))) / 100; break;
-            case Gift.Dust when theirs is { Scatter: 0 }: loss = loss * (100 - upgrade.Percent) / 100; break;
+            case Gift.Arms: loss = loss * 100 / (100 + upgrade.Amount * 2 / 5); break; // so much in the thirty seconds of a fight
+            case Gift.Flares when theirs is { Flight: not (Flight.Beam or Flight.Lightning or Flight.Flame) }: loss = loss * (100 - Math.Min(80, upgrade.Amount * Second * 300 / upgrade.Time)) / 100; break; // it goes there and back, so the first moment counts for more
+            case Gift.Dust when theirs is { Scatter: 0 }: loss = loss * (100 - upgrade.Percent * 3 / 2) / 100; break;
             case Gift.Jets: (gain, loss) = (gain * (200 + upgrade.Percent) / 300, loss * 100 / upgrade.Percent); break;
-            case Gift.Nets: (gain, loss) = (gain * (100 + upgrade.Percent / 4) / 100, loss * 8 / 10); break;
+            case Gift.Nets: (gain, loss) = (gain * (100 + upgrade.Percent / 5) / 100, loss * 85 / 100); break;
             case Gift.Parts: loss = loss * (100 - upgrade.Percent) / 100; break;
             case Gift.Vests when !_world.Map.Clock.Still || _match.Setup.Sea == SeaSpeed.HighWater: (gain, loss) = (gain * 112 / 100, loss * 88 / 100); break;
             case Gift.Marks when ours != null && upgrade.Puts!.Works(enemy):
                 Condition puts = upgrade.Puts;
-                if (puts.Taken > 100) gain = gain * (100 + (puts.Taken - 100) * 3 / 4) / 100;
+                if (puts.Taken > 100) gain = gain * (100 + (puts.Taken - 100) * 4 / 3) / 100;
                 if (puts.Reload > 100) loss = loss * (100 + puts.Reload) / (2 * puts.Reload);  // not all who shoot are hit at that moment
                 if (puts.Speed < 100) (gain, loss) = (gain * (100 + (100 - puts.Speed) / 4) / 100, loss * (100 - (100 - puts.Speed) / 5) / 100);
                 break;

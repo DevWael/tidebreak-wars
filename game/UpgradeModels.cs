@@ -281,7 +281,7 @@ public partial class UpgradeModels : Node3D
                 for (int n = 0; n < 4; n++)
                 {
                     Vector3 rotor = at + new Vector3(n % 2 == 0 ? 0.78f : -0.78f, 0.12f, n < 2 ? 0.62f : -0.62f) * s;
-                    Put(Shape.Box, pose, (at + rotor) / 2, new Vector3(0.95f, 0.10f, 0.12f) * s, Dark, new Basis(Vector3.Up, n is 0 or 3 ? -0.67f : 0.67f));
+                    Put(Shape.Box, pose, (at + rotor) / 2, new Vector3(1.0f, 0.12f, 0.14f) * s, Dark, new Basis(Vector3.Up, n is 0 or 3 ? -0.67f : 0.67f));
                     Put(Shape.Coil, pose, rotor, new Vector3(0.95f, 0.5f, 0.95f) * s, Steel);
                 }
                 Put(Shape.Ball, pose, at + new Vector3(0, -0.06f, 0.58f) * s, Vector3.One * 0.24f * s, new Color("52ffb0"));

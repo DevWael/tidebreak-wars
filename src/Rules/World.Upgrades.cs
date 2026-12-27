@@ -59,12 +59,17 @@ public sealed partial class World
     /// <summary>What its first shot does more after it has stood still, in percent.</summary>
     private int AmbushOf(int i) => TypeOf(i).Ambush + (GiftOf(i, Gift.Nets)?.Percent ?? 0);
 
-    /// <summary>An aircraft with flares lets one strong shot after another miss it. No flare helps against light and lightning.</summary>
+    /// <summary>
+    /// The first strong shot that would hit an aircraft sets off its flares: for a moment every shot misses it, and then they
+    /// have to be loaded again. No flare helps against light and lightning.
+    /// </summary>
     private bool Dodges(int i, Weapon gun)
     {
-        if (GiftOf(i, Gift.Flares) is not { } flares || Tick < _giftAt[i] || gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame || Types.Harm(gun, Body(i)) < TypeOf(i).Health * HardHit) return false;
+        if (GiftOf(i, Gift.Flares) is not { } flares || gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame || Types.Harm(gun, Body(i)) == 0) return false;
+        if (Tick < _giftAt[i]) return Tick < _giftAt[i] - flares.Time + flares.Amount * Tide.TicksPerSecond;
+        if (Types.Harm(gun, Body(i)) < TypeOf(i).Health * HardHit) return false;
         _giftAt[i] = Tick + flares.Time;
-        if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, gun.Index, X[i], Y[i]));
+        Note(EventKind.GiftWorks, i, (int)Gift.Flares);
         return true;
     }
 

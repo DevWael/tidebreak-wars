@@ -1,11 +1,11 @@
 id,name,army,tab,for,gift,percent,amount,reach_m,time_ms,puts,weapon,cost,build_ms,made_by,text
 arc-rounds,Arc Rounds,nato,vehicles,armed,arc,40,0,14,0,,,1000,30000,radar-uplink tech-works,Hits of vehicles jump to one more enemy close by
-shield-packs,Shield Packs,nato,infantry,,pack,40,23,0,6000,,,1000,30000,radar-uplink tech-works,Soldiers carry a shield. It comes back when nobody hits them
+shield-packs,Shield Packs,nato,infantry,,pack,60,8,0,15000,,,1000,30000,radar-uplink tech-works,Soldiers carry a shield. It comes back when nobody hits them
 water-jets,Water Jets,nato,ships,boats,jets,122,0,0,0,,,1000,30000,radar-uplink tech-works,Ships and hovercraft are 22% faster
 fire-shells,Fire Shells,soviet,vehicles,armed,fire,0,0,0,4000,,ground-fire,1000,30000,radar-uplink tech-works,The ground burns where shots of vehicles land
 blast-plates,Blast Plates,soviet,vehicles,heavy,plates,65,4,0,10000,,,1000,30000,radar-uplink tech-works,The first 4 hard hits on a tank do 65% less
 swim-vests,Swim Vests,soviet,infantry,,vests,0,0,0,0,,,700,30000,radar-uplink tech-works,Soldiers shoot while they swim and are as fast as on land
-sky-flares,Sky Flares,usa,aircraft,,flares,0,0,0,5000,,,800,30000,radar-uplink tech-works,Each aircraft dodges one strong shot in 5 s
+sky-flares,Sky Flares,usa,aircraft,,flares,0,2,0,9000,,,1000,30000,radar-uplink tech-works,Flares: for 2 s no shot hits. Ready again after 9 s
 marker-shells,Marker Shells,france,vehicles,armed,marks,0,0,0,0,marked,,800,30000,radar-uplink tech-works,Who is hit by a vehicle takes 25% more damage
 repair-arms,Repair Arms,germany,vehicles,,arms,0,95,0,0,,,1000,30000,radar-uplink tech-works,Vehicles repair themselves all the time and also in battle
 salt-shells,Salt Shells,pakistan,vehicles,armed,marks,0,0,0,0,salted,,1000,30000,radar-uplink tech-works,Who is hit by a vehicle is 45% slower and takes 15% more damage
