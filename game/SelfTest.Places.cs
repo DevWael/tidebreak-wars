@@ -60,7 +60,7 @@ public partial class SelfTest
         Shoot("places-taking");
         await Until(() => battle.Now.Places[light].Holder == 0, 900);
         await Frames(4);
-        Check("then it is yours: the plate, one quiet card and no other", labels.Plates[light].State == "Yours" && battle.Alerts.Newest.Count(a => a.Kind == AlertKind.PlaceTaken) == 1 && battle.Alerts.Newest.All(a => a.Kind == AlertKind.PlaceTaken || a.Good), string.Join(" ", battle.Alerts.Newest.Select(a => a.Kind)));
+        Check("then it is yours: the plate, one piece of good news and no other", labels.Plates[light].State == "Yours" && battle.Alerts.Newest.Count(a => a.Kind == AlertKind.PlaceTaken) == 1 && battle.Alerts.Newest.All(a => a.Kind == AlertKind.PlaceTaken || a.Good), string.Join(" ", battle.Alerts.Newest.Select(a => a.Kind)));
         await Until(() => world.Views[0].Sees(cell + 70), 60);
         Check("and it sees far", world.Map.Between(cell, cell + 70) < 170_000L * 170_000 && world.Views[0].Sees(cell + 70));
         await Over(On(spot));

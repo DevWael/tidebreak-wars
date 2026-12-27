@@ -124,7 +124,7 @@ public partial class Battle
     /// <summary>What the narrator says about something of ours that is gone.</summary>
     private string LossOf(int unit, Vector3 spot, bool water) => Now.Kind[unit] switch
     {
-        Mover.Fixed => Match.World.Types[Now.Type[unit]].Role == Role.OilRefinery ? "oil_burns" : "building_lost",
+        Mover.Fixed => "building_lost",
         Mover.Ship => "ship_lost",
         Mover.Air => "air_lost",
         _ when !water => "unit_lost",
@@ -181,13 +181,14 @@ public partial class Battle
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : 0.3f));
                 _effects.Impact(landed, spot2, struck, wet);
                 if (landed.ComesBack) SendHome(landed, spot2);
+                if (landed.Id == "wreck-fire") { if (Now.Tick % 40 < 10) _sounds.PlayAt("flame", spot2, softer: 5); break; } // nobody has attacked: it is no news
                 if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))
                 {
                     _sounds.PlayAt(_sounds.ImpactOf(landed, struck), spot2);
                     if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
-                if (!struck) break;
+                if (!struck || landed.Id == "airship-wreck") break;
                 if (IsEnemy(happened.Other) || Watching) break;
                 _hitAt[happened.Other] = _clock;
                 // The gun of a fort is not the base: one quiet card says that somebody is at the fort.
@@ -217,14 +218,13 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] == Mover.Foot)
                 {
                     _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
-                    _sounds.PlayAt("fall", spot);
                     if (IsEnemy(happened.Unit) || Watching) break;
                     _sounds.Voices.Announce("unit_lost");
                     if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
                 }
                 bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
-                if (flew) { _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false); _sounds.PlayAt("hit", spot); }
+                if (flew) _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
                 else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
                 if (Now.Kind[happened.Unit] == Mover.Fixed)
@@ -238,7 +238,7 @@ public partial class Battle
                 else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
                 if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
-                if (!flew) _sounds.PlayAt(water ? "drown" : Now.Kind[happened.Unit] == Mover.Ship ? "sink" : "explode", spot);
+                if (Now.Kind[happened.Unit] == Mover.Fixed) _sounds.PlayAt("explode", spot); // units go without a sound of their own: they are too many, and the narrator tells of them
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && !(Now.Events.Any(e => e.Kind == EventKind.CommandLost && e.Unit == Player) && Now.Player[happened.Unit] == Player && Now.Kind[happened.Unit] == Mover.Fixed)) _sounds.Voices.Announce(LossOf(happened.Unit, spot, water));

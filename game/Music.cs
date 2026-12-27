@@ -26,6 +26,17 @@ public partial class Music : Node
     public Mood Now { get; private set; } = Mood.Silent;
     public bool Playing => _players[_active].Playing;
 
+    private const float RestFades = 0.4f;
+    private float _loud = 1;        // 0 while it rests
+    private double _heard, _since;  // seconds: until when it plays all the same, and since it goes on
+
+    /// <summary>Whether it rests: while the match is paused nobody wants to hear it. It goes on where it stopped.</summary>
+    public bool Rests { get; set; }
+    public bool Silent => _loud <= 0;
+
+    /// <summary>Lets it play for a moment although it rests, so that the player hears what a slider does.</summary>
+    public void Sample() => _heard = 3;
+
     public override void _Ready()
     {
         Sounds.SetUpChannels();
@@ -69,15 +80,21 @@ public partial class Music : Node
 
     public override void _Process(double delta)
     {
+        _heard = Math.Max(0, _heard - delta);
+        bool rests = Rests && _heard <= 0;
+        _loud = Mathf.MoveToward(_loud, rests ? 0 : 1, (float)delta / RestFades);
+        foreach (AudioStreamPlayer player in _players) if (player.StreamPaused != Silent) player.StreamPaused = Silent;
+        if (rests) { _since = 0; foreach (int i in (ReadOnlySpan<int>)[0, 1]) _players[i].VolumeDb = Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud)); return; }
         _stayed += delta;
+        _since += delta;
         for (int i = 0; i < _players.Length; i++)
         {
             _in[i] = Mathf.MoveToward(_in[i], i == _active ? 1 : 0, (float)delta / FadeSeconds);
-            _players[i].VolumeDb = Loudness(_in[i]);
+            _players[i].VolumeDb = Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud));
             if (i != _active && _in[i] == 0 && _players[i].Playing) _players[i].Stop();
         }
         if (Now is not (Mood.Menu or Mood.Calm or Mood.Fight)) return;
         AudioStreamPlayer now = _players[_active];
-        if (!now.Playing && _stayed > 1 || now.Playing && now.GetPlaybackPosition() > now.Stream.GetLength() - FadeSeconds) StartNext();
+        if (!now.Playing && _stayed > 1 && _since > 1 || now.Playing && now.GetPlaybackPosition() > now.Stream.GetLength() - FadeSeconds) StartNext();
     }
 }

@@ -64,7 +64,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             Title(card, icon, !tide.Still ? phase.ToString() : phase == TidePhase.Ebb ? "Low water" : "High water");
             Text(card, text);
         }
-        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.HasGold ? "Vents, gold and oil pay for it, and any one of them is enough to go on. A vehicle from the factory can become a second base." : MatchChoice.Places ? "Vents pay for it with brine-fire. On the large maps soldiers also take forts, oil rigs and other places: rest the mouse on one." : "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
+        if (MatchChoice.Bases) Head("From the first building to the first tank", MatchChoice.HasGold ? "Vents, gold and oil earn money. Any one of them is enough." : MatchChoice.Places ? "Vents pay for it with brine-fire. On the large maps soldiers also take forts, oil rigs and other places: rest the mouse on one." : "Vents pay for it with brine-fire. In a match for the vents nobody builds: the first side to 1,000 points wins.");
         else Head("How a match for the vents goes", "Vents are hot springs with brine-fire, a salt full of energy. Both unions want them.");
         HBoxContainer steps = Menu.Row(_page, 16);
         steps.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -74,7 +74,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         if (MatchChoice.Bases)
         {
             Step(1, Of(Role.Power), $"{Of(Role.Power).Name}", "Power first. Without it everything is built at half speed.");
-            if (MatchChoice.HasGold) Step(2, Of(Role.GoldRefinery), $"{Of(Role.GoldRefinery).Name}", "Build it beside the gold near your base. Its truck fetches gold by itself. Vents and oil bring more.");
+            if (MatchChoice.HasGold) Step(2, Of(Role.GoldRefinery), $"{Of(Role.GoldRefinery).Name}", "Build it close to the gold. Its truck brings gold by itself.");
             else Step(2, Of(Role.Extractor), $"{Of(Role.Extractor).Name}", "Take a vent: stand on it for 6 seconds. Then build this on it. It digs up brine-fire.");
             Step(3, Of(Role.Factory), $"{Of(Role.Factory).Name}", "Makes your tanks. A yard in deep water makes your ships.");
             Step(4, Of(tide.Speed == SeaSpeed.HighWater ? Role.Warship : Role.Tank), "Attack", "Destroy the headquarters and every factory of the enemy, and you win.");
