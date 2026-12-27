@@ -27,6 +27,7 @@ public sealed partial class SetupScreen
 
         // ---- The usual matches ----
         HBoxContainer usual = Menu.Row(body, 8);
+        bool named = false; // one of these is pressed, and says already who plays with whom
         int others = MatchChoice.Room - 1;
         int[] Parted(int teams) => [.. Enumerable.Range(1, others).Select(n => n * teams / (others + 1))];
         Usual(T("One against one"), 1);
@@ -43,7 +44,9 @@ public sealed partial class SetupScreen
             Button key = Menu.Key(usual, name, () => Change(() => { MatchChoice.Arrange(teams); return ""; }), 0, 44, size: 19, option: true);
             key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             Seat[] open = [.. seats.TakeWhile(s => s.Level != null)];
-            key.SetPressedNoSignal(open.Length == seats.Count(s => s.Level != null) && open.Select(s => s.Team).SequenceEqual(teams));
+            bool pressed = open.Length == seats.Count(s => s.Level != null) && open.Select(s => s.Team).SequenceEqual(teams);
+            key.SetPressedNoSignal(pressed);
+            named |= pressed;
         }
 
         // ---- A row for each player, and the map beside them ----
@@ -83,7 +86,7 @@ public sealed partial class SetupScreen
         if (places) AddPlaces(both);
         HBoxContainer foot = Menu.Row(body, 14);
         foot.CustomMinimumSize = new Vector2(0, 28);
-        Menu.Words(foot, $"{MatchChoice.Line}.", 20, Menu.Gold, Look.Strong);
+        if (!named) Menu.Words(foot, $"{MatchChoice.Line}.", 20, Menu.Gold, Look.Strong);
         int[] door = MatchChoice.AtTheDoor();
         string says = note != "" ? note
             : door.Length == 1 ? T($"{MatchChoice.NameOf(door[0])} starts very near to you")

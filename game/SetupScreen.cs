@@ -387,8 +387,8 @@ public sealed partial class SetupScreen : Control
         int places = MatchChoice.Teams;
         foreach (Control part in _duel) part.Visible = places == 2;
         (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? (T("Your side"), T("The enemy")) : (T("You"), T("The computer"));
-        foreach (Control part in _starts) part.Visible = places > 2;
-        ((Label)_starts[1]).Text = MatchChoice.Start is { } start ? T($"You start at {start + 1}") : "";
+        foreach (Control part in _starts) part.Visible = places > 2 && MatchChoice.Start != null;
+        if (MatchChoice.Start is { } start) ((Label)_starts[1]).Text = T($"You start at {start + 1}");
         _marks.Show();
         foreach (ColourKey key in _colours) key.Mark();
         _colour.Text = T($"Your colour: {Sides.ColourNames[MatchChoice.Colour]}");
