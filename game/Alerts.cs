@@ -130,7 +130,6 @@ public sealed class Alerts(Battle battle)
             {
                 _all.Add(alert = new Alert(AlertKind.TideRisk, now.Place[units[0]], Clock));
                 MakeRoom();
-                battle.Sounds.Play("alert");
                 begins = true;
             }
             alert.Units.Clear();
@@ -141,7 +140,7 @@ public sealed class Alerts(Battle battle)
             int first = units.MinBy(Left), left = Left(first);
             alert.Place = now.Place[first];
             bool ship = mover == Mover.Ship, ice = IsIce(first);
-            if (begins && left > 0) battle.Sounds.Voices.Announce(ship ? ice ? "ice_ship_risk" : "ship_risk" : ice ? "ice_risk" : "tide_risk");
+            if (begins && !(left > 0 && battle.Sounds.Voices.Announce(ship ? ice ? "ice_ship_risk" : "ship_risk" : ice ? "ice_risk" : "tide_risk"))) battle.Sounds.Play("alert");
             alert.Text = left > 0
                 ? $"{Names(alert)} will {(ship ? ice ? "freeze in" : "run aground" : ice ? "break through the ice" : "drown")} in {Look.Minutes(left)}"
                 : $"{Names(alert)} {(alert.Count == 1 ? "is" : "are")} {(ship ? ice ? "held by the ice" : "aground" : ice ? "sinking" : "drowning")}";
@@ -159,7 +158,7 @@ public sealed class Alerts(Battle battle)
     private string Describe(Alert alert) => alert.Kind switch
     {
         AlertKind.Capturing => $"Enemy engineers are taking {Names(alert)}",
-        AlertKind.Hacked => $"{Names(alert)} hacked. One hit on the hacker ends it",
+        AlertKind.Hacked => $"{Names(alert)} hacked. Shoot the hacker",
         AlertKind.Captured => $"Your engineers took {Names(alert)}",
         AlertKind.Attacked => $"{Names(alert)} under attack{Where(alert.Place)}",
         AlertKind.Lost => $"{Names(alert)} lost{(alert.Spread ? "" : Where(alert.Place))}",
@@ -172,17 +171,17 @@ public sealed class Alerts(Battle battle)
         AlertKind.PlaceLost => $"{Sides.Enemy(alert.Side)} took {Spot(alert.Spot)}",
         AlertKind.PlaceThreat => $"{Sides.Enemy(alert.Side)} is at {Spot(alert.Spot)}",
         AlertKind.Arrived => $"{Names(alert)} arrived",
-        AlertKind.PowerBuilt => $"{Names(alert)} stands. The countdown runs",
+        AlertKind.PowerBuilt => $"{Names(alert)} finished",
         AlertKind.EnemyPower => $"{Sides.Enemy(alert.Side)} has a {Names(alert)}",
         AlertKind.BaseAttacked => $"{Names(alert)} under attack",
         AlertKind.BuildingLost => $"{Names(alert)} lost",
-        AlertKind.Ready => $"{Names(alert)} ready for its place",
+        AlertKind.Ready => $"{Names(alert)} ready to place",
         AlertKind.Built => $"{Names(alert)} finished",
         AlertKind.Stopped => $"The sea stopped {Names(alert)}",
         AlertKind.Runs => $"{Names(alert)} {(alert.Count == 1 ? "works" : "work")} again",
-        AlertKind.NoPower => "Too little power: half speed, turrets are silent",
-        AlertKind.Power => "Enough power again",
-        AlertKind.NoMoney => "Not enough brine-fire to go on building",
+        AlertKind.NoPower => "Not enough power",
+        AlertKind.Power => "Power is back",
+        AlertKind.NoMoney => "Not enough money",
         _ => alert.Text,
     };
 

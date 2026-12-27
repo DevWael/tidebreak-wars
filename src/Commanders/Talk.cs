@@ -53,6 +53,12 @@ public sealed class Talk
     private static readonly HashSet<string> OfTheSea = ["ebb", "rising", "flood", "falling", "turning", "mid-flood", "moves", "half-minute"];
     private static readonly Dictionary<string, Cue> Names = Enum.GetValues<Cue>().ToDictionary(c => string.Concat(c.ToString().Select((letter, n) => char.IsUpper(letter) ? (n > 0 ? "-" : "") + char.ToLowerInvariant(letter) : $"{letter}")));
 
+    /// <summary>
+    /// Commanders speak at the start and at the end: a greeting, and the last word of who has lost or won. The lines for all
+    /// other occasions are kept in lines.csv and on the disk, and are not used: they were too many words in the middle of a fight.
+    /// </summary>
+    public static readonly Occasion[] Used = [Occasion.Greeting, Occasion.Defeat, Occasion.Victory];
+
     /// <summary>Whether lines.csv may ask for it.</summary>
     public static bool IsKnown(string need) => OfTheSea.Contains(need) || Names.ContainsKey(need);
 
@@ -71,11 +77,12 @@ public sealed class Talk
     private int _blast = int.MinValue / 2;
 
     /// <param name="viewer">The player at the screen. Every player with a country on another side is an enemy who may speak.</param>
-    public Talk(Match match, int viewer, TalkMemory? memory = null)
+    /// <param name="everything">Also the lines that are not used. Only the tests ask for them, so that they still work when they come back.</param>
+    public Talk(Match match, int viewer, TalkMemory? memory = null, bool everything = false)
     {
         (_viewer, _seed) = (viewer, match.Setup.Seed);
         PlayerSetup[] players = match.Setup.Players;
-        _enemies = [.. players.Select((p, n) => (n, p.Side, Commander.Of(p.Country) == null ? [] : Commander.Lines.Where(l => l.Country == p.Country).ToArray())).Where(e => e.Side != players[viewer].Side && e.Item3.Length > 0)];
+        _enemies = [.. players.Select((p, n) => (n, p.Side, Commander.Of(p.Country) == null ? [] : Commander.Lines.Where(l => l.Country == p.Country && (everything || Used.Contains(l.On))).ToArray())).Where(e => e.Side != players[viewer].Side && e.Item3.Length > 0)];
         Memory = memory ?? new TalkMemory { Lines = new int[players.Length], First = Empty(), Last = Empty() };
         _owner = [.. match.Owner];
         _aheadSince = [.. Enumerable.Repeat(-1, players.Length)];
@@ -302,7 +309,7 @@ public sealed class Talk
         {
             if (strike.Hits - tick < 5 * Second || strike.Power.Nuclear) continue;
             foreach ((int player, _, Line[] lines) in _enemies)
-                if (player == strike.Player && match.Setup.Players[player].Country == strike.Power.Country && lines.First(l => l.On == Occasion.Weapon) is var line && !Memory.Said.Contains(line.File)
+                if (player == strike.Player && match.Setup.Players[player].Country == strike.Power.Country && lines.FirstOrDefault(l => l.On == Occasion.Weapon) is { } line && !Memory.Said.Contains(line.File)
                     && (!line.Needs.Contains("half-minute") || strike.Hits - tick >= 25 * Second)) return Take(player, line, tick);
         }
         return null;

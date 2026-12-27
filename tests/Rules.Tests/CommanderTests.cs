@@ -82,7 +82,7 @@ public class CommanderTests
     public void Nobody_talks_too_much_or_into_a_warning(string enemy, bool bases, SeaSpeed sea)
     {
         var match = new TidebreakWars.Rules.Match(Setup(enemy, 3, bases, sea));
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         var heard = Listen(match, talk);
         Assert.InRange(heard.Count, 3, Talk.MostLines + 1);
         Assert.Equal(Occasion.Greeting, heard[0].Said.Line.On);
@@ -100,11 +100,28 @@ public class CommanderTests
         Assert.Equal(enemy, last.Line.Country);
     }
 
+    /// <summary>In the game they speak at the start and at the end. All other lines are kept, and the tests around this one look after them.</summary>
+    [Theory]
+    [InlineData("usa", true)]
+    [InlineData("iran", true)]
+    [InlineData("pakistan", false)]
+    public void They_speak_only_at_the_start_and_at_the_end(string enemy, bool bases)
+    {
+        var match = new TidebreakWars.Rules.Match(Setup(enemy, 3, bases));
+        var talk = new Talk(match, 0);
+        var heard = Listen(match, talk);
+        Assert.True(match.Winner >= 0);
+        Assert.Equal(Occasion.Greeting, Assert.Single(heard).Said.Line.On);
+        Assert.True(heard[0].Tick < 40 * Second);
+        Assert.Equal(match.Winner == 0 ? Occasion.Defeat : Occasion.Victory, talk.LastWord(match)!.Value.Line.On);
+        Assert.Equal(Commander.All.Count * 3, Commander.Lines.Count(l => Talk.Used.Contains(l.On)));
+    }
+
     [Fact]
     public void The_match_does_not_notice_the_talk()
     {
         TidebreakWars.Rules.Match with = new(Setup("china")), without = new(Setup("china"));
-        Listen(with, new Talk(with, 0), 5 * Minute);
+        Listen(with, new Talk(with, 0, everything: true), 5 * Minute);
         without.World.KeepEvents = true;
         while (without.World.Tick < with.World.Tick) { without.Step(); without.World.Events.Clear(); }
         Assert.Equal(without.Fingerprint(), with.Fingerprint());
@@ -127,7 +144,7 @@ public class CommanderTests
                     foreach ((string id, int cell) in (ReadOnlySpan<(string, int)>)[("bulwark", home), ("halberd", home + 6), ("moray", port), ("pike", port + 8), ("mule", port - 8), ("foundry", home + 20)]) world.Add(Types.Find(id), 1, cell);
                     Assert.All(Enumerable.Range(0, world.Count).Where(i => world.Team[i] == 1), i => Assert.False(world.Views[0].HasMet(i)));
                 }
-                var talk = new Talk(match, 0);
+                var talk = new Talk(match, 0, everything: true);
                 var heard = Listen(match, talk, 9 * Minute);
                 Assert.All(Enum.GetValues<Cue>().Where(c => c is not (Cue.MoreVents or Cue.FarVent)), c => Assert.Equal(-1, talk.Memory.Last[1][(int)c]));
                 return string.Join("\n", heard.Select(h => $"{h.Tick} {h.Said.Line.File}"));
@@ -142,7 +159,7 @@ public class CommanderTests
     {
         var match = new TidebreakWars.Rules.Match(Setup("usa"));
         bool free = false, calm = true;
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         Assert.Empty(Listen(match, talk, 15 * Second, () => new TalkMoment(1.0 / Second, 1, free, calm)));
         (free, calm) = (true, false);
         Assert.Empty(Listen(match, talk, 20 * Second, () => new TalkMoment(1.0 / Second, 1, free, calm)));
@@ -150,7 +167,7 @@ public class CommanderTests
         Assert.Single(Listen(match, talk, 21 * Second, () => new TalkMoment(1.0 / Second, 1, free, calm)));
         // At 16 times the speed 45 seconds of the match are three of the player. He gets his 45.
         var quick = new TidebreakWars.Rules.Match(Setup("usa"));
-        var heard = Listen(quick, new Talk(quick, 0), 11 * Minute, () => new TalkMoment(1.0 / Second / 16, 16, true, true));
+        var heard = Listen(quick, new Talk(quick, 0, everything: true), 11 * Minute, () => new TalkMoment(1.0 / Second / 16, 16, true, true));
         Assert.All(heard.Zip(heard.Skip(1), (a, b) => b.Tick - a.Tick), pause => Assert.True(pause >= 16 * Talk.Pause * Second));
     }
 
@@ -159,7 +176,7 @@ public class CommanderTests
     {
         MatchSetup two = Setup("russia", 5) with { Players = [new(0, BotLevel.Hard, Country: "france"), new(1, BotLevel.Medium, Country: "russia"), new(1, BotLevel.Medium, Country: "russia"), new(1, BotLevel.Medium, Country: "iran")] };
         var match = new TidebreakWars.Rules.Match(two);
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         var heard = Listen(match, talk, 12 * Minute);
         Assert.Single(heard, h => h.Said.Line.On == Occasion.Greeting);
         Assert.InRange(heard.Count, 2, Talk.MostLines + 1);
@@ -174,7 +191,7 @@ public class CommanderTests
     {
         string[] countries = ["egypt", "usa", "france", "germany", "pakistan", "russia", "russia", "iran"];
         var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [.. countries.Select((c, n) => new PlayerSetup((byte)n, BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Vents));
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         var heard = Listen(match, talk, 8 * Minute);
         Assert.InRange(heard.Count, 2, Talk.MostLines + 1);
         Assert.Single(heard, h => h.Said.Line.On == Occasion.Greeting);
@@ -188,7 +205,7 @@ public class CommanderTests
     {
         var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [new(0, Country: "egypt"), new(1, Country: "usa"), new(2, Country: "france")], Map: Map.PracticeEight, Mode: MatchMode.Bases));
         World world = match.World;
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         void Fall(int player) { for (int i = 0; i < world.Count; i++) if (world.Player[i] == player && world.Alive[i]) world.Health[i] = 1; }
         void Attack(int player) { int home = world.Map.Home(world.StartOf(player), Mover.Land); for (int n = 0; n < 6; n++) world.Add(Types.Find("bulwark"), 0, home + 14 + n * 4 * world.Map.Width - 10 * world.Map.Width); Fall(player); }
         var heard = Listen(match, talk, 3 * Minute, each: tick => { if (tick == 60 * Second) Attack(1); });
@@ -207,7 +224,7 @@ public class CommanderTests
     {
         var match = new TidebreakWars.Rules.Match(new MatchSetup(4, [new(0, Country: "egypt"), new(1, Country: "usa"), new(1, Country: "france")], Map: Map.PracticeEight, Mode: MatchMode.Bases));
         World world = match.World;
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         var heard = Listen(match, talk, 3 * Minute, each: tick =>
         {
             if (tick != 60 * Second) return;
@@ -233,7 +250,7 @@ public class CommanderTests
         world.Health[hangar] = 1;
         for (int i = 0; i < world.Count; i++) if (world.Player[i] == 0) world.Stances[i] = Stance.HoldFire;
         world.Add(Types.Find("bulwark"), (byte)who, home + 34);
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         Listen(match, talk, 25 * Second);
         Assert.False(world.Alive[hangar]);
         Assert.Equal(meets, talk.Memory.First[2][(int)Cue.Fight] >= 0);
@@ -244,7 +261,7 @@ public class CommanderTests
     public void Without_a_country_nobody_speaks()
     {
         var match = new TidebreakWars.Rules.Match(MatchSetup.Duel(1, BotLevel.Medium, BotLevel.Medium));
-        Assert.Empty(Listen(match, new Talk(match, 0), 3 * Minute));
+        Assert.Empty(Listen(match, new Talk(match, 0, everything: true), 3 * Minute));
     }
 
     /// <summary>What was said goes into a saved match and comes back: no line comes twice, and the pause goes on.</summary>
@@ -252,11 +269,11 @@ public class CommanderTests
     public void The_memory_can_be_saved()
     {
         var match = new TidebreakWars.Rules.Match(Setup("ukraine", 2));
-        var talk = new Talk(match, 0);
+        var talk = new Talk(match, 0, everything: true);
         var before = Listen(match, talk, 6 * Minute);
         var fields = new JsonSerializerOptions { IncludeFields = true };
         string saved = JsonSerializer.Serialize(talk.Memory, fields);
-        var again = new Talk(match, 0, JsonSerializer.Deserialize<TalkMemory>(saved, fields));
+        var again = new Talk(match, 0, JsonSerializer.Deserialize<TalkMemory>(saved, fields), everything: true);
         Assert.Equal(saved, JsonSerializer.Serialize(again.Memory, fields));
         var after = Listen(match, again);
         Assert.NotEmpty(before);
@@ -278,7 +295,7 @@ public class CommanderTests
         int home = world.Map.Home(1, Mover.Land), plant = Types.Find("heat-plant"), type = Types.Find(weapon);
         for (int n = 0; n < 2; n++) world.Add(plant, 1, home + 20 + (n * 14 - 7) * Grid.Width);
         world.Add(type, 1, home - 24 * Grid.Width + 4);
-        var heard = Listen(match, new Talk(match, 0), Power.FirstCharge + 40 * Second, each: tick =>
+        var heard = Listen(match, new Talk(match, 0, everything: true), Power.FirstCharge + 40 * Second, each: tick =>
         {
             if (tick == Power.FirstCharge + 1) match.Give(new Command(1, OrderKind.Strike, world.Map.Home(0, Mover.Land), -1, [], Type: type));
         });

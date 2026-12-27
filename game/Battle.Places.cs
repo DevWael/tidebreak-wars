@@ -136,7 +136,6 @@ public partial class Battle
         if (!ours && !had || Watching) return; // the others take places from each other all the time
         Alerts.Add(ours ? AlertKind.PlaceTaken : AlertKind.PlaceLost, SpotOf(happened.Unit), side: Sides.SideOf(happened.Other), spot: happened.Unit);
         _sounds.Play(ours ? "taken" : "lost");
-        _sounds.Voices.Announce(ours ? "place_taken" : "place_lost");
         if (ours && happened.Other == Player) _sounds.PlayAt("capture", at);
         _sounds.Excite(0.15f);
     }

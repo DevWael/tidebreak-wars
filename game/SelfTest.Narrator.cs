@@ -9,18 +9,19 @@ public partial class SelfTest
 {
     private async Task CheckNarrator()
     {
-        string[] later = ["enemy_out", "ally_out", "place_taken", "place_lost", "wave_coming", "great_wave", "goal_reached"]; // nobody has recorded them yet, so nothing is said, or what stands in for them in the same voice: tools/sounds/Narrator-Voice-Prompt-2.md, -3.md and -4.md
         foreach (Country country in Country.All)
         {
             (string Name, string[] Files)[] lines = [.. Narrator.All.Select(a => (a.Name, Voices.FilesFor(country.Id, a)))];
-            string[] strange = [.. lines.Where(l => !(later.Contains(l.Name) && (l.Files.Length == 0 || l.Files.All(f => f.StartsWith($"a_{country.Id}_{Narrator.Of(l.Name).Else}")))) && (l.Files.Length != Narrator.Of(l.Name).Count || l.Files.Any(f => !f.StartsWith($"a_{country.Id}_{(l.Name == "vehicles" ? "arrived" : l.Name)}")))).Select(l => l.Name)];
+            string[] strange = [.. lines.Where(l => l.Files.Length != Narrator.Of(l.Name).Count || l.Files.Any(f => !f.StartsWith($"a_{country.Id}_{l.Name}"))).Select(l => l.Name)];
             Check($"{country.Id}: every line has the voice of the country", strange.Length == 0, string.Join(" ", strange));
             string[] odd = [.. lines.SelectMany(l => l.Files).Where(f => Sounds.Load(f) is not AudioStreamOggVorbis { Loop: false } sound || sound.GetLength() is < 0.2 or > 5.5)];
             Check($"{country.Id}: they are short and do not repeat", odd.Length == 0, string.Join(" ", odd));
+            double[] heard = [.. lines.SelectMany(l => l.Files).Select(f => Cuts.EndOf(f, Sounds.Load(f).GetLength()))];
+            Check($"{country.Id}: what is heard of them takes two seconds on average", heard.Average() < 2.1, $"{heard.Average():F2} s, the longest {heard.Max():F1} s");
         }
         string Fallback(string name) => string.Join(' ', Voices.FilesFor("atlantis", Narrator.Of(name)));
-        Check("without a file of the country the old voice speaks", Fallback("welcome") == "a_welcome" && Fallback("vent_lost") == "a_vent_lost0 a_vent_lost1 a_vent_lost2" && Fallback("vehicles") == "a_arrived1" && Voices.FilesFor("", Narrator.Of("flood")) is ["a_flood"]);
-        Check("where it has no such line it says what comes nearest, or nothing", Fallback("command_lost") == "a_building_lost" && Fallback("base_attacked") == "a_attacked0 a_attacked1 a_attacked2" && Fallback("bad_place") == "");
+        Check("without a file of the country the old voice speaks", Fallback("welcome") == "a_welcome" && Fallback("vent_lost") == "a_vent_lost0 a_vent_lost1" && Voices.FilesFor("", Narrator.Of("flood")) is ["a_flood"]);
+        Check("where it has no such line it says what comes nearest, or nothing", Fallback("command_lost") == "a_building_lost" && Fallback("base_attacked") == "a_attacked0" && Fallback("bad_place") == "");
 
         SampleSaves.Use(0);
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("germany", "russia"));
@@ -30,24 +31,50 @@ public partial class SelfTest
         bool both = false;
         async Task Watch(Func<bool> ready, int frames) => await Until(() => { both |= voices.IsSpeaking && battle.Commanders.Speaks != "" && !battle.Paused; return ready(); }, frames);
         string Heard() => string.Join(' ', voices.Said.Select(s => s.File));
-        await Watch(() => voices.Said.Count > 1 && !voices.IsAnnouncing, 1500);
-        Check("the narrator of Germany greets", Heard().StartsWith("a_germany_welcome0 a_germany_start_"), Heard());
+        await Watch(() => voices.Said.Count > 0 && !voices.IsAnnouncing, 1500);
+        Check("the narrator of Germany greets, with two words", Heard() == "a_germany_welcome0" && Cuts.EndOf("a_germany_welcome0", Sounds.Load("a_germany_welcome0").GetLength()) < 2.5, Heard());
 
         // Answers to clicks.
         World world = battle.Match.World;
         BaseView own = battle.Base!;
         int locked = Enumerable.Range(0, world.Types.Count).First(t => own.Lack[t] == Lack.NeedsBuilding || own.Lack[t] == Lack.NoMaker && world.Types[t].MadeBy.Length > 0 && battle.Match.IsFor(Battle.Player, t));
         int said = voices.Said.Count;
+        var written = new List<string>();
+        battle.Announced += (text, _) => written.Add(text);
         for (int n = 0; n < 8; n++) { battle.Build(locked); await Frames(2); }
-        await Watch(() => voices.Said.Count > said && !voices.IsSpeaking, 400);
-        Check("clicking again and again on what cannot be built gets one answer", voices.Said.Count(s => s.Name == "needs_building") == 1, Heard());
+        await Watch(() => false, 20);
+        Check("why something cannot be built is written and not said", voices.Said.Count == said && written.Count == 8 && written[0] == own.Why(locked), $"{Heard()} / {string.Join("; ", written.Distinct())}");
         // While the enemy commander greets, answers to clicks are dropped, and he may do so just now.
         await Watch(() => voices.Narrator.Memory.Clock - voices.Narrator.Memory.Answered > Narrator.BetweenAnswers && battle.Commanders.Speaks == "", 1500);
-        battle.Freeze();
+        voices.Announce("repair_start");
         await Frames(2);
-        Check("the pause is told at once", voices.Said[^1].File == "a_germany_paused0", Heard());
-        battle.Freeze();
+        Check("an answer to a click comes at once", voices.Said[^1].File == "a_germany_repair_start0", Heard());
         await Watch(() => !voices.IsAnnouncing, 400);
+        written.Clear();
+        said = voices.Said.Count;
+        battle.Freeze();
+        await Frames(4);
+        battle.Freeze();
+        await Frames(4);
+        Check("a pause is seen, and nobody says or writes it", voices.Said.Count == said && written.Count == 0, $"{Heard()} / {string.Join("; ", written)}");
+
+        // Units: one answer in ten seconds, and never into the words of somebody else. That is asked with real time.
+        await Watch(() => !voices.IsAnnouncing && battle.Commanders.Speaks == "", 1500);
+        UnitType tank = world.Types[world.Types.Find("halberd")];
+        voices.Follow(Voices.BetweenCrews); // whoever has just spoken had his time
+        int crews = voices.CrewLines;
+        for (int n = 0; n < 30; n++) { voices.Answer(tank, n % 2 == 0 ? "select" : "move"); voices.Follow(0.3); }
+        Check("thirty clicks in nine seconds get one answer of a unit", voices.CrewLines == crews + 1, $"{voices.CrewLines - crews}");
+        voices.Follow(1.5);
+        voices.Answer(tank, "attack");
+        Check("after ten seconds the next one", voices.CrewLines == crews + 2 && voices.CrewSpeaks, $"{voices.CrewLines - crews}");
+        voices.Announce("our_strike_stopped");
+        await Watch(() => voices.IsSpeaking, 60);
+        Check("a unit stops for the announcer", voices.IsSpeaking && !voices.CrewSpeaks, Heard());
+        crews = voices.CrewLines;
+        bool over = false;
+        await Watch(() => { if (voices.IsAnnouncing) voices.Answer(tank, "select"); over |= voices.IsSpeaking && voices.CrewSpeaks; return !voices.IsAnnouncing; }, 400);
+        Check("and says nothing over him", !over && voices.CrewLines == crews, $"{voices.CrewLines - crews}");
 
         // A commander speaks. What is small is dropped, and for what is grave he stops.
         void Commander() => battle.Speak(new Said(1, TidebreakWars.Commanders.Commander.Lines.Where(l => l.Country == "russia" && CommanderVoice.Find(l.File) != null).MaxBy(l => CommanderVoice.Find(l.File)!.GetLength())!));
@@ -55,10 +82,12 @@ public partial class SelfTest
         await Frames(2);
         said = voices.Said.Count;
         voices.Announce("captured");
-        voices.Announce("hack_over");
+        voices.Announce("vent_taken");
+        voices.Follow(Voices.BetweenCrews);
+        voices.Answer(tank, "select");
         ulong enough = Time.GetTicksMsec() + 1500; // on a busy computer forty frames can last longer than his words
         await Watch(() => Time.GetTicksMsec() > enough, 40);
-        Check("news do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said, Heard());
+        Check("news and units do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said && !voices.CrewSpeaks, Heard());
         voices.Announce("hacked");
         await Watch(() => voices.Said.Count > said, 200);
         Check("for grave news he stops, and his words stay on the card", voices.Said[^1].Name == "hacked" && battle.Commanders.Speaks == "" && battle.Spoken != null, Heard());
@@ -87,11 +116,17 @@ public partial class SelfTest
         Check("switched off he says nothing", voices.Said.Count == said, Heard());
         Settings.Switch(1, true);
 
-        // An ally and an enemy are out: a voice when there is one, and otherwise the sound alone.
-        Check("nobody has to have recorded a line", later.All(l => voices.HasVoice(l) == Voices.FilesFor("germany", Narrator.Of(l)).Length > 0));
+        // The tide has one voice and no text: the siren, his words, and the clock at the top.
+        await Watch(() => !voices.IsAnnouncing && battle.Commanders.Speaks == "", 1500);
+        written.Clear();
+        battle.SkipTo(battle.Now.Tick + battle.Tides.TicksToNextPhase(battle.Now.Tick) - 11 * Tide.TicksPerSecond);
+        await Watch(() => voices.Said.Any(s => s.Name == "flood_soon"), 1500);
+        int turn = battle.Now.Tick + battle.Tides.TicksToNextPhase(battle.Now.Tick);
+        await Watch(() => battle.Now.Tick > turn + 20, 1500);
+        Check("the sea is told by the voice alone, without a text", voices.Said.Count(s => s.Name == "flood_soon") == 1 && !written.Any(w => w.Contains("sea", StringComparison.OrdinalIgnoreCase) || w.Contains("water")), $"{Heard()} / {string.Join("; ", written)}");
 
         // A save in the middle.
-        voices.Announce("vent_found");
+        voices.Announce("hq_danger");
         await Watch(() => battle.Now.Tick > 220, 1500);
         double clock = voices.Narrator.Memory.Clock;
         int told = voices.Narrator.Memory.Last.Count;
@@ -109,6 +144,6 @@ public partial class SelfTest
         if (battle.Frozen) battle.Freeze();
         int tick = battle.Now.Tick;
         await Until(() => battle.Now.Tick > tick + 60, 600);
-        Check("he does not repeat himself after loading", voices.Said.All(s => s.Name is not ("welcome" or "start_search" or "start_vents" or "hacked" or "vent_found")), string.Join(' ', voices.Said.Select(s => s.Name)));
+        Check("he does not repeat himself after loading", voices.Said.All(s => s.Name is not ("welcome" or "hacked" or "hq_danger")), string.Join(' ', voices.Said.Select(s => s.Name)));
     }
 }
