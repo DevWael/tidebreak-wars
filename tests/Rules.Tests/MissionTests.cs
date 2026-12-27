@@ -125,6 +125,42 @@ public class MissionTests
         Assert.Equal(match.Fingerprint(), replay.Fingerprint());
     }
 
+    /// <summary>What missions need must not touch any other match: who stands there in the first tick.</summary>
+    [Theory, InlineData(false), InlineData(true)]
+    public void Other_matches_begin_as_before(bool survival)
+    {
+        MatchSetup setup = MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium);
+        World world = new Match(survival ? setup with { Survival = true, Map = "Storm Coast" } : setup).World;
+        Assert.Equal(3, Enumerable.Range(0, world.Count).Count(i => world.Player[i] == 0 && world.Kind[i] != Mover.Fixed && world.TypeOf(i).Damage > 0));
+    }
+
+    /// <summary>The mark stands where soldiers have to stand to take the fort.</summary>
+    [Fact]
+    public void The_mark_of_a_fort_lies_on_it()
+    {
+        foreach (MissionPlan plan in MissionPlan.All.Where(p => p.Lock != null))
+        {
+            var match = new Match(plan.Setup(BotLevel.Easy));
+            Landmark fort = match.Landmarks[match.Locked];
+            Assert.All(plan.Goals.Where(g => g.At != null), g => Assert.True(match.Map.Between(match.PlaceOf(g.At!), fort.Cell) < 6_000L * 6_000, g.Text));
+        }
+    }
+
+    /// <summary>When the mast falls long before its time the mission is won, and nobody attacks or speaks out of turn.</summary>
+    [Fact]
+    public void After_the_peace_nothing_begins()
+    {
+        var match = new Match(MissionPlan.Find("nine1")!.Setup(BotLevel.Medium));
+        var pilot = new MissionPilot(match);
+        int wakes = Array.FindIndex(match.MissionPlan!.Events, e => e.Id == "wakes");
+        while (match.Mission!.Happened[wakes] < 0) { pilot.Think(); match.Step(); }
+        Go(match, pilot, match.World.Tick + 4 * Tide.TicksPerSecond);
+        match.World.TakeAway(Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.TypeOf(i).Id == "storm-coil"));
+        Go(match, pilot, match.World.Tick + 30 * Tide.TicksPerSecond);
+        Assert.Equal(0, match.Winner);
+        Assert.Equal(-1, match.Mission.Happened[Array.FindIndex(match.MissionPlan.Events, e => e.Id == "closed")]);
+    }
+
     [Theory]
     [InlineData("\"at\": \"square\"", "\"at\": \"sqare\"")]
     [InlineData("\"after\": \"taken\"", "\"after\": \"takn\"")]

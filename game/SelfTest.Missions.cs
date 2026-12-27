@@ -112,10 +112,10 @@ public partial class SelfTest
 
         battle.Pilot = new MissionPilot(battle.Match);
         battle.SkipTo(9 * 1200);
-        await Until(() => goals.Said.StartsWith("Hold the Mount until low"), 60);
+        await Until(() => goals.Said.StartsWith("Hold until the sea"), 60);
         await Frames(6);
         Shoot("missions-nine");
-        Check("then the surprise: hold it once more, and the rival is your partner", goals.Said.StartsWith("Hold the Mount until low water") && battle.Match.Mission!.Done[1], goals.Said);
+        Check("then the surprise: hold it once more, and the rival is your partner", goals.Said.StartsWith("Hold until the sea leaves") && battle.Match.Mission!.Done[1], goals.Said);
         for (int minute = 10; minute < 45 && battle.Match.Winner < 0; minute++) { battle.SkipTo(minute * 1200); await Frames(1); }
         await Until(() => Has("Onward"), 900);
         await Frames(60);

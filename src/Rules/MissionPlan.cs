@@ -47,7 +47,8 @@ public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside }
 /// <param name="At">The place with the mark, or the tag of who has it.</param>
 /// <param name="Money">How much money it needs. Then the goal shows how far he is.</param>
 /// <param name="Until">A phase of the sea: the goal shows how long it still takes to come.</param>
-public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null);
+/// <param name="Seconds">Or so many seconds: the goal shows how many are left.</param>
+public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null);
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
 /// <param name="Near">So many of Who are within a place.</param>

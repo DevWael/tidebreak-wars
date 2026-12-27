@@ -44,10 +44,10 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `sea`, `weather`, `known`, `landmarks`, `money`, `weapons`, `forbidden`, `seed` | The rules of the match. The seed is fixed, so everybody plays the same mission |
 | `briefing` | Three sentences: `who`, `text`, `mood`. The mood is for the voice and is never shown |
 | `players` | The first is the player. `side` 0 or 1, `country` or `army`, `colour`. With `"base": true` he builds, and `start` is his place on the map. `level` is that of a partner, `most` how many units his army may have |
-| `lock` | A fort that nobody can take before an event has happened |
+| `lock` | A fort that nobody can take before an event has happened. Its plate says "Closed" |
 | `places` | Names for places |
 | `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
-| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, or `until` a phase of the sea with a clock |
+| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock |
 | `events` | What happens: see below |
 
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
@@ -68,10 +68,10 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"send": {...}}` | A group arrives. `{"order": "counter", "to": "square"}` gives one another task |
 | `{"join": "player:2"}` | They belong to the player from now on |
 | `{"pay": 8000}`, `{"give": 5000, "player": 0}` | Money |
-| `{"look": "mast", "seconds": 30}` | The clouds open over a place |
+| `{"look": "mast", "seconds": 30}` | The clouds open over a place, and an arrow and a ring show it |
 | `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
 | `{"take": "fort", "player": 3}` | Gives somebody a fort |
-| `{"peace": true}` | The fight is over, only the last words are missing |
+| `{"peace": true}` | The fight is over. From now on only what comes `after` this event happens, and the game goes at the normal speed, so that the last words are heard |
 | `{"end": "won"}`, `{"end": "lost", "text": "..."}` | The end, and why |
 
 ## What was decided, and why
@@ -79,9 +79,11 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | Question | Answer | Why |
 | --- | --- | --- |
 | Who gives the orders of a mission? | The rules, beside the log of orders | A replay goes through the same mission again and needs no other file |
-| What if a player only waits? | Every mission ends by itself. The Mount is lost at high water. On the coast the machine loses its patience after 45 minutes on Easy and 30 on Admiral | Nobody waits for something that never comes |
+| What if a player only waits? | Every mission ends by itself. The Mount is lost at high water, and once more when the sea is back and the mast still stands. On the coast the machine loses its patience after 45 minutes on Easy and 30 on Admiral | Nobody waits for something that never comes |
 | What if somebody gets stuck? | Help comes while the player has few units and no base. A goal is never bound to one unit of the player | A mission cannot become impossible |
-| High water comes while they still fight on the Mount | 45 seconds more, on Easy 90 | One enemy soldier must not decide eight minutes |
+| High water comes while they still fight on the Mount | A new goal with a clock: 45 seconds, on Easy 90 | One enemy soldier must not decide eight minutes |
+| When does Tempest Fort open? | At the first low water after the toll. Until then the goal is an army, with a clock | At high water nearly nobody gets in, and nobody should have to find that out |
+| Can the mast be destroyed early? | Yes, with hovercraft at high water. It has guards, and then the mission is won at once | Whoever finds a way of his own is right |
 | Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
 | How large are their armies? | At most 16 to 22 units | They help and do not take it from you |
 | Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
@@ -93,7 +95,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | | |
 | --- | --- |
 | `src/Rules/MissionPlan.cs` | Reads a file and says what is wrong in it |
-| `src/Rules/Match.Missions.cs` | Goals, events, and how the groups are led. `Match.Mission` is null in every other match, and then nothing else changes: not one fingerprint |
+| `src/Rules/Match.Missions.cs` | Goals, events, and how the groups are led. `Match.Mission` is null in every other match, and then nothing else changes: 24 matches of all kinds had the same fingerprint as before |
 | `src/Rules/MissionPilot.cs` | Plays a mission in the way that is meant, for tests |
 | `game/MissionScreen.cs`, `Campaign.cs` | The page, and what is won: `user://missions.cfg` |
 | `game/GoalPanel.cs`, `Battle.Missions.cs`, `ResultScreen.Missions.cs` | The goal, the words, the end |
@@ -105,10 +107,10 @@ The pilot goes to the mark of the goal with everything it has, lets soldiers int
 
 | Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral |
 | --- | --- | --- |
-| 100% | won 15:17, 15:36, 15:51, 16:03 | won 14:59, 18:09, 15:06, 14:45 |
-| 70% | won 15:23, 15:30, 15:48, lost 8:45 | won 17:24, 17:30, 14:07, 13:41 |
-| 40% | won 15:38, 15:42, 16:22, lost 12:32 | won 17:24, 17:13, 15:17, 13:49 |
-| nothing | lost 8:45, on Easy 9:30 | lost 50:11, 10:30, 6:57, 3:36 |
+| 100% | won 15:00, 14:58, 15:06, 15:57 | won 18:18, 18:02, 17:08, 17:02 |
+| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 19:56, 18:01, 17:28, 17:15 |
+| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 19:56, 18:00, 17:30, 16:59 |
+| nothing | lost 9:30, then 8:45 three times | lost 51:45, 10:30, 6:57, 3:36 |
 
 On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little.
 

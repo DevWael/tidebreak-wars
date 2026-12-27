@@ -76,6 +76,22 @@ public sealed partial class Match
         return slot < 0 ? -1 : World.CellOf(slot);
     }
 
+    /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>
+    public int LookOfMission()
+    {
+        if (Mission is not { Peace: false } mission) return -1;
+        MissionPlan plan = MissionPlan!;
+        for (int n = 0; n < plan.Events.Length; n++)
+            if (mission.Happened[n] >= 0)
+                foreach (MissionDeed deed in plan.Events[n].Do)
+                    if (deed.Look != null && World.Tick - mission.Happened[n] < deed.Seconds * Tide.TicksPerSecond) return PlaceOf(deed.Look);
+        return -1;
+    }
+
+    /// <summary>How many ticks are left for a goal with a clock: until the sea is so, or until its seconds are over. 0: it has none.</summary>
+    public int TicksOfGoal(MissionGoal goal) => goal.Until is { } phase ? Map.Clock.TicksUntil(phase, World.Tick)
+        : goal.Seconds is { } seconds ? Math.Max(1, Mission!.GoalSince + seconds.At(MissionLevel) * Tide.TicksPerSecond - World.Tick) : 0;
+
     private void BeginMission()
     {
         MissionPlan plan = MissionPlan ?? throw new ArgumentException($"There is no mission '{Setup.Mission}'", nameof(Setup));
@@ -118,6 +134,8 @@ public sealed partial class Match
         int tick = World.Tick;
         if (mission.Times[n] >= Math.Max(what.Times, 1) || what.Until is { } until && HasHappened(until)) return;
         if (mission.Happened[n] >= 0 && tick - mission.Happened[n] < (what.Every?.At(MissionLevel) ?? 0) * Tide.TicksPerSecond) return;
+        // When the fight is over nothing else begins: only what comes after the event that ended it.
+        if (mission.Peace && !(what.When ?? []).Any(q => q.After is { } id && plan.Events.First(e => e.Id == id).Do.Any(d => d.Peace))) return;
         foreach (MissionQuestion question in what.When ?? []) if (!IsSo(mission, question)) { mission.Since[n] = -1; return; }
         if (mission.Since[n] < 0) mission.Since[n] = tick;
         if (tick - mission.Since[n] < (what.Wait?.At(MissionLevel) ?? 0) * Tide.TicksPerSecond) return;
@@ -186,8 +204,7 @@ public sealed partial class Match
         {
             int goal = Array.FindIndex(plan.Goals, g => g.Id == deed.Done);
             mission.Done[goal] = true;
-            if (mission.Goal == goal) mission.Goal = -1;
-            Tell(EventKind.GoalDone, goal, 0);
+            if (mission.Goal == goal) { mission.Goal = -1; Tell(EventKind.GoalDone, goal, 0); }
         }
         if (deed.Send is { } group) Send(group, quietly: false);
         if (deed.Order != null)
@@ -205,7 +222,7 @@ public sealed partial class Match
         if (deed.Take != null && Landmarks.Length > 0) GivePlace(Landmarks[Nearest(deed.Take, Landmarks.Select(l => l.Cell))], deed.Player);
         if (deed.Peace)
         {
-            mission.Peace = true;
+            (mission.Peace, mission.Goal) = (true, -1);
             int[] enemies = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] != Mover.Fixed)];
             foreach (int i in enemies) World.Give(new Command(World.Player[i], OrderKind.SetStance, (int)Stance.HoldFire, -1, [World.IdOf(i)]));
         }
@@ -282,7 +299,7 @@ public sealed partial class Match
     {
         if (Mission is not { } mission) return;
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since]) foreach (int number in numbers) hash.Add(number);
-        foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
+        foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
         foreach (MissionUnit unit in mission.Units) { hash.Add(unit.Id); hash.Add((int)unit.Task); hash.Add(unit.Cell); hash.Add(unit.Target); hash.Add(unit.Since); }
     }
 }

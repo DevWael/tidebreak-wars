@@ -29,7 +29,8 @@ public partial class Battle : Node3D
     public static readonly double[] Speeds = [0.5, 0.75, 1, 1.5, 2, 4, 8, 16];
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
-    public double Speed => Speeds[SpeedStep];
+    /// <summary>The last words of a mission are heard at the normal speed.</summary>
+    public double Speed => Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;

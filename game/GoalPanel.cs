@@ -23,8 +23,10 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         (Panel, Said, Marked) = (null, "", false);
-        if (now.Duty is not { } goal || now.Winner >= 0) return;
-        if (goal.Place is { } place) PaintMark(place, goal.Reach);
+        if (now.Winner >= 0) return;
+        if (now.Sight is { } sight) PaintMark(sight, 18);
+        if (now.Duty is not { } goal) return;
+        if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
         var box = new Rect2(16, Top, WideBox, Bottom - Top);
         Panel = box;
         // A new goal shines for a moment: nobody has to look for it.

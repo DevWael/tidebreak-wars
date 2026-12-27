@@ -174,6 +174,8 @@ public sealed partial class Snapshot
     public WaveView? Wave { get; private set; }
     /// <summary>What the player has to do now in a mission, or null.</summary>
     public GoalView? Duty { get; private set; }
+    /// <summary>What a mission shows him for a moment: the clouds are open there.</summary>
+    public Vector3? Sight { get; private set; }
 
     public Snapshot(Match match)
     {
@@ -318,6 +320,7 @@ public sealed partial class Snapshot
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
         Duty = GoalView.Of(match);
+        Sight = match.LookOfMission() is >= 0 and var sight ? OnGround(match.World.Map, sight) : null;
         ReadFields(world, view, all, water);
         Hacks.Clear();
         for (int i = 0; i < Count; i++)

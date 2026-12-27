@@ -2,8 +2,8 @@
   "id": "nine2", "campaign": "nine", "number": 2,
   "title": "The Toll",
   "map": "Storm Coast",
-  "minutes": 25, "sea": "Slow", "seed": 11, "landmarks": true, "money": [6000, 5000, 5000, 5000],
-  "lock": {"place": "fort", "until": "storm"},
+  "minutes": 20, "sea": "Slow", "seed": 11, "landmarks": true, "money": [6000, 5000, 5000, 5000],
+  "lock": {"place": "fort", "until": "open"},
   "briefing": [
     {"who": "egypt", "text": "The second mast stands in Tempest Fort. It wants money.", "mood": "cannot believe it himself"},
     {"who": "usa", "text": "It has not been paid since 1961. It is very polite about it.", "mood": "dry"},
@@ -12,11 +12,11 @@
   "players": [
     {"side": 0, "country": "france", "colour": 0, "base": true, "start": 1},
     {"side": 0, "country": "usa", "colour": 4, "base": true, "start": 0, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
-    {"side": 0, "country": "egypt", "colour": 1, "base": true, "start": 2, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 2, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
     {"side": 1, "army": "Soviet", "colour": 2, "start": 3}
   ],
   "places": {
-    "fort": [699, 571, 60], "flag": [683, 573, 20], "yard": [690, 600, 25], "gate": [745, 519, 20], "breach": [623, 631, 20],
+    "fort": [699, 571, 60], "flag": [667, 581, 16], "yard": [690, 600, 25], "gate": [745, 519, 20], "breach": [623, 631, 20],
     "west-tower": [645, 612, 10], "east-tower": [728, 545, 10],
     "home": [1027, 677, 60], "west": [540, 560, 25], "south": [700, 720, 25], "beach": [870, 610, 25], "north": [700, 430, 25], "loretta": [815, 253, 40], "hatem": [583, 867, 40],
     "bay": [800, 480, 25]
@@ -32,7 +32,8 @@
   "goals": [
     {"id": "toll", "text": "Save money for the toll", "at": "flag", "money": [8000, 10000, 13000, 24000]},
     {"id": "again", "text": "Save money for the toll", "at": "flag", "money": 999999},
-    {"id": "fort", "text": "Take Tempest Fort", "at": "flag"}
+    {"id": "ready", "text": "Build an army until low water", "until": "Ebb"},
+    {"id": "fort", "text": "Take Tempest Fort with soldiers", "at": "flag"}
   ],
   "events": [
     {"id": "start", "do": [{"take": "fort", "player": 3}, {"goal": "toll"}]},
@@ -58,10 +59,12 @@
     {"id": "asks", "when": [{"after": "pays", "seconds": 9}], "do": [{"goal": "again"}, {"say": "nine", "text": "With interest since 1961: 999,999. Next, please.", "mood": "reads out a number"}]},
     {"id": "idea", "when": [{"after": "asks", "seconds": 9}], "do": [{"say": "egypt", "text": "Commander, I have a better idea. It has tracks.", "mood": "quiet, dangerous, happy"}]},
     {"id": "storm", "when": [{"after": "asks", "seconds": 16}], "do": [
-      {"goal": "fort"}, {"give": [6000, 5000, 4000, 4000], "player": 0},
-      {"say": "usa", "text": "The wall is open in the west at low water. Here, my last money.", "mood": "caught, hands over money"},
+      {"goal": "ready"}, {"give": [6000, 5000, 4000, 4000], "player": 0},
+      {"say": "usa", "text": "The wall is open in the west at low water. Here, my last money.", "mood": "caught, hands over money"}]},
+    {"id": "open", "when": [{"after": "storm"}, {"tide": "Ebb"}], "do": [
+      {"done": "ready"}, {"goal": "fort"},
       {"ask": true, "player": 1, "at": "fort"}, {"ask": true, "player": 2, "at": "fort"}]},
-    {"id": "together", "when": [{"after": "storm", "seconds": 240}, {"near": "fort", "who": "own", "least": 1}], "every": 270, "times": 50, "until": "taken", "do": [
+    {"id": "together", "when": [{"after": "open", "seconds": 240}, {"near": "fort", "who": "own", "least": 1}], "every": 270, "times": 50, "until": "taken", "do": [
       {"ask": true, "player": 1, "at": "gate"}, {"ask": true, "player": 2, "at": "breach"}]},
     {"id": "answer", "when": [{"after": "storm", "seconds": 30}], "every": [120, 105, 95, 85], "times": 60, "until": "taken", "do": [
       {"send": {"type": "strider", "player": 3, "count": [1, 2, 3, 4], "at": "bay", "order": "Hunt"}},

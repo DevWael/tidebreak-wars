@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-37 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+39 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The two commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New is one voice:
 
@@ -19,16 +19,18 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 | `m_nine1_hello0` | Hatem Elgisrawy | big, friendly, teasing | Good morning, neighbours! The kettle is on. For us. | صباح الخير يا جيران! الشاي على النار. لنا نحن. |
 | `m_nine1_taken2` | Loretta Tarbrook | delighted | You have it! Now keep it dry. | صار لك! حافظ عليه الآن من البلل. |
 | `m_nine1_counter11` | Hatem Elgisrawy | mock outrage | That is my chair you are sitting on. | أنت جالس على كرسيّي. |
+| `m_nine1_walls0` | Loretta Tarbrook | friendly advice | Put your soldiers in the walls. They like walls. | أدخل جنودك إلى الأسوار. إنهم يحبّون الأسوار. |
+| `m_nine1_great2` | Hatem Elgisrawy | cheerful threat | Enough politeness. Here come my good tanks. | كفى مجاملات. إليك دباباتي الجيدة. |
 | `m_nine1_rises0` | Hatem Elgisrawy | teasing, sure of himself | Wet feet? My boats like wet feet. | ابتلّت الأقدام؟ زوارقي تحب البلل. |
-| `m_nine1_year2` | Loretta Tarbrook | proud, laughing | High water. The Mount is ours! Somebody take a picture. | ارتفع البحر، والجبل لنا! ليلتقط أحدكم صورة. |
+| `m_nine1_year3` | Loretta Tarbrook | proud, laughing | High water. The Mount is ours! Somebody take a picture. | ارتفع البحر، والجبل لنا! ليلتقط أحدكم صورة. |
 | `m_nine1_well0` | Hatem Elgisrawy | a good loser, almost | Well played. You will get a postcard. | أحسنت اللعب. ستصلك بطاقة بريدية. |
-| `m_nine1_wakes2` | Station Nine | a very old, very polite machine | Station Nine. Good morning. Somebody is standing on me. | المحطة التاسعة. صباح الخير. هناك من يقف فوقي. |
+| `m_nine1_wakes3` | Station Nine | a very old, very polite machine | Station Nine. Good morning. Somebody is standing on me. | المحطة التاسعة. صباح الخير. هناك من يقف فوقي. |
 | `m_nine1_closed1` | Station Nine | polite, no feeling at all | The sea is closed. Please go home. | البحر مغلق. تفضّلوا بالعودة إلى بيوتكم. |
 | `m_nine1_guests3` | Hatem Elgisrawy | suddenly serious, then small and polite | That thing is not ours. My men are wet, Commander. May we come in? | هذا الشيء ليس لنا. رجالي مبتلّون أيها القائد. هل تسمح لنا بالدخول؟ |
 | `m_nine1_fleet1` | Loretta Tarbrook | disbelief, amused | Hatem, on our side? I am sending ships. Mostly to see that. | حاتم في صفّنا؟ سأرسل سفنًا، لأرى ذلك بعيني قبل أي شيء. |
-| `m_nine1_leaves4` | Hatem Elgisrawy | eager, rubbing his hands | The sea leaves. My favourite hour! After you, Commander. | البحر ينحسر. أحبّ الساعات إليّ! تفضّل أولًا أيها القائد. |
+| `m_nine1_leaves5` | Hatem Elgisrawy | eager, rubbing his hands | The sea leaves. My favourite hour! After you, Commander. | البحر ينحسر. أحبّ الساعات إليّ! تفضّل أولًا أيها القائد. |
 | `m_nine1_down2` | Station Nine | as polite as ever | Ouch. This station is now closed for repairs. | آخ. هذه المحطة مغلقة الآن للإصلاح. |
-| `m_nine1_eight0` | Station Nine | as polite as ever | Eight masts are open. Have a pleasant day. | ثمانية صوارٍ ما زالت تعمل. يومكم سعيد. |
+| `m_nine1_eight0` | Station Nine | as polite as ever | Eight masts are open. Have a pleasant day. | ثمانية صوارٍ ما زالت تعمل. طاب يومكم. |
 | `m_nine1_tea0` | Hatem Elgisrawy | a tired friend | Eight. Commander, about that kettle. Sugar? | ثمانية. أيها القائد، بخصوص الشاي: كم سكّر؟ |
 
 ## The Toll
@@ -38,7 +40,7 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 | `m_nine2_briefing0` | Hatem Elgisrawy | cannot believe it himself | The second mast stands in Tempest Fort. It wants money. | الصاري الثاني في حصن الإعصار. ويريد مالًا. |
 | `m_nine2_briefing1` | Loretta Tarbrook | dry | It has not been paid since 1961. It is very polite about it. | لم يدفع له أحد منذ 1961. وهو مهذّب جدًا في ذلك. |
 | `m_nine2_briefing2` | Hatem Elgisrawy | far too sure | We pay, it opens the sea, we all go home. What can go wrong? | ندفع، فيفتح البحر، ونعود إلى بيوتنا. ما الذي قد يسوء؟ |
-| `m_nine2_hello0` | Station Nine | polite, a little proud | Welcome to Toll Station Two. Exact change, please. | أهلًا بكم في محطة الرسوم الثانية. لا نردّ الباقي. |
+| `m_nine2_hello0` | Station Nine | polite, a little proud | Welcome to Toll Station Two. Exact change, please. | أهلًا بكم في محطة رسوم العبور الثانية. لا نردّ الباقي. |
 | `m_nine2_race0` | Hatem Elgisrawy | teasing | Three bases, one bill. Loretta, I bet I pay more than you. | ثلاث قواعد وفاتورة واحدة. لوريتا، أراهن أنني سأدفع أكثر منك. |
 | `m_nine2_race20` | Loretta Tarbrook | takes the bet | You are on. Gold trucks out, Commander! | قبلت الرهان. أخرِج شاحنات الذهب أيها القائد! |
 | `m_nine2_tax0` | Station Nine | calm, while things explode | Do not be afraid. This is only a tax inspection. | لا تخافوا. هذا مجرّد تفتيش ضريبي. |
@@ -50,7 +52,7 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 | `m_nine2_storm2` | Loretta Tarbrook | caught, hands over money | The wall is open in the west at low water. Here, my last money. | في الجَزْر يُفتح السور من الغرب. خذ، هذا آخر ما معي. |
 | `m_nine2_last-word0` | Station Nine | polite, for the last time | Your visit is over. Please leave the coast. | انتهت زيارتكم. تفضّلوا بمغادرة الساحل. |
 | `m_nine2_ribbon0` | Hatem Elgisrawy | generous host | The door is open, Commander. We kept the ribbon for you. | الباب مفتوح أيها القائد. تركنا لك قصّ الشريط. |
-| `m_nine2_taken2` | Station Nine | as polite as ever | This toll station is closed. Please use the next one. | محطة الرسوم هذه مغلقة. توجّهوا إلى المحطة التالية. |
+| `m_nine2_taken2` | Station Nine | as polite as ever | This toll station is closed. Please use the next one. | محطة رسوم العبور هذه مغلقة. توجّهوا إلى المحطة التالية. |
 | `m_nine2_who0` | Loretta Tarbrook | friendly trap | So, Hatem. How much did you really pay? | حسنًا يا حاتم. كم دفعت حقًا؟ |
 | `m_nine2_nothing0` | Hatem Elgisrawy | small voice | Nothing. You? | لا شيء. وأنتِ؟ |
 | `m_nine2_all0` | Loretta Tarbrook | laughing, a little ashamed | Nothing. Commander, I think you paid for all of us. | لا شيء. أيها القائد، يبدو أنك دفعت عنّا جميعًا. |

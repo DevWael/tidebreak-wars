@@ -77,10 +77,10 @@ public sealed partial class Match
         if (setup.Survival) StartSurvival();
         if (setup.Mission != null) BeginMission();
         if (HasBases) StartBases();
-        if (Mission != null) StartMission();
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (int p = 0; p < setup.Players.Length; p++) Add(kind, (byte)((_first + p) % setup.Players.Length));
+        if (Mission != null) StartMission();
         World.OpenEyes(setup.MapKnown, light: !HasBases);
         if (HasBases)
         {
