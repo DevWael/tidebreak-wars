@@ -1869,9 +1869,10 @@ def yard_shed():
 
 # ---------------------------------------------------------------- the pieces of the north in other paint
 
+# wood: what was red wood, when it is not a roof; then glass stays glass, because the game lights at night what is dark and bluish on a wall.
 # wall: the light parts of stone. bare: its dark parts, and how much. grass: the turf. tile: roofs of copper and red wood.
 LIME = dict(wall=(0.93, 0.89, 0.79), low=0.30, bare=(0.60, 0.50, 0.37), much=0.45, grass=(0.44, 0.53, 0.26), tile=(0.70, 0.38, 0.25))
-BRICKS = dict(wall=(0.50, 0.29, 0.215), low=0.20, bare=(0.36, 0.24, 0.20), much=0.60, grass=(0.54, 0.43, 0.24), tile=(0.30, 0.33, 0.36))
+BRICKS = dict(wall=(0.50, 0.29, 0.215), low=0.20, bare=(0.36, 0.24, 0.20), much=0.60, grass=(0.54, 0.43, 0.24), tile=(0.30, 0.33, 0.36), wood=(0.33, 0.26, 0.22))
 
 
 def dyed(name, old, look=LIME):
@@ -1899,7 +1900,20 @@ def dyed(name, old, look=LIME):
             for panel in {"roof", "copper"} & set(where):
                 x, y, wide, high = (int(v) for v in where[panel])
                 fired[max(0, y - 3):y + high + 3, max(0, x - 3):x + wide + 3] = 1.0
+            if "wood" in look:
+                timber = clip((r - g * 1.32) * 14) * (1 - fired)
+                fired = np.maximum(copper, fired * (fired > 0.99))
+                out = out * (1 - timber) + np.array(look["wood"]) * (0.45 + 1.05 * light)[..., None] * timber
             out = out * (1 - fired) + tile * fired
+            if "wood" in look:                                              # the same test as in scenery.gdshader
+                q = c ** 2.2
+                pane = ((q[..., 2] / np.maximum(q[..., 0], 0.004) > 0.84) & (q @ [0.3, 0.6, 0.1] < 0.20) & (q @ [0.3, 0.6, 0.1] > 0.016) & (strong < 0.4))[..., None] & (fired < 0.5)
+                there = np.zeros(pane.shape, bool)
+                for panel in {"front", "back", "gable", "long", "short", "tower", "dormer", "lantern", "room", "upper"} & set(where):
+                    x, y, wide, high = (int(v) for v in where[panel])
+                    there[y:y + high, x:x + wide] = True
+                pane &= there
+                out = np.where(pane, c, out)
             return np.clip(out, 0, 1) * 255, detail, where
         m.paint = paint
         return m
