@@ -11,13 +11,13 @@ public sealed partial class PointerAdvice
     {
         (OrderKind kind, int cell, _) = Battle.Intent();
         if (kind != OrderKind.Harvest) return null;
-        if (Battle.GoldAt(cell) is not (>= 0 and var field)) return ("unload here", Gold);
+        if (Battle.GoldAt(cell) is not (>= 0 and var field)) return (T("unload here"), Gold);
         int left = Amount(now, field), at = Battle.Match.Gold[field].Cell;
         // Then they look for other gold, so it says why.
-        if (left < 60) return ("no gold now, it grows again", Quiet);
-        if (IsHeld(now, field)) return ("enemies there, trucks go elsewhere", Danger);
-        if (Battle.Match.World.Map.IsClosed(Mover.Land, at, now.Tick)) return ("under water, trucks go elsewhere", Sea);
-        return ($"get gold here: {left:N0} left", Gold);
+        if (left < 60) return (T("no gold now, it grows again"), Quiet);
+        if (IsHeld(now, field)) return (T("enemies there, trucks go elsewhere"), Danger);
+        if (Battle.Match.World.Map.IsClosed(Mover.Land, at, now.Tick)) return (T("under water, trucks go elsewhere"), Sea);
+        return (T($"get gold here: {left:N0} left"), Gold);
     }
 
     /// <summary>The same question that a truck asks: see IsHeldByEnemy.</summary>
@@ -37,5 +37,8 @@ public sealed partial class PointerAdvice
     private int Amount(Snapshot now, int field) => (int)(now.Gold[field] * Battle.Match.Gold[field].Full);
 
     /// <summary>For a mouse that rests on a field without trucks.</summary>
-    private string RuleOfGold(Snapshot now, int cell) => Battle.GoldAt(cell) is >= 0 and var field ? $"{Battle.Match.Gold[field].Size switch { GoldSize.Small => "Small", GoldSize.Large => "Large", _ => "Very large" }} gold field: {Amount(now, field):N0} left" : "";
+    private string RuleOfGold(Snapshot now, int cell) => Battle.GoldAt(cell) is >= 0 and var field ? Battle.Match.Gold[field].Size switch
+    {
+        GoldSize.Small => T($"Small gold field: {Amount(now, field):N0} left"), GoldSize.Large => T($"Large gold field: {Amount(now, field):N0} left"), _ => T($"Very large gold field: {Amount(now, field):N0} left"),
+    } : "";
 }

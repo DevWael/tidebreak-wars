@@ -59,7 +59,7 @@ public partial class Battle
     public Stance StanceOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
 
     private static readonly string[] StanceText =
-        ["Guard: fight what comes near, then return", "Aggressive: chase enemies on sight", "Hold Ground: never move, not even for the tide", "Hold Fire: do not shoot"];
+        [N("Guard: fight what comes near, then return"), N("Aggressive: chase enemies on sight"), N("Hold Ground: never move, not even for the tide"), N("Hold Fire: do not shoot")];
 
     private void SetStance(Stance stance)
     {
@@ -105,7 +105,7 @@ public partial class Battle
     {
         if (Selected.Count == 0) return;
         if (UseBaseKey()) return;
-        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say("No ability"); return; }
+        if (SubgroupType.Ability == Ability.None) { _sounds.Play("deny"); Say(T("No ability")); return; }
         int[] units = [.. Selected.Where(i => Now.Type[i] == Subgroup).Order()];
         if (units.Length > 0) Submit(new Command(Player, OrderKind.Ability, -1, -1, units, Queue: queue || Planning));
     }
@@ -117,7 +117,7 @@ public partial class Battle
         if (units.Length == 0 || SubgroupType.Ability == Ability.None) return;
         bool on = !AutoOf(units[0]);
         Submit(new Command(Player, OrderKind.SetAuto, on ? 1 : 0, -1, units));
-        Say(on ? "Ability: automatic" : "Ability: only on your order");
+        Say(on ? T("Ability: automatic") : T("Ability: only on your order"));
     }
 
     /// <summary>Lets the selected units drive home when they are badly hurt, or takes that away again.</summary>
@@ -127,20 +127,20 @@ public partial class Battle
         if (units.Length == 0) return;
         bool on = !units.All(CaresOf);
         Submit(new Command(Player, OrderKind.SetCare, on ? 1 : 0, -1, units));
-        Say(on ? "Repairs: automatic" : "Repairs: only on your order");
+        Say(on ? T("Repairs: automatic") : T("Repairs: only on your order"));
     }
 
     /// <summary>Puts "wait for the sea" behind the other orders: tanks wait until it is out, ships until it is in.</summary>
     private void AwaitTide()
     {
         if (Selected.Count == 0) return;
-        if (Tides.Still) { _sounds.Play("deny"); Say("No tide in this match"); return; }
+        if (Tides.Still) { _sounds.Play("deny"); Say(T("No tide in this match")); return; }
         bool land = Selected.Any(i => Now.Kind[i] == Mover.Land), ships = Selected.Any(i => Now.Kind[i] == Mover.Ship);
         // Hovercraft go with the others. Alone they wait for the next great change.
         TidePhase hover = land ? TidePhase.Ebb : ships ? TidePhase.Flood : Tides.Phase(Now.Tick) is TidePhase.Flood or TidePhase.Falling ? TidePhase.Ebb : TidePhase.Flood;
         foreach (IGrouping<TidePhase, int> group in Selected.GroupBy(i => Now.Kind[i] switch { Mover.Land => TidePhase.Ebb, Mover.Ship => TidePhase.Flood, _ => hover }).OrderBy(g => g.Key))
             Submit(new Command(Player, OrderKind.AwaitTide, (int)group.Key, -1, [.. group.Order()], Queue: true));
-        Say(land && ships ? "Waiting for the sea" : $"Waiting for {(hover == TidePhase.Ebb ? "low" : "high")} water");
+        Say(land && ships ? T("Waiting for the sea") : hover == TidePhase.Ebb ? T("Waiting for low water") : T("Waiting for high water"));
     }
 
     /// <summary>In planning mode orders pile up, and all units start together when it ends.</summary>

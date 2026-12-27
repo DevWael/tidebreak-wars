@@ -9,14 +9,14 @@ public static partial class MatchChoice
     /// <summary>For one against one: neighbours, 83 to 136 seconds apart for a tank, that won about equally often against each other. Numbers from 1 on, as in docs/maps.md.</summary>
     public static readonly Dictionary<string, (int One, int Other)[]> Neighbours = new()
     {
-        ["Storm Coast"] = [(1, 2), (1, 3)],
-        ["Salt Coast"] = [(3, 4), (6, 7), (7, 8)],
-        ["Great Delta"] = [(1, 2), (4, 5), (5, 6), (6, 7)],
-        ["Northern Fjords"] = [(6, 7), (1, 8)],
+        ["Storm Coast"] = [(1, 2), (1, 3)], // no text
+        ["Salt Coast"] = [(3, 4), (6, 7), (7, 8)], // no text
+        ["Great Delta"] = [(1, 2), (4, 5), (5, 6), (6, 7)], // no text
+        ["Northern Fjords"] = [(6, 7), (1, 8)], // no text
     };
 
     /// <summary>Neighbours that are even without places to capture and not with them: on Storm Coast the fortress lies better for one of the two.</summary>
-    private static readonly Dictionary<string, (int One, int Other)[]> UnevenWithPlaces = new() { ["Storm Coast"] = [(1, 2)], ["Great Delta"] = [(1, 2)] };
+    private static readonly Dictionary<string, (int One, int Other)[]> UnevenWithPlaces = new() { ["Storm Coast"] = [(1, 2)], ["Great Delta"] = [(1, 2)] }; // no text
 
     /// <summary>The pairs that one against one can get now.</summary>
     public static (int One, int Other)[] PairsOf(string map, bool bases, bool places) =>
@@ -25,19 +25,19 @@ public static partial class MatchChoice
     /// <summary>The same for a race for vents. Other land decides there: the low vents in the sea, and not the bases.</summary>
     public static readonly Dictionary<string, (int One, int Other)[]> Races = new()
     {
-        ["Storm Coast"] = [(1, 2), (1, 3), (2, 3)],
-        ["Salt Coast"] = [(1, 2), (4, 5)],
-        ["Great Delta"] = [(2, 3), (4, 5)],
-        ["Northern Fjords"] = [(1, 2), (5, 6)],
+        ["Storm Coast"] = [(1, 2), (1, 3), (2, 3)], // no text
+        ["Salt Coast"] = [(1, 2), (4, 5)], // no text
+        ["Great Delta"] = [(2, 3), (4, 5)], // no text
+        ["Northern Fjords"] = [(1, 2), (5, 6)], // no text
     };
 
     /// <summary>For two against two: the first of four places in a row. The first two are allies, and so are the last two.</summary>
     public static readonly Dictionary<string, int[]> Rows = new()
     {
-        ["Storm Coast"] = [1],
-        ["Salt Coast"] = [7, 8],
-        ["Great Delta"] = [5],
-        ["Northern Fjords"] = [2, 7],
+        ["Storm Coast"] = [1], // no text
+        ["Salt Coast"] = [7, 8], // no text
+        ["Great Delta"] = [5], // no text
+        ["Northern Fjords"] = [2, 7], // no text
     };
 
     /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>

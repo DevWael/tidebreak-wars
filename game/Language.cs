@@ -1,0 +1,245 @@
+global using static TidebreakWars.Game.Texts;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The texts of the game in the language of the player. The English text stands in the code and is the name of the text in the
+/// tables: <c>T("Settings")</c>, <c>T($"{won} won, {lost} lost")</c>. What a table does not have stays English.
+/// How to add a language: docs/languages.md.
+/// </summary>
+public static partial class Language
+{
+    /// <param name="Name">What the people who speak it call it.</param>
+    /// <param name="Fonts">The start of the names of its font files, or nothing when Barlow has all its letters.</param>
+    /// <param name="Read">Somebody who grew up with it has read the texts.</param>
+    /// <param name="Complete">Its table has every text, so a new player whose computer speaks it begins with it.</param>
+    public sealed record Tongue(string Id, string Name, string English, Func<int, string> Form, bool RightToLeft = false, string? Fonts = null, bool Read = false, bool Complete = false);
+
+    /// <summary>In the order of the settings.</summary>
+    public static readonly Tongue[] All =
+    [
+        new("en", "English", "English", Plural.Two, Read: true, Complete: true),
+        new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo", Complete: true),
+        new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two),
+        new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French),
+        new("tr", "Türkçe", "Turkish", Plural.Two),
+        new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC"),
+    ];
+
+    public static Tongue Now { get; private set; } = All[0];
+    public static bool IsEnglish { get; private set; } = true;
+    /// <summary>The writing goes from right to left.</summary>
+    public static bool Rtl => Now.RightToLeft;
+
+    internal sealed record Entry(string? Text, Dictionary<string, string>? Forms);
+    internal static Dictionary<string, Entry> Table { get; private set; } = [];
+
+    // ---- Voices ----
+
+    /// <summary>The voices speak it: that of the player's choice, else that of the texts, else English.</summary>
+    public static Tongue Voice => Find(Settings.VoiceLanguage) is { } chosen && HasVoices(chosen) ? chosen : HasVoices(Now) ? Now : All[0];
+
+    /// <summary>Whether anybody has recorded something in it: then there is a folder with its name in game/sounds.</summary>
+    public static bool HasVoices(Tongue tongue) => tongue.Id == "en" || DirAccess.DirExistsAbsolute(VoiceFolder + tongue.Id);
+
+    /// <summary>Where the folders of the other languages are. The self-test takes another place.</summary>
+    internal static string VoiceFolder { get; set; } = "res://sounds/";
+
+    /// <summary>The file of a voice in the chosen language, whether it is there or not. Another language never stands in for it.</summary>
+    public static string VoiceFile(string name) => Voice is { Id: not "en" } tongue ? $"{VoiceFolder}{tongue.Id}/{name}.ogg" : $"res://sounds/{name}.ogg";
+
+    /// <summary>Whether somebody has recorded it in the chosen language.</summary>
+    public static bool IsRecorded(string name) => VoiceFile(name) is var file && (ResourceLoader.Exists(file) || Godot.FileAccess.FileExists(file));
+
+    /// <summary>A voice by the name of its file. One that was put into its folder a moment ago can be played as well: Godot has not taken it in yet.</summary>
+    public static AudioStream LoadVoice(string name) => VoiceFile(name) is var file && ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : AudioStreamOggVorbis.LoadFromFile(file);
+
+    private static Dictionary<string, string> _said = [];
+
+    /// <summary>What is said in the file of a voice, in the language of the texts, or nothing when nobody has written it down.</summary>
+    public static string? Said(string file) => _said.GetValueOrDefault(file);
+
+    /// <summary>The player hears another language than the one he reads, so what is said has to be written on the screen.</summary>
+    public static bool WritesVoices => Voice != Now && _said.Count > 0;
+
+    /// <summary>Whether it has a table. The voices of a language can come before its texts.</summary>
+    public static bool HasTexts(Tongue tongue) => tongue.Id == "en" || Godot.FileAccess.FileExists($"res://languages/{tongue.Id}.json");
+
+    /// <summary>Whether its letters can be shown: a language of which there are only voices has no font yet.</summary>
+    public static bool HasLetters(Tongue tongue) => tongue.Fonts == null || ResourceLoader.Exists($"res://fonts/{tongue.Fonts}-SemiBold.ttf");
+
+    /// <summary>For the self-test: remembers what was shown without a text in the table.</summary>
+    public static bool Watches { get; set; }
+    public static readonly HashSet<string> Around = [];
+    /// <summary>Texts of which the last lines had no room.</summary>
+    public static readonly HashSet<string> Cut = [];
+
+    public static Tongue? Find(string id) => All.FirstOrDefault(t => t.Id == id);
+
+    /// <summary>Changes the language. What is on the screen has to be made again after it.</summary>
+    public static void Use(Tongue tongue)
+    {
+        Now = tongue;
+        IsEnglish = tongue.Id == "en";
+        Table = IsEnglish ? [] : Load($"res://languages/{tongue.Id}.json");
+        string voices = $"res://languages/voices/{tongue.Id}.json";
+        _said = !Godot.FileAccess.FileExists(voices) ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(Godot.FileAccess.GetFileAsString(voices))!.ToDictionary(l => l.Key, l => Ready(l.Value));
+        GiveLetters(tongue);
+        Menu.ForgetTheme();
+        ((SceneTree)Engine.GetMainLoop()).Root.SetLayoutDirection(tongue.RightToLeft ? Window.LayoutDirection.Rtl : Window.LayoutDirection.Ltr);
+    }
+
+    /// <summary>Barlow has no letters for some languages. Their font stands behind it, so digits and Latin names stay the same.</summary>
+    private static void GiveLetters(Tongue tongue)
+    {
+        foreach ((Font font, string weight) in (ReadOnlySpan<(Font, string)>)[(Look.Letters, "Medium"), (Look.Strong, "SemiBold"), (Look.Title, "Bold")])
+            font.Fallbacks = tongue.Fonts == null ? [] : [LettersOf(tongue, weight)];
+    }
+
+    /// <summary>The letters of a language, also when it is not the one of the game: its name in the list of languages.</summary>
+    public static Font LettersOf(Tongue tongue, string weight) => tongue.Fonts == null ? Look.Strong : GD.Load<Font>($"res://fonts/{tongue.Fonts}-{weight}.ttf");
+
+    private static Dictionary<string, Entry> Load(string path)
+    {
+        var table = new Dictionary<string, Entry>();
+        using JsonDocument file = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
+        foreach (JsonProperty part in file.RootElement.EnumerateObject())
+            foreach (JsonProperty text in part.Value.EnumerateObject())
+                table[text.Name] = text.Value.ValueKind == JsonValueKind.String ? new(Ready(text.Value.GetString()!), null) : new(null, text.Value.EnumerateObject().ToDictionary(f => f.Name, f => Ready(f.Value.GetString()!)));
+        return table;
+    }
+
+    // ---- Two directions in one line ----
+
+    private const char RightMark = '\u200F', LeftApart = '\u2066', EndApart = '\u2069';
+
+    /// <summary>A number or a Latin name inside a line that goes from right to left: it keeps its own order, and what stands around it does not move.</summary>
+    internal static string Apart(string value) => !Rtl || value == "" || value.Any(IsRight) ? value : LeftApart + value + EndApart;
+
+    internal static bool IsRight(char c) => c is >= '\u0590' and <= '\u08FF' or >= '\uFB1D' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFC' or RightMark;
+
+    /// <summary>A line that begins from the right even when its first word is Latin.</summary>
+    public static string Begin(string line) => !Rtl || line == "" || IsRight(line[0]) ? line : RightMark + line;
+
+    /// <summary>Makes a line of a table ready: numbers in it stay in their order, and it begins from the right even when its first word is Latin.</summary>
+    private static string Ready(string text)
+    {
+        if (!Rtl) return text;
+        text = Numbers().Replace(text, m => LeftApart + m.Value + EndApart);
+        return Begin(text);
+    }
+
+    // "3 / 8", "1:30", "-25%", "+10", "2 x 3", and Latin words with what is between them.
+    [GeneratedRegex(@"(?<![\p{L}\d{])[+\-−×]?(?:\d|[A-Za-z][A-Za-z\-'’.]*)(?:[\d.,:%]*\d%?|%)?(?:\s?[/×–\-+]\s?\d+%?|\s[A-Za-z][A-Za-z\-'’]*|\s\d+)*(?![\d}])")]
+    private static partial Regex Numbers();
+}
+
+/// <summary>Every file of the game can ask for a text with these.</summary>
+public static class Texts
+{
+    /// <summary>A text in the language of the player.</summary>
+    /// <param name="about">For an English word that means two things: what it is about here. The table has it as "word#about".</param>
+    public static string T(string english, string about = "")
+    {
+        if (Language.IsEnglish || english == "") return english;
+        if (about != "" && Language.Table.TryGetValue(english + "#" + about, out Language.Entry? own)) return own.Text!;
+        if (Language.Table.TryGetValue(english, out Language.Entry? entry) && entry.Text != null) return entry.Text;
+        Missing.Add(english);
+        return english;
+    }
+
+    /// <summary>A text with numbers and names in it. In the table each has a number: "{0} won, {1} lost".</summary>
+    public static string T(Filled text, string about = "") => text.In(null, about);
+
+    /// <summary>A text about a number of things: English has two forms, Arabic six. The table has it under the second one.</summary>
+    public static string P(int number, Filled one, Filled many, string about = "") => Language.IsEnglish ? (number == 1 ? one : many).In(null) : many.In(number, about);
+
+    /// <summary>Marks an English text in a list that is made once. Whoever shows it asks <see cref="T(string, string)"/>.</summary>
+    public static string N(string english) => english;
+
+    /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
+    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').ToUpperInvariant() : text.ToUpper();
+
+    /// <summary>What was asked for and is not in the table, for the self-test.</summary>
+    public static readonly HashSet<string> Missing = [];
+
+    /// <summary>A text with places. The compiler makes it from $"...".</summary>
+    [InterpolatedStringHandler]
+    public ref struct Filled
+    {
+        private DefaultInterpolatedStringHandler _plain;
+        private readonly StringBuilder? _key;
+        private readonly List<string>? _values;
+
+        public Filled(int letters, int places)
+        {
+            _plain = new(letters, places);
+            if (!Language.IsEnglish) (_key, _values) = (new(letters + places * 3), new(places));
+        }
+
+        public void AppendLiteral(string text) { if (_key == null) _plain.AppendLiteral(text); else _key.Append(text); }
+        // A name that has its own line in the table comes in the language of the player by itself.
+        public void AppendFormatted<V>(V value) { if (_key == null) _plain.AppendFormatted(value); else Add(value is string name ? Shown(name) : value is IFormattable number ? number.ToString(null, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
+        public void AppendFormatted<V>(V value, string? format) { if (_key == null) _plain.AppendFormatted(value, format); else Add(value is IFormattable number ? number.ToString(format, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
+
+        private readonly void Add(string value)
+        {
+            _key!.Append('{').Append(_values!.Count).Append('}');
+            _values.Add(value);
+        }
+
+        internal string In(int? number, string about = "")
+        {
+            if (_key == null) return _plain.ToStringAndClear();
+            string key = _key.ToString(), text = key;
+            if (about != "" && Language.Table.ContainsKey(key + "#" + about)) key += "#" + about;
+            if (Language.Table.TryGetValue(key, out Language.Entry? entry)) text = entry.Forms == null ? entry.Text! : entry.Forms.GetValueOrDefault(number is { } n ? Language.Now.Form(n) : "other") ?? entry.Forms["other"];
+            else Missing.Add(key);
+            var made = new StringBuilder(text.Length + 16);
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == '{' && i + 2 < text.Length && text[i + 2] == '}' && text[i + 1] - '0' is >= 0 and < 10 and var place && place < _values!.Count) 
+                {
+                    string value = _values[place];
+                    i += 2;
+                    // The signs of a number stay on its sides: +50%.
+                    if (value != "" && char.IsDigit(value[0]) && made.Length > 0 && made[^1] is '+') { made.Length--; value = "+" + value; }
+                    if (value != "" && char.IsDigit(value[^1]) && i + 1 < text.Length && text[i + 1] == '%') { value += "%"; i++; }
+                    made.Append(Language.Apart(value));
+                }
+                else made.Append(text[i]);
+            }
+            return made.ToString();
+        }
+    }
+
+    /// <summary>A name that is the same in every language, such as that of a key: nobody looks for it in the table, although "Delete" may stand there.</summary>
+    public static string AsIs(string name) => Language.IsEnglish ? name : LeftMark + name;
+
+    private const char LeftMark = '\u200E';
+
+    /// <summary>What everything goes through that is drawn or stands on a button: names from the data and texts from lists get their translation here.</summary>
+    public static string Shown(string text)
+    {
+        if (Language.IsEnglish || text == "") return text;
+        if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
+        if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
+        return text;
+    }
+}
+
+/// <summary>Which form of a word goes with a number, by the rules of Unicode (CLDR).</summary>
+public static class Plural
+{
+    public static string None(int n) => "other";
+    /// <summary>In French and in the Portuguese of Brazil nothing at all counts as one.</summary>
+    public static string French(int n) => n is 0 or 1 ? "one" : "other";
+    public static string Two(int n) => n == 1 ? "one" : "other";
+    public static string Arabic(int n) => n switch { 0 => "zero", 1 => "one", 2 => "two", _ => (Math.Abs(n) % 100) switch { >= 3 and <= 10 => "few", >= 11 => "many", _ => "other" } };
+}

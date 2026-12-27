@@ -122,7 +122,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         }
         foreach ((int player, Vector2 at) in tops.OrderBy(t => t.Key))
         {
-            string text = player == Battle.Player ? "BUILD RANGE" : $"WITH {Sides.NationOf(player)?.Name ?? "YOUR ALLY"}".ToUpper();
+            string text = player == Battle.Player ? T("BUILD RANGE") : Sides.NationOf(player) is { } nation ? T($"WITH {T(nation.Name).Caps()}") : T("WITH YOUR ALLY");
             Plate(this, at - new Vector2(Wide(text, 15, Strong) / 2, -5), text, 15, Light(player));
         }
 
@@ -143,23 +143,23 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(34, 30);
         string no = Battle.PlaceState switch
         {
-            Site.Fine => "", Site.Unseen => "Not explored", Site.TooFar => HasAlly ? "Too far from your base and allies" : "Too far from your base", Site.Uneven => "Ground is not flat", Site.Taken => "Something is in the way",
-            Site.OnRamp => "Blocks the road", Site.NearVent => "Too near to the vent", Site.OnGold => "Gold lies here", Site.NearPlace => "Too near to a place to capture", Site.NeedsVent => "Needs a vent that you hold", Site.NeedsWater => "Needs deep water",
-            Site.NeedsLegs => "Needs sea legs here", Site.OnIce => "Not on ice", Site.UnderWater => type.Role == Role.GoldRefinery ? "Under water. Wait for low water" : "Under water. Use sea legs, or wait", Site.NoWay => "The vehicle cannot get there", Site.NeedsLand => "No way out for tanks", Site.ShutsIn => "Blocks a unit", Site.NoMoney => "Not enough money for sea legs", _ => "Not here",
+            Site.Fine => "", Site.Unseen => T("Not explored"), Site.TooFar => HasAlly ? T("Too far from your base and allies") : T("Too far from your base"), Site.Uneven => T("Ground is not flat"), Site.Taken => T("Something is in the way"),
+            Site.OnRamp => T("Blocks the road"), Site.NearVent => T("Too near to the vent"), Site.OnGold => T("Gold lies here"), Site.NearPlace => T("Too near to a place to capture"), Site.NeedsVent => T("Needs a vent that you hold"), Site.NeedsWater => T("Needs deep water"),
+            Site.NeedsLegs => T("Needs sea legs here"), Site.OnIce => T("Not on ice"), Site.UnderWater => type.Role == Role.GoldRefinery ? T("Under water. Wait for low water") : T("Under water. Use sea legs, or wait"), Site.NoWay => T("The vehicle cannot get there"), Site.NeedsLand => T("No way out for tanks"), Site.ShutsIn => T("Blocks a unit"), Site.NoMoney => T("Not enough money for sea legs"), _ => T("Not here"),
         };
         if (no != "") Say(no, Bad);
-        else if (type.Role == Role.OilRefinery && Battle.Match.NextOilShare(Battle.Player, Battle.PlaceCell) is < 100 and var share) Say($"Earns only {share}% here", Gold);
+        else if (type.Role == Role.OilRefinery && Battle.Match.NextOilShare(Battle.Player, Battle.PlaceCell) is < 100 and var share) Say(T($"Earns only {share}% here"), Gold);
         // What the ground is only matters when legs or the tide could still make it a good place.
         if (Battle.PlaceState is not (Site.Fine or Site.NeedsLegs or Site.UnderWater or Site.NoMoney)) return;
         int cost = Battle.Match.LegsCost(Battle.Player, type.Index);
         string key = Keys.Name(Act.Ability);
         switch (Battle.PlaceGround)
         {
-            case Footing.Dry: Say(Battle.Tides.Still ? "Dry ground" : "Always dry", Dry); break;
-            case Footing.Floods when Battle.PlaceOnLegs: Say($"Sea legs: works in high water, +{cost:N0}", Sea); Say($"{key}: without legs", Ink); break;
-            case Footing.Floods: Say("Floods: stops in high water", Floods); Say($"{key}: sea legs, {cost:N0} more", Ink); break;
-            case Footing.Deep when type.OnWater: Say(Battle.Tides.Still ? "Deep water" : "Always deep", Deep); break;
-            case Footing.Deep: Say($"Sea legs: +{cost:N0}", Sea); break;
+            case Footing.Dry: Say(Battle.Tides.Still ? T("Dry ground") : T("Always dry"), Dry); break;
+            case Footing.Floods when Battle.PlaceOnLegs: Say(T($"Sea legs: works in high water, +{cost:N0}"), Sea); Say(T($"{key}: without legs"), Ink); break;
+            case Footing.Floods: Say(T("Floods: stops in high water"), Floods); Say(T($"{key}: sea legs, {cost:N0} more"), Ink); break;
+            case Footing.Deep when type.OnWater: Say(Battle.Tides.Still ? T("Deep water") : T("Always deep"), Deep); break;
+            case Footing.Deep: Say(T($"Sea legs: +{cost:N0}"), Sea); break;
         }
 
         void Say(string text, Color colour)

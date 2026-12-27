@@ -40,7 +40,7 @@ public partial class Battle
     private void NextTruck()
     {
         int[] trucks = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Player[i] == Player && IsTruck(i)).OrderBy(i => Now.Hauls[i] is TruckJob.Rests or TruckJob.Idle ? 0 : 1).ThenBy(i => i)];
-        if (trucks.Length == 0) { Say(Match.HasGold ? "You have no gold truck" : "No gold in this match"); return; }
+        if (trucks.Length == 0) { Say(Match.HasGold ? T("You have no gold truck") : T("No gold in this match")); return; }
         int next = trucks[(Array.FindIndex(trucks, Selected.Contains) + 1) % trucks.Length];
         SelectOnly(next);
         LookAt(new Vector2(Now.Place[next].X, Now.Place[next].Z));

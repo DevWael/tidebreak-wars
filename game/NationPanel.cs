@@ -27,8 +27,8 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
                 Sides.Draw(this, box.Position + new Vector2(6 + n % across * step, 7 + n / across * 13.5f), 4.6f, side, now.Out[side] ? 0.18f : 1);
                 n++;
             }
-            string Players(int side) => Sides.NationsOf(side) is { Length: > 0 } nations ? string.Join(", ", nations.Select(c => c.Name)) : Sides.FullName(side);
-            Button(box, _ => { }, new Tip($"You are against {Sides.Count - 1} teams", string.Join("\n", Enumerable.Range(0, Sides.Count).Where(s => s != Sides.Own).Select(s => $"{Sides.SignOf(s)}: {Players(s)}{(now.Out[s] ? ", out" : "")}"))));
+            string Players(int side) => Sides.NationsOf(side) is { Length: > 0 } nations ? string.Join(T(", ", "list"), nations.Select(c => T(c.Name))) : Sides.FullName(side);
+            Button(box, _ => { }, new Tip(P(Sides.Count - 1, $"You are against {Sides.Count - 1} team", $"You are against {Sides.Count - 1} teams"), string.Join("\n", Enumerable.Range(0, Sides.Count).Where(s => s != Sides.Own).Select(s => now.Out[s] ? T($"{Sides.SignName(s)}: {Players(s)}, out") : $"{Sides.SignName(s)}: {Players(s)}"))));
         }
 
         void Flag(Nation nation, int team)
@@ -39,8 +39,9 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
             // Light from above and a brass edge, as an enamel badge.
             DrawRect(new Rect2(box.Position, box.Size.X, box.Size.Y * 0.45f), new Color(1, 1, 1, 0.10f));
             DrawRect(box, Brass.Darkened(0.15f), false, 1.6f);
-            string gift = Battle.Base != null ? $" {nation.Gift}. Its own unit: {nation.OwnUnit}." : "";
-            Button(box, _ => { }, new Tip($"{(team == 0 ? "You" : "The enemy")}: {nation.Name}{(team == 1 && Battle.Match.Players.Length > 2 ? " and allies" : "")}", $"{nation.Specialty}.{gift}"));
+            string gift = Battle.Base != null ? $" {nation.Gift}. {T($"Its own unit: {nation.OwnUnit}.")}" : "";
+            string who = team == 0 ? T($"You: {nation.Name}") : Battle.Match.Players.Length > 2 ? T($"The enemy: {nation.Name} and allies") : T($"The enemy: {nation.Name}");
+            Button(box, _ => { }, new Tip(who, $"{T(nation.Specialty)}.{gift}"));
         }
     }
 }

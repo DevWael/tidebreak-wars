@@ -12,7 +12,7 @@ public sealed partial class CommanderVoice : Node
     /// <summary>Where the files are. The self-test takes another place.</summary>
     public static string Folder { get; set; } = "res://sounds/";
 
-    private readonly AudioStreamPlayer _player = new() { Bus = "Commanders", VolumeDb = Loud };
+    private readonly AudioStreamPlayer _player = new() { Bus = "Commanders", VolumeDb = Loud }; // no text
     private bool _ends;
 
     /// <summary>The line that is being spoken, or nothing.</summary>
@@ -27,7 +27,7 @@ public sealed partial class CommanderVoice : Node
     /// <summary>The voice of a line, or null when nobody has recorded it yet or the file is broken.</summary>
     public static AudioStream? Find(string file)
     {
-        string path = $"{Folder}{file}.ogg";
+        string path = Folder == "res://sounds/" ? Language.VoiceFile(file) : $"{Folder}{file}.ogg";
         if (ResourceLoader.Exists(path)) return GD.Load<AudioStream>(path);
         // Put into the folder a moment ago: Godot has not taken it in yet, but it can be played all the same.
         return Godot.FileAccess.FileExists(path) ? AudioStreamOggVorbis.LoadFromFile(path) : null;

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Godot;
 using TidebreakWars.Record;
 using TidebreakWars.Rules;
@@ -5,7 +7,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>The record of the player: every finished match, in record.jsonl in the game's user data folder.</summary>
-public static class Records
+public static partial class Records
 {
     private static RecordBook? _book;
     // Tests and development pictures never touch the record of the player.
@@ -29,6 +31,68 @@ public static class Records
         if (Book.Trouble != "") GD.PushWarning(Book.Trouble);
         return Settings.Recording == Recording.Quiet ? ([], []) : (news, Book.WonBy(match));
     }
+
+    /// <summary>A sentence of the libraries with its numbers and names, in the language of the player. The table has it with {0} and {1}, and with the forms for its first number.</summary>
+    public static string Told(FormattableString text)
+    {
+        if (Language.IsEnglish) return text.ToString();
+        var filled = new Filled(text.Format.Length, text.ArgumentCount);
+        int from = 0;
+        foreach (System.Text.RegularExpressions.Match place in Places().Matches(text.Format))
+        {
+            filled.AppendLiteral(text.Format[from..place.Index]);
+            filled.AppendFormatted(text.GetArgument(int.Parse(place.Groups[1].Value)), place.Groups[2].Success ? place.Groups[2].Value : null);
+            from = place.Index + place.Length;
+        }
+        filled.AppendLiteral(text.Format[from..]);
+        return filled.In(text.GetArguments().OfType<int>().Select(n => (int?)n).FirstOrDefault());
+    }
+
+    [GeneratedRegex(@"\{(\d)(?::([^}]*))?\}")]
+    private static partial Regex Places();
+
+    /// <summary>What went wrong with the file of the record, or nothing.</summary>
+    public static string Trouble => string.Join(" ", Book.Troubles.Select(Told));
+
+    // ---- Dates ----
+
+    private static string Month(int month) => month switch
+    {
+        1 => T("January"), 2 => T("February"), 3 => T("March"), 4 => T("April"), 5 => T("May"), 6 => T("June"),
+        7 => T("July"), 8 => T("August"), 9 => T("September"), 10 => T("October"), 11 => T("November"), _ => T("December"),
+    };
+
+    private static string ShortMonth(int month) => month switch
+    {
+        1 => T("Jan", "short"), 2 => T("Feb", "short"), 3 => T("Mar", "short"), 4 => T("Apr", "short"), 5 => T("May", "short"), 6 => T("Jun", "short"),
+        7 => T("Jul", "short"), 8 => T("Aug", "short"), 9 => T("Sep", "short"), 10 => T("Oct", "short"), 11 => T("Nov", "short"), _ => T("Dec", "short"),
+    };
+
+    // Every language puts the day, the month and the year together in its own way.
+    private static string Date(DateTime local, bool full, bool year)
+    {
+        if (Language.IsEnglish) return local.ToString((full ? "d MMMM" : "d MMM") + (year ? " yyyy" : ""), CultureInfo.InvariantCulture); // no text
+        string month = full ? Month(local.Month) : ShortMonth(local.Month);
+        return Language.Now.Id switch
+        {
+            "zh" => (year ? $"{local.Year}年" : "") + $"{local.Month}月{local.Day}日",
+            "es" or "pt" when full => $"{local.Day} de {month}" + (year ? $" de {local.Year}" : ""), // no text
+            _ => Language.Begin($"{local.Day} {month}" + (year ? $" {local.Year}" : "")),
+        };
+    }
+
+    private static string Clock(DateTime local) => local.ToString("HH:mm", CultureInfo.InvariantCulture); // no text
+
+    /// <summary>"27 December 2026".</summary>
+    public static string Day(DateTime when) => Date(when.ToLocalTime(), true, true);
+    /// <summary>"27 December 2026, 14:05".</summary>
+    public static string DayAndTime(DateTime when) => Menu.Facts(Day(when), Clock(when.ToLocalTime()));
+    /// <summary>"27 Dec 2026".</summary>
+    public static string ShortDay(DateTime when) => Date(when.ToLocalTime(), false, true);
+    /// <summary>Without the year when it is this one.</summary>
+    public static string ShortestDay(DateTime when) => Date(when.ToLocalTime(), false, when.ToLocalTime().Year != DateTime.Now.Year);
+    /// <summary>The day and the hour, or for another year the day and the year.</summary>
+    public static string Moment(DateTime when) => when.ToLocalTime() is var local && local.Year == DateTime.Now.Year ? Menu.Facts(ShortestDay(when), Clock(local)) : ShortDay(when);
 
     /// <summary>Minutes and seconds, or hours and minutes from one hour on.</summary>
     public static string Time(double seconds) => seconds < 3600 ? $"{(int)seconds / 60}:{(int)seconds % 60:00}" : $"{(int)seconds / 3600}:{(int)seconds / 60 % 60:00}:{(int)seconds % 60:00}";

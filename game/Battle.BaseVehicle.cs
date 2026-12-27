@@ -50,13 +50,13 @@ public partial class Battle
         _orders.Add(new Command(Player, OrderKind.FoldUp, up ? 1 : 0, -1, bases));
         Count();
         _sounds.PlayAt("lock", Now.Place[bases[0]]);
-        Say(up ? "Base folds up" : "The base stays");
+        Say(up ? T("Base folds up") : T("The base stays"));
     }
 
     /// <summary>One line that says why a base cannot fold up now, or nothing.</summary>
-    public string? WhyNotFoldUp(int unit) => Base!.Hacked[unit] > 0 ? "It is hacked" : Base.FoldState[unit] switch
+    public string? WhyNotFoldUp(int unit) => Base!.Hacked[unit] > 0 ? T("It is hacked") : Base.FoldState[unit] switch
     {
-        Site.UnderWater => "Not now: water around the base", Site.NeedsLand => "Not here: water around the base", _ => null,
+        Site.UnderWater => T("Not now: water around the base"), Site.NeedsLand => T("Not here: water around the base"), _ => null,
     };
 
     private void ReactToFold(Event happened)

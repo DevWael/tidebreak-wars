@@ -35,7 +35,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new TideClock(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new MatchControls(this), new NationPanel(this), new BuildMenu(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new CommanderCard(this), messages, new PointerAdvice(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new TideClock(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new MatchControls(this), new NationPanel(this), new BuildMenu(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), messages, new PointerAdvice(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -93,6 +93,7 @@ public abstract partial class HudPart(Hud hud) : Control
         _areas.Clear();
         _buttons.Clear();
         if (!Battle.HudHidden) Paint(Battle.Now);
+        Look.Straight(this);
     }
 
     // The places of panels and buttons are noted while they are drawn, so what is seen is what can be clicked.
@@ -102,13 +103,16 @@ public abstract partial class HudPart(Hud hud) : Control
     /// <summary>Whether a point lies on a panel of this part, so that the battlefield behind it gets no click.</summary>
     public bool Covers(Vector2 point) => _areas.Any(a => a.HasPoint(point));
 
+    /// <summary>The smallest panel or button around a place, for the self-test.</summary>
+    public Rect2? AreaAt(Vector2 point) => _areas.Where(a => a.HasPoint(point)).OrderBy(a => a.Area).Select(a => (Rect2?)a).FirstOrDefault();
+
     public bool Touches(Rect2 box) => _areas.Any(a => a.Intersects(box));
 
     /// <summary>A panel: clicks on it never reach the battlefield.</summary>
-    protected void Area(Rect2 box) => _areas.Add(box);
+    protected void Area(Rect2 box) => _areas.Add(Look.Seen(box));
 
     /// <summary>A part of the screen that can be clicked. The last one drawn is on top.</summary>
-    protected void Button(Rect2 box, Action<InputEventMouseButton> click, Tip? tip = null) { _areas.Add(box); _buttons.Add((box, click, tip)); }
+    protected void Button(Rect2 box, Action<InputEventMouseButton> click, Tip? tip = null) { box = Look.Seen(box); _areas.Add(box); _buttons.Add((box, click, tip)); }
 
     /// <summary>The button under a point and what it has to say.</summary>
     public (Rect2 Panel, Rect2 Box, Tip Tip)? TipAt(Vector2 point)
@@ -118,12 +122,20 @@ public abstract partial class HudPart(Hud hud) : Control
         return null;
     }
 
-    protected bool Hovers(Rect2 box) => !Battle.Paused && box.HasPoint(hud.Mouse);
+    protected bool Hovers(Rect2 box) => !Battle.Paused && Look.Seen(box).HasPoint(hud.Mouse);
 
     public void Press(InputEventMouseButton press)
     {
         for (int n = _buttons.Count - 1; n >= 0; n--)
             if (_buttons[n].Box.HasPoint(press.Position)) { _buttons[n].Click(press); return; }
+    }
+
+    /// <summary>The size at which a text fits into a place that was measured for the English one. English stays as it is.</summary>
+    protected static int Shrunk(string text, int size, float room, Font? font = null)
+    {
+        const int least = 10;
+        if (!Language.IsEnglish) while (size > least && Look.Wide(text, size, font) > room) size--;
+        return size;
     }
 
     protected abstract void Paint(Snapshot now);

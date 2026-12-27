@@ -1,0 +1,56 @@
+TEST RESULT   Latin American Spanish   883 of 922 clips   42 roles
+I made new takes for 85 lines, kept 30 of those takes and used local
+edits on 46 lines. Sound blocked 18 lines. I could not recover 21 after
+an interruption. See missing.csv. I used no substitutes for missing lines.
+
+1  Words — Partial. An audio model reviewed takes for all 883 lines
+   against the script. Two independent Spanish recognisers were unavailable.
+   Some final consonants are weak. “Aéreo” sometimes sounds like “aério”.
+2  Same person — Failed. With voices.py measure, 30 of 42 median pitches
+   were within 15% of target. Some voices change register or apparent gender,
+   especially the US, French, Russian, Ukrainian and Iranian announcers.
+3  Different people — Unverified. I used 42 separate voices and compared
+   spectral features (MFCCs). I had no trained speaker model for tests 2–3.
+4  Accent — Failed. Model listening found weak or unclear country accents.
+   I could not verify each mother tongue in a blind test.
+5  Mood — Partial. I compared duration, median pitch and pitch movement
+   with calm takes. 104 of 108 cleared a numeric threshold. Four were close
+   to calm (v_pakistan_retreat0, a_germany_victory0, v_china_attack0,
+   v_egypt_attack0). Two calm readings were wrong (v_germany_retreat0,
+   v_pakistan_attack0). Six test clips are missing. Acting varies by take.
+6  Native speech — Partial. The model heard some Spanish c/z sounds from
+   Spain on shared crews, including v_drone_select3, and some lost final s.
+7  Repetition — Partial. FFmpeg and voices.py gave a median of 1.74 s and
+   -16.08 LUFS for 92 frequent calls versus 1.63 s and -16.08 for 761 peers.
+   The calls run a little longer. I could not test repetition in the game.
+8  Technical — Passed the script for all included clips. Mono Vorbis q6,
+   44.1 kHz, -16.85 to -15.39 LUFS, highest peak -1.25 dBTP. I checked
+   treble and gaps as well. The model heard thin sound on a_usa_flood_soon0
+   and a_north-korea_flood_soon0. I added no effects or music.
+
+VOICES   OpenAI Sound, dry dialogue, neutral Mexican dubbing as the base.
+I reused a fixed fictional Tidebreak voice per role, with Arturo for ship.
+I used the supplied acting cues and adjusted pitch by at most two semitones.
+Country accents aimed at 6/10 for announcers and commanders, 7/10 for units.
+Median/target Hz below. An asterisk marks a miss. A announcer, U unit, C commander.
+
+Country       A       U       C        Country       A       U       C
+USA        153/95* 202/195 167/175     Russia     152/145 106/105 103/90
+France     133/125 213/210 208/170*    China      186/130* 184/185 188/190
+Germany    166/170 141/115* 127/120     Egypt      211/195 176/130* 136/110*
+Pakistan   216/205 142/135 119/120     N. Korea   188/140* 218/215 188/180
+Ukraine    219/230 146/150 155/165     Iran       156/105* 200/190 190/165*
+NATO, native   tank 134/90*  hover 247/250  ship 156/115*  infantry 138/125
+               engineer 190/185  pilot 128/120  drone 200/190  sub 104/105
+Russian 4/10   redfoot 119/110  redtank 97/78*  redboat 100/95  redpilot 225/210
+
+OTHER AUDIBLE ISSUES   File names omit .ogg. Hatem is high in e_egypt_victory0
+(239 Hz) and e_egypt_greeting0 (136 Hz). Listen for joins in a_russia_choose_target0,
+a_egypt_air_raid0, a_north-korea_air_raid0 and e_china_greeting0. Consonants are
+weak in e_germany_greeting0, v_sub_select0 and v_redfoot_attack4. “Fuego” has
+an extra glide in v_france_attack2. a_france_attacked0 changes register.
+
+USE   Under the OpenAI Services Agreement §4.1, the customer owns output
+as between the parties to the extent allowed by law. Game use remains subject
+to the applicable terms and input rights. This is not a clearance guarantee.
+https://openai.com/policies/services-agreement/   https://openai.com/policies/service-terms/

@@ -10,21 +10,23 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
     private Label _step = null!;
 
-    private static readonly string[] Tips =
+    private static readonly Func<string>[] Tips =
     [
-        "Hold {0} to see what floods next.",
-        "Sea coming? Press {1}: units go to safe ground.",
-        "Ships see further in high water.",
-        "Hovercraft drive on land and on water.",
-        "Build an extractor on every vent you hold.",
-        "Hold Shift to give several orders.",
-        "Buildings on low ground need sea legs.",
-        "Press {2} and click: a patrol.",
-        "Right-click a friendly unit to protect it.",
-        "Stand beside a wreck to get money.",
+        () => T($"Hold {Keys.Name(Act.TidePreview)} to see what floods next."),
+        () => T($"Sea coming? Press {Keys.Name(Act.Retreat)}: units go to safe ground."),
+        () => T("Ships see further in high water."),
+        () => T("Hovercraft drive on land and on water."),
+        () => T("Build an extractor on every vent you hold."),
+        () => T("Hold Shift to give several orders."),
+        () => T("Buildings on low ground need sea legs."),
+        () => T($"Press {Keys.Name(Act.Patrol)} and click: a patrol."),
+        () => T("Right-click a friendly unit to protect it."),
+        () => T("Stand beside a wreck to get money."),
     ];
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
+    /// <summary>In the order of <see cref="Game.Sign"/>.</summary>
+    private static readonly string[] SignNames = [N("Circle"), N("Diamond"), N("Triangle"), N("Star"), N("Cross"), N("Square"), N("Hexagon"), N("Bars")];
 
     public override void _Ready()
     {
@@ -39,9 +41,9 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
 
         HBoxContainer top = Menu.Row(all);
         VBoxContainer place = Menu.Panel(top, 2, sides: 30, above: 16);
-        Menu.Tag(place, setup.Survival ? $"Survival, {Survival.Goal} waves" : setup.Mode == MatchMode.Bases ? "With bases" : "Vents only", Menu.Gold);
+        Menu.Tag(place, setup.Survival ? P(Survival.Goal, $"Survival, {Survival.Goal} waves", $"Survival, {Survival.Goal} waves") : setup.Mode == MatchMode.Bases ? T("With bases") : T("Vents only"), Menu.Gold);
         Menu.Heading(place, setup.Map, 54);
-        if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? "No tide: low water" : "No tide: high water", 18, new Color("c9dae2"));
+        if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? T("No tide: low water") : T("No tide: high water"), 18, new Color("c9dae2"));
         Menu.Gap(all);
 
         if (setup.Players.Length > 2) AddTeams(all);
@@ -49,18 +51,19 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         {
             HBoxContainer row = Menu.Row(all, 26);
             Sides.Choose(setup);
-            AddSide(row, own, false, "You", Sides.Ink(Sides.Colour(Sides.Own)));
-            Label versus = Menu.Heading(row, "VS", 60, Menu.Gold);
+            AddSide(row, own, false, T("You"), Sides.Ink(Sides.Colour(Sides.Own)));
+            Label versus = Menu.Heading(row, T("vs"), 60, Menu.Gold);
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
-            AddSide(row, enemy, true, $"The {(setup.Survival ? "waves" : "computer")}, {setup.Players[1].Computer}", Sides.Ink(Sides.Colour(1 - Sides.Own)));
+            string level = setup.Players[1].Computer is { } plays ? MatchChoice.NameOf(plays) : "";
+            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         HBoxContainer tip = Menu.Row(low, 14);
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
-        Menu.Heading(tip, "Tip", 22, Menu.Gold);
-        Menu.Words(tip, string.Format(Tips[_tip], Keys.Name(Act.TidePreview), Keys.Name(Act.Retreat), Keys.Name(Act.Patrol)), 19);
+        Menu.Heading(tip, T("Tip"), 22, Menu.Gold);
+        Menu.Words(tip, Tips[_tip](), 19);
         Menu.Gap(tip);
         _step = Menu.Words(tip, "", 18, Menu.Sea);
         low.AddChild(_bar);
@@ -81,7 +84,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             HBoxContainer head = Menu.Row(card, 10);
             head.AddChild(new SignMark(side, 10));
             int[] players = [.. Enumerable.Range(0, setup.Players.Length).Where(p => setup.Players[p].Side == side)];
-            Menu.Tag(head, side == Sides.Own ? players.Length > 1 ? "Your team" : "You" : $"Team {Sides.SignOf(side)}", Sides.Ink(Sides.Colour(side)), 21);
+            Menu.Tag(head, side == Sides.Own ? players.Length > 1 ? T("Your team") : T("You") : T($"Team {SignNames[(int)Sides.SignOf(side)]}"), Sides.Ink(Sides.Colour(side)), 21);
             var list = new GridContainer { Columns = players.Length > 4 ? 2 : 1, MouseFilter = MouseFilterEnum.Ignore };
             list.AddThemeConstantOverride("h_separation", 22);
             card.AddChild(list);
@@ -91,10 +94,10 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
                 if (Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
                 line.AddChild(new ColorRect { Color = Sides.ColourOf(p), CustomMinimumSize = new Vector2(6, 31), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
                 VBoxContainer words = Menu.Column(line, -4, true);
-                Menu.Words(words, Sides.NationOf(p)?.Name ?? $"Player {p + 1}", 21, Menu.Ink, Look.Strong);
+                Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), 21, Menu.Ink, Look.Strong);
                 // Every enemy has his commander.
                 Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
-                Menu.Words(words, setup.Players[p].Computer is { } level ? $"{leads?.Name ?? "The computer"}, {level}" : "You", 17, new Color("c3d5de"));
+                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : T("You"), 17, new Color("c3d5de"));
             }
         }
     }
@@ -110,7 +113,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             leads.AddChild(new CommanderFace(nation) { WithFlag = false, CustomMinimumSize = new Vector2(168, CommanderFace.Portrait(nation) == null ? 96 : 126) });
             VBoxContainer about = Menu.Column(leads, 0, true);
             about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            Menu.Tag(about, "Enemy commander", colour, 19);
+            Menu.Tag(about, T("Enemy commander"), colour, 19);
             Menu.Heading(about, commander.Name, 28);
             Menu.Line(panel);
         }
@@ -133,20 +136,21 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         VBoxContainer lines = Menu.Column(panel, 5);
         if (bases)
         {
-            Line("shield", "Strength", nation.Gift);
-            if (nation.OwnUnit != "") Line("tank", "Own unit", nation.OwnUnit);
-            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? "Beware of" : "Weapon", nation.Weapon);
+            Line("shield", T("Strength"), nation.Gift);
+            if (nation.OwnUnit != "") Line("tank", T("Own unit"), nation.OwnUnit);
+            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? T("Beware of") : T("Weapon"), nation.Weapon);
         }
-        else Line("tank", "Units", "Same for both sides");
-        Line("wave", "Strong at", nation.Strong);
-        Line("warning", "Weak at", nation.Weak);
+        else Line("tank", T("Units"), T("Same for both sides"));
+        Line("wave", T("Strong at"), nation.Strong);
+        Line("warning", T("Weak at"), nation.Weak);
 
         void Line(string icon, string name, string text)
         {
             HBoxContainer line = Menu.Row(lines, 10);
             Menu.Sign(line, icon, 20, Menu.Sea);
             Menu.Tag(line, name, size: 19).CustomMinimumSize = new Vector2(92, 0);
-            Label label = Menu.Words(line, text[..1].ToUpper() + text[1..], 19);
+            text = Shown(text);
+            Label label = Menu.Words(line, text[..1].Caps() + text[1..], 19);
             (label.SizeFlagsHorizontal, label.ClipText, label.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
         }
     }
@@ -178,6 +182,7 @@ public sealed partial class ProgressTide : Control
 
     public override void _Draw()
     {
+        Look.Turn(this);
         var box = new Rect2(0, 2, Size.X, Size.Y - 4);
         Look.Part(this, box, new Color("06121a"), new Color("4d6472"), 1.5f);
         float wide = (box.Size.X - 6) * _share, top = box.Position.Y + 9;
