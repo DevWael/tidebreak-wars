@@ -54,7 +54,7 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Ship || Map.BridgeAt(CellOf(i)) != bridge) continue;
+            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Ship || IsAboard(i) || Map.BridgeAt(CellOf(i)) != bridge) continue;
             CountLoss(LostToWater, i);
             Destroy(i, EventKind.Drowned);
         }

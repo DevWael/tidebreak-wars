@@ -51,7 +51,7 @@ public sealed partial class World
         int left = Math.Max(1, Health[enemy] - Math.Max(0, _pending[enemy] - (Aim[i] == enemy ? Blow(i, enemy) : 0)));
         int shots = (left + Blow(i, enemy) - 1) / Blow(i, enemy);
         // Never nothing: a rifle does little to a building, but it does not ignore it.
-        return Math.Max(1, (long)TypeOf(enemy).Cost * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * ReloadOf(i, Types.GunFor(Type[i], Body(enemy))!)));
+        return Math.Max(1, (long)(TypeOf(enemy).Cost + CargoCost(enemy)) * HitChance(i, enemy) * Tide.TicksPerSecond / (100 * shots * ReloadOf(i, Types.GunFor(Type[i], Body(enemy))!)));
     }
 
     private void Mind(int i)

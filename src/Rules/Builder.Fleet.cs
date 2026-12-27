@@ -16,7 +16,7 @@ public sealed partial class Builder
     private readonly Dictionary<(int Cell, int Reach), int> _stations = []; // only looked up: from where guns of a reach hit a place
 
     /// <summary>For what lives at sea and is no submarine.</summary>
-    private bool IsOfFleet(int i) => _world.Kind[i] == Mover.Ship && _world.TypeOf(i).Dives == 0;
+    private bool IsOfFleet(int i) => _world.Kind[i] == Mover.Ship && _world.TypeOf(i) is { Dives: 0, Seats: 0 };
 
     private static bool HitsGround(UnitType type) => type.Prefers[(int)Armour.Heavy] > 0;
 
@@ -223,6 +223,7 @@ public sealed partial class Builder
     private bool Shells(int enemy, int at)
     {
         UnitType type = _world.TypeOf(enemy);
+        if (type is { Seats: > 0, Mover: Mover.Ship } && _world.SeatsTaken(enemy) > 0) return IsAtBuilding(at, mine: true); // a landing
         if (type.Mover != Mover.Ship || type.Damage == 0 || !HitsGround(type)) return false;
         foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < (type.Range + 6000L) * (type.Range + 6000L)) return true;
         return false;

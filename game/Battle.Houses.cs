@@ -86,17 +86,6 @@ public partial class Battle
         return true;
     }
 
-    /// <summary>Everybody selected who is in a house comes out. False when nobody is.</summary>
-    private bool ComeOut()
-    {
-        int[] men = [.. Selected.Where(i => Now.Within[i] >= 0).Order()];
-        if (men.Length == 0) return false;
-        Submit(new Command(Player, OrderKind.Leave, -1, -1, men));
-        return true;
-    }
-
-    public bool AnyoneInside => Now.Houses.Length > 0 && Selected.Any(i => Now.Within[i] >= 0);
-
     /// <summary>Flames on those that burn, smoke on those that are nearly down, and ruins where one has fallen.</summary>
     private void DrawHouses(float delta)
     {

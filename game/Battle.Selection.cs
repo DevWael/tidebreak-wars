@@ -28,7 +28,7 @@ public partial class Battle
     public void PickGroup(int number, bool add, bool jump)
     {
         if (_groups[number] is not { Count: > 0 } group) return;
-        Choose(group.Contains, add);
+        Choose(i => group.Contains(i) || Now.Cargo[i] > 0 && group.Any(g => Now.Aboard[g] && Now.Ferry[g] == i), add); // for who is inside, his transport
         if (jump && GroupMembers(number) is { Length: > 0 } there && Middle(there) is var middle) LookAt(new Vector2(middle.X, middle.Z));
     }
 
@@ -41,7 +41,7 @@ public partial class Battle
     }
 
     public IReadOnlyCollection<int> UnitsOf(int number) => _groups[number] ?? (IReadOnlyCollection<int>)[];
-    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i] && !Now.Lent[i]).Order().ToArray();
+    public int[]? GroupMembers(int number) => _groups[number]?.Select(i => Now.Aboard[i] ? Now.Ferry[i] : i).Distinct().Where(i => Now.Alive[i] && !Now.Lent[i]).Order().ToArray();
 
     private Vector3 Middle(IEnumerable<int> units)
     {

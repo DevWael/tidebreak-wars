@@ -138,7 +138,7 @@ public partial class Battle
         if (Watching && !WorksForWatchers(act)) return;
         switch (act)
         {
-            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck)); break; // what works or becomes a base does not go to the front
+            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck or Role.Transport)); break; // what works or becomes a base does not go to the front
             case Act.SameType: SelectKinds(everywhere: again); break;
             case Act.NextType: CycleSubgroup(1); break;
             case Act.PreviousType: CycleSubgroup(-1); break;
@@ -150,7 +150,7 @@ public partial class Battle
             case Act.LayMines: StartMines(); break;
             case Act.Stop: Pending = null; Give(OrderKind.None, -1, -1); break;
             case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
-            case Act.Scatter: if (!later && ComeOut()) break; Give(OrderKind.Scatter, -1, -1, later); break;
+            case Act.Scatter: if (ComeOut(later)) break; Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;
             case Act.Ability when Placing >= 0: ToggleLegs(); break;
             case Act.Ability: UseAbility(later); break;

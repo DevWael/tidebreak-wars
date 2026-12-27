@@ -257,7 +257,7 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i)) || known && World.Views.Count > 0 && !World.Views[side].CanSee(i)) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsAboard(i) || World.Team[i] == side && !(World.Kind[i] == Mover.Ship && World.IsCaught(i)) || known && World.Views.Count > 0 && !World.Views[side].CanSee(i)) continue;
             if (Math.Abs(World.X[i] - Map.MiddleX(building, cell)) < building.Wide * Map.CellSize / 2 && Math.Abs(World.Y[i] - Map.MiddleY(building, cell)) < building.Deep * Map.CellSize / 2) return true;
         }
         return false;
