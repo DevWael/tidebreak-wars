@@ -295,8 +295,6 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 
 ### Where 29e stands
 
-*State on December 27, 04:50 UTC: the five shared ships are built and measured, with main ff4fe937 merged. Open: the result of `tools/test_all.sh`, the pull request, and then the ten ships of the countries.*
-
 **Done: the five shared ships,** with models, portraits, shots, sounds, words and crews that exist. The ten ships of the countries come next, in a pull request of their own.
 
 - **Shared rules,** as traits and rows of tables: `Role.Vessel`, a weapon that does more to what dives (`hunts`), and a light over the enemy (`flare`). [rules.md](rules.md#ships) says how they work.
@@ -328,6 +326,7 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 - **The countries** (`countries 100 Medium plain why`): 46 to 54%, only North Korea 64%. In 150 other matches it won 56%, exactly as on main.
 - **Which prices:** the first two rows and the yards are with the last prices. The others are from before the Groundswell became dearer and the Dovecote cheaper.
 - **Not as wished:** the Harpoon Pier stays rare, in 0 to 14% of the matches, though ships come more often: ships answer ships. Survival has become a little easier, perhaps because the friend and the player now have fleets too.
+- **All of this is from before** the vehicles (#124) and gold and oil (#125) came in.
 - **Not measured:** other levels, other tides, the two other large maps with the last numbers, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
 ## Order
