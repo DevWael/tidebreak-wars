@@ -20,3 +20,5 @@ head-on,Head-On,Takes 40% less damage and loads faster for 5 seconds,burst,0,500
 curtain-up,Curtain Up,Makes 3 copies of units nearby for 25 seconds,burst,0,25000,45000,0,32,100,100,100,100,100,0,decoys,3,1
 sandstorm,Sandstorm,Hides all units nearby for 18 seconds,burst,0,18000,45000,0,28,100,100,100,100,100,0,storm,0,1
 lunge,Lunge,Fast attack. Bullets do little for 2.5 seconds,burst,0,2500,9000,0,0,260,100,100,100,25,0,none,0,1
+second-magazine,Second Magazine,Fires 3 times as fast for 4 seconds,burst,0,4000,24000,0,0,100,100,100,35,100,0,magazine,0,1
+field-turret,Field Turret,Builds a small gun for 50 seconds,burst,0,50,40000,0,8,100,100,100,100,100,0,raise,0,1
