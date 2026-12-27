@@ -33,6 +33,6 @@ def turned(old, new, dark, light):
 
 
 if __name__ == "__main__":
-    turned("pine", "larch", (0.30, 0.13, 0.01), (0.80, 0.44, 0.03))
+    turned("pine", "larch", (0.38, 0.20, 0.02), (0.86, 0.57, 0.06))
     turned("shrub", "shrub-red", (0.24, 0.05, 0.03), (0.60, 0.16, 0.07))
     write_import_settings()

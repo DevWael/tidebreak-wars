@@ -19,7 +19,7 @@ from places import Finder
 NAME = "estuary"
 WIDE, HIGH = 1960, 1960
 SEED = 6211
-LOOK = {"sun": [-38, -52], "sun_colour": "ffe2b8", "sun_energy": 1.95, "sky_top": "6f8fae", "sky_horizon": "e2dccf", "exposure": 0.86, "saturation": 0.94, "snow": 0.10, "water": [0.80, 0.86, 0.80]}
+LOOK = {"sun": [-38, -52], "sun_colour": "ffe2b8", "sun_energy": 1.95, "sky_top": "6f8fae", "sky_horizon": "e2dccf", "exposure": 0.86, "saturation": 0.96, "snow": 0.0, "water": [0.80, 0.86, 0.80]}
 
 # ---- The plan, drawn by hand, in metres ----
 
@@ -516,7 +516,7 @@ def things(w, r):
     open_ &= near
     add = lambda *a, **k: all_.extend(scatter(dice, *a, **k))
     outside = (x > WIDE - 60) | (x < 0) | (z < 0) | (z > HIGH)
-    add("larch", np.where(open_, np.where(outside, 0.35, 0.85) * r["forest"], 0), 300000, (0.85, 1.6), 0.15, gap=5.4)
+    add("larch", np.where(open_, np.where(outside, 0.35, 0.85) * r["forest"], 0), 300000, (0.75, 1.9), 0.15, power=1.3, gap=5.2)
     add("pine", np.where(open_, 0.10 * r["forest"], 0), 200000, (0.8, 1.3), 0.15, gap=6)
     lone = (r["coast"] > 18) & (h > 3.2) & open_ & (r["foot"] < 8)
     add("larch", np.where(lone, 0.03 + 0.16 * step(0.05, 0.45, noise(x, z, 60, SEED + 302, 3)), 0), 160000, (0.45, 1.0), 0.15, gap=6)
