@@ -4,6 +4,7 @@
   tools/languages.py            what is wrong, by file (tools/check.py runs the same)
   tools/languages.py keys       every English text that the game can show, with where it stands
   tools/languages.py missing ar     the texts that a table does not have, as JSON ready to be filled in
+  tools/languages.py voices [es]    for each folder of voices: what is missing, too much, or not mono with 44.1 kHz
   tools/languages.py around     texts in the code that go around the tables
 
 How texts are written in the code: docs/languages.md."""
@@ -17,7 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 GAME, TABLES = ROOT / "game", ROOT / "game/languages"
 # Files whose words no player sees: tests, pictures for developers, and lists of names for files.
 INSIDE = re.compile(r"^(SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Pictures|Portraits|Parade|Reel|Budget|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
-FORMS = {"ar": ["zero", "one", "two", "few", "many", "other"]}
+FORMS = {"ar": ["zero", "one", "two", "few", "many", "other"], "es": ["one", "other"], "pt": ["one", "other"], "tr": ["one", "other"], "zh": ["other"]}
+SOUNDS = GAME / "sounds"
 
 
 class Literal:
@@ -193,6 +195,19 @@ def around():
                 yield f"game/{file.name}:{l.line}", l.text
 
 
+def voices(language):
+    """What is wrong with the voices of a language, and which of the English files it does not have."""
+    english = {f.name for f in SOUNDS.glob("[ave]_*.ogg")}
+    there = {f.name: f for f in (SOUNDS / language).glob("*.ogg")}
+    wrong = [f"sounds/{language}/{name}: the game has no voice of this name" for name in sorted(set(there) - english)]
+    for name, file in sorted(there.items()):
+        head = file.open("rb").read(64)
+        at = head.find(b"\x01vorbis")
+        if at < 0: wrong.append(f"sounds/{language}/{name}: not OGG Vorbis")
+        elif head[at + 11] != 1 or int.from_bytes(head[at + 12:at + 16], "little") != 44100: wrong.append(f"sounds/{language}/{name}: not mono with 44.1 kHz")
+    return wrong, sorted(english - set(there))
+
+
 def load(file):
     table = {}
     for part, entries in json.loads(file.read_text(encoding="utf8")).items():
@@ -209,6 +224,8 @@ def places(text):
 
 def problems():
     keys = texts()
+    for folder in sorted(f.name for f in SOUNDS.iterdir() if f.is_dir()):
+        yield from voices(folder)[0]
     for where, text in around():
         yield f"{where}: goes around the tables: {text!r}"
     for file in sorted(TABLES.glob("*.json")):
@@ -243,6 +260,10 @@ if __name__ == "__main__":
         for key, where in texts().items():
             if key not in have: out.setdefault(where.split(":")[0], {})[key] = ""
         print(json.dumps(out, ensure_ascii=False, indent=1))
+    elif what == "voices":
+        for folder in sys.argv[2:] or sorted(f.name for f in SOUNDS.iterdir() if f.is_dir()):
+            wrong, missing = voices(folder)
+            print("\n".join(wrong + [f"{folder}: {len(missing)} files are missing and stay English", *missing]))
     elif what == "around":
         for where, text in around(): print(f"{where}\t{text!r}")
     elif what:

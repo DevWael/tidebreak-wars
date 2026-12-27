@@ -20,7 +20,7 @@ public static partial class LanguageWindow
     private static Font? _both;
 
     /// <summary>The letters of all languages in the list, whatever language the game has now.</summary>
-    private static Font Both() => _both ??= new FontVariation { BaseFont = Look.Strong, Fallbacks = [.. Language.All.Where(t => t.Fonts != null).Select(t => Language.LettersOf(t, "SemiBold"))] };
+    private static Font Both() => _both ??= new FontVariation { BaseFont = Look.Strong, Fallbacks = [.. Language.All.Where(t => t.Fonts != null && Language.HasLetters(t)).Select(t => Language.LettersOf(t, "SemiBold"))] };
 
     public static Control Open(Control over, Action changed)
     {
@@ -31,7 +31,7 @@ public static partial class LanguageWindow
         root.AddChild(new OnEsc(() => root.QueueFree()));
 
         Menu.Heading(body, T("Texts"), 24, Menu.Gold);
-        Grid(body, Language.All, Language.Now, tongue =>
+        Grid(body, [.. Language.All.Where(Language.HasTexts)], Language.Now, tongue =>
         {
             if (tongue == Language.Now) return;
             Settings.SetLanguage(tongue);
@@ -59,14 +59,14 @@ public static partial class LanguageWindow
 
     private static void Grid(Container into, Language.Tongue[] tongues, Language.Tongue now, Action<Language.Tongue> choose)
     {
-        var grid = new GridContainer { Columns = 4 };
+        var grid = new GridContainer { Columns = 3 };
         grid.AddThemeConstantOverride("h_separation", 8);
         grid.AddThemeConstantOverride("v_separation", 8);
         into.AddChild(grid);
         var group = new ButtonGroup();
         foreach (Language.Tongue tongue in tongues)
         {
-            Button key = Menu.Key(grid, tongue.Name, () => choose(tongue), 166, 48, size: 21, option: true);
+            Button key = Menu.Key(grid, Language.HasLetters(tongue) ? tongue.Name : tongue.English, () => choose(tongue), 226, 48, size: 19, option: true);
             (key.ButtonGroup, key.Name) = (group, tongue.Id);
             key.AddThemeFontOverride("font", Both());
             key.SetPressedNoSignal(tongue == now);

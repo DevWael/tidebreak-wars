@@ -26,6 +26,10 @@ public static partial class Language
     [
         new("en", "English", "English", Plural.Two, Read: true, Complete: true),
         new("ar", "العربية", "Arabic", Plural.Arabic, true, "Cairo"),
+        new("es", "Español (Latinoamérica)", "Spanish (Latin America)", Plural.Two),
+        new("pt", "Português (Brasil)", "Portuguese (Brazil)", Plural.French),
+        new("tr", "Türkçe", "Turkish", Plural.Two),
+        new("zh", "简体中文", "Chinese (simplified)", Plural.None, Fonts: "NotoSansSC"),
     ];
 
     public static Tongue Now { get; private set; } = All[0];
@@ -59,6 +63,12 @@ public static partial class Language
 
     /// <summary>The player hears another language than the one he reads, so what is said has to be written on the screen.</summary>
     public static bool WritesVoices => Voice != Now && _said.Count > 0;
+
+    /// <summary>Whether it has a table. The voices of a language can come before its texts.</summary>
+    public static bool HasTexts(Tongue tongue) => tongue.Id == "en" || Godot.FileAccess.FileExists($"res://languages/{tongue.Id}.json");
+
+    /// <summary>Whether its letters can be shown: a language of which there are only voices has no font yet.</summary>
+    public static bool HasLetters(Tongue tongue) => tongue.Fonts == null || ResourceLoader.Exists($"res://fonts/{tongue.Fonts}-SemiBold.ttf");
 
     public static Tongue? Find(string id) => All.FirstOrDefault(t => t.Id == id);
 
@@ -143,6 +153,9 @@ public static class Texts
     /// <summary>Marks an English text in a list that is made once. Whoever shows it asks <see cref="T(string, string)"/>.</summary>
     public static string N(string english) => english;
 
+    /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
+    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').ToUpperInvariant() : text.ToUpper();
+
     /// <summary>What was asked for and is not in the table, for the self-test.</summary>
     public static readonly HashSet<string> Missing = [];
 
@@ -213,6 +226,9 @@ public static class Texts
 /// <summary>Which form of a word goes with a number, by the rules of Unicode (CLDR).</summary>
 public static class Plural
 {
+    public static string None(int n) => "other";
+    /// <summary>In French and in the Portuguese of Brazil nothing at all counts as one.</summary>
+    public static string French(int n) => n is 0 or 1 ? "one" : "other";
     public static string Two(int n) => n == 1 ? "one" : "other";
     public static string Arabic(int n) => n switch { 0 => "zero", 1 => "one", 2 => "two", _ => (Math.Abs(n) % 100) switch { >= 3 and <= 10 => "few", >= 11 => "many", _ => "other" } };
 }
