@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int third)
@@ -52,6 +52,7 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);
+            await CheckLanguageOfMissions(tongue);
             Told("has every text that was asked for", Texts.Missing);
             Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
@@ -368,5 +369,46 @@ public partial class SelfTest
         GC.Collect(); // the large ground of this map stays behind, and three parts of the test run side by side
         GC.WaitForPendingFinalizers();
         GD.Print($"     memory after {tongue.English}: {GC.GetTotalMemory(false) >> 20} MB of the program, {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {(long)Godot.Performance.GetMonitor(Godot.Performance.Monitor.RenderVideoMemUsed) >> 20} MB of pictures, {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20} MB held by the program, {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 >> 20} MB in all, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectNodeCount)} nodes, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectOrphanNodeCount)} orphans, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectResourceCount)} resources");
+    }
+
+    /// <summary>The missions: the goal at the upper left, the card of who speaks, and every goal and word of the others measured.</summary>
+    private async Task CheckLanguageOfMissions(Language.Tongue tongue)
+    {
+        var wrong = new List<string>();
+        foreach (MissionPlan plan in MissionPlan.All)
+        {
+            // Beside a clock the letters of a goal become smaller. Below 16 nobody reads them in a battle.
+            float room = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14;
+            wrong.AddRange(plan.Goals.Where(g => Look.Wide(T(g.Text), 16, Look.Title) > room).Select(g => $"the goal '{T(g.Text)}' needs {Look.Wide(T(g.Text), 16, Look.Title):F0} and has {room:F0}"));
+            // Three lines are read at a glance.
+            wrong.AddRange(plan.Events.SelectMany(e => e.Do).Where(d => d.Say != null && CommanderCard.HighOf(T(d.Text!)) > 24 + 30 + 3 * 24).Select(d => $"too long to say: '{T(d.Text!)}'"));
+        }
+        async Task Read(string what)
+        {
+            await Frames(4);
+            Look.Written.Clear();
+            await Frames(1);
+            wrong.AddRange(Outside().Select(w => $"{what}: {w}"));
+        }
+        Battle battle = main.StartMatch(MissionPlan.Find("nine1")!.Setup(BotLevel.Easy));
+        HideWorld(battle);
+        await Until(() => !battle.Paused, 900);
+        battle.SkipTo(6 * Tide.TicksPerSecond);
+        await Until(() => battle.Spoken != null, 200);
+        await Read("the start of a mission");
+        Shoot($"{tongue.Id}-mission");
+        battle.Pilot = new MissionPilot(battle.Match);
+        for (int tick = 7 * 1200; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 40)
+        {
+            battle.SkipTo(tick);
+            if (battle.Match.World.Events.Any(e => e.Kind == EventKind.MissionSaid) || battle.Spoken?.Commander.Name == "Station Nine") break;
+        }
+        await Until(() => battle.Spoken != null, 200);
+        await Read("in the middle of a mission");
+        Shoot($"{tongue.Id}-mission-later");
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of the missions fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
     }
 }
