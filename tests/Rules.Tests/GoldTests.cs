@@ -93,7 +93,7 @@ public class GoldTests
     public void Shot_at_it_drives_home_and_says_so_once()
     {
         World.KeepEvents = true;
-        int truck = TruckBeside(Refinery());
+        int truck = TruckBeside(World.Add(Own(Role.GoldRefinery), 0, Free(Own(Role.GoldRefinery), _match.Gold[Nearest].Cell, 45_000))); // not right at the gold: there it is home at once
         Assert.True(RunUntil(() => _match.TruckOf(truck)!.Value.Job == TruckJob.Digging, 90));
         World.Events.Clear();
         World.Harm(truck, 1000, -1);
