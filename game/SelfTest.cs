@@ -955,11 +955,16 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Y);
         await Frames(3);
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Left, shift: true);
-        await Until(() => own.Jobs.Count == 5, 60);
-        int five = own.Jobs.Count;
+        await Until(() => own.Jobs.Count == BuildMenu.WithShift, 60);
+        int ten = own.Jobs.Count;
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
-        await Until(() => own.Jobs.Count == 4, 60);
-        Check("Shift-click orders five, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && five == 5 && own.Jobs.Count == 4, $"{Mine(hangar).Length} {five} {own.Jobs.Count}");
+        await Until(() => own.Jobs.Count == ten - 1, 60);
+        Check("Shift-click orders ten, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && ten == 10 && own.Jobs.Count == 9, $"{Mine(hangar).Length} {ten} {own.Jobs.Count}");
+        for (int n = 8; n >= 4; n--)
+        {
+            await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
+            await Until(() => own.Jobs.Count == n, 60);
+        }
         await Click(At(hangarAt), MouseButton.Left);
         bool chosen = battle.Selected.SetEquals(Mine(hangar));
         await Click(At(home + 26 * Map.Width), MouseButton.Right);
