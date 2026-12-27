@@ -295,7 +295,7 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 
 ### Where 29e stands
 
-**Done: the five shared ships,** with models, portraits, shots, sounds, words and crews that exist. The ten ships of the countries come next, in a pull request of their own.
+**Done: the five shared ships,** with models, portraits, shots, sounds, words and crews that exist. The ten ships of the countries followed: see [below](#the-ten-ships-of-the-countries).
 
 - **Shared rules,** as traits and rows of tables: `Role.Vessel`, a weapon that does more to what dives (`hunts`), and a light over the enemy (`flare`). [rules.md](rules.md#ships) says how they work.
 - **Fair to a person.** Whoever stands under a star shell sees it hang in the air, with its edge drawn in the colour of an enemy, also when the ship is out of sight. The shell does not show where the ship is.
@@ -387,6 +387,42 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 - **Survival:** a computer on Medium with a friend survived all 20 waves in 6 of 6 matches (measured before the vehicles and the gold).
 - **Not as wished:** Russia is at the upper edge and Germany at the lower one; main gave them 57% and 50%. Flak seldom hits an Arrow. The base of a beginner, the time of a tick and the "First" numbers are from before the vehicles and the gold.
 - **Not measured:** other maps, other levels, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet; they were only measured.
+
+### The ten ships of the countries
+
+**Done**, with a model, portrait, shot and sound for each. The snare, the small boat and the part of the long ship have models too. A ship speaks with the voices of its country and its union.
+
+- **Shared rules:** wings, a hull that sits on the ground, power for a base, breaking into parts, small boats and snares are words in `traits`, so any ship can have them: [rules.md](rules.md#ships). The dome, the ice, the repairs, the burning mirror and the shot through a line are the ones of the buildings and vehicles.
+- **Fair to a person.** Both sides see how far the ice reaches, and it takes some seconds to grow. A snare has a bright ring for whoever comes within 26 m, and everybody can shoot it. A ship that is held or frozen shows what holds it, and it can still shoot. None of this makes news.
+- **The computer** builds the ship of its country before more of the usual ones, and one or two of those that only help others. A torpedo ship comes first when the enemy has ships.
+- **What costs nothing counts for nothing:** snares, boats and parts are no losses in the record, leave no wreck, and never take the last places on the map. Snares take no vent.
+
+**What was changed, and why**
+
+| What | Why |
+| --- | --- |
+| Beeline 2,300 and 430 damage, before 2,000 and 330 | It lost to every ship of the same price nearby, and then computers built nothing else |
+| Night Net 230 damage, Black Ice 136 and 2,150 health | Both lost nearly every fight |
+| Ricochet 1,000, before 1,100; Noonday 2,000, before 1,900 | The one was seldom worth its price, the other was built 14 times in a match |
+| Only what is shot breaks into parts | A player who was out got three ships back when his Ninelink was removed |
+| In survival, parts and boats without a mother belong to the wave | A wave counted as beaten while they still fought |
+| A snare takes no orders and looks for no way | It is so slow that the search divided by zero |
+
+**Measured** on December 27, 2026, on Medium, Salt Coast, 20 matches of one against one for each pair, before the aircraft (#131) came in and before the last small changes of prices:
+
+| Ship | In how many matches | At once | Destroyed, of its price |
+| --- | --- | --- | --- |
+| Beeline | 100% | 7.5 | 97% |
+| Ricochet | 85% | 3.4 | 96% |
+| Seawall | 95% | 2.0 | 61% |
+| Saltkeep | 100% | 3.2 | 72% |
+| Hearthlight | 100% | 2.0 | no weapon |
+| Black Ice | 100% | 3.6 | 50% |
+| Ninelink | 100% | 1.0 | 47%, without its parts |
+| Noonday | 100% | 6.3 | 72% |
+| Lenj | 90% | 1.0 | 26%, without her boats |
+
+@@REST@@
 
 ## Order
 
