@@ -84,6 +84,7 @@ Threads that change the same files do not run at the same time.
   - State: done. How it works: "Walls and gates" in [rules.md](rules.md).
 
 **14. Upgrades.** Three for each union and one for each country, bought once in the technology building, seen on the units, each a choice and not a must. The computer buys them.
+  - State: done, 16 upgrades in `data/game/upgrades.csv`. How it works and what was measured: "Upgrades" in [rules.md](rules.md#upgrades).
 
 **23. Night.** A match by day, at dusk, at night, or with the time going on. At night sight is shorter, and searchlights, flares, windows and shots light the battle. It stays easy to read. Submarines, stealth and spies gain, air raids need light.
 

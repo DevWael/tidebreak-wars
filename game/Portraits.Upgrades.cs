@@ -12,7 +12,7 @@ public partial class Portraits
         ["fire-shells"] = ("bulwark", 3.7f, 0.58f, 0.42f), ["blast-plates"] = ("bulwark", 0.62f, 0.72f, 0.42f), ["swim-vests"] = ("conscripts", 0.4f, 0.86f, 0.20f),
         ["sky-flares"] = ("kestrel", 3.7f, 0.70f, 0.62f), ["marker-shells"] = ("cuirassier", 3.7f, 0.60f, 0.46f), ["repair-arms"] = ("panther", 3.8f, 0.66f, 0.36f), ["salt-shells"] = ("indus", 3.7f, 0.60f, 0.46f),
         ["dust-wheels"] = ("steppe-raider", 3.7f, 0.78f, 0.40f), ["shock-shells"] = ("bulwark", 3.7f, 0.60f, 0.42f), ["spare-parts"] = ("gun-truck", 3.7f, 0.60f, 0.42f), ["sun-dishes"] = ("halberd", 3.7f, 0.72f, 0.36f),
-        ["leaf-nets"] = ("bulwark", 0.62f, 0.80f, 0.46f), ["wing-drones"] = ("bulwark", 0.35f, 0.80f, 0.34f),
+        ["leaf-nets"] = ("bulwark", 0.62f, 0.80f, 0.46f), ["wing-drones"] = ("bulwark", 0.5f, 0.62f, 0.30f),
     };
 
     /// <summary>The pictures of the upgrades: their parts from near, on a unit that has them.</summary>
@@ -37,7 +37,7 @@ public partial class Portraits
                 units.Draw(0, type, 0, 0, stands, new Basis(Vector3.Up, turn), turn, turn, 0, 0, type.Figures);
                 Vector3 at = parts.Wear(upgrade, type, units.PosesOf(0, type, type.Figures, null), new UpgradeModels.Doing(1, false, true, upgrade.Gift == Gift.Jets ? 0 : null, 0.4f));
                 // Between the middle of the unit and the part, so that both are seen.
-                if (type.Mover != Mover.Foot) spot = (stands + Vector3.Up * mount.RearTop.Y * 0.8f).Lerp(at, 0.55f);
+                if (type.Mover != Mover.Foot) spot = (stands + Vector3.Up * mount.RearTop.Y * 0.8f).Lerp(at, upgrade.Gift == Gift.Wing ? 0.68f : 0.55f);
                 units.End();
                 parts.End();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

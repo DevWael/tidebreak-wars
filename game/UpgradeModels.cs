@@ -21,12 +21,12 @@ public partial class UpgradeModels : Node3D
         Mesh[] shapes =
         [
             Block(), new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 10, Rings = 1 }, new TorusMesh { InnerRadius = 0.32f, OuterRadius = 0.5f, Rings = 12, RingSegments = 5 },
-            new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.12f, Height = 0.22f, RadialSegments = 14, Rings = 1, CapTop = false }, new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 6, Rings = 3 }, new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 9, Rings = 5 }, new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 10, Rings = 6 },
+            new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.12f, Height = 0.22f, RadialSegments = 14, Rings = 1, CapTop = false }, Leaves(), new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 9, Rings = 5 }, new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 10, Rings = 6 },
         ];
         (_groups, _next) = (new MultiMesh[shapes.Length], new int[shapes.Length]);
         for (int n = 0; n < shapes.Length; n++)
         {
-            Material paint = n == (int)Shape.Ball ? new ShaderMaterial { Shader = new Shader { Code = Glow } } : new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = n == (int)Shape.Tuft ? 0.95f : 0.45f, Metallic = n is (int)Shape.Coil or (int)Shape.Dish ? 0.35f : 0, CullMode = n == (int)Shape.Dish ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back };
+            Material paint = n == (int)Shape.Ball ? new ShaderMaterial { Shader = new Shader { Code = Glow } } : new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = n == (int)Shape.Tuft ? 0.95f : 0.45f, Metallic = n is (int)Shape.Coil or (int)Shape.Dish ? 0.35f : 0, CullMode = n is (int)Shape.Dish or (int)Shape.Tuft ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back };
             _groups[n] = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shapes[n], InstanceCount = 32 };
             var draw = new MultiMeshInstance3D { Multimesh = _groups[n], MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             if (land != null) draw.CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)); else draw.CustomAabb = new Aabb(Vector3.One * -60, Vector3.One * 120);
@@ -77,6 +77,23 @@ public partial class UpgradeModels : Node3D
             if ((b - a).Cross(c - a).Dot(way) > 0) (b, c) = (c, b);
             foreach (Vector3 point in (Vector3[])[a, b, c]) { shape.SetColor(Colors.White); shape.SetNormal(way.Normalized()); shape.AddVertex(point); }
         }
+    }
+
+    /// <summary>A handful of pointed leaves that spread from one place, about 1 m wide.</summary>
+    private static ArrayMesh Leaves()
+    {
+        var shape = new SurfaceTool();
+        shape.Begin(Mesh.PrimitiveType.Triangles);
+        const int count = 9;
+        for (int n = 0; n < count; n++)
+        {
+            float turn = n * 2.4f, rise = 0.10f + 0.55f * (n % 3) / 2, light = 0.72f + 0.28f * (n % 4) / 3;
+            Vector3 way = new Vector3(Mathf.Sin(turn), rise, Mathf.Cos(turn)).Normalized(), side = new Vector3(way.Z, 0, -way.X).Normalized() * 0.13f, up = way.Cross(side).Normalized();
+            if (up.Y < 0) up = -up;
+            Vector3 middle = way * 0.30f + Vector3.Up * 0.05f, tip = way * (0.62f - 0.05f * (n % 3)) - Vector3.Up * 0.04f;
+            foreach (Vector3 point in (Vector3[])[Vector3.Zero, middle - side, tip, Vector3.Zero, tip, middle + side]) { shape.SetColor(new Color(light, light, light)); shape.SetNormal((up + Vector3.Up).Normalized()); shape.AddVertex(point); }
+        }
+        return shape.Commit();
     }
 
     public void Begin() => Array.Clear(_next);
@@ -249,10 +266,10 @@ public partial class UpgradeModels : Node3D
                 // A drum of steel rings: something heavy is loaded here.
                 for (int n = -1; n <= 1; n++)
                 {
-                    Vector3 ring = rear with { X = 0 } + new Vector3(0, 0.55f, n * 0.55f) * s;
-                    Put(Shape.Coil, pose, ring, new Vector3(1.75f, 1.7f, 1.75f) * s, n == 0 ? White : Steel, new Basis(Vector3.Right, Mathf.Pi / 2));
+                    Vector3 ring = rear with { X = 0 } + new Vector3(0, 0.95f, n * 0.62f) * s;
+                    Put(Shape.Coil, pose, ring, new Vector3(1.75f, 1.7f, 1.75f) * s, n == 0 ? Copper : Steel, new Basis(Vector3.Right, Mathf.Pi / 2));
                 }
-                Put(Shape.Ball, pose, rear with { X = 0 } + Vector3.Up * 0.55f * s, new Vector3(0.85f, 0.85f, 1.9f) * s, new Color("ffd9a0").Lerp(White, 0.5f + 0.5f * Mathf.Sin(now.Clock * 5)));
+                Put(Shape.Ball, pose, rear with { X = 0 } + Vector3.Up * 0.95f * s, new Vector3(0.80f, 0.80f, 2.3f) * s, new Color("ffa53a").Lerp(new Color("ffd98a"), 0.5f + 0.5f * Mathf.Sin(now.Clock * 5)));
                 return pose * (rear + Vector3.Up * 0.6f * s);
             case Gift.Parts:
                 for (int n = 0; n < 3; n++)
@@ -265,12 +282,14 @@ public partial class UpgradeModels : Node3D
                 return pose * (rear + Vector3.Up * s);
             case Gift.Nets:
                 // Leaves on a net. When it stands still they spread and cover it.
-                for (int n = 0; n < 11; n++)
+                for (int n = 0; n < 22; n++)
                 {
-                    float along = (n % 6) / 5f, wide = n < 6 ? 1 : -1, grow = now.Moves ? 1 : 1.45f;
-                    Vector3 top = m.RearTop.Lerp(m.FrontTop, along) with { X = 0 };
-                    top.X = wide * m.Half * (0.55f + 0.3f * Mathf.Sin(n * 2.7f));
-                    Put(Shape.Tuft, pose, top + Vector3.Up * 0.05f * s, new Vector3(1.35f + 0.3f * Mathf.Sin(n * 1.9f), 0.62f, 1.25f) * s * grow, n % 3 == 0 ? Straw : Leaf.Lerp(Leaf.Darkened(0.35f), 0.5f + 0.5f * Mathf.Sin(n * 3.3f)), new Basis(Vector3.Up, n * 1.3f) * new Basis(Vector3.Right, 0.3f * Mathf.Sin(n)));
+                    float along = (n % 11) / 10f, grow = now.Moves ? 1 : 1.35f;
+                    Vector3 top = m.RearTop.Lerp(m.FrontTop, along);
+                    top.X = (n < 11 ? 1 : -1) * m.Half * (0.62f + 0.32f * Mathf.Sin(n * 2.7f));
+                    top.Y += (0.05f + 0.25f * Math.Abs(Mathf.Sin(n * 1.7f))) * s;
+                    Color leaf = n % 4 == 0 ? Straw : Leaf.Lerp(Leaf.Darkened(0.4f), 0.5f + 0.5f * Mathf.Sin(n * 3.3f));
+                    Put(Shape.Tuft, pose, top, new Vector3(1.75f, 1.5f, 1.75f) * s * grow, leaf, new Basis(Vector3.Up, n * 1.3f));
                 }
                 return pose * m.RearTop;
             case Gift.Wing:
@@ -282,7 +301,7 @@ public partial class UpgradeModels : Node3D
                 {
                     Vector3 rotor = at + new Vector3(n % 2 == 0 ? 0.78f : -0.78f, 0.12f, n < 2 ? 0.62f : -0.62f) * s;
                     Put(Shape.Box, pose, (at + rotor) / 2, new Vector3(1.0f, 0.12f, 0.14f) * s, Dark, new Basis(Vector3.Up, n is 0 or 3 ? -0.67f : 0.67f));
-                    Put(Shape.Coil, pose, rotor, new Vector3(0.95f, 0.5f, 0.95f) * s, Steel);
+                    Put(Shape.Coil, pose, rotor, new Vector3(0.95f, 0.5f, 0.95f) * s, new Color("2f6f86"));
                 }
                 Put(Shape.Ball, pose, at + new Vector3(0, -0.06f, 0.58f) * s, Vector3.One * 0.24f * s, new Color("52ffb0"));
                 return pose * at;

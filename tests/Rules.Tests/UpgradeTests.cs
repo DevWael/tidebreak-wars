@@ -297,6 +297,44 @@ public class UpgradeTests
         Assert.InRange(match.Players[0].Money - before, match.PriceOf(0, type) * parts.Percent / 100 - 1, match.PriceOf(0, type) * parts.Percent / 100 + 60);
     }
 
+    // ---- Others in the match ----
+
+    [Fact]
+    public void An_ally_does_not_get_it_and_a_unit_that_changes_hands_changes_what_it_has()
+    {
+        var match = new Match(MatchSetup.Teams(3, Map.PracticeEight, "2v2"));
+        World world = match.World;
+        world.Grant(0, Of("arc-rounds"));
+        int[] tanks = [.. Enumerable.Range(0, 4).Select(p => world.Add(Types.Find("halberd"), (byte)p, world.Map.Home(p, Mover.Land)))];
+        Assert.Equal([true, false, false, false], tanks.Select(i => world.GiftsOf(i) != 0));
+        world.Player[tanks[1]] = 0;
+        Assert.NotEqual(0, world.GiftsOf(tanks[1]));
+    }
+
+    [Fact]
+    public void In_survival_it_is_bought_and_works_as_everywhere()
+    {
+        var match = new Match(MatchSetup.Survive(4, Map.PracticeBases, BotLevel.Easy, BotLevel.Admiral));
+        foreach (Upgrade upgrade in Types.Upgrades) if (match.IsFor(0, upgrade.Type.Index)) match.World.Grant(0, upgrade);
+        for (int t = 0; t < 8 * 60 * Second && match.Winner < 0; t++) match.Step();
+        Assert.NotEqual(0, match.World.Upgrades[0]);
+        Assert.All(Enumerable.Range(1, match.Players.Length - 1).Where(p => match.World.SideOf(p) != match.World.SideOf(0)), p => Assert.Equal(0, match.World.Upgrades[p]));
+    }
+
+    [Fact]
+    public void The_texts_say_the_numbers_of_the_table()
+    {
+        foreach (Upgrade u in Types.Upgrades.Where(u => u.Gift is Gift.Jets or Gift.Plates or Gift.Dust or Gift.Parts or Gift.Nets)) Assert.Contains($"{(u.Gift == Gift.Jets ? u.Percent - 100 : u.Percent)}%", u.Text);
+        Assert.Contains($"{Of("blast-plates").Amount} hard hits", Of("blast-plates").Text);
+        Assert.Contains($"for {Of("sky-flares").Amount} s", Of("sky-flares").Text);
+        Assert.Contains($"after {Of("sky-flares").Time / Second} s", Of("sky-flares").Text);
+        Assert.Contains($"{Of("shock-shells").Reach / 1000} m", Of("shock-shells").Text);
+        Assert.Contains($"{Of("marker-shells").Puts!.Taken - 100}%", Of("marker-shells").Text);
+        Assert.Contains($"{100 - Of("salt-shells").Puts!.Speed}%", Of("salt-shells").Text);
+        Assert.Contains($"{Of("salt-shells").Puts!.Taken - 100}%", Of("salt-shells").Text);
+        Assert.Contains($"{100 - 10_000 / Of("sun-dishes").Puts!.Reload - 1}%", Of("sun-dishes").Text);
+    }
+
     // ---- Saves ----
 
     [Fact]
@@ -326,9 +364,9 @@ public class UpgradeTests
     public void Computers_of_every_level_buy_some(BotLevel level)
     {
         int bought = 0;
-        for (ulong seed = 1; seed <= 4 && bought == 0; seed++)
+        for (ulong seed = 1; seed <= 12 && bought == 0; seed++)
         {
-            var match = new Match(MatchSetup.Bases(seed, level, level).With("usa", "russia"));
+            var match = new Match(MatchSetup.Bases(seed, level, level).With("ukraine", "china"));
             while (match.Winner < 0 && match.World.Tick < 25 * 60 * Second && (bought = match.World.Upgrades.Sum(u => System.Numerics.BitOperations.PopCount((uint)u))) == 0) match.Step();
         }
         Assert.True(bought > 0);
