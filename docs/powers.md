@@ -61,4 +61,18 @@ In the first choice all three are offered. In the second one, Hold the tide is a
 
 **Time.** Eight computers with bases on Great Delta, 14 minutes, twice each: 0.96 and 0.99 ms a tick without powers, 1.08 and 1.10 with them in one match; 0.70 and 0.70, 0.74 and 0.79 in the other. No tick over 25 ms was one in which a power was used or began.
 
-BALANCE
+**Unions and countries** (rule 6 of [threads.md](threads.md); `powers` at the end of the command switches them on). Matches without powers have the same fingerprints as before.
+
+| `bases 200 Medium Medium change soviet=1`, the Soviet Union wins | without | with powers |
+| --- | --- | --- |
+| The first 200 | 107 | 118 |
+| `from=1000`, `1200`, `1400` | 121, 112, 126 | 124, 119, 134 |
+| All 800 | 58% | 62% |
+
+- **The Soviet Union is above the 45 to 55% of rule 6 without any powers.** The first 200 matches alone do not show it. Powers may add a little: 3.6% with an error of 2.4%, which is not proven.
+- `countries 200 Medium plain powers`: USA 51, France 52, Germany 44, Pakistan 58, Ukraine 47, Russia 55, China 52, Egypt 58, North Korea 46, Iran 56%, each ± 4. Germany and North Korea are just below 47%. Without powers they have 46 and 47% in the same matches, so powers are not the reason as far as can be told.
+- The tool keeps all matches in memory: more than about 400 at once end with "out of memory". Use `from=`.
+
+**Not measured:** other levels against each other, other seas and maps, and survival. The tests play powers at all four levels, and the clock at all speeds of the sea.
+
+![A choice is open](../design/shots/POINT-15-choose.jpg) ![Repair drop, smoke and a power cut](../design/shots/POINT-15-fight.jpg) ![The sea is held](../design/shots/POINT-15-held.jpg)
