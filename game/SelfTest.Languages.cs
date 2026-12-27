@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int third)
@@ -52,6 +52,7 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);
+            await CheckLanguageOfMissions(tongue);
             Told("has every text that was asked for", Texts.Missing);
             Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
@@ -229,9 +230,7 @@ public partial class SelfTest
             {
                 tile = Math.Min(tile, picture.Size.X - 4);
                 Vector2 at = Window(picture.GetCenter());
-                Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
-                await Until(() => main.Hud!.TipAge > 0.36, 40);
-                await Frames(1);
+                if (!await Opens(at)) wrong.Add($"no tooltip on {tab}");
                 await Read($"tooltip on {tab}");
             }
         }
@@ -288,10 +287,25 @@ public partial class SelfTest
         await Frames(2);
     }
 
+    /// <summary>Puts the mouse there and waits for the card. The one before it has to go first, or its words would be read again.</summary>
+    private async Task<bool> Opens(Vector2 at)
+    {
+        Tooltip card = main.Hud!.Part<Tooltip>();
+        Vector2 aside = Window(new Vector2(700, 600)); // the battlefield, where nothing has a card
+        foreach (Vector2 place in (Vector2[])[aside, at])
+        {
+            Input.WarpMouse(place);
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
+            await Until(() => card.Said == "" == (place == aside), 120);
+        }
+        await Frames(2);
+        return card.Said != "";
+    }
+
     /// <summary>A match for the harbour with powers of a commander: the choice, the card of every power, the strip, what is announced, and the end.</summary>
     private async Task CheckLanguageOfHarbourAndBoons(Language.Tongue tongue)
     {
-        Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("egypt", "germany") with { Boons = true, Harbour = true });
+        Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("egypt", "germany") with { Boons = true, Harbour = true, Hour = DayChoice.Night });
         HideWorld(battle);
         await Until(() => !battle.Paused && battle.Now.Harbour != null, 900);
         Match match = battle.Match;
@@ -306,9 +320,7 @@ public partial class SelfTest
         async Task Point(Rect2 at, string what)
         {
             Vector2 place = Window(at.GetCenter());
-            Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
-            await Until(() => main.Hud!.TipAge > 0.36, 40);
-            await Frames(1);
+            if (!await Opens(place)) wrong.Add($"no card: {what}");
             await Read(what);
         }
         match.GiveBoons(0, Boon.Opens[0]);
@@ -348,6 +360,8 @@ public partial class SelfTest
         }
         void Holder(int side) => typeof(Harbour).GetProperty("Holder")!.SetValue(match.Harbour, side);
         await Point(panel.Strip, "the strip of the harbour");
+        await Point(main.Hud!.Part<DaySign>().Box, "the card of the night");
+        Shoot($"{tongue.Id}-night");
         await Set(() => { Holder(0); match.Harbour!.Held[0] = Harbour.AnnouncedAt - 2; });
         await Until(() => panel.Moves != "", 60);
         await Frames(3);
@@ -368,5 +382,50 @@ public partial class SelfTest
         GC.Collect(); // the large ground of this map stays behind, and three parts of the test run side by side
         GC.WaitForPendingFinalizers();
         GD.Print($"     memory after {tongue.English}: {GC.GetTotalMemory(false) >> 20} MB of the program, {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {(long)Godot.Performance.GetMonitor(Godot.Performance.Monitor.RenderVideoMemUsed) >> 20} MB of pictures, {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20} MB held by the program, {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 >> 20} MB in all, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectNodeCount)} nodes, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectOrphanNodeCount)} orphans, {Godot.Performance.GetMonitor(Godot.Performance.Monitor.ObjectResourceCount)} resources");
+    }
+
+    /// <summary>The missions: the goal at the upper left, the card of who speaks, and every goal and word of the others measured.</summary>
+    private async Task CheckLanguageOfMissions(Language.Tongue tongue)
+    {
+        var wrong = new List<string>();
+        foreach (MissionPlan plan in MissionPlan.All)
+        {
+            // Beside a clock the letters of a goal become smaller. Below 16 nobody reads them in a battle.
+            float room = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14;
+            wrong.AddRange(plan.Goals.Where(g => Look.Wide(T(g.Text), 16, Look.Title) > room).Select(g => $"the goal '{T(g.Text)}' needs {Look.Wide(T(g.Text), 16, Look.Title):F0} and has {room:F0}"));
+            // Three lines are read at a glance.
+            wrong.AddRange(plan.Events.SelectMany(e => e.Do).Where(d => d.Say != null && CommanderCard.HighOf(T(d.Text!)) > 24 + 30 + 3 * 24).Select(d => $"too long to say: '{T(d.Text!)}'"));
+        }
+        async Task Read(string what)
+        {
+            await Frames(4);
+            Look.Written.Clear();
+            await Frames(1);
+            wrong.AddRange(Outside().Select(w => $"{what}: {w}"));
+        }
+        Battle battle = main.StartMatch(MissionPlan.Find("nine1")!.Setup(BotLevel.Easy));
+        HideWorld(battle);
+        await Until(() => !battle.Paused, 900);
+        battle.SkipTo(6 * Tide.TicksPerSecond);
+        await Until(() => battle.Spoken != null, 200);
+        await Read("the start of a mission");
+        Shoot($"{tongue.Id}-mission");
+        battle.Pilot = new MissionPilot(battle.Match);
+        battle.SkipTo(8 * 1200);
+        // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
+        for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
+        {
+            battle.DropSpeech(); // the words last as long as they take to read, however fast the match goes on
+            battle.SkipTo(tick);
+            await Frames(2);
+            if (battle.Spoken?.Commander.Name == "Station Nine") break;
+        }
+        if (battle.Spoken?.Commander.Name != "Station Nine") wrong.Add("Station Nine did not speak");
+        await Read("in the middle of a mission");
+        Shoot($"{tongue.Id}-mission-later");
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of the missions fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
     }
 }
