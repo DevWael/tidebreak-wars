@@ -39,6 +39,7 @@ public sealed partial class World
         // Without a building that it knows of it lights up what lies ahead.
         int x = over >= 0 ? X[over] : Math.Clamp(X[i] + (int)((long)FaceX[i] * far / 1000), 0, Map.Wide * Map.CellSize - 1), y = over >= 0 ? Y[over] : Math.Clamp(Y[i] + (int)((long)FaceY[i] * far / 1000), 0, Map.High * Map.CellSize - 1);
         if (Views.Count > 0) Views[Team[i]].Light(i, x, y, TeamView.FromAbove, ability.Radius, Tick + ability.Lasts);
+        Burn(x, y, Tick + ability.Lasts);
         if (KeepEvents) Events.Add(new Event(EventKind.FlareUp, i, ability.Lasts, x, y));
     }
 

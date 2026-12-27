@@ -58,6 +58,7 @@ public sealed partial class Match
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
+            World.SetPower(p, !player.LowPower);
         }
         for (int i = 0; i < World.Count; i++)
             if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Dome > 0) && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower && !World.IsFed(i);
@@ -285,7 +286,7 @@ public sealed partial class Match
     {
         for (byte p = 0; p < Players.Length; p++)
         {
-            if (Players[p].Out || HasCore(p)) continue;
+            if (Players[p].Out || HasCore(p) || IsBaseless(p)) continue;
             int ally = -1;
             for (int a = 0; a < Players.Length && ally < 0; a++) if (Setup.Players[a].Side == Setup.Players[p].Side && !Players[a].Out && HasCore(a)) ally = a;
             if (ally < 0) continue; // then the side has lost

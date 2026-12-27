@@ -90,7 +90,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     private void ShowRow() { if (_chosen != null && _rows.TryGetValue(_chosen, out Button? row) && IsInstanceValid(row) && IsInstanceValid(_scroll)) _scroll!.EnsureControlVisible(row); }
 
     /// <summary>The same facts as a save has, for what both pages write in the same way.</summary>
-    private static SaveHead Facts(ReplayHead head) => new() { Map = head.Map, Mode = head.Mode, Me = head.Me, Players = head.Players, Tick = head.Ticks };
+    private static SaveHead Facts(ReplayHead head) => new() { Map = head.Map, Mode = head.Mode, Mission = head.Mission, Me = head.Me, Players = head.Players, Tick = head.Ticks };
 
     // Both flags, who played where, how it ended, and at the right how long it was and when.
     private void Fill(Button into, ReplayEntry one)

@@ -20,6 +20,7 @@ varying vec3 body;           // the place on the model, before anything turns
 varying vec3 facing;
 varying flat float burnt;
 varying flat float asleep; // the sea or a lack of power has stopped it
+varying flat float unlit; // no light in its windows at night
 varying flat float sight;
 varying flat float mist;
 varying float paint;
@@ -38,6 +39,8 @@ void vertex() {
 	body = VERTEX;
 	facing = NORMAL;
 	asleep = floor(INSTANCE_CUSTOM.a);
+	unlit = min(asleep, 1.0);
+	if (asleep > 1.5) asleep = 0.0; // 2: it works, but its lamps are out
 	burnt = fract(INSTANCE_CUSTOM.a);
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
@@ -103,4 +106,16 @@ void fragment() {
 	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
 	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
+	if (night.x > 0.0) {
+		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float works = (1.0 - unlit) * (1.0 - step(0.3, burnt)) * sight, side = 1.0 - smoothstep(0.30, 0.50, abs(facing.y));
+		// The light of the sky on the walls goes with the day, and lamps take its place.
+		EMISSION -= remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) * 0.62 * night.x;
+		EMISSION += painted * (lamps(at.xz) * 0.42 + night.x * mix(vec3(0.05, 0.06, 0.08), vec3(0.30), trim)) * mix(0.15, 1.0, sight);
+		EMISSION += colour.rgb * colour.a * 2.6 * night.x * works;
+		// Warm windows in rows, some of them dark.
+		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
+		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim);
+		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx));
+	}
 }

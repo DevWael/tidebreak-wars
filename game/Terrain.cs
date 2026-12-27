@@ -117,13 +117,13 @@ public partial class Terrain : Node3D
     /// <param name="flash">Lightning, 0 to 1.</param>
     public void Darken(float share, Color sun, float colour, float flash)
     {
-        Air look = Land.Air;
         bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
-        _sun.LightEnergy = (simple ? 1.6f : look.SunEnergy) * (1 - share + 1.3f * flash);
-        _sun.LightColor = new Color(look.SunColour).Lerp(sun, Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
+        if (!Hour.IsDay) share *= 0.6f; // it is dark enough
+        _sun.LightEnergy = (simple ? 1.6f / Land.Air.SunEnergy : 1) * Hour.Sun * (1 - share) + (simple ? 1.6f : Land.Air.SunEnergy) * 1.3f * flash;
+        _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
         _sun.ShadowOpacity = 1 - 0.75f * share;
-        _air.AmbientLightEnergy = (simple ? 1.5f : 1) * (1 + 0.12f * share + 0.7f * flash);
-        _air.AdjustmentSaturation = look.Saturation * colour;
+        _air.AmbientLightEnergy = (simple ? 1.5f : 1) * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
+        _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
     }
 
     private double _flow, _flowed;

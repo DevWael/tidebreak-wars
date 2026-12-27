@@ -53,12 +53,17 @@ December 27, 2026, computers on Hard, slow sea, with places to capture.
 | Storm Coast | 12 | 16 | 8 | 4 | | | | |
 | The same matches without the harbour | 20 | 12 | 5 | 3 | | | | |
 | Salt Coast | 4 | 0 | 8 | 6 | 7 | 5 | 2 | 8 |
+| Without the harbour | 2 | 0 | 6 | 8 | 6 | 2 | 6 | 7 |
 | Great Delta | 7 | 3 | 7 | 5 | 0 | 7 | 7 | 4 |
+| Without the harbour | 11 | 6 | 7 | 3 | 0 | 7 | 3 | 2 |
 | Northern Fjords | 9 | 0 | 6 | 12 | 4 | 3 | 2 | 4 |
+| Without the harbour | 8 | 0 | 7 | 15 | 3 | 2 | 0 | 2 |
 
-**Eight teams, 24 matches, 3 wins are fair:** Salt Coast 5, 2, 4, 1, 6, 0, 5, 1. Great Delta 2, 1, 1, 2, 3, 5, 6, 4.
+Storm Coast is the old one with four start places.
 
-**The starts are not all equal.** On Storm Coast the land is the reason: the harbour makes it more even. On the other maps start 2 of Salt Coast, start 5 of Great Delta and start 2 of Northern Fjords won none of about 20. Whether that is the land or the harbour is not known yet: it needs the same matches without the harbour.
+**Eight teams, 24 matches, 3 wins are fair:** Salt Coast 5, 2, 4, 1, 6, 0, 5, 1. Great Delta 2, 1, 1, 2, 3, 5, 6, 4. Northern Fjords 1, 0, 4, 4, 3, 5, 5, 2, 31 minutes on average.
+
+**The starts are not all equal, and the harbour is not the reason.** Start 2 of Salt Coast, start 5 of Great Delta and start 2 of Northern Fjords won none of about 20 matches, with the harbour and without it. So the reason was there before, most likely the land.
 
 **The time of a tick** with eight computers on Salt Coast, 30 minutes, three matches each, one at a time: 1.33, 1.42 and 1.72 ms on average with the harbour, 1.58, 1.36 and 1.60 ms without. The harbour costs nothing that can be seen.
 

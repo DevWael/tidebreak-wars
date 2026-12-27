@@ -33,12 +33,12 @@ public partial class SelectionPanel
 
     /// <summary>What a unit can do besides driving and shooting, in a word and a number.</summary>
     /// <param name="rest">The ticks until one unit can jump or dig again. Without them it says how far.</param>
-    private static IEnumerable<(string Name, string Value)> TalentsOf(UnitType type, int rest = 0, Snapshot? now = null, int unit = -1)
+    private IEnumerable<(string Name, string Value)> TalentsOf(UnitType type, int rest = 0, Snapshot? now = null, int unit = -1)
     {
         if (type.Charms > 0) yield return (type.Calls ? T("Calls drones") : T("Takes over"), T($"Within {type.Charms / 1000} m"));
         if (type.Cheer != null) yield return (T("Drives on"), T($"Within {type.CheerReach / 1000} m"));
         if (type.Screen > 0) yield return (T("Covers"), T($"Within {type.Screen / 1000} m"));
-        if (type.Still > 0) yield return (T("Lies still"), T($"Seen from {type.Still / 1000} m"));
+        if (type.Still > 0) yield return (T("Lies still"), T($"Seen from {Battle.Match.World.FoundNow(type.Still) / 1000} m"));
         if (type.Crosses == Crossing.Leap) yield return (T("Jumps"), rest > 0 ? T($"Again in {Seconds(rest)} s") : T($"{type.CrossReach / 1000} m"));
         if (type.Crosses == Crossing.Climb) yield return (T("Climbs"), T($"Rocks of {type.CrossReach / 1000} m"));
         if (type.Crosses == Crossing.Dig) yield return (T("Digs"), rest > 0 ? T($"Again in {Seconds(rest)} s") : T($"Up to {type.CrossReach / 1000} m"));

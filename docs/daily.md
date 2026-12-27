@@ -62,9 +62,9 @@ The day stands in `MatchSetup.Day` (20261227), so a save, a replay and a new sta
 | --- | --- | --- |
 | A computer one level better than the enemy, Monday to Saturday | 31 | 31 |
 | A computer as good as the enemy, Monday to Saturday | 31 | 13, and 6 were open after 70 minutes |
-| Admiral against Admiral, Sunday | 5 | 1 |
+| Admiral against Admiral, Sunday | 17 | 8 |
 
-So on every day of the sample from Monday to Saturday the rules leave the way open to whoever plays a little better. For Sunday nobody better than Admiral exists, and 1 of 5 is too few to say more than that such a day can be won. What a person does on these days has not been measured.
+So on every day of the sample from Monday to Saturday the rules leave the way open to whoever plays a little better. For Sunday nobody better than Admiral exists, and 8 of 17 is about even. What a person does on these days has not been measured.
 
 To do it again (without a picture; with a build made by `-p:Optimize=true` a year takes a few minutes):
 
