@@ -14,7 +14,7 @@ public static partial class MatchChoice
         ["Great Delta"] = [(1, 2), (4, 5), (5, 6), (6, 7)], // no text
         ["Northern Fjords"] = [(6, 7), (1, 8)], // no text
         ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (1, 8)], // no text
-        ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (1, 8)], // no text
+        ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (5, 6), (6, 7), (1, 8)], // no text
     };
 
     /// <summary>Neighbours that are even without places to capture and not with them: what lies near them is worth more to one of the two.</summary>
