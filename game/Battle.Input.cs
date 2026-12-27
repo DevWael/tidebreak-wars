@@ -56,7 +56,7 @@ public partial class Battle
 
     private void Click(InputEventMouseButton button)
     {
-        if (ClickBase(button) || ClickMines(button)) return;
+        if (ClickBase(button) || ClickMines(button) || ClickAsk(button)) return;
         bool left = button.ButtonIndex == MouseButton.Left;
         if (button.Pressed)
         {
@@ -186,6 +186,7 @@ public partial class Battle
             case Act.Power: AimStrike(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
+            case Act.AskAllies: AskAlly(Everybody); break;
         }
     }
 

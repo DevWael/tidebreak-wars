@@ -70,7 +70,7 @@ public partial class Battle
 
     private void Say(string text) => Announce(text, new Color("dce7ec"));
 
-    private void Await(OrderKind kind) { Pending = Selected.Count > 0 ? kind : null; _pendingStays = false; }
+    private void Await(OrderKind kind) { Pending = Selected.Count > 0 ? kind : null; _pendingStays = false; Asking = Nobody; }
 
     /// <summary>After Shift and a click the same kind of order can follow at once. It ends when Shift is let go.</summary>
     private void EndPending(bool queue) { if (queue) _pendingStays = true; else Pending = null; }
@@ -78,7 +78,7 @@ public partial class Battle
     /// <summary>The order that a click at the mouse would give, its place, and whether it would wait behind the others.</summary>
     public (OrderKind Kind, int Cell, bool Later) Intent()
     {
-        if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Placing >= 0 || Tool != Tool.None || Selected.All(i => Now.Kind[i] == Mover.Fixed) || Pointer is not { } place) return (OrderKind.None, -1, false);
+        if (Selected.Count == 0 || Paused || _done || PointerOnScreen || Asking != Nobody || Placing >= 0 || Tool != Tool.None || Selected.All(i => Now.Kind[i] == Mover.Fixed) || Pointer is not { } place) return (OrderKind.None, -1, false);
         bool later = Planning || Input.IsKeyPressed(Key.Shift) || Input.IsKeyPressed(Key.Alt);
         if (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)) return (OrderKind.ForceFire, CellAt(place), later);
         if (Pending != null) return (Pending.Value, Pending == OrderKind.Escort && Friend(HoverUnit) ? CellAt(Now.Place[HoverUnit]) : CellAt(place), later);

@@ -84,12 +84,12 @@ public partial class Battle
     public void StartPlacing(int type)
     {
         StopAiming();
-        Unfolding = -1;
+        (Unfolding, Asking) = (-1, Nobody);
         (Placing, PlaceCell, _checkedCell, _legsChosen, PlaceOnLegs, Tool, Pending) = (type, -1, -1, false, false, Tool.None, null);
         _sounds.Play("select");
     }
 
-    private void StopPlacing() => Placing = Unfolding = -1;
+    private void StopPlacing() => (Placing, Unfolding, Asking) = (-1, -1, Nobody);
 
     public void ToggleLegs()
     {
@@ -217,6 +217,7 @@ public partial class Battle
     /// <summary>Esc first ends what the mouse is doing. Only then it opens the menu.</summary>
     private bool EndMode()
     {
+        if (Asking != Nobody) { Asking = Nobody; return true; }
         if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0)
         {
             if (!Steering) return false;
