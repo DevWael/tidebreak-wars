@@ -153,8 +153,6 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private readonly MapMarks _marks = new();
     private static readonly Mover[] Layers = [Mover.Ship, Mover.Land, Mover.Hover, Mover.Foot, Mover.Air]; // the later ones lie on top
 
-    private static readonly Color Mine = new("a8dcff"); // lighter than land and sea
-
     private static readonly Color Edge = new(0.01f, 0.04f, 0.06f, 0.85f);
 
     private void PaintBuildings(Snapshot now, Vector2 corner, Vector2 scale)
@@ -169,7 +167,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Color side = Sides.ColourOf(now.Player[i]);
             // A building out of sight is only an outline: it was there when somebody looked last.
             if (now.Remembered[i]) _marks.AddMemory(foot, side);
-            else _marks.AddBuilding(foot, side, Battle.Selected.Contains(i) ? Colors.White : Edge);
+            else _marks.AddBuilding(foot, side, Battle.Selected.Contains(i) ? Colors.White : Edge, now.Team[i] != Sides.Own);
         }
         _marks.Draw(this);
         // What a building is for, where its roof has the room.
@@ -192,11 +190,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 if (now.Kind[i] != layer || !now.Alive[i]) continue;
                 bool own = now.Team[i] == Sides.Own, mine = now.Player[i] == Battle.Player;
                 Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
+                // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
                 float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]);
                 // With several enemies it matters more whose it is than what it is.
-                if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.Colour(now.Team[i]), Edge); continue; }
-                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Mine : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
+                if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
+                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
             }
         _marks.Draw(this);
     }

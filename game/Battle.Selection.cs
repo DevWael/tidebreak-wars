@@ -29,7 +29,7 @@ public partial class Battle
     {
         if (_groups[number] is not { Count: > 0 } group) return;
         Choose(group.Contains, add);
-        if (jump && Middle(group) is var middle) LookAt(new Vector2(middle.X, middle.Z));
+        if (jump && GroupMembers(number) is { Length: > 0 } there && Middle(there) is var middle) LookAt(new Vector2(middle.X, middle.Z));
     }
 
     /// <summary>Goes to the last event, and to older ones when it is called again soon.</summary>
@@ -48,7 +48,7 @@ public partial class Battle
     }
 
     public IReadOnlyCollection<int> UnitsOf(int number) => _groups[number] ?? (IReadOnlyCollection<int>)[];
-    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i]).Order().ToArray();
+    public int[]? GroupMembers(int number) => _groups[number]?.Where(i => Now.Alive[i] && !Now.Lent[i]).Order().ToArray();
 
     private Vector3 Middle(IEnumerable<int> units)
     {

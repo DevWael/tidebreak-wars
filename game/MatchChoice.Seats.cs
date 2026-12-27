@@ -6,7 +6,9 @@ namespace TidebreakWars.Game;
 /// <param name="Level">How well it plays, or null when the place is closed.</param>
 /// <param name="Country">Its id, or <see cref="MatchChoice.Any"/>.</param>
 /// <param name="Team">From 0 on. The player is always in team 0.</param>
-public sealed record Seat(BotLevel? Level, string Country, int Team);
+/// <param name="Start">The start place on the map from 0 on, or null for chance.</param>
+/// <param name="Colour">One of the colours of <see cref="Sides"/>, or null for chance.</param>
+public sealed record Seat(BotLevel? Level, string Country, int Team, int? Start = null, int? Colour = null);
 
 // Up to seven computers beside the player: who plays, for which country and in which team. docs/teams.md, "The choice before the match".
 public static partial class MatchChoice
@@ -37,10 +39,11 @@ public static partial class MatchChoice
     {
         get
         {
-            Seat[] seats = _several ? _seats[..(Room - 1)] : [new(_level, _enemy, 1), .. _seats[1..(Room - 1)].Select(s => s with { Level = null })];
+            Seat[] seats = _several ? _seats[..(Room - 1)] : [_seats[0] with { Level = _level, Country = _enemy, Team = 1 }, .. _seats[1..(Room - 1)].Select(s => s with { Level = null })];
             for (int n = 0; n < seats.Length; n++) if (seats[n].Team >= Teams) seats[n] = seats[n] with { Team = Teams == 2 ? 1 : n + 1 };
             Fit(seats, -1);
             if (!HasEnemy(seats)) seats[^1] = seats[^1] with { Level = seats[^1].Level ?? _level, Team = 1 };
+            Settle(seats);
             return seats;
         }
     }
@@ -105,13 +108,24 @@ public static partial class MatchChoice
     {
         Seat[] seats = Seats;
         for (int n = 0; n < seats.Length; n++) seats[n] = n < teams.Length ? seats[n] with { Level = seats[n].Level ?? _level, Team = teams[n] } : seats[n] with { Level = null };
-        for (int n = seats.Length; n < _seats.Length; n++) _seats[n] = _seats[n] with { Level = null }; // also those that this map does not have
+        for (int n = seats.Length; n < _seats.Length; n++) _seats[n] = _seats[n] with { Level = null, Start = null, Colour = null }; // also those that this map does not have
         Take(seats);
     }
 
     private static void Take(Seat[] seats)
     {
-        seats.CopyTo(_seats, 0);
+        // A place or colour that this map or somebody else hides is not forgotten by a change of something else.
+        Seat[] shown = Seats;
+        for (int n = 0; n < seats.Length; n++)
+        {
+            Seat raw = _seats[n];
+            bool plays = seats[n].Level != null;
+            _seats[n] = seats[n] with
+            {
+                Start = !plays ? null : seats[n].Start ?? (shown[n].Start == null ? raw.Start : null),
+                Colour = !plays ? null : seats[n].Colour ?? (shown[n].Colour == null ? raw.Colour : null),
+            };
+        }
         _several = seats[0] is not { Level: not null, Team: not 0 } || seats.Count(s => s.Level != null) > 1;
         if (!_several) (_level, _enemy) = (seats[0].Level!.Value, seats[0].Country);
         Save();
@@ -137,14 +151,18 @@ public static partial class MatchChoice
         return new MatchSetup(seed, players, Mode: Bases ? MatchMode.Bases : MatchMode.Vents);
     }
 
-    // One word for each place, like "Hard:france:2" or "Closed:any:3".
-    private static string WriteSeats() => string.Join(",", _seats.Select(s => $"{s.Level?.ToString() ?? "Closed"}:{s.Country}:{s.Team}"));
+    // One word for each place, like "Hard:france:2" or "Closed:any:3". Start place and colour stand behind it when somebody chose one of them: "Hard:france:2:4:-".
+    private static string WriteSeats() => string.Join(",", _seats.Select(s => $"{s.Level?.ToString() ?? "Closed"}:{s.Country}:{s.Team}{(s.Start == null && s.Colour == null ? "" : $":{s.Start?.ToString() ?? "-"}:{s.Colour?.ToString() ?? "-"}")}"));
 
     private static void ReadSeats(string text)
     {
         string[] words = text.Split(',');
         for (int n = 0; n < Math.Min(words.Length, _seats.Length); n++)
-            if (words[n].Split(':') is [var level, var country, var team] && int.TryParse(team, out int number) && (uint)number < World.MostPlayers)
-                _seats[n] = new(Enum.TryParse(level, out BotLevel saved) && Enum.IsDefined(saved) ? saved : null, Rules.Country.Find(country)?.Id ?? Any, number);
+        {
+            if (words[n].Split(':') is not [var level, var country, var team, .. var wishes] || !int.TryParse(team, out int number) || (uint)number >= World.MostPlayers) continue;
+            _seats[n] = new(Enum.TryParse(level, out BotLevel saved) && Enum.IsDefined(saved) ? saved : null, Rules.Country.Find(country)?.Id ?? Any, number, Wish(0, World.MostPlayers), Wish(1, Sides.Colours));
+
+            int? Wish(int which, int most) => wishes.Length == 2 && int.TryParse(wishes[which], out int wish) && (uint)wish < most ? wish : null;
+        }
     }
 }

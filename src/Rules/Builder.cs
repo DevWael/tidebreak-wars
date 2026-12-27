@@ -25,7 +25,7 @@ public sealed partial class Builder
     private const int Walk = 325;                   // mm a tick: the speed of a tank, by which others are judged
     private static Habits Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(8 * Second, 40 * Second, 2, 2, 5, 4, 8, 35 * Second, false, 0),
+        BotLevel.Easy => new(6 * Second, 25 * Second, 3, 2, 5, 8, 16, 18 * Second, false, 0),
         BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
         BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
         _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 130),
@@ -44,7 +44,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Settler }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler }
 
     private readonly Match _match;
     private readonly World _world;
@@ -72,13 +72,14 @@ public sealed partial class Builder
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
-        _presses = _many && match.Players.Length > 2 && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
+        _presses = _many && (match.Players.Length > 2 || match.UnlimitedMoney) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;
         bool old = Plainly?.Invoke(match, player) == true;
-        // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money they stay as easy as they are.
-        _grows = !old && (level == BotLevel.Admiral || _many && level >= BotLevel.Medium && !match.UnlimitedMoney);
+        // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money every level spends, each as well as it can.
+        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many && level >= BotLevel.Medium);
+        _settles = !match.UnlimitedMoney ? 150 * Second : Mind.Settles;
         if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
         _plan = [.. _order.Select(role => match.Own(player, role))];
         int Own(Role role) => match.Own(player, role);
@@ -127,7 +128,7 @@ public sealed partial class Builder
         _trucks.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
-            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace) continue; // the guns of a fort look after themselves
+            if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.Player[i] == _player && _world.IsCopy(i)) continue; // the guns of a fort look after themselves, and copies go with those they are like
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
@@ -135,6 +136,7 @@ public sealed partial class Builder
         }
         if (_buildings.Count == 0) { BeginAgain(); return; }
         LookAround();
+        Survey();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
         if (_many) { PickRival(); Recover(); }
         SpendMore();
@@ -155,6 +157,8 @@ public sealed partial class Builder
         SeekPlaces();
         if (_many) DefendAll(); else Defend();
         CatchHackers();
+        FreeCharmed();
+        SendDiggers();
         if (_habits.Thrifty && _match.Survival == null) Raid();
         Prowl();
         if (_match.Survival != null) MendHurt(); // waves have no base to go to: it stays at home
@@ -195,7 +199,8 @@ public sealed partial class Builder
             // Turrets go to the side of the base that faces the enemy, yards into the harbour.
             int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? PlaceFor(_world.Types[job.Type]) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
             if (_match.HasGold && PlaceForEarner(job.Type) is >= 0 and var earns) middle = Turn(earns);
-            if (BranchFor(job.Type) is >= 0 and var branch) middle = Turn(branch);
+            int other = job.Type == _yard || job.Type == _command || _world.Types[job.Type].OnWater ? -1 : Spreads ? BaseFor(_world.Types[job.Type]) : BranchFor(job.Type);
+            if (other >= 0 && other != Base) middle = Turn(other); else other = -1;
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -203,6 +208,7 @@ public sealed partial class Builder
                 y = middle / Map.Width + 2 * y;
                 if (OnMap(x, y) && TryPlace(job.Type, TurnFor(_world.Types[job.Type], y * Map.Width + x))) return;
             }
+            if (_tried > Tries && other >= 0 && Spreads) { (_full, _fullUntil, _tried) = (other, _world.Tick + 4 * Minute, 0); return; }
             bool guard = _world.Types[job.Type].Role == Role.Defence;
             if (_tried <= (guard ? 1000 : 3000)) return; // a thousand reach 60 m: further out it would guard nothing
             _tried = 0;
@@ -212,6 +218,7 @@ public sealed partial class Builder
                 _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
                 return;
             }
+            if (GivesUp(job)) return;
             if (job.Type != _yard || _match.Players.Length <= 2) return;
             // The harbour is too far from the base. It takes the money back and does without ships.
             _landlocked = true;
@@ -357,6 +364,7 @@ public sealed partial class Builder
             Give(OrderKind.Build, -1, [factory], type);
             _ordered[type]++;
             if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
+            if (_world.Types[type].Helps) _nextHelper = _world.Tick + HelperRest;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
         }
     }
@@ -383,6 +391,8 @@ public sealed partial class Builder
             seen += worth;
         }
         foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0) _expects[type.Index] += 250 + seen / 40;
+        _crowd = 0;
+        foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
 
     /// <summary>The unit that a factory should make next, or -1. The score is from 0 to about 1000.</summary>
@@ -402,7 +412,8 @@ public sealed partial class Builder
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => _level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, _ => unit.Helps ? HelpersWanted(unit) : 0 };
+                if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
             }
@@ -410,11 +421,12 @@ public sealed partial class Builder
             if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 600); continue; }
             if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0)) continue;
             // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
-            if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < Math.Min(2, _aloft / WorthAFighter)) { best = Better(best, type, 600); continue; }
+            if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < (Spreads ? Math.Max(Math.Min(2, _aloft / WorthAFighter), _aloft / 9000) : Math.Min(2, _aloft / WorthAFighter))) { best = Better(best, type, 600); continue; }
             int score = Worth(unit);
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (unit.Role == Role.Bomber) score = score * 1000 / (1000 + flak);
-            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
+            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * (Spreads ? Math.Min(35, _habits.Quick) : _habits.Quick) / 100) / 100;
+            if (Spreads) score = score * Dear(unit) / 100;
             if (_presses) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
@@ -440,20 +452,26 @@ public sealed partial class Builder
     /// </summary>
     private int Worth(UnitType unit)
     {
-        long sum = 0, weights = 0;
+        long sum = 0, weights = 0, prey = 0;
         foreach (UnitType enemy in _world.Types.All)
         {
             int weight = _expects[enemy.Index];
             if (weight == 0) continue;
-            long gain = Rate(unit, enemy), loss = Rate(enemy, unit);
+            long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
+            if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
             weights += weight;
             // Who hides under water is found late, or not at all.
             if (unit.Dives > 0 && enemy.Sonar == 0) loss /= 2;
             if (enemy.Dives > 0 && unit.Sonar == 0) gain /= 2;
             // Even against somebody who cannot answer something is lost now and then.
+            if (gain > 0) prey += weight;
             if (gain > 0) sum += weight * 1000 * gain / (gain + Math.Max(loss, gain * 15 / 100) + 1);
         }
-        return weights == 0 ? 500 : (int)(sum / weights);
+        if (weights == 0) return 500;
+        long worth = sum / weights;
+        // Who is made for one kind of enemy counts for a part by what it does to that kind, as long as there is enough of it.
+        if (unit.Role == Role.Warrior && prey * 10 is var part && part >= weights * 3 && part < weights * 8) worth = (worth * 65 + sum / prey * 35) / 100;
+        return (int)(worth * Trick(unit) / 100);
     }
 
     /// <summary>What one type destroys of another in a minute, for each brine-fire that it costs, in 1/1000. Who reaches further shoots longer.</summary>
@@ -580,13 +598,15 @@ public sealed partial class Builder
     /// <summary>What helps others without a weapon stays with the army, and at home when none is out.</summary>
     private void SendSupport()
     {
-        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Role == Role.Support && _world.TypeOf(i).Damage == 0)];
+        int[] helpers = [.. _mine.Where(i => _world.TypeOf(i).Helps)];
         if (helpers.Length == 0) return;
-        int[] out_ = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] != Mover.Ship)];
-        int goal = out_.Length == 0 ? _world.Map.Front(_start) : Map.CellAt((int)out_.Average(i => (long)_world.X[i]), (int)out_.Average(i => (long)_world.Y[i]));
+        int goal = ArmyPlace();
         int[] far = [.. helpers.Where(i => Far(_world.CellOf(i), goal) > 25_000L * 25_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? Base : _way[i], goal) > 25_000L * 25_000))];
         foreach (int i in far) _way[i] = goal;
-        if (far.Length > 0) Give(OrderKind.Move, goal, far);
+        int[] fly = [.. far.Where(i => _world.Kind[i] == Mover.Air || _world.TypeOf(i).Jams > 0)], walk = [.. far.Except(fly)];
+        if (fly.Length > 0) Give(OrderKind.Move, goal, fly);
+        // Soldiers stop before they come into the reach of an enemy, and use what they can on the way.
+        if (walk.Length > 0) Give(OrderKind.AttackMove, goal, walk, cautious: true);
     }
 
     private void Mend()
@@ -785,7 +805,7 @@ public sealed partial class Builder
         // At Ebb they go with the tanks. But trucks are out at Ebb more than ever.
         _hunting = _level >= BotLevel.Hard && TruckToHunt(Base) >= 0;
         if (!_hunting && _world.Map.Clock.Phase(_world.Tick) is TidePhase.Ebb) return;
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
         if (_presses) ready = [.. ready.Take(MostRaiders)];
         if (ready.Length < (_hunting ? OnGold.Party : RaidParty) || Prey(Base) is not (>= 0 and var first)) return;
         foreach (int i in ready) (_role[i], _way[i]) = (Post.Raider, first);
@@ -857,7 +877,8 @@ public sealed partial class Builder
         // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
         // A very large army goes in any case.
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100));
-        if (size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length) || ready.Length == 0) return;
+        if (Spreads && !sea) needed = Math.Max(needed, Fist);
+        if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
         int target = Target(Base, sea, size >= Strong);
         if (target < 0) return;
         if (size > MostSent)

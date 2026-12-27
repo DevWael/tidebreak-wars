@@ -52,6 +52,15 @@ Three numbers that were the same for a long time and are not any more:
 | `returns=35` `returns_m=45` | Gives 35% of a hit back to whoever shot from within 45 m |
 | `buried=45` | A gun that lies under the ground between its shots: there it takes only 45% of a hit, and is seen only from near |
 | `tunnel` | Soldiers of its side who are sent to it come out at the next one of the same player |
+| `leaps=42` `climbs=40` `digs=420` | Crosses so many m in a straight line where the way round is much longer: see [Jumps, climbs and tunnels](#jumps-climbs-and-tunnels) |
+| `skates` | Walks over the water, and does not swim |
+| `rides` | Drives on with an order to attack-move, and shoots while it goes past |
+| `still=20` | Whoever does not move or shoot for 2 seconds is seen only from 20 m |
+| `stout` | Nothing drives over him |
+| `charms=55` `calls=62` | Takes over one enemy crew within 55 m, or one enemy drone within 62 m: see [Taking over](#taking-over) |
+| `loyal` | Nobody can take it over. Give it to everything that exists once only |
+| `screen=13` `screens=65` | Friends within 13 m behind him take 65% less from what comes from the front, except from above, flames and lightning |
+| `cheers=drums:26` | Puts every friend within 26 m into a condition of `effects.csv` |
 
    A weapon has a column for what it does to its target (`effect`, a row of `effects.csv`) and `traits` of its own:
 
@@ -61,8 +70,10 @@ Three numbers that were the same for a long time and are not any more:
 | `splits=3` `over=14` `keeps=45` | A beam that hits up to three more beside its target, each with 45% |
 | `heats=8` `hottest=300` | Each shot at the same target does 8% more, up to 300% |
 | `returns` | Only for the eye: its drones fly home after the hit |
+| `flushes` | Woods, houses and digging in do not help against it |
+| `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
 
-   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests` the tests.
+   `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests` and `WarriorTests` the tests.
 
 3. Say in `words.txt` what it is for, what beats it, and what it does at Ebb and at Flood. The game shows it, and `python3 tools/army_page.py` writes [armies.md](armies.md) from it.
 4. Give it a model in `UnitModels.Models` (a function in `tools/models`, made with `tools/make_models.py`; `tools/pack_models.py` packs one from the asset pack), a picture (`MODELS=name tools/portraits.sh`), a crew voice (`Voices.CrewOf`), and look at it in a fight with `tools/stage.sh`.
@@ -75,6 +86,31 @@ Three numbers that were the same for a long time and are not any more:
 - **Foot** goes everywhere a hovercraft does, but wades at 70% and swims at 40% of its speed, and a swimmer cannot fight or work (`world.IsSwimming(i)`). It takes no harm. `Map.Shore(mover)` is the mover whose closed times say where it is in trouble: Land for Foot. Idle infantry leaves the flats like tanks do; with an order it swims.
 - **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. The computer makes one or two when it has seen bombers, airships, attack drones or jammers (`Builder._aloft`). A jet is repaired on every field where it has a place. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
 - Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
+
+### Jumps, climbs and tunnels
+
+One rule for all three, in `World.Crossings.cs`, for everything that stands on the ground. A way is found as for everybody else. When a straight line saves enough of it, a shortcut is put into it: two stops that do not touch. At the first one the unit sets off, at the second one it is there again.
+
+- `world.CrossingOf(i)` says how it crosses now, `CrossedOf(i)` how far it has come. `CellOf(i)` is already the place where it comes down, so whoever asks where it stands gets one answer.
+- **A jump** takes a second or two, then it rests for 8 seconds. Only what shoots at aircraft hits it on the way.
+- **A climb** goes over dry rock and is slow. Everybody can shoot at the climber.
+- **A tunnel** is only for the order to move, on ground that stays dry, from 25 m on. Nothing hits him there. The enemy sees the furrow from 22 m, and for the last 3 seconds from everywhere: then it is known where he comes up, and he needs a second and a half to climb out.
+- A crossing unit holds no vent and no place: ask `world.Holds(i)`.
+
+### Taking over
+
+`World.Charms.cs`. Whoever has `charms` or `calls` looks at an enemy for three seconds and leads him then, as long as he lives, sees and stays within one and a half times his reach. A hit on him makes him begin again. After that nobody takes the same unit for 10 seconds.
+
+- Never: buildings, jets, whoever is `loyal`, and with `charms` drones and all aircraft. `calls` takes nothing but drones.
+- The unit keeps its number and stays in the groups of its player. `world.NativeOf(i)` is whose it is, `world.Player[i]` who leads it now. A loss counts for whose it is.
+- The side that lost it sees the one who did it all the time.
+
+### Copies and storms
+
+`World.Copies.cs`. The other side is told nothing about either, so the computer is fooled like a person. Whatever you write for the computer or the screen: **never ask `IsCopy` about an enemy.**
+
+- **A copy** looks and moves like the unit beside it, obeys the orders that the real one gets, does no damage, holds nothing and counts for nothing. It goes with the first hit, after its time, or when a drone on a sweep looks at it.
+- **A storm** hides everybody of its side from further than 9 m and slows the others. Over water it is half as wide.
 
 ### The two unions
 
@@ -198,8 +234,9 @@ A building is a unit whose mover is `fixed` and whose speed is 0: one more row i
 - **`Unfold`** (one vehicle, a cell, `Legs`): it drives there and unfolds in `World.FoldTicks` (10 s). From the first moment it is a building with the same share of health that stands still (`IsFolding`, `UnfoldedOf`). `match.CheckUnfold` answers like `CheckPlace`, only that no base has to be near, that known ground is enough, and that the vehicle must be able to drive there (`Site.NoWay`). `match.Settlers` has those who are under way. Every new order ends it.
 - **`FoldUp`** (base buildings, cell 1, or 0 to stay): the same the other way round. Who turns back halfway needs only the time that has passed. What the base was making is paid back, what it has built stays. It is refused when the vehicle would come out into the sea (`match.CheckFoldUp`).
 - **It drives on land** like a tank and wades to 1.2 m, and drowns at Flood like a tank. We kept it that way instead of letting it swim: so the tide decides when one moves house, and islands stay something for ships and hovercraft. At high water it only gets around on its own high ground.
+- **It is loyal:** no Mesmer takes it over (trait `loyal`), or a base would change hands for good.
 - **Who is out:** a player with a base vehicle is not (`UnitType.KeepsAlive`). While he has one he does not lack a command structure either: he unfolds it instead of buying a new one.
-- **Computers** grow with it: from minute 6 (Admiral), 8 (Hard), 10 (Medium) or 16 (Easy) on, with 3, 2, 2 and 2 bases at most, and until minute 18, 18, 20 or 30: with new bases all the time no match would end. The last two of a match build none any more. They wait until the army is large enough and nobody stands at their walls, look for a place with vents and places to capture around it that is nearer to them than to any enemy, send guards ahead, turn back when somebody stronger comes, and build a turret, a barracks and from Hard on a battery and a factory there. A computer without buildings unfolds its vehicle where it stands.
+- **Computers** grow with it: from minute 6 (Admiral), 8 (Hard), 10 (Medium) or 16 (Easy) on, with 3, 2, 2 and 2 bases at most, and until minute 18, 18, 20 or 30: with new bases all the time no match would end. The last two of a match build none any more. They wait until the army is large enough and nobody stands at their walls, look for a place with vents and places to capture around it that is nearer to them than to any enemy, send guards ahead, turn back when somebody stronger comes, and build a turret, a barracks and from Hard on a battery and a factory there. A computer without buildings unfolds its vehicle where it stands. With unlimited money there is no limit of bases or time: they send one whenever it is safe (`IsSafeToSpread` in `Builder.Growth.cs`).
 
 **Gold and oil.** Matches with bases on a map with more than two start places have both (`match.HasGold`), unless money is unlimited. `player.EarnedFrom(Source.Gold)` says what each source has brought.
 

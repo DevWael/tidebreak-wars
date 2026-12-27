@@ -7,21 +7,25 @@ namespace TidebreakWars.Game;
 public enum Sign { Circle, Diamond, Triangle, Star, Cross, Square, Hexagon, Bars }
 
 /// <summary>
-/// How the teams of the match look and what they are called, as the player sees it: his own team is always blue with a circle,
-/// and in a match of two the other one is always red with a diamond. The order of the colours and why: docs/teams.md.
+/// How the players and teams of the match look and what they are called, as the person at the screen sees it. The colour says
+/// which player it is, the sign which team: his own team is always a circle. Colours, signs and why: docs/teams.md.
 /// </summary>
 public static class Sides
 {
-    /// <summary>For the screen, for paint on hulls and walls, and for beams and rings of light. The own team comes first.</summary>
-    private static readonly Color[] Flat = [new("5aa9ee"), new("ef6b57"), new("e9d11a"), new("7b57e6"), new("42e6b5"), new("2b6b48"), new("cc2979"), new("956709")];
-    private static readonly Color[] Coats = [new("1c56b4"), new("b02a1a"), new("f0e005"), new("431758"), new("18f1bc"), new("398e6a"), new("ff75f3"), new("b38221")];
-    private static readonly Color[] Lights = [new("2480ff"), new("ff3a1e"), new("fff025"), new("5d248c"), new("19f9bd"), new("1b5b46"), new("e695cf"), new("8c3300")];
-    // Allies are painted like the player, each in a blue of his own.
-    private static readonly Color[] AllyFlat = [new("9fdcff"), new("6f7fe0"), new("d3e6ff"), new("3f9db8"), new("9aa7d8"), new("4a78c8"), new("8fb6c4")];
-    private static readonly Color[] AllyCoats = [new("3fa9e0"), new("1a2a78"), new("9cc4ea"), new("0d6f8c"), new("6a78c0"), new("2f3f9c"), new("5f8398")];
+    /// <summary>How many colours there are to choose from: one for each player.</summary>
+    public const int Colours = World.MostPlayers;
+    public static readonly string[] ColourNames = ["Blue", "Red", "Yellow", "Purple", "Mint", "Green", "Pink", "Brown"];
+    /// <summary>In place of the colour of an ally, when the settings want blue, green and red. It is behind those that can be chosen.</summary>
+    private const int Friend = Colours, Me = 0, Foe = 1;
+
+    /// <summary>For the screen, for paint on hulls and walls, and for beams and rings of light.</summary>
+    private static readonly Color[] Flat = [new("5aa9ee"), new("ef6b57"), new("e9d11a"), new("7b57e6"), new("42e6b5"), new("2b6b48"), new("cc2979"), new("956709"), new("6fe08a")];
+    private static readonly Color[] Coats = [new("1c56b4"), new("b02a1a"), new("f0e005"), new("431758"), new("18f1bc"), new("398e6a"), new("ff75f3"), new("b38221"), new("4fd84a")];
+    private static readonly Color[] Lights = [new("2480ff"), new("ff3a1e"), new("fff025"), new("5d248c"), new("19f9bd"), new("1b5b46"), new("e695cf"), new("8c3300"), new("30ff50")];
 
     private static MatchSetup _setup = MatchSetup.Duel(0);
-    private static readonly int[] _look = new int[World.MostPlayers]; // of each side, its place in the lists above
+    private static readonly int[] _colour = new int[World.MostPlayers]; // of each player, its place in the lists above
+    private static readonly int[] _sign = new int[World.MostPlayers], _lead = new int[World.MostPlayers]; // of each side: its sign, and the player whose colour it has
 
     /// <summary>How many teams there are, and which one is that of the player.</summary>
     public static int Count { get; private set; } = 2;
@@ -35,30 +39,47 @@ public static class Sides
     public static void Choose(MatchSetup setup)
     {
         _setup = setup;
-        Own = setup.Players[Battle.Player].Side;
-        Count = Math.Max(2, setup.Players.Max(p => p.Side) + 1);
+        PlayerSetup[] players = setup.Players;
+        Own = players[Battle.Player].Side;
+        Count = Math.Max(2, players.Max(p => p.Side) + 1);
         int next = 1;
-        for (int side = 0; side < _look.Length; side++) _look[side] = side == Own ? 0 : Math.Min(next++, Flat.Length - 1);
+        for (int side = 0; side < _sign.Length; side++)
+        {
+            _sign[side] = side == Own ? 0 : Math.Min(next++, _sign.Length - 1);
+            _lead[side] = side == Own ? Battle.Player : Array.FindIndex(players, p => p.Side == side);
+        }
+        Array.Fill(_colour, -1);
+        for (int p = 0; p < players.Length; p++) if (players[p].Colour is { } wanted && wanted is >= 0 and < Colours && !_colour.Contains(wanted)) _colour[p] = wanted;
+        // Who has not chosen gets what is left, in the order of the list: first you, then one of each enemy team, then the others.
+        foreach (int p in Enumerable.Range(0, players.Length).OrderBy(p => p == Battle.Player ? 0 : _lead[players[p].Side] == p ? 1 : 2))
+            if (_colour[p] < 0) _colour[p] = Enumerable.Range(0, Colours).First(c => !_colour.Contains(c));
     }
 
-    public static Color Colour(int side) => Flat[_look[side]];
-    public static Color Coat(int side) => Coats[_look[side]];
-    public static Color Light(int side) => Lights[_look[side]];
-    public static Sign SignOf(int side) => (Sign)_look[side];
+    /// <summary>Which of the colours a player has on the screen now. The switch in the settings works at once, also in the middle of a match.</summary>
+    private static int Look(int player) => !Settings.Has(Habit.PlainSides) ? _colour[player] : player == Battle.Player ? Me : SideOf(player) == Own ? Friend : Foe;
+    private static int LookOf(int side) => _lead[side] < 0 ? Math.Min(side, Colours - 1) : Look(_lead[side]);
 
-    /// <summary>The colour of a player: that of his team, but each ally has a blue of his own.</summary>
-    public static Color ColourOf(int player) => Ally(player) is >= 0 and var n ? AllyFlat[n % AllyFlat.Length] : Colour(SideOf(player));
-    public static Color CoatOf(int side, int player) => player < _setup.Players.Length && _setup.Players[player].Side == side && Ally(player) is >= 0 and var n ? AllyCoats[n % AllyCoats.Length] : Coat(side);
+    /// <summary>The colour of a team is that of its first player, and of your own team it is yours.</summary>
+    public static Color Colour(int side) => Flat[LookOf(side)];
+    public static Color Light(int side) => Lights[LookOf(side)];
+    public static Sign SignOf(int side) => (Sign)_sign[side];
+
+    public static Color ColourOf(int player) => Flat[Look(player)];
+    public static Color LightOf(int player) => Lights[Look(player)];
+    public static Color CoatOf(int side, int player) => Coats[player < _setup.Players.Length && SideOf(player) == side ? Look(player) : LookOf(side)];
+    /// <summary>The name of the colour of a team, for a sentence.</summary>
+    public static string ColourName(int side) => LookOf(side) is var n && n == Friend ? "green" : ColourNames[n].ToLower();
+
+    /// <summary>One of the colours that can be chosen, or the green of <see cref="Colours"/>, for menus. Whatever comes out of a file is no fault.</summary>
+    public static Color Shade(int colour) => Flat[Math.Clamp(colour, 0, Friend)];
+    /// <summary>The same colour for letters on a dark ground: as light as it has to be.</summary>
+    public static Color Ink(Color colour)
+    {
+        while (colour.Luminance < 0.42f) colour = colour.Lightened(0.08f);
+        return colour;
+    }
 
     public static int SideOf(int player) => _setup.Players[player].Side;
-    /// <summary>Which of the allies he is, from 0 on, or -1 for the player himself and for enemies.</summary>
-    private static int Ally(int player)
-    {
-        if (player == Battle.Player || player >= _setup.Players.Length || SideOf(player) != Own) return -1;
-        int n = 0;
-        for (int p = 0; p < player; p++) if (p != Battle.Player && SideOf(p) == Own) n++;
-        return n;
-    }
 
     // ---- Names ----
 
@@ -139,8 +160,8 @@ public static class Sides
 }
 
 /// <summary>The sign of a team in a menu.</summary>
-public sealed partial class SignMark(int side, float reach = 9) : Control
+public sealed partial class SignMark(int side, float reach = 9, Color? colour = null) : Control
 {
     public override void _Ready() => (MouseFilter, CustomMinimumSize, SizeFlagsVertical) = (MouseFilterEnum.Ignore, new Vector2(reach * 2 + 6, reach * 2 + 6), SizeFlags.ShrinkCenter);
-    public override void _Draw() => Sides.Draw(this, Size / 2, reach, side);
+    public override void _Draw() => Sides.Draw(this, Size / 2, reach, Sides.SignOf(side), colour ?? Sides.Colour(side), new Color(0, 0.02f, 0.03f, 0.9f));
 }

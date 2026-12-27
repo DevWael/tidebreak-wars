@@ -44,6 +44,18 @@ public class TeamsTests
     }
 
     [Fact]
+    public void A_colour_changes_nothing_in_a_match_and_a_save_keeps_it()
+    {
+        MatchSetup plain = MatchSetup.Duel(5, BotLevel.Easy, BotLevel.Easy);
+        Match without = new(plain), with = new(plain with { Players = [.. plain.Players.Select((p, n) => p with { Colour = 6 - n })] });
+        Saves.MatchState state = Saves.MatchState.Begin(with);
+        for (int n = 0; n < 200; n++) { without.Step(); with.Step(); }
+        Assert.Equal(without.World.Fingerprint(), with.World.Fingerprint());
+        Assert.Equal([6, 5], Saves.MatchState.Load(state.Save()).Match.Setup.Players.Select(p => p.Colour!.Value));
+        Assert.Equal([6, 5], Saves.SaveHead.Of(with, 0).Players.Select(p => p.Colour!.Value));
+    }
+
+    [Fact]
     public void Whoever_chooses_a_start_place_gets_it()
     {
         MatchSetup setup = MatchSetup.Teams(3, Map.PracticeEight, "2v2v1");

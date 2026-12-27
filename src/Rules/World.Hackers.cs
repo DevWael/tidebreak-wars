@@ -30,7 +30,7 @@ public sealed partial class World
     private bool IsPrey(int i, int target) => TypeOf(i).Hacks > 0 && Team[target] != Team[i] && Kind[target] == Mover.Fixed;
     private bool Reaches(int i, int target) => DistanceTo(target, X[i], Y[i]) <= TypeOf(i).Hacks;
     /// <summary>It has nothing to shoot with, so on an attack-move it goes no further than it is safe.</summary>
-    private bool KeepsBack(int i) => TypeOf(i).Guards > 0 || TypeOf(i).Hacks > 0;
+    private bool KeepsBack(int i) => TypeOf(i).Guards > 0 || TypeOf(i).Hacks > 0 || TypeOf(i).Helps;
     /// <summary>It walks by itself. A friend that brushes past and pushes it aside does not count.</summary>
     private bool Walks(int i) => IsMoving(i) && !StopsToFight(i);
     private bool IsCovered(int hacker) => TypeOf(hacker).Ability.Effect == Effect.Hide && IsActive(hacker);

@@ -82,7 +82,7 @@ Land for four to eight start places, no two alike and none of them a mirror. Eac
 
 ### Which start places a small match gets
 
-The rules put players as far apart as the map allows. On a map for eight that is about four minutes for a tank, and one against one took 35 to 37 minutes. So the set-up gives the two sides start places near each other, and the seed chooses which and who gets which. The lists are in `game/MatchChoice.Starts.cs`. The rules did not change, and a saved match keeps its places. Three teams or more and uneven teams are still spread out by the rules.
+The rules put players as far apart as the map allows. On a map for eight that is about four minutes for a tank, and one against one took 35 to 37 minutes. So the set-up gives the two sides start places near each other, and the seed chooses which and who gets which. The lists are in `game/MatchChoice.Starts.cs`. The rules did not change, and a saved match keeps its places. Whoever chooses a place gets it, and the others still start near: [teams.md](teams.md#your-place-and-your-colour). Three teams or more and uneven teams are still spread out by the rules.
 
 Only neighbours are one to two minutes apart. Most of them are not equal: of 30 pairs, 11 ended about 13 to 3 or worse in 16 duels. These are the even ones (December 26, 2026, Medium, first side to second side; the length is on the slow sea, which is what a new player has):
 
