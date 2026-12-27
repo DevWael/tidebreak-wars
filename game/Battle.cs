@@ -278,7 +278,8 @@ public partial class Battle : Node3D
         foreach (Event e in Now.Events) if (e.Kind == EventKind.Arrived && e.Other == Player) Alerts.Add(Now.Kind[e.Unit] == Mover.Fixed ? AlertKind.Built : AlertKind.Arrived, Now.Place[e.Unit], e.Unit, Now.Type[e.Unit]);
         UnitType[] arrived = [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => Match.World.Types[Now.Type[e.Unit]])];
         // The first special unit of the country has a word in each match, all others a sound.
-        if (arrived.Length > 0 && !(Nation?.Id is { } country && arrived.Any(t => !t.IsBuilding && t.Army == country) && _sounds.Voices.Announce("special_ready"))) _sounds.Play("arrive", rest: 5);
+        bool special = Nation?.Id is { } country && arrived.Any(t => !t.IsBuilding && t.Army == country) && _sounds.Voices.Announce("special_ready");
+        if (arrived.Length > 0 && !special) _sounds.Play("arrive", rest: 5);
         HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
