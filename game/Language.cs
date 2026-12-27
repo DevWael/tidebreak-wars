@@ -163,7 +163,7 @@ public static partial class Texts
     public static string N(string english) => english;
 
     /// <summary>In capitals, as titles and buttons have it. Turkish has an i with a dot in capitals too, and the capitals of the others know nothing of it.</summary>
-    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant() : text.ToUpper();
+    public static string Caps(this string text) => Language.Now.Id == "tr" ? text.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant().Replace("TİDEBREAK", "TIDEBREAK") : text.ToUpper();
 
     /// <summary>What was asked for and is not in the table, for the self-test.</summary>
     public static readonly HashSet<string> Missing = [];
@@ -229,11 +229,15 @@ public static partial class Texts
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
         if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);
-        return Language.Now.Id switch { "zh" => Chinese(text), "pt" or "tr" => Commas(text), _ => text };
+        return Language.Now.Id switch { "zh" => Chinese(text), "pt" => Commas(text), "tr" => Share().Replace(Commas(text), "%$1"), _ => text };
     }
 
     /// <summary>Numbers as Brazil and Turkey write them: 1.000 and 5,6. The number of the version has two digits behind its point and stays.</summary>
     private static string Commas(string text) => !text.Any(char.IsDigit) ? text : Tenths().Replace(Thousands().Replace(text, "."), ",");
+
+    // In Turkish the sign stands in front: %50.
+    [GeneratedRegex(@"(?<![\d%.,])(\d+(?:[.,]\d+)?)%")]
+    private static partial Regex Share();
 
     [GeneratedRegex(@"(?<=\d),(?=\d{3}(?!\d))")]
     private static partial Regex Thousands();
