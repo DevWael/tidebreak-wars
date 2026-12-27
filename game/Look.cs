@@ -37,6 +37,7 @@ public static class Look
         font ??= Letters;
         text = Shown(text);
         place = Upright(on, Aligned(place, text, size, align, font), text, size, font);
+        Note(on, place, text, size, font);
         on.DrawStringOutline(font, place, text, HorizontalAlignment.Left, -1, size, 6, new Color(0, 0, 0, 0.75f * colour.A));
         on.DrawString(font, place, text, HorizontalAlignment.Left, -1, size, colour);
         TurnedAgain(on);
@@ -121,7 +122,9 @@ public static class Look
     {
         font ??= Letters;
         text = Shown(text);
-        on.DrawString(font, Upright(on, Aligned(place, text, size, align, font), text, size, font), text, HorizontalAlignment.Left, -1, size, colour);
+        place = Upright(on, Aligned(place, text, size, align, font), text, size, font);
+        Note(on, place, text, size, font);
+        on.DrawString(font, place, text, HorizontalAlignment.Left, -1, size, colour);
         TurnedAgain(on);
     }
 
@@ -130,9 +133,18 @@ public static class Look
     public static void Lines(CanvasItem on, Vector2 place, string text, float room, int size, Color colour, int most = -1)
     {
         text = Shown(text);
+        if (Language.Watches && most > 0 && Tall(text, room, size) > (most + 0.5f) * Letters.GetHeight(size)) Language.Cut.Add(text);
         if (IsTurned(on)) { float axis = _turned!.Value.Axis; place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
         on.DrawMultilineString(Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
         TurnedAgain(on);
+    }
+
+    /// <summary>For the self-test, while <see cref="Language.Watches"/> is on: every line that was drawn since somebody emptied this, and where.</summary>
+    public static readonly List<(CanvasItem On, string Text, Rect2 Box)> Written = [];
+
+    private static void Note(CanvasItem on, Vector2 place, string text, int size, Font font)
+    {
+        if (Language.Watches && text != "") Written.Add((on, text, new Rect2(place.X, place.Y - size * 0.7f, font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X, size * 0.7f)));
     }
 
     /// <summary>How high a text is in lines of this length.</summary>
