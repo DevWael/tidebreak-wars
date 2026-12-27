@@ -210,7 +210,8 @@ public partial class UnitModels : Node3D
     private readonly Landscape? _land;
 
     /// <param name="capacity">How many of each there is room for at first. It grows: see Crowds.</param>
-    public UnitModels(int capacity = 500, Landscape? land = null)
+    /// <param name="post">The gold trucks of NATO carry letters: it is the same truck in another paint.</param>
+    public UnitModels(int capacity = 500, Landscape? land = null, bool post = false)
     {
         _land = land;
         for (int m = 0; m < Models.Length; m++)
@@ -218,8 +219,9 @@ public partial class UnitModels : Node3D
             Model model = Models[m];
             Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://unit.gdshader") };
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{model.File}_detail.webp"));
+            string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
+            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
+            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
             paint.SetShaderParameter("kind", model.Paint);
             paint.SetShaderParameter("house", model.House);
             paint.SetShaderParameter("ring", model.Ring);
