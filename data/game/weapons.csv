@@ -51,10 +51,10 @@ lance-carbine,Lance carbines,energy,44,1,0,900,42,0,85,30,bolt,300000,0,0,110,12
 volt-gloves,Lightning,energy,95,1,0,2400,34,0,95,0,lightning,0,0,0,110,130,150,80,0,0,jolted,jumps=1 over=12 keeps=50
 stoker-flame,Flame thrower,fire,28,1,0,500,24,0,100,0,flame,0,4500,0,160,110,50,30,0,0,,flushes
 shoulder-cannon,Shoulder cannon,he,100,1,0,1900,54,0,86,30,shell,420000,0,0,120,130,80,80,0,0,,
-light-blade,Blade of light,energy,150,1,0,900,5,0,100,0,instant,0,0,0,110,130,150,60,0,0,,edge
+light-blade,Blade of light,energy,172,1,0,900,5,0,100,0,instant,0,0,0,110,130,150,60,0,0,,edge
 riot-gun,Riot gun,he,54,1,0,1300,32,0,88,20,bolt,260000,0,0,140,120,40,30,0,0,,
 marking-rifle,Marking rifles,bullet,44,1,0,1600,64,0,88,100,instant,0,0,0,140,120,90,60,60,12,marked,
-riding-charge,Thrown charge,he,135,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,130,120,60,0,0,,
+riding-charge,Thrown charge,he,150,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,130,120,60,0,0,,
 cold-gun,Gun of cold,energy,24,1,0,500,32,0,100,0,flame,0,3500,0,120,130,140,90,0,0,cold,
 mole-charge,Digging charge,he,140,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,120,90,50,0,0,,
 falcon-strike,Robot falcon,he,150,1,0,5000,74,0,94,0,drone,30000,0,0,120,130,110,50,80,15,,returns
@@ -70,10 +70,10 @@ rail-gun,Rail gun,ap,300,1,0,5000,82,0,96,100,beam,0,4000,0,60,110,150,130,0,0,,
 cuirassier-gun,105 mm gun,ap,134,1,0,2200,58,0,88,20,shell,480000,0,0,60,110,150,110,0,0,,
 field-gun,Field gun,he,34,1,0,700,52,0,86,0,bolt,360000,0,0,130,120,90,60,60,12,,
 indus-cannon,125 mm cannon,ap,140,1,0,2500,55,0,88,0,shell,470000,0,0,60,100,150,120,0,0,,
-wagon-guns,Wagon guns,he,52,1,0,900,46,0,84,20,bolt,340000,0,0,120,120,80,60,60,12,,
-frost-cannon,Frost cannon,energy,112,1,0,2400,50,0,92,0,bolt,260000,0,0,90,120,150,110,0,0,cold,
+wagon-guns,Wagon guns,he,57,1,0,900,46,0,84,20,bolt,340000,0,0,120,120,80,60,60,12,,
+frost-cannon,Frost cannon,energy,125,1,0,2400,50,0,92,0,bolt,260000,0,0,90,120,150,110,0,0,cold,
 clay-crossbow,Clay crossbows,he,126,1,0,2200,52,0,86,20,bolt,240000,0,0,110,120,110,80,0,0,,
-chariot-beam,Beam of the sun,energy,30,1,0,600,40,0,92,0,beam,0,0,0,130,120,110,80,0,0,,embers=4 burns=60
+chariot-beam,Beam of the sun,energy,35,1,0,600,40,0,92,0,beam,0,0,0,130,120,110,80,0,0,,embers=4 burns=60
 turtle-flames,Flames on all sides,fire,52,1,0,500,24,0,100,0,flame,0,6000,0,150,120,70,50,0,0,,around flushes
 mirror-lance,Mirror lance,ap,122,1,0,2600,52,0,88,0,shell,420000,0,0,60,100,150,110,0,0,,
 airship-wreck,Falling airship,he,900,1,0,1000,1,0,100,0,instant,0,16000,0,100,100,100,100,0,0,,
@@ -103,7 +103,7 @@ line-gun,Line gun,ap,400,1,0,8000,124,0,96,100,beam,0,4000,0,40,90,130,150,0,0,,
 skipping-guns,Skipping guns,he,56,3,150,2200,60,0,88,20,bolt,340000,0,0,110,130,70,130,60,12,,
 wall-gun,Rail of guns,he,52,1,0,900,52,0,84,0,bolt,360000,0,0,120,120,60,90,60,12,,
 keep-guns,Keep guns,he,130,2,300,4000,78,0,84,0,shell,300000,3000,0,80,100,110,140,0,0,,
-ice-lance,Ice lance,energy,185,1,0,2600,62,0,92,0,bolt,260000,0,0,70,100,120,150,0,0,,
+ice-lance,Ice lance,energy,205,1,0,2600,62,0,92,0,bolt,260000,0,0,70,100,120,150,0,0,,
 chain-guns,Chain of guns,he,48,6,150,3000,68,0,86,0,shell,330000,0,0,90,120,90,140,0,0,,
 link-gun,Link gun,he,42,2,150,3000,68,0,86,0,shell,330000,0,0,90,120,90,140,0,0,,
 noon-mirror,Noon mirror,energy,32,1,0,500,82,0,96,0,beam,0,0,0,50,100,140,150,0,0,,heats=8 hottest=300
