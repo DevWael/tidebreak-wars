@@ -580,6 +580,8 @@ The times are real minutes at every speed of the sea. Which weather can come dep
 - **Ways** count longer when bad ground comes, so nobody stands on the flats when the sea returns.
 - **What to build:** aircraft and lasers count for less by the share of a match that has weather on this map, for their own units and for those of the enemy.
 
+**Measured** (Wadden Sea, `Often` against `None`; only fog and rain come there). A tick with eight Hard computers on the Salt Coast: 1.2 ms on average with and without. The Soviet Union against NATO in 800 matches: 61.1% and 60.6%, so what is uneven there is not the weather. Countries: every difference is within chance. Computers that look at the weather against those that do not: 197 to 184 wins, so it does no harm and is not proven to help.
+
 In `src/SpeedTest`: `weather=Often`, and `skyless=half` for computers that look at the weather against those that do not.
 
 **How it looks.** It comes over the map as a wall from the side with the most sea (sand from the other side) in the 35 seconds before it counts, and leaves in the same way. The mist is drawn by the ground, the sea and the trees with the clouds of the unknown ground, so it costs three looks into a picture and only while it is there; units wear a breath of it and stand out. Rain leaves puddles that dry in a minute and a half, snow lies for two minutes and more after the storm and never on roads, tracks go through it. Everything follows from the tick, so a loaded match looks as it did. "Weather: Calm" in the settings of the graphics shows half of it and no lightning.
