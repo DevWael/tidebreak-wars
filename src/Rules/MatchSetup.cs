@@ -13,8 +13,9 @@ public enum MassWeapons : byte { All, National, None }
 /// <param name="Bonus">Instead of that of the country, for tests and experiments.</param>
 /// <param name="Army">The union, when it does not follow from the country: for tests and experiments.</param>
 /// <param name="Start">His start place on a map with more than two of them, from 0 on. Left out: the seed deals it out, with allies beside each other. On a map with two, each side has its own.</param>
+/// <param name="Colour">Which of the eight colours he has on the screen, from 0 on, or null when nobody chose one. The rules never ask for it. It stands here so that a save and a new start of the same match have it.</param>
 /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null)
+public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null)
 {
     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;

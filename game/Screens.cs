@@ -30,6 +30,7 @@ public partial class Screens(Main main, string folder) : Node
         await Rebuild();
         await LargeBase();
         await Commander();
+        await Colours();
         await Army();
         await Fleet();
         await Patrol();

@@ -224,6 +224,17 @@ public sealed partial class Demo : Control
                     }
                     Says(on ? "On: every three minutes of play" : "Off: only when you leave the match");
                     break;
+                case Habit.PlainSides:
+                    // You, an ally and two enemies: in the colours that they chose, or in blue, green and red.
+                    foreach ((int n, string who, Sign sign, int chosen, int plain) in (ReadOnlySpan<(int, string, Sign, int, int)>)[(0, "You", Sign.Circle, 2, 0), (1, "Ally", Sign.Circle, 6, Sides.Colours), (2, "Enemy", Sign.Diamond, 4, 1), (3, "Enemy", Sign.Triangle, 7, 1)])
+                    {
+                        var one = new Rect2(middle.X - 262 + n * 134, 34, 122, 60);
+                        Look.Part(this, one, new Color("0b1d28", 0.94f), Menu.Gold, 2);
+                        Sides.Draw(this, one.Position + new Vector2(26, 30), 13, sign, Sides.Shade(on ? plain : chosen), Menu.Dark);
+                        Look.Plain(this, one.Position + new Vector2(50, 37), who, 20, Menu.Ink, font: Look.Strong);
+                    }
+                    Says(on ? "On: blue, green and red" : "Off: everybody has the colour that was chosen");
+                    break;
                 case Habit.BrightFlashes: Says(on ? "On: a white screen" : "Off: a faint flash"); break;
             }
         }
