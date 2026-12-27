@@ -5,7 +5,7 @@ public sealed partial class World
 {
     private void Obey(Command command)
     {
-        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i))];
+        int[] units = [.. command.Units.Select(SlotOf).Where(i => i >= 0 && Player[i] == command.Player && !IsYoung(i) && !IsLifted(i) && !TypeOf(i).IsSnare)];
         if (command.Kind == OrderKind.SetRally) { foreach (int i in units) if (TypeOf(i).IsBuilding) Rally[i] = command.Cell; return; }
         // A building only turns its weapon.
         if (command.Kind is not (OrderKind.None or OrderKind.Attack or OrderKind.ForceFire or OrderKind.SetStance)) units = [.. units.Where(i => Kind[i] != Mover.Fixed)];
@@ -389,7 +389,7 @@ public sealed partial class World
 
     private void Request(int unit)
     {
-        if (TypeOf(unit).IsSnare) { Halt(unit); return; } // it lies where it was laid
+        if (TypeOf(unit).IsSnare) { Halt(unit); return; } // it has nowhere to go
         if (Kind[unit] == Mover.Air)
         {
             // Aircraft fly straight, and need nobody to look for a way. Safe for them is home.
@@ -424,6 +424,7 @@ public sealed partial class World
                         if (!_requests[side].TryDequeue(out int next)) break;
                         _queued[next] = false;
                         if (!Alive[next] || _goal[next] == -1) continue;
+                        if (TypeOf(next).IsSnare) { Halt(next); continue; } // it lies where it was laid
                         GoBeside(next);
                         finder.Begin(side, TypeOf(next).Tread, TravelSpeed(next), CellOf(next), _goal[next], Tick, Wades(next), IsTurned(next));
                         before = 0; // on a large map it has looked at the blocks already
@@ -464,6 +465,7 @@ public sealed partial class World
         {
             _queued[i] = false;
             if (!Alive[i] || _goal[i] == -1) return;
+            if (TypeOf(i).IsSnare) { Halt(i); return; }
             FindPath(i);
             Searches++;
         }
