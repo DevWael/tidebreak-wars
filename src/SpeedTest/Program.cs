@@ -35,7 +35,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- mines 1v1 [matches] [level] [minutes=45] [who=half|other|all|none] [from=1] [threads=3] [story]     what computers do with mines, and whether they win with them
-//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [vents] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong?
+//   dotnet run -c Release --project src/SpeedTest -- rows [matches] [level] [from=1] [places] [only=1,3] map="Storm Coast"     two against two on four start places in a row, from every start place on
 //   dotnet run -c Release --project src/SpeedTest -- allies 2v2 [pairs] [level] [minutes=45] [from=1] [threads=1] [story] [both] [nobody] map="Great Delta"     teams who help each other against teams who do not,
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
@@ -97,6 +98,7 @@ if (mode == "waves")
     return Waves.Show(named ?? "Storm Coast", Number(1, 6), Level(2), Level(3), Said("friend") is { } ally ? Enum.Parse<BotLevel>(ally, true) : null, args.Contains("rich"), args.Contains("places"), args.Contains("story"), int.Parse(Said("most") ?? "40"), ulong.Parse(Said("from") ?? "1"), sea, parallel);
 }
 if (mode == "pairs") return Teams.Pairs(map, Number(1, 20), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel each) ? each : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("known"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
+if (mode == "rows") return Teams.Rows(map, Number(1, 12), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel all) ? all : BotLevel.Medium, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.FirstOrDefault(a => a.StartsWith("only="))?[5..], sea);
 if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 20), Number(4, 0));
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
