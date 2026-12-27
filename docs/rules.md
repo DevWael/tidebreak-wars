@@ -97,11 +97,13 @@ Three numbers that were the same for a long time and are not any more:
 
 | Units on each side | Both attack, new : old | Points | One stands, one attacks, both ways round |
 | --- | --- | --- | --- |
-| 10 | 19 : 8 | +18 | +7 |
-| 50 | 20 : 2 | +26 | +13 |
-| 200 | 5 : 0 | +23 | +10 |
+| 10 | 34 : 23 | +8 | +7 |
+| 50 | 24 : 4 | +17 | +18 |
+| 200 | 7 : 0 | +22 | +5 |
 
-**What did not help,** so that nobody tries it again: to weigh targets by the harm they would still do, to help every friend who is shot at and not only buildings (the army came in pieces and lost), to join a fight with less caution. What helped most was not to count on friends to draw the fire, and to stay where there is a target in reach.
+**What did not help,** so that nobody tries it again: to weigh targets by the harm they would still do, to help every friend who is shot at and not only buildings (the army came in pieces and lost), to join a fight with less caution. What helped most was not to count on friends to draw the fire. To change place only for a much better one (30 points in `ChoosePlace` and not 10) won even more fights, but the countries lost by it: the USA fell from 48% to 39% and Russia from 48% to 38% against their own union without a country. So measure `countries` too, with `less=Careful` to find out which habit it was.
+
+Whole matches of two equal computers are even, 60 : 59: there it decides more what is built and when.
 
 ### Ways of moving
 
