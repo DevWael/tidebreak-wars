@@ -20,10 +20,10 @@ public sealed partial class World
     private int BaseReach(int i, Weapon gun) => Reaching(i, _edge[Player[i]].Reach(gun.Range));
 
     /// <summary>How far a unit reaches with the weapon that it uses against another. 0: it cannot hit it.</summary>
-    public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Type[enemy]) is { } gun ? (IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun)) + (gun.Edge ? TypeOf(i).Radius + TypeOf(enemy).Reach : 0) : 0;
+    public int ReachOf(int i, int enemy) => Types.GunFor(Type[i], Body(enemy)) is { } gun ? (IsActive(i) ? BaseReach(i, gun) * TypeOf(i).Ability.Range / 100 : BaseReach(i, gun)) + (gun.Edge ? TypeOf(i).Radius + TypeOf(enemy).Reach : 0) : 0;
 
     /// <summary>What a volley takes away when all of it hits, with everything that changes it now. In 1/100 of a hit point.</summary>
-    private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Type[enemy]) * PowerOf(i) / 100, Types.GunFor(Type[i], Type[enemy]));
+    private int Blow(int i, int enemy) => Taken(enemy, Types.Blow(Type[i], Body(enemy)) * PowerOf(i) / 100, Types.GunFor(Type[i], Body(enemy)));
 
     /// <summary>The strength of a unit's fire, in percent: a squad that has lost men fires less.</summary>
     private int PowerOf(int i)
@@ -32,6 +32,7 @@ public sealed partial class World
         int power = _edge[Player[i]].Damage[Type[i]] * _skill[Rank[i]] / 100;
         if (_bondDamage[i] > 0) power = power * (100 + _bondDamage[i]) / 100;
         if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
+        if (type.OverWater != 100) power = power * OverWater(i) / 100;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
 
@@ -47,6 +48,7 @@ public sealed partial class World
         if (_brittle[i] > 0) harm = harm * (100 + _brittle[i]) / 100;
         if (_shelter[i] > 0 && gun is { IsDirect: true }) harm = harm * (100 - _shelter[i]) / 100;
         if (_hasVehicles) harm = Hulled(i, harm, gun);
+        if (TypeOf(i).Chain && gun is { Blast: > 0 } or { Arcs: > 0 }) harm *= 2; // several of them are hit at once
         if (IsDown(i)) harm = harm * TypeOf(i).Buried / 100;
         return Legs[i] ? harm * 4 / 3 : harm;
     }
@@ -62,14 +64,14 @@ public sealed partial class World
 
     private int HitChance(int i, int enemy)
     {
-        if (Types.GunFor(Type[i], Type[enemy]) is not { } gun) return 100;
+        if (Types.GunFor(Type[i], Body(enemy)) is not { } gun) return 100;
         int left = gun.Follows && SpoilsAim(enemy) ? JammedAim : 100;
         if (!_moved[enemy]) return left;
-        return left * Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
+        return left * Math.Clamp(gun.HitChance + (IsActive(i) ? TypeOf(i).Ability.Hit : 0) - (_moved[i] ? gun.Moving : 0), 5, 100) * (100 - TypeOf(enemy).Dodges) / 100 / _edge[Player[enemy]].Pace[Type[enemy]]; // whoever is faster than usual is harder to hit
     }
 
     /// <summary>Whether a unit can fire a weapon now. Swamped tanks and swimmers cannot. Beached ships can.</summary>
-    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && !IsAhead(i, gun)) && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !(TypeOf(i).Ability.Effect == Effect.Dive && IsActive(i));
+    private bool CanFire(int i, Weapon gun) => !(TypeOf(i).Ammo > 0 && Ammo[i] <= 0) && !(TypeOf(i).Jet && TypeOf(i).Circles == 0 && !IsAhead(i, gun)) && _sits[i] == 0 && !(Kind[i] == Mover.Land && IsCaught(i)) && !IsSwimming(i) && !(gun.Moving >= 100 && _moved[i]) && !IsJammed(i) && !(TypeOf(i).Ability.Effect == Effect.Dive && IsActive(i));
 
     /// <summary>Whether a unit may aim at another: its side must see it now.</summary>
     private bool Shows(int i, int other) => Views.Count == 0 ? Alive[other] : Views[Team[i]].CanSee(other);
@@ -88,7 +90,7 @@ public sealed partial class World
 
     private bool InRange(int i, int enemy)
     {
-        if (Types.GunFor(Type[i], Type[enemy]) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
+        if (Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
         long range = ReachOf(i, enemy), least = gun.Least, square = DistanceBetween(i, enemy);
         if (gun.Pulls && !CanPull(enemy, gun)) return false;
         return square <= range * range && square >= least * least;
@@ -117,11 +119,11 @@ public sealed partial class World
         }
         if (Aim[i] >= 0 && (!Shows(i, Aim[i]) || !InRange(i, Aim[i]))) Aim[i] = -1;
         if ((Tick + _beat[i]) % LookEvery == 0 && !KeepsAim(i)) Aim[i] = Stances[i] == Stance.HoldFire && (Order[i] is not (OrderKind.Attack or OrderKind.AttackMove) || IsOnPatrol(i)) ? -1 : ChooseTarget(i);
-        if (Aim[i] < 0 || !IsLoaded(i, Types.GunFor(Type[i], Type[Aim[i]])!, Aim[i]) || !CanFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) return;
-        if (Types.GunFor(Type[i], Type[Aim[i]])!.Charge > 0 && _landing[Aim[i]] >= Health[Aim[i]]) { Aim[i] = ChooseTarget(i); return; } // the next one has to see the line first
+        if (Aim[i] < 0 || !IsLoaded(i, Types.GunFor(Type[i], Body(Aim[i]))!, Aim[i]) || !CanFire(i, Types.GunFor(Type[i], Body(Aim[i]))!)) return;
+        if (Types.GunFor(Type[i], Body(Aim[i]))!.Charge > 0 && _landing[Aim[i]] >= Health[Aim[i]]) { Aim[i] = ChooseTarget(i); return; } // the next one has to see the line first
         // Never waste a shot on something that falls to a friend's shell this very moment.
         if (_landing[Aim[i]] >= Health[Aim[i]] && !(Order[i] == OrderKind.Attack && Aim[i] == _target[i])) Aim[i] = ChooseTarget(i);
-        if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]] && !RisesToFire(i, Types.GunFor(Type[i], Type[Aim[i]])!)) Fire(i, Aim[i]);
+        if (Aim[i] >= 0 && _landing[Aim[i]] < Health[Aim[i]] && !RisesToFire(i, Types.GunFor(Type[i], Body(Aim[i]))!) && !PopsUp(i)) Fire(i, Aim[i]);
     }
 
     /// <summary>
@@ -133,14 +135,14 @@ public sealed partial class World
         int best = -1, reachable = 0;
         int[] prefers = TypeOf(i).Prefers;
         long bestScore = 0;
-        for (int enemy = 0; enemy < Count; enemy++)
+        foreach (int enemy in InSight(Team[i]))
         {
-            if (Team[enemy] == Team[i] || !Shows(i, enemy)) continue;
-            if (!InRange(i, enemy) || TypeOf(i).Dives > 0 && KeepsHidden(i, Types.GunFor(Type[i], Type[enemy])!)) continue;
+            if (Team[enemy] == Team[i] || !Alive[enemy]) continue;
+            if (!InRange(i, enemy) || TypeOf(i).Dives > 0 && KeepsHidden(i, Types.GunFor(Type[i], Body(enemy))!)) continue;
             reachable++;
             long square = DistanceBetween(i, enemy), range = ReachOf(i, enemy), theirs = ReachOf(enemy, i);
             int threat = 100 + (square <= theirs * theirs ? 50 : 0) + (Aim[enemy] >= 0 && DistanceBetween(i, Aim[enemy]) < 30_000L * 30_000 ? 50 : 0);
-            long score = Prize(i, enemy) * prefers[(int)TypeOf(enemy).Armour] * threat * (enemy == Aim[i] ? 5 : 4);
+            long score = Prize(i, enemy) * prefers[(int)Types[Body(enemy)].Armour] * threat * (enemy == Aim[i] ? 5 : 4);
             // Already lost to shots on their way.
             if (_landing[enemy] >= Health[enemy] || _pending[enemy] - (enemy == Aim[i] ? Blow(i, enemy) : 0) >= Health[enemy]) score = score * 3 / 10;
             score = score * 1000 / (1000 + 1000 * Numbers.Sqrt(square) / range);
@@ -148,6 +150,20 @@ public sealed partial class World
         }
         _inReach[i] = reachable;
         return Order[i] == OrderKind.Attack && _target[i] >= 0 && Shows(i, _target[i]) && InRange(i, _target[i]) ? _target[i] : best;
+    }
+
+    private readonly List<int>[] _inSight;  // of each side: the enemies that it sees, in the order of their slots
+    private readonly int[] _inSightAt;      // the tick after the one for which that was worked out
+
+    /// <summary>All enemies that a side sees in this tick. Some of them may have fallen since it began.</summary>
+    private List<int> InSight(int side)
+    {
+        List<int> list = _inSight[side];
+        if (_inSightAt[side] == Tick + 1) return list;
+        _inSightAt[side] = Tick + 1;
+        list.Clear();
+        for (int other = 0; other < Count; other++) if (Alive[other] && Team[other] != side && (Views.Count == 0 || Views[side].CanSee(other))) list.Add(other);
+        return list;
     }
 
     /// <summary>All hits of a tick land together, so nobody wins by being first in the list.</summary>
@@ -194,7 +210,7 @@ public sealed partial class World
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);
         if (TypeOf(i).OnlySinks && Map.IsClosed(Mover.Ship, cell, Tick)) return; // a torpedo waits for the water
         Weapon gun = GunForPlace(i, cell);
-        if (!IsLoaded(i, gun, -1) || !CanFire(i, gun) || RisesToFire(i, gun)) return;
+        if (!IsLoaded(i, gun, -1) || !CanFire(i, gun) || RisesToFire(i, gun) || PopsUp(i)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
         if (Map.HasWalls && Map.IsEnemyWall(Team[i], cell)) LaunchAtWall(i, gun, Map.WallAt(cell));
@@ -216,13 +232,13 @@ public sealed partial class World
     private void Destroy(int i, EventKind how, int other = -1)
     {
         if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
-        else if (how == EventKind.Destroyed && Kind[i] == Mover.Air && IsAirship(i)) Crash(i);
+        else if (how == EventKind.Destroyed && FallsHard(TypeOf(i)) && IsUp(i)) Crash(i);
         Vanish(i, how, other);
         Note(how, i, other);
     }
 
     /// <summary>Counts a loss for whose unit it is, whoever leads it. A copy is none.</summary>
-    private void CountLoss(int[] losses, int i) { if (!IsCopy(i)) losses[SideOf(NativeOf(i))]++; }
+    private void CountLoss(int[] losses, int i) { if (!IsCopy(i) && !IsYoung(i)) losses[SideOf(NativeOf(i))]++; }
 
     /// <summary>Takes it off the map without telling anybody.</summary>
     private void Vanish(int i, EventKind how, int other)
@@ -230,7 +246,9 @@ public sealed partial class World
         Alive[i] = false;
         Aim[i] = -1;
         StopWaiting(i);
+        if (_load[i] != 0) LoseLoad(i);
         if (IsCopy(i)) _copies--;
+        if (TypeOf(i).Brood >= 0) LoseBrood(i, how, other);
         if (Kind[i] == Mover.Fixed) { Map.Block(TypeOf(i), CellOf(i), false); if (TypeOf(i).Pads > 0 && how == EventKind.Destroyed) BurnPads(i, other); if (TypeOf(i).Role == Role.OilRefinery && how == EventKind.Destroyed) Burst.Add((Type[i], X[i], Y[i], other)); }
         else if (Settings.Bases && (how is EventKind.Destroyed or EventKind.Drowned) && Kind[i] is not (Mover.Foot or Mover.Air)) Lost.Add((Type[i], X[i], Y[i]));
         Release(i);

@@ -185,7 +185,7 @@ public class SeaSpeedTests
     {
         Parallel.ForEach(new[] { SeaSpeed.LowWater, SeaSpeed.HighWater }, speed =>
         {
-            var match = new Match(MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Easy) with { Sea = speed });
+            var match = new Match(MatchSetup.Bases(5, BotLevel.Medium, BotLevel.Easy) with { Sea = speed });
             while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
             Assert.Equal(0, match.Winner);
         });

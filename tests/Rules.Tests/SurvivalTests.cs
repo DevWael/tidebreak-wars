@@ -255,7 +255,7 @@ public class SurvivalTests
     }
 
     [Theory]
-    [InlineData("ukraine", 1), InlineData("ukraine", 9), InlineData("egypt", 5), InlineData("germany", 9)]
+    [InlineData("ukraine", 1), InlineData("ukraine", 9), InlineData("egypt", 5), InlineData("egypt", 11), InlineData("germany", 9)]
     public void A_landing_comes_in_boats_and_begins_on_the_water(string enemy, int wave)
     {
         Match match = new(MatchSetup.Survive(3, "Salt Coast", BotLevel.Medium).With(enemy == "ukraine" || enemy == "germany" ? "russia" : "france", enemy) with { Sea = SeaSpeed.HighWater });

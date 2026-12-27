@@ -32,7 +32,7 @@ public sealed partial class World
         int free = 0;
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || Player[i] != player) continue;
+            if (!Alive[i] || Player[i] != player || IsYoung(i)) continue;
             free += TypeOf(i).Pads;
             if (TypeOf(i).NeedsPad) free--;
         }
@@ -58,6 +58,7 @@ public sealed partial class World
 
     private (int X, int Y) PadOf(int i, int field)
     {
+        if (_mother[i] != 0) return DeckPlace(i, field);
         (int x, int y) = PadAt(_pad[i], TypeOf(field).Pads);
         return (!IsTurned(i) ? X[field] + x : X[field] - x, Y[field] + y * Map.South(StartOf(Player[i])));
     }
@@ -77,13 +78,13 @@ public sealed partial class World
         int field = SlotOf(_field[i]);
         if (field < 0 || Player[field] != Player[i])
         {
-            if ((Tick + _beat[i]) % 10 == 0) FindField(i);
+            if ((Tick + _beat[i]) % 10 == 0 && !IsYoung(i)) FindField(i);
             field = SlotOf(_field[i]);
             if (field < 0 && Air[i] == AirState.Landed) Become(i, AirState.Flying);
         }
         if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]) || Blow(i, _target[i]) == 0)) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.None && HasMore(i)) NextWaypoint(i);
-        if ((Tick + _beat[i]) % 10 == 0) _work[i] = 1 + Prey(i);
+        if ((Tick + _beat[i]) % 10 == 0) _work[i] = 1 + (IsYoung(i) ? PreyForMother(i) : Prey(i));
         bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse || IsAloft(i);
         // A crew whose ability helps in a fight uses it by itself when one more hit is not enough.
         if (Auto[i] && Air[i] == AirState.Flying && type.Ability is { Use: AbilityUse.Burst, Reload: < 100 } && Aim[i] >= 0 && Health[Aim[i]] > Blow(i, Aim[i])) UseAbility(i);
@@ -99,7 +100,7 @@ public sealed partial class World
                 else if (busy && Ammo[i] > 0 && Tick - AirSince[i] > 5 && !NeedsRest(i) && Order[i] is not (OrderKind.Attack or OrderKind.AttackMove)) Become(i, AirState.Flying);
                 break;
             default:
-                if (field >= 0 && (type.Ammo > 0 && Ammo[i] == 0 || Order[i] == OrderKind.Retreat || NeedsRest(i) || !busy && _work[i] == 0 && Aim[i] < 0 && Tick - AirSince[i] > Loiter || Health[i] < type.Health * 25 && Order[i] == OrderKind.None))
+                if (field >= 0 && (type.Ammo > 0 && Ammo[i] == 0 || Order[i] == OrderKind.Retreat || NeedsRest(i) || !busy && _work[i] == 0 && Aim[i] < 0 && Tick - AirSince[i] > (IsYoung(i) ? 2 * Tide.TicksPerSecond : Loiter) || Health[i] < type.Health * 25 && Order[i] == OrderKind.None))
                 {
                     if (Order[i] == OrderKind.Retreat) Halt(i);
                     Become(i, AirState.Returning);
@@ -132,7 +133,7 @@ public sealed partial class World
             if (Team[enemy] == Team[i] || !Shows(i, enemy) || Blow(i, enemy) == 0) continue;
             long square = DistanceBetween(i, enemy), reach = Order[i] == OrderKind.None && Kind[enemy] == Mover.Air ? Seek * 3 / 2 : Seek;
             if (square > reach * reach || friend >= 0 && DistanceBetween(friend, enemy) > (long)JetGuards * JetGuards) continue;
-            long worth = Prize(i, enemy) * TypeOf(i).Prefers[(int)TypeOf(enemy).Armour] / (30 + Numbers.Sqrt(square) / 1000);
+            long worth = Prize(i, enemy) * TypeOf(i).Prefers[(int)Types[Body(enemy)].Armour] / (30 + Numbers.Sqrt(square) / 1000);
             if (_work[i] == enemy + 1) worth = worth * 5 / 4;
             if (worth > most) (most, best) = (worth, enemy);
         }
@@ -217,12 +218,12 @@ public sealed partial class World
     {
         int cell = _fireAt[i];
         Weapon gun = TypeOf(i).Guns[0];
-        if (cell < 0 || Ammo[i] == 0 && Tick - AirSince[i] < 0) return;
+        if (cell < 0) return;
         if (_reload[i] > 0 || !Near(i, cell, RangeOf(i)) || !CanFire(i, gun)) return;
         if (_firing[i] == 0) _firing[i] = Tick;
         if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, gun.Index, Map.CentreX(cell), Map.CentreY(cell)));
         Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
-        if (Ammo[i] == 0) { Halt(i); NextWaypoint(i); } // one sortie for one order
+        if (TypeOf(i).Ammo > 0 && Ammo[i] == 0) { Halt(i); NextWaypoint(i); } // one sortie for one order
     }
 
     /// <summary>Aircraft that stand on a field burn with it, by the hand of the same player.</summary>

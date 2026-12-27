@@ -1,0 +1,474 @@
+a_*_welcome0 | Порт на зв’язку.
+a_*_winning0 | Ми майже перемогли!
+a_*_losing0 | Ворог от-от переможе!
+a_*_flood_soon0 | Море повертається! Десять секунд, і затопить!
+a_*_ebb_soon0 | Вода спадає! Десять секунд, і буде сухо!
+a_*_flood0 | Висока вода.
+a_*_ebb0 | Низька вода.
+a_*_tide_risk0 | Машини затопить! Відводьте!
+a_*_ship_risk0 | Кораблі сядуть на мілину! Відводьте!
+a_*_ship_aground0 | Корабель на мілині!
+a_*_tank_drowned0 | Машину забрало море.
+a_*_sea_stopped0 | Будівлю затопило.
+a_*_ice_risk0 | Лід тріщить!
+a_*_ice_ship_risk0 | Море замерзає!
+a_*_ice_broken0 | Машина пішла під лід.
+a_*_vent_taken0 | Гейзер захоплено.
+a_*_vent_taken1 | Гейзер наш.
+a_*_vent_lost0 | Гейзер утрачено!
+a_*_vent_lost1 | У нас забрали гейзер!
+a_*_vent_threat0 | Ворог біля нашого гейзера!
+a_*_attacked0 | На наших напали!
+a_*_base_attacked0 | Нашу базу атакують!
+a_*_hq_danger0 | Штаб у небезпеці!
+a_*_building_lost0 | Будівлю втрачено.
+a_*_command_lost0 | Штаб утрачено!
+a_*_unit_lost0 | Один наш вибув із бою.
+a_*_ship_lost0 | Корабель утрачено.
+a_*_air_lost0 | Наш літак збито.
+a_*_air_raid0 | Ворожі літаки!
+a_*_submarine0 | Ворожа субмарина!
+a_*_bridge_down0 | Міст зруйновано.
+a_*_capturing0 | Захоплюють нашу будівлю!
+a_*_captured0 | Будівля тепер наша.
+a_*_hacked0 | Хакери вимкнули будівлю!
+a_*_ready0 | Будівля готова.
+a_*_special_ready0 | Особлива техніка готова.
+a_*_no_money0 | Бракує грошей.
+a_*_low_power0 | Бракує енергії.
+a_*_bad_place0 | Тут не збудуємо.
+a_*_job_cancelled0 | Скасовано.
+a_*_sold0 | Будівлю продано.
+a_*_repair_start0 | Ремонтуємо.
+a_*_enemy_power0 | Увага. Ворог збудував суперзброю.
+a_*_enemy_ready0 | Увага. Ворожа суперзброя готова.
+a_*_strike0 | Ворожий удар! Відходьте!
+a_*_strike_stopped0 | Удар відбито.
+a_*_power_ready0 | Суперзброя готова.
+a_*_choose_target0 | Оберіть ціль.
+a_*_launched0 | Суперзброю запущено.
+a_*_our_strike_stopped0 | Вони відбили наш удар.
+a_ukraine_no_money0 | Грошей катма.
+a_ukraine_repair_start0 | Зараз полагодимо.
+a_egypt_victory0 | Перемога! Я так і знала!
+a_egypt_defeat0 | Поразка. Вертайтеся додому, рідні мої.
+a_usa_victory0 | Перемога! Оце попрацювали!
+a_usa_defeat0 | Поразка. От і все, друзі.
+a_france_victory0 | Перемога! Яка краса!
+a_france_defeat0 | Поразка. Зате з гідністю.
+a_germany_victory0 | Перемога! Усе за планом.
+a_germany_defeat0 | Поразка. Помилку ми знайдемо.
+a_pakistan_victory0 | Перемога! Блискуча гра!
+a_pakistan_defeat0 | Поразка. Тримайте голову високо.
+a_ukraine_victory0 | Перемога! Наша взяла!
+a_ukraine_defeat0 | Поразка. Нічого, командире, ще відіграємося.
+a_russia_victory0 | Перемога. Я й не хвилювалася.
+a_russia_defeat0 | Поразка. Сідайте. Випийте гарячого.
+a_china_victory0 | Перемога. Дванадцять балів.
+a_china_defeat0 | Поразка. Розберемо кожен хід.
+a_north-korea_victory0 | Перемога! Командире, дозвольте всміхнутися!
+a_north-korea_defeat0 | Поразка. Стоїмо струнко.
+a_iran_victory0 | Перемога! Запам’ятайте цей ранок.
+a_iran_defeat0 | Поразка. Перегортаємо сторінку.
+v_tank_select0 | Екіпаж на місці. Ноги сухі.
+v_tank_select1 | Двигун гарячий. Кава, на жаль, ні.
+v_tank_select2 | Броня аж блищить. Кажіть.
+v_tank_select3 | Ви тільки пальцем покажіть.
+v_tank_select4 | Слухаю. Тільки коротко.
+v_tank_move0 | Їдемо. Приберіть ноги.
+v_tank_move1 | Ну, поповзли.
+v_tank_move2 | Поволі їдемо. Далі будемо.
+v_tank_move3 | Уже в дорозі. Колись доїдемо.
+v_tank_move4 | Обережно, хата їде.
+v_tank_attack0 | Бронебійним, вогонь!
+v_tank_attack1 | Стукаємо їм у двері!
+v_tank_attack2 | Зробимо з нього млинець!
+v_tank_attack3 | Зараз у них буде протяг!
+v_tank_attack4 | Нічого особистого. Вогонь!
+v_tank_ability0 | На гальма. А тепер дивіться.
+v_tank_ability1 | Особливий наказ. Прийнято.
+v_tank_ability2 | А тепер по-розумному.
+v_tank_retreat0 | Задкуємо. Я проти.
+v_tank_retreat1 | Задній хід! Де тут задній?
+v_tank_retreat2 | Відходимо. Дивимось грізно.
+v_hover_select0 | Гвинти крутяться! Куди летимо?
+v_hover_select1 | Хтось сказав швидко?
+v_hover_select2 | Висимо й нудимось!
+v_hover_select3 | Що? Де? Я готова!
+v_hover_select4 | Турбіни гарячі, зачіска бездоганна!
+v_hover_move0 | Та я вже на півдорозі!
+v_hover_move1 | Вода, суша, яка різниця!
+v_hover_move2 | Не кліпайте, бо проґавите!
+v_hover_move3 | Ану, наздоженіть!
+v_hover_move4 | Газу повно, гальм нема!
+v_hover_attack0 | Ох, зараз як жахну!
+v_hover_attack1 | Тобі гаплик, здоровило!
+v_hover_attack2 | Кусь, і навтьоки!
+v_hover_attack3 | Залоскочу здорованів!
+v_hover_attack4 | Цур, цей мій!
+v_hover_ability0 | Форсаж! Обід тримайте в собі!
+v_hover_ability1 | Усе на турбіни!
+v_hover_ability2 | Зашвидко? Так не буває!
+v_hover_retreat0 | Ні, ні, ні! Я пішла!
+v_hover_retreat1 | Я не тікаю! Я передислоковуюсь!
+v_hover_retreat2 | Притримайте мені паркомісце!
+v_ship_select0 | Екіпаж готовий. Прошу.
+v_ship_select1 | Чайник закипів. Гармати теж.
+v_ship_select2 | Слухаємо всі частоти.
+v_ship_select3 | Море терпляче. Поки що.
+v_ship_select4 | Місток слухає. Ваше слово.
+v_ship_move0 | Повертаємо. Без поспіху.
+v_ship_move1 | Новий курс. Погода чудова.
+v_ship_move2 | Якщо море не проти.
+v_ship_move3 | Малий хід, тверда рука.
+v_ship_move4 | До чаю встигнемо.
+v_ship_attack0 | Вогонь, будьте ласкаві.
+v_ship_attack1 | Зіпсуймо їм день.
+v_ship_attack2 | Один залп. І перепросимо.
+v_ship_attack3 | Гармати, відрекомендуйтеся.
+v_ship_attack4 | Влучити й записати в журнал.
+v_ship_ability0 | Як на репетиції, панове.
+v_ship_ability1 | Дещо особливе. Даруйте за шум.
+v_ship_ability2 | Тільки акуратно, прошу.
+v_ship_retreat0 | Повний назад. З гідністю.
+v_ship_retreat1 | Ідемо на глибину.
+v_ship_retreat2 | Ми якраз збиралися йти.
+v_infantry_select0 | Шнурки зав’язані. Наказуйте.
+v_infantry_select1 | Відділення в повному складі.
+v_infantry_select2 | Потрібен хтось на своїх двох?
+v_infantry_select3 | З вас напрямок, з нас ноги.
+v_infantry_select4 | Чекаємо тільки на вас.
+v_infantry_move0 | Бігом руш!
+v_infantry_move1 | Крокуємо. Вкотре вже.
+v_infantry_move2 | Пішки, як завжди.
+v_infantry_move3 | Підходимо. Тихенько.
+v_infantry_move4 | Шкарпетки не мочити!
+v_infantry_attack0 | Піддай їм жару!
+v_infantry_attack1 | Розібрали цілі!
+v_infantry_attack2 | Увесь магазин по них!
+v_infantry_attack3 | Контакт! До бою!
+v_infantry_attack4 | Черги короткі, пики серйозні!
+v_infantry_ability0 | Ану, всі разом!
+v_infantry_ability1 | Руки швидкі, очі гострі!
+v_infantry_ability2 | Як на навчаннях!
+v_infantry_retreat0 | Відходимо! Відходимо!
+v_infantry_retreat1 | Бережемо ноги на завтра!
+v_infantry_retreat2 | Назад, на сухе!
+v_engineer_select0 | Скриньку відкрито. Показуйте.
+v_engineer_select1 | Що зламали цього разу?
+v_engineer_select2 | Сім разів відміряй, жодного не стріляй.
+v_engineer_select3 | Ключ уже в руці.
+v_engineer_select4 | Полагодимо все. Крім нервів.
+v_engineer_move0 | Обережно, інструмент!
+v_engineer_move1 | Найважче, звісно, несемо ми.
+v_engineer_move2 | Ідемо. Не підганяйте.
+v_engineer_move3 | На дроти не наступайте.
+v_engineer_move4 | Тільки стріляйте подалі.
+v_engineer_attack0 | Поміняємо їм замки.
+v_engineer_attack1 | Пропустіть, нова господиня!
+v_engineer_attack2 | Беремося. Відійдіть.
+v_engineer_attack3 | Зробимо. Під ключ.
+v_engineer_attack4 | Подайте великий ключ.
+v_engineer_ability0 | Спецінструмент сюди!
+v_engineer_ability1 | Тут треба обидві руки!
+v_engineer_ability2 | Нікому нічого не чіпати!
+v_engineer_retreat0 | Збираємось! Бігом, бігом!
+v_engineer_retreat1 | За це нам не платять!
+v_engineer_retreat2 | Рятуйте інструмент!
+v_pilot_select0 | Ведучий на зв’язку.
+v_pilot_select1 | Гарний звідси краєвид.
+v_pilot_select2 | Пального вистачає. Кажіть.
+v_pilot_select3 | Вежо, здивуйте мене.
+v_pilot_select4 | Крила рівно, кава теж.
+v_pilot_move0 | Іду на розворот.
+v_pilot_move1 | На курсі. Без запізнень.
+v_pilot_move2 | Додаю тяги!
+v_pilot_move3 | Побачимось на місці.
+v_pilot_move4 | Над хмарами завжди сонячно.
+v_pilot_attack0 | Ціль захоплено!
+v_pilot_attack1 | Заходжу!
+v_pilot_attack2 | На добраніч усім!
+v_pilot_attack3 | Бачу їх як на долоні!
+v_pilot_attack4 | Доставка! Розпишіться!
+v_pilot_ability0 | Дивіться, як умію!
+v_pilot_ability1 | Тримайтеся за щось!
+v_pilot_ability2 | А тепер вищий пілотаж!
+v_pilot_retreat0 | Лечу додому.
+v_pilot_retreat1 | Час на дозаправку!
+v_pilot_retreat2 | Назад на смугу!
+v_drone_select0 | Дрон у мережі.
+v_drone_select1 | Сигнал добрий. Настрій стабільний.
+v_drone_select2 | Згори все видно.
+v_drone_select3 | Заряд вісімдесят відсотків.
+v_drone_select4 | Спостерігаю. Усі сутуляться.
+v_drone_move0 | Перелітаю.
+v_drone_move1 | Змінюю позицію.
+v_drone_move2 | Тихо, мов сова.
+v_drone_move3 | Лечу вздовж берега.
+v_drone_move4 | Шукаю кращий ракурс.
+v_drone_attack0 | Ціль позначено.
+v_drone_attack1 | Іду на ціль.
+v_drone_attack2 | Усміхніться, знімаю.
+v_drone_attack3 | Веду ціль.
+v_drone_attack4 | Без мене не починайте.
+v_drone_ability0 | Запускаю особливу програму.
+v_drone_ability1 | Повз мене й муха не пролетить.
+v_drone_ability2 | Повна потужність. Відійдіть.
+v_drone_retreat0 | Сигнал зникає!
+v_drone_retreat1 | Вертаюся додому.
+v_drone_retreat2 | Шкода на них заряду.
+v_sub_select0 | Субмарина. Тільки тихо.
+v_sub_select1 | Я в навушниках. Слухаю.
+v_sub_select2 | Чую, як ви всміхаєтесь.
+v_sub_select3 | Говорить капітан. Пошепки.
+v_sub_select4 | Хтось за бортом мугикає.
+v_sub_move0 | Крадемося.
+v_sub_move1 | Усі в капцях? Рушаймо.
+v_sub_move2 | Малий уперед. Не збудіть рибу.
+v_sub_move3 | Невеличка тиха прогулянка.
+v_sub_move4 | Хто впустить ложку, миє посуд.
+v_sub_attack0 | Торпеда пішла. Дорогу знає.
+v_sub_attack1 | А ось і ви. Вогонь.
+v_sub_attack2 | Торпеда вперта. Не відчепиться.
+v_sub_attack3 | Оцей надто галасливий.
+v_sub_attack4 | Перший апарат. Дякую.
+v_sub_ability0 | Вимкніть усе. Навіть холодильник.
+v_sub_ability1 | Десять секунд тиші.
+v_sub_ability2 | Цить. Ніхто не ворушиться.
+v_sub_retreat0 | Тихенько зникаємо.
+v_sub_retreat1 | Виходимо чорним ходом.
+v_sub_retreat2 | Тут гамірно. Ми додому.
+v_redfoot_select0 | Усі товариші на місці.
+v_redfoot_select1 | Маємо чай і гвинтівки. Чим частувати?
+v_redfoot_select2 | Стрій готовий.
+v_redfoot_select3 | Які будуть накази?
+v_redfoot_select4 | Усі тут. Один шукає чобіт.
+v_redfoot_move0 | Уперед, разом!
+v_redfoot_move1 | Усім строєм, руш!
+v_redfoot_move2 | Ідемо! Хто заспіває?
+v_redfoot_move3 | Ходили й далі.
+v_redfoot_move4 | Пройдемо долину, а там побачимо.
+v_redfoot_attack0 | Вогонь, товариші!
+v_redfoot_attack1 | Хай поплавають!
+v_redfoot_attack2 | А тепер усі гуртом!
+v_redfoot_attack3 | Проведіть їх до дверей!
+v_redfoot_attack4 | Гучно, від щирого серця!
+v_redfoot_ability0 | Усі до діла, товариші!
+v_redfoot_ability1 | Цю штуку ми знаємо.
+v_redfoot_ability2 | Як бабуся вчила!
+v_redfoot_retreat0 | Назад! Без метушні!
+v_redfoot_retreat1 | Збір біля чайника!
+v_redfoot_retreat2 | Ми ще вернемося!
+v_redtank_select0 | Важка броня. Не спить.
+v_redtank_select1 | Мотор старий. Мотор добрий.
+v_redtank_select2 | Сталь слухає.
+v_redtank_select3 | Що треба вирівняти?
+v_redtank_select4 | Важке. Зате своє.
+v_redtank_move0 | Земля здригнеться.
+v_redtank_move1 | Уперед. Помалу. До кінця.
+v_redtank_move2 | Перешкод немає. Уже немає.
+v_redtank_move3 | Чуєте грім? Це ми.
+v_redtank_move4 | Де ми, там і дорога.
+v_redtank_attack0 | З усього, що є!
+v_redtank_attack1 | Під прес!
+v_redtank_attack2 | Вогонь! І ще раз!
+v_redtank_attack3 | Пробити діру!
+v_redtank_attack4 | Тук-тук.
+v_redtank_ability0 | Зараз! На повну!
+v_redtank_ability1 | Тримайте чай!
+v_redtank_ability2 | Тримайтеся. Трусоне.
+v_redtank_retreat0 | Назад? Це теж напрямок.
+v_redtank_retreat1 | Ідемо. Поки що.
+v_redtank_retreat2 | Бережіть сталь!
+v_redboat_select0 | На борту тиша.
+v_redboat_select1 | Самовар прикручено.
+v_redboat_select2 | Море нам друг.
+v_redboat_select3 | Тихо. Прошу?
+v_redboat_select4 | Глибина слухає.
+v_redboat_move0 | Малий уперед. Рівно.
+v_redboat_move1 | Без шуму, прошу.
+v_redboat_move2 | Крізь темну воду.
+v_redboat_move3 | Мов риба. Холодна й німа.
+v_redboat_move4 | Течія знає куди.
+v_redboat_attack0 | Вогонь! Усім одразу!
+v_redboat_attack1 | Нас і не помітили.
+v_redboat_attack2 | Заряджай! Ще раз!
+v_redboat_attack3 | Прощавайте. Було приємно.
+v_redboat_attack4 | Дарунок від моря.
+v_redboat_ability0 | Усі по місцях! Зараз!
+v_redboat_ability1 | Робіть. Тихо.
+v_redboat_ability2 | Як тренувалися!
+v_redboat_retreat0 | На глибину!
+v_redboat_retreat1 | Нас тут не було.
+v_redboat_retreat2 | Поки вода не пішла!
+v_redpilot_select0 | Червоне крило готове.
+v_redpilot_select1 | Повітря холодне, мотор гарячий.
+v_redpilot_select2 | Небо? Я там як удома.
+v_redpilot_select3 | Говоріть, вежо.
+v_redpilot_select4 | Я заправлена. Літак теж.
+v_redpilot_move0 | Швидко й низько.
+v_redpilot_move1 | Вітер за нас.
+v_redpilot_move2 | Набираю висоту.
+v_redpilot_move3 | Пройду понад усіма.
+v_redpilot_move4 | Прямо. Так найкоротше.
+v_redpilot_attack0 | Ракети, пішли!
+v_redpilot_attack1 | Молот падає!
+v_redpilot_attack2 | Вітання згори!
+v_redpilot_attack3 | Від мене не втече!
+v_redpilot_attack4 | Відкрити люки!
+v_redpilot_ability0 | Більше вогню!
+v_redpilot_ability1 | Швидше за плітки!
+v_redpilot_ability2 | Вичавлюю все до краплі!
+v_redpilot_retreat0 | Повертаю додому.
+v_redpilot_retreat1 | На сьогодні досить!
+v_redpilot_retreat2 | На аеродром!
+v_usa_select0 | Зірки та смуги на зв’язку.
+v_usa_select1 | Доброго ранку, командире! Що на сніданок?
+v_usa_select2 | Зброя з набоями, ми з кавою.
+v_usa_select3 | Тільки скажіть, шефе.
+v_usa_move0 | Прийнято. Вирушаємо.
+v_usa_move1 | Рушили. Цього разу серйозно.
+v_usa_move2 | До обіду будемо.
+v_usa_attack0 | Дайте їм перцю!
+v_usa_attack1 | Зараз загримить!
+v_usa_attack2 | Повернути відправнику!
+v_usa_retreat0 | Відходимо. Розмову не закінчено.
+v_usa_retreat1 | Ми додому. Лишіть нам поїсти.
+v_france_select0 | До ваших послуг, звісно ж.
+v_france_select1 | Французи прибули. Можна починати.
+v_france_select2 | Доброго ранку. Координати, прошу.
+v_france_select3 | Ми саме дійшли до десерту.
+v_france_move0 | Із задоволенням. І зі смаком.
+v_france_move1 | Ми не спізнюємось. На нас чекають.
+v_france_move2 | Сюди. Не відставайте, прошу.
+v_france_attack0 | З найкращими побажаннями!
+v_france_attack1 | Влучно, як завжди.
+v_france_attack2 | Вуаля. Вогонь!
+v_france_retreat0 | Відходимо. Елегантно.
+v_france_retreat1 | Оревуар, і хутко!
+v_germany_select0 | Перевірено двічі. Перевірку теж.
+v_germany_select1 | Усі системи в межах норми.
+v_germany_select2 | Ми вчасно. А ви?
+v_germany_select3 | Усе гаразд. Є протокол.
+v_germany_move0 | Точно туди. Точно зараз.
+v_germany_move1 | Уперед, за графіком.
+v_germany_move2 | Найкоротшим шляхом. Звісно.
+v_germany_attack0 | Ціль виміряно. Вогонь!
+v_germany_attack1 | Влучили. Наступний пункт.
+v_germany_attack2 | Один постріл. Такий план.
+v_germany_retreat0 | Відходимо. По черзі.
+v_germany_retreat1 | Коротка технічна перерва!
+v_pakistan_select0 | На місці й напоготові.
+v_pakistan_select1 | Ми пильнуємо. Ви спочивайте.
+v_pakistan_select2 | Чай зачекає.
+v_pakistan_select3 | Повз нас ніхто не проскочить.
+v_pakistan_move0 | Миттю, командире!
+v_pakistan_move1 | Спокійно, і тільки прямо.
+v_pakistan_move2 | Ми знаємо кращу дорогу.
+v_pakistan_attack0 | Б’ємо аж за трибуни!
+v_pakistan_attack1 | Рівно по центру!
+v_pakistan_attack2 | Дорого обійшлося. Не нам.
+v_pakistan_retreat0 | Прикриваємо відхід.
+v_pakistan_retreat1 | Це перерва, а не кінець матчу!
+v_ukraine_select0 | Кликали? А ми вже тут.
+v_ukraine_select1 | Підв’язали дротом. Як нове!
+v_ukraine_select2 | Ми вже в них за спиною!
+v_ukraine_select3 | Навіщо карта? Ями знаємо напам’ять!
+v_ukraine_move0 | Навпростець, городами!
+v_ukraine_move1 | Перші туди, перші й звідти.
+v_ukraine_move2 | Тримайтеся, бо гальма так собі!
+v_ukraine_attack0 | Ловіть гостинчика!
+v_ukraine_attack1 | Почухаємо, де свербить!
+v_ukraine_attack2 | Доки ви цілились, ми влучили!
+v_ukraine_retreat0 | Шукайте вітра в полі!
+v_ukraine_retreat1 | Завтра доженете!
+v_russia_select0 | Ми тут. Цього досить.
+v_russia_select1 | Надворі мороз. Добре.
+v_russia_select2 | Якщо коротко, то так.
+v_russia_select3 | Поспали. Тепер працюємо.
+v_russia_move0 | Ближче. Ще ближче.
+v_russia_move1 | Терпіння. Ми важкі.
+v_russia_move2 | Зима теж не поспішає.
+v_russia_attack0 | Усе разом! Вогонь!
+v_russia_attack1 | Передайте їм вітання!
+v_russia_attack2 | Вогонь по всій лінії!
+v_russia_retreat0 | Ідемо по набої.
+v_russia_retreat1 | На сьогодні досить.
+v_china_select0 | Спокійні. Готові. Слухаємо.
+v_china_select1 | У плані для нас є місце.
+v_china_select2 | Ми знали, що ви покличете.
+v_china_select3 | І терпіння буває зброєю.
+v_china_move0 | Крок. Потім наступний.
+v_china_move1 | Без поспіху, та завчасно.
+v_china_move2 | На кращу позицію.
+v_china_attack0 | Це вирішили ще вчора.
+v_china_attack1 | Зараз. І лише раз.
+v_china_attack2 | Як і в плані. Вогонь!
+v_china_retreat0 | Відступ теж був у плані.
+v_china_retreat1 | Оберемо кращу годину.
+v_egypt_select0 | Нам не вперше.
+v_egypt_select1 | Досвід роботи сім тисяч років.
+v_egypt_select2 | Чай налито. Розповідайте.
+v_egypt_select3 | Доброго ранку! Кого сьогодні посунемо?
+v_egypt_move0 | Прямісінько, а як інакше!
+v_egypt_move1 | Розступіться, свої йдуть!
+v_egypt_move2 | П’ять хвилин. Єгипетських.
+v_egypt_attack0 | Беріть! А подякувати?
+v_egypt_attack1 | Самі напросилися!
+v_egypt_attack2 | Бережіть голови!
+v_egypt_retreat0 | Усі назад! Нікого не забули?
+v_egypt_retreat1 | Додому! Обід холоне!
+v_north-korea_select0 | Стоїмо струнко, командире!
+v_north-korea_select1 | Тихі, як зимове море.
+v_north-korea_select2 | Ми ближче, ніж ви думаєте.
+v_north-korea_select3 | Нас ніхто не бачив. Добре.
+v_north-korea_move0 | Усі в ногу!
+v_north-korea_move1 | Без звуку, без світла.
+v_north-korea_move2 | Точно за наказом!
+v_north-korea_attack0 | А тепер нас видно!
+v_north-korea_attack1 | Один удар. Сильний!
+v_north-korea_attack2 | Запишіть у звіт: влучили!
+v_north-korea_retreat0 | Назад, у туман!
+v_north-korea_retreat1 | Ніби нас і не було.
+v_iran_select0 | Терплячі. І зовсім не сонні.
+v_iran_select1 | Ясне небо саме запрошує.
+v_iran_select2 | Ми читаємо вітер. Кажіть.
+v_iran_select3 | Одне запитання, чотири відповіді.
+v_iran_move0 | На тихішу вулицю.
+v_iran_move1 | Садовою стежкою, як завжди.
+v_iran_move2 | М’яко, мов вечір.
+v_iran_attack0 | А це останній рядок!
+v_iran_attack1 | Мала бджола, та жалить!
+v_iran_attack2 | Хай почують нас!
+v_iran_retreat0 | Додому, поки не глянули вгору.
+v_iran_retreat1 | Закриваємо книжку. Лишаємо закладку.
+e_usa_greeting0 | Доброго ранку, командире. Я від світанку дивлюся на ваші вогні.
+e_usa_defeat0 | Ви зазирнули далі, ніж я. Моя повага.
+e_usa_victory0 | На сьогодні все. Ведіть своїх додому, вони заслужили.
+e_france_greeting0 | Добрий вечір, командире. Почнемо вчасно?
+e_france_defeat0 | Ви підійшли надто близько. І правильно зробили. Браво.
+e_france_victory0 | Останній снаряд був зайвий. Тож я залишила його собі.
+e_germany_greeting0 | Брінкверт. Мої танки готові. А ваші?
+e_germany_defeat0 | Ви перемогли правильно. Я перевірив. Двічі.
+e_germany_victory0 | Готово. А тепер прибираємо. Усі разом.
+e_pakistan_greeting0 | Вітаю, командире. Ви з далекої дороги. Сідайте, прошу.
+e_pakistan_defeat0 | День за вами. Вам я залюбки програю ще раз.
+e_pakistan_victory0 | От і все. Чай іще теплий. Складете мені товариство?
+e_ukraine_greeting0 | Степовенко на зв’язку! Не спите? Добре, бо із сонними нецікаво!
+e_ukraine_defeat0 | Ви таки швидші! Я про це ще онукам розповідатиму!
+e_ukraine_victory0 | Є! Ну, командире, й поганяли ж ви мене! Аж сорочка мокра!
+e_russia_greeting0 | Добре. Ви тут. Тоді починаймо.
+e_russia_defeat0 | Ви встояли. Я ні. Славний був бій.
+e_russia_victory0 | Досить. Глушіть мотори. Послухайте, яка тиша.
+e_china_greeting0 | Добрий день, командире. Я чекала на цю партію.
+e_china_defeat0 | Чудова партія. Переміг кращий план.
+e_china_victory0 | Партію закінчено. Ви були близько. Тричі.
+e_egypt_greeting0 | Командире! Заходьте, заходьте! Обережно, пофарбовано!
+e_egypt_defeat0 | Ви знайшли єдиний слабкий болт. Один завжди знайдеться.
+e_egypt_victory0 | Ми переправились! Кажіть усім! Ні, стійте, я сам скажу!
+e_north-korea_greeting0 | Командире. Ми тут уже певний час.
+e_north-korea_defeat0 | Ми програли. Звіт напишу особисто. Вас у ньому похвалено.
+e_north-korea_victory0 | Порт наш. Підлогу вже миємо.
+e_iran_greeting0 | Добрий вечір, командире. Скільки птахів ви бачите? Погляньте ще раз.
+e_iran_defeat0 | Сьогодні небо ваше. Бережіть його.
+e_iran_victory0 | Усі птахи вдома. Пишайтеся, ви втомили всю зграю.

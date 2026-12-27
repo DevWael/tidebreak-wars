@@ -1,0 +1,4 @@
+v_redtank_move2 | هیچی سر راه نیست. دیگه نیست. | the second half (Not anymore.) was missing, and with it the joke
+v_drone_select4 | همه‌چی رو می‌بینم. متأسفانه. | "Sadly" is the joke; saying "everything" twice was weaker
+v_russia_retreat1 | بسه. تا فردا. | the Soviet pilot has the same words in the same action; this is his own, shorter and drier
+v_north-korea_attack1 | محکم بزنید! یک بار بس است! | "یک بار" alone sounded like a cut sentence

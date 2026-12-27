@@ -92,7 +92,8 @@ public sealed class Trails
 
     /// <summary>Call for each living unit after a tick, then Fade once.</summary>
     /// <param name="speed">Of this type of unit, in mm for each tick.</param>
-    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level, bool under = false)
+    /// <param name="reach">Half its length, in m: a small boat draws a small wake.</param>
+    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level, float reach = 11.5f, bool under = false)
     {
         Vector3 before = _last[unit];
         _last[unit] = place;
@@ -112,8 +113,9 @@ public sealed class Trails
         else if (under) Line(from, to, 0.6f, 1, (int)(130 * pace)); // only its tower cuts the water
         else if (floats && kind == Mover.Ship)
         {
-            foreach (float edge in (ReadOnlySpan<float>)[-2.6f, 0, 2.6f]) Line(from + side * edge + back * 11.5f, to + side * edge + back * 11.5f, edge == 0 ? 1.4f : 0.9f, 1, (int)(250 * pace));
-            foreach (float edge in (ReadOnlySpan<float>)[-2.2f, 2.2f]) Line(from + side * edge - back * 9, to + side * edge - back * 9, 0.7f, 1, (int)(130 * pace * pace));
+            float size = Math.Clamp(reach / 11.5f, 0.5f, 1.5f), stern = 11.5f * size, bow = 9 * size;
+            foreach (float edge in (ReadOnlySpan<float>)[-2.6f, 0, 2.6f]) Line(from + side * edge * size + back * stern, to + side * edge * size + back * stern, (edge == 0 ? 1.4f : 0.9f) * size, 1, (int)(250 * pace));
+            foreach (float edge in (ReadOnlySpan<float>)[-2.2f, 2.2f]) Line(from + side * edge * size - back * bow, to + side * edge * size - back * bow, 0.7f, 1, (int)(130 * pace * pace));
         }
         else if (floats) foreach (float edge in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f]) Line(from + side * edge + back * 3, to + side * edge + back * 3, 0.8f, 1, (int)(235 * pace));
         else Line(from, to, 1.5f, 0, 55); // a hovercraft only ruffles the sand

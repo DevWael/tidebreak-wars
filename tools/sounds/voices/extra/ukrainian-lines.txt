@@ -1,0 +1,4 @@
+a_*_unit_lost0 | Маємо втрати. | known wish; comes very often, so two words; true for one unit and for a group
+v_redpilot_select0 | Червона ланка готова. | "ланка" is the usual word for a group of aircraft; "крило" is heard as the wing of one
+v_germany_attack0 | Відстань виміряно. Вогонь! | one measures the distance, not the target
+e_germany_defeat0 | Ви перемогли за всіма правилами. Я перевірив. Двічі. | "перемогли правильно" is translated; this is the set phrase and suits him

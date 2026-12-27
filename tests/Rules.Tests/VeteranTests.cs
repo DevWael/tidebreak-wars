@@ -78,6 +78,9 @@ public class VeteranTests
         int best = Add("halberd", 0, Home, Stance.Guard);
         _world.Rank[best] = World.Ranks;
         for (int n = 0; n < 2; n++) Add("halberd", 1, Home + 22 + n * 5 * Grid.Width, Stance.Guard);
+        // Left alone, the best one steps back from two.
+        _world.Give(new Command(0, OrderKind.Attack, -1, _world.IdOf(best + 1), [_world.IdOf(best)]));
+        _world.Give(new Command(1, OrderKind.Attack, -1, _world.IdOf(best), [_world.IdOf(best + 1), _world.IdOf(best + 2)]));
         Run(60 * Tide.TicksPerSecond);
         Assert.False(_world.Alive[best]);
     }

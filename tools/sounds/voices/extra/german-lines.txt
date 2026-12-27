@@ -1,0 +1,5 @@
+v_redpilot_ability0 | Mehr Feuer! | known wish; the old line was nearly the same as ability2 ("Alles, was sie hergibt!")
+v_russia_select3 | Ausgeschlafen. Jetzt wird gearbeitet. | the old line is stiff and long for a man of few words
+v_china_move1 | Ohne Eile. Und trotzdem früh da. | "zu früh" means too early, a mistake; she is early on purpose
+v_sub_retreat0 | Wir empfehlen uns. Leise. | nearly the same as move0 ("Wir schleichen."); this is the polite old phrase of a guest who leaves
+a_north-korea_victory0 | Sieg! Bitte, lächeln zu dürfen! | the real formula of a German soldier who asks for permission; shorter and funnier than the translated one

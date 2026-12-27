@@ -1,0 +1,5 @@
+v_drone_select4 | Her şeyi görüyorum. Maalesef. | the old line had no joke; this is her dry humour, as in the other languages
+v_sub_ability2 | Şşt. Kimse kıpırdamasın. | the old line is too long for a whisper that is heard often
+v_redfoot_select4 | Herkes burada. Sayılır. | "Hemen hemen" sounds translated when it stands alone; "Sayılır" is the natural dry word
+v_redpilot_retreat2 | Hava üssüne, çabuk! | "havaalanı" is an airport for passengers
+v_germany_attack0 | Mesafe ölçüldü. Ateş! | one measures the distance, not the target

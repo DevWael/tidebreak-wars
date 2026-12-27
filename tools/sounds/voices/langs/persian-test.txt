@@ -1,0 +1,10 @@
+a_iran_ebb0 | native, velvet and poetic, the voice sinks at the end
+a_russia_flood_soon0 | a warning with a Russian accent, rolled r, low and slow voice that is still urgent
+a_egypt_base_attacked0 | Egyptian accent, p becomes b, urgent
+a_usa_enemy_ready0 | American accent, grave warning, the word for the superweapon
+v_germany_retreat1 | German accent, a dry joke
+v_tank_move2 | shared unit, clean spoken Tehran Persian, dry humour
+v_france_retreat0 | French accent, irony, r in the throat
+v_china_select3 | Mandarin accent, calm
+e_pakistan_greeting0 | Pakistani accent, a commander greeting, bright long vowels
+v_north-korea_attack2 | Korean accent, difficult sounds z, f, kh and consonants in a row

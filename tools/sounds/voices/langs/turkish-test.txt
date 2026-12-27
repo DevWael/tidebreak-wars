@@ -1,0 +1,10 @@
+a_russia_flood_soon0 | Russian accent, the most important warning, low and firm
+a_russia_defeat0 | Russian accent, sad and dry at once: the tea joke
+a_usa_hq_danger0 | American accent on the difficult word karargâh, urgent
+a_north-korea_victory0 | Korean accent, joy that asks for permission
+v_france_move1 | French accent, irony without a wink
+v_germany_attack1 | German accent, short and exact joy
+v_egypt_retreat1 | Egyptian accent, warm humour in a hurry
+e_iran_greeting0 | Persian accent, a small scene, commander greeting
+v_ukraine_attack1 | Ukrainian accent, the sounds ı and ş in a fast joke
+v_ship_attack0 | shared unit, clean native Istanbul Turkish, polite humour

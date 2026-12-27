@@ -7,8 +7,8 @@ public partial class DomeModels : Node3D
 {
     /// <summary>How high a dome is, as a part of how wide it reaches.</summary>
     public const float Flat = 0.62f;
-    private readonly MultiMesh _domes, _ice, _cables;
-    private int _nextDome, _nextIce, _nextCable;
+    private readonly MultiMesh _domes, _ice, _cables, _crates;
+    private int _nextDome, _nextIce, _nextCable, _nextCrate;
     private readonly float[] _risen = new float[Snapshot.Capacity];
     private readonly double[] _hit = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private double _clock;
@@ -20,6 +20,7 @@ public partial class DomeModels : Node3D
         _domes = Group(Round(), new ShaderMaterial { Shader = GD.Load<Shader>("res://dome.gdshader"), RenderPriority = 2 }, true);
         _ice = Group(Crystals(), new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.86f, 1f, 0.62f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.08f, Metallic = 0.1f, EmissionEnabled = true, Emission = new Color(0.10f, 0.22f, 0.32f), RenderPriority = 1 }, false);
         _cables = Group(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 6, Rings = 1 }, new StandardMaterial3D { AlbedoColor = new Color(0.10f, 0.10f, 0.11f), Roughness = 0.6f }, false);
+        _crates = Group(new BoxMesh { Size = new Vector3(3, 1.9f, 2.2f) }, new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.40f, 0.13f), Roughness = 0.8f, EmissionEnabled = true, Emission = new Color(0.10f, 0.06f, 0.01f) }, false);
 
         MultiMesh Group(Mesh mesh, Material paint, bool pose)
         {
@@ -70,7 +71,7 @@ public partial class DomeModels : Node3D
     public void Begin(float delta)
     {
         (_delta, _clock) = (delta, _clock + delta);
-        (_nextDome, _nextIce, _nextCable) = (0, 0, 0);
+        (_nextDome, _nextIce, _nextCable, _nextCrate) = (0, 0, 0, 0);
     }
 
     /// <summary>The skin lights up for a moment.</summary>
@@ -102,6 +103,14 @@ public partial class DomeModels : Node3D
         _cables.SetInstanceColor(_nextCable++, Colors.White);
     }
 
+    /// <summary>A crate of ammunition.</summary>
+    public void Crate(Vector3 place, float turn)
+    {
+        Crowds.MakeRoom(_crates, _nextCrate);
+        _crates.SetInstanceTransform(_nextCrate, new Transform3D(new Basis(Vector3.Up, turn), place + Vector3.Up));
+        _crates.SetInstanceColor(_nextCrate++, Colors.White);
+    }
+
     public void End()
     {
         // Always one of each, or the first would hold up a frame. With nothing to show it is too small to see.
@@ -109,6 +118,8 @@ public partial class DomeModels : Node3D
         if (_nextDome == 0) Crowds.Put(_domes, _nextDome++, nothing, Colors.Black, default);
         if (_nextIce == 0) _ice.SetInstanceTransform(_nextIce++, nothing);
         if (_nextCable == 0) _cables.SetInstanceTransform(_nextCable++, nothing);
+        if (_nextCrate == 0) _crates.SetInstanceTransform(_nextCrate++, nothing);
+        _crates.VisibleInstanceCount = _nextCrate;
         (_domes.VisibleInstanceCount, _ice.VisibleInstanceCount, _cables.VisibleInstanceCount) = (_nextDome, _nextIce, _nextCable);
     }
 }

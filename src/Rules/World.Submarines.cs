@@ -54,6 +54,8 @@ public sealed partial class World
         bool under = dived || IsUnder(hidden);
         int reach = near;
         if (under && !IsStopped(i)) reach = Math.Max(reach, TypeOf(i).Sonar / 100 * TypeOf(hidden).Loud / (IsSilent(hidden) ? 2 : 1));
+        // Radar and scouts notice who comes with his engine off.
+        if (TypeOf(hidden).Glides > 0 && TypeOf(i).Role is Role.Tech or Role.Scout && !IsStopped(i)) reach = Math.Max(reach, SightOf(i));
         // A ship listens under water, a drone looks everywhere.
         if (IsSweeping(i) && (under || Kind[i] != Mover.Ship || Kind[hidden] is Mover.Ship or Mover.Hover)) reach = Math.Max(reach, IsSilent(hidden) ? TypeOf(i).Ability.Radius / 2 : TypeOf(i).Ability.Radius);
         return reach;
