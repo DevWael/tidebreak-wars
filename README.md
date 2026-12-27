@@ -6,13 +6,13 @@ A real-time strategy game where the sea floods and drains the map every eight mi
 
 ![Concord tanks cross a sandbar while the tide rises](design/art/battle-rising-tide.jpg)
 
-| The game today, at Ebb | The same place at Flood |
+| The game today, at low water | The same place at high water |
 | --- | --- |
-| ![Wadden Sea at Ebb: dry flats with creeks between two bases](design/shots/ebb.jpg) | ![The same coast at Flood: the flats are open sea](design/shots/flood.jpg) |
+| ![Wadden Sea at low water: dry seabed with creeks between two bases](design/shots/ebb.jpg) | ![The same coast at high water: the low ground is open sea](design/shots/flood.jpg) |
 
-You build a base and your own army. Naval yards stand in the harbour, and sea legs lift a building over the Flood:
+You build a base and your own army. Naval yards stand in the harbour, and sea legs lift a building above the water:
 
-| A base at Ebb | The same base at Flood |
+| A base at low water | The same base at high water |
 | --- | --- |
 | ![A base on high ground, ships at the naval yard, an extractor on legs on the dry shore](design/shots/base-ebb.jpg) | ![The same base when the sea has come in](design/shots/base-flood.jpg) |
 
@@ -34,6 +34,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
+| [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
@@ -58,7 +59,7 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, weapons of mass destruction, and how well the computer plays. A click on the map takes a start place, and a row of eight colours is above your country. PLAYERS, PLACES makes it a match of up to eight: friends and enemies, each with a country, a colour, a start place, a level and a team ([how](docs/teams.md#the-choice-before-the-match)). SURVIVAL there is twenty waves against your base, alone or with a friend ([how](docs/survival.md)). It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
+**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, big weapons, and how well the computer plays. A click on the map takes a start place, and a row of eight colours is above your country. PLAYERS, PLACES makes it a match of up to eight: friends and enemies, each with a country, a colour, a start place, a level and a team ([how](docs/teams.md#the-choice-before-the-match)). SURVIVAL there is twenty waves against your base, alone or with a friend ([how](docs/survival.md)). It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
 
 ![The match set-up: ten countries, the shores, the computer and the rules of the match](design/shots/start.jpg)
 
@@ -66,7 +67,7 @@ Every country has its own paint, and its flag flies over its base. Marks on hull
 
 ![Sand-coloured tanks of Egypt against dark French ones](design/shots/countries.jpg)
 
-**Weapons of mass destruction.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
+**Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
 
 Every country also has a weapon of its own: rods from orbit, three missiles from a submarine, a railgun and a burning beam that you lead with the mouse, a storm of lightning, the largest bomb from a giant bomber, sixty rockets, a wall of water, a storm of volcanic ash, and a swarm of drones. All ten are measured to be about equally strong. [How they work](docs/countries.md#weapons-of-mass-destruction).
 
@@ -78,16 +79,16 @@ Every country also has a weapon of its own: rods from orbit, three missiles from
 
 There are two kinds of match:
 
-- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money, Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On the flats a building stops at Flood, unless it stands on sea legs.
-- **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at Ebb and sea at Flood. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 6 to 8 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
+- **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money (with more than two start places gold and oil do too), Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On low ground a building stops at high water, unless it stands on sea legs.
+- **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at low water and sea at high water. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 6 to 8 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
-**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of brine-fire then, the computer included. Building still takes its time. An army has no limit, with money or without.
+**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of money then, the computer included. Building still takes its time. An army has no limit, with money or without.
 
-**Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At Flood infantry swims, but it cannot fight in the water. 
+**Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At high water infantry swims, but it cannot fight in the water. 
 
 **Aircraft.** The Barracks launch the Gull, a scout drone that looks over every cliff. An Airfield has room for three jets: the Kestrel clears the sky, the Nightjar drops two bombs and flies home to load. The Soviet Airship Mast has room for two Comets, fighters that are tougher and slower than the Kestrel. Skyguard batteries and frigates shoot them down. [All units](docs/armies.md) and what beats them.
 
-**Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at Flood. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
+**Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at high water. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
 ![A base with the build menu, and a Foundry making a Thunderhead](design/shots/base.jpg)
 
@@ -103,7 +104,7 @@ The first match with a base shows hints from the first power plant to the first 
 
 **The speed of the sea** is in Settings, Gameplay, and in the rules of the match set-up. Both change the same choice, and it holds for the next match that starts, for you and for the computer. A whole tide takes 8 minutes (Normal), 16 (Slow, which the game chooses until you change it) or 32 (Very slow). Or switch it off: at low water tanks go everywhere and ships only in deep channels, at high water ships and hovercraft go everywhere and tanks stay on high ground.
 
-**After a match** you see both sides next to each other: points or brine-fire, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
+**After a match** you see both sides next to each other: points or money, vents taken, and what was lost in battle and to the sea. "Playtest notes" asks three questions and copies the whole report.
 
 **Saved matches:** Ctrl + S (on a Mac Command + S) saves at any moment and Ctrl + O loads it; F5 and F9 do the same. With a name it goes through Esc, Save. The game also saves by itself every three minutes and when you leave, and CONTINUE on the first screen goes on from there. [What counts, and how it works](docs/saves.md).
 
@@ -133,7 +134,7 @@ The first match with a base shows hints from the first power plant to the first 
 | **Shift** + number, **Ctrl + Shift** + number | Adds the group to the selection, adds the selected units to the group |
 | **B** | Units go back to safe ground |
 | Hold **V** | Shows what floods and what dries |
-| **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for the Ebb, ships for the Flood |
+| **Shift + V** | A step in the queue: wait for the sea, then go on. Tanks wait for low water, ships for high water |
 | **M** | Patrol: click a point, with Shift more of them. They go there and back and fight on the way. A click on the start makes it a circle. What the sea closes is left out |
 | **/**, or right-click a friend | Escort: they stay with him, at his speed, and protect him. With the key also a building |
 | **P** | The match stands still while you look around and give orders |
@@ -161,7 +162,7 @@ dotnet test tests/Rules.Tests
 dotnet run -c Release --project src/SpeedTest -- bots 20                # computer against computer, 20 matches
 dotnet run -c Release --project src/SpeedTest -- ladder 40              # does each level beat the one below?
 dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # is every country equally strong?
-dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each weapon of mass destruction destroy?
+dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each big weapon destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
 dotnet run -c Release --project src/SpeedTest -- talk 20 story          # what the enemy commanders say, and when
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights
@@ -187,7 +188,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Gulls, the launch of seven great weapons (`starts.py`), and the radio clicks and room sound inside the voices | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
 | Unit crews and announcer | Computer voices, Kokoro-82M | Apache 2.0 |
-| The ten narrators | Made by the owner's audio agent from the texts in `tools/sounds/Narrator-Voice-Prompt.md` | Made for this game |
+| The ten narrators | Computer voices, OpenAI sound generation, from the texts in `tools/sounds/short-voices.csv` | Under the terms of OpenAI for the account that made them |
 | Enemy commanders | Computer voices, OpenAI sound generation | Made for this game |
 
 **Before the game is shared or sold:** the gulls, the launches and the clicks and room sound in the voices still come from copies on archive.org, and Sonniss does not license copies uploaded by others. Replace them, or download the bundles from sonniss.com/gameaudiogdc and rebuild them from those. Check too whether the shop asks you to mention computer-made sounds and voices.
@@ -260,7 +261,7 @@ Nothing follows a script. A unit near the enemy compares the places around it tw
 
 A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves, Ctrl + C lets hurt units drive home for repairs.
 
-**The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at Flood ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
+**The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at high water ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
 
 **Known limits:** infantry and aircraft come later, so their pages of the build menu are empty. In a packed crowd of 300 units about 5% of unit time is spent stuck in traffic; in a normal match with bases it is below 1%.
 

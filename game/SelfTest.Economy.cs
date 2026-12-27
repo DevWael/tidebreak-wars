@@ -63,7 +63,7 @@ public partial class SelfTest
         int there = await Free(world.CellOf(slot), 4, c => match.CheckUnfold(0, slot, c, false) == Site.Fine);
         Check("there is a place for it", there >= 0);
         await Point(At(home));
-        await Until(() => view.Said.Contains("Something stands here"), 60);
+        await Until(() => view.Said.Contains("Something is in the way"), 60);
         bool taken = battle.PlaceState == Site.Taken;
         await Click(At(home), MouseButton.Left);
         bool stays = battle.Unfolding == slot && match.Settlers.Count == 0;

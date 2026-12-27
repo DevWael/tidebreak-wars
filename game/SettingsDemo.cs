@@ -220,7 +220,7 @@ public sealed partial class Demo : Control
                     Look.Part(this, life, new Color("0b1d28", 0.94f), on ? Menu.Gold : Menu.Quiet, 2);
                     DrawRect(new Rect2(life.Position + new Vector2(3, 3), new Vector2(on ? 254 : 96, 16)), on ? new Color("5fd07a") : new Color("e0583f"));
                     Look.Icon(this, "repair", new Vector2(middle.X, 92), 34, on ? Menu.Gold : Menu.Quiet);
-                    Says(on ? "On: badly hurt units drive home and come back" : "Off: hurt units stay where they are");
+                    Says(on ? "On: badly hurt units drive home" : "Off: they stay");
                     break;
                 case Habit.AutoSave:
                     for (int n = 0; n < 5; n++)
@@ -407,7 +407,7 @@ public sealed partial class Demo : Control
             var box = new Rect2(at, new Vector2(330, 132) * size);
             Look.Part(this, box, new Color("0b1d28", 0.94f), Look.Brass, 2);
             Look.Plain(this, at + new Vector2(20, 40) * size, "HALBERD", (int)(30 * size), Menu.Ink, font: Look.Title);
-            Look.Plain(this, at + new Vector2(20, 70) * size, "Tank. Crosses the flats at Ebb.", (int)(19 * size), new Color("d3e2ea"));
+            Look.Plain(this, at + new Vector2(20, 70) * size, "Tank. Crosses at low water.", (int)(19 * size), new Color("d3e2ea"));
             for (int n = 0; n < 4; n++) Look.Part(this, new Rect2(at + new Vector2(20 + n * 74, 86) * size, new Vector2(66, 32) * size), new Color("1b3240"), new Color("587382"), 1);
             foreach ((int n, string icon) in (ReadOnlySpan<(int, string)>)[(0, "attack"), (1, "move"), (2, "stop"), (3, "shield")]) Look.Icon(this, icon, at + new Vector2(53 + n * 74, 102) * size, 22 * size, Menu.Sea);
         }

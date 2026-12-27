@@ -36,11 +36,11 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         Color light = wave.Great ? new Color("ff9a86") : Gold;
         string name = $"{(wave.Great ? "GREAT WAVE" : "WAVE")} {wave.Wave}{(wave.Wave <= Survival.Goal ? $" OF {Survival.Goal}" : "")}", time = Minutes(wave.Ticks + Tide.TicksPerSecond - 1);
         Plain(this, new Vector2(x, y + 31), name, 26, light, font: Title);
-        Plain(this, new Vector2(x, y + 51), $"{wave.Survived} survived{(_best > 0 ? $". Your best here: {_best}" : "")}", 15, Quiet, font: Strong);
-        string value = wave.Fights ? $"{wave.Left}" : time, about = wave.Fights ? $"left, over in {time}" : "until it comes";
+        Plain(this, new Vector2(x, y + 51), _best > 0 ? $"Best: {_best}" : "", 15, Quiet, font: Strong);
+        string value = wave.Fights ? $"{wave.Left}" : time, about = wave.Fights ? $"left, {time}" : "";
         Plain(this, new Vector2(right, y + 32), value, 30, soon && Clock % 1 < 0.5 ? Danger : Ink, HorizontalAlignment.Right, Title);
         Plain(this, new Vector2(right, y + 51), about, 15, Quiet, HorizontalAlignment.Right, Strong);
-        _said.Add($"{name}: {value} {about}");
+        _said.Add($"{name}: {value} {about}".TrimEnd());
         y += Head;
         // The largest parts first, when there are more than the panel has room for.
         WaveGroup[] shown = [.. wave.Groups.OrderByDescending(g => g.Count).Take(MostRows).OrderBy(g => Array.IndexOf(wave.Groups, g))];
@@ -50,7 +50,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Color colour = WaveView.ColourOf(group.Kind);
             Part(this, row, new Color(colour, Hovers(row) ? 0.20f : 0.08f));
             Icon(this, WaveView.IconOf(group.Kind), row.Position + new Vector2(19, row.Size.Y / 2), 24, colour);
-            string against = group.Against == Battle.Player ? "" : ", against your friend", title = $"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}{against}";
+            string against = group.Against == Battle.Player ? "" : ", against your ally", title = $"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}{against}";
             string units = string.Join(", ", group.Units.Append(group.Squads).OfType<WavePart>().Select(u => $"{u.Count} {Battle.Match.World.Types[u.Type].Name}")) + (group.Squads != null ? " on board" : "");
             float room = right - row.Position.X - 42;
             int size = 18, small = 15;
@@ -61,25 +61,25 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(row.Position.X + 40, y + 34), Shortened(units, small, room), small, new Color("c9dae2"));
             _said.Add($"{title}: {units}");
             Vector2 place = new Vector2(Map.CentreX(group.From), Map.CentreY(group.From)) / 1000;
-            Button(row, _ => Battle.LookAt(place), new Tip(title, $"{units}. A click shows where they start. The arrows on the small map show it too."));
+            Button(row, _ => Battle.LookAt(place), new Tip(title, $"{units}. Click to see where."));
             y += Row;
         }
         if (wave.Groups.Length > MostRows)
         {
-            Plain(this, new Vector2(x, y + 14), $"and {wave.Groups.Length - MostRows} smaller parts from other sides", 15, Quiet, font: Strong);
+            Plain(this, new Vector2(x, y + 14), $"+{wave.Groups.Length - MostRows} smaller groups", 15, Quiet, font: Strong);
             y += 20;
         }
         if (wave.Fights) return;
         var key = new Rect2(box.Position.X + 8, y + 1, box.Size.X - 16, 36);
         CallKey = key;
         KeyBox(this, key, Hovers(key));
-        string cap = Keys.Short(Act.NextWave), reward = Battle.Match.UnlimitedMoney ? $"repairs {wave.Reward}%" : $"+{wave.Reward:N0} brine-fire";
+        string cap = Keys.Short(Act.NextWave), reward = Battle.Match.UnlimitedMoney ? $"repairs {wave.Reward}%" : $"+{wave.Reward:N0} money";
         float after = Cap(this, key.Position + new Vector2(10, 6), cap, most: 90);
-        Plain(this, key.Position + new Vector2(20 + after, 25), "CALL IT NOW", 19, Ink, font: Title);
+        Plain(this, key.Position + new Vector2(20 + after, 25), "START NOW", 19, Ink, font: Title);
         Plain(this, new Vector2(right - 4, key.Position.Y + 24), reward, 17, Gold, HorizontalAlignment.Right, Strong);
         Button(key, _ => Battle.CallWave(), new Tip("Call the wave now", Battle.Match.UnlimitedMoney
-            ? "It comes at once. For each second that you give away, everything you have is repaired by one percent."
-            : "It comes at once, and you are paid for each second that you give away. Later waves pay more."));
+            ? "Starts now. Repairs everything 1% for each second left."
+            : "Starts now. You get money for the time left."));
     }
 
     private static string Shortened(string text, int size, float room)

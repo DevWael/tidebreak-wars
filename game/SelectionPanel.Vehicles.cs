@@ -15,7 +15,7 @@ public partial class SelectionPanel
             if (hold.Unit == i) return $"Held {Seconds(hold.Ticks)} s: destroy the crane";
         }
         foreach (ChargeView charge in now.Charges)
-            if (charge.By == i) return charge.Pulls ? charge.At < 0 ? "Reaches for a place" : $"Reaches for a {Of(charge.At).Name}" : $"Charges: {(int)(charge.Part * 100)}%";
+            if (charge.By == i) return charge.Pulls ? charge.At < 0 ? "Aims at a place" : $"Aims at a {Of(charge.At).Name}" : $"Charges: {(int)(charge.Part * 100)}%";
         if (type.Poses && now.Lies[i]) return "Hidden: nobody shoots at it";
         if (now.Joined[i] > 0) return $"Joined: {now.Joined[i] * type.Joint}% less damage";
         if (type.Buried > 0 && now.Aim[i] < 0) return now.Afloat[i] ? "Swims, closed" : "Closed: takes little damage";
@@ -26,7 +26,7 @@ public partial class SelectionPanel
     {
         if (type.Poses) yield return ("Hides", "Looks like a tree");
         if (type.Ambush > 0) yield return ("First shot", $"+{type.Ambush}%");
-        if (type.Mirrors > 0) yield return ("Throws back", $"{type.Mirrors}% of light");
+        if (type.Mirrors > 0) yield return ("Throws back", $"{type.Mirrors}% of beams");
         if (type.Joins > 0) yield return ("Joins armour", $"Within {type.Joins / 1000} m");
         if (type.Tends > 0) yield return ("Repairs", $"Within {type.Tends / 1000} m");
         if (type.Paves) yield return ("Freezes", "A road over water");

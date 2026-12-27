@@ -59,7 +59,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
                 bool again = _lastGroup == number && (press.DoubleClick || Clock - _lastClick < 0.4);
                 (_lastGroup, _lastClick) = (number, Clock);
                 Battle.PickGroup(number, add: press.ShiftPressed, jump: again);
-            }, new Tip($"Group {number}", "Click selects it, a second click goes there, Shift adds it."));
+            }, new Tip($"Group {number}", "Click: select. Click twice: go there."));
         }
     }
 }

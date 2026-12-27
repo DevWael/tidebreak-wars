@@ -305,7 +305,7 @@ Units are equally clever on both sides and at every difficulty level.
 | Scatter | X | The group spreads out 10 m from its centre. |
 | Ability | F | Uses the unit ability. In a queue it waits its turn; what comes behind a Lock Down waits until the player lets the tank go. |
 | Ability by itself | Ctrl + F | Units use their ability when they see fit, or stop doing so. |
-| Repair themselves | Ctrl + C | Badly hurt units (below 45%) drive to the nearest building that repairs them, and come back to their post when they are whole. Off at first. |
+| Automatic repairs | Ctrl + C | Badly hurt units (below 45%) drive to the nearest building that repairs them, and come back to their post when they are whole. Off at first. |
 | Stance | Alt + A, S, D, F | Aggressive, Guard, Hold Ground, Hold Fire. |
 | Formation move | Both buttons and drag | The group forms a line between the two places and moves at the slowest member's speed. |
 | Retreat to safe ground | B | Land units go to the nearest cell that stays dry through the next Flood. Ships go to the nearest water that stays deep enough through the next Ebb. |
@@ -425,7 +425,7 @@ W = G - C \times L + Z
 - **Escorting**: A unit on Guard of another unit follows it at 8 m and engages anything that attacks it. Escorting ships keep to the seaward side.
 - **Allied players**: In team games, allied players' units are allies: shared sight, 25% friendly fire, and no shared control unless the lobby allows it.
 - **Leaving production**: New units leave by the building's exit point (the SOCKET\_exit sockets in the 3D models) and go to the rally point. If the rally point will be under water when a non-amphibious unit arrives, the unit waits at the exit and the rally flag flashes.
-- **Repairs**: Vehicles and ships within 28 m of a building that makes them repair for free. With "Repair themselves" on, a unit below 45% health that stands idle or is on an attack-move drives to the nearest one. The switch is beside the stances, and in Settings for all new units. It is off by default; a computer sends its hurt units home itself.
+- **Repairs**: Vehicles and ships within 28 m of a building that makes them repair for free. With "Automatic repairs" on, a unit below 45% health that stands idle or is on an attack-move drives to the nearest one. The switch is beside the stances, and in Settings for all new units. It is off by default; a computer sends its hurt units home itself.
 - **Garrisons**: Infantry garrison on order: Pillbox 2, Extractor Bunker 4, Tide Station 4, Lighthouse 6, Fishing hut 3. They leave by themselves when the building falls below 20% health. Fire damage on a garrisoned building also burns the occupants at 50%.
 - **Base defence**: Idle units on Guard within 60 m of your structures answer attacks on those structures.
 - **Construction**: Units keep clear of building footprints and Skylift drop zones. A builder whose site is under fire waits 40 m away until it is quiet, unless it was ordered to go anyway.

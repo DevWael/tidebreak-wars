@@ -98,7 +98,7 @@ public sealed partial class OrderLines
 
         void Explain(Vector2 at, RouteLeg? leg, bool blocked, bool dry)
         {
-            string text = blocked ? "no way there" : dry ? "left out: the sea is in the way" : details && leg is { Blind: false } && leg.Arrive > now.Tick ? $"in {Minutes(leg.Arrive - now.Tick)}" : "";
+            string text = blocked ? "no way there" : dry ? "skipped: water" : details && leg is { Blind: false } && leg.Arrive > now.Tick ? $"in {Minutes(leg.Arrive - now.Tick)}" : "";
             if (text != "") Plate(this, at + new Vector2(28, 6), text, blocked || dry ? 16 : 17, new Color(blocked ? Bad : dry ? Sea : Ink, strength));
         }
     }

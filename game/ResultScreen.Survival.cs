@@ -21,15 +21,15 @@ public sealed partial class ResultScreen
     }
 
     private static string ReasonOf(WaveView wave) => wave.Won
-        ? wave.Survived > Survival.Goal ? $"You held out against {Survival.Goal} waves, and then against {wave.Survived - Survival.Goal} more" : $"You held out against all {Survival.Goal} waves"
-        : $"Wave {wave.Wave} took your last headquarters and factory";
+        ? wave.Survived > Survival.Goal ? $"You survived {wave.Survived} waves" : $"You held out against all {Survival.Goal} waves"
+        : $"Wave {wave.Wave} destroyed your base";
 
     private string TipOf(WaveView wave, Snapshot now)
     {
-        if (wave.Won) return battle.Level < BotLevel.Admiral ? $"The shore is safe. On {battle.Level + 1} the waves are larger and come sooner." : "Nobody holds a shore better than you. How far do you get when you go on?";
-        if (wave.Wave <= 5) return "The first waves are small: some turrets at the gate and a barracks hold them. Look at the panel of the waves: it says from which side they come.";
-        if (wave.Groups.Any(g => g.Kind == WaveKind.Air) && wave.Wave <= 12) return "Wave after wave brings more aircraft. Build an air defence beside your power plants before the ninth wave.";
-        if (now.LostInBattle[Sides.Own] < wave.Wave * 2) return "You had few units to lose. Turrets alone do not hold for long: keep two factories busy, and an army in the middle that goes to the side where they come.";
-        return "Use the breaks: repair what is damaged, collect the wrecks of the last wave, and put new turrets on the side from which the next one comes.";
+        if (wave.Won) return battle.Level < BotLevel.Admiral ? $"Well done. Try {battle.Level + 1}." : "Perfect. How far can you go?";
+        if (wave.Wave <= 5) return "Build turrets where the first waves come from.";
+        if (wave.Groups.Any(g => g.Kind == WaveKind.Air) && wave.Wave <= 12) return "Build anti-air before wave 9.";
+        if (now.LostInBattle[Sides.Own] < wave.Wave * 2) return "Turrets are not enough. Build more units.";
+        return "Use the breaks: repair, and build turrets.";
     }
 }
