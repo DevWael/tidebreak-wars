@@ -38,30 +38,30 @@ m_nine2_taken2,machine-nine,as polite as ever,This toll station is closed. Pleas
 m_nine2_who0,commander-usa,friendly trap,"So, Hatem. How much did you really pay?",والآن يا حاتم. كم دفعت حقًا؟
 m_nine2_nothing0,commander-egypt,small voice,Nothing. You?,ولا مليم. وإنتِ؟
 m_nine2_all0,commander-usa,"laughing, a little ashamed","Nothing. Commander, I think you paid for all of us.",ولا أنا. أيها القائد، يبدو أنك دفعت عنّا جميعًا.
-m_nine3_briefing0,commander-usa,"excited, like a child with a secret",The machine may rest. Somebody wrote it a letter in 1961.,يحق للآلة أن ترتاح. كتب لها أحدهم رسالة في 1961.
-m_nine3_briefing1,commander-egypt,not surprised at all,It never arrived. We found it in the post.,عمرها ما وصلت. لقيناها في البوسطة.
+m_nine3_briefing0,commander-usa,"excited, like a child with a secret",The machine may rest. Somebody wrote it a letter in 1961.,آن للآلة أن ترتاح. كتب لها أحدهم رسالة في 1961.
+m_nine3_briefing1,commander-egypt,not surprised at all,It never arrived. We found it in the post.,عمرها ما وصلت. لقيناها لسه في البوسطة.
 m_nine3_briefing2,commander-usa,"caring, a little worried",Bring it over the ice to Sound Fortress. And please drive gently.,أوصلها عبر الجليد إلى قلعة المضيق. وقُد برفق من فضلك.
 m_nine3_which0,commander-egypt,"cheerful, a little guilty",The letter is in one of these trucks. Do not ask me which.,الجواب في واحدة من العربيات دي. ما تسألنيش أنهي واحدة.
 m_nine3_first0,commander-usa,"friendly, quick","There are mines in the ice. Engineers first, Commander!",في الجليد ألغام. المهندسون أولًا أيها القائد!
 m_nine3_road0,machine-nine,"polite, no feeling at all",This road is closed in winter. Please wait for summer.,هذا الطريق مغلق شتاءً. تفضّلوا بانتظار الصيف.
 m_nine3_snow0,commander-egypt,"freezing, brave about it",We have storms like this at home. Ours are warmer.,عندنا عواصف زي دي في بلدنا. بس بتاعتنا أدفى.
-m_nine3_calm1,commander-usa,"surprised, then suspicious","It holds the sea still for us. Is that kind, or a trap?",إنها توقف البحر من أجلنا. أهذا لطف أم فخ؟
+m_nine3_calm1,commander-usa,"surprised, then suspicious","It holds the sea still for us. Is that kind, or a trap?",إنها توقف البحر من أجلنا. أهو لطف أم فخ؟
 m_nine3_hurry0,commander-usa,serious now,The ice breaks when the sea comes. Do not be on it!,ينكسر الجليد حين يعود البحر. لا تكن فوقه!
 m_nine3_arrives1,machine-nine,for one moment nearly happy,Post! Nobody has written to me since 1961.,بريد! لم يكتب لي أحد منذ 1961.
 m_nine3_stamp0,machine-nine,the happiness is gone,One moment. This letter has no stamp.,لحظة. هذه الرسالة بلا طابع.
 m_nine3_refused2,machine-nine,"polite, final",Letters without a stamp are refused. Please leave the counter.,لا نقبل رسائل بلا طابع. تفضّلوا بمغادرة الشباك.
-m_nine3_stamps0,commander-egypt,suddenly shy,A stamp? I have stamps. Do not ask me why.,طابع؟ أنا معايا طوابع. ما تسألونيش ليه.
-m_nine3_cracks0,commander-usa,looks for the good side of it,"There goes our road. Well, now nobody can follow us.",ها قد ذهب طريقنا. حسنًا، لن يتبعنا أحد الآن.
+m_nine3_stamps0,commander-egypt,suddenly shy,A stamp? I have stamps. Do not ask me why.,طابع؟ أنا معايا طوابع. ما تسألنيش ليه.
+m_nine3_cracks0,commander-usa,looks for the good side of it,"There goes our road. Well, now nobody can follow us.",ضاع طريقنا. لا بأس، لن يتبعنا أحد الآن.
 m_nine3_swim0,machine-nine,helpful,My staff can swim.,موظفيّ يجيدون السباحة.
 m_nine3_sails9,commander-egypt,proud of the idea,The road is a sea now. So my ship brings the stamps!,الطريق بقى بحر. يبقى مركبي تجيب الطوابع!
 m_nine3_drones0,commander-usa,"tired of mines, still friendly","Mines again, in the water. Let the drones fly ahead.",ألغام من جديد، وفي الماء. دع المسيّرات تطير في المقدمة.
-m_nine3_sunk2,commander-egypt,"comforts, hides that he is worried","Do not cry, Commander. I have more stamps.",ما تعيطش يا قائد. معايا طوابع تاني.
+m_nine3_sunk2,commander-egypt,"comforts, hides that he is worried","Do not cry, Commander. I have more stamps.",ما تعيّطش يا سيادة القائد. لسه معايا طوابع.
 m_nine3_docks2,machine-nine,"polite, very slow",A stamp with a camel. Please wait while it is checked.,طابع عليه جمل. تفضّلوا بالانتظار ريثما يُفحص.
 m_nine3_card0,commander-usa,slowly understands,"Hatem, this stamp is on a postcard. The postcard is to me.",حاتم، هذا الطابع على بطاقة بريدية. والبطاقة موجّهة إليّ.
-m_nine3_every0,commander-egypt,"too quick, looks at his shoes",You get one every year.,ما هي بتوصلك واحدة كل سنة.
+m_nine3_every0,commander-egypt,"too quick, looks at his shoes",You get one every year.,ما إنتِ بتوصلك واحدة كل سنة.
 m_nine3_when0,commander-usa,"soft, she knows",When you win. This year you lost.,حين تفوز. وهذه السنة خسرتَ.
 m_nine3_other0,commander-egypt,"very honest, then embarrassed",Yes. This one says other things.,أيوه. دي مكتوب فيها كلام تاني.
 m_nine3_good2,machine-nine,"polite, a little excited","The stamp is good. I am reading. Quiet, please.",الطابع سليم. إنني أقرأ. الهدوء من فضلكم.
-m_nine3_reads0,machine-nine,"reads slowly, moved","It says: well done, you may rest. Somebody must say it aloud.",تقول: أحسنتِ العمل، يمكنك أن ترتاحي. ويجب أن يقولها أحد بصوت مسموع.
-m_nine3_both0,machine-nine,back to business,"Both commanders, please. At the main station.",القائدان معًا من فضلكم. في المحطة الرئيسية.
+m_nine3_reads0,machine-nine,"reads slowly, moved","It says: well done, you may rest. Somebody must say it aloud.",مكتوب: أحسنتِ، يمكنك أن ترتاحي. على أحد أن يقولها بصوت مسموع.
+m_nine3_both0,machine-nine,back to business,"Both commanders, please. At the main station.",القائدان معًا من فضلكما. في المحطة الرئيسية.
 m_nine3_shirt0,commander-usa,"warm, laughing","Both of us. Hatem, put on a clean shirt.",نحن الاثنان. حاتم، البس قميصًا نظيفًا.
