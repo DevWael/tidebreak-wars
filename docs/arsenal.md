@@ -1,6 +1,6 @@
 # The big arsenal: many more things to build
 
-The owner's wish of December 26, 2026: more defence buildings, wild kinds of warriors, more tanks and more aircraft, and each country with groups and types of its own. Until now a country has one unit of its own. This page is the plan. It is point 29 of [threads.md](threads.md), in four parts, one pull request each.
+The owner's wish of December 26, 2026: more defence buildings, wild kinds of warriors, more tanks and more aircraft, and each country with groups and types of its own. Until now a country has one unit of its own. This page is the plan. It is point 29 of [threads.md](threads.md), in five parts, one pull request each; the ships came to it on December 27.
 
 **What it adds:** 63 types. Each union gets 11 that all its countries share. Each country gets four of its own: a defence, a warrior, a vehicle and an aircraft. The United States gets a fifth, because air power is its specialty. The special units that exist stay.
 
@@ -194,6 +194,48 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 | Egypt | **Solar Ibis** | Wide wings of mirrors: stays up for ever, sees everything below it, and sends light to the Pharos, which then reaches further | Anything that gets up to it |
 | North Korea | **Night Crane** | An old biplane of wood and cloth: radar does not see it, cheap, flies between the hills | Eyes: rifles and turrets close by |
 | Iran | **Simurgh** | The great bird of the old stories: a mother drone that lets smaller ones out and calls them home | Jamming, fighters |
+
+## 29e. Ships
+
+The owner saw on December 27 that the Soviet page SHIPS has one picture and that of NATO two. The first plan had forgotten the ships. Now each union gets a fleet for the surface, with something from the first stage on, and each country a ship of its own that comes on top.
+
+| Whose | Name | The idea | What beats it |
+| --- | --- | --- | --- |
+| Soviet Union | **Splinter** | A small, fast missile boat, from the first Dry Dock on. Cheap, thin, hunts large ships in packs | Quick small guns: Coxswains, turrets on the shore |
+| Soviet Union | **Bristler** | A ship full of upright barrels. Shoots down aircraft, drones and missiles for the whole fleet around it | Shells and torpedoes: it can do nothing about ships |
+| Soviet Union | **Groundswell** | A heavy gun ship: slow, tough, four long guns that reach a base from the deep channel | Submarines, small boats that come close, bombers |
+| NATO | **Coxswain** | A small, fast patrol boat, from the first Naval Yard on. Hears submarines, and drops charges on them | Large guns, aircraft |
+| NATO | **Dovecote** | A ship that carries drones. They rise together, strike far away and come home to load | Lasers, jamming, whoever gets close |
+| United States | **Beeline** | One shot through everything in a line, over a very long way. Everybody sees the line while it charges | Whoever steps off the line, or comes from the side |
+| France | **Ricochet** | A boat on wings: at speed its hull hangs over the water, and torpedoes and mines pass under it | Shots from many barrels: it is thin. When it stops it is a boat like others |
+| Germany | **Seawall** | Carries a dome over the ships and the shore beside it | Torpedoes, beams, and boats that sail in under it |
+| Pakistan | **Saltkeep** | A floating fort. At Ebb it sits down on the flats, digs in, and shoots faster than afloat | Aircraft, long guns: it is the slowest of all |
+| Ukraine | **Hearthlight** | A workshop with a lighthouse: mends ships around it, and gives power to its base from the shore | Everybody: it has no weapon |
+| Russia | **Black Ice** | The water around it freezes, and enemy ships stand fast in the ice | Long guns, aircraft, hovercraft |
+| China | **Ninelink** | One long ship out of joined parts. When it breaks, its parts sail and fight on by themselves | Weapons that hit many |
+| Egypt | **Noonday** | A barge with a burning mirror, hotter the longer it looks at one target | Many small targets, long guns |
+| North Korea | **Night Net** | Nobody hears it lay its traps in the lanes. From near everybody sees them, and can shoot them | Drones on a sweep, small boats that go first |
+| Iran | **Lenj** | A wooden mother boat with small fast boats around it. She builds new ones as long as she lives | Whoever goes for the mother |
+
+### The sea of the maps
+
+Measured with `dotnet run -c Release --project src/SpeedTest -- seas`, for every start place, only on water with room for a hull of 9 m:
+
+| Map | Places for a yard, the worst start | Harbours joined at Ebb | Narrowest lane at Ebb, at Flood | Enemy bases in reach at Ebb with 62, 80, 105 m |
+| --- | --- | --- | --- | --- |
+| Northern Fjords | 51 | all 8 | 14 m, 42 m | 2, 7, all 7 |
+| Great Delta | 12 | all 8 | 14 m, 30 m | 0, 0, all 7 |
+| Salt Coast | 12 | all 8 | 14 m, 46 m | 0, 3, all 7 |
+| Storm Coast | 17 | all 4 | 34 m, 54 m | 0, 1, all 3 |
+| Wadden Sea, White Sea, Malacca | 28 | no | only at Flood: 30 to 58 m | none |
+
+- **On the large maps a fleet can sail to every enemy at every tide,** slow, still and low seas too. The computers did not know: they only sent ships at Flood.
+- **A gun of 70 m reaches almost no base from the water, one of 105 m reaches every one.** That is what the Lamplighter and the Pike lacked, and what the Groundswell and the Dovecote are for.
+- **No hull is wider than 9 m,** so that all fit through a lane of 14 m, one behind the other.
+
+### Stages
+
+First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tech Works or the Radar Uplink: Groundswell, Dovecote and the ships of the countries.
 
 ## Order
 
