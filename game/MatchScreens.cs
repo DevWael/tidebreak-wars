@@ -632,7 +632,7 @@ public sealed partial class CreditsScreen : Control
             Inset(Menu.Tight ? 6 : 12).AddChild(tracks);
             foreach (string track in line.Split("\", \"").Select(t => t.Trim('"'))) Menu.Words(tracks, track, 22, Menu.Ink, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
-        (string Icon, string Part, string Name)[] parts = [("attack", T("Sound effects"), "Sonniss"), ("person", T("Voices"), "Kokoro-82M")]; // no text
+        (string Icon, string Part, string Name)[] parts = [("attack", T("Sound effects"), "OpenAI, Sonniss"), ("person", T("Voices"), "OpenAI, Kokoro-82M")]; // no text
         for (int n = 1; n < texts.Length; n++)
         {
             Between();
