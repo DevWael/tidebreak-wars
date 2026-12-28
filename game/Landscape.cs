@@ -153,6 +153,7 @@ public sealed class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
+        Planting.Of(this);
         lock (_work)
         {
             if (_meshes == null && _parts == null)

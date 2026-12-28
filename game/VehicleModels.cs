@@ -26,7 +26,7 @@ public partial class VehicleModels : Node3D
         (_props, _sizes, _nextProp) = (new MultiMesh[names.Length], new float[names.Length], new int[names.Length]);
         for (int n = 0; n < names.Length; n++)
         {
-            Mesh mesh = n == 0 ? Scenery.PlantMesh(tree, 0, 1) : UnitModels.LoadLevels($"res://assets/scenery/{names[n]}.glb")[2];
+            Mesh mesh = n == 0 ? PlantShapes.Of(tree).Mesh(0, 1) : UnitModels.LoadLevels($"res://assets/scenery/{names[n]}.glb")[2];
             _sizes[n] = wanted[n] / mesh.GetAabb().GetLongestAxisSize();
             _props[n] = Group(mesh, n == 0 ? Scenery.LonePaint() : Scenery.Paint(names[n]), true);
         }

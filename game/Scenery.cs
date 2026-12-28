@@ -19,7 +19,7 @@ public partial class Scenery : Node3D
     public Scenery(Landscape land)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Grow(thing)) Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Flora.IsPlant(thing.Name)) Put(thing); // boats float: see BridgeView
         Build();
     }
 
@@ -117,11 +117,11 @@ public partial class Scenery : Node3D
     {
         // For each kind: the triangles of its three levels and where they change.
         var kinds = new Dictionary<string, (int[] Triangles, int Small, float Middle, float Far)>();
-        float turn = LastTurn(land.Things.Select(t => (Kind: Flora.Of(land.Id, t)?.Kind, t.X, t.Z)).Where(t => t.Kind != null).Select(t => (t.Kind!, t.X, t.Z)));
+        float turn = Planting.Of(land).LastTurn;
         var things = land.Things.Select(thing =>
         {
             if (Counted(land, thing) is not (string plant, bool small, int[] sizes)) return (thing.Name, Small: thing.Size < 0.45f, Thing: thing);
-            kinds.TryAdd(plant, (sizes, sizes[^1], Turns[0], turn));
+            kinds.TryAdd(plant, (sizes, sizes[^1], FirstTurn, turn));
             return (Name: plant, Small: small, Thing: thing);
         }).ToArray();
         foreach (string name in things.Select(t => t.Name).Distinct().Where(n => !kinds.ContainsKey(n)).ToArray())

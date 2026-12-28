@@ -65,7 +65,7 @@ public partial class Undergrowth : Node3D
                 int other = dice.Next(n + 1);
                 for (int k = 0; k < 16; k++) (data[n * 16 + k], data[other * 16 + k]) = (data[other * 16 + k], data[n * 16 + k]);
             }
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Scenery.PlantMesh(kind, shape, 1), InstanceCount = across * along };
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
             group.Buffer = data;
             _layers.Add((group, paint));
             AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
