@@ -1,0 +1,48 @@
+# Things break like things
+
+Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground break, burn and sink. All of it is only for the eye: no rule knows of it, and the fingerprints, saves and the balance are the same as before.
+
+## What one sees
+
+| What | How it breaks |
+| --- | --- |
+| A building that is hit | Below 75% health it gets cracks and soot, below 46% pieces of the roof and the walls fall off and it burns, below 24% more of them, and chimneys and masts lean. A repaired one is whole again |
+| A building that is lost | Walls tip outwards and the roof sinks in, from the side of the last blow to the other. High ones topple. Domes burst. Chimneys fall together with the roof and break where they hit. The crane of a dock falls into the harbour. A power plant ends in arcs of light, everything with fuel in balls of fire. Dust rolls away over land and sea, and for half a minute it burns in the rubble |
+| Ships | They list, break in two, and one half stands on end before it goes down. Some roll over, keel up. In shallow water the wreck lies on the bottom and looks out, and the ebb shows more of it. Foam, rings, and burning oil that drifts and lights the waves at night |
+| Vehicles | A part of them loses the turret at once, others burn first until the ammunition goes, the rest only burns. Hatches and wheels fly and are soon gone, so that nobody has to look for his units between them |
+| Aircraft | A wing or the rotor comes off, the rest goes down in a spiral and ploughs into the ground or the sea |
+| Houses, bridges, trees | Houses fall to pieces like buildings. The spans of a bridge sag, break and drop one after another. Trees bend in a shock wave, fall away from a blast, and some burn as they stand |
+| The ground | Craters that fill with the sea and stay as puddles, burnt earth that glows for some seconds, melted snow |
+| The great weapons | Each has a light, a shape and a trace of its own. The nuclear blast throws hard shadows, bends every tree, pushes the sea and opens a ring in the clouds |
+
+**Camera shake** can be switched off in the settings, beside "Bright flashes". Then nothing shakes, the great weapons neither.
+
+## Decisions
+
+- Small things stay small. A tank makes one ball of fire and one thread of smoke; large dust, a shock wave and shaking are only for large buildings, ships and big weapons. Lost units still make no sound.
+- Ruins stay 48 s, wrecks of ships 55 s, those of vehicles 26 s. Then they go into the ground. Where somebody builds again they go at once, and nobody is stopped by them: they are not in the rules.
+- A loaded match shows no ruins, craters or oil: they are gone within minutes anyway, and a save stays small. Badly hit buildings get their holes again.
+- Fog: something breaks only for who saw it happen. Dust and small pieces show only where somebody sees now.
+- No strobes. Flashes fade, fires breathe slowly.
+
+## How it works
+
+1. **`CutModel`** cuts the model of a type when the first of them is seen, beside the game. What is joined in the file stays together when it is small; walls and roofs are cut along ragged lines and get an edge as thick as a wall; whatever turns or slides is a piece of its own; what is high and thin is a chimney. So a new model needs no line anywhere.
+2. **`Collapse`** works out the way of every piece once, when the thing breaks, also beside the game: boxes that fall, turn, hit the real ground and come to rest, and before that go with what carries them (a falling tower, half a ship, a spinning aircraft). `Ruin` names the ways to break; a new one is a method there.
+3. **`Breakage`** puts that into a layer of one stack of pictures, and the graphics card reads from it where each piece is. A thing that breaks is one drawing. The paint is the shader of the whole model with some lines added when the game starts, so ruins always wear what the building wears.
+4. **`Plumes`** are dust, fire and small pieces whose whole life is known at their birth: two lists of a fixed length that the graphics card moves.
+5. **`Scars`, `WaterMarks`** are craters and burnt earth, rings, foam and oil. **`Shock`** tells trees and sea of the two strongest blasts. **`Scenery.Trees`** fells trees.
+6. **`Battle.Breaking`** decides what breaks how, and what burns with it.
+
+## Limits
+
+| What | At most |
+| --- | --- |
+| Things in pieces at the same time | 28, 48 or 64 by the setting Effects; the oldest vehicle goes first, buildings and ships last |
+| Damaged buildings with holes | 14 |
+| Pieces of one thing | 48 |
+| Puffs and small pieces | 1,800 and 700 |
+
+`PARTS=breaking tools/selftest.sh` breaks all models in all ways and loses 240 tanks in one moment.
+
+**For pictures:** `tools/stage.sh ... "--wreck=SECONDS,NUMBER;..."` destroys units of `--units` by their number in the list, `SECONDS,NUMBER,PERCENT` only takes so much of their health. `--marks=` leaves craters, burns, rings, foam and oil (see `Battle.Ground.cs`), and `--no-dust` shows the pieces alone.
