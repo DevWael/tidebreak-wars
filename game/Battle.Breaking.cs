@@ -321,8 +321,8 @@ public partial class Battle
         if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3); return; }
         if (it.Banged) return;
         it.Banged = true;
-        bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, small = !it.Type.Jet && it.Type.Role != Role.Flyer && !it.Scene.Slow;
-        float size = it.Scene.Slow ? 2 : small ? 0.5f : 1.2f;
+        bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, tiny = it.Type.Reach < 2700 && !it.Scene.Slow; // a drone, not much larger than a man
+        float size = it.Scene.Slow ? 2 : tiny ? 0.45f : Math.Clamp(it.Type.Reach / 5500f, 0.7f, 1.5f);
         Vector3 at = heart with { Y = Math.Max(_terrain.Land.HeightAt(heart.X, heart.Z), level) };
         _effects.Explode(at, size);
         if (size > 1) Jolt(at, 1.6f * size);
@@ -332,7 +332,7 @@ public partial class Battle
         _terrain.Trails.Stain(at, 5 * size, false, 255);
         _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
         _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
-        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, 1.1f * size, 13, 1, 0.8f);
+        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, (tiny ? 0.7f : 1.1f) * size, tiny ? 4 : 13, tiny ? 0.34f : 1, tiny ? 0.2f : 0.8f);
     }
 
     // ---- Houses of the land ----
@@ -369,6 +369,7 @@ public partial class Battle
     internal void Wreck(int unit)
     {
         _step.Wait();
+        if (Match.World.TypeOf(unit).IsGiant) { typeof(World).GetMethod("Fell", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, -1, -1]); return; } // no text
         typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]); // no text
     }
 }

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     /// <summary>The words on the card. The times are those of <see cref="Seconds"/>.</summary>
-    public sealed record Speech(int Player, Nation? Nation, Commander Commander, Line Line, double From, double Until);
+    public sealed record Speech(int Player, Nation? Nation, Commander Commander, Line Line, double From, double Until, FaceMood Mood = FaceMood.Calm);
 
     /// <summary>What has been said in this match, in plain fields: it belongs into a saved match, and comes back through the constructor of Talk.</summary>
     public TalkMemory Said => _talk.Memory;
@@ -50,7 +50,7 @@ public partial class Battle
     /// <summary>Shows a line and speaks it, when it has a voice.</summary>
     internal void Speak(Said said) => Spoken = SpeechOf(said, Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(said.Line.File) : 0);
 
-    private Speech SpeechOf(Said said, double voice = 0) => new(said.Player, Nation.Find(said.Line.Country)!, Commander.Of(said.Line.Country)!, said.Line, _time, _time + Math.Max(voice + 1.5, 4.5 + Letters(said.Line) * 0.05));
+    private Speech SpeechOf(Said said, double voice = 0) => new(said.Player, Nation.Find(said.Line.Country)!, Commander.Of(said.Line.Country)!, said.Line, _time, _time + Math.Max(voice + 1.5, 4.5 + Letters(said.Line) * 0.05), FaceArt.MoodOf(said.Line.On));
 
     /// <summary>Something bad has just begun, or the sea is about to take a unit. Then nobody chats.</summary>
     private bool IsAlarmed => Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk || !a.Good && a.Kind is not (AlertKind.Lost or AlertKind.NoMoney) && Alerts.Clock - a.Born < 5 * Math.Max(1, Speed));

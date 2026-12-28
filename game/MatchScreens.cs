@@ -192,7 +192,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word));
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders));
         if (battle.Mission is { } mission) { BuildMission(mission, won, all, tight); return; }
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, Sides.NationsOf(now.Winner).FirstOrDefault(), Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
