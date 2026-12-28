@@ -8,6 +8,8 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
 {
     private const float Ratio = 0.8f, Most = 460, Gap = 14, Plate = 74;
     private float _seen;
+    /// <summary>Whose name stands on it.</summary>
+    public Commander Who => commander;
 
     public override void _Ready() => (MouseFilter, TextureFilter, TopLevel) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
 
