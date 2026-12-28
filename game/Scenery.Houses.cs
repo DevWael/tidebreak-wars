@@ -7,15 +7,24 @@ namespace TidebreakWars.Game;
 public partial class Scenery
 {
     private readonly List<(MultiMesh Group, int Number, Transform3D Where, Vector3 Middle)> _solid = [];
-    private ILookup<Vector2I, (MultiMesh Group, int Number)>? _at; // the same by place
+    private Task<ILookup<Vector2I, (MultiMesh Group, int Number, Transform3D Where, Vector3 Middle)>> _at = null!; // the same by place
     private Mesh? _rubble;
     private ShaderMaterial? _dust;
+
+    /// <summary>Everything that the first house to fall needs is made while the match loads.</summary>
+    private void PrepareToFall()
+    {
+        _at = Task.Run(() => _solid.ToLookup(o => new Vector2I((int)o.Where.Origin.X, (int)o.Where.Origin.Z)));
+        _rubble = Stone();
+        _dust = Paint("boulder");
+        _dust.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));
+        _dust.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
+    }
 
     /// <summary>Puts out the lamps behind the windows of the house at a place, or lights them again.</summary>
     public void Dim(Vector3 place, bool dark)
     {
-        _at ??= _solid.ToLookup(o => new Vector2I((int)o.Where.Origin.X, (int)o.Where.Origin.Z), o => (o.Group, o.Number));
-        foreach ((MultiMesh group, int n) in _at[new Vector2I((int)place.X, (int)place.Z)]) group.SetInstanceColor(n, group.GetInstanceColor(n) with { A = dark ? 0 : 1 });
+        foreach ((MultiMesh group, int n, _, _) in _at.Result[new Vector2I((int)place.X, (int)place.Z)]) group.SetInstanceColor(n, group.GetInstanceColor(n) with { A = dark ? 0 : 1 });
     }
 
     /// <summary>Everything that stands on the ground of a house falls together.</summary>
@@ -23,7 +32,9 @@ public partial class Scenery
     {
         House house = map.Houses[number];
         var dice = new Random(number * 7919 + 5);
-        foreach ((MultiMesh group, int n, Transform3D where, Vector3 middle) in _solid)
+        // Only what stands around it is asked, and not everything on the map.
+        (int Low, int High) across = (house.Cells.Min(map.CentreX) / 1000 - 3, house.Cells.Max(map.CentreX) / 1000 + 3), down = (house.Cells.Min(map.CentreY) / 1000 - 3, house.Cells.Max(map.CentreY) / 1000 + 3);
+        foreach ((MultiMesh group, int n, Transform3D where, Vector3 middle) in Enumerable.Range(down.Low, down.High - down.Low + 1).SelectMany(z => Enumerable.Range(across.Low, across.High - across.Low + 1).SelectMany(x => _at.Result[new Vector2I(x, z)])))
         {
             Vector3 at = where.Origin;
             if (map.HouseAt(map.CellAt((int)(at.X * 1000), (int)(at.Z * 1000))) != number) continue;
@@ -32,13 +43,6 @@ public partial class Scenery
             group.SetInstanceColor(n, new Color(0.38f, 0, 1));
         }
         // Stones on top and in front of it.
-        _rubble ??= Stone();
-        if (_dust == null)
-        {
-            _dust = Paint("boulder");
-            _dust.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));
-            _dust.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
-        }
         int count = Math.Min(70, house.Cells.Length * 2);
         var stones = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _rubble, InstanceCount = count };
         Vector3 centre = Snapshot.OnGround(map, house.Windows[0]) with { X = house.X / 1000f, Z = house.Y / 1000f };

@@ -31,6 +31,9 @@ public partial class Battle
         AddChild(_breakage = new Breakage(_terrain.Land));
         AddChild(_plumes = new Plumes(_terrain.Land));
         _breakage.Lands += Land;
+        // Reading a model back stops the drawing until the graphics card has done everything before it. So it is done now for all who play, and not in the battle.
+        HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
+        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) LookOf(type); });
     }
 
     private static bool Sails(UnitType type) => type.Mover == Mover.Ship;
@@ -64,11 +67,17 @@ public partial class Battle
     internal double BreakingCost { get; private set; }
     private double _costs; // of the events since the last picture
 
-    /// <summary>Each model is cut when the first of its type is seen, one in each picture, long before one breaks.</summary>
+    /// <summary>The pieces of a model are made when the first of its type is seen, one in each picture, long before one breaks.</summary>
     private void PrepareToBreak()
     {
         for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && _known.Add(Now.Type[i]) && LookOf(Match.World.Types[Now.Type[i]]) != null) return;
+        {
+            if (!Now.Alive[i] || _known.Contains(Now.Type[i])) continue;
+            bool worked = false, done = true;
+            if (LookOf(Match.World.Types[Now.Type[i]]) is { } look) worked = _breakage.MakeReady(look, out done);
+            if (done) _known.Add(Now.Type[i]);
+            if (worked) return;
+        }
     }
 
     /// <summary>A building, vehicle, ship or aircraft is lost and breaks. False when nobody could break it: then it burns as a whole.</summary>

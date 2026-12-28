@@ -58,24 +58,24 @@ public sealed partial class SeaLife : Node3D
 
     // ---- Spray ----
 
+    private Queue<IGrouping<(int X, int Z), SeaField.Shore>>? _toPlace;
+
+    /// <summary>The sea is known: a few squares of the coast get their spray with each picture.</summary>
     private void PlaceSpray(SeaField swell)
     {
-        _made = true;
-        foreach (var square in swell.Steep.GroupBy(s => ((int)MathF.Floor(s.X / Tile), (int)MathF.Floor(s.Z / Tile))))
+        _toPlace ??= new(swell.Steep.GroupBy(s => ((int)MathF.Floor(s.X / Tile), (int)MathF.Floor(s.Z / Tile))));
+        for (int n = 0; n < (Graphics.Adapts ? 3 : int.MaxValue) && _toPlace.TryDequeue(out var square); n++)
         {
             SeaField.Shore[] shores = [.. square];
             var spray = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = new Vector2(2, 2) }, InstanceCount = shores.Length };
-            for (int n = 0; n < shores.Length; n++)
-            {
-                spray.SetInstanceTransform(n, new Transform3D(Basis.Identity, new Vector3(shores[n].X, shores[n].Height, shores[n].Z)));
-                spray.SetInstanceColor(n, new Color(shores[n].Hit, shores[n].Luck, shores[n].Away.X * 0.5f + 0.5f, shores[n].Away.Y * 0.5f + 0.5f));
-            }
-            var corner = new Vector3(square.Key.Item1 * Tile - 4, -3, square.Key.Item2 * Tile - 4);
+            spray.Buffer = [.. shores.SelectMany(s => (float[])[1, 0, 0, s.X, 0, 1, 0, s.Height, 0, 0, 1, s.Z, s.Hit, s.Luck, s.Away.X * 0.5f + 0.5f, s.Away.Y * 0.5f + 0.5f])];
+            var corner = new Vector3(square.Key.X * Tile - 4, -3, square.Key.Z * Tile - 4);
             var tile = new MultiMeshInstance3D { Multimesh = spray, MaterialOverride = _surf, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(corner, new Vector3(Tile + 8, 18, Tile + 8)) };
             AddChild(tile);
             _tiles.Add(tile);
             SprayPlaces += shores.Length;
         }
+        _made = _toPlace.Count == 0;
     }
 
     // ---- Who wades ----
@@ -210,7 +210,7 @@ public sealed partial class SeaLife : Node3D
     {
         _wades.End();
         if (!_made && _terrain.Swell is { } swell) PlaceSpray(swell);
-        if (_made)
+        if (_tiles.Count > 0)
         {
             _terrain.TeachSwell(_surf, level);
             float part = Share[Video.Get(Setting.Effects)];
