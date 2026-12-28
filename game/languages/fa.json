@@ -4171,7 +4171,7 @@
   "The game runs smoothly on this computer.": "بازی روی این رایانه روان است.",
   "The game is nearly smooth on this computer.": "بازی روی این رایانه تقریباً روان است.",
   "The game stutters on this computer.": "بازی روی این رایانه گیر می‌کند.",
-  "Frames a second: {0}. In the slowest moments: {1}.": "فریم در ثانیه: {0}. در کندترین لحظه‌ها: {1}.",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "فریم در ثانیه: {0} وقتی چیزی حرکت نمی‌کند، {1} در نبرد، {2} در کندترین لحظه‌ها.",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "بهترین تصویر برای این رایانه: {0} با {1}p. اکنون: {2} با {3}p.",
   "What costs most here: {0}": "پرهزینه‌ترین چیز در اینجا: {0}",
   "The whole report is copied. Paste it into a message.": "کل گزارش کپی شد. آن را در یک پیام بچسبان.",

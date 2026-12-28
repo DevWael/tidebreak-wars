@@ -4085,7 +4085,7 @@
   "The game runs smoothly on this computer.": "游戏在这台电脑上运行流畅。",
   "The game is nearly smooth on this computer.": "游戏在这台电脑上基本流畅。",
   "The game stutters on this computer.": "游戏在这台电脑上不流畅。",
-  "Frames a second: {0}. In the slowest moments: {1}.": "每秒帧数：{0}。最慢时：{1}。",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "每秒帧数：静止时 {0}，战斗中 {1}，最慢时 {2}。",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "这台电脑的最佳画面：{0}，{1}p。现在是{2}，{3}p。",
   "What costs most here: {0}": "这里最耗性能的是：{0}",
   "The whole report is copied. Paste it into a message.": "完整报告已复制。请粘贴到消息中。",

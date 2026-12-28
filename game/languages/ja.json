@@ -4085,7 +4085,7 @@
   "The game runs smoothly on this computer.": "このコンピューターでゲームは滑らかに動きます。",
   "The game is nearly smooth on this computer.": "このコンピューターでゲームはほぼ滑らかに動きます。",
   "The game stutters on this computer.": "このコンピューターではゲームがカクつきます。",
-  "Frames a second: {0}. In the slowest moments: {1}.": "1秒あたりのフレーム数: {0}。最も遅い瞬間: {1}。",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "1秒あたりのフレーム数: 静止時 {0}、戦闘中 {1}、最も遅い瞬間 {2}。",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "このコンピューターに最適な画質: {0}、{1}p。現在は {2}、{3}p。",
   "What costs most here: {0}": "ここで一番重いもの: {0}",
   "The whole report is copied. Paste it into a message.": "レポート全体をコピーしました。メッセージに貼り付けてください。",
