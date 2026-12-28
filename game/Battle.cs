@@ -297,7 +297,6 @@ public partial class Battle : Node3D
     {
         if (!ShowTick()) return;
         GiveOrders();
-        if (Newcomer.Visit(this) is { } visit) Match.Give(visit);
         BeginTurn();
         StartStep(true);
     }
