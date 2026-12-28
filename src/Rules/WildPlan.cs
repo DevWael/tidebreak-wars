@@ -29,7 +29,7 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     /// <summary>How long a volcano throws rocks, in seconds.</summary>
     public const int Rocks = 130;
     /// <summary>How far beside a stream or a way it is dangerous, in m.</summary>
-    public int Beside => Kind switch { WildKind.Whirl => 50, WildKind.Ship => 48, WildKind.Fire => 52, _ => 58 };
+    public int Beside => Kind switch { WildKind.Whirl => 50, WildKind.Ship => 51, WildKind.Fire => 52, _ => 58 };
     /// <summary>The ship without a crew: how long it is and half of how wide, in m. How long its way takes, in seconds: then it lies on the shore.</summary>
     public const int HullLong = 112, HullHalf = 10, HullSails = 86;
     /// <summary>A fire in a wood: until when it reaches the last tree, and how long it burns at each place, in seconds.</summary>
