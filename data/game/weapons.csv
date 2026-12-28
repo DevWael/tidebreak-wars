@@ -90,7 +90,7 @@ boar-rockets,Rockets,he,52,8,150,6000,52,0,80,0,rocket,90000,3500,3000,120,120,9
 glider-lightning,Lightning,energy,105,1,0,2600,46,0,96,0,lightning,0,0,0,110,130,110,130,0,0,,jumps=2 over=18 keeps=70
 deck-flak,Deck guns,he,20,4,100,1300,62,0,80,0,shell,300000,0,0,0,0,0,0,150,100,,
 wren-missiles,Small missiles,ap,100,1,0,1200,46,0,88,0,missile,130000,0,0,40,120,120,110,130,100,,
-arrow-bomb,Arrow bomb,he,850,1,0,1000,60,0,95,0,bomb,80000,9000,1500,80,110,120,120,0,0,,
+arrow-bomb,Arrow bomb,he,760,1,0,1000,60,0,95,0,bomb,80000,9000,1500,80,110,120,120,0,0,,
 swallow-missiles,Swallow missiles,ap,145,1,0,1000,62,0,90,0,missile,150000,0,0,30,110,130,110,140,100,,
 owl-bombs,Silent bombs,he,420,1,0,900,46,0,90,0,bomb,38000,7500,2000,90,110,120,120,0,0,,
 vulture-missiles,Vulture missiles,ap,105,1,0,1300,64,0,90,0,missile,160000,0,0,0,0,0,0,150,100,,
