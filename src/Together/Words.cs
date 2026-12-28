@@ -83,7 +83,7 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => Tourney != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>

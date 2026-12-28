@@ -193,7 +193,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 8);
         foreach (Invitation one in all)
         {
-            var key = new HouseKey(one) { Name = $"House{one.Id}", CustomMinimumSize = new Vector2(0, _tight ? 118 : 132), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine || !one.Runs && one.People >= one.Places || _session != null }; // no text
+            var key = new HouseKey(one) { Name = $"House{one.Id}", CustomMinimumSize = new Vector2(0, _tight ? 118 : 132), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
             list.AddChild(key);
         }
@@ -217,7 +217,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
                 Look.Unmirrored(this, _picture, photo, new Color(1, 1, 1, dim), new Rect2((size - part) / 2, part));
             }
             else CoastSign.Chart(this, photo, null); // nobody draws a coast only for this list
-            string state = match.Mine ? T("COME BACK") : match.Runs ? T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
+            string state = match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
             const float side = 210;
             float x = photo.End.X + 22, room = Size.X - x - side - 20;
             Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, 32, room, Look.Title), new Color(Menu.Ink, dim), font: Look.Title);

@@ -35,8 +35,8 @@ internal sealed partial class Referee
     }
 
     // The two who play next sit at the table. After a change of the host they may still be on their way.
-    private bool HasBoth => Table.Tourney == null || _members.Count(m => Table.Tourney.SideOf(m.Print) >= 0) == 2;
+    private bool HasBoth => Table.Running == null || _members.Count(m => Table.Running.SideOf(m.Print) >= 0) == 2;
 
     private MatchSetup Deal(ulong seed, out int[] players) =>
-        Table.Tourney == null ? Table.Deal(seed, out players) : Table.DealTourney(seed, chair => _members.Find(m => m.Chair == chair) is { } member ? Table.Tourney.SideOf(member.Print) : -1, out players);
+        Table.Running == null ? (Table with { Tourney = Tourney = null }).Deal(seed, out players) : Table.DealTourney(seed, chair => _members.Find(m => m.Chair == chair) is { } member ? Table.Running.SideOf(member.Print) : -1, out players);
 }
