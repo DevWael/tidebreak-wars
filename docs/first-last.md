@@ -20,6 +20,7 @@ How a match begins and how it ends. Both are for the eye only: rules, fingerprin
 1. **The last blow, 5 seconds.** The last building falls while the time nearly stands still. The camera stands where a film would put it (`FilmDirector.Falls`), and those who did it are in the picture.
 2. **The flag, 7 seconds.**
    - *Won:* the own flag goes up over the place, on dry ground beside the ruin. The camera stands among the soldiers who raise it: they salute, turn round and raise their arms, with the army behind them. Meanwhile guns fire three volleys, ships sound their horns, birds go up, and the light goes over to that of the evening.
+   - *A team has won:* the flags of up to two allies go up beside it, whole and not over the ruin.
    - *Lost:* quiet. The flag of the winner, rain or snow, smoke, and the tide takes the flats. No shouting.
 3. **The table** comes over the same field, which stays behind it with its real wrecks and burnt woods and turns slowly.
 

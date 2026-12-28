@@ -165,7 +165,7 @@ public partial class Battle
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }
             FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By, air) : null;
-            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd, rubble) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
+            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd, rubble) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5, rubble);
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
         });
@@ -393,7 +393,7 @@ public partial class Battle
         foreach (float aside in (float[])[-10.5f, 10.5f, -19.5f, 19.5f])
         {
             if (next == allies.Length) yield break;
-            Vector3 at = end.Place + right * aside - new Vector3(Mathf.Sin(end.Turns), 0, Mathf.Cos(end.Turns)) * 3.5f;
+            Vector3 at = end.Place + right * aside * (end.Pole / 1.35f) - new Vector3(Mathf.Sin(end.Turns), 0, Mathf.Cos(end.Turns)) * 3.5f;
             at.Y = HeightAt(at.X, at.Z);
             bool free = at.Y > WaterLevel - 0.3f && Math.Abs(at.Y - end.Place.Y) < 3.5f && !Map.IsBlocked(CellOf(at)) && (!end.Falls || (at with { Y = 0 }).DistanceTo(end.Fell with { Y = 0 }) > end.Reach + 4);
             if (free) yield return (allies[next++], at);

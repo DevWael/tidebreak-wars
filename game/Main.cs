@@ -307,7 +307,7 @@ public partial class Main : Node
         battle.HurryOverture();
         long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;
-        LoadClock.Since("waits for the way in", waits);
+        LoadClock.Since("waits for the way in", waits); // no text
         LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
