@@ -126,6 +126,7 @@ public partial class Battle
                 break;
             case Mover.Ship:
                 night.Glow(place, half * 1.25f + 5, Warm * 0.42f);
+                LightShip(night, type, place, way, half);
                 night.Cone(place + way * half * 0.8f, heading + 0.25f * Mathf.Sin(now * 0.5f + i), 34, 17, Cool * 0.75f);
                 break;
             case Mover.Air:

@@ -25,7 +25,7 @@ public partial class Battle
 
     private void LeaveTrails()
     {
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(Match.World.Types[Now.Type[i]]) : default);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -37,7 +37,7 @@ public partial class Battle
     {
         if (Now.Kind[i] == Mover.Air) return Lean(i, heading, delta);
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
-        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - (Match.World.Types[Now.Type[i]].Foils ? _wings[i] : 0) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
         {
@@ -49,8 +49,9 @@ public partial class Battle
         up = _up[i] == Vector3.Zero ? up : _up[i].Lerp(up, 1 - Mathf.Exp(-4 * delta)).Normalized();
         _up[i] = up;
         Basis turn = Upright(up, heading);
-        float swell = (float)_clock * 1.1f + i * 1.7f;
-        return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn;
+        if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
+        bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];
+        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? _before.Place[i].DistanceTo(Now.Place[i]) : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same);
     }
 
     private readonly float[] _roll = new float[Snapshot.Capacity];
@@ -281,6 +282,7 @@ public partial class Battle
         _buildings.Begin(Camera, delta);
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
+        _sailing.Begin(delta);
         _vehicles.Begin();
         _upgrades.Begin();
         _rings = 0;
@@ -313,7 +315,7 @@ public partial class Battle
             }
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
-            if (kind == Mover.Ship) DrawVessel(i, type, place, heading, level, delta);
+            if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);
             if (kind == Mover.Foot)
@@ -344,6 +346,7 @@ public partial class Battle
         DrawWrecks(level, delta);
         DrawBreaking(level, delta);
         _domes.End();
+        _sailing.End();
         _units.End();
         _buildings.End();
         _pontoons.Begin();
