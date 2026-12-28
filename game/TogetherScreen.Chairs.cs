@@ -245,7 +245,7 @@ public sealed partial class TogetherScreen
         public override void _Draw()
         {
             Look.Turn(this);
-            string word = host ? T("Host") : ready ? T("Ready") : T("Not ready");
+            string word = host ? T("Host") : ready ? T("Ready", "person") : T("Not ready");
             Color colour = host ? Menu.Gold : ready ? Look.Good : Menu.Quiet;
             Look.Icon(this, host ? "flag" : ready ? "check" : "wait", new Vector2(18, Size.Y / 2), 24, colour); // no text
             Look.Plain(this, new Vector2(36, Size.Y / 2 + 7), word, Menu.Letters(word, 19, Size.X - 38, Look.Strong), colour, font: Look.Strong);
