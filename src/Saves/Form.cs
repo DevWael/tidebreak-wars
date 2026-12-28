@@ -43,6 +43,15 @@ internal static class Plain
 {
     /// <summary>The bytes of numbers. Only for types that <see cref="Fields.IsPlain"/> knows; an int that can be missing is one too.</summary>
     public static Span<byte> Bytes<T>(Span<T> numbers) => MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(numbers)), checked(numbers.Length * Unsafe.SizeOf<T>()));
+
+    /// <summary>
+    /// Whether some of the bytes belong to no number. Three int in a tuple take 16 bytes and not 12, and what is in the last four is
+    /// left from other work. So the bytes of two equal ones can differ: compare such things as what they are, and make no print of them.
+    /// </summary>
+    public static bool HasHoles(Type type) => Filled(type) != SizeOf(type);
+
+    private static int Filled(Type type) => type.IsPrimitive || type.IsEnum || type.IsPointer ? SizeOf(type) : Fields.Of(type).Sum(f => Filled(f.FieldType));
+    private static int SizeOf(Type type) => (int)typeof(Unsafe).GetMethod(nameof(Unsafe.SizeOf))!.MakeGenericMethod(type).Invoke(null, null)!;
 }
 
 /// <summary>Numbers, enums and structs of them.</summary>

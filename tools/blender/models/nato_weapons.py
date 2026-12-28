@@ -9,7 +9,7 @@ from kit import Forge
 from make_models import lattice, noise, smooth
 from nato import big, cut, inset, rim
 from nato_defences import around, at, ball, bar
-from parts import ring
+from model_parts import ring
 
 PI, UP = np.pi, [0, 1, 0]
 

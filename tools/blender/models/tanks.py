@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 import details as d
-import parts
+import model_parts as parts
 from kit import Forge
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "models"))

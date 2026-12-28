@@ -8,7 +8,7 @@ from kit import Forge
 from make_models import lattice, lines, noise, smooth
 from nato import big, cut, rim
 from nato_defences import around, at, ball, bar
-from parts import ring
+from model_parts import ring
 
 PI = np.pi
 

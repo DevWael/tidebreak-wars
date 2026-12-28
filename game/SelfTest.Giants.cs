@@ -30,7 +30,7 @@ public partial class SelfTest
         await Frames(3);
 
         Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("france", "china") with { Giants = true, StartMoney = 60_000 });
-        await Until(() => !battle.Paused, 900);
+        await Done(() => !battle.Paused);
         if (!OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots"))) HideWorld(battle);
         await Frames(4);
         Match match = battle.Match;

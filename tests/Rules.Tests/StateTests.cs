@@ -162,6 +162,66 @@ public class StateTests
         Assert.True(moments.Count == 0, $"never seen: {string.Join(", ", moments.Keys)}");
     }
 
+    /// <summary>
+    /// A search over all cells of a large map fills a table with the distances to its goal. While it is under way they are a
+    /// part of the match. When it is over the next one fills the table anew: then they are neither saved nor compared.
+    /// </summary>
+    [Fact]
+    public void The_distances_of_a_search_count_only_while_it_goes_on()
+    {
+        Match Fresh() => new(new MatchSetup(5, [new(0), new(1)], Map: "Great Delta", Mode: MatchMode.Bases));
+        (Match one, Match other) = (Fresh(), Fresh());
+        MatchState state = MatchState.Begin(one);
+        MatchState.Begin(other);
+        PathFinder[] finders = [Search(one), Search(other)];
+        PathFinder first = finders[0], second = finders[1];
+        var distances = Fields.At<PathFinder, (int Left, int Last, int Slow)[]>("_field");
+        var path = new List<PathFinder.Stop>();
+        foreach (PathFinder finder in finders) Assert.Null(finder.Go(50, path));
+        Assert.Null(MatchState.Difference(one, other));
+        int under = state.Save().Length;
+        int part = Array.FindIndex(distances(ref second), d => d.Left < int.MaxValue);
+        distances(ref second)[part].Left++;
+        Assert.Contains("_field", MatchState.Difference(one, other));
+        distances(ref second)[part].Left--;
+        // Between the distances lie bytes that belong to no number. What is in them is left from other work, and it is no difference.
+        Span<byte> bytes = Plain.Bytes(distances(ref second).AsSpan());
+        Assert.Equal(16, bytes.Length / distances(ref second).Length);
+        for (int at = 12; at < bytes.Length; at += 16) bytes[at] ^= 0xFF;
+        Assert.Null(MatchState.Difference(one, other));
+        foreach (PathFinder finder in finders) Assert.True(finder.Go(int.MaxValue, path));
+        Assert.Null(MatchState.Difference(one, other));
+        distances(ref second)[part].Left++;
+        Assert.Null(MatchState.Difference(one, other));
+        Assert.True(state.Save().Length < under - 500_000, "the distances of a search that is over are saved");
+
+        // The finder of side 0 that takes its time, sent from one harbour to the other as a ship without a way.
+        static PathFinder Search(Match match)
+        {
+            World world = match.World;
+            Map map = world.Map;
+            var finder = new PathFinder(map);
+            Fields.At<World, PathFinder?[]>("_patient")(ref world)[0] = finder;
+            finder.BeginAgain(0, Tread.Keel, 400, map.Home(world.StartOf(0), Mover.Ship), map.Home(world.StartOf(1), Mover.Ship), 0, false, false, int.MaxValue);
+            typeof(PathFinder).GetMethod("LookEverywhere", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(finder, null);
+            return finder;
+        }
+    }
+
+    /// <summary>What a list looks like in memory can differ although its numbers are the same. A print of it would refuse a good save.</summary>
+    [Fact]
+    public void A_print_is_only_made_of_lists_without_holes()
+    {
+        Assert.True(Plain.HasHoles(typeof((int, int, int))));
+        Assert.True(Plain.HasHoles(typeof((int, byte))));
+        Assert.False(Plain.HasHoles(typeof((int, int))));
+        Assert.False(Plain.HasHoles(typeof(PathFinder.Stop)));
+        Assert.False(Plain.HasHoles(typeof(Mover)));
+        foreach (MatchMode mode in Enum.GetValues<MatchMode>())
+            foreach (object list in new Origin(new Match(MatchSetup.Teams(3, "Great Delta", "4v4", BotLevel.Hard, false, mode))).Prints.Keys)
+                Assert.False(Plain.HasHoles(list.GetType().GetElementType()!), $"a print was made of {list.GetType().Name}");
+    }
+
     public static TheoryData<string> Weapons => [.. Power.All.Select(p => p.Id)];
 
     /// <summary>Every weapon of mass destruction, saved on its way and at work.</summary>
