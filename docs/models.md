@@ -51,5 +51,6 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 - **All 35 vehicles are new.** The 28 of the second round lie in `{nato,soviet}_vehicles.py` and `{nato,soviet}_countries.py`. Each has one strong outline and one to three large fields in the colour of the side.
 - **As many tubes as shots:** the Furnace shows eight tubes and the Drone Truck four drones, which is what they fire. Before, there were 24 and six.
 - **The Post Truck** wears the shape of the Gold Runner. After a change to that one, run `make.py post-truck` too and delete its `.glb`.
+- **For the look from near** six plain models got more on them: Bulwark, Thunderhead, Splinter, Storm Glider, Zeppelin and Colossus. What was learnt: a shape that hides less than 12 cm behind a wall leaves a stain on its paint; what is only in the dense shape may stand out 3 cm at most, or the baking looks past it; on a field in the colour of the side only dark things show, because light ones take its colour; and level 1 leaves out the smallest shapes first, so new small ones belong to level 0 alone.
 - **Shipyards:** only the trolley of the crane runs. Before, the whole crane did, and its legs walked over water.
 - **Smoke** is only for the eye and follows what the player may know: a remembered building does not smoke.
