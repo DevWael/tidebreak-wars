@@ -9,7 +9,7 @@ public partial class Terrain
     private readonly Task<SeaField> _field;
     private int _swellFrom = -1;
     private double _drift;
-    private float _overcast;
+    private float _overcast, _flash;
     private Color _sunNow = Colors.White;
 
     /// <summary>The swell of this map, or null while it is worked out.</summary>
@@ -42,7 +42,8 @@ public partial class Terrain
         if (!Hour.IsDay) (top, far) = (top.Lerp(new Color(0.030f, 0.040f, 0.062f), 0.85f), far.Lerp(_air.AmbientLightColor.SrgbToLinear(), 0.7f));
         far = far.Lerp(far * sun * 1.15f, 0.6f);
         Color grey = new Color(0.30f, 0.34f, 0.38f);
-        (top, far) = (top.Lerp(grey * 0.7f, _overcast) * bright, far.Lerp(grey, _overcast) * bright);
+        Color flash = new Color(0.55f, 0.70f, 1f) * _flash;
+        (top, far) = (top.Lerp(grey * 0.7f, _overcast) * bright + flash, far.Lerp(grey, _overcast) * bright + flash * 0.6f);
         Vector4 glitter = default;
         if (GetViewport()?.GetCamera3D() is { } camera)
         {
@@ -66,6 +67,22 @@ public partial class Terrain
         RenderingServer.GlobalShaderParameterSet("cloud_shade", new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 
+    /// <summary>Gives another shader the swell of this moment.</summary>
+    public void TeachSwell(ShaderMaterial paint, float level)
+    {
+        if (Swell is not { } swell) return;
+        level = HeldLevel ?? level;
+        int from = Math.Clamp((int)level, 0, 2);
+        paint.SetShaderParameter("swell_map", swell.Waves(from));
+        paint.SetShaderParameter("swell_there", 1f);
+        paint.SetShaderParameter("swell_part", Math.Clamp(level - from, 0, 1));
+        paint.SetShaderParameter("flow", _flow);
+        paint.SetShaderParameter("level", level);
+        Color sun = _sunNow.SrgbToLinear() * _sun.LightEnergy * 0.30f;
+        float open = Hour.IsDay ? 0.42f * _air.AmbientLightEnergy : 0.16f;
+        paint.SetShaderParameter("light", new Vector3(Math.Min(1, sun.R + open), Math.Min(1, sun.G + open), Math.Min(1, sun.B + open * 1.05f)));
+    }
+
     private const float Clouds = 1150; // m that one picture of clouds covers
     private Vector2 _wind = new(0.9f, 0.45f);
 
@@ -79,7 +96,7 @@ public partial class Terrain
     private void Morning(float tick)
     {
         float minutes = tick / (60f * Tide.TicksPerSecond), early = Mathf.SmoothStep(6.5f, 0.5f, minutes), late = 0.85f * Mathf.SmoothStep(24, 36, minutes), warm = Math.Max(early, late);
-        Dawn = Mathf.SmoothStep(3.2f, 0.3f, minutes) * 0.42f;
+        Dawn = Mathf.SmoothStep(3, 0.3f, minutes) * 0.34f;
         Air look = Land.Air;
         float pitch = look.Sun?[0] ?? -44, yaw = look.Sun?[1] ?? -92;
         _sun.RotationDegrees = new Vector3(Mathf.Lerp(pitch, Math.Max(pitch, -27), warm), yaw - 26 * early + 24 * late, 0);

@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a soldier (left
@@ -47,7 +48,10 @@ vec3 around(vec3 v, vec3 axis, float angle) {
 	return mix(axis * dot(axis, v), v, cos(angle)) + cross(axis, v) * sin(angle);
 }
 
+varying flat float under_cloud;
+
 void vertex() {
+	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
 	body = VERTEX;
@@ -196,7 +200,7 @@ void fragment() {
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * (walks > 0.5 ? 0.15 : 0.42));
-	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
+	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;

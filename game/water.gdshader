@@ -37,7 +37,7 @@ void fragment() {
 	vec2 shape = texture(shape_map, (place.xz - world.xy) / world.zw).rg;
 	float uneven = texture(paper_map, place.xz / 190.0).r * 2.0 - 1.0; // large soft patches
 	vec2 at = (place.xz - world.xy) / world.zw, swell = swell_at(at, uneven);
-	vec3 tongue = swash(place.xz, shape.g, swell);
+	vec4 tongue = swash(place.xz, shape.g, swell);
 	float low = level - shape.r, depth = low + tongue.x; // low: as the rules see it
 	if (low < 0.35 && full) depth += 0.09 * textureLod(low_map, at, 0.0).r * smoothstep(0.35, 0.05, low); // the sea fills its channels first
 	if (depth < 0.0) discard;
@@ -59,7 +59,7 @@ void fragment() {
 	float strong = swell.y * (1.0 + 0.6 * weather.w), high = (0.30 + 1.15 * strong) * (0.75 + 0.5 * uneven), steep = smoothstep(4.5, 0.8, depth);
 	float slope = mix(-sin(tongue.y * 6.2832), 1.05 * exp(-11.0 * (1.0 - tongue.y)) - 0.40 * exp(-3.0 * tongue.y) * smoothstep(0.0, 0.06, tongue.y), steep);
 
-	vec3 big = wave(uv / 46.0, 2.0), small = full ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
+	vec3 big = wave(uv / 46.0, 2.0), small = full && VERTEX.z > -520.0 ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
 	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (0.55 + 0.6 * smoothstep(0.0, 0.6, swell.y) + 0.7 * weather.w);
 	lean += runs * slope * strong * mix(0.10, 0.34, steep) * smoothstep(0.05, 0.6, depth);
 	vec3 ridge = vec3(0.0); // of the shock of a blast
@@ -67,16 +67,18 @@ void fragment() {
 		ridge = (ridge_of(shock_one.xy, shock_one_sea, uv) + ridge_of(shock_two.xy, shock_two_sea, uv)) * fog.y * smoothstep(0.0, 1.2, depth);
 		lean += ridge.xy * 0.55;
 	}
-	NORMAL_MAP = vec3(0.5 + lean, 1.0);
+	lean /= 1.0 + 1.3 * length(lean); // a wave that leans further would take its light from below the horizon
+	NORMAL_MAP = vec3(0.5 + lean * 0.85, 1.0);
 
 	vec3 wade = vec3(0.050, 0.330, 0.330), sail = vec3(0.006, 0.105, 0.130), deep = vec3(0.003, 0.028, 0.066);
 	vec3 colour = mix(mix(wade, sail, smoothstep(0.7, 1.4, depth)), deep, smoothstep(2.4, 7.4, depth + 0.8 * uneven));
 	colour *= tint;
+	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.62, 0.95, 1.25), 0.55 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.95, 1.05, 1.10) + 0.006, 0.45 * weather_falls.z); // the sea has the colour of the sky
 	// Light shines through a crest, and the valley behind it is dark: so one sees the swell from far above, also under a grey sky.
 	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y);
 	colour = mix(colour * (1.0 - 0.30 * strong), colour * 1.35 + vec3(0.004, 0.030, 0.030) * tint, crest * crest * strong * smoothstep(0.3, 1.2, depth));
-	colour *= 1.0 + 0.3 * uneven * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm;
+	colour *= max(0.35, 1.0 + 0.3 * uneven * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm);
 	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
 	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
 
@@ -92,7 +94,7 @@ void fragment() {
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves lace.
 	float breaks = smoothstep(high * 1.7, high * 0.75, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.10, 0.38, strong);
 	if (breaks > 0.0) {
-		float parts = smoothstep(0.30, 0.62, textureLod(paper_map, uv / 83.0 + mod(floor(swell.x), 16.0) * vec2(0.23, 0.41), 0.0).r + 0.25 * strong); // no crest breaks everywhere at once
+		float parts = smoothstep(0.30, 0.62, tongue.w + 0.25 * strong); // no crest breaks everywhere at once
 		float front = smoothstep(0.0, 0.03, tongue.y) * smoothstep(0.17, 0.05, tongue.y + 0.10 * (0.5 - threads)), trail = smoothstep(0.02, 0.10, tongue.y) * exp(-2.6 * tongue.y);
 		foam += breaks * parts * max(front * (0.65 + 0.5 * threads), smoothstep(1.02 - 0.85 * trail, 1.35 - 0.85 * trail, threads + 0.35));
 	}
@@ -111,7 +113,7 @@ void fragment() {
 	float wake = trail_at(on_map).g * inside;
 	foam += smoothstep(0.12, 0.75, wake * (0.45 + 1.1 * max(bubbles, lace)));
 	if (ridge.z > 0.0) foam += smoothstep(0.30, 0.95, ridge.z * (0.55 + 0.9 * max(bubbles, lace)));
-	foam = clamp(foam, 0.0, 1.0);
+	foam = smoothstep(0.06, 0.82, foam); // white or nothing: half of it looks like milk
 
 	// Water that turns back into land at Ebb.
 	float stripe = smoothstep(0.55, 0.60, fract((place.x + place.z) / 7.0)) * preview * step(-1.2, shape.r) * inside;
@@ -129,7 +131,7 @@ void fragment() {
 			vec4 floe = texture(floes, (uv + drift) / 118.0), chip = texture(floes, (uv.yx - drift * 1.3) / 43.0 + 0.21);
 			// Large floes break into smaller ones, and more and more of them are gone.
 			float shattered = smoothstep(0.2, 0.7, loose), away = mix(floe.r, min(floe.r, chip.r * 0.45), shattered);
-			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, texture(paper_map, uv / 137.0).r + 0.8 * floe.g - 0.4), point = fwidth(away) + 0.002;
+			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, 0.5 + 0.5 * uneven + 0.8 * floe.g - 0.4), point = fwidth(away) + 0.002;
 			float left = 1.0 - smoothstep(floe.g * 0.62 + chip.g * 0.38 - 0.03, floe.g * 0.62 + chip.g * 0.38 + 0.03, loose * 0.80);
 			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.35, 0.60, field + 0.22 * (chip.g - 0.5));
 			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.30, 0.95, floe.b * 0.75 + dust * 0.55 - 0.12);
@@ -146,13 +148,14 @@ void fragment() {
 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
 	vec3 way = normalize(place - CAMERA_POSITION_WORLD), up = normalize(vec3(lean.x * 0.62, 1.0, lean.y * 0.62));
-	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.90 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
+	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
 	vec3 sky = sky_in(way, up);
 	float sun = cloud_shadow(uv);
+	float above = 0.4;
 	if (full && cloud_shade.w > 0.0) {
-		vec3 back = reflect(way, normalize(vec3(lean.x * 0.07, 1.0, lean.y * 0.07)));
-		float above = textureLod(cloud_map, (uv + cloud_shade.xy + back.xz / max(back.y, 0.25) * 260.0) * cloud_shade.w, 2.5).g;
-		sky = mix(sky, sky_far * 1.2, 0.7 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z));
+		vec3 back = reflect(way, normalize(vec3((big.r - 0.5) * 0.05, 1.0, (big.g - 0.5) * 0.05)));
+		above = textureLod(cloud_map, (uv + cloud_shade.xy + back.xz / max(back.y, 0.25) * 260.0) * cloud_shade.w, 4.0).g;
+		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z));
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
@@ -165,7 +168,7 @@ void fragment() {
 	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
 	float mist = 0.0;
 	if (mist_colour.a > 0.0) mist = mist_over(place.xz, level, sheet.a);
-	if (dawn > 0.0) colour = mix(colour, sky_far * 0.75, dawn * dawn_mist(uv, uneven) * smoothstep(0.2, 2.0, low));
+	if (dawn > 0.0) colour = mix(colour, vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 0.95, 1.0), dawn * dawn_mist(above, uneven) * smoothstep(0.2, 2.0, low));
 	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
