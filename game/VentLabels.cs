@@ -22,8 +22,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
         {
             if (!now.Found[v]) continue;
             Vector3 foot = Battle.VentPlace(v), place = foot + Vector3.Up * (now.Contested[v] || now.Capture[v] is > 0 and < 1 ? 46 : 34); // room for the units that fight for it
-            if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place), ground = Battle.Camera.UnprojectPosition(foot + Vector3.Up * 6);
+            if (!Hud.Sight.See(place, out Vector2 at) || !Hud.Sight.See(foot + Vector3.Up * 6, out Vector2 ground)) continue;
             if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) continue; // a vent out of sight needs no name
             int owner = now.Owner[v];
             Color colour = owner < 0 ? Ink : Sides.Colour(owner);
