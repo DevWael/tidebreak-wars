@@ -276,7 +276,7 @@ public partial class Battle
         _sailing.Begin(delta);
         _seaLife.Begin(delta);
         _vehicles.Begin();
-        _upgrades.Begin();
+        _upgrades.Begin(Camera);
         _rings.Begin();
         DrawWounds();
         for (int i = 0; i < Now.Count; i++)

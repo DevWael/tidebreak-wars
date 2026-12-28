@@ -132,7 +132,7 @@ public partial class Portraits(string folder) : Node3D
         }
         if (OS.GetCmdlineUserArgs().Contains("--near"))
         {
-            await Near(picture, camera, units, floor, air, lights);
+            try { await Near(picture, camera, units, floor, air, lights); } catch (Exception wrong) { GD.PrintErr(wrong); } // or it would never end
             Beside.Quit(GetTree());
             return;
         }

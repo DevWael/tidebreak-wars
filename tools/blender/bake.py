@@ -218,7 +218,7 @@ def finish(model, out, kept, ground, larger, took):
         known = share > 0
     colour, detail = grown(colour, known)[::-1], grown(detail, known)[::-1]    # pictures begin at the top, Blender at the bottom
     levels, left_out = [], lighter(kept["meshes"][0], paints_=model.paints) if model.lighter else set()
-    for level in range(4):
+    for level in model.kept:
         rows = []
         for (first, last), part, s in kept["meshes"][level // 2]:
             if first <= level <= last and not (level == 1 and id(s) in left_out):

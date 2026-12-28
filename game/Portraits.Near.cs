@@ -55,7 +55,7 @@ public partial class Portraits
                     units.Begin(camera, 0.05f, 3);
                     buildings.Begin(camera, 0.05f, 3);
                     giants.Begin(camera, 0.05f);
-                    parts.Begin();
+                    parts.Begin(camera);
                     if (type.IsGiant) giants.DrawStanding(type, turn);
                     else if (type.IsBuilding) buildings.Draw(0, type, 0, 0, Vector3.Zero, turn, 0, false, false, works: true);
                     else units.Draw(0, type, 0, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.2f, 0, 0, type.Figures);

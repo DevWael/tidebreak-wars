@@ -13,7 +13,7 @@ flock 9
 dotnet build "$here/game/TidebreakWars.csproj" > "$folder/build.txt" 2>&1 9>&- || { grep " error " "$folder/build.txt" | sort -u | head; exit 1; }
 timeout 600 "${GODOT:?set GODOT to the path of the Godot program}" --headless --path "$here/game" --import > "$folder/import.txt" 2>&1 || tail -5 "$folder/import.txt"
 for n in 0 1 2; do
-    xvfb-run -a -s "-screen 0 640x360x24" timeout -k 5 "${LIMIT:-1800}" "$GODOT" --path "$here/game" --audio-driver Dummy --fixed-fps 15 \
+    xvfb-run -a -s "-screen 0 640x360x24" timeout -k 5 "${LIMIT:-900}" "$GODOT" --path "$here/game" --audio-driver Dummy --fixed-fps 15 \
         --rendering-method forward_plus --windowed --resolution 64x36 -- "--portraits=$folder" --near --share=$n/3 --quality=High ${models:+--models=$models} "$@" > "$folder/log$n.txt" 2>&1 9>&- &
 done
 wait

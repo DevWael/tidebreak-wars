@@ -33,7 +33,7 @@ public partial class Portraits
                 camera.LookAtFromPosition(new Vector3(0, far * high + spot.Y, far), spot);
                 clear(far, type.Mover, upgrade.Gift is Gift.Jets);
                 units.Begin(camera, 0.05f);
-                parts.Begin();
+                parts.Begin(camera);
                 units.Draw(0, type, 0, 0, stands, new Basis(Vector3.Up, turn), turn, turn, 0, 0, type.Figures);
                 Vector3 at = parts.Wear(upgrade, type, units.PosesOf(0, type, type.Figures, null), new UpgradeModels.Doing(1, false, true, upgrade.Gift == Gift.Jets ? 0 : null, 0.4f));
                 // Between the middle of the unit and the part, so that both are seen.
