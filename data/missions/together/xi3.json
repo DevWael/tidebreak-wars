@@ -42,7 +42,7 @@
     {"id": "road", "text": "Close the road", "at": "road", "until": "Rising"}
   ],
   "events": [
-    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1620, 990, 1260]}, {"not": "at-z"}], "do": [{"end": "lost", "text": "The night is over, and Eleven stands in the wrong place."}]},
+    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1620, 1260, 1320]}, {"not": "at-z"}], "do": [{"end": "lost", "text": "The night is over, and Eleven stands in the wrong place."}]},
     {"id": "start", "do": [{"goal": "first", "for": 0}, {"goal": "walk", "for": 1}, {"calm": 3600}]},
     {"id": "alone", "when": [{"after": "start", "seconds": 6}, {"near": "eleven", "who": "second", "reach": 55, "most": 1}], "every": 3, "times": 900, "until": "at-z", "do": [{"order": "eleven", "task": "Stand"}, {"holds": "eleven"}]},
     {"id": "beside", "when": [{"after": "alone"}, {"near": "eleven", "who": "second", "reach": 55, "least": 2}], "every": 3, "times": 900, "until": "at-z", "do": [{"order": "eleven", "task": "Lamps"}]},

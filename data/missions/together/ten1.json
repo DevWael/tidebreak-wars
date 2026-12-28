@@ -29,8 +29,8 @@
     {"id": "fortress", "text": "Take the fortress", "at": "yard"},
     {"id": "shell", "text": "Shell the guns at the crate", "at": "wall-north"},
     {"id": "cover", "text": "Cover the drive", "at": "ramp"},
-    {"id": "eyes", "text": "Show Gleb the big gun", "at": "look-out", "carry": "eyes"},
-    {"id": "shell-big", "text": "Shell the big gun", "at": "wall-east"},
+    {"id": "eyes", "text": "Show Gleb the big gun", "at": "look-out", "carry": "eyes", "seconds": [300, 260, 220, 180]},
+    {"id": "shell-big", "text": "Shell the big gun", "at": "wall-east", "seconds": [300, 260, 220, 180]},
     {"id": "fetch", "text": "Fetch the tanks at the water", "at": "landing"},
     {"id": "tank-boat", "text": "Bring in the boat with tanks", "at": "landing", "carry": "tank-boat"},
     {"id": "east-gate", "text": "Hold the east gate", "at": "gate-east", "until": "Falling"},
@@ -91,6 +91,7 @@
       {"goal": "eyes", "for": 0}, {"goal": "shell-big", "for": 1}, {"look": "islet", "seconds": 12},
       {"say": "germany", "text": "You did not hear the bell. I have brought a bigger one.", "mood": "polite, and very sure of himself"}]},
     {"id": "more-eyes", "when": [{"after": "bell", "seconds": 5}, {"alive": "eyes", "most": 0}, {"alive": "siege", "least": 1}], "wait": 8, "every": 25, "times": 12, "until": "quiet", "do": [{"send": {"type": "mule", "player": 0, "count": 2, "at": "gate-east", "tag": "eyes"}}]},
+    {"id": "more-rockets", "when": [{"after": "bell", "seconds": 5}, {"alive": "rockets", "most": 0}, {"alive": "siege", "least": 1}], "wait": 6, "every": 25, "times": 12, "until": "quiet", "do": [{"send": {"type": "thunderhead", "player": 1, "count": 1, "at": "yard", "tag": "rockets"}}]},
     {"id": "quiet", "when": [{"after": "bell", "seconds": 2}, {"alive": "siege", "most": 0}, {"not": "leaves"}], "until": "leaves", "do": [{"done": "eyes"}, {"done": "shell-big"}, {"goal": "hold", "for": 0}, {"goal": "boats", "for": 1}]},
     {"id": "open", "when": [{"after": "bell", "seconds": [300, 260, 220, 180]}, {"alive": "siege", "least": 1}], "until": "leaves", "do": [{"end": "lost", "text": "The big gun has opened the fortress."}]},
     {"id": "scarf", "when": [{"after": "stay", "seconds": 235}, {"after": "quiet", "seconds": 1}], "until": "leaves", "do": [
@@ -99,7 +100,8 @@
       {"say": "russia", "text": "The water is cold. The scarf stays on. I send tanks.", "mood": "stands in the sea up to his belt"}]},
     {"id": "boat-again", "when": [{"after": "scarf", "seconds": 5}, {"alive": "tank-boat", "most": 0}, {"not": "fetched"}], "wait": 8, "every": 25, "times": 12, "until": "leaves", "do": [{"send": {"type": "oxcart", "player": 1, "at": "boats-south", "tag": "tank-boat", "name": "Gleb's Boat"}}]},
     {"id": "fetched", "when": [{"after": "scarf", "seconds": 5}, {"near": "landing", "who": "tank-boat", "least": 1}, {"near": "landing", "who": "first", "least": 2}], "until": "leaves", "do": [
-      {"done": "fetch"}, {"done": "tank-boat"}, {"send": {"type": "bulwark", "player": 0, "count": [3, 2, 2, 3], "at": "landing"}}, {"goal": "hold", "for": 0}, {"goal": "boats", "for": 1}]},
+      {"done": "fetch"}, {"done": "tank-boat"}, {"send": {"type": "bulwark", "player": 0, "count": [3, 2, 2, 3], "at": "landing"}}]},
+    {"id": "fetched-on", "when": [{"after": "fetched"}, {"not": "all"}], "until": "leaves", "do": [{"goal": "hold", "for": 0}, {"goal": "boats", "for": 1}]},
     {"id": "all", "when": [{"after": "stay", "seconds": 360}, {"after": "quiet", "seconds": 1}], "until": "leaves", "do": [
       {"done": "fetch"}, {"done": "tank-boat"}, {"goal": "east-gate", "for": 0}, {"goal": "last-boats", "for": 1},
       {"send": {"type": "panther", "player": 2, "count": [1, 2, 3, 4], "at": "east-road", "order": "Attack", "to": "gate-east"}},

@@ -1,6 +1,6 @@
 # Missions with a friend
 
-Every campaign has a partner of the player: Loretta Tarbrook, Gleb Zalivnov, Hatem Elgisrawy, Ryu. In a mission together the friend is this partner. This page says which missions two can play, who does what, how such a file is written, what was decided and what was measured. How a mission works at all stands in [missions.md](missions.md), and how a match together works in [together.md](together.md).
+Every campaign has a partner of the player: Loretta Tarbrook, Gleb Zalivnov, Hatem Elgisrawy, Ryu. In a mission together the friend is nearly always this partner. This page says which missions two can play, who does what, how such a file is written, what was decided and what was measured. How a mission works at all stands in [missions.md](missions.md), and how a match together works in [together.md](together.md).
 
 ## For players
 
@@ -59,7 +59,7 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 - **Won together opens the next one, for both and also alone.** The time is kept apart, because two are quicker or slower than one.
 - **The host needs to have a mission open,** the friend does not. What the host has open alone is open together.
 - **A person who has lost everything gets help.** In a mission for one that would be the end, but a friend must not sit and watch.
-- **The mission is lost for both** when nobody of the two can go on, or when the story says so.
+- **The mission is lost for both** when nobody of the two can go on, when the only base is lost, or when the story says so.
 - **A film and a save** work as in every match together. In a save that is played on alone the pilot leads the friend.
 - **The camera begins at your first units.** This was promised for all missions without a base and did not happen; now it does, also for one person.
 
@@ -73,17 +73,17 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 | Nine 3, Cold Post | 12:46, 17/42 | 13:43, 36/66 | 16:05, 95/85 | 16:24, 169/102 | won up to Hard | always lost |
 | Nine 4, Nine Arms | 14:10 | 14:27 | 22:54, 186/137 | 34:19, 478/164 | won on Medium and Hard | lost (Medium and Hard) |
 | Nine 5, Relieved | 15:19, 34/45 | 18:09, 75/103 | 19:24, 87/149 | 27:15, 141/289 | won up to Hard | always lost |
-| Ten 1, The Parcel | 13:40, 13/59 | 13:40, 47/106 | 13:40, 86/140 | 13:40, 117/95 | won up to Medium | always lost |
+| Ten 1, The Parcel | 13:40, 13/59 | 13:40, 40/106 | 13:40, 86/140 | 13:40, 110/96 | won up to Medium | always lost |
 | Ten 3, Trial Day | 13:30, 18/53 | 13:58, 31/89 | 13:59, 88/110 | 14:01, 165/143 | won up to Hard | always lost |
 | Ten 4, Hide and Seek | 12:11, 13/32 | 13:37, 32/64 | 12:52, 60/80 | 13:22, 110/110 | won up to Hard | always lost |
-| Ten 5, First Shift | 14:01, 18/44 | 13:57, 25/56 | 13:57, 78/93 | 13:56, 122/98 | always won | always lost |
+| Ten 5, First Shift | 14:01, 20/44 | 13:57, 28/59 | 13:57, 56/90 | 13:59, 130/88 | always won | always lost |
 | Eleven 1, The Wrong Light | 10:40, 15/34 | 10:51, 17/48 | 14:14, 73/88 | 17:03, 137/146 | won up to Hard | always lost |
 | Eleven 2, The Stove | 16:30, 59/69 | 16:30, 63/125 | 16:30, 97/187 | 16:30, 172/267 | won up to Hard | always lost |
 | Eleven 3, This Way, Please | 14:05, 23/48 | 13:24, 48/61 | 17:47, 116/116 | 22:18, 256/144 | won up to Hard | always lost |
-| Eleven 4, Return to Sender | 14:00, 48/48 | 15:44, 60/70 | 17:05, 120/87 | 16:27, 206/100 | always won | always lost |
+| Eleven 4, Return to Sender | 16:50, 63/61 | 16:17, 72/70 | 16:36, 116/82 | 17:50, 222/112 | always won | always lost |
 | Eleven 5, The Last One Home | 13:13, 19/50 | 13:01, 46/71 | 15:13, 67/138 | 16:48, 104/197 | always won | always lost |
 
-In Hide and Seek, Return to Sender and The Last One Home a few places moved by some metres after these numbers were taken; all three were won again on every level. The other way round, with the player idle and the friend at work, Hide and Seek and The Last One Home can be won on Easy.
+In Hide and Seek and The Last One Home a few places moved by some metres after these numbers were taken; both were won again on every level. The other way round, with the player idle and the friend at work, Hide and Seek and The Last One Home can be won on Easy.
 
 Each of them was also played to its end over a bad network (40 ms, 30 ms uneven, 3 % lost, 2 % twice), and both computers agreed.
 

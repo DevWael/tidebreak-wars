@@ -29,6 +29,7 @@
     {"id": "off", "text": "Let go, hold the north road", "at": "north-road"},
     {"id": "guard-ship", "text": "Guard Henning's ship", "at": "ship-post", "until": "Ebb"},
     {"id": "off-again", "text": "Let go again, hold the road", "at": "north-road"},
+    {"id": "read", "text": "Hold the lighthouse while they read", "at": "islet", "until": "Rising"},
     {"id": "sea", "text": "Hold the lever, bring the sea", "at": "lever", "until": "Rising"}
   ],
   "events": [
@@ -64,6 +65,9 @@
     {"id": "boats", "when": [{"after": "sail", "seconds": 30}], "every": [60, 52, 46, 44], "times": 30, "until": "low", "do": [
       {"send": {"type": "coxswain", "player": 3, "count": [1, 1, 1, 2], "at": "sea-west", "order": "Hunt"}}]},
     {"id": "moored", "when": [{"after": "sail"}, {"near": "dock", "who": "reader-two", "least": 1}], "wait": 2, "do": [{"done": "ship"}, {"done": "off"}, {"say": "ten", "text": "Reader two is here! Now reader one!", "mood": "ticks something off"}]},
+    {"id": "ship-falling", "when": [{"after": "sail", "seconds": 5}, {"tide": "Falling"}, {"not": "moored"}], "every": 90, "times": 20, "until": "moored", "do": [{"goal": "hold-come", "for": 0}]},
+    {"id": "ship-dry", "when": [{"after": "sail", "seconds": 5}, {"tide": "Ebb"}, {"not": "moored"}], "every": 90, "times": 20, "until": "moored", "do": [{"goal": "hold-come", "for": 0}]},
+    {"id": "ship-wet", "when": [{"after": "ship-falling"}, {"tide": "Flood"}, {"not": "moored"}], "every": 90, "times": 20, "until": "moored", "do": [{"goal": "off", "for": 0}]},
     {"id": "ground", "when": [{"after": "moored", "seconds": 7}], "do": [{"goal": "hold-go", "for": 0}, {"goal": "guard-ship", "for": 1}, {"say": "russia", "text": "I come by tank. A tank needs ground, Commander.", "mood": "as if everybody knew that"}]},
     {"id": "low", "when": [{"after": "ground"}, {"tide": "Ebb"}], "do": [
       {"done": "hold-go"}, {"done": "guard-ship"}, {"send": {"type": "bulwark", "player": 1, "at": "garage", "tag": "reader-one", "name": "Gleb's Tank"}}, {"send": {"type": "bulwark", "player": 1, "count": [2, 2, 3, 4], "at": "home"}}, {"send": {"type": "grenadiers", "player": 1, "count": 2, "at": "home"}},
@@ -71,6 +75,9 @@
       {"say": "germany", "text": "Excuse me. My ship lies on its side.", "mood": "from a very sloping bridge"}]},
     {"id": "yes", "when": [{"after": "low", "seconds": 5}], "do": [{"goal": "tank", "for": 1}, {"goal": "off-again", "for": 0}, {"say": "russia", "text": "Yes.", "mood": "the happiest word he has ever said"}]},
     {"id": "wet-tank", "when": [{"after": "yes", "seconds": 6}, {"near": "lever", "who": "own", "least": 1}, {"not": "both"}], "do": [{"say": "russia", "for": 0, "text": "Let go of it, Commander. My tank cannot swim. I tried.", "mood": "dry, and he wants to stay it"}]},
+    {"id": "tank-rising", "when": [{"after": "yes", "seconds": 5}, {"tide": "Rising"}, {"not": "both"}], "every": 90, "times": 20, "until": "both", "do": [{"goal": "hold-go", "for": 0}]},
+    {"id": "tank-wet", "when": [{"after": "yes", "seconds": 5}, {"tide": "Flood"}, {"not": "both"}], "every": 90, "times": 20, "until": "both", "do": [{"goal": "hold-go", "for": 0}]},
+    {"id": "tank-dry", "when": [{"after": "tank-rising"}, {"tide": "Ebb"}, {"not": "both"}], "every": 90, "times": 20, "until": "both", "do": [{"goal": "off-again", "for": 0}]},
     {"id": "older", "when": [{"after": "yes"}, {"alive": "reader-one", "most": 0}, {"not": "both"}], "wait": 8, "every": 25, "times": 40, "do": [
       {"send": {"type": "bulwark", "player": 1, "at": "garage", "tag": "reader-one", "name": "Gleb's Tank"}},
       {"say": "russia", "text": "That was an old tank. I have older ones.", "mood": "climbs into the next one"}]},

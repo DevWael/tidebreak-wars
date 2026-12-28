@@ -1,6 +1,6 @@
 {
   "of": "xi4", "id": "xi4two", "friend": 1,
-  "lasts": [14, 16, 18, 17],
+  "lasts": [17, 17, 18, 18],
   "parts": ["Vehicles in the storm", "Soldiers at the switches"],
   "briefing": [
     {"who": "ten", "text": "Eleven came in a box! The label says what it is for!", "mood": "has read something, and is not lying this time"},
@@ -40,6 +40,7 @@
     {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "yard"}
   ],
   "goals": [
+    {"id": "load", "text": "Hold the yard", "at": "yard", "seconds": [240, 230, 200, 180]},
     {"id": "two", "text": "Drive on", "at": "stop-2"},
     {"id": "four", "text": "Drive on", "at": "stop-4"},
     {"id": "wait-1", "text": "Hold the switch", "at": "stop-1"},
@@ -74,7 +75,7 @@
     {"id": "hold-3", "when": [{"after": "at-3", "seconds": 1}, {"not": "east-at-3"}], "do": [{"goal": "wait-3", "for": 0}]},
     {"id": "east-hold-3", "when": [{"after": "east-at-3", "seconds": 1}, {"not": "at-3"}], "do": [{"goal": "e-hold-3", "for": 1}]},
     {"id": "both-3", "when": [{"after": "at-3", "seconds": 1}, {"after": "east-at-3", "seconds": 1}], "do": [{"done": "wait-3"}, {"done": "e-hold-3"}, {"goal": "four", "for": 0}, {"goal": "e-four", "for": 1}]},
-    {"id": "at-4", "when": [{"after": "both-3"}, {"near": "stop-4", "who": "first", "least": 3}], "wait": 2, "do": [{"done": "four"}, {"goal": "in", "for": 0}]},
+    {"id": "at-4", "when": [{"after": "both-3"}, {"near": "stop-4", "who": "first", "least": 3}, {"not": "taken"}], "wait": 2, "do": [{"done": "four"}, {"goal": "in", "for": 0}]},
 
     {"id": "patrol", "when": [{"after": "start", "seconds": 40}, {"alive": "riders", "most": 2}], "every": [62, 56, 50, 58], "times": 14, "until": "at-4", "do": [
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 1, 2], "at": "west", "tag": "riders", "order": "Attack", "to": "stop-3"}}]},

@@ -38,7 +38,7 @@
       {"mines": "ice-north", "to": "ice-south", "player": 3},
       {"mines": "gate-north", "to": "gate-south", "player": 3}]},
     {"id": "first", "wait": 20, "do": [{"say": "usa", "text": "There are mines in the ice. My engineers go first. Stay close to them!", "mood": "friendly, quick"}]},
-    {"id": "ice-clear", "when": [{"near": "ice-road", "who": "crew", "least": 1}], "wait": 3, "do": [{"done": "clear"}, {"goal": "clear-gate", "for": 1}]},
+    {"id": "ice-clear", "when": [{"near": "ice-road", "who": "crew", "least": 1}, {"not": "open"}, {"not": "arrives"}], "wait": 3, "do": [{"done": "clear"}, {"goal": "clear-gate", "for": 1}]},
     {"id": "open", "when": [{"near": "gate", "who": "crew", "least": 1}, {"not": "arrives"}], "wait": 3, "do": [
       {"done": "clear"}, {"done": "clear-gate"}, {"done": "guard"}, {"goal": "letter", "for": 0}, {"goal": "road-open", "for": 1},
       {"send": {"type": "strider", "player": 1, "count": [2, 2, 2, 3], "at": "ice-road"}},

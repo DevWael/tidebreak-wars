@@ -73,6 +73,7 @@
     {"id": "opens", "when": [{"after": "walks", "seconds": 5}, {"alive": "gate", "most": 0}], "do": [{"done": "gate"}, {"goal": "follow", "for": 1}]},
     {"id": "goes-on", "when": [{"after": "stops", "seconds": 20}, {"after": "opens", "seconds": 2}], "do": [{"order": "eleven", "task": "Move", "to": "open"}]},
     {"id": "gate-late", "when": [{"after": "stops", "seconds": 45}, {"not": "opens"}], "do": [{"say": "ten", "text": "It waits. The way west is full of boats!", "mood": "hops from one foot to the other"}]},
+    {"id": "day-near", "when": [{"after": "wakes", "seconds": [660, 600, 600, 600]}, {"not": "gone"}], "do": [{"say": "ten", "text": "Two minutes until the sun! It must be gone by then!", "mood": "looks at the sky, then at the clock, then at the sky"}]},
     {"id": "day-comes", "when": [{"after": "wakes", "seconds": [780, 720, 720, 720]}, {"not": "gone"}], "do": [{"end": "lost", "text": "It is morning, and the way is still closed."}]},
 
     {"id": "alone-there", "when": [{"after": "off", "seconds": 20}, {"near": "around", "who": "own", "most": 0}, {"near": "light", "who": "theirs", "least": 1}], "wait": 25, "until": "wakes", "do": [{"end": "lost", "text": "Somebody has found the switch before you."}]},

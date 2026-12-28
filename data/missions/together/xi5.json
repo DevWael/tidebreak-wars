@@ -22,6 +22,7 @@
     {"type": "coxswain", "player": 3, "count": [2, 1, 2, 3], "at": "nest-2", "tag": "pack-2"}
   ],
   "goals": [
+    {"id": "wait", "text": "Keep the light on", "at": "light"},
     {"id": "army", "text": "Build an army", "seconds": 150},
     {"id": "keep-on", "text": "Keep the light on", "at": "light"},
     {"id": "find-1", "text": "Find two boats", "at": "nest-1"},
