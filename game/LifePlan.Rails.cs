@@ -28,7 +28,7 @@ public sealed partial class LifePlan
             if (IsForWar(at, 22)) continue;
             int x = c % _map.Width, y = c / _map.Width;
             bool free = x > 7 && y > 7 && x < _map.Wide - 8 && y < _map.High - 8;
-            for (int d = 1; d <= 6 && free && x > 7 && y > 7; d++) foreach (int n in (ReadOnlySpan<int>)[c - d, c + d, c - d * _map.Width, c + d * _map.Width, c + d * (_map.Width + 1), c - d * (_map.Width + 1), c + d * (_map.Width - 1), c - d * (_map.Width - 1)]) if (_map.IsBlocked(n) || _map.HouseAt(n) >= 0) free = false;
+            for (int d = 1; d <= 5 && free && x > 7 && y > 7; d++) foreach (int n in (ReadOnlySpan<int>)[c - d, c + d, c - d * _map.Width, c + d * _map.Width, c + d * (_map.Width + 1), c - d * (_map.Width + 1), c + d * (_map.Width - 1), c - d * (_map.Width - 1)]) if (_map.IsBlocked(n) || _map.HouseAt(n) >= 0) free = false;
             if (!free) continue;
             float slope = Math.Max(Math.Abs(_map.Ground[c + 1] - _map.Ground[c - 1]), Math.Abs(_map.Ground[c + _map.Width] - _map.Ground[c - _map.Width])) / 4000f;
             price[c] = 1 + 22 * slope + (IsRoad(c) ? 2.5f : 0);
