@@ -52,8 +52,10 @@ On a machine of the cloud without a graphics card, `--weigh=fight` and `--weigh=
 
 | Battle | Vehicles | Springs | Telling the shader | Dust | Together |
 | --- | --- | --- | --- | --- | --- |
-| 188 units left of the battle of 300 | 114 | 0.11 ms | 0.04 ms | 0.05 ms | 0.20 ms |
-| 531 units left of the battle of 800 | 343 | 0.20 ms | 0.08 ms | 0.07 ms | 0.35 ms |
+| 198 units left of the battle of 300 | 117 | 0.12 ms | 0.04 ms | 0.05 ms | 0.20 ms |
+| 561 units left of the battle of 800 | 360 | 0.21 ms | 0.08 ms | 0.07 ms | 0.36 ms |
+
+In the first ten seconds, with more vehicles alive and the code still being translated, it was 0.38 ms with 163 vehicles and 0.63 ms with 431.
 
 No new drawing. Who stands still or is out of view costs next to nothing. With more than 260 vehicles each is worked out in every second picture, except from near. Aircraft, ships and buildings were not timed alone.
 
