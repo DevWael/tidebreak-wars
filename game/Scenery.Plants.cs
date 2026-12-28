@@ -22,41 +22,25 @@ public partial class Scenery
 
     private readonly Dictionary<(string Kind, int Shape, bool Small, int X, int Z), List<(Transform3D Where, float Shade, float Warm)>> _grown = [];
 
-    /// <summary>What a name of the map file is called here, or nothing for what is no plant.</summary>
-    private static string? KindOf(Landscape.Thing thing) => thing.Name switch
-    {
-        "jungle" => "jungle",
-        _ => null,
-    };
-
-    /// <summary>Luck that belongs to a place, 0 to 1: the same in every match and on every computer.</summary>
-    private static float LuckOf(float x, float z, int salt)
-    {
-        uint hash = (uint)(Mathf.FloorToInt(x * 8) * 374761393 + Mathf.FloorToInt(z * 8) * 668265263 + salt * 1274126177);
-        hash = (hash ^ hash >> 13) * 1274126177;
-        return (hash ^ hash >> 16) % 10007 / 10007f;
-    }
-
     /// <returns>Whether it is a plant and will be drawn by <see cref="BuildPlants"/>.</returns>
     private bool Grow(Landscape.Thing thing)
     {
-        if (KindOf(thing) is not { } name) return false;
+        if (Flora.Of(_land.Id, thing) is not (string name, float size)) return false;
         Kind kind = Of(name);
         float x = thing.X, z = thing.Z;
-        // Neighbours are often of one shape, so that a wood has quarters and a piece of it few drawings.
-        float patch = 0.5f + 0.5f * Landscape.Noise(x, z, 34, 5) + 0.45f * (LuckOf(x, z, 1) - 0.5f);
-        int shape = Math.Clamp((int)(patch * kind.Shapes.Length), 0, kind.Shapes.Length - 1);
-        float wide = 0.90f + 0.20f * LuckOf(x, z, 2), high = 0.88f + 0.26f * LuckOf(x, z, 3), lean = 0.07f * LuckOf(x, z, 4), side = Mathf.Tau * LuckOf(x, z, 5);
-        Basis basis = new Basis(new Vector3(Mathf.Cos(side), 0, Mathf.Sin(side)), lean) * new Basis(Vector3.Up, thing.Turn) * Basis.FromScale(new Vector3(wide, high, wide) * thing.Size);
+        int shape = Flora.Shape(x, z, kind.Shapes.Length);
+        float wide = 0.90f + 0.20f * Flora.Luck(x, z, 2), high = 0.88f + 0.26f * Flora.Luck(x, z, 3), lean = 0.07f * Flora.Luck(x, z, 4), side = Mathf.Tau * Flora.Luck(x, z, 5);
+        Basis basis = new Basis(new Vector3(Mathf.Cos(side), 0, Mathf.Sin(side)), lean) * new Basis(Vector3.Up, thing.Turn) * Basis.FromScale(new Vector3(wide, high, wide) * size);
         var key = (name, shape, thing.Size < 0.45f, Mathf.FloorToInt(x / Piece), Mathf.FloorToInt(z / Piece));
         if (!_grown.TryGetValue(key, out var list)) _grown[key] = list = [];
-        float warm = Mathf.Clamp(0.5f + 0.42f * Landscape.Noise(x, z, 57, 9) + 0.5f * (LuckOf(x, z, 6) - 0.5f), 0, 1);
-        list.Add((new Transform3D(basis, new Vector3(x, _land.HeightAt(x, z) - thing.Sink, z)), 0.84f + 0.30f * LuckOf(x, z, 7), warm));
+        float warm = Mathf.Clamp(0.5f + 0.42f * Landscape.Noise(x, z, 57, 9) + 0.5f * (Flora.Luck(x, z, 6) - 0.5f), 0, 1);
+        list.Add((new Transform3D(basis, new Vector3(x, _land.HeightAt(x, z) - thing.Sink, z)), 0.84f + 0.30f * Flora.Luck(x, z, 7), warm));
         return true;
     }
 
     private void BuildPlants()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
         foreach (var ((name, shape, small, _, _), list) in _grown.OrderBy(g => g.Key))
         {
             Kind kind = Of(name);
@@ -70,7 +54,7 @@ public partial class Scenery
             for (int n = 0; n < trees.Length; n++)
             {
                 (Transform3D where, float shade, float warm) = list[n];
-                trees[n] = new Tree { Where = where, Shade = shade, Warm = warm, High = kind.High * where.Basis.Y.Length() };
+                trees[n] = new Tree { Where = where, Shade = shade, Warm = warm, High = Flora.IsLow(name) ? 0 : kind.High * where.Basis.Y.Length() };
                 Root(trees[n]);
             }
             for (int level = small ? Levels - 1 : 0; level < Levels; level++)
@@ -96,6 +80,20 @@ public partial class Scenery
             }
         }
         _grown.Clear();
+    }
+
+    /// <summary>Development only, with --nursery: every kind in all its shapes, in rows from the corner of the map.</summary>
+    private void PlantNursery()
+    {
+        string[] kinds = [.. DirAccess.GetFilesAt("res://assets/nature").Where(f => f.EndsWith(".plant")).Select(f => f[..^6]).Order()];
+        _grown.Clear();
+        for (int n = 0; n < kinds.Length; n++)
+            for (int shape = 0; shape < Of(kinds[n]).Shapes.Length; shape++)
+            {
+                float x = 200 + n % 8 * 28 + shape * 8.5f, z = 200 + n / 8 * 20;
+                _grown[(kinds[n], shape, false, n, shape)] = [(new Transform3D(Basis.Identity, new Vector3(x, _land.HeightAt(x, z), z)), 1, 0.5f)];
+            }
+        GD.Print(string.Join(' ', kinds));
     }
 
     private static ShaderMaterial LeafPaint(int level)

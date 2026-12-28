@@ -75,8 +75,12 @@ public sealed class Landscape
     public readonly byte[]? Ice;
     public readonly Air Air;
 
+    /// <summary>The name of its files.</summary>
+    public readonly string Id;
+
     private Landscape(string id)
     {
+        Id = id;
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
         {

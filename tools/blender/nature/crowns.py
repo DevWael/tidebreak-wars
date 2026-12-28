@@ -27,7 +27,7 @@ def heaps(dice, count, radius, base, tall, flat, size=(0.40, 0.54), top=0.58, sp
     return found
 
 
-def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.84, hull_tile=None, droop=0.35, luck=(0, 1), core=True, bend=0.25, light=0.55, sway=1.0):
+def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.79, hull_tile=None, droop=0.35, luck=(0, 1), core=True, bend=0.25, light=0.55, sway=1.0):
     """Leaves on heaps. The same luck for every level, so that they show the same tree."""
     dice = np.random.default_rng(plant.dice.integers(1 << 30))
     middle = np.mean([h.middle for h in all_], 0)
@@ -66,7 +66,7 @@ def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.84, hul
     elif core:
         for h in all_:
             times = 1 if level == 0 else 0
-            plant.blob(h.middle, h.radii * hull * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.60 * sky(p, h, unit(p - h.middle)), luck=0.25 + 0.3 * dice.random(),
+            plant.blob(h.middle, h.radii * hull * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.46 * sky(p, h, unit(p - h.middle)), luck=0.25 + 0.3 * dice.random(),
                        soft=lambda p, h=h: unit(0.65 * unit((p - h.middle) / h.radii) + light * lit(p)))
     # Even points all over each heap, larger heaps get more of them.
     area = np.array([h.radii[0] * h.radii[2] + 2 * h.radii[0] * h.radii[1] for h in all_])
@@ -128,7 +128,33 @@ def trunk(plant, level, tile, radius, tops, base, lean=0.0, flare=1.7, sides=(9,
             plant.tube([start, half, h], [radius * 0.58, radius * 0.40, radius * 0.16], 6 if level == 0 else 3, tile, sky=0.40, repeat=0.35)
 
 
-def tree(seed, level, tile, bark, radius, base, tall, flat, count, sprays, size, stem, lean=(0, 0), outline="broad", **more):
+def bush(seed, level, tile, bark, radius, high, flat, count, sprays, size, outline="small", **more):
+    """Heaps that sit on the ground."""
+    plant = Plant(seed)
+    shape = {k: more.pop(k) for k in ("spread", "top", "ragged") if k in more}
+    all_ = heaps(plant.dice, count, radius, high * 0.18, high * 0.42, flat, **{"top": 0.55, "spread": 0.70, **shape})
+    for h in all_:
+        h.radii[1] = min(h.radii[1], high * 0.5)
+    crown(plant, level, all_, tile, sprays, size, outline, **more)
+    return plant
+
+
+def column(seed, level, tile, bark, radius, base, high, count, sprays, size, stem, outline="small", **more):
+    """A slim crown, heap over heap: poplars and cypresses."""
+    plant = Plant(seed)
+    dice = plant.dice
+    all_ = []
+    for n in range(count):
+        t = (n + 0.5) / count
+        r = radius * (0.55 + 0.75 * np.sin(np.pi * min(1, t * 0.86 + 0.16)) ** 0.8) * dice.uniform(0.92, 1.08)
+        a = n * 2.4
+        all_.append(Heap([np.cos(a) * radius * 0.18, base + (high - base) * t, np.sin(a) * radius * 0.18], [r, (high - base) / count * 0.92, r]))
+    trunk(plant, level, bark, stem, [all_[-1].middle], base, crooked=0.02)
+    crown(plant, level, all_, tile, sprays, size, outline, **more)
+    return plant
+
+
+def tree(seed, level, tile, bark, radius, base, tall, flat, count, sprays, size, stem, lean=(0, 0), outline="broad", roots=None, **more):
     plant = Plant(seed)
     shape = {k: more.pop(k) for k in ("spread", "top", "ragged") if k in more}
     if "heap" in more:
@@ -136,6 +162,8 @@ def tree(seed, level, tile, bark, radius, base, tall, flat, count, sprays, size,
     all_ = heaps(plant.dice, count, radius, base, tall, flat, **shape)
     for h in all_:
         h.middle[[0, 2]] += np.array(lean) * h.middle[1]
+    if roots:
+        roots(plant, level)
     trunk(plant, level, bark, stem, [h.middle for h in all_], base, crooked=more.pop("crooked", 0.12), fork=more.pop("fork", 0.55))
     crown(plant, level, all_, tile, sprays, size, outline, **more)
     return plant
