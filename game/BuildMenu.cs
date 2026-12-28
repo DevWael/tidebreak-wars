@@ -163,16 +163,17 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (!can)
         {
             // The building that is missing, small in the corner: a picture says it in every language, and is never cut. Its name is in the card under the mouse.
-            if (own.Wanted(index) is >= 0 and var wanted)
+            int wanted = own.Lack[index] == Lack.OnlyOne ? -1 : own.Wanted(index);
+            if (wanted >= 0)
             {
-                float high = picture.Size.Y * 0.62f, side = Math.Min(high * 1.35f, picture.Size.X * 0.6f);
+                float high = picture.Size.Y * 0.86f, side = Math.Min(high * 1.35f, picture.Size.X * 0.62f);
                 var missing = new Rect2(picture.End.X - side - 3, picture.End.Y - high - 3, side, high);
                 DrawRect(missing.Grow(2), Dark);
                 Photo(this, Battle.Match.World.Types[wanted], missing, Colors.White);
                 DrawRect(missing.Grow(0.5f), new Color(Line, 0.8f), false, 1);
             }
-            // The lock says "build something first". What one has already, and can have only once, has a tick.
-            Icon(this, own.Lack[index] == Lack.OnlyOne ? "check" : "lock", new Vector2(box.End.X - 16, box.Position.Y + 16), own.Lack[index] == Lack.OnlyOne ? 27 : 22, Ink);
+            // Without such a picture a lock says it. What one has already, and can have only once, has a tick.
+            if (wanted < 0) Icon(this, own.Lack[index] == Lack.OnlyOne ? "check" : "lock", new Vector2(box.End.X - 16, box.Position.Y + 16), own.Lack[index] == Lack.OnlyOne ? 27 : 22, Ink);
         }
         if (has) PaintTick(picture);
         else if (type.Upgrade != null && can && count == 0)
@@ -185,15 +186,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // Name and price.
         int letters = broad ? called.Length > 1 ? 17 : 20 : called.Length > 1 ? 15 : 17;
         while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && called.Any(l => Wide(l, letters, Title) > box.Size.X - 6)) letters--;
-        for (int n = 0; n < called.Length; n++) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6 - (called.Length - 1 - n) * (broad ? 15 : 13)), Fit(called[n], letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
-        if (!has && (own.Lack[index] != Lack.OnlyOne || count > 0)) // what one has already costs nothing any more
+        for (int n = 0; n < called.Length; n++) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6 - (called.Length - 1 - n) * (broad ? 15 : 13)), Fit(called[n], letters, box.Size.X - 4), letters, dear || !can ? Quiet : Ink, HorizontalAlignment.Center, Title);
+        bool locked = !can && own.Lack[index] != Lack.OnlyOne && own.Wanted(index) >= 0; // its price does not matter yet, and the card has it
+        if (!has && !locked && (own.Lack[index] != Lack.OnlyOne || count > 0)) // what one has already costs nothing any more
         {
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
             Part(this, tag, new Color(Dark, 0.85f));
             Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("b4c6d0") : dear ? Bad : Gold, font: Strong);
             // When the money for it will be there.
-            if (dear && ready == 0 && own.Income > 0 && box.Size.X >= 90 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
+            if (dear && ready == 0 && own.Income > 0 && box.Size.X >= 90 && picture.Size.Y >= 60 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
                 // Beside the price. English has room for a word more.
                 string time = Minutes((int)(wait + 1) * Tide.TicksPerSecond), when = Language.IsEnglish ? $"in {time}" : time; // no text
@@ -219,7 +221,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 6), T("BUILD THIS"), Shrunk(T("BUILD THIS"), 17, strip.Size.X - 6, Title), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), new Color(Gold, 0.5f + 0.5f * beat), false, 3);
         }
-        DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : new Color(Line, can ? 0.75f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
+        DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : new Color(Line, can && !dear ? 0.75f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
         Button(box, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);
@@ -267,20 +269,27 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (aside > 0) Plain(this, new Vector2(box.End.X - aside / 2, box.GetCenter().Y + 8), $"+{lines.Length - shown}", 21, Quiet, HorizontalAlignment.Center, Title);
     }
 
-    /// <summary>One job: its picture, the time and a bar. What it is, the picture says, and the card under the mouse. What waits for the player has words over its whole width.</summary>
+    /// <summary>One job: its picture, the time and a bar. What it is, the picture says, and the card under the mouse. What is ready is only its picture in a thick green frame with a tick. What cannot go on has words over its whole width.</summary>
     private void PaintLarge(JobView job, int count, Rect2 box)
     {
         UnitType type = Battle.Match.World.Types[job.Type];
-        bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding, words = ready || stuck;
+        bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
         Part(this, box, new Color("12252f"), ready ? Good : Hovers(box) ? Ink : new Color(Line, 0.5f), ready ? 2 : 1.2f);
-        var photo = new Rect2(box.Position + new Vector2(2, 2), words ? box.Size.X - 4 : 46, box.Size.Y - 4);
+        var photo = new Rect2(box.Position + new Vector2(2, 2), ready || stuck ? box.Size.X - 4 : 46, box.Size.Y - 4);
         Photo(this, type, photo, Colors.White, 0.42f, 1.3f);
         string says = ShortState(job, stuck);
-        if (words)
+        if (ready)
+        {
+            var tick = new Rect2(box.End.X - 27, box.Position.Y + 2, 25, box.Size.Y - 4);
+            DrawRect(tick, Good.Darkened(0.12f + 0.10f * Mathf.Sin((float)Clock * 6)));
+            Icon(this, "check", tick.GetCenter(), 23, Dark);
+            DrawRect(box.Grow(-1), Good, false, 3);
+        }
+        else if (stuck)
         {
             var strip = new Rect2(box.Position.X + 2, box.End.Y - 22, box.Size.X - 4, 20);
-            DrawRect(strip, ready ? Good.Darkened(0.12f + 0.10f * Mathf.Sin((float)Clock * 6)) : new Color(Dark, 0.88f));
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 18, strip.Size.X - 6, Title), ready ? Dark : Gold, HorizontalAlignment.Center, Title);
+            DrawRect(strip, new Color(Dark, 0.88f));
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 18, strip.Size.X - 6, Title), Gold, HorizontalAlignment.Center, Title);
         }
         else
         {

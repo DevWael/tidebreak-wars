@@ -2433,13 +2433,10 @@
   "{0} vehicles in danger": {
    "other": "車両{0}両が危険"
   },
-  "Sea in": "水が来るまで",
   "Sea returns in": "潮が戻るまで",
   "High water in": "満潮まで",
-  "Leaves in": "水が引くまで",
   "Sea leaves in": "潮が引くまで",
   "Low water in": "干潮まで",
-  "to safety": "退避",
   "GREAT WAVE {0} OF {1}": "大攻勢・第{0}/{1}波",
   "WAVE {0} OF {1}": "第{0}/{1}波",
   "GREAT WAVE {0}": "大攻勢・第{0}波",

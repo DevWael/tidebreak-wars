@@ -143,7 +143,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     }
 
     private readonly MapMarks _marks = new();
-    private readonly List<Vector2> _dots = [];
+    private readonly List<(Mover Kind, Vector2 At)> _dots = [];
     private static readonly Mover[] Layers = [Mover.Ship, Mover.Land, Mover.Hover, Mover.Foot, Mover.Air]; // the later ones lie on top
 
     private static readonly Color Edge = new(0.01f, 0.04f, 0.06f, 0.85f);
@@ -207,7 +207,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Vector2 Of(int cell) => corner + new Vector2(cell % Map.Width + 1, cell / Map.Width + 1) * Map.CellSize / 1000f * scale;
     }
 
-    /// <summary>Every tank, ship and aircraft has a mark of its own. So an army shows how many it has, what they are and where they go.</summary>
+    /// <summary>Every enemy has a mark of its own, and of your own all that do not stand in a crowd. So an army shows how large it is, what they are and where they go.</summary>
     private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
     {
         _dots.Clear();
@@ -221,8 +221,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
                 // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
-                // Squads that stand as one crowd are a few dots and no chain of rings: nobody can count them here.
-                if (ours && layer == Mover.Foot && !chosen) { if (_dots.Exists(d => d.DistanceSquaredTo(at) < 25)) continue; _dots.Add(at); }
+                // Of those that stand as one crowd only a few have a mark: nobody can count them here, and the enemy among them must be seen.
+                if (ours) { float apart = layer == Mover.Foot ? 25 : 60; if (_dots.Exists(d => d.Kind == layer && d.At.DistanceSquaredTo(at) < apart)) continue; _dots.Add((layer, at)); }
                 float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.15f : 1.5f);
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
@@ -231,12 +231,32 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         _marks.Draw(this);
     }
 
+    /// <summary>What the map leaves of its room is under clouds, as all that nobody has seen: the edge of the clouds goes on there as in a mirror.</summary>
+    private void PaintBeside(Rect2 box)
+    {
+        DrawRect(Room, new Color("3f4f60"));
+        if (Battle.Fog is not { } fog) return;
+        Vector2 left = box.Position - Room.Position, picture = fog.MapLayer.GetSize();
+        if (left.X >= 1)
+        {
+            float part = Math.Min(1, left.X / box.Size.X) * picture.X;
+            DrawTextureRectRegion(fog.MapLayer, new Rect2(Room.Position.X, box.Position.Y, -left.X, box.Size.Y), new Rect2(0, 0, part, picture.Y));
+            DrawTextureRectRegion(fog.MapLayer, new Rect2(box.End.X, box.Position.Y, -left.X, box.Size.Y), new Rect2(picture.X - part, 0, part, picture.Y));
+        }
+        if (left.Y >= 1)
+        {
+            float part = Math.Min(1, left.Y / box.Size.Y) * picture.Y;
+            DrawTextureRectRegion(fog.MapLayer, new Rect2(box.Position.X, Room.Position.Y, box.Size.X, -left.Y), new Rect2(0, 0, picture.X, part));
+            DrawTextureRectRegion(fog.MapLayer, new Rect2(box.Position.X, box.End.Y, box.Size.X, -left.Y), new Rect2(0, picture.Y - part, picture.X, part));
+        }
+    }
+
     protected override void Paint(Snapshot now)
     {
         Rect2 box = MapBox;
         Box(this, Frame);
         Area(Frame);
-        if (box != Room) DrawRect(Room, new Color("0a141b"));
+        if (box != Room) PaintBeside(box);
         DrawTextureRect(_map, box, false);
         if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / _size;

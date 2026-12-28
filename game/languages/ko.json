@@ -2433,13 +2433,10 @@
   "{0} vehicles in danger": {
    "other": "위험한 차량 {0}대"
   },
-  "Sea in": "밀물까지",
   "Sea returns in": "밀물까지",
   "High water in": "만조까지",
-  "Leaves in": "썰물까지",
   "Sea leaves in": "썰물까지",
   "Low water in": "간조까지",
-  "to safety": "대피",
   "GREAT WAVE {0} OF {1}": "대형 웨이브 {0}/{1}",
   "WAVE {0} OF {1}": "웨이브 {0}/{1}",
   "GREAT WAVE {0}": "대형 웨이브 {0}",

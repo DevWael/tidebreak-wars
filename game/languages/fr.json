@@ -2479,13 +2479,10 @@
    "one": "{0} véhicule en danger",
    "other": "{0} véhicules en danger"
   },
-  "Sea in": "Flux dans",
   "Sea returns in": "La mer revient dans",
   "High water in": "Marée haute dans",
-  "Leaves in": "Reflux dans",
   "Sea leaves in": "La mer descend dans",
   "Low water in": "Marée basse dans",
-  "to safety": "à l'abri",
   "GREAT WAVE {0} OF {1}": "GRANDE VAGUE {0} SUR {1}",
   "WAVE {0} OF {1}": "VAGUE {0} SUR {1}",
   "GREAT WAVE {0}": "GRANDE VAGUE {0}",
