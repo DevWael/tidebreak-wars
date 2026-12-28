@@ -1,12 +1,12 @@
-"""The places that everybody can take: they belong to the coast and to nobody. Each is one thing from a harbour, very large: a barrel of
-oil on legs, a lighthouse with a turning stripe, a heart, the sign of the radio, a cannon from the days of sails. Rust, lime and old
+"""The places that everybody can take: they belong to the coast and to nobody. Each is one thing from a harbour, very large: a derrick
+over the sea, a lighthouse with a turning stripe, a heart, the sign of the radio, a cannon from the days of sails. Rust, lime and old
 stone. The colour of the holder lies in large fields on them; without a holder these are pale."""
 import numpy as np
 
 import paints
 from kit import Forge
 from make_models import lattice, lines, noise, smooth
-from nato import big, cut
+from nato import big, cut, rim
 from nato_defences import around, at, ball, bar
 from parts import ring
 
@@ -151,100 +151,110 @@ def drop():
 
 
 def oil_rig():
-    """A barrel of oil as large as a house, on four legs in the sea. A derrick grows out of its lid, and beside it burns the gas."""
+    """A derrick as high as a house of eight floors, on a deck in the colour of its holder over the sea. The gas burns on a long arm, and one barrel says what it is all for."""
     m = Forge(1024, 301)
     for n in around(m, 4):
         with m.same("leg"):
-            m.tube([3.72, 0, 3.72], [3.05, 4.5, 3.05], 0.62, "pile", 10, ends=False)
+            m.tube([3.72, 0, 3.72], [3.35, 4.7, 3.35], 0.60, "pile", 10, ends=False)
             m.lathe([3.72, 0, 3.72], [(1.05, 0), (0.95, 0.45), (0.62, 0.60)], "pile", 10)
         with m.only(0, 2), m.same("brace"):
-            m.tube([-3.6, 0.9, 3.6], [3.15, 3.9, 3.15], 0.16, "pile", 5, ends=False)
-            m.tube([3.6, 0.9, 3.6], [-3.15, 3.9, 3.15], 0.16, "pile", 5, ends=False)
-    big(m, [0, 4.20, 0], [(3.9, 0), (4.72, 0.18), (4.72, 0.55), (4.30, 0.55)], ["tar", "rusty", "rusty"], 28, None, (0, 1, 2, 3), (1, 2, 3))
+            m.tube([-3.6, 0.9, 3.6], [3.4, 4.3, 3.4], 0.17, "pile", 5, ends=False)
+            m.tube([3.6, 0.9, 3.6], [-3.4, 4.3, 3.4], 0.17, "pile", 5, ends=False)
+    # The deck.
+    deck = cut(-4.72, 4.72, -4.72, 4.72, 1.1)
+    m.slab(deck, 4.55, 5.35, "rusty", "team", bottom=True, bevel=0.06)
+    rim(m, deck, 0.26, 5.20, 5.80, 5.35, "rusty", "rusty", "rusty", 0.04)
+    # The derrick: its feet stand apart, and high up it is narrow.
+    x, z = DERRICK
+    with at(m, x, 0, z):
+        tower(m, 5.3, 23.4, 1.95, 0.55, 6, "rusty", 0.27, "derrick")
+        m.box([0, 23.55, 0], [2.1, 0.55, 2.1], "lime", "team", bottom=True, bevel=0.05)
+        m.box([0, 24.40, 0], [1.05, 1.2, 1.05], "rusty", bottom=True, taper=(0.6, 0.6), bevel=0.05)
+        # The house of the drillers hangs between its legs.
+        m.box([0, 11.0, 0], [2.95, 1.7, 2.95], "lime", "team", bottom=True, taper=(0.93, 0.93), bevel=0.05)
+        with m.only(0, 2):
+            m.tube([0, 5.7, 0], [0, 23.4, 0], 0.20, "tar", 5, ends=False)
     # The barrel, with its two rolled rings and the lid inside a rim.
-    big(m, [0, 4.72, 0], [(4.20, 0), (4.20, 1.30), (4.46, 1.45), (4.46, 1.75), (4.20, 1.90), (4.20, 3.20), (4.46, 3.35), (4.46, 3.65), (4.20, 3.80), (4.20, 5.00)],
-        ["team", "team", "team", "team", "lime", "team", "team", "team", "team"], 32, None, (0, 1, 2, 3, 4, 5, 6, 7, 8, 9), (0, 4, 5, 9))
-    big(m, [0, 9.60, 0], [(4.20, 0), (4.52, 0.10), (4.52, 0.48), (4.10, 0.54), (4.00, 0.18), (0.0, 0.18)], ["rusty", "rusty", "rusty", "shadow", "team"], 32, None, (0, 1, 2, 3, 4, 5), (1, 2, 4, 5))
-    for t in (0.35, 0.35 + PI / 2, 0.35 + PI, 0.35 + 1.5 * PI):
-        m.write(drop(), [4.22 * np.sin(t), 7.27, 4.22 * np.cos(t)], [np.sin(t), 0, np.cos(t)], [0, 1, 0], 1.25, (0.04, 0.038, 0.036), 1.0, 0.4)
-    # The two caps in the lid, as on every barrel.
-    m.lathe([-2.75, 9.76, 1.55], [(0.72, 0), (0.72, 0.30), (0.50, 0.38)], "rusty", 12, cap="tar")
-    m.lathe([2.95, 9.76, 1.00], [(0.46, 0), (0.46, 0.30), (0.30, 0.38)], "lime", 10, cap="lime")
-    # The derrick.
-    tower(m, 9.70, 18.6, 2.05, 0.62, 4, "rusty", 0.24, "derrick")
-    m.box([0, 18.75, 0], [1.75, 0.42, 1.75], "lime", bottom=True, bevel=0.05)
-    m.box([0, 19.40, 0], [1.05, 0.95, 1.05], "rusty", bottom=True, taper=(0.7, 0.7), bevel=0.05)
+    big(m, [2.75, 5.35, 2.75], [(1.42, 0), (1.42, 1.05), (1.56, 1.12), (1.56, 1.30), (1.42, 1.37), (1.42, 2.15), (1.56, 2.22), (1.56, 2.40), (1.42, 2.47), (1.42, 3.30), (1.56, 3.36), (1.56, 3.56), (1.36, 3.58), (1.34, 3.42), (0, 3.42)],
+        ["lime", "rusty", "rusty", "rusty", "team", "rusty", "rusty", "rusty", "lime", "rusty", "rusty", "rusty", "shadow", "team"], 22, None, (0, 1, 3, 4, 5, 7, 8, 9, 11, 13, 14), (0, 4, 5, 11, 14))
+    for t in (0.0, PI / 2, PI, 1.5 * PI):
+        m.write(drop(), [2.75 + 1.43 * np.sin(t), 7.11, 2.75 + 1.43 * np.cos(t)], [np.sin(t), 0, np.cos(t)], [0, 1, 0], 0.72, (0.04, 0.038, 0.036), 1.0, 0.3)
+    # A store and a pipe on the other side.
+    m.box([-2.95, 6.05, 3.05], [2.2, 1.4, 1.9], "lime", "shadow", bevel=0.05)
     with m.only(0, 2):
-        m.tube([0, 10.0, 0], [0, 18.4, 0], 0.13, "tar", 5, ends=False)
-    # The flame stands on an arm at the back.
-    m.tube([2.9, 9.7, -2.9], [3.75, 13.4, -3.75], 0.24, "tar", 7, ends=False)
-    m.lathe([3.75, 13.3, -3.75], [(0.28, 0), (0.52, 0.30), (0.52, 0.60)], "rusty", 9, cap="fire")
-    m.lathe([3.75, 13.8, -3.75], [(0.42, 0), (0.78, 0.62), (0.62, 1.35), (0.28, 2.15), (0.0, 2.95)], "fire", 9)
+        m.hose([[-1.8, 6.0, 3.2], [0.0, 6.0, 3.4], [1.4, 6.0, 3.0]], 0.20, "tar", 6)
+    # The flame: it stands on a long arm that leans out over the sea.
+    m.tube([3.4, 5.3, -2.4], [4.05, 14.0, -2.6], 0.27, "tar", 7, ends=False)
+    m.tube([0.4, 13.0, -1.2], [3.95, 13.4, -2.55], 0.12, "tar", 5, ends=False)
+    m.lathe([4.05, 13.8, -2.6], [(0.30, 0), (0.62, 0.35), (0.62, 0.75)], "rusty", 9, cap="fire")
+    for one, last, sides in ((0, 1, 11), (2, 3, 8)):
+        with m.only(one, last), m.whole():
+            m.lathe([4.05, 14.5, -2.6], [(0.50, 0), (1.12, 0.85), (1.02, 1.75), (0.62, 2.95), (0.28, 4.0), (0.0, 5.1)], "fire", sides)
     # What turns: the table of the drill.
     m.part = 3
-    m.lathe([0, 10.05, 0], [(1.25, 0), (1.35, 0.12), (1.35, 0.40), (0.5, 0.46)], ["tar", "lime", "lime"], 12, cap="tar")
-    with m.only(0, 2):
-        for n in around(m, 3):
-            m.box([0, 10.52, 0.85], [0.42, 0.22, 0.95], "rusty")
+    m.lathe([x, 5.35, z], [(1.25, 0), (1.35, 0.12), (1.35, 0.40), (0.5, 0.46)], ["tar", "lime", "lime"], 12, cap="tar")
     m.part = 0
     return m
+
+
+DERRICK = (-0.85, -0.75)    # its middle: Axle in game/BuildingModels.cs
 
 
 # ---- Lighthouse ----
 
 def lighthouse():
-    """A stout white tower with a stripe that winds around it, and at its top a lamp as large as a room, whose lens turns."""
+    """A white tower, wide at its foot and narrow at its neck, with two broad stripes that wind around it. On top of it a gallery like a plate and a lamp as large as a house, whose lens turns."""
     m = Forge(1024, 302)
     r = np.random.default_rng(4)
     rows = []
     for far, y in ((3.90, 0), (3.72, 0.55), (3.15, 1.05), (2.4, 1.30)):
         rows.append([[np.sin(t) * far * k, y * (0.75 + 0.5 * h), np.cos(t) * far * k] for t, k, h in zip(np.linspace(0, 2 * PI, 14, endpoint=False), r.uniform(0.88, 1.0, 14), r.uniform(0, 1, 14))])
     m.sheet(rows, "searock", True, 20)
-    big(m, [0, 1.0, 0], [(3.02, 0), (2.90, 0.95), (2.50, 1.05)], "fortstone", 24, None, (0, 1, 2), (0, 1, 2))
-    # The tower: three stripes and three white ones, all wound around it.
-    foot, neck = 2.0, 14.9
-    wide = lambda y: 2.42 - 0.86 * ((y - foot) / (neck - foot)) ** 0.75
+    big(m, [0, 1.0, 0], [(3.62, 0), (3.50, 0.95), (3.10, 1.05)], "fortstone", 24, None, (0, 1, 2), (0, 1, 2))
+    # The tower: two stripes and two white ones, all wound around it.
+    foot, neck = 2.0, 14.3
+    wide = lambda y: 3.12 - 1.72 * ((y - foot) / (neck - foot)) ** 0.62
     for one, last, steps in ((0, 1, 12), (2, 2, 8), (3, 3, 6)):
         with m.only(one, last), m.whole():
-            for n in around(m, 6):
+            for n in around(m, 4):
                 name = "team" if n % 2 else "lime"
-                grid = [[[wide(y) * np.sin(t), y, wide(y) * np.cos(t)] for t in np.linspace(0, PI / 3, 4 if one == 0 else 3) + (y - foot) / (neck - foot) * 1.35 * PI] for y in np.linspace(foot, neck, steps + 1)]
+                grid = [[[wide(y) * np.sin(t), y, wide(y) * np.cos(t)] for t in np.linspace(0, PI / 2, 6 if one == 0 else 4) + (y - foot) / (neck - foot) * 1.15 * PI] for y in np.linspace(foot, neck, steps + 1)]
                 with m.same(f"stripe {name} {one}"):
-                    m.sheet(grid, name, False, 60, coarse=(range(steps + 1), range(3)))
+                    m.sheet(grid, name, False, 60, coarse=(range(steps + 1), range(4)))
     with m.only(0, 2):
         for t, y in ((0.5, 4.6), (2.6, 7.6), (0.1, 10.6), (3.9, 5.6)):
             with at(m, np.sin(t) * wide(y), y, np.cos(t) * wide(y), t), m.same("window of the tower"):
                 m.box([0, 0, 0.02], [0.72, 1.15, 0.28], "tar", bottom=True, bevel=0.03)
                 m.face([[-0.24, -0.45, 0.17], [0.24, -0.45, 0.17], [0.24, 0.45, 0.17], [-0.24, 0.45, 0.17]], "fresnel")
     # The gallery and the room of the lamp.
-    big(m, [0, neck - 0.05, 0], [(1.60, 0), (1.90, 0.55), (2.62, 1.05), (2.62, 1.40), (1.75, 1.42)], ["lime", "lime", "rusty", "shadow"], 24, None, (0, 1, 2, 3, 4), (0, 2, 3, 4))
+    big(m, [0, neck - 0.05, 0], [(1.42, 0), (1.90, 0.45), (3.62, 1.25), (3.62, 1.72), (2.30, 1.74)], ["lime", "lime", "rusty", "shadow"], 28, None, (0, 1, 2, 3, 4), (0, 2, 3, 4))
     with m.only(0, 2):
-        big(m, [0, neck + 2.05, 0], [(2.54, 0), (2.62, 0.08), (2.54, 0.16), (2.46, 0.08), (2.54, 0)], "rusty", 20, None, (0, 1, 2, 3, 4))
-        for n in around(m, 8):
+        big(m, [0, neck + 2.55, 0], [(3.44, 0), (3.54, 0.10), (3.44, 0.20), (3.34, 0.10), (3.44, 0)], "rusty", 24, None, (0, 1, 2, 3, 4))
+        for n in around(m, 10):
             with m.same("post of the rail"):
-                m.tube([0, neck + 1.3, 2.54], [0, neck + 2.1, 2.54], 0.06, "rusty", 4, ends=False)
-    big(m, [0, neck + 1.35, 0], [(1.72, 0), (1.72, 0.75), (1.45, 0.80)], "lime", 18, "tar", (0, 1, 2), (0, 1))
-    top = 20.75
-    for n in around(m, 8, PI / 8):
+                m.tube([0, neck + 1.6, 3.44], [0, neck + 2.6, 3.44], 0.08, "rusty", 4, ends=False)
+    big(m, [0, neck + 1.65, 0], [(2.42, 0), (2.42, 0.45), (2.0, 0.50)], "lime", 20, "shadow", (0, 1, 2), (0, 1))
+    top = 20.65
+    for n in around(m, 6, PI / 6):
         with m.only(0, 2), m.same("post of the lamp"):
-            m.tube([0, neck + 2.1, 1.66], [0, top, 1.66], 0.10, "tar", 4, False, ends=False)
-    big(m, [0, top - 0.05, 0], [(1.60, 0), (2.28, 0.05), (2.28, 0.32), (1.75, 0.95), (0.95, 1.55), (0.32, 1.80)], ["tar", "rusty", "team", "team", "team"], 24, None, (0, 1, 2, 3, 4, 5), (1, 2, 3, 5))
-    ball(m, 0, top + 2.0, 0, 0.36, "rusty")
+            m.tube([0, neck + 2.1, 2.34], [0, top, 2.34], 0.12, "tar", 4, False, ends=False)
+    big(m, [0, top - 0.05, 0], [(2.1, 0), (2.62, 0.05), (2.62, 0.42), (2.05, 1.10), (1.10, 1.68), (0.36, 1.92)], ["tar", "rusty", "team", "team", "team"], 28, None, (0, 1, 2, 3, 4, 5), (1, 2, 3, 5))
+    ball(m, 0, top + 2.10, 0, 0.42, "rusty")
     # The house of the keeper leans on it.
-    with at(m, 2.10, 1.05, 2.05, PI / 4 - 0.1):
-        cottage(m, 2.15, 2.5, 1.75, 2.95, "lime", "team", "house")
+    with at(m, 2.42, 1.05, 2.36, PI / 4 - 0.1):
+        cottage(m, 1.75, 2.2, 1.75, 2.95, "lime", "team", "house")
         with m.only(0, 2):
-            for x in (-0.55, 0.55):
+            for x in (-0.42, 0.42):
                 with m.same("window of the house"):
-                    m.face([[x - 0.30, 0.65, 1.27], [x + 0.30, 0.65, 1.27], [x + 0.30, 1.35, 1.27], [x - 0.30, 1.35, 1.27]], "fresnel")
+                    m.face([[x - 0.26, 0.65, 1.12], [x + 0.26, 0.65, 1.12], [x + 0.26, 1.35, 1.12], [x - 0.26, 1.35, 1.12]], "fresnel")
     # The lens: it turns, and its two eyes throw the beam.
     m.part = 3
     for one, last, sides in ((0, 1, 16), (2, 3, 10)):
         with m.only(one, last), m.whole():
-            m.lathe([0, 17.05, 0], [(0.95, 0), (1.32, 0.65), (1.36, 1.80), (1.32, 2.95), (0.95, 3.65)], "fresnel", sides, cap="tar")
+            m.lathe([0, 16.42, 0], [(1.75, 0), (2.02, 0.70), (2.08, 2.40), (2.00, 3.55), (1.45, 4.22)], "fresnel", sides, cap="tar")
     for n in around(m, 2):
         with m.same("eye of the lamp"):
-            m.tube([0, 18.9, 1.0], [0, 18.9, 1.52], 0.82, "bull", 14)
+            m.tube([0, 18.7, 1.6], [0, 18.7, 2.20], 1.25, "bull", 14)
     m.part = 0
     return m
 

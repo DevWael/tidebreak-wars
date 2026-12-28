@@ -141,6 +141,8 @@ def submarine_pen():
     with m.only(0, 2):
         arch(6.52, 8.05, -4.88, 0.22, 0.30, "beam")
     m.face([[-7.2, 1.5, -11.0], [7.2, 1.5, -11.0], [6.4, 7.2, -11.0], [3.4, 10.4, -11.0], [0, 11.2, -11.0], [-3.4, 10.4, -11.0], [-6.4, 7.2, -11.0]], "aqua")
+    with m.whole():      # the same wall from outside
+        m.face([[7.4, 1.5, -11.65], [-7.4, 1.5, -11.65], [-6.6, 7.4, -11.65], [-3.5, 10.7, -11.65], [0, 11.6, -11.65], [3.5, 10.7, -11.65], [6.6, 7.4, -11.65]], "enamel")
     # The submarine.
     hull = [(-10.4, 1.9, 1.5, -0.7), (-8.0, 3.0, 2.5, -0.6), (-5.2, 3.75, 3.15, -0.5), (0.0, 4.05, 3.4, -0.5), (6.0, 4.0, 3.35, -0.5), (9.0, 3.45, 2.9, -0.5), (10.9, 2.35, 1.95, -0.5), (11.75, 1.05, 0.9, -0.5), (11.95, 0.15, 0.15, -0.5)]
     m.loft([[[wide * np.sin(a) * abs(np.sin(a)) ** -0.12 if abs(np.sin(a)) > 1e-6 else 0, y + high * np.cos(a), z] for a in np.linspace(0, 2 * PI, 16, endpoint=False)] for z, wide, high, y in hull][::-1], "whale", True, 50, coarse=(range(9), range(0, 16, 1)))
@@ -160,13 +162,16 @@ def submarine_pen():
                 q = q if s > 0 else [(-x, zz) for x, zz in q[::-1]]
                 m.slab(q, 3.56, 3.92, "team", "team", inset=0.0, bevel=0.07, bottom=True)
     m.part = 0
-    # The tower of the submarine with its two wings, a row of light and what looks out of it.
-    fin = lambda k, y, lean: [[x * k, y, 7.4 + z * k - lean] for x, z in ((0, 2.15), (0.72, 1.35), (0.92, 0.2), (0.72, -1.3), (0, -2.35), (-0.72, -1.3), (-0.92, 0.2), (-0.72, 1.35))]
-    m.loft([fin(1.35, 2.2, 0), fin(1.12, 3.4, 0.05), fin(1.0, 7.6, 0.25), fin(0.9, 7.95, 0.27)], "team", "whale", 40, coarse=(range(4), range(8)))
-    bar(m, [[-3.5, 5.6, 7.5], [-0.6, 5.7, 7.7], [0.6, 5.7, 7.7], [3.5, 5.6, 7.5]], [0, 0, 1], [0.9, 1.7, 1.7, 0.9], 0.26, "team")
+    # The tower of the submarine: long and low, like the fin of a whale. Its wings are black, swept back and low on the hull, or tower and wings would make a cross.
+    fin = lambda k, y, z0, z1: [[x * k, y, (z0 + z1) / 2 + z * (z1 - z0) / 2] for x, z in ((0, 1), (0.80, 0.62), (1.0, 0.1), (0.78, -0.55), (0, -1), (-0.78, -0.55), (-1.0, 0.1), (-0.80, 0.62))]
+    m.loft([fin(1.75, 2.2, 4.75, 10.6), fin(1.42, 3.2, 4.95, 9.9), fin(1.12, 6.3, 5.2, 8.9), fin(0.95, 6.75, 5.45, 8.55)], "team", "whale", 40, coarse=(range(4), range(8)))
+    for s in (-1, 1):
+        q = [(s * 1.6, 11.0), (s * 5.0, 8.9), (s * 5.0, 8.1), (s * 2.6, 8.9)]
+        with m.same(f"wing {s}"):
+            m.slab(q if s > 0 else q[::-1], 0.75, 1.0, "whale", bottom=True, bevel=0.04)
     with m.only(0, 2):
-        m.tube([0, 7.8, 7.3], [0, 10.4, 7.3], 0.13, "gun", 6)
-        m.tube([0, 7.8, 6.4], [0, 9.4, 6.4], 0.17, "enamel", 6)
+        m.tube([0, 6.6, 7.4], [0, 9.6, 7.4], 0.13, "gun", 6)
+        m.tube([0, 6.6, 6.4], [0, 8.4, 6.4], 0.17, "gun", 6)
         for s in (-1, 1):
             with m.same("eye of the whale"):
                 m.lathe([s * 1.5, 1.95, 9.3], [(0.32, 0), (0.26, 0.35)], "beam", 8, cap="beam")

@@ -63,9 +63,9 @@ def coldlight(s):
 
 
 def icefall(s):
-    """Hanging ice: light at its edges, deep blue within, with a faint light."""
+    """Hanging ice: light at its edges, deep blue within, with a faint light. That stays above 0.1 everywhere: what is below gets shade and dirt, and then the ice has black specks."""
     streak = np.clip(0.75 * noise(s.P * [1, 0.22, 1], 0.55, 311) + 0.35 * noise(s.P, 0.3, 312), 0, 1)[..., None]
-    return np.array([0.10, 0.36, 0.66]) * (1 - streak) + np.array([0.225, 0.88, 1.0]) * streak, 0.25, 0.0, 0.05 + 0.13 * streak[..., 0], 0.03 * streak[..., 0]
+    return np.array([0.10, 0.36, 0.66]) * (1 - streak) + np.array([0.225, 0.88, 1.0]) * streak, 0.25, 0.0, 0.115 + 0.075 * streak[..., 0], 0.03 * streak[..., 0]
 
 
 def snowfield(s):
@@ -529,10 +529,10 @@ def firework_battery():
     for side in m.both("cheek"):
         m.box([0.62, 1.45, 0.65], [0.26, 0.9, 1.9], "redlacquer", taper=(1, 0.55), bevel=0.05)
     m.tube([0, 1.55, -0.10], [0, 1.55, 1.42], 0.40, "goldleaf", 12, bevel=0.05)
-    lean, step = 0.62, 2.28 / 15
-    rockets_of(m, 0.08, np.arange(8) * 2 * step - 1.14, 0.9, 3.72, 0.29, lean, 0)
-    rockets_of(m, 0.52, np.arange(8) * 2 * step - 1.14 + step, 0.9, 3.60, 0.29, lean, 1)
-    fan_of(m, 1.02, 1.24, 0.40, 2.52, lean)
+    lean, step = 0.92, 2.28 / 15    # far back, so that the fan is broad from above in whatever direction it turns
+    rockets_of(m, -0.32, np.arange(8) * 2 * step - 1.14, 0.9, 3.72, 0.29, lean, 0)
+    rockets_of(m, 0.42, np.arange(8) * 2 * step - 1.14 + step, 0.9, 3.60, 0.29, lean, 1)
+    fan_of(m, 1.17, 1.24, 0.40, 2.52, lean)
     m.part = 0
     return m
 
@@ -670,6 +670,8 @@ def tunnel_gun():
     # The door.
     m.place(4.08, 1.86, 4.42, 0.10, TURN / 4)
     spun(m, [0, 0, 0], [(1.62, -0.30), (1.70, -0.26), (1.70, 0.20), (1.60, 0.26), (1.30, 0.26), (1.22, 0.36), (0.02, 0.40)], ["ironplate", "ironplate", "ironplate", "ironplate", "team", "team"], 20, (0, 2, 3, 5, 6), 12)
+    with m.whole():
+        m.lathe([0, 0, 0], [(0.02, -0.30), (1.62, -0.30)], "ironplate", 14)      # its back
     with m.only(0, 2):
         m.hose([[0.62 * np.sin(t), 0.62, 0.62 * np.cos(t)] for t in np.linspace(0, TURN, 11)], 0.10, "brassy", 5)
         for t in np.arange(3) * TURN / 3:
