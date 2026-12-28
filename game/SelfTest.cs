@@ -22,7 +22,7 @@ public partial class SelfTest(Main main) : Node
 
     public override void _Process(double delta)
     {
-        if (_rests) RenderingServer.RenderLoopEnabled = SavePicture.AtWork || Engine.GetProcessFrames() % Drawn == 0;
+        if (_rests) RenderingServer.RenderLoopEnabled = SavePicture.AtWork || PhotoFilm.AtWork || Engine.GetProcessFrames() % Drawn == 0;
     }
 
     private int _failed;
@@ -39,6 +39,7 @@ public partial class SelfTest(Main main) : Node
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
+        if (!OS.GetCmdlineUserArgs().Contains("--hasty")) OS.RemoveLogger(_errors); // the engine reports to it until the very end, and C# is gone then
         Beside.Quit(GetTree(), _failed);
     }
 
@@ -168,6 +169,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=photo")) { await CheckPhoto(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=scenes")) { await CheckScenes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
@@ -189,8 +191,10 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=friends")) { await CheckFriends(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }

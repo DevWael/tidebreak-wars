@@ -37,4 +37,21 @@ public class GrowthTests
         Match match = Play(BotLevel.Admiral, 9);
         Assert.All(Enumerable.Range(0, 2), p => Assert.InRange(Count(match, p, _ => true), 0, 1000));
     }
+
+    /// <summary>It used to pay for every free vent first and stood there without an army until minute six, with the price of three factories in the bank.</summary>
+    [Theory, InlineData(BotLevel.Easy, 6), InlineData(BotLevel.Medium, 5), InlineData(BotLevel.Hard, 4)]
+    public void On_a_big_map_a_computer_builds_a_factory_before_it_takes_every_vent(BotLevel level, int minutes)
+    {
+        var match = new Match(MatchSetup.Teams(3, "Storm Coast", "1v1", level));
+        while (match.World.Tick < minutes * 60 * Tide.TicksPerSecond) match.Step();
+        Assert.All(Enumerable.Range(0, 2), p => Assert.True(Count(match, p, t => t.Role == Role.Factory) > 0));
+    }
+
+    [Fact]
+    public void On_a_big_map_even_an_easy_computer_does_not_let_its_money_lie()
+    {
+        var match = new Match(MatchSetup.Teams(3, "Storm Coast", "1v1", BotLevel.Easy));
+        while (match.World.Tick < 10 * 60 * Tide.TicksPerSecond) match.Step();
+        Assert.All(Enumerable.Range(0, 2), p => Assert.InRange(match.Players[p].Money, 0, 6000));
+    }
 }

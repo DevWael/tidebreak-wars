@@ -108,7 +108,7 @@ public static class ReplayFile
         if (file.Length < 2 * Sum + 20 || !SHA256.HashData(file.AsSpan(0, file.Length - Sum)).AsSpan().SequenceEqual(file.AsSpan(file.Length - Sum))) return (SaveTrouble.Damaged, null, null);
         (SaveTrouble trouble, ReplayHead? head) = Front(new MemoryStream(file, false));
         if (trouble != SaveTrouble.None) return (trouble, null, null);
-        if (head!.Build != build) return (SaveTrouble.OtherVersion, head, null);
+        if (head!.Build != build || MapFile.IsGone(head.Map)) return (SaveTrouble.OtherVersion, head, null);
         try
         {
             int at = 12 + BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(8)) + Sum;

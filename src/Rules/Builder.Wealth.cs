@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-// An Admiral does not let money lie, and with several enemies Medium and Hard do not either. What he owns decides how much he builds at the same time, how large his base and his
+// An Admiral does not let money lie, and on the big maps nobody does. What he owns decides how much he builds at the same time, how large his base and his
 // army become and on how many fronts he attacks. He has nothing for it that a person does not have: the same orders, the
 // same prices, the same time. With unlimited money every level does so, the better the more.
 public sealed partial class Builder

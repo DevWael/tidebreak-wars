@@ -58,7 +58,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 - The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
 - The match itself uses UDP 47816, or one of the next seven when that is taken. The address at the table is the one inside the house. A friend elsewhere needs the one of the router: see below.
 - Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
-- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing.
+- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing. On a coast that the game draws every computer draws it for itself, and nobody can start before all have the same: docs/new-coast.md.
 
 ## When something goes wrong
 
@@ -84,7 +84,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 - Whatever comes in is read with limits (`Unpacking`). No type and no file is ever taken from it. The state of a match comes only from the host and is read by the same reader that opens damaged saves.
 - The referee writes the number of the sender into every order. The rules check each order as they always do; a test gives them thousands of wild ones.
 - Each side draws a number of 64 bits for a link, and letters without it are not heard.
-- Two games play together only when their rules are the same: a number made from the code and the data of the rules (`Pack.Rules`).
+- Two games play together only when their rules are the same: a number made from the code and the data of the rules, the coasts, the saves and the matches together (`Pack.Rules`).
 - Whoever knocks and says nothing, or sends more than he may, is forgotten after a few seconds. He cannot fill the memory and cannot close the door for others.
 - The addresses of the players are known to the players of the same match, because one of them may have to become the host.
 
