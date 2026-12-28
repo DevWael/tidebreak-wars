@@ -38,8 +38,12 @@ public sealed partial class LifeCrowd : Node3D
     /// <summary>What colours of skin the people of this land have: from 0, fair, to 1, deep brown.</summary>
     public void Dress(Vector2 skins) => _living.SetShaderParameter("skins", skins);
 
-    public void Begin(Camera3D camera)
+    /// <summary>From far away people, animals and cars are drawn a little larger, or nobody would notice them from the normal height.</summary>
+    public float Grown { get; private set; } = 1;
+
+    public void Begin(Camera3D camera, float zoom)
     {
+        Grown = 1 + 0.4f * Mathf.SmoothStep(80, 200, zoom);
         foreach (Group? group in _groups) if (group != null) group.Count = 0;
         _sides = 0;
         if (camera.IsInsideTree()) foreach (Plane edge in camera.GetFrustum()) if (_sides < 6) _edges[_sides++] = edge;
@@ -60,7 +64,8 @@ public sealed partial class LifeCrowd : Node3D
     /// <param name="phase">See life.gdshader: where it is in its step, how far it steps or whether its lamp is lit, how far arms, neck or wings are lifted, and how far they work.</param>
     public void Put(LifeKind kind, in Transform3D where, Color dye, float bend = 0, float phase = 0, float stride = 0, float lift = 0, float work = 0)
     {
-        float size = LifeModels.SizeOf(kind) * where.Basis.Y.Length();
+        Basis b = LifeModels.Grows(kind) ? where.Basis.Scaled(Vector3.One * Grown) : where.Basis;
+        float size = LifeModels.SizeOf(kind) * b.Y.Length();
         for (int n = 0; n < _sides; n++) if (_edges[n].DistanceTo(where.Origin) > size + 3) return; // and its shadow
         float seen = size * _points / (where.Origin - _eye).Length();
         if (seen < Least) return;
@@ -69,7 +74,6 @@ public sealed partial class LifeCrowd : Node3D
         Group group = _groups[at] ??= Make(kind, far);
         if ((group.Count + 1) * Numbers > group.List.Length) Array.Resize(ref group.List, group.List.Length * 2);
         Span<float> to = group.List.AsSpan(group.Count++ * Numbers, Numbers);
-        Basis b = where.Basis;
         (to[0], to[1], to[2], to[3]) = (b.X.X, b.Y.X, b.Z.X, where.Origin.X);
         (to[4], to[5], to[6], to[7]) = (b.X.Y, b.Y.Y, b.Z.Y, where.Origin.Y);
         (to[8], to[9], to[10], to[11]) = (b.X.Z, b.Y.Z, b.Z.Z, where.Origin.Z);

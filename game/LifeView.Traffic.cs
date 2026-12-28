@@ -42,7 +42,11 @@ public sealed partial class LifeView
     private static float Cruise(in LifePlan.Boat boat) => boat.Kind == LifeKind.Longboat ? 5 : boat.Kind is LifeKind.Sailboat ? 3.6f : 4.2f;
 
     /// <summary>The water that it needs on its way, in m.</summary>
-    private static float Needs(in LifePlan.Boat boat) => Math.Max(boat.Bed, boat.Way.Highest) + 0.35f + 0.5f * Math.Max(0.1f, boat.Draft);
+    private static float Needs(in LifePlan.Boat boat)
+    {
+        float over = Math.Max(boat.Bed, boat.Way.Highest) + 0.35f, needs = over + 0.5f * Math.Max(0.1f, boat.Draft);
+        return over < Landscape.FloodLine - 0.2f ? Math.Min(needs, Landscape.FloodLine - 0.15f) : needs; // a large one that lies high goes with the top of the Flood
+    }
 
     /// <summary>Seconds since the rising sea was high enough.</summary>
     private float SinceAfloat(in LifePlan.Boat boat)
@@ -87,7 +91,7 @@ public sealed partial class LifeView
             if (left < 0.05f) wanted = 0;
             // It never drives onto dry ground: when the way back has fallen dry it waits for the water.
             Vector3 bow = boat.Way.At(it.Far + (it.Out ? 5 : -5), out _);
-            if (it.Far > 3 && _land.HeightAt(bow.X, bow.Z) > _moment.Level - 0.3f - 0.4f * boat.Draft) (wanted, it.Pace) = (0, it.Pace * 0.5f);
+            if (it.Far > 3 && _land.HeightAt(bow.X, bow.Z) > _moment.Level - 0.3f - 0.1f * boat.Draft) (wanted, it.Pace) = (0, it.Pace * 0.5f);
             // It turns in a wide curve, slowly.
             float aim = it.Out ? 0 : 1;
             if (it.Far > 1.5f) { if (Math.Abs(it.Turned - aim) > 0.1f) wanted *= 0.35f; it.Turned = Mathf.MoveToward(it.Turned, aim, delta * 0.13f); }
@@ -216,7 +220,7 @@ public sealed partial class LifeView
             _crowd.Put(trip.Kind, new Transform3D(turn.Scaled(Vector3.One * 1.15f), place), trip.Dye, 0, it.Roll, trip.Kind == LifeKind.Bicycle ? Math.Min(0.35f, it.Pace) : lamp, 0, 0);
             if (trip.Puller is { } puller)
             {
-                Vector3 before = place + turn.Z * LifeModels.PullOf(trip.Kind) * 1.15f;
+                Vector3 before = place + turn.Z * LifeModels.PullOf(trip.Kind) * 1.15f * _crowd.Grown;
                 before.Y = Math.Max(before.Y, _land.HeightAt(before.X, before.Z));
                 float stride = Mathf.Clamp(it.Pace * 0.25f, 0, 0.5f);
                 _crowd.Put(puller, new Transform3D(turn.Scaled(Vector3.One * 1.15f), before), Colors.White, 0, it.Roll * 1.4f, stride, 0.05f, 0.04f);

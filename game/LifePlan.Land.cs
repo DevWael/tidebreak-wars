@@ -46,6 +46,39 @@ public sealed partial class LifePlan
         }
     }
 
+    /// <summary>On coasts where nobody has a house fishermen come from far away: their boats lie on the sands, with nets beside them.</summary>
+    private void MoorAlone()
+    {
+        int wanted = Math.Clamp(_map.Wide * _map.High / 9000, 6, 26) - Villages.Count * 3;
+        for (int n = 0; n < 4000 && wanted > 0 && Boats.Count < MostBoats; n++)
+        {
+            Vector2 at = new(Any(14, _land.MapWide - 14), Any(14, _land.MapHigh - 14));
+            int cell = CellAt(at.X, at.Y);
+            float bed = _land.HeightAt(at.X, at.Y);
+            if (_sea[cell] is 0 or > 6 || bed is > 1.7f or < -1.2f || _taken[cell] || IsForWar(at) || _land.NormalAt(at.X, at.Y).Y < 0.965f) continue;
+            // Two or three lie together, and then none for a long way.
+            if (Boats.Any(b => new Vector2(b.Way.Start.X, b.Way.Start.Z).DistanceTo(at) < 70) || ToSea(cell, at) is null) continue;
+            for (int more = _dice.Next(1, 4); more > 0; more--)
+            {
+                Vector2 beside = more == 1 ? at : at + new Vector2(Any(-1, 1), Any(-1, 1)).Normalized() * Any(12, 18);
+                int own = CellAt(beside.X, beside.Y);
+                bed = _land.HeightAt(beside.X, beside.Y);
+                if (_sea[own] is 0 or > 7 || bed is > 1.9f or < -1.5f || _taken[own] || Boats.Any(b => new Vector2(b.Way.Start.X, b.Way.Start.Z).DistanceTo(beside) < 10) || ToSea(own, beside) is not { } way) continue;
+                (LifeKind with, LifeKind empty) = One(Style.Boats);
+                way.At(2, out float heading);
+                Boats.Add(new Boat(null, with, empty, -1, way, heading + Any(-0.5f, 0.5f), bed, with is LifeKind.Smack ? 0.7f : 0.15f, Any(0.94f, 1.06f), One(Style.Sails), _dice.NextSingle()));
+                Take(beside, 2);
+                wanted--;
+            }
+            for (int thing = 0; thing < 2; thing++)
+            {
+                if (FreeSpot(at, 5, 40, 1, c => _map.Ground[c] is > 2600 and < 6000) is not { } dry) break;
+                Take(dry, 1);
+                Props.Add(new Prop(One(Style.Drying), Stand(dry), Any(0, Mathf.Tau), 1, One(Style.Cloth), -1));
+            }
+        }
+    }
+
     private int NearVillage(Vector2 at, float most)
     {
         int best = -1;
@@ -57,7 +90,12 @@ public sealed partial class LifePlan
     /// <summary>The way from a mooring to a place where fish are.</summary>
     private LifeWay? ToSea(int cell, Vector2 from)
     {
-        if (_sea[cell] == 0) return null;
+        if (_onSea[cell] <= 0) // beside a pier or on the edge of the sand: the nearest water will do
+        {
+            int near = CellsAround(new Vector3(from.X, 0, from.Y), 7).Where(c => _onSea[c] > 0).DefaultIfEmpty(-1).MinBy(c => c < 0 ? 0 : Flat(c).DistanceSquaredTo(from));
+            if (near < 0) return null;
+            cell = near;
+        }
         // Near first: only from the end of a long bay it has to look far.
         for (int far = 330; far <= 1000; far *= 3)
         {
@@ -69,6 +107,14 @@ public sealed partial class LifePlan
                 if (Boats.Any(b => new Vector2(b.Way.End.X, b.Way.End.Z).DistanceTo(Flat(goal)) < 26)) continue;
                 return WayOf(_search.WayTo(goal), first: from, sea: true);
             }
+        }
+        // A bay that falls dry has no deep water, but at Flood one can fish over its sands.
+        int[] wide = [.. _search.Reached.Where(c => _map.Ground[c] < 900 && _sea[c] > 4 && _search.CostOf(c) > 60 && _map.BridgeAt(c) < 0)];
+        for (int n = 0; n < 20 && wide.Length > 0; n++)
+        {
+            int goal = wide[(int)(wide.Length * _dice.NextSingle())];
+            if (Boats.Any(b => new Vector2(b.Way.End.X, b.Way.End.Z).DistanceTo(Flat(goal)) < 20)) continue;
+            return WayOf(_search.WayTo(goal), first: from, sea: true);
         }
         return null;
     }

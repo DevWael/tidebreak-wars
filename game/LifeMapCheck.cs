@@ -21,6 +21,7 @@ public static class LifeMapCheck
             LifePlan plan = LifePlan.Of(map, land);
             GD.Print($"{one.Title}: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms, {plan.Villages.Count} villages, {plan.Homes.Count} homes, {plan.People.Count} people ({string.Join(", ", plan.People.GroupBy(p => p.Task).Select(g => $"{g.Key} {g.Count()}"))}), boats {plan.Boats.Count(b => b.Way.Length > 5)} of {plan.Boats.Count}, trips {plan.Trips.Count(t => !t.Farm)} + {plan.Trips.Count(t => t.Farm)}, herds {plan.Herds.Count} with {plan.Herds.Sum(h => h.Places.Length)}, birds {plan.Birds.Count}, things {plan.Props.Count}");
             foreach (LifePlan.Village v in plan.Villages.OrderByDescending(v => v.Homes.Length).Take(4)) GD.Print($"     village {v.Number} at {v.Middle.X:F0}, {v.Middle.Z:F0}: {v.Homes.Length} homes, reach {v.Reach:F0}, boats {plan.Boats.Count(b => b.Village == v.Number)}, trips {plan.Trips.Count(t => t.Village == v.Number)}, herds {plan.Herds.Count(h => h.Village == v.Number)}");
+            foreach (LifePlan.Boat b in plan.Boats.Where(b => b.Way.Length <= 5)) GD.Print($"     lies for ever: {b.Model ?? b.Kind.ToString()} at {b.Way.Start.X:F0}, {b.Way.Start.Z:F0}, bed {b.Bed:F1}, village {b.Village}, {map.KindAt(map.CellAt((int)(b.Way.Start.X * 1000), (int)(b.Way.Start.Z * 1000))).Id}");
             using Image picture = Image.CreateEmpty(land.MapWide, land.MapHigh, false, Image.Format.Rgb8);
             for (int y = 0; y < land.MapHigh; y++)
                 for (int x = 0; x < land.MapWide; x++)

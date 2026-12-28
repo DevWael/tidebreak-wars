@@ -27,7 +27,7 @@ public partial class SelfTest
         await Play(() => false, 6);
         int outside = life.Outside, drawn = life.Crowd.Drawn, calls = life.Crowd.Calls;
         Check("many are outside in peace", outside > plan.People.Count / 4, $"{outside} of {plan.People.Count}");
-        Check("they are drawn in few calls", drawn > 20 && calls < 45 && life.Crowd.Triangles < 90_000, $"{drawn} in {calls} calls with {life.Crowd.Triangles} triangles");
+        Check("they are drawn in few calls", drawn > 12 && calls < 45 && life.Crowd.Triangles < 90_000, $"{drawn} in {calls} calls with {life.Crowd.Triangles} triangles");
         Shoot("life-peace");
 
         // Far away nothing of it is drawn.

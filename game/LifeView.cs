@@ -102,7 +102,7 @@ public sealed partial class LifeView : Node3D
         _time = moment.Time;
         if (moment.Now.Tick != _tick) { bool look = moment.Now.Tick / 10 != _tick / 10; _tick = moment.Now.Tick; Listen(moment.Now, look); }
         ShowVillages(delta);
-        _crowd.Begin(_battle.Camera);
+        _crowd.Begin(_battle.Camera, moment.Zoom);
         float share = Share[Video.Get(Setting.Scenery)];
         ShowPeople(delta, share);
         ShowBoats(delta, share);

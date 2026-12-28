@@ -185,7 +185,7 @@ public sealed partial class LifeView
         {
             LifePlan.Home home = _plan!.Homes[h];
             if (_roofs[h] <= 0 || IsDark(home.Village) || HasFallen(home.House) || !_crowd.Sees(home.Place, 7) || _battle.Fog is { } fog && fog.SightAt(home.Place) < 0.5f) continue;
-            _effects.Hearth(home.Place + Vector3.Up * (_roofs[h] - 0.3f), _smoking);
+            _effects.Hearth(home.Place + Vector3.Up * (_roofs[h] - 0.3f), _smoking, 1 + 1.6f * (_crowd.Grown - 1));
         }
     }
 

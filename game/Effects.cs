@@ -266,10 +266,11 @@ public partial class Effects : Node3D
     }
 
     /// <summary>The thin smoke of a stove where people live. It gives way to everything else.</summary>
-    public void Hearth(Vector3 place, float delta)
+    /// <param name="size">Larger for who looks from far away.</param>
+    public void Hearth(Vector3 place, float delta, float size = 1)
     {
-        if (_puffs.Count > Capacity / 5 || _random.NextSingle() > delta * 1.5f) return;
-        Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.2f, 1.9f), 0.6f, 1.1f, Any(3.6f, 5.2f), Steam with { A = 0.5f });
+        if (_puffs.Count > Capacity / 5 || _random.NextSingle() > delta * 2.4f) return;
+        Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.2f, 1.9f) * size, 0.55f * size, 1.05f * size, Any(3.6f, 5.2f), Steam with { A = 0.55f });
     }
 
     /// <summary>White steam out of a pipe near the ground.</summary>
