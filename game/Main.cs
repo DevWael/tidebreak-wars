@@ -324,10 +324,14 @@ public partial class Main : Node
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(false);
         battle.Paused = true;
+        // Beside the first pictures. A sharp battle has none: its R begins again in one second.
+        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
+        battle.HurryOverture();
+        long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;
+        LoadClock.Since("waits for the way in", waits); // no text
         if (together != null && chronicle == null && HasCurtains)
         {
             // The others hear at once that this world stands. The way in is flown only when some of them still load.

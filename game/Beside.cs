@@ -24,6 +24,7 @@ public static class Beside
     public static Task Run(Action work) => Known(Task.Run(work));
     public static Task Run(Func<Task> work) => Known(Task.Run(work));
     public static Task<T> Run<T>(Func<T> work) => Known(Task.Run(work));
+    public static Task<T> Run<T>(Func<Task<T>> work) => Known(Task.Run(work));
 
     /// <summary>For work that goes on for a long time: a thread of its own, behind everything else.</summary>
     public static void Slowly(string name, Action work)
