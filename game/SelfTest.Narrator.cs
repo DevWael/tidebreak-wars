@@ -79,6 +79,7 @@ public partial class SelfTest
 
         // A commander speaks. What is small is dropped, and for what is grave he stops.
         void Commander() => battle.Speak(new Said(1, TidebreakWars.Commanders.Commander.Lines.Where(l => l.Country == "russia" && CommanderVoice.Find(l.File) != null).MaxBy(l => CommanderVoice.Find(l.File)!.GetLength())!));
+        string At() => $"speaks {battle.Commanders.Speaks}, card {battle.Spoken}, crew {voices.CrewSpeaks}, {battle.Seconds:F1} s";
         Commander();
         await Frames(2);
         said = voices.Said.Count;
@@ -86,12 +87,14 @@ public partial class SelfTest
         voices.Announce("vent_taken");
         voices.Follow(Voices.BetweenCrews);
         voices.Answer(tank, "select");
-        ulong enough = Time.GetTicksMsec() + 1500; // on a busy computer forty frames can last longer than his words
-        await Watch(() => Time.GetTicksMsec() > enough, 40);
-        Check("news and units do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said && !voices.CrewSpeaks, Heard());
+        // His words last by the clock, his card by the match. On a busy computer the first runs ahead, on a quick one the second.
+        ulong enough = Time.GetTicksMsec() + 1500;
+        double later = battle.Seconds + 1.5;
+        await Watch(() => Time.GetTicksMsec() > enough || battle.Seconds > later, 40);
+        Check("news and units do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said && !voices.CrewSpeaks, $"{Heard()} / {At()}");
         voices.Announce("hacked");
         await Watch(() => voices.Said.Count > said, 200);
-        Check("for grave news he stops, and his words stay on the card", voices.Said[^1].Name == "hacked" && battle.Commanders.Speaks == "" && battle.Spoken != null, Heard());
+        Check("for grave news he stops, and his words stay on the card", voices.Said[^1].Name == "hacked" && battle.Commanders.Speaks == "" && battle.Spoken != null, $"{Heard()} / {At()}");
         await Watch(() => !voices.IsAnnouncing, 400);
         Check("the two never spoke at the same time", !both);
         battle.DropSpeech();
