@@ -89,6 +89,7 @@ public partial class Battle : Node3D
         (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
         Look.Post = Match.MissionPlan?.HasPost == true;
+        _sailing = new Sailing(land);
         (_upgrades, _domes, _vehicles, _units, _buildings, _effects, _missiles, _pontoons) = (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land), new UnitModels(land: land, post: Look.Post), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
@@ -121,6 +122,7 @@ public partial class Battle : Node3D
         AddChild(_pontoons);
         AddChild(_missiles);
         AddChild(_domes);
+        AddChild(_sailing);
         AddChild(_vehicles);
         AddChild(_upgrades);
         AddChild(_flags);
