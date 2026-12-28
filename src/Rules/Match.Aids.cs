@@ -11,7 +11,8 @@ public sealed partial class Match
     public const int AidLeft = 500;
     private static readonly int[] _aidMoney = [2000, 1500, 1000]; // for the first, the second and the third region that gives money
     private static readonly int[] _aidTanks = [2, 1, 1];
-    private static readonly Role[][] _aidAircraft = [[Role.Bomber, Role.Fighter], [Role.Bomber], [Role.Drone, Role.Drone]];
+    // The bomber of the Soviet Union is an airship: alone against a base that has just begun it would end the match, so it comes last.
+    private static readonly Role[][] _aidAircraft = [[Role.Bomber], [Role.Fighter], [Role.Drone, Role.Drone]], _aidAirships = [[Role.Fighter], [Role.Drone, Role.Drone], [Role.Bomber]];
     private const int AidRings = 22, AidStep = 2;   // how far around a place it looks for ground, and cells from one try to the next
     private const int AidHalfWall = 8;              // cells to each side of the middle of a wall
     private const int AidLight = 130_000;           // mm around the middle of the match that he always sees
@@ -19,7 +20,8 @@ public sealed partial class Match
 
     /// <summary>
     /// The buildings that came as an aid, by their id. They have a cable of their own: they neither need power nor count for it.
-    /// Otherwise two turrets and an airfield would stop a base before its first plant stands. Whoever takes one has to feed it.
+    /// Otherwise two turrets and an airfield would stop a base before its first plant stands. Only an airfield counts as usual as
+    /// soon as he has a plant, because it is worth so much. Whoever takes one of them has to feed it.
     /// </summary>
     private readonly List<int> _supplied = [];
 
@@ -58,6 +60,13 @@ public sealed partial class Match
         return lacks;
     }
 
+    private bool IsOnTheGrid(int building)
+    {
+        if (World.TypeOf(building).Pads == 0) return false;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == World.Player[building] && World.TypeOf(i).Role == Role.Power) return true;
+        return false;
+    }
+
     /// <summary>How many regions give a player one kind of aid.</summary>
     public int AidsOf(int player, Aid aid) => Setup.Players[player].Aids?.Count(a => a == aid) ?? 0;
 
@@ -66,7 +75,8 @@ public sealed partial class Match
     public static int AidMoney(int regions) => _aidMoney.Take(regions).Sum();
     public static int AidTanks(int regions) => _aidTanks.Take(regions).Sum();
     public static int AidShips(int regions) => Math.Min(MostAids, regions);
-    public static int AidAircraft(int regions, Union union) => _aidAircraft.Take(regions).Sum(more => more.Length);
+    public static int AidAircraft(int regions, Union union) => AircraftFor(union).Take(regions).Sum(more => more.Length);
+    private static Role[][] AircraftFor(Union union) => union == Union.Nato ? _aidAircraft : _aidAirships;
 
     /// <summary>Puts everything there that the regions give. Buildings come first, so that no unit has to make room.</summary>
     private void StartAids()
@@ -213,11 +223,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>First an airfield with a bomber and a fighter, then more aircraft: first another bomber, then two drones, which need no pad. All stand or hover at his field.</summary>
+    /// <summary>First an airfield with one aircraft on it, then more: see the table above. They stand on their pads, and drones hover over them.</summary>
     private void GiveAircraft(byte player, int which, ref int field)
     {
         if (which == 0) field = PutUp(player, Own(player, Role.Airfield), Behind(player, 26));
-        foreach (Role role in _aidAircraft[which])
+        foreach (Role role in AircraftFor(Setup.Players[player].Union)[which])
         {
             int at = World.CellOf(field >= 0 ? field : MainBase(player));
             int i = World.Add(Own(player, role), player, at);
