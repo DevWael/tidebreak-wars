@@ -191,6 +191,6 @@ public sealed partial class CoastScreen
         foot.CustomMinimumSize = new Vector2(0, 76);
         Button go = Menu.Key(foot, T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }, 0, 70, Menu.Kind.Main, 32, "again");
         (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill); // no text
-        _view.Look(null, Language.Rtl ? -0.2f : 0.2f);
+        _view.Look(null, Language.Rtl ? -0.27f : 0.27f);
     }
 }

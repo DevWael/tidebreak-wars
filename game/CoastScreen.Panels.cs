@@ -21,7 +21,7 @@ public sealed partial class CoastScreen
     private void AddFrame()
     {
         _signs.War = _war;
-        _signs.State = n => _news != null || IsNew || _war.Over ? default : _war.Fight != null || _chosen is { } c && _war.FightFor(c) != null ? (false, false, n == _chosen) : (_war.CanAttack(n), _war.CanDefend(n), n == _chosen);
+        _signs.State = n => _news != null || IsNew || _war.Over ? default : _war.Fight != null || _chosen is { } c && _war.FightFor(c) != null ? (false, false, n == _chosen || Falls(n)) : (_war.CanAttack(n), _war.CanDefend(n), n == _chosen);
         var head = new CoastHead { MouseFilter = MouseFilterEnum.Ignore };
         head.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         head.OffsetBottom = (Menu.Tight ? 12 : 20) + (Menu.Tight ? 80 : 92); // the head of every screen: see Menu.Screen
@@ -58,12 +58,18 @@ public sealed partial class CoastScreen
         if (!IsNew && !_war.Over) Menu.Key(ways, T("New war"), AskForAnother, 190, 56, size: 22, icon: "again").Name = "Other"; // no text
     }
 
+    /// <summary>It falls along with the chosen one, so it is lit with it.</summary>
+    private bool Falls(int region) => _chosen is { } c && c != region && _war.FightFor(c) != null && _war.FallAlong(c).Contains(region);
+
     private void ShowRound(int round)
     {
         _round.Text = T($"Round {round}").Caps();
         _hour.Texture = Icons.Get(War.HourOf(round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, 64);
         _hour.Modulate = War.HourOf(round) switch { DayChoice.Dusk => new Color("ff9d5c"), DayChoice.Night => new Color("b9cdf5"), _ => Menu.Gold };
     }
+
+    /// <summary>Whether a panel lies over this.</summary>
+    internal bool Covers(Rect2 what) => _side is { } side && IsInstanceValid(side) && side.GetChildCount() > 0 && side.GetChild<Control>(0).GetGlobalRect().Intersects(what);
 
     private void Clear() { _side?.QueueFree(); _side = null; }
 
@@ -135,9 +141,12 @@ public sealed partial class CoastScreen
         if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
         Menu.Line(body);
 
-        // What both bring, side by side.
-        Brings(body, T("You"), _war.AidsOf(War.Player, region), Sides.Ink(Sides.Colour(War.Player)));
-        Brings(body, T("Enemy"), _war.EnemyAids(fight), ink);
+        // What both bring: a column for each kind, so that the numbers stand under each other.
+        Aid[] mine = _war.AidsOf(War.Player, region), theirs = _war.EnemyAids(fight);
+        Aid[] kinds = [.. Enum.GetValues<Aid>().Where(a => mine.Contains(a) || theirs.Contains(a))];
+        Kinds(body, kinds);
+        Brings(body, T("You"), mine, kinds, Sides.Ink(Sides.Colour(War.Player)));
+        Brings(body, T("Enemy"), theirs, kinds, ink);
         Menu.Line(body);
 
         // What is won.
@@ -198,18 +207,31 @@ public sealed partial class CoastScreen
         Menu.Words(line, MoreOf(Coast.Regions[region].Aid, have), 21, Menu.Gold);
     }
 
-    /// <summary>One sign for each kind, and how many of it.</summary>
-    private static void Brings(Container into, string who, Aid[] aids, Color colour)
+    private const int First = 104, Each = 62; // the width of the names and of a column
+
+    /// <summary>The head of the table: one sign for each kind of help.</summary>
+    private static void Kinds(Container into, Aid[] kinds)
     {
-        HBoxContainer line = Menu.Row(into, 14);
-        line.CustomMinimumSize = new Vector2(0, 34);
-        Menu.Tag(line, who, colour, 21).CustomMinimumSize = new Vector2(92, 0);
-        foreach (IGrouping<Aid, Aid> kind in aids.GroupBy(a => a))
+        HBoxContainer line = Menu.Row(into, 0);
+        line.AddChild(new Control { CustomMinimumSize = new Vector2(First, 0), MouseFilter = MouseFilterEnum.Ignore });
+        foreach (Aid kind in kinds)
         {
-            HBoxContainer one = Menu.Row(line, 3);
-            (one.TooltipText, one.MouseFilter, one.CustomMinimumSize) = (NameOf(kind.Key), MouseFilterEnum.Stop, new Vector2(0, 40)); // the number belongs to it too
-            Menu.Sign(one, CoastSigns.IconOf(kind.Key), 30, Menu.Ink);
-            if (kind.Count() > 1) Menu.Heading(one, $"{kind.Count()}", 22, Menu.Gold).CustomMinimumSize = new Vector2(20, 0); // no text
+            HBoxContainer one = Menu.Row(line, 0);
+            (one.TooltipText, one.MouseFilter, one.CustomMinimumSize, one.Alignment) = (NameOf(kind), MouseFilterEnum.Stop, new Vector2(Each, 38), BoxContainer.AlignmentMode.Center);
+            Menu.Sign(one, CoastSigns.IconOf(kind), 32, Menu.Ink);
+        }
+    }
+
+    /// <summary>How many of each kind one side has.</summary>
+    private static void Brings(Container into, string who, Aid[] aids, Aid[] kinds, Color colour)
+    {
+        HBoxContainer line = Menu.Row(into, 0);
+        Menu.Tag(line, who, colour, 21).CustomMinimumSize = new Vector2(First, 0);
+        foreach (Aid kind in kinds)
+        {
+            int count = aids.Count(a => a == kind);
+            Label number = Menu.Heading(line, $"{count}", 28, count == 0 ? new Color(Menu.Quiet, 0.45f) : colour); // no text
+            (number.CustomMinimumSize, number.HorizontalAlignment) = (new Vector2(Each, 0), HorizontalAlignment.Center);
         }
     }
 
@@ -283,7 +305,7 @@ public sealed partial class CoastScreen
             Changed?.Invoke();
         }, 0, 72, Menu.Kind.Main, 34, "play");
         (go.Name, go.SizeFlagsHorizontal) = ("Begin", SizeFlags.ExpandFill); // no text
-        _view.Look(null, Language.Rtl ? -0.17f : 0.17f, true);
+        _view.Look(null, Language.Rtl ? -0.27f : 0.27f, true);
     }
 }
 
@@ -292,8 +314,8 @@ public sealed partial class CoastHead : Control
 {
     public override void _Draw()
     {
-        Color deep = new(0.012f, 0.035f, 0.055f, 0.90f);
-        DrawPolygon([Vector2.Zero, new(Size.X, 0), new(Size.X, Size.Y), new(0, Size.Y)], [deep, deep, new Color(deep, 0.55f), new Color(deep, 0.55f)]);
+        Color deep = new(0.012f, 0.035f, 0.055f, 0.97f);
+        DrawPolygon([Vector2.Zero, new(Size.X, 0), new(Size.X, Size.Y), new(0, Size.Y)], [deep, deep, new Color(deep, 0.92f), new Color(deep, 0.92f)]);
         DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), new Color(Look.Brass, 0.55f));
     }
 }

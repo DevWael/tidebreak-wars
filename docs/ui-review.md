@@ -144,6 +144,17 @@ What the last judges still name, and what was left:
 
 The battle before and after: [interface-battle.jpg](../design/shots/interface-battle.jpg), left the old state and right the new one, after 15 minutes of the same start. The two matches went their own ways, because the game changed in between too.
 
+### December 2026: missions and Conquest
+
+One round with three new judges: 76.6, 76.6, 76.8, mean **76.7**. They saw the pages after the campaigns had gone into the head, each mission had become its picture, and Conquest had got the head and the edges of every other screen. All three named the same things, and these were put right afterwards. Nobody has scored that:
+
+- The map of a mission had another size in each campaign. Now it fills one frame, and flags stand on it instead of dots.
+- What can be attacked had only a thin ring. Now those signs are twice as large as the others.
+- The help of both sides was a row of signs for each. Now it is a table.
+- The panel of a new war lay on the coast. Now the whole coast stands beside it.
+
+Before and after: [interface-missions.jpg](../design/shots/interface-missions.jpg), left the old state.
+
 Pictures of the screens before and after are in [ui-review](ui-review).
 
 ## The models
