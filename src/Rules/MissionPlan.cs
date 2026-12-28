@@ -77,9 +77,9 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 /// <param name="After">An event has happened, at least Seconds ago.</param>
 /// <param name="Not">An event has not happened.</param>
 /// <param name="Opened">So many parcels are open.</param>
-/// <param name="Counts">Something that is counted is at Least or at Most so much: see MissionCount.</param>
+/// <param name="Counts">Something that is counted is at Least or at Most so much: see MissionCount. Of is the tag or the event that it asks for.</param>
 public sealed record MissionQuestion(string? Near = null, string? Alive = null, string Who = "own", string? Type = null, int? Least = null, int? Most = null, string? Vent = null, string? Place = null, int Side = 0,
-    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null);
+    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null);
 
 /// <summary>Something that happens. One thing for each entry.</summary>
 /// <param name="Say">Who speaks: Text are his words, Mood how he says them.</param>
@@ -97,7 +97,7 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Ask">The computer of Player is asked to go to At, as with the key for allies.</param>
 /// <param name="Take">The place to capture nearest to a place belongs to Player.</param>
 /// <param name="Peace">The enemies of the mission stop, and nobody can lose any more: before the last words.</param>
-/// <param name="Gone">Whoever has this tag is not there any more.</param>
+/// <param name="Gone">Whoever has this tag is not there any more. With At only those who are at that place.</param>
 /// <param name="Weather">It comes in WeatherComes seconds and lasts for Lasts.</param>
 /// <param name="Wake">A giant that sleeps stands up.</param>
 /// <param name="Sleep">A giant sits down and does nothing any more.</param>
@@ -241,6 +241,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
                 if (!one) return $"{e.Id} asks for nothing";
                 if (q.Near != null && !Place(q.Near) && !(tags.Contains(q.Near) && q.Reach > 0) || q.Vent != null && !Place(q.Vent) || q.Place != null && !Place(q.Place)) return $"{e.Id} asks about a place that is not there";
                 if (!Who(q.Who) || q.Alive != null && !Who(q.Alive)) return $"{e.Id} asks about '{q.Alive ?? q.Who}', and nobody has that name";
+                if (q.Of != null ? q.Counts == null || !(q.Counts == MissionCount.Happened ? Happens(q.Of) : tags.Contains(q.Of)) : q.Counts is MissionCount.Left or MissionCount.Fell or MissionCount.Happened) return $"{e.Id} counts '{q.Of}', and nobody has that name";
                 if (!Happens(q.After) || !Happens(q.Not)) return $"{e.Id} waits for '{q.After ?? q.Not}', which never happens";
                 if (q.Type != null && Catalogue.Standard.Find(q.Type) < 0) return $"there is no unit '{q.Type}'";
                 if (((q.Near ?? q.Alive) != null || q.Counts != null) && q.Least == null && q.Most == null) return $"{e.Id} does not say how many: Least or Most";
@@ -251,7 +252,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
                 if (d.Say != null && d.Text == null || d.End == "lost" && d.Text == null) return $"{e.Id} has no words";
                 if (d.End is not (null or "won" or "lost")) return $"{e.Id} ends with '{d.End}': won or lost";
                 if (d.Mines != null && (!Place(d.Mines) || d.To == null)) return $"{e.Id} lays mines from '{d.Mines}' to '{d.To}', and that is no line";
-                if ((d.Look ?? d.Take ?? d.To) is { } place && !Place(place) || (d.Ask || d.Safe != null) && !Place(d.At)) return $"{e.Id} has a place that is not there";
+                if ((d.Look ?? d.Take ?? d.To) is { } place && !Place(place) || (d.Ask || d.Safe != null || d.Gone != null && d.At != null) && !Place(d.At)) return $"{e.Id} has a place that is not there";
                 if ((d.Order ?? d.Join ?? d.Gone ?? d.Wake ?? d.Sleep ?? d.Frail ?? d.Fights ?? d.Safe) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
                 if (d.Order != null && d.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold && d.Order != null && d.To == null) return $"{e.Id} sends '{d.Order}' nowhere";
                 if (d.Weather != null && d.Lasts == null) return $"{e.Id} does not say how long the weather lasts";

@@ -1,0 +1,34 @@
+{
+  "id": "mortars", "campaign": "sharp", "number": 2,
+  "title": "Give and Take",
+  "map": "Storm Coast",
+  "minutes": 4, "sea": "Slow", "seed": 102,
+  "briefing": [{"who": "germany", "text": "Hold the fort for four minutes. Their mortars are very good. Sadly.", "mood": "dry, with respect for good machines"}],
+  "aim": {"sign": "fort", "text": "Hold the fort", "number": 240, "time": true},
+  "stars": [
+    {"sign": "shield", "text": "Lose 3 at most", "count": "Lost", "most": 3},
+    {"sign": "take", "text": "Take 2 mortars", "count": "Happened", "of": "both", "least": 1}
+  ],
+  "players": [{"side": 0, "country": "germany", "colour": 0}, {"side": 1, "country": "china", "colour": 1}],
+  "places": {"fort": [1315, 808, 34], "yard": [1316, 800, 14], "gate": [1315, 838, 10], "west": [1214, 742, 12], "east": [1205, 762, 12], "guard": [1190, 735, 12],
+    "south": [1300, 985, 26], "south-east": [1400, 960, 24], "south-west": [1240, 960, 20]},
+  "units": [
+    {"type": "riflemen", "player": 0, "count": 8, "at": "yard"},
+    {"type": "missile-team", "player": 0, "count": 4, "at": "yard"},
+    {"type": "engineers", "player": 0, "count": 3, "at": "yard", "tag": "crew"},
+    {"type": "siege-mortar", "player": 1, "at": "west", "tag": "mortars", "health": 45},
+    {"type": "siege-mortar", "player": 1, "at": "east", "tag": "mortars", "health": 45, "calm": true}
+  ],
+  "goals": [{"id": "hold", "text": "Hold the fort", "at": "fort", "seconds": 240}],
+  "events": [
+    {"id": "start", "do": [{"goal": "hold"}, {"look": "west", "seconds": 240}, {"weather": "Rain", "lasts": 260}]},
+    {"id": "second", "when": [{"after": "start", "seconds": 150}, {"alive": "mortars", "least": 2}], "do": [{"fights": "mortars"}]},
+    {"id": "wave", "wait": 14, "every": 34, "times": 6, "do": [
+      {"send": {"type": "conscripts", "player": 1, "count": 2, "at": "south", "order": "Attack", "to": "fort"}},
+      {"send": {"type": "grenadiers", "player": 1, "count": 1, "at": "south-east", "order": "Attack", "to": "fort"}}]},
+    {"id": "tanks", "when": [{"after": "start", "seconds": 75}], "every": 65, "times": 2, "do": [{"send": {"type": "bulwark", "player": 1, "count": 1, "at": "south-west", "order": "Attack", "to": "fort"}}]},
+    {"id": "both", "when": [{"alive": "mortars", "most": 0}, {"near": "west", "who": "own", "type": "siege-mortar", "least": 1}, {"near": "east", "who": "own", "type": "siege-mortar", "least": 1}], "do": []},
+    {"id": "held", "when": [{"after": "start", "seconds": 240}], "do": [{"done": "hold"}, {"end": "won"}]},
+    {"id": "gone", "when": [{"near": "fort", "who": "own", "most": 0}], "wait": 3, "do": [{"end": "lost", "text": "The fort is lost."}]}
+  ]
+}
