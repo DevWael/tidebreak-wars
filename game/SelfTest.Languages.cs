@@ -504,7 +504,7 @@ public partial class SelfTest
                 if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == T(map.About))) wrong.Add($"does not say what it is: {where}");
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
-                if (map.Title == MatchChoice.Maps[^1].Title || map.Title == "Amber Estuary") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
+                if (map.Title == MatchChoice.Maps[^1].Title || map.Title is "Amber Estuary" or "Ember Island") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
             }
         }
         Video.Set(Setting.InterfaceSize, 2);
