@@ -248,6 +248,6 @@ public static class Video
         settings.SetValue("lowered", "Lines", _most);
         settings.SetValue("lowered", "Preset", _lowered != null);
         if (_lowered != null) foreach (Setting setting in Infos.Keys) settings.SetValue("lowered", setting.ToString(), _lowered[(int)setting]);
-        settings.Save(_file);
+        if (!settings.SaveWhole(_file)) GD.PushWarning("The graphics settings could not be saved.");
     }
 }

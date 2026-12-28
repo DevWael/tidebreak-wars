@@ -25,7 +25,7 @@ public partial class Main
         if (!await battle.PlanOverture(brief)) return false;
         if (fills) return true;
         seen.SetValue("seen", map.Replace(' ', '-'), today);
-        seen.Save(SeenFile);
+        seen.SaveWhole(SeenFile);
         return true;
     }
 

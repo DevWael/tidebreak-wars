@@ -18,7 +18,7 @@ public sealed partial class World
     private const int NearShore = 60_000;                   // mm: a transport that goes to a place so near comes for him
     private const int WaitsForThem = 90 * Tide.TicksPerSecond; // and so long the plan of a transport waits for somebody on his way
 
-    private readonly int[] _boards, _boardsSince;           // of who is sent into a transport: its id plus 1, or 0, and since when
+    private readonly int[] _boards, _boardsSince;           // of who is sent into a transport: its id plus 1, or 0, and since when. Less than 0 while he runs from the sea
     private readonly int[] _letsOut;                        // of a transport that lets everybody out: the tick in which that began, plus 1, or 0
     private readonly int[] _doorAt;                         // the tick from which the next one can use its door
     private bool _hasTransports;                            // most matches ask no further
@@ -27,6 +27,8 @@ public sealed partial class World
     public bool IsAboard(int i) => _lifter[i] != 0 && LifterOf(i) is >= 0 and var by && TypeOf(by).Seats > 0;
     /// <summary>The transport that a unit is on its way into, or -1.</summary>
     public int BoardsOf(int i) => _boards[i] == 0 || Order[i] != OrderKind.Enter ? -1 : SlotOf(_boards[i] - 1);
+    /// <summary>He was called into a transport, had to run from the sea and goes there when he is safe.</summary>
+    public bool WasCalled(int i) => _boards[i] < 0;
     /// <summary>Everybody inside is to get out, as soon as there is ground for him.</summary>
     public bool LetsOut(int i) => _letsOut[i] != 0;
 
@@ -334,8 +336,20 @@ public sealed partial class World
         }
     }
 
+    /// <summary>Who had to run from the sea on his way into a transport goes there as soon as he is safe. A new order of the player ends that: see StartAfresh.</summary>
+    private void GoesOn(int i)
+    {
+        if (IsMoving(i) || _queued[i] || (Tick + _beat[i]) % 20 != 0) return;
+        int transport = SlotOf(-_boards[i] - 1);
+        if (transport < 0 || Order[i] is not (OrderKind.None or OrderKind.Retreat)) { _boards[i] = 0; return; }
+        if (!Map.IsSafe(Team[i], Kind[i], CellOf(i))) return;
+        _boards[i] = 0;
+        Board([i], transport);
+    }
+
     private void Approach(int i)
     {
+        if (_boards[i] < 0) { GoesOn(i); return; }
         int transport = BoardsOf(i);
         // He loses patience only while nothing happens, and not on a long way, his own or that of the transport.
         if (transport >= 0 && (IsMoving(i) || _queued[i] || Fetches(transport, i))) _boardsSince[i] = Tick;
