@@ -99,6 +99,27 @@ public sealed partial class TogetherScreen
         }
     }
 
+    /// <summary>What a star is for, in half the width that the page of the sharp battles has: the signs above, the words below.</summary>
+    private sealed partial class AimPlate(MissionPlan battle, int star) : Control
+    {
+        public override void _Draw()
+        {
+            var box = new Rect2(Vector2.Zero, Size);
+            DrawRect(box, new Color(0.03f, 0.09f, 0.125f, 0.9f));
+            DrawRect(box.Grow(-1), new Color("3c5563"), false, 2); // no text
+            Look.Turn(this);
+            MissionAim aim = battle.Aim!;
+            (string sign, string text) = star == 0 ? (aim.Sign, T(aim.Text)) : (battle.Stars![star - 1].Sign, T(battle.Stars[star - 1].Text));
+            string number = star > 0 ? "" : aim.Time ? Look.Minutes(aim.Number * Tide.TicksPerSecond) : aim.Number > 0 ? AsIs($"{aim.Number}") : "";
+            float line = Size.Y * 0.35f;
+            SharpStars.Star(this, new Vector2(25, line), 30, (Campaign.StarsOf(battle) >> star & 1) != 0);
+            Look.Icon(this, sign, new Vector2(62, line), 30, Menu.Ink);
+            if (number != "") Look.Plain(this, new Vector2(86, line + 12), number, 34, Menu.Gold, font: Look.Title);
+            Look.Plain(this, new Vector2(12, Size.Y - 13), text, Menu.Letters(text, 20, Size.X - 22, Look.Strong, true), Menu.Ink, font: Look.Strong);
+            Look.Straight(this);
+        }
+    }
+
     // ---- The battle ----
 
     private void BuildRace(VBoxContainer right)
@@ -150,12 +171,12 @@ public sealed partial class TogetherScreen
         // The place lies in a corner of the picture, as on the page of the sharp battles.
         TextureRect picture = Menu.Picture(_sharp, GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(plan)}.webp"), 0, 0, true);
         (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill);
-        var map = new MissionMap(plan) { CustomMinimumSize = _tight ? new Vector2(150, 124) : new Vector2(200, 165) };
+        var map = new MissionMap(plan) { CustomMinimumSize = new Vector2(230, 190) };
         picture.AddChild(map);
         map.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 10);
 
         HBoxContainer stars = Menu.Row(_sharp, 8);
-        for (int n = 0; n < 3; n++) stars.AddChild(new MissionScreen.StarPlate(plan, n, (Campaign.StarsOf(plan) >> n & 1) != 0) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = n == 0 ? 1.15f : 1 });
+        for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78), SizeFlagsHorizontal = SizeFlags.ExpandFill });
         if (!IsHost || RaceGoes) return;
         var keys = new GridContainer { Columns = 6 };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) keys.AddThemeConstantOverride(gap, 6); // no text

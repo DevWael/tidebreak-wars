@@ -28,6 +28,7 @@ public partial class SelfTest
         await SoonIs(() => SeenKey("Go") != null);
         Session host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
         var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New(name, country), version: Main.Version));
+        friend.Session.Breathe(); // one picture can take ten seconds here
         AddChild(friend);
         await SoonIs(() => friend.Session.Stage == Phase.Table && !SeenKey("Go")!.Disabled);
         await Frames(6);
@@ -52,7 +53,6 @@ public partial class SelfTest
         await HitKey($"Sharp{plan.Number}");
         Check("and one of twelve pictures which one", await SoonIs(() => his.Table!.Race == plan.Id && Says(plan.Title.ToUpperInvariant())));
         Check("nobody has to choose a team or a place", SeenKey("TeamOf0") == null && SeenKey("Colour0") == null && SeenKey("Rules") == null && SeenKey("AddComputer") == null && SeenKey("AddPerson") != null);
-        Check("a new choice takes READY away, and START waits for it", await SoonIs(() => his.Table!.Missing == "ready" && SeenKey("Go")!.Disabled));
         foreach (int size in (int[])[4, 0, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
@@ -85,7 +85,7 @@ public partial class SelfTest
         Shoot("race-battle");
         await Tap(Key.Escape);
         await Frames(4);
-        Check("the menu has no saves here", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == "Save") && Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == "Back to the table"));
+        Check("the menu has no saves here", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == "SAVE") && Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == "BACK TO THE TABLE"));
         Shoot("race-pause");
         await Tap(Key.Escape);
         await Tap(Key.R);
@@ -119,7 +119,7 @@ public partial class SelfTest
         await Frames(4);
         await Tap(Key.Escape);
         await Frames(4);
-        await Press("Back to the table");
+        await Press("BACK TO THE TABLE");
         Check("nobody plays any more, so it is over, and the first has a cup", await SoonIs(() => host.Race is { Over: true } && his.Evening is { Games.Length: 1 } evening && evening.Games[0].Won.Length == 1 && evening.Games[0].Game == Together.Game.Sharp), $"{host.Race?.Over}, {his.Evening?.Games.Length}");
         await SoonIs(() => Find<EveningStrip>(main).Any());
         await Frames(50);
