@@ -3964,8 +3964,7 @@
   "Start": "开始",
   "Defend": "防守",
   "This battle counts as lost": "这场战斗将算作失败",
-  "This war ends": "当前战争将结束",
-  "War for the coast": "海岸争夺战"
+  "This war ends": "当前战争将结束"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",

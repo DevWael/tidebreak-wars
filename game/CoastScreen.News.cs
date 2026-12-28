@@ -184,7 +184,7 @@ public sealed partial class CoastScreen
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, (force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 19, Menu.Quiet);
+            Menu.Words(words, (force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet);
             Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         HBoxContainer foot = Menu.Row(body, 12);

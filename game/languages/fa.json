@@ -4048,8 +4048,7 @@
   "Start": "شروع",
   "Defend": "دفاع",
   "This battle counts as lost": "این نبرد باخت حساب می‌شود",
-  "This war ends": "این جنگ تمام می‌شود",
-  "War for the coast": "جنگ بر سر ساحل"
+  "This war ends": "این جنگ تمام می‌شود"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",

@@ -206,7 +206,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
 
     private void PlaceKeys()
     {
-        Rect2 room = new Rect2(0, 90, Size.X, Size.Y - 90).Grow(-34);
+        Rect2 room = new Rect2(0, 112, Size.X, Size.Y - 112).Grow(-34);
         _skip.Visible = Pad.InUse && screen.Plays;
         (_skip.Position, _skip.Size) = (new Vector2(Size.X / 2 - 200, Size.Y - 120), new Vector2(400, 80));
         for (int n = 0; n < _keys.Length; n++)
@@ -246,7 +246,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             Vector2 at = _at[n] = view.Camera.UnprojectPosition(place);
             (bool open, bool threatened, bool chosen) = State(n);
             Color colour = Sides.Colour(owner), ring = threatened ? Look.Danger : open || chosen ? Menu.Gold : new Color("0a141b");
-            float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4), size = chosen ? 27 : open || threatened ? 23 + 1.5f * beat : 19, strong = _loud < 0 || _loud == n ? 1 : 0.55f;
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4), size = chosen ? 31 : open || threatened ? 27 + 1.5f * beat : 22, strong = _loud < 0 || _loud == n ? 1 : 0.55f;
             DrawLine(at + new Vector2(0, size), at + new Vector2(0, size + 9), new Color(ring, strong), 3, true);
             if (open || threatened) DrawCircle(at, size + 5 + 5 * beat, new Color(ring, 0.30f * (1 - beat) * strong), true, -1, true);
             DrawCircle(at, size + 3, new Color(new Color("05090c"), strong), true, -1, true);
@@ -256,14 +256,14 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             // The last region of an enemy has a star.
             if (War.IsCapital(n)) Look.Relief(this, "best", at + new Vector2(size * 0.86f, -size * 0.86f), 21, Menu.Gold); // no text
             string name = Shown(region.Name);
-            int letters = chosen || open ? 18 : 16;
+            int letters = chosen || open ? 23 : 20;
             float wide = Look.Wide(name, letters, Look.Strong);
-            var text = new Vector2(at.X - wide / 2, at.Y + size + 25);
+            var text = new Vector2(at.X - wide / 2, at.Y + size + 28);
             DrawStringOutline(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, 11, new Color(0.01f, 0.03f, 0.045f, 0.95f * strong));
             DrawString(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, new Color(open || chosen ? Menu.Ink : new Color("cfdde4"), strong));
             // Armies: one bar for each. None: whoever takes the region beside it gets this one too.
             int army = view.ArmyOf(n);
-            for (int a = 0; a < army; a++) { var box = new Rect2(at.X - (army * 11 - 2) / 2f + a * 11, at.Y + size + 31, 9, 6); DrawRect(box.Grow(1.5f), new Color(0.01f, 0.03f, 0.045f, 0.9f * strong)); DrawRect(box, new Color(Sides.Ink(colour), strong)); }
+            for (int a = 0; a < army; a++) { var box = new Rect2(at.X - (army * 14 - 3) / 2f + a * 14, at.Y + size + 35, 11, 8); DrawRect(box.Grow(1.5f), new Color(0.01f, 0.03f, 0.045f, 0.9f * strong)); DrawRect(box, new Color(Sides.Ink(colour), strong)); }
         }
     }
 }

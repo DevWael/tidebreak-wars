@@ -4048,8 +4048,7 @@
   "Start": "Começar",
   "Defend": "Defender",
   "This battle counts as lost": "Esta batalha conta como derrota",
-  "This war ends": "Esta guerra termina",
-  "War for the coast": "Guerra pela costa"
+  "This war ends": "Esta guerra termina"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUISTA",

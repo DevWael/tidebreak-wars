@@ -4048,8 +4048,7 @@
   "Start": "Start",
   "Defend": "Verteidigen",
   "This battle counts as lost": "Diese Schlacht gilt als verloren",
-  "This war ends": "Dieser Krieg endet",
-  "War for the coast": "Krieg um die Küste"
+  "This war ends": "Dieser Krieg endet"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "EROBERUNG",

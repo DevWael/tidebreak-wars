@@ -4384,8 +4384,7 @@
   "Start": "ابدأ",
   "Defend": "دفاع",
   "This battle counts as lost": "ستُحسب هذه المعركة خسارة",
-  "This war ends": "ستنتهي هذه الحرب",
-  "War for the coast": "الحرب على الساحل"
+  "This war ends": "ستنتهي هذه الحرب"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "حرب الساحل",

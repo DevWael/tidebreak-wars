@@ -4216,8 +4216,7 @@
   "Start": "Почати",
   "Defend": "Захист",
   "This battle counts as lost": "Цю битву буде зараховано як поразку",
-  "This war ends": "Ця війна закінчиться",
-  "War for the coast": "Війна за берег"
+  "This war ends": "Ця війна закінчиться"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",

@@ -4048,8 +4048,7 @@
   "Start": "Commencer",
   "Defend": "Défendre",
   "This battle counts as lost": "Cette bataille comptera comme perdue",
-  "This war ends": "Cette guerre prend fin",
-  "War for the coast": "La guerre de la côte"
+  "This war ends": "Cette guerre prend fin"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUÊTE",
