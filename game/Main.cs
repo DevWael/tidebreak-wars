@@ -62,6 +62,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--diary=")) is { } diary) AddChild(new Diary(this, diary[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
@@ -302,12 +303,15 @@ public partial class Main : Node
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
+        Task<bool> start = saved == null && replay == null ? PrepareStart(battle) : Task.FromResult(false);
+        while (!start.IsCompleted) if (!await Frame()) return;
         LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
+        if (start.IsFaulted) GD.PushWarning($"There is no way in: {start.Exception}"); else if (start.Result) OpenStart(battle);
         if (_away && Settings.Has(Habit.PauseAway) && replay == null) ShowPause();
 
         async Task<bool> Frame()
@@ -355,7 +359,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
-        if (!Filming) DropFilm();
+        if (!Filming && !_jumping) DropFilm();
         Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
@@ -580,13 +584,14 @@ public partial class Main : Node
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Conquests.Finish(battle);
         BeginFilm(battle);
-        if (battle.Mission != null) { ShowMissionResult(battle); return; }
+        if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
-        ShowTable();
+        PlayEnd(battle, ShowTable);
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle, news, medals);
+            var result = new ResultScreen(battle, news, medals) { Still = _still, Story = _story, Told = StoryTold };
+            result.Replayed += turn => WatchMoment(turn, ShowTable);
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
