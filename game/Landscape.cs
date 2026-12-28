@@ -19,7 +19,7 @@ public sealed record Air(float[]? Sun = null, string SunColour = "ffe9c8", float
 /// maps/NAME.view, which tools/maps draws together with the ground of the rules; Check proves that both say the same. A map
 /// without such a file, for tests, gets a plain one made out of the ground of the rules: see PlainLand.
 /// </summary>
-public sealed class Landscape
+public sealed partial class Landscape
 {
     /// <summary>How far the world goes on outside the map, in m.</summary>
     public const int Beyond = 320;

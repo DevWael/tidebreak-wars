@@ -33,7 +33,7 @@ public sealed partial class DaySign(Hud hud) : HudPart(hud)
         string time = stays ? "" : Minutes(left);
         Shown = (light, time);
         Rect2 box = Box;
-        if (!Stands) return;
+        if (!Stands || Hud.Part<WildSign>().NeedsAll) return;
         Look.Box(this, box);
         Icon(this, IconOf(light), new Vector2(box.GetCenter().X, stays ? box.GetCenter().Y : box.Position.Y + 28), 36, ColourOf(light));
         if (!stays) Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 70), time, 25, left < 30 * Tide.TicksPerSecond ? Gold : Ink, HorizontalAlignment.Center, Title);
