@@ -1,0 +1,55 @@
+#!/bin/bash
+# Builds the game for Mac, Windows and Linux, packs it and puts it on the releases page of GitHub.
+#   tools/release.sh            builds and packs everything into build/, then asks before it publishes
+#   tools/release.sh --build    only builds and packs
+# It needs the .NET SDK, Godot 4.8 (.NET) with its export templates, and for the last step gh (brew install gh, then gh auth login).
+# The version stands in game/project.godot, the text of the release in docs/releases/VERSION.md: the first line is its title.
+set -e
+cd "$(dirname "$0")/.."
+fail() { echo; echo "STOPPED: $*"; exit 1; }
+
+godot=${GODOT:-}
+for place in "$HOME/Godot48/Godot_mono.app/Contents/MacOS/Godot" /Applications/Godot_mono.app/Contents/MacOS/Godot; do [ -n "$godot" ] || { [ -x "$place" ] && godot=$place; } || true; done
+[ -x "$godot" ] || fail "Godot was not found. Say where it is: GODOT=/path/to/Godot tools/release.sh"
+version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' game/project.godot)
+text=docs/releases/$version.md
+[ -f "$text" ] || fail "$text is missing"
+[ -z "$(git status --porcelain --untracked-files=no)" ] || fail "there are changes that are not in git: git status shows them"
+commit=$(git rev-parse HEAD)
+title=$(sed -n '1s/^# *//p' "$text")
+echo "Version $version of commit $(git rev-parse --short HEAD): $title"
+
+out=build/release-$version
+rm -rf "$out"
+mkdir -p "$out/windows" "$out/linux"
+step() { echo "$(date +%H:%M)  $1"; }
+export_for() { # NAME FILE
+    step "$1"
+    "$godot" --headless --path game --export-release "$1" "../$out/$2" > "$out/$1.log" 2>&1 || { tail -20 "$out/$1.log"; fail "the build for $1 did not work. All of it: $out/$1.log"; }
+    [ -s "$out/$2" ] || { tail -20 "$out/$1.log"; fail "the build for $1 left no file. Are the export templates there? All of it: $out/$1.log"; }
+}
+step "code"
+dotnet build -v q game/TidebreakWars.csproj > "$out/code.log" 2>&1 || { grep -E "error" "$out/code.log" | head; fail "the code does not build"; }
+step "models and pictures (some minutes the first time)"
+"$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"
+export_for macOS "TidebreakWars-$version-mac.zip"
+export_for Windows windows/TidebreakWars.exe
+export_for Linux linux/TidebreakWars.x86_64
+step "packing"
+zip -q -j "$out/TidebreakWars-$version-windows.zip" "$out/windows/TidebreakWars.exe"
+zip -q -j "$out/TidebreakWars-$version-linux.zip" "$out/linux/TidebreakWars.x86_64"
+rm -r "$out/windows" "$out/linux"
+sed 1d "$text" > "$out/text.md"
+ls -lh "$out"/*.zip
+[ "${1:-}" = --build ] && exit 0
+
+echo
+echo "Unzip $out/TidebreakWars-$version-mac.zip and start the game once before you answer."
+printf "Put version %s on the releases page now? (yes/no) " "$version"
+read -r answer
+[ "$answer" = yes ] || { echo "Nothing was published. The files stay in $out."; exit 0; }
+command -v gh > /dev/null || fail "gh is missing: brew install gh, then gh auth login. The files stay in $out"
+git fetch -q origin main
+git merge-base --is-ancestor "$commit" origin/main || fail "this commit is not in main on GitHub"
+step "sending (some minutes)"
+gh release create "v$version" "$out/TidebreakWars-$version-mac.zip" "$out/TidebreakWars-$version-windows.zip" "$out/TidebreakWars-$version-linux.zip" --target "$commit" --title "$title" --notes-file "$out/text.md" --prerelease
