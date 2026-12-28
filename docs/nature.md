@@ -2,7 +2,9 @@
 
 Everything here is for the eye. The map file still says where a plant stands and how large it is, and the rules still read only that. What a wood blocks and hides, the fingerprint of a match and the saves are the same as before.
 
-![Before and after on Great Delta and Storm Coast](../design/shots/nature-before-after.jpg)
+![Great Delta, Storm Coast and Amber Estuary, before and after](../design/shots/nature-before-after.jpg)
+
+![The usual height, Great Delta](../design/shots/nature-usual.jpg)
 
 ## What one sees
 
@@ -14,7 +16,7 @@ Everything here is for the eye. The map file still says where a plant stands and
 - **Weather.** Leaves shine and get darker in rain, and snow lies on top of them. What stood in the tide is wet and dries.
 - **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. What burnt stands black and bare to the end of the match.
 
-![Rain, night, snow and a blast](../design/shots/nature-weather.jpg)
+![Snow on the White Sea and in the fjords, and a wood 4 seconds after a blast](../design/shots/nature-weather.jpg)
 
 ## Where it is
 
@@ -51,6 +53,7 @@ The order of the pictures in `tiles.py` is part of every `.plant` file. Whoever 
 ## Decided
 
 - **Units come first.** Crowns are calm and rather dark, flowers are few, and no plant is as bright as the colour of a team. Crowns are as wide as before, so they hide no more.
+- **One body from the usual height.** There the leaves of a crown differ less and its sunny side is a little brighter, so trees separate from each other.
 - **A little too large.** Leaves are three to five times the real size. At the usual height real ones would be noise.
 - **Nothing grows back.** A burnt wood stays burnt in this match. A loaded match and a replay after a jump begin with whole woods, like ruins and craters: [destruction.md](destruction.md).
 - **Grass gives nothing away.** What nobody has seen yet has none, and only units that are drawn press it down.
@@ -58,6 +61,6 @@ The order of the pictures in `tiles.py` is part of every `.plant` file. Whoever 
 ## Limits, and what is not proven
 
 - Measured without a graphics card only. Draws and triangles are counted; the time for one frame on a real one is not known.
-- From near (zoom 60) there are up to about twice as many triangles as before. From the usual height there are about as many as before.
+- From near (zoom 60) there are more triangles than before: 1.6 times as many on Great Delta, 2.4 times on Storm Coast. From the usual height it is between 15% fewer and 26% more.
 - At most four helicopters blow at the same time: those nearest to the view.
 - What it costs: [speed.md](speed.md#trees-bushes-and-grass).
