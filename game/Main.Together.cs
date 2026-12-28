@@ -92,6 +92,11 @@ public partial class Main
     private void ShowResultTogether(Battle battle, string facts)
     {
         battle.Together!.IsOver();
+        if (battle.Mission is { } mission)
+        {
+            Campaign.Keep(battle);
+            TogetherScreen.GoOn(battle.Now.Winner == battle.Side ? mission.Next ?? mission : mission, battle.Match.MissionLevel, Battle.Player != 0);
+        }
         PlayEnd(battle, ShowIt);
 
         void ShowIt()
