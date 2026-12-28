@@ -18,4 +18,32 @@ public sealed partial class SharpPilot
         _once.TryAdd("go", Now);
         At(main[0], [.. ships.Where(i => World.Order[i] == OrderKind.None)]);
     }
+
+    private void Mine(int from, int to, bool area, bool then, params int[] crew) { if (crew.Length > 0) match.Give(new Command(0, OrderKind.LayMines, from, area ? 1 : -1, [.. crew.Select(World.IdOf)], CellEnd: to, Queue: then)); }
+
+    // Row behind row across the dyke. After each wave the crews go out again and close the gaps.
+    private void Twenty()
+    {
+        int[] crew = All("crew"), raiders = All("raiders");
+        if (!Trick)
+        {
+            // One row, made new after each wave, and all tanks behind it.
+            if (Once("front")) Give(OrderKind.AttackMove, Cell(1706, 296), All("tanks"));
+            if (raiders.Length == 0 && Once("row", 30)) { Row(3, false, crew); Queue(OrderKind.Move, Place("tanks"), crew); }
+            return;
+        }
+        bool quiet = !raiders.Any(i => World.X[i] > 1_690_000 && World.Y[i] < 460_000);
+        if (!quiet) { if (Once("back", 5)) Give(OrderKind.Move, Place("tanks"), crew); _once.Remove("rows"); }
+        else if (Once("rows"))
+        {
+            // Each crew has every second row, so both walk there and back once.
+            for (int n = 0; n < crew.Length; n++)
+            {
+                for (int row = n; row < 7; row += crew.Length) Row(row, row > n, crew[n]);
+                Queue(OrderKind.Move, Place("tanks"), crew[n]);
+            }
+        }
+
+        void Row(int row, bool then, params int[] who) => Mine(Cell(1746 - row * 7, 342 - row * 5), Cell(1758 - row * 7, 324 - row * 5), false, then, who);
+    }
 }

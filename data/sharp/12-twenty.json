@@ -1,0 +1,29 @@
+{
+  "id": "twenty", "campaign": "sharp", "number": 12,
+  "title": "Twenty to One",
+  "map": "Great Delta",
+  "minutes": 4, "sea": "HighWater", "hour": "Night", "money": 1600, "seed": 112,
+  "briefing": [{"who": "pakistan", "text": "Twenty of them, one road. Count again, please. Still one road.", "mood": "calm"}],
+  "aim": {"sign": "truck", "text": "Stop them", "number": 16},
+  "stars": [
+    {"sign": "tank", "text": "Keep all four tanks", "count": "Left", "of": "tanks", "least": 4},
+    {"sign": "mine", "text": "12 on mines", "count": "Mined", "least": 12}
+  ],
+  "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "ukraine", "colour": 1}],
+  "places": {"tanks": [1692, 278, 8], "crew": [1716, 304, 6], "gate": [1740, 324, 14], "home": [1676, 256, 24], "sand": [1850, 500, 18], "barn": [1634, 236, 14]},
+  "units": [
+    {"type": "halberd", "player": 0, "count": 4, "at": "tanks", "tag": "tanks"},
+    {"type": "engineers", "player": 0, "count": 2, "at": "crew", "tag": "crew"}
+  ],
+  "things": [{"type": "war-hangar", "at": "barn"}],
+  "goals": [{"id": "stop", "text": "Let no more than four through", "at": "gate"}],
+  "events": [
+    {"id": "start", "do": [{"goal": "stop"}]},
+    {"id": "w1", "wait": 40, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 4, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w2", "wait": 90, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w3", "wait": 140, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w4", "wait": 190, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 6, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "through", "when": [{"near": "home", "who": "raiders", "least": 5}], "do": [{"end": "lost", "text": "Too many are through."}]},
+    {"id": "stopped", "when": [{"after": "w4"}, {"alive": "raiders", "most": 4}], "wait": 3, "do": [{"done": "stop"}, {"end": "won"}]}
+  ]
+}
