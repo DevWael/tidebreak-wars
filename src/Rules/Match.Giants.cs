@@ -58,9 +58,10 @@ public sealed partial class Match
     /// <summary>The last wave of the night, and every tenth one after it, brings a giant. It walks behind the first part and is the last to come out of the dark.</summary>
     private void CallGiant(Survival waves)
     {
-        if (!HasGiants || waves.Wave < Survival.Goal || waves.Wave % 10 != 0 || waves.Coming.Count == 0) return;
+        if (!HasGiants || waves.Coming.Count == 0 || (IsShared ? TrialOf(waves.Wave) != WaveTrial.Giant : waves.Wave < Survival.Goal || waves.Wave % 10 != 0)) return;
         if (Own(Raider, Role.Giant) is not (>= 0 and var giant) || IsForbidden(giant)) return;
         (_, int from, int against, _) = waves.Coming[0];
+        if (IsShared) (from, against) = GiantGoesWith(waves);
         waves.Coming.Insert(Math.Min(waves.Coming.Count, 6), (giant, from, against, -1));
     }
 

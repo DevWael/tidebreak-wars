@@ -44,15 +44,22 @@ public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any,
     public bool Plays => Kind is ChairKind.Person or ChairKind.Computer;
 }
 
+/// <summary>Whom everybody at the table plays against in survival. They have no chair.</summary>
+/// <param name="Country">Its id, or <see cref="Table.Any"/>.</param>
+public sealed record WaveSide(BotLevel Level = BotLevel.Medium, string Country = Table.Any);
+
 /// <summary>The set-up that everybody at the table sees.</summary>
 /// <param name="Frame">Everything but the players.</param>
-public sealed record Table(MatchSetup Frame, Chair[] Chairs)
+/// <param name="Waves">In survival: what comes. Null in every other match.</param>
+public sealed record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = null)
 {
+    /// <summary>So many hold a shore together at most: see docs/survival.md.</summary>
+    public const int MostDefenders = 4;
     public const string Any = "any";
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => (Waves != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
@@ -63,7 +70,7 @@ public sealed record Table(MatchSetup Frame, Chair[] Chairs)
         int[] teams = [.. at.Select(n => Chairs[n].Team).Distinct()];
         var dice = new Random64(seed * 0x9E3779B97F4A7C15UL + 77);
         for (int n = 0; n < 8; n++) dice.Next(2);
-        List<string> countries = [.. Country.All.Select(c => c.Id).Where(id => at.All(n => Chairs[n].Country != id))];
+        List<string> countries = [.. Country.All.Select(c => c.Id).Where(id => at.All(n => Chairs[n].Country != id) && Waves?.Country != id)];
         List<int> colours = [.. Enumerable.Range(0, Colours).Where(c => at.All(n => Chairs[n].Colour != c))];
         var all = new PlayerSetup[at.Length];
         for (int n = 0; n < at.Length; n++)
@@ -81,7 +88,12 @@ public sealed record Table(MatchSetup Frame, Chair[] Chairs)
             if (colour < 0) { colour = colours[0]; colours.RemoveAt(0); }
             all[n] = new PlayerSetup((byte)Array.IndexOf(teams, chair.Team), chair.Kind == ChairKind.Computer ? chair.Level : null, Country: country, Start: chair.Start < 0 ? null : chair.Start, Colour: colour);
         }
-        return Frame with { Seed = seed, Players = all };
+        if (Waves == null) return Frame with { Seed = seed, Players = all };
+        // The waves are the last player. They are red when nobody else is.
+        string theirs = Waves.Country;
+        if (theirs == Any) theirs = countries.Count > 0 ? countries[dice.Next(countries.Count)] : Country.All[dice.Next(Country.All.Count)].Id;
+        int red = Enumerable.Range(1, Colours - 1).Append(0).First(c => all.All(p => p.Colour != c));
+        return Frame with { Seed = seed, Shared = at.Count(n => Chairs[n].Kind == ChairKind.Person) > 1, Players = [.. all.Select(p => p with { Side = 0 }), new PlayerSetup(1, Waves.Level, Country: theirs, Colour: red)] };
     }
 }
 
@@ -161,7 +173,7 @@ public static class Post
     public static Parcel Put(this Parcel to, MatchSetup setup)
     {
         to.Long(setup.Seed).Text(setup.Map).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
-            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Num(setup.Players.Length);
+            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Shared).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
         return to;
     }
@@ -181,7 +193,8 @@ public static class Post
         var weather = from.One<WeatherChoice>();
         bool boons = from.Yes(), harbour = from.Yes();
         var hour = from.One<DayChoice>();
-        bool giants = from.Yes(), wild = from.Yes();
+        bool giants = from.Yes(), wild = from.Yes(), survival = from.Yes(), shared = from.Yes();
+        if (survival && (harbour || mode != MatchMode.Bases) || shared && !survival) throw new BadParcelException("Such a match does not exist");
         int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
         for (int n = 0; n < all.Length; n++)
@@ -195,7 +208,8 @@ public static class Post
         }
         // Sides are numbered in the order in which they come, without a gap.
         if (players) for (int n = 0, most = -1; n < all.Length; n++) { if (all[n].Side > most + 1) throw new BadParcelException("A side is missing"); most = Math.Max(most, all[n].Side); if (n == all.Length - 1 && most < 1) throw new BadParcelException("Nobody is against them"); }
-        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild);
+        if (players && survival && (all[^1] is not { Side: 1, Computer: not null } || all.SkipLast(1).Any(p => p.Side != 0))) throw new BadParcelException("The waves are the last player");
+        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Survival: survival, Shared: shared);
     }
 
     private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
@@ -210,6 +224,8 @@ public static class Post
     {
         to.Put(table.Frame with { Players = [] }).Num(table.Chairs.Length);
         foreach (Chair chair in table.Chairs) to.Put(chair);
+        to.Yes(table.Waves != null);
+        if (table.Waves is { } waves) to.Byte((byte)waves.Level).Text(waves.Country);
         return to;
     }
 
@@ -218,7 +234,7 @@ public static class Post
         MatchSetup frame = Setup(ref from, false);
         var chairs = new Chair[from.Num(2, World.MostPlayers)];
         for (int n = 0; n < chairs.Length; n++) chairs[n] = ReadChair(ref from);
-        return new Table(frame, chairs);
+        return from.Yes() == frame.Survival ? new Table(frame, chairs, frame.Survival ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
     }
 
     public static Parcel Put(this Parcel to, IReadOnlyList<Person> persons)
