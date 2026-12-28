@@ -248,8 +248,8 @@ public sealed partial class Builder
         bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second || RidesIn(phase, clock), land = !sea && (still || TimeToCross() > 45 * Second) || _presses && OpensByRoad();
         if (_presses && sea && land) sea = tick / _habits.Reaction % 2 == 0; // both can go: they take turns
         if (sea) land = false;
-        land = land && IsMoment(phase, clock, land);
         int tide = clock.TidesBefore(tick + (Tide.Cycle - FlatsOpen) * clock.Slower); // the one whose Ebb the tanks can use now
+        land = land && IsMoment(phase, clock, land) && !IsEarly(tide);
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             _strikes = tide;

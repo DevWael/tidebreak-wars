@@ -47,6 +47,9 @@ public sealed partial class Builder
         return phase == TidePhase.Falling && clock.TicksToNextPhase(_world.Tick) < 70 * Second || land && (phase == TidePhase.Falling || phase == TidePhase.Ebb && clock.TicksToNextPhase(_world.Tick) > Tide.RisingAt * clock.Slower - 40 * Second);
     }
 
+    /// <summary>Whether it lets this low water pass, because it is in no hurry. In a slow sea it does not wait for hours, and never with money without end.</summary>
+    private bool IsEarly(int tide) => tide <= _character.Late && _character.Late > 0 && _world.Tick < _character.Late * 14 * 60 * Second && !Spreads;
+
     /// <summary>Whether whoever swims or floats sets off already: the water comes.</summary>
     private bool RidesIn(TidePhase phase, SeaClock clock) => _character.Moment != Moment.Low && phase == TidePhase.Rising && clock.TicksToNextPhase(_world.Tick) < 45 * Second;
 
