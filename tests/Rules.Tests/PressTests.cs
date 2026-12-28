@@ -82,6 +82,16 @@ public class PressTests
         Assert.Equal(Builder.ToFinish(feared: 0, own: 0), Builder.ToFinish(feared: 10, own: 60)); // and never with a handful
     }
 
+    /// <summary>A place 75 m from the enemy's command post was right for a vent behind it. For twenty minutes everybody went there one by one and fell.</summary>
+    [Fact]
+    public void An_army_gathers_outside_the_base_of_its_enemy()
+    {
+        Assert.True(Builder.Suits(toTarget: 280, toHome: 320, chosen: false));
+        Assert.False(Builder.Suits(toTarget: 280, toHome: 75, chosen: false));
+        Assert.False(Builder.Suits(toTarget: 280, toHome: 75, chosen: true));
+        Assert.True(Builder.Suits(toTarget: 400, toHome: 320, chosen: true)); // it does not move for a target that is a little further away
+    }
+
     [Fact]
     public void A_yard_without_a_harbour_is_given_up()
     {
