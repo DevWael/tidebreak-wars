@@ -14,15 +14,15 @@ public sealed partial class Builder
 
     private int _about = -1;                        // the player it studies
     private int _noteAt, _doorAt;                   // when it notes again, and when the door was counted last for what comes at once
-    private readonly int[] _atDoor = new int[4], _lately = new int[4], _atHis = new int[4], _wave = new int[4]; // by Way: at its buildings, the same but fading, its own at his, and those of the attack under way
-    private int[] _notedDoor = [], _notedMet = [], _notedOut = []; // for each unit: the generation that was counted already
-    private int _firstAt, _met, _flew, _sailed, _walls, _secondAt;
+    private readonly int[] _atDoor = new int[4], _wave = new int[4]; // by Way: what came to its buildings, in the whole match and in the attack under way
+    private int[] _notedDoor = [], _notedMet = []; // for each unit: the generation that was counted already
+    private int _firstAt, _met, _flew, _sailed, _walls;
     private Way _firstBy;
     private int _aboutThen = -1;                    // the player whom its memory is about
     private int[] _lean = [];                       // by Habit: how much it prepares now, from 0 to 100. Empty without a memory
 
     /// <summary>What it takes home from this match, or null when it has studied nobody.</summary>
-    internal Meeting? Notes => _about < 0 ? null : new Meeting(_firstAt, _firstBy, _atDoor[1], _atDoor[2], _atDoor[3], _met, _flew, _sailed, _walls, _secondAt, Most(_lately), Most(_atHis), _world.Tick / Second);
+    internal Meeting? Notes => _about < 0 ? null : new Meeting(_firstAt, _firstBy, _atDoor[1], _atDoor[2], _atDoor[3], _met, _flew, _sailed, _walls);
 
     private static Way Most(int[] sums) { int best = 0; for (int n = 1; n < sums.Length; n++) if (sums[n] > sums[best]) best = n; return (Way)best; }
 
@@ -32,8 +32,8 @@ public sealed partial class Builder
     {
         MatchSetup setup = _match.Setup;
         if (Studies != null) _about = Studies(_match, _player);
-        else if (Recall.IsFor(setup) && Array.FindIndex(setup.Players, p => p.Computer == null) is var person && setup.Players[person].Side != _side) _about = person;
-        if (_about >= 0) (_notedDoor, _notedMet, _notedOut) = (new int[_world.X.Length], new int[_world.X.Length], new int[_world.X.Length]);
+        else if (Recall.IsFor(setup) && Array.FindIndex(setup.Players, p => p.Computer == null) is var person && setup.Players[person].Side != _side && (_world.Sides == 2 || setup.Players[_player].Memory != null)) _about = person; // with more sides nobody can say who has beaten whom, so nothing is kept
+        if (_about >= 0) (_notedDoor, _notedMet) = (new int[_world.X.Length], new int[_world.X.Length]);
         if (setup.Players[_player].Memory is not { } memory) return;
         _aboutThen = memory.About;
         Preparation ways = Preparation.Of(setup.Players[_player].Country);
@@ -45,7 +45,7 @@ public sealed partial class Builder
     private int Lean(Habit habit) => _lean.Length == 0 ? 0 : _lean[(int)habit] * Math.Max(0, Forgets - _world.Tick) / Forgets;
 
     /// <summary>Whether it is sure enough of something to do it.</summary>
-    private bool Counts(Habit habit, int from = 45) => _lean.Length > 0 && _lean[(int)habit] >= from && _world.Tick < Forgets;
+    private bool Counts(Habit habit, int from = Recall.Acts) => _lean.Length > 0 && _lean[(int)habit] >= from && _world.Tick < Forgets;
 
     // ---- What it notes ----
 
@@ -53,7 +53,6 @@ public sealed partial class Builder
     {
         if (_about < 0 || _world.Tick < _noteAt) return;
         _noteAt = _world.Tick + 3 * Second;
-        for (int n = 1; n < 4; n++) _lately[n] = _lately[n] * 98 / 100;   // half of it is gone after two minutes
         if (_world.Tick - _doorAt > 40 * Second) Array.Clear(_wave);
         foreach ((int enemy, int at) in _known)
         {
@@ -63,25 +62,17 @@ public sealed partial class Builder
             if (_notedMet[enemy] != life)
             {
                 _notedMet[enemy] = life;
-                if (type.IsBuilding) { if (IsDefence(type)) _walls += cost; else if (type.Role == Role.Command && _secondAt == 0 && Far(at, Map.Home(_world.StartOf(_about), Mover.Land)) > 130_000L * 130_000) _secondAt = _world.Tick / Second; }
+                if (type.IsBuilding) { if (IsDefence(type)) _walls += cost; }
                 else if (type.Damage > 0) { _met += cost; if (type.Mover == Mover.Air) _flew += cost; if (type.Mover == Mover.Ship) _sailed += cost; }
             }
             if (type.IsBuilding || type.Damage == 0 || _notedDoor[enemy] == life || !_buildings.Exists(b => !_world.TypeOf(b).OnVent && Far(_world.CellOf(b), at) < (long)DoorReach * DoorReach)) continue;
             _notedDoor[enemy] = life;
             int way = (int)WayOf(type.Mover);
             _atDoor[way] += cost;
-            _lately[way] += cost;
             _wave[way] += cost;
             _doorAt = _world.Tick;
         }
         if (_firstAt == 0 && _wave[1] + _wave[2] + _wave[3] >= RealAttack) { (_firstAt, _firstBy) = (_world.Tick / Second, Most(_wave)); LetGo(); }
-        foreach (int i in _mine)
-        {
-            int life = _world.Generation[i] + 1;
-            if (_notedOut[i] == life || _world.TypeOf(i).Damage == 0 || !_known.Exists(k => _world.Player[k.Unit] == _about && _world.TypeOf(k.Unit).IsBuilding && Far(k.Cell, _world.CellOf(i)) < (long)DoorReach * DoorReach)) continue;
-            _notedOut[i] = life;
-            _atHis[(int)WayOf(_world.Kind[i])] += _world.TypeOf(i).Cost;
-        }
     }
 
     /// <summary>The first real attack came in another way than expected: it was fooled, and does not go on with it.</summary>
@@ -90,6 +81,7 @@ public sealed partial class Builder
         if (_lean.Length == 0) return;
         if (_firstBy != Way.Air) _lean[(int)Habit.Air] /= 3;
         if (_firstBy != Way.Sea) _lean[(int)Habit.Sea] /= 3;
+        if (_firstBy != Way.Land) _lean[(int)Habit.Rush] /= 3;
         _lean[(int)Habit.Walls] /= 3;                // whoever comes does not sit behind walls
     }
 

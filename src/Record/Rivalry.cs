@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Record;
@@ -10,7 +11,7 @@ public sealed record RivalNote(int Place, Meeting Seen, Recall? Brought = null)
     internal bool MakesSense(PlayedMatch match) => (object?)Seen is not null && Seen.MakesSense && Place >= 0 && Place < match.Players.Length && Place != match.Me && (Brought == null || Enum.GetValues<Habit>().All(h => Brought.Of(h) is >= 0 and <= 100));
 
     /// <summary>It was sure of something, and the player did something else.</summary>
-    public bool Fooled => Seen.Teaches && Brought?.Main is { } expected && Seen.Shows(expected) < Recall.Least;
+    [JsonIgnore] public bool Fooled => Seen.Teaches && Brought?.Main is { } expected && Seen.Shows(expected) < Recall.Least;
 }
 
 /// <summary>How it stands between the player and one rival. Open: they have not met, or nobody leads.</summary>
@@ -37,7 +38,7 @@ public sealed class Rivalry
     {
         (Country, Met, Won, Lost) = (country, met, met.Count(m => m.Won), met.Count(m => !m.Won));
         string best = met.Where(m => m.Won && m.Match.Sides == "1v1").Select(m => m.Match.Level).MaxBy(PlayedMatch.Rank) ?? "";
-        Best = Enum.TryParse(best, out BotLevel level) ? level : null;
+        Best = Enum.TryParse(best, out BotLevel level) && Enum.IsDefined(level) ? level : null;
     }
 
     public Encounter? Last => Met.Count > 0 ? Met[0] : null;
@@ -62,7 +63,7 @@ public sealed class Rivalry
         {
             PlayedMatch match = matches[n];
             if (!Counts(match) || !match.Enemies.Any(p => p.Country == country && p.Computer != null)) continue;
-            met.Add(new(match, match.Won, match.Rivals?.FirstOrDefault(r => match.Players[r.Place].Country == country)));
+            met.Add(new(match, match.Won, match.Rivals?.Where(r => match.Players[r.Place].Country == country).MaxBy(r => (long)r.Seen.Met + r.Seen.Walls)));
         }
         return new(country, [.. met]);
     }
