@@ -5,7 +5,7 @@ using Xunit;
 namespace TidebreakWars.Rules.Tests;
 
 /// <summary>The wild land: when it wakes, whom it harms, what it leaves, and that nothing changes without it.</summary>
-public class WildTests
+public class WildTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const int Second = Tide.TicksPerSecond;
     private const string Island = "Ember Island";
@@ -27,6 +27,14 @@ public class WildTests
     [InlineData("Northern Fjords", "2v2")]
     [InlineData("Coral Isles", "1v1")]
     [InlineData("Salt Coast", "2v2")]
+    [InlineData("Storm Coast", "2v2")]
+    [InlineData("Great Delta", "1v1")]
+    [InlineData("Amber Estuary", "4v4")]
+    [InlineData("New Coast 1.49", "1v1")]
+    [InlineData("New Coast 1.40", "2v2")]
+    [InlineData("New Coast 1.58", "1v1")]
+    [InlineData("New Coast 1.51", "4v4")]
+    [InlineData("New Coast 1.52", "1v1")]
     public void It_wakes_once_or_twice_between_minute_8_and_20_and_never_two_at_a_time(string map, string teams)
     {
         var many = new HashSet<int>();
@@ -53,6 +61,13 @@ public class WildTests
     [InlineData("Northern Fjords")]
     [InlineData("Coral Isles")]
     [InlineData("Salt Coast")]
+    [InlineData("Storm Coast")]
+    [InlineData("Great Delta")]
+    [InlineData("Amber Estuary")]
+    [InlineData("New Coast 1.49")]
+    [InlineData("New Coast 1.58")]
+    [InlineData("New Coast 1.51")]
+    [InlineData("New Coast 1.52")]
     public void Nothing_dangerous_comes_near_a_start_place(string map)
     {
         MapPlan plan = MapFile.Plan(map);
@@ -247,6 +262,9 @@ public class WildTests
     [Theory]
     [InlineData(Island)]
     [InlineData("Northern Fjords")]
+    [InlineData("New Coast 1.47")]
+    [InlineData("New Coast 1.63")]
+    [InlineData("New Coast 1.49")]
     public void Everything_that_burns_or_falls_is_inside_of_what_the_small_map_shows(string map)
     {
         for (int place = 0; place < WildPlan.Of(MapFile.Plan(map).Id)!.Places.Length; place++)
@@ -284,5 +302,151 @@ public class WildTests
             }
             Assert.True(Math.Abs(leans) < Math.Log(1.35) * match.Wild.All.Length, $"seed {seed}: {Math.Exp(Math.Abs(leans)):F2} in {match.Wild.All.Length}");
         }
+    }
+
+    [Theory]
+    [InlineData(49, WildKind.Volcano)]
+    [InlineData(40, WildKind.Sand)]
+    [InlineData(58, WildKind.Ship)]
+    [InlineData(51, WildKind.Fire)]
+    [InlineData(52, WildKind.Whirl)]
+    public void Each_new_coast_finds_places_that_are_even_for_every_two_neighbours(int number, WildKind kind)
+    {
+        MapPlan plan = MapFile.Plan(NewCoast.Coast.TitleOf(number));
+        WildPlan wild = WildPlan.Of(plan.Id)!;
+        Assert.Equal(kind, wild.Kind);
+        Assert.True(WildPlan.IsThere(plan.Title));
+        for (int a = 0; a < plan.Starts.Length; a++)
+            for (int b = a + 1; b < plan.Starts.Length; b++)
+            {
+                long Square(int c, int d) => Far(plan.Starts[c].Land, plan.Starts[d].Land);
+                if (Enumerable.Range(0, plan.Starts.Length).Any(c => c != a && c != b && Square(a, c) + Square(b, c) < Square(a, b))) continue; // somebody is between them
+                (List<int> places, bool pair) = WildClock.EvenPlaces(plan, wild, [0, 1], [a, b]);
+                Assert.NotEmpty(places);
+                if (pair) Assert.InRange(WildClock.Leaning(plan, kind, wild.Places[places[0]], wild.Places[places[1]], a, b), 1000, 1300);
+            }
+
+        static long Far(int[] a, int[] b) => ((long)a[0] - b[0]) * (a[0] - b[0]) + ((long)a[1] - b[1]) * (a[1] - b[1]);
+    }
+
+    [Fact]
+    public void A_ship_without_a_crew_breaks_what_is_in_its_way_and_stays_on_the_shore()
+    {
+        Match match = Waking(0, 60, "Storm Coast");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        int ship = Enumerable.Range(0, world.Types.Count).First(n => world.Types[n].Mover == Mover.Ship && !world.Types[n].IsBuilding);
+        (int x, int y, int sx, int sy) = one.Hull(one.From + 30 * Second);
+        Assert.InRange(Math.Sqrt(Math.Pow(x - sx, 2) + Math.Pow(y - sy, 2)), WildPlan.HullLong * 1000 - 20, WildPlan.HullLong * 1000 + 20);
+        int unit = world.Add(ship, 0, world.Map.CellAt(x, y)), health = world.Health[unit], id = world.IdOf(unit);
+        world.Give(new Command(0, OrderKind.SetStance, -1, -1, [id], Type: (int)Stance.HoldGround));
+        while (world.Tick < one.From + 32 * Second && world.SlotOf(id) >= 0 && world.Health[unit] == health) match.Step();
+        Assert.True(world.SlotOf(id) < 0 || world.Health[unit] < health || one.FromDanger(world.X[unit], world.Y[unit]) >= 0);
+        while (world.Tick <= one.Until) match.Step();
+        Assert.NotEmpty(one.Cells);
+        Assert.All(one.Cells, c => Assert.True(world.Map.IsBlocked(c)));
+        GoldField field = match.Gold[^1];
+        Assert.Equal(field.Full, field.Left);
+        Assert.DoesNotContain(field.Cell, one.Cells);
+    }
+
+    [Fact]
+    public void A_wood_that_burns_becomes_open_ground_and_the_fire_harms_who_stays()
+    {
+        Match match = Waking(0, 60, "Amber Estuary");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        Assert.True(one.Cells.Length > 800, $"{one.Cells.Length} cells");
+        Assert.All(one.Cells, c => Assert.True(world.Map.Hides(c)));
+        int half = one.Cells.Length / 2, tank = Enumerable.Range(0, world.Types.Count).First(n => Fits(world.Types[n]));
+        int unit = world.Add(tank, 0, one.Cells[half]), id = world.IdOf(unit);
+        while (world.Tick < one.From + one.When[half] + 2 * Second) match.Step();
+        Assert.True(world.SlotOf(id) < 0 || one.FromDanger(world.X[unit], world.Y[unit]) >= -4000 || world.Health[unit] < world.TypeOf(unit).Health * 100, "a tank stood in the fire and nothing happened");
+        while (world.Tick <= one.Until) match.Step();
+        Assert.All(one.Cells, c => Assert.False(world.Map.Hides(c)));
+        Assert.All(one.Cells, c => Assert.False(world.Map.IsBarred(Mover.Hover, c)));
+    }
+
+    [Theory]
+    [InlineData("Storm Coast")]
+    [InlineData("Amber Estuary")]
+    [InlineData("New Coast 1.49")]
+    public void Also_the_new_ones_go_on_the_same_after_loading(string map)
+    {
+        var match = new Match(MatchSetup.Bases(5) with { Map = map, Wild = true });
+        MatchState state = MatchState.Begin(match);
+        Upheaval one = match.Wild.All[0];
+        while (match.World.Tick < one.From + 50 * Second) match.Step();
+        Match again = MatchState.Load(state.Save()).Match;
+        while (match.World.Tick < one.Until + 10 * Second) { match.Step(); again.Step(); }
+        Assert.Null(MatchState.Difference(match, again));
+        Assert.Equal(match.Fingerprint(), again.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData("Storm Coast")]
+    [InlineData("New Coast 1.58")]
+    [InlineData("New Coast 1.59")]
+    [InlineData("New Coast 1.55")]
+    [InlineData("New Coast 1.27")]
+    [InlineData("New Coast 1.11")]
+    public void A_ship_harms_nobody_outside_of_what_the_small_map_shows(string map)
+    {
+        WildPlan plan = WildPlan.Of(MapFile.Plan(map).Id)!;
+        Assert.Equal(WildKind.Ship, plan.Kind);
+        for (int place = 0; place < plan.Places.Length; place++)
+        {
+            Match match = Waking(place, 100, map);
+            Map land = match.World.Map;
+            Upheaval one = match.Wild.All[0];
+            for (int tick = one.From; tick < one.DangerUntil; tick += Second)
+            {
+                (int bx, int by, int sx, int sy) = one.Hull(tick);
+                for (int part = 0; part <= 20; part++)
+                {
+                    (int x, int y) = (bx + (sx - bx) / 20 * part, by + (sy - by) / 20 * part);
+                    if (x < 0 || y < 0 || x >= land.Wide * Map.CellSize || y >= land.High * Map.CellSize) continue;
+                    // Its wave harms up to 26.5 m to each side.
+                    Assert.True(one.FromDanger(x, y) <= -26_500, $"place {place}, second {(tick - one.From) / Second}, {part * 5}% from the bow: {one.FromDanger(x, y)} mm");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void The_wreck_stays_closed_when_a_building_beside_it_falls()
+    {
+        Match match = Waking(0, 60, "Storm Coast");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        while (world.Tick <= one.Until) match.Step();
+        // A building that falls opens all cells under it, also those on which the wreck lies.
+        world.Map.Block(world.Types[Enumerable.Range(0, world.Types.Count).First(n => world.Types[n].IsBuilding && world.Types[n].Wide > 3)], one.Cells[one.Cells.Length / 2], false);
+        Assert.Contains(one.Cells, c => !world.Map.IsBlocked(c));
+        for (int n = 0; n <= Second; n++) match.Step();
+        Assert.All(one.Cells, c => Assert.True(world.Map.IsBlocked(c)));
+    }
+
+    [Fact]
+    public void The_menu_knows_of_every_map_whether_there_is_something()
+    {
+        foreach (MapPlan map in MapFile.All) Assert.Equal(WildPlan.Of(map.Id) != null, WildPlan.IsThere(map.Title));
+    }
+
+    [Theory]
+    [InlineData("Two shores")]
+    [InlineData("River")]
+    [InlineData("Full wood")]
+    [InlineData("Eight islands")]
+    [InlineData("Scribble")]
+    [InlineData("Nothing")]
+    public void On_a_coast_that_a_player_has_drawn_something_happens_only_where_it_is_fair(string drawing)
+    {
+        MapPlan map = MapFile.Plan(NewCoast.OwnCoast.TitleOf(OwnCoastTests.Sample(drawing)));
+        var match = new Match(MatchSetup.Bases(5) with { Map = map.Title, Wild = true });
+        output.WriteLine($"{drawing}: {WildPlan.Of(map.Id)?.Kind.ToString() ?? "nothing"}, {match.Wild.All.Length}");
+        Assert.Equal(WildPlan.Of(map.Id) != null, match.HasWild);
+        foreach (Upheaval one in match.Wild.All) Assert.All(map.Starts, s => Assert.True(one.FromDanger(s.Land[0], s.Land[1]) > 90_000));
+        for (int n = 0; n < Second; n++) match.Step();
     }
 }

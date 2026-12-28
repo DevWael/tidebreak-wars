@@ -42,6 +42,19 @@ public sealed partial class Map
         RenewBlocks(cells);
     }
 
+    /// <summary>A wood has burnt down: open ground, on which nobody hides and hovercraft drive too.</summary>
+    internal void Scorch(int[] cells)
+    {
+        byte open = (byte)Array.FindIndex(GroundKind.All, g => g.Id == "plain");
+        foreach (int cell in cells)
+        {
+            Kind[cell] = open;
+            for (int lane = 0; lane < Lanes; lane++) _barred[lane][cell] = false;
+        }
+        Parallel.ForEach(_movers, FindRegions);
+        Renew(cells);
+    }
+
     /// <summary>New ground can only bring safety nearer, so the times are mended from there on and not all measured anew. For ships the ground is gone.</summary>
     private void NearerSafety(Mover mover, int[] cells)
     {
