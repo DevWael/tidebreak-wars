@@ -151,7 +151,7 @@ public class TogetherTests
     public void A_field_of_the_set_up_that_does_not_travel_is_known()
     {
         // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.
-        string[] never = ["Forbidden", "First", "Day", "War"];
+        string[] never = ["Forbidden", "First", "Day", "War", "SeaFrom"];
         string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild", "Survival", "Shared", "Mission"]; // the mission travels as its name: MissionTwoTests
         Assert.Equal([.. never.Concat(sent).Order()], typeof(MatchSetup).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order());
     }
