@@ -12,7 +12,7 @@ public partial class SelfTest
     private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
-    private async Task CheckLanguages(int third)
+    private async Task CheckLanguages(int quarter)
     {
         main.ShowHome();
         await Frames(2);
@@ -31,7 +31,7 @@ public partial class SelfTest
         await CheckBothSettings();
         Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
         string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--tongues="))?[10..].Split(','); // while one works on them: --tongues=ru,ko
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third).Where(t => only == null || only.Contains(t.Id)))
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 4 == quarter).Where(t => only == null || only.Contains(t.Id)))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;
