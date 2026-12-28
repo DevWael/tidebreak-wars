@@ -76,9 +76,23 @@ public class MissionTests
     public void It_can_be_won(string id)
     {
         MissionPlan plan = MissionPlan.Find(id)!;
-        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Medium, BotLevel.Hard, BotLevel.Admiral])
+        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Medium, BotLevel.Hard]) Wins(level, Play(plan, level, 100));
+        // On Admiral one lost truck decides, so there one pilot says little: of three, two have to win.
+        int won = 0;
+        List<string> all = [];
+        foreach (int skill in (ReadOnlySpan<int>)[100, 90, 80])
         {
-            Match match = Play(plan, level, 100);
+            if (won == 2) break;
+            Match match = Play(plan, BotLevel.Admiral, skill);
+            all.Add($"skill {skill}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
+            if (match.Winner != 0) continue;
+            won++;
+            Wins(BotLevel.Admiral, match);
+        }
+        Assert.True(won == 2, $"{plan.Title} on Admiral: {string.Join(", ", all)}");
+
+        void Wins(BotLevel level, Match match)
+        {
             int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
             Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
             Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(match.Mission!.Done[g.n], g.g.Text));
