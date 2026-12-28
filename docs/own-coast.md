@@ -80,7 +80,7 @@ In the game: `OwnScreen.cs` and `OwnScreen.New.cs` (the page), `OwnPaper.cs` (ha
 
 On four processors, without a graphics card, December 28, 2026. The times were taken while other work was running.
 
-- **Twenty drawings** (`src/SpeedTest/OwnSamples.cs`), among them nothing but sea, one lake, only islands, a snake, nothing but hills, a wall, a scribble. Two matches of computers on Medium on each, everybody for himself: all ended. On six starts in a row they took 57 minutes on average with four matches; one of two had still been open after 60.
+- **Twenty drawings** (`src/SpeedTest/OwnSamples.cs`), among them nothing but sea, one lake, only islands, a snake, nothing but hills, a wall, a scribble. Two matches of computers on Medium on each, everybody for himself, at most 60 minutes: both ended on 17 of them. On the other three four matches each ran up to two hours: all ended on the snake (55 minutes on average) and on the scribble (48), and three of four on six starts in a row (34, 66 and 104 minutes).
 - **The land** takes 1 to 5 seconds, its picture 1 to 2 more.
 - **The code** of ten strokes has 125 letters, those of the twenty drawings 21 to 125, a big map without strokes about 55. After Repair they had up to 183. Drawn long it grows: made-up strokes of 100 to 600 m gave 555 letters for 50, 1067 for 100, 2078 for 200 and 4085 for 400 (`own long`). Some messages take no more than 2000. The length is shown when the code is copied, and it is golden above that.
 - **Repair** put 5 of the 7 drawings with faults right, in 4 to 26 seconds.
@@ -97,6 +97,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 ## Not reached, not proven
 
 - Repair leaves something red on two of the twenty drawings: a start with little land where there is no other place for it.
+- Computers do not always end a match on six starts in a row as they are drawn there, with two harbours that have no way to the sea: one of four was still open after two hours. The game marks both starts red, and Repair gives them a sea. Whether the matches end sooner then was not tried.
 - No bridges, and no brush for rivers: a thin stroke of deep sea is one.
 - The pictures in a second were not measured with a real graphics card, and nobody has judged the feel of the brush by hand.
 - While the land is made a few pictures take up to a tenth of a second. The likely reason is the memory that the maker asks for, but that is not proven.
