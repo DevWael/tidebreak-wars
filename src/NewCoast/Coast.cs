@@ -77,7 +77,7 @@ public sealed class Coast
             var raised = new Raise(next);
             var found = new Find(raised);
             if (find == null || found.Miss < find.Miss) (land, find, Tries) = (raised, found, tries);
-            if (find.Miss == 0) break;
+            if (find.Miss == 0 || Volatile.Read(ref _stopped)) break;
         }
         _land = land!;
         (Story, Climate, Wrong, Wide, High) = (_land.Plan.Story, _land.Climate.Name, find!.Wrong, find.M.Wide, find.M.High_);
@@ -92,6 +92,10 @@ public sealed class Coast
         Forts = [.. _land.Forts.Select(f => (f.Great && f != great ? "Lighthouse Fort" : NameOf(f), Middle(f.Middle), Exact.Floor(f.Stamp.Reach / 2 + 0.5f), f.Great, f.Holes.Where(h => !h.Gap || h.At != f.Weak.At).Select(h => Middle(h.At)).ToArray(), Middle(f.Weak.At)))];
         _view = new(() => { var view = new View(_land!); _land = null; return view; });
     }
+
+    private static bool _stopped;
+    /// <summary>The program ends: no further try begins, and nobody will see what is there by then.</summary>
+    public static void StopAll() => Volatile.Write(ref _stopped, true);
 
     private static readonly Lock _door = new();
     private static readonly List<Lazy<Coast>> _kept = [];

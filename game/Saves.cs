@@ -64,7 +64,7 @@ public static class Saves
         (string? wrong, SaveHead head, byte[] match, byte[] screen) = shelf.Open(file, running, reached);
         if (wrong != null) return (wrong == shelf.Say(SaveTrouble.OtherVersion, head) ? Say(SaveTrouble.OtherVersion, head) : wrong, null, null);
         // Its ground is made meanwhile. Not while a match runs: only one ground is kept, and that match may go on, on its own.
-        if (running == null && MapFile.Knows(head.Map)) Task.Run(() => Landscape.Of(head.Map).Prepare());
+        if (running == null && MapFile.Knows(head.Map)) Beside.Run(() => Landscape.Of(head.Map).Prepare());
         try
         {
             var (state, memory) = (MatchState.Load(match), Things.Read<BattleMemory>(screen));

@@ -19,7 +19,7 @@ public partial class Reel(Main main, float seconds) : Node
     public override void _Process(double delta)
     {
         _clock += delta;
-        if (_clock > seconds) { GetTree().Quit(); return; }
+        if (_clock > seconds) { Beside.Quit(GetTree()); return; }
         if (_clock > _nextLook)
         {
             _nextLook = _clock + 8;

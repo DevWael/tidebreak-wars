@@ -87,7 +87,7 @@ public sealed class Landscape
     private Landscape(string id)
     {
         Id = id;
-        Swell = new(() => Task.Run(() => new SeaField(this)));
+        Swell = new(() => Beside.Run(() => new SeaField(this)));
         if (NewCoast.Coast.NumberOf(id) is { } number)
         {
             // A coast that the game has drawn itself: nothing comes from the disk.

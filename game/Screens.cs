@@ -18,7 +18,7 @@ public partial class Screens(Main main, string folder) : Node
     {
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private bool Wants(string name) => _only == null || _only.Contains(name);

@@ -52,7 +52,7 @@ public partial class Sounds : Node3D
         Read();
         // Now, and not in the first battle; beside the drawing, because it goes through 58 MB the first time. Who is asked for before that is heard at once.
         AudioStream[] all = [.. _sounds.Values.SelectMany(c => c.Clips).Distinct()];
-        Task.Run(() => { foreach (AudioStream clip in all) Mixer.HeardFor(clip); });
+        Beside.Run(() => { foreach (AudioStream clip in all) if (!Beside.Ends) Mixer.HeardFor(clip); });
         AddChild(Voices);
         AddChild(_ear);
         AddChild(_siren);

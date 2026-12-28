@@ -63,7 +63,7 @@ public sealed class Routes(Battle battle)
             int leader = Leader(units);
             return (Type: battle.Match.World.Types[type], Start: CellOf(leader), Before: later ? battle.Book.Of(leader).Select(What).ToArray() : [], Round: later ? battle.RoundOf(leader) : null);
         }).ToList();
-        _work = Task.Run(() =>
+        _work = Beside.Run(() =>
         {
             var routes = new List<GroupRoute>();
             foreach (var way in ways)
