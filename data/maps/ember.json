@@ -1,0 +1,63 @@
+{
+  "title": "Ember Island",
+  "about": "An island around a crater. In low water a black beach runs all the way round.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [405000, 711000], "sea": [115000, 671000], "harbour": [299000, 707000], "front": [441000, 727000], "landReach": 42, "seaReach": 24},
+    {"land": [679000, 387000], "sea": [579000, 117000], "harbour": [645000, 289000], "front": [695000, 425000], "landReach": 42, "seaReach": 24},
+    {"land": [1197000, 467000], "sea": [1261000, 241000], "harbour": [1205000, 371000], "front": [1171000, 493000], "landReach": 42, "seaReach": 24},
+    {"land": [1547000, 771000], "sea": [1787000, 721000], "harbour": [1653000, 769000], "front": [1515000, 783000], "landReach": 42, "seaReach": 24},
+    {"land": [1579000, 1299000], "sea": [1823000, 1397000], "harbour": [1679000, 1323000], "front": [1553000, 1275000], "landReach": 42, "seaReach": 24},
+    {"land": [1269000, 1585000], "sea": [1363000, 1833000], "harbour": [1293000, 1685000], "front": [1243000, 1559000], "landReach": 42, "seaReach": 24},
+    {"land": [737000, 1535000], "sea": [685000, 1777000], "harbour": [735000, 1639000], "front": [751000, 1503000], "landReach": 42, "seaReach": 24},
+    {"land": [429000, 1219000], "sea": [169000, 1323000], "harbour": [321000, 1237000], "front": [453000, 1193000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["Raven Beach Home Vent", "Basalt Bay Home Vent", "Moss Bay Home Vent", "Puffin Bay Home Vent", "Pumice Bay Home Vent", "Whale Bay Home Vent", "Fern Bay Home Vent", "Seal Bay Home Vent"], "places": [[[403000, 659000], [637000, 361000], [1153000, 445000], [1531000, 817000], [1563000, 1345000], [1221000, 1597000], [783000, 1517000], [441000, 1267000]]]},
+    {"names": ["Raven Beach Sea Vent", "Basalt Bay Sea Vent", "Moss Bay Sea Vent", "Puffin Bay Sea Vent", "Pumice Bay Sea Vent", "Whale Bay Sea Vent", "Fern Bay Sea Vent", "Seal Bay Sea Vent"], "places": [[[187000, 573000], [693000, 83000], [1375000, 207000], [1893000, 775000], [1725000, 1469000], [1387000, 1715000], [565000, 1757000], [121000, 1431000]], [[73000, 815000], [449000, 43000], [1165000, 121000], [1901000, 611000], [1827000, 1555000], [1503000, 1881000], [567000, 1675000], [121000, 1183000]]]},
+    {"names": ["Raven Beach Moss Vent", "Basalt Bay Moss Vent", "Moss Bay Moss Vent", "Puffin Bay Moss Vent", "Pumice Bay Moss Vent", "Whale Bay Moss Vent", "Fern Bay Moss Vent", "Seal Bay Moss Vent"], "places": [[[553000, 765000], [753000, 525000], [1161000, 621000], [1399000, 823000], [1461000, 1187000], [1233000, 1431000], [723000, 1379000], [591000, 1237000]], [[567000, 609000], [603000, 565000], [1119000, 647000], [1369000, 697000], [1399000, 1223000], [1265000, 1385000], [617000, 1383000], [601000, 1287000]]]},
+    {"names": ["Raven Beach Beach Vent", "Basalt Bay Beach Vent", "Moss Bay Beach Vent", "Puffin Bay Beach Vent", "Pumice Bay Beach Vent", "Whale Bay Beach Vent", "Fern Bay Beach Vent", "Seal Bay Beach Vent"], "places": [[[311000, 573000], [759000, 253000], [1069000, 347000], [1657000, 903000], [1705000, 1209000], [1177000, 1711000], [867000, 1647000], [303000, 1145000]]]},
+    {"names": ["Lava Tongue Vent"], "places": [[[727000, 717000]]]},
+    {"names": ["North Beach Vent"], "places": [[[961000, 225000]]]},
+    {"names": ["Red Cone Vent"], "places": [[[1207000, 843000]]]},
+    {"names": ["East Beach Vent"], "places": [[[1765000, 1029000]]]},
+    {"names": ["Pumice Vent"], "places": [[[1581000, 1623000]]]},
+    {"names": ["South Beach Vent"], "places": [[[993000, 1757000]]]},
+    {"names": ["Black Cone Vent"], "places": [[[761000, 1191000]]]},
+    {"names": ["Gorge Beach Vent"], "places": [[[505000, 995000]]]},
+    {"names": ["Crater Vent"], "places": [[[1003000, 991000]]]},
+    {"names": ["Battery Vent"], "places": [[[649000, 637000]]]},
+    {"names": ["Tower Vent"], "places": [[[1285000, 739000]]]},
+    {"names": ["Cinder Vent"], "places": [[[1311000, 1313000]]]},
+    {"names": ["Bathhouse Vent"], "places": [[[703000, 1259000]]]},
+    {"names": ["Sulphur Floor Vent"], "places": [[[1149000, 925000]]]},
+    {"names": ["Steam Floor Vent"], "places": [[[1085000, 1139000]]]},
+    {"names": ["Gorge Mouth Vent"], "places": [[[855000, 1021000]]]}
+  ],
+  "salvage": [
+    [[[453000, 939000], [907000, 331000], [1057000, 283000], [1735000, 901000], [1671000, 1097000], [1113000, 1761000], [945000, 1635000], [331000, 1015000]]],
+    [[[521000, 913000], [909000, 247000], [1011000, 251000], [1681000, 1003000], [1775000, 1103000], [1019000, 1675000], [953000, 1725000], [291000, 989000]]],
+    [[[553000, 937000], [927000, 231000], [987000, 257000], [1749000, 991000], [1727000, 1059000], [1021000, 1753000], [959000, 1749000], [237000, 1009000]]],
+    [[[1061000, 879000]], [[1121000, 929000]]],
+    [[[1185000, 1115000]], [[1213000, 1127000]]],
+    [[[911000, 1133000]], [[947000, 1179000]]],
+    [[[809000, 839000]], [[879000, 889000]]]
+  ],
+  "forts": [
+    {"name": "Crater Fortress", "place": [1003000, 991000], "reach": 58, "great": true, "gates": [[975000, 909000], [1087000, 981000], [969000, 1055000]], "weak": [{"place": [1033000, 1073000], "phase": "Ebb"}]},
+    {"name": "Sulphur Battery", "place": [659000, 637000], "reach": 28, "great": false, "gates": [[675000, 651000]], "weak": [{"place": [633000, 675000], "phase": "Ebb"}]},
+    {"name": "Obsidian Tower", "place": [1285000, 739000], "reach": 20, "great": false, "gates": [[1301000, 717000]], "weak": [{"place": [1295000, 769000], "phase": "Ebb"}]},
+    {"name": "Cinder Fort", "place": [1311000, 1313000], "reach": 24, "great": false, "gates": [[1323000, 1345000]], "weak": [{"place": [1323000, 1281000], "phase": "Ebb"}]},
+    {"name": "Bathhouse Ruin", "place": [703000, 1259000], "reach": 23, "great": false, "gates": [[687000, 1291000]], "weak": [{"place": [681000, 1233000], "phase": "Ebb"}]}
+  ],
+  "lands": [
+    ["Black beach", "A road around the island in low water. The sea covers it in high water."],
+    ["Crater floor", "Tanks cross it in low water. Ships come through the gorge in high water."],
+    ["Crater ledge", "Dry at every tide. It joins the four passes."],
+    ["Lava ridges", "Nobody gets up there."],
+    ["Woods", "They hide units. Slow, and no hovercraft."],
+    ["Fortresses", "Each has a gap in its wall that opens in low water."]
+  ]
+}
