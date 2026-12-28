@@ -1,0 +1,127 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// Shots from the barrel to where they land. The rules know the place and the tick of each; what is here only gives them a barrel,
+// a height, a look and what they hit. For the eye only.
+public partial class Battle
+{
+    /// <summary>What the screen remembers of a shot on its way.</summary>
+    private sealed class Flying
+    {
+        public Vector3 Muzzle, Last;   // where it left, and where its smoke ends
+        public int Target = -1;        // whom it was aimed at
+        public Effects.Dress Dress;
+        public float Gone, Seed;       // how far it has flown
+        public int Seen;               // the last tick in which it was in the air
+    }
+
+    private readonly Dictionary<(int Gun, int Start, float X, float Z), Flying> _flying = [];
+    private readonly Dictionary<string, Effects.Dress> _dresses = [];
+    private readonly List<(int Gun, int Start, float X, float Z)> _landed = [];
+
+    private Effects.Dress DressOf(string army) => _dresses.TryGetValue(army, out Effects.Dress known) ? known : _dresses[army] = Effects.Dress.Of(army);
+
+    /// <summary>A volley leaves. Each shot of it is found in what the rules have in the air, so it lands where and when they say.</summary>
+    /// <param name="target">Whom it is aimed at, or -1 for a place.</param>
+    private void ShowVolley(Weapon gun, int unit, int target, Vector3 from, Vector3 to)
+    {
+        Effects.Dress dress = DressOf(Match.World.Types[Now.Type[unit]].Army);
+        Vector3 foot = Now.Place[unit];
+        Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
+        int found = 0;
+        foreach (ShotView shot in Now.Shots)
+        {
+            if (shot.Gun != gun.Index || shot.Start < Now.Tick - 1 || Math.Abs(shot.From.X - foot.X) + Math.Abs(shot.From.Z - foot.Z) > 1.5f || found == rounds.Length) continue;
+            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = from, Last = from, Target = target, Dress = dress, Seed = GD.Randf() }); }
+            // On the target itself, unless it goes past.
+            Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
+            rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength));
+        }
+        // Nothing in the air: it is there at once.
+        if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
+        _effects.Shot(gun, dress, from, to, rounds[..found]);
+    }
+
+    /// <summary>What a shot on its way looks like in this picture. Call it for each that is in the air.</summary>
+    private void DrawFlying(ShotView shot, Weapon gun, float tick, float delta)
+    {
+        float all = Math.Max(1, shot.Land - shot.Start), part = Math.Clamp((tick - shot.Start) / all, 0, 1);
+        if (!_flying.TryGetValue((shot.Gun, shot.Start, shot.From.X, shot.From.Z), out Flying? flying))
+        {
+            // In the air already when the picture began: after loading, or after a jump in a replay.
+            flying = new Flying { Muzzle = shot.From + Vector3.Up * 2, Last = MissileModels.On(gun, shot.From, shot.To, part), Dress = DressOf(shot.Team == 1 ? "soviet" : "nato"), Seed = GD.Randf() };
+            _flying[(shot.Gun, shot.Start, shot.From.X, shot.From.Z)] = flying;
+        }
+        Vector3 end = shot.To;
+        if (flying.Target >= 0 && Now.Alive[flying.Target] && Now.Kind[flying.Target] == Mover.Air) end.Y = PlaceOf(flying.Target).Y;
+        Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed), way = (next - here).Normalized();
+        _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
+        flying.Last = _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta);
+        flying.Gone = flying.Muzzle.DistanceTo(here);
+        if (gun.Flight == Flight.Torpedo) _terrain.Trails.Track(here);
+    }
+
+    /// <summary>What was hit at a place, and how high.</summary>
+    /// <param name="slot">The unit, or -1.</param>
+    private (Struck On, Vector3 Place) StruckAt(Weapon gun, int slot, Vector3 place, bool wet, bool onWall)
+    {
+        if (onWall) return (Struck.Stone, place);
+        if (slot >= 0)
+        {
+            Snapshot seen = Now.Alive[slot] ? Now : _before;
+            UnitType type = Match.World.Types[Now.Type[slot]];
+            return seen.Kind[slot] switch
+            {
+                Mover.Foot => (Struck.Men, place),
+                Mover.Air => (Struck.Air, place with { Y = Math.Max(place.Y, seen.Place[slot].Y + 0.5f) }),
+                Mover.Fixed => (type.OnWater ? Struck.Steel : Struck.Stone, place + Vector3.Up * 1.2f),
+                _ => (Struck.Steel, place),
+            };
+        }
+        if (gun.Prefers[(int)Armour.Air] > 0 && gun.Prefers[(int)Armour.Heavy] == 0)
+        {
+            // Past an aircraft: it bursts as high as that flies.
+            float best = 30 * 30, high = 13;
+            for (int i = 0; i < Now.Count; i++)
+                if (Now.Alive[i] && Now.Kind[i] == Mover.Air && !Now.Landed[i] && (Now.Place[i] - place) with { Y = 0 } is var way && way.LengthSquared() < best) (best, high) = (way.LengthSquared(), Now.Place[i].Y - place.Y);
+            return (Struck.Air, place + Vector3.Up * Math.Max(3, high));
+        }
+        if (wet) return (Struck.Water, place);
+        // What the sea covers at other times is dark and heavy.
+        return (Map.Ground[CellAt(place)] < Tide.FloodLevel ? Struck.WetSand : Struck.Ground, place);
+    }
+
+    /// <summary>A shot lands where the rules say, in this moment.</summary>
+    private void ShowHit(Weapon gun, int slot, Vector3 place, bool wet, bool onWall)
+    {
+        (Struck on, Vector3 spot) = StruckAt(gun, slot, place, wet, onWall);
+        // The one of the last picture that was to land here tells where it came from.
+        ShotView? came = null;
+        float nearest = 7 * 7;
+        foreach (ShotView shot in _before.Shots)
+            if (shot.Gun == gun.Index && shot.Land <= Now.Tick + 1 && new Vector2(shot.To.X - place.X, shot.To.Z - place.Z).LengthSquared() is var far && far < nearest) (nearest, came) = (far, shot);
+        Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
+        Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun, came));
+        _effects.Land(gun, dress, on, spot, way);
+    }
+
+    private readonly Dictionary<int, string> _armies = []; // of each weapon: who has it
+
+    private string ArmyOf(Weapon gun, ShotView? shot)
+    {
+        if (!_armies.TryGetValue(gun.Index, out string? army)) _armies[gun.Index] = army = Match.World.Types.All.FirstOrDefault(t => t.Guns.Contains(gun))?.Army ?? "none";
+        return army;
+    }
+
+    /// <summary>Forgets what has landed. Once in each tick.</summary>
+    private void ForgetLanded()
+    {
+        if (_flying.Count == 0) return;
+        foreach (ShotView shot in Now.Shots) if (_flying.TryGetValue((shot.Gun, shot.Start, shot.From.X, shot.From.Z), out Flying? flying)) flying.Seen = Now.Tick;
+        _landed.Clear();
+        foreach (var (key, flying) in _flying) if (flying.Seen < Now.Tick) _landed.Add(key);
+        foreach (var key in _landed) _flying.Remove(key);
+    }
+}
