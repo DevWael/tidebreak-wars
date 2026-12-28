@@ -35,6 +35,8 @@ The table tells of coasts for four. For eight the volcano and the lagoon are the
 4. **The judge** (`Measure.cs`, `Find.cs`). It counts as the rules do, in whole numbers, how many seconds everybody needs to everywhere. It lays vents and salvage where all have the same way to their own, and compares the ways to neighbours, forts, vents and by sea. The limits are those of `tools/maps/check_big.py`; what is wider for eight in a row stands under Decisions. A land that misses one is thrown away and the same story is drawn anew. The player never sees it. After ten such tries (five for eight players) the story becomes a strait, which nearly always succeeds: nobody shall wait half a minute for a chain of islands. After 24 tries the best one would be taken; that has not been seen yet.
 5. **The painter** (`View.cs`). Colour, materials, plants and houses for each metre, only for the eye. It changes nothing for the rules.
 
+**Whoever raises `Coast.Version` raises `OwnCoast.Version` too:** a drawing can lie on a new coast ([own-coast.md](own-coast.md)). The land of both comes from the same `Raise.cs`.
+
 For everything else a coast is a map like the others: `MapFile.Coast.cs` gives the rules its plan and its ground, `Landscape` gives the game its picture.
 
 **Matches together** (docs/together.md) are played on the maps made by hand. Whoever opens a table with a coast chosen gets Storm Coast there, and his coast again when he leaves. For coasts at a table every computer would have to draw the land before START, and the messages would have to know their titles.

@@ -9,6 +9,37 @@ internal static class OwnCheck
     /// <summary>own [FOLDER] [only=3,4] [repair] [below]: below makes data/coast/below.bin from the maps made by hand.</summary>
     public static int Run(string[] args)
     {
+        // own under: a paper that begins with a coast or a map on it.
+        if (args.Contains("under"))
+        {
+            foreach (int under in (int[])[.. Enumerable.Range(1, Below.Maps.Count).Select(n => -n), 24, 32, 45])
+            {
+                var clock = Stopwatch.StartNew();
+                Drawing d = Below.Begin(under);
+                long begin = clock.ElapsedMilliseconds;
+                clock.Restart();
+                var coast = new Coast(d);
+                Console.WriteLine($"{(under < 0 ? Below.Maps[-under - 1] : $"New coast {under}"),-15} {d.WideM} x {d.HighM} m, {d.Count} starts, begun in {begin} ms, land {clock.ElapsedMilliseconds} ms, code {Code.Write(d).Length}: {string.Join(", ", coast.Marks.Select(m => $"{m.Fault} {m.Start + 1}"))}");
+            }
+            return 0;
+        }
+        // own long: how long the code of a drawing gets that somebody has worked at for hours.
+        if (args.Contains("long"))
+        {
+            var dice = new Random(1);
+            var d = new Drawing { Name = "Hook Island" };
+            for (int n = 1; n <= Drawing.MostStrokes; n++)
+            {
+                // A hand that goes on and turns a little, 100 to 600 m far.
+                (double x, double z, double way) = (dice.Next(1600), dice.Next(1600), dice.NextDouble() * 6.28);
+                var hand = new List<(float, float)>();
+                for (int k = dice.Next(12, 75); k > 0; k--) { hand.Add(((float)x, (float)z)); way += (dice.NextDouble() - 0.5) * 0.5; x = Math.Clamp(x + 8 * Math.Cos(way), 0, 1600); z = Math.Clamp(z + 8 * Math.Sin(way), 0, 1600); }
+                int size = dice.Next(6);
+                d = d.With(new Stroke((Brush)dice.Next(5), size, Fair.None, Drawing.Thin(hand, Math.Max(6, Drawing.Sizes[size] / 7f))));
+                if (n is 10 or 25 or 50 or 100 or 200 or 400) Console.WriteLine($"{n} strokes, {d.Strokes.Sum(s => s.Line.Length)} points: {Code.Write(d).Length} letters");
+            }
+            return 0;
+        }
         // own memory: what stays when a coast is gone.
         if (args.Contains("memory"))
         {

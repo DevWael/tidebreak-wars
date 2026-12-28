@@ -343,8 +343,8 @@ internal sealed class Judge
         IEnumerable<float> Others(int s) => Enumerable.Range(0, _count).Where(o => o != s).Select(o => float.IsInfinity(_tank[s][Homes[o]]) ? float.IsInfinity(_hover[s][Homes[o]]) ? 240 : _hover[s][Homes[o]] * 1.6f : _tank[s][Homes[o]]);
     }
 
-    /// <summary>How many cells ships from here reach at low water. A pond has about 2000.</summary>
-    private int Water(int s) { int water = 0; foreach (float t in _ebbShip[s]) if (!float.IsInfinity(t)) water++; return water; }
+    /// <summary>How many cells ships from here reach at some time. A pond has about 2000. That the low water shuts a fleet in is a part of the game.</summary>
+    private int Water(int s) { int water = 0; for (int n = 0; n < M.Count; n++) if (!float.IsInfinity(_ebbShip[s][n]) || !float.IsInfinity(_ship[s][n])) water++; return water; }
 
     /// <summary>The two nearest cells of two starts that tanks do not get between.</summary>
     private (int, int) Gap(int one, int other)

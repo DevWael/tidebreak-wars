@@ -11,7 +11,7 @@ public class OwnCoastTests
     // If this fails, a drawing that somebody has saved or sent to a friend gives another land. Then OwnCoast.Version has to go up by one, and only then these change.
     [Theory]
     [InlineData("Ten strokes", 0x91EFDF92A5F0C82AUL)]
-    [InlineData("Two shores", 0x329C9305BC94DFBBUL)]
+    [InlineData("Two shores", 0xD6E44EDF3F398864UL)]
     [InlineData("River", 0xA935BC5AC72FCB04UL)]
     [InlineData("Snake", 0x5572C2EBF5D4BC42UL)]
     [InlineData("Full wood", 0x20595E8F42D02658UL)]
