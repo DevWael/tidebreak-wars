@@ -23,6 +23,7 @@ public sealed partial class HomeScreen : Control
         if (HomeFilm.IsThere) AddChild(new HomeFilm());
         AddChild(new Backdrop(HomeFilm.IsThere ? null : "home", 0, 470)); // no text
         bool tight = Menu.Tight;
+        Resized += () => { if (tight != Menu.Tight) Callable.From(() => { if (IsInstanceValid(this) && !IsQueuedForDeletion()) Changed?.Invoke(); }).CallDeferred(); }; // everything has to move closer together, or may stand further apart again
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -52,18 +53,21 @@ public sealed partial class HomeScreen : Control
         // Whoever has begun a match most likely wants to go on with it.
         SaveEntry[] saves = Game.Saves.Shelf.List();
         SaveEntry? newest = saves.FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
+        // With large letters and a match that waits there is no room to spare.
+        int line = tight && newest != null ? 58 : 66, first = tight && newest != null ? 80 : 88;
+        if (tight && newest != null) left.AddThemeConstantOverride("separation", 7); // no text
         if (newest is { Head: { } head })
         {
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
-            Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 38, 88);
+            Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 38, first);
         }
-        Entry(left, T("PLAY"), "", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 38 : 28, newest == null ? 88 : 66);
+        Entry(left, T("PLAY"), "", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 38 : 28, newest == null ? first : line);
         Nation own = Nation.Find(MatchChoice.Country)!;
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
-        Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
-        Button rivals = Entry(left, T("RIVALS"), "", () => Rivals?.Invoke(), Menu.Kind.Plain, 28, 66);
+        Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, line);
+        Button rivals = Entry(left, T("Rivals"), "", () => Rivals?.Invoke(), Menu.Kind.Plain, 28, line);
         if (Rivalry.All(Records.Book.Matches).Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended) is { } angry && Nation.Find(angry.Country) is { } from && Commander.Of(angry.Country) is { } who) Wants(rivals, from, T($"Revenge: {who.Name}"));
-        Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, 66);
+        Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, line);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 2 : 10) });
 
         // ---- What was played ----

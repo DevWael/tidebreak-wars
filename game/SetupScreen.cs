@@ -163,6 +163,9 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     // ---- The rules of the match ----
 
+    /// <summary>A sea that is not as usual.</summary>
+    internal static string WordOf(SeaSpeed sea) => sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") };
+
     private static string WordOf(WeatherChoice weather) => weather switch { WeatherChoice.None => T("None", "weather"), WeatherChoice.Sometimes => T("Sometimes", "weather"), _ => T("Often", "weather") };
 
     public void OpenRules()
@@ -332,7 +335,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     private void ShowChanged()
     {
         foreach (Node old in _changed.GetChildren()) { _changed.RemoveChild(old); old.QueueFree(); }
-        if (MatchChoice.Sea != MatchChoice.UsualSea) Say("wave", MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
+        if (MatchChoice.Sea != MatchChoice.UsualSea) Say("wave", WordOf(MatchChoice.Sea));
         if (MatchChoice.Weather != WeatherChoice.Sometimes) Say("w-rain", MatchChoice.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (MatchChoice.Day != DayChoice.Day) Say("moon", DaySign.NameOf(MatchChoice.Day));
         if (MatchChoice.MapKnown) Say("eye", T("Map open"));
