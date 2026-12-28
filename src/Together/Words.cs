@@ -11,7 +11,7 @@ public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Giv
 public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
 
 /// <summary>What happens to an army between two orders.</summary>
-public enum ChangeKind : byte { ComputerTakes, PersonIsBack }
+public enum ChangeKind : byte { ComputerTakes, PersonIsBack, PersonTakes }
 public readonly record struct Change(ChangeKind Kind, byte Player, BotLevel Level = BotLevel.Medium);
 
 /// <summary>All that comes into the match in one tick. Every computer gets the same turns in the same order.</summary>
