@@ -72,7 +72,7 @@ def polished(s):
 
 
 _new = dict(teak=teak, slate=slate, coppered=coppered, keelred=keelred, litpane=litpane, warnline=warnline, polished=polished,
-            portlamp=lit((1.0, 0.10, 0.06), 0.9), starlamp=lit((0.10, 1.0, 0.36), 0.9), warmlamp=lit((1.0, 0.78, 0.40), 0.85), coollamp=lit((0.70, 0.92, 1.0), 0.8), coilglow=lit((0.30, 0.95, 1.0), 0.75))
+            portlamp=lit((0.95, 0.03, 0.02), 0.42), starlamp=lit((0.02, 0.80, 0.16), 0.42), warmlamp=lit((1.0, 0.72, 0.28), 0.55), coollamp=lit((0.55, 0.86, 0.95), 0.5), coilglow=lit((0.06, 0.72, 0.84), 0.45))
 for _name, _paint in _new.items():
     setattr(paints.Paint, _name, staticmethod(_paint))
 paints.SOFT |= {"litpane", "portlamp", "starlamp", "warmlamp", "coollamp", "coilglow"}
@@ -85,7 +85,7 @@ class Hull:
     """rows from the stern to the bow: z, half the width of the deck and its height, half the width at the water, half the width of the bottom and its height.
     wide(z), deck(z) and side(z, share, out) give places on it afterwards. share: 0 at the water line, 1 at the edge of the deck."""
 
-    def __init__(self, m, rows, side="enamel", low="keelred", upper="team", split=0.60, deck="teak", rake=0.45, bow=3.0, lip="pale", bulwark=None, inner="pale", plates=2.6, boot="gun", transom=None):
+    def __init__(self, m, rows, side="enamel", low="keelred", upper="team", split=0.60, deck="teak", rake=0.45, bow=3.0, lip="pale", bulwark=None, inner="pale", plates=2.6, boot="gun", transom=None, seam="seam"):
         self.m, self.rows = m, np.array(rows, float)
         z, w, h, c, k, y = self.rows.T
         self.z, self.w, self.h, self.c, self.split = z, w, h, c, split
@@ -103,10 +103,10 @@ class Hull:
             rim = [i for i in order if w[i] > 0.12]
             with m.only(0, 2):
                 m.sheet([[[w[i] + 0.02, h[i] - 0.20, z[i]] for i in rim], [[w[i] + 0.11, h[i] - 0.10, z[i]] for i in rim], [[w[i] + 0.09, h[i] + 0.03, z[i]] for i in rim], [[w[i] - 0.12, h[i] + 0.04, z[i]] for i in rim]], lip, crease=60)
-            m.weld(skin(split)[1:], 0.035, "seam")
+            m.weld(skin(split)[1:], 0.035, seam)
             for at in np.arange(z[0] + plates * 0.7, z[-1] - 1.0, plates):
-                m.gap([self.side(at, s, 0.012) for s in (0.02, split * 0.5, split, 0.96)], [1, 0.05, 0], 0.035, "seam")
-            m.gap([self.side(at, split * 0.45, 0.012) for at in np.arange(z[0] + 0.3, z[-1] - 0.6, 1.2)], [1, 0.05, 0], 0.03, "seam")
+                m.gap([self.side(at, s, 0.012) for s in (0.02, split * 0.5, split, 0.96)], [1, 0.05, 0], 0.035, seam)
+            m.gap([self.side(at, split * 0.45, 0.012) for at in np.arange(z[0] + 0.3, z[-1] - 0.6, 1.2)], [1, 0.05, 0], 0.03, seam)
             if bulwark:
                 start, tall = bulwark
                 own = [i for i in order if z[i] >= start]
