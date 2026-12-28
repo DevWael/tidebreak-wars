@@ -3,7 +3,7 @@
   "title": "The Last Bridge",
   "map": "Nile Delta",
   "minutes": 4, "sea": "Normal", "seaFrom": 215, "hour": "Dusk", "seed": 104, "look": [530, 330, 200],
-  "briefing": [{"who": "france", "text": "Fourteen tanks, one bridge. It is a beautiful bridge, Commander.", "mood": "already sorry about something"}],
+  "briefing": [{"who": "france", "text": "Thirteen tanks, one bridge. It is a beautiful bridge, Commander.", "mood": "already sorry about something"}],
   "aim": {"sign": "bridge", "text": "Hold the bank", "number": 200, "time": true},
   "stars": [
     {"sign": "shield", "text": "Lose 1 at most", "count": "Lost", "most": 1},
