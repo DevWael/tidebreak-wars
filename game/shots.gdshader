@@ -151,7 +151,8 @@ void fragment() {
 	} else if (is(RING)) {
 		// A front that runs outwards. More: how thick it is, 0 to 1.
 		float grain = texture(lumps_map, p * 0.35 + puff.z).r;
-		float front = smoothstep(1.0, 0.93, far) * smoothstep(1.0 - more.x, 0.95, far) * (0.55 + 0.9 * grain), now = (1.0 - age) * (1.0 - age);
+		far += 0.5 * clamp(grain - 0.45, -0.1, 0.4) * min(more.x * 1.6, 1.0); // a broad one has a torn edge
+		float front = smoothstep(1.0, 0.86, far) * smoothstep(1.0 - more.x, 0.95, far) * (0.3 + 1.4 * grain), now = (1.0 - age) * (1.0 - age);
 		ALBEDO = paint.rgb * front * now;
 		ALPHA = clamp(front * now * paint.a, 0.0, 0.9);
 	} else if (is(STAR)) {
