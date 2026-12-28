@@ -56,5 +56,5 @@ transports 20 2018 1.0
 flyers 20 1883 1.0
 allies 19 2660 1.0
 budget 9 2405 1.6
-conquest 81 3739 1.1
 sea 60 3600 1.4
+conquest 81 3739 1.1

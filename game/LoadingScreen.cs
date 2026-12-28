@@ -126,7 +126,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             leads.AddChild(new CommanderFace(nation) { WithFlag = false, CustomMinimumSize = new Vector2(168, 96) });
             VBoxContainer about = Menu.Column(leads, 0, true);
             about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            Menu.Tag(about, T("Enemy commander"), colour, 19);
+            Menu.Tag(about, CommanderPoster.Title(commander), colour, 19);
             Menu.Heading(about, commander.Name, 28);
             Menu.Line(panel);
         }
