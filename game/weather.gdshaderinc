@@ -8,6 +8,12 @@ global uniform vec4 mist_colour;   // the light of fog, dust or driving snow, an
 global uniform vec4 mist_front;    // the way it moves over the map, and between which two lines along that way it is now, in m
 global uniform vec2 weather_drift; // how far the wind has carried clouds and mist, in m
 
+global uniform vec4 ash_fall;       // of a volcano: the middle of it, how far it falls, how much lies there
+
+// How much ash lies at a place, 0 to 1. Its edge is soft.
+float ash_at(vec2 at) { return ash_fall.w > 0.0 ? ash_fall.w * smoothstep(ash_fall.z, ash_fall.z * 0.25, distance(at, ash_fall.xy)) : 0.0; }
+
+const vec3 ASH = vec3(0.150, 0.145, 0.142);
 const vec3 SNOW = vec3(0.46, 0.515, 0.575), DUST = vec3(0.42, 0.27, 0.13);
 
 // How far the weather has reached a place, 0 to 1: it comes over the map as a wall with an uneven face, and leaves in the same way.

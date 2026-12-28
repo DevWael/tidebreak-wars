@@ -161,7 +161,7 @@ public static class Post
     public static Parcel Put(this Parcel to, MatchSetup setup)
     {
         to.Long(setup.Seed).Text(setup.Map).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
-            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Num(setup.Players.Length);
+            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
         return to;
     }
@@ -181,7 +181,7 @@ public static class Post
         var weather = from.One<WeatherChoice>();
         bool boons = from.Yes(), harbour = from.Yes();
         var hour = from.One<DayChoice>();
-        bool giants = from.Yes();
+        bool giants = from.Yes(), wild = from.Yes();
         int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
         for (int n = 0; n < all.Length; n++)
@@ -195,7 +195,7 @@ public static class Post
         }
         // Sides are numbered in the order in which they come, without a gap.
         if (players) for (int n = 0, most = -1; n < all.Length; n++) { if (all[n].Side > most + 1) throw new BadParcelException("A side is missing"); most = Math.Max(most, all[n].Side); if (n == all.Length - 1 && most < 1) throw new BadParcelException("Nobody is against them"); }
-        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants);
+        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild);
     }
 
     private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
