@@ -27,6 +27,9 @@ public sealed class SeaClock(SeaSpeed speed)
     // Before: the ticks of all holds before this one. The screen reads while the rules work, so a new row takes the place of the old one.
     private (int From, int For, int Before)[] _holds = [];
 
+    /// <summary>Whether somebody has held the sea in this match.</summary>
+    internal bool WasHeld => _holds.Length > 0;
+
     /// <summary>The sea stands still from a tick on. A second hold while one lasts does nothing.</summary>
     internal void Hold(int tick, int length)
     {
