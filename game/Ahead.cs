@@ -1,0 +1,105 @@
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Does the work of a match before anybody presses START: while the player looks at the menu, the land of the map that is chosen
+/// is worked out and the models come from the disk. Nothing here is needed: whoever starts at once waits for what is under way
+/// and does the rest as before. See docs/quick.md.
+/// </summary>
+public static class Ahead
+{
+    private static readonly System.Threading.Lock _door = new();
+    private static (string Map, SeaSpeed Sea, bool Race)? _wanted;
+    private static bool _works;
+    private static readonly System.Threading.Lock _work = new(); // held while a map is prepared
+
+    /// <summary>The next match will probably be on this map. While the player goes through the maps only the last one counts, so there is never more than one under way.</summary>
+    /// <param name="race">For a race for vents, which needs the land of the normal tide too.</param>
+    public static void Want(string map, SeaSpeed sea, bool race = false)
+    {
+        lock (_door)
+        {
+            _wanted = (map, sea, race);
+            if (_works) return;
+            _works = true;
+        }
+        Task.Run(Work);
+    }
+
+    /// <summary>
+    /// A match begins: from now on only its own ground may be made, because only one is kept. Waits for the step that is under
+    /// way, so call it beside the drawing. When it is the right map that is no time lost.
+    /// </summary>
+    public static void Finish(string map, SeaSpeed sea)
+    {
+        lock (_door) if (_wanted is not { } one || (one.Map, one.Sea) != (map, sea)) _wanted = null;
+        lock (_work) { }
+        lock (_door) _wanted = null;
+    }
+
+    /// <summary>Whether nothing is being prepared, for the watch over the time of loading.</summary>
+    public static bool IsIdle { get { lock (_door) return !_works; } }
+
+    private static async Task Work()
+    {
+        while (true)
+        {
+            await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
+            lock (_work)
+            {
+                (string map, SeaSpeed sea, bool race) next;
+                lock (_door)
+                {
+                    if (_wanted is not { } wanted) { _works = false; return; }
+                    next = wanted;
+                }
+                try
+                {
+                    Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
+                    if (Counts()) Saves.WarmUp();
+                }
+                catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
+                lock (_door) if (_wanted == next) _wanted = null;
+
+                bool Counts() { lock (_door) return _wanted == next; }
+            }
+        }
+    }
+
+    // What a match has loaded stays: it is the same for every match, and most of it is needed again at once.
+    private static readonly Dictionary<string, Resource> _kept = [];
+    private static readonly HashSet<string> _asked = [];
+
+    /// <summary>How many files were loaded so: see SelfTest.Loading.cs.</summary>
+    public static int FromDisk { get; private set; }
+
+    /// <summary>A file of the game that every match needs, from the disk the first time only.</summary>
+    public static T Load<T>(string file) where T : Resource
+    {
+        if (_kept.TryGetValue(file, out Resource? known)) return (T)known;
+        T found = _asked.Contains(file) ? (T)ResourceLoader.LoadThreadedGet(file) : GD.Load<T>(file);
+        _kept[file] = found;
+        FromDisk++;
+        return found;
+    }
+
+    /// <summary>Begins to load them beside the menu, a few with each picture so that the menu does not stop.</summary>
+    /// <returns>Whether there is more.</returns>
+    public static bool LoadMore(int count)
+    {
+        while (count > 0 && _next < _files.Value.Length)
+        {
+            string file = _files.Value[_next++];
+            if (_kept.ContainsKey(file) || !_asked.Add(file)) continue;
+            if (ResourceLoader.LoadThreadedRequest(file) != Error.Ok) _asked.Remove(file);
+            count--;
+        }
+        return _next < _files.Value.Length;
+    }
+
+    private static int _next;
+    private static readonly Lazy<string[]> _files = new(() => [.. UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct()]);
+}

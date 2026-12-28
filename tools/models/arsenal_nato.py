@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import parts  # noqa: E402
+import model_parts as parts  # noqa: E402
 from make_models import lattice, lines, noise, smooth, turn, unit  # noqa: E402
 from national import ball, insulator, torus  # noqa: E402
-from parts import ring  # noqa: E402
+from model_parts import ring  # noqa: E402
 from shapes import Fine, Finish  # noqa: E402
 
 

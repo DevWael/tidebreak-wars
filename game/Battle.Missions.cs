@@ -100,7 +100,7 @@ public partial class Battle
         int speaker = SpeakerOf(Match.Setup, deed.Say!);
         for (int n = 0; n < Mission.Events.Length; n++)
             if (Match.Mission!.Happened[n] >= 0 && Mission.Events[n].Do.FirstOrDefault(d => d.Join == $"player:{speaker}") is { } joined) speaker = joined.Player; // no text
-        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say!) ?? Machines.Of(deed.Say!), line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading));
+        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say!) ?? Machines.Of(deed.Say!), line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading), FaceArt.MoodOf(deed.Mood));
     }
 
     /// <summary>How much there is to read. Many languages need more letters than English, and those that need fewer are not read faster.</summary>

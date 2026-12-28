@@ -67,8 +67,25 @@ public sealed partial class Map
     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
     /// <param name="mode">In a race for vents all vents lie on the seabed. With bases each side has some at home.</param>
     /// <param name="sea">How fast the sea moves.</param>
-    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal)
+    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal) : this(Land(name, sea))
     {
+        bool race = seed != null && mode == MatchMode.Vents;
+        // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
+        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
+        if (Plan.Starts.Length > 2)
+        {
+            Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
+            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
+            return;
+        }
+        Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
+        Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
+    }
+
+    /// <summary>The land without anything that a match puts on it: see Map.Land.cs.</summary>
+    private Map(string name, SeaSpeed sea)
+    {
+        (Vents, Salvage) = ([], []);
         Clock = new SeaClock(sea); // of its own: somebody can hold the sea of one match
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
@@ -100,29 +117,19 @@ public sealed partial class Map
         }
         _home = [.. Plan.Starts.SelectMany(s => (int[])[Place(s.Land), Place(s.Sea)])];
         for (int m = 0; m < 4; m++) FindClosedTimes((Mover)m);
-        foreach (Mover m in _movers)
+        // Each of them writes only into lists of its own, so it does not matter which one is done first.
+        Parallel.ForEach(_movers, m =>
         {
             _region[Lane(m)] = new int[Cells];
             _steps[Lane(m)] = new byte[Cells];
             FindRegions(m);
             FindSteps(m);
-        }
+        });
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         Houses = FindHouses(out _houseAt);
         _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
         FindRetreatTimes();
         if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
-        bool race = seed != null && mode == MatchMode.Vents;
-        // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
-        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
-        if (Plan.Starts.Length > 2)
-        {
-            Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
-            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
-            return;
-        }
-        Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
-        Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
     }
 
     /// <summary>The map in blocks, for ways over a long distance. Only for maps larger than the first ones: there every way is looked for cell by cell.</summary>
@@ -509,7 +516,8 @@ public sealed partial class Map
 
     /// <summary>Works out the time to the nearest cell that has the time 0, for all cells.</summary>
     /// <param name="unless">Leaves out what these times beat already.</param>
-    private void Spread(Mover mover, int[] time, int[]? unless = null)
+    /// <param name="touched">Begins with the cells that have the time 0, and gets all that got a time.</param>
+    private void Spread(Mover mover, int[] time, int[]? unless = null, List<int>? touched = null)
     {
         Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
         // One list for each time. No step takes longer than there are lists, so they can be used in turn.
@@ -517,7 +525,7 @@ public sealed partial class Map
         foreach (int percent in _speed[(int)tread]) slowest = Math.Min(slowest, Pace[Sea(mover)] * percent / 100);
         var lists = new List<int>[2828 / Math.Max(1, slowest) + 2];
         for (int n = 0; n < lists.Length; n++) lists[n] = [];
-        if (unless != null) lists[0].AddRange(_touched);
+        if (touched != null) lists[0].AddRange(touched);
         else
             for (int cell = 0; cell < Cells; cell++)
                 if (time[cell] == 0 && !(cell > Width && cell < Cells - Width - 1 && (time[cell - 1] | time[cell + 1] | time[cell - Width] | time[cell + Width] | time[cell - Width - 1] | time[cell - Width + 1] | time[cell + Width - 1] | time[cell + Width + 1]) == 0)) lists[0].Add(cell);
@@ -536,7 +544,7 @@ public sealed partial class Map
                         if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
                         int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
                         if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !(unless == null ? IsGroundFor(mover, next, cell) : CanStep(mover, next, cell))) continue;
-                        if (unless != null && time[next] == int.MaxValue) _touched.Add(next);
+                        if (time[next] == int.MaxValue) touched?.Add(next);
                         time[next] = arrive;
                         lists[arrive % lists.Length].Add(next);
                     }
