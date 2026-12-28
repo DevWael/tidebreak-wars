@@ -17,6 +17,7 @@ public sealed partial class Shoals : Node3D
     private readonly MultiMesh _fish;
     private readonly List<(float Far, int Home)> _wanted = [];
     public int Shown { get; private set; }
+    private Vector3 _eye;
 
     private static readonly Dictionary<SeaClimate, (string Back, string Side, string Stripe)[]> Coats = new()
     {
@@ -44,22 +45,29 @@ public sealed partial class Shoals : Node3D
     /// <summary>A small fish, 40 cm long, its head towards +Z.</summary>
     private static Mesh Body()
     {
-        (float Z, float High, float Wide)[] rings = [(0.20f, 0.004f, 0.004f), (0.13f, 0.045f, 0.022f), (0.03f, 0.072f, 0.030f), (-0.08f, 0.045f, 0.018f), (-0.145f, 0.012f, 0.006f)];
+        (float Z, float High, float Wide)[] rings = [(0.20f, 0.006f, 0.005f), (0.165f, 0.030f, 0.015f), (0.10f, 0.058f, 0.026f), (0.02f, 0.071f, 0.030f), (-0.06f, 0.054f, 0.021f), (-0.115f, 0.026f, 0.010f), (-0.145f, 0.013f, 0.005f)];
         List<Vector3> points = [], leans = [];
         List<Vector2> about = [];
         List<int> sides = [];
         foreach ((float z, float high, float wide) in rings)
-            foreach ((float x, float y) in (ReadOnlySpan<(float, float)>)[(0, 1), (1, 0), (0, -1), (-1, 0)])
+            foreach ((float x, float y) in (ReadOnlySpan<(float, float)>)[(0, 1), (0.82f, 0.55f), (0.82f, -0.5f), (0, -1), (-0.82f, -0.5f), (-0.82f, 0.55f)])
             {
                 points.Add(new Vector3(x * wide, y * high, z));
                 leans.Add(new Vector3(x, y * 0.6f, 0).Normalized());
                 about.Add(new Vector2(z, y));
             }
         for (int ring = 0; ring < rings.Length - 1; ring++)
-            for (int n = 0; n < 4; n++) { int a = ring * 4 + n, b = ring * 4 + (n + 1) % 4; sides.AddRange([a, b, b + 4, a, b + 4, a + 4]); }
+            for (int n = 0; n < 6; n++) { int a = ring * 6 + n, b = ring * 6 + (n + 1) % 6; sides.AddRange([a, b, b + 6, a, b + 6, a + 6]); }
         int tail = points.Count;
         foreach ((float y, float z) in (ReadOnlySpan<(float, float)>)[(0, -0.13f), (0.075f, -0.225f), (0, -0.185f), (-0.075f, -0.225f)]) { points.Add(new Vector3(0, y, z)); leans.Add(Vector3.Right); about.Add(new Vector2(z, 0.8f)); }
         sides.AddRange([tail, tail + 1, tail + 2, tail, tail + 2, tail + 3]);
+        // The fins on its back and under it.
+        foreach ((float y, float z, float fin, float end) in (ReadOnlySpan<(float, float, float, float)>)[(0.062f, 0.06f, 0.108f, -0.10f), (-0.055f, -0.01f, -0.092f, -0.10f)])
+        {
+            int from = points.Count;
+            foreach ((float up, float at) in (ReadOnlySpan<(float, float)>)[(y, z), (fin, z - 0.075f), (y * 0.55f, end)]) { points.Add(new Vector3(0, up, at)); leans.Add(Vector3.Right); about.Add(new Vector2(at, 0.9f)); }
+            sides.AddRange([from, from + 1, from + 2]);
+        }
         var lists = new Godot.Collections.Array();
         lists.Resize((int)Mesh.ArrayType.Max);
         (lists[(int)Mesh.ArrayType.Vertex], lists[(int)Mesh.ArrayType.Normal], lists[(int)Mesh.ArrayType.TexUV], lists[(int)Mesh.ArrayType.Index]) = (points.ToArray(), leans.ToArray(), about.ToArray(), sides.ToArray());
@@ -102,6 +110,7 @@ public sealed partial class Shoals : Node3D
             }
             (free.Home, free.Off, free.Fear, free.Last, free.Turn) = (home, Vector3.Zero, 0, default, home);
         }
+        _eye = dives ? eye : new Vector3(0, 9999, 0);
         Shown = most;
         foreach (Shoal one in _all) if (one.Home >= 0) Swim(one, homes[one.Home], level, time, delta, ships);
     }
@@ -120,6 +129,7 @@ public sealed partial class Shoals : Node3D
             float far = off.Length();
             if (far < Shy) away += off / Math.Max(far, 0.5f) * (1 - far / Shy);
         }
+        if (_eye.DistanceTo(at) is var near && near < 4.5f) away += ((at - _eye) with { Y = 0 }).Normalized() * (1 - near / 4.5f) * 0.5f; // and of a diver
         bool afraid = away != Vector3.Zero;
         one.Fear = Mathf.MoveToward(one.Fear, afraid ? 1 : 0, delta * (afraid ? 5 : 0.35f));
         if (afraid) one.Off += away.LimitLength(1) * 11 * delta; else one.Off = one.Off.MoveToward(Vector3.Zero, 1.6f * delta);

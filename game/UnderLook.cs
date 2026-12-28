@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public sealed partial class UnderLook(Main main, string folder) : Node
 {
     private static string Option(string name, string normal = "") => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal; // no text
-    private static float[] Numbers(IEnumerable<string> words) => [.. words.Select(w => w.ToFloat())];
+    private static float[] Numbers(IEnumerable<string> words) => [.. words.Select(w => w.TrimStart('f').ToFloat())];
 
     public override async void _Ready()
     {
@@ -43,6 +43,7 @@ public sealed partial class UnderLook(Main main, string folder) : Node
             units.Add(unit);
         }
         var lost = new Queue<string[]>(Option("wreck").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToInt()));
+        if (OS.GetCmdlineUserArgs().Contains("--where")) Where(battle);
         foreach (string[] view in views)
         {
             int tick = view[0].ToInt();
@@ -62,7 +63,8 @@ public sealed partial class UnderLook(Main main, string folder) : Node
             if (main.Photo == null) { GD.Print("no photo mode"); return; }
             PhotoMode photo = main.Photo!;
             photo.Set(Option("hour") is { Length: > 0 } hour ? hour.ToFloat() : null);
-            var place = new Vector3(n[0], battle.WaterLevel + n[1], n[2]);
+            // Over 0 with an f before it: metres over the floor.
+            var place = new Vector3(n[0], view[2].StartsWith('f') ? battle.FloorBelow(new Vector3(n[0], 0, n[2])) + view[2][1..].ToFloat() : battle.WaterLevel + n[1], n[2]);
             photo.Pose(place, Mathf.DegToRad(n[3]), Mathf.DegToRad(n[4]), n[5]);
             battle.PlayALittle(6);
             for (int f = 0; f < 4; f++) await Frame();
@@ -75,6 +77,17 @@ public sealed partial class UnderLook(Main main, string folder) : Node
             RenderingServer.RenderLoopEnabled = false;
             main.EndPhoto();
         }
+    }
+
+    /// <summary>Tells where most grows, in deep and in shallow water.</summary>
+    private static void Where(Battle battle)
+    {
+        SeaFloor floor = battle.FloorOfSea!;
+        foreach ((string name, float from, float to) in (ReadOnlySpan<(string, float, float)>)[("deep", -20, -4), ("shallow", -4, -1.4f), ("dry", -1.3f, 1.7f)]) // no text
+            foreach (var spot in Enumerable.Range(0, floor.Across * floor.Down).Select(c => floor.At(c % floor.Across, c / floor.Across).ToArray()).Where(i => i.Length > 0 && i[0].Place.Y > from && i[0].Place.Y < to).OrderByDescending(i => i.Sum(o => o.Size * SeaShapes.HeightOf(o.Kind))).Take(6))
+                GD.Print($"{name}: {spot.Average(i => i.Place.X):F0}, {spot.Average(i => i.Place.Y):F1}, {spot.Average(i => i.Place.Z):F0}: {spot.Length} {string.Join(' ', spot.GroupBy(i => i.Kind).OrderByDescending(k => k.Count()).Take(4).Select(k => $"{k.Key} {k.Count()}"))}");
+        for (int n = 0; n < Math.Min(8, floor.Homes.Count); n++) GD.Print($"fish: {floor.Homes[n * floor.Homes.Count / 8]}");
+        GD.Print($"{floor.Count} things, sun {battle.SunWay}, yaw to it {Mathf.RadToDeg(Mathf.Atan2(-battle.SunWay.X, -battle.SunWay.Z)):F0}");
     }
 
     private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

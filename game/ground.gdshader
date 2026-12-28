@@ -115,6 +115,7 @@ void fragment() {
 	// How fine the pictures must be. The camera looks down, so a point covers nearly as much ground one way as the other, and
 	// one look at the fitting size is enough: filtering at an angle would need two and more.
 	float lod = 0.5 * log2(length(dFdx(place)) * length(dFdy(place))) + log2(LAYER_SIZE);
+	if (dived) lod = log2(min(length(dFdx(place)), length(dFdy(place))) * 1.6) + log2(LAYER_SIZE); // down there one looks along the ground, not onto it
 
 	// The three materials with the largest shares: no place needs more, and most have one. Three variables instead of a
 	// list of eight, because a list has to stay in memory, and then the graphics card works at far fewer points at once.
@@ -221,6 +222,15 @@ void fragment() {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
 		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
+	}
+
+	if (dived && below > 0.0) {
+		// Seen from under water the floor has its own colours again: DiveView.cs takes the light away. The water has laid sand in ribs, a hand high, that fork and end.
+		float wander = textureLod(paper_map, place.xz / 61.0, 0.0).r + 0.35 * textureLod(paper_map, place.zx / 17.0, 0.0).r, at_rib = (place.x * 0.48 + place.z * 0.88 + 5.0 * wander) * 9.5;
+		float rib = smoothstep(26.0, 7.0, -VERTEX.z) * smoothstep(0.90, 0.985, up.y) * smoothstep(0.1, 0.6, open_sand) * smoothstep(0.30, 0.55, textureLod(paper_map, place.zx / 83.0, 0.0).r);
+		float crest = sin(at_rib + 0.55 * sin(at_rib));
+		colour *= mix(1.0, 2.6, smoothstep(0.0, 0.8, below)) * (1.0 + rib * (0.22 * crest - 0.08 * smoothstep(-0.4, -1.0, crest)) * smoothstep(0.05, 0.4, abs(fract(at_rib / 97.0) - 0.5)));
+		rough = 0.9;
 	}
 
 	// Ground a tank can use now, but not at Flood.
