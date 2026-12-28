@@ -249,6 +249,7 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
+        if (model.Style == "") TellRolls(model.File, model.Scale, paint);
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
         (_skins[m], _paints[m]) = (meshes, paint);
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
@@ -317,8 +318,7 @@ public partial class UnitModels : Node3D
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0;
-        _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : 3.5f) * _delta);
-        _turret[unit] = Mathf.Wrap(_turret[unit], -Mathf.Pi, Mathf.Pi);
+        TurnTurret(unit, model, wanted, aim != null);
         Color colour = Paint.Of(team, player);
         if (model.Style != "")
         {
@@ -330,21 +330,28 @@ public partial class UnitModels : Node3D
             DrawSquad(unit, m, type, place, heading, aim, speed > 0, burnt, figures, colour, ground);
             return;
         }
-        _pose[unit] = new Transform3D(turn, place);
-        float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        bool rides = Weighs && (type.Mover is Mover.Tank or Mover.Hover) && !type.Chain && type.Figures == 1; // on springs: UnitModels.Weight.cs
+        Transform3D stands = _pose[unit] = rides ? Ride(unit, type, model, place, turn, heading, burnt) : new Transform3D(turn, place);
+        float runs = Weighs ? 0.42f + 0.03f * model.Long : 0.5f, kick = since < runs ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / runs, Weighs ? 0.27f : 0.35f)) : 0; // back at once, and slowly forward again
         if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
         if (model.Strides) (_spin[unit], _opened[unit]) = ((_spin[unit] + _delta * 5.2f * speed) % Mathf.Tau, Mathf.MoveToward(_opened[unit], speed, _delta * 2.5f));
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
         if (!_edges.See(place, model.Long + 6)) return;
 
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
-        if (type.Figures == 1) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt)); return; }
+        if (type.Figures == 1)
+        {
+            var pose = new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt);
+            if (rides) (colour, pose) = Told(unit, colour, pose);
+            Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
+            return;
+        }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
-            Vector3 stands = PlaceInSquad(unit, n, type.Figures, model.Apart, place, heading, ground);
+            Vector3 flies = PlaceInSquad(unit, n, type.Figures, model.Apart, place, heading, ground);
             // Drones in a swarm keep more air between them, and each one bobs a little by itself.
-            stands = place + (stands - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
-            Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(0, 0, _spin[unit] + n, burnt));
+            flies = place + (flies - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
+            Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), flies), colour, new Color(0, 0, _spin[unit] + n, burnt));
         }
     }
 
@@ -399,10 +406,12 @@ public partial class UnitModels : Node3D
         _fired[unit] = _clock;
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         if (model.Style != "") return FireOfSquad(unit, model, type, place, heading, _shotWay[unit]);
+        Recoils(unit, type, target);
         if (!model.Turns) return pose * (model.Ring * model.Scale + end);
         // A new target can be far to the side. Hurry the turret, so that the shot does not leave past the barrel.
-        _turret[unit] = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
-        return pose * (model.Ring * model.Scale + new Basis(Vector3.Up, _turret[unit]) * end);
+        float looks = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
+        if (Weighs) _hurries[unit] = _clock + 0.16; else _turret[unit] = looks;
+        return pose * (model.Ring * model.Scale + new Basis(Vector3.Up, looks) * end);
     }
 
     // ---- For Breakage ----
