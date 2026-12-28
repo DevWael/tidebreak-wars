@@ -12,6 +12,19 @@ from stage import linear
 QUICK = os.environ.get("QUICK", "") != ""
 
 
+CAMERA = ((0, 168, -5.0), (0, 0, -9.0), 128)
+
+
+def area(spots, part):
+    """The part of the picture that changes: its middle, and half of its width and height."""
+    l, r, m, c = (np.array(spots[k]) for k in ("left", "right", "mouth", "chin"))
+    if part == "eyes":
+        return *((l + r) / 2), abs(r - l)[0] * 1.05, abs(r - l)[0] * 0.36
+    if part == "mouth":
+        return *((m + c) / 2 + np.array([0, -0.004])), abs(r - l)[0] * 0.98, (c - m)[1] * 1.45
+    return *((l + r + m) / 3), 0.40, 0.33
+
+
 def mix(a, b, t):
     t = np.asarray(t)[..., None]
     return a * (1 - t) + b * t
@@ -27,12 +40,16 @@ def noise(p, size, seed=0.0):
 class Bust:
     def __init__(self, size, samples, face, pose=(0, 0, 0), seed=1, lean=0.0, detail=1.0):
         stage.begin(*size, samples, 7)
-        self.head = Head(**face)
+        self.seen, self.shown = np.array(CAMERA[0], float), {}
         self.rng = np.random.default_rng(seed)
         yaw, pitch, roll = pose
         self.turned = turn("z", -yaw) @ turn("x", -pitch) @ turn("f", roll)
         self.pivot = np.array([0, -2.6, -11.5], np.float32)
-        self.lean = lean
+        # they look at whoever looks at them; "look" says how far beside
+        eye = (self.seen - np.array([0, 5, 0])) @ self.turned
+        off = face.get("look", (0, 0))
+        face = {**face, "look": (np.degrees(np.arctan2(eye[0], eye[1])) + off[0], np.degrees(np.arctan2(eye[2], np.hypot(eye[0], eye[1]))) + off[1])}
+        self.head = Head(**face)
         self.fine = 0.17 if QUICK else 0.10
         self.many = (0.45 if QUICK else 1.0) * detail
 
@@ -56,7 +73,7 @@ class Bust:
         c = c * (1 + 0.07 * noise(v, 1.6, 1.0) + 0.05 * noise(v, 0.55, 4.0))[:, None]
         warm = 0.9 * soft(a, (4.1, 7.0, -3.2), (2.2, 3, 1.7)) + 0.9 * soft(a, (0, 11, -4.2), (1.3, 2.0, 1.1)) + 0.7 * step(7.2, 8.4, a[:, 0]) + 0.4 * soft(a, (0, 9, -9.8), (1.6, 2, 1.0))
         warm = np.clip(warm * (1 + 0.35 * noise(v, 0.7, 2.0)), 0, 1)
-        c = mix(c, c * linear(red) / linear(red).max() * 1.25, much * 1.6 * warm)
+        c = mix(c, c * linear(red) / linear(red).max() * 1.25, much * 1.15 * warm)
         bag = soft(a, (h.eye[0] - 0.2, 8.0, -1.35), (1.7, 1.6, 0.55)) + 0.8 * soft(a, (h.eye[0] - 1.5, 8.2, -0.2), (0.6, 1.5, 0.9))
         c = mix(c, c * np.array([0.62, 0.48, 0.50]), np.clip(under * 1.5 * bag, 0, 1))
         if shade is not None:
@@ -82,7 +99,7 @@ class Bust:
             c = extra(v, c)
         r = np.full(len(v), rough) - 0.10 * lip + 0.05 * noise(v, 0.4, 3.0)
         s = stage.material("skin", attribute="tone", rough=rough, roughattr="gloss", sss=0.55, scale=0.42, spec=0.42, bump=[("noise", 5.0, 0.035), ("cell", 9.0, 0.012)])
-        w = step(-20.0, -11.0, v[:, 2])
+        w = step(-22.0, -13.5, v[:, 2])
         stage.solid("skin", self.move(v, w), f, self.bend(n, w), s, tone=np.clip(c, 0, 1), gloss=np.clip(r, 0.15, 0.9))
 
     def bend(self, n, w=1.0):
@@ -214,6 +231,25 @@ class Bust:
         stage.lamp((-58, -70, 30), at, (14, 60), 105000 * rimpower * second, rim)
         stage.lamp((18, 120, 6), (0, 6, -2), (12, 12), 16000 * eye, "#ffffff")
 
-    def shoot(self, path, at=(0, 168, -5.0), to=(0, 0, -9.2), lens=128):
-        stage.camera(at, to, lens)
+    def shoot(self, path, part=None):
+        """part: only the "eyes", the "mouth" or the "head", when the rest stays as it was in the calm picture."""
+        import json
+        import bpy
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Vector
+        cam = stage.camera(*CAMERA)
+        scene = bpy.context.scene
+        bpy.context.view_layer.update()
+
+        def see(p):
+            q = world_to_camera_view(scene, cam, Vector(stage.there(self.move(np.array(p, np.float32))).tolist()))
+            return [float(q.x), float(1 - q.y)]
+        e, w = self.head.eye, self.head.k["wide"]
+        spots = dict(left=see((-e[0] * w, 8.2, 0)), right=see((e[0] * w, 8.2, 0)), mouth=see((0, 9, -7.2 * self.head.k["long"])), chin=see((0, 8, -11.5 * self.head.k["long"])), top=see((0, 6, 9)))
+        path.with_suffix(".json").write_text(json.dumps(spots))
+        if part:
+            x, y, a, b = area(spots, part)
+            s = scene.render
+            s.use_border, s.use_crop_to_border = True, False
+            s.border_min_x, s.border_max_x, s.border_min_y, s.border_max_y = max(x - a, 0), min(x + a, 1), max(1 - y - b, 0), min(1 - y + b, 1)
         stage.finish(path)

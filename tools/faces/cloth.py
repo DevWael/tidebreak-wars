@@ -97,3 +97,45 @@ def loop(points, radius, flat=0.62, ribs=0.0, many=8, pitch=1.0):
         return (s, turnby, away, off) if all else (s, turnby)
     form.where = where
     return form
+
+
+# ---- Things for the head ----
+
+def cap(tilt=6.0, at=(0, -0.6, 6.2)):
+    """The cap of an officer: a band, a wide top that rises to the front, and a visor. Three forms."""
+    from sculpt import turn
+    c, lean = np.array(at, np.float32), turn("x", tilt)
+
+    def own(p):
+        q = (p - c) @ lean
+        return q, np.sqrt((q[:, 0] / 8.5) ** 2 + (q[:, 1] / 10.3) ** 2)
+
+    def band(p):
+        q, r = own(p)
+        return meet(np.abs((r - 1) * 9.0) - 0.35, np.abs(q[:, 2] - 0.8) - 1.7, 0.25)
+
+    def top(p):
+        q, r = own(p)
+        rise = 4.9 + 0.23 * q[:, 1] + 0.012 * q[:, 1] * np.abs(q[:, 1])
+        out = 1.0 + 0.36 * step(2.2, 5.6, q[:, 2] - 0.10 * q[:, 1])
+        side = (r - out) * 9.0
+        lid = q[:, 2] - rise + 0.9 * step(1.32, 1.0, r) * 0 + 0.035 * np.maximum(6 - r * 6, 0) ** 2
+        d = meet(meet(side, lid, 1.3), 2.0 - q[:, 2], 0.3)
+        return d + 0.05 * np.sin(q[:, 0] * 1.1) * step(3, 5, q[:, 2])
+
+    def visor(p):
+        q, r = own(p)
+        a = np.abs(q[:, 0]) / 8.4
+        reach = 10.0 + 4.8 * np.sqrt(np.maximum(1 - a * a, 0))
+        sheet = np.abs(q[:, 2] + 0.35 + 0.42 * (q[:, 1] - 9.0 * np.sqrt(np.maximum(1 - a * a * 0.8, 0))) - 0.02 * q[:, 0] ** 2 * 0.6) - 0.16
+        return np.maximum(np.maximum(sheet, q[:, 1] - reach), np.maximum((0.98 - r) * 9, np.maximum(2.5 - q[:, 1], np.abs(q[:, 0]) - 8.3)))
+    return band, top, visor, own
+
+
+def beret(p):
+    from sculpt import turn
+    q = (p - np.array([1.6, -1.6, 9.4], np.float32)) @ turn("f", -17) @ turn("x", 9)
+    d = ball(q, (0, 0, 0), (10.6, 11.6, 3.6))
+    droop = ball(p, (7.6, -2.0, 7.4), (4.2, 8.0, 3.6))
+    d = join(d, droop, 2.5)
+    return d + 0.12 * np.sin(0.9 * q[:, 0] + 0.8 * np.sin(q[:, 1] * 0.6)) * step(12, 4, np.abs(q[:, 0]))

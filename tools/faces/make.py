@@ -21,7 +21,8 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 OUT = here.parent.parent / "game/assets/commanders"
-MOODS = ("calm", "content", "beaten", "blink")
+PART = {"calm": None, "content": "head", "beaten": "head", "talk": "mouth", "blink": "eyes"}
+MOODS = tuple(PART)
 
 
 def main():
@@ -33,30 +34,46 @@ def main():
             t = time.time()
             raw = work / f"{name}-{mood}-raw.png"
             if "paint" not in options:
-                size, samples = ((480, 600), 20) if "look" in options else ((1024, 1280), 72)
-                people.ALL[name](mood, size, samples, raw)
-            finish(name, raw, work / f"{name}-{mood}.png")
+                size, samples = ((480, 600), 20) if "look" in options and not options["look"] else ((800, 1000), 24) if "look" in options else ((1024, 1280), 72)
+                people.ALL[name](mood, size, samples, raw, PART[mood])
+            finish(name, mood, work)
             print(name, mood, round(time.time() - t), "s", flush=True)
 
 
-def finish(name, raw, to):
+def finish(name, mood, work):
+    import json
     import places
-    from paint import grain, paint
+    from bust import area
+    from paint import paint
+    from scipy.ndimage import gaussian_filter
+    raw = work / f"{name}-{mood}-raw.png"
     im = np.asarray(Image.open(raw)).astype(np.float32) / 255
     high, wide = im.shape[:2]
     scale = high / 1280
-    back = places.ALL[name](wide, high) if name in places.ALL else np.ones((high, wide, 3)) * 0.2
+    spots = json.loads(raw.with_suffix(".json").read_text())
+    y, x = np.mgrid[0:high, 0:wide].astype(np.float32)
+    if PART[mood]:
+        calm = np.asarray(Image.open(work / f"{name}-calm-raw.png")).astype(np.float32) / 255
+        mx, my, a, b = area(spots, PART[mood])
+        far = np.maximum(np.abs(x / wide - mx) / a, np.abs(y / high - my) / b) if PART[mood] == "head" else np.hypot((x / wide - mx) / a, (y / high - my) / b)
+        t = np.clip((0.97 - far) / 0.22, 0, 1)[..., None]
+        im = im * t + calm * (1 - t)
+    back = places.ALL[name](wide, high)
+    back = paint(np.clip(back, 0, 1), 9.0 * scale, seed=3, stretch=1.4, texture=0.010, lie=0.06)
     a = im[..., 3:]
-    both = im[..., :3] * a + back * (1 - a)
-    # small strokes on the eyes and the mouth, wide ones on cloth and sky
-    y, x = np.mgrid[0:high, 0:wide] / scale
-    face = np.exp(-(((x - 512) / 250) ** 2 + ((y - 440) / 260) ** 2) ** 2)
-    r = (6.4 - 3.9 * face) * scale
-    r = np.where(a[..., 0] < 0.5, 8.5 * scale, r)
-    out = paint(both, r, seed=len(name))
-    v = 1 - 0.34 * np.clip(np.hypot((x - 512) / 760, (y - 520) / 940), 0, 1) ** 2.4
-    out = out * v[..., None]
-    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(to)
+    im = im[..., :3] * a + back * (1 - a)
+    # small strokes on the eyes and the mouth, wide ones on cloth
+    mx, my = (np.array(spots["left"]) + spots["right"] + spots["mouth"]) / 3
+    face = np.exp(-(((x / wide - mx) / 0.21) ** 2 + ((y / high - my) / 0.19) ** 2) ** 2)
+    eyes = sum(np.exp(-(((x / wide - spots[k][0]) / 0.055) ** 2 + ((y / high - spots[k][1]) / 0.026) ** 2) ** 2) for k in ("left", "right"))
+    out = paint(im, (5.6 - 2.6 * face - 1.7 * np.clip(eyes, 0, 1)) * scale, seed=len(name), texture=0.012 * (1 - 0.6 * face) + 0.004, lie=1.0)
+    front = gaussian_filter(a[..., 0], 0.7 * scale)[..., None]
+    v = 1 - 0.30 * np.clip(np.hypot((x / wide - 0.5) / 0.74, (y / high - 0.42) / 0.74), 0, 1)[..., None] ** 2.4
+    whole = (out * front + back * (1 - front)) * v
+    save = lambda im, to: Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(to)
+    save(whole, work / f"{name}-{mood}.png")
+    save(back * v, work / f"{name}-back.png")
+    save(np.concatenate([out * v, front], -1), work / f"{name}-{mood}-front.png")
 
 
 if __name__ == "__main__":

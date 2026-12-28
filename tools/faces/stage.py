@@ -184,9 +184,9 @@ def eyes(head, iris, move, pupil=0.40, dark=0.0):
     p, f = ballmesh(160)
     ang = np.arccos(np.clip(p[:, 1], -1, 1))
     turnby = np.arctan2(p[:, 2], p[:, 0])
-    ri = 0.485        # the size of the iris as an angle
+    ri = 0.47        # the size of the iris as an angle
     rng = np.random.default_rng(3)
-    c = np.ones((len(p), 3)) * linear("#e4dcd2")
+    c = np.ones((len(p), 3)) * linear("#f1ebe4")
     c *= (1 - 0.25 * step(0.9, 1.5, ang))[:, None]
     c = c * (1 - step(0.8, 1.6, ang)[:, None] * np.array([0.05, 0.25, 0.25]))
     fibre = sum(np.sin(turnby * n + rng.uniform(0, 6)) for n in (23, 37, 51, 71)) / 4

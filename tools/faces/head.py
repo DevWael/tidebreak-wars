@@ -8,7 +8,7 @@ BASE = dict(
     nose=1.0, noselong=0.0, nosewide=1.0, nosebend=0.0, nosetip=1.0, noseup=0.0, bridge=1.0, mouth=1.0, lips=1.0, lipout=0.0, ears=1.0, age=0.0, adam=0.0,
     # what the face does: 0 is calm
     smile=0.0, smirk=0.0, open=0.0, teeth=0.0, frown=0.0, lift=0.0, liftone=0.0, squint=0.0, shut=0.0, press=0.0, sad=0.0, look=(0.0, 0.0))
-EYE = 1.50
+EYE = 1.62
 RIM = curve([(0.15, 0.55, 0.6, 0.20), (0.35, 0.35, 2.0, 0.25), (0.48, -0.75, 2.75, 0.30), (0.55, -1.75, 1.8, 0.30), (0.50, -1.85, 0.2, 0.27), (0.32, -1.15, -1.5, 0.28), (0.15, -0.30, -2.25, 0.46)], 3)
 INNER = curve([(0.35, 0.05, 1.5, 0.14), (0.42, -0.85, 0.9, 0.19), (0.38, -1.05, -0.3, 0.19), (0.35, -0.55, -1.25, 0.20)], 3)
 
@@ -16,15 +16,15 @@ INNER = curve([(0.35, 0.05, 1.5, 0.14), (0.42, -0.85, 0.9, 0.19), (0.38, -1.05, 
 class Head:
     def __init__(self, **knobs):
         self.k = k = {**BASE, **knobs}
-        self.eye = np.array([3.25 + k["apart"], 6.72 + k["eyeout"], 0.0])
+        self.eye = np.array([3.35 + k["apart"], 6.66 + k["eyeout"], 0.0])
 
     def lids(self, x, s):
         """Upper and lower edge of the opening of an eye, from its middle, for x from the middle of the eye outwards."""
         k = self.k
-        w = 1.44 * k["eyewide"]
+        w = 1.56 * k["eyewide"]
         t = np.clip(x / w, -1, 1)
-        up = 0.68 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
-        down = 0.52 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
+        up = 0.76 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
+        down = 0.56 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
         up, down = up * (1 - k["shut"]) - 0.30 * k["shut"], down * (1 - 0.32 * k["shut"])
         arch = lambda t, m: np.where(t < m, 1 - ((t - m) / (-1 - m)) ** 2, 1 - ((t - m) / (1 - m)) ** 2)
         tilt = (k["eyetilt"] - 0.10 * k["sad"]) * t
@@ -135,7 +135,7 @@ class Head:
         if True:
             for n, r in enumerate((-0.55, 0.0, 0.5)):
                 d = d + 0.05 * (k["age"] * 0.7 + smile) * stroke(cs, [(e[0] + 1.75, 6.6, 0.05 + r * 0.45), (e[0] + 2.75, 5.6, 0.1 + r * 1.5)], 0.14)
-        w2 = 1.44 * k["eyewide"]
+        w2 = 1.56 * k["eyewide"]
         opening = np.maximum(np.maximum(ez - up, low - ez), np.maximum(np.abs(ex) - w2, e[1] - 0.2 - f))
         d = cut(d, opening.astype(np.float32), 0.10)
         d = join(d, ball(cs, (e[0] - w2 + 0.10, e[1] + 0.86, -0.05 - k["eyetilt"]), (0.16, 0.20, 0.14)), 0.12)
