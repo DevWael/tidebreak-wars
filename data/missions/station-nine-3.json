@@ -68,7 +68,7 @@
     {"id": "cracks", "when": [{"after": "refused", "seconds": 18}, {"tide": "Rising"}], "wait": 12, "do": [{"say": "usa", "text": "There goes our road. Well, now nobody can follow us.", "mood": "looks for the good side of it"}]},
     {"id": "swim", "when": [{"after": "cracks", "seconds": 9}], "do": [{"say": "nine", "text": "My staff can swim.", "mood": "helpful"}]},
     {"id": "wave", "when": [{"after": "refused", "seconds": 20}], "every": [65, 58, 52, 48], "times": 20, "until": "good", "do": [
-      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "far-east", "order": "Attack", "to": "square"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "far-east", "order": "Attack", "to": "square"}},
       {"send": {"type": "hornets", "player": 3, "count": [1, 1, 2, 3], "at": "far-north", "order": "Attack", "to": "square"}}]},
     {"id": "more", "when": [{"after": "refused"}, {"near": "square", "who": "own", "most": 11}], "every": [40, 35, 30, 25], "times": 20, "until": "good", "do": [
       {"send": {"type": "missile-team", "player": 0, "count": [2, 2, 2, 3], "at": "square"}}, {"send": {"type": "halberd", "player": 0, "count": [1, 1, 1, 2], "at": "square"}}]},

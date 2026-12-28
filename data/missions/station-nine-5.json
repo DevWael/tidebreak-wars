@@ -2,7 +2,7 @@
   "id": "nine5", "campaign": "nine", "number": 5,
   "title": "Relieved",
   "map": "Coral Isles",
-  "minutes": 25, "sea": "Slow", "hour": "Dusk", "seed": 5, "money": [14000, 9000, 7000, 7000],
+  "minutes": 25, "sea": "Slow", "hour": "Dusk", "seed": 5, "money": [14000, 9000, 9000, 8000],
   "briefing": [
     {"who": "nine", "text": "I want to rest. My four arms do not. They only believe commanders.", "mood": "tired, honest"},
     {"who": "usa", "text": "So we go to each arm, and we say it aloud. Both of us.", "mood": "calm, she has decided"},
