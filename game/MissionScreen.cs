@@ -69,6 +69,9 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -16;
+        // A long title becomes smaller before it runs into the level and the time.
+        float told = Look.Wide(about, 17, Look.Strong) + 16 + 16 + 10;
+        key.Resized += () => key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, 24, key.Size.X - told, Look.Strong));
     }
 
     private void Show(MissionPlan mission)
