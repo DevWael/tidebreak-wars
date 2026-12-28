@@ -7,7 +7,8 @@ Two to eight people, each on his own computer, against each other or side by sid
 - **Every computer plays the whole match.** Only orders travel. The rules use whole numbers only, so the same orders bring the same match on every machine.
 - **Computer players think on every machine.** It costs no letters, and nobody has to trust the host with them. The rules know no floating point numbers, and a fingerprint every 5 seconds proves it.
 - **A referee gives out the turns.** He sits in the program of the host (`src/Together/Referee.cs`), collects the orders of all and puts them into numbered turns, one for each tick. A tick is played when its turn is there. He knows nothing of the match itself. The host talks to him in the same way as everybody else.
-- **An order feels at once:** sound, mark, line and answer come with the click. The deed follows when the order comes back in a turn. How many turns a computer keeps in hand follows from how unevenly they arrive, and changes slowly. The host waits as long as the others, so that he has no quicker hands.
+- **An order feels at once:** sound, mark, line and answer come with the click. The deed follows when the order comes back in a turn. How many turns a computer keeps in hand follows from how unevenly they arrive, and changes slowly.
+- **Nobody has quicker hands.** Every order says which tick its person saw when he gave it. The referee lets it wait until the time is over that the one with the longest way needs too, but never more than 300 ms. Before this, two equal computers played on a bad network and the host won every time.
 - **Speed and pause are for all.** Everybody may change them. The flag of who paused is shown, and everybody may go on.
 
 | File | What is in it |
@@ -17,10 +18,21 @@ Two to eight people, each on his own computer, against each other or side by sid
 | `src/Together/Words.cs` | All messages, with a limit for every number and length |
 | `src/Together/Referee.cs` | The table, the turns, who is away, who comes back |
 | `src/Together/Session.cs` | What the game talks to, and how a new host is found |
+| `src/Together/HouseCall.cs` | Finds the matches in the house |
+| `game/TogetherScreen*.cs`, `game/Main.Together.Door.cs` | The door and the table |
 | `src/Rules/Match.Together.cs` | A computer takes over an army, and gives it back |
 | `game/Battle.Together.cs`, `game/Main.Together.cs` | Turns and orders in the battle, loading, leaving, one more match |
 | `game/FriendsPanel.cs` | Flags: who plays, who is awaited, who has paused |
 | `src/TogetherTest` | Whole matches without a window |
+
+## The door
+
+- **PLAY TOGETHER** on the first screen shows the matches in the house, a field for the own name and one for an address.
+- Who looks for a match calls once a second over UDP 47815: to the whole network, to each network card and to this computer. Only a program with an open or running match listens. It answers only addresses of the house, at most 40 times a second.
+- The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
+- The match itself uses UDP 47816, or one of the next seven when that is taken. For friends outside the house the router has to pass that port on, and they type the address that stands at the table.
+- Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
+- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing.
 
 ## When something goes wrong
 
@@ -31,7 +43,7 @@ Two to eight people, each on his own computer, against each other or side by sid
 | He comes back | From a short break: the missing turns. In a new program: the state as in a save, then the missing turns, played quickly. When he is up to date the army is his again. A key in his settings says who he is |
 | A slow computer | The match gets slower by degrees, and nobody sees a jump. Its person has a small sign |
 | His program answers, but his match stands still for 10 s | As if he were away: a computer plays until he has caught up |
-| The host leaves | The person with the lowest number goes on as the host. All know who that is, and where he is. An order that was on its way is said again |
+| The host leaves | The person with the lowest number goes on as the host. All know who that is, and where he is. An order that was on its way is said again, once. This also works while the others still build the world |
 | The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
 | Nobody else can be found | He plays on alone, with computers in place of the others |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
@@ -45,6 +57,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 - The referee writes the number of the sender into every order. The rules check each order as they always do; a test gives them thousands of wild ones.
 - Each side draws a number of 64 bits for a link, and letters without it are not heard.
 - Two games play together only when their rules are the same: a number made from the code and the data of the rules (`Pack.Rules`).
+- Whoever knocks and says nothing, or sends more than he may, is forgotten after a few seconds. He cannot fill the memory and cannot close the door for others.
 - The addresses of the players are known to the players of the same match, because one of them may have to become the host.
 
 ## Decisions
@@ -60,4 +73,18 @@ After the match "Again" brings all who are still there back to the table. The ma
     src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
     tools/together.sh FOLDER            # two windows of the game play one match, with pictures
 
-`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw.
+`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
+
+## Measured
+
+| What | Result |
+| --- | --- |
+| Whole matches that agree to the end | a row of 50 is running with this code; 33 of 33 with the code before the last repairs |
+| Letters at normal speed, 3 people | guest 0.7 to 0.8 KB a second, host 1.4 KB in a house, 2.5 KB on a bad network |
+| From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
+| Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
+
+## Not proven
+
+- Two real computers, a real wireless network and a Mac. All tests ran on one machine, with a bad network made by the program. macOS asks once whether the game may talk to the house.
+- A controller moves through the screens, but cannot type a name or an address.
