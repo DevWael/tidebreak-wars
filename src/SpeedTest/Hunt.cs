@@ -35,6 +35,9 @@ internal static class Hunt
         var way = new List<PathFinder.Stop>();
         finder.Begin(world.Team[slot], world.TypeOf(slot).Tread, world.SpeedOf(slot), here, PathFinder.Safety, world.Tick);
         Console.WriteLine($"  steps {map.StepsFrom(world.Kind[slot], here):x2}, barred {map.IsBarred(world.Kind[slot], here)}, ice {map.IsIce(here)}, blocked {map.IsBlocked(here)}, a way to safety without others: {finder.Go(int.MaxValue, way)}, {way.Count} stops, looked at {finder.Opened}");
+        // What the rules say to a step to each side.
+        foreach ((string side, int step) in new[] { ("left", -1), ("right", 1), ("up", -map.Width), ("down", map.Width) })
+            Console.WriteLine($"  {side}: can step {map.CanStep(world.Kind[slot], here, here + step)}, walled {map.IsWalled(world.Team[slot], here + step)}, closed {map.IsClosed(world.Kind[slot], here + step, world.Tick)} and here {map.IsClosed(world.Kind[slot], here, world.Tick)}, leads nowhere {map.LeadsNowhere(world.Kind[slot], here, here + step)}, blocked {map.IsBlocked(here + step)}, barred {map.IsBarred(world.Kind[slot], here + step)}");
         for (int y = -20; y <= 20; y++)
         {
             string line = "", heights = "";
@@ -274,7 +277,7 @@ internal static class Hunt
                 bool solid = !type.IsGiant && map.IsBlocked(cell), walled = !type.IsGiant && map.HasWalls && world.Kind[i] != Mover.Foot && map.IsWalled(world.Team[i], cell);
                 if (!solid && !walled) _solid.Remove(world.IdOf(i));
                 else if (_solid.TryAdd(world.IdOf(i), tick)) { }
-                else if (tick - _solid[world.IdOf(i)] >= SolidFor) Say(solid ? "Stands in something solid" : "Stands in a wall", Who());
+                else if (tick - _solid[world.IdOf(i)] >= SolidFor) Say(solid ? "Stands in something solid" : "Stands in a wall", $"{Who()}: {world.MindOf(i)}");
                 Stands(i, tick);
             }
             for (int p = 0; p < _setup.Players.Length; p++)

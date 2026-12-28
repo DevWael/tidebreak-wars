@@ -53,8 +53,10 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 4 | A tank in a jam stands on a ledge of a cliff and never gets away | Friends pushed it corner to corner between two cliffs, where no way leads | 1000 |
 | 5 | A new unit stands in front of its factory and does not go where it was sent | Its way was just being looked for when somebody finished a building, and it was told to step aside | 105 with `kind=giants` |
 | 6 | Two units of the same player push each other for minutes and block the way | They pushed with exactly the same force. After 30 seconds friends do not hold a stuck unit up any more | 10505 |
+| 7 | A warship drives against a rock for minutes instead of around it | It cut the corner of its way over ground that is dry at low water. Ships now look at the sea of this moment before they cut | 452 with `kind=giants` |
+| 8 | **After a bridge has fallen, new units stay inside their factory and follow no order, to the end of the match** | The map was measured anew with the buildings on it, so the inside of each factory was an island. It is measured without buildings now, as at the start | 454 with `kind=giants` |
 
-Repairs 1 to 5 have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
+All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
 ## What is not a fault
 

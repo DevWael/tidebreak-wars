@@ -358,4 +358,20 @@ public class BigMapTests(ITestOutputHelper output)
         for (int t = 0; t < 90 * Tide.TicksPerSecond; t++) world.Step();
         Assert.True(world.X[one] > map.CentreX(east) - 8000 && world.X[other] < map.CentreX(west) + 8000, $"{world.X[one]} and {world.X[other]}, from {map.CentreX(west)} to {map.CentreX(east)}");
     }
+
+    /// <summary>
+    /// Found by the hunt: match 452 of kind=giants. The way leads around the tip of a rock that low water lays bare. The ship cut the corner, drove against the rock,
+    /// asked for a way, got the same one, and so on until high water.
+    /// </summary>
+    [Fact]
+    public void A_ship_does_not_cut_the_corner_over_a_rock_that_is_dry_now()
+    {
+        var map = new Map("Northern Fjords", sea: SeaSpeed.VerySlow);
+        var world = new World(3, 20, WorldSettings.WithBases, map: map);
+        while (world.Tick < 42_560) world.Step();
+        int ship = world.Add(world.Types.Find("noonday"), 0, map.CellAt(1_475_900, 51_900));
+        world.Give(new Command(0, OrderKind.Move, map.CellAt(217_000, 1_015_000), -1, [world.IdOf(ship)]));
+        for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(Math.Abs(world.X[ship] - 1_475_900) + Math.Abs(world.Y[ship] - 51_900) > 60_000, $"only to {world.X[ship]}, {world.Y[ship]}");
+    }
 }
