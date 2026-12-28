@@ -154,6 +154,7 @@ public partial class Main : Node
     {
         ShowRate(delta);
         FollowMoments();
+        TellOfFiles();
         CountToSave(delta);
         LookTogether();
         if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();

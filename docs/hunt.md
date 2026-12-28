@@ -88,6 +88,8 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
+**What is left to the clean-up.** The hold does not help when the game lets go of a shape itself and loads the same file again: the engine stumbles while the clean-up of C# takes the old one. `UnitModels.LoadLevels` did that with the two coarse shapes of each soldier. It was found by the part `languages`, once in a full test. `cleanup` loads and drops the units again and again now: the error came in the first run, after 23 seconds at most. The shapes are given back at once now.
+
 **The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work of the game goes through `game/Beside.cs` now, and `Timeline.Busy` counts that of the replays (the packing of a state in a match together, `Referee.cs`, is not counted), and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. After 0.3 seconds the sound is off, the picture black and the window down, so that nobody looks at a frozen game. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
 
 `tools/goodbye.sh 300 4` closes the game 300 times from the menu, from a match and while one is loading; with `--hasty` it ends as before.
@@ -109,7 +111,7 @@ Looked for in all of `game/`, `src/Saves`, `src/Record`, `src/Conquest` and `src
 
 | Limit | What it decides | On a slow computer |
 | --- | --- | --- |
-| 20 s, `Main.Saving.cs` | How long closing waits for the save | Was 4 s and closed without a word when the save had failed: repair 15. After 20 s it still closes; the older saves are whole |
+| 20 s, `Main.Saving.cs` | How long closing waits for the save | Was 4 s and closed without a word when the save had failed: repair 15. After 20 s it asks, "Still saving": Wait or Close. Who does nothing waits. Whoever wishes again to close is asked at once, and the third time it closes |
 | 15 s, `Beside.cs` | How long the program waits for work beside the drawing | Was 4 s, and 5.2 s were measured. Saves and replays that are being written count now, too; before, only the 20 s above waited for them |
 | 1.5 s and 10 s, `Referee.cs` | When a match together waits for somebody, and when a computer plays for him | He loses command for a while and gets it back when his computer has caught up |
 | 60 s and 180 s, `Referee.cs` | How long the others wait while somebody loads | A computer plays for him. He comes in later |
@@ -133,7 +135,16 @@ No limit: saving before a match is left, records, the war for the coast, mission
 - **A computer's short wall with a gate in the middle of its base** is meant: it stands before a gun, on the side from which enemies come.
 - **The tip "The sea comes back" at high water** in the pictures of `--diary`: the tip stays for some real seconds, and the diary jumps ahead in the match.
 
+## What was decided about matters of taste
+
+- **The last buildings of a beaten side show.** A side that has had nothing that makes units for two minutes, and had something before, shows all its buildings to its enemies until it makes units again. The command structure does not count, it only makes buildings. Two minutes, because a power plant and barracks take half a minute: whoever could still build them has done so. The small map marks each building once. No news and no voice, and nobody gives up by himself. It is a rule (`Match.LastStand.cs`), so it is the same in a match together and in a replay. Missions and survival do not have it: they end in their own way.
+- **A small file that cannot be written** (settings, won missions, name) is told once in a run of the program.
+- **Who waits for a transport** has a small ship over him while he is selected.
+
 ## Open
+
+**For the thread that measures the levels** after the characters have joined, the three missions Cold Post, The Mount and Nine Arms: see the two points about Admiral below.
+
 
 - **Ferries:** 81 of 1,915 who are called do not come in within four minutes, with nobody in the way: most wait for the sea with their ship, and a few stand a little too far away.
 
