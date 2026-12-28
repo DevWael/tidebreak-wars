@@ -20,6 +20,7 @@ public sealed partial class SetupScreen
         line.CustomMinimumSize = new Vector2(0, high); // the picture keeps its size from map to map
         _mapName = Menu.Heading(line, "", 28);
         (_mapName.SizeFlagsHorizontal, _mapName.SizeFlagsVertical, _mapName.ClipText, _mapName.TextOverrunBehavior) = (SizeFlags.ExpandFill, SizeFlags.ShrinkCenter, true, TextServer.OverrunBehavior.TrimEllipsis);
+        _mapName.Resized += FitName;
         HBoxContainer row = Menu.Row(line, 10);
         _coast = row;
         Menu.Tag(row, T("Number", "coast")).SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -43,11 +44,20 @@ public sealed partial class SetupScreen
     private void ShowCoast()
     {
         _coast.Visible = MatchChoice.OnCoast;
+        FitName();
         // The arrows would jump over them: from the maps up to a flag far at the left.
         foreach (ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast ? key.GetPathTo(_another) : "";
         _number.FocusNeighborBottom = _number.GetPathTo(_shores[0]);
         _another.FocusNeighborBottom = _another.GetPathTo(_shores[0]);
         if (_typed == 0 && !_number.HasFocus()) WriteNumber();
+    }
+
+    // A long name beside a long word for the key gets smaller letters, and is not cut off.
+    private void FitName()
+    {
+        int size = 28;
+        while (size > Look.Least && Look.Wide(_mapName.Text, size, Look.Title) > _mapName.Size.X && _mapName.Size.X > 0) size--;
+        _mapName.AddThemeFontSizeOverride("font_size", size); // no text
     }
 
     private void WriteNumber() => _number.Text = MatchChoice.CoastNumber.ToString(CultureInfo.InvariantCulture);
