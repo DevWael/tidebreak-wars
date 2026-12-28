@@ -1,7 +1,7 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What the land of a map does once or twice in a match.</summary>
-public enum WildKind : byte { Volcano, Slide, Whirl, Sand }
+public enum WildKind : byte { Volcano, Slide, Whirl, Sand, Ship, Fire }
 
 /// <summary>A point of a stream of lava or of falling rock, or of the way of a whirlwind.</summary>
 /// <param name="X">In m, like all numbers here but Second.</param>
@@ -25,13 +25,32 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     /// <summary>How long everybody knows it before it begins, in seconds.</summary>
     public const int Told = 75;
     /// <summary>How long it is dangerous after it has begun, and when all is over, in seconds.</summary>
-    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (212, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), _ => (0, 118) };
+    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (212, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), WildKind.Ship => (90, 100), WildKind.Fire => (86, 92), _ => (0, 118) };
     /// <summary>How long a volcano throws rocks, in seconds.</summary>
     public const int Rocks = 130;
     /// <summary>How far beside a stream or a way it is dangerous, in m.</summary>
-    public int Beside => Kind == WildKind.Whirl ? 50 : 58;
+    public int Beside => Kind switch { WildKind.Whirl => 50, WildKind.Ship => 48, WildKind.Fire => 52, _ => 58 };
+    /// <summary>The ship without a crew: how long it is and half of how wide, in m. How long its way takes, in seconds: then it lies on the shore.</summary>
+    public const int HullLong = 112, HullHalf = 10, HullSails = 86;
+    /// <summary>A fire in a wood: until when it reaches the last tree, and how long it burns at each place, in seconds.</summary>
+    public const int FireRuns = 66, FireStays = 17;
 
-    public static WildPlan? Of(string map) => map switch { "ember" => _ember, "fjords" => _fjords, "coral" => _coral, "salt-coast" => _salt, _ => null };
+    public static WildPlan? Of(string map) => map switch { "ember" => _ember, "fjords" => _fjords, "coral" => _coral, "salt-coast" => _salt, _ => Found(map) };
+
+    /// <summary>Whether there is something for a map of this title. The menu asks, so nothing is drawn or looked for: every coast with a number finds something, one that a player has drawn often does, and a test looks at the others.</summary>
+    public static bool IsThere(string title) => NewCoast.Coast.Knows(title) || title is "Storm Coast" or "Great Delta" or "Amber Estuary" || MapFile.All.FirstOrDefault(m => m.Title == title) is { } plan && Of(plan.Id) != null;
+
+    private static readonly Lock _door = new();
+    private static readonly Dictionary<string, Lazy<WildPlan?>> _coasts = [];
+
+    /// <summary>On these maps, and on each coast that the game draws itself, it finds its own places: see WildFinder.cs.</summary>
+    private static WildPlan? Found(string map)
+    {
+        if (map is not ("storm-coast" or "estuary" or "great-delta") && !NewCoast.Coast.Knows(map)) return null;
+        Lazy<WildPlan?>? plan;
+        lock (_door) if (!_coasts.TryGetValue(map, out plan)) _coasts[map] = plan = new(() => WildFinder.Find(MapFile.OfId(map)), LazyThreadSafetyMode.PublicationOnly);
+        return plan.Value; // outside of the door: a coast may have to be drawn for it
+    }
 
     // The side of a mountain breaks off and fills a sound between two neighbours. What was a way for ships is one for tanks then,
     // and it stays dry when the sea rises and the ice is gone.

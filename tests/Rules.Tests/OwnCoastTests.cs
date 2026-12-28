@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>A coast that a player has drawn: its word carries all of it, the same drawing gives the same land for ever, and whatever is drawn can be played.</summary>
 public class OwnCoastTests
 {
-    private static Drawing Sample(string name) => OwnSamples.All.First(d => d.Name == name);
+    internal static Drawing Sample(string name) => OwnSamples.All.First(d => d.Name == name);
 
     // If this fails, a drawing that somebody has saved or sent to a friend gives another land. Then OwnCoast.Version has to go up by one, and only then these change.
     [Theory]
