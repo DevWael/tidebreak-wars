@@ -116,6 +116,9 @@ After the match "Again" brings all who are still there back to the table. The ma
 | From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
 | Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
 | One computer that can do only 71 % of normal speed, 4 people | the match runs at about that speed; the others stand still for 0.4 s in 3 minutes; his orders take 0.6 s, those of the others 0.4 s |
+| Standing still in a long match, four people, survival on Medium, 40 ms one way with up to 30 ms more and 3 % lost | normal speed: 0.14 s in the first hour (17 waves). 4 times: 0.2 to 0.4 s in 31 minutes. 16 times: 35 s in 8 minutes, only the guests |
+
+**Why at 16 times:** a guest keeps at most 12 turns in hand. At normal speed they last 0.6 s, at 16 times only 37 ms, about as long as a letter may be late there. Tried for the first 50 minutes of that match: with at most 48 turns a guest stood still for 0.9 s instead of 7 s, but orders took 0.27 s instead of about 0.18 s. On an even network it was 0.1 s. It stays at 12: the match agrees all the same, and 16 times is for skipping quiet time. 8 times was not measured for this.
 
 ## Not proven
 
