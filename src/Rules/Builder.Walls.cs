@@ -21,6 +21,9 @@ public sealed partial class Builder
     private readonly HashSet<int> _around = [];     // only asked, never gone through
     private readonly Queue<int> _look = new();
 
+    /// <summary>For the match tool: who builds none. In the game nobody sets it.</summary>
+    internal static Func<Match, byte, bool>? WithoutWalls;
+
     private int MostWalls => _level switch { BotLevel.Easy => 1, BotLevel.Medium => 2, _ => 3 };
 
     /// <summary>For the match tool: the narrow places near a base that starts at a cell, each with the length of the line in pieces.</summary>

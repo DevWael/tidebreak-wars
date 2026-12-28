@@ -4,7 +4,7 @@ Every day one match for everybody: your country, the map, the enemy, and one or 
 
 ## For players
 
-- **PLAY TODAY** on the first screen starts the match of the day with one click. The card beside it shows the map, who plays against whom, how well the computer plays, and what is special.
+- **The card "Daily challenge"** on the first screen shows the map, the special rules, who plays against whom, and a tick with your time once it is won. It opens the calendar with today chosen, and PLAY starts it.
 - **CALENDAR** has every day since December 1, 2026. A won day is gold and has your best time. Any older day can still be played.
 - **The row** counts the won days one after the other. As long as today is not won, the row up to yesterday stands.
 - The week goes from easy to hard: Easy on Monday and Tuesday, Medium on Wednesday and Thursday, Hard on Friday and Saturday, Admiral on Sunday. Against three teams at once it is one level less.

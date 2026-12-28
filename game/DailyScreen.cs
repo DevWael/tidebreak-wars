@@ -68,27 +68,6 @@ internal static class DailyFace
     }
 }
 
-/// <summary>Today's challenge on the first screen: one click plays it.</summary>
-public sealed partial class DailyCard(Action<Daily> play, Action calendar) : PanelContainer
-{
-    public override void _Ready()
-    {
-        AddThemeStyleboxOverride("panel", Menu.Frame(24, Menu.Tight ? 14 : 18));
-        VBoxContainer all = Menu.Column(this, Menu.Tight ? 8 : 12);
-        Dictionary<int, DayResult> days = Days.Of(Records.Book.Matches);
-        Daily today = Daily.Of(Daily.Today);
-        HBoxContainer head = Menu.Row(all, 14);
-        Menu.Heading(head, T("Daily challenge"), 28, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        DailyFace.AddResult(head, days.GetValueOrDefault(Daily.NumberOf(today.Date)), 22);
-        DailyFace.Add(all, today, 220);
-        HBoxContainer foot = Menu.Row(all, 14);
-        Menu.Key(foot, T("Calendar"), calendar, 180, 56, size: 22);
-        DailyFace.AddRow(foot, Days.Row(days, today.Date));
-        Menu.Gap(foot);
-        Menu.Key(foot, T("Play today"), () => play(today), 230, 56, size: 25, icon: "play");
-    }
-}
-
 /// <summary>The calendar of the daily challenge: a month with the best of each day, and beside it the day that is chosen.</summary>
 /// <param name="chosen">The day that is open at first.</param>
 public sealed partial class DailyScreen(DateOnly chosen) : Control

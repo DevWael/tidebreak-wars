@@ -20,12 +20,11 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>The vents, the start places with who has them, and a line between two that are near each other.</summary>
-    /// <param name="large">With the names of who starts there, as in the window of the players.</param>
     /// <param name="choose">Called with the place that was pressed.</param>
-    private sealed partial class MapMarks(Texture2D picture, bool large, Action<int> choose) : Control
+    private sealed partial class MapMarks(Texture2D picture, Action<int> choose) : Control
     {
         private readonly List<Button> _keys = [];
-        private float Reach => large ? 17 : Menu.Tight ? 12 : 15;
+        private float Reach => Menu.Tight ? 16 : 19;
 
         public override void _Ready()
         {
@@ -44,7 +43,7 @@ public sealed partial class SetupScreen
             while (_keys.Count < places)
             {
                 int start = _keys.Count;
-                var key = new Button { Name = $"{(large ? "Mark" : "Start")}{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None }; // no text
+                var key = new Button { Name = $"Start{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None }; // no text
                 key.AddThemeFontOverride("font", Look.Strong);
                 key.AddThemeFontSizeOverride("font_size", (int)(Reach * 1.15f));
                 key.Pressed += () => { Main.Click(); choose(start); };
@@ -57,9 +56,9 @@ public sealed partial class SetupScreen
                 Color colour = holder < 0 ? Open : ShadeOf(holder);
                 foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f)])
                 {
-                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = holder == 0 ? Colors.White : Menu.Dark, AntiAliasingSize = 0.8f };
+                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = holder == 0 ? Colors.White : holder > 0 && MatchChoice.Many ? MatchChoice.Seats[holder - 1].Team == 0 ? Look.Good : Look.Danger : Menu.Dark, AntiAliasingSize = 0.8f };
                     round.SetCornerRadiusAll((int)Reach);
-                    round.SetBorderWidthAll(holder == 0 ? 3 : 2);
+                    round.SetBorderWidthAll(holder == 0 || holder > 0 && MatchChoice.Many ? 4 : 2);
                     _keys[n].AddThemeStyleboxOverride(state, round);
                 }
                 Color ink = colour.Luminance > 0.42f ? Menu.Dark : Colors.White;
@@ -88,7 +87,7 @@ public sealed partial class SetupScreen
             MapPlan plan = MatchChoice.Plan;
             if (picture.GetSize().X <= 0) return;
             // In a match for the vents their places are new each time.
-            if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, large ? 0.8f : 0.7f);
+            if (MatchChoice.Bases) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 0.75f);
             if (!MatchChoice.CanPlace)
             {
                 for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", side == 0 ? ShadeOf(0) : Look.TeamColour[1], 1);
@@ -105,7 +104,6 @@ public sealed partial class SetupScreen
                     DrawLine(from + way, to - way, new Color(Menu.Dark, 0.75f), danger ? 7 : 4.5f, true);
                     DrawDashedLine(from + way, to - way, danger ? Look.Danger : Colors.White, danger ? 3.5f : 1.8f, danger ? 12 : 7, true, true);
                 }
-            if (!large) return;
             for (int n = 0; n < plan.Starts.Length; n++)
             {
                 if (MatchChoice.HolderOfStart(n) is not (>= 0 and var holder)) continue;

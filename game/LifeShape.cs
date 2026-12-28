@@ -296,7 +296,7 @@ public sealed class LifeShape(int round = 8)
     public static ArrayMesh Made(Godot.Collections.Array data)
     {
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data, null, null, (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+        Handed.Surface(mesh, data, (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift));
         return mesh;
     }
 }

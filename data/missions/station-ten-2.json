@@ -2,7 +2,7 @@
   "id": "ten2", "campaign": "ten", "number": 2,
   "title": "Half a Handbook",
   "map": "Great Delta",
-  "minutes": 20, "sea": "Normal", "seed": 51, "landmarks": true, "money": [14000, 12000, 11000, 11000],
+  "minutes": 20, "sea": "Normal", "seed": 51, "landmarks": true, "money": [15000, 15000, 14000, 14000],
   "briefing": [
     {"who": "ten", "text": "The handbook has one hundred pages. I have fifty. That is nearly all!", "mood": "convinced, beaming"},
     {"who": "germany", "text": "The other fifty lie in Fork Fort. The safe has three locks.", "mood": "proud of every single lock"},

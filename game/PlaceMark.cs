@@ -13,15 +13,15 @@ public partial class PlaceMark : Node3D
     {
         Position = place;
         const float reach = Match.LandmarkRadius / 1000f;
-        AddChild(new MeshInstance3D { Mesh = VentModel.Border(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000, CustomAabb = new Aabb(new Vector3(-reach, -5, -reach), new Vector3(2 * reach, 15, 2 * reach)) });
+        AddChild(Warm.Up(new MeshInstance3D { Mesh = VentModel.Border(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-reach, -5, -reach), new Vector3(2 * reach, 15, 2 * reach)) }));
     }
 
     public void Show(PlaceView place, float level, double clock)
     {
         bool changes = place.Taker >= 0;
-        _ring.SetShaderParameter("colour", changes ? Sides.Light(place.Taker) : place.Holder >= 0 ? Sides.LightOf(place.Owner) : Unowned);
-        _ring.SetShaderParameter("taken", changes ? place.Taken : place.Holder >= 0 ? 1f : 0f);
-        _ring.SetShaderParameter("level", level - Position.Y);
-        _ring.SetShaderParameter("pulse", place.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
+        _ring.Tell("colour", changes ? Sides.Light(place.Taker) : place.Holder >= 0 ? Sides.LightOf(place.Owner) : Unowned);
+        _ring.Tell("taken", changes ? place.Taken : place.Holder >= 0 ? 1f : 0f);
+        _ring.Tell("level", level - Position.Y);
+        _ring.Tell("pulse", place.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
     }
 }

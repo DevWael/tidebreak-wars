@@ -6,23 +6,41 @@ namespace TidebreakWars.Game;
 /// <summary>Finds ways for the people of the land over the cells of a map. The rules know nothing of it, and it knows only the ground.</summary>
 public sealed class LifeSearch(Map map)
 {
-    private readonly float[] _cost = new float[map.Cells];
-    private readonly int[] _came = new int[map.Cells], _stamp = new int[map.Cells];
+    private readonly float[] _cost = Blank(ref _oldCost, map.Cells);
+    private readonly byte[] _came = Blank(ref _oldCame, map.Cells); // the step onto this cell: 3 * (dy + 1) + dx + 1, and 4 at the start. Whole numbers would ask for four times the memory while a match loads
+    private readonly ushort[] _stamp = Blank(ref _oldStamp, map.Cells);
     private readonly PriorityQueue<int, float> _open = new();
-    private int _round;
+
+    // Only one plan is made at a time (LifePlan.Of), and nothing asks for its maps afterwards: the next one writes on the same paper.
+    private static float[]? _oldCost;
+    private static byte[]? _oldCame;
+    private static ushort[]? _oldStamp;
+
+    /// <summary>An empty array of at least this size: the one of last time when it is large enough.</summary>
+    public static T[] Blank<T>(ref T[]? old, int size)
+    {
+        if (old == null || old.Length < size) return old = new T[size];
+        Array.Clear(old);
+        return old;
+    }
+
+    private ushort _round;
     /// <summary>All cells that the last search reached, the nearest first.</summary>
     public readonly List<int> Reached = [];
 
+    /// <summary>A price as the maps of prices keep it.</summary>
+    public static byte Price(float each) => each <= 0 ? (byte)0 : (byte)Math.Clamp(each * 10 + 0.5f, 1, 255);
+
     /// <summary>Goes out from a cell in all directions.</summary>
-    /// <param name="price">For each cell what a step onto it costs for each m, or 0 where nobody can go.</param>
+    /// <param name="price">For each cell what a step onto it costs for each m, in tenths (see <see cref="Price"/>), or 0 where nobody can go.</param>
     /// <param name="step">The highest step between two cells, in mm.</param>
     /// <param name="most">How dear a way may become.</param>
-    public void Spread(int from, float[] price, int step, float most)
+    public void Spread(int from, byte[] price, int step, float most)
     {
-        _round++;
+        if (++_round == 0) { Array.Clear(_stamp); _round = 1; }
         Reached.Clear();
         _open.Clear();
-        (_cost[from], _came[from], _stamp[from]) = (0, -1, _round);
+        (_cost[from], _came[from], _stamp[from]) = (0, 4, _round);
         _open.Enqueue(from, 0);
         while (_open.TryDequeue(out int cell, out float so))
         {
@@ -34,12 +52,12 @@ public sealed class LifeSearch(Map map)
                 {
                     if (dx == 0 && dy == 0 || x + dx < 1 || y + dy < 1 || x + dx >= map.Wide - 1 || y + dy >= map.High - 1) continue;
                     int next = cell + dy * map.Width + dx;
-                    float dear = price[next];
+                    float dear = price[next] * 0.1f;
                     if (dear <= 0 || Math.Abs(HeightOf(next) - HeightOf(cell)) > step && so > 5) continue; // out of the house the step does not count
                     if (dx != 0 && dy != 0 && (price[cell + dx] <= 0 || price[cell + dy * map.Width] <= 0)) continue; // not through corners
                     float all = so + dear * (dx != 0 && dy != 0 ? 2.83f : 2);
                     if (all > most || _stamp[next] == _round && _cost[next] <= all) continue;
-                    (_stamp[next], _cost[next], _came[next]) = (_round, all, cell);
+                    (_stamp[next], _cost[next], _came[next]) = (_round, all, (byte)(3 * dy + dx + 4));
                     _open.Enqueue(next, all);
                 }
         }
@@ -54,7 +72,11 @@ public sealed class LifeSearch(Map map)
     public List<int> WayTo(int cell)
     {
         var way = new List<int>();
-        for (; cell >= 0; cell = _came[cell]) way.Add(cell);
+        for (; ; cell -= (_came[cell] / 3 - 1) * map.Width + _came[cell] % 3 - 1)
+        {
+            way.Add(cell);
+            if (_came[cell] == 4) break;
+        }
         way.Reverse();
         return way;
     }

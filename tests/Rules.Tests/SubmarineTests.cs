@@ -80,9 +80,9 @@ public class SubmarineTests
     }
 
     /// <summary>Two of them wait in the harbour, and two frigates sail in at Flood. Returns what is left of both, in brine-fire.</summary>
-    private static (long Boats, long Ships) Ambush(bool drone)
+    private static (long Boats, long Ships) Ambush(bool drone, ulong seed)
     {
-        var world = new World(7, 60, WorldSettings.WithBases);
+        var world = new World(seed, 60, WorldSettings.WithBases);
         while (Tide.Phase(world.Tick) != TidePhase.Flood) world.Step();
         int far = Enumerable.Range(0, Grid.Cells).Where(c => world.Map.Has(c) && world.Map.CanPark(Mover.Ship, c) && world.Map.Region(Mover.Ship, c) == world.Map.Region(Mover.Ship, Harbour)).MinBy(c => Math.Abs(Numbers.Sqrt(Grid.Between(c, Harbour)) - 150_000));
         for (int n = 0; n < 2; n++) { world.Add(world.Types.Find("pike"), 0, Harbour + n * 6); world.Add(world.Types.Find("lamplighter"), 1, far + n * 6); }
@@ -100,10 +100,13 @@ public class SubmarineTests
     [Fact]
     public void From_an_ambush_they_sink_as_many_frigates_but_a_drone_spoils_it()
     {
-        (long boats, long ships) = Ambush(false);
-        (long found, long lookedFor) = Ambush(true);
-        Assert.True(boats > 0 && ships == 0, $"{boats} and {ships} left");
-        Assert.True(found - lookedFor < boats - ships, $"with a drone {found} and {lookedFor}, without {boats} and {ships}");
+        // One shot more or less decides a single fight, so there are several.
+        (long Boats, long Ships)[] Fights(bool drone) => [.. Enumerable.Range(1, 8).Select(seed => Ambush(drone, (ulong)seed))];
+        var hidden = Fights(false);
+        var found = Fights(true);
+        long Lead((long Boats, long Ships)[] fights) => fights.Sum(f => f.Boats - f.Ships);
+        Assert.True(hidden.Count(f => f.Boats > 0 && f.Ships == 0) >= 6, string.Join(" ", hidden));
+        Assert.True(Lead(found) < Lead(hidden), $"with a drone {string.Join(" ", found)}, without {string.Join(" ", hidden)}");
     }
 
     [Fact]

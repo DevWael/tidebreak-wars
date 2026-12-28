@@ -65,7 +65,7 @@ public static class MapCard
         if (card.Colour == null)
         {
             byte[] file = Godot.FileAccess.GetFileAsBytes($"res://maps/{id}.card");
-            var both = new Image();
+            using var both = new Image();
             both.LoadWebpFromBuffer(file);
             both.Convert(Image.Format.Rgb8);
             int high = both.GetHeight() / 3; // the land above, then its heights, then where the sea freezes

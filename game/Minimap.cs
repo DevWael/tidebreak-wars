@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The minimap: ground and water, vents, units and what the camera sees. Left-click looks there, right-click sends the selected units there.</summary>
 public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const int MapWidth = 336;
     private float MapHeight => Battle.Base == null ? 300 : Math.Clamp(Size.Y - 656, 240, 300); // with the largest text the build menu needs the room below
 
@@ -45,6 +46,22 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         (_size, _wide, _high) = (new Vector2(land.MapWide, land.MapHigh), mini.Wide, mini.High);
         (_pixels, _ground, _wade, _height, _order) = (new byte[_wide * _high * 3], mini.Ground, mini.Wade, mini.Height, mini.Order);
         PaintMap();
+    }
+
+    /// <summary>What the camera sees, as a frame on the map. It follows the view in every picture, so it is not a part of the map, which rests in between.</summary>
+    internal void PaintView(CanvasItem on)
+    {
+        Rect2 box = MapBox;
+        Vector2 scale = box.Size / _size;
+        var corners = new List<Vector2>();
+        foreach (Vector2 corner in (ReadOnlySpan<Vector2>)[Vector2.Zero, new(Size.X, 0), Size, new(0, Size.Y)])
+        {
+            Vector3 from = Battle.Camera.ProjectRayOrigin(corner), way = Battle.Camera.ProjectRayNormal(corner);
+            Vector3 hit = from + way * (from.Y / Math.Max(0.05f, -way.Y));
+            corners.Add((box.Position + new Vector2(hit.X, hit.Z) * scale).Clamp(box.Position, box.End));
+        }
+        corners.Add(corners[0]);
+        on.DrawPolyline([.. corners], new Color(1, 1, 1, 0.8f), 1.5f);
     }
 
     private static readonly float[] Depths = [0, 0.12f, 1.2f, 3]; // where the colour of the water changes
@@ -107,7 +124,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         else foreach (float depth in Depths) Colour(First(Math.Min(level, _painted) - depth - 0.001f), First(Math.Max(level, _painted) - depth + 0.001f), foam, sail, deep);
         _painted = level;
         using Image image = Image.CreateFromData(_wide, _high, false, Image.Format.Rgb8, _pixels);
-        if (_map == null) _map = ImageTexture.CreateFromImage(image); else _map.Update(image);
+        if (_map == null) _map = Handed.Texture(image); else _map.Update(image);
 
         int First(float height) { int at = Array.BinarySearch(_height, height); return at < 0 ? ~at : at; }
 
@@ -235,8 +252,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             for (int n = 0; n < 3; n++)
             {
                 Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
-                DrawCircle(spot, grain + 1.1f, new Color(Edge, 0.75f), true, -1, true);
-                DrawCircle(spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"), true, -1, true);
+                Disc(this, spot, grain + 1.1f, new Color(Edge, 0.75f));
+                Disc(this, spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"));
             }
         }
         for (int v = 0; v < now.Owner.Length; v++)
@@ -342,18 +359,14 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
             DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 1.8f, true);
         }
-        // What the camera sees.
-        var corners = new List<Vector2>();
-        foreach (Vector2 corner in (ReadOnlySpan<Vector2>)[Vector2.Zero, new(Size.X, 0), Size, new(0, Size.Y)])
-        {
-            Vector3 from = Battle.Camera.ProjectRayOrigin(corner), way = Battle.Camera.ProjectRayNormal(corner);
-            Vector3 hit = from + way * (from.Y / Math.Max(0.05f, -way.Y));
-            corners.Add((box.Position + new Vector2(hit.X, hit.Z) * scale).Clamp(box.Position, box.End));
-        }
-        corners.Add(corners[0]);
-        DrawPolyline([.. corners], new Color(1, 1, 1, 0.8f), 1.5f);
         // How many there are is no secret: the computer knows it too. Where they are is.
         if (now.Found.Contains(false)) Plate(this, new Vector2(box.Position.X + 11, box.End.Y - 9), P(now.Found.Length, $"{now.Found.Count(f => f)} of {now.Found.Length} vent found", $"{now.Found.Count(f => f)} of {now.Found.Length} vents found"), 15, Ink);
         DrawRect(box, Line, false, 2);
     }
+}
+
+/// <summary>The frame on the minimap: see <see cref="Minimap.PaintView"/>.</summary>
+public sealed partial class ViewFrame(Hud hud, Minimap map) : HudPart(hud)
+{
+    protected override void Paint(Snapshot now) => map.PaintView(this);
 }
