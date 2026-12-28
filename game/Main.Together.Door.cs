@@ -50,6 +50,7 @@ public partial class Main
     {
         MatchChoice.SetBases(true);
         MatchChoice.SetMap("Great Delta"); // no text
+        if (name.EndsWith("coast")) MatchChoice.SetCoast(33); // no text
         MatchChoice.SetCountry("egypt");
         if (name == "together")
         {
@@ -61,7 +62,7 @@ public partial class Main
         }
         SampleTable table = SampleTable.Set();
         AddChild(table);
-        var screen = new TogetherScreen(session: name == "together-guest" ? table.Guest : table.Host); // no text
+        var screen = new TogetherScreen(session: name.StartsWith("together-guest") ? table.Guest : table.Host); // no text
         screen.PretendAddress("192.168.1.20"); // no text
         ShowTogether(screen);
         if (name == "together-list") screen.PressField("Colour4"); // no text

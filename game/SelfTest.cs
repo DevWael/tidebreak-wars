@@ -39,6 +39,7 @@ public partial class SelfTest(Main main) : Node
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
+        if (!OS.GetCmdlineUserArgs().Contains("--hasty")) OS.RemoveLogger(_errors); // the engine reports to it until the very end, and C# is gone then
         Beside.Quit(GetTree(), _failed);
     }
 

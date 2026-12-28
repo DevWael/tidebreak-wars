@@ -24,6 +24,7 @@ public static class Beside
     public static Task Run(Action work) => Known(Task.Run(work));
     public static Task Run(Func<Task> work) => Known(Task.Run(work));
     public static Task<T> Run<T>(Func<T> work) => Known(Task.Run(work));
+    public static Task<T> Run<T>(Func<Task<T>> work) => Known(Task.Run(work));
 
     /// <summary>For work that goes on for a long time: a thread of its own, behind everything else.</summary>
     public static void Slowly(string name, Action work)
@@ -47,10 +48,24 @@ public static class Beside
         if (OS.GetCmdlineUserArgs().Contains("--hasty")) { tree.Quit(code); return; } // as it was before, for tools/goodbye.sh
         Volatile.Write(ref _ends, true);
         Timeline.StopAll();
+        NewCoast.Coast.StopAll();
         tree.Paused = true; // no new tick of a match
         ulong last = Time.GetTicksMsec() + (ulong)(LongestWait * 1000);
         do await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); while (Busy > 0 && Time.GetTicksMsec() < last);
         if (Busy > 0) GD.PushWarning($"{Busy} pieces of work still went on at the end");
+        TidyUp();
         tree.Quit(code);
+    }
+
+    /// <summary>
+    /// What nobody uses any more goes back to the engine now, and the clean-up of C# rests from here on. It has a thread of its own and would
+    /// otherwise give things back while the engine, on the main thread, is already being taken down.
+    /// </summary>
+    private static void TidyUp()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        try { GC.TryStartNoGCRegion(32 << 20); }
+        catch (Exception wrong) when (wrong is InvalidOperationException or ArgumentOutOfRangeException) { } // then it goes on as always
     }
 }

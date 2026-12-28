@@ -38,7 +38,9 @@ public sealed partial class CoastScreen
                     bool own = power == War.Player || move.Other == War.Player;
                     Add(own ? 0.75 : 0.55, () => { _view.Look(region, 0, near: own ? 0.72f : 0.86f); Shoot(move.From, region, power, own ? 2.2 : 1.6); });
                     Add(own ? 0.55 : 0.4, () => Hit(region, own ? 9 : 5));
-                    Add(own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) { _view.Celebrate(region, Sides.Colour(power), 5); Sound("impact_firework-rockets1", -7); } }); // no text
+                    Add(power == War.Player ? 0.8 : own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) { _view.Celebrate(region, Sides.Colour(power), 5); Sound("impact_firework-rockets1", -7); } }); // no text
+                    // His flag is going up there now, and a ship before the coast greets it.
+                    if (power == War.Player) Add(1.0, () => Sound($"horn{region % 3}", -9)); // no text
                     break;
                 case MoveKind.Follows:
                     Add(0.65, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound("capture0", -2, 1.12f); if (power == War.Player) _view.Celebrate(region, Sides.Colour(power), 2); }); // no text

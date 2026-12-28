@@ -96,11 +96,14 @@ public partial class GiantModels : Node3D
     private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
         Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -30, -50), new Vector3(600, 150, 600)), shadow);
 
+    private bool _close; // see UnitModels.Close
+
     public void Begin(Camera3D camera, float delta)
     {
         _frame++;
         foreach (Throng group in _groups) group.Begin();
         foreach (Throng shadow in _shadows) shadow.Begin();
+        if (_close != UnitModels.Close) { _close = UnitModels.Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n].Casts(_close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
         _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
@@ -339,7 +342,7 @@ public partial class GiantModels : Node3D
         pose.Muzzle = body * (kit.Slender ? new Transform3D(new Basis(Vector3.Up, pose.Lantern), new Vector3(0, 26, 0)) * new Vector3(0, 3.7f, 4.4f) : new Vector3(-16, 9, 23));
         if (!_edges.See(body.Origin, kit.Top + 15)) return;
         pose.Seen = true;
-        float size = kit.Top * _points / (body.Origin - _eye).Length() * (Video.Get(Setting.UnitDetail) is var fine && fine == 0 ? 0.6f : fine == 3 ? 1.6f : 1);
+        float size = kit.Top * _points / (body.Origin - _eye).Length() * (_close ? UnitModels.Closer : Video.Get(Setting.UnitDetail) is var fine && fine == 0 ? 0.6f : fine == 3 ? 1.6f : 1);
         int coarse = 0;
         while (coarse < Levels - 1 && size < FinerAbove[coarse]) coarse++;
         bool Has(GiantPart part) => (left & 1 << (int)part) != 0;
@@ -348,7 +351,7 @@ public partial class GiantModels : Node3D
             int m = _files[$"{kit.Name}-{part}"];
             Color with = wet < 0 ? state : state with { B = Math.Max(state.B, wet) };
             _groups[m * Levels + coarse].Put(where, colour, with);
-            _shadows[m].Put(where, colour, with);
+            if (!_close || coarse > 1) _shadows[m].Put(where, colour, with);
         }
         // What a crane sets down comes from above. False: it is not there yet.
         bool Hangs(float from, out Vector3 up)

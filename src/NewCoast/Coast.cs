@@ -74,7 +74,9 @@ public sealed class Coast
             var next = new Plan(number / 2, Places, plan, easy: tries >= (Places == 4 ? 10 : 5)); // nobody waits half a minute for a chain of islands
             if (plan % MostPlans != MostPlans - 1 && next.Uneven() > 1.13f) continue;
             tries++;
+            GoOn();
             var raised = new Raise(next);
+            GoOn();
             var found = new Find(raised);
             if (find == null || found.Miss < find.Miss) (land, find, Tries) = (raised, found, tries);
             if (find.Miss == 0) break;
@@ -90,8 +92,13 @@ public sealed class Coast
         Fortress great = _land.Forts.First(f => f.Great);
         int[] Middle(P p) => Mm(find.M.Cell(p));
         Forts = [.. _land.Forts.Select(f => (f.Great && f != great ? "Lighthouse Fort" : NameOf(f), Middle(f.Middle), Exact.Floor(f.Stamp.Reach / 2 + 0.5f), f.Great, f.Holes.Where(h => !h.Gap || h.At != f.Weak.At).Select(h => Middle(h.At)).ToArray(), Middle(f.Weak.At)))];
-        _view = new(() => { var view = new View(_land!); _land = null; return view; });
+        _view = new(() => { GoOn(); var view = new View(_land!); _land = null; return view; });
     }
+
+    private static bool _stopped;
+    /// <summary>The program ends: whoever waits for a coast gets an <see cref="OperationCanceledException"/> soon.</summary>
+    public static void StopAll() => Volatile.Write(ref _stopped, true);
+    private static void GoOn() { if (Volatile.Read(ref _stopped)) throw new OperationCanceledException("The program ends"); }
 
     private static readonly Lock _door = new();
     private static readonly List<Lazy<Coast>> _kept = [];
