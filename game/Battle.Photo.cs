@@ -33,7 +33,7 @@ public partial class Battle
     /// <summary>A photo mode is wanted.</summary>
     public event Action? PhotoWanted;
     /// <summary>In a match over a network nobody may stop the time of the others. Whoever builds that says no here; its replay is a match like every other.</summary>
-    public bool CanPhoto => !_done && !Filmed && IsInsideTree();
+    public bool CanPhoto => !_done && !Filmed && Together == null && !InScene && IsInsideTree();
 
     private (Vector3 Focus, float Zoom, float Wanted, float Yaw, Vector3? ZoomTo, bool Hidden, bool Plain, bool Fine, CameraAttributes? Lens)? _beforePhoto;
 

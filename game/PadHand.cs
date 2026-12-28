@@ -80,6 +80,7 @@ public sealed partial class PadHand : Node
             case InputEventJoypadButton button:
                 GetViewport().SetInputAsHandled(); // Godot would move a focus of its own with it
                 if (Lead?.Film is { } film) { if (button.Pressed && !_away) film.Leave(); break; } // as every key does
+                if (Battle is { InScene: true, Paused: false } scene && !Lead!.HasScreen) { if (button.Pressed && !_away) scene.HurryScene(); break; }
                 if ((int)button.ButtonIndex is var index && index is >= 0 and < Pad.LeftTrigger && !_away) Note(index, button.Pressed, button.Device);
                 break;
             case InputEventJoypadMotion motion:

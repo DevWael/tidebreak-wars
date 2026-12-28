@@ -113,7 +113,7 @@ public partial class Battle
         _planned.Clear();
         (Pending, Planning, Tool) = (null, false, Tool.None);
         foreach (Alert old in Alerts.Newest.ToArray()) Alerts.Drop(old);
-        if (Frozen) Freeze();
+        if (Frozen && Together == null) Freeze();
     }
 
     /// <summary>What still works for somebody who only watches.</summary>

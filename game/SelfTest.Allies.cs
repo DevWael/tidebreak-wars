@@ -31,7 +31,7 @@ public partial class SelfTest
         battle.LookFrom(there, 150, 0);
         await Frames(4);
         Vector2 On(int cell) => battle.SignAt(battle.GroundOf(cell))!.Value;
-        int Said() => match.Log.Count(l => l.Command is { Kind: OrderKind.AskAllies, Player: Battle.Player });
+        int Said() => match.Log.Count(l => l.Command.Kind == OrderKind.AskAllies && l.Command.Player == Battle.Player);
 
         await Tap(Key.Apostrophe);
         Check("the key waits for a click", battle.Asking == Battle.Everybody);
