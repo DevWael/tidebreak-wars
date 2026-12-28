@@ -27,6 +27,8 @@ Keys: 1 to 9 are the tools, Space the sea, Ctrl+Z and Ctrl+Y back and forward. A
 
 While the hand moves, the strokes look like land at once. About half a second after it rests the game begins with the real coast, which then grows out of the strokes in the same place. Everything is kept by itself.
 
+**With friends:** at the table of a match together the host finds Own coast among the maps. Every computer makes the land out of the title, and nobody can start before all have the same (docs/together.md).
+
 **An empty paper needs no word:** a brush draws a ghost of a coast on it until the mouse comes.
 
 ## What is wrong is shown and never forbidden
@@ -68,7 +70,11 @@ In the game: `OwnScreen.cs` and `OwnScreen.New.cs` (the page), `OwnPaper.cs` (ha
 - **No key to save.** An empty paper is not kept.
 - **Repair changes only what is wrong,** and never the strokes that are there.
 - **A drawing without a name** is called "Own coast" everywhere.
-- **At most 400 strokes.** Strokes that are covered completely go when a code is copied, or when the paper is full.
+- **At most 400 strokes, and a code of 6000 letters.** Strokes that are covered completely go when the paper is full, and when a code is copied if the land stays the same. What nobody could read again is not taken: "The paper is full".
+- **Each paper has steps of its own.** Going back never leads into the coast that lay there before; that one is on the shelf.
+- **Vents and salvage that were moved belong to that number of starts.** With another number the game lays them anew.
+- **ALL shows the newest 400.** Older files stay on the disk.
+- **The harbours were round pools at first and looked punched out.** Now each has arms and a creek of its own. Rocks and woods lose the round edge of the brush, and rock stands in the sea as a cliff.
 
 ## Measured
 
@@ -78,7 +84,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 - **The land** takes 1 to 5 seconds, its picture 1 to 2 more.
 - **The code** of ten strokes has 125 letters, those of the twenty drawings 21 to 125, a big map without strokes about 55. After Repair they had up to 183. Drawn long it grows: made-up strokes of 100 to 600 m gave 555 letters for 50, 1067 for 100, 2078 for 200 and 4085 for 400 (`own long`). Some messages take no more than 2000. The length is shown when the code is copied, and it is golden above that.
 - **Repair** put 5 of the 7 drawings with faults right, in 4 to 26 seconds.
-- **The page** needs 1.4 ms for a picture, and 1.8 while the land is made; one in a hundred then takes 50 ms, the longest 110. This is the work of the processor alone, without a graphics card. While the hand draws, the maker rests. The longest picture during six strokes was 62 ms at 960 x 540.
+- **The page** needs 1.4 ms for a picture, and 1.8 while the land is made; one in a hundred then takes 50 ms, the longest 110. This is the work of the processor alone, without a graphics card. While the hand draws, the maker rests. The longest picture during six strokes was 6 ms.
 - **To leave processors free for the page** was tried and is gone: the land took nearly twice as long, and the longest pictures were as long as before.
 - **Memory:** a coast of 1600 m needs 190 MB with its picture. A test sees that the page gives every one of them back.
 
@@ -90,7 +96,6 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 
 ## Not reached, not proven
 
-- **At a table of a match together** an own coast is not there yet: the host gets the first map made by hand, and his coast again when he leaves. With the coasts at a table (branch new-coast) it needs three things: `OwnCoast.IsTitle` where `Coast.IsTitle` is asked (the comparison of the land in `Referee.cs`), a longer title in `Words.cs` than the 60 letters of today (`Code.Longest` and ten more), and `PlacesOf`, `Knows` and `Of(title)`, which know both kinds already.
 - Repair leaves something red on two of the twenty drawings: a start with little land where there is no other place for it.
 - No bridges, and no brush for rivers: a thin stroke of deep sea is one.
 - The pictures in a second were not measured with a real graphics card, and nobody has judged the feel of the brush by hand.

@@ -12,10 +12,12 @@ public static class OwnCoast
 
     public static string TitleOf(Drawing drawing) => Name + Code.Write(drawing);
     public static string TitleOf(string code) => Name + code;
+    /// <summary>What <see cref="Short"/> says of a drawing without a name.</summary>
+    public const string Nameless = "Own Coast"; // no text
     /// <summary>The longest title, in letters: what a match together has to be able to send.</summary>
     public const int LongestTitle = Code.Longest + 10;
     /// <summary>For where there is no room for a drawing: its name, or "Own Coast". Other titles stay.</summary>
-    public static string Short(string title) => !IsTitle(title) ? title : Of(title) is { Name.Length: > 0 } drawing ? drawing.Name : Name.TrimEnd();
+    public static string Short(string title) => !IsTitle(title) ? title : Of(title) is { Name.Length: > 0 } drawing ? drawing.Name : Nameless;
     public static bool IsTitle(string? title) => title?.StartsWith(Name, StringComparison.Ordinal) == true;
     /// <summary>The word in a title.</summary>
     public static string CodeOf(string title) => title[Name.Length..];
