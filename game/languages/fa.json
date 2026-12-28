@@ -2123,7 +2123,6 @@
   "Press {0}, then {1} on the glowing vent.": "{0} را بزنید، بعد روی چشمه‌ی درخشان {1}."
  },
  "battle: building and money": {
-  "{0} first": "اول {0}",
   "Needs {0}": "لازم است: {0}",
   "Not in this match": "در این نبرد نیست",
   "The queue is full": "صف پر است",
@@ -2163,7 +2162,6 @@
   "WAITS FOR SEA": "منتظر دریا",
   "STOPPED": "متوقف",
   "WAITS": "در انتظار",
-  "STUCK": "گیر کرده",
   "NEXT": "بعدی",
   "Ready. Click to place it.": "آماده. برای نصبش کلیک کنید.",
   "Right-click: cancel.": "راست‌کلیک: لغو.",

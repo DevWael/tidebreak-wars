@@ -2258,7 +2258,6 @@
   "Ready#unit": "بانتظار أمرك"
  },
  "battle: building and money": {
-  "{0} first": "أولًا: {0}",
   "Needs {0}": "يلزمك {0}",
   "Not in this match": "غير متاح في هذه المباراة",
   "The queue is full": "الطابور ممتلئ",
@@ -2298,7 +2297,6 @@
   "WAITS FOR SEA": "ينتظر البحر",
   "STOPPED": "متوقف",
   "WAITS": "انتظار",
-  "STUCK": "عالق",
   "NEXT": "التالي",
   "Ready. Click to place it.": "جاهز. انقر لتضعه.",
   "Right-click: cancel.": "الزر الأيمن: إلغاء.",

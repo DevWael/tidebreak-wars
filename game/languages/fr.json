@@ -2123,7 +2123,6 @@
   "Press {0}, then {1} on the glowing vent.": "Appuyez sur {0}, puis {1} sur le geyser qui brille."
  },
  "battle: building and money": {
-  "{0} first": "D'abord : {0}",
   "Needs {0}": "Requis : {0}",
   "Not in this match": "Pas dans cette partie",
   "The queue is full": "La file est pleine",
@@ -2163,7 +2162,6 @@
   "WAITS FOR SEA": "ATTEND LA MER",
   "STOPPED": "ARRÊTÉ",
   "WAITS": "ATTEND",
-  "STUCK": "BLOQUÉ",
   "NEXT": "SUIVANT",
   "Ready. Click to place it.": "Prêt. Cliquez pour placer.",
   "Right-click: cancel.": "Clic droit : annuler.",

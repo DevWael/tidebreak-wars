@@ -2099,7 +2099,6 @@
   "Press {0}, then {1} on the glowing vent.": "{0}を押し、光る間欠泉に合わせて{1}。"
  },
  "battle: building and money": {
-  "{0} first": "先に{0}",
   "Needs {0}": "{0}が必要",
   "Not in this match": "この対戦では不可",
   "The queue is full": "順番待ちがいっぱいです",
@@ -2139,7 +2138,6 @@
   "WAITS FOR SEA": "潮待ち",
   "STOPPED": "停止中",
   "WAITS": "待機中",
-  "STUCK": "停滞",
   "NEXT": "次",
   "Ready. Click to place it.": "完成。クリックで配置。",
   "Right-click: cancel.": "右クリック：中止。",
