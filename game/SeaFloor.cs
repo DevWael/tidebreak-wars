@@ -59,8 +59,8 @@ public sealed class SeaFloor
     {
         SeaClimate.Reef => ([Bed.Flat, Bed.Flat, Bed.Meadow, Bed.None], [Bed.Reef, Bed.Reef, Bed.Reef, Bed.Meadow, Bed.None], [Bed.Reef, Bed.Reef, Bed.Reef, Bed.Meadow, Bed.Meadow, Bed.Lost, Bed.Few]),
         SeaClimate.Desert => ([Bed.Flat, Bed.Meadow, Bed.None, Bed.None], [Bed.Reef, Bed.Reef, Bed.Meadow, Bed.None], [Bed.Reef, Bed.Lost, Bed.Meadow, Bed.Few]),
-        SeaClimate.Cold => ([Bed.Wrack, Bed.Wrack, Bed.Mussels, Bed.None], [Bed.Kelp, Bed.Kelp, Bed.Stones, Bed.None], [Bed.Kelp, Bed.Stones, Bed.Lost, Bed.Few]),
-        SeaClimate.Fire => ([Bed.Wrack, Bed.Mussels, Bed.None], [Bed.Columns, Bed.Kelp, Bed.Stones, Bed.None], [Bed.Columns, Bed.Springs, Bed.Kelp, Bed.Lost, Bed.Few]),
+        SeaClimate.Cold => ([Bed.Wrack, Bed.Wrack, Bed.Wrack, Bed.Mussels, Bed.None], [Bed.Kelp, Bed.Kelp, Bed.Stones, Bed.None], [Bed.Kelp, Bed.Stones, Bed.Lost, Bed.Few]),
+        SeaClimate.Fire => ([Bed.Wrack, Bed.Wrack, Bed.Mussels, Bed.None], [Bed.Columns, Bed.Kelp, Bed.Stones, Bed.None], [Bed.Columns, Bed.Springs, Bed.Kelp, Bed.Lost, Bed.Few]),
         SeaClimate.Delta => ([Bed.Meadow, Bed.Mussels, Bed.None, Bed.None], [Bed.Meadow, Bed.Meadow, Bed.Drift, Bed.None], [Bed.Drift, Bed.Meadow, Bed.Lost, Bed.Few]),
         _ => ([Bed.Wrack, Bed.Mussels, Bed.Meadow, Bed.None], [Bed.Kelp, Bed.Meadow, Bed.Stones, Bed.None], [Bed.Kelp, Bed.Stones, Bed.Lost, Bed.Few]),
     };
@@ -81,7 +81,11 @@ public sealed class SeaFloor
         {
             var list = found[row] = [];
             homes[row] = [];
-            for (int column = 0; column < columns; column++) Plant(column, row, list);
+            for (int column = 0; column < columns; column++)
+            {
+                Plant(column, row, list, 0);
+                if (Climate is SeaClimate.Cold or SeaClimate.Fire or SeaClimate.Temperate) Plant(column, row, list, 1); // cold coasts are brown with weed
+            }
         });
         Item[] all = [.. found.SelectMany(f => f)];
         Homes = [.. homes.SelectMany(h => h)];
@@ -94,25 +98,25 @@ public sealed class SeaFloor
         _items = new Item[all.Length];
         foreach (Item one in all.OrderByDescending(i => i.Size * SeaShapes.HeightOf(i.Kind) + i.Luck)) _items[next[Square(one)]++] = one;
 
-        void Plant(int column, int row, List<Item> list)
+        void Plant(int column, int row, List<Item> list, int again)
         {
-            var dice = new Random(column * 7919 + row * 104729 + land.MapWide);
+            var dice = new Random(column * 7919 + row * 104729 + land.MapWide + again * 15485863);
             float Any(float from, float to) => from + (to - from) * dice.NextSingle();
             var middle = new Vector2((column + Any(0.2f, 0.8f)) * Patch, (row + Any(0.2f, 0.8f)) * Patch);
             if (middle.X >= land.MapWide - 2 || middle.Y >= land.MapHigh - 2) return;
             float high = land.HeightAt(middle.X, middle.Y);
-            if (high > Highest) return;
-            if (high > -3.4f && dice.NextSingle() < 0.32f) return; // what is seen in a battle is a third thinner than what only a diver sees
+            if (high > Highest || again > 0 && high < Wade) return; // the second time only what falls dry
+            if (high > -3.4f && dice.NextSingle() < (Climate is SeaClimate.Cold or SeaClimate.Fire or SeaClimate.Temperate && high > Wade ? 0.05f : 0.32f)) return; // what is seen in a battle is a third thinner than what only a diver sees
             Bed[] beds = high > Wade ? dry : high > -3.4f ? shallow : deep;
             Bed bed = beds[dice.Next(beds.Length)];
             if (bed == Bed.None) return;
             // Grass and weed need the sea often: high on the shore the ground is bare.
             if (bed is Bed.Meadow && high > 0.45f || bed is Bed.Flat && high > 1.1f) return;
-            float reach = bed switch { Bed.Few => Any(16, 24), Bed.Meadow => Any(11, 24), Bed.Kelp => Any(9, 19), Bed.Reef => Any(8, 17), Bed.Wrack => Any(7, 15), Bed.Springs => Any(5, 8), Bed.Lost => Any(6, 9), _ => Any(6, 13) };
+            float reach = bed switch { Bed.Few => Any(16, 24), Bed.Meadow => Any(11, 24), Bed.Kelp => Any(9, 19), Bed.Reef => Any(8, 17), Bed.Wrack => Any(11, 24), Bed.Springs => Any(5, 8), Bed.Lost => Any(6, 9), _ => Any(6, 13) };
             if (high < -1.7f && bed is Bed.Reef or Bed.Kelp or Bed.Lost or Bed.Columns && dice.NextSingle() < 0.6f && high < -1.7f) homes[row].Add(new Vector3(middle.X, high, middle.Y));
             // A patch is drawn out along the shore, as the sea does it.
             var along = new Vector2(land.HeightAt(middle.X, middle.Y + 4) - land.HeightAt(middle.X, middle.Y - 4), land.HeightAt(middle.X - 4, middle.Y) - land.HeightAt(middle.X + 4, middle.Y));
-            float turn = along.LengthSquared() > 0.0025f ? along.Angle() : Any(0, Mathf.Pi), slim = Any(0.45f, 0.85f), space = bed switch { Bed.Meadow => 1.9f, Bed.Reef => 1.75f, Bed.Kelp => 1.9f, Bed.Mussels => 2.1f, Bed.Lost => 2.6f, Bed.Few => 3.8f, _ => 2.2f };
+            float turn = along.LengthSquared() > 0.0025f ? along.Angle() : Any(0, Mathf.Pi), slim = bed == Bed.Wrack ? Any(0.28f, 0.6f) : Any(0.45f, 0.85f), space = bed switch { Bed.Meadow => 1.9f, Bed.Wrack => 2.5f, Bed.Reef => 1.75f, Bed.Kelp => 1.9f, Bed.Mussels => 2.1f, Bed.Lost => 2.6f, Bed.Few => 3.8f, _ => 2.2f };
             float shift = Any(0, 6);
             if (bed == Bed.Lost && high < -2.9f)
             {

@@ -47,6 +47,9 @@ public static class SeaShapes
         SeaKind.Crust => 0.30f, SeaKind.Stones => 0.75f, SeaKind.Mussels => 0.26f, SeaKind.Basalt => 1.7f, SeaKind.Smoker => 2.4f, SeaKind.Anchor => 1.3f, SeaKind.Jars => 0.7f, SeaKind.Ribs => 2.6f, SeaKind.Roots => 1.0f, _ => 0.15f,
     };
 
+    /// <summary>From far away it is not a thing but a colour of the ground.</summary>
+    public static bool IsCarpet(SeaKind kind) => kind is SeaKind.Wrack or SeaKind.Grass or SeaKind.Lettuce or SeaKind.Mussels;
+
     /// <summary>Weed bends under the surface and lies down without water, so it may be higher than the water is deep.</summary>
     public static bool Bends(SeaKind kind) => kind <= SeaKind.Lettuce;
 
@@ -66,10 +69,10 @@ public static class SeaShapes
                 }
                 if (near) for (int n = 0; n < 5; n++) f.Lump(new Vector3(f.Any(-0.2f, 0.2f), 0.03f, f.Any(-0.2f, 0.2f)), new Vector3(0.16f, 0.09f, 0.16f), 5, 3, C("4a3d1a"), C("2c2510"), 0.2f, 0);
                 break;
-            // From far away single leaves would be a flicker of dark points. There they are mats that lie on the ground.
+            // From far away single leaves would be a flicker of dark points. There they are carpets: weed_carpet.gdshader.
             case SeaKind.Wrack or SeaKind.Grass or SeaKind.Lettuce or SeaKind.Mussels when !near:
-                Color heart = kind switch { SeaKind.Wrack => C("41370f"), SeaKind.Grass => C("3c5a22"), SeaKind.Lettuce => C("5f8f2a"), _ => C("23252d") };
-                f.Mat(kind == SeaKind.Lettuce ? 0.75f : 1.25f, 9, heart, heart.Lerp(kind == SeaKind.Mussels ? C("4a4b52") : C("6b6237"), 0.5f), kind == SeaKind.Mussels ? 0 : 1);
+                Color heart = kind switch { SeaKind.Wrack => C("5a5330"), SeaKind.Grass => C("4c5a34"), SeaKind.Lettuce => C("556a3c"), _ => C("4a4a50") };
+                f.Carpet(kind == SeaKind.Lettuce ? 2.0f : 3.1f, heart);
                 break;
             case SeaKind.Wrack:
                 // A bush of short forked ribbons: at Ebb it is the brown mat over the stones.
@@ -439,24 +442,11 @@ public static class SeaShapes
             for (int n = 0; n < 10; n++) Side(heart, first + n, first + (n + 1) % 10);
         }
 
-        /// <summary>Something flat with a ragged edge that sinks into the ground.</summary>
-        public void Mat(float reach, int around, Color heart, Color edge, float stuff)
+        /// <summary>A flat square: its shader makes the weed.</summary>
+        public void Carpet(float reach, Color paint)
         {
-            int middle = Point(new Vector3(0, 0.16f, 0), Vector3.Up, heart, 0, stuff), first = _points.Count;
-            for (int ring = 0; ring < 2; ring++)
-                for (int n = 0; n < around; n++)
-                {
-                    float round = (n + 0.5f * ring) * Mathf.Tau / around, far = reach * (ring == 0 ? Any(0.5f, 0.68f) : Any(0.72f, 1.25f));
-                    Vector3 way = new(Mathf.Cos(round), 0, Mathf.Sin(round));
-                    Point(way * far + Vector3.Up * (ring == 0 ? Any(0.08f, 0.17f) : -0.05f), Vector3.Up + way * 0.4f + new Vector3(Any(-0.3f, 0.3f), 0, Any(-0.3f, 0.3f)), ring == 0 ? heart.Lerp(edge, Any(0, 0.7f)) : edge, 0, stuff);
-                }
-            for (int n = 0; n < around; n++)
-            {
-                int next = (n + 1) % around;
-                Side(middle, first + n, first + next);
-                Side(first + n, first + around + n, first + next);
-                Side(first + next, first + around + n, first + around + next);
-            }
+            int Corner(float x, float z) { int at = Point(new Vector3(x * reach, 0.05f, z * reach), Vector3.Up, paint, 0, 0); _about[at] = new Vector2(x, z) * 0.5f + Vector2.One * 0.5f; return at; }
+            Four(Corner(-1, -1), Corner(1, -1), Corner(1, 1), Corner(-1, 1));
         }
 
         public void Ring(Vector3 middle, float reach, float thick, int parts, Color paint, bool lies = false)
