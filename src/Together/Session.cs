@@ -212,7 +212,9 @@ public sealed class Session : IDisposable
         {
             double more = Waiting - _target;
             double correction = more > 40 ? 8 : more > 12 ? 2 + (more - 12) / 5 : more > 1 ? 1 + Math.Min(0.6, (more - 1) * 0.07) : more < -1 ? 0.93 : 1;
-            return _real / 100.0 * correction;
+            // The slowed speed is for those who have to wait for turns. Whoever has some waiting plays them as quickly as he can, or he would stay behind for ever.
+            double free = Math.Clamp((more - 1) / 3, 0, 1);
+            return (_real + (Percent - _real) * free) / 100.0 * correction;
         }
     }
 

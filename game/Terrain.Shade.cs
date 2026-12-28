@@ -19,6 +19,13 @@ public partial class Terrain
             steep = down > 0.45f;
             if (down > 0.2f) far = Math.Min(far, (eye.GlobalPosition.Y + 6) / Mathf.Sin(down) * Mathf.Cos(half) * 1.06f);
         }
+        if (_undoPhoto != null)
+        {
+            // A soldier stands near before the camera of the photo mode, and the hills behind it are far.
+            (_sun.DirectionalShadowMode, _sun.DirectionalShadowMaxDistance, _sun.DirectionalShadowSplit1, _sun.DirectionalShadowSplit2, _sun.DirectionalShadowSplit3) =
+                (DirectionalLight3D.ShadowMode.Parallel4Splits, Math.Max(far, 260), 0.09f, 0.24f, 0.52f);
+            return;
+        }
         DirectionalLight3D.ShadowMode mode = steep ? DirectionalLight3D.ShadowMode.Orthogonal : DirectionalLight3D.ShadowMode.Parallel2Splits;
         if (_sun.DirectionalShadowMode != mode) _sun.DirectionalShadowMode = mode;
         _sun.DirectionalShadowMaxDistance = far;

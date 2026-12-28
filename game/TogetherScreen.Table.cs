@@ -26,17 +26,22 @@ public sealed partial class TogetherScreen
 
     private (bool Bases, bool Survival, bool Harbour)? _kind;
 
+    private string? _coast; // the title of a coast that the game has drawn: others at the table know only the maps made by hand
+
     // Matches together are fought with bases. What he had chosen for himself comes back when he leaves.
     private void TakeKind()
     {
         _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
         if (_kind is not { Bases: true, Survival: false, Harbour: false }) MatchChoice.SetBases(true);
+        if (MatchChoice.OnCoast) { _coast = MatchChoice.Map; MatchChoice.SetMap(MatchChoice.FirstMap); }
     }
 
     private void GiveKindBack()
     {
         if (_kind is not { } kind) return;
         _kind = null;
+        if (_coast != null) MatchChoice.SetMap(_coast);
+        _coast = null;
         if (kind.Survival) MatchChoice.SetSurvival(true); else if (kind.Harbour) MatchChoice.SetHarbour(); else if (!kind.Bases) MatchChoice.SetBases(false);
     }
 
