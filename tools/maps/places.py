@@ -126,9 +126,9 @@ class Finder:
                 print("no place for", name)
 
     def salvage(self, own, free, lead=0.85, beside=None):
-        """own: seconds of the fields of each start. lead: how much sooner than anybody else it is there: with 0.98 one start of Coral Isles lost its fields to a neighbour, and 32 of 40 duels. free: places of those for nobody; the seed takes one of two near each. beside: the own vents on the flats: the first field lies in sight of whoever takes that vent. On Ember Island starts whose field lay further away had 1200 instead of 5000 after three minutes, and lost."""
+        """own: seconds of the fields of each start. lead: how much sooner than anybody else it is there: with 0.98 one start of Coral Isles lost its fields to a neighbour, and 32 of 40 duels. free: places of those for nobody; the seed takes one of two near each. beside: the own vents on the flats: the first field lies in sight of whoever takes that vent, and the others on the same beach. On Ember Island starts whose field lay further away had 1200 instead of 5000 after three minutes, and lost."""
         for k, wanted in enumerate(own):
-            got = self.own("flats", wanted, 24, within=0.06, lead=lead, inward=0.25, small=True, by=(beside, 40, 76) if beside and k == 0 else None)
+            got = self.own("flats", wanted, 24, within=0.06, lead=lead, inward=0.25, small=True, by=(beside, 40, 175 if k else 76) if beside else None)
             for n in range(len(self.starts)):
                 if got:
                     self.out["salvage"].append({"start": n, "places": [got[n]]})
