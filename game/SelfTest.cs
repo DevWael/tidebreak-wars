@@ -118,7 +118,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Easy");
         await Press("START");
         Shoot("loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
@@ -492,7 +492,7 @@ public partial class SelfTest(Main main) : Node
         Check("the answers are copied", FindButton(main, "Copied") != null);
         await Press("Back");
         await Click(FindButton(main, "Play again")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0));
         HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
@@ -776,7 +776,7 @@ public partial class SelfTest(Main main) : Node
         Settings.Set(Habit.Hints, true);
         await Press("Easy");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Guide guide = main.Hud!.Part<Guide>();
@@ -961,7 +961,7 @@ public partial class SelfTest(Main main) : Node
         MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
         MatchChoice.SetEnemy("germany");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);
@@ -1243,7 +1243,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Shoot("menu-unlimited");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         HideWorld(battle);
@@ -1365,7 +1365,7 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://match.cfg");
         Check("the rules change the same saved choice", MatchChoice.Sea == SeaSpeed.HighWater && kept.GetValue("match", "sea").AsString() == "HighWater" && Fits());
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b != old && !b.Paused), 600);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b != old && !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(3);
         Shoot("still-high");
@@ -1420,7 +1420,7 @@ public partial class SelfTest(Main main) : Node
 
         await Press("PLAY");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");
@@ -1428,9 +1428,10 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Kp2);
         await Tap(Key.Kp2);
         await Tap(Key.Kp6);
+        string far = $"{battle.WantedZoom} {battle.Yaw}";
         bool farther = battle.WantedZoom > 155 && battle.Yaw > 0.8f;
         await Tap(Key.Kp5);
-        Check("the key for the normal view goes back to the chosen distance and rotation", farther && battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4));
+        Check("the key for the normal view goes back to the chosen distance and rotation", farther && battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4), $"{far}, then {battle.WantedZoom} {battle.Yaw}");
         await Until(() => Mine().Length > 0 && Mine().All(Greeted), 60);
         int before = Mine().Length;
         Check("the first units have the chosen stance and use every ability by themselves", before > 0 && Mine().All(Greeted) && Theirs().All(i => battle.Match.World.Stances[i] == Stance.Guard));
@@ -1738,7 +1739,7 @@ public partial class SelfTest(Main main) : Node
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()
         {
-            await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0) && !main.HasScreen, 900);
+            await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0) && !main.HasScreen);
             Battle begun = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
             HideWorld(begun);
             await Frames(4);

@@ -32,7 +32,7 @@ Threads that change the same files do not run at the same time.
 | 4 | 9 king of the harbour · 15 commander powers · 17 mines · 18 transports · 21 five more maps · 11 daily challenge |
 | Next | 31 gold, oil and base vehicles · 30 units that think better · 32 your place and your colour · 29 the big arsenal, in four parts: [arsenal.md](arsenal.md), the owner's wish of December 26, before what is left of waves 2 to 4 |
 | 5 | 7 story missions · 6 controller · 5 languages |
-| 6 | 34 destruction · 35 film of the battle · 36 giants · 37 war for the coast · 38 quick start and safe saves · 39 soldiers · 40 ships and aircraft · 41 faces of the commanders · 42 a hunt for faults · 43 sea and sky · 44 shots and hits |
+| 6 | 34 destruction · 35 film of the battle · 36 giants · 37 war for the coast · 38 quick start and safe saves · 39 soldiers · 40 ships and aircraft · 41 faces of the commanders · 42 a hunt for faults · 43 sea and sky · 44 shots and hits · 45 life in the world · 46 characters |
 
 ## The points
 
@@ -141,7 +141,7 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 Measured with teams of computers: 2 against 2 and 4 against 4, with and without it. It must win more and not cost time.
   - State: done. How it works: [rules.md](rules.md#allies-who-help-each-other), the marks: [teams.md](teams.md#marks-of-allies). Teams on Hard with help won 38 and lost 30 of 76 matches (29 to 26 in 2 against 2, 9 to 4 in 4 against 4): not less, and not proven to be more. Help for a base went 140 times and came in time 83 times. A person who asked got help in most cases. Tried and taken out again, because teams with it won 95 and lost 117: allies who gather at one place for every attack, and a strike at the base of whoever attacks an ally.
 
-**34 to 44. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
+**34 to 46. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
 - **34. [Destruction](next/destruction.md).** Buildings, ships, vehicles and the ground break and burn by their kind. For the eye only.
 - **35. [Film of the battle](next/film.md).** A short film of the match just played, made by the game itself from its replay.
 - **36. [Giants](next/giants.md).** One walking fortress for each union, built in the open and shot apart piece by piece, with a switch in the set-up.
@@ -151,3 +151,5 @@ Measured with teams of computers: 2 against 2 and 4 against 4, with and without 
 - **41. [Faces of the commanders](next/faces.md).**
 - **42. [A hunt for faults](next/hunt.md)** in everything together.
 - **43. [Sea and sky](next/sea-sky.md)** and **44. [shots and hits](next/firepower.md).** For the eye only.
+- **45. [Life in the world](next/living-world.md).** Villages, boats and bases that live, for the eye only.
+- **46. [Characters](next/characters.md).** Each commander fights in a way of their own.

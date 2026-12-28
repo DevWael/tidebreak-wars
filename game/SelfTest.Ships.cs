@@ -11,7 +11,7 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         await Press("Easy");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         bool shown = OS.GetCmdlineUserArgs().Contains("--world"); // with --world the pictures are for people
         if (!shown) HideWorld(battle);

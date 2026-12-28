@@ -137,7 +137,7 @@ public partial class SelfTest
         await Tap(Key.S, ctrl: true);
         await Until(() => Saves.Shelf.QuickSave() is { Trouble: TidebreakWars.Saves.SaveTrouble.None }, 300);
         await Tap(Key.F9);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => b != battle && !b.IsQueuedForDeletion() && !b.Paused), 1500);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => b != battle && !b.IsQueuedForDeletion() && !b.Paused));
         battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         voices = battle.Sounds.Voices;
         await Frames(4);
