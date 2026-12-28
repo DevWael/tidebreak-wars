@@ -16,7 +16,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
     /// <summary>Lights a blast for each new hit and draws those that still burn. Returns false when there is none.</summary>
     protected bool ShowBlasts(StrikeState strike, in Moment at)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Dazzle = 0;
         float size = strike.Power.Outer / 64_000f;
         for (; _seen < strike.Landed.Length; _seen++)
         {
@@ -34,6 +34,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             if (!burst.Ball.Show(at.Now, at.Level, at.Camera.GlobalPosition, at.Delta)) { burst.Ball.QueueFree(); _bursts.RemoveAt(n); continue; }
             float gone = at.Now - burst.Struck, far = (burst.Place - at.Focus).Length(), near = Nearness(burst.Place, at.Focus) * Math.Min(1, 0.35f + 0.65f * burst.Size);
             Flash = Math.Max(Flash, NuclearBlast.FlashAt(gone) * near);
+            Dazzle = Math.Max(Dazzle, NuclearBlast.DazzleAt(gone) * near);
             // The ground shakes when the shock arrives.
             float late = gone - far / 340;
             if (late > 0) Shake = Math.Max(Shake, near * burst.Size * (3.2f * Mathf.Exp(-late / 0.9f) + 0.7f * Mathf.Exp(-late / 4)));
