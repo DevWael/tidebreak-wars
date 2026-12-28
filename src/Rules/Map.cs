@@ -323,9 +323,13 @@ public sealed partial class Map
     /// <summary>Ticks a unit with this speed needs from here to the nearest safe place, on open ground.</summary>
     public int RetreatTime(int team, Mover mover, int speed, int cell)
     {
-        mover = Shore(mover);
-        int time = Plan.Starts.Length > 2 ? RetreatAmongMany(team, mover, cell) : _retreat[team * Lanes + Lane(mover)][cell];
-        return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(mover)] / speed);
+        // Soldiers count like tanks, so that they leave in time. Where no tank ever comes ashore, they swim.
+        Mover first = Shore(mover);
+        int time = Time(first);
+        if (time == int.MaxValue && first != mover) (time, first) = (Time(mover), mover);
+        return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(first)] / speed);
+
+        int Time(Mover who) => Plan.Starts.Length > 2 ? RetreatAmongMany(team, who, cell) : _retreat[team * Lanes + Lane(who)][cell];
     }
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope. Nobody drives into a building, but out of one.</summary>

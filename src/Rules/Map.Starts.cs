@@ -62,10 +62,11 @@ public sealed partial class Map
             for (int team = 0; team < 2; team++) FindRetreatTimes(team, mover);
             return;
         }
-        if (mover == Mover.Foot) return; // infantry in trouble is asked about like tanks: see Shore
         const int near = 14;
-        int[] open = _open[Lane(mover)] ??= new int[Cells], own = new int[Cells];
+        int[] open = _open[Lane(mover)] ??= new int[Cells];
         for (int cell = 0; cell < Cells; cell++) open[cell] = IsSafeGround(mover, cell) ? 0 : int.MaxValue;
+        if (mover == Mover.Foot) { Spread(mover, open); return; } // soldiers in trouble are asked about like tanks, see Shore, and this is only for those who swim where no tank gets
+        int[] own = new int[Cells];
         for (int start = 0; start < _sideAt.Length; start++) foreach (int cell in Around(start)) open[cell] = int.MaxValue;
         Spread(mover, open);
         Array.Fill(own, int.MaxValue);
