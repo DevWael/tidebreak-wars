@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     private readonly List<(float Far, Vector4 Rotor)> _rotors = [];
-    private bool _washed;
+    private bool _washed = true; // the wind of the last battle has to go
 
     private void DrawNature()
     {
@@ -23,7 +23,7 @@ public partial class Battle
             if (!Now.Alive[i]) continue;
             if (Now.Kind[i] == Mover.Air)
             {
-                if (type.Jet || Now.Landed[i]) continue;
+                if (type.Jet || Now.Sits[i] > 0.6f) continue;
                 Vector3 place = PlaceOf(i);
                 float above = place.Y - Math.Max(_terrain.Land.HeightAt(place.X, place.Z), WaterLevel), size = UnitModels.CircleOf(type);
                 float force = Mathf.Clamp(size / 7, 0.12f, 1) * Mathf.Clamp(1.5f - above / 45, 0, 1);

@@ -12,7 +12,7 @@ public sealed class Planting
     public const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
     private const int Few = 12;
     private const int Numbers = 20; // of one plant in the list: its place, a colour that is always white, and its tone. The simple renderer mixes them up without the colour
-    private const int Crowded = 1000; // trees in three by three pieces: from there on the coarsest shape comes sooner
+    private const int Crowded = 950; // trees in three by three pieces: from there on the coarsest shape comes sooner
 
     /// <summary>Plants of one shape in one piece of the world.</summary>
     /// <param name="Small">Too small for more than its simplest level.</param>
@@ -139,7 +139,7 @@ public sealed class Planting
     /// <summary>The most trees in three by three pieces of the map.</summary>
     private int Fullest()
     {
-        var all = _found.Where(g => !Flora.IsLow(g.Key.Kind)).GroupBy(g => (g.Key.X, g.Key.Z)).ToDictionary(g => g.Key, g => g.Sum(p => p.Value.Count));
+        var all = _found.Where(g => !g.Key.Small && !Flora.IsLow(g.Key.Kind)).GroupBy(g => (g.Key.X, g.Key.Z)).ToDictionary(g => g.Key, g => g.Sum(p => p.Value.Count));
         return all.Count == 0 ? 0 : all.Keys.Max(k => Enumerable.Range(0, 9).Sum(n => all.GetValueOrDefault((k.X + n % 3 - 1, k.Z + n / 3 - 1))));
     }
 

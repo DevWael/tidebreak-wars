@@ -22,6 +22,8 @@ public sealed class PlantShapes
     public int Count => _raw.Length;
     /// <summary>The average height at size 1, in m.</summary>
     public readonly float High;
+    /// <summary>The average width at size 1, in m.</summary>
+    public readonly float Wide;
     public int Triangles(int shape, int level) => _triangles[shape][level];
 
     /// <summary>Every kind is read once and stays. Any thread may ask.</summary>
@@ -62,7 +64,9 @@ public sealed class PlantShapes
                 int points = Next<int>(1)[0], corners = Next<int>(1)[0];
                 var raw = new Raw(Next<Vector3>(points), Next<Vector3>(points), Next<Vector2>(points), Next<uint>(points), Next<byte>(points * 8), Corners(corners));
                 (_raw[n][level], _triangles[n][level]) = (raw, corners / 3);
-                if (level == 0) High += raw.Places.Max(p => p.Y) / Count;
+                if (level > 0) continue;
+                High += raw.Places.Max(p => p.Y) / Count;
+                Wide += 2 * MathF.Sqrt(raw.Places.Max(p => p.X * p.X + p.Z * p.Z)) / Count;
             }
         }
     }
