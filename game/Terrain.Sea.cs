@@ -40,9 +40,9 @@ public partial class Terrain
         {
             foreach (ShaderMaterial part in both)
             {
-                part.SetShaderParameter("low_map", swell.Low);
-                part.SetShaderParameter("swell_map", swell.Waves(from));
-                part.SetShaderParameter("swell_there", 1f);
+                part.Tell("low_map", swell.Low);
+                part.Tell("swell_map", swell.Waves(from));
+                part.Tell("swell_there", 1f);
             }
             _swellFrom = from;
         }
@@ -65,16 +65,16 @@ public partial class Terrain
         _drift += delta * 5.5;
         foreach (ShaderMaterial part in both)
         {
-            part.SetShaderParameter("flow", _flow);
-            part.SetShaderParameter("swell_part", Math.Clamp(level - from, 0, 1));
-            part.SetShaderParameter("sky_top", new Vector3(top.R, top.G, top.B));
-            part.SetShaderParameter("sky_far", new Vector3(far.R, far.G, far.B));
-            part.SetShaderParameter("glitter", glitter);
-            part.SetShaderParameter("dawn", Dawn * (1 - _overcast));
+            part.Tell("flow", _flow);
+            part.Tell("swell_part", Math.Clamp(level - from, 0, 1));
+            part.Tell("sky_top", new Vector3(top.R, top.G, top.B));
+            part.Tell("sky_far", new Vector3(far.R, far.G, far.B));
+            part.Tell("glitter", glitter);
+            part.Tell("dawn", Dawn * (1 - _overcast));
         }
         // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
         float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? 0.34f : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
-        RenderingServer.GlobalShaderParameterSet("cloud_shade", CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_shade"), CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 
     /// <summary>Gives another shader the swell of this moment.</summary>
@@ -83,14 +83,14 @@ public partial class Terrain
         if (Swell is not { } swell) return;
         level = HeldLevel ?? level;
         int from = Math.Clamp((int)level, 0, 2);
-        paint.SetShaderParameter("swell_map", swell.Waves(from));
-        paint.SetShaderParameter("swell_there", 1f);
-        paint.SetShaderParameter("swell_part", Math.Clamp(level - from, 0, 1));
-        paint.SetShaderParameter("flow", _flow);
-        paint.SetShaderParameter("level", level);
+        paint.Tell("swell_map", swell.Waves(from));
+        paint.Tell("swell_there", 1f);
+        paint.Tell("swell_part", Math.Clamp(level - from, 0, 1));
+        paint.Tell("flow", _flow);
+        paint.Tell("level", level);
         Color sun = _sunNow.SrgbToLinear() * _sun.LightEnergy * 0.30f;
         float open = Hour.IsDay ? 0.42f * _air.AmbientLightEnergy : 0.16f;
-        paint.SetShaderParameter("light", new Vector3(Math.Min(1, sun.R + open), Math.Min(1, sun.G + open), Math.Min(1, sun.B + open * 1.05f)));
+        paint.Tell("light", new Vector3(Math.Min(1, sun.R + open), Math.Min(1, sun.G + open), Math.Min(1, sun.B + open * 1.05f)));
     }
 
     /// <summary>For the self-test: what the shaders know of the clouds.</summary>

@@ -57,22 +57,22 @@ public sealed partial class Fog : Node
     public override void _EnterTree()
     {
         _shown = this;
-        RenderingServer.GlobalShaderParameterSet("fog_map", _texture);
-        RenderingServer.GlobalShaderParameterSet("fog_size", _size);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_map"), _texture);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_size"), _size);
         LayGrain();
-        RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>(Picture));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>(Picture));
         Switch(true);
     }
 
     /// <summary>It gives the paint of the countries its patches too, also where nothing is hidden.</summary>
-    public static void LayGrain() => RenderingServer.GlobalShaderParameterSet("paper_map", Grain());
+    public static void LayGrain() => RenderingServer.GlobalShaderParameterSet(Telling.Name("paper_map"), Grain());
 
     public override void _ExitTree() { if (_shown == this) Switch(false); }
 
     private static void Switch(bool on)
     {
         IsOn = on;
-        RenderingServer.GlobalShaderParameterSet("fog_on", on ? 1f : 0f);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_on"), on ? 1f : 0f);
     }
 
     /// <summary>Takes over what the player knows now.</summary>

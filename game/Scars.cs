@@ -35,8 +35,8 @@ public sealed partial class Scars : Node3D
     {
         (_terrain, _effects) = (terrain, effects);
         terrain.Teach(_paint);
-        _paint.SetShaderParameter("land_colour", terrain.GroundPaint.GetShaderParameter("land_colour"));
-        _paint.SetShaderParameter("lumps_map", Effects.LumpsMap);
+        _paint.Tell("land_colour", terrain.GroundPaint.GetShaderParameter("land_colour"));
+        _paint.Tell("lumps_map", Effects.LumpsMap);
         _draw = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 13, SubdivideDepth = 13, Material = _paint }, InstanceCount = Craters + Burns, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _draw, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(terrain.Land, new Vector3(-50, -20, -50), new Vector3(740, 120, 740)) });
     }
@@ -90,10 +90,10 @@ public sealed partial class Scars : Node3D
     {
         _level = level;
         _now = (_now + delta) % 3600;
-        _paint.SetShaderParameter("level", level);
-        _paint.SetShaderParameter("now", _now);
-        _paint.SetShaderParameter("to_sun", _terrain.Sun.GlobalBasis.Z);
-        _paint.SetShaderParameter("sky", new Color(_terrain.Land.Air.SkyTop).Lerp(new Color(_terrain.Land.Air.SkyHorizon), 0.45f));
+        _paint.Tell("level", level);
+        _paint.Tell("now", _now);
+        _paint.Tell("to_sun", _terrain.Sun.GlobalBasis.Z);
+        _paint.Tell("sky", new Color(_terrain.Land.Air.SkyTop).Lerp(new Color(_terrain.Land.Air.SkyHorizon), 0.45f));
         int shown = 0;
         float reach = zoom * 1.5f + 60;
         Go(_burns);

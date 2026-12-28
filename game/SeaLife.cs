@@ -16,8 +16,8 @@ public sealed partial class SeaLife : Node3D
     private readonly ShaderMaterial _surf = new() { Shader = GD.Load<Shader>("res://surf.gdshader"), RenderPriority = 2 };
     private readonly List<MultiMeshInstance3D> _tiles = [];
     private bool _made;
-    private readonly MultiMesh _wades, _gulls;
-    private int _wading;
+    private readonly Throng _wades;
+    private readonly MultiMesh _gulls;
     private readonly List<Flock> _flocks = [];
     private double _clock, _flown;
 
@@ -33,7 +33,7 @@ public sealed partial class SeaLife : Node3D
     private readonly record struct Bird(Vector3 Place, float Turn, float Radius, float High, float Speed, float Phase, float Late);
 
     /// <summary>For the self-test: how many wade, and how many gulls are drawn and in the air.</summary>
-    internal int Wading => _wading;
+    internal int Wading => _wades.Count;
     internal int Gulls => _gulls.VisibleInstanceCount;
     internal int Aloft { get; private set; }
     internal int SprayPlaces { get; private set; }
@@ -48,9 +48,9 @@ public sealed partial class SeaLife : Node3D
         wade.SetShaderParameter("foam_map", foam);
         _surf.SetShaderParameter("foam_map", foam);
         terrain.Teach(_surf);
-        _wades = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = Vector2.One }, InstanceCount = 32, VisibleInstanceCount = 0 };
+        _wades = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One }));
         Aabb all = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(740, 180, 676));
-        AddChild(new MultiMeshInstance3D { Multimesh = _wades, MaterialOverride = wade, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = all });
+        AddChild(new MultiMeshInstance3D { Multimesh = _wades.Draw, MaterialOverride = wade, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = all });
         Settle(land);
         _gulls = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = GullShape(), InstanceCount = Math.Max(1, _flocks.Count * FlockSize), VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _gulls, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://gull.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.On, CustomAabb = all });
@@ -58,29 +58,33 @@ public sealed partial class SeaLife : Node3D
 
     // ---- Spray ----
 
+    private Queue<IGrouping<(int X, int Z), SeaField.Shore>>? _toPlace;
+
+    /// <summary>The sea is known: a few squares of the coast get their spray with each picture.</summary>
     private void PlaceSpray(SeaField swell)
     {
-        _made = true;
-        foreach (var square in swell.Steep.GroupBy(s => ((int)MathF.Floor(s.X / Tile), (int)MathF.Floor(s.Z / Tile))))
+        _toPlace ??= new(swell.Steep.GroupBy(s => ((int)MathF.Floor(s.X / Tile), (int)MathF.Floor(s.Z / Tile))));
+        for (int n = 0; n < (Graphics.Adapts ? 3 : int.MaxValue) && _toPlace.TryDequeue(out var square); n++)
         {
             SeaField.Shore[] shores = [.. square];
             var spray = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = new Vector2(2, 2) }, InstanceCount = shores.Length };
-            for (int n = 0; n < shores.Length; n++)
-            {
-                spray.SetInstanceTransform(n, new Transform3D(Basis.Identity, new Vector3(shores[n].X, shores[n].Height, shores[n].Z)));
-                spray.SetInstanceColor(n, new Color(shores[n].Hit, shores[n].Luck, shores[n].Away.X * 0.5f + 0.5f, shores[n].Away.Y * 0.5f + 0.5f));
-            }
-            var corner = new Vector3(square.Key.Item1 * Tile - 4, -3, square.Key.Item2 * Tile - 4);
+            spray.Buffer = [.. shores.SelectMany(s => (float[])[1, 0, 0, s.X, 0, 1, 0, s.Height, 0, 0, 1, s.Z, s.Hit, s.Luck, s.Away.X * 0.5f + 0.5f, s.Away.Y * 0.5f + 0.5f])];
+            var corner = new Vector3(square.Key.X * Tile - 4, -3, square.Key.Z * Tile - 4);
             var tile = new MultiMeshInstance3D { Multimesh = spray, MaterialOverride = _surf, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(corner, new Vector3(Tile + 8, 18, Tile + 8)) };
             AddChild(tile);
             _tiles.Add(tile);
             SprayPlaces += shores.Length;
         }
+        _made = _toPlace.Count == 0;
     }
 
     // ---- Who wades ----
 
-    public void Begin(float delta) => (_wading, _clock) = (0, _clock + delta);
+    public void Begin(float delta)
+    {
+        _wades.Begin();
+        _clock += delta;
+    }
 
     /// <summary>Somebody stands or drives in shallow water.</summary>
     /// <param name="deep">How deep, in m.</param>
@@ -90,7 +94,7 @@ public sealed partial class SeaLife : Node3D
         float across = 2 * (wide + 3.2f + wide * 0.6f + 2.5f * pace), along = 2 * (half + 3.2f + wide * 0.6f + 4 * pace);
         Vector3 way = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Transform3D where = new(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(across, 1, along)), new Vector3(place.X, level + 0.10f, place.Z) - way * (0.35f * pace * (along / 2 - half)));
-        Crowds.Put(_wades, _wading++, where, new Color(Math.Clamp(deep / 0.9f, 0, 1), 0, 0), new Color(pace, wide, half, luck));
+        _wades.Put(where, new Color(Math.Clamp(deep / 0.9f, 0, 1), 0, 0), new Color(pace, wide, half, luck));
     }
 
     // ---- Gulls ----
@@ -204,9 +208,9 @@ public sealed partial class SeaLife : Node3D
     /// <param name="calm">No storm, and it is not night.</param>
     public void End(Vector3 focus, float zoom, float level, bool calm)
     {
-        _wades.VisibleInstanceCount = _wading;
+        _wades.End();
         if (!_made && _terrain.Swell is { } swell) PlaceSpray(swell);
-        if (_made)
+        if (_tiles.Count > 0)
         {
             _terrain.TeachSwell(_surf, level);
             float part = Share[Video.Get(Setting.Effects)];

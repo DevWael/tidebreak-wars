@@ -40,11 +40,12 @@ public sealed partial class Builder
         int against = 0, ground = 0;
         foreach (int i in _buildings) if (IsDefence(i)) { if (HitsJets(_world.TypeOf(i))) against++; else ground++; }
         if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500) && BestDefence(air: true) is >= 0 and var guard) return guard;
+        if (TheirAids(Aid.Tanks) > 0 && ground < 2 && BestDefence(air: false) is >= 0 and var answer) return answer;
         if (Count(_hangar) == 0) return -1;
         if (ShoreGun() is >= 0 and var shore) return shore;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
-        return _level != BotLevel.Easy && (!_many || _match.IsSiege) && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
+        return _level != BotLevel.Easy && Guarding && _world.Tick > (_many && !_match.IsSiege ? 14 : 8) * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
     }
 
     private enum Sort { Near, Far, Water, Helps, Stops }

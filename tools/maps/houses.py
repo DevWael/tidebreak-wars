@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds what people have built in the Nile Delta: houses, flats, a pigeon tower, a sailing boat, reeds and the
+Builds what people have built in the Nile Delta: houses, flats, a pigeon tower, a sailing boat and the
 pieces of a stone bridge. Every model has four levels of detail (level 1 is what the game mostly draws) and its own skin.
 
     houses.py                                   all models
@@ -477,7 +477,7 @@ def daylight(model, where):
         scale = 200 / max(np.ptp(q[..., 0]), np.ptp(q[..., 1]))
         best, _, _ = raster((q[..., :2] - low[:2]) * scale + 1, q[..., 2], 204, 204)
         x, y = ((s[:, :2] - low[:2]) * scale + 1).astype(int).clip(0, 203).T
-        much = np.abs(way @ d) if model.name in ("reeds",) else np.clip(way @ d, 0, 1)
+        much = np.clip(way @ d, 0, 1)
         light += much * (best[y, x] < s[:, 2] + 0.10)
         most += much
     result, weight = np.zeros((n, n)), np.zeros((n, n))
@@ -1346,73 +1346,6 @@ def felucca():
     return m
 
 
-def reeds():
-    m = Model("reeds", 512, 18)
-    m.deep = 0.72
-
-    def leaf(s):
-        """Green at the foot, straw at the tips, brown where last year's leaves stand. x picks the kind of blade."""
-        down = s.y / s.h
-        s.fill((116, 126, 76), 0.05, 0.4)
-        s.put(np.clip(1.05 - down * 1.7, 0, 1) * np.ones_like(s.up), (170, 160, 112), 0.7)
-        s.put(np.clip(down * 1.9 - 0.9, 0, 1) * np.ones_like(s.up), (84, 90, 54), 0.8)
-        kind = np.floor(s.x / s.w * 4)
-        s.put((kind == 1) * 1.0, (164, 144, 94), 0.55)
-        s.put((kind == 2) * 1.0, (84, 106, 54), 0.40)
-        s.times(1 + 0.12 * s.noise(0.05, 0.9))
-        # A triangle is a sheaf of three leaves that meet at the tip. The outer ones end lower, in front of the dark inside.
-        across = (s.x / s.w * 4 - kind - 0.5) / 0.38 / down.clip(0.02)
-        side = np.abs(across) > 0.36
-        s.times(np.where(side, np.where(across > 0, 0.80, 0.92), 1.14) - 0.42 * np.clip(1 - np.abs(np.abs(across) - 0.36) / 0.10, 0, 1) * np.clip(down * 3 - 0.4, 0, 1))
-        s.put(np.clip(down * 2.2 - 1.6, 0, 1) * np.ones_like(s.up), (70, 70, 46), 0.45)
-    m.skin("leaf", 1.0, 2.2, leaf)
-    m.skin("tuft", 1.0, 0.5, lambda s: (s.fill((126, 134, 82), 0.05, 0.3), s.put(np.clip(1.6 - s.y / 0.2, 0, 1) * np.ones_like(s.up), (142, 124, 94), 1.0), s.times(1 + 0.12 * s.noise(0.05, 0.6))))
-    for l, blades, plumes, tufts, rays, wide in (("0", 70, 12, 3, 9, 0.17), ("1", 38, 8, 2, 7, 0.27), ("2", 28, 5, 1, 5, 0.34), ("3", 20, 2, 0, 0, 0.44)):
-        dice = np.random.default_rng(5)
-        for n in range(blades):
-            a = n * 2.39996 + dice.uniform(-0.3, 0.3)
-            far = 0.72 * np.sqrt((n + 0.5) / blades)
-            foot = np.array([np.sin(a) * far, -0.15, np.cos(a) * far])
-            h = dice.uniform(1.35, 2.25) * (1 - 0.22 * far)
-            out = np.array([np.sin(a + dice.uniform(-0.6, 0.6)), 0, np.cos(a + dice.uniform(-0.6, 0.6))])
-            lean = (0.10 + 0.80 * far) * dice.uniform(0.6, 1.3)
-            tip = foot + out * lean * (1.1 if l != "0" else 1.25) + [0, h, 0]
-            tip[[0, 2]] = np.clip(tip[[0, 2]], -1.2, 1.2)
-            face = a + dice.uniform(-0.8, 0.8)
-            across = np.array([np.cos(face), 0, -np.sin(face)]) * wide * dice.uniform(0.8, 1.25)
-            k = 0.25 * dice.choice([0, 0, 1, 2, 3])
-            uv = [(k + 0.03, 2.15), (k + 0.22, 2.15), (k + 0.125, 0.05)]
-            q = [foot - across / 2, foot + across / 2, tip]
-            normal = np.cross(q[1] - q[0], q[2] - q[0])
-            if normal[1] < 0:  # the front is the side that sees the sky
-                q, normal = [q[1], q[0], q[2]], -normal
-            normal = normal / np.linalg.norm(normal) + [0, 0.35, 0]
-            normal /= np.linalg.norm(normal)
-            if l == "0":  # the upper half bends over
-                mid = foot + (tip - foot) * 0.55 - out * lean * 0.22
-                m.face([q[0], q[1], mid + (q[1] - q[0]) * 0.32, mid - (q[1] - q[0]) * 0.32], "leaf", [uv[0], uv[1], (k + 0.18, 1.0), (k + 0.07, 1.0)], l, [normal] * 4)
-                m.face([mid - (q[1] - q[0]) * 0.32, mid + (q[1] - q[0]) * 0.32, tip], "leaf", [(k + 0.07, 1.0), (k + 0.18, 1.0), uv[2]], l, [normal] * 3)
-            else:
-                m.face(q, "leaf", uv, l, [normal] * 3)
-        for n in range(plumes):  # the reed carries a brown plume that bends with the wind
-            a, far = n * 2.4 + 1.9, 0.15 + 0.055 * n
-            foot = np.array([np.sin(a) * far, 0, np.cos(a) * far])
-            head = foot * 1.5 + [0.05, 1.98 - 0.05 * (n % 5), 0]
-            way = np.array([0.30, 0.16 - 0.05 * (n % 3), 0.10 * np.sin(n * 2)])
-            side = np.array([-0.25, 0.1, 0.85]) * (0.06 if l in "01" else 0.10)
-            m.face([foot - side * 0.4, foot + side * 0.4, head + way * 0.2], "leaf", [(0.3, 2), (0.4, 2), (0.35, 0.6)], l)
-            m.face([head - side, head + way * [1, 1.0, 1], head + side], "tuft", [(0.6, 0.3), (0.7, 0.0), (0.8, 0.3)], l, [[-0.3, 0.9, 0.2]] * 3)
-        for n in range(tufts):  # papyrus: a bare stem and a mop of threads
-            a, far = n * 2.4 + 0.7, 0.42
-            foot, head = np.array([np.sin(a) * far, 0, np.cos(a) * far]), np.array([np.sin(a) * far * 1.7, 1.9 - 0.12 * n, np.cos(a) * far * 1.7])
-            m.face([foot - [0.04, 0, 0], foot + [0.04, 0, 0], head], "leaf", [(0.5, 2), (0.6, 2), (0.55, 0.6)], l)
-            for r in range(rays):
-                b = (r + 0.3 * n) * 2 * np.pi / rays
-                out, side = np.array([np.sin(b), 0, np.cos(b)]), np.array([np.cos(b), 0, -np.sin(b)]) * 0.045
-                m.face([head - side, head + side, head + out * (0.31 + 0.09 * np.sin(r * 4)) - [0, 0.13 + 0.07 * np.sin(r * 5), 0]], "tuft", [(0.1, 0.48), (0.3, 0.48), (0.2, 0.32)], l, [[out[0] * 0.4, 0.9, out[2] * 0.4]] * 3)
-    return m
-
-
 # ---- the bridge
 
 ROAD, KERB, HALF = 6.5, 0.17, 8.0
@@ -1803,7 +1736,7 @@ def bridge_broken():
 
 
 MODELS = {"house-a": house_a, "house-b": house_b, "house-c": house_c, "apartments": apartments, "dovecote": dovecote, "felucca": felucca,
-          "reeds": reeds, "bridge-span": bridge_span, "bridge-pier": bridge_pier, "bridge-end": bridge_end, "bridge-broken": bridge_broken}
+          "bridge-span": bridge_span, "bridge-pier": bridge_pier, "bridge-end": bridge_end, "bridge-broken": bridge_broken}
 
 
 def measure(name):

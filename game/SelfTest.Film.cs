@@ -36,7 +36,11 @@ public partial class SelfTest
         await Press("Film");
         FilmShow film = await Runs();
         FilmWork work = main.FilmWork!;
+        // The film waits until all of its scenes are there. Else the opening plays on meanwhile, and no match runs back to the first look.
+        film.SetProcess(false);
+        work.Show.Pace = 0;
         await Until(() => work.Failed || work.Ready == work.Stages.Length, 20_000);
+        film.SetProcess(true);
         Check("all of its scenes are worked out", !work.Failed && work.Script!.Scenes is [{ Kind: SceneKind.Opening }, .., { Kind: SceneKind.End }], work.Wrong ?? $"{work.Stages.Length} scenes");
         GD.Print($"      {work.Script!.Name}: {string.Join(", ", work.Stages.Select(s => $"{s.Scene.Kind} {string.Join("+", s.Shots.Select(shot => shot.Kind))}"))}, {work.Over:F0} s, ready after {work.Times[^1]:F1} s");
         Check("it is as long as it should be", work.Over is > 25 and < 115, $"{work.Over:F0} s");

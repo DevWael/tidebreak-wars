@@ -24,10 +24,13 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
 //   dotnet run -c Release --project src/SpeedTest -- walls [map="Salt Coast"]     where the computers would build walls: the narrow places near each start place
+//   dotnet run -c Release --project src/SpeedTest -- wars [wars=300]     whole wars for the coast, with dice in the place of the matches: how long they are, and that none gets stuck
 //   dotnet run -c Release --project src/SpeedTest -- places [seeds=6] [story] [from=1] [map="Salt Coast"]     where the places to capture lie, and how far it is to them from each start place
 //   dotnet run -c Release --project src/SpeedTest -- harbours [seeds=6] [story] [from=1] [players=2,4,8] [map="Salt Coast"]     king of the harbour: where the harbours lie, and how far each player has it to them
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
@@ -42,6 +45,8 @@ using TidebreakWars.Rules;
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- boons 1v1 [pairs] [level] [minutes=40] [from=1] [threads=3] [only=Smoke,Hold] [both|nobody|off] [story] map="Storm Coast"     computers with powers against computers without them,
 //                       each match twice with the sides changed: who wins, what they earn, and how often each power is used. off: a match without powers, both and nobody: to compare the time of a tick
+//   dotnet run -c Release --project src/SpeedTest -- aids [matches] [level] [from=1] [only=Ship,All] [times=1] [set=Ship,Money] [against=Walls] [threads=3] [countries] [why] [story] [where]     the aids of the conquest: equal neighbours on the big maps, one side with an aid.
+//                       from: another part of the same row of matches. times: so many of one kind. set: these together, against others or nothing. countries: both have the same one, each in turn. why: how both grow. where: only shows what stands where with three of each
 //   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
@@ -83,6 +88,7 @@ if (mode == "shores") return LandingCheck.Shores();
 if (mode == "landings") return LandingCheck.Show(named ?? "Wadden Sea", Number(1, 6), Level(2), sea, args);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
+if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 12), Level(3), args, sea);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "walls") { WallCheck.Show(named); return 0; }
 if (mode == "circle") return Room.Circle(named);
@@ -97,6 +103,7 @@ if (mode == "mines")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return MineCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), int.Parse(Word("minutes", "45")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), sea, args.Contains("story"));
 }
+if (mode == "aids") return AidCheck.Show(named, sea, args);
 if (mode == "boons") return BoonCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), sea, args);
 if (mode == "upgrades")
 {
@@ -113,6 +120,7 @@ if (mode == "fleets")
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
+if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "missions") { Missions.Run(args[1..]); return 0; }
 if (mode == "waves")

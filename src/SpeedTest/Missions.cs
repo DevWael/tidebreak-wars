@@ -1,15 +1,25 @@
 using TidebreakWars.Rules;
 
 
-/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [story] [trace]. trace: where everybody is, every ten seconds.</summary>
+/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. trace: where everybody is, every ten seconds.</summary>
 internal static class Missions
 {
     public static void Run(string[] words)
     {
         int skill = words.FirstOrDefault(w => w.StartsWith("skill="))?[6..] is { } share ? int.Parse(share) : 100;
         BotLevel[] levels = words.Select(w => Enum.TryParse(w, true, out BotLevel level) && !int.TryParse(w, out _) ? level : (BotLevel?)null).OfType<BotLevel>().ToArray() is { Length: > 0 } some ? some : Enum.GetValues<BotLevel>();
-        foreach (MissionPlan plan in MissionPlan.All.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
+        string[] files = [.. words.Where(w => w.StartsWith("file=")).Select(w => w[5..])];
+        foreach (MissionPlan plan in files.Length > 0 ? files.Select(Trial) : MissionPlan.All.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
             foreach (BotLevel level in levels) Play(plan, level, skill, words.Contains("story"), words.Contains("trace"));
+    }
+
+    // The match looks for its plan by the id, so this one gets an id of its own.
+    private static MissionPlan Trial(string file)
+    {
+        MissionPlan plan = MissionPlan.Read(File.ReadAllText(file));
+        plan = plan with { Id = "trial-" + plan.Id };
+        MissionPlan.Extra.Add(plan);
+        return plan;
     }
 
     private static void Play(MissionPlan plan, BotLevel level, int skill, bool story, bool trace)

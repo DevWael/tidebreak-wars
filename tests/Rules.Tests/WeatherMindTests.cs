@@ -144,7 +144,8 @@ public class WeatherMindTests
             return new Builder(match, 0, BotLevel.Medium, 1).JudgeUnits().ToDictionary(j => j.Id, j => j.Worth);
         }
         Dictionary<string, int> none = Judge(WeatherChoice.None), often = Judge(WeatherChoice.Often), sometimes = Judge(WeatherChoice.Sometimes);
-        foreach (string id in new[] { "nightjar", "shrike" })
+        // Not the Nightjar: its reach is so short that the whole numbers of its worth are too coarse to show 1%.
+        foreach (string id in new[] { "hammerhead", "shrike", "refractor" })
         {
             Assert.InRange(often[id], none[id] * 80 / 100, none[id] - 1);
             Assert.InRange(sometimes[id], often[id], none[id]);
@@ -215,7 +216,8 @@ public class WeatherMindTests
     public static TheoryData<string, string, SeaSpeed, MatchMode, BotLevel> Wars()
     {
         var all = new TheoryData<string, string, SeaSpeed, MatchMode, BotLevel>();
-        MapPlan[] maps = [.. MapFile.All.Where(m => !m.Practice)];
+        // The newest map comes last, so that every other keeps its sea and its level.
+        MapPlan[] maps = [.. MapFile.All.Where(m => !m.Practice).OrderBy(m => m.Id == "ember")];
         for (int n = 0; n < maps.Length; n++)
         {
             int starts = maps[n].Starts.Length;
