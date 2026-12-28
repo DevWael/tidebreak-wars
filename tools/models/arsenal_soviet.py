@@ -1,11 +1,11 @@
 """The big arsenal of the Soviet Union's side: eight defence buildings, each with an idea of its own."""
 import numpy as np
 
-import parts
+import model_parts as parts
 from make_models import UP, lattice, lines, noise, smooth, unit
 from models.ironward import brick, flange
 from models.national import ball, insulator, tiled_roof, torus
-from parts import ring
+from model_parts import ring
 from shapes import Fine, Finish
 
 PI = np.pi

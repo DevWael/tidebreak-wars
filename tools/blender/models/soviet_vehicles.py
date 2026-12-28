@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import details as d  # noqa: E402
 import paints
-import parts
+import model_parts as parts
 import soviet as so
 from kit import Forge
 from make_models import UP, lines, noise, smooth, unit
