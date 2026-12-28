@@ -80,7 +80,7 @@ void fragment() {
 	if (house == 1) {
 		// The red paint of the Soviet Union takes the colour of the side: in full on roofs and domes, which are seen from above.
 		// The walls keep the grey and brown of brick with a wash of it, so that windows, doors and pipes stand out.
-		float red_paint = smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b)), keep = mix(0.10, 1.0, smoothstep(0.30, 0.55, facing.y));
+		float red_paint = smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b)) * step(colour.a, 0.3), keep = mix(0.10, 1.0, smoothstep(0.30, 0.55, facing.y));
 		colour.rgb = mix(colour.rgb, vec3(2.70, 2.36, 1.92) * bright + vec3(0.030, 0.026, 0.020), red_paint * (1.0 - keep));
 		trim = max(trim, red_paint * keep);
 	}
