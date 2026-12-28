@@ -1443,7 +1443,7 @@ public partial class SelfTest(Main main) : Node
         battle.SkipTo(Match.ReinforceEvery - 5);
         await Until(() => Mine().Length > before && Mine().All(Greeted), 60);
         Check("units that come later have them too", Mine().Length > before && Mine().All(Greeted), $"{before} {Mine().Length}");
-        Check("the orders for them are kept with the match", battle.Match.Log.Count(l => l.Command is { Player: Battle.Player, Kind: OrderKind.SetStance }) == 2);
+        Check("the orders for them are kept with the match", battle.Match.Log.Count(l => l.Command.Player == Battle.Player && l.Command.Kind == OrderKind.SetStance) == 2);
 
         main.Notification((int)NotificationApplicationFocusOut);
         int tick = battle.Now.Tick;

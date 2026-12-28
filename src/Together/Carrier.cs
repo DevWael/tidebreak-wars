@@ -118,7 +118,12 @@ public sealed class BadCarrier(ICarrier inner, Weather weather, int seed, Func<l
         return Cut && length >= 0 ? Receive(into, out from) : length;
     }
 
-    public void Dispose() => inner.Dispose();
+    /// <summary>What is on its way arrives, as in a real network.</summary>
+    public void Dispose()
+    {
+        while (_under.TryDequeue(out var last, out _)) if (!Cut) inner.Send(last.To, last.Letter);
+        inner.Dispose();
+    }
 }
 
 /// <summary>A network inside one program, for tests without a socket.</summary>

@@ -77,7 +77,7 @@ public sealed class Showing : IDisposable
     public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null)
     {
         (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: watch));
-        if (onlyOwn) Eyes = tape.Setup.Players[Battle.Player].Side;
+        if (onlyOwn) Eyes = tape.Setup.Players[head.Me].Side;
     }
 
     /// <summary>The player wants to see another moment.</summary>

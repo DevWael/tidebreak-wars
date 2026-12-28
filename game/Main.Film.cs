@@ -75,6 +75,7 @@ public partial class Main
             {
                 if (_battle?.Replay is null || _battle.Replay == work.Show) _battle?.LeaveGround(work.Show); // also that of the match that is just over
                 EndBattle();
+                Battle.Player = (byte)work.Show.Head.Me;
                 Begin(new Battle(state, replay: work.Show, projector: projector));
                 AddChild(_battle);
             }
