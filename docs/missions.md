@@ -140,9 +140,9 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
 | Used of the army | The Mount | The Toll | Cold Post | Nine Arms | Relieved |
 | --- | --- | --- | --- | --- | --- |
-| 100% | 15:02, 15:15, 15:03, 19:47 | 19:16, 18:50, 17:49, 18:38 | 13:10, 13:37, 15:48, 16:36 | 12:09, 16:07, 17:19, 14:49 | 21:30, 23:34, 29:08, 31:21 |
-| 70% | 14:58, 15:02, lost 8:45, lost 24:00 | 37:08, 18:50, 17:43, 18:56 | 11:44, 15:45, 15:50, lost 15:57 | 13:26, 18:43, lost 18:00, lost 18:00 | 24:32, 25:14, 27:16, 24:11 |
-| 40% | 15:02, lost 8:45, lost 8:45, 15:24 | 29:47, 19:13, 17:43, 19:19 | 12:01, 14:49, lost 9:02, lost 7:32 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, 32:42, lost 47:00, 31:11 |
+| 100% | 15:02, 15:15, 15:03, 19:47 | 19:16, 18:50, 17:49, 18:38 | 13:10, 13:37, 15:48, 16:54 | 12:09, 16:07, 17:19, 14:49 | 21:30, 23:34, 29:08, 31:21 |
+| 70% | 14:58, 15:02, lost 8:45, lost 24:00 | 37:08, 18:50, 17:43, 18:56 | 11:44, 15:45, 15:50, 15:18 | 13:26, 18:43, lost 18:00, lost 18:00 | 24:32, 25:14, 27:16, 24:11 |
+| 40% | 15:02, lost 8:45, lost 8:45, 15:24 | 29:47, 19:13, 17:43, 19:19 | 12:01, 14:49, lost 9:02, lost 9:50 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, 32:42, lost 47:00, 31:11 |
 | nothing | lost 9:30, lost 8:45, lost 8:45, lost 8:45 | lost 12:58, lost 9:41, lost 5:22, lost 3:59 | lost 13:00, lost 12:00, lost 11:30, lost 11:00 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, lost 50:00, lost 47:00, lost 40:35 |
 
 | Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
@@ -152,7 +152,7 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 | 40% | 13:40, 13:40, 21:27, 16:21 | not over 60:00, 20:38, 18:37, 16:58 | 12:44, 12:58, 13:37, 13:32 | 18:36, 19:44, 18:50, 20:45 | 13:49, 13:46, 13:46, 13:46 |
 | nothing | lost 15:00, lost 13:00, lost 12:00, lost 12:00 | lost 33:14, lost 11:34, lost 6:52, lost 6:39 | lost 40:00, lost 35:00, lost 30:00, lost 28:00 | lost 40:00, lost 35:00, lost 30:00, lost 28:00 | lost 40:00, lost 35:00, lost 30:00, lost 28:00 |
 
-Measured on December 28, 2026, after the armies were weighed again. Six missions needed a little more for the player then: on Admiral a tank more in The Mount, two more in Nine Arms with one boat less behind them, and a squad more in Trial Day, on Medium and Hard a squad more in Hide and Seek, and more money at the start of Relieved (Hard and Admiral) and of Half a Handbook (every level), because an extractor costs more. With 70% of the army Station Nine is harder on Hard and Admiral than before.
+Measured on December 28, 2026, after the armies were weighed again. Seven missions needed a little more for the player then: on Admiral a missile team more in Cold Post, a tank more in The Mount, two more in Nine Arms with one boat less behind them, and a squad more in Trial Day, on Medium and Hard a squad more in Hide and Seek, and more money at the start of Relieved (Hard and Admiral) and of Half a Handbook (every level), because an extractor costs more. With 70% of the army Station Nine is harder on Hard and Admiral than before.
 
 In Half a Handbook on Easy a pilot with 40% of the army does not get to the end, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
 
