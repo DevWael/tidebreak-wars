@@ -46,7 +46,7 @@
     {"id": "quiet", "wait": 6, "do": [{"say": "usa", "text": "Soldiers into the boats, Commander. And quietly, please.", "mood": "whispers"}]},
     {"id": "loud", "when": [{"after": "quiet", "seconds": 9}], "do": [{"say": "egypt", "text": "GOOD LUCK, COMMANDER!", "mood": "shouts, then notices it"}]},
     {"id": "closed", "when": [{"near": "bank", "who": "own", "least": 1}], "do": [{"say": "nine", "text": "The station is closed. Please come back in the morning.", "mood": "sleepy, polite"}]},
-    {"id": "ashore", "when": [{"near": "bank", "who": "own", "least": 3}], "do": [{"done": "land"}, {"goal": "west"}]},
+    {"id": "ashore", "when": [{"near": "bank", "who": "own", "least": 3}, {"not": "inside"}], "do": [{"done": "land"}, {"goal": "west"}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 12}, {"not": "hired"}], "every": [35, 32, 30, 28], "times": 25, "do": [
       {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 3, 3], "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": [3, 3, 4, 4], "at": "camp"}}]},
     {"id": "boats", "when": [{"alive": "boat", "most": 0}, {"not": "hired"}], "wait": 10, "every": 45, "times": 8, "do": [{"send": {"type": "drawbridge", "player": 0, "at": "pier", "tag": "boat"}}]},
@@ -60,6 +60,7 @@
       {"send": {"type": "strider", "player": 3, "count": 1, "at": "ford", "tag": "guard", "order": "Attack", "to": "west-gate"}},
       {"send": {"type": "conscripts", "player": 3, "count": 1, "at": "tower", "tag": "guard", "order": "Attack", "to": "west-gate"}}]},
     {"id": "birds", "when": [{"after": "inside"}, {"alive": "bird", "most": 0}, {"not": "hired"}], "wait": 10, "every": 45, "times": 8, "do": [{"send": {"type": "haversack", "player": 0, "at": "camp", "tag": "bird"}}]},
+    {"id": "sunrise", "when": [{"after": "start", "seconds": [1320, 1020, 900, 900]}, {"not": "hired"}], "do": [{"say": "usa", "text": "It is morning soon, Commander. Both gates, quickly!", "mood": "looks at the sky"}]},
     {"id": "over", "when": [{"after": "start", "seconds": [1500, 1200, 1080, 1080]}, {"not": "hired"}], "do": [{"end": "lost", "text": "It is morning, and the gates are still closed."}]},
 
     {"id": "hired", "when": [{"after": "inside"}, {"near": "west-gate", "who": "own", "least": 2}, {"near": "east-gate", "who": "own", "least": 2}, {"near": "east-gate", "who": "theirs", "most": 0}], "wait": 5, "do": [

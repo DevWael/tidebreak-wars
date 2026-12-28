@@ -407,6 +407,8 @@ public partial class UnitModels : Node3D
 
     /// <summary>A place on a unit as it was last drawn.</summary>
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
+    /// <summary>How it was turned then, without its size.</summary>
+    public Basis TurnOf(int unit) => _pose[unit].Basis.Orthonormalized();
 
     /// <summary>The middle of the tip of its gun or arm, wherever the turret looks now.</summary>
     public Vector3 TipOf(int unit, UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is var model
