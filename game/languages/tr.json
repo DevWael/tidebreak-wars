@@ -4408,7 +4408,7 @@
   "Your own coasts": "Kendi kıyılarınız",
   "Delete {0}?": "Silinsin mi: {0}?",
   "Keep": "Kalsın",
-  "Repair can do no more. Move the start that blinks, or draw more land there.": "Onarım bu kadar. Yanıp sönen başlangıcı taşıyın ya da oraya daha çok kara çizin.",
-  "Repair can do no more. Draw it another way where it blinks.": "Onarım bu kadar. Yanıp sönen yeri başka türlü çizin."
+  "Move this start": "Bu başlangıcı taşıyın",
+  "Draw this another way": "Burayı başka türlü çizin"
  }
 }

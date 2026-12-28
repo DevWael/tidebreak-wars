@@ -4408,7 +4408,7 @@
   "Your own coasts": "Vos propres côtes",
   "Delete {0}?": "Supprimer {0} ?",
   "Keep": "Garder",
-  "Repair can do no more. Move the start that blinks, or draw more land there.": "Impossible de réparer plus. Déplacez le départ qui clignote ou ajoutez de la terre autour.",
-  "Repair can do no more. Draw it another way where it blinks.": "Impossible de réparer plus. Dessinez autrement ce qui clignote."
+  "Move this start": "Déplacez ce départ",
+  "Draw this another way": "Dessinez ceci autrement"
  }
 }
