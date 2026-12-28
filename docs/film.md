@@ -42,21 +42,26 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 - **The way of a unit is smoothed** before the camera goes along with it, so it does not shake with each turn.
 - **The last chord is fixed, the beginning is not.** The music sets in at one of a few places, so that its real end meets the last blow. The bars of the three pieces were measured with `tools/sounds/beats.py`. A new piece of battle music needs a line in `Piece.All`.
 - **The clock follows the music.** The match runs a little faster or slower until it is where the shot wants it. When the computer stops for a moment the match catches up.
-- **By day the sun is low and warm,** there is haze, and the sky has clouds. Night, dusk, rain and snow stay as they were.
+- **By day the sun is low and warm,** there is haze, and the sky has clouds. At dusk the sky glows and the sea mirrors it. Night, rain and snow stay as they were.
 - **A match that can still be continued** (saved and not finished) shows only what the own team saw, as its replay does.
 - **Everything has the same picture on every screen:** 2.39 to 1, between black bars. The far background is soft from quality High on.
 - **There is no "save as a file".** Writing a film needs a program for each system, and Godot can only do it when it is started in its own way. A film that breaks off or stutters would be worse than none. The computer's own recording of the screen (Cmd, Shift, 5) works.
 
 ## The film behind the first screen
 
-**Not drawn yet:** it waits for the new models, so today the old picture stands there. Everything else is ready.
+`game/HomeFilm.cs` plays `game/assets/film/home.ogv`, 35 seconds without a beginning or an end, behind the menu. The same director makes it, from matches between computers. All five parts are in the evening:
 
-`game/HomeFilm.cs` plays `game/assets/film/home.ogv`, 28 seconds without a beginning or an end, behind the menu. The same director makes it, from three matches between computers.
+1. A fortress in the river (Great Delta).
+2. A village before the first shot, with people, smoke and the sun on the water (Coral Isles).
+3. A giant wades through the sea between two ships (Storm Coast).
+4. Soldiers slide down ropes (Storm Coast).
+5. A fleet fires before a fortress (Coral Isles).
 
-- **It is a video and not a battle,** so it costs no loading time and hardly any work: the computer stays cool while a menu is open.
-- **It is 1280x720 and about 12 MB,** at a fixed rate of data. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
-- **A still picture (`home.webp`, its first one) stands there** until the video runs. Without the two files the old picture is there.
-- **It is made anew with `tools/home_film.sh FOLDER`,** when models or maps look different. It takes one to two hours without a graphics card. `tools/film.sh REPLAY FOLDER --shot=STAGE,SHOT,SECONDS,SPEED,ASIDE` draws one shot at full rate.
+- **It is a video and not a battle,** so it costs no loading time and hardly any work: the computer stays cool while a menu is open. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
+- **It is 1280x720, at a fixed rate of data,** so that it stays near 12 MB.
+- **A still picture (`home.webp`, its first one) stands there** until the video runs, and always at the quality Low. Without the two files the old picture is there.
+- **One command makes it anew:** `tools/home_film.sh FOLDER`, two to three hours without a graphics card. `PREVIEW=1` before it gives four pictures of each part on one sheet.
+- **The first two parts are places, so they stay the same.** The other three are moments of matches, given by a seed. When rules, prices or computers change, the same seed is another match, and a saved tape does not help either: it only holds the orders. Then new moments are needed. `dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk sights` lists villages, giants that walk, ships that fire together and soldiers on ropes, each with its tick and place.
 
 ## Making pictures of it
 
