@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What somebody of the land does when he goes out.</summary>
-public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Herd }
+public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road }
 
 /// <summary>
 /// Who lives on a map and where: villages, their people, boats, animals, cars and small things. It follows from the map alone, so it is
@@ -37,8 +37,6 @@ public sealed partial class LifePlan
     /// <summary>Birds that stand where the sea ends. The way leads down over the sand, from the line of the Flood to that of the Ebb.</summary>
     public readonly record struct Shorebirds(LifeKind Kind, LifeWay Way, int Count, float Luck);
 
-    public readonly record struct Gulls(Vector3 Middle, float Reach, int Count, float Luck);
-
     /// <param name="Dark">Whether it is a lamp.</param>
     public readonly record struct Prop(LifeKind Kind, Vector3 Place, float Turn, float Size, Color Dye, int Village);
 
@@ -49,7 +47,6 @@ public sealed partial class LifePlan
     public readonly List<Trip> Trips = [];
     public readonly List<Herd> Herds = [];
     public readonly List<Shorebirds> Birds = [];
-    public readonly List<Gulls> Flights = [];
     public readonly List<Prop> Props = [];
     public readonly LifeStyle Style;
 
@@ -295,13 +292,15 @@ public sealed partial class LifePlan
                 Home home = Homes[number];
                 owed += each * (village.Homes.Length < 4 ? 1.5f : 1);
                 if (owed < 1) continue;
-                _search.Spread(home.Cell, _onFoot, 900, 125);
+                _search.Spread(home.Cell, _onFoot, 900, 175);
                 var goals = new Dictionary<LifeTask, List<int>>();
                 void Add(LifeTask task, int cell) { if (!goals.TryGetValue(task, out var list)) goals[task] = list = []; list.Add(cell); }
                 foreach (int cell in _search.Reached)
                 {
                     float far = _search.CostOf(cell);
                     if (far < 6) continue;
+                    if (far > 90 && IsRoad(cell)) Add(LifeTask.Road, cell);
+                    if (far > 125) continue;
                     if (IsShore(cell)) Add(LifeTask.Fish, cell);
                     if (KindOf(cell) is "field" or "farm" && far > 14) Add(LifeTask.Farm, cell);
                     if (KindOf(cell) is not "road" && far is > 8 and < 34) Add(LifeTask.Play, cell);
@@ -341,7 +340,7 @@ public sealed partial class LifePlan
     private LifeTask Choose(Dictionary<LifeTask, List<int>> goals, Home home)
     {
         bool fisher = home.Name == "fishing-hut", farmer = home.Name == "farmhouse";
-        (LifeTask Task, float Weight)[] wishes = [(LifeTask.Fish, fisher ? 4 : 1.2f), (LifeTask.Farm, farmer ? 6 : 2.2f), (LifeTask.Visit, 2.2f), (LifeTask.Market, 3.4f), (LifeTask.Play, 0.9f), (LifeTask.Wash, 0.8f)];
+        (LifeTask Task, float Weight)[] wishes = [(LifeTask.Fish, fisher ? 5 : 2.6f), (LifeTask.Road, 2.4f), (LifeTask.Farm, farmer ? 6 : 2.2f), (LifeTask.Visit, 2.2f), (LifeTask.Market, 3.4f), (LifeTask.Play, 0.9f), (LifeTask.Wash, 0.8f)];
         float all = wishes.Sum(w => w.Task == LifeTask.Wash || goals.ContainsKey(w.Task) ? w.Weight : 0), at = _dice.NextSingle() * all;
         foreach ((LifeTask task, float weight) in wishes)
         {
@@ -364,12 +363,12 @@ public sealed partial class LifePlan
         LifeWay way = WayOf(cells, last: last);
         // It begins inside of the house, so that nobody appears out of nothing.
         var inside = new Vector3(Homes[home].Place.X, way.Start.Y, Homes[home].Place.Z);
-        way = new LifeWay([inside.Lerp(way.Start, 0.35f), .. way.Points], way.Lowest, way.Highest);
+        way = new LifeWay([inside.Lerp(way.Start, 0.35f), .. way.Points], way.Lowest, way.Highest, way.Bridges);
         LifeKind kind = task switch
         {
             LifeTask.Farm => LifeKind.Farmer, LifeTask.Fish or LifeTask.Pick => Chance(0.6f) ? LifeKind.Fisher : One(Style.People), LifeTask.Play => LifeKind.Child, _ => One(Style.People),
         };
-        LifeKind? with = task is LifeTask.Market or LifeTask.Visit && Chance(0.35f) ? Chance(0.4f) ? LifeKind.Child : One(Style.People) : task == LifeTask.Fish && Chance(0.2f) ? LifeKind.Child : null;
+        LifeKind? with = (task is LifeTask.Market or LifeTask.Visit or LifeTask.Road) && Chance(0.4f) ? Chance(0.4f) ? LifeKind.Child : One(Style.People) : task == LifeTask.Fish && Chance(0.2f) ? LifeKind.Child : null;
         People.Add(new Person(kind, with, task, home, Homes[home].Village, way, One(Style.Cloth), task == LifeTask.Play ? Any(0.88f, 1.08f) : Any(0.95f, 1.07f), _dice.NextSingle()));
     }
 
@@ -393,7 +392,8 @@ public sealed partial class LifePlan
         {
             float way = Any(0, Mathf.Tau), far = Any(from, to);
             Vector2 at = near + new Vector2(Mathf.Sin(way), Mathf.Cos(way)) * far;
-            if (at.X < 8 || at.Y < 8 || at.X > _land.MapWide - 8 || at.Y > _land.MapHigh - 8) continue;
+            float rim = 2 * wide + 8;
+            if (at.X < rim || at.Y < rim || at.X > _land.MapWide - rim || at.Y > _land.MapHigh - rim) continue;
             int cell = CellAt(at.X, at.Y);
             bool free = like == null || like(cell);
             float low = float.MaxValue, high = float.MinValue;

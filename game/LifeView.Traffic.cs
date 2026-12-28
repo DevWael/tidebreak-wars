@@ -8,7 +8,7 @@ public sealed partial class LifeView
 {
     // ---- Boats ----
 
-    private record struct BoatState(float Far, float Pace, bool Out, float Wake, float Shown);
+    private record struct BoatState(float Far, float Pace, bool Out, float Wake, float Turned);
     private BoatState[] _boats = [];
     private readonly Dictionary<int, MeshInstance3D> _hulls = []; // the boats with a model of the map
     /// <summary>How many boats are away from their mooring.</summary>
@@ -35,7 +35,7 @@ public sealed partial class LifeView
             bool away = IsAway(boat);
             // Who has just left or is on the way back is somewhere between.
             float far = !away ? 0 : _battle.Tides.Still ? boat.Way.Length : Math.Min(boat.Way.Length, 2 + SinceAfloat(boat) * Cruise(boat));
-            _boats[n] = new BoatState(far, 0, away, 0, 1);
+            _boats[n] = new BoatState(far, 0, away, 0, away ? 0 : 1);
         }
     }
 
@@ -85,6 +85,13 @@ public sealed partial class LifeView
             }
             float left = it.Out ? length - it.Far : it.Far, wanted = length < 5 || !carries && it.Far < 3 ? 0 : Math.Min(cruise, 0.25f + left * 0.35f);
             if (left < 0.05f) wanted = 0;
+            // It never drives onto dry ground: when the way back has fallen dry it waits for the water.
+            Vector3 bow = boat.Way.At(it.Far + (it.Out ? 5 : -5), out _);
+            if (it.Far > 3 && _land.HeightAt(bow.X, bow.Z) > _moment.Level - 0.3f - 0.4f * boat.Draft) (wanted, it.Pace) = (0, it.Pace * 0.5f);
+            // It turns in a wide curve, slowly.
+            float aim = it.Out ? 0 : 1;
+            if (it.Far > 1.5f) { if (Math.Abs(it.Turned - aim) > 0.1f) wanted *= 0.35f; it.Turned = Mathf.MoveToward(it.Turned, aim, delta * 0.13f); }
+            else it.Turned = aim;
             it.Pace = Mathf.MoveToward(it.Pace, wanted * (it.Out ? 1 : -1), delta * 0.9f);
             it.Far = Math.Clamp(it.Far + it.Pace * delta, 0, length);
             bool away = it.Far > 1.5f, manned = away || it.Out && carries;
@@ -92,10 +99,7 @@ public sealed partial class LifeView
             if (away && _land.HeightAt(boat.Way.At(it.Far, out _).X, boat.Way.At(it.Far, out _).Z) > _moment.Level + 0.3f) BoatsWrong++;
             place = boat.Way.At(it.Far, out heading);
             float shown = Mathf.SmoothStep(0, 12, it.Far), clock = _time + boat.Luck * 90;
-            // On the way back the bow turns around at the end of the way, in a wide curve.
-            bool back = !it.Out && it.Far < length - 1 || it.Pace < -0.2f;
-            heading = Mathf.LerpAngle(boat.Turn, heading + (back ? Mathf.Pi * Mathf.SmoothStep(0, 14, length - it.Far) : 0) , shown);
-            if (back && it.Far < 12) heading = Mathf.LerpAngle(boat.Turn, heading, shown);
+            heading = Mathf.LerpAngle(boat.Turn, heading + Mathf.Pi * Mathf.SmoothStep(0, 1, it.Turned), shown);
             float resting = Mathf.SmoothStep(16, 0, length - it.Far) * (away ? 1 : 0); // over the fish it drifts
             place += new Vector3(Mathf.Sin(clock * 0.05f), 0, Mathf.Cos(clock * 0.062f)) * 5 * resting;
             heading += 0.5f * Mathf.Sin(clock * 0.04f) * resting;
@@ -114,9 +118,9 @@ public sealed partial class LifeView
             place.Y = y;
             if (own) hull!.Transform = new Transform3D(turn.Scaled(Vector3.One * boat.Size), place);
             else _crowd.Put(manned ? boat.Kind : boat.Empty, new Transform3D(turn.Scaled(Vector3.One * boat.Size), place), boat.Dye, 0, clock * 6, _moment.Dark > 0.1f && manned && !scared ? 1 : 0, 0, 0);
-            if (_moment.Dark > 0.15f && !scared && (manned || own)) _battle.Night?.Glow(place, manned ? 11 : 5, Lantern * (manned ? 0.55f : 0.25f));
+            if (_moment.Dark > 0.15f && !scared && (manned || own)) Glow(place, manned ? 11 : 5, Lantern * (manned ? 0.55f : 0.25f));
             it.Wake -= delta * Math.Abs(it.Pace);
-            if (floats && it.Wake < 0 && Math.Abs(it.Pace) > 1.2f)
+            if (floats && IsSeen(place) && it.Wake < 0 && Math.Abs(it.Pace) > 1.2f)
             {
                 it.Wake = 2.2f;
                 float astern = LifeModels.SizeOf(boat.Kind) * 0.42f;
@@ -148,7 +152,7 @@ public sealed partial class LifeView
     private bool MayDrive(in LifePlan.Trip trip)
     {
         if (_moment.Wet && trip.Speed < 5 || trip.Luck < _moment.Dark * 0.6f) return false;
-        foreach (int bridge in trip.Way.Bridges) if (bridge < _moment.Now.BridgeStands.Length && !_moment.Now.BridgeStands[bridge]) return false;
+        if (!IsWhole(trip.Way)) return false;
         int later = (int)(trip.Way.Length / trip.Speed * Tide.TicksPerSecond);
         float dry = trip.Way.Lowest * 1000 - 150;
         return _moment.Level * 1000 < dry && _battle.Tides.Level(_tick + later) < dry && _battle.Tides.Level(_tick + later / 2) < dry;
@@ -165,7 +169,7 @@ public sealed partial class LifeView
             float length = trip.Way.Length;
             Vector3 place = trip.Way.At(it.Far, out float heading);
             float ahead = it.Back ? -1 : 1;
-            bool parked = !trip.Farm && it.Timer > 0, hot = _fear.Quiet(place, _time) < Calm * 0.5f;
+            bool cut = !IsWhole(trip.Way), parked = !trip.Farm && it.Timer > 0 || cut, hot = _fear.Quiet(place, _time) < Calm * 0.5f;
             if (trip.Farm)
             {
                 // Up and down the field, home with the dark, and it stands where it is when there is war.
@@ -198,7 +202,7 @@ public sealed partial class LifeView
             }
             it.Turned = Mathf.MoveToward(it.Turned, it.Back ? 1 : 0, delta * (parked ? 0 : 0.75f));
             place = trip.Way.At(it.Far, out heading);
-            if (!_crowd.Sees(place, 7)) continue;
+            if (!_crowd.Sees(place, 7) || cut && _map.BridgeAt(CellAt(place)) >= 0) continue; // when a bridge has fallen everybody waits where he is
             // They keep to the right, and stand at the side of the road.
             float side = trip.Farm ? 0 : 1.3f + 1.3f * Mathf.SmoothStep(9, 1, Math.Min(it.Far, length - it.Far));
             heading = Smooth(trip.Way, it.Far, heading) + it.Turned * Mathf.Pi;
@@ -217,8 +221,8 @@ public sealed partial class LifeView
                 float stride = Mathf.Clamp(it.Pace * 0.25f, 0, 0.5f);
                 _crowd.Put(puller, new Transform3D(turn.Scaled(Vector3.One * 1.15f), before), Colors.White, 0, it.Roll * 1.4f, stride, 0.05f, 0.04f);
             }
-            if (lamp > 0 && !parked && trip.Kind is not (LifeKind.Cart or LifeKind.Bicycle)) _battle.Night?.Cone(place + turn.Z * 1.5f, heading, 22, 9, new Color(1f, 0.88f, 0.66f) * 0.75f);
-            if (it.Pace > 3 && !_moment.Wet && _moment.Zoom < 150 && _land.Air.Snow <= 0 && GD.Randf() < delta * 2.2f) _effects.Whirl(place - turn.Z * 2 + Vector3.Up * 0.2f);
+            if (lamp > 0 && !parked && trip.Kind is not (LifeKind.Cart or LifeKind.Bicycle)) Cone(place + turn.Z * 1.5f, heading, 22, 9, new Color(1f, 0.88f, 0.66f) * 0.75f);
+            if (it.Pace > 3 && !_moment.Wet && _moment.Zoom < 150 && _land.Air.Snow <= 0 && GD.Randf() < delta * 2.2f && IsSeen(place)) _effects.Whirl(place - turn.Z * 2 + Vector3.Up * 0.2f);
         }
     }
 
@@ -233,7 +237,7 @@ public sealed partial class LifeView
     private bool Blocks(Vector3 place, float heading, float reach)
     {
         Vector3 at = place + new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * reach;
-        foreach ((int unit, float wide) in _near) if (new Vector2(_moment.Now.Place[unit].X - at.X, _moment.Now.Place[unit].Z - at.Z).Length() < wide + 2.5f) return true;
+        foreach ((int unit, float wide) in _near.Around(at, 9)) if (new Vector2(_moment.Now.Place[unit].X - at.X, _moment.Now.Place[unit].Z - at.Z).Length() < wide + 2.5f) return true;
         return false;
     }
 }

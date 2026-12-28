@@ -243,11 +243,5 @@ public sealed partial class LifePlan
                 return false;
             }
         }
-        foreach (Village v in Villages)
-        {
-            int boats = Boats.Count(b => b.Village == v.Number);
-            if (boats > 0) Flights.Add(new Gulls(v.Middle, v.Reach + 25, Math.Min(9, 3 + boats), _dice.NextSingle()));
-        }
-        foreach (Landscape.Thing house in _land.Things) if (house.Name == "lighthouse") Flights.Add(new Gulls(Stand(new Vector2(house.X, house.Z)), 26, 5, _dice.NextSingle()));
     }
 }

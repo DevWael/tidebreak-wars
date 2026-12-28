@@ -53,7 +53,7 @@ public partial class LifeGallery(string folder) : Node3D
                     new(LifeKind.Farmer, -quarter, 0, 0.9f, 0.9f, 0.35f, 1.2f), new(LifeKind.Farmer, quarter, 0, 0.9f, 0.9f, 0.35f, 1.2f), new(LifeKind.Worker, -quarter, 0, 0.9f, 0.7f, 0.1f, 1.2f), new(LifeKind.Cook, -quarter, 0, 0.9f, 0.15f, 0, 1.2f), new(LifeKind.Man, -quarter, 0, 0.7f, 0.3f, 0, 1.2f), new(LifeKind.Winter, -quarter, 0, 0.7f, 0.3f, 0, 1.2f),
                     .. new[] { LifeKind.Worker, LifeKind.Fisher, LifeKind.Farmer, LifeKind.Woman, LifeKind.Winter, LifeKind.Man, LifeKind.Cook }.Select(k => new Pose(k, quarter, 0.45f, 1.2f, Turn: 0.8f))], false, far);
                 LifeKind[] beasts = [LifeKind.Sheep, LifeKind.Lamb, LifeKind.Goat, LifeKind.Cow, LifeKind.Buffalo, LifeKind.Donkey, LifeKind.Dog, LifeKind.Hen, LifeKind.Goose, LifeKind.Heron, LifeKind.Wader];
-                await Sheet("poses-animals", [.. beasts.Select(k => new Pose(k, quarter, 0.4f, LifeModels.GrazeOf(k), Turn: 1.3f)), .. beasts.Select(k => new Pose(k, quarter, 0.5f, Turn: 1.3f)), new(LifeKind.Gull, quarter, 0, 0.1f, 0.5f), new(LifeKind.Gull, -quarter, 0, 0.1f, 0.5f), new(LifeKind.HeronFlying, quarter, 0, 0.1f, 0.5f), new(LifeKind.WaderFlying, -quarter, 0, 0.1f, 0.5f)], false, far);
+                await Sheet("poses-animals", [.. beasts.Select(k => new Pose(k, quarter, 0.4f, LifeModels.GrazeOf(k), Turn: 1.3f)), .. beasts.Select(k => new Pose(k, quarter, 0.5f, Turn: 1.3f)), new(LifeKind.HeronFlying, quarter, 0, 0.1f, 0.5f), new(LifeKind.WaderFlying, -quarter, 0, 0.1f, 0.5f)], false, far);
             }
         }
         GetTree().Quit();
@@ -95,7 +95,7 @@ public partial class LifeGallery(string folder) : Node3D
         {
             Pose pose = poses[n];
             var crowd = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = far ? LifeModels.Far(pose.Kind) : LifeModels.Near(pose.Kind), InstanceCount = 1 };
-            float up = pose.Kind switch { LifeKind.Gull or LifeKind.HeronFlying or LifeKind.WaderFlying => 0.8f, LifeKind.Kite => 2.2f, LifeKind.CableCar => 4.2f, _ => LifeModels.KeelOf(pose.Kind) };
+            float up = pose.Kind switch { LifeKind.HeronFlying or LifeKind.WaderFlying => 0.8f, LifeKind.Kite => 2.2f, LifeKind.CableCar => 4.2f, _ => LifeModels.KeelOf(pose.Kind) };
             crowd.SetInstanceTransform(0, new Transform3D(new Basis(Vector3.Up, pose.Turn), places[n] - middle + Vector3.Up * up));
             bool plain = pose.Kind is >= LifeKind.Sheep and <= LifeKind.WaderFlying or LifeKind.Hay;
             Color dye = plain ? Colors.White : pose.Kind is LifeKind.Trailer or LifeKind.Cart ? new Color("d0b06c") : pose.Kind == LifeKind.Sailboat ? new Color("a5633f") : pose.Kind == LifeKind.Fisher ? new Color("c9ac5a") : Dyes[n % Dyes.Length];

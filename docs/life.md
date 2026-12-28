@@ -8,12 +8,11 @@ It is only for the eye. No rule knows of it, no fingerprint changes, and nothing
 
 | What | What it does | What the tide does | When the war comes |
 | --- | --- | --- | --- |
-| People | Come out of a house, walk to a neighbour, the market, the shore or a field, work there, and go home | Who picks shells on the sand is back before the sea | Run home. Doors stay shut |
+| People | Come out of a house, walk to a neighbour, the market, the shore, along the road or to a field, work there, and go home | Who picks shells on the sand is back before the sea | Run home. Doors stay shut |
 | Fishing boats | Go out to the fish and back to their mooring, with people on board and a lamp at night | Leave when the water carries them, and lie on the sand at Ebb | Flee to sea, or home, whichever is quiet |
 | Cars, carts, tractors | From village to village, or up and down a field | Wait until a low road is dry | Turn around, and stay where it is quiet without lamps |
 | Herds and a dog | Graze and wander | | Crowd together |
 | Waders and herons | Stand where the sea ends | Walk with the edge of the water | Fly up, circle, and land again |
-| Gulls | Circle over the boats | | Fly away |
 | A small train (Amber Estuary, Storm Coast, Salt Coast) | Between two halts | | Waits at a halt |
 | A cable car (Northern Fjords) | Over the water | | Stands still |
 | Bases | Each building shows its work: a kitchen at the command building, a forklift and sparks at the factory, runners around the barracks, fuel and helpers for an aircraft that has landed, welders at a new or damaged building | | Everybody goes inside |
@@ -32,6 +31,10 @@ At night most people sleep, lamps are lit, and who is out carries a light. In ra
 - **Calm colours.** No strong blue and red, no weapons, no signs of a side. People are 1.3 times as large as life, as the soldiers are, or nobody would find them.
 - **Things stand in nobody's way.** What drives over a stall or builds there flattens it.
 - **The setting Scenery** thins people and animals too. There is no setting of its own.
+- **In a base** they fear the enemies of that base and not their own army, whoever looks at it.
+- **Nobody may look armed.** Hoes and hammers are only seen while somebody bends over his work.
+- **Lamps of the armies go first.** Life lights its own only while there is room, and only where the player sees them.
+- **Gulls belong to sky and sea,** another part of the game.
 - **Practice maps are empty.**
 
 ## How it works
@@ -39,6 +42,7 @@ At night most people sleep, lamps are lit, and who is out carries a light. In ra
 - `LifePlan*.cs` works out who lives where, from the map alone: villages out of the houses that stand there, ways with `LifeSearch.cs`, moorings, fishing grounds, roads, pastures. So it is the same in every match, film and replay. No map file changes. It is done once for a map, beside the loading.
 - `LifeView*.cs` moves them, by the time of the match: life stands still with it. When the time jumps (a loaded match, a replay), everybody is put where he could be then.
 - `LifeFear.cs` keeps for each piece of 32 m when there was trouble last.
+- `LifeNear.cs` keeps units and buildings by place, so that nobody looks at whole armies.
 - `LifeCrowd.cs` draws: one call for each kind and level of detail in view. Nothing is drawn that is smaller than 4 points, and nothing outside of the view is worked out in detail.
 - `LifeModels*.cs` makes the models in code out of `LifeShape.cs`, without pictures. `life.gdshader` moves arms, legs, wings, wheels and cloth by four numbers for each.
 - `Battle.Life.cs` ties it to the battle.

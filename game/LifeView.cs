@@ -25,7 +25,8 @@ public sealed partial class LifeView : Node3D
     private readonly Landscape _land;
     private readonly Effects _effects;
     private readonly LifeCrowd _crowd;
-    private readonly LifeFear _fear;
+    private readonly LifeFear _fear, _fights; // what frightens the people of the land; only shots and hits, for the bases
+    private bool _failed;
     private readonly Task<LifePlan> _planning;
     private LifePlan? _plan;
     private readonly Random _dice = new(77);
@@ -50,9 +51,9 @@ public sealed partial class LifeView : Node3D
 
     public LifeView(Battle battle, Landscape land, Effects effects)
     {
-        (_battle, _map, _land, _effects) = (battle, battle.Map, land, effects);
+        (_battle, _map, _land, _effects, _near) = (battle, battle.Map, land, effects, new LifeNear(land.MapWide, land.MapHigh));
         AddChild(_crowd = new LifeCrowd(land));
-        _fear = new LifeFear(land.MapWide, land.MapHigh);
+        (_fear, _fights) = (new LifeFear(land.MapWide, land.MapHigh), new LifeFear(land.MapWide, land.MapHigh));
         Map map = battle.Map;
         _planning = Task.Run(() => { foreach (LifeKind kind in Enum.GetValues<LifeKind>()) LifeModels.Prepare(kind); return LifePlan.Of(map, land); });
         _crowd.Dress(LifeStyle.Of(map.Plan.Id).Skins);
@@ -67,7 +68,14 @@ public sealed partial class LifeView : Node3D
     private bool Wake()
     {
         if (_plan != null) return true;
-        if (!_planning.IsCompleted) return false;
+        if (_failed || !_planning.IsCompleted) return false;
+        if (_planning.IsFaulted)
+        {
+            // A battle can do without them.
+            _failed = true;
+            GD.PushError(_planning.Exception);
+            return false;
+        }
         _plan = _planning.Result;
         _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
         BeginPeople();
@@ -92,7 +100,7 @@ public sealed partial class LifeView : Node3D
         if (_time < 0 || delta is < -0.5f or > 20) Begin(moment);
         delta = _time < 0 ? 0 : Math.Clamp(moment.Time - _time, 0, 1.5f);
         _time = moment.Time;
-        if (moment.Now.Tick != _tick) { _tick = moment.Now.Tick; Listen(moment.Now); }
+        if (moment.Now.Tick != _tick) { bool look = moment.Now.Tick / 10 != _tick / 10; _tick = moment.Now.Tick; Listen(moment.Now, look); }
         ShowVillages(delta);
         _crowd.Begin(_battle.Camera);
         float share = Share[Video.Get(Setting.Scenery)];
@@ -114,9 +122,10 @@ public sealed partial class LifeView : Node3D
     private void Begin(in Moment moment)
     {
         _fear.Forget();
+        _fights.Forget();
         _time = moment.Time;
         _tick = moment.Now.Tick;
-        Listen(moment.Now);
+        Listen(moment.Now, true);
         for (int v = 0; v < _villages.Length; v++) if (IsAfraid(v)) _villages[v] = _villages[v] with { Afraid = true, Ease = 0 };
         PlacePeople();
         PlaceBoats();
@@ -124,28 +133,44 @@ public sealed partial class LifeView : Node3D
     }
 
     /// <summary>Shots, hits, great weapons, and enemies in sight. An enemy whom the player does not see frightens nobody, or it would give him away.</summary>
-    private void Listen(Snapshot now)
+    /// <param name="look">Also for armies in sight, which takes longer.</param>
+    private void Listen(Snapshot now, bool look)
     {
-        foreach (ShotView shot in now.Shots) { _fear.Stir(shot.From, 105, _time); _fear.Stir(shot.To, 130, _time); }
-        foreach (StrikeState strike in now.Strikes) foreach (Vector3 place in strike.Places) _fear.Stir(place, 280, _time);
+        foreach (ShotView shot in now.Shots) { Hear(shot.From, 105); Hear(shot.To, 130); }
+        foreach (StrikeState strike in now.Strikes) foreach (Vector3 place in strike.Places) Hear(place, 280);
         foreach (Event happened in now.Events)
             if (happened.Kind is EventKind.Impact or EventKind.Destroyed or EventKind.MineHit or EventKind.HouseBurns or EventKind.HouseFell or EventKind.ShotAtStrike)
-                _fear.Stir(new Vector3(happened.X / 1000f, 0, happened.Y / 1000f), 110, _time);
-        if (now.Tick % 10 != 0) return;
+                Hear(new Vector3(happened.X / 1000f, 0, happened.Y / 1000f), 110);
+        if (!look) return;
         _near.Clear();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Kind[i] == Mover.Air) continue;
             UnitType type = _battle.Match.World.Types[now.Type[i]];
-            if (now.Kind[i] == Mover.Fixed) { if (!now.Remembered[i]) _near.Add((i, type.Reach / 1000f + 1)); continue; }
-            _near.Add((i, Math.Clamp(type.Reach / 1000f, 1, 6)));
+            if (now.Kind[i] == Mover.Fixed) { if (!now.Remembered[i]) _near.Add(i, now.Place[i], type.Reach / 1000f + 1); continue; }
+            _near.Add(i, now.Place[i], Math.Clamp(type.Reach / 1000f, 1, 6));
             // Whose war it is does not matter to them: an army of the other side in sight is reason enough to go in.
             if (now.Team[i] != now.Eyes && type.Guns.Length > 0) _fear.Stir(now.Place[i], 90, _time);
         }
+        AlarmBases(now);
+
+        void Hear(Vector3 place, float reach) { _fear.Stir(place, reach, _time); _fights.Stir(place, reach, _time); }
+    }
+
+    /// <summary>A light of theirs: only where the player sees them, and never in the place of one that the armies need.</summary>
+    private bool CanShine(Vector3 place) => _battle.Night is { HasRoom: true } && IsSeen(place);
+    private void Glow(Vector3 place, float reach, Color colour) { if (CanShine(place)) _battle.Night!.Glow(place, reach, colour); }
+    private void Cone(Vector3 place, float heading, float length, float wide, Color colour) { if (CanShine(place)) _battle.Night!.Cone(place, heading, length, wide, colour); }
+    private bool IsSeen(Vector3 place) => _battle.Fog is not { } fog || fog.SightAt(place) >= 0.5f;
+
+    private bool IsWhole(LifeWay way)
+    {
+        foreach (int bridge in way.Bridges) if (bridge < _moment.Now.BridgeStands.Length && !_moment.Now.BridgeStands[bridge]) return false;
+        return true;
     }
 
     // Units and buildings on the ground, for who has to step aside or waves: their slots and how large they are.
-    private readonly List<(int Unit, float Reach)> _near = [];
+    private readonly LifeNear _near;
 
     private bool IsAfraid(int village)
     {

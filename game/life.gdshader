@@ -44,7 +44,7 @@ void vertex() {
 	else if (part == 6) turn(at, lean, UV2, phase);
 	else if (part == 9) turn(at, lean, UV2, lift + work * swing);
 	else if (part == 2 || part == 3 || part == 7 || part == 8) {
-		if (part == 7) at = mix(vec3(0.0, UV2), at, step(0.01, work));
+		if (part == 7) at = mix(vec3(0.0, UV2), at, step(0.01, work) * step(0.11, COLOR.a)); // only of who bends over his work: a tool held level looks like a weapon
 		if (part == 8) at = mix(vec3(0.0, UV2), at, step(0.6, lift) * step(work, 0.01));
 		float elbow = UV2.x * 0.83; // the faster one goes, the more the elbows are bent
 		if (part < 4 && at.y < elbow) turn(at, lean, vec2(elbow, 0.0), -1.6 * stride * stride * step(lift, 0.6));

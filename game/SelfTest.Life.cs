@@ -48,7 +48,7 @@ public partial class SelfTest
         // ---- The war comes ----
 
         int bells = 0, cell = plan.Homes[village.Homes[0]].Cell;
-        life.Alarmed += _ => bells++;
+        life.Alarmed += place => { if (place == village.Middle) bells++; };
         int tank = world.Add(world.Types.Find("bulwark"), 1, cell);
         world.Stances[tank] = Stance.HoldFire;
         await Play(() => battle.Now.Tick > 0 && life.IsDark(village.Number), 6);
@@ -57,7 +57,7 @@ public partial class SelfTest
         await Play(() => life.IsDark(village.Number), 6);
         int ran = life.Running;
         Shoot("life-alarm");
-        Check("they run when it is seen, and the bell rings once", battle.Now.Alive[tank] && life.IsDark(village.Number) && ran > 3 && bells >= 1, $"{ran} {bells}");
+        Check("they run when it is seen, and the bell rings once", battle.Now.Alive[tank] && life.IsDark(village.Number) && ran > 3 && bells == 1, $"{ran} {bells}");
         bool Empty() => Enumerable.Range(0, plan.People.Count).All(n => plan.People[n].Village != village.Number || life.IsInside(n));
         await Play(Empty, 45);
         Check("half a minute later the street is empty, and its lamps are out", Empty() && village.Homes.All(h => life.IsDarkAt(plan.Homes[h].Place)));
@@ -70,13 +70,21 @@ public partial class SelfTest
 
         // ---- The tide ----
 
+        int wrong = 0;
         async Task At(int moment) { battle.SkipTo(battle.Now.Tick + battle.Tides.Until(moment, battle.Now.Tick)); await Frames(3); }
         await At(Tide.FloodAt + 60 * Tide.TicksPerSecond);
         int flood = life.AtSea;
+        // An alarm at Flood that lasts until the water has gone: nobody may come home over dry sand.
+        (world.X[tank], world.Y[tank]) = (battle.Map.CentreX(cell), battle.Map.CentreY(cell));
+        int again = world.Add(world.Types.Find("gull"), 0, cell);
+        await Play(() => { wrong += life.BoatsWrong; return false; }, 20);
+        await At(0);
+        (world.X[tank], world.Y[tank]) = (battle.Map.CentreX(home), battle.Map.CentreY(home));
+        await Play(() => { wrong += life.BoatsWrong; return false; }, 60);
         await At(Tide.RisingAt - 20 * Tide.TicksPerSecond);
         int ebb = life.AtSea;
-        Check("the boats are out at Flood, and fewer at Ebb", flood > 0 && flood >= ebb, $"{flood} at Flood, {ebb} at Ebb");
-        Check("none lies with its keel in the ground at sea, and none floats over the sand", life.BoatsWrong == 0, $"{life.BoatsWrong}");
+        Check("the boats are out at Flood, and fewer at Ebb", flood > ebb, $"{flood} at Flood, {ebb} at Ebb");
+        Check("none lies with its keel in the ground at sea, and none floats over the sand", wrong + life.BoatsWrong == 0, $"{wrong} {life.BoatsWrong}");
 
         // ---- It stands still with the match ----
 

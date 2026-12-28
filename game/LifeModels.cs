@@ -9,7 +9,7 @@ public enum LifeKind
     // People.
     Man, Woman, Farmer, Fisher, Winter, Child, Worker, Cook, Pilot,
     // Animals.
-    Sheep, Lamb, Dog, Cow, Buffalo, Donkey, Goat, Hen, Heron, Wader, Gull, Goose, HeronFlying, WaderFlying,
+    Sheep, Lamb, Dog, Cow, Buffalo, Donkey, Goat, Hen, Heron, Wader, Goose, HeronFlying, WaderFlying,
     // What rolls.
     Car, Pickup, Van, Tractor, Trailer, Cart, Bicycle, Handcart, Moped, Forklift, Tug, FuelCart,
     // Boats. The empty ones lie on the sand or at a quay.
