@@ -14,6 +14,8 @@ public sealed partial class World
     private const int HighestBank = 3_000;                  // mm above the water: higher than that nobody gets from a ship to the shore
     private const int ShoreSearch = 90, OutSearch = 45;     // cells around it: for a place to fetch somebody, and for one to let him out
     private const int WaitsAtShore = 60 * Tide.TicksPerSecond; // so long somebody waits for a transport that does not come
+    private const int OneStep = 3_000;                      // mm
+    private const int NearShore = 60_000;                   // mm: a transport that goes to a place so near comes for him
     private const int WaitsForThem = 90 * Tide.TicksPerSecond; // and so long the plan of a transport waits for somebody on his way
 
     private readonly int[] _boards, _boardsSince;           // of who is sent into a transport: its id plus 1, or 0, and since when
@@ -121,9 +123,9 @@ public sealed partial class World
     }
 
     /// <summary>Whether somebody is near enough to get in.</summary>
-    private bool IsAtDoor(int i, int transport)
+    private bool IsAtDoor(int i, int transport, int more = 0)
     {
-        int reach = Kind[transport] == Mover.Air ? FromAboveReach : BoardReach;
+        int reach = (Kind[transport] == Mover.Air ? FromAboveReach : BoardReach) + more;
         if (FarFrom(transport, X[i], Y[i], reach) >= reach) return false;
         return Kind[transport] == Mover.Air || Bank(CellOf(i), transport) <= HighestBank;
     }
@@ -152,6 +154,7 @@ public sealed partial class World
                     long way = Numbers.Sqrt(Map.Between(here, shore)) + (long)Numbers.Sqrt(Map.Between(CellOf(ship), shore)) * 2 / 3;
                     if (Kind[i] == Mover.Land && !Map.NeverCloses(Mover.Land, shore)) way += 60_000; // a tank that waits there would run from the sea
                     if (way >= least || WaterBeside(ship, region, shore) is not (>= 0 and var water)) continue;
+                    if (!Map.NeverCloses(Mover.Ship, water) && (way += 60_000) >= least) continue; // the sea could be gone before the ship is there
                     (least, best) = (way, (water, shore));
                 }
         }
@@ -334,6 +337,8 @@ public sealed partial class World
     private void Approach(int i)
     {
         int transport = BoardsOf(i);
+        // He loses patience only while nothing happens, and not on a long way, his own or that of the transport.
+        if (transport >= 0 && (IsMoving(i) || _queued[i] || Fetches(transport, i))) _boardsSince[i] = Tick;
         if (transport < 0 || Player[transport] != Player[i] || IsCharmed(i) || SeatsTaken(transport, but: i) + SeatsFor(TypeOf(transport), TypeOf(i)) > TypeOf(transport).Seats || Tick - _boardsSince[i] > WaitsAtShore && !IsMoving(i) && !_queued[i])
         {
             _boards[i] = 0;
@@ -343,7 +348,9 @@ public sealed partial class World
             return;
         }
         if (_landsAt[i] != 0) return;
-        if (IsAtDoor(i, transport)) { if (Tick >= _doorAt[transport]) TakeAboard(i, transport); return; }
+        // Who stands a step away from the door gets in too: he counts as there, and would walk no further.
+        int step = !IsMoving(i) && !_queued[i] && !IsMoving(transport) ? OneStep : 0;
+        if (IsAtDoor(i, transport, step)) { if (Tick >= _doorAt[transport]) TakeAboard(i, transport); return; }
         if (IsMoving(i) || _queued[i] || _goal[i] >= 0 || (Tick + _beat[i]) % 20 != 0 || IsMoving(transport) || _queued[transport]) return;
         // It is not where they were to meet, or others stand in the way. Whoever finds room at the door walks there.
         if (DoorPlace(i, transport) is >= 0 and var beside) { _goal[i] = beside; Reserve(i, beside, 10 * Tide.TicksPerSecond); Request(i); return; }
@@ -358,6 +365,9 @@ public sealed partial class World
             Request(i);
         }
     }
+
+    /// <summary>It is on its way to where he waits.</summary>
+    private bool Fetches(int transport, int i) => (IsMoving(transport) || _queued[transport]) && Destination(transport) is >= 0 and var goal && Map.Between(goal, CellOf(i)) < Square(NearShore);
 
     /// <summary>The nearest free place from which somebody gets in where the transport is now, or -1.</summary>
     private int DoorPlace(int i, int transport)

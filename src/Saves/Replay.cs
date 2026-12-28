@@ -30,7 +30,7 @@ public sealed class Tape
     /// <summary>Whether it can be played at all. What an order asks for is looked at by the rules.</summary>
     internal bool MakesSense()
     {
-        if (Setup?.Players is not { Length: > 0 and <= World.MostPlayers } players || players.Any(p => p is null) || Ticks < 0 || Orders == null || Chronicle is not { Highlights: not null, Prints: not null } || !MapFile.All.Any(m => m.Title == Setup.Map)) return false;
+        if (Setup?.Players is not { Length: > 0 and <= World.MostPlayers } players || players.Any(p => p is null) || Ticks < 0 || Orders == null || Chronicle is not { Highlights: not null, Prints: not null } || !MapFile.Knows(Setup.Map)) return false;
         for (int n = 0, last = 0; n < Orders.Length; last = Orders[n++].Tick)
             if (Orders[n] is not { Command: { Units: not null } command } || Orders[n].Tick < last || Orders[n].Tick > Ticks || command.Player >= players.Length || !Enum.IsDefined(command.Kind)) return false;
         return Chronicle.Highlights.All(m => m.Tick >= 0 && m.Tick <= Ticks && Enum.IsDefined(m.Kind) && (uint)m.Player < (uint)players.Length);

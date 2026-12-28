@@ -36,11 +36,12 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             // The persons sit on different sides as long as there are any.
             int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
             Chair[] chairs = [.. order.Select((n, at) => new Chair(at < people ? ChairKind.Open : ChairKind.Computer, setup.Players[n].Side, setup.Players[n].Country!, setup.Players[n].Colour ?? -1, Level: setup.Players[n].Computer ?? BotLevel.Hard))];
-            int room = MapFile.All.First(m => m.Title == setup.Map).Starts.Length is var starts && starts == 2 ? 4 : starts;
+            int room = MapFile.PlacesOf(setup.Map) is var starts && starts == 2 ? 4 : starts;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
             _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [] }, chairs), version: Main.Version);
         }
         else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
+        _session.Lands = CoastWork.PrintOf;
         main.RunForPictures(_session);
         SetProcess(true);
     }
@@ -63,7 +64,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
 
     public override async void _Process(double delta)
     {
-        if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); GetTree().Quit(1); return; }
+        if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); Beside.Quit(GetTree(), 1); return; }
         if ((_told += delta) > 10) { _told = 0; GD.Print($"TOGETHER {how.Split(':')[0]} {Time.GetTicksMsec() / 1000} s: {_session.Stage}, tick {main.BattleTogether?.Now.Tick}, {Engine.GetFramesPerSecond()} frames a second"); }
         if (_session.Stage == Now.Knocking) _session.Look();
         if (_session.Stage == Now.Table)
@@ -81,7 +82,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (Option("fight") is { } most)
         {
             // Both see the same fight between the two of them, each from his own side.
-            if (battle.Match.Winner >= 0) { GD.Print("TOGETHER FAIL the match is over, and nowhere so many fought"); GetTree().Quit(1); return; }
+            if (battle.Match.Winner >= 0) { GD.Print("TOGETHER FAIL the match is over, and nowhere so many fought"); Beside.Quit(GetTree(), 1); return; }
             if (Fight(battle, int.Parse(most)) is not { } place) return;
             if (_session.IsHost) _session.SetPace(100, false);
             battle.LookFrom(place, Option("zoom")?.ToFloat() ?? 90, 0);
@@ -98,6 +99,6 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (_done < _ticks.Length) return;
         await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
         GD.Print($"TOGETHER END {string.Join(" | ", _session.Log.TakeLast(6))}");
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 }

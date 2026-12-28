@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-366 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+378 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are three voices:
 
@@ -450,3 +450,75 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xi5_address0` | Station Ten | writes it down, and one hears the pencil | Address: Egypt, the harbour. I have filled in the line! | العنوان: مصر، الميناء. لقد ملأت الخانة! |
 | `m_xi5_joke0` | Hatem Elgisrawy | is crying himself, as always | Ryu. Are you crying? | ريو. إنتِ بتعيطي؟ |
 | `m_xi5_approved0` | Ryu Hae-sol | perfectly dry, apart from her face | Yes. It was approved. | نعم. تمت الموافقة. |
+
+## Six Trucks
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_bait_briefing0` | Loretta Tarbrook | grins | Six trucks on the sand. The raiders never read the tide table. | ست شاحنات على الرمل. والمهاجمون لا يقرؤون جدول المدّ أبدًا. |
+
+## Give and Take
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_mortars_briefing0` | Henning Brinkwerth | dry, with respect for good machines | Hold the fort for four minutes. Their mortars are very good. Sadly. | اصمد في الحصن أربع دقائق. مدافع الهاون عندهم ممتازة. للأسف. |
+
+## Low Water
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_reef_briefing0` | Sarmad Tanoli | calm, one eyebrow up | Five frigates, and we have two old ships with flat bottoms. Look at the sea. | خمس فرقاطات، وعندنا سفينتان قديمتان بقاع مسطّح. انظر إلى البحر. |
+
+## The Last Bridge
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_bridge_briefing0` | Solène Courvallon | already sorry about something | Thirteen tanks, one bridge. It is a beautiful bridge, Commander. | ثلاث عشرة دبابة وجسر واحد. جسر جميل أيها القائد. |
+
+## The Quiet Wood
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_wood_briefing0` | Nazar Stepovenko | whispers, enjoys it | Six trucks come through this wood. You are trees. Very patient trees. | ست شاحنات ستعبر هذه الغابة. وأنتم أشجار. أشجار صبورة جدًا. |
+
+## Heavy Luggage
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_lift_briefing0` | Sarmad Tanoli | a small smile at the last word | Eight guns, and my vultures have no bombs. But they can carry. | ثمانية مدافع، ونسوري بلا قنابل. لكنها حمّالة من الدرجة الأولى. |
+
+## Slow Airships
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_airships_briefing0` | Gleb Zalivnov | proud | Three airships, nine flak guns. My airships are never in a hurry. | ثلاثة مناطيد، وتسعة مدافع مضادة للطائرات. ومناطيدي لا تستعجل أبدًا. |
+
+## A Road of Ice
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_ice_briefing0` | Gleb Zalivnov | warm | My tanks are on a rock. Ships are coming. At least it is snowing. | دباباتي فوق صخرة. والسفن قادمة. على الأقل الثلج يتساقط. |
+
+## Twelve Soldiers
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_soldiers_briefing0` | Solène Courvallon | dry | It is as tall as the lighthouse, and it burns. We are twelve. | طوله كطول الفنار، وهو يشتعل. ونحن اثنا عشر. |
+
+## No Noise
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_quiet_briefing0` | Henning Brinkwerth | whispers | Take the harbour before sunrise. And please, the neighbours are asleep. | استولِ على الميناء قبل الشروق. ومن فضلك، الجيران نائمون. |
+
+## Under the Wall
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_wall_briefing0` | Ryu Hae-sol | very soft | Four guns look over the wall. Nobody there ever looks down. | أربعة مدافع تطلّ من فوق السور. ولا أحد هناك ينظر إلى أسفل. |
+
+## Twenty to One
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_twenty_briefing0` | Sarmad Tanoli | calm | Twenty of them, one road. Count again, please. Still one road. | هم عشرون، والطريق واحد. عُدّ مرة أخرى من فضلك. ما زال الطريق واحدًا. |

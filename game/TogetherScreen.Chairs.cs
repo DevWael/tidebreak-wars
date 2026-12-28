@@ -39,7 +39,7 @@ public sealed partial class TogetherScreen
     // A new one goes to the team with the fewest, but to a team of his own while nobody shares one.
     private int TeamFor(Chair[] chairs)
     {
-        int teams = MapFile.Plan(_shown!.Frame.Map).Starts.Length;
+        int teams = MapFile.PlacesOf(_shown!.Frame.Map);
         int[] sizes = [.. Enumerable.Range(0, teams).Select(t => chairs.Count(c => c.Kind != ChairKind.Closed && c.Team == t))];
         bool shares = sizes.Any(s => s > 1);
         return Enumerable.Range(0, teams).Where(t => !shares || sizes[t] > 0).MinBy(t => sizes[t]);
@@ -116,9 +116,9 @@ public sealed partial class TogetherScreen
             who.CustomMinimumSize = new Vector2(wide, high);
         }
 
-        MapPlan plan = MapFile.Plan(_shown!.Frame.Map);
+        int places = MapFile.PlacesOf(_shown!.Frame.Map);
         string whose = open ? T("Person") : NameOf(_shown.Chairs, at);
-        if (open) for (int n = plan.Starts.Length > 2 ? 2 : 1; n > 0; n--) row.AddChild(new Control { CustomMinimumSize = new Vector2(field, high) });
+        if (open) for (int n = places > 2 ? 2 : 1; n > 0; n--) row.AddChild(new Control { CustomMinimumSize = new Vector2(field, high) });
         else
         {
             Button colour = Field(row, $"Colour{at}", field, mayDress, (on, room) => PaintColour(on, room, chair.Colour < 0 ? null : chair.Colour), under => OpenList(under, T($"Colour: {whose}"), 3, // no text
@@ -128,19 +128,19 @@ public sealed partial class TogetherScreen
                     (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => { CloseList(); Put(at, Now(at) with { Colour = o.c }); }))),
             ]));
             colour.CustomMinimumSize = new Vector2(field, high);
-            if (plan.Starts.Length > 2)
+            if (places > 2)
             {
                 Button place = Field(row, $"Place{at}", field, mayDress, (on, room) => SetupScreen.PaintPlace(on, room, chair.Start < 0 ? null : chair.Start), under => OpenList(under, T($"Start place: {whose}"), 3, // no text
                 [
                     ("PickRandom", T("Random"), "", true, chair.Start < 0, (on, room) => PaintNumber(on, room, null), () => { CloseList(); Put(at, Now(at) with { Start = -1 }); }), // no text
-                    .. Enumerable.Range(0, plan.Starts.Length).Select(p => (p, Holder: Holder(o => o.Start == p))).Select(o => ($"Pick{o.p + 1}", T($"Place {o.p + 1}"), o.Holder < 0 || o.Holder == at ? "" : NameOf(_shown.Chairs, o.Holder), o.Holder < 0 || o.Holder == at || _shown.Chairs[o.Holder].Kind == ChairKind.Computer, chair.Start == o.p, // no text
+                    .. Enumerable.Range(0, places).Select(p => (p, Holder: Holder(o => o.Start == p))).Select(o => ($"Pick{o.p + 1}", T($"Place {o.p + 1}"), o.Holder < 0 || o.Holder == at ? "" : NameOf(_shown.Chairs, o.Holder), o.Holder < 0 || o.Holder == at || _shown.Chairs[o.Holder].Kind == ChairKind.Computer, chair.Start == o.p, // no text
                         (Action<CanvasItem, Rect2>)((on, room) => SetupScreen.PaintPlace(on, room, o.p)), (Action)(() => { CloseList(); Put(at, Now(at) with { Start = o.p }); }))),
                 ]));
                 place.CustomMinimumSize = new Vector2(field, high);
             }
         }
         Button team = Field(row, $"TeamOf{at}", field, mayTeam, (on, room) => PaintNumber(on, room, chair.Team + 1, chair.Team == Mine.Team ? Look.Good : Look.Bad), under => OpenList(under, whose, 2, // no text
-            [.. Enumerable.Range(0, plan.Starts.Length).Select(t => ($"Team{t + 1}", T($"Team {t + 1}"), string.Join(", ", Enumerable.Range(0, _shown.Chairs.Length).Where(n => n != at && _shown.Chairs[n].Plays && _shown.Chairs[n].Team == t).Select(n => NameOf(_shown.Chairs, n))), true, chair.Team == t, // no text
+            [.. Enumerable.Range(0, places).Select(t => ($"Team{t + 1}", T($"Team {t + 1}"), string.Join(", ", Enumerable.Range(0, _shown.Chairs.Length).Where(n => n != at && _shown.Chairs[n].Plays && _shown.Chairs[n].Team == t).Select(n => NameOf(_shown.Chairs, n))), true, chair.Team == t, // no text
                 (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => { CloseList(); Put(at, Now(at) with { Team = t }); })))]));
         team.CustomMinimumSize = new Vector2(field, high);
         if (!IsHost) return;

@@ -30,7 +30,7 @@ public sealed partial class CoastLook(Main main, string folder) : Node
             view.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private void Save(string name)

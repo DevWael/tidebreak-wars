@@ -26,8 +26,8 @@ public static partial class MatchChoice
     // What was chosen last, also for places that the map of the moment does not have.
     private static readonly Seat[] _seats = [.. Enumerable.Range(1, World.MostPlayers - 1).Select(n => new Seat(null, Any, n))];
 
-    /// <summary>The map of the moment.</summary>
-    public static MapPlan Plan => MapFile.All.First(m => m.Title == Map);
+    /// <summary>The map of the moment. A coast that is not drawn yet has its start places already, and nothing else.</summary>
+    public static MapPlan Plan => PlanOf(Map);
     /// <summary>How many players the map has room for, the player included.</summary>
     public static int Room => RoomOn(Plan);
     public static int RoomOn(MapPlan plan) => plan.Starts.Length == 2 ? 2 * Shared : plan.Starts.Length;
@@ -128,6 +128,7 @@ public static partial class MatchChoice
         }
         _several = seats[0] is not { Level: not null, Team: not 0 } || seats.Count(s => s.Level != null) > 1;
         if (!_several) (_level, _enemy) = (seats[0].Level!.Value, seats[0].Country);
+        SuitCoast();
         Save();
     }
 

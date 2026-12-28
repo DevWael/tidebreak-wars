@@ -31,6 +31,13 @@ public sealed class Throng(MultiMesh draw, Node3D? node = null)
 
     public void Begin() => Count = 0;
 
+    /// <summary>For a photo a fine shape throws its own shadow. Otherwise a coarse one does it for all.</summary>
+    public void Casts(bool own)
+    {
+        var how = own ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+        if (node is GeometryInstance3D drawn && drawn.CastShadow != how) drawn.CastShadow = how;
+    }
+
     public void Put(in Transform3D where, Color colour, Color more = default)
     {
         int at = Count++ * _numbers;
