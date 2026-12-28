@@ -47,6 +47,7 @@ public static class Beside
         if (OS.GetCmdlineUserArgs().Contains("--hasty")) { tree.Quit(code); return; } // as it was before, for tools/goodbye.sh
         Volatile.Write(ref _ends, true);
         Timeline.StopAll();
+        NewCoast.Coast.StopAll();
         tree.Paused = true; // no new tick of a match
         ulong last = Time.GetTicksMsec() + (ulong)(LongestWait * 1000);
         do await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); while (Busy > 0 && Time.GetTicksMsec() < last);
