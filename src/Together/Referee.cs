@@ -448,11 +448,18 @@ internal sealed class Referee
         if (tick != _keptAt || _packing != null) return;
         byte[] rest = new Parcel().Put(chronicle).ToArray();
         _packing = Task.Run(() => { var parcel = new Parcel(Word.State); return parcel.Num(tick).Bytes(rest).Bytes(Pack.Small(state)).ToArray(); });
+        if (_settings.AtOnce) _packing.Wait();
     }
 
     private void Compare(long now)
     {
-        if (_packing is { IsCompleted: true })
+        if (_packing is { IsCompleted: true } && _keptAt < _firstTurn)
+        {
+            // It took so long that the turns behind it are gone. Another one is made.
+            _note("a state was too old");
+            (_packing, _keptAt, _keep) = (null, -1, _members.Any(m => m.NeedsState));
+        }
+        else if (_packing is { IsCompleted: true })
         {
             byte[] state = _packing.Result;
             foreach (Member member in _members)
@@ -559,5 +566,6 @@ internal sealed class Referee
 /// <param name="HostGone">After so long without a word of the host the others look for a new one. Longer than the host waits for them: else a short break of the network would make two matches out of one. A host who leaves says so, and nobody waits.</param>
 /// <param name="Gather">So long a new host waits for the others.</param>
 /// <param name="Alone">So long somebody looks for the others before he goes on alone.</param>
+/// <param name="AtOnce">A state is packed at once and not beside the match. For tests with a clock of their own, which would run away from it.</param>
 /// <param name="StandIn">How well the computer plays that takes over an army.</param>
-public sealed record Settings(int Hiccup = 1500, int Patience = 10_000, int Gone = 10_000, int Loading = 180_000, int HostGone = 13_000, int Gather = 8000, int Alone = 20_000, BotLevel StandIn = BotLevel.Hard);
+public sealed record Settings(int Hiccup = 1500, int Patience = 10_000, int Gone = 10_000, int Loading = 180_000, int HostGone = 13_000, int Gather = 8000, int Alone = 20_000, BotLevel StandIn = BotLevel.Hard, bool AtOnce = false);
