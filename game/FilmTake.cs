@@ -236,7 +236,8 @@ public sealed class FilmSet
             for (int column = 0; column < _side; column++) _top[row * _side + column] = land.HeightAt(_corner.X + (column + 0.5f) * Cell, _corner.Y + (row + 0.5f) * Cell);
         foreach (Landscape.Thing thing in land.Things)
         {
-            Vector3 size = Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(PlantShapes.Of(kind).Wide, PlantShapes.Of(kind).High, 0) * large : _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
+            Vector3 size = Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(PlantShapes.Of(kind).Wide, PlantShapes.Of(kind).High, 0) * large * 1.16f : // the largest of its kind, and not the usual one
+                _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
             if (size.Y > 1.2f) Stand(thing.X, thing.Z, Math.Max(size.X, size.Z) / 2, land.HeightAt(thing.X, thing.Z) - thing.Sink + size.Y);
         }
         foreach (Actor building in take.Actors.Where(a => a.IsBuilding))
@@ -259,6 +260,15 @@ public sealed class FilmSet
     {
         int column = (int)((x - _corner.X) / Cell), row = (int)((z - _corner.Y) / Cell);
         return Math.Max(Level, column < 0 || row < 0 || column >= _side || row >= _side ? _land.HeightAt(x, z) : Math.Max(_top[row * _side + column], _land.HeightAt(x, z)));
+    }
+
+    /// <summary>Whether something stands close before the lens: a trunk there fills the picture, even when one can see past it a moment later.</summary>
+    /// <param name="aside">How far to the side of the view, in radians.</param>
+    public bool IsClose(Vector3 eye, Vector3 target, float aside)
+    {
+        Vector3 way = (target - eye).Rotated(Vector3.Up, aside).Normalized();
+        for (float at = 1.5f; at < 16; at += 1.4f) if (eye + way * at is var here && here.Y < TopAt(here.X, here.Z)) return true;
+        return false;
     }
 
     /// <summary>Whether nothing stands in front of a place.</summary>
