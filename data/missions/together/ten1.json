@@ -1,0 +1,111 @@
+{
+  "of": "ten1", "id": "ten1two", "friend": 1,
+  "lasts": [14, 14, 14, 14],
+  "parts": ["The crates in the lake", "The fortress and the guns"],
+  "places": {
+    "fort-road": [1222, 905, 18], "wall-north": [1005, 868, 18], "ramp": [1010, 858, 26], "gate-east": [1062, 918, 16], "crate-guns": [1040, 772, 12],
+    "boat-water": [858, 905, 24], "boats-from": [850, 640, 20], "boats-south": [830, 1000, 20],
+    "fort-wide": [1010, 900, 125], "islet": [1080, 788, 8], "islet-back": [1086, 773, 6], "look-out": [1088, 864, 16], "wall-east": [1062, 872, 16], "landing": [905, 906, 26]
+  },
+  "units": [
+    {"type": "bulwark", "player": 0, "count": [3, 2, 3, 4], "at": "camp"},
+    {"type": "clay-guard", "player": 0, "count": [2, 2, 2, 3], "at": "road"},
+    {"type": "grenadiers", "player": 0, "count": 3, "at": "camp"},
+    {"type": "conscripts", "player": 0, "count": 4, "at": "camp"},
+    {"type": "sappers", "player": 0, "count": 2, "at": "camp"},
+    {"type": "bulwark", "player": 1, "count": [4, 4, 4, 5], "at": "fort-road"},
+    {"type": "conscripts", "player": 1, "count": [3, 3, 3, 4], "at": "fort-road"},
+    {"type": "thunderhead", "player": 1, "count": [2, 2, 2, 3], "at": "fort-road", "tag": "rockets"},
+    {"type": "riflemen", "player": 2, "count": [1, 2, 2, 3], "at": "east-post", "tag": "watch"},
+    {"type": "halberd", "player": 2, "count": [1, 1, 1, 2], "at": "north-post", "tag": "watch"},
+    {"type": "riflemen", "player": 2, "count": [2, 2, 3, 3], "at": "north-post", "tag": "watch"},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 2, 2, 2], "at": "crate-guns", "tag": "crate-guns", "name": "Henning's Gun"},
+    {"type": "missile-team", "player": 2, "count": [1, 2, 3, 3], "at": "south-post", "tag": "watch"},
+    {"type": "halberd", "player": 2, "count": [1, 2, 2, 3], "at": "yard", "tag": "fort-watch"},
+    {"type": "riflemen", "player": 2, "count": [2, 3, 4, 4], "at": "yard", "tag": "fort-watch"},
+    {"type": "missile-team", "player": 2, "count": [1, 1, 2, 2], "at": "gate-east", "tag": "fort-watch"}
+  ],
+  "goals": [
+    {"id": "fortress", "text": "Take the fortress", "at": "yard"},
+    {"id": "shell", "text": "Shell the guns at the crate", "at": "wall-north"},
+    {"id": "cover", "text": "Cover the drive", "at": "ramp"},
+    {"id": "eyes", "text": "Show Gleb the big gun", "at": "look-out", "carry": "eyes"},
+    {"id": "shell-big", "text": "Shell the big gun", "at": "wall-east"},
+    {"id": "fetch", "text": "Fetch the tanks at the water", "at": "landing"},
+    {"id": "tank-boat", "text": "Bring in the boat with tanks", "at": "landing", "carry": "tank-boat"},
+    {"id": "east-gate", "text": "Hold the east gate", "at": "gate-east", "until": "Falling"},
+    {"id": "last-boats", "text": "Stop the last boats", "at": "boat-water", "until": "Falling", "carry": "gleb-boats"},
+    {"id": "boats", "text": "Stop Henning's boats", "at": "boat-water", "until": "Falling", "carry": "gleb-boats"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "crates", "for": 0}, {"goal": "fortress", "for": 1}]},
+    {"id": "three", "when": [{"after": "hello", "seconds": 7}], "do": [{"say": "russia", "text": "Three crates. One is ours. You open them. I open the fortress.", "mood": "very simple mathematics"}]},
+    {"id": "fort-ours", "when": [{"near": "yard", "who": "second", "least": 2}, {"near": "yard", "who": "theirs", "most": 0}], "wait": 2, "do": [
+      {"done": "fortress"}, {"say": "germany", "text": "That is my fortress! You did not even ring the bell!", "mood": "outraged about the bell"}]},
+    {"id": "rockets-on", "when": [{"after": "fort-ours", "seconds": 5}, {"not": "awake"}, {"alive": "crate-guns", "least": 1}], "do": [{"goal": "shell", "for": 1}, {"say": "russia", "text": "My rockets reach the south crate. But they need your eyes, Commander.", "mood": "this is as near as he comes to asking"}]},
+    {"id": "guns-gone", "when": [{"alive": "crate-guns", "most": 0}, {"after": "fort-ours", "seconds": 6}], "do": [{"done": "shell"}]},
+    {"id": "ready", "when": [{"after": "guns-gone", "seconds": 2}, {"not": "awake"}], "do": [{"goal": "cover", "for": 1}]},
+
+    {"id": "patrol", "when": [{"after": "start", "seconds": 75}], "every": [80, 70, 66, 64], "times": 9, "until": "awake", "do": [
+      {"send": {"type": "halberd", "player": 2, "count": 1, "at": "north", "order": "Hunt"}},
+      {"send": {"type": "riflemen", "player": 2, "count": [1, 1, 2, 2], "at": "north", "order": "Hunt"}}]},
+    {"id": "patrol-fort", "when": [{"after": "fort-ours", "seconds": 15}], "every": [70, 62, 56, 56], "times": 12, "until": "arrives", "do": [
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "west-water", "order": "Attack", "to": "ramp"}},
+      {"send": {"type": "halberd", "player": 2, "count": [0, 1, 1, 1], "at": "south-road", "order": "Attack", "to": "yard"}}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "first", "most": 10}], "every": [35, 38, 35, 27], "times": 20, "until": "arrives", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [2, 1, 1, 1], "at": "camp"}}, {"send": {"type": "grenadiers", "player": 0, "count": [1, 1, 1, 2], "at": "camp"}}]},
+    {"id": "help-gleb", "when": [{"after": "start", "seconds": 40}, {"alive": "second", "most": 7}, {"not": "fort-ours"}], "every": [35, 38, 36, 32], "times": 20, "do": [
+      {"send": {"type": "bulwark", "player": 1, "count": [2, 1, 1, 1], "at": "fort-road"}}, {"send": {"type": "conscripts", "player": 1, "count": [1, 1, 1, 2], "at": "fort-road"}}]},
+    {"id": "help-ramp", "when": [{"after": "fort-ours"}, {"alive": "second", "most": 7}], "every": [35, 38, 36, 30], "times": 30, "until": "leaves", "do": [
+      {"send": {"type": "bulwark", "player": 1, "count": [1, 1, 1, 2], "at": "yard"}}, {"send": {"type": "thunderhead", "player": 1, "count": 1, "at": "yard", "tag": "rockets"}}]},
+    {"id": "help-fort", "when": [{"after": "arrives"}, {"near": "fort", "who": "first", "most": 11}], "every": [35, 36, 30, 29], "times": 20, "until": "leaves", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 2], "at": "yard"}}, {"send": {"type": "grenadiers", "player": 0, "count": [1, 1, 2, 2], "at": "yard"}}]},
+    {"id": "tanks", "when": [{"after": "bolts", "seconds": 10}], "do": [{"send": {"type": "bulwark", "player": 0, "count": [2, 1, 2, 2], "at": "road"}}, {"send": {"type": "bulwark", "player": 1, "count": 1, "at": "fort-road"}}]},
+    {"id": "late", "when": [{"after": "awake", "seconds": 10}], "do": [
+      {"calm": 0}, {"send": {"type": "gold-crawler", "player": 0, "at": "opened", "tag": "ten", "name": "Station Ten"}}, {"goal": "carry", "for": 0},
+      {"say": "ten", "text": "Then I am late! I start the sea at once!", "mood": "shocked, then full of energy"}]},
+    {"id": "up", "when": [{"after": "awake", "seconds": 25}, {"not": "arrives"}, {"after": "fort-ours"}], "do": [{"say": "russia", "text": "Drive it up, Commander. The fortress is high.", "mood": "calm, there is work to do"}]},
+    {"id": "ready-late", "when": [{"after": "awake", "seconds": 12}, {"after": "fort-ours", "seconds": 2}, {"not": "ready"}, {"not": "arrives"}], "do": [{"done": "shell"}, {"goal": "cover", "for": 1}]},
+    {"id": "shut", "when": [{"after": "late", "seconds": 5}, {"near": "fort", "who": "ten", "least": 1}, {"not": "fort-ours"}], "wait": 3, "do": [{"say": "ten", "text": "The door is closed! Somebody big must open it!", "mood": "knocks with great patience"}]},
+    {"id": "chase", "when": [{"after": "awake", "seconds": 30}], "every": [60, 55, 56, 54], "times": 6, "until": "arrives", "do": [
+      {"send": {"type": "panther", "player": 2, "count": 1, "at": "east-road", "order": "Attack", "to": "ramp"}},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 2, 2, 2], "at": "channel", "order": "Hunt"}}]},
+    {"id": "arrives", "when": [{"after": "fort-ours"}, {"near": "fort", "who": "ten", "least": 1}, {"near": "fort", "who": "second", "least": 1}], "wait": 2, "do": [{"done": "carry"}, {"done": "cover"}, {"say": "ten", "text": "A drill! I love drills. Did I do well?", "mood": "proud, waits for the answer"}]},
+    {"id": "stay", "when": [{"after": "arrives", "seconds": 4}], "do": [{"goal": "hold", "for": 0}, {"goal": "boats", "for": 1},
+      {"send": {"type": "pike", "player": 1, "count": [2, 2, 2, 3], "at": "boat-water", "tag": "gleb-boats"}}, {"send": {"type": "splinter", "player": 1, "count": 2, "at": "boat-water", "tag": "gleb-boats"}}]},
+    {"id": "fleet", "when": [{"after": "stay", "seconds": 25}], "every": [62, 56, 50, 46], "times": 20, "until": "leaves", "do": [
+      {"send": {"type": "coxswain", "player": 2, "count": [1, 2, 2, 2], "at": "boats-from", "order": "Hunt"}},
+      {"send": {"type": "lamplighter", "player": 2, "count": [0, 0, 1, 1], "at": "boats-south", "order": "Attack", "to": "boat-water"}}]},
+    {"id": "help-boats", "when": [{"after": "stay", "seconds": 20}, {"alive": "gleb-boats", "most": 3}], "every": [40, 38, 34, 30], "times": 20, "until": "leaves", "do": [
+      {"send": {"type": "pike", "player": 1, "count": [1, 1, 1, 2], "at": "boat-water", "tag": "gleb-boats"}}, {"send": {"type": "splinter", "player": 1, "at": "boat-water", "tag": "gleb-boats"}}]},
+    {"id": "south", "when": [{"after": "arrives", "seconds": 40}], "every": [70, 64, 60, 50], "times": 14, "until": "leaves", "do": [
+      {"send": {"type": "halberd", "player": 2, "count": [1, 2, 2, 3], "at": "south-road", "order": "Attack", "to": "yard"}},
+      {"send": {"type": "missile-team", "player": 2, "count": [1, 1, 2, 2], "at": "south-road", "order": "Attack", "to": "yard"}}]},
+    {"id": "jump", "when": [{"after": "arrives", "seconds": 75}], "every": [90, 84, 80, 76], "times": 8, "until": "leaves", "do": [
+      {"send": {"type": "sky-trooper", "player": 2, "count": [1, 2, 2, 3], "at": "south-road", "order": "Attack", "to": "yard"}},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 2, 2, 3], "at": "west-water", "order": "Hunt"}}]},
+    {"id": "bell", "when": [{"after": "stay", "seconds": 95}], "until": "leaves", "do": [
+      {"send": {"type": "siege-mortar", "player": 2, "count": 1, "at": "islet", "tag": "siege", "name": "Henning's Gun"}},
+      {"send": {"type": "sentinel-turret", "player": 2, "count": 1, "at": "islet-back"}},
+      {"send": {"type": "mule", "player": 0, "count": 2, "at": "gate-east", "tag": "eyes"}},
+      {"goal": "eyes", "for": 0}, {"goal": "shell-big", "for": 1}, {"look": "islet", "seconds": 12},
+      {"say": "germany", "text": "You did not hear the bell. I have brought a bigger one.", "mood": "polite, and very sure of himself"}]},
+    {"id": "more-eyes", "when": [{"after": "bell", "seconds": 5}, {"alive": "eyes", "most": 0}, {"alive": "siege", "least": 1}], "wait": 8, "every": 25, "times": 12, "until": "quiet", "do": [{"send": {"type": "mule", "player": 0, "count": 2, "at": "gate-east", "tag": "eyes"}}]},
+    {"id": "quiet", "when": [{"after": "bell", "seconds": 2}, {"alive": "siege", "most": 0}, {"not": "leaves"}], "until": "leaves", "do": [{"done": "eyes"}, {"done": "shell-big"}, {"goal": "hold", "for": 0}, {"goal": "boats", "for": 1}]},
+    {"id": "open", "when": [{"after": "bell", "seconds": [300, 260, 220, 180]}, {"alive": "siege", "least": 1}], "until": "leaves", "do": [{"end": "lost", "text": "The big gun has opened the fortress."}]},
+    {"id": "scarf", "when": [{"after": "stay", "seconds": 235}, {"after": "quiet", "seconds": 1}], "until": "leaves", "do": [
+      {"goal": "fetch", "for": 0}, {"goal": "tank-boat", "for": 1},
+      {"send": {"type": "oxcart", "player": 1, "at": "boats-south", "tag": "tank-boat", "name": "Gleb's Boat"}},
+      {"say": "russia", "text": "The water is cold. The scarf stays on. I send tanks.", "mood": "stands in the sea up to his belt"}]},
+    {"id": "boat-again", "when": [{"after": "scarf", "seconds": 5}, {"alive": "tank-boat", "most": 0}, {"not": "fetched"}], "wait": 8, "every": 25, "times": 12, "until": "leaves", "do": [{"send": {"type": "oxcart", "player": 1, "at": "boats-south", "tag": "tank-boat", "name": "Gleb's Boat"}}]},
+    {"id": "fetched", "when": [{"after": "scarf", "seconds": 5}, {"near": "landing", "who": "tank-boat", "least": 1}, {"near": "landing", "who": "first", "least": 2}], "until": "leaves", "do": [
+      {"done": "fetch"}, {"done": "tank-boat"}, {"send": {"type": "bulwark", "player": 0, "count": [3, 2, 2, 3], "at": "landing"}}, {"goal": "hold", "for": 0}, {"goal": "boats", "for": 1}]},
+    {"id": "all", "when": [{"after": "stay", "seconds": 360}, {"after": "quiet", "seconds": 1}], "until": "leaves", "do": [
+      {"done": "fetch"}, {"done": "tank-boat"}, {"goal": "east-gate", "for": 0}, {"goal": "last-boats", "for": 1},
+      {"send": {"type": "panther", "player": 2, "count": [1, 2, 3, 4], "at": "east-road", "order": "Attack", "to": "gate-east"}},
+      {"send": {"type": "coxswain", "player": 2, "count": [2, 3, 4, 5], "at": "boats-from", "order": "Hunt"}}]},
+    {"id": "overrun", "when": [{"after": "arrives", "seconds": 60}, {"near": "fort-wide", "who": "own", "most": 0}, {"near": "fort", "who": "theirs", "least": 1}], "wait": 10, "until": "leaves", "do": [{"end": "lost", "text": "Henning has collected his property."}]},
+    {"id": "leaves", "when": [{"after": "arrives", "seconds": 60}, {"tide": "Falling"}], "do": [
+      {"done": "hold"}, {"done": "boats"}, {"done": "eyes"}, {"done": "shell-big"}, {"done": "fetch"}, {"done": "tank-boat"}, {"done": "east-gate"}, {"done": "last-boats"}, {"peace": true}, {"say": "ten", "text": "And the sea goes home. Exactly on time! Nearly! Did I do well?", "mood": "out of breath, happy, waits"}]}
+  ]
+}

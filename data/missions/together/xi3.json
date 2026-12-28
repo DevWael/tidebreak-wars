@@ -1,0 +1,107 @@
+{
+  "of": "xi3", "id": "xi3two", "friend": 5,
+  "lasts": [15, 14, 18, 23],
+  "parts": ["Fast, lights the lamps", "Strong, walks with the giant"],
+  "briefing": [
+    {"who": "egypt", "text": "To my harbour it is far. And Eleven only walks where a lamp burns.", "mood": "has a very large map and one small lamp"},
+    {"who": "ten", "text": "Only with somebody beside it! It is shy! It is forty metres high, and shy!", "mood": "whispers so loudly that everybody hears it"},
+    {"who": "north-korea", "text": "I know this coast at night. Nobody has asked me.", "mood": "says it to the window"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3},
+    {"side": 0, "army": "Nato", "colour": 4},
+    {"side": 1, "country": "north-korea", "colour": 7},
+    {"side": 1, "army": "Nato", "colour": 1},
+    {"side": 1, "army": "Soviet", "colour": 2},
+    {"side": 0, "country": "france", "colour": 0}
+  ],
+  "places": {
+    "road": [990, 1480, 30], "far-east": [1390, 900, 25], "far-south": [1250, 1420, 25], "west-road": [560, 1000, 22]
+  },
+  "units": [
+    {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 45, "order": "Lamps"},
+    {"type": "sun-chariot", "player": 0, "count": [6, 6, 6, 6], "at": "camp"},
+    {"type": "mule", "player": 0, "count": [5, 4, 4, 5], "at": "camp"},
+    {"type": "bulwark", "player": 5, "count": [4, 3, 3, 4], "at": "camp"},
+    {"type": "conscripts", "player": 5, "count": 4, "at": "camp"},
+    {"type": "grenadiers", "player": 5, "count": [5, 5, 5, 6], "at": "camp"},
+    {"type": "riflemen", "player": 3, "count": [1, 2, 3, 4], "at": "lamp-a", "order": "Hold", "to": "lamp-a"},
+    {"type": "riflemen", "player": 3, "count": [1, 2, 3, 4], "at": "middle"},
+    {"type": "halberd", "player": 3, "count": [1, 1, 2, 3], "at": "middle"}
+  ],
+  "goals": [
+    {"id": "first", "text": "Light the lamp", "at": "lamp-a"},
+    {"id": "second", "text": "Light the next lamp", "at": "lamp-m"},
+    {"id": "beyond", "text": "Light the next lamp", "at": "lamp-b"},
+    {"id": "wrong", "text": "Put out the wrong lamp", "at": "lamp-x", "escort": "eleven"},
+    {"id": "third", "text": "Light the next lamp", "at": "lamp-y"},
+    {"id": "last", "text": "Light the last lamp", "at": "lamp-z"},
+    {"id": "sea", "text": "Protect Eleven until the sea comes", "at": "lamp-z", "until": "Rising"},
+    {"id": "walk", "text": "Walk with Eleven", "at": "eleven", "escort": "eleven"},
+    {"id": "keep", "text": "Keep your lamp burning", "at": "lamp-b"},
+    {"id": "road", "text": "Close the road", "at": "road", "until": "Rising"}
+  ],
+  "events": [
+    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1620, 990, 1260]}, {"not": "at-z"}], "do": [{"end": "lost", "text": "The night is over, and Eleven stands in the wrong place."}]},
+    {"id": "start", "do": [{"goal": "first", "for": 0}, {"goal": "walk", "for": 1}, {"calm": 3600}]},
+    {"id": "alone", "when": [{"after": "start", "seconds": 6}, {"near": "eleven", "who": "second", "reach": 55, "most": 1}], "every": 3, "times": 900, "until": "at-z", "do": [{"order": "eleven", "task": "Stand"}, {"holds": "eleven"}]},
+    {"id": "beside", "when": [{"after": "alone"}, {"near": "eleven", "who": "second", "reach": 55, "least": 2}], "every": 3, "times": 900, "until": "at-z", "do": [{"order": "eleven", "task": "Lamps"}]},
+    {"id": "shy", "when": [{"after": "start", "seconds": 40}, {"near": "eleven", "who": "second", "reach": 55, "most": 1}], "wait": 8, "until": "at-z", "do": [{"say": "ten", "for": 1, "text": "It has stopped. Hold its hand! It has no hand. Stand beside it!", "mood": "a very practical adviser"}]},
+
+    {"id": "office", "when": [{"after": "start", "seconds": [70, 60, 50, 45]}], "every": [75, 65, 58, 52], "times": 12, "until": "reads", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "north", "order": "Attack", "to": "lamp-a"}},
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 2, 2, 2], "at": "north", "order": "Attack", "to": "lamp-a"}}]},
+    {"id": "lamp-office", "when": [{"after": "at-a", "seconds": 20}, {"alive": "theirs", "most": 18}], "every": [62, 54, 48, 44], "times": 12, "until": "reads", "do": [
+      {"send": {"type": "skiff-lancer", "player": 3, "count": [1, 2, 2, 2], "at": "north-east", "order": "Attack", "to": "lamp-m"}},
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "north-east", "order": "Attack", "to": "lamp-m"}}]},
+    {"id": "at-a", "when": [{"near": "near-a", "who": "eleven", "least": 1}], "do": [{"done": "first"}, {"goal": "second", "for": 0}, {"say": "eleven", "text": "•••• ––– –– •", "mood": "pleased about the lamp"}]},
+    {"id": "at-m", "when": [{"after": "at-a"}, {"near": "near-m", "who": "eleven", "least": 1}], "do": [{"done": "second"}, {"goal": "beyond", "for": 0}]},
+
+    {"id": "turns", "when": [{"after": "at-m", "seconds": 15}, {"near": "lamp-b", "who": "first", "least": 1}], "wait": 25, "do": [
+      {"send": {"type": "conscripts", "player": 2, "count": 3, "at": "lamp-x", "tag": "crew", "calm": true, "least": 60}},
+      {"done": "beyond"}, {"look": "near-x", "seconds": 16}, {"say": "ten", "text": "It turns round! Somebody else has a lamp!", "mood": "outraged, that is against the rules"}]},
+    {"id": "put-out", "when": [{"after": "turns", "seconds": 6}], "do": [{"goal": "keep", "for": 0}, {"goal": "wrong", "for": 1}]},
+    {"id": "trap", "when": [{"after": "turns", "seconds": 12}], "every": [30, 28, 26, 24], "times": 3, "until": "reads", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 1, 2], "at": "far-east", "order": "Attack", "to": "lamp-b"}},
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "far-east", "order": "Attack", "to": "lamp-b"}}]},
+
+    {"id": "reads", "when": [{"after": "put-out"}, {"near": "near-x", "who": "second", "least": 2}], "do": [
+      {"done": "wrong"}, {"done": "keep"}, {"goal": "walk", "for": 1}, {"join": "crew", "player": 5}, {"send": {"type": "grenadiers", "player": 5, "count": [3, 3, 3, 4], "at": "lamp-x"}},
+      {"send": {"type": "halberd", "player": 3, "count": [2, 3, 4, 5], "at": "ambush", "order": "Attack", "to": "lamp-b"}},
+      {"say": "north-korea", "text": "Leave my lamp alone. It is correct. Yours is wrong.", "mood": "steps out of the dark, snow on her cap"}]},
+    {"id": "south", "when": [{"after": "reads", "seconds": 14}], "do": [{"goal": "third", "for": 0}, {"say": "egypt", "text": "Ryu! You saved a light!", "mood": "wants to hug her, she is quicker"}]},
+    {"id": "ambush-comes", "when": [{"after": "reads", "seconds": 10}, {"alive": "theirs", "most": 16}], "every": [62, 54, 48, 44], "times": 20, "until": "at-z", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 1, 2], "at": "ambush", "order": "Attack", "to": "near-x"}},
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 2, 2, 3], "at": "ambush", "order": "Attack", "to": "near-x"}}]},
+    {"id": "south-comes", "when": [{"after": "south", "seconds": 25}, {"alive": "theirs", "most": 16}], "every": [62, 54, 48, 44], "times": 20, "until": "at-z", "do": [
+      {"send": {"type": "mule", "player": 4, "count": [1, 2, 2, 3], "at": "south-east", "order": "Attack", "to": "near-y"}},
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "south-east", "order": "Attack", "to": "near-y"}}]},
+    {"id": "at-y", "when": [{"after": "south"}, {"near": "near-y", "who": "eleven", "least": 1}], "do": [{"done": "third"}, {"goal": "last", "for": 0},
+      {"send": {"type": "bulwark", "player": 5, "count": 2, "at": "near-y"}}]},
+    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"done": "walk"}, {"frail": "eleven"}, {"order": "eleven", "task": "Lamps"}, {"calm": 0}, {"calm": [70, 60, 30, 1]}, {"goal": "road", "for": 0}, {"goal": "sea", "for": 1},
+      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 2, 3], "at": "by-z"}},
+      {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
+    {"id": "rush", "when": [{"after": "at-z", "seconds": 15}], "every": [46, 42, 38, 36], "times": 8, "until": "safe", "do": [
+      {"send": {"type": "coil-crawler", "player": 4, "count": [0, 1, 1, 2], "at": "far-south", "order": "Attack", "to": "road"}},
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "far-south", "order": "Attack", "to": "near-z"}}]},
+    {"id": "rush-north", "when": [{"after": "at-z", "seconds": 25}], "every": [46, 42, 38, 36], "times": 8, "until": "safe", "do": [
+      {"send": {"type": "mule", "player": 4, "count": [1, 2, 2, 3], "at": "south-east", "order": "Attack", "to": "near-z"}}]},
+
+    {"id": "help", "when": [{"after": "start", "seconds": 50}, {"alive": "first", "most": 6}, {"not": "at-a"}], "every": [28, 28, 26, 24], "times": 40, "do": [
+      {"send": {"type": "sun-chariot", "player": 0, "count": 2, "at": "camp"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "camp"}}]},
+    {"id": "help-a", "when": [{"after": "at-a"}, {"alive": "first", "most": 7}, {"not": "south"}], "every": [26, 26, 24, 20], "times": 40, "do": [
+      {"send": {"type": "sun-chariot", "player": 0, "count": 2, "at": "lamp-a"}}, {"send": {"type": "mule", "player": 0, "count": [1, 1, 2, 3], "at": "lamp-a"}}]},
+    {"id": "help-x", "when": [{"after": "south"}, {"alive": "first", "most": 8}, {"not": "at-z"}], "every": [24, 26, 22, 18], "times": 40, "do": [
+      {"send": {"type": "sun-chariot", "player": 0, "count": 2, "at": "lamp-x"}}, {"send": {"type": "mule", "player": 0, "count": 2, "at": "lamp-x"}}]},
+    {"id": "help-z", "when": [{"after": "at-z"}, {"alive": "first", "most": 9}], "every": [22, 24, 22, 18], "times": 40, "until": "safe", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 2, 2], "at": "lamp-z"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 2, "at": "lamp-z"}}]},
+    {"id": "walk-help", "when": [{"after": "start", "seconds": 50}, {"alive": "second", "most": 8}, {"not": "at-a"}], "every": [30, 30, 28, 26], "times": 40, "do": [
+      {"send": {"type": "grenadiers", "player": 5, "count": 2, "at": "camp"}}, {"send": {"type": "bulwark", "player": 5, "count": 1, "at": "camp"}}]},
+    {"id": "walk-help-a", "when": [{"after": "at-a"}, {"alive": "second", "most": 9}, {"not": "reads"}], "every": [26, 28, 26, 22], "times": 40, "do": [
+      {"send": {"type": "grenadiers", "player": 5, "count": 2, "at": "lamp-a"}}, {"send": {"type": "bulwark", "player": 5, "count": 1, "at": "lamp-a"}}]},
+    {"id": "walk-help-x", "when": [{"after": "reads"}, {"alive": "second", "most": 11}, {"not": "at-z"}], "every": [24, 26, 22, 18], "times": 40, "do": [
+      {"send": {"type": "grenadiers", "player": 5, "count": 2, "at": "lamp-x"}}, {"send": {"type": "bulwark", "player": 5, "count": 1, "at": "lamp-x"}}]},
+    {"id": "walk-help-z", "when": [{"after": "at-z"}, {"alive": "second", "most": 11}], "every": [22, 24, 22, 18], "times": 40, "until": "safe", "do": [
+      {"send": {"type": "grenadiers", "player": 5, "count": 2, "at": "lamp-z"}}, {"send": {"type": "bulwark", "player": 5, "count": 1, "at": "lamp-z"}}]}
+  ]
+}
