@@ -413,6 +413,7 @@ public partial class Battle
         DrawGround(level, delta);
         Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
+        DrawUnder(level, tick, delta);
         Spent.To(Spent.Part.Effects);
         _effects.Draw(delta);
         DrawNight(level);

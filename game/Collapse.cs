@@ -55,6 +55,8 @@ public sealed class Collapse
     public float Bang { get; private set; }
     /// <summary>It lies on the bottom and does not go away under water.</summary>
     public bool Lies { get; private set; } = true;
+    /// <summary>For a ship: how high the highest part of the wreck stands in the end, in m.</summary>
+    public float Top { get; private set; }
     private readonly Vector3[][] _places;       // for each body, each step
     private Quaternion[][] _turns;
     private readonly CutModel _model;
@@ -345,7 +347,44 @@ public sealed class Collapse
         bool bowUp = _dice.NextSingle() < 0.6f;
         float steep = shallow ? Any(0.10f, 0.24f) : Any(0.95f, 1.35f), flat_ = shallow ? Any(0.05f, 0.18f) : Any(0.25f, 0.7f), roll = (shallow ? Any(0.22f, 0.55f) : Any(0.2f, 0.5f)) * side, roll2 = -roll * Any(-0.6f, 0.9f);
         float keel = _root.Y + _model.Box.Position.Y * _scene.Stands.Basis.Scale.Y, sinks = shallow ? Math.Max(0, keel - bed) + 0.7f : 0, late = Any(0.8f, 1.5f);
-        _carry = (part, time) =>
+        // In deep water both parts come to rest on the floor: each leans on its side there, a little turned away from the other.
+        Transform3D[] rests = new Transform3D[2];
+        Vector3[] hearts = new Vector3[2];
+        if (!shallow)
+            for (int part = 0; part < 2; part++)
+            {
+                int[] own = over || whole ? [.. Enumerable.Range(0, _bodies.Length)] : [.. Enumerable.Range(0, _bodies.Length).Where(n => _bodies[n].Carrier == part)];
+                if (own.Length == 0) continue;
+                Vector3 middle = own.Aggregate(Vector3.Zero, (sum, n) => sum + _bodies[n].First) / own.Length, out_ = over || whole ? Vector3.Zero : (part == 1 ? ahead : -ahead) * Math.Clamp(length * 0.08f, 1.2f, 3f);
+                float lean = over ? side * 2.75f : (part == 0 ? side : -side * (whole ? -1 : 1)) * Any(0.28f, 0.85f), turned = over || whole ? (part == 0 ? Any(-0.2f, 0.2f) : 0) : Any(-0.45f, 0.45f);
+                if (part == 1 && (over || whole)) { (rests[1], hearts[1]) = (rests[0], hearts[0]); continue; }
+                Vector3 to = middle + out_, nose = to + ahead * 3, tail = to - ahead * 3;
+                float falls = Mathf.Clamp((_scene.Ground(nose.X, nose.Z) - _scene.Ground(tail.X, tail.Z)) / 6, -0.3f, 0.3f); // it lies along the slope
+                Basis lies = new Basis(Vector3.Up, turned) * new Basis(ahead.Cross(Vector3.Up), falls) * new Basis(ahead, lean);
+                float sinks_ = float.MinValue; // no corner of the hull looks far into the ground
+                foreach (int n in own)
+                {
+                    if (_model.Pieces[n].Kind != Piece.Hull && hull.Length > 0) continue;
+                    Basis box = lies * _bodies[n].Frame;
+                    Vector3 at = to + lies * (_bodies[n].First - middle), half = _bodies[n].Half;
+                    sinks_ = Math.Max(sinks_, _scene.Ground(at.X, at.Z) - (at.Y - 0.8f * (Math.Abs(box.X.Y) * half.X + Math.Abs(box.Y.Y) * half.Y + Math.Abs(box.Z.Y) * half.Z)));
+                }
+                (rests[part], hearts[part]) = (new Transform3D(lies, to + Vector3.Up * (sinks_ - 0.35f) - lies * middle), middle);
+            }
+        Func<int, float, Transform3D> afloat = null!;
+        if (!shallow)
+            _carry = (part, time) =>
+            {
+                Transform3D sinks_ = afloat(part, time), rests_ = rests[part];
+                float t = time / k, near = Mathf.SmoothStep(whole ? 7.6f : 5.5f, 12.2f, t);
+                Vector3 heart = hearts[part], now = sinks_ * heart, end = rests_ * heart;
+                Quaternion turn = sinks_.Basis.GetRotationQuaternion().Slerp(rests_.Basis.GetRotationQuaternion(), near);
+                Vector3 at = now.Lerp(end, near);
+                at.Y = Math.Max(end.Y, Mathf.Lerp(now.Y, Math.Max(now.Y, end.Y), near)); // it comes down on the floor and stays there
+                var basis = new Basis(turn);
+                return new Transform3D(basis, at - basis * heart);
+            };
+        afloat = (part, time) =>
         {
             float t = time / k;
             var rock = new Basis(ahead, (over ? side * 2.75f * Mathf.SmoothStep(0.3f, 6.2f, t) : (part == 0 ? roll : roll2) * Mathf.SmoothStep(0.1f, 3.4f, t)) + 0.05f * Mathf.Sin(t * 2.2f) * Mathf.Exp(-t * 0.3f));
@@ -373,6 +412,7 @@ public sealed class Collapse
             Vector3 away = outward * 1.5f * k * Mathf.SmoothStep(1.1f, 4, t);
             return new Transform3D(turn, joint - turn * joint + lift + away + Vector3.Down * under);
         };
+        if (shallow) _carry = afloat;
         return shallow ? 7 * k : 13.5f * k;
     }
 
@@ -466,6 +506,7 @@ public sealed class Collapse
             if (all && _steps > 20) { _steps++; break; }
         }
         Lasts = Math.Max(0.2f, (_steps - 1) * Step);
+        Top = _bodies.Max(b => 2 * b.Place.Y - Lowest(b));
     }
 
     private static Vector3 TurnOf(Quaternion from, Quaternion to)

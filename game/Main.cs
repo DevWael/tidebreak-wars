@@ -66,6 +66,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--under=")) is { } under) AddChild(new UnderLook(this, under[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));

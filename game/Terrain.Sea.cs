@@ -54,6 +54,7 @@ public partial class Terrain
         Color grey = new Color(0.30f, 0.34f, 0.38f);
         Color flash = new Color(0.55f, 0.70f, 1f) * _flash;
         (top, far) = (top.Lerp(grey * 0.7f, _overcast) * bright + flash, far.Lerp(grey, _overcast) * bright + flash * 0.6f);
+        (_skyTopNow, _skyFarNow) = (new Vector3(top.R, top.G, top.B), new Vector3(far.R, far.G, far.B));
         Vector4 glitter = default;
         if (GetViewport()?.GetCamera3D() is { } camera)
         {

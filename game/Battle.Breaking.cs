@@ -100,7 +100,9 @@ public partial class Battle
         Heal(unit);
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => type.IsBuilding ? 48 : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
-        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), stays, weight, tag: new Remains(type, scene, wet)) is not { } broken) return false;
+        bool keeps = Sails(type) && !_sounds.Voices.Rehearses;
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken) return false;
+        if (keeps) Remember(unit, type, spot, scene.Seed);
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
     }
@@ -216,11 +218,12 @@ public partial class Battle
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         PrepareToBreak();
         ClearSites();
+        LaySunken(level);
         foreach (Breakage.Broken broken in _breakage.All)
         {
             if (broken.Lives || broken.Way is not { } way || broken.Tag is not Remains it) continue;
             float age = (float)(_clock - broken.Born);
-            if (age > broken.Stays || it == _ofHouses) continue;
+            if (age > broken.Stays || it == _ofHouses || broken.Keeps && age > way.Lasts + 4) continue;
             Vector3 heart = way.PlaceOf(way.Heart, age);
             switch (it.Scene.How)
             {

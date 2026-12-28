@@ -23,6 +23,7 @@ uniform float high_water = 3.0; // where the last high water left its line of we
 uniform float preview;   // 1 while the player looks at the tide preview
 uniform float warning;   // 0 to 1, breathes before the flats flood
 uniform bool full = true; // the Water setting: light on the seabed
+uniform bool dived;       // a camera is under water: see DiveView.cs
 varying vec3 place;
 
 void vertex() { place = VERTEX; }
@@ -75,7 +76,7 @@ vec3 grains(Soil s, int kind, float close) {
 void fragment() {
 	vec2 at = (place.xz - world.xy) / world.zw;
 	vec4 form = texture(form_map, at);
-	if (level - form.x > 3.3) {
+	if (level - form.x > 3.3 && !dived) {
 		// The sea lies over it and lets nothing through. Half of what the camera sees at high water is this, so nothing is worked out for it.
 		ALBEDO = vec3(0.004, 0.026, 0.055);
 		ROUGHNESS = 1.0;
@@ -83,8 +84,8 @@ void fragment() {
 	} else {
 	// Nobody has been here yet: it lies under clouds, and nothing else of it is worked out.
 	vec2 fog = fog_at(place.xz);
-	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
-	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
+	vec4 sheet = (fog.x < 0.97 || mist_colour.a > 0.0) && !dived ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	float covered = fog.x < 0.97 && !dived ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
 		EMISSION = sheet.rgb;
@@ -96,7 +97,7 @@ void fragment() {
 	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
 	// Under more than 1.9 m of water the sea lets 4 parts of 100 through: its colour is enough there, the grains cost up to 18 looks.
-	bool hidden = level - height > 1.9;
+	bool hidden = level - height > 1.9 && !dived;
 #ifdef WITHOUT_MATERIALS // for the speed test: see SpeedTest.cs
 	hidden = true;
 #endif
@@ -216,7 +217,7 @@ void fragment() {
 	}
 
 	float below = level - height;
-	if (full && below > 0.0 && below < 3.0) {
+	if (full && !dived && below > 0.0 && below < 3.0) {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
 		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
