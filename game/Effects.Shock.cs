@@ -14,6 +14,12 @@ public partial class Effects
         if (_random.NextSingle() < delta * 2 * amount) Add(Kind.Spark, root + up * 0.8f, Around(1.5f) + Vector3.Up * 6, 0.06f, 0, Any(0.5f, 1), Ember);
     }
 
+    /// <summary>A blast tears leaves out of a crown.</summary>
+    public void Leaves(Vector3 place, float size, Vector3 way)
+    {
+        for (int n = 0; n < 7; n++) Add(Kind.Smoke, place + Around(size), way * Any(3, 9) + new Vector3(Any(-1, 1), Any(-1.5f, 2), Any(-1, 1)), Any(0.16f, 0.34f), 0.1f, Any(0.9f, 1.9f), new Color(0.20f, 0.27f, 0.09f, 0.95f));
+    }
+
     /// <summary>Something long falls on the ground.</summary>
     public void Thud(Vector3 place) { for (int n = 0; n < 2; n++) Add(Kind.Smoke, place + Around(1.2f), Around(2), Any(0.7f, 1.1f), 1.6f, Any(0.7f, 1.3f), Dust with { A = 0.4f }); }
 
