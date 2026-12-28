@@ -32,6 +32,22 @@ Without a graphics card the first pictures take many seconds, because the proces
 
 The part `loading` of the self-test counts work and not time: how often a land and a ground are made, how many files come from the disk, how much memory the program asks for on the way, and how many objects the engine makes. These are the same on a busy computer. If a limit is passed, `--loads` shows which part has grown.
 
+## The full test
+
+`tools/test_all.sh` builds, checks the documents and gives everything else to `tools/parts.py`: the rules, the sound, the graphics budget and all parts that `tools/selftest.sh` names. It keeps a queue and not groups. Whatever ends makes room for the next one at once, the longest begin first, and a part only begins when the memory has room for it. `tools/parts.txt` says what each part takes; copy `times.txt` of a run into it when much has changed. A new part needs an entry in `tools/selftest.sh` only. `AT_ONCE=3 tools/test_all.sh` runs no more than three side by side.
+
+Without a graphics card a picture of a battle takes the processor longer than everything else. So the self-test, when it runs from the script:
+
+- goes on by a fixed 1/20 s for each picture, which is one tick of the rules (`--fixed-fps 20`);
+- draws one picture in a hundred, and every one that it photographs. `--every-picture` draws them all;
+- writes its photographs with little packing (`game/QuickPng.cs`).
+
+**Write a test that does not depend on the clock:**
+
+- Wait for what should happen, with `Until(() => ..., pictures)` or `Done(() => ...)`. `Until` also waits as long as so many pictures take on a screen, because a picture that is not drawn is over at once, and loading beside it is not.
+- Never wait a number of pictures for something that another thread does.
+- For the cost of something, count what it does (`WorkClock` for the time of the processor in one thread, the memory that was asked for, files, objects). `CheckCost` and `SelfTest.Loading.cs` show how.
+
 ## Decided on the way
 
 - Only one map is prepared at a time, and only the last one that was chosen. Somebody who goes through the maps with the arrow keys does not start ten of them.
