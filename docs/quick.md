@@ -7,6 +7,7 @@ How a match gets from START to its first picture, what was done to make it short
 | When | What | Code |
 | --- | --- | --- |
 | In the menu, as soon as a map is chosen | The land for the rules, the ground for the eye, its triangles, the picture for the minimap | `game/Ahead.cs`, `Want` |
+| In the menu, after the land | Who lives on the map: the way in passes the villages ([first-last.md](first-last.md)) | `LifeView.WorkOut` |
 | In the menu, two files with each picture | The models and pictures of all units and buildings | `Ahead.LoadMore` |
 | In the menu, once | The first save, for nothing: later ones are quick then | `Saves.WarmUp` |
 | After START, beside the drawing | A copy of the land, the match on it | `Main.Build` |

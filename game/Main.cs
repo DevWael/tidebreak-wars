@@ -283,6 +283,7 @@ public partial class Main : Node
         catch (Exception problem)
         {
             // Without this the loading screen would stay for ever.
+            if (Beside.Ends) return;
             GD.PushError($"The match could not begin: {problem}");
             _loading = false;
             if (IsInstanceValid(this) && IsInsideTree()) ShowHome();
@@ -323,10 +324,14 @@ public partial class Main : Node
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(false);
         battle.Paused = true;
+        // Beside the first pictures. A sharp battle has none: its R begins again in one second.
+        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
+        battle.HurryOverture();
+        long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;
+        LoadClock.Since("waits for the way in", waits); // no text
         if (together != null && chronicle == null && HasCurtains)
         {
             // The others hear at once that this world stands. The way in is flown only when some of them still load.
@@ -442,7 +447,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "start-drawing", "start-coast"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-guest-coast", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -452,7 +457,7 @@ public partial class Main : Node
         {
             case "coast-new" or "coast" or "coast-attack" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end": PreviewCoast(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
-            case "together" or "together-host" or "together-guest" or "together-list": PreviewTogether(name); break;
+            case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-guest-coast": PreviewTogether(name); break;
             case "start": ShowStart(); break;
             case "own" or "own-high" or "own-empty" or "own-new" or "own-faults" or "own-start" or "own-all": PreviewOwn(name); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;

@@ -146,6 +146,17 @@ public partial class SelfTest
         Check("for a turned half each stroke lies on both sides", Kind(660, 1200) == (byte)Brush.Wood && Kind(1600 - 660, 1600 - 1200) == (byte)Brush.Wood);
         await Hit("FairNone");
         int luck = Paper().Drawing.Luck;
+        await Hit("Undo");
+        // Two starts for a fight of two: the places of the game go with the first ones he puts down himself.
+        await Hit("Undo");
+        for (int n = 0; n < 20 && Paper().Drawing.Starts != null; n++) await Hit("Undo");
+        await Hit("Start");
+        await Click(Paper().Where(1250, 1000), MouseButton.Left);
+        Check("one start alone is no match yet", Paper().Drawing.Starts == null);
+        await Click(Paper().Where(600, 1200), MouseButton.Left);
+        await Click(Paper().Where(1220, 600), MouseButton.Left);
+        Check("more starts are put down by clicks, and count around the middle as in the match", Paper().Drawing is { Count: 3, Starts: [{ Y: < 80 }, { X: > 150 }, { X: < 80 }] }, string.Join(" ", Paper().Drawing.Starts ?? []));
+        await Hit("Places4");
         await Hit("Chance");
         await Hit("Climate3");
         await Hit("Places2");
@@ -256,18 +267,18 @@ public partial class SelfTest
         await Frames(3);
         await Hit("OwnCoast");
         Check("another map keeps it for later", MatchChoice.Map == mine.Title);
-        main.ShowTogether();
-        await Frames(3);
-        string table = MatchChoice.Map;
-        main.ShowHome();
-        await Frames(3);
-        Check("a match together takes a map made by hand, and the coast comes back when he leaves", table == MatchChoice.FirstMap && MatchChoice.Map == mine.Title, $"{table}, {MatchChoice.Map}");
         main.ShowStart();
         await Frames(3);
         await Hit("OwnDraw");
         await Frames(3);
         Check("DRAW opens it again, and the first step is not to undo", Code.Write(Paper().Drawing) == code && !Paper().CanUndo);
         await Real();
+        await Hit("Cliff");
+        await Pull(MouseButton.Left, (1200, 700), (1260, 760));
+        string drawn = Code.Write(Paper().Drawing);
+        await Tap(Key.Escape);
+        await Frames(3);
+        Check("whoever only goes back has the coast as he has drawn it", MatchChoice.Map == OwnCoast.TitleOf(drawn) && OwnShelf.WithTitle(MatchChoice.Map)?.Id == mine.Id, MatchChoice.Map);
 
         // ---- From right to left ----
 

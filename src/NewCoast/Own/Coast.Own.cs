@@ -63,8 +63,10 @@ public sealed partial class Coast
             if (wrong <= least) (best, least) = (drawing, wrong); else drawing = best;
             if (wrong == 0) break;
             Drawing next = coast.Repair(go);
+            if (!Code.Fits(next)) next = next.Tidy();
+            if (!Code.Fits(next)) break; // no room for more strokes
             if (wrong > least && Code.Write(next) == Code.Write(best)) break;
-            drawing = next;
+            drawing = next.Round();
         }
         return best;
     }

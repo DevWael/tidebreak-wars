@@ -39,7 +39,7 @@ The table tells of coasts for four. For eight the volcano and the lagoon are the
 
 For everything else a coast is a map like the others: `MapFile.Coast.cs` gives the rules its plan and its ground, `Landscape` gives the game its picture.
 
-**Matches together** (docs/together.md) are played on the maps made by hand. Whoever opens a table with a coast chosen gets Storm Coast there, and his coast again when he leaves. For coasts at a table every computer would have to draw the land before START, and the messages would have to know their titles.
+**Matches together** (docs/together.md): only the title travels, and every computer draws the coast itself. When it is done it tells the host the print of its land (`Coast.Print`), and START rests until all prints are the same. Beside START stands who still draws, or who has another coast. The host types a number or draws by chance, as on the set-up. Only when a number has too little room for the persons at the table it is the next one: nobody is sent away by a number. The code of the coasts counts for `Pack.Rules`, so two versions that draw differently do not even meet.
 
 ## One number, one land, for ever
 

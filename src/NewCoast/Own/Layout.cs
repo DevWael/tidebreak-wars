@@ -135,6 +135,16 @@ internal sealed class Layout
         return [.. bases.OrderBy(b => { float a = Atan2(b.X - middle.X, middle.Z - b.Z); return a < 0 ? a + Turn : a; })];
     }
 
+    /// <summary>The starts in the order in which the land counts them, and what belongs to each goes along: so the page shows the numbers of the match.</summary>
+    public static Drawing Round(Drawing d)
+    {
+        if (d.Starts is not { } starts) return d;
+        P[] held = [.. starts.Select(s => new P(Clamp(s.X * Peg.Step, 150, d.WideM - 150), Clamp(s.Y * Peg.Step, 150, d.HighM - 150)))], round = Order(held);
+        var from = new List<int>();
+        foreach (P p in round) from.Add(Enumerable.Range(0, held.Length).First(n => held[n] == p && !from.Contains(n)));
+        return d with { Starts = [.. from.Select(n => starts[n])], Vents = d.Vents?.Select(v => v.At.Length == from.Count ? v with { At = [.. from.Select(n => v.At[n])] } : v).ToArray() };
+    }
+
     /// <summary>How good a square is for a base, 0 to 1: dry ground with room around it, and deep water about 150 m away.</summary>
     private float[] Worth()
     {

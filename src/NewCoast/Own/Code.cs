@@ -26,6 +26,9 @@ public static class Code
     /// <summary>The drawing of a word, or null when it is none, or one of another version.</summary>
     public static Drawing? Read(string word) => Bytes(word) is { } bytes ? Read(bytes) : null;
 
+    /// <summary>Whether the drawing can be written so that everybody can read it. One with too much on it, or a name that is too long, cannot, and nobody could play on it.</summary>
+    public static bool Fits(Drawing drawing) { try { return Read(Write(drawing)) != null; } catch (FormatException) { return false; } }
+
     /// <summary>Whether a word is whole but was made by another version of the game.</summary>
     public static bool IsOther(string word) => Bytes(word) is { } bytes && new Bits(bytes).Plain(0, 5) != OwnCoast.Version;
 
@@ -92,6 +95,7 @@ public static class Code
         int count = bits.Number("strokes", d?.Strokes.Count ?? 0);
         if (count > Drawing.MostStrokes) throw new FormatException();
         var strokes = new Stroke[count];
+        int all = 0;
         (int brush, int size, int fair) = (2, 3, 0);
         Peg last = new(wide / 2, high / 2);
         for (int n = 0; n < count; n++)
@@ -103,7 +107,7 @@ public static class Code
             fair = bits.Pick($"fair{fair}", (int)(s?.Fair ?? 0), 3);
             if (brush > (int)Brush.Ford || size >= Drawing.Sizes.Length || fair > (int)Fair.Quarters) throw new FormatException();
             int points = bits.Number("points", (s?.Line.Length ?? 1) - 1) + 1;
-            if (points > Drawing.MostPoints) throw new FormatException();
+            if (points > Drawing.MostPoints || (all += points) > Drawing.MostInAll) throw new FormatException();
             var line = new Peg[points];
             Peg way = default;
             for (int k = 0; k < points; k++)

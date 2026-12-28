@@ -10,17 +10,17 @@ public class OwnCoastTests
 
     // If this fails, a drawing that somebody has saved or sent to a friend gives another land. Then OwnCoast.Version has to go up by one, and only then these change.
     [Theory]
-    [InlineData("Ten strokes", 0x91EFDF92A5F0C82AUL)]
-    [InlineData("Two shores", 0xD6E44EDF3F398864UL)]
-    [InlineData("River", 0xA935BC5AC72FCB04UL)]
-    [InlineData("Snake", 0x5572C2EBF5D4BC42UL)]
-    [InlineData("Full wood", 0x20595E8F42D02658UL)]
+    [InlineData("Ten strokes", 0x2511F662BABA8235UL)]
+    [InlineData("Two shores", 0x08060FE536EF8AA8UL)]
+    [InlineData("River", 0xD2A426D05422A621UL)]
+    [InlineData("Snake", 0xD86E76923F85235CUL)]
+    [InlineData("Full wood", 0x00A1017BBF765478UL)]
     public void A_drawing_gives_the_same_land_for_ever(string name, ulong print) => Assert.Equal($"{print:X16}", $"{new Coast(Sample(name)).Print():X16}");
 
     // The same for a drawing on a new coast and for one on a map made by hand.
     [Theory]
-    [InlineData(32, 0xE797D89301923BC6UL)]
-    [InlineData(-2, 0xBBCF7D8D46D53273UL)]
+    [InlineData(32, 0xDC060509DD3F3112UL)]
+    [InlineData(-2, 0x81E89F44C9FB8D83UL)]
     public void What_lies_under_the_strokes_stays_too(int under, ulong print)
     {
         Drawing d = Below.Begin(under);
@@ -191,5 +191,62 @@ public class OwnCoastTests
         int steps = 0;
         Assert.ThrowsAny<Exception>(() => new Coast(Sample("Ten strokes"), () => { if (++steps == 3) throw new OperationCanceledException(); }));
         Assert.Equal(3, steps);
+    }
+
+    // A drawing with two hundred strokes has about 2000 letters: longer than anything else that a table says.
+    [Fact]
+    public void A_long_drawing_comes_to_the_friends_at_a_table()
+    {
+        var dice = new Random(3);
+        var long_ = new Drawing { Name = "Ærø", Strokes = [.. Enumerable.Range(0, 200).Select(_ => new Stroke((Brush)dice.Next(5), dice.Next(6), Fair.None, [.. Enumerable.Range(0, 5).Select(_ => new Peg(dice.Next(200), dice.Next(200)))]))] };
+        string title = OwnCoast.TitleOf(long_);
+        Assert.InRange(title.Length, 1500, OwnCoast.LongestTitle);
+        long now = 0;
+        var village = new TidebreakWars.Together.Village();
+        TidebreakWars.Together.ICarrier house = village.House();
+        using var host = TidebreakWars.Together.Session.Host(house, TidebreakWars.Together.Passport.New("Host"), TogetherTest.Villages.Table(2, 0, title), clock: () => now, rules: 1);
+        using var guest = TidebreakWars.Together.Session.Join(village.House(), new(System.Net.IPAddress.Loopback, house.Port), TidebreakWars.Together.Passport.New("Guest"), clock: () => now, rules: 1);
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; host.Look(); guest.Look(); } }
+        Wait(1000);
+        Assert.Equal(title, guest.Table!.Frame.Map);
+        (host.Lands, guest.Lands) = (_ => 7, map => map == title ? 8 : null);
+        Wait(500);
+        Assert.Equal("ready", host.Table!.Missing);
+        guest.Wish(guest.Table.Chairs[1] with { Ready = true });
+        Wait(500);
+        Assert.Equal("land", host.Table.Missing); // the two have made different land of it
+        Assert.Equal(("Ærø", "Own Coast", "Storm Coast"), (OwnCoast.Short(title), OwnCoast.Short(OwnCoast.TitleOf(new Drawing())), OwnCoast.Short("Storm Coast")));
+    }
+
+    [Fact]
+    public void What_nobody_can_read_does_not_fit()
+    {
+        Assert.True(Code.Fits(Sample("Ten strokes")));
+        Stroke one = Sample("Ring").Strokes[0];
+        Assert.True(Code.Fits(new Drawing { Strokes = [.. Enumerable.Repeat(one, Drawing.MostStrokes)] }));
+        Assert.False(Code.Fits(new Drawing { Strokes = [.. Enumerable.Repeat(one, Drawing.MostStrokes + 1)] }));
+        Assert.False(Code.Fits(new Drawing { Name = string.Concat(Enumerable.Repeat("🌊", 13)) }));
+        Assert.False(Code.Fits(new Drawing { Starts = [new(20, 20), new(231, 20)] }));
+        // A word of a few letters that would keep every computer busy for a minute.
+        Assert.False(Code.Fits(new Drawing { Strokes = [.. Enumerable.Repeat(new Stroke(Brush.Land, 5, Fair.Quarters, [.. Enumerable.Repeat(new Peg(100, 100), 250)]), 100)] }));
+    }
+
+    [Fact]
+    public void Starts_count_around_the_middle_and_their_vents_go_along()
+    {
+        Drawing d = new Drawing { Starts = [new(40, 40), new(160, 160), new(160, 40)], Vents = [new Veins(0, [new(1, 1), new(2, 2), new(3, 3)]), new Veins(12, [new(9, 9)])] }.Round();
+        Assert.Equal([new(160, 40), new(160, 160), new(40, 40)], d.Starts!);
+        Assert.Equal([new(3, 3), new(2, 2), new(1, 1)], d.Vents![0].At);
+        Assert.Equal([new(9, 9)], d.Vents[1].At);
+    }
+
+    [Fact]
+    public void Vents_of_another_number_of_starts_or_far_too_many_do_no_harm()
+    {
+        Drawing two = Sample("Full wood");
+        var other = new Coast(two with { Vents = [new Veins(0, [new(50, 50), new(60, 60), new(70, 70), new(80, 80)])] });
+        Assert.NotEmpty(other.Vents);
+        var many = new Coast(two with { Vents = [.. Enumerable.Range(0, 60).Select(n => new Veins(12, [new(15 + n % 10 * 13, 15 + n / 10 * 20)]))] });
+        Assert.InRange(many.Vents.Sum(v => v.Names.Length), 1, MapFile.MostVents);
     }
 }

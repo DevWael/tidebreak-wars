@@ -33,10 +33,10 @@ public static class Pack
 
     private static ulong? _rules;
     /// <summary>
-    /// The same number means the same rules: it is made from the code of the rules and of the saves, and from all data. The
+    /// The same number means the same rules: it is made from the code of the rules, of the coasts and of the saves, and from all data. The
     /// number of the build does not do, because the game for a Mac and that for Windows may be built one after the other.
     /// </summary>
-    public static ulong Rules => _rules ??= PrintOf(typeof(Match).Assembly, typeof(Saves.MatchState).Assembly, typeof(Pack).Assembly);
+    public static ulong Rules => _rules ??= PrintOf(typeof(Match).Assembly, typeof(NewCoast.Coast).Assembly, typeof(Saves.MatchState).Assembly, typeof(Pack).Assembly);
 
     private static ulong PrintOf(params Assembly[] all)
     {
