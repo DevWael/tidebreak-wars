@@ -9,6 +9,9 @@ public partial class Main
     /// <summary>The record gets the match when the goal is reached, and again at its end: the later one takes the place of the first.</summary>
     private static (Best[] News, Medal[] Medals) KeepRecord(Battle battle)
     {
+        // Together with others it counts in no record, only as the best of all together.
+        if (battle.Together != null) { SharedBest.Keep(battle.Match); return ([], []); }
+        if (battle.Match.IsShared) return ([], []); // a save of such a match, played on alone
         (Best[] news, Medal[] medals) = Records.Save(battle);
         battle.Saved = (news.Length > 0 ? news : battle.Saved?.News ?? [], [.. (battle.Saved?.Medals ?? []).Union(medals)]);
         return battle.Saved.Value;
@@ -23,8 +26,8 @@ public partial class Main
         Battle battle = _battle!;
         battle.Paused = true;
         var screen = new GoalScreen();
-        screen.GoOn += Resume;
+        screen.GoOn += () => { Resume(); battle.GoOnSurviving(); };
         screen.End += () => { Resume(); battle.EndSurvival(); };
-        Show(screen, Resume);
+        Show(screen, () => { Resume(); battle.GoOnSurviving(); });
     }
 }

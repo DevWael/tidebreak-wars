@@ -88,10 +88,10 @@ public sealed partial class Landscape
     {
         Id = id;
         Swell = new(() => Beside.Run(() => new SeaField(this)));
-        if (NewCoast.Coast.NumberOf(id) is { } number)
+        if (NewCoast.Coast.Knows(id))
         {
             // A coast that the game has drawn itself: nothing comes from the disk.
-            NewCoast.View view = NewCoast.Coast.Of(number).View;
+            NewCoast.View view = NewCoast.Coast.Of(id).View;
             (Wide, High, _height, _colour, _share, Palette, Ice, Air) = (view.Wide, view.High, view.Height, view.Colour, view.Share, view.Palette, view.Ice, System.Text.Json.JsonSerializer.Deserialize<Air>(view.Look, Air.Names)!);
             (MapWide, MapHigh) = (Wide - 2 * Beyond, High - 2 * Beyond);
             Things = [.. view.Pieces.Select(p => new Thing(p.Name, p.X, p.Z, p.Size, p.Turn, p.Sink))];

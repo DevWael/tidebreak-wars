@@ -9,6 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: two or more programs of the game play a match together without a hand on the mouse.
 ///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
+///   --waves=Medium instead of --teams: survival together. --plan: everybody takes the sides that come for him, and the guest is ready
 ///   --together=join:127.0.0.1:PORT [...]
 /// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
 /// </summary>
@@ -36,9 +37,11 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             // The persons sit on different sides as long as there are any.
             int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
             Chair[] chairs = [.. order.Select((n, at) => new Chair(at < people ? ChairKind.Open : ChairKind.Computer, setup.Players[n].Side, setup.Players[n].Country!, setup.Players[n].Colour ?? -1, Level: setup.Players[n].Computer ?? BotLevel.Hard))];
-            int room = MapFile.PlacesOf(setup.Map) is var starts && starts == 2 ? 4 : starts;
+            if (Option("waves") != null) chairs = [.. chairs.Take(int.Parse(Option("defenders") ?? "2")).Select(c => c with { Team = 0 })];
+            WaveSide? wavesOf = Option("waves") is { } wanted ? new WaveSide(Enum.Parse<BotLevel>(wanted, true)) : null;
+            int room = wavesOf != null ? Table.MostDefenders : MapFile.PlacesOf(setup.Map) is var starts && starts == 2 ? 4 : starts;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
-            _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [] }, chairs), version: Main.Version);
+            _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [], Survival = wavesOf != null }, chairs, wavesOf), version: Main.Version);
         }
         else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
         _session.Lands = CoastWork.PrintOf;
@@ -62,6 +65,15 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         return best;
     }
 
+    private int _planned;
+    private void Plan(Battle battle)
+    {
+        if (battle.Now.Wave is not { Fights: false, Groups.Length: > 0 } wave || wave.Wave == _planned) return;
+        _planned = wave.Wave;
+        for (int g = 0; g < wave.Groups.Length; g++) if (wave.Groups[g].Against == Battle.Player) battle.TakeSide(g);
+        if (!_session.IsHost) battle.CallWave();
+    }
+
     public override async void _Process(double delta)
     {
         if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); Beside.Quit(GetTree(), 1); return; }
@@ -78,6 +90,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (!_stands) { _stands = true; RenderingServer.RenderLoopEnabled = false; }
         if (RenderingServer.RenderLoopEnabled == false) OS.DelayMsec(8);
         if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(int.Parse(Option("pace") ?? "100"), false); }
+        if (OS.GetCmdlineUserArgs().Contains("--plan")) Plan(battle);
         if (_done >= _ticks.Length || battle.Now.Tick < _ticks[_done]) return;
         if (Option("fight") is { } most)
         {
