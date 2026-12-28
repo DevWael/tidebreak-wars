@@ -40,7 +40,7 @@ public sealed class Coast
     public static int WithRoom(int number, int players)
     {
         int wanted = players <= 4 ? 0 : players <= 6 ? 1 : 2, to = number / 3 * 3 + wanted;
-        return to > MostNumber ? to - 3 : Math.Max(1, to);
+        return to > MostNumber ? to - 3 : to < 1 ? to + 3 : to;
     }
 
     public static string TitleOf(int number) => $"{Name} {Version}.{number}";
