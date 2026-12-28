@@ -33,9 +33,10 @@ join)
         ffmpeg -v error -y -i "$list/%03d.jpg" -vf "scale=640:-2,tile=4x$(wc -w <<< "$parts"):padding=6" -frames:v 1 "$folder/preview.webp"; rm -r "$list"; continue
     fi
     # Each part melts into the next, and the last one into the first, so that nobody sees where it begins again.
-    step=$((seconds - fade)) inputs=() chain="" last="[0]" count=$(wc -w <<< "$parts")
+    # The fleet comes from the left, where the menu stands: its part is shown the other way round.
+    step=$((seconds - fade)) inputs=() chain="[5]hflip[m5];" last="[0]" count=$(wc -w <<< "$parts")
     for n in $parts 1; do inputs+=(-framerate $rate -pattern_type glob -i "$folder/$n/*.jpg"); done
-    for n in $(seq "$count"); do chain+="$last[$n]xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
+    for n in $(seq "$count"); do from="[$n]"; [ "$n" = 5 ] && from="[m5]"; chain+="$last${from}xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
     # From the middle of the first part to the same picture of its second showing.
     ffmpeg -v error -y "${inputs[@]}" -filter_complex "${chain}${last}trim=start=$fade:duration=$((count * step)),setpts=PTS-STARTPTS,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -b:v 2600k -g 48 "$folder/home.ogv"
     ffmpeg -v error -y -i "$folder/home.ogv" -frames:v 1 -quality 92 "$folder/home.webp"
