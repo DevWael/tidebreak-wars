@@ -66,13 +66,14 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 `-- --selftest --only=cleanup --seconds=120` lets the clean-up run all the time while pages and matches come and go. The build with `-p:Optimize=true` is the hard one, and it is what players get.
 
-| | Before | With `game/Handed.cs` |
-| --- | --- | --- |
-| The maps of the set-up, 80 s | ended by itself in 6 of 6 runs | 0 of 3 |
-| Pages and a match, 120 s to 150 s, without a window | 3 of 3 | 0 of 3 |
-| The same for 300 s, with a window | not measured | **still 3 of 3** |
+**The remedy is a step of the build.** After the compiler, `src/Holder` goes through the finished `TidebreakWars.dll` and puts a hold behind every call of the engine, about 21,800 of them. It holds objects, lists, `Variant` and `Callable` until the call has ended. Nobody has to think of it while writing.
 
-So pictures and the points of meshes are held now, and other things that are made for one call are not: materials, textures, shapes. The part `cleanup` is in no list of the full test until it passes. **For everybody:** an `Image` goes into the engine through `Handed.Texture` or `Handed.Over`, a surface through `Handed.Surface`.
+| The part `cleanup`, optimised build | Before | Now |
+| --- | --- | --- |
+| The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
+| Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
+
+The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step, but no exported game was tried.
 
 ## What is not a fault
 

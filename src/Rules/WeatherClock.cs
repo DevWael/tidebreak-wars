@@ -37,7 +37,7 @@ public sealed class WeatherClock
     private const int Count = 128; // spells of a match: more than eleven hours of them
 
     public readonly WeatherChoice Choice;
-    public readonly Spell[] Spells;
+    public Spell[] Spells { get; private set; }
     /// <summary>How much of a long match has weather, in percent. It says nothing about when.</summary>
     public readonly int Share;
     private readonly int _first, _every;
@@ -79,6 +79,13 @@ public sealed class WeatherClock
 
     /// <summary>One kind of weather from a tick on, for tests, measurements and pictures.</summary>
     public WeatherClock(params Spell[] spells) => (Choice, Spells, _every, Share) = (WeatherChoice.Often, spells, 0, 45);
+
+    /// <summary>Somebody calls the weather: a mission. It never comes before the one that is there is over.</summary>
+    internal void Call(WeatherKind kind, int from, int length)
+    {
+        if (Spells.Length > 0) from = Math.Max(from, Spells[^1].Until);
+        Spells = [.. Spells, new Spell(kind, from, from + length)]; // a new row takes the place of the old one: the screen reads while the rules work
+    }
 
     /// <summary>The number of the spell that lasts at a tick or comes next, or -1.</summary>
     public int NextAt(int tick)
