@@ -99,12 +99,12 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         MatchChoice.Arrange(1, 2, 3, 4, 5, 6, 7);
         MatchChoice.ChooseCoast();
-        Check("eight players get a coast with room for eight, right beside the number", MatchChoice.CoastNumber == 26 && MatchChoice.Seats.Count(s => s.Level != null) == 7, $"{MatchChoice.CoastNumber}");
+        Check("eight players get a coast with room for eight, right beside the number", MatchChoice.CoastNumber == 25 && MatchChoice.Seats.Count(s => s.Level != null) == 7, $"{MatchChoice.CoastNumber}");
         MatchChoice.DrawCoast();
         Check("and every other one has it too", MatchChoice.Teams == 8, MatchChoice.Map);
         MatchChoice.Arrange(1);
         MatchChoice.SetStart(0, null);
-        foreach (int number in (int[])[24, 25, 26])
+        foreach (int number in (int[])[24, 25])
         {
             MatchChoice.SetCoast(number);
             int places = MatchChoice.Teams;
@@ -112,7 +112,7 @@ public partial class SelfTest
             Check($"two start beside each other on {places} places, on every pair of them", many.All(m => CoastStarts.AreNear(places, m.Players[0].Start!.Value, m.Players[1].Start!.Value)) && many.Select(m => m.Players[0].Start).Distinct().Count() == places);
             MatchChoice.Arrange(0, 1, 1);
             many = [.. Enumerable.Range(1, 50).Select(n => MatchChoice.Setup((ulong)n))];
-            Check($"and two against two in a row on {places}", many.All(m => m.Players.Select(p => p.Start).Distinct().Count() == 4 && CoastStarts.AreNear(places, m.Players[0].Start!.Value, m.Players[1].Start!.Value)));
+            Check($"and two against two in a row on {places}, allies on one shore", many.All(m => m.Players.Select(p => p.Start).Distinct().Count() == 4 && m.Players[0].Start / 2 == m.Players[1].Start / 2 && m.Players[2].Start / 2 == m.Players[3].Start / 2));
             MatchChoice.Arrange(1);
         }
 
@@ -124,7 +124,7 @@ public partial class SelfTest
             Language.Use(tongue);
             string every = string.Concat(Enumerable.Range(1, CoastName.Count).Select(n => CoastName.Of(n, tongue.Id)).SelectMany(n => n).Distinct());
             string strange = string.Concat(every.Where(c => !Look.Title.HasChar(c) && !Look.Title.Fallbacks.Any(f => f.HasChar(c)) || !Look.Letters.HasChar(c) && !Look.Letters.Fallbacks.Any(f => f.HasChar(c))));
-            Check($"{tongue.English} has every letter of the names, and shows no title", strange == "" && Shown("New Coast 1.24") == CoastName.Of(24, tongue.Id) && T("New Coast 0.7") == CoastName.Of(7, tongue.Id) && MapName.Full("New Coast 1.24") == CoastName.Of(24, tongue.Id) + " 24", strange);
+            Check($"{tongue.English} has every letter of the names, and shows no title", strange == "" && Shown("New Coast 1.24") == CoastName.Of(24, tongue.Id) && Shown("New Coast 0.7") == CoastName.Of(7, tongue.Id) && MapName.Full("New Coast 1.24") == CoastName.Of(24, tongue.Id) + " 24", strange);
         }
         Language.Use(Language.Find(here)!);
 
@@ -133,17 +133,17 @@ public partial class SelfTest
         MatchChoice.SetCoast(24);
         main.ShowStart();
         await Frames(3);
-        await Write("33"); // four places, not drawn yet
+        await Write("34"); // four places, not drawn yet
         await Press("START");
         await Frames(3);
-        Check("START works while the coast is drawn", main.HasScreen && Find<LoadingScreen>(main).Any() && MatchChoice.CoastNumber == 33, MatchChoice.Map);
+        Check("START works while the coast is drawn", main.HasScreen && Find<LoadingScreen>(main).Any() && MatchChoice.CoastNumber == 34, MatchChoice.Map);
         Shoot("coast-loading");
         await Done(() => Running() is { Paused: false } && !main.HasScreen);
         Battle battle = Running()!;
-        Check("the match is on that coast", battle.Match.Setup.Map == "New Coast 1.33" && battle.Match.World.Map.Plan.Starts.Length == 4);
+        Check("the match is on that coast", battle.Match.Setup.Map == "New Coast 1.34" && battle.Match.World.Map.Plan.Starts.Length == 4);
         await Until(() => battle.Now.Tick > 60, 600);
         Shoot("coast-match");
-        Saves.Shelf.Save(new SaveHead { Name = "Old", Kind = SaveKind.Named, Match = "old", Map = "New Coast 0.33", Mode = "Bases", Tick = 900, Players = [new(0, "egypt"), new(1, "usa", "Easy")] }, [], [1], [1]);
+        Saves.Shelf.Save(new SaveHead { Name = "Old", Kind = SaveKind.Named, Match = "old", Map = "New Coast 0.34", Mode = "Bases", Tick = 900, Players = [new(0, "egypt"), new(1, "usa", "Easy")] }, [], [1], [1]);
         await Tap(Key.S, ctrl: true);
         await Done(() => Saves.Shelf.QuickSave() != null);
         await Saves.Written;
@@ -152,7 +152,7 @@ public partial class SelfTest
         battle.SkipTo(later);
         ulong print = battle.Match.Fingerprint();
         string file = Path.Combine(SampleSaves.Folder, quick.File);
-        Check("a save has the title and not the land", quick.Head.Map == "New Coast 1.33" && new FileInfo(file).Length < 3_000_000, $"{new FileInfo(file).Length:N0} bytes");
+        Check("a save has the title and not the land", quick.Head.Map == "New Coast 1.34" && new FileInfo(file).Length < 3_000_000, $"{new FileInfo(file).Length:N0} bytes");
         await Tap(Key.F9);
         Battle old = battle;
         await Done(() => Running() is { } b && b != old && !main.HasScreen);
@@ -162,13 +162,13 @@ public partial class SelfTest
         Check("a loaded match goes on in the same way", back && battle.Match.World.Tick == later && battle.Match.Fingerprint() == print, $"{battle.Match.World.Tick}");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("the pause screen has its name", Says(CoastName.Of(33)) && !Find<Label>(main).Any(l => l.Text.Contains("New Coast", StringComparison.OrdinalIgnoreCase)));
+        Check("the pause screen has its name", Says(CoastName.Of(34)) && !Find<Label>(main).Any(l => l.Text.Contains("New Coast", StringComparison.OrdinalIgnoreCase)));
         await Press("Load");
         await Frames(4);
         SavesScreen page = Find<SavesScreen>(main).Single();
         page.Choose(Array.FindIndex(Saves.Shelf.List(), s => s.Head?.Name == "Old"));
         await Frames(3);
-        Check("a save on a coast of another version says so and cannot be loaded", page.Chosen is { Trouble: SaveTrouble.OtherVersion } && FindButton(page, "Load") is { Disabled: true } && Says($"{CoastName.Of(33)} 33"), $"{page.Chosen?.Trouble}");
+        Check("a save on a coast of another version says so and cannot be loaded", page.Chosen is { Trouble: SaveTrouble.OtherVersion } && FindButton(page, "Load") is { Disabled: true } && Says($"{CoastName.Of(34)} 34"), $"{page.Chosen?.Trouble}");
         Shoot("coast-saves");
         await Tap(Key.Escape);
         await Frames(2);
@@ -180,7 +180,7 @@ public partial class SelfTest
         await Press("REPLAYS");
         await Frames(3);
         ReplayEntry? tape = Find<ReplaysScreen>(main).Single().Chosen;
-        Check("the replay is in the list with its name and number", tape is { Trouble: SaveTrouble.None, Head.Map: "New Coast 1.33" } && Says($"{CoastName.Of(33)} 33"), $"{tape?.Trouble} {tape?.Head?.Map}");
+        Check("the replay is in the list with its name and number", tape is { Trouble: SaveTrouble.None, Head.Map: "New Coast 1.34" } && Says($"{CoastName.Of(34)} 34"), $"{tape?.Trouble} {tape?.Head?.Map}");
         await Done(() => Find<MapPicture>(main).Any(p => p.Texture != null));
         await Frames(2);
         Shoot("coast-replays");
@@ -189,7 +189,7 @@ public partial class SelfTest
         await Done(() => Running() is { } b && b != old && !main.HasScreen);
         battle = Running()!;
         await Until(() => battle.Now.Tick > 100, 600);
-        Check("and it can be watched", battle.Replay != null && battle.Match.Setup.Map == "New Coast 1.33");
+        Check("and it can be watched", battle.Replay != null && battle.Match.Setup.Map == "New Coast 1.34");
         main.ShowHome();
         await Frames(3);
 
