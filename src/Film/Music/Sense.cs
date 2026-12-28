@@ -10,8 +10,9 @@ namespace TidebreakWars.Film.Music;
 /// <param name="Strike">A big weapon is on its way or works.</param>
 /// <param name="Giant">A giant wakes, falls, or fights where the side sees it.</param>
 /// <param name="Water">0 to 1 while the sea comes, or -1.</param>
+/// <param name="AtHome">An own building was hit in the last ten seconds.</param>
 /// <param name="Grown">0 to 1: how much of a base there is.</param>
-public readonly record struct Reading(int Tick, int Heat, long Lost, long Coming, bool Met, bool Strike, bool Giant, float Water, bool Dark, bool Weak, bool Ahead, bool Last, float Grown);
+public readonly record struct Reading(int Tick, int Heat, long Lost, long Coming, bool Met, bool Strike, bool Giant, float Water, bool Dark, bool Weak, bool Ahead, bool Last, float Grown, bool AtHome = false);
 
 /// <summary>
 /// Watches a match for the music. It only reads, and it asks the view of one side for everything that this side cannot know: the music
@@ -31,7 +32,7 @@ public sealed class Sense(int side, bool open = false)
     private readonly HashSet<int> _fallen = [];             // players whose main building this side saw fall
     private double _heat;
     private long _lost;
-    private int _most, _last = -1, _wave = -1, _giant = int.MinValue / 2, _seen = int.MinValue / 2;
+    private int _most, _last = -1, _wave = -1, _giant = int.MinValue / 2, _seen = int.MinValue / 2, _hit = int.MinValue / 2;
 
     /// <summary>The match has jumped to another moment.</summary>
     private void Forget()
@@ -39,7 +40,7 @@ public sealed class Sense(int side, bool open = false)
         _losses.Clear();
         _distance.Clear();
         _fallen.Clear();
-        (_heat, _lost, _most, _wave, _giant, _seen) = (0, 0, 0, -1, int.MinValue / 2, int.MinValue / 2);
+        (_heat, _lost, _most, _wave, _giant, _seen, _hit) = (0, 0, 0, -1, int.MinValue / 2, int.MinValue / 2, int.MinValue / 2);
     }
 
     /// <summary>After every tick, before its events are cleared. Gives a reading once in a second of the match.</summary>
@@ -65,6 +66,7 @@ public sealed class Sense(int side, bool open = false)
             case EventKind.Shot or EventKind.Miss when happened.Other >= 0 && world.Team[happened.Unit] != world.Team[happened.Other] && !world.TypeOf(happened.Unit).IsOfPlace && !world.TypeOf(happened.Other).IsOfPlace:
                 // Strangers who fight each other are half as important.
                 _heat += world.Team[happened.Unit] == side || world.Team[happened.Other] == side ? 4 : 2;
+                if (happened.Kind == EventKind.Shot && world.Team[happened.Other] == side && world.Kind[happened.Other] == Mover.Fixed) _hit = world.Tick;
                 break;
             case EventKind.Destroyed:
                 UnitType type = world.TypeOf(happened.Unit);
@@ -142,9 +144,9 @@ public sealed class Sense(int side, bool open = false)
         SeaClock sea = world.Map.Clock;
         bool rises = !sea.Still && sea.Phase(tick) == TidePhase.Rising;
         (bool ahead, bool last, bool weak) = Stands(match, world);
-        if (match.HasBases && _most >= 4 && (core * 3 <= _most || !main && core * 2 <= _most)) weak = true;
+        if (match.HasBases && _most >= 4 && (core * 3 <= _most || !main && core * 2 <= _most)) weak = !match.IsOut(side); // who only watches has nothing to lose
         return new Reading(tick, (int)_heat, _lost, Math.Max(coming, going), away >= 3 || tick - _seen < 20 * Second, match.Strikes.Exists(s => s.Start <= tick && tick < s.Ends),
-            giant || tick - _giant < 15 * Second, rises ? sea.Level(tick) / (float)Tide.FloodLevel : -1, world.Day.At(tick) == Daylight.Night, weak, ahead, last, match.HasBases ? Math.Clamp(core / 6f, 0, 1) : 1);
+            giant || tick - _giant < 15 * Second, rises ? sea.Level(tick) / (float)Tide.FloodLevel : -1, world.Day.At(tick) == Daylight.Night, weak, ahead, last, match.HasBases ? Math.Clamp(core / 6f, 0, 1) : 1, tick - _hit < 10 * Second);
     }
 
     /// <summary>What the score says. It is on the screen, so everybody knows it. Of an enemy's base only what was seen counts.</summary>

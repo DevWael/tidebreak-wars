@@ -182,7 +182,7 @@ def layers(folder):
 
 @cache
 def read(line):
-    voices, rest = {}, {'R': [], 'C': [], 'B': [], 'T': []}
+    voices, rest = {}, {'R': [], 'C': [], 'B': [], 'T': [], 'S': []}
     for one in open(line):
         kind, *cells = one.rstrip('\n').split(' ')
         if kind == 'V': voices.setdefault((int(cells[1]), int(cells[2]), cells[3]), []).append((float(cells[0]), float(cells[4]), float(cells[5]), float(cells[6]), float(cells[7])))
@@ -265,7 +265,7 @@ def joins(line, *more):
 
 # ---- The picture ----
 
-COLOURS = {'Build': '#6fa8b8', 'Scout': '#4f8f7c', 'Night': '#46508c', 'Sea': '#2f78b7', 'After': '#dfe6ea', 'Comes': '#d9a441', 'Fight': '#d9692f', 'Ahead': '#e8c53a', 'Great': '#b5281f', 'Brink': '#7a3b5e', 'Giant': '#5b2a86', 'Weapon': '#1d1d1d', 'Last': '#ff3d6e'}
+COLOURS = {'Build': '#6fa8b8', 'Scout': '#4f8f7c', 'Night': '#46508c', 'Sea': '#2f78b7', 'After': '#dfe6ea', 'Comes': '#d9a441', 'Fight': '#d9692f', 'Ahead': '#e8c53a', 'Brink': '#7a3b5e', 'Giant': '#5b2a86', 'Last': '#ff3d6e'}
 NAMES = {'music_calm0': 'Happy Bee - Surf', 'music_calm1': 'Surf Inspector', 'music_calm2': 'Kool Kats', 'music_fight0': 'Hotrock', 'music_fight1': 'Ready Aim Fire', 'music_fight2': 'Volatile Reaction'}
 
 
@@ -320,6 +320,14 @@ def picture(line, to, *more):
         if (b - a) / end > 0.014: ax[1].text((a + b) / 2, 0, cue, ha='center', va='center', fontsize=10, rotation=0 if (b - a) / end > 0.032 else 90, color='#222' if cue in ('After', 'Ahead', 'Comes') else 'white')
         ax[0].axvline(a, color='#00000018', lw=1)
         ax[2].axvline(a, color='#00000018', lw=1)
+    on = None
+    for at, what in [(float(s[0]) / 60, s[1]) for s in rest['S']] + [(end, 'no-drums')]:
+        if what == 'weapon': ax[1].plot(at, 0.62, 'v', color='#1d1d1d', ms=9, clip_on=False)
+        elif what == 'drums': on = at
+        elif on is not None: ax[1].barh(-0.41, at - on, left=on, height=0.18, color='#7d120c'); on = None
+    ax[1].text(end * 1.004, 0.55, 'a big weapon', color='#1d1d1d', va='center', fontsize=11)
+    ax[1].text(end * 1.004, -0.41, 'big drums', color='#7d120c', va='center', fontsize=11)
+    ax[1].set_ylim(-0.5, 0.75)
     ax[1].set_yticks([])
     ax[1].set_ylabel('It tells')
     lanes = list(NAMES) + ['drums', 'low', 'blow']

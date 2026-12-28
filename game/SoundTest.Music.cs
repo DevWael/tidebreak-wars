@@ -19,7 +19,7 @@ public partial class SoundTest
         play.Rehearse(battle, band);
         foreach (string other in (string[])["Effects", "Voices", "Ambience", "Commanders"]) AudioServer.SetBusMute(AudioServer.GetBusIndex(other), true); // no text
         // What the match would say, one after the other. The music does not know that nothing of it is true.
-        (Cue Cue, double Seconds)[] course = [(Cue.Scout, 7), (Cue.Comes, 6), (Cue.Fight, 6), (Cue.Great, 7), (Cue.Weapon, 6), (Cue.After, 11), (Cue.Comes, 5), (Cue.Ahead, 6), (Cue.Last, 5)];
+        (Cue Cue, double Seconds)[] course = [(Cue.Scout, 7), (Cue.Comes, 6), (Cue.Fight, 6), (Cue.Fight, 7), (Cue.Giant, 6), (Cue.After, 11), (Cue.Comes, 5), (Cue.Ahead, 6), (Cue.Last, 5)];
         var ear = _out;
         float both = 0;
         int told = 0, pictures = 0;
@@ -27,7 +27,8 @@ public partial class SoundTest
         var loud = new List<(Cue, double)>();
         foreach ((Cue cue, double seconds) in course)
         {
-            play.Pretend(cue, new Reading(0, cue == Cue.Comes ? 20 : 200, 0, 0, true, false, false, -1, false, false, false, false, 1));
+            bool great = cue == Cue.Fight && band.Cue == Cue.Fight; // the second time it is a great battle, with a big weapon
+            play.Pretend(cue, new Reading(0, cue == Cue.Comes ? 20 : 200, 0, 0, true, false, false, -1, false, false, false, false, 1), great, great);
             ulong until = Time.GetTicksMsec() + (ulong)(seconds * 1000);
             for (bool half = false; Time.GetTicksMsec() < until; pictures++)
             {
@@ -38,6 +39,13 @@ public partial class SoundTest
                 for (int n = 0; n < 5; n++) if (play.Players[n].VolumeDb != before[n]) { told++; before[n] = play.Players[n].VolumeDb; }
             }
             loud.Add((cue, ear.Loudness()));
+            if (great)
+            {
+                double bars = band.Piece!.Bar * Band.Drummed, off = play.Players[2].GetPlaybackPosition() - band.DrumsAt - (play.Players[Array.IndexOf(band.Voices, band.Main)].GetPlaybackPosition() - band.Main.At);
+                off -= Math.Round(off / bars) * bars;
+                Check("the drums stand on the bars", Math.Abs(off) < 0.015, $"{off * 1000:F1} ms");
+            }
+            if (great) Check("a great battle brings the drums, and a big weapon a low tone", band.Voices[2].Volume > 0.2 && band.Voices[3].Volume > 0.1 && play.Players[2].Playing && play.Players[3].Playing);
         }
         double Of(Cue cue) => loud.First(l => l.Item1 == cue).Item2;
         GD.Print($"     music alone: {string.Join(", ", loud.Select(l => $"{l.Item1} {l.Item2:F1}"))} LUFS"); // no text
@@ -45,7 +53,7 @@ public partial class SoundTest
         Check("the music turns with the match, each time on a bar line", course.Skip(1).Where(c => c.Cue != Cue.After).All(c => line.Any(l => l.Cue == c.Cue && Math.Abs(l.At - Math.Round(l.At)) < 0.12)), $"{line.Count} changes");
         Check("bars that are joined are not more than 12 ms apart", play.Apart < 0.012, $"{play.Apart * 1000:F1} ms");
         Check("no two pieces are loud together", both < 0.8f, $"{both:P0}");
-        Check("what comes is quieter than the fight, and the great battle is the loudest", Of(Cue.Comes) < Of(Cue.Fight) - 2 && Of(Cue.Great) > Of(Cue.Fight));
+        Check("what comes is quieter than the fight, and the great battle is the loudest", Of(Cue.Comes) < Of(Cue.Fight) - 2 && loud[3].Item2 > Of(Cue.Fight), $"{Of(Cue.Comes):F1}, {Of(Cue.Fight):F1}, {loud[3].Item2:F1}");
         Check("after a great battle there is no music at all", Of(Cue.After) < -55, $"{Of(Cue.After):F0} LUFS");
         Check("volumes are told only when they are new", told < pictures, $"{told} in {pictures} pictures");
         battle.Paused = true;

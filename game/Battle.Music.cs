@@ -13,7 +13,7 @@ public partial class Battle
     private void ListenForMusic()
     {
         if (Filmed) return; // a film has its own
-        (int, bool) wanted = Replay is not { } show ? (Side, false) : show.Eyes < 0 ? (Side, true) : (show.Eyes, false);
+        (int, bool) wanted = Replay is not { } show ? (Side, Watching) : show.Eyes < 0 ? (Side, true) : (show.Eyes, false);
         if (_sense == null || wanted != _senses) (_senses, _sense) = (wanted, new Sense(wanted.Item1, wanted.Item2));
         if (_sense.Note(Match) is { } now) Heard = (now, Heard.Count + 1);
     }
