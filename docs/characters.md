@@ -16,3 +16,22 @@ Each of the ten enemy commanders fights in a way of their own. A player should k
 | **Hatem Elgisrawy**, Egypt | Moves when the water moves. His tanks set off while the sea still leaves, his ships while it comes | When the sea stands, high or low, he begins nothing. That is your time |
 | **Ryu Hae-sol**, North Korea | From the sea, with the rising water: ships, hovercraft and landings, twice as often as others | At low water she waits. Guard the shore at high water, attack at low |
 | **Golnar Karvandi**, Iran | Many small attacks from all sides at once, with drones | Each one is small, and her army is never together. Guards at every vent, and one strong army at her base |
+
+## The measure
+
+One sentence for each. It is not shown in the game: a character is better discovered than read. But whoever has played ten minutes against one of them should be able to say it.
+
+| Who | The sentence |
+| --- | --- |
+| United States | Looks first, strikes second |
+| France | Fights from far away |
+| Germany | Repairs first, then attacks |
+| Pakistan | In no hurry |
+| Ukraine | Never stays long |
+| Russia | Never turns round |
+| China | Comes back stronger |
+| Egypt | Moves when the sea moves |
+| North Korea | Comes with the rising sea |
+| Iran | Comes from all sides |
+
+**Fair comes before clear.** Each country wins within 5 points of what it won without a character, all ten together within 2. And one habit that everybody notices is worth more than five small tastes.
