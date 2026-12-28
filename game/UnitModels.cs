@@ -177,15 +177,15 @@ public partial class UnitModels : Node3D
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
-    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule"];
+    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit"];
     public static bool Fine(string file) => _fine.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
     /// <summary>The pictures for the build menu are made of these.</summary>
     public static bool Has(string model) => _models.ContainsKey(model);
-    public static float LengthOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : 9;
+    public static float LengthOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : GiantModels.Has(type.Model) ? GiantModels.LongOf(type.Model) : 9;
     /// <summary>How high something is: health bars float above it.</summary>
-    public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : 9;
+    public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : GiantModels.Has(type.Model) ? GiantModels.HeightOf(type.Model) : 9;
     public static float CircleOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Circle : 5;
     public static Vector3[] JetsOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Jets : [];
     public static Vector3 SmokeOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Smoke : Vector3.Up * 2;

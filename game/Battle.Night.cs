@@ -15,7 +15,7 @@ public partial class Battle
     internal Color SkyNow => _terrain.SkyNow;
     private (Vector3 Place, float Reach, bool Beacon, int House)[] _homes = []; // houses of the land, and lighthouses that belong to nobody
 
-    private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f);
+    private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f), Molten = new(1.6f, 0.62f, 0.16f);
 
     /// <summary>For the speed test: night, whatever the match has, and day again.</summary>
     internal void ForceNight(bool on)
@@ -49,6 +49,7 @@ public partial class Battle
                 Vector3 place = PlaceOf(i);
                 UnitType type = Match.World.Types[Now.Type[i]];
                 if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }
+                else if (IsGiant(type)) LightGiant(night, i, type, place, level);
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)

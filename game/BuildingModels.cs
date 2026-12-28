@@ -18,6 +18,7 @@ public partial class BuildingModels : Node3D
         public bool Light; // made with tools/shapes.py: its coarsest level keeps the outline, so it is enough from the normal height and for the shadow
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
         public bool Mill; // what spins (part 3) turns like the sails of a windmill, and not like a dish
+        public bool Swings; // what spins (part 3) is a crane: it goes to and fro while something is built, and else it stands aside
         public Vector3[] Chimneys = []; // the tops of its chimneys, which smoke while it works; a power plant always does
         public string? Beside; // another model that always stands around this one
     }
@@ -47,9 +48,11 @@ public partial class BuildingModels : Node3D
         // Gold and oil: tools/blender/models/nato.py and soviet.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
         new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Mill = true, Chimneys = [new(-9.7f, 13.8f, -7.7f)] }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true, Chimneys = [new(10, 17.6f, -6.9f)] },
         new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)), new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true, Chimneys = [new(-8.55f, 14.1f, -5.5f)] },
+        // The docks of the giants: tools/blender/models/giants.py. The crane swings over the work and stands aside when there is none.
+        new("deep-cradle", 32, 0, default, new(-13.6f, 0, 0)) { Swings = true }, new("casting-pit", 32, 0, default, new(-11.2f, 0, -13.2f)) { Swings = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
-    private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side
+    private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate", "casting-pit"]; // brick with the red paint of the Soviet Union, that takes the colour of the side
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/buildings/{m.File}.glb");
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
@@ -176,7 +179,7 @@ public partial class BuildingModels : Node3D
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        var pose = new Color(part, kick, model.Swings ? (works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) + Mathf.Tau : Mathf.Pi) : asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player);
         if (!InPieces.Contains(slot))

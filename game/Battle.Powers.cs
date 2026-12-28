@@ -121,7 +121,7 @@ public partial class Battle
         _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
     }
 
-    private Vector3 Shaking => Sway(Strikes.Shake + _jolt);
+    private Vector3 Shaking => Sway(Strikes.Shake + _shock + _jolt);
 
     private string NameOf(int type) => Match.World.Types[type].Name;
 

@@ -285,6 +285,7 @@ public partial class Battle : Node3D
         Fog?.Read(Now);
         foreach (Event happened in Now.Events) React(happened);
         HearVolleys();
+        StrikeHammers();
         Discover();
         LeaveTrails();
         WatchSky();
