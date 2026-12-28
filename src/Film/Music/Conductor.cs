@@ -9,7 +9,7 @@ public enum Cue : byte { Build, Scout, Night, Sea, After, Comes, Fight, Ahead, G
 /// </summary>
 public sealed class Conductor
 {
-    public const double Least = 20, LeastDown = 28, LeastBack = 32, NotAgain = 60, Settles = 9, Afterwards = 32, SeaLasts = 75, ComesLasts = 80;
+    public const double Least = 20, LeastDown = 28, LeastBack = 32, NotAgain = 60, Settles = 9, Afterwards = 32, SeaLasts = 75, ComesLasts = 80, GiantLasts = 70;
     private const int FightAt = 90, FightEnds = 30, GreatAt = 230;
     /// <summary>What is usual in this match, over about three minutes. One gets used to a long war: then only what is more than usual is a great battle, and what is much less is a break.</summary>
     private const double Usual = 170;
@@ -67,7 +67,8 @@ public sealed class Conductor
         bool fights = now.Heat >= Math.Max(FightAt, _usual * 0.9) || Now >= Cue.Fight && _calm < Settles;
         if (now.Last) return (Cue.Last, "the last minute");
         if (now.Strike) return (Cue.Weapon, "a big weapon is on its way");
-        if (now.Giant) return (Cue.Giant, "a giant");
+        // It may walk through the match for ten minutes: the orchestra is for its great moments.
+        if (now.Giant && (Now == Cue.Giant ? Stayed < GiantLasts : _time - _left[(int)Cue.Giant] > 2 * GiantLasts)) return (Cue.Giant, "a giant");
         if (now.Weak && (fights || now.Coming >= ComesAt || Now == Cue.Brink)) return (Cue.Brink, "hardly alive");
         if (now.Heat >= Math.Max(GreatAt, _usual * 1.5) && now.Lost >= GreatLoss && (Now == Cue.Great || _time - _left[(int)Cue.Great] > NotAgain) || Now == Cue.Great && fights && _cooler < Settles && Stayed < GreatLasts) return (Cue.Great, $"a great battle: {now.Lost} lost in 24 s");
         if (now.Ahead && fights) return (Cue.Ahead, "almost won");
