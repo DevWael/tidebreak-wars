@@ -4270,8 +4270,8 @@
    "many": "{0} معركة",
    "other": "{0} معركة"
   },
-  "Beaten by you": "المنتصر: أنت",
-  "Beaten by {0}": "المنتصر: {0}",
+  "Beaten by you": "على يدك",
+  "Beaten by {0}": "على يد {0}",
   "Round {0}": "الجولة {0}",
   "New war": "حرب جديدة"
  },
@@ -4364,7 +4364,7 @@
   "Heron Town": "بلدة البلشون",
   "Salt Pans": "الملّاحات",
   "Red Canyon": "الوادي الأحمر",
-  "Amber Dunes": "كثبان العنبر",
+  "Amber Dunes": "كثبان الكهرمان",
   "Pearl Isles": "جزر اللؤلؤ",
   "Clove Island": "جزيرة القرنفل",
   "Lantern Island": "جزيرة الفانوس"
