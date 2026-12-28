@@ -108,7 +108,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 
 | What | Result |
 | --- | --- |
-| Whole matches that agree to the end | 50 of 50 and, with newer rules, giants, much weather and night, 30 of 30: 2 to 5 players on five maps, all on a bad network and at 8 times the speed. 13 of the 80 were stopped after 45 minutes of the match without a winner, and agreed until then |
+| Whole matches that agree to the end | 50 of 50 and, with newer rules, giants, much weather and night, 54 of 54: 2 to 5 players on five maps, all on a bad network and at 8 times the speed. 17 of the 104 were stopped after 45 minutes of the match without a winner, and agreed until then |
 | Letters at normal speed, 3 people | guest 0.7 to 0.8 KB a second, host 1.4 KB in a house, 2.5 KB on a bad network |
 | From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
 | Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
