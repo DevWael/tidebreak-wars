@@ -39,7 +39,6 @@ public partial class Scenery
                     VisibilityRangeBegin = level == Levels - 1 && !piece.Small ? turns[level] : 0, VisibilityRangeEnd = piece.Small ? 0 : turns[level + 1],
                     CastShadow = level > 0 && !piece.Small ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
                 };
-                if (!piece.Small) drawing.SetInstanceShaderParameter("middle", piece.Middle);
                 AddChild(drawing);
             }
             for (int n = 0; n < piece.Plants.Length; n++)
@@ -62,6 +61,22 @@ public partial class Scenery
     /// <summary>The pictures of all plants.</summary>
     public static TextureLayered LeafPictures => Ahead.Load<TextureLayered>("res://assets/nature/leaves.webp");
 
+    /// <summary>Plants of a small picture of a land, like the table of the war: their simplest shape.</summary>
+    /// <param name="name">As a map file names them.</param>
+    public static MultiMeshInstance3D Small(string name, Transform3D[] places)
+    {
+        (string kind, float size) = Flora.Usual(name);
+        PlantShapes shapes = PlantShapes.Of(kind);
+        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = shapes.Mesh(0, Levels - 1), InstanceCount = places.Length };
+        for (int n = 0; n < places.Length; n++)
+        {
+            group.SetInstanceTransform(n, places[n].ScaledLocal(Vector3.One * size));
+            group.SetInstanceColor(n, Colors.White);
+            group.SetInstanceCustomData(n, new Color(0.9f + 0.2f * (n * 0.618f % 1), 0, n * 0.382f % 1, 0));
+        }
+        return new MultiMeshInstance3D { Multimesh = group, MaterialOverride = LonePaint() };
+    }
+
     /// <summary>For a plant that is drawn alone and never changes its level.</summary>
     public static ShaderMaterial LonePaint() => LeafPaint(Levels - 1);
 
@@ -71,6 +86,8 @@ public partial class Scenery
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://plant.gdshader") };
         paint.SetShaderParameter("leaves", LeafPictures);
         paint.SetShaderParameter("calm", 0.9f * level);
+        paint.SetShaderParameter("piece", (float)Planting.Piece);
+        paint.SetShaderParameter("middle_high", Planting.MiddleHigh);
         return _leafPaint[level] = paint;
     }
 }
