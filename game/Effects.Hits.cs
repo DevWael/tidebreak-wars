@@ -53,7 +53,7 @@ public partial class Effects
         switch (on)
         {
             case Struck.Steel or Struck.Air:
-                Add(Kind.Star, at, Vector3.Zero, 0.7f, 0, 0.07f, Ember, more: Any(0, 1.5f));
+                Glares(Glare.Splinters, at, 1.0f, Ember, life: 0.07f);
                 for (int n = 0; n < Some(3); n++) Add(Kind.Spark, at, -way * Any(2, 6) + Around(4) + Vector3.Up * 2, 0.06f, 0, Any(0.15f, 0.35f), Ember);
                 break;
             case Struck.Water: Add(Kind.Spray, at with { Y = _level }, Vector3.Up * Any(3, 4.5f), 0.32f, 0.5f, 0.5f, Foam); break;
@@ -71,7 +71,7 @@ public partial class Effects
         for (int n = 0; n < 2; n++)
         {
             Vector3 at = place + (n == 0 ? Vector3.Zero : Around(0.9f));
-            Add(Kind.Star, at, Vector3.Zero, (hard ? 2.2f : 1.6f) * (0.5f + might), 0, 0.08f, Warm * 1.3f, n * 0.07f, more: Any(0, 1.5f));
+            Glares(hard ? Glare.Splinters : Glare.Petals, at, (hard ? 2.2f : 1.6f) * (0.5f + might), Warm * 1.3f, n * 0.07f, 0.08f);
             Add(Kind.Smoke, at, -way * 2 + Vector3.Up * (hard ? 1 : 3), 0.35f, 1.3f, Any(0.4f, 0.8f), hard ? Soot with { A = 0.5f } : on == Struck.Stone ? Plaster with { A = 0.6f } : DustOf(at), n * 0.07f, brake: 2.6f);
         }
         if (hard) for (int n = 0; n < Some(4); n++) Add(Kind.Spark, place, -way * Any(2, 7) + Around(5) + Vector3.Up * 3, 0.07f, 0, Any(0.2f, 0.4f), Ember);
@@ -82,12 +82,12 @@ public partial class Effects
     private void Strike(in Dress dress, Struck on, Vector3 place, Vector3 way, float might)
     {
         if (on == Struck.Water) { Column(place, 1.15f * might); return; }
-        Add(Kind.Light, place, Vector3.Zero, 6.5f * might, 0, 0.2f, Warm * 0.8f);
+        Add(Kind.Light, place, Vector3.Zero, 6 * might, 0, 0.14f, Warm * 0.45f);
         switch (on)
         {
             case Struck.Steel or Struck.Air:
                 // White hot for a moment. Sparks fly back to where it came from, and the plate glows.
-                Add(Kind.Star, place, Vector3.Zero, 4.4f * might, 0, 0.13f, WhiteHot, more: Any(-0.4f, 0.4f));
+                Glares(Glare.Splinters, place, 4.2f * might, WhiteHot);
                 for (int n = 0; n < 3; n++) Add(Kind.Fire, place + Around(0.4f), -way * Any(2, 6) * might + Vector3.Up * 2 + Around(1.4f), Any(0.7f, 1.05f) * might, 2.6f * might, Any(0.3f, 0.6f), Colors.White, brake: 3);
                 for (int n = 0, all = Some((int)(9 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(3, 15) * might + Around(7 * might) + Vector3.Up * Any(1, 6), 0.09f + 0.02f * might, 0, Any(0.25f, 0.65f), n % 3 == 0 ? WhiteHot : Ember);
                 for (int n = 0; n < Some(2); n++) Add(Kind.Chip, place, -way * Any(2, 6) + Around(4) + Vector3.Up * Any(4, 7), 0.16f * might, 0, 1.4f, Iron, 0, Bottom(place) + 0.1f, 0.4f, more: 1.6f);
@@ -95,7 +95,7 @@ public partial class Effects
                 for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place + Around(0.5f), Around(1.8f) + Vector3.Up * 3, 0.75f * might, 2.1f * might, Any(1, 1.9f), Soot with { A = 0.68f }, 0.1f, brake: 2.4f);
                 break;
             case Struck.Stone:
-                Add(Kind.Star, place, Vector3.Zero, 3.2f * might, 0, 0.10f, Warm * 1.4f, more: Any(-0.4f, 0.4f));
+                Glares(Glare.Petals, place, 2.8f * might, Warm * 1.4f);
                 for (int n = 0; n < 2; n++) Add(Kind.Fire, place + Around(0.4f), -way * 3 + Around(1), 0.7f * might, 1.6f * might, Any(0.2f, 0.35f), Colors.White, brake: 3);
                 for (int n = 0, all = Some((int)(5 * might)); n < all; n++) Add(Kind.Smoke, place + Around(0.6f), -way * Any(3, 9) * might + Around(2.6f), 0.6f * might, 2.0f * might, Any(0.9f, 1.8f), Plaster with { A = 0.66f }, brake: 2.8f);
                 for (int n = 0, all = Some((int)(5 * might)); n < all; n++) Add(Kind.Chip, place, -way * Any(3, 9) + Around(4) + Vector3.Up * Any(2, 7), Any(0.12f, 0.26f) * might, 0, 1.8f, Plaster * Any(0.5f, 1), 0, Bottom(place) + 0.1f, 0.3f, more: 1.2f);
@@ -112,7 +112,7 @@ public partial class Effects
         bool wet = on == Struck.WetSand;
         Color dust = wet ? Mud : DustOf(place), earth = wet ? Mud * 0.6f : (dust.Lerp(Clod, 0.6f)) with { A = 1 };
         float low = Bottom(place);
-        Add(Kind.Star, place + Vector3.Up * 0.3f, Vector3.Zero, 2.6f * might, 0, 0.09f, Warm * 1.2f, more: Any(-0.4f, 0.4f));
+        Glares(Glare.Petals, place + Vector3.Up * 0.3f, 2.4f * might, Warm * 1.2f);
         for (int n = 0, all = Some((int)(5 + 2 * might)); n < all; n++) Add(Kind.Smoke, place, (Vector3.Up * Any(5, 13) + Around(1.7f) + way * 2) * Mathf.Sqrt(might), (0.45f + 0.05f * n) * might, 1.5f * might, Any(0.7f, 1.4f), dust with { A = 0.78f }, 0, low, 3.2f, 0.2f);
         for (int n = 0, all = Some((int)(4 * might)); n < all; n++) Add(Kind.Chip, place + Vector3.Up * 0.4f, (Around(3.6f) + Vector3.Up * Any(5, 10) + way * 2) * Mathf.Sqrt(might), Any(0.11f, 0.24f) * might, 0, 1.6f, earth, 0, low + 0.08f, 0.2f, more: 1.2f);
         if (wet) for (int n = 0; n < Some(4); n++) Add(Kind.Spray, place, Around(3) + Vector3.Up * Any(5, 9), 0.5f * might, 1.2f, Any(0.5f, 0.8f), Foam with { A = 0.6f });
@@ -151,10 +151,10 @@ public partial class Effects
             return;
         }
         Color dust = on == Struck.WetSand ? Mud : on == Struck.Stone ? Plaster with { A = 0.6f } : DustOf(place);
-        Add(Kind.Star, place + Vector3.Up * size, Vector3.Zero, 6.5f * size, 0, 0.14f, WhiteHot, more: Any(-0.5f, 0.5f));
-        Add(Kind.Light, place + Vector3.Up * 1.5f, Vector3.Zero, 11 * size, 0, 0.34f, Warm);
+        Glares(burns ? Glare.Petals : Glare.Ball, place + Vector3.Up * size, 4.2f * size, WhiteHot, life: 0.08f);
+        Add(Kind.Light, place + Vector3.Up * 1.5f, Vector3.Zero, 10 * size, 0, 0.2f, Warm * 0.6f);
         // The front of the pressure: thin, bright and gone at once. Then the dust that it drags along.
-        Add(Kind.Ring, place + Vector3.Up * 0.4f, Vector3.Zero, 1.2f * size, 34 * size, 0.24f, new Color(1.5f, 1.1f, 0.7f, 0.2f), more: 0.16f, brake: 2);
+        Add(Kind.Ring, place + Vector3.Up * 0.4f, Vector3.Zero, 1.2f * size, 34 * size, 0.22f, new Color(0.9f, 0.6f, 0.34f, 0.12f), more: 0.6f, brake: 2);
         if (on != Struck.Air)
         {
             Add(Kind.Ring, place + Vector3.Up * 0.35f, Vector3.Zero, 1.2f * size, 15 * size, 0.8f, dust with { A = 0.62f }, more: 0.55f, brake: 3);
@@ -164,11 +164,18 @@ public partial class Effects
                 Add(Kind.Smoke, place + Vector3.Up * 0.5f, new Vector3(Mathf.Cos(angle), 0.06f, Mathf.Sin(angle)) * Any(14, 22) * size, 0.7f * size, 2.6f * size, Any(0.9f, 1.7f), dust with { A = 0.5f }, 0.02f, low, 3.4f, 0.25f);
             }
         }
-        for (int n = 0, all = burns ? 11 : 8; n < all; n++) Add(Kind.Fire, place + Around(0.7f * size) + Vector3.Up * 0.6f * size, Around(8 * size) + Vector3.Up * 6 * size, Any(0.8f, 1.5f) * size, 3.1f * size, Any(0.35f, 0.75f) * (burns ? 1.5f : 1), Colors.White, Any(0, 0.05f), low, 3);
+        // What burns runs wide and low over the ground; what only bursts throws a short fire up, and the earth after it.
+        for (int n = 0, all = burns ? 12 : 5; n < all; n++)
+        {
+            Vector3 blown = burns ? Around(12 * size) with { Y = Any(0.5f, 3) } : Around(5 * size) + Vector3.Up * Any(4, 11) * size;
+            Add(Kind.Fire, place + Around(0.7f * size) + Vector3.Up * 0.6f * size, blown, Any(0.7f, 1.2f) * size, (burns ? 2.9f : 2.5f) * size, burns ? Any(0.6f, 1.2f) : Any(0.25f, 0.5f), Colors.White, Any(0, 0.05f), low, 3);
+        }
+        if (!burns && on is not (Struck.Air or Struck.Steel))
+            for (int n = 0, all = Some((int)(7 * size)); n < all; n++) Add(Kind.Smoke, place, (Vector3.Up * Any(9, 21) + Around(3.5f)) * Mathf.Sqrt(size), (0.6f + 0.06f * n) * size, 1.6f * size, Any(0.9f, 1.7f), dust.Lerp(Clod, 0.5f) with { A = 0.85f }, 0.02f, low, 2.8f, 0.1f);
         for (int n = 0, all = Some((int)(8 * size)); n < all; n++) Add(Kind.Spark, place + Vector3.Up, Around(15 * size) + Vector3.Up * Any(5, 14) * size, 0.12f * Mathf.Sqrt(size), 0, Any(0.4f, 0.95f), n % 4 == 0 ? WhiteHot : Ember);
         for (int n = 0, all = Some((int)(6 * size)); n < all; n++) Add(Kind.Chip, place + Vector3.Up * 0.5f, Around(6 * size) + Vector3.Up * Any(7, 14) * Mathf.Sqrt(size), Any(0.14f, 0.32f) * size, 0, 2, on is Struck.Steel or Struck.Air ? Iron : (dust.Lerp(Clod, 0.6f)) with { A = 1 }, 0, low + 0.1f, 0.15f, more: 1.3f);
         // Black smoke climbs out of the fire.
-        for (int n = 0, all = Some((int)(6 * size)); n < all; n++) Add(Kind.Smoke, place + Around(0.8f * size) + Vector3.Up * size, Around(2.4f * size) + Vector3.Up * Any(4, 9) * size, Any(0.8f, 1.3f) * size, 2.2f * size, Any(1.3f, 2.4f) * (great ? 1.3f : 1), Soot.Lerp(dust, 0.3f) with { A = 0.72f }, Any(0.08f, 0.25f), low, 2.2f);
+        for (int n = 0, all = Some((int)(6 * size)); n < all; n++) Add(Kind.Smoke, place + Around(0.8f * size) + Vector3.Up * size, Around(2.4f * size) + Vector3.Up * Any(4, 9) * size, Any(0.8f, 1.3f) * size, 2.2f * size, Any(1.3f, 2.4f) * (great ? 1.3f : 1), Soot.Lerp(dust, burns ? 0 : 0.15f) with { A = 0.8f }, Any(0.05f, 0.2f), low, 2.2f);
         if (great)
         {
             // Streaks of earth and fire that draw their own smoke.
@@ -187,9 +194,9 @@ public partial class Effects
     private void AirBurst(Vector3 place, float size, in Dress dress)
     {
         Vector3 at = place + Around(1.6f);
-        Add(Kind.Star, at, Vector3.Zero, 2.6f * size, 0, 0.09f, dress.Hot, more: Any(0, 1.5f));
+        Glares(Glare.Splinters, at, 2.6f * size, dress.Hot);
         Add(Kind.Light, at, Vector3.Zero, 3.6f * size, 0, 0.14f, dress.Hot * 0.5f);
-        for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, at + Around(0.3f), Around(3.4f), 0.5f * size, 1.6f * size, Any(1.0f, 1.9f), (dress.Brass ? Soot : Haze) with { A = 0.7f }, 0.02f, brake: 4, fly: 0.2f);
+        for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, at + Around(0.4f), Around(5), 0.75f * size, 2.1f * size, Any(1.2f, 2.1f), (dress.Brass ? Soot : Haze) with { A = 0.85f }, 0.02f, brake: 4, fly: 0.2f);
         for (int n = 0; n < Some(4); n++) Add(Kind.Spark, at, Around(9), 0.06f, 0, Any(0.15f, 0.3f), Ember);
     }
 
@@ -219,9 +226,9 @@ public partial class Effects
             Add(Kind.Light, place, Vector3.Zero, 5 * might, 0, 0.22f, dress.Shot * 0.5f);
             return;
         }
-        Add(Kind.Star, place, Vector3.Zero, 4.6f * might, 0, 0.16f, dress.Shot * 1.1f, more: 0.785f);
-        Add(Kind.Light, place, Vector3.Zero, 7 * might, 0, 0.3f, dress.Shot * 0.5f);
-        Add(Kind.Ring, place - Vector3.Up, Vector3.Zero, 0.8f, 15 * might, 0.26f, (dress.Shot * 0.8f) with { A = 0.1f }, more: 0.22f, brake: 2.6f);
+        Glares(Glare.Cross, place, 4.4f * might, dress.Shot * 1.1f);
+        Add(Kind.Light, place, Vector3.Zero, 6 * might, 0, 0.16f, dress.Shot * 0.35f);
+        Add(Kind.Ring, place - Vector3.Up, Vector3.Zero, 0.8f, 15 * might, 0.24f, (dress.Shot * 0.6f) with { A = 0.08f }, more: 0.6f, brake: 2.6f);
         for (int n = 0, all = Some((int)(8 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(2, 10) + Around(8 * might) + Vector3.Up * 4, 0.09f, 0, Any(0.2f, 0.5f), n % 2 == 0 ? Pale(dress.Shot, 0.5f) : dress.Shot);
         for (int n = 0; n < Some(3); n++)
         {

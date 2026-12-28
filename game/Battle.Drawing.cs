@@ -393,6 +393,7 @@ public partial class Battle
         }
         _bridges?.Show(Now, level, _clock, delta, _effects);
         _walls.Show(Now, level, delta, _effects, _sounds);
+        _effects.Level = WaterLevel;
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         DrawGround(level, delta);

@@ -26,7 +26,7 @@ void vertex() {
 	float slow = (1.0 - exp(-brake * age)) / brake, size = max(0.0, size_of.x + size_of.y * slow), fly = MODEL_MATRIX[2].z;
 	puff = vec4(MODEL_MATRIX[2].y, age / life, seed, seed * 6.28 + age * (seed - 0.5));
 	paint = COLOR;
-	more = vec2(INSTANCE_CUSTOM.w, 1.0);
+	more = vec2(INSTANCE_CUSTOM.w, fly); // of a glare: how it is turned, and its form
 	lit_by = vec3(0.0);
 	light_way = vec2(0.0);
 	if (night.x + night.y > 0.0 && (is(SMOKE) || is(SPRAY) || is(RIBBON) || is(CHIP))) {
@@ -113,7 +113,7 @@ void fragment() {
 			// It starts white hot, turns orange and ends as soot.
 			float heat = clamp(body * 1.5, 0.0, 1.0) * (1.0 - 0.85 * age);
 			vec3 fire = mix(vec3(0.55, 0.035, 0.002), vec3(1.7, 0.42, 0.04), smoothstep(0.12, 0.45, heat));
-			fire = mix(fire, vec3(3.0, 1.9, 0.75), smoothstep(0.50, 0.95, heat));
+			fire = mix(fire, vec3(3.0, 1.9, 0.75), smoothstep(0.55, 1.0, heat) * smoothstep(0.35, 0.05, age)); // white only at first
 			float cover = smoothstep(0.02 + 0.45 * age, 0.30 + 0.45 * age, body) * smoothstep(1.0, 0.7, age);
 			ALBEDO = mix(vec3(0.018, 0.015, 0.013), fire, smoothstep(0.03, 0.16, heat)) * cover * paint.rgb;
 			ALPHA = cover * mix(0.55, 0.9, age);
@@ -155,13 +155,19 @@ void fragment() {
 		ALBEDO = paint.rgb * front * now;
 		ALPHA = clamp(front * now * paint.a, 0.0, 0.9);
 	} else if (is(STAR)) {
-		// A glare with rays, in the first moment of something bright.
-		vec2 a = abs(p), d = abs(vec2(p.x + p.y, p.x - p.y)) * 0.707;
-		float cross_ = max(smoothstep(0.10, 0.0, a.x) * pow(max(0.0, 1.0 - a.y), 2.0), smoothstep(0.10, 0.0, a.y) * pow(max(0.0, 1.0 - a.x), 2.0));
-		float side = max(smoothstep(0.08, 0.0, d.x) * pow(max(0.0, 1.0 - d.y * 1.6), 2.0), smoothstep(0.08, 0.0, d.y) * pow(max(0.0, 1.0 - d.x * 1.6), 2.0));
-		float middle = pow(max(0.0, 1.0 - far * 1.9), 2.0), veil = pow(max(0.0, 1.0 - far), 3.0), now = 1.0 - age;
-		ALBEDO = (paint.rgb * (veil * 0.7 + cross_ * 1.3 + side * 0.8) + mix(paint.rgb, vec3(2.6), 0.6) * middle * 1.5) * now;
-		ALPHA = clamp(middle * 1.2 + cross_ * 0.5, 0.0, 0.9) * now;
+		// The light of the first moment. Each family has its own form: see Effects.Glare.
+		float form = more.y, rays = 9.0, jitter = 0.8, thin = 0.7, bend = 0.0; // petals of fire, no two of one length
+		if (form < 0.5) { rays = 7.0; jitter = 0.5; thin = 1.3; }                             // a ball that breaks open
+		else if (form < 1.5) { rays = 15.0; jitter = 0.85; thin = 0.55; }                     // splinters
+		else if (form < 2.5) { rays = 4.0; jitter = 0.0; thin = 0.26; }                       // a cross of light
+		else if (form < 3.5) { rays = 9.0; jitter = 0.7; thin = 0.40; bend = 0.55; }          // crooked, of lightning
+		else if (form < 4.5) { rays = 6.0; jitter = 0.0; thin = 0.22; }                       // a crystal of ice
+		float around = atan(p.y, p.x) + PI + bend * sin(far * 15.0 + puff.z * 9.0), at = around * rays / TAU;
+		float luck = fract(sin(mod(floor(at), rays) * 12.99 + puff.z * 78.2) * 437.5), reach = 1.0 - jitter * luck;
+		float wide = max(0.5 * thin * (1.0 - far / reach), 0.001), now = 1.0 - age;
+		float ray = smoothstep(wide, wide * 0.25, abs(fract(at) - 0.5)) * step(far, reach), middle = smoothstep(form < 0.5 ? 0.55 : 0.26, 0.0, far);
+		ALBEDO = (paint.rgb * ray * (1.3 - far) + mix(paint.rgb, vec3(2.4), 0.55) * middle) * now;
+		ALPHA = clamp(middle + ray * 0.45, 0.0, 0.85) * now;
 	} else if (is(RIBBON)) {
 		// A piece of the smoke behind a rocket. More: how far from the launcher it is, so that the pieces fit together.
 		float lumps = texture(lumps_map, vec2(p.x * 0.16 + puff.z, (more.x + p.y * more.y * 0.5) * 0.055)).r;

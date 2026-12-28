@@ -28,16 +28,15 @@ public partial class Battle
     private void ShowVolley(Weapon gun, int unit, int target, Vector3 from, Vector3 to)
     {
         Effects.Dress dress = DressOf(Match.World.Types[Now.Type[unit]].Army);
-        Vector3 foot = Now.Place[unit];
         Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
         int found = 0;
         foreach (ShotView shot in Now.Shots)
         {
-            if (shot.Gun != gun.Index || shot.Start < Now.Tick - 1 || Math.Abs(shot.From.X - foot.X) + Math.Abs(shot.From.Z - foot.Z) > 1.5f || found == rounds.Length) continue;
+            if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
             if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = from, Last = from, Target = target, Dress = dress, Seed = GD.Randf() }); }
             // On the target itself, unless it goes past.
             Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
-            rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength));
+            rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick + 1) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength));
         }
         // Nothing in the air: it is there at once.
         if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
@@ -52,7 +51,8 @@ public partial class Battle
         if (!_flying.TryGetValue((shot.Gun, shot.Start, shot.From.X, shot.From.Z), out Flying? flying))
         {
             // In the air already when the picture began: after loading, or after a jump in a replay.
-            flying = new Flying { Muzzle = shot.From + Vector3.Up * 2, Last = MissileModels.On(gun, shot.From, shot.To, part), Dress = DressOf(shot.Team == 1 ? "soviet" : "nato"), Seed = GD.Randf() };
+            flying = new Flying { Muzzle = shot.From + Vector3.Up * 2, Dress = DressOf(ArmyOf(gun)), Seed = GD.Randf() };
+            flying.Last = MissileModels.Between(gun, flying.Muzzle, shot.To, part, flying.Seed);
             _flying[(shot.Gun, shot.Start, shot.From.X, shot.From.Z)] = flying;
         }
         Vector3 end = shot.To;
@@ -105,14 +105,14 @@ public partial class Battle
         foreach (ShotView shot in _before.Shots)
             if (shot.Gun == gun.Index && shot.Land <= Now.Tick + 1 && new Vector2(shot.To.X - place.X, shot.To.Z - place.Z).LengthSquared() is var far && far < nearest) (nearest, came) = (far, shot);
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
-        Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun, came));
+        Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun));
         _effects.Land(gun, dress, on, spot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
     }
 
     private readonly Dictionary<int, string> _armies = []; // of each weapon: who has it
 
-    private string ArmyOf(Weapon gun, ShotView? shot)
+    private string ArmyOf(Weapon gun)
     {
         if (!_armies.TryGetValue(gun.Index, out string? army)) _armies[gun.Index] = army = Match.World.Types.All.FirstOrDefault(t => t.Guns.Contains(gun))?.Army ?? "none";
         return army;

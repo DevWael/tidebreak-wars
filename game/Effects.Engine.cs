@@ -9,6 +9,8 @@ public partial class Effects
 {
     /// <summary>The numbers are those of shots.gdshader.</summary>
     private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt, Beam, Ring, Star, Ribbon, Chip, Slash }
+    /// <summary>The form of the light in the first moment. The numbers are those of shots.gdshader.</summary>
+    private enum Glare { Ball, Splinters, Cross, Crooked, Crystal, Petals }
     public const int MostHaze = 2400, MostGlow = 2400;
     private const float Nowhere = -900;
 
@@ -20,6 +22,7 @@ public partial class Effects
         public readonly Transform3D[]? Kept = OS.GetCmdlineUserArgs().Any(a => a == "--heavy" || a.StartsWith("--range=")) ? new Transform3D[draw.InstanceCount] : null;
         private int _next;
         private double _lastEnds;
+        private readonly double[] _until = [.. Enumerable.Repeat(-1.0, draw.InstanceCount)]; // when each ends
         private readonly int[] _ends = new int[80]; // how many end in each tenth of a second from now on
         private long _tenth;
         /// <summary>How many are alive now.</summary>
@@ -36,10 +39,15 @@ public partial class Effects
             Draw.SetInstanceCustomData(at, more);
             if (Draw.VisibleInstanceCount <= at) Draw.VisibleInstanceCount = at + 1;
             _lastEnds = Math.Max(_lastEnds, now + lasts);
-            _ends[(_tenth + Math.Clamp((int)(lasts * 10) + 1, 1, _ends.Length - 1)) % _ends.Length]++;
-            Alive = Math.Min(Alive + 1, Draw.InstanceCount);
+            // One that makes place for another no longer counts.
+            if (Tenth(_until[at]) > _tenth) (_ends[Tenth(_until[at]) % _ends.Length], Alive) = (_ends[Tenth(_until[at]) % _ends.Length] - 1, Alive - 1);
+            _until[at] = Math.Min(now + lasts, (_tenth + _ends.Length - 2) / 10.0);
+            _ends[Tenth(_until[at]) % _ends.Length]++;
+            Alive++;
             Born++;
         }
+
+        private static long Tenth(double ends) => (long)(ends * 10) + 1;
 
         public void Follow(double now)
         {
@@ -51,7 +59,7 @@ public partial class Effects
                 _ends[at] = 0;
             }
             if (now <= _lastEnds || Draw.VisibleInstanceCount == 0) return;
-            (Draw.VisibleInstanceCount, _next, Alive) = (0, 0, 0); // quiet: nothing to look at for the graphics card either
+            (Draw.VisibleInstanceCount, _next, Alive) = (0, 0, 0); Array.Clear(_ends); Array.Fill(_until, -1); // quiet: nothing to look at for the graphics card either
         }
     }
 
@@ -66,6 +74,8 @@ public partial class Effects
     private Rect2 _view = new(-10000, -10000, 20000, 20000); // the ground in view, with a rim
     private float _far = 200;            // how far away the camera is
     private float _level;                // of the sea
+    /// <summary>How high the sea stands.</summary>
+    public float Level { set => _level = value; }
 
     private void SetUpEngine(Landscape land)
     {
@@ -136,11 +146,16 @@ public partial class Effects
         // Seen from the usual height a flash is a few points wide, so what tells of a hit is a little larger there.
         float near = 1 + 0.35f * Mathf.SmoothStep(110, 230, _far);
         if (kind is Kind.Star or Kind.Flash) (size, way) = (size * near, way * near);
+        else if (kind == Kind.Tracer) (size, more) = (size * (size < 0.45f ? near * near : near), more * near); // a rifle needs it more than a lance
         else if (kind == Kind.Fire && life < 1.3f) (size, grow) = (size * (near + 1) / 2, grow * (near + 1) / 2);
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
         if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
     }
+
+    /// <summary>The light of a first moment. It is gone after a tenth of a second, so it never hides who was hit.</summary>
+    private void Glares(Glare form, Vector3 place, float size, Color colour, float wait = 0, float life = 0.10f) =>
+        Add(Kind.Star, place, Vector3.Zero, size, 0, life, colour, wait, fly: (int)form, more: form is Glare.Cross ? 0.785f : Any(0, Mathf.Tau));
 
     /// <summary>Everything follows this clock. Call it once in each picture.</summary>
     public void Draw(float delta)
