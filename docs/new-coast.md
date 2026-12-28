@@ -56,6 +56,6 @@ MEASURED
 
 ## Tools
 
-- `dotnet run -c Release --project src/SpeedTest -- check "map=New Coast 1.24"`: the land as the rules see it. `teams`, `pairs` and `room` take the same title.
+- `dotnet run -c Release --project src/SpeedTest -- check "New Coast 1.24"`: the land as the rules see it. `teams` and `pairs` take it as `"map=New Coast 1.24"`.
 - `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME" 1280x720 --map="New Coast 1.24"`: pictures.
 - `tools/maps/stamps.py`: makes the forts anew, when a style changes. That changes the land: raise the version.
