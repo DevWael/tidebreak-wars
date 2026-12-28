@@ -545,8 +545,9 @@ def fairer(plan, wish):
         "moved": [(old place, new place), ...]           fields of salvage, also those of a start
         "salvage": [place, ...]                          new ones that belong to nobody
     """
+    free = {v["name"]: v for v in plan["vents"] if v.get("start") is None}       # by the old names, because two vents may swap theirs
     for name, to in wish.get("vents", {}).items():
-        vent = next(v for v in plan["vents"] if v["name"] == name and v.get("start") is None)
+        vent = free[name]
         vent["name"], place = to if isinstance(to[0], str) else (name, to)
         vent["places"] = [tuple(place)]
     for old, new in wish.get("moved", ()):
