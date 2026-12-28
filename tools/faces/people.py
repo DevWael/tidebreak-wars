@@ -419,7 +419,7 @@ def sarmad(mood, size, samples, path, part=None):
 
         def shawl(p, s=s):
             u, h, away, off = s.where(p, True)
-            return s(p) - 0.42 * np.sin(off * 1.7 + 0.5 * np.sin(u * 0.35)) - 0.15 * np.sin(off * 4.1 + u * 0.2)
+            return np.minimum(s(p) - 0.42 * np.sin(off * 1.7 + 0.5 * np.sin(u * 0.35)) - 0.15 * np.sin(off * 4.1 + u * 0.2), s.core(p))
 
         def weave(v, s=s):
             u, h, away, off = s.where(v, True)
@@ -633,15 +633,14 @@ def golnar(mood, size, samples, path, part=None):
     def way(p, t):
         s = np.where(p[:, 0] > parted, 1.0, -1.0)
         return np.stack([s * (1.25 - 0.9 * t), 0.55 - 1.5 * t + 0 * s, 0.75 - 1.9 * t + 0 * s], -1)
-    b.hair(lambda p: line(p) * step(-1.5, 0.5, p[:, 1]), 60000, way, 6.8, lambda p, t: 0.1 + 1.3 * np.sin(np.minimum(t * 3.4, 2.0)), "#24140e", guides=800, steps=16, clump=0.68, stray=0.08, thick=0.015, rough=0.24, stiff=0.3, grey=greyed("#b9aea6", lambda at: 0.02 + 0.6 * np.exp(-((at[:, 0] - parted - 0.9) / 0.4) ** 2)))
+    def over(p):
+        d = ball(p, (0, -2.6, 3.2), (9.7, 10.6, 11.6))
+        return join(d, rod(p, (0, -4.6, -4), (0, -4.4, -17), 8.6, 9.6), 5.0)
+    b.hair(lambda p: line(p) * step(-1.5, 0.5, p[:, 1]), 60000, way, 6.8, lambda p, t: 0.1 + 1.3 * np.sin(np.minimum(t * 3.4, 2.0)), "#24140e", guides=800, steps=16, clump=0.68, stray=0.08, thick=0.015, rough=0.24, stiff=0.3, grey=greyed("#b9aea6", lambda at: 0.02 + 0.6 * np.exp(-((at[:, 0] - parted - 0.9) / 0.4) ** 2)), inside=lambda p: over(p) - 9 * step(1.0, 2.5, p[:, 1]))
     b.brows("#1d120e", 620, thick=0.44, length=1.05, wild=0.10, size=0.017)
     b.lashes(0.58, 120, 0.45)
 
     # the shawl, loose over the hair and once around the neck
-    def over(p):
-        d = ball(p, (0, -2.6, 3.2), (9.7, 10.6, 11.6))
-        return join(d, rod(p, (0, -4.6, -4), (0, -4.4, -17), 8.6, 9.6), 5.0)
-
     def cover(p):
         x = np.abs(p[:, 0])
         line = np.arctan2(p[:, 0], p[:, 2] + 6)
@@ -662,7 +661,7 @@ def golnar(mood, size, samples, path, part=None):
 
         def form(p, s=s):
             u, h, away, off = s.where(p, True)
-            return s(p) - 0.36 * np.sin(off * 2.1 + 0.8 * np.sin(u * 0.4)) - 0.12 * np.sin(off * 4.7 + u * 0.3)
+            return np.minimum(s(p) - 0.36 * np.sin(off * 2.1 + 0.8 * np.sin(u * 0.4)) - 0.12 * np.sin(off * 4.7 + u * 0.3), s.core(p))
 
         def tone(v, s=s, r=r):
             u, h, away, off = s.where(v, True)
@@ -686,6 +685,9 @@ def golnar(mood, size, samples, path, part=None):
     along = (z - a) / np.linalg.norm(z - a)
     p = at[:, None] + q * (np.stack([s * 0.93, 0 * s, 0.34 * s], -1) * long[:, None])[:, None] + q ** 1.5 * (along * long[:, None] * 0.75)[:, None] + b.rng.normal(size=(n, 1, 3)) * 0.02
     b.strands(p.reshape(-1, 3), np.full(n, 6), 0.03, "#f6f4ee", vary=0.06, moves=False, tip=0.6, rough=0.5)
+    lies = np.stack([np.cross(along, [0, 1.0, 0]), np.cross(np.cross(along, [0, 1.0, 0]), along), along], -1)
+    lies = (lies / np.linalg.norm(lies, axis=0)).astype(np.float32)
+    b.piece(lambda p: ball((p - (a + z) / 2 - along * 0.6) @ lies, (0, 0, 0), (1.35, 0.16, 5.0)), a - 6, a + np.array([4, 5, 15]), material("vane", "#fbf9f4", rough=0.6, glow=0.10), None, 0.09)
     b.piece(lambda p: tube(p, mid, 0.10), a - 5, a + np.array([3, 4, 14]), material("quill", "#e8e0d0", rough=0.4), None, 0.07)
     b.star((-6.7, f + 0.3, -33.6), 0.95, (0, 1, 0.1))
     b.light(SOVIET, keyfrom=(-54, 62, 44), key="#ffe0bc", power=1.05, second=0.4)

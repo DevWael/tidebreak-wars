@@ -115,7 +115,7 @@ class Bust:
 
     # ---- Hair ----
 
-    def hair(self, chance, many, way, length, height, colour, guides=500, steps=14, thick=0.012, fall=0.0, stiff=0.0, grey=None, rough=0.32, red=0.3, on=None, moves=True, vary=0.22, tip=0.25, start=None, startway=None, **how):
+    def hair(self, chance, many, way, length, height, colour, guides=500, steps=14, thick=0.012, fall=0.0, stiff=0.0, grey=None, rough=0.32, red=0.3, on=None, moves=True, vary=0.22, tip=0.25, start=None, startway=None, inside=None, **how):
         """Grown on the skin where chance says so. grey: a function of the roots that gives a colour for each, or None."""
         form = on or self.head.skin
         many = int(many * self.many)
@@ -125,7 +125,12 @@ class Bust:
             s = start
         g = H.walk(form, s[:guides], way, length(s[:guides]) if callable(length) else length, height, steps, fall, stiff)
         p, n = H.follow(g, s[guides:], self.rng, **how)
-        self.strands(p, n, thick, colour, s[guides:], grey, rough, vary, tip, moves)
+        s = s[guides:]
+        if inside:      # what would come out through a cloth is cut
+            first = np.cumsum(n) - n
+            good = np.maximum.reduceat(ask(inside, p), first) < -0.45
+            p, s, n = p[np.repeat(good, n)], s[good], n[good]
+        self.strands(p, n, thick, colour, s, grey, rough, vary, tip, moves)
 
     def strands(self, p, n, thick, colour, at=None, grey=None, rough=0.32, vary=0.22, tip=0.25, moves=True):
         col = np.ones((len(n), 3)) * linear(colour)
