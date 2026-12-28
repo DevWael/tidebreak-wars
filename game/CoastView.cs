@@ -453,7 +453,7 @@ public sealed partial class CoastView : Node3D
         _air.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(0.30f, 0.36f, evening), 0.30f, night) * (simple ? 1.35f : 1);
         _sea.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
         Vector3 back = Camera.Basis.Z, moon = new Vector3(-back.X, back.Y * 0.9f, -back.Z).Normalized();
-        RenderingServer.GlobalShaderParameterSet("night", new Vector4(night, evening, Math.Max(evening, night), lamps * 1.5f));
+        RenderingServer.GlobalShaderParameterSet("night", new Vector4(night, evening, Math.Max(evening, night), lamps * 2.4f));
         RenderingServer.GlobalShaderParameterSet("night_moon", new Vector4(moon.X, moon.Y, moon.Z, 0));
     }
 

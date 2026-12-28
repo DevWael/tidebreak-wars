@@ -121,7 +121,7 @@ public sealed partial class CoastScreen
 
     private Control? _herald;
 
-    private void Herald(int power)
+    internal void Herald(int power)
     {
         _herald?.QueueFree();
         Nation nation = Nation.Find(_war.Powers[power].Country)!;

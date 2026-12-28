@@ -33,7 +33,7 @@ public partial class Main
     private void PreviewCoast(string name)
     {
         if (name == "coast-new") { Conquests.Set(null); ShowCoast(); return; }
-        War war = CoastSample.After(name == "coast-end" ? 60 : 5, name is "coast-defend");
+        War war = CoastSample.After(name switch { "coast-end" => 60, "coast-night" => 7, _ => 5 }, name is "coast-defend");
         if (name != "coast-news") war.News.Clear();
         if (name == "coast-continue") war.Choose(CoastSample.Best(war));
         Conquests.Set(war);
@@ -41,6 +41,7 @@ public partial class Main
         if (name == "coast-attack") screen.Choose(CoastSample.Best(war));
         if (name == "coast-defend") screen.Choose(war.Threat!.To);
         if (name == "coast-end") screen.Hurry();
+        if (name == "coast-fallen") screen.Herald(Array.FindIndex(war.Powers, p => p.Fell > 0) is > 0 and var fell ? fell : 1);
     }
 
     /// <summary>The bases stand near each other, as in every match of two.</summary>
