@@ -91,7 +91,7 @@ public sealed partial class PhotoMode
             case Sign.Bars: Bars = !Bars; break;
             case Sign.Large: Large = !Large; break;
             case Sign.Shoot: Shoot(); break;
-            case Sign.Close: Closed?.Invoke(); break;
+            case Sign.Close: Leave(); break;
             default:
                 _open = _open == sign ? null : sign;
                 if (_open == Sign.Look) TakeSmall();
@@ -196,11 +196,9 @@ public sealed partial class PhotoMode
         _takes = true;
         try
         {
-            int look = LookNow;
-            using Image? image = await _film.Take(Battle.Camera, _paint, new Vector2I(264, 156));
+            using Image? image = await _film.Take(Battle.Camera, _paint, new Vector2I(264, 156), plain: true);
             if (image == null || !IsInstanceValid(this) || !IsInsideTree()) return;
             image.Convert(Image.Format.Rgb8);
-            if (look != 0) return; // the picture has a look already. The ones from before are still right enough
             byte[] points = image.GetData();
             for (int n = 0; n < _looks.Length; n++) _looks[n] = PhotoLooks.Small(points, image.GetWidth(), image.GetHeight(), n);
         }
@@ -430,7 +428,7 @@ public sealed partial class PhotoMode
     private void PaintCopy()
     {
         _copy = default;
-        if (_shoots) _smallSince = Math.Max(_smallSince, _clock - 1); // as long as it is being written
+        if (_writes > 0) _smallSince = Math.Max(_smallSince, _clock - 1); // as long as it is being written
         float age = (float)(_clock - _smallSince);
         if (_small == null || age > 7.5f) { if (_failed) Plain(this, new Vector2(Size.X - 24, 40), T("The photo could not be saved"), 22, Danger, HorizontalAlignment.Right, Strong); return; }
         float part = 1 - Mathf.Pow(1 - Mathf.Clamp((age - 0.10f) / 0.55f, 0, 1), 3), gone = Mathf.SmoothStep(6.8f, 7.5f, age);

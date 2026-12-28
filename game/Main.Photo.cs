@@ -130,7 +130,7 @@ public partial class Main
         (ReplayHead head, Tape tape) = battle.PhotoTape();
         SaveShelf shelf = Saves.Shelf;
         string match = battle.Id;
-        byte[]? from = await Task.Run(() => shelf.Before(match, (int)first - Lead));
+        byte[]? from = await Task.Run(() => shelf.Before(match, (int)first - Lead, state => Timeline.Fits(tape, state)));
         if (_photo != photo || _battle != battle) return;
         (_moments, _ownMoments) = (new Showing(head, tape, true, from: from), true);
     }
@@ -152,8 +152,9 @@ public partial class Main
         {
             (MatchState state, Projector projector) = await moments.Timeline.Reach(Math.Max(0, (int)tick - Lead), jump.Token);
             if (jump != _photoJump || _photo != photo || !IsInstanceValid(this) || !IsInsideTree()) return;
-            var next = new Battle(state, replay: moments, projector: projector);
             Node old = _moment ?? _battle!;
+            if (_moment != null) { _moment.EndPhoto(); _moment.LeaveGround(moments); } // making the ground is more than half of the work
+            var next = new Battle(state, replay: moments, projector: projector);
             RemoveChild(old);
             if (_moment != null) old.QueueFree();
             _moment = next;

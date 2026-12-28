@@ -174,6 +174,7 @@ public partial class Main
     /// <summary>Saves what runs and closes the game. A second wish closes it at once, and so does a save that takes too long: the older ones are whole.</summary>
     private async void CloseGame()
     {
+        Action? menu = _afterPhoto; // from which the photo mode was opened
         EndPhoto(false); // the match has to be there to be saved
         bool again = _closing, stays = false;
         _closing = true;
@@ -187,7 +188,7 @@ public partial class Main
             Replays.Keep(before);
             Task<string?> save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.FromResult<string?>(null);
             if (_battle is { } running) running.Paused = true;
-            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen(T("Saving the match")));
+            if (!save.IsCompleted || _saving.Count > 0 || !PhotoFilm.Kept.IsCompleted) _layer.AddChild(wait = new WaitScreen(T("Saving the match")));
             await Task.WhenAny(Both(), Task.Delay(LongestGoodbye));
 
             // When it cannot be saved the player decides, as in all other places. A second wish to close does not ask.
@@ -195,10 +196,10 @@ public partial class Main
             {
                 wait?.QueueFree();
                 stays = !await AskToLose(wrong) && IsInstanceValid(this) && IsInsideTree();
-                if (stays && before != null && _battle == before) before.Paused = paused;
+                if (stays && before != null && _battle == before) { before.Paused = paused; menu?.Invoke(); }
             }
 
-            async Task Both() { await save; await Saved(); if (before != null && _battle == before) KeepWaves(before); }
+            async Task Both() { await save; await Saved(); await PhotoFilm.Kept; if (before != null && _battle == before) KeepWaves(before); }
         }
         catch (Exception problem) { GD.PushError($"{problem}"); }
         finally

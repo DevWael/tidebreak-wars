@@ -54,6 +54,7 @@ public partial class Scenery
         float[] turns = [FirstTurn * times, Planting.Of(_land).LastTurn * times];
         for (int level = 0; level < Levels - 1; level++) LeafPaint(level).SetShaderParameter("turns", new Vector2(turns[level] * Turning, turns[level]));
         LeafPaint(1).SetShaderParameter("from", turns[0]);
+        _told = times;
     }
 
     /// <summary>For the budget: a kind and shape as one name, whether it is drawn as a small one, and the triangles of its levels.</summary>
