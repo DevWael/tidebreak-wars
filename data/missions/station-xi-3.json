@@ -18,8 +18,8 @@
   "places": {
     "camp": [400, 700, 34], "sleeps": [340, 660, 10],
     "lamp-a": [745, 830, 16], "lamp-m": [905, 735, 16], "lamp-b": [1110, 875, 16], "lamp-x": [800, 1050, 18], "lamp-y": [815, 1290, 16], "lamp-z": [830, 1610, 18],
-    "near-a": [745, 830, 40], "near-m": [905, 735, 40], "near-x": [800, 1050, 60], "near-y": [815, 1290, 40], "near-z": [830, 1610, 45],
-    "north": [960, 560, 25], "north-east": [1180, 640, 25], "east": [1330, 780, 30], "middle": [930, 770, 25], "ambush": [1230, 960, 30], "south-east": [1130, 1200, 25], "west": [620, 1130, 22], "south": [1010, 1500, 25]
+    "near-a": [745, 830, 40], "near-m": [905, 735, 40], "near-x": [800, 1050, 60], "near-y": [815, 1290, 40], "near-z": [830, 1610, 45], "by-z": [830, 1555, 14],
+    "north": [960, 560, 25], "north-east": [1180, 640, 25], "east": [1330, 780, 30], "middle": [925, 770, 25], "ambush": [1230, 960, 30], "south-east": [1130, 1200, 25], "west": [620, 1130, 22], "south": [1010, 1500, 25]
   },
   "things": [
     {"type": "lamp", "at": "lamp-a"}, {"type": "lamp", "at": "lamp-m"}, {"type": "lamp", "at": "lamp-b"}, {"type": "lamp", "at": "lamp-x", "player": 2}, {"type": "lamp", "at": "lamp-y"}, {"type": "lamp", "at": "lamp-z"}
@@ -58,7 +58,7 @@
 
     {"id": "turns", "when": [{"after": "at-m", "seconds": 15}, {"near": "lamp-b", "who": "own", "least": 1}], "wait": 25, "do": [
       {"send": {"type": "conscripts", "player": 2, "count": 3, "at": "lamp-x", "tag": "crew", "calm": true, "least": 60}},
-      {"done": "beyond"}, {"look": "near-x", "seconds": 16}, {"say": "ten", "text": "It turns round! Somebody else has a lamp!", "mood": "outraged, that is against the rules"}]},
+      {"done": "beyond"}, {"look": "near-x", "seconds": 16}, {"send": {"type": "halberd", "player": 3, "count": [2, 2, 3, 3], "at": "ambush"}}, {"say": "ten", "text": "It turns round! Somebody else has a lamp!", "mood": "outraged, that is against the rules"}]},
     {"id": "put-out", "when": [{"after": "turns", "seconds": 6}], "do": [{"goal": "wrong"}]},
     {"id": "who", "when": [{"after": "turns", "seconds": 9}], "do": [{"say": "egypt", "text": "A wrong light! Now I know how that feels.", "mood": "the irony does not escape him"}]},
 
@@ -73,13 +73,13 @@
       {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 1], "at": "south-east", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "south-east", "order": "Hunt"}}]},
     {"id": "at-y", "when": [{"after": "south"}, {"near": "near-y", "who": "eleven", "least": 1}], "do": [{"done": "third"}, {"goal": "last"},
-      {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "lamp-z"}}]},
-    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"calm": 0}, {"calm": [70, 60, 50, 1]}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
+      {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "by-z"}}]},
+    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"calm": 0}, {"calm": [70, 60, 30, 1]}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
     {"id": "rush", "when": [{"after": "at-z", "seconds": 15}], "every": [50, 44, 40, 38], "times": 8, "until": "safe", "do": [
       {"send": {"type": "coil-crawler", "player": 4, "count": [0, 1, 1, 1], "at": "south", "order": "Attack", "to": "near-z"}},
-      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 1], "at": "south", "order": "Attack", "to": "near-z"}}]},
+      {"send": {"type": "halberd", "player": 3, "count": 1, "at": "south", "order": "Attack", "to": "near-z"}}]},
 
-    {"id": "safe", "when": [{"after": "at-z", "seconds": 5}, {"tide": "Rising"}], "do": [{"done": "sea"}, {"peace": true}, {"say": "egypt", "text": "The sea. Just in time. You wanted it out, and now you light it lamps?", "mood": "soft, he does not tease this time"}]},
+    {"id": "safe", "when": [{"after": "at-z", "seconds": 5}, {"tide": "Rising"}], "do": [{"done": "sea"}, {"peace": true}, {"say": "egypt", "text": "Just in time! Ryu, you wanted Eleven out. Now you light it lamps?", "mood": "soft, he does not tease this time"}]},
     {"id": "dark", "when": [{"after": "safe", "seconds": 9}], "do": [{"say": "north-korea", "text": "I like the dark. It does not have to be so large.", "mood": "looks up at the light, and does not look away"}]},
     {"id": "won", "when": [{"after": "safe", "seconds": 18}], "do": [{"end": "won"}]},
 

@@ -331,6 +331,8 @@ public sealed partial class Match
     private void Tell(MissionUnit unit, int i)
     {
         if (World.Kind[i] == Mover.Fixed) return;
+        // Who stands does not go for the giant that it sees either.
+        if (World.TypeOf(i).IsGiant && unit.Task is MissionTask.Stand or MissionTask.Move) SetStance(i, unit.Task == MissionTask.Stand ? Stance.HoldGround : Stance.Guard);
         if (unit.Task == MissionTask.Stand) { World.Give(new Command(World.Player[i], OrderKind.None, -1, -1, [unit.Id])); return; }
         if (unit.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold) World.Give(new Command(World.Player[i], unit.Task == MissionTask.Move ? OrderKind.Move : OrderKind.AttackMove, unit.Cell, -1, [unit.Id]));
         else if (unit.Task == MissionTask.Hunt) Hunt(unit, i, other: false);

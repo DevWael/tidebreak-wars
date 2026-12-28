@@ -16,7 +16,7 @@
     {"side": 1, "army": "Soviet", "colour": 2}
   ],
   "places": {
-    "lamp": [135, 262, 10], "light": [135, 262, 45], "home": [130, 330, 40], "quay": [203, 195, 34],
+    "lamp": [135, 262, 10], "light": [135, 262, 45], "home": [130, 330, 40], "quay": [203, 193, 38], "berth-1": [204, 213, 8], "berth-2": [200, 197, 8], "berth-3": [203, 181, 8], "berth-4": [199, 165, 8],
     "sea": [215, 20, 22], "sea-west": [60, 40, 25], "sea-east": [430, 40, 25], "mouth": [200, 110, 20], "beside": [172, 282, 10], "deep": [60, 90, 20],
     "town": [320, 330, 30], "bridge": [300, 520, 25], "east": [500, 330, 30], "north-east": [400, 170, 25], "south": [130, 520, 25]
   },
@@ -37,8 +37,12 @@
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "south", "order": "Attack", "to": "home"}},
       {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "light"}}]},
 
-    {"id": "first", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "boats"}, {"look": "mouth", "seconds": 12}, {"say": "north-korea", "text": "There they are. Nobody has ever left a light on for them.", "mood": "looks at her boats, not at him"}]},
-    {"id": "sail", "when": [{"after": "first", "seconds": 2}], "every": [52, 50, 48, 46], "times": 12, "until": "out-goes", "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "quay"}}]},
+    {"id": "first", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "boats"}, {"look": "mouth", "seconds": 12}, {"say": "north-korea", "text": "There they are. Nobody has ever left a light on for them.", "mood": "over the radio, very quietly"}]},
+    {"id": "sail", "when": [{"after": "first", "seconds": 2}], "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "berth-1"}}]},
+    {"id": "sail-b", "when": [{"after": "first", "seconds": [54, 52, 50, 48]}], "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "berth-2"}}]},
+    {"id": "sail-c", "when": [{"after": "first", "seconds": [106, 102, 98, 94]}], "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "berth-3"}}]},
+    {"id": "sail-d", "when": [{"after": "first", "seconds": [158, 152, 146, 140]}], "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "berth-4"}}]},
+    {"id": "sail-on", "when": [{"after": "first", "seconds": [210, 202, 194, 186]}, {"alive": "boat", "most": 7}], "every": [26, 25, 24, 23], "times": 60, "until": "out-goes", "do": [{"send": {"type": "splinter", "player": 2, "count": 1, "at": "sea", "tag": "boat", "order": "Move", "to": "quay"}}]},
     {"id": "moored", "when": [{"after": "sail"}, {"near": "quay", "who": "boat", "least": 1}], "every": 1, "times": 2000, "until": "out-goes", "do": [{"safe": "boat", "at": "quay"}]},
     {"id": "wolves", "when": [{"after": "first", "seconds": 15}], "every": [60, 50, 42, 36], "times": 40, "until": "out-goes", "do": [
       {"send": {"type": "coxswain", "player": 3, "count": [1, 1, 2, 2], "at": "sea-west", "order": "Attack", "to": "mouth"}},
@@ -61,7 +65,7 @@
       {"look": "east", "seconds": 12}, {"say": "ten", "text": "The Head Office is coming! In person!", "mood": "reads the last line of the letter, and looks up"}]},
     {"id": "yours", "when": [{"after": "office-comes", "seconds": 7}], "do": [{"goal": "office"}, {"say": "egypt", "text": "You have two giants, Commander. I say no more.", "mood": "says no more, it is very hard"}]},
 
-    {"id": "falls", "when": [{"after": "office-comes", "seconds": 2}, {"alive": "office", "most": 0}], "do": [{"done": "office"}, {"goal": "wait"}, {"order": "eleven", "task": "Move", "to": "lamp"}, {"order": "stove", "task": "Move", "to": "beside"}, {"say": "egypt", "text": "Where is the last boat?", "mood": "suddenly very quiet"}]},
+    {"id": "falls", "when": [{"after": "office-comes", "seconds": 2}, {"alive": "office", "most": 0}], "do": [{"done": "office"}, {"frail": "eleven"}, {"goal": "wait"}, {"order": "eleven", "task": "Move", "to": "lamp"}, {"order": "stove", "task": "Move", "to": "beside"}, {"say": "egypt", "text": "Where is the last boat?", "mood": "suddenly very quiet"}]},
     {"id": "hers", "when": [{"after": "falls", "seconds": 7}], "do": [{"say": "ten", "text": "It is hers. She always sails last.", "mood": "has only now understood it"}]},
     {"id": "nobody", "when": [{"after": "falls", "seconds": 14}], "do": [{"say": "egypt", "text": "Nobody touches the switch. Nobody!", "mood": "stands in front of it himself"}]},
     {"id": "her-boat", "when": [{"after": "falls", "seconds": 50}], "do": [{"send": {"type": "pike", "player": 2, "at": "sea", "tag": "ryu", "name": "The Last Boat", "calm": true, "least": 60, "order": "Move", "to": "quay"}}]},
