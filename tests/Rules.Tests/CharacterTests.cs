@@ -67,6 +67,17 @@ public class CharacterTests
         Assert.Same(Character.None, Character.Of(setup with { Mission = "any" }, 0));
     }
 
+    /// <summary>A battle of the war for the coast is no mission: whoever is the enemy there fights in the own way.</summary>
+    [Fact]
+    public void In_the_war_for_the_coast_the_enemy_has_his_character()
+    {
+        var war = Conquest.War.Begin(5, "egypt", BotLevel.Hard);
+        Assert.True(war.Choose(Conquest.Coast.Regions.First(r => war.FightFor(r.Number) != null).Number));
+        MatchSetup setup = war.Setup();
+        Assert.NotNull(setup.Players[1].Country);
+        Assert.Equal(setup.Players[1].Country, Character.Of(setup, 1).Country);
+    }
+
     [Fact]
     public void A_commander_likes_kinds_and_a_type_can_be_several()
     {
