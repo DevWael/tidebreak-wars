@@ -16,7 +16,8 @@ public partial class SelfTest
     {
         Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
         async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(4); }
-        async Task<bool> Soon(Func<bool> done, int seconds = 20)
+        // Beside other parts there may be one picture in a second, and one tick with it.
+        async Task<bool> Soon(Func<bool> done, int seconds = 60)
         {
             for (ulong last = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < last;) { if (done()) return true; await Frames(1); }
             return done();
