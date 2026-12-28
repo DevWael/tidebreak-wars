@@ -11,7 +11,7 @@ internal sealed record Group(string[] Names, int[][] Places);
 /// </summary>
 internal sealed class Find
 {
-    private const float Neighbours = 0.25f, Sailing = 0.35f, Fortress = 0.25f, SmallFort = 0.35f, Contested = 0.30f, OwnSlack = 2.5f, Guard = 70;
+    private const float Neighbours = 0.25f, Sailing = 0.35f, Fortress = 0.25f, SmallFort = 0.35f, Contested = 0.30f, OwnSlack = 2.5f, LongSailing = 0.95f /* as on Storm Coast, which is a long coast too */, InRows = 0.42f /* who lives at the end of a long coast is far from most others, and has fewer neighbours */, Guard = 70;
     private static readonly (float Least, float Most) Territory = (0.65f, 1.45f);
 
     public readonly Raise Land;
@@ -197,16 +197,17 @@ internal sealed class Find
         float[] Nth(Func<int, int, float> time, int n) => [.. Enumerable.Range(0, _count).Select(s => Enumerable.Range(0, _count).Where(o => o != s).Select(o => time(s, o)).Order().ElementAt(n))];
         float tank(int s, int o) => _tank[s][Homes[o]];
         float ship(int s, int o) => _ship[s][Seas[o]];
+        bool long_ = Land.Plan.Open != null && _count == 8;
         Spread("tanks to the nearest start", Nth(tank, 0), Neighbours);
-        Spread("tanks to the second nearest", Nth(tank, 1), Neighbours);
-        Spread("tanks to all others", [.. Enumerable.Range(0, _count).Select(s => Enumerable.Range(0, _count).Where(o => o != s).Average(o => tank(s, o)))], Neighbours);
-        Spread("ships to the nearest start", Nth(ship, 0), Sailing);
-        Spread("ships to the second nearest", Nth(ship, 1), Sailing);
+        Spread("tanks to the second nearest", Nth(tank, 1), long_ ? SmallFort : Neighbours);
+        Spread("tanks to all others", [.. Enumerable.Range(0, _count).Select(s => Enumerable.Range(0, _count).Where(o => o != s).Average(o => tank(s, o)))], long_ ? InRows : Neighbours);
+        Spread("ships to the nearest start", Nth(ship, 0), Sailing, 6);
+        Spread("ships to the second nearest", Nth(ship, 1), long_ ? LongSailing : Sailing, 6);
         float near = Nth(tank, 0).Min();
         if (near is < 55 or > 135) Bad($"the nearest neighbour is {near:F0} s away", 3);
         // Forts: the way into the court.
         float[] Court(Func<Fortress, bool> which, float[][] time) => [.. Enumerable.Range(0, _count).Select(s => Land.Forts.Where(which).Min(f => Inside(f, time[s])))];
-        Spread("tanks to the great fortress", Court(f => f.Great, _tank), Fortress);
+        Spread("tanks to the great fortress", Court(f => f.Great, _tank), long_ ? Contested : Fortress);
         Spread("hovercraft to the great fortress", Court(f => f.Great, _hover), Fortress + 0.05f);
         Spread("tanks to the nearest small fort", Court(f => !f.Great, _tank), SmallFort);
         foreach (Fortress fort in Land.Forts)
@@ -295,10 +296,10 @@ internal sealed class Find
 
     private string[] Names(string kind) => [.. Enumerable.Range(1, _count).Select(n => $"{kind} Vent {n}")];
 
-    private void OwnVents(string kind, bool[] fits, float[][] time, float wanted, float gap, int choices, float lead, Func<int, int, float>? like = null)
+    private void OwnVents(string kind, bool[] fits, float[][] time, float wanted, float gap, int choices, float lead, Func<int, int, float>? like = null, float within = 0.05f)
     {
         var got = new List<int[]>();
-        for (int k = 0; k < choices; k++) if (Own(fits, time, wanted * (1 + 0.22f * k), gap, lead, 0.05f, like) is { } picks) got.Add(picks);
+        for (int k = 0; k < choices; k++) if (Own(fits, time, wanted * (1 + 0.22f * k), gap, lead, within, like) is { } picks) got.Add(picks);
         if (got.Count == 0) { Bad($"no own {kind} vents that are equally far", 12); return; }
         Vents.Add(new(Names(kind), [.. got]));
     }
@@ -308,7 +309,9 @@ internal sealed class Find
     private void LayVents()
     {
         OwnVents("Home", _homeFits, _tank, 9.5f, 38, 1, 0.85f, (s, n) => Math.Max(Math.Abs(n % M.Wide - Homes[s] % M.Wide), Math.Abs(n / M.Wide - Homes[s] / M.Wide)) * 2 < 34 ? 99 : 0);
-        OwnVents("Sea", _seaFits, _ship, Land.Plan.Inward ? 13 : 16, 44, 2, 0.8f);
+        // Where two harbours look at each other across one water nobody has a sea of his own: then each has one that both reach at once.
+        if (Land.Plan.Open is { Band: true }) OwnVents("Sea", _seaFits, _ship, 21, 44, 1, 1.7f, (s, n) => 0.3f * _ship[s][n] / Enumerable.Range(0, _count).Where(o => o != s).Min(o => _ship[o][n]), 0.12f);
+        else OwnVents("Sea", _seaFits, _ship, Land.Plan.Inward ? 13 : 16, 44, 2, 0.8f);
         // On small islands there is no room for them on dry land. Then everybody gets a second one on the flats.
         int had = Wrong.Count;
         float missed = Miss;
@@ -319,11 +322,11 @@ internal sealed class Find
         int before = Vents.Count;
         (had, missed) = (Wrong.Count, Miss);
         // Where the shore is far for everybody they lie further out, and between many arms of water ships may be a little less even.
-        foreach ((float seconds, float lead) in ((float, float)[])[(42, 0.92f), (58, 0.94f), (34, 0.94f), (72, 0.96f)])
+        foreach ((float seconds, float lead) in ((float, float)[])[(42, 0.92f), (58, 0.94f), (34, 0.94f), (72, 0.96f), (46, 1.10f)])
         {
-            OwnVents("Mud", _flatFits, _tank, seconds, 42, 1, lead, ships);
+            OwnVents("Mud", _flatFits, _tank, seconds, 42, 1, lead, ships, _count == 8 && Land.Plan.Open != null ? 0.09f : 0.05f);
             if (Wrong.Count == had) break;
-            if (seconds < 72) { Wrong.RemoveAt(had); Miss = missed; }
+            if (lead < 1) { Wrong.RemoveAt(had); Miss = missed; }
         }
         if (Vents.Count > before) _low = Vents[^1].Places[0];
 
@@ -355,7 +358,8 @@ internal sealed class Find
             for (int dz = -16; dz <= 16; dz++) for (int dx = -16; dx <= 16; dx++) { int n = middle + dz * M.Wide + dx, off = M.Apart(n, middle); if (_yardFits[n] && off < near && !float.IsInfinity(_tank[0][n])) (near, best) = (off, n); }
             if (best < 0) { if (fort.Great) Bad($"no vent in {fort.Stamp.Name}", 3); continue; } // some batteries are too narrow
             Take([best]);
-            Vents.Add(new([fort.Great ? "Citadel Vent" : fort.Stamp.Name.Contains("-tower-") ? "Tower Vent" : fort.Stamp.Name.Contains("-battery-") ? "Battery Vent" : fort.Stamp.Name.Contains("-ruin-") ? "Ruin Vent" : "Fort Vent"], [[best]]));
+            bool other = fort.Great && Vents.Any(v => v.Names[0] == "Citadel Vent");
+            Vents.Add(new([other ? "Fortress Vent" : fort.Great ? "Citadel Vent" : fort.Stamp.Name.Contains("-tower-") ? "Tower Vent" : fort.Stamp.Name.Contains("-battery-") ? "Battery Vent" : fort.Stamp.Name.Contains("-ruin-") ? "Ruin Vent" : "Fort Vent"], [[best]]));
         }
 
         // Salvage: the first field in sight of the low vent, the others on the same beach.

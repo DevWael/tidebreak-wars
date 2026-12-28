@@ -15,10 +15,10 @@ internal sealed partial class Raise
         {
             P home = Plan.Base(s), harbour = Plan.Harbour(s), look = harbour - home;
             look *= 1 / look.Long;
-            float high = (Plan.Story is Story.Cliffs ? 8.6f : 7.0f) + d.Between(-0.3f, 0.3f), room = d.Between(104, 110), edge = d.Between(1.6f, 2.8f), lean = d.Between(0.90f, 0.97f);
+            float high = (Plan.Story is Story.Peninsula ? 8.6f : 7.0f) + d.Between(-0.3f, 0.3f), room = d.Between(104, 110), edge = d.Between(1.6f, 2.8f), lean = d.Between(0.90f, 0.97f);
             P[] water = [.. Grid.Curve([harbour, .. _channels[s].Skip(1)], 8)];
-            G.Along(water, 60, (n, far, _, _) => Basin[n] = Math.Max(Basin[n], Step(33, 21, far + 6 * wave[n])));
-            G.Around(harbour, 60, (n, far) => Basin[n] = Math.Max(Basin[n], Step(42, 31, far + 6 * wave[n])));
+            G.Along(water, 60, (n, far, _, _) => Basin[n] = Math.Max(Basin[n], Step(35, 24, far + 9 * wave[n] + 3 * ragged[n])));
+            G.Around(harbour, 60, (n, far) => Basin[n] = Math.Max(Basin[n], Step(37, 27, far + 8 * wave[n] + 3 * ragged[n])));
             G.Around(home, 190, (n, _) =>
             {
                 float x = _bx[n] - home.X, z = _bz[n] - home.Z, u = x * look.X + z * look.Z, v = z * look.X - x * look.Z;
@@ -65,8 +65,8 @@ internal sealed partial class Raise
         foreach (Span bridge in Bridges)
             G.Along([bridge.From, bridge.To], 26, (n, far, t, _) => { if (t is > 0.01f and < 0.99f && far < 20) RoadFar[n] = 99; });
         // Ground where a second base can stand: level, between two bases, on the land side of the road.
-        for (int q = 0; q < Plan.Places; q += 2)
-            G.Around(Plan.At(Plan.Road + Plan.Land * (Plan.Inward ? 62 : 46), Plan.Gap[q]), 60, (n, far) =>
+        foreach (P site in Plan.Sites)
+            G.Around(site, 60, (n, far) =>
             {
                 float k = Step(50, 36, far + 5 * wave[n]) * Step(0, 14, Dry[n]);
                 Height[n] = Mix(Height[n], Math.Max(3.9f, even[n]), k);
@@ -76,9 +76,9 @@ internal sealed partial class Raise
     /// <summary>Fields of old times, each with its own shape. In a delta the low ones are rice: the Flood covers them, and the dykes between them stay dry.</summary>
     private void TillFields()
     {
-        if (!Climate.Fields || Plan.Story is Story.Islands or Story.Volcano or Story.Fjords or Story.Lagoon) { Array.Fill(Border, 99); return; }
+        if (!Climate.Fields || Plan.Story is Story.Chain or Story.Volcano or Story.Fjord or Story.Lagoon) { Array.Fill(Border, 99); return; }
         const float size = 54;
-        bool rice = Plan.Story == Story.Delta;
+        bool rice = Climate.Name == "delta";
         G.Rows(row =>
         {
             for (int c = 0, n = row * G.Wide; c < G.Wide; c++, n++)
@@ -109,13 +109,13 @@ internal sealed partial class Raise
         Dice d = _dice.Part(6);
         string style = Climate.Fort;
         float[] wave = G.Noise(15, _seed + 220, 3);
-        Lay(new Fortress(Stamp.Of($"{style}-great-{Plan.Places / 2}"), Snap(Plan.Citadel), Plan.Quarters, Plan.Story is Story.Delta or Story.Lagoon ? 5.4f : 6.6f, true, -1), 15);
+        foreach (var (at, corners, quarters) in Plan.Greats) Lay(new Fortress(Stamp.Of($"{style}-great-{corners}"), Snap(at), quarters, Climate.Name == "delta" || Plan.Story == Story.Lagoon ? 5.4f : 6.6f, true, -1), 15);
         string[] kinds = ["walls", "tower", "battery", "ruin"];
         int begin = d.Of(4);
         for (int q = 0; q < Plan.Places; q += 2)
         {
             // The gate looks to the ring road and the gap in the wall to the water, as well as twelve directions allow.
-            P road = Plan.At(Plan.Road, Plan.Gap[q]) - Plan.Fort(q);
+            P road = Plan.FromFort(q, 90) - Plan.Fort(q);
             int turn = (int)MathF.Floor(Atan2(road.Z, road.X) / Turn * 12 + 0.5f) % 12;
             if (turn < 0) turn += 12;
             Stamp stamp = Stamp.Of($"{style}-{kinds[(begin + q / 2) % 4]}-{turn % 3}");
@@ -125,7 +125,7 @@ internal sealed partial class Raise
             // Before the gap the ground lies low, down to the flats, so that only the Ebb opens it.
             {
                 var (_, at, way) = fort.Weak;
-                var line = new List<P> { at, at + way * 30, Plan.At(Plan.R - Plan.Land * 66, Plan.Gap[q]), Plan.At(Plan.R - Plan.Land * 122, Plan.Gap[q]) };
+                var line = new List<P> { at, at + way * 30, Plan.FromFort(q, -100), Plan.FromFort(q, -156) };
                 G.Along(line, 110, (n, far, t, _) =>
                 {
                     float k = far - 26 * t + 14 * Middle[n] + 3 * wave[n], most = Table([24, 40, 62], [0.95f, 1.35f, 5.2f], k) + 0.1f * Small[n];
@@ -191,7 +191,8 @@ internal sealed partial class Raise
         Dice d = _dice.Part(7);
         float R = Plan.R, road = Plan.Road;
         var woods = new List<(P At, float Reach)>();
-        for (int s = 0; s < Plan.Places; s++)
+        if (Plan.Open != null) OpenPlaces(woods, d);
+        for (int s = 0; Plan.Open == null && s < Plan.Places; s++)
             foreach (int k in (int[])[-1, 1])
             {
                 // Everybody gets woods of the same size at about the same places, so that nobody has an army in the trees beside the door.
@@ -210,7 +211,7 @@ internal sealed partial class Raise
         {
             float free = Step(10, 22, Dry[n]) * Step(-8, -14, Base[n]) * (1 - Step(0, 0.3f, Ramp[n])) * Step(8, 14, RoadFar[n]) * (1 - Step(0, 0.05f, Level[n])) * Step(2.7f, 3.1f, Height[n]) * (1 - Basin[n]);
             float hill = green && Hill[n] > 0 ? Step(-0.05f, 0.25f, wave[n] + 0.4f * Large[n]) * 0.9f : 0;
-            return free * Math.Max(Step(-2, 5, field[n]) * (Hill[n] < -3 ? 1 : 0.8f), hill) * (Tilled[n] && Border[n] < 5 && Plan.Story == Story.Delta ? 0 : 1);
+            return free * Math.Max(Step(-2, 5, field[n]) * (Hill[n] < -3 ? 1 : 0.8f), hill) * (Tilled[n] && Border[n] < 5 && Climate.Name == "delta" ? 0 : 1);
         });
     }
 
@@ -219,7 +220,7 @@ internal sealed partial class Raise
         Dice d = _dice.Part(8);
         float[] lean = G.Slope(G.Blur(Height, 3)), soft = G.Blur(Height, 9);
         float half = Turn / Plan.Places / 2;
-        for (int s = 0; s < Plan.Places; s++)
+        for (int s = 0; Plan.Open == null && s < Plan.Places; s++)
             foreach (int k in (int[])[-1, 1]) _villages.Add(Plan.At(Plan.Road + Plan.Land * 30, Plan.Start[s] + k * half * 0.80f));
         for (int v = 0; v < _villages.Count; v++)
         {
@@ -239,12 +240,10 @@ internal sealed partial class Raise
             }
         }
         // A lighthouse where the land looks out to sea, on every second headland.
-        for (int q = 1; q < Plan.Places; q += 2)
-        {
-            if (Plan.Inward && q != Plan.Mouth) continue;
-            foreach (int k in Plan.Inward ? (int[])[-1, 1] : [1])
+        for (int q = 1; Plan.Open == null && q < Plan.Places; q += 2)
+            if (!Plan.Inward || q == Plan.Mouth) foreach (int k in Plan.Inward ? (int[])[-1, 1] : [1]) _lights.Add(Plan.At(Plan.R + (Plan.Inward ? 150 : 112), Plan.Gap[q] + k * (Plan.Inward ? 100 : 60) / Plan.R));
+        foreach (P seek in _lights)
             {
-                P seek = Plan.At(Plan.R + (Plan.Inward ? 150 : 112), Plan.Gap[q] + k * (Plan.Inward ? 100 : 60) / Plan.R);
                 int best = -1;
                 float good = 0;
                 for (int dz = -46; dz <= 46; dz += 2)
@@ -258,7 +257,6 @@ internal sealed partial class Raise
                     }
                 if (best >= 0) Houses.Add(new("lighthouse", G.X(best % G.Wide) - 1, G.Z(best / G.Wide) - 1, 1.3f, 0.4f, 0.3f));
             }
-        }
     }
 
     /// <summary>What the rules call each cell.</summary>
@@ -278,7 +276,7 @@ internal sealed partial class Raise
                 if (h > 2.6f + 0.2f * Small[n]) kind = Climate.Land;
                 if (Climate.Snow > 0 && h > 3.1f && Snow(n) > 0.55f) kind = Soil.Snow;
                 if (dunes && h > 3.2f && Large[n] > 0.16f) kind = Soil.Dune;
-                if (Tilled[n]) kind = h < 2.2f ? Soil.Farm : Border[n] < 1.3f && Climate.Name == "storm" && Plan.Story != Story.Delta && Noise.Luck((int)(Parcel[n] * 9999), 3, _seed) < 0.75f && Middle[n] < 0.35f ? Soil.Hedge : Parcel[n] < 0.55f ? Soil.Field : kind;
+                if (Tilled[n]) kind = h < 2.2f ? Soil.Farm : Border[n] < 1.3f && Climate.Name == "storm" && Noise.Luck((int)(Parcel[n] * 9999), 3, _seed) < 0.75f && Middle[n] < 0.35f ? Soil.Hedge : Parcel[n] < 0.55f ? Soil.Field : kind;
                 if (lean[n] > 0.62f && h > 1) kind = Soil.Rock;
                 if (Base[n] > 3) kind = Soil.Packed;
                 if (Wood[n] > 0.5f) kind = Climate.Wood;
@@ -305,10 +303,7 @@ internal sealed partial class Raise
     public bool Frozen(int n)
     {
         if (Basin[n] > 0 || Channel[n]) return false;
-        (float r, float a) = Plan.Of(_bx[n], _bz[n]);
-        if (Plan.Inward) return r < Plan.Inner - 34;
-        if (r > Plan.R + 96) return false;
-        for (int s = 0; s < Plan.Places; s++) if (r > Plan.StartR[s] - 20 && Math.Abs(Plan.Off(Plan.Start[s], a)) * r < 130) return false;
-        return true;
+        if (Plan.Open is { } open) return open.Flat(new P(_bx[n], _bz[n]) - Plan.Middle).X < open.Last + 60 + 40 * Large[n];
+        return false;
     }
 }
