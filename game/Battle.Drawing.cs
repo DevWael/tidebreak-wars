@@ -156,10 +156,11 @@ public partial class Battle
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
         Wound(i, type);
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i]);
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: Now.Powers.Exists(p => p.Player == Now.Player[i] && p.Left == 0 && !p.Held && p.Types.Contains(Now.Type[i])));
         if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
-        if ((Now.Works[i] || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
-            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, Now.Works[i], delta);
+        bool busy = Now.Works[i] || Strikes.Open.Contains(i);
+        if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
+            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
         if (Now.Health[i] < 0.5f && Now.Alive[i])
         {
             // The worse it is, the more places burn.
@@ -283,6 +284,7 @@ public partial class Battle
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
         _sailing.Begin(delta);
+        _seaLife.Begin(delta);
         _vehicles.Begin();
         _upgrades.Begin();
         _rings = 0;
@@ -303,6 +305,7 @@ public partial class Battle
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             if (Filmed && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
             int target = Now.Aim[i];
+            DrawWading(i, Match.World.Types[Now.Type[i]], place, heading, level, delta);
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             UnitType type = Match.World.Types[Now.Type[i]];
             if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
@@ -314,8 +317,9 @@ public partial class Battle
                 if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
                 continue;
             }
+            if (kind == Mover.Foot) SayDeed(i, type, place, target);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
-            if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
+            if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);
@@ -348,6 +352,7 @@ public partial class Battle
         DrawBreaking(level, delta);
         _domes.End();
         _sailing.End();
+        EndSea(level);
         _units.End();
         _buildings.End();
         _pontoons.Begin();

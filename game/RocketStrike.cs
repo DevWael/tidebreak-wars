@@ -30,8 +30,9 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             {
                 float up = age - First - n * Between;
                 if (up is < 0 or > 4) continue;
-                // Out of the tubes of the four launchers in turn, each a little to its own side.
-                var tube = new Vector3((n % 4 - 1.5f) * 3.4f, 5.5f, (n / 4 % 3 - 1) * 1.6f);
+                // From the back of the dragon, one row of three spines after the other. Where they stand: tools/blender/models/soviet_weapons.py.
+                float around = Mathf.DegToRad(84 + n / 3 % 20 * 280 / 19f), across = 6.85f + (n % 3 - 1) * 0.68f;
+                var tube = new Vector3(across * Mathf.Sin(around), 7, across * Mathf.Cos(around));
                 Vector3 way = (aim * 0.42f + Vector3.Up + new Vector3(Mathf.Sin(n * 2.4f), 0, Mathf.Cos(n * 1.7f)) * 0.07f).Normalized();
                 Vector3 place = home + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Turned)) * tube + way * (22 * up + 34 * up * up);
                 Put(place, way);
