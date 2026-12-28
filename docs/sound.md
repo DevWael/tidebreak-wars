@@ -84,3 +84,15 @@ The same battle before and after the change of December 2026:
 | Time in a picture | 0.036 ms | 0.035 to 0.046 ms |
 
 More is asked for now, because each shot of a volley and the warnings are counted; the hits of the rocket rain counted as near explosions before. Before, every sound that came too soon after an equal one anywhere on the map was thrown away; that is "not played" in the first column. Two runs differ by a few percent, since they are played in real time.
+
+## For the ear of the owner
+
+Two minutes and a quarter of the new music of the battle, `mix.ogg`, with the sea under it. All else is measured; these five things only an ear can decide:
+
+| In the mix | Question |
+| --- | --- |
+| 0:16 | A big weapon starts: a deep **blow**, and a long **low tone** after it. Large, or made? |
+| 0:49 | The music sinks, and there is **only the sea**. Too long, or right? |
+| 1:33 | Something comes: **only the low end** of the piece. Is it a threat, or a bad loudspeaker? |
+| 1:55 | The fight begins and everything opens. Does it **give you goose bumps**? |
+| 1:55 to the end | The **big drums** under the guitars. Do they push, or are they in the way? |

@@ -25,6 +25,8 @@ internal static class MusicCheck
         var (sense, conductor, band, story) = (new Sense(match.World.SideOf(0)), new Conductor(), new Band((int)(seed % 3)) { Line = line }, new Story());
         var written = new StringBuilder();
         var changes = new List<(double Time, Cue Cue, string Why)> { (0, conductor.Now, conductor.Why) };
+        var stresses = new List<(double Time, string What)>();
+        bool full = false, doom = false;
         long spent = 0;
         var ticks = new List<long>();
         double time = 0, last = 0, loudest = 0;
@@ -41,8 +43,11 @@ internal static class MusicCheck
             if (sense.Note(match) is { } now)
             {
                 if (conductor.Hear(now, time - last)) changes.Add((time, conductor.Now, conductor.Why));
+                if (conductor.Full != full) { full = !full; stresses.Add((time, full ? "drums" : "no-drums")); }
+                if (conductor.Doom && !doom) stresses.Add((time, "weapon"));
+                doom = conductor.Doom;
                 last = time;
-                band.Follow(conductor.Now, now);
+                band.Follow(conductor.Now, now, conductor.Full, conductor.Doom);
                 readings.Add((time, now));
                 most = Math.Max(most, now.Heat);
             }
@@ -62,15 +67,16 @@ internal static class MusicCheck
         }
         Console.WriteLine($"{teams} on {map}, seed {seed}: {match.World.Tick / 1200.0:F1} min, winner {match.Winner}, {changes.Count - 1} changes, hottest {most}, two pieces together at most at {loudest:P0} of their loudness");
         Console.WriteLine($"  Time: {Stopwatch.GetElapsedTime(0, spent).TotalMilliseconds / Math.Max(1, pictures):F4} ms in a picture, 999 of 1000 ticks below {Stopwatch.GetElapsedTime(0, ticks.Order().ElementAtOrDefault(ticks.Count * 999 / 1000)).TotalMilliseconds:F3} ms");
-        foreach ((double at, Cue cue, string why) in changes) Console.WriteLine($"  {(int)at / 60,3}:{at % 60:00} {cue,-7} {why}");
+        foreach ((double at, string what) in changes.Select(c => (c.Time, $"{c.Cue,-7} {c.Why}")).Concat(stresses.Select(s => (s.Time, $"        over it: {s.What}"))).OrderBy(c => c.Item1)) Console.WriteLine($"  {(int)at / 60,3}:{at % 60:00} {what}");
         if (args.Contains("bars")) foreach (Bar one in line) Console.WriteLine($"      {(int)one.Time / 60,3}:{one.Time % 60:00.00} {one.Cue,-7} {one.What,-12} {one.Piece} bar {one.At:F2}");
         double gap = changes.Skip(1).Zip(changes.Skip(2), (a, b) => b.Time - a.Time).DefaultIfEmpty(99).Min();
-        int back = changes.Skip(2).Where((c, n) => c.Cue == changes[n].Cue && c.Time - changes[n + 1].Time < 28).Count();
+        int back = changes.Skip(2).Where((c, n) => c.Cue == changes[n].Cue && c.Time - changes[n + 1].Time < 45).Count();
         Console.WriteLine($"  Shortest stay {gap:F0} s, back and forth {back} times");
         if (Option("line") is { } file)
         {
             foreach ((double at, Reading now) in readings) written.AppendLine(FormattableString.Invariant($"R {at:F2} {now.Heat} {now.Lost} {now.Coming} {now.Water:F2} {(now.Strike ? 1 : 0)} {(now.Giant ? 1 : 0)} {(now.Dark ? 1 : 0)} {(now.Met ? 1 : 0)}"));
             foreach ((double at, Cue cue, string why) in changes) written.AppendLine(FormattableString.Invariant($"C {at:F2} {cue} {why}"));
+            foreach ((double at, string what) in stresses) written.AppendLine(FormattableString.Invariant($"S {at:F2} {what}"));
             foreach (Bar one in line) written.AppendLine(FormattableString.Invariant($"B {one.Time:F2} {one.Cue} {(one.Piece == "" ? "-" : one.Piece)} {one.At:F2} {one.What}"));
             foreach (Turn turn in story.Turns()) written.AppendLine(FormattableString.Invariant($"T {turn.Tick / (20 * speed):F2} {turn.Kind} {turn.Side}"));
             File.WriteAllText(file, written.ToString());

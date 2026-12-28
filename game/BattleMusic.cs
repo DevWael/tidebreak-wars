@@ -68,7 +68,7 @@ public partial class BattleMusic : Node
         (_band, _battle, _pretends) = (band, battle, true);
     }
 
-    internal void Pretend(Cue cue, Reading now) { _conductor.Begin(cue); _band.Follow(cue, now); }
+    internal void Pretend(Cue cue, Reading now, bool full, bool doom) { _conductor.Begin(cue); _band.Follow(cue, now, full, doom); }
     private bool _pretends;
 
     /// <summary>In every picture of a match that runs.</summary>
@@ -81,8 +81,9 @@ public partial class BattleMusic : Node
             // After a jump in a replay the piece goes on, and only what is known of the match is new.
             bool same = _battle != null && battle.Replay != null;
             if (!same) { Silence(); _band = new Band(++_first); }
+            double stayed = _conductor.Stayed;
             _conductor = new Conductor();
-            if (same) _conductor.Begin(_band.Cue);
+            if (same) _conductor.Begin(_band.Cue, stayed);
             (_battle, _heard, _since) = (battle, 0, 0);
         }
         (Reading now, int count) = battle.Heard;
@@ -90,14 +91,18 @@ public partial class BattleMusic : Node
         {
             _heard = count;
             _conductor.Hear(now, _since);
-            _band.Follow(Cue, now);
+            _band.Follow(Cue, now, _conductor.Full, _conductor.Doom);
             _since = 0;
         }
         Spent += Stopwatch.GetTimestamp() - began;
     }
 
     /// <summary>The match is over, or left.</summary>
-    public void Leave() => _battle = null;
+    public void Leave()
+    {
+        _battle = null;
+        if (_players.All(p => !p.Playing || p.StreamPaused)) Silence(); // it was left out of a pause
+    }
 
     private void Silence()
     {
@@ -146,6 +151,7 @@ public partial class BattleMusic : Node
             if (voice.File == null) { if (_begun[n] != 0) { player.Stop(); _begun[n] = 0; } continue; }
             if (_begun[n] == voice.Begun) { if (n == 3 && Math.Abs(player.PitchScale - voice.Pitch) > 0.001) player.PitchScale = (float)voice.Pitch; continue; }
             _begun[n] = voice.Begun;
+            if (n == 2 && _players[Array.IndexOf(_band.Voices, _band.Main)] is { Playing: true } leads) { _band.Main.At = leads.GetPlaybackPosition(); voice.At = _band.DrumsAt; }
             player.Stream = _loaded[voice.File];
             player.VolumeDb = -60;
             if (n == 3) player.PitchScale = (float)voice.Pitch;
