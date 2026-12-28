@@ -95,7 +95,7 @@ internal sealed partial class Referee
 
     public void SetFrame(MatchSetup frame, WaveSide? waves = null, StorySide? story = null)
     {
-        if (story != null && _members.Count > 2) return; // nobody is sent away by it
+        if (RaceRuns || story != null && _members.Count > 2) return; // nobody is sent away by it
         if (frame.Survival) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
@@ -207,6 +207,7 @@ internal sealed partial class Referee
     public bool Start(ulong seed, long now)
     {
         if (Setup != null || Table.Missing != null) return false;
+        if (Table.Race != null) return StartRace(seed, now);
         Setup = Seated(Table.Deal(seed, out int[] players));
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);
@@ -245,7 +246,7 @@ internal sealed partial class Referee
                 catch (BadParcelException problem) { _note($"{member.Name}: {problem.Message}"); Lose(member, now); break; }
         }
         TellMarks(now);
-        if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); TellPeersAtTable(); }
+        if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); LookRace(now); TellPeersAtTable(); }
         else if (!Playing) WaitForLoading(now);
         else Play(now);
         TellNews(now);
@@ -321,6 +322,8 @@ internal sealed partial class Referee
                 break;
             case Word.Mark when Setup == null: TakeMark(member, ref from); break;
             case Word.War when Setup == null: TakeNewer(member, ref from); break;
+            case Word.Try when Setup == null: TakeTry(member, ref from); break;
+            case Word.Sign when Setup != null: TakeSign(member, ref from, now); break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
                 Command order = Post.Order(ref from);
@@ -349,7 +352,7 @@ internal sealed partial class Referee
                 if (Setup == null) Stand(member);
                 else { member.Left = true; Lose(member, now); }
                 return;
-            case Word.Me or Word.Wish or Word.Land or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again or Word.Mark or Word.War: return; // a little too late
+            case Word.Me or Word.Wish or Word.Land or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again or Word.Mark or Word.War or Word.Try or Word.Sign: return; // a little too late
             default: throw new BadParcelException("That is for the referee to say");
         }
         from.End();

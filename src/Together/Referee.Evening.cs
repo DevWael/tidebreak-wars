@@ -24,7 +24,7 @@ internal sealed partial class Referee
     /// <summary>The host has counted a match, or knows more about one.</summary>
     public void SetEvening(Evening evening) { Evening = evening; if (Setup == null) TellTable(); }
 
-    private bool PlaysOn => Evening is { IsEmpty: false };
+    private bool PlaysOn => Evening is { IsEmpty: false } || RaceRuns;
 
     private void TellEvening(Member member)
     {
@@ -49,7 +49,7 @@ internal sealed partial class Referee
     /// <summary>The host gives everybody who plays another team and start place at once.</summary>
     public void Arrange(IReadOnlyList<(int Team, int Start)> places)
     {
-        if (Setup != null || Table.Story != null || Table.War != null) return;
+        if (Setup != null || RaceRuns || Table.Story != null || Table.War != null) return;
         int teams = MapFile.PlacesOf(Table.Frame.Map);
         for (int n = 0; n < Math.Min(places.Count, Table.Chairs.Length); n++)
             if (Table.Chairs[n].Kind != ChairKind.Closed && (uint)places[n].Team < (uint)teams) Table.Chairs[n] = Table.Chairs[n] with { Team = Table.Waves != null ? 0 : places[n].Team, Start = places[n].Start < teams && teams > 2 ? places[n].Start : -1 };
