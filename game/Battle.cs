@@ -146,7 +146,9 @@ public partial class Battle : Node3D
         }
         SetUpGold();
         SetUpMines();
+        SetUpBreaking();
         SetUpStrikes();
+        SetUpGround();
         SetUpBoons();
         ReadFirst();
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
@@ -283,6 +285,7 @@ public partial class Battle : Node3D
         Fog?.Read(Now);
         foreach (Event happened in Now.Events) React(happened);
         HearVolleys();
+        StrikeHammers();
         Discover();
         LeaveTrails();
         WatchSky();

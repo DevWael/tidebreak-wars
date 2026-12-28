@@ -32,9 +32,13 @@ public partial class Effects : Node3D
     public static ShaderMaterial PuffPaint()
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://effect.gdshader"), RenderPriority = 3 };
-        paint.SetShaderParameter("lumps_map", Lumps());
+        paint.SetShaderParameter("lumps_map", LumpsMap);
         return paint;
     }
+
+    private static ImageTexture? _lumps;
+    /// <summary>Also for what lies on ground and water.</summary>
+    public static ImageTexture LumpsMap => _lumps ??= Lumps();
 
     /// <summary>One small texture gives every puff its shape: round lumps in red, fine noise in green.</summary>
     private static ImageTexture Lumps()

@@ -56,13 +56,13 @@ public partial class Effects
 
     /// <summary>A crooked line that is there at once, twice, each time another one.</summary>
     /// <param name="strength">1 for a strike, less for a small one.</param>
-    public void Lightning(Vector3 from, Vector3 to, float strength)
+    public void Lightning(Vector3 from, Vector3 to, float strength, int times = 2)
     {
         Vector3 way = to - from;
         float length = way.Length();
         if (length < 0.2f) return;
         int parts = Math.Clamp((int)(length / 3.2f), 3, 18);
-        for (int time = 0; time < 2; time++)
+        for (int time = 0; time < times; time++)
         {
             Vector3 last = from;
             for (int n = 1; n <= parts; n++)
