@@ -69,19 +69,35 @@ internal static class Characters
             var watch = new Watch { Player = own };
             watches.Add(world, watch);
             var cells = new List<string>();
+            List<string>? paths = Said("paths") == null ? null : Ground(world.Map);
             int asked = 0;
             while (match.Winner < 0 && world.Tick < minutes * 60 * Second && !match.IsOut(own < 0 ? 0 : setup.Players[own].Side))
             {
                 match.Step();
                 if (world.Tick % 10 == 0) Count(watch, world);
+                if (paths != null && world.Tick % Second == 0) Where(paths, world, own);
                 if (asked < until.Length && world.Tick == until[asked] * 60 * Second) { cells.AddRange(Tell(watch, world)); asked++; }
             }
             for (; asked < until.Length; asked++) cells.AddRange(Tell(watch, world));
             watches.Remove(world);
+            if (paths != null) File.WriteAllLines($"{Said("paths")}/{id}-{half}-{m}.txt", paths);
             string won = match.Winner < 0 && !match.IsOut(setup.Players[own].Side) ? "0.5" : match.Winner == setup.Players[own].Side ? "1" : "0";
             return string.Join(',', [map, level.ToString(), args.Contains("rich") ? "1" : "0", id, half, m.ToString(), won, (world.Tick / 60.0 / Second).ToString("F1", CultureInfo.InvariantCulture), .. cells]);
         }
     }
+
+    /// <summary>paths=FOLDER: where everybody of the commander who can fight was, each second, for tools/characters.py draw.</summary>
+    private static void Where(List<string> paths, World world, int own)
+    {
+        for (int i = 0; i < world.Count; i++)
+        {
+            UnitType type = world.TypeOf(i);
+            if (!world.Alive[i] || type.IsBuilding ? world.Tick % (60 * Second) != 0 || !world.Alive[i] || type.Tab == Tab.None : world.Player[i] != own || type.Damage == 0) continue;
+            paths.Add($"{(type.IsBuilding ? "b" : "u")} {world.Tick / Second} {world.IdOf(i)} {world.X[i] / 1000} {world.Y[i] / 1000} {(world.Player[i] == own ? 1 : 0)} {type.Mover} {type.Cost}");
+        }
+    }
+
+    private static List<string> Ground(Map map) => [$"map {map.Wide} {map.High} {Map.CellSize / 1000}", .. Enumerable.Range(0, map.High / 2).Select(row => "g " + string.Join(' ', Enumerable.Range(0, map.Wide / 2).Select(x => map.Ground[row * 2 * map.Width + x * 2] / 100)))];
 
     private static void Note(Watch watch, World world, int by, int victim)
     {
