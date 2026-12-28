@@ -15,8 +15,8 @@ public sealed partial class CommanderVoice : Node
     private readonly AudioStreamPlayer _player = new() { Bus = "Commanders", VolumeDb = Loud }; // no text
     private bool _ends;
 
-    /// <summary>The line that is being spoken, or nothing.</summary>
-    public string Speaks => (Rehearses ? _left > 0 : _player.Playing) ? _speaks : "";
+    /// <summary>The line that is being spoken, or nothing. The result asks it also when its battle is gone, after the film.</summary>
+    public string Speaks => (Rehearses ? _left > 0 : IsInstanceValid(_player) && _player.Playing) ? _speaks : "";
     /// <summary>Development only, as in <see cref="Voices.Rehearses"/>.</summary>
     public bool Rehearses { get; set; }
     private double _left;
