@@ -42,6 +42,20 @@ public sealed class Coast
         return to > MostNumber ? to - 2 : to < 1 ? to + 2 : to;
     }
 
+    /// <summary>Whether the bases of this number lie in a ring, or in two rows along a water. It costs nothing.</summary>
+    public static bool IsRing(int number) => Plan.Stories[number / 2 % Plan.Stories.Length].Story is Story.Volcano or Story.Lagoon;
+
+    /// <summary>
+    /// The number of a coast that suits a match, near this one or itself: with room for everybody, and for five to eight who all play for themselves a ring. In a row those in
+    /// the middle have enemies on both sides and win too seldom; between teams each side has as many ends as middles.
+    /// </summary>
+    public static int Suited(int number, int players, bool alone)
+    {
+        int stories = 2 * Plan.Stories.Length, first = number / stories * stories; // a volcano and a lagoon for eight stand at the two ends of these numbers
+        if (players > 4 && alone && !(IsRing(number) && PlacesOf(number) == 8)) return first + (number - first < stories / 2 ? 1 : stories - 1);
+        return PlacesOf(number) >= players ? number : WithRoom(number, players);
+    }
+
     public static string TitleOf(int number) => $"{Name} {Version}.{number}";
     /// <summary>The number of a coast, or nothing when the title is of another map or of a coast from another version.</summary>
     public static int? NumberOf(string? title) => title != null && title.StartsWith($"{Name} {Version}.", StringComparison.Ordinal) && int.TryParse(title.AsSpan(Name.Length + Version.ToString().Length + 2), System.Globalization.NumberStyles.None, null, out int number) && number is >= 1 and <= MostNumber && title == TitleOf(number) ? number : null;

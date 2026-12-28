@@ -118,6 +118,23 @@ public class CoastLandTests
         Assert.InRange(Coast.WithRoom(Coast.MostNumber, players), 1, Coast.MostNumber);
     }
 
+    [Fact]
+    public void Those_who_play_for_themselves_get_a_ring()
+    {
+        int[] numbers = [.. Enumerable.Range(1, 200), .. Enumerable.Range(Coast.MostNumber - 40, 41)];
+        foreach (int number in numbers)
+            for (int players = 2; players <= 8; players++)
+            {
+                int alone = Coast.Suited(number, players, alone: true), teams = Coast.Suited(number, players, alone: false);
+                Assert.InRange(alone, 1, Coast.MostNumber);
+                Assert.True(Coast.PlacesOf(alone) >= players && Coast.PlacesOf(teams) >= players);
+                Assert.True(players <= 4 || Coast.IsRing(alone));
+                Assert.Equal((alone, teams), (Coast.Suited(alone, players, alone: true), Coast.Suited(teams, players, alone: false))); // drawn anew once, and not again
+                Assert.Equal(Coast.PlacesOf(number) >= players ? number : Coast.WithRoom(number, players), teams);
+            }
+        Assert.Equal(["Volcano", "Lagoon"], numbers.Select(n => Coast.Suited(n, 8, alone: true)).Select(n => $"{Plan.Stories[n / 2 % 8].Story}").Distinct());
+    }
+
     [Theory]
     [InlineData("New Coast 1.0")]
     [InlineData("New Coast 1.100000")]

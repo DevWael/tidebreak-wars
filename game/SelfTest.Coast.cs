@@ -102,6 +102,19 @@ public partial class SelfTest
         Check("eight players get a coast with room for eight, right beside the number", MatchChoice.CoastNumber == 25 && MatchChoice.Seats.Count(s => s.Level != null) == 7, $"{MatchChoice.CoastNumber}");
         MatchChoice.DrawCoast();
         Check("and every other one has it too", MatchChoice.Teams == 8, MatchChoice.Map);
+        Check("eight who play for themselves get a ring", NewCoast.Coast.IsRing(MatchChoice.CoastNumber), MatchChoice.Map);
+        MatchChoice.Arrange(0, 0, 0, 1, 1, 1, 1);
+        Check("a ring stays when teams are made", NewCoast.Coast.IsRing(MatchChoice.CoastNumber), MatchChoice.Map);
+        for (int n = 0; n < 40 && NewCoast.Coast.IsRing(MatchChoice.CoastNumber); n++) MatchChoice.DrawCoast();
+        bool row = !NewCoast.Coast.IsRing(MatchChoice.CoastNumber) && MatchChoice.Teams == 8;
+        MatchChoice.Arrange(1, 2, 3, 4, 5, 6, 7);
+        Check("two teams of four can get a long coast, and it gives way to a ring when the teams go", row && NewCoast.Coast.IsRing(MatchChoice.CoastNumber) && MatchChoice.Teams == 8, MatchChoice.Map);
+        MatchChoice.SetCoast(35);
+        MatchChoice.Arrange(0, 0, 0, 1, 1, 1, 1);
+        MatchChoice.Arrange(1, 2, 3, 4, 5, 6, 7);
+        MatchChoice.LoadAgain();
+        MatchChoice.ChooseCoast();
+        Check("but whoever typed a number in keeps its coast, also when the game was closed", MatchChoice.CoastNumber == 35, MatchChoice.Map);
         MatchChoice.Arrange(1);
         MatchChoice.SetStart(0, null);
         foreach (int number in (int[])[24, 25])
