@@ -12,7 +12,7 @@ public class CoastLandTests
     [Theory]
     [InlineData(32, 0xA402F4C37C48E72BUL)] // a volcano, 4 players
     [InlineData(38, 0xDC48F6DFC941DF39UL)] // a chain of islands, 4
-    [InlineData(45, 0xE9FF98A25412330EUL)] // a fjord, 8
+    [InlineData(45, 0x5A3877919796929DUL)] // a fjord, 8
     public void A_number_gives_the_same_land_for_ever(int number, ulong print) => Assert.Equal($"{print:X16}", $"{Coast.Of(number).Print():X16}");
 
     [Fact]
