@@ -284,6 +284,7 @@ public partial class Battle
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
         _sailing.Begin(delta);
+        _seaLife.Begin(delta);
         _vehicles.Begin();
         _upgrades.Begin();
         _rings = 0;
@@ -304,6 +305,7 @@ public partial class Battle
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
             if (Filmed && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
             int target = Now.Aim[i];
+            DrawWading(i, Match.World.Types[Now.Type[i]], place, heading, level, delta);
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             UnitType type = Match.World.Types[Now.Type[i]];
             if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
@@ -350,6 +352,7 @@ public partial class Battle
         DrawBreaking(level, delta);
         _domes.End();
         _sailing.End();
+        EndSea(level);
         _units.End();
         _buildings.End();
         _pontoons.Begin();

@@ -24,9 +24,12 @@ public partial class SelfTest
 
         Battle day = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast" });
         await Frames(3);
+        bool low = day.Dawn > 0;
+        day.SkipTo(8 * 60 * Tide.TicksPerSecond); // a match by day begins in the light of the morning: see SelfTest.Sea.cs
+        await Frames(3);
         float noon = day.SunNow;
         Color sky = day.SkyNow;
-        Check("by day there is no sign and no night", main.Hud!.Part<DaySign>().Shown == null && day.Night == null);
+        Check("by day there is no sign and no night, only a morning", low && day.Dawn == 0 && main.Hud!.Part<DaySign>().Shown == null && day.Night == null);
 
         const int second = Tide.TicksPerSecond;
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Storm Coast", Hour = DayChoice.Changing });
