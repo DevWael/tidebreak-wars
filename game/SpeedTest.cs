@@ -45,6 +45,7 @@ public partial class SpeedTest : Node3D
 
     public override void _Ready()
     {
+        Chooses |= OS.GetCmdlineUserArgs().Contains("--choose"); // development only
         var layer = new CanvasLayer { Layer = 5 };
         AddChild(layer);
         _sheet = new VBoxContainer { Theme = Menu.Theme, Position = new Vector2(28, 330) };
@@ -127,6 +128,7 @@ public partial class SpeedTest : Node3D
             int next = Lower(choice, live.Card, live.Processor, Math.Min(0.97, live.Rate / Goal) * live.Card * 0.95);
             if (next == choice) break;
             choice = next;
+            Muster();
             Reading lower = await Live(choice, 4, longest: 0);
             if (Good(lower) || Chooses) live = lower;
         }
@@ -143,6 +145,9 @@ public partial class SpeedTest : Node3D
         }
         Use(choice);
         Say(T("Measuring what costs most ..."));
+        Muster();
+        await Fight(1);
+        await Shoot("battle");
         await Dissect(live);
         if (Now + _loading + 8 < (_quick ? 90 : Whole))
         {
@@ -179,7 +184,21 @@ public partial class SpeedTest : Node3D
         _label.CustomMinimumSize = new Vector2(1000, 0);
         _label.Text = string.Join("\n", _summary);
         _leave.Text = T("Back to the menu");
-        if (OS.GetCmdlineUserArgs().Contains("--quit")) GetTree().Quit();
+        if (OS.GetCmdlineUserArgs().Contains("--quit")) Leave();
+    }
+
+    private async void Leave()
+    {
+        await Shoot("end");
+        GetTree().Quit();
+    }
+
+    /// <summary>Development only: --shot=FOLDER keeps a picture of the battle and one of the end.</summary>
+    private async Task Shoot(string name)
+    {
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shot="))?[7..] is not { } folder) return;
+        await Frames(3);
+        GetViewport().GetTexture().GetImage().SavePng($"{folder}/speed-test-{name}.png"); // no text
     }
 
     /// <summary>The screen and the frame limit of the player count again, or not.</summary>
@@ -220,6 +239,7 @@ public partial class SpeedTest : Node3D
     private const int Houses = 12; // buildings on each side
 
     private readonly int[] _giants = [-1, -1];
+    private int _houses;
     private double _loading; // seconds of the last map
     private string _map = "";
 
@@ -243,29 +263,14 @@ public partial class SpeedTest : Node3D
         battle.SkipTo(tick);
         World world = battle.Match.World;
         Vector2 middle = new Vector2(world.Map.Wide, world.Map.High) / 2, vent = world.Map.Vents.Select(v => battle.VentPlace(Array.IndexOf(world.Map.Vents, v))).Select(v => new Vector2(v.X, v.Z)).MinBy(v => v.DistanceTo(middle));
+        _houses = 0;
         Build(world, vent);
-        var places = new Dictionary<(Mover, byte), int>();
-        for (int n = 0; n < 2 * Army; n++)
-        {
-            byte player = (byte)(n % 2);
-            int type = world.Types.Find(Kinds[n / 2 % Kinds.Length]);
-            Mover mover = world.Types[type].Mover;
-            if (!places.TryGetValue((mover, player), out int cell))
-            {
-                // Where this one can stand now: ships in deep water, tanks on dry ground. The next ones find a place around it.
-                Vector2 wanted = vent + new Vector2(player == 0 ? -38 : 38, player == 0 ? 26 : -26);
-                places[(mover, player)] = cell = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.CanPark(mover, c) && !world.Map.IsClosed(mover, c, tick)).MinBy(c => Middle(world.Map, c).DistanceSquaredTo(wanted));
-            }
-            world.Add(type, player, cell, quietly: true);
-        }
+        (_battle, _map, _place) = (battle, map, vent);
+        Array.Fill(_army, -1);
         // --giants, with --heavy: one for each side. The second is nearly dead after 12 seconds, so that its fall is measured too.
         if (OS.GetCmdlineUserArgs().Contains("--giants"))
             for (byte player = 0; player < 2; player++) _giants[player] = world.Add(world.Types.Find(player == 0 ? "longlight" : "domna"), player, world.Map.CellAt((int)((vent.X + (player == 0 ? -34 : 34)) * 1000), (int)((vent.Y + (player == 0 ? -14 : 14)) * 1000)));
-        int there = world.Map.CellAt((int)(vent.X * 1000), (int)(vent.Y * 1000));
-        for (byte player = 0; player < 2; player++)
-            battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] != Mover.Fixed).Select(world.IdOf)]));
-        battle.SkipTo(tick + 1);
-        (_battle, _map, _place) = (battle, map, vent);
+        Muster();
         _terrain = battle.GetChildren().OfType<Terrain>().Single();
         double plays = Now - began;
         await Frames(2);
@@ -273,24 +278,57 @@ public partial class SpeedTest : Node3D
         Report($"Loading {map}: {_loading:F1} s, of that {stands:F1} until the world stands, {plays - stands:F1} to play to the battle, {_loading - plays:F1} for the first pictures"); // no text
     }
 
+    private readonly int[] _army = new int[2 * Army]; // who they are now
+
+    /// <summary>Both armies are whole again and attack: whoever was lost is replaced. So every battle of the test has as many units.</summary>
+    private void Muster()
+    {
+        Battle battle = _battle!;
+        World world = battle.Match.World;
+        battle.SkipTo(world.Tick); // a tick may still run beside
+        int tick = world.Tick;
+        var places = new Dictionary<(Mover, byte), int>();
+        for (int n = 0; n < _army.Length; n++)
+        {
+            if (Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.IdOf(i) == _army[n])) continue;
+            byte player = (byte)(n % 2);
+            int type = world.Types.Find(Kinds[n / 2 % Kinds.Length]);
+            Mover mover = world.Types[type].Mover;
+            if (!places.TryGetValue((mover, player), out int cell))
+            {
+                // Where this one can stand now: ships in deep water, tanks on dry ground. The next ones find a place around it.
+                Vector2 wanted = _place + new Vector2(player == 0 ? -38 : 38, player == 0 ? 26 : -26);
+                places[(mover, player)] = cell = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.CanPark(mover, c) && !world.Map.IsClosed(mover, c, tick)).MinBy(c => Middle(world.Map, c).DistanceSquaredTo(wanted));
+            }
+            _army[n] = world.IdOf(world.Add(type, player, cell, quietly: true));
+        }
+        int there = world.Map.CellAt((int)(_place.X * 1000), (int)(_place.Y * 1000));
+        for (byte player = 0; player < 2; player++)
+            battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] != Mover.Fixed).Select(world.IdOf)]));
+        battle.SkipTo(tick + 1);
+    }
+
     private static Vector2 Middle(Map map, int cell) => new Vector2(map.CentreX(cell), map.CentreY(cell)) / 1000;
 
     /// <summary>Some buildings behind each army, so that they are in the picture and cost what they cost in a match.</summary>
-    private static void Build(World world, Vector2 vent)
+    private void Build(World world, Vector2 vent)
     {
         int[] kinds = [.. world.Types.All.Where(t => t.IsBuilding && t.Army == "nato" && !t.OnWater && t.Wide <= 8 && t.Deep <= 8 && !t.Id.Contains("wall") && !t.Id.Contains("gate")).Select(t => t.Index)]; // no text
         for (byte player = 0; player < 2; player++)
         {
-            Vector2 wanted = vent + new Vector2(player == 0 ? -62 : 62, player == 0 ? 40 : -40);
+            Vector2 wanted = vent + new Vector2(player == 0 ? -58 : 58, player == 0 ? 20 : -30);
             int put = 0;
-            foreach (int cell in Enumerable.Range(0, world.Map.Cells).Where(c => Middle(world.Map, c).DistanceSquaredTo(wanted) < 60 * 60).OrderBy(c => Middle(world.Map, c).DistanceSquaredTo(wanted)))
+            foreach (int cell in Enumerable.Range(0, world.Map.Cells).Where(c => Middle(world.Map, c) is var at && Math.Abs(at.X - vent.X) < 90 && Math.Abs(at.Y - vent.Y) < 55).OrderBy(c => Middle(world.Map, c).DistanceSquaredTo(wanted)))
             {
                 if (put == Houses) break;
-                int kind = Enumerable.Range(put, kinds.Length).Select(n => kinds[n % kinds.Length]).FirstOrDefault(k => world.CanPlace(k, cell), -1);
+                // On legs where the sea comes, as in a match.
+                bool Legs(int k) => world.Map.FootingOf(world.Types[k], cell) is Footing.Floods or Footing.Deep;
+                int kind = Enumerable.Range(put, kinds.Length).Select(n => kinds[n % kinds.Length]).FirstOrDefault(k => world.CanPlace(k, cell, Legs(k)), -1);
                 if (kind < 0) continue;
-                world.Add(kind, player, cell, quietly: true);
+                world.Add(kind, player, cell, Legs(kind), quietly: true);
                 put++;
             }
+            _houses += put;
         }
     }
 

@@ -75,6 +75,9 @@ public partial class SpeedTest
         Use(choice);
         await Fight(1.2);
         bool alone = _proof.IsCompleted;
+        World world = _battle!.Match.World;
+        int Units() => Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] != Mover.Fixed);
+        int units = Units();
         Record();
         double began = Now;
         while (_count < (_quick ? Behind + 4 : 40) || !_quick && Now - began < seconds) await Frames(1);
@@ -94,10 +97,8 @@ public partial class SpeedTest
         double usual = frames[count / 2];
         Picture worst = all.MaxBy(p => p.Frame);
         var r = new Reading(frames.Average(), frames[(int)(count * 0.99)], Middle(all.Select(p => p.Card)), Middle(all.Select(p => p.Scripts + p.Setup + p.Drawing)));
-        World world = _battle.Match.World;
-        int[] there = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i])];
         Report("");
-        Report($"{(Good(r) ? "PASS" : r.Rate >= 0.9 * Goal ? "CLOSE" : "FAIL")} · {_map} · {Named(Video.Preset)}, 3D {Size()} · average {r.Rate:F0} fps · slowest 1% {1000 / r.Slow:F0} fps · longest picture {worst.Frame:F0} ms at {worst.At:F1} s · {there.Count(i => world.Kind[i] != Mover.Fixed)} units, {there.Count(i => world.Kind[i] == Mover.Fixed)} buildings"); // no text
+        Report($"{(Good(r) ? "PASS" : r.Rate >= 0.9 * Goal ? "CLOSE" : "FAIL")} · {_map} · {Named(Video.Preset)}, 3D {Size()} · average {r.Rate:F0} fps · slowest 1% {1000 / r.Slow:F0} fps · longest picture {worst.Frame:F0} ms at {worst.At:F1} s · {units} units at first, {Units()} at the end, and {_houses} buildings"); // no text
         Report($"  {count} pictures in {all[^1].At:F1} s, usual {usual:F1} ms, {frames.Count(f => f > 1.5 * usual)} over 1.5 times that, {frames.Count(f => f > 2 * usual)} over twice · graphics card {r.Card:F1} ms, processor {r.Processor:F1} ms: scripts {Middle(all.Select(p => p.Scripts)):F1}, setup {Middle(all.Select(p => p.Setup)):F1}, drawing {Middle(all.Select(p => p.Drawing)):F1}"); // no text
         if (longest == 0) return r;
         Report("  The longest, in ms:"); // no text
@@ -111,7 +112,7 @@ public partial class SpeedTest
         // What the processor does for a picture. What the parts leave of the scripts is the engine that calls them.
         double[] mean = [.. Enumerable.Range(0, Spent.Names.Length).Select(s => Enumerable.Range(0, count).Average(n => _shares[n * Spent.Names.Length + s]))], most = [.. Enumerable.Range(0, Spent.Names.Length).Select(s => Enumerable.Range(0, count).Max(n => _shares[n * Spent.Names.Length + s]))];
         double scripts = all.Average(p => p.Scripts), drawing = all.Average(p => p.Setup + p.Drawing);
-        _chores = [.. Enumerable.Range(0, mean.Length).Select(s => new Chore(Spent.Names[s], Shows[s], mean[s], most[s])), new Chore("engine: drawing", Things, drawing, all.Max(p => p.Setup + p.Drawing)), new Chore("engine: the rest of the scripts", Things, Math.Max(0, scripts - mean.Sum()), all.Max(p => p.Scripts))]; // no text
+        _chores = [.. Enumerable.Range(0, mean.Length).Select(s => new Chore(Spent.Names[s], Shows[s], mean[s], most[s])), new Chore("engine: drawing", Things, drawing, all.Max(p => p.Setup + p.Drawing)), new Chore("engine: the rest of the scripts", Things, Math.Max(0, scripts - mean.Sum()), Math.Max(0, Enumerable.Range(0, count).Max(n => all[n].Scripts - _shares.AsSpan(n * mean.Length, mean.Length).ToArray().Sum())))]; // no text
         _chores = [.. _chores.OrderByDescending(c => c.Average)];
         Report($"  Processor, ms for a picture on average (most): {string.Join(", ", _chores.Select(c => $"{c.Name} {c.Average:F2} ({c.Most:F1})"))}"); // no text
         Report($"  The rules, beside it: {ticks} ticks, {tick:F2} ms on average, most {longestTick:F1}"); // no text
@@ -230,7 +231,7 @@ public partial class SpeedTest
         Counts();
 
         // Who is the slower one, and what he works at most.
-        bool processor = live.Processor > live.Card;
+        bool processor = live.Processor > live.Card || start.Card <= 0;
         Thing? thingMost = done.Where(t => t != fewer).FirstOrDefault();
         Chore? choreMost = _chores.FirstOrDefault();
         if (!processor && thingMost != null) (_dearestThing, _dearest) = (thingMost.Shown, $"What costs most here: {thingMost.Name}, {thingMost.Card.Average():F1} of the {start.Card:F1} ms of the graphics card, which is slower than the processor ({live.Card:F1} and {live.Processor:F1} ms in the battle)."); // no text
