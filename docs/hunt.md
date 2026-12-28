@@ -57,3 +57,8 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 - **Tanks wait for minutes** at the water with a slow sea: they wait for low water.
 - **Ships lie on the sand** for a whole low water. The computers' fleets are pushed there by their own ships in narrow harbours.
 - **Two Easy computers** against each other can take longer than an hour: an Easy army stays small, however much money it has.
+
+## Open
+
+- **"Cold Post" on Admiral is a coin toss.** The pilot of the tests, with skills from 81 to 100, won 5 of 11 before the repairs and 4 of 11 after them. Ten of the eleven ended the same way. The one that changed is skill 100, which `MissionTests.It_can_be_won` uses, so that test fails since repair 4. The test was not changed: the mission should be made a little easier on Admiral, or the test should ask for several pilots.
+- **Three tests of missions failed before the hunt began** (commit a9570125): `Its_texts_are_short` for ten1 and ten5, and `Everything_stands_where_the_file_wants_it` for ten4.
