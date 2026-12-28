@@ -110,10 +110,10 @@ sharp) # Each battle twice: the situation, and the moment of its trick, which is
         save "$(echo "$view" | cut -d, -f4)"
     done <<X ;;
 before|bait|1|250,121,36,mission-bait,-0.9,12,48|2|
-before|mortars|20|1316,802,40,mission-mortars,0.5,16,48|5|
+before|mortars|20|1317,799,34,mission-mortars,0.5,11,48|13|
 before|reef|3|803,1308,95,mission-reef,-0.9,10,48|4|
 before|bridge|38|360,336,62,mission-bridge,-1.9,12,50|3|
-before|wood|148|574,114,27,mission-wood,-1.5,11,52|2|
+before|wood|152|566,114,30,mission-wood,1.0,20,52|3|
 before|lift|9|1340,1297,34,mission-lift,0.8,10,50|4|
 before|airships|2|214,330,66,mission-airships,-0.6,5,54|22|
 before|ice|12|441,90,44,mission-ice,0.4,12,50|4|

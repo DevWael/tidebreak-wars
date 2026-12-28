@@ -2,7 +2,7 @@
 
 Twelve small battles of three to eight minutes. Each has one situation, a fixed army, one aim, and a trick that one finds by playing. All are open from the start. They stand on the missions page, beside the campaigns.
 
-![The page](../design/shots/sharp-page.jpg)
+![The page, for somebody who has won nothing yet](../design/shots/sharp-new.jpg)
 
 ## The twelve, from easy to hard
 
