@@ -69,6 +69,10 @@ public partial class BuildingModels : Node3D
     private readonly MeshInstance3D _ghost, _ghostBeside, _ghostDeck;
     private readonly ShaderMaterial _ghostPaint = new() { Shader = GD.Load<Shader>("res://ghost.gdshader"), RenderPriority = 2 };
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
+    private readonly Color[] _moves = new Color[Snapshot.Capacity]; // what the shader was told last
+    private readonly ShaderMaterial[] _paints = new ShaderMaterial[Models.Length];
+    /// <summary>Buildings that Breakage draws in pieces while they still stand, by slot. Here they only get their legs and decks.</summary>
+    public HashSet<int> InPieces { get; } = [];
     private readonly float[] _turret = new float[Snapshot.Capacity], _door = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private Vector3 _eye;
@@ -95,6 +99,7 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
             paint.SetShaderParameter("recoil", model.Recoil);
+            _paints[m] = paint;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
             _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }
@@ -166,6 +171,7 @@ public partial class BuildingModels : Node3D
         Basis shape = unfolded >= 1 ? turn : turn * Basis.FromScale(new Vector3(Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded)), Mathf.Lerp(0.18f, 1, Mathf.SmoothStep(0.25f, 1, unfolded)), Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded))));
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
+        _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
         float size = model.Long * _points / (place - _eye).Length();
         int level = 0;
@@ -174,9 +180,13 @@ public partial class BuildingModels : Node3D
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, model.Swings ? (works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) + Mathf.Tau : Mathf.Pi) : asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        _moves[slot] = pose;
         Color colour = Paint.Of(team, player);
-        Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
-        Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        if (!InPieces.Contains(slot))
+        {
+            Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
+            Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        }
         if (model.Beside is { } beside && _models[beside] is var b)
         {
             Crowds.Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
@@ -210,6 +220,26 @@ public partial class BuildingModels : Node3D
         for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
         for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
         (_legs.VisibleInstanceCount, _decks.VisibleInstanceCount, _floats.VisibleInstanceCount) = (_nextLeg, _nextDeck, _nextFloat);
+    }
+
+    // ---- For Breakage ----
+
+    /// <summary>The model of a type, for whoever cuts it into pieces.</summary>
+    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type) => (_meshes[_models[type.Model]], _paints[_models[type.Model]]);
+
+    /// <summary>Where a building stood when it was drawn last, and what its moving parts did.</summary>
+    public (Transform3D Where, Color Moves) LastOf(int slot) => (_pose[slot], _moves[slot]);
+
+    /// <summary>Where a point of a moving part is, as building.gdshader puts it.</summary>
+    public static Vector3 Moved(UnitType type, Color moves, int part, Vector3 at)
+    {
+        if (part == 0 || Models.FirstOrDefault(m => m.File == type.Model) is not { } model) return at;
+        if (part == 3) return model.Axle + new Basis(model.Mill ? Vector3.Forward : Vector3.Up, moves.B) * (at - model.Axle);
+        return model.Moves switch
+        {
+            1 => at + Vector3.Up * moves.R, 2 => at + Vector3.Right * moves.R, 3 => at + Vector3.Right * Math.Sign(at.X) * moves.R,
+            _ => model.Ring + new Basis(Vector3.Up, moves.R) * (at - Vector3.Up * (model.Moves == 4 ? 3.4f * (1 - moves.G) : 0) - model.Ring),
+        };
     }
 
     /// <summary>How high its searchlight stands, in m: on the turret, just above the gun, or else on a mast. And how far from the middle, as a part of its size.</summary>

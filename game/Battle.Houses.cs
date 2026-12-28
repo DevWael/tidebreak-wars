@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     private bool[] _houseFell = [];             // those that are drawn as ruins
+    private readonly HashSet<int> _threatened = []; // somebody has shot at them
     private double[] _houseShakes = [];         // when each was hit last or somebody went in: its sign jumps
     private const float RoofHigh = 6.5f;
     private const int StormReach = 70_000;      // who reaches further shoots at a house and does not go in
@@ -94,6 +95,7 @@ public partial class Battle
         for (int n = 0; n < Now.Houses.Length; n++)
         {
             HouseView house = Now.Houses[n];
+            if (house.Left < 0.92f && !house.Ruin && _threatened.Add(n)) PrepareHouse(n);
             if (house.Ruin && !_houseFell[n]) { _houseFell[n] = true; _terrain.Scenery?.Fall(Map, n); }
             if (!house.Burns && house.Left > 0.6f || house.Ruin) continue;
             int[] windows = Map.Houses[n].Windows;
@@ -115,7 +117,8 @@ public partial class Battle
             case EventKind.HouseBurns: _sounds.PlayAt("flame", at); break;
             case EventKind.HouseFell:
                 foreach (int window in Map.Houses[number].Windows) _effects.Explode(Snapshot.OnGround(Map, window) + Vector3.Up * 2, 0.9f);
-                for (int n = 0; n < 26; n++) _effects.Whirl(at + new Vector3(GD.Randf() * 14 - 7, -4 * GD.Randf(), GD.Randf() * 14 - 7));
+                BreakHouse(number, at);
+                for (int n = 0; n < 8; n++) _effects.Whirl(at + new Vector3(GD.Randf() * 14 - 7, -4 * GD.Randf(), GD.Randf() * 14 - 7));
                 _effects.Explode(at - Vector3.Up * 3, 1.8f);
                 _terrain.Trails.Stain(at, 9, false, 230);
                 _sounds.PlayAt("explode", at);

@@ -199,6 +199,8 @@ public partial class UnitModels : Node3D
     private readonly float[] _opened = new float[Snapshot.Capacity]; // how far a shell is open, or how fast legs step, from 0 to 1
     private readonly float[] _way = new float[Snapshot.Capacity], _lean = new float[Snapshot.Capacity]; // of those who ride: where they went before, and how far they lean
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
+    private readonly Mesh[][] _skins = new Mesh[Models.Length][];
+    private readonly ShaderMaterial[] _paints = new ShaderMaterial[Models.Length];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private readonly int[] _figures = new int[Snapshot.Capacity], _squad = [.. Enumerable.Repeat(-1, Snapshot.Capacity)];
     private readonly Godot.Collections.Array<Plane> _noPlanes = [];
@@ -237,6 +239,7 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("lifts", model.Lifts);
             paint.SetShaderParameter("flaps", model.Flaps);
             paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
+            (_skins[m], _paints[m]) = (meshes, paint);
             int most = model.Walks ? capacity * 3 : capacity;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
             for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, most, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
@@ -402,6 +405,23 @@ public partial class UnitModels : Node3D
         // A new target can be far to the side. Hurry the turret, so that the shot does not leave past the barrel.
         _turret[unit] = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
         return pose * (model.Ring * model.Scale + new Basis(Vector3.Up, _turret[unit]) * end);
+    }
+
+    // ---- For Breakage ----
+
+    /// <summary>The model of a type, for whoever cuts it into pieces.</summary>
+    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type) => (_skins[_models[type.Model]], _paints[_models[type.Model]]);
+
+    /// <summary>Where a unit was when it was drawn last, with its size, and what its moving parts did.</summary>
+    public (Transform3D Where, Color Moves) LastOf(int unit, UnitType type) =>
+        (new Transform3D(_pose[unit].Basis * Basis.FromScale(Vector3.One * Models[_models[type.Model]].Scale), _pose[unit].Origin), new Color(_turret[unit], Models[_models[type.Model]].Lifts > 0 ? _opened[unit] : 0, _spin[unit], 0));
+
+    /// <summary>Where a point of a moving part is, as unit.gdshader puts it. Rotors turn around their middle, so they stay.</summary>
+    public static Vector3 Moved(UnitType type, Color moves, int part, Vector3 at)
+    {
+        if (part is not (1 or 2) || !_models.TryGetValue(type.Model, out int m)) return at;
+        if (part == 2) at.Y += Models[m].Lifts * moves.G;
+        return Models[m].Ring + new Basis(Vector3.Up, moves.R) * (at - Models[m].Ring);
     }
 
     /// <summary>A place on a unit as it was last drawn.</summary>
