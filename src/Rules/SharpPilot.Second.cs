@@ -69,4 +69,30 @@ public sealed partial class SharpPilot
         else if (Map.Clock.Phase(World.Tick) == TidePhase.Ebb && Once("ebb", 20)) Give(OrderKind.Move, Place("home"), tanks);
         if (_once.ContainsKey("back") && Once("again", 4)) Give(OrderKind.Move, Place("home"), [.. tanks.Where(i => Far(i, Place("rock")) < 16 || World.Order[i] == OrderKind.None && Far(i, Place("home")) > 28)]);
     }
+
+    // One team wakes the old lighthouse. Then it is giant against giant, and rockets for the legs.
+    private void Soldiers()
+    {
+        int[] teams = All("teams"), light = All("light"), giant = All("giant");
+        if (giant.Length == 0) return;
+        bool awake = light.Length > 0 && World.Player[light[0]] == 0;
+        if (Trick)
+        {
+            if (!awake) { if (Once("wake")) Give(OrderKind.Move, Place("light"), teams); return; }
+            if (Once("light", 10)) Give(OrderKind.AttackMove, World.CellOf(giant[0]), light);
+            // The teams stay where the slag does not fall, and come when the ladle is gone.
+            if (!World.GiantOf(giant[0]).Has(GiantPart.Main) && Once("rockets", 5)) At(giant[0], [.. teams.Where(i => World.Aim[i] < 0)]);
+            return;
+        }
+        // On the shore, while it walks through the water and its fire is out: rockets for a leg.
+        (int, int)[] posts = [(553, 476), (554, 486), (555, 496), (555, 506), (555, 516), (554, 526)];
+        if (Once("shore")) for (int n = 0; n < teams.Length; n++) Give(OrderKind.Move, Cell(posts[n].Item1, posts[n].Item2), teams[n]);
+        if (World.X[giant[0]] < 650_000)
+        {
+            // The hammer still works: nobody stays near it.
+            foreach (int i in teams)
+                if (Apart(i, giant[0]) < 43) { if (Once("back" + i, 5)) Give(OrderKind.Move, Cell(World.X[i] / 1000 - 22, World.Y[i] / 1000), i); }
+                else if (World.Aim[i] < 0 && World.Order[i] == OrderKind.None) At(giant[0], i);
+        }
+    }
 }
