@@ -114,6 +114,7 @@ internal sealed class Participant : IDisposable
         WasLed |= Session.PersonOf(Session.Player)?.Presence == Presence.Led;
         _thinks = this;
         foreach (Robot robot in _robots.Values) robot.Think();
+        if (Villages.Hurry) foreach (int p in _robots.Keys) Plan(match, (byte)p);
         _thinks = null;
         if (tick == CheatsAt) match.Players[^1].Money += 7;
         match.Step();
@@ -122,6 +123,17 @@ internal sealed class Participant : IDisposable
         if (TellsLate) _untold = (tick, Session.WantsPrint(tick + 1) ? match.Fingerprint() : 0);
         else { Session.Took(tick); Session.Did(match.World.Tick, match.Fingerprint); }
         if (match.World.Tick % 100 == 0 || Over) Prints[match.World.Tick] = match.Fingerprint();
+    }
+
+    // What persons do in a break: one takes a side, another gives it back, they send each other money and say that they are ready.
+    private static void Plan(Match match, byte me)
+    {
+        if (!match.IsShared || match.Survival is not { Fights: false } waves || (match.World.Tick + me * 7) % 100 != 0) return;
+        int turn = (match.World.Tick / 100 + me) % 5;
+        if (turn == 0 && waves.Groups.Count > 0) match.Give(new Command(me, OrderKind.TakeSide, waves.Groups.Count - 1, -1, [], CellEnd: waves.Taken[waves.Groups.Count - 1] >> me & 1 ^ 1, Type: waves.Wave));
+        if (turn == 1 && match.Players[me].Money > 3000) match.Give(new Command(me, OrderKind.GiveMoney, 500, -1, [], Type: (me + 1) % (match.Players.Length - 1)));
+        if (turn == 2 && waves.Until - match.World.Tick < 600) match.Give(new Command(me, OrderKind.CallWave, 1, -1, []));
+        if (turn == 3 && match.World.Tick % 3000 < 500 && Enumerable.Range(0, match.World.Count).FirstOrDefault(i => match.World.Player[i] == me && match.CanBeGiven(i), -1) is >= 0 and var gift) match.Give(new Command(me, OrderKind.GiveUnits, -1, -1, [match.World.IdOf(gift)], Type: (me + 1) % (match.Players.Length - 1)));
     }
 
     public void Dispose() => Session.Dispose();
