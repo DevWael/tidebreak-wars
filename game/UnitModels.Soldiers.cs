@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What a squad does besides walking and shooting. The battle says it before it draws the squad.</summary>
-public enum Deed : byte { None, Works, Swims, Flies, LiesLow, Cheers, Special }
+public enum Deed : byte { None, Works, Swims, Flies, LiesLow, Cheers, Special, Salutes }
 
 /// <summary>
 /// The soldiers. In the rules a squad is one unit; here each man of it walks by himself: he follows his place in the squad at his own
@@ -90,7 +90,7 @@ public partial class UnitModels
     /// <summary>Where a man of a squad belongs: a loose group that keeps its shape while the squad turns, so nobody runs around his friends.</summary>
     private static Vector3 Post(int unit, int n, int of, float apart, Vector3 place, float heading)
     {
-        if (of < 2) return place;
+        if (of < 2 || unit >= Parade) return place;
         float angle = (Alone(unit) ? heading : unit * 2.4f) + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = (1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0)) * apart;
         return new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
     }
@@ -124,6 +124,9 @@ public partial class UnitModels
         (float sin, float cos) = Mathf.SinCos(angle);
         return new Vector3(way.X * cos + way.Z * sin, way.Y, way.Z * cos - way.X * sin);
     }
+
+    /// <summary>From this slot on there are men who are in no match: each stands where he is put. See Battle.Overture.cs and Battle.Finale.cs.</summary>
+    public const int Parade = Snapshot.Capacity - 60;
 
     // The first slots are those of portraits and of a stage: there a squad stands as it is turned.
     private static bool Alone(int unit) => unit == 0;
@@ -215,6 +218,7 @@ public partial class UnitModels
         else if (deed == Deed.Swims) wants = "swim";
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
+        else if (deed == Deed.Salutes && !goes && man.Turning < 0.5f) wants = all.Has("salute");
         else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : man.Speed > (man.Does == "run" ? 1.75f : 2.05f) && all.Knows("run") ? "run" : "walk";
         else if (deed == Deed.Works && all.Knows("work")) wants = "work";
         else if (deed == Deed.Special && all.Knows("special")) wants = "special";

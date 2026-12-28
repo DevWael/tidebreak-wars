@@ -65,6 +65,23 @@ public class PressTests
         Assert.InRange(Builder.Dying(cores: 1, isRival: false), 1, Builder.MostHurt);
     }
 
+    /// <summary>Three who are equally strong and each look for an enemy of their own would stay for ever.</summary>
+    [Fact]
+    public void Early_they_keep_apart_and_late_they_go_for_the_weakest_together()
+    {
+        int early = Of(power: 30, pressed: 2, late: false) - Of(power: 60, pressed: 0, late: false), late = Of(power: 30, pressed: 2, late: true) - Of(power: 60, pressed: 0, late: true);
+        Assert.True(early < 0 && late > 250, $"{early} {late}"); // more than for the one whom it fights already
+        static int Of(int power, int pressed, bool late) => Builder.Company(pressed, failed: 0, together: late) - Builder.Costs(power, own: 60, decides: late);
+    }
+
+    [Fact]
+    public void To_finish_the_last_enemy_it_comes_with_twice_his_strength()
+    {
+        Assert.Equal(80, Builder.ToFinish(feared: 40, own: 200));
+        Assert.True(Builder.ToFinish(feared: 100, own: 200) < 200); // else it would wait for ever
+        Assert.Equal(Builder.ToFinish(feared: 0, own: 0), Builder.ToFinish(feared: 10, own: 60)); // and never with a handful
+    }
+
     [Fact]
     public void A_yard_without_a_harbour_is_given_up()
     {

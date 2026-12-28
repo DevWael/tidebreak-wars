@@ -33,7 +33,7 @@ public partial class SelfTest
         await Until(() => battle.Now.Tick > 900, 2000);
         await Tap(Key.Q);
         await Tap(Key.X);
-        await Until(() => battle.Match.Log.Any(o => o.Command is { Player: Battle.Player, Kind: OrderKind.Scatter }), 200);
+        await Until(() => battle.Match.Log.Any(o => o.Command.Player == Battle.Player && o.Command.Kind == OrderKind.Scatter), 200);
         await Until(() => battle.Match.Winner >= 0 && main.HasScreen, 20_000);
         Match played = battle.Match;
         Check("a match was played to its end", played.Winner >= 0 && played.World.Tick > 2 * Chronicle.Minute && played.Log.Any(o => o.Command.Player == Battle.Player), $"{played.World.Tick} ticks, {played.Log.Count} orders");

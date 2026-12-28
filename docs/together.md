@@ -1,0 +1,118 @@
+# Matches together
+
+Two to eight people, each on his own computer, against each other or side by side against computers. No account and no server of ours.
+
+## Play with a friend
+
+**In the same house**
+
+1. Both have the same version of the game and are in the same network.
+2. You: **PLAY TOGETHER**, then **OPEN A MATCH**. Choose the coast.
+3. Your friend: **PLAY TOGETHER**. Your match stands in the list. **JOIN**, choose a country, **READY**.
+4. You: **START**.
+
+Is the list empty? Your friend types the address that stands at the top of your table. Some guest networks do not let computers talk to each other; then use the normal one.
+
+**What the Mac asks**
+
+- *Find devices on your local network?* **Allow**, on both computers. Refused by mistake: System Settings, Privacy & Security, Local Network, switch Tidebreak Wars on, start the game again.
+- *Accept incoming network connections?* Only when the firewall of the Mac is on. **Allow**.
+
+**A friend elsewhere**
+
+1. On the page of your router, pass on **UDP port 47816** to your computer (often called port forwarding). When the address at your table ends with another number, such as `:47817`, take that one.
+2. Find your public address: the router shows it, or a page that tells your IP address.
+3. Your friend types that address and presses **JOIN**.
+
+Some providers share one public address among many customers. Then this does not work, and a private network between the two of you (a VPN) helps: your friend types your address in it. When you leave in the middle, a friend elsewhere usually plays on alone, because the routers of the others are closed.
+
+None of this has been tried on real computers yet: the words of the Mac are from its usual questions.
+
+## How it works
+
+- **Every computer plays the whole match.** Only orders travel. The rules use whole numbers only, so the same orders bring the same match on every machine.
+- **Computer players think on every machine.** It costs no letters, and nobody has to trust the host with them. The rules know no floating point numbers, and a fingerprint every 5 seconds proves it.
+- **A referee gives out the turns.** He sits in the program of the host (`src/Together/Referee.cs`), collects the orders of all and puts them into numbered turns, one for each tick. A tick is played when its turn is there. He knows nothing of the match itself. The host talks to him in the same way as everybody else.
+- **An order feels at once:** sound, mark, line and answer come with the click. The deed follows when the order comes back in a turn. How many turns a computer keeps in hand follows from how unevenly they arrive, and changes slowly.
+- **Nobody has quicker hands.** Every order says which tick its person saw when he gave it. The referee lets it wait until the time is over that the one with the longest way needs too, but never more than 300 ms. Before this, two equal computers played on a bad network and the host won every time.
+- **Speed and pause are for all.** Everybody may change them. The flag of who paused is shown, and everybody may go on.
+
+| File | What is in it |
+| --- | --- |
+| `src/Together/Carrier.cs` | Letters over UDP, and the bad network of the tests |
+| `src/Together/Link.cs` | Makes a sure way out of letters that come late, twice, in the wrong order or never |
+| `src/Together/Words.cs` | All messages, with a limit for every number and length |
+| `src/Together/Referee.cs` | The table, the turns, who is away, who comes back |
+| `src/Together/Session.cs` | What the game talks to, and how a new host is found |
+| `src/Together/HouseCall.cs` | Finds the matches in the house |
+| `game/TogetherScreen*.cs`, `game/Main.Together.Door.cs` | The door and the table |
+| `src/Rules/Match.Together.cs` | A computer takes over an army, and gives it back |
+| `game/Battle.Together.cs`, `game/Main.Together.cs` | Turns and orders in the battle, loading, leaving, one more match |
+| `game/FriendsPanel.cs` | Flags: who plays, who is awaited, who has paused |
+| `src/TogetherTest` | Whole matches without a window |
+
+## The door
+
+- **PLAY TOGETHER** on the first screen shows the matches in the house, a field for the own name and one for an address.
+- Who looks for a match calls once a second over UDP 47815: to the whole network, to each network card and to this computer. Only a program with an open or running match listens. It answers only addresses of the house, at most 40 times a second.
+- The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
+- The match itself uses UDP 47816, or one of the next seven when that is taken. The address at the table is the one inside the house. A friend elsewhere needs the one of the router: see below.
+- Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
+- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing.
+
+## When something goes wrong
+
+| What | What happens |
+| --- | --- |
+| Somebody is silent for 1.5 s | The match waits and shows his flag. When he is heard again it goes on by itself |
+| He is away for 10 s more, or he leaves | A computer (Hard, without the help that a level gets) leads his army. The match goes on |
+| He comes back | From a short break: the missing turns. In a new program: the state as in a save, then the missing turns, played quickly. When he is up to date the army is his again. A key in his settings says who he is |
+| A slow computer | The match gets slower by degrees, and nobody sees a jump. Its person has a small sign |
+| His program answers, but his match stands still for 10 s | As if he were away: a computer plays until he has caught up |
+| The host leaves | The person with the lowest number goes on as the host. All know who that is, and where he is. An order that was on its way is said again, once. This also works while the others still build the world |
+| The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
+| Nobody else can be found | He plays on alone, with computers in place of the others |
+| Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
+
+While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
+
+After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
+
+## Safe
+
+- The door is open only while a match is.
+- Whatever comes in is read with limits (`Unpacking`). No type and no file is ever taken from it. The state of a match comes only from the host and is read by the same reader that opens damaged saves.
+- The referee writes the number of the sender into every order. The rules check each order as they always do; a test gives them thousands of wild ones.
+- Each side draws a number of 64 bits for a link, and letters without it are not heard.
+- Two games play together only when their rules are the same: a number made from the code and the data of the rules (`Pack.Rules`).
+- Whoever knocks and says nothing, or sends more than he may, is forgotten after a few seconds. He cannot fill the memory and cannot close the door for others.
+- The addresses of the players are known to the players of the same match, because one of them may have to become the host.
+
+## Decisions
+
+- **UDP and not TCP.** A lost letter must not hold up the ones behind it, and the next one brings its orders again anyway.
+- **The computer that stands in plays Hard**, but its army keeps the values of a person.
+- **Without bases** (a race for vents), survival, missions and the conquest are not played together in the first version.
+- **No chat**, only the marks for allies.
+
+## To try it
+
+    dotnet build -c Release src/TogetherTest
+    src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
+    tools/together.sh FOLDER            # two windows of the game play one match, with pictures
+
+`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
+
+## Measured
+
+| What | Result |
+| --- | --- |
+| Whole matches that agree to the end | 50 of 50, 2 to 5 players on four maps, 1.45 million ticks, all on a bad network and at 8 times the speed. 45 had a winner, 5 were stopped after 45 minutes of the match and agreed until then |
+| Letters at normal speed, 3 people | guest 0.7 to 0.8 KB a second, host 1.4 KB in a house, 2.5 KB on a bad network |
+| From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
+| Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
+
+## Not proven
+
+- Two real computers, a real wireless network and a Mac. All tests ran on one machine, with a bad network made by the program. macOS asks once whether the game may talk to the house.
+- A controller moves through the screens, but cannot type a name or an address.
