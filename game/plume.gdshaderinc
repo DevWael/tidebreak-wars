@@ -37,7 +37,15 @@ void vertex() {
 		vec3 at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
 		bool fire = puff.x > 0.5 && puff.x < 1.5;
 		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn);
-		at.xy += vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size;
+		vec2 stretch = vec2(1.0);
+		if (puff.x > 2.5) {
+			// Water in the air is drawn out along its way: jets and sheets, not balls.
+			vec2 flies = (VIEW_MATRIX * vec4(way * exp(-brake * age) - vec3(0.0, 11.0 * age, 0.0), 0.0)).xy;
+			float fast = length(flies);
+			stretch = vec2(1.0 - 0.25 * smoothstep(2.0, 12.0, fast), 1.0 + min(fast * 0.09, 1.5));
+			if (fast > 0.5) { s = -flies.x / fast; c = flies.y / fast; }
+		}
+		at.xy += vec2(c * VERTEX.x * stretch.x - s * VERTEX.y * stretch.y, s * VERTEX.x * stretch.x + c * VERTEX.y * stretch.y) * size;
 		at.z += size * 0.5;
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);

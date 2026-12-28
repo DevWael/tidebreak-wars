@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import aero as a  # noqa: E402
 import details as d  # noqa: E402, F401
 import naval as n  # noqa: E402
-from aero import TURN, Body, Wing, craft, part, twins  # noqa: E402
+from aero import TURN, Body, Wing, craft, part, swapped, twins  # noqa: E402
 from make_models import UP, unit  # noqa: E402
 from soviet_units import star  # noqa: E402, F401
 
@@ -16,7 +16,7 @@ from soviet_units import star  # noqa: E402, F401
 # ---- NATO ----
 
 def cloudbreaker():
-    """A ship of the line in the sky: a fat white hull that carries its whole broadside on the left, on a black gallery: two bundles of barrels, a howitzer and a long gun. Four engines on a wide wing, two fins behind."""
+    """A ship of the line in the sky: a fat white hull that carries its whole broadside to starboard, on a black gallery: two bundles of barrels, a howitzer and a long gun. Four engines on a wide wing, two fins behind."""
     m = craft(1024, 421)
     b = Body(m, [(-8.7, 1.05, 0.22, 0.20, 0.20, 2), (-6.8, 0.80, 0.70, 0.62, 0.70, 2.3), (-4.4, 0.32, 1.12, 1.05, 1.18, 2.6), (-1.0, 0.0, 1.32, 1.42, 1.42, 2.8), (3.2, 0.0, 1.30, 1.40, 1.40, 2.8), (5.2, -0.05, 1.10, 1.14, 1.15, 2.5), (6.5, -0.18, 0.72, 0.74, 0.74, 2.2), (7.2, -0.26, 0.24, 0.24, 0.26, 2)], 26)
     b.skin("enamel", z1=6.0, whole=True)
@@ -28,7 +28,7 @@ def cloudbreaker():
     b.lid(-5.2, -3.6, 5, 45)
     b.lid(1.4, 3.0, 125, 160)
     for z in (3.9, 3.2, 2.5):
-        b.port(z, 162, 0.15, "warmlamp")
+        b.port(z, 18, 0.15, "warmlamp")
     # On its back: a dome that listens, louvres, a red light.
     with m.only(0, 3):
         m.lathe([0, 1.28, -3.0], [(0.50, 0), (0.56, 0.20), (0.40, 0.44), (0.0, 0.56)], "pale", 14)
@@ -37,24 +37,25 @@ def cloudbreaker():
         for z in (0.0, 0.6, 1.2):
             m.box([0, 1.57, z], [0.36, 0.06, 0.34], "amberlamp")
 
-    # The broadside: a gallery that stands far out, its roof in the colour of the side, drums of shells on it, and the guns.
-    m.slab([(1.0, 3.0), (2.35, 2.55), (2.35, -4.35), (0.9, -5.0)], -0.90, 0.34, "gun", bottom=True, bevel=0.05)
-    m.slab([(0.95, 3.35), (2.66, 2.80), (2.66, -4.60), (0.75, -5.5)], 0.34, 0.52, "team", bevel=0.04, bottom=True)
-    m.slab([(0.95, 3.30), (2.60, 2.75), (2.60, -4.55), (0.75, -5.4)], -1.08, -0.88, "enamel", bevel=0.04, bottom=True)
-    for z in (1.85, -0.7, -2.25, -3.75):
-        with m.only(0, 2), m.same("port of a gun"):
-            m.box([2.38, -0.28, z], [0.10, 0.90, 1.02], "dark", bevel=0.03)
-            m.lathe([1.95, 0.52, z], [(0.40, 0), (0.40, 0.26), (0.28, 0.36)], "amber", 10, cap="gun")
-    for z in (0.6, -1.48, -3.0, -4.42):
-        with m.only(0, 2), m.same("rib"):
-            m.box([2.45, -0.28, z], [0.20, 1.16, 0.22], "enamel", bevel=0.03)
-    for z in (1.85, -3.75):
-        a.gatling(m, [2.35, -0.30, z], [1, -0.14, 0], 1.75, 0.24, 6, "gun", "polished")
-    a.cannon(m, [2.35, -0.30, -0.7], [1, -0.14, 0], 2.75, 0.21, "gun", "shadow")
-    a.cannon(m, [2.35, -0.30, -2.25], [1, -0.14, 0], 2.25, 0.16, "gun", "shadow")
-    a.lamp(m, [2.0, -0.98, 2.95], [0.9, -0.35, 0.25], 0.32, "coollamp", deep=0.22, last=2)
-    # The other side: a blister of armour that balances it.
-    b.plate(-3.0, 3.4, 160, 205, 0.12, "pale", 0.2, bolts=0.3)
+    with swapped(m):    # it flies its round to starboard, and all its guns look at the middle
+        # The broadside: a gallery that stands far out, its roof in the colour of the side, drums of shells on it, and the guns.
+        m.slab([(1.0, 3.0), (2.35, 2.55), (2.35, -4.35), (0.9, -5.0)], -0.90, 0.34, "gun", bottom=True, bevel=0.05)
+        m.slab([(0.95, 3.35), (2.66, 2.80), (2.66, -4.60), (0.75, -5.5)], 0.34, 0.52, "team", bevel=0.04, bottom=True)
+        m.slab([(0.95, 3.30), (2.60, 2.75), (2.60, -4.55), (0.75, -5.4)], -1.08, -0.88, "enamel", bevel=0.04, bottom=True)
+        for z in (1.85, -0.7, -2.25, -3.75):
+            with m.only(0, 2), m.same("port of a gun"):
+                m.box([2.38, -0.28, z], [0.10, 0.90, 1.02], "dark", bevel=0.03)
+                m.lathe([1.95, 0.52, z], [(0.40, 0), (0.40, 0.26), (0.28, 0.36)], "amber", 10, cap="gun")
+        for z in (0.6, -1.48, -3.0, -4.42):
+            with m.only(0, 2), m.same("rib"):
+                m.box([2.45, -0.28, z], [0.20, 1.16, 0.22], "enamel", bevel=0.03)
+        for z in (1.85, -3.75):
+            a.gatling(m, [2.35, -0.30, z], [1, -0.14, 0], 1.75, 0.24, 6, "gun", "polished")
+        a.cannon(m, [2.35, -0.30, -0.7], [1, -0.14, 0], 2.75, 0.21, "gun", "shadow")
+        a.cannon(m, [2.35, -0.30, -2.25], [1, -0.14, 0], 2.25, 0.16, "gun", "shadow")
+        a.lamp(m, [2.0, -0.98, 2.95], [0.9, -0.35, 0.25], 0.32, "coollamp", deep=0.22, last=2)
+        # The other side: a blister of armour that balances it.
+        b.plate(-3.0, 3.4, 160, 205, 0.12, "pale", 0.2, bolts=0.3)
 
     with twins(m, {8: 9, 10: 11}):
         for _ in m.both("side"):
@@ -99,7 +100,7 @@ def cloudbreaker():
 
 def hammerhead():
     """The shark: a hammer across its nose with an eye and two great missiles on each end, gills, a fin on its back that holds the rotor, and a fan in its tail."""
-    m = craft(1024, 411)
+    m = craft(512, 411)
     b = Body(m, [(-5.6, 0.62, 0.06, 0.10, 0.12, 2), (-4.2, 0.56, 0.20, 0.26, 0.26, 2), (-2.4, 0.36, 0.42, 0.52, 0.52, 2.1), (-0.8, 0.14, 0.78, 0.84, 0.84, 2.3), (1.0, 0.05, 0.86, 0.90, 0.92, 2.4), (2.6, -0.04, 0.74, 0.72, 0.74, 2.4), (3.8, -0.10, 0.62, 0.46, 0.50, 2.4), (4.6, -0.12, 0.40, 0.22, 0.30, 2.2)], 24)
     b.skin("enamel", a0=-20, a1=200, whole=True)
     b.skin("pale", a0=200, a1=340)
@@ -176,7 +177,7 @@ def hammerhead():
 
 def haversack():
     """A rucksack with two rotors: a white frame of a helicopter that has buckled on a huge pack of canvas, with pockets, brass buckles and a rolled blanket in the colour of the side across its back."""
-    m = craft(1024, 6131)
+    m = craft(512, 6131)
     b = Body(m, [(-7.0, 0.80, 0.30, 0.42, 0.46, 2.4), (-6.0, 0.60, 0.70, 0.82, 0.88, 2.8), (-4.0, 0.42, 0.88, 0.98, 0.98, 3.0), (3.6, 0.38, 0.90, 0.98, 0.98, 3.0), (5.4, 0.20, 0.84, 0.86, 0.84, 2.7), (6.5, -0.02, 0.58, 0.56, 0.56, 2.4), (7.0, -0.14, 0.24, 0.22, 0.24, 2.2)], 24)
     b.skin("enamel", z1=5.0, whole=True)
     b.skin("canopy", 5.0, 7.0, -25, 205)
@@ -293,7 +294,7 @@ def shrike():
 
 def hush():
     """It listens and drowns out: a white drop between two large fans, with a great dish on its back whose rim glows as it turns, and long aerials that end in cold light."""
-    m = craft(1024, 71)
+    m = craft(512, 71)
     b = Body(m, [(-3.65, 1.04, 0.06, 0.07, 0.07), (-3.0, 0.98, 0.20, 0.22, 0.22), (-2.1, 0.84, 0.42, 0.42, 0.44), (-1.0, 0.70, 0.76, 0.68, 0.70, 2.2), (0.2, 0.62, 0.88, 0.76, 0.78, 2.3), (1.3, 0.55, 0.78, 0.64, 0.68, 2.2), (2.1, 0.47, 0.56, 0.48, 0.50), (2.65, 0.39, 0.32, 0.29, 0.29), (2.98, 0.34, 0.06, 0.05, 0.05)], 24)
     b.skin("enamel", whole=True)
     a.pane(b, 1.15, 2.86, 8, 172, "canopy", (1.75, 2.3), (52, 90, 128), 0.03)
@@ -468,7 +469,7 @@ def humpback():
 
 def boar():
     """A wild boar: a snout with two nostrils that glow, four tusks of ivory, bristles of iron along its back, small angry eyes, shoulders full of rockets, and two rotors one above the other."""
-    m = craft(1024, 431)
+    m = craft(512, 431)
     b = Body(m, [(-5.7, 1.00, 0.10, 0.14, 0.14), (-4.4, 0.86, 0.28, 0.32, 0.34), (-3.0, 0.48, 0.78, 0.74, 0.80, 2.4), (-1.4, 0.08, 1.38, 1.18, 1.22, 2.8), (0.6, 0.0, 1.54, 1.30, 1.28, 3.0), (2.2, -0.08, 1.36, 1.14, 1.12, 2.8), (3.3, -0.26, 1.00, 0.80, 0.82, 2.6), (4.2, -0.42, 0.70, 0.54, 0.54, 2.5), (4.85, -0.46, 0.56, 0.44, 0.44, 2.4)], 24)
     b.skin("forged", whole=True)
     b.skin("lowsteel", -4.4, 4.2, 215, 325, 0.03)
@@ -554,7 +555,7 @@ def boar():
 
 def storm_glider():
     """A manta of iron that carries a thunderstorm: a tower of copper coils with a glowing crown between two great fans, wings like a cape, and two horns between which the lightning waits."""
-    m = craft(1024, 441)
+    m = craft(512, 441)
     b = Body(m, [(-3.5, 0.14, 0.12, 0.08, 0.08), (-2.5, 0.16, 0.62, 0.32, 0.30), (-0.8, 0.18, 1.00, 0.56, 0.46, 2.3), (1.0, 0.13, 0.98, 0.54, 0.46, 2.3), (2.3, 0.04, 0.72, 0.36, 0.36, 2.2), (3.2, -0.04, 0.34, 0.16, 0.20), (3.6, -0.07, 0.08, 0.04, 0.05)], 22)
     b.skin("forged", whole=True)
     b.hoops((-1.9, 0.75, 2.2), 0, 180, 0.04, 0.18, 0.035)
@@ -617,7 +618,7 @@ def storm_glider():
 
 def comet():
     """A barrel with a fire in it: a huge brass mouth with a cone, slits along its sides through which it glows, bands of iron that hold it together, stubby wings and four fat missiles."""
-    m = craft(1024, 311)
+    m = craft(512, 311)
     y = 0.26
     b = Body(m, [(-4.95, y, 1.02, 1.00), (-4.0, y, 1.18, 1.14, 1.12), (-2.6, y, 1.32, 1.26, 1.22), (-0.6, y, 1.40, 1.32, 1.28), (1.6, y, 1.38, 1.30, 1.26), (3.4, y, 1.28, 1.22, 1.20), (4.6, y, 1.14, 1.10, 1.10), (5.25, y, 1.04, 1.02, 1.02)], 26)
     b.skin("forged", whole=True)
