@@ -50,7 +50,7 @@ public partial class SelfTest
             main.ShowHome();
             await Frames(3);
             _ = main.TimeLoading("Storm Coast");
-            await Done(() => Running() is { Opening: true } || Running() is { Paused: false, Now.Tick: > 0 });
+            await Done(() => !main.HasScreen && Running() is { Opening: true, Paused: false } || Running() is { Paused: false, Now.Tick: > 0 });
             Check("a match from the menu begins with it too", Running() is { Opening: true, Match.World.Tick: 0 } && !main.HasScreen);
             await Tap(Key.Space);
             battle = main.StartMatch(setup);
