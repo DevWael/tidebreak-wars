@@ -22,11 +22,11 @@ public sealed partial class Builder
         get
         {
             int wanted = Me.Money > Rich && !_growing ? MostTurrets : 1;
-            wanted += _character.Guns;
+            wanted += _character.Guns + GunsAhead;
             if (Spreads) return Math.Max(1, MostTurrets + _character.Guns); // by what stands at its door, and for each base: Builder.Growth.cs
             // Among many players every gun at home makes the match longer, and there it should come to an end: docs/teams.md.
             // So one is enough also for the rich: each of them does more than the turrets of before.
-            if (_many && !_match.IsSiege) return 1 + _character.Guns;
+            if (_many && !_match.IsSiege) return 1 + _character.Guns + GunsAhead;
             if (_level == BotLevel.Easy) return wanted;
             bool hurt = false;
             foreach (int i in _buildings) hurt |= _world.Quiet(i) < 60 * Second;
@@ -42,7 +42,7 @@ public sealed partial class Builder
         foreach (int i in _buildings) if (IsDefence(i)) { if (HitsJets(_world.TypeOf(i))) against++; else ground++; }
         if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500) && BestDefence(air: true) is >= 0 and var guard) return guard;
         if (TheirAids(Aid.Tanks) > 0 && ground < 2 && BestDefence(air: false) is >= 0 and var answer) return answer;
-        if (Count(_hangar) == 0) return -1;
+        if (Count(_hangar) == 0 && GunsAhead == 0) return -1;
         if (ShoreGun() is >= 0 and var shore) return shore;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.

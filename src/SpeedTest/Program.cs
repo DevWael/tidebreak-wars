@@ -40,6 +40,8 @@ using TidebreakWars.Rules;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- characters [matches] [level] [from=0] [only=usa,iran] [half=without,with] [until=10,60] [minutes=60] [rich] [places] [teams=1v1] [threads=4] [table=FILE] [counters=FILE] [to=FILE] map="Storm Coast"     each country with and
 //                       without the character of its commander in the same matches: a row for each, with who won and what the enemy saw. tools/characters.py reads them
+//   dotnet run -c Release --project src/SpeedTest -- rivals [pairs=40] [level] [habit=air,rush,sea,walls,none] [brings=air] [sure=100] [row=10] [player=Hard] [only=usa,iran] [rich] [alone] [from=0] [threads=4]     what the memory of a rival is worth
+//                       against somebody with a fixed habit, each match with and without it. brings: it expects something else. row: matches in a row, in which it learns. See docs/rivals.md
 //   dotnet run -c Release --project src/SpeedTest -- mines 1v1 [matches] [level] [minutes=45] [who=half|other|all|none] [from=1] [threads=3] [story]     what computers do with mines, and whether they win with them
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [vents] [why] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong? why also tells what both have every three minutes
 //   dotnet run -c Release --project src/SpeedTest -- rows [matches] [level] [from=1] [places] [only=1,3] map="Storm Coast"     two against two on four start places in a row, from every start place on
@@ -128,6 +130,7 @@ if (mode == "upgrades")
 }
 if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
+if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
 {

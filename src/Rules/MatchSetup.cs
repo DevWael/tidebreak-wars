@@ -15,8 +15,9 @@ public enum MassWeapons : byte { All, National, None }
 /// <param name="Start">His start place on a map with more than two of them, from 0 on. Left out: the seed deals it out, with allies beside each other. On a map with two, each side has its own.</param>
 /// <param name="Colour">Which of the eight colours he has on the screen, from 0 on, or null when nobody chose one. The rules never ask for it. It stands here so that a save and a new start of the same match have it.</param>
 /// <param name="Aids">What he starts with besides the usual, one for each region of the coast that gives it: see Match.Aids.cs. Null in every match outside the conquest.</param>
+/// <param name="Memory">What this computer brings along from earlier matches against the player, or null: see Memory. Never in matches together.</param>
 /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null, Aid[]? Aids = null)
+public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null, Aid[]? Aids = null, Memory? Memory = null)
 {
     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
