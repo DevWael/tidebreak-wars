@@ -74,6 +74,14 @@ From far ten of them have fewer triangles than before. Blast Plates have more th
 | `gull` | 2076, 1676, 1166, 659; 537 KB | 2916, 2273, 1166, 659; 732 KB |
 | `carrier-hunter` | 7562, 5905, 1974, 1284; 1287 KB | 8426, 6593, 2030, 1340; 1434 KB |
 | `lenj-boat` | 274, 264, 140, 60; 102 KB | 988, 764, 140, 60; 216 KB |
+| `vanishing-gun` | 1765, 1765, 1005, 481; 473 KB | 2918, 2918, 1101, 481; 693 KB |
+| `thunder-gun` | 3074, 3074, 2247, 1385; 809 KB | 4232, 4232, 2247, 1385; 1034 KB |
+| `field-turret` | 1089, 1089, 581, 565; 327 KB | 1412, 1412, 581, 565; 383 KB |
+| `crystal-spire` | 1116, 1116, 666, 380; 521 KB | 1497, 1497, 666, 380; 678 KB |
+| `arrow` | 2213, 2213, 848, 302; 382 KB | 2346, 2346, 856, 302; 404 KB |
+| `ghost` | 2200, 2016, 508, 468; 274 KB | 2376, 2140, 496, 456; 305 KB |
+| `night-owl` | 4038, 4038, 1902, 348; 685 KB | 4735, 4735, 1994, 348; 792 KB |
+
 
 **All paint at once.** `unit.gdshader` and `building.gdshader` cut off everything brighter than three quarters, so the wear, seams and dust that Blender had measured were lost in the fields of the side's colour and on white coats. Now they reach up to full brightness. The colour as a whole is the same: pictures of four models differ by less than 1% on average.
 
@@ -96,4 +104,6 @@ Measured over all points that are clearly blue or red; brightness goes from 0 to
 - **The parts are no units.** They have two levels and are read on their own, because `UnitModels.LoadLevels` wants a last level. The first try went through it, and every match stopped at the start.
 - **Many small shapes in one model** crashed Blender while it laid out the picture. From 300 shapes on `kit.py` puts them in a block and not in a row.
 - **Colossus and Zeppelin are 18% larger as files** and not 15%. They are few, and the large even fields needed real edges.
-
+- **The four guns grew most from near** (`vanishing-gun` by 65%, `thunder-gun` by 38%): they had the fewest triangles of all defences, and one stands alone on its place. From the normal height three of them are as before and `vanishing-gun` has 10% more.
+- **Aircraft show the colour of their side from below too.** `arrow`, `ghost` and `night-owl` were black there, and nobody could tell whose they were. From above nothing changed.
+- **Pictures for the cards of buildings: take a few units with them.** A building wears the paint of the unit before it, and a gun that rises needs some seconds. `MODELS=halberd,bulwark,panther,vanishing-gun`, then put the pictures of the others back.
