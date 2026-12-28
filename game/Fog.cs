@@ -36,7 +36,7 @@ public sealed partial class Fog : Node
         (_foundNow, _sightNow, _busy) = (new ulong[_words * _high], new ulong[_words * _high], new bool[_words * _high]);
         (_more, _wider, _painted, _stale, _taken) = (new bool[_words * _high], new bool[_words * _high], new bool[_words * _high], new bool[_high], new bool[_high]);
         _image = Image.CreateFromData(_wide, _high, false, Image.Format.Rg8, _pixels);
-        _texture = ImageTexture.CreateFromImage(_image);
+        _texture = Handed.Texture(_image);
         var random = new Random(1702);
         for (int cell = 0; cell < _cells; cell++) _pace[cell] = 0.65f + 0.8f * random.NextSingle();
         // One point for each cell of the rules, or fewer on a map that has more of them than the minimap can show.
@@ -44,7 +44,7 @@ public sealed partial class Fog : Node
         (_mapWide, _mapHigh) = (map.Wide / _step, map.High / _step);
         (_mapPixels, _clouds) = (new byte[_mapWide * _mapHigh * 4], new byte[_mapWide * _mapHigh * 3]);
         PaintClouds();
-        MapLayer = ImageTexture.CreateFromImage(Image.CreateFromData(_mapWide, _mapHigh, false, Image.Format.Rgba8, _mapPixels));
+        MapLayer = Handed.Texture(Image.CreateFromData(_mapWide, _mapHigh, false, Image.Format.Rgba8, _mapPixels));
         Array.Fill(_stale, true);
         PaintMap();
         while (_painting) PaintMore();
@@ -316,6 +316,6 @@ public sealed partial class Fog : Node
         for (int at = 0; at < size * size; at++) (both[at * 2], both[at * 2 + 1]) = (lumps[at], fibres[at]);
         Image picture = Image.CreateFromData(size, size, false, Image.Format.Rg8, both);
         picture.GenerateMipmaps();
-        return _grain = ImageTexture.CreateFromImage(picture);
+        return _grain = Handed.Texture(picture);
     }
 }

@@ -39,7 +39,7 @@ public partial class Effects : Node3D
         for (int at = 0; at < size * size; at++) (both[at * 2], both[at * 2 + 1]) = (lumps[at], grains[at]);
         Image picture = Image.CreateFromData(size, size, false, Image.Format.Rg8, both);
         picture.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(picture);
+        return Handed.Texture(picture);
     }
 
     private float Any(float from, float to) => from + (to - from) * _random.NextSingle();

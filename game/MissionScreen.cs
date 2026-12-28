@@ -207,7 +207,7 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         double part = 0.5 - 0.5 * Math.Cos(_clock / Beat * Math.Tau);
         int step = (int)Math.Round(part * Steps);
         // One picture in a frame at most: each takes some ms.
-        Texture2D sea = _sea[step] ??= ImageTexture.CreateFromImage(MapCard.Paint(id, step * Tide.FloodLevel / 1000f / Steps));
+        Texture2D sea = _sea[step] ??= Handed.Texture(MapCard.Paint(id, step * Tide.FloodLevel / 1000f / Steps));
         Vector2 whole = sea.GetSize(), size = whole * Math.Min(Size.X / whole.X, Size.Y / whole.Y);
         var box = new Rect2((Size - size) / 2, size);
         DrawTextureRect(sea, box, false);

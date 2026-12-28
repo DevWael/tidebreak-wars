@@ -242,7 +242,7 @@ public sealed partial class CoastView : Node3D
                 float line = Mathf.Exp(-Mathf.Pow((off - open) / 0.10f, 2)) + 0.5f * Mathf.Exp(-Mathf.Pow(off / (0.10f + 0.16f * along), 2));
                 picture.SetPixel(x, y, new Color(0.9f, 0.96f, 0.97f, Math.Min(1, line) * Mathf.Pow(1 - along, 1.4f)));
             }
-        return ImageTexture.CreateFromImage(picture);
+        return Handed.Texture(picture);
     }
 
     private void DrawShips(float delta)
@@ -377,7 +377,7 @@ public sealed partial class CoastView : Node3D
             arrays.Resize((int)Mesh.ArrayType.Max);
             (arrays[(int)Mesh.ArrayType.Vertex], arrays[(int)Mesh.ArrayType.TexUV], arrays[(int)Mesh.ArrayType.Index]) = (points, uvs, corners.ToArray());
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            Handed.Surface(mesh, arrays);
             (Mesh, MaterialOverride, CastShadow) = (mesh, _paint, ShadowCastingSetting.Off);
         }
     }
@@ -545,7 +545,7 @@ public sealed partial class CoastBlast(Vector3 place, float after, float size) :
         if (_puff != null) return _puff;
         var picture = Image.CreateEmpty(64, 64, false, Image.Format.Rgba8);
         for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) picture.SetPixel(x, y, new Color(1, 1, 1, Mathf.SmoothStep(1, 0.15f, new Vector2(x - 31.5f, y - 31.5f).Length() / 31.5f)));
-        return _puff = ImageTexture.CreateFromImage(picture);
+        return _puff = Handed.Texture(picture);
     }
 
     internal static StandardMaterial3D Glowing(Color colour) => new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, AlbedoTexture = Puff(), BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, AlbedoColor = colour with { A = 0 } };
