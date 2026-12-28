@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
-/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission.
+/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission, and --moved=TYPE,X,Z,FACE puts somebody of it elsewhere.
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
@@ -66,6 +66,16 @@ public partial class Stage(Main main, string folder) : Node
             foreach (int cell in MineField.Places(world.Map, line.Length > 5, Cell(1), Cell(3), false)) world.PutMine(layer, cell);
             world.Health[layer] = 1;
         }
+        // --moved="TYPE,X,Z,FACE": somebody of the mission stands somewhere else.
+        if (Option("moved", "").Split(',') is { Length: 4 } moved)
+        {
+            int who = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.TypeOf(i).Id == moved[0]);
+            Vector2 look = Vector2.FromAngle(Mathf.DegToRad(moved[3].ToFloat())) * 1000;
+            Giant? giant = world.TypeOf(who).IsGiant ? world.GiantOf(who) : null;
+            for (int n = 0; n < giant?.FootX.Length; n++)
+                foreach ((int[] all, float to, int from) in new[] { (giant.FootX, moved[1].ToFloat(), world.X[who]), (giant.FromX, moved[1].ToFloat(), world.X[who]), (giant.FootY, moved[2].ToFloat(), world.Y[who]), (giant.FromY, moved[2].ToFloat(), world.Y[who]) }) all[n] += (int)(to * 1000) - from;
+            (world.X[who], world.Y[who], world.FaceX[who], world.FaceY[who]) = ((int)(moved[1].ToFloat() * 1000), (int)(moved[2].ToFloat() * 1000), (int)look.X, (int)look.Y);
+        }
         if (OS.GetCmdlineUserArgs().Contains("--calm")) foreach (int unit in units) world.Give(new Command(world.Player[unit], OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(unit)]));
         else
             for (byte player = 0; player < 2; player++)
@@ -99,7 +109,9 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
         if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
-        if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
+        // --dark: the lamp of the lighthouse is out, as in the last mission.
+        if (OS.GetCmdlineUserArgs().Contains("--dark")) typeof(Mission).GetProperty("Dark")!.SetValue(battle.Match.Mission, true);
+        if (Option("sun", "").Split(',') is { Length: 6 } sun) { SetHour(battle, sun); _sun = (battle, sun); }
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else if (Option("drag", "") == "") battle.HideHud();
         // --uses="KIND,PLAYER,X,Z,SECONDS;..." with --powers: powers of commanders that somebody uses, in the order of time.
         var uses = new Queue<string[]>(Option("uses", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')));
@@ -174,21 +186,32 @@ public partial class Stage(Main main, string folder) : Node
     {
         ProcessPriority = 100;
         Follow();
+        if (_sun is { } own) SetSun(own.Battle, own.Sun);
         if (_eye is not { } eye) return;
+        eye.Battle.HideRings();
         Vector3 at = eye.At with { Y = Option("aim", $"{3 + Option("level", "0").ToFloat()}").ToFloat() };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
         eye.Battle.Camera.Fov = eye.Fov;
         eye.Battle.Camera.LookAtFromPosition(at + new Vector3(0, eye.Far * Mathf.Sin(eye.Steep), eye.Far * Mathf.Cos(eye.Steep)).Rotated(Vector3.Up, eye.Yaw), at);
     }
 
-    private static void SetHour(Battle battle, string[] sun)
+    private (Battle Battle, string[] Sun)? _sun;
+
+    // A match at night has its own sun and sky in every picture, so this comes after it.
+    private static ProceduralSkyMaterial SetSun(Battle battle, string[] sun)
     {
-        battle.FindChildren("*", "", true, false).OfType<Terrain>().First().OwnLight = true;
         var light = battle.FindChildren("*", "DirectionalLight3D", true, false).OfType<DirectionalLight3D>().First();
         light.RotationDegrees = new Vector3(-sun[0].ToFloat(), sun[1].ToFloat(), 0);
         (light.LightColor, light.LightEnergy) = (new Color(sun[2]), sun[3].ToFloat());
         var sky = (ProceduralSkyMaterial)battle.FindChildren("*", "WorldEnvironment", true, false).OfType<WorldEnvironment>().First().Environment.Sky.SkyMaterial;
         (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (new Color(sun[4]), new Color(sun[5]), new Color(sun[5]));
+        return sky;
+    }
+
+    private static void SetHour(Battle battle, string[] sun)
+    {
+        ProceduralSkyMaterial sky = SetSun(battle, sun);
+        battle.FindChildren("*", "", true, false).OfType<Terrain>().First().OwnLight = true;
         // Long thin clouds, brighter towards the horizon.
         const int wide = 2048, high = 1024;
         var noise = new FastNoiseLite { Seed = 5, Frequency = 0.0032f, FractalOctaves = 6, FractalGain = 0.55f };
