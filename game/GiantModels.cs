@@ -59,12 +59,11 @@ public partial class GiantModels : Node3D
     private const int Levels = 4;
     private static readonly float[] FinerAbove = [900, 420, 150]; // points on the screen that the whole giant is high
     private readonly Dictionary<string, int> _files = Files.Select((f, n) => (f, n)).ToDictionary(f => f.f, f => f.n);
-    private readonly MultiMesh[] _groups = new MultiMesh[Files.Length * Levels], _shadows = new MultiMesh[Files.Length];
-    private readonly int[] _next = new int[Files.Length * Levels], _nextShadow = new int[Files.Length];
+    private readonly Throng[] _groups = new Throng[Files.Length * Levels], _shadows = new Throng[Files.Length];
     private readonly Pose[] _poses = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new Pose())];
     private readonly List<Piece> _pieces = [];
     private readonly Landscape? _land;
-    private Godot.Collections.Array<Plane> _edges = [];
+    private readonly Edges _edges = new();
     private Vector3 _eye;
     private float _points, _delta;
     private double _clock;
@@ -88,21 +87,21 @@ public partial class GiantModels : Node3D
         }
     }
 
-    private MultiMesh Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow)
+    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow)
     {
-        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = 12, VisibleInstanceCount = 0 };
+        MultiMesh group = Throng.Empty(mesh);
         AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -30, -50), new Vector3(600, 150, 600)) });
-        return group;
+        return new Throng(group);
     }
 
     public void Begin(Camera3D camera, float delta)
     {
         _frame++;
-        Array.Clear(_next);
-        Array.Clear(_nextShadow);
-        _edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
+        foreach (Throng group in _groups) group.Begin();
+        foreach (Throng shadow in _shadows) shadow.Begin();
+        _edges.Look(camera);
         _eye = camera.GlobalPosition;
-        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
+        _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
         _delta = delta;
         _clock += delta;
     }
@@ -335,7 +334,7 @@ public partial class GiantModels : Node3D
         pose.Seen = false;
         // Its shots start there, also when it stands beside the view.
         pose.Muzzle = body * (kit.Slender ? new Transform3D(new Basis(Vector3.Up, pose.Lantern), new Vector3(0, 26, 0)) * new Vector3(0, 3.7f, 4.4f) : new Vector3(-16, 9, 23));
-        foreach (Plane edge in _edges) if (edge.DistanceTo(body.Origin) > kit.Top + 15) return;
+        if (!_edges.See(body.Origin, kit.Top + 15)) return;
         pose.Seen = true;
         float size = kit.Top * _points / (body.Origin - _eye).Length() * (Video.Get(Setting.UnitDetail) is var fine && fine == 0 ? 0.6f : fine == 3 ? 1.6f : 1);
         int coarse = 0;
@@ -345,8 +344,8 @@ public partial class GiantModels : Node3D
         {
             int m = _files[$"{kit.Name}-{part}"];
             Color with = wet < 0 ? state : state with { B = Math.Max(state.B, wet) };
-            Crowds.Put(_groups[m * Levels + coarse], _next[m * Levels + coarse]++, where, colour, with);
-            Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, with);
+            _groups[m * Levels + coarse].Put(where, colour, with);
+            _shadows[m].Put(where, colour, with);
         }
         // What a crane sets down comes from above. False: it is not there yet.
         bool Hangs(float from, out Vector3 up)
@@ -466,8 +465,8 @@ public partial class GiantModels : Node3D
             burns(place, Math.Clamp(1 - age / (PieceStays * 0.6f), 0, 1));
             var where = new Transform3D(new Basis(piece.Axis, piece.Spin * fell) * piece.From.Basis, place);
             int m = _files[piece.File], level = 1;
-            Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, piece.Colour, new Color(0.1f, 1000, 0, 0.55f));
-            Crowds.Put(_shadows[m], _nextShadow[m]++, where, piece.Colour, new Color(0, 1000, 0, 0));
+            _groups[m * Levels + level].Put(where, piece.Colour, new Color(0.1f, 1000, 0, 0.55f));
+            _shadows[m].Put(where, piece.Colour, new Color(0, 1000, 0, 0));
         }
 
         static Vector3 At(Piece piece, float age) => piece.From.Origin + piece.Way * age + Vector3.Down * 9 * age * age;
@@ -481,8 +480,8 @@ public partial class GiantModels : Node3D
 
     public void End()
     {
-        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
-        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
+        foreach (Throng group in _groups) group.End();
+        foreach (Throng shadow in _shadows) shadow.End();
     }
 
     // ---- For the effects ----

@@ -29,7 +29,17 @@ public static class Look
 
     public static Color OfHealth(float health) => health > 0.6f ? Good : health > 0.3f ? Gold : Bad;
 
-    public static float Wide(string text, int size, Font? font = null) => (font ?? Letters).GetStringSize(Shown(text), HorizontalAlignment.Left, -1, size).X;
+    public static float Wide(string text, int size, Font? font = null)
+    {
+        font ??= Letters;
+        if ((Language.Now, Pad.InUse) is var words && words != _words) { _wide.Clear(); _words = words; }
+        if (_wide.TryGetValue((text, size, font), out float known)) return known;
+        if (_wide.Count > 6000) _wide.Clear(); // numbers that count never come back
+        return _wide[(text, size, font)] = font.GetStringSize(Shown(text), HorizontalAlignment.Left, -1, size).X;
+    }
+    // The panels ask for the same few hundred texts in every picture, and the engine sets each of them anew to measure it.
+    private static readonly Dictionary<(string, int, Font), float> _wide = [];
+    private static (object? Language, bool Pad) _words;
 
     /// <summary>Text with a dark edge, for use straight on the battlefield.</summary>
     public static void Text(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)

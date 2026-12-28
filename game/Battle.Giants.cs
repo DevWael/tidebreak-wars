@@ -137,7 +137,7 @@ public partial class Battle
         if (since < 8 && _boomed.Add(giant.Id * 64 + burst))
         {
             Vector3 at = Giants.PlaceOn(giant.Slot, new Vector3(6 * Mathf.Sin(burst * 2.4f), (slender ? 32 : 22) * (0.1f + 0.9f * (burst * 0.37f % 1)), 6 * Mathf.Cos(burst * 2.4f)));
-            _effects.Explode(at, 0.9f + 0.6f * GD.Randf());
+            _effects.Explode(at, 0.9f + 0.6f * Random.Shared.NextSingle());
             _sounds.PlayAt("explode", at);
         }
         for (int n = 0; n < 4; n++) _effects.Burn(Giants.PlaceOn(giant.Slot, new Vector3(4 * Mathf.Sin(n * 1.9f), 4 + 7 * n, 4 * Mathf.Cos(n * 1.9f))), 0.95f, delta);

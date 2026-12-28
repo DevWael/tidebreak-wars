@@ -16,8 +16,8 @@ public sealed partial class SeaLife : Node3D
     private readonly ShaderMaterial _surf = new() { Shader = GD.Load<Shader>("res://surf.gdshader"), RenderPriority = 2 };
     private readonly List<MultiMeshInstance3D> _tiles = [];
     private bool _made;
-    private readonly MultiMesh _wades, _gulls;
-    private int _wading;
+    private readonly Throng _wades;
+    private readonly MultiMesh _gulls;
     private readonly List<Flock> _flocks = [];
     private double _clock, _flown;
 
@@ -33,7 +33,7 @@ public sealed partial class SeaLife : Node3D
     private readonly record struct Bird(Vector3 Place, float Turn, float Radius, float High, float Speed, float Phase, float Late);
 
     /// <summary>For the self-test: how many wade, and how many gulls are drawn and in the air.</summary>
-    internal int Wading => _wading;
+    internal int Wading => _wades.Count;
     internal int Gulls => _gulls.VisibleInstanceCount;
     internal int Aloft { get; private set; }
     internal int SprayPlaces { get; private set; }
@@ -48,9 +48,9 @@ public sealed partial class SeaLife : Node3D
         wade.SetShaderParameter("foam_map", foam);
         _surf.SetShaderParameter("foam_map", foam);
         terrain.Teach(_surf);
-        _wades = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = Vector2.One }, InstanceCount = 32, VisibleInstanceCount = 0 };
+        _wades = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One }));
         Aabb all = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(740, 180, 676));
-        AddChild(new MultiMeshInstance3D { Multimesh = _wades, MaterialOverride = wade, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = all });
+        AddChild(new MultiMeshInstance3D { Multimesh = _wades.Draw, MaterialOverride = wade, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = all });
         Settle(land);
         _gulls = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = GullShape(), InstanceCount = Math.Max(1, _flocks.Count * FlockSize), VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _gulls, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://gull.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.On, CustomAabb = all });
@@ -80,7 +80,11 @@ public sealed partial class SeaLife : Node3D
 
     // ---- Who wades ----
 
-    public void Begin(float delta) => (_wading, _clock) = (0, _clock + delta);
+    public void Begin(float delta)
+    {
+        _wades.Begin();
+        _clock += delta;
+    }
 
     /// <summary>Somebody stands or drives in shallow water.</summary>
     /// <param name="deep">How deep, in m.</param>
@@ -90,7 +94,7 @@ public sealed partial class SeaLife : Node3D
         float across = 2 * (wide + 3.2f + wide * 0.6f + 2.5f * pace), along = 2 * (half + 3.2f + wide * 0.6f + 4 * pace);
         Vector3 way = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Transform3D where = new(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(across, 1, along)), new Vector3(place.X, level + 0.10f, place.Z) - way * (0.35f * pace * (along / 2 - half)));
-        Crowds.Put(_wades, _wading++, where, new Color(Math.Clamp(deep / 0.9f, 0, 1), 0, 0), new Color(pace, wide, half, luck));
+        _wades.Put(where, new Color(Math.Clamp(deep / 0.9f, 0, 1), 0, 0), new Color(pace, wide, half, luck));
     }
 
     // ---- Gulls ----
@@ -204,7 +208,7 @@ public sealed partial class SeaLife : Node3D
     /// <param name="calm">No storm, and it is not night.</param>
     public void End(Vector3 focus, float zoom, float level, bool calm)
     {
-        _wades.VisibleInstanceCount = _wading;
+        _wades.End();
         if (!_made && _terrain.Swell is { } swell) PlaceSpray(swell);
         if (_made)
         {

@@ -12,18 +12,18 @@ public sealed partial class Shaft : MeshInstance3D
     public Shaft(Color colour, float tail = 0, float ripple = 0)
     {
         (Mesh, MaterialOverride, CastShadow, Visible) = (_round, _paint, ShadowCastingSetting.Off, false);
-        _paint.SetShaderParameter("colour", colour);
-        _paint.SetShaderParameter("tail", tail);
-        _paint.SetShaderParameter("ripple", ripple);
+        _paint.Tell("colour", colour);
+        _paint.Tell("tail", tail);
+        _paint.Tell("ripple", ripple);
     }
 
-    public void Bright(float strength) => _paint.SetShaderParameter("strength", strength);
+    public void Bright(float strength) => _paint.Tell("strength", strength);
 
     public void Show(Vector3 from, Vector3 to, float radius, float strength)
     {
         Visible = strength > 0.01f && from.DistanceSquaredTo(to) > 0.01f;
         if (!Visible) return;
-        _paint.SetShaderParameter("strength", strength);
+        _paint.Tell("strength", strength);
         Vector3 up = from - to;
         float length = up.Length();
         Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up, up / length)) * Basis.FromScale(new Vector3(radius, length, radius)), (from + to) / 2);

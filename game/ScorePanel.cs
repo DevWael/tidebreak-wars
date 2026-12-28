@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>Points, vents and army size of all teams.</summary>
 public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const int WideBox = 430, High = 122;
 
     private const int Row = 26, Head = 34;

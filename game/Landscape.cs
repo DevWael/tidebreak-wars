@@ -43,7 +43,10 @@ public sealed class Landscape
     private static readonly object _door = new();
     private static readonly Dictionary<string, Landscape> _made = [];
     /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough. Only the last one is kept.</summary>
-    public static Landscape Of(Map map) => Of(map.Title);
+    public static Landscape Of(Map map) => _latest is { } one && ReferenceEquals(one.Title, map.Title) ? one.Land : Of(map.Title);
+    // Whoever draws a unit asks some twenty times for each picture, so the last answer lies ready without a lock.
+    private sealed record Latest(string Title, Landscape Land);
+    private static volatile Latest? _latest;
 
     /// <summary>How many were made since the program began: see SelfTest.Loading.cs.</summary>
     public static int Made { get; private set; }
@@ -54,8 +57,9 @@ public sealed class Landscape
     {
         lock (_door)
         {
-            if (_made.TryGetValue(title, out Landscape? land)) return land;
+            if (_made.TryGetValue(title, out Landscape? land)) { _latest = new Latest(title, land); return land; }
             _made.Clear();
+            _latest = null;
             Made++;
             return _made[title] = new Landscape(MapFile.Plan(title).Id);
         }

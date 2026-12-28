@@ -52,13 +52,13 @@ public partial class VentModel : Node3D
     /// <param name="taker">The side that has taken as much of it as capture says, from 0 to 1.</param>
     public void Show(int owner, int taker, float capture, bool contested, float level, double clock)
     {
-        _ring.SetShaderParameter("colour", taker >= 0 && capture > 0 ? Sides.Light(taker) : Unowned);
-        _ring.SetShaderParameter("taken", capture);
-        _ring.SetShaderParameter("level", level - Position.Y);
-        _ring.SetShaderParameter("pulse", contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
+        _ring.Tell("colour", taker >= 0 && capture > 0 ? Sides.Light(taker) : Unowned);
+        _ring.Tell("taken", capture);
+        _ring.Tell("level", level - Position.Y);
+        _ring.Tell("pulse", contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
         Color light = owner < 0 ? Unowned : Sides.Light(owner);
-        _beam.SetShaderParameter("colour", light);
-        _beam.SetShaderParameter("strength", owner < 0 ? 0.3f : contested || capture < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
+        _beam.Tell("colour", light);
+        _beam.Tell("strength", owner < 0 ? 0.3f : contested || capture < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
         _light.LightColor = light;
     }
 }

@@ -83,8 +83,8 @@ public sealed partial class CoastView : Node3D
         FindSeaways();
         string[] units = [.. war.Powers.Select(p => Tank(p).Model), .. war.Powers.Select(p => Ship(p).Model)];
         string[] buildings = [.. war.Powers.SelectMany(p => Enum.GetValues<Aid>().Select(aid => HouseOf(aid, p)?.Model).OfType<string>()), "mast-apron"];
-        AddChild(_units = new UnitModels(40, only: units));
-        AddChild(_buildings = new BuildingModels(12, only: buildings));
+        AddChild(_units = new UnitModels(only: units, wide: true));
+        AddChild(_buildings = new BuildingModels(only: buildings, wide: true));
         AddChild(_flags);
         AddChild(Camera);
         AddStorms(clouds);
