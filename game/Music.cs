@@ -84,13 +84,13 @@ public partial class Music : Node
         bool rests = Rests && _heard <= 0;
         _loud = Mathf.MoveToward(_loud, rests ? 0 : 1, (float)delta / RestFades);
         foreach (AudioStreamPlayer player in _players) if (player.StreamPaused != Silent) player.StreamPaused = Silent;
-        if (rests) { _since = 0; foreach (int i in (ReadOnlySpan<int>)[0, 1]) _players[i].VolumeDb = Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud)); return; }
+        if (rests) { _since = 0; foreach (int i in (ReadOnlySpan<int>)[0, 1]) _players[i].Follow(Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud))); return; }
         _stayed += delta;
         _since += delta;
         for (int i = 0; i < _players.Length; i++)
         {
             _in[i] = Mathf.MoveToward(_in[i], i == _active ? 1 : 0, (float)delta / FadeSeconds);
-            _players[i].VolumeDb = Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud));
+            _players[i].Follow(Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud)));
             if (i != _active && _in[i] == 0 && _players[i].Playing) _players[i].Stop();
         }
         if (Now is not (Mood.Menu or Mood.Calm or Mood.Fight)) return;
