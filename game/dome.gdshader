@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 // The dome over a base. INSTANCE_CUSTOM: what is left in its store, the light of the last hit, how far it has risen.
 varying flat vec3 state;

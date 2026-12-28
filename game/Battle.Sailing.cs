@@ -1,0 +1,42 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// What a ship does with the water, and which lamps it carries at night. Sailing.cs works it out.
+public partial class Battle
+{
+    private readonly Sailing _sailing;
+    internal Sailing Sailing => _sailing;
+    private static readonly Color PortLamp = new(1f, 0.13f, 0.08f), StarLamp = new(0.10f, 1f, 0.36f);
+
+    /// <summary>The bow wave of a ship that floats, and spray when it is seen from near.</summary>
+    private void DrawWave(int i, UnitType type, Vector3 place, float heading, float level, float delta)
+    {
+        if (place.Y - (type.Foils ? _wings[i] : 0) > level - 0.8f || Now.Depths[i] == Depth.Under || type.IsSnare) return;
+        float flies = type.Foils ? Math.Clamp(_wings[i] / 1.35f, 0, 1) : 0, pace = _sailing.PaceOf(i);
+        _sailing.Wave(i, type, place, heading, level, 1 - 0.45f * flies);
+        if (pace < 0.55f || _zoom > 190 || !Camera.IsPositionInFrustum(place)) return;
+        Sailing.Hull hull = _sailing.HullOf(type);
+        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), port = new(ahead.Z, 0, -ahead.X), stem = new Vector3(place.X, level + 0.2f, place.Z) + ahead * (hull.Stem - 0.5f);
+        if (GD.Randf() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (GD.Randf() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);
+    }
+
+    /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>
+    private void Recoils(int unit, UnitType type, Vector3 to)
+    {
+        if (type.Mover != Mover.Ship || Now.Place[unit].Y > WaterLevel - 0.8f || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt)) return;
+        Vector3 way = to - Now.Place[unit];
+        _sailing.Shot(unit, type, Mathf.AngleDifference(Now.Heading[unit], Mathf.Atan2(way.X, way.Z)), Math.Min(0.30f, gun.Damage * gun.Volley / 2600f));
+    }
+
+    /// <summary>Red light to port, green to starboard, white behind: they lie on the water beside the ship.</summary>
+    private static void LightShip(NightView night, UnitType type, Vector3 place, Vector3 way, float half)
+    {
+        var port = new Vector3(way.Z, 0, -way.X);
+        float beside = half * 0.34f + 1.2f, reach = 2.6f + half * 0.24f;
+        night.Glow(place + port * beside + way * half * 0.15f, reach, PortLamp * 0.75f);
+        night.Glow(place - port * beside + way * half * 0.15f, reach, StarLamp * 0.60f);
+        night.Glow(place - way * (half + 1), reach, White * 0.45f);
+    }
+}

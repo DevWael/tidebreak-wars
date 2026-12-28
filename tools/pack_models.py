@@ -25,11 +25,6 @@ import numpy as np
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
-# Later units: name in the game, folder in the pack, first level of detail to keep, texture size.
-# Soldiers are small on the screen and there are many of them, so they start with a coarser level.
-MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
-              ("engineers", "meridian/units/tinker", 2, 1024),
-              ("conscripts", "ironward/units/conscript", 2, 1024)]
 LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
 ROTORS = {"rotor_BL": 8, "rotor_BR": 9, "rotor_FL": 10, "rotor_FR": 11}
 PART = LEGS | ROTORS | {"turret": 1, "gun": 1, "barrel": 2, "fan": 3, "radar": 3, "dish": 3, "door": 1, "gantry": 1, "rack": 1, "prop": 3}
@@ -233,8 +228,7 @@ def write_import_settings():
 def main():
     pack = Path(sys.argv[1])
     only = set(sys.argv[2:])
-    jobs = [(pack_object, pack / place, place.split("/")[-1], OUT / "units" / n, first, size, True) for n, place, first, size in MORE_UNITS]
-    jobs += [(pack_object, pack / "environment" / n, n, OUT / "scenery" / n[4:], first, size, False) for n, first, size in SCENERY]
+    jobs = [(pack_object, pack / "environment" / n, n, OUT / "scenery" / n[4:], first, size, False) for n, first, size in SCENERY]
     jobs += [(pack_ground, pack / "terrain", OUT / "terrain"), (pack_water, pack / "terrain", OUT / "terrain")]
     with ThreadPoolExecutor(3) as pool:
         for done in pool.map(lambda job: job[0](*job[1:]), [j for j in jobs if not only or any(o in str(j) for o in only)]):

@@ -26,7 +26,7 @@ public partial class Main
         screen.Closed += ShowHome;
         screen.Start += (plan, level) => LoadMatch(plan.Setup(level));
         Show(screen, ShowHome);
-        Task.Run(() => Landscape.Of(screen.Chosen.Map)); // so that it starts sooner
+        Ahead.Want(screen.Chosen.Map, screen.Chosen.Sea);
         return screen;
     }
 
@@ -34,6 +34,7 @@ public partial class Main
     {
         Campaign.Keep(battle);
         var result = new ResultScreen(battle, [], []);
+        if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
         result.Again += () => LoadMatch(battle.Match.Setup);
         result.Home += ShowHome;
         result.Missions += () => ShowMissions(battle.Mission!.Id);
