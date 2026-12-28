@@ -300,6 +300,15 @@ public sealed partial class Map
     /// <summary>Cells with the same number can reach each other at some point in the cycle.</summary>
     public int Region(Mover mover, int cell) => _region[Lane(mover)][cell];
 
+    private readonly List<int>[] _regionSize = [[], [], [], []]; // for each lane and region: how many cells it has
+
+    /// <summary>Whether a step leads to a smaller piece of ground from which no way leads back, such as a ledge between two cliffs.</summary>
+    public bool LeadsNowhere(Mover mover, int from, int to)
+    {
+        int here = Region(mover, from), there = Region(mover, to);
+        return here != there && here != 0 && there != 0 && _regionSize[Lane(mover)][there] < _regionSize[Lane(mover)][here];
+    }
+
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
     {
@@ -330,14 +339,22 @@ public sealed partial class Map
     /// <summary>Ticks a unit with this speed needs from here to the nearest safe place, on open ground.</summary>
     public int RetreatTime(int team, Mover mover, int speed, int cell)
     {
-        mover = Shore(mover);
-        int time = Plan.Starts.Length > 2 ? RetreatAmongMany(team, mover, cell) : _retreat[team * Lanes + Lane(mover)][cell];
-        return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(mover)] / speed);
+        // Soldiers count like tanks, so that they leave in time. Where no tank ever comes ashore, they swim.
+        Mover first = Shore(mover);
+        int time = Time(first);
+        if (time == int.MaxValue && first != mover) (time, first) = (Time(mover), mover);
+        return time == int.MaxValue ? time : (int)((long)time * Pace[Sea(first)] / speed);
+
+        int Time(Mover who) => Plan.Starts.Length > 2 ? RetreatAmongMany(team, who, cell) : _retreat[team * Lanes + Lane(who)][cell];
     }
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope. Nobody drives into a building, but out of one.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
-        (!_blocked[b] || _blocked[a]) && (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
+        (!_blocked[b] || _blocked[a]) && IsGroundFor(mover, a, b);
+
+    /// <summary>The same as if nobody had built anything: regions and retreat times are measured like this, also in the middle of a match when a bridge falls.</summary>
+    private bool IsGroundFor(Mover mover, int a, int b) =>
+        (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
 
     public bool IsBlocked(int cell) => _blocked[cell];
 
@@ -463,13 +480,18 @@ public sealed partial class Map
         Array.Clear(region);
         var queue = new Queue<int>();
         int next = 0;
+        List<int> sizes = _regionSize[Lane(mover)];
+        sizes.Clear();
+        sizes.Add(0); // no region
         for (int start = 0; start < Cells; start++)
         {
             if (region[start] != 0 || !EverOpen(mover, start) || IsBarred(mover, start)) continue;
             region[start] = ++next;
+            sizes.Add(0);
             queue.Enqueue(start);
             while (queue.TryDequeue(out int cell))
             {
+                sizes[next]++;
                 int x = cell % Width, y = cell / Width;
                 if (x > 0) Visit(cell, cell - 1);
                 if (x < Width - 1) Visit(cell, cell + 1);
@@ -478,7 +500,7 @@ public sealed partial class Map
             }
             void Visit(int from, int to)
             {
-                if (region[to] != 0 || !EverOpen(mover, to) || !CanStep(mover, from, to)) return;
+                if (region[to] != 0 || !EverOpen(mover, to) || !IsGroundFor(mover, from, to)) return;
                 region[to] = next;
                 queue.Enqueue(to);
             }
@@ -521,7 +543,7 @@ public sealed partial class Map
                         int nx = x + dx, ny = y + dy;
                         if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
                         int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
-                        if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
+                        if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !(unless == null ? IsGroundFor(mover, next, cell) : CanStep(mover, next, cell))) continue;
                         if (time[next] == int.MaxValue) touched?.Add(next);
                         time[next] = arrive;
                         lists[arrive % lists.Length].Add(next);
