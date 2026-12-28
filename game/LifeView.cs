@@ -40,6 +40,9 @@ public sealed partial class LifeView : Node3D
 
     public LifePlan? Plan => _plan;
     public LifeCrowd Crowd => _crowd;
+    /// <summary>For tests: seconds of the match that it has shown, and how long one picture takes, in ms, on average.</summary>
+    internal float Shown => _time;
+    internal double Cost { get; private set; }
     /// <summary>Somewhere people run now: the place of a village whose bell rings.</summary>
     public event Action<Vector3>? Alarmed;
     /// <summary>For the light: the village at a place went dark or lit its lamps again.</summary>
@@ -83,6 +86,7 @@ public sealed partial class LifeView : Node3D
     public void Show(in Moment moment)
     {
         if (!Wake()) return;
+        long began = System.Diagnostics.Stopwatch.GetTimestamp();
         _moment = moment;
         float delta = moment.Time - _time;
         if (_time < 0 || delta is < -0.5f or > 20) Begin(moment);
@@ -102,6 +106,8 @@ public sealed partial class LifeView : Node3D
         ShowRails(delta);
         ShowBases(delta);
         _crowd.End();
+        double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+        Cost = Cost == 0 ? took : Cost + (took - Cost) * 0.05;
     }
 
     /// <summary>A match begins, was loaded, or a replay jumped: everybody is where he would be now.</summary>
