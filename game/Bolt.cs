@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 /// <summary>A bolt of lightning like a tree: a crooked stem from the cloud to the ground, with branches that branch again. One drawing.</summary>
 public sealed partial class Bolt : MultiMeshInstance3D
 {
-    private const int Most = 170;
+    private const int Most = 200;
     public const float Lasts = 0.42f; // seconds
     private readonly List<(Transform3D Where, float Seed, float Weak)> _pieces = new(Most);
 
@@ -23,14 +23,17 @@ public sealed partial class Bolt : MultiMeshInstance3D
         var random = new Random(seed);
         float Off(float reach) => (random.NextSingle() - 0.5f) * 2 * reach;
         _pieces.Clear();
-        const int joints = 13;
-        Vector3 start = place with { Y = high } + new Vector3(Off(16), 0, Off(16)), from = start;
+        const int joints = 24;
+        Vector3 start = place with { Y = high } + new Vector3(Off(16), 0, Off(16)), from = start, bend = Vector3.Zero, wander = Vector3.Zero;
         for (int n = 1; n <= joints; n++)
         {
             float part = n / (float)joints;
-            Vector3 to = n == joints ? place : start.Lerp(place, part) + new Vector3(Off(4.2f), Off(1.6f), Off(4.2f)) * Mathf.Sin(part * Mathf.Pi * 0.9f + 0.25f);
-            Link(from, to, 2.1f, 1);
-            if (n is > 1 and < joints - 1 && random.NextSingle() < 0.72f) Branch(to, new Vector3(Off(1), -0.45f - 0.4f * random.NextSingle(), Off(1)).Normalized(), 1.15f, 4 + random.Next(4), 0.62f);
+            // Long bends, and short sharp ones on top of them.
+            if (n % 5 == 1) bend = new Vector3(Off(6), 0, Off(6));
+            wander = wander.Lerp(bend, 0.45f);
+            Vector3 to = n == joints ? place : start.Lerp(place, part) + (wander + new Vector3(Off(1.9f), Off(1.0f), Off(1.9f))) * Math.Min(1, 3.5f * (1 - part));
+            Link(from, to, 1.75f, 1);
+            if (n is > 1 and < joints - 1 && random.NextSingle() < 0.42f) Branch(to, new Vector3(Off(1), -0.45f - 0.4f * random.NextSingle(), Off(1)).Normalized(), 1.15f, 4 + random.Next(4), 0.62f);
             from = to;
         }
         // Sparks of light creep over the ground where it hits.
@@ -69,7 +72,7 @@ public sealed partial class Bolt : MultiMeshInstance3D
             (Transform3D where, float seed, float weak) = _pieces[n];
             Multimesh.SetInstanceTransform(n, where);
             Multimesh.SetInstanceColor(n, new Color(0.42f, 0.66f, 1.7f) * (1.5f * weak));
-            Multimesh.SetInstanceCustomData(n, new Color(7, Mathf.Clamp(age / Lasts / (0.45f + 0.55f * weak), 0, 1), seed, 0));
+            Multimesh.SetInstanceCustomData(n, new Color(7, Mathf.Clamp(age / Lasts / (0.65f + 0.35f * weak), 0, 1), seed, 0));
         }
         Multimesh.VisibleInstanceCount = _pieces.Count;
     }

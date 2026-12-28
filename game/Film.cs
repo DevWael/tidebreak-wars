@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: a strip of pictures of one great weapon or of a falling bridge, played without a break, so that smoke
 /// and pieces are where they belong. --film=FOLDER --weapon=ID or --bridge=N or --blast=SIZE, --ages=SECONDS,... after the first hit,
-/// --target=X,Z and --look=X,Z,ZOOM[,TURN] in m, --map=NAME, --tick=N when it begins. Use it with --fixed-fps 15.
+/// --target=X,Z and --look=X,Z,ZOOM[,TURN] in m, --map=NAME, --tick=N when it begins, --lead=X,Z where a steered one goes. Use it with --fixed-fps 15.
 /// </summary>
 public partial class Film(Main main, string folder) : Node
 {
@@ -64,6 +64,7 @@ public partial class Film(Main main, string folder) : Node
             while (world.Tick < until && battle.Match.Winner < 0)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (power?.Aim == Aim.Steered && world.Tick > start + (warning + 1) * Tide.TicksPerSecond && Option("lead")?.Split(',') is { Length: 2 } lead) battle.Match.Give(new Command(0, OrderKind.Steer, map.CellAt((int)(lead[0].ToFloat() * 1000), (int)(lead[1].ToFloat() * 1000)), -1, []));
                 if (done || world.Tick < start + warning * Tide.TicksPerSecond) continue;
                 done = true;
                 if (bridge >= 0) world.HurtBridge(bridge, long.MaxValue / 4);
