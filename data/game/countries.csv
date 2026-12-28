@@ -3,8 +3,8 @@ usa,nato,aircraft=97 sight=107
 france,nato,reach=105
 germany,nato,field_repair=18
 pakistan,nato,vents=101
-ukraine,nato,light_pace=109
-russia,soviet,heavy_damage=112
+ukraine,nato,light_pace=111
+russia,soviet,heavy_damage=109
 china,soviet,factories=110 units=98
 egypt,soviet,wading=1 legs=50 buildings=98
 north-korea,soviet,boat_pace=106
