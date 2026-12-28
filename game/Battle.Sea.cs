@@ -21,9 +21,9 @@ public partial class Battle
         bool foot = Now.Kind[i] == Mover.Foot;
         float half = foot ? 1.5f : type.Reach / 1000f * 0.85f, wide = foot ? 1.4f : half * 0.55f, pace = Now.Moving[i] ? 1 : 0;
         _seaLife.Wade(place, heading, level, deep, wide, half, pace * (foot ? 0.45f : 1), i * 0.618f % 1);
-        if (pace == 0 || foot || _zoom > 170 || GD.Randf() > delta * 9 || !Camera.IsPositionInFrustum(place)) return;
-        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new Vector3(ahead.Z, 0, -ahead.X) * (GD.Randf() < 0.5f ? 1 : -1);
-        _effects.BowSpray(new Vector3(place.X, level + 0.1f, place.Z) + ahead * half * (GD.Randf() < 0.6f ? 0.9f : -0.8f) + side * wide * 0.7f, ahead, side, 0.45f + 0.35f * Math.Min(1, deep));
+        if (pace == 0 || foot || _zoom > 170 || Random.Shared.NextSingle() > delta * 9 || !Camera.IsPositionInFrustum(place)) return;
+        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new Vector3(ahead.Z, 0, -ahead.X) * (Random.Shared.NextSingle() < 0.5f ? 1 : -1);
+        _effects.BowSpray(new Vector3(place.X, level + 0.1f, place.Z) + ahead * half * (Random.Shared.NextSingle() < 0.6f ? 0.9f : -0.8f) + side * wide * 0.7f, ahead, side, 0.45f + 0.35f * Math.Min(1, deep));
     }
 
     private void EndSea(float level) => _seaLife.End(_focus, _zoom, level, _weather.Now.Strength < 0.3f && (_night?.Dark ?? 0) < 0.6f);

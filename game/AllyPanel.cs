@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The allies who can be asked for help, beside the small map: a button for all of them, and their pictures to ask only one.</summary>
 public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const float Side = 46, Gap = 6;
 
     /// <summary>Where the buttons are, for the self-test: the one for all under -1.</summary>
