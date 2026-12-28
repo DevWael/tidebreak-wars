@@ -44,7 +44,7 @@ The trials:
 | The friend falls | You get his units, buildings and money, as with every ally. The waves shrink to those for one | He was half of the target |
 | You fall, the friend stands | With a computer as a friend it is over. With other people you play on | It is your match, and nobody wants to watch a computer. With people it is the match of all |
 | The base folds up | The waves come for the base vehicle, also for one person alone. Before, they stayed away and counted as beaten | Nobody hides |
-| How large are waves for two? | 17/8 of those for one. Each gets a part of his own | Two bases earn more than twice, and help each other |
+| How large are waves for several? | 17/8 of those for one with two bases, 23/8 with three, 29/8 with four. Each gets a part of his own | Two bases earn more than twice, and help each other |
 | Do the waves see through the clouds? | They always know where your buildings are | They have no scouts and no base. It would only make them stand around |
 | Do they have a base? | No. They come from the open ground or sea about a minute of driving away, never out of what you see and never beside your guns | So there is nothing to destroy, and pressing forward is not the way out |
 | Places to capture? | As you chose in the rules, on at first. The waves never take one, their soldiers only stop you while they stand there | An oil rig or a fort is a good reason to leave the base in a break. But you cannot be everywhere, and a fort that turns against you because a wave passed by would be no fun |
@@ -88,13 +88,31 @@ A computer stood in for the player (December 26, 2026, slow sea, places to captu
 
 ### With several people
 
-MEASURED
+Computers stood in for the persons, all of the level of the waves (December 28, 2026, Storm Coast, slow sea, places on). One number is one match, so a wave or two more or less mean nothing. Easy with three and four was only played with larger waves than now, where they held 24 and 23.
+
+| Waves survived | Two | Three | Four |
+| --- | --- | --- | --- |
+| Easy | 29, 26 | over 24 | over 23 |
+| Medium | 27, 27, 25 | 24 | 21, 22 |
+| Hard | 21, 21, 19 | 17, 19 | 18, 18 |
+| Admiral | 11, 12, 14 | 12 | 9 |
+
+- **So four are not easier than two,** and on Admiral harder. Persons who share the sides should do better than computers, who hardly help each other.
+- **Larger waves for three and four** (26/8 and 35/8 instead of 23/8 and 29/8) were too much: four computers held 14 on Hard.
+- **Friends fall and come back** from about wave 12 on, on Admiral from wave 5. In most matches at least one was saved with a base vehicle.
+- **To plan a wave and to start it is long work** (0.2 to 1 s in one tick with three and four). Each part of the wave has a tick of its own for it now, so it starts up to a third of a second later, and nobody sees a stop.
+- **Over the network, on a bad one, to the end:** two on Admiral (7 waves), four on Admiral (5), three with a computer friend on Hard (won, 21 waves). Also with a cut cable, a freeze, a crash with a return and a host who leaves, once in a wave (7 waves) and once in a break (15). All agreed, and the replay of each comes out the same.
+- **Not known:** how far persons come. Nobody has played it yet.
+
+![The break before a wave, with the sides shared out](../design/shots/survival-together-break.jpg) ![A side that two have taken, on the ground](../design/shots/survival-together-side.jpg)
+
+![Two computers, the same plan: the host](../design/shots/survival-together-host.jpg) ![and the guest, who is ready](../design/shots/survival-together-guest.jpg)
 
 ## Several people: what was decided
 
 | Question | Answer | Why |
 | --- | --- | --- |
-| How many? | Two to four | SPEED |
+| How many? | Two to four | A tick with four takes 2.2 ms on average, 99% below 12 ms, 158 ms at worst, played to wave 22. More people find no room on most coasts: the waves need one start place too |
 | One owner for each side? | No, several can take the same one | With three people and two sides somebody would be left out. Who has taken it first gives the colour, the others are dots |
 | Does taking a side change the wave? | No. It is a promise and no rule. The result counts the sides that were yours in beaten waves | A plan has to be free. Nobody should be punished for helping elsewhere |
 | When are trials told? | Two waves before | One wave to earn, one to build |

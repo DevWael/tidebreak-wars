@@ -104,6 +104,8 @@ After the match "Again" brings all who are still there back to the table. The ma
 
 `--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
 
+`--waves=Medium` lets all play survival together, and with `--hurry` everybody is always ready. `tools/together.sh FOLDER --waves=Medium --plan` shows it in two windows.
+
 ## Measured
 
 | What | Result |
