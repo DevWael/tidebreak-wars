@@ -88,7 +88,7 @@ public partial class Effects
         static ShaderMaterial Paint(int priority)
         {
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shots.gdshader"), RenderPriority = priority };
-            paint.SetShaderParameter("lumps_map", LumpsMap);
+            paint.Tell("lumps_map", LumpsMap);
             return paint;
         }
 
@@ -163,8 +163,8 @@ public partial class Effects
         _clock += delta;
         _haze.Follow(_clock);
         _glow.Follow(_clock);
-        _hazePaint.SetShaderParameter("clock", (float)_clock);
-        _glowPaint.SetShaderParameter("clock", (float)_clock);
+        _hazePaint.Tell("clock", (float)_clock);
+        _glowPaint.Tell("clock", (float)_clock);
         if (_shining.Count > 0) _shining.RemoveAll(s => _clock - s.Born > s.Life);
         See();
     }

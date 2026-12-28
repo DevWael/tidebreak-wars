@@ -10,6 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const float Top = 12, WideBox = 430, Plain_ = 58, Longer = 84;
 
     /// <summary>Where it ends, or 0 without a goal.</summary>

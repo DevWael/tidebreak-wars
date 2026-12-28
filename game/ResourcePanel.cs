@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>What the player owns in a match with bases: brine-fire and income, power, and how large the army is. It stands between the minimap and the build menu, beside the prices.</summary>
 public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     public const int High = 50;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 

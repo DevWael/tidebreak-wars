@@ -130,7 +130,7 @@ public static class Icons
     {
         points = Math.Clamp((points + 3) / 4 * 4, 8, 256);
         if (_made.TryGetValue((name, points), out Texture2D? ready)) return ready;
-        return _made[(name, points)] = ImageTexture.CreateFromImage(Drawn(Shapes[name], points));
+        return _made[(name, points)] = Handed.Texture(Drawn(Shapes[name], points));
     }
 
     public static IEnumerable<string> Names => Shapes.Keys;

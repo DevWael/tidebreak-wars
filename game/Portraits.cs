@@ -122,7 +122,7 @@ public partial class Portraits(string folder) : Node3D
         // The haze begins behind the model, however far away it stands. Ships and docks stand in the sea, all others on the flats.
         void Clear(float far, Mover mover, bool sea = false) { floor.Position = Vector3.Down * (mover == Mover.Air ? far * 0.10f : 0); ground.SetShaderParameter("far", far); ground.SetShaderParameter("sea", sea || mover == Mover.Ship ? 1f : 0f); }
         bool post = OS.GetCmdlineUserArgs().Contains("--post");
-        var units = new UnitModels(80, post: post);
+        var units = new UnitModels(post: post);
         picture.AddChild(units);
         if (OS.GetCmdlineUserArgs().Contains("--views"))
         {
@@ -176,7 +176,7 @@ public partial class Portraits(string folder) : Node3D
         giants.Visible = false;
         await Upgrades(picture, camera, units, Clear);
         units.Visible = false;
-        var buildings = new BuildingModels(4);
+        var buildings = new BuildingModels();
         picture.AddChild(buildings);
         foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsBuilding && buildings.Has(t) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
@@ -214,7 +214,7 @@ public partial class Portraits(string folder) : Node3D
         float burnt = OS.GetCmdlineUserArgs().Contains("--burnt") ? 0.95f : 0;
         Vector2I room = OS.GetCmdlineUserArgs().Contains("--large") ? Size * 2 : Size;
         picture.Size = room;
-        var buildings = new BuildingModels(4);
+        var buildings = new BuildingModels();
         picture.AddChild(buildings);
         (float Turn, float Steep, bool Field)[] sides = [(0.62f, 14, false), (0.62f + Mathf.Pi, 20, false), (0.62f, 62, false), (0.62f, 54, true)];
         foreach (UnitType type in Catalogue.Standard.All.Where(t => (t.IsBuilding ? buildings.Has(t) : UnitModels.Has(t.Model)) && Wants(t.Model)).DistinctBy(t => t.Model))

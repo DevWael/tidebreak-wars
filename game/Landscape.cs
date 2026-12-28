@@ -43,7 +43,10 @@ public sealed class Landscape
     private static readonly object _door = new();
     private static readonly Dictionary<string, Landscape> _made = [];
     /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough. Only the last one is kept.</summary>
-    public static Landscape Of(Map map) => Of(map.Title);
+    public static Landscape Of(Map map) => _latest is { } one && ReferenceEquals(one.Title, map.Title) ? one.Land : Of(map.Title);
+    // Whoever draws a unit asks some twenty times for each picture, so the last answer lies ready without a lock.
+    private sealed record Latest(string Title, Landscape Land);
+    private static volatile Latest? _latest;
 
     /// <summary>How many were made since the program began: see SelfTest.Loading.cs.</summary>
     public static int Made { get; private set; }
@@ -54,8 +57,9 @@ public sealed class Landscape
     {
         lock (_door)
         {
-            if (_made.TryGetValue(title, out Landscape? land)) return land;
+            if (_made.TryGetValue(title, out Landscape? land)) { _latest = new Latest(title, land); return land; }
             _made.Clear();
+            _latest = null;
             Made++;
             return _made[title] = new Landscape(MapFile.Plan(title).Id);
         }
@@ -194,19 +198,19 @@ public sealed class Landscape
     {
         if (_colourPicture != null) return _colourPicture;
         Prepare();
-        _colourPicture = ImageTexture.CreateFromImage(_picture!);
+        _colourPicture = Handed.Texture(_picture!);
         _picture!.Dispose();
         _picture = null;
         return _colourPicture;
     }
 
     /// <summary>The heights and slopes for the shader.</summary>
-    public Texture2D ShapePicture() => _shapePicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
+    public Texture2D ShapePicture() => _shapePicture ??= Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
 
     /// <summary>The form of the ground for the shader. Made once: after that only the graphics card has it, because a map of 2 km has 58 MB of it.</summary>
     public Texture2D FormPicture()
     {
-        _formPicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
+        _formPicture ??= Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
         _form = null;
         return _formPicture;
     }
@@ -214,7 +218,7 @@ public sealed class Landscape
     /// <summary>The materials for the shader, four in each of the two pictures. Made once, like the form.</summary>
     public Texture2D[] SharePictures()
     {
-        _sharePictures ??= [.. _share!.Select(s => ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
+        _sharePictures ??= [.. _share!.Select(s => Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
         _share = null;
         return _sharePictures;
     }

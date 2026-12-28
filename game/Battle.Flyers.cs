@@ -18,7 +18,7 @@ public partial class Battle
         if (Now.Slung[i] is >= 0 and var load && Now.Alive[load]) DrawHook(i, load, place, delta);
         // Close over the ground its wind stirs up dust or spray, and so does one that lands.
         float ground = HeightAt(place.X, place.Z), under = Math.Max(ground, level);
-        if (!type.Jet && place.Y - under < 6 && _zoom < 200 && GD.Randf() < delta * 9) _effects.Downwash(new Vector3(place.X, under, place.Z), type.Reach / 1000f, ground < level);
+        if (!type.Jet && place.Y - under < 6 && _zoom < 200 && Random.Shared.NextSingle() < delta * 9) _effects.Downwash(new Vector3(place.X, under, place.Z), type.Reach / 1000f, ground < level);
         if (type.Photo > 0 && Now.Moving[i] && _clock >= _flashAt[i])
         {
             _flashAt[i] = _clock + 0.55;
@@ -54,8 +54,8 @@ public partial class Battle
     /// <summary>A soft beam from the mirror to the ground, and a round of light that wanders there.</summary>
     private void DrawSunlight(int i, UnitType type, Vector3 place, float level, float delta)
     {
-        if (_zoom > 260 || GD.Randf() > delta * 14) return;
-        float round = (float)_clock * 0.5f + GD.Randf() * Mathf.Tau, far = type.AuraReach / 1000f * Mathf.Sqrt(GD.Randf()) * 0.9f;
+        if (_zoom > 260 || Random.Shared.NextSingle() > delta * 14) return;
+        float round = (float)_clock * 0.5f + Random.Shared.NextSingle() * Mathf.Tau, far = type.AuraReach / 1000f * Mathf.Sqrt(Random.Shared.NextSingle()) * 0.9f;
         var at = new Vector3(place.X + far * Mathf.Sin(round), 0, place.Z + far * Mathf.Cos(round));
         at.Y = Math.Max(HeightAt(at.X, at.Z), level) + 0.6f;
         _effects.Sunbeam(place + Vector3.Down, at);
