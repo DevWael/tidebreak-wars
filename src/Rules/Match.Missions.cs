@@ -44,7 +44,7 @@ internal sealed class MissionUnit(int id, int tag)
     public int Cell = -1, X, Y, Since, Target = -1;
     /// <summary>See <see cref="MissionGroup"/>.</summary>
     public int Least;
-    public bool Blind;
+    public bool Blind, Bold;
 }
 
 // Missions: a match with a story. The file of the mission says what stands where, what has to be so, and what happens then.
@@ -229,10 +229,12 @@ public sealed partial class Match
         if (q.Tide != null) return Map.Clock.Phase(World.Tick) == q.Tide;
         if (q.Money is { } money) return Players[0].Money >= money.At(MissionLevel);
         if (q.Not != null) return !HasHappened(q.Not);
-        if (q.Counts is { } counts) return CountOf(counts, null) is var so && so >= (q.Least ?? 0) && so <= (q.Most ?? int.MaxValue);
+        if (q.Counts is { } counts) return CountOf(counts, q.Of) is var so && so >= (q.Least ?? 0) && so <= (q.Most ?? int.MaxValue);
         if (q.Opened is { } opened) return mission.Opened.Count(t => t >= 0) >= opened;
         return mission.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == q.After)] is >= 0 and var at && World.Tick - at >= seconds;
     }
+
+    private bool IsAt(string place, int i) => Map.Between(World.CellOf(i), PlaceOf(place)) is var far && far <= MissionPlan!.Places[place][2] * 1000L * (MissionPlan.Places[place][2] * 1000L);
 
     private int Nearest(string place, IEnumerable<int> cells)
     {
@@ -293,7 +295,14 @@ public sealed partial class Match
             int[] who = [.. Those(deed.Order)];
             foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && who.Contains(slot)) { (unit.Task, unit.Cell, unit.Since) = (deed.Task, cell, World.Tick); Tell(unit, slot); }
         }
-        if (deed.Gone != null) foreach (int i in Those(deed.Gone).ToArray()) World.TakeAway(i);
+        if (deed.Gone != null)
+            foreach (int i in Those(deed.Gone).ToArray())
+            {
+                if (deed.At != null && !IsAt(deed.At, i)) continue;
+                // Who leaves has not fallen.
+                if (Array.IndexOf(TagsOf(plan), deed.Gone) is >= 0 and var name) mission.Came[name]--;
+                World.TakeAway(i);
+            }
         if (deed.Join != null)
         {
             int[] joined = [.. Those(deed.Join)];
@@ -329,7 +338,7 @@ public sealed partial class Match
             if (group.Health is { } health) World.Health[i] = World.Health[i] / 100 * health.At(MissionLevel);
             if (group.Player != 0) World.Auto[i] = true;
             var unit = new MissionUnit(World.IdOf(i), tag) { Task = group.Order, Cell = group.To == null ? -1 : PlaceOf(group.To), X = World.X[i], Y = World.Y[i], Since = World.Tick };
-            (unit.Least, unit.Blind) = (group.Least, group.Blind);
+            (unit.Least, unit.Blind, unit.Bold) = (group.Least, group.Blind, group.Bold);
             Mission mission = Mission!;
             mission.Units.Add(unit);
             if (group.Tag != "") mission.Came[tag]++;
@@ -356,6 +365,12 @@ public sealed partial class Match
     {
         int i = World.SlotOf(unit.Id);
         if (i < 0 || !World.Alive[i] || World.Kind[i] == Mover.Fixed || unit.Task is MissionTask.Guard or MissionTask.Inside or MissionTask.Stand || World.Player[i] == 0 || World.IsAboard(i)) return;
+        // Who never looks at the sea stands where he is when it comes. An order would send him to dry ground first.
+        if (unit.Bold && Map.Clock.Phase(World.Tick) == TidePhase.Rising && !Map.NeverCloses(World.Kind[i], World.CellOf(i)))
+        {
+            if (World.Order[i] != OrderKind.None) World.Give(new Command(World.Player[i], OrderKind.None, -1, -1, [unit.Id]));
+            return;
+        }
         if (unit.Task == MissionTask.Lamps) { FollowLamps(unit, i); return; }
         long dx = World.X[i] - unit.X, dy = World.Y[i] - unit.Y;
         if (World.IsFighting(i) || dx * dx + dy * dy > 10_000L * 10_000) (unit.X, unit.Y, unit.Since) = (World.X[i], World.Y[i], World.Tick);
@@ -395,7 +410,7 @@ public sealed partial class Match
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since, mission.Opened]) foreach (int number in numbers) hash.Add(number);
         foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
         if (mission.Dark) hash.Add(1);
-        if (MissionPlan!.IsSharp) foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Came, World.Fired, World.LostToMines]) foreach (int number in numbers) hash.Add(number);
+        if (MissionPlan!.IsSharp) foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Came, World.Fired, World.LostToMines, World.LostAground]) foreach (int number in numbers) hash.Add(number);
         if (Setup.Weather == WeatherChoice.None) foreach (Spell spell in World.Sky.Spells) { hash.Add((int)spell.Kind); hash.Add(spell.From); hash.Add(spell.Until); }
         foreach (MissionUnit unit in mission.Units) { hash.Add(unit.Id); hash.Add((int)unit.Task); hash.Add(unit.Cell); hash.Add(unit.Target); hash.Add(unit.Since); }
     }

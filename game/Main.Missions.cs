@@ -1,4 +1,6 @@
+using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -9,11 +11,11 @@ public partial class Main
     /// <param name="player">A computer in the place of the player.</param>
     internal static MatchSetup? WantedMission(BotLevel level, BotLevel? player = null)
     {
-        string[] arguments = Godot.OS.GetCmdlineUserArgs();
+        string[] arguments = OS.GetCmdlineUserArgs();
         if (arguments.FirstOrDefault(a => a.StartsWith("--mission="))?[10..] is not { } name) return null;
         if (arguments.FirstOrDefault(a => a.StartsWith("--level="))?[8..] is { } said && Enum.TryParse(said, true, out BotLevel wanted)) level = wanted;
         if (MissionPlan.Find(name) is { } plan) return plan.Setup(level, plan.Players[0].Base ? player : null);
-        Godot.GD.PrintErr($"There is no mission '{name}'. There are: {string.Join(", ", MissionPlan.All.Select(m => m.Id))}");
+        GD.PrintErr($"There is no mission '{name}'. There are: {string.Join(", ", MissionPlan.All.Select(m => m.Id))}");
         return null;
     }
 
@@ -24,10 +26,49 @@ public partial class Main
         _music.Set(Music.Mood.Menu);
         var screen = new MissionScreen(mission);
         screen.Closed += ShowHome;
-        screen.Start += (plan, level) => LoadMatch(plan.Setup(level));
+        screen.Start += (plan, level) => LoadMatch(plan.Setup(plan.IsSharp ? BotLevel.Medium : level));
         Show(screen, ShowHome);
         Ahead.Want(screen.Chosen.Map, screen.Chosen.Sea);
         return screen;
+    }
+
+    /// <summary>
+    /// The same mission from its first second, without the loading screen: the ground, the models and the sounds are still there. The last
+    /// picture stays until the new match can be drawn. Nothing is saved before, because who presses this wants to be rid of it.
+    /// </summary>
+    internal async void Retry()
+    {
+        if (_loading || _battle is not { Mission: not null, Replay: null } old) return;
+        _loading = true;
+        LoadClock.Start();
+        MatchSetup setup = old.Match.Setup;
+        old.Paused = true;
+        try
+        {
+            MatchState state = await Task.Run(() => LoadClock.Of("the match", () => MatchState.Begin(new Match(setup)))); // no text
+            if (!IsInstanceValid(this) || !IsInsideTree() || _battle != old) return;
+            StopTelling();
+            EndBattle();
+            LoadClock.Of("the battle", () => Begin(new Battle(state))); // no text
+            LoadClock.Of("the world of the battle", Enter); // no text
+            Battle battle = _battle!;
+            battle.FollowSettings();
+            battle.AwaitFirstOrder(true);
+            battle.Paused = true;
+            Close();
+            for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            LoadClock.Of("what the last match left", TidyUp); // no text; else each new try would keep 130 MB more
+            if (IsInstanceValid(this) && _battle == battle) battle.Paused = false;
+        }
+        finally { _loading = false; }
+    }
+
+    /// <summary>For --loads=bait: how long the first loading takes, or beginning anew, until the first picture. In ms.</summary>
+    internal async Task<double> TimeRetry(string? first)
+    {
+        if (first != null) LoadMatch(MissionPlan.Find(first)!.Setup(BotLevel.Medium)); else Retry();
+        do await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); while (_loading);
+        return LoadClock.Now;
     }
 
     private void ShowMissionResult(Battle battle)
@@ -35,10 +76,10 @@ public partial class Main
         Campaign.Keep(battle);
         var result = new ResultScreen(battle, [], []);
         if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
-        result.Again += () => LoadMatch(battle.Match.Setup);
+        result.Again += Retry;
         result.Home += ShowHome;
         result.Missions += () => ShowMissions(battle.Mission!.Id);
-        result.Onward += () => ShowMissions(battle.Mission!.Next!.Id);
+        result.Onward += () => { if (battle.Mission!.IsSharp) LoadMatch(battle.Mission.Next!.Setup(BotLevel.Medium)); else ShowMissions(battle.Mission.Next!.Id); };
         Show(result);
     }
 }
