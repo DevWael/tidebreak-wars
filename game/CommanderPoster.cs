@@ -8,8 +8,6 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
 {
     private const float Ratio = 0.8f, Most = 460, Gap = 14, Plate = 74;
     private float _seen;
-    /// <summary>Whose name stands on it.</summary>
-    public Commander Who => commander;
 
     /// <summary>The name as it was drawn, for the self-test.</summary>
     public string Shown { get; private set; } = "";
