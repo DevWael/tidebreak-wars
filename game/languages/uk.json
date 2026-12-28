@@ -4343,7 +4343,7 @@
   "The game runs smoothly on this computer.": "На цьому комп'ютері гра йде плавно.",
   "The game is nearly smooth on this computer.": "На цьому комп'ютері гра йде майже плавно.",
   "The game stutters on this computer.": "На цьому комп'ютері гра гальмує.",
-  "Frames a second: {0}. In the slowest moments: {1}.": "Кадрів за секунду: {0}. У найповільніші моменти: {1}.",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "Кадрів за секунду: {0}, коли ніщо не рухається, {1} у бою, {2} у найповільніші моменти.",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Найкраща картинка для цього комп'ютера: {0}, {1}p. Зараз: {2}, {3}p.",
   "What costs most here: {0}": "Найбільше тут навантажує: {0}",
   "The whole report is copied. Paste it into a message.": "Увесь звіт скопійовано. Встав його в повідомлення.",

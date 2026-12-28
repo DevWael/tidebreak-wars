@@ -4343,7 +4343,7 @@
   "The game runs smoothly on this computer.": "На этом компьютере игра идёт плавно.",
   "The game is nearly smooth on this computer.": "На этом компьютере игра идёт почти плавно.",
   "The game stutters on this computer.": "На этом компьютере игра тормозит.",
-  "Frames a second: {0}. In the slowest moments: {1}.": "Кадров в секунду: {0}. В самые медленные моменты: {1}.",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "Кадров в секунду: {0}, когда ничего не движется, {1} в бою, {2} в самые медленные моменты.",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Лучшая картинка для этого компьютера: {0}, {1}p. Сейчас: {2}, {3}p.",
   "What costs most here: {0}": "Больше всего здесь нагружает: {0}",
   "The whole report is copied. Paste it into a message.": "Весь отчёт скопирован. Вставь его в сообщение.",
