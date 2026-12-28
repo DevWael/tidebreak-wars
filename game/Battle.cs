@@ -164,7 +164,7 @@ public partial class Battle : Node3D
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
         if (Filmed) DressForFilm();
         _focus = StartView;
-        if (Mission?.IsSharp == true && Mission.Look is { } first) (_focus, _zoom, _wantedZoom) = (new Vector3(first[0], 0, first[1]), first[2], first[2]);
+        if (Mission?.Look is { } first) (_focus, _zoom, _wantedZoom) = (new Vector3(first[0], 0, first[1]), first[2], first[2]);
         _phase = Tides.Phase(Now.Tick);
         if (_memory != null) Recall(_memory);
     }

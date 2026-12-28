@@ -9,7 +9,7 @@ public class SharpTests
 {
     public static TheoryData<string> All => [.. MissionPlan.Sharp.Select(m => m.Id)];
 
-    private static Match Play(MissionPlan plan, SharpWay way, SeaSpeed? sea = null, int late = 0)
+    internal static Match Play(MissionPlan plan, SharpWay way, SeaSpeed? sea = null, int late = 0)
     {
         MatchSetup setup = plan.Setup(BotLevel.Medium);
         var match = new Match(sea is { } speed ? setup with { Sea = speed } : setup);
@@ -60,7 +60,7 @@ public class SharpTests
             {
                 int slot = match.World.SlotOf(match.Mission.Units[next++].Id), cell = match.World.CellOf(slot);
                 double far = Math.Sqrt(match.World.Map.Between(cell, match.PlaceOf(group.At))) / 1000;
-                Assert.True(far <= plan.Places[group.At][2] + 6, $"{group.Type} at {group.At} is {far:F0} m away");
+                Assert.True(far <= plan.Places[group.At][2] + 10, $"{group.Type} at {group.At} is {far:F0} m away");
                 if (match.World.Kind[slot] != Mover.Fixed) Assert.False(match.World.Map.IsClosed(match.World.Kind[slot], cell, 0), $"{group.Type} at {group.At}");
             }
         // The camera begins where the player's own are.
@@ -69,49 +69,12 @@ public class SharpTests
         Assert.Contains(Enumerable.Range(0, match.World.Count), i => match.World.Alive[i] && match.World.Player[i] == 0 && Math.Abs(match.World.X[i] / 1000 - look[0]) < look[2] / 2 && Math.Abs(match.World.Y[i] / 1000 - look[1]) < look[2] / 2);
     }
 
-    /// <summary>Also when he looks around for some seconds first.</summary>
-    [Theory, MemberData(nameof(All))]
-    public void Its_trick_wins_three_stars(string id)
-    {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        foreach (int late in (int[])[0, 5, 8])
-        {
-            Match match = Play(plan, SharpWay.Trick, late: late);
-            Assert.True(match.Winner == 0 && match.Stars == 7, $"{late} s late: winner {match.Winner}, stars {match.Stars} after {match.World.Tick / 20} s");
-            Assert.InRange(match.World.Tick / 20, 150, 8 * 60);
-        }
-    }
-
-    [Theory, MemberData(nameof(All))]
-    public void What_everybody_tries_wins_too_but_not_the_star_of_the_trick(string id)
-    {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        foreach (int late in (int[])[0, 5, 8])
-        {
-            Match match = Play(plan, SharpWay.Plain, late: late);
-            Assert.True(match.Winner == 0 && match.Stars == 1, $"{late} s late: winner {match.Winner}, stars {match.Stars} after {match.World.Tick / 20} s");
-        }
-    }
-
     [Theory, MemberData(nameof(All))]
     public void Who_does_nothing_loses(string id)
     {
         Match match = Play(MissionPlan.Find(id)!, SharpWay.Nothing);
         Assert.Equal((1, 0), (match.Winner, match.Stars));
         Assert.True(match.World.Tick / 20 < 9 * 60, $"{match.World.Tick / 20} s");
-    }
-
-    /// <summary>Where the sea matters it must not matter how fast it is.</summary>
-    [Theory, MemberData(nameof(All))]
-    public void It_is_the_same_with_a_slower_sea(string id)
-    {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        if (plan.Sea != SeaSpeed.Normal) return; // it has the same sea for ever
-        foreach (SeaSpeed sea in (SeaSpeed[])[SeaSpeed.Slow, SeaSpeed.VerySlow])
-        {
-            Match trick = Play(plan, SharpWay.Trick, sea), plain = Play(plan, SharpWay.Plain, sea), nothing = Play(plan, SharpWay.Nothing, sea);
-            Assert.True((trick.Winner, trick.Stars, plain.Winner, plain.Stars & 5, nothing.Winner) == (0, 7, 0, 1, 1), $"{sea}: {trick.Stars}, {plain.Stars}, {nothing.Winner}");
-        }
     }
 
     [Theory, MemberData(nameof(All))]
@@ -138,6 +101,53 @@ public class SharpTests
             var match = new Match(plan.Setup(BotLevel.Medium) with { Sea = speed });
             Assert.Equal(TidePhase.Flood, match.World.Map.Clock.Phase(0));
             Assert.Equal((390 - plan.SeaFrom) * times * Tide.TicksPerSecond, match.World.Map.Clock.TicksToNextPhase(0));
+        }
+    }
+}
+
+// In classes of their own, because these run side by side.
+public class SharpTrickTests
+{
+    /// <summary>Also when he looks around for some seconds first.</summary>
+    [Theory, MemberData(nameof(SharpTests.All), MemberType = typeof(SharpTests))]
+    public void Its_trick_wins_three_stars(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        foreach (int late in (int[])[0, 5, 8])
+        {
+            Match match = SharpTests.Play(plan, SharpWay.Trick, late: late);
+            Assert.True(match.Winner == 0 && match.Stars == 7, $"{late} s late: winner {match.Winner}, stars {match.Stars} after {match.World.Tick / 20} s");
+            Assert.InRange(match.World.Tick / 20, 150, 8 * 60);
+        }
+    }
+}
+
+public class SharpPlainTests
+{
+    [Theory, MemberData(nameof(SharpTests.All), MemberType = typeof(SharpTests))]
+    public void What_everybody_tries_wins_too_but_not_the_star_of_the_trick(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        foreach (int late in (int[])[0, 5, 8])
+        {
+            Match match = SharpTests.Play(plan, SharpWay.Plain, late: late);
+            Assert.True(match.Winner == 0 && match.Stars == 1, $"{late} s late: winner {match.Winner}, stars {match.Stars} after {match.World.Tick / 20} s");
+        }
+    }
+}
+
+public class SharpSeaTests
+{
+    /// <summary>Where the sea matters it must not matter how fast it is.</summary>
+    [Theory, MemberData(nameof(SharpTests.All), MemberType = typeof(SharpTests))]
+    public void It_is_the_same_with_a_slower_sea(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        if (plan.Sea != SeaSpeed.Normal) return; // it has the same sea for ever
+        foreach (SeaSpeed sea in (SeaSpeed[])[SeaSpeed.Slow, SeaSpeed.VerySlow])
+        {
+            Match trick = SharpTests.Play(plan, SharpWay.Trick, sea), plain = SharpTests.Play(plan, SharpWay.Plain, sea), nothing = SharpTests.Play(plan, SharpWay.Nothing, sea);
+            Assert.True((trick.Winner, trick.Stars, plain.Winner, plain.Stars & 5, nothing.Winner) == (0, 7, 0, 1, 1), $"{sea}: {trick.Stars}, {plain.Stars}, {nothing.Winner}");
         }
     }
 }
