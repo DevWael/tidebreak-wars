@@ -69,10 +69,10 @@ public sealed partial class PhotoStrip(Main main) : Node
                 middle + Vector3.Up * 1.5f, shot.Contains("large"));
             if (shot.Contains("pose") && Of("of") != null) for (int n = 0; n < Number("poses", 1); n++) battle.Pose(Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Kind[i] == Mover.Foot).MinBy(i => battle.PlaceOf(i).DistanceTo(middle)));
             battle.PlayALittle(12);
+            if (!shot.Contains("signs")) GetViewport().Disable3D = true; // only the photo itself is drawn
             for (int n = 0; n < 6; n++) await Frame();
             double ready = clock.Elapsed.TotalSeconds;
             GD.Print($"  ready {ready:F1}");
-            if (!shot.Contains("signs")) GetViewport().Disable3D = true; // only the photo itself is drawn
             RenderingServer.RenderLoopEnabled = true;
             if (shot.Contains("signs"))
             {
