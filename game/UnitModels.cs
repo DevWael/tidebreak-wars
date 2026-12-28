@@ -215,15 +215,18 @@ public partial class UnitModels : Node3D
     private double _clock;
 
     private readonly Landscape? _land;
+    private readonly bool _wide; // on the coast of the conquest, which is larger than the usual field
 
     /// <param name="capacity">How many of each there is room for at first. It grows: see Crowds.</param>
+    /// <param name="only">The files of the models that are needed. Left out: all of them, which takes a while.</param>
     /// <param name="post">The gold trucks of NATO carry letters: it is the same truck in another paint.</param>
-    public UnitModels(int capacity = 500, Landscape? land = null, bool post = false)
+    public UnitModels(int capacity = 500, Landscape? land = null, bool post = false, string[]? only = null)
     {
-        _land = land;
+        (_land, _wide) = (land, only != null);
         for (int m = 0; m < Models.Length; m++)
         {
             Model model = Models[m];
+            if (only?.Contains(model.File) == false) continue;
             Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
             string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
@@ -272,7 +275,7 @@ public partial class UnitModels : Node3D
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
     {
         var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)) });
         return group;
     }
 
@@ -359,8 +362,8 @@ public partial class UnitModels : Node3D
     public void End()
     {
         DrawDead();
-        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
-        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
+        for (int n = 0; n < _groups.Length; n++) if (_groups[n] is { } group) group.VisibleInstanceCount = _next[n]; // some may be left out: see the constructor
+        for (int n = 0; n < _shadows.Length; n++) if (_shadows[n] is { } shadow) shadow.VisibleInstanceCount = _nextShadow[n];
     }
 
     /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>
