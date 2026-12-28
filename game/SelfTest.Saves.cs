@@ -9,8 +9,30 @@ namespace TidebreakWars.Game;
 // --only=saves: quick save and quick load, saves with a name, saves by itself, broken ones, and going on from the first screen.
 public partial class SelfTest
 {
+    /// <summary>The small files of the player are never half written, and one that cannot be read is not thrown away.</summary>
+    private void CheckKeptFiles()
+    {
+        const string path = "user://kept-test.cfg";
+        string whole = ProjectSettings.GlobalizePath(path);
+        ConfigFile With(int number) { var file = new ConfigFile(); file.SetValue("one", "number", number); file.SetValue("one", "name", "جزيرة \"x\""); return file; }
+        int Number() { var file = new ConfigFile(); return file.LoadWhole(path) && file.GetValue("one", "name", "").AsString() == "جزيرة \"x\"" ? file.GetValue("one", "number", 0).AsInt32() : -1; }
+        bool written = With(7).SaveWhole(path) && Number() == 7 && With(8).SaveWhole(path) && Number() == 8;
+        KeptFile.Fails = true;
+        bool stays = !With(9).SaveWhole(path) && Number() == 8;
+        KeptFile.Fails = false;
+        stays &= Directory.GetFiles(Path.GetDirectoryName(whole)!, "kept-test.cfg.*").Length == 0;
+        const string torn = "[one\nnumber=";
+        File.WriteAllText(whole, torn);
+        int errors = _errors.Seen.Length;
+        bool aside = Number() == -1 && File.Exists(whole + ".old") && File.ReadAllText(whole + ".old") == torn;
+        _errors.Forget(errors); // the engine complains about the torn file, and it should
+        File.Delete(whole); File.Delete(whole + ".old");
+        Check("a small file is written whole or not at all, and one that cannot be read is kept", written && stays && aside, $"{written} {stays} {aside}");
+    }
+
     private async Task CheckSaves()
     {
+        CheckKeptFiles();
         string[] forgotten = Battle.Forgotten();
         Check("everything the battle screen remembers is saved, or Battle.NotKept says why not", forgotten.Length == 0, string.Join("\n     ", forgotten));
         Combo[] keys = [.. Enum.GetValues<Act>().SelectMany(a => new[] { Keys.Get(a), Keys.Get(a, 1) }).Where(k => k.Code != Key.None)];
