@@ -166,13 +166,22 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         if (!can)
         {
-            // What is missing, on a solid strip, and a small lock in the corner.
-            string why = own.Why(index, brief: true);
-            if (!Language.IsEnglish && Wide(why, 11, Title) > box.Size.X - 8 && own.Wanted(index) is { } wanted) why = wanted; // "Requiere: Planta t…" says nothing
-            int small = Shrunk(why, Wide(why, 15, Title) > box.Size.X - 8 ? 14 : 15, box.Size.X - 8, Title);
-            var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
-            DrawRect(strip, new Color("33260f"));
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), Fit(why, small, box.Size.X - 6), small, new Color("ffd9a0"), HorizontalAlignment.Center, Title);
+            // The building that is missing, small in the corner: a picture says it in every language, and is never cut. Its name is in the card under the mouse.
+            if (own.Wanted(index) is >= 0 and var wanted)
+            {
+                float high = picture.Size.Y * 0.62f, side = Math.Min(high * 1.35f, picture.Size.X * 0.6f);
+                var missing = new Rect2(picture.End.X - side - 3, picture.End.Y - high - 3, side, high);
+                DrawRect(missing.Grow(2), Dark);
+                Photo(this, Battle.Match.World.Types[wanted], missing, Colors.White);
+                DrawRect(missing.Grow(0.5f), Gold, false, 1.5f);
+            }
+            else if (own.Why(index) is { Length: > 0 } why)
+            {
+                int small = Shrunk(why, 14, box.Size.X - 8, Title);
+                var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
+                DrawRect(strip, new Color("33260f"));
+                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), Fit(why, small, box.Size.X - 6), small, new Color("ffd9a0"), HorizontalAlignment.Center, Title);
+            }
             Icon(this, "lock", new Vector2(box.End.X - 14, box.Position.Y + 14), 18, new Color(Ink, 0.8f));
         }
         if (has) PaintTick(picture);
@@ -243,7 +252,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private static bool IsTime(JobView job) => job.State == JobState.Working || job.State == JobState.Waiting && job.Share != 0;
 
     /// <summary>The same in one word, for a small picture in the list.</summary>
-    private static string ShortState(JobView job, bool stuck) => job.State == JobState.Ready ? T("READY") : stuck ? T("STUCK") : IsTime(job) ? StateOf(job) : T("NEXT");
+    private static string ShortState(JobView job, bool stuck) => job.State == JobState.Ready ? T("READY") : stuck || IsTime(job) ? StateOf(job) : T("NEXT");
 
     /// <summary>A long name of several words stands in two lines, so that its letters stay as large as those of its neighbours.</summary>
     private static string[] InLines(string name, float room)
