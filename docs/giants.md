@@ -58,7 +58,7 @@ A hit counts for the part and for the whole. A part that is gone falls down, doe
 - `GiantModels.cs` puts the parts together. It bends each leg between hip and foot, and the body goes up and down with the ground under the feet. In the dock the giant grows from the ground up with a hot edge, and cranes set down what it carries.
 - `Battle.Giants.cs` has what happens, `Effects.Giants.cs` the steam, dust, water and fire, `giant.gdshader` the skin, and `tools/sounds/giants.py` makes the sounds.
 - Whoever breaks a dock sees the unfinished giant fall with it (`Half` in `GiantModels.cs`): its legs give way, it comes down between them as far as it was built, one leg breaks off, and what the cranes had set on it drops. After 48 s it goes into the ground with the ruin. It is only for the eye: no cover and no money.
-- Trees near a foot lean away and swing back (`treads` in `scenery.gdshader`).
+- Trees near a foot lean away and swing back (`treads` in `plant.gdshader`).
 - At night the lantern of the Longlight sweeps over the land, and the Domna lights the ground around it like a furnace.
 - A click anywhere on the body takes it. There is no new button: orders are those of every unit, and F is its ability.
 

@@ -14,7 +14,7 @@ public partial class Voices : Node
     private static readonly string[] Actions = ["select", "move", "attack", "ability", "retreat"]; // no text
     // The special unit of each country has a crew of its own. For its ability it says what the others say.
     private static readonly string[] CountryActions = ["select", "move", "attack", "retreat"]; // no text
-    private readonly Dictionary<string, (string File, AudioStream Sound)[]> _lines = [];
+    private readonly Dictionary<string, string[]> _lines = [];
     private readonly Dictionary<string, int> _lastPick = [];
     private readonly AudioStreamPlayer _crew = new() { Bus = "Voices", VolumeDb = -3 }, _control = new() { Bus = "Voices", VolumeDb = -3 }; // no text
     private double _clock, _crewStarted = -BetweenCrews;
@@ -45,7 +45,7 @@ public partial class Voices : Node
     /// <summary>Before the match begins: whose voice it is, and what was said already in a loaded one.</summary>
     public void Use(Narrator narrator, string country) => (Narrator, Country) = (narrator, country);
 
-    private readonly Dictionary<string, (string File, AudioStream Sound)[]> _news = [];
+    private readonly Dictionary<string, string[]> _news = [];
 
     /// <summary>The files for an announcement in the voice of a country and the language of the voices, else those of what comes nearest to it. Empty when nobody has recorded anything: then he is silent.</summary>
     public static string[] FilesFor(string country, Announcement what)
@@ -82,16 +82,15 @@ public partial class Voices : Node
 
     private string _language = ""; // of the lines that are loaded
 
+    /// <summary>Only what there is. A line comes from the disk when somebody speaks it: that takes a millisecond, and all of them more than one second of loading.</summary>
     private void LoadLines()
     {
         _language = Language.Voice.Id;
         foreach (string crew in Crews)
-            foreach (string action in Actions) _lines[$"v_{crew}_{action}"] = Of(crew, action);
+            foreach (string action in Actions) _lines[$"v_{crew}_{action}"] = FilesFor(crew, action);
         foreach (Country country in Rules.Country.All)
-            foreach (string action in CountryActions) _lines[$"v_{country.Id}_{action}"] = Of(country.Id, action);
-        foreach (Announcement what in Narrator.All) _news[what.Name] = [.. FilesFor(Country, what).Select(f => (f, Sounds.Load(f)))];
-
-        static (string, AudioStream)[] Of(string crew, string action) => [.. FilesFor(crew, action).Select(f => (f, Sounds.Load(f)))];
+            foreach (string action in CountryActions) _lines[$"v_{country.Id}_{action}"] = FilesFor(country.Id, action);
+        foreach (Announcement what in Narrator.All) _news[what.Name] = FilesFor(Country, what);
     }
 
     /// <summary>What was said last, in the language of the texts, when the voices speak another one: for <see cref="VoiceLine"/>. "Until" is in the time of <see cref="Clock"/>.</summary>
@@ -154,9 +153,10 @@ public partial class Voices : Node
         Narrator.Few = !Settings.AnnouncerSaysAll;
         if (_crew.Playing && (IsSpeaking || CommanderSpeaks)) _crew.Stop();
         if (Narrator.Next(delta, IsSpeaking, CommanderSpeaks) is not { } what) return;
-        (string File, AudioStream Sound)[] ways = _news[what.Name];
+        string[] ways = _news[what.Name];
         if (ways.Length == 0) return; // the player has just chosen a language that does not have it
-        (string file, AudioStream sound) = ways[Narrator.Way(what.Name, ways.Length)];
+        string file = ways[Narrator.Way(what.Name, ways.Length)];
+        AudioStream sound = Sounds.Load(file);
         Said.Add((Narrator.Memory.Clock, what.Name, file));
         if (Rehearses) { _until = _clock + sound.GetLength(); return; }
         _crew.Stop();
@@ -167,10 +167,10 @@ public partial class Voices : Node
 
     private (string File, AudioStream Sound) Pick(string name)
     {
-        (string, AudioStream)[] lines = _lines[name];
+        string[] lines = _lines[name];
         int pick = GD.RandRange(0, lines.Length - 1);
         if (_lastPick.TryGetValue(name, out int last) && pick == last) pick = (pick + 1) % lines.Length;
         _lastPick[name] = pick;
-        return lines[pick];
+        return (lines[pick], Sounds.Load(lines[pick]));
     }
 }

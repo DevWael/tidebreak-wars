@@ -60,7 +60,7 @@ public sealed class CutModel
         (data[(int)Mesh.ArrayType.Vertex], data[(int)Mesh.ArrayType.Normal], data[(int)Mesh.ArrayType.Tangent]) = (_points, _normals, _tangents);
         (data[(int)Mesh.ArrayType.TexUV], data[(int)Mesh.ArrayType.TexUV2], data[(int)Mesh.ArrayType.Custom0], data[(int)Mesh.ArrayType.Index]) = (_uv, _uv2, _piece, _corners);
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data, flags: (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+        Handed.Surface(mesh, data, (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
         return mesh;
     }
 

@@ -27,7 +27,7 @@
   ],
   "units": [
     {"type": "bulwark", "player": 0, "count": [5, 4, 5, 6], "at": "home"},
-    {"type": "conscripts", "player": 0, "count": 4, "at": "home"},
+    {"type": "conscripts", "player": 0, "count": [4, 4, 4, 5], "at": "home"},
     {"type": "grenadiers", "player": 0, "count": 3, "at": "home"},
     {"type": "sappers", "player": 0, "count": 2, "at": "home"},
     {"type": "strider", "player": 3, "count": [1, 1, 1, 2], "at": "gate", "tag": "watch"},

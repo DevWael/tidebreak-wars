@@ -19,7 +19,7 @@ public partial class Battle
         if (pace < 0.55f || _zoom > 190 || !Camera.IsPositionInFrustum(place)) return;
         Sailing.Hull hull = _sailing.HullOf(type);
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), port = new(ahead.Z, 0, -ahead.X), stem = new Vector3(place.X, level + 0.2f, place.Z) + ahead * (hull.Stem - 0.5f);
-        if (GD.Randf() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (GD.Randf() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);
+        if (Random.Shared.NextSingle() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);
     }
 
     /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>

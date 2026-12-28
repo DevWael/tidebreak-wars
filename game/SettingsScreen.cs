@@ -56,12 +56,12 @@ public partial class SettingsScreen(bool overBattle) : Control
         MouseFilter = MouseFilterEnum.Stop;
         (Control root, VBoxContainer body) = Menu.Screen("flood", T("Settings"), overBattle, overBattle ? Menu.OverBattle : 0.62f);
         AddChild(root);
-        HBoxContainer tabs = Menu.Row(body, 8);
-        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.Language)) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 180, 42, size: 20, option: true));
+        HBoxContainer tabs = Menu.Head(body);
+        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.Language)) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 0, 48, size: Menu.Tight ? 18 : 21, option: true));
         tabs.SetMeta(PadMenus.Tabs, true);
-        Menu.Gap(tabs);
+        tabs.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0), MouseFilter = MouseFilterEnum.Ignore });
         // A globe and the names of languages in their own letters, so that it is found by whoever cannot read the rest.
-        Button language = LanguageWindow.Key(tabs, () => Open(Tab.Language), 42);
+        Button language = LanguageWindow.Key(tabs, () => Open(Tab.Language), 48);
         language.ToggleMode = true;
         _tabs.Add(language);
         HBoxContainer both = Menu.Row(body, 18);
