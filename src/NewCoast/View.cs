@@ -129,7 +129,7 @@ public sealed class View
                 // The land above the highest water.
                 float cover = Step(2.45f, 3.25f, h + 0.35f * small + 0.2f * fine);
                 if (autumn || story == Story.Bay && !ash) { float m = Step(1.5f, 1.9f, h + 0.25f * small) * Step(3.1f, 2.6f, h) * Step(-0.3f, 0.1f, patch); t = t.To(autumn ? marsh : Tone.Of("70783f"), 0.8f * m); Lay(share, land, 0.7f * m); }
-                Tone g = green[0].To(green[1], Step(-0.4f, 0.5f, middle + 0.4f * small)).To(green[2], 0.75f * Step(0.05f, 0.45f, large + 0.45f * patch)).To(green[3], 0.7f * Step(0.18f, 0.5f, patch - 0.4f * large));
+                Tone g = green[0].To(green[1], Step(-0.3f, 0.4f, middle + 0.4f * small + 0.45f * grain + 0.25f * fine)).To(green[2], 0.75f * Step(0.1f, 0.4f, large + 0.45f * patch + 0.3f * grain + 0.2f * fine)).To(green[3], 0.7f * Step(0.24f, 0.44f, patch - 0.4f * large + 0.35f * grain + 0.22f * fine));
                 g *= 1 + 0.16f * grain + 0.09f * fine;
                 if (ash)
                 {
@@ -178,17 +178,17 @@ public sealed class View
                 if (wood > 0.02f && hill < 1) { t = t.To(floor[0].To(floor[1], 0.5f + 0.7f * small), 0.8f * wood); Lay(share, under, 0.8f * wood); }
 
                 // Bases: trodden ground whose edge runs out into the land.
-                float trod = Step(-2, 14, home + 20 * patch + 7 * grain) * Step(-7, 0, home);
+                float trod = home < -7 ? 0 : (0.45f * Step(4, 24, home + 34 * patch + 22 * grain + 12 * fine) + 0.55f * Step(42, 68, home + 40 * patch + 14 * middle + 26 * grain + 16 * fine)) * Step(-7, 0, home);
                 if (trod > 0)
                 {
-                    Tone y = yard[0].To(yard[1], Step(-0.3f, 0.3f, patch)).To(green[0], 0.65f * Step(0.05f, 0.4f, middle + 0.4f * grain)).To(green[3], 0.4f * Step(0.1f, 0.5f, small));
+                    Tone y = yard[0].To(yard[1], Step(-0.22f, 0.22f, patch + 0.4f * grain + 0.2f * fine)).To(green[0], 0.65f * Step(0.1f, 0.34f, middle + 0.5f * grain + 0.3f * fine)).To(green[3], 0.4f * Step(0.1f, 0.5f, small));
                     t = t.To(y * (1 + 0.08f * fine), 0.85f * trod);
                     Lay(share, soil, 0.7f * trod);
                 }
 
                 // Roads with two ruts, ramps, and the ground of forts.
                 float road = Step(4.6f, 3.2f, far + 0.7f * fine) * Step(1.2f, 2.4f, h) * Step(16, -2, home + 8 * middle);
-                road = Math.Max(road, 0.75f * Step(0.5f, 0.95f, ramp + 0.25f * patch) * Step(6, -4, home));
+                road = Math.Max(road, 0.62f * Step(0.5f, 0.95f, ramp + 0.25f * patch) * Step(0.06f, 0.34f, patch + 0.5f * grain + 0.3f * fine + Step(16, 4, far) * 0.35f) * Step(14, -2, home));
                 if (!court) road = Math.Max(road, Step(0.35f, 0.9f, way + 0.2f * grain) * Step(0.9f, 2, h));
                 if (road > 0)
                 {

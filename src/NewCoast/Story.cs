@@ -3,7 +3,7 @@ using static TidebreakWars.NewCoast.Exact;
 namespace TidebreakWars.NewCoast;
 
 /// <summary>What happened to a coast before anybody came. docs/new-coast.md tells each of them.</summary>
-public enum Story { Volcano, Islands, Fjords, Delta, Cliffs, Estuary, Lagoon, Bay }
+public enum Story { Volcano, Strait, Bay, Chain, River, Peninsula, Fjord, Lagoon }
 
 /// <summary>
 /// The plan of a coast, before there is any land: where the bases lie on their ring, where the fortresses and roads go. It is drawn around a middle, in metres from it
@@ -36,14 +36,21 @@ internal sealed class Plan
     public readonly Ring Arms;
     /// <summary>The middle of the great fortress: where all bases are about equally far away.</summary>
     public readonly P Citadel;
+    /// <summary>All great fortresses: where, how many corners, and by how many quarters they are turned.</summary>
+    public readonly (P At, int Corners, int Quarters)[] Greats;
+    /// <summary>Level ground where a second base can stand.</summary>
+    public readonly P[] Sites;
     private readonly float _sx, _sz, _a1, _l1, _f1, _a2, _l2, _f2, _a3, _l3, _f3, _a4, _l4, _f4;
 
     /// <summary>Which stories there are, each with the climates that suit it.</summary>
     public static readonly (Story Story, string[] Climates)[] Stories =
     [
-        (Story.Volcano, ["ash", "coral", "ash"]), (Story.Islands, ["coral", "delta", "coral"]), (Story.Fjords, ["north"]), (Story.Delta, ["delta", "storm", "delta"]),
-        (Story.Cliffs, ["storm", "autumn", "desert"]), (Story.Estuary, ["autumn", "storm", "north"]), (Story.Lagoon, ["desert", "coral", "desert"]), (Story.Bay, ["storm", "ash", "delta"]),
+        (Story.Volcano, ["ash", "coral", "ash"]), (Story.Strait, ["storm", "autumn", "north"]), (Story.Bay, ["coral", "storm", "ash"]), (Story.Chain, ["coral", "delta", "coral"]),
+        (Story.River, ["delta", "desert", "autumn"]), (Story.Peninsula, ["autumn", "storm", "desert"]), (Story.Fjord, ["north"]), (Story.Lagoon, ["desert", "coral", "desert"]),
     ];
+
+    /// <summary>The drawing, when this coast is no ring.</summary>
+    public readonly Sketch? Open;
 
     public Plan(int number, int places, int attempt)
     {
@@ -54,11 +61,27 @@ internal sealed class Plan
         Climate = Climate.Of(climates[first.Of(climates.Length)]);
         Dice = first.Part(100 + attempt);
         Dice d = Dice.Part(1);
-        Inward = Story is Story.Estuary or Story.Lagoon or Story.Bay;
+        if (Story is not (Story.Volcano or Story.Lagoon))
+        {
+            // As large as what must lie on it.
+            Open = new Sketch(d, Story, places);
+            (Start, Gap, StartR) = ([], [], []);
+            _wide = Arms = new Ring(_ => 1);
+            float w = 0, e = 0, n0 = 0, s0 = 0;
+            foreach (var (at, room) in Open.Extent()) { P p = Open.Bend(at); (w, e, n0, s0) = (Math.Min(w, p.X - room), Math.Max(e, p.X + room), Math.Min(n0, p.Z - room), Math.Max(s0, p.Z + room)); }
+            G = new Grid(Math.Min(2000, (int)(e - w)) / 4 * 4, Math.Min(2000, (int)(s0 - n0)) / 4 * 4);
+            Middle = new(-w - Math.Max(0, e - w - 2000) / 2, -n0 - Math.Max(0, s0 - n0 - 2000) / 2);
+            Greats = [.. Open.Greats.Select(g => (Middle + Open.Bend(g.At), g.Corners, 0))];
+            for (int n = 0; n < Greats.Length; n++) Greats[n].Quarters = Turned(n);
+            Citadel = Greats[0].At;
+            Sites = Open.Band ? [.. Enumerable.Range(0, places / 2).Select(k => Middle + Open.Bend(Open.Fort(2 * k) + new P(0, -Open.Face[2 * k] * (Open.Back + 34))))] : [];
+            return;
+        }
+        Inward = Story is Story.Lagoon;
         Land = Inward ? 1 : -1;
-        R = (places, Inward) switch { (8, false) => 632, (6, false) => 500, (_, false) => 380, (8, true) => 640, (6, true) => 520, _ => 418 };
+        R = (places, Inward) switch { (8, false) => 632, (6, false) => 500, (_, false) => 380, (8, true) => 640, (6, true) => 510, _ => 396 };
         Road = R + Land * (places == 4 && !Inward ? 122 : 132);
-        Inner = Inward ? R - (places == 8 ? 232 : places == 6 ? 218 : 204) : places == 8 ? 268 : places == 6 ? 212 : 158;
+        Inner = Inward ? R - (places == 8 ? 232 : places == 6 ? 216 : 196) : (places == 8 ? 268 : places == 6 ? 212 : 158) + (Story == Story.Fjord ? places * 3 : 0);
         float step = Turn / places;
         Quarters = d.Of(4);
         float begin = Quarters * Pi / 2 - step / 2;
@@ -67,8 +90,8 @@ internal sealed class Plan
         StartR = new float[places];
         for (int n = 0; n < places; n++) (Start[n], StartR[n]) = (begin + step * n, R + d.Between(-16, 16));
         // A bean, an egg, a blunt triangle. The bases move along it until all have the same way to their neighbours.
-        float w2 = d.Between(0.04f, 0.085f), w3 = d.Between(0.02f, 0.05f), w5 = d.Between(0.012f, 0.03f), p2 = d.Between(0, Turn), p3 = d.Between(0, Turn), p5 = d.Between(0, Turn);
-        Arms = Ring.Wave(Dice.Part(20), 0, places == 4 ? 12 : 24, 2, 6);
+        float w2 = d.Between(0.055f, 0.11f), w3 = d.Between(0.03f, 0.065f), w5 = d.Between(0.012f, 0.03f), p2 = d.Between(0, Turn), p3 = d.Between(0, Turn), p5 = d.Between(0, Turn);
+        Arms = Ring.Wave(Dice.Part(20), 0, places == 4 ? 20 : 40, 2, 7);
         _wide = new Ring(a => 1 + w2 * Sin(2 * a + p2) + w3 * Sin(3 * a + p3) + w5 * Sin(5 * a + p5));
         for (int go = 0; go < 60; go++)
             for (int n = 0; n < places; n++)
@@ -112,13 +135,16 @@ internal sealed class Plan
             if (bad < least) (least, best) = (bad, at);
         }
         Citadel = best;
+        Greats = [(Citadel, places / 2, Quarters)];
+        Sites = [.. Enumerable.Range(0, places / 2).Select(k => At(Road + Land * (Inward ? 62 : 46), Gap[2 * k]))];
     }
 
     /// <summary>How uneven the ring is before any land is made: the longest way from a base to its neighbours, its fort and the great fortress, as a part of the shortest. A plan that is far off is not worth drawing.</summary>
     public float Uneven()
     {
+        P[] middles = Open is { Band: true } open ? [.. open.Greats.Select(g => Laid(new P(g.At.X, 0)))] : [.. Greats.Select(g => g.At)];
         float Most(Func<int, float> way) { var all = Enumerable.Range(0, Places).Select(way).ToArray(); return all.Max() / all.Min(); }
-        return Math.Max(Most(s => Base(s).To(Citadel)), Math.Max(Most(s => Math.Min(Base(s).To(Base((s + 1) % Places)), Base(s).To(Base((s + Places - 1) % Places)))), Most(s => Base(s).To(Fort(s % 2 == 0 ? s : (s + Places - 1) % Places)))));
+        return Math.Max(Most(s => middles.Min(g => Base(s).To(g))), Math.Max(Most(s => Enumerable.Range(0, Places).Where(o => o != s).Min(o => Base(s).To(Base(o)))), Most(s => Base(s).To(Fort(s % 2 == 0 ? s : (s + Places - 1) % Places)))));
     }
 
     public bool HasFort(int gap) => gap % 2 == 0;
@@ -162,10 +188,27 @@ internal sealed class Plan
         return Hypot(ra * Cos(a) - rb * Cos(b), ra * Sin(a) - rb * Sin(b));
     }
 
-    public P Base(int start) => At(StartR[start], Start[start]);
-    public P Harbour(int start) => At(StartR[start] - Land * 101, Start[start]);
-    public P Sea(int start) => Inward ? At(Inner + Arms[Start[start]], Start[start]) : At(StartR[start] + 236, Start[start]);
-    public P Fort(int gap) => At(R + Land * 34, Gap[gap]);
+    /// <summary>The fortress is turned so that those who live around it have about the same way to a gate.</summary>
+    private int Turned(int great)
+    {
+        var (at, corners, _) = Greats[great];
+        Stamp stamp = Stamp.Of($"{Climate.Fort}-great-{corners}");
+        P[] around = [.. Enumerable.Range(0, Places).Select(Base).Where(b => Greats.All(g => b.To(at) <= b.To(g.At)))];
+        float Off(int quarters)
+        {
+            float[] ways = [.. around.Select(b => stamp.Holes.Min(h => b.To(at + Stamp.Turned(h.X, h.Z, quarters))))];
+            return ways.Max() / ways.Min();
+        }
+        return around.Length == 0 ? 0 : Enumerable.Range(0, 4).MinBy(Off);
+    }
+
+    private P Laid(P flat) => Middle + Open!.Bend(flat);
+    /// <summary>Straight back from a small fort to the road, and straight on to the water.</summary>
+    public P FromFort(int gap, float back) => Open != null ? Laid(Open.Fort(gap) + new P(0, -Open.Face[gap] * back)) : At(R + Land * (34 + back), Gap[gap]);
+    public P Base(int start) => Open != null ? Laid(Open.Bases[start]) : At(StartR[start], Start[start]);
+    public P Harbour(int start) => Open != null ? Laid(Open.Harbour(start)) : At(StartR[start] - Land * 101, Start[start]);
+    public P Sea(int start) => Open != null ? Laid(Open.Sea(start)) : Inward ? At(Inner + Arms[Start[start]], Start[start]) : At(StartR[start] + 236, Start[start]);
+    public P Fort(int gap) => Open != null ? Laid(Open.Fort(gap)) : At(R + Land * 34, Gap[gap]);
 }
 
 /// <summary>A value for each direction, soft and without a seam.</summary>

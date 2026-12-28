@@ -9,7 +9,7 @@ internal static class PlaceCheck
         int wrong = 0;
         // starts=3-4 looks at a match of two from these start places: the set-up gives one against one two neighbours.
         int[]? wanted = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("starts="))?[7..].Split('-').Select(s => int.Parse(s) - 1).ToArray();
-        foreach (MapPlan plan in MapFile.All.Where(m => only == null ? !m.Practice && m.Starts.Length > 2 : m.Title == only))
+        foreach (MapPlan plan in only != null ? [MapFile.Plan(only)] : MapFile.All.Where(m => !m.Practice && m.Starts.Length > 2).ToArray())
             foreach (int players in (wanted != null ? [wanted.Length] : new[] { 2, 3, 4, 8 }).Where(n => n <= plan.Starts.Length))
             {
                 var results = new (string Text, int Lacks, double Rigs, double Once)[seeds];
