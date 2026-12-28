@@ -17,6 +17,8 @@ public partial class Battle
         if (!Match.HasWild) return;
         AddChild(_wild = new WildView(Match.Wild, Map, _terrain, _effects));
         _salvage?.Buried = _wild.Buries;
+        _wild.Heard += (name, place) => _sounds.PlayAt(name, place);
+        _wild.Foams += (place, wide, lasts) => WaterMarks.Foam(place, wide, lasts);
         _wild.Grounded += () => { _gold?.Reground(); _salvage?.Reground(Map); };
     }
 
