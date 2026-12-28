@@ -76,7 +76,11 @@ public sealed partial class SetupScreen
     private bool ReadyToShow()
     {
         bool ready = CoastWork.Want(MatchChoice.Map, CoastWork.Page.Match);
-        if (_painted != MatchChoice.Map) (_painted, _sea) = (MatchChoice.Map, -1);
+        if (_painted != MatchChoice.Map)
+        {
+            (_painted, _sea) = (MatchChoice.Map, -1);
+            Refresh();
+        }
         if (ready != _drawing.Visible) return ready;
         (_drawing.Visible, _tide.Visible, _sea) = (!ready, ready, -1);
         Refresh();
