@@ -61,3 +61,22 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 - **The mission is lost for both** when nobody of the two can go on, or when the story says so.
 - **A film and a save** work as in every match together. In a save that is played on alone the pilot leads the friend.
 - **The camera begins at your first units.** This was promised for all missions without a base and did not happen; now it does, also for one person.
+
+## Measured
+
+Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=70`). At 100 % they use their whole army all the time, at 70 % they use less of it. Each number is one match, and the losses are ours and theirs together for both people.
+
+| | Easy | Medium | Hard | Admiral | 70 % and 70 % | A friend who does nothing |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nine 1, The Mount | 14:49, 9/62 | 14:51, 18/94 | 15:15, 95/103 | 20:25, 172/127 | won up to Medium | lost from Medium on; Easy can be won |
+| Nine 3, Cold Post | 12:46, 17/42 | 13:43, 36/66 | 16:11, 97/85 | 16:24, 169/102 | won up to Hard | always lost |
+| Nine 4, Nine Arms | 14:10 | 14:27 | 22:54, 186/137 | 34:19, 478/164 | won on Medium and Hard | lost (Medium and Hard) |
+| Nine 5, Relieved | 15:19, 34/45 | 18:09, 75/103 | 19:24, 87/149 | 27:15, 141/289 | won up to Hard | always lost |
+
+Each of them was also played to its end over a bad network (40 ms, 30 ms uneven, 3 % lost, 2 % twice), and both computers agreed.
+
+## Not proven
+
+- No two people have played any of it. The pilots do not talk, wait badly for each other, and never have an idea.
+- Nine Arms on Admiral is on the edge: of three pairs of pilots (100, 95 and 90 %) two won, in more than half an hour.
+- In Relieved one can wait up to three minutes for the other at an arm. Its times change by minutes with small changes of the file.
