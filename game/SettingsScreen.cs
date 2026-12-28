@@ -19,7 +19,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>Pages with many lines. Short ones have higher lines and stronger names.</summary>
     private static bool Long => Current is Tab.Graphics or Tab.Gameplay || Current == Tab.Controls && _part > 0 && _part != PadPart;
     /// <summary>The pages with the most lines have lower ones, so that they still fit.</summary>
-    private static int RowHigh => _part > PadPart && Current == Tab.Controls ? 31 : (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 28 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 34 : 38, _ => Current == Tab.Sound ? 55 : 68 };
+    private static int RowHigh => _part > PadPart && Current == Tab.Controls ? 31 : (Menu.Tight, Long) switch { (true, true) => Current == Tab.Gameplay ? 28 : 32, (true, false) => Current == Tab.Sound ? 51 : 58, (false, true) => Current == Tab.Gameplay ? 33 : 38, _ => Current == Tab.Sound ? 55 : 68 };
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -96,7 +96,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Current = tab;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
         bool full = tab is Tab.Gameplay or Tab.Graphics; // the longest pages
-        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 1 : full ? 2 : 3 : full ? 4 : 6);
+        _page.AddThemeConstantOverride("separation", Menu.Tight ? tab == Tab.Gameplay ? 1 : full ? 2 : 3 : tab == Tab.Gameplay ? 2 : full ? 4 : 6);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();
@@ -215,11 +215,11 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private static CheckButton AddSwitch(HBoxContainer row, bool on, Action<bool> turn)
     {
-        if (Current != Tab.Gameplay || !Menu.Tight) return Menu.Switch(Place(row), on, turn);
+        if (Current != Tab.Gameplay) return Menu.Switch(Place(row), on, turn);
         // A switch is higher than the lines of this page. So it gives up its empty edge, or BACK would leave the screen.
         var low = new MarginContainer { MouseFilter = MouseFilterEnum.Pass };
-        low.AddThemeConstantOverride("margin_top", -1);
-        low.AddThemeConstantOverride("margin_bottom", -1);
+        low.AddThemeConstantOverride("margin_top", Menu.Tight ? -4 : -2);
+        low.AddThemeConstantOverride("margin_bottom", Menu.Tight ? -4 : -1);
         Place(row).AddChild(low);
         return Menu.Switch(low, on, turn);
     }
