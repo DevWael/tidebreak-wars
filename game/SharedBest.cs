@@ -14,7 +14,7 @@ internal static class SharedBest
     public static int Of(string map, BotLevel level, int defenders, bool unlimited)
     {
         var file = new ConfigFile();
-        return file.Load(Path) == Error.Ok ? file.GetValue("waves", Key(map, level, defenders, unlimited), 0).AsInt32() : 0;
+        return file.LoadWhole(Path) ? file.GetValue("waves", Key(map, level, defenders, unlimited), 0).AsInt32() : 0;
     }
 
     public static int Of(Match match) => Of(match.Setup.Map, match.Setup.Players[^1].Computer ?? BotLevel.Medium, match.Players.Length - 1, match.UnlimitedMoney);
@@ -24,8 +24,8 @@ internal static class SharedBest
     {
         if (match.Survival is not { } waves || waves.Survived <= Of(match)) return;
         var file = new ConfigFile();
-        file.Load(Path); // a new one when there is none
+        file.LoadWhole(Path); // a new one when there is none
         file.SetValue("waves", Key(match.Setup.Map, match.Setup.Players[^1].Computer ?? BotLevel.Medium, match.Players.Length - 1, match.UnlimitedMoney), waves.Survived);
-        if (file.Save(Path) != Error.Ok) GD.PushWarning("The best wave together could not be saved.");
+        if (!file.SaveWhole(Path, true)) GD.PushWarning("The best wave together could not be saved.");
     }
 }

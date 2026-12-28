@@ -37,7 +37,20 @@ public partial class SelfTest
         Check("one right-click sends them in", party.All(i => world.Order[i] == OrderKind.Enter), string.Join(" ", party.Select(i => world.Order[i])));
         Check("on their way the mouse still says the same", advice.Said == "Go in: room for 8", $"'{advice.Said}'");
         await Tap(Key.Key5, ctrl: true);
-        for (int n = 0; n < 30 && !party.Any(world.IsAboard); n++) await Skip(1);
+        bool told = false, others = false;
+        Look(party[2], 60);
+        for (int n = 0; n < 30 && !party.Any(world.IsAboard); n++)
+        {
+            await Skip(1);
+            if (told || signs.Waiting.Count == 0) continue;
+            told = signs.Waiting.All(i => party.Contains(i) && !battle.Now.Moving[i]);
+            Shoot("transports-waiting");
+            battle.Selected.Clear();
+            await Frames(2);
+            others = signs.Waiting.Count > 0;
+            Choose(party);
+        }
+        Check("who stands and waits for the ship has a sign, only while he is selected", told && !others, $"{told} {others}");
         Look(ship, 80);
         await Frames(6);
         Shoot("transports-loading");
