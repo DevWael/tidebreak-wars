@@ -324,7 +324,7 @@ public sealed partial class SetupScreen : Control
             Label tag = Menu.Tag(line, name, size: 18);
             (tag.CustomMinimumSize, tag.SizeFlagsVertical) = (new Vector2(82, 0), SizeFlags.ShrinkBegin);
             text = Shown(text);
-            Label label = Menu.Words(line, text[..1].Caps() + text[1..], _tight ? 17 : 19, wrap: 200);
+            Label label = Menu.Words(line, text[..1].Caps() + text[1..], _tight ? 17 : 19, wrap: _tight ? 255 : 330); // about its real room, or the page would twitch once while the lines settle
             label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             label.AddThemeConstantOverride("line_spacing", 0);
         }
