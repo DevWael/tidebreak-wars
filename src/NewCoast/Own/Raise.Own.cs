@@ -95,6 +95,7 @@ internal sealed partial class Raise
         _shoal = Edge(shoal, 7, 330);
         _crag = Edge(crag, 5, 120);
         _grove = Edge(grove, 6, 60);
+        G.Change(_grove, (n, _, _) => _grove[n] > -59 ? _grove[n] + 15 * Large[n] + 15 * Middle[n] : _grove[n]); // clearings and tongues instead of the round brush
         float[] wade = ford.Any(f => f > 0) ? G.Blur(ford, 6) : [];
         _mild = new float[G.Count];
         Array.Fill(_mild, 1);
@@ -129,19 +130,39 @@ internal sealed partial class Raise
         if (wade.Length > 0) for (int n = 0; n < wade.Length; n++) if (wade[n] >= 0.45f && Dry[n] < 0 && Height[n] < FordBed) Height[n] = FordBed;
     }
 
+    /// <summary>No two harbours are alike: small arms and bights beside the pool, each with a creek that runs out into the land.</summary>
+    private void DrawnCove(int s, P harbour, P look, float[] wave, float[] ragged)
+    {
+        Dice d = Plan.Dice.Part(700 + s);
+        P side = new(-look.Z, look.X);
+        int first = d.Of(2) * 2 - 1;
+        for (int k = 0; k < 3; k++)
+        {
+            // One to each side, and one more along the way out. None towards the base: it needs its yard.
+            float turn = k == 2 ? d.Between(-0.5f, 0.5f) : (k == 0 ? first : -first) * d.Between(0.75f, 1.35f), wide = k == 0 ? d.Between(19, 25) : d.Between(12, 19), away = d.Between(26, 38);
+            P way = look * Cos(turn) + side * Sin(turn), mouth = harbour + way * away, end = mouth + (way * 0.8f + look * d.Between(0, 0.7f)) * d.Between(10, 34);
+            G.Along(Grid.Curve([harbour, mouth, end], 6), 60, (n, far, t, _) => Basin[n] = Math.Max(Basin[n], Step(6, -5, far - wide * Table([0, 0.5f, 1], [1, 0.95f, 0.62f], t) + 9 * wave[n] + 5 * ragged[n])));
+        }
+    }
+
     /// <summary>The hills of the drawing: a narrow stroke gives a ridge, a wide one a mountain.</summary>
-    private void DrawnHills(float[] top, float[] spur) => G.Rows(row =>
+    private void DrawnHills(float[] top, float[] spur)
+    {
+        float[] torn = G.Noise(74, _seed + 33, 3);
+        G.Rows(row =>
     {
         for (int c = 0, n = row * G.Wide; c < G.Wide; c++, n++)
         {
-            if (_crag[n] < -20) continue;
-            float inside = Math.Min(Math.Min(_crag[n] + 5 * spur[n], _keep[n]), Dry[n] - 5 + 4 * spur[n]);
+            if (_crag[n] < -40) continue;
+            // The round edge of the brush breaks into spurs and gullies. At the water the rock stands as a cliff, without a slope before it.
+            float inside = Math.Min(Math.Min(_crag[n] + 5 * spur[n] + 34 * torn[n], _keep[n]), Math.Min(3.2f * (Dry[n] - 4), Dry[n] + 40) + 4 * spur[n]);
             if (inside < -900) continue;
             float up = Clamp(inside / (46 * (1 + 0.35f * spur[n])), 0, 1);
             top[n] = Math.Max(top[n], (24 + 7 * Large[n] + 5 * Middle[n]) * (0.55f * up + 0.45f * up * Sqrt(up)) * Step(0, 4, inside));
             Hill[n] = Math.Max(Hill[n], inside);
         }
     });
+    }
 
     private void DrawnForts()
     {
