@@ -4344,7 +4344,16 @@
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "حرب الساحل",
-  "{0} of {1} regions": "{0} من {1} منطقة"
+  "{0} of {1} regions": "{0} من {1} منطقة",
+  "{0} regions": {
+   "zero": "لا مناطق",
+   "one": "منطقة واحدة",
+   "two": "منطقتان",
+   "few": "{0} مناطق",
+   "many": "{0} منطقة",
+   "other": "{0} منطقة"
+  },
+  "One more": "لاعب آخر"
  },
  "game/MatchScreens.cs": {
   "To the map": "إلى الخريطة"
