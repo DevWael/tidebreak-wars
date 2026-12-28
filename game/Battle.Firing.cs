@@ -40,6 +40,7 @@ public partial class Battle
         }
         // Nothing in the air: it is there at once.
         if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
+        _effects.Squad = Now.Kind[unit] == Mover.Foot && Now.Figures[unit] > 1; // the last man shoots alone
         _effects.Shot(gun, dress, from, to, rounds[..found]);
         if (gun.Flight is Flight.Shell or Flight.Lob && Effects.Might(gun) >= 1.2f) Jolt(from, 1 + Effects.Might(gun) * 0.45f); // one feels a great gun, within the setting for it
     }
