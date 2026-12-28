@@ -80,10 +80,11 @@ public sealed partial class TogetherScreen
         _tableFacts = Menu.Column(right, 4);
         if (IsHost)
         {
-            var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 2) / 2 };
+            var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 3) / 2 };
             foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
             right.AddChild(shores);
             Shore(null, () => { if (!MatchChoice.OnCoast || MatchChoice.Map != _shown.Frame.Map) MatchChoice.ChooseCoast(Teams); });
+            AddOwn(shores);
             foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
 
             void Shore(MapPlan? plan, Action choose)
@@ -226,6 +227,7 @@ public sealed partial class TogetherScreen
             key.FocusNeighborTop = coast != null ? key.GetPathTo(_head.Another) : "";
         }
         if (_shores.Count > 0) _head.Below(_shores[0]);
+        MarkOwn();
         _marks!.Show(_shown, _session.Chair);
         ShowTableFacts();
         ShowGo();

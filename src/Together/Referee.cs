@@ -175,7 +175,7 @@ internal sealed class Referee
     private void CompareLand()
     {
         string map = Table.Frame.Map;
-        bool drawn = NewCoast.Coast.IsTitle(map);
+        bool drawn = NewCoast.Coast.IsTitle(map) || NewCoast.OwnCoast.IsTitle(map);
         Member? host = _members.Find(m => m.Chair == 0);
         for (int n = 0; n < Table.Chairs.Length; n++)
         {
@@ -291,7 +291,7 @@ internal sealed class Referee
                 Take(member.Chair, own with { Country = wish.Country, Colour = wish.Colour, Start = wish.Start, Team = wish.Team, Ready = member.Chair == 0 || wish.Ready });
                 break;
             case Word.Land when Setup == null:
-                member.Land = (from.Text(60), from.Long());
+                member.Land = (from.Text(NewCoast.OwnCoast.LongestTitle), from.Long());
                 if (member.Land.Map == Table.Frame.Map) TellTable();
                 break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;

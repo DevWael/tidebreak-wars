@@ -4068,7 +4068,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "这台电脑的最佳画面：{0}，{1}p。现在是{2}，{3}p。",
   "What costs most here: {0}": "这里最耗性能的是：{0}",
   "The whole report is copied. Paste it into a message.": "完整报告已复制。请粘贴到消息中。",
-  "Back to the menu": "返回菜单"
+  "Back to the menu": "返回菜单",
+  "Wild land": "自然之怒",
+  "Volcano": "火山",
+  "Rockfall": "山崩",
+  "Whirlwind": "龙卷风",
+  "Not on this map": "此地图没有"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "电脑代打",
@@ -4239,13 +4244,20 @@
   "9 gone in a minute": "一分钟消灭9个",
   "Radar gone by 2:00": "2:00前炸毁雷达",
   "None past the tanks": "坦克防线无人越过",
-  "As good as new": "完好如新"
- },
- "wild land": {
-  "Volcano": "火山",
-  "Rockfall": "山崩",
-  "Whirlwind": "龙卷风",
-  "Wild land": "自然之怒",
-  "Not on this map": "此地图没有"
+  "As good as new": "完好如新",
+  "Armoury": "军械库",
+  "ARMOURY": "军械库",
+  "TRY IT": "试一试",
+  "NATO": "北约",
+  "Soviet Union": "苏联",
+  "Numbers": "数据",
+  "Health": "生命值",
+  "Fly": "飞行",
+  "Drive": "移动",
+  "Open": "打开",
+  "Shoot": "开火",
+  "Stars": "星级",
+  "Next": "下一个",
+  "Targets": "靶子"
  }
 }

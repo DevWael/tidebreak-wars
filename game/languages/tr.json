@@ -4153,7 +4153,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Bu bilgisayar için en iyi görüntü: {0}, {1}p. Şu an: {2}, {3}p.",
   "What costs most here: {0}": "Burada en çok yük olan: {0}",
   "The whole report is copied. Paste it into a message.": "Raporun tamamı kopyalandı. Bir mesaja yapıştır.",
-  "Back to the menu": "Menüye dön"
+  "Back to the menu": "Menüye dön",
+  "Wild land": "Doğanın öfkesi",
+  "Volcano": "Yanardağ",
+  "Rockfall": "Kaya düşmesi",
+  "Whirlwind": "Hortum",
+  "Not on this map": "Bu haritada yok"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "YERİNE BİLGİSAYAR OYNUYOR",
@@ -4325,13 +4330,20 @@
   "9 gone in a minute": "Bir dakikada 9 eksik",
   "Radar gone by 2:00": "2:00'den önce radarsız",
   "None past the tanks": "Tankları geçen olmasın",
-  "As good as new": "Yeni gibi"
- },
- "wild land": {
-  "Volcano": "Yanardağ",
-  "Rockfall": "Kaya düşmesi",
-  "Whirlwind": "Hortum",
-  "Wild land": "Doğanın öfkesi",
-  "Not on this map": "Bu haritada yok"
+  "As good as new": "Yeni gibi",
+  "Armoury": "Cephanelik",
+  "ARMOURY": "CEPHANELİK",
+  "TRY IT": "DENE",
+  "NATO": "NATO",
+  "Soviet Union": "Sovyetler Birliği",
+  "Numbers": "Değerler",
+  "Health": "Can",
+  "Fly": "Uç",
+  "Drive": "Hareket et",
+  "Open": "Aç",
+  "Shoot": "Ateş et",
+  "Stars": "Yıldızlar",
+  "Next": "Sonraki",
+  "Targets": "Hedefler"
  }
 }

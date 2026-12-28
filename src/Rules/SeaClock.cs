@@ -33,6 +33,9 @@ public sealed class SeaClock(SeaSpeed speed)
     /// <summary>Before the first tick: the match begins at this second of the normal tide.</summary>
     internal void Begin(int second) => From = second * Tide.TicksPerSecond * Slower;
 
+    /// <summary>Only in the armoury, where somebody turns the sea himself: it is so many ticks further, or less far, than it was.</summary>
+    public void Shift(int ticks) => From = ((From + ticks) % Cycle + Cycle) % Cycle;
+
     /// <summary>The sea stands still from a tick on. A second hold while one lasts does nothing.</summary>
     internal void Hold(int tick, int length)
     {

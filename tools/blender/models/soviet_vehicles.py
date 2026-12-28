@@ -16,6 +16,7 @@ from soviet_units import TURN, body, exhaust, rivets, star
 from soviet_units import cast as cast_
 from tanks import running_gear
 from trucks import drum, prism
+from ships import rail
 from economy import lumps, nugget
 
 
@@ -468,7 +469,21 @@ def dome(m, x, y, z, radius, guns, long, turn, tilt, name, paint="lowsteel", top
     """A round turret that looks to one side and does not turn."""
     m.place(x, y, z, turn)
     with m.same(name + " dome"):
-        m.lathe([0, 0, 0], [(radius * 0.92, 0), (radius, radius * 0.30), (radius * 0.86, radius * 0.62), (radius * 0.50, radius * 0.84)], [paint, top, top], 14, cap=top)
+        form = [(radius * 0.92, 0), (radius, radius * 0.30), (radius * 0.86, radius * 0.62), (radius * 0.50, radius * 0.84)]
+        with m.only(0, 1):    # flat plates with a weld between each two. A smooth one would be rounder than its light shape, and its picture torn
+            m.lathe([0, 0, 0], form, [paint, top, top], 14, cap=top, smooth=False)
+        with m.only(2, 3):
+            m.lathe([0, 0, 0], form, [paint, top, top], 14, cap=top)
+        with m.baked(), m.thin():    # thin: from far away the bright edges would look like the coat of a country
+            for t in np.arange(14) * TURN / 14:
+                m.hose([[r * np.sin(t), y, r * np.cos(t)] for r, y in form], 0.022, "gun", 6)
+                w = t + TURN / 28
+                for r, h in ((0.945, 0.36), (0.875, 0.56)):
+                    m.bolts([[radius * r * 0.975 * np.sin(w + e), radius * h, radius * r * 0.975 * np.cos(w + e)] for e in (-0.10, 0.10)], [np.sin(w), 0.45, np.cos(w)], 0.035, "forged")
+            for k in (1, 2):
+                m.hose([[form[k][0] * np.sin(t), form[k][1], form[k][0] * np.cos(t)] for t in np.arange(15) * TURN / 14], 0.022, "gun", 6)
+            m.lathe([0, radius * 0.84, 0], [(radius * 0.34, 0), (radius * 0.34, 0.025), (radius * 0.28, 0.032)], "iron", 24, cap="lowsteel")
+            m.box([0, radius * 0.84 + 0.03, -radius * 0.36], [0.24, 0.05, 0.08], "gun")
     m.place(x, y + radius * 0.42, z, turn, tilt)
     for gun in guns:
         with m.same(name + " gun"):
@@ -491,6 +506,18 @@ def colossus():
                 m.gap([[4.268, 1.66, q], [4.268, 2.66, q]], [1, 0, 0], 0.05)
             for q in (-1.9, 1.9):
                 m.gap([[2.5, 2.722, q], [4.2, 2.722, q]], UP, 0.05)
+            # Doors to the wheels, with hinges, a handle and a step below each.
+            for q in (-3.0, -1.0, 1.0, 3.0):
+                wide = 0.62 if abs(q) < 2 else 0.44
+                door = [[4.262, 1.76, q + wide], [4.262, 1.76, q - wide], [4.262, 2.42 if abs(q) < 2 else 2.24, q - wide], [4.262, 2.42 if abs(q) < 2 else 2.24, q + wide]]
+                with m.only(0, 1):
+                    d.plate(m, door, thick=0.055, material="lowsteel", bevel=0, slope=0.04)
+                m.outline([[p[0] + 0.056, p[1], p[2]] for p in door], 0.10, 0.22, 0.03, 0.028)
+                with m.baked():
+                    m.box([4.325, 2.0, q - wide * 0.55], [0.05, 0.09, 0.26], "iron")
+            # A lid and a rough path on the roof.
+            m.outline([[2.75, 2.724, 1.62], [3.95, 2.724, 1.62], [3.95, 2.724, 1.02], [2.75, 2.724, 1.02]], 0.05, 0.25, 0.04, 0.035)
+            m.outline([[2.75, 2.724, -1.02], [3.95, 2.724, -1.02], [3.95, 2.724, -1.62], [2.75, 2.724, -1.62]], 0.05, 0.25, 0.04, 0.035)
             m.place()
         for z in (4.6, -4.6):
             dome(m, 3.36, 2.70, z, 0.98, (-0.24, 0.24), 2.24, np.pi / 2, 0.0, "corner")
@@ -506,6 +533,50 @@ def colossus():
     m.slab([(x * 1.08, z * 1.05) for x, z in keel], 1.95, 3.20, "lowsteel", "forged", high=deck, bevel=0.07)
     m.slab([(0.24, 10.45), (2.46, 7.00), (2.46, 6.2), (-2.46, 6.2), (-2.46, 7.00), (-0.24, 10.45)], 3.18, 3.34, "team", bevel=0.04)
     m.slab([(2.48, -6.3), (2.50, -8.5), (1.98, -9.80), (-1.98, -9.80), (-2.50, -8.5), (-2.48, -6.3)], 3.18, 3.32, "lowsteel", bevel=0.04)
+    # The deck: plates, hatches over the engine, a railing like that of a ship, and an anchor that has never seen the sea.
+    for z in (6.0, 3.6, 2.0, -5.35):
+        m.gap([[-2.5, 3.204, z], [2.5, 3.204, z]], UP, 0.045)
+    for _ in m.both("deck"):
+        edge = lambda z: float(np.interp(z, [-10.05, -8.6, 7.10, 10.72], [2.10, 2.70, 2.62, 0.30]))
+        m.row([2.50, 3.204, 6.0], [2.58, 3.204, -6.1], UP, 0.34, 0.042, "forged")
+        rail(m, [[edge(z) - 0.10, 3.19, z] for z in (6.6, 2.6, -1.4, -5.4, -8.6)] + [[2.02, 3.30, -9.92]], 0.66, step=2.9)
+        with m.only(0, 1), m.thin():
+            d.louvres(m, [[0.10, 3.21, -5.45], [1.72, 3.21, -5.45], [1.72, 3.21, -6.12], [0.10, 3.21, -6.12]], count=7, deep=0.07, material="lowsteel", frame=0.06)
+            # Plates of armour on the side of the hull, above the tracks.
+        for z in (5.6, 3.8, 2.0, 0.2, -1.6, -3.4, -5.2, -7.0):
+            a, b = np.array([2.27, 2.05, z]), np.array([edge(z), 3.10, z])
+            m.gap([a + (b - a) * 0.05 + [0.012, 0, 0], b + [0.004, 0, 0]], [1, -0.4, 0], 0.04)
+            m.row(a + (b - a) * 0.3 + [0, 0, 0.13], b + [-0.02, 0, 0.13], [1, -0.4, 0], 0.2, 0.035, "forged")
+        # The house below the bridge: lit portholes, a door, a ladder, a locker beside it.
+        with m.only(0, 1):
+            for z in (0.05, -0.55, -2.62, -3.22):
+                with m.same("porthole"):
+                    m.tube([1.93, 4.12, z], [2.075 - 0.03 * abs(z + 1.6), 4.12, z], 0.19, "gilt", 8)
+                    m.disc([2.08 - 0.03 * abs(z + 1.6), 4.12, z], [1, 0, 0], 0.135, "lantern", 8)
+            parts.ladder(m, [2.17, 3.22, -4.02], [2.17, 4.95, -4.02], 0.46, (0, 0, 1), 0.34)
+            m.box([2.22, 3.40, 0.55], [0.44, 0.40, 1.10], "lowsteel")
+        for z in (0.55, -0.95, -2.25, -3.65):
+            m.gap([[2.075, 3.24, z], [2.0, 4.56, z]], [1, 0, 0], 0.04)
+        with m.baked():
+            m.box([2.22, 3.605, 0.55], [0.34, 0.02, 0.98], "iron")
+        # The bow: an anchor below its brass block, and rivets down to the keel.
+        a, b = np.array([1.36, 2.02, 8.18]), np.array([1.62, 3.14, 8.42])
+        way = unit([0.80, -0.32, 0.50])
+        along, up = unit(np.cross(UP, way)), unit(b - a)
+        with m.only(0, 1):
+            p = np.array([2.16, 2.42, 7.62])
+            m.tube(p + up * 0.62 + way * 0.10, p - up * 0.42 + way * 0.10, 0.065, "iron", 6)
+            m.hose([p + along * q * 0.46 + up * h + way * 0.12 for q, h in ((-1, -0.02), (-0.6, -0.36), (0, -0.50), (0.6, -0.36), (1, -0.02))], 0.075, "iron", 6)
+            m.tube(p + up * 0.40 - along * 0.26 + way * 0.10, p + up * 0.40 + along * 0.26 + way * 0.10, 0.05, "iron", 5)
+    # The stern: a hatch with a ring to tow, rivets, a stripe that warns.
+    stern = [[1.78, 2.10, -9.93], [-1.78, 2.10, -9.93], [-2.02, 3.08, -10.045], [2.02, 3.08, -10.045]]
+    m.outline(stern, 0.10, 0.30, 0.04, 0.04)
+    with m.only(0, 1):
+        d.plate(m, stern, (0.36, 0.64), (0.14, 0.84), 0.07, "lowsteel", 0, 0.24)
+        m.hose([d.on(stern, a, b, h) for a, b, h in ((0.46, 0.40, 0.05), (0.46, 0.30, 0.26), (0.54, 0.30, 0.26), (0.54, 0.40, 0.05))], 0.05, "gilt", 6)
+    with m.baked():
+        for a in (0.12, 0.72):
+            d.plate(m, stern, (a, a + 0.16), (0.30, 0.52), 0.02, "caution")
     for _ in m.both("bow"):
         m.row([0.50, 3.345, 10.0], [2.34, 3.345, 7.15], UP, 0.36, 0.05)
         with m.only(0, 2):    # the edge of the bow is worn brass
@@ -534,6 +605,23 @@ def colossus():
         exhaust(m, 0, 4.80, 7.30, z, 0.60, 16, "funnel")
         with m.only(0, 2), m.same("funnel band"):
             m.lathe([0, 6.10, z], [(0.60, -0.02), (0.66, 0), (0.66, 0.34), (0.60, 0.36)], "gilt", 16)
+    with m.baked():    # hoops around them, plates on the roof of the house and on the tower
+        for z in (-2.70, -4.10):
+            for y in (5.55, 6.80):
+                m.lathe([0, y, z], [(0.595, -0.045), (0.628, -0.03), (0.628, 0.03), (0.595, 0.045)], "steel", 32)
+        for t in np.arange(9) * TURN / 9:
+            m.hose([[r * np.sin(t), 6.18 + y, -0.35 + r * np.cos(t)] for r, y in ((0.86, 0.02), (0.78, 1.24))], 0.022, "seam", 6)
+        for y in (0.12, 1.12):
+            r = 0.86 - 0.08 * y / 1.25
+            for t in np.arange(27) * TURN / 27:
+                m.bolts([[r * np.sin(t), 6.18 + y, -0.35 + r * np.cos(t)]], [np.sin(t), 0, np.cos(t)], 0.035, "forged")
+    for z in (-1.75, -3.35, -4.75):
+        for s in (-1, 1):
+            m.gap([[s * 0.70, 4.846, z], [s * 2.0, 4.846, z]], UP, 0.045, "seam")
+    with m.only(0, 1):
+        for _ in m.both("signal"):    # a lamp on each wing of the bridge
+            m.tube([1.42, 6.42, 0.35], [1.42, 6.42, 0.68], 0.17, "iron", 9)
+            m.disc([1.42, 6.42, 0.685], [0, 0, 1], 0.14, "lantern", 9)
     for x in (-1.12, 1.12):
         dome(m, x, 3.30, -7.70, 0.92, (-0.26, 0.26), 2.9, np.pi, -0.72, "flak", thick=0.09)
     m.part = 1
@@ -549,7 +637,30 @@ def colossus():
         for x in (-1.25, 1.25):
             with m.same("sight"):
                 m.box([x, 5.08, 5.55], [0.46, 0.30, 0.60], "iron", bevel=0.05)
-    m.tube([-1.50, 4.22, 7.20], [1.50, 4.22, 7.20], 0.56, "iron", 14, bevel=0.06)
+    # The drum of the guns lies between two cheeks, low enough that it does not cut into the roof: there its ends and its shade made a stain with corners.
+    m.tube([-1.50, 4.15, 7.36], [1.50, 4.15, 7.36], 0.47, "iron", 14, bevel=0.06)
+    for _ in m.both("cheek"):
+        with m.only(0, 1):
+            face = [(3.72, 7.05), (3.66, 7.66), (4.02, 7.92), (4.36, 7.86), (4.66, 7.42), (4.60, 6.85)]
+            a, b = [np.array([1.62, y, z]) for y, z in face], [np.array([1.44, y, z]) for y, z in face]
+            m.solid([a[::-1], b] + [[b[k], b[(k + 1) % 6], a[(k + 1) % 6], a[k]][::-1] for k in range(6)], "lowsteel")
+        m.bolts([[1.62, 4.15 + 0.24 * np.sin(t), 7.42 + 0.24 * np.cos(t)] for t in np.arange(8) * TURN / 8], [1, 0, 0], 0.04, "gilt")
+    with m.baked():
+        for x in (-1.30, -0.43, 0.43, 1.30):
+            m.tube([x - 0.05, 4.15, 7.36], [x + 0.05, 4.15, 7.36], 0.495, "gun", 32)
+            for t in np.arange(-0.6, 1.6, 0.36):
+                w = np.array([0, np.sin(t), np.cos(t)])
+                m.bolts([[x, 4.15, 7.36] + w * 0.49], w, 0.032, "steel")
+    # On the turret: a weld where the casting is joined, eyes to lift it, two hatches, plates of the roof.
+    m.weld([[2.40 * np.sign(np.sin(t)) * abs(np.sin(t)) ** (2 / 2.6), 3.83, z + (2.74 if np.cos(t) > 0 else 2.24) * np.sign(np.cos(t)) * abs(np.cos(t)) ** (2 / 2.6)] for t in np.linspace(0, TURN, 65)], 0.035, "lowsteel")
+    with m.only(0, 1):
+        for x, zz in ((2.02, 6.0), (-2.02, 6.0), (2.05, 3.9), (-2.05, 3.9)):
+            m.hose([[x * 1.02, 4.56, zz - 0.18], [x * 1.06, 4.84, zz - 0.11], [x * 1.06, 4.84, zz + 0.11], [x * 1.02, 4.56, zz + 0.18]], 0.045, "gun", 5)
+        for x in (-1.12, 1.12):
+            with m.same("lid of the turret"):
+                m.lathe([x, 4.98, 3.72], [(0.42, 0), (0.40, 0.10), (0.30, 0.15)], "iron", 12, cap="lowsteel")
+    m.gap([[-1.7, 5.003, 5.10], [-0.95, 5.003, 5.10]], UP, 0.045, "seam")
+    m.gap([[0.95, 5.003, 5.10], [1.7, 5.003, 5.10]], UP, 0.045, "seam")
     m.part = 2
     for x in (-0.86, 0, 0.86):
         with m.same("great gun"):
@@ -560,6 +671,13 @@ def colossus():
                 drum(m, 0, 0, [(9.24, 0.27), (12.0, 0.23), (12.02, 0.34), (13.02, 0.34), (13.06, 0.20)], "iron", 12, front="black")
             with m.only(3):
                 drum(m, 0, 0, [(7.30, 0.36), (13.06, 0.30)], "iron", 6, front="black")
+            with m.baked():
+                drum(m, 0, 0, [(13.055, 0.29), (13.085, 0.28), (13.085, 0.205), (13.055, 0.20)], "steel", 28)
+                for q, r in ((7.95, 0.354), (8.50, 0.347), (9.9, 0.262), (10.6, 0.253), (11.3, 0.244)):
+                    drum(m, 0, 0, [(q - 0.07, r - 0.01), (q - 0.06, r + 0.025), (q + 0.06, r + 0.025), (q + 0.07, r - 0.01)], "gun", 28)
+                for q in (12.30, 12.68):
+                    for r, long, paint in ((0.105, 0.345, "steel"), (0.075, 0.354, "black")):
+                        m.tube([-long, 0, q], [long, 0, q], r, paint, 12)
             m.place()
     m.part = 0
     for side in (-1, 1):
