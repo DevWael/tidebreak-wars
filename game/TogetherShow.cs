@@ -16,7 +16,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
 {
     private Session _session = null!;
     private int[] _ticks = [];
-    private bool _wished, _paced;
+    private bool _wished, _paced, _stands;
     private int _done;
     private double _told;
 
@@ -42,8 +42,6 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         }
         else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
         main.RunForPictures(_session);
-        // Without a graphics card drawing takes nearly all the time, so only the frames before a picture are drawn. The waits here go by ticks of the match, never by frames.
-        RenderingServer.RenderLoopEnabled = false;
         SetProcess(true);
     }
 
@@ -59,6 +57,9 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             _session.Look();
         }
         if (main.BattleTogether is not { } battle || battle.Together == null) return;
+        // Without a graphics card drawing takes nearly all the time, so only the frames before a picture are drawn. The waits here go by ticks of the match, never by frames.
+        if (!_stands) { _stands = true; RenderingServer.RenderLoopEnabled = false; }
+        if (RenderingServer.RenderLoopEnabled == false) OS.DelayMsec(8);
         if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(int.Parse(Option("pace") ?? "100"), false); }
         if (_done >= _ticks.Length || battle.Now.Tick < _ticks[_done]) return;
         int at = _ticks[_done++];

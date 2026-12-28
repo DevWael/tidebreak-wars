@@ -64,7 +64,7 @@ public sealed class UdpCarrier : ICarrier
         for (int n = 0; n < 16; n++)
             try
             {
-                if (_socket.Available == 0) break;
+                if (!_socket.Poll(0, SelectMode.SelectRead)) break; // Available is 0 for an empty letter too, and nothing behind it would ever be read
                 int length = _socket.ReceiveFrom(into, SocketFlags.None, ref who);
                 from = Plain((IPEndPoint)who);
                 return length;
