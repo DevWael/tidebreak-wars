@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public sealed record Preparation(string Country, int Air, int Sea, int Rush, int Walls)
 {
-    public static readonly IReadOnlyList<Preparation> All = [.. Row.Read(Catalogue.BuiltIn("rivals.csv")).Select(row => new Preparation(row.Text("country"), row.Number("air"), row.Number("sea"), row.Number("rush"), row.Number("walls")))];
+    public static readonly IReadOnlyList<Preparation> All = (Preparation[])[.. Row.Read(Catalogue.BuiltIn("rivals.csv")).Select(row => new Preparation(row.Text("country"), row.Number("air"), row.Number("sea"), row.Number("rush"), row.Number("walls")))];
 
     private static readonly Preparation _usual = new("", 100, 100, 100, 100);
     public static Preparation Of(string? country) => All.FirstOrDefault(p => p.Country == country) ?? _usual;
