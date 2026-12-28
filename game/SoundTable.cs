@@ -76,6 +76,7 @@ public static class SoundTable
         new("settles", Weight.Near, 400, -3, "capture", Afar.Nothing),
         new("weld", Weight.Small, 300, -3, Afar: Afar.Nothing),
         new("bell", Weight.Small, 4000, -9, "", Afar.Nothing), // a village runs home: tools/sounds/life.py
+        new("horn", Weight.Big, 700, -4, "", Afar.Same), // ships greet a victory: tools/sounds/horns.py
         new("capture", Weight.Near, 400, -2),
         new("zap", Weight.Small, 700, -1),
         new("dive", Weight.Small, 400, -3),

@@ -94,7 +94,8 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
 }
 
 /// <summary>The last word of a commander, in the upper right corner of the result.</summary>
-public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice voice) : Control
+/// <param name="above">How much room the word has over it.</param>
+public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice voice, float above = 16) : Control
 {
     private double _age = -0.2; // the word VICTORY comes first
 
@@ -103,7 +104,7 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
         (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         Vector2 size = CommanderCard.LastSize(CommanderCard.Words(speech.Line));
-        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-size.X - 16, -16, 16, 16 + size.Y);
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-size.X - 16, -16, above, above + size.Y);
     }
 
     public override void _Process(double delta) { _age += delta; QueueRedraw(); }

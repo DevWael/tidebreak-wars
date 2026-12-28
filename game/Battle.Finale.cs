@@ -21,10 +21,10 @@ public partial class Battle
         public Nation? Flag;
         public float Pole = 2.1f;                        // how large the flag is
         public int Side;                                 // of the winner
-        public double Now, Began = -1, Ends;             // seconds since the last tick, since the flag, and when the table comes
+        public double Now, Began, Ends;             // seconds since the last tick, since the flag, and when the table comes
         public Task<(FilmShot? Blow, FilmShot? Glory)>? Search;
         public FilmShot? Blow, Glory;
-        public bool Found;
+        public bool Found, Told, Raised;         // the flag goes up
         public double CutAt = -1;
         public Vector3[] Drift = [];                     // how fast everybody was in the last tick, in m a second
         public int[] Guns = [], Hulls = [];              // slots: who fires, and which ships are near
@@ -38,9 +38,9 @@ public partial class Battle
     private float _lift;       // how much higher the sea is drawn than the rules have it, in m
     private double _after;     // ticks that the picture is ahead of the last one of the match
 
-    public LastPart? Ending => _finale == null ? null : _finale.Began < 0 ? LastPart.Blow : _finale.Now < _finale.Ends ? LastPart.Glory : LastPart.Field;
+    public LastPart? Ending => _finale == null ? null : !_finale.Raised ? LastPart.Blow : _finale.Now < _finale.Ends ? LastPart.Glory : LastPart.Field;
     /// <summary>Seconds since the flag began to go up, or below 0.</summary>
-    internal double GloryFor => _finale is { Began: >= 0 } end ? end.Now - end.Began : -1;
+    internal double GloryFor => _finale is { Raised: true } end ? end.Now - end.Began : -1;
     internal double EndedFor => _finale?.Now ?? 0;
     internal bool HasWon => _finale?.Won ?? Now.Winner == Side;
     /// <summary>For pictures and tests, in words.</summary>
@@ -60,7 +60,7 @@ public partial class Battle
         Vector3 fell = last >= 0 ? _before.Place[last] : default;
         int[] near = last >= 0 ? NearOf(winner, fell, 150) : [];
         // The flag goes up where it was decided, when somebody of the winner is there. Otherwise where most of his army is, or his base.
-        Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal ? GroundOf(harbour.Cell) : CrowdOf(winner) ?? (last >= 0 ? fell : StartView);
+        Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal ? GroundOf(harbour.Cell) : CrowdOf(winner, by: last >= 0 ? fell : null) ?? (last >= 0 ? fell : StartView);
         if (winner != Side && last >= 0) place = fell; // who has lost sees his own coast
         UnitType? building = last >= 0 ? Match.World.Types[Now.Type[last]] : null;
         float reach = building != null ? Math.Max(building.Wide, building.Deep) : 14;
@@ -82,8 +82,8 @@ public partial class Battle
     /// <summary>The slots of a side around a place, without its buildings.</summary>
     private int[] NearOf(int side, Vector3 place, float within) => [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0 && Now.Place[i].DistanceTo(place) < within)];
 
-    /// <summary>Where a side has most of its army on the ground, or else its main building.</summary>
-    private Vector3? CrowdOf(int side)
+    /// <summary>Where a side has most of its army on the ground, or else beside its main building.</summary>
+    private Vector3? CrowdOf(int side, Vector3? by)
     {
         int best = -1;
         double most = 0;
@@ -94,14 +94,16 @@ public partial class Battle
             for (int n = 0; n < Now.Count; n++) if (Now.Alive[n] && Now.Team[n] == side && Now.Kind[n] is not (Mover.Fixed or Mover.Air) && Now.Place[n].DistanceTo(Now.Place[i]) < 45) worth += Math.Sqrt(Math.Max(100, Match.World.Types[Now.Type[n]].Cost));
             if (worth > most) (most, best) = (worth, i);
         }
-        return best < 0 ? null : Now.Place[best];
+        if (best < 0) return null;
+        UnitType type = Match.World.Types[Now.Type[best]];
+        return BesideRuin(Now.Place[best], Now.Kind[best] == Mover.Fixed ? Math.Max(type.Wide, type.Deep) : 0, by);
     }
 
-    /// <summary>Dry and level ground beside the rubble, on the side of those who have won.</summary>
+    /// <summary>Dry and level ground beside the rubble, on the next shore when it lies in the sea, on the side of those who have won.</summary>
     private Vector3 BesideRuin(Vector3 fell, float reach, Vector3? by)
     {
         float round = by is { } victor && victor.DistanceTo(fell) > 3 ? Mathf.Atan2(victor.X - fell.X, victor.Z - fell.Z) : 0;
-        foreach (float far in (float[])[reach + 6, reach + 10, reach + 15])
+        foreach (float far in (float[])[reach + 6, reach + 10, reach + 15, reach + 24, reach + 36, reach + 50, reach + 66])
             foreach (float turn in (float[])[0.5f, -0.5f, 1, -1, 1.6f, -1.6f, 2.4f, -2.4f, 3.1f])
             {
                 Vector3 at = fell + new Vector3(Mathf.Sin(round + turn), 0, Mathf.Cos(round + turn)) * far;
@@ -139,8 +141,8 @@ public partial class Battle
     public void HurryFinale()
     {
         if (_finale is not { } end || Ending == LastPart.Field) return;
-        if (end.Search != null) Task.WaitAny(end.Search);
-        if (end.Began < 0) Raise(end);
+        end.Found = true; // nobody waits for a better place any more
+        if (!end.Raised) Raise(end);
         end.Ends = end.Now;
         // What would have been seen by now is there.
         end.Began = Math.Min(end.Began, end.Now - 4);
@@ -159,7 +161,6 @@ public partial class Battle
     {
         if (_finale is not { } end) return false;
         if (Paused) return true;
-        LastPart was = Ending!.Value;
         end.Now += delta;
         if (!end.Found && end.Search is { IsCompleted: true } search)
         {
@@ -169,26 +170,27 @@ public partial class Battle
         }
         // It slows down at once, and runs again when everything lies on the ground.
         double blows = end.Falls ? end.Blow != null ? 5.2 : 2.2 : 0.8, since = end.Found ? end.Now - Math.Max(0.5, end.CutAt) : 0;
-        if (end.Began < 0 && end.Found && since >= blows) Raise(end);
-        double pace = end.Began >= 0 || !end.Falls ? 1 : end.Now < 0.3 ? Mathf.Lerp(1, Slow, end.Now / 0.3) : since > blows - 1.6 ? Mathf.Lerp(Slow, 1, Math.Min(1, (since - blows + 1.6) / 0.9)) : Slow, played = delta * pace;
+        if (!end.Raised && end.Found && since >= blows) Raise(end);
+        double pace = end.Raised || !end.Falls ? 1 : end.Now < 0.3 ? Mathf.Lerp(1, Slow, end.Now / 0.3) : since > blows - 1.6 ? Mathf.Lerp(Slow, 1, Math.Min(1, (since - blows + 1.6) / 0.9)) : Slow, played = delta * pace;
         _time += delta;
         _clock += played;
         _began += (float)played;
         _after += played * Tide.TicksPerSecond;
         RollOut(end, (float)played);
-        if (end.Began >= 0) if (end.Won) Salute(end); else Mourn(end, (float)delta);
+        if (end.Raised) if (end.Won) Salute(end); else Mourn(end, (float)delta);
         FollowFinale(end, (float)delta);
         (_sounds.Weather, _sounds.Dark) = (_weather.Now, _night?.Dark ?? 0);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, true, false, (float)delta);
         FollowCommanders((float)delta);
         Draw((float)played);
-        if (was != LastPart.Field && Ending == LastPart.Field) FieldSeen?.Invoke();
+        if (!end.Told && Ending == LastPart.Field) { end.Told = true; FieldSeen?.Invoke(); }
         return true;
     }
 
     /// <summary>The second part begins: another place, another light.</summary>
     private void Raise(Finale end)
     {
+        end.Raised = true;
         (end.Began, end.Ends) = (end.Now, end.Now + Glories + (end.Won ? 0 : 1.2));
         int[] near = NearOf(end.Side, end.Place, 170);
         end.Guns = [.. near.Where(i => Match.World.Types[Now.Type[i]] is { Guns.Length: > 0, IsGiant: false } type && Now.Kind[i] is Mover.Tank or Mover.Hover or Mover.Ship && Salutes(type)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(12)];
@@ -267,9 +269,9 @@ public partial class Battle
 
     private void FollowFinale(Finale end, float delta)
     {
-        if (end.Began < 0 && end.Blow == null) { MoveCamera(delta); return; }
+        if (!end.Raised && end.Blow == null) { MoveCamera(delta); return; }
         Eye eye;
-        if (end.Began < 0) eye = end.Blow!.At(end.Now - end.CutAt);
+        if (!end.Raised) eye = end.Blow!.At(end.Now - end.CutAt);
         else
         {
             double since = end.Now - end.Began;
@@ -296,7 +298,7 @@ public partial class Battle
         Camera.Fov = Mathf.RadToDeg(2 * Mathf.Atan(Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)) * 16 / 9));
         Camera.LookAtFromPosition(eye.Place, eye.Target);
         Camera.Position += Shaking * Math.Min(1, away / 160);
-        _terrain.Curtain(1, end.Won ? end.Began < 0 ? 0.35f : 1 : 0);
+        _terrain.Curtain(1, end.Won ? !end.Raised ? 0.35f : 1 : 0);
         if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
     }
 
@@ -306,7 +308,7 @@ public partial class Battle
     private void DrawFinale(float delta)
     {
         DrawLowered(delta);
-        if (_finale is not { Began: >= 0 } end) return;
+        if (_finale is not { Raised: true } end) return;
         float since = (float)(end.Now - end.Began), hoist = Mathf.SmoothStep(0, 1, (since - 0.4f) / (end.Won ? 2.8f : 4.5f));
         _flags.Draw(end.Flag, end.Place, end.Pole, hoist);
         int player = Array.FindIndex(Match.Setup.Players, p => p.Side == end.Side);

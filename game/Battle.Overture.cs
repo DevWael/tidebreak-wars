@@ -260,7 +260,7 @@ public partial class Battle
     private void DrawHonour(float delta)
     {
         bool opens = _overture != null && _carrier != null;
-        if (!opens && _clock > _crewLeaves + 5 || _mainAt < 0 || opens && _opened < Beat(0.05) || Match.Own(Player, Role.Rifles) is not (>= 0 and var rifles)) return;
+        if (!opens && (_crewLeaves < 0 || _honour == null || _clock > _crewLeaves + 5) || _mainAt < 0 || opens && _opened < Beat(0.05) || Match.Own(Player, Role.Rifles) is not (>= 0 and var rifles)) return;
         UnitType type = Match.World.Types[rifles], main = Match.World.Types[Now.Type[_mainAt]];
         Vector3 home = Now.Place[_mainAt];
         // On the side from which the camera sees them when it stops.
