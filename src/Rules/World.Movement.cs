@@ -50,6 +50,7 @@ public sealed partial class World
                 return;
             }
             Unlock(i);
+            if (Order[i] == OrderKind.Enter && _boards[i] > 0) _boards[i] = -_boards[i]; // it was called into a transport, and goes on with that when it is safe
             if (Order[i] == OrderKind.AwaitTide) _plan[i].Insert(0, (OrderKind.AwaitTide, _until[i], -1, 0)); // it waits on safe ground instead
             GoToSafety(i, OrderKind.Retreat);
             return;

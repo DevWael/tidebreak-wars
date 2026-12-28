@@ -163,6 +163,14 @@ The words of a table where friends meet, short and warm: the host is the one who
 - **Nobody knows whether a player is a woman or a man.** So the state is written without either: "ليس بعد", "Aún no", "Noch nicht", "Ещё нет". The one who is missing is named after a colon or a verb: "بانتظار: {0}", "Falta {0}", "Ждём: {0}".
 - "A COMPUTER PLAYS FOR", "IS BACK" and "HAS LEFT" stand above the name of the player and are read together with it.
 
+## The drawn coast, and survival with friends
+
+- **The brushes are one or two short words**, because they stand beside a picture. Russian and Ukrainian say "the deep" for the deep sea, and "start" is enough for the start place.
+- **The second line of the wave panel is read in a second**, so it has no sentence where a language is long: "Main attack: Lena". Turkish, Russian, Ukrainian, Chinese and Korean put the name behind a colon, so that it needs no ending.
+- **"Take this side" is what the player says to the others**, not what the game tells him: "This side is mine".
+- **"Given" is "Help"** in the eleven languages, and Arabic keeps the verb.
+- For a native reader: the word for the base vehicle (Russian "передвижная база", Japanese 基地車両, Persian "خودروی پایگاه"), and "Most come for one".
+
 ## The controller
 
 It is called what players call it: ذراع التحكم in Arabic, Control, Controle, Oyun kolu, 手柄, Controller, Manette, Геймпад, コントローラー, 컨트롤러, دسته. The sticks are عصا, stick, analógicos, çubuk, 摇杆, стики, スティック, 스틱, آنالوگ.
