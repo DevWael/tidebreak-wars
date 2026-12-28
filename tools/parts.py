@@ -94,7 +94,7 @@ def tracks(m, x, wheels, radius=0.36, wide=0.56, front=(3.3, 0.72), back=(-3.3, 
         with m.only(2, 3):
             # From far away the wheels are only a dark wall behind the skirt.
             wall = [[x + side * wide * 0.30, p[1], p[0]] for p in points]
-            m.face(wall if side > 0 else wall[::-1], "rubber")
+            m.face(wall[::-1] if side > 0 else wall, "rubber")
     for n, z in enumerate(wheels):
         road_wheel(m, x, radius + thick, z, radius, wide * 0.86, name + " wheel", 0, 2)
     for (z, y), teeth in ((front, True), (back, False)):

@@ -130,7 +130,7 @@ def bulwark():
     m = Forge(1024, 51)
     m.lighter = True
     for _ in m.both("side"):
-        running_gear(m, 2.64, [3.10, 1.86, 0.62, -0.62, -1.86, -3.10], 0.47, 1.12, (4.20, 0.86), (-4.52, 0.84), 0.42, dark=True)
+        running_gear(m, 2.64, [3.10, 1.86, 0.62, -0.62, -1.86, -3.10], 0.47, 1.12, (4.20, 0.86), (-4.52, 0.84), 0.42)
         # The guard over the track: broad and light, and bent down in front. Both ends of the track stay free.
         m.box([2.55, 1.48, -0.55], [1.24, 0.17, 7.30], "forged", bottom=True, bevel=0.03)
         bend = [(3.10, 1.565), (3.52, 1.50), (3.86, 1.34), (4.04, 1.14)]
