@@ -13,7 +13,7 @@ public partial class Sounds : Node3D
     private const float MasterGain = 3;
     private static bool _busesReady;
 
-    public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships", "rain", "sandstorm"];
+    public static readonly string[] LoopNames = ["surf", "wind", "rush", "gulls", "tanks", "hovers", "ships", "rain", "sandstorm", "mountain"];
 
     /// <summary>The names of all files in game/sounds, without their endings. Also right in the finished game, where the files are packed.</summary>
     private static readonly Lazy<HashSet<string>> _files = new(() => [.. ResourceLoader.ListDirectory("res://sounds").Where(f => f.EndsWith(".wav") || f.EndsWith(".ogg")).Select(f => f[..^4])]);
@@ -328,6 +328,11 @@ public partial class Sounds : Node3D
     /// <summary>A shot or a loss near the view makes the music stronger for a while.</summary>
     public void Excite(float amount) => Heat = Math.Clamp(Heat + amount, 0, 1);
 
+    private float _mountain;
+    /// <summary>A volcano at work: a low roll that one feels more than hears.</summary>
+    /// <param name="loud">0 to 1, as near as the view is.</param>
+    public void Mountain(float loud) => _mountain = loud;
+
     /// <summary>Called every frame: moves the ear with the view and sets how loud each loop should be.</summary>
     public void Follow(SeaClock sea, Vector3 focus, float yaw, float zoom, Snapshot now, bool over, bool paused, float delta)
     {
@@ -348,6 +353,7 @@ public partial class Sounds : Node3D
         // Fog swallows the gulls and the wind. Snow has no loop of its own yet: it is a strong wind.
         (WeatherKind kind, float strength) = Weather;
         _wanted["rain"] = kind == WeatherKind.Rain ? 0.75f * strength : 0;
+        _wanted["mountain"] = _mountain;
         _wanted["sandstorm"] = kind == WeatherKind.Sand ? 0.7f * strength : 0;
         _wanted["wind"] += strength * kind switch { WeatherKind.Snow => 0.9f, WeatherKind.Sand => 0.4f, WeatherKind.Rain => 0.25f, WeatherKind.Fog => -0.15f, _ => 0 };
         _wanted["gulls"] *= (1 - strength) * (1 - Dark); // they sleep

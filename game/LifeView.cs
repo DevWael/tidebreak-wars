@@ -170,6 +170,9 @@ public sealed partial class LifeView : Node3D
         void Hear(Vector3 place, float reach) { _fear.Stir(place, reach, _time); _fights.Stir(place, reach, _time); }
     }
 
+    /// <summary>The land itself frightens them: the mountain wakes.</summary>
+    public void Frighten(Vector3 place, float reach, float now) => _fear.Stir(place, reach, now);
+
     /// <summary>A light of theirs: only where the player sees them, and never in the place of one that the armies need.</summary>
     private bool CanShine(Vector3 place) => _battle.Night is { HasRoom: true } && IsSeen(place);
     private void Glow(Vector3 place, float reach, Color colour) { if (CanShine(place)) _battle.Night!.Glow(place, reach, colour); }

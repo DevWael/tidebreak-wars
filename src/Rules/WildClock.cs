@@ -42,7 +42,10 @@ public sealed class WildClock
 {
     private const int First = 8 * 60, FirstRoom = 4 * 60, Between = 5 * 60, SecondRoom = 3 * 60 + 40; // seconds: never before minute 8, never after minute 20
     private const int Uneven = 130;                 // percent: a place that is this much further for one side than for the other is even enough
-    private const int LavaSlope = 420, RidgeSlope = 800; // mm a m: how steep lava stands at its edge
+    private const int LavaSlope = 420, RidgeSlope = 1300; // mm a m: how steep lava stands at its edge
+
+    /// <summary>The cone of a volcano: half of its width in m, and how far its rim is from the middle and stands above the lava, in mm.</summary>
+    internal const int ConeWide = 40, ConeRim = 9000, ConeHigh = 7000;
 
     public readonly Upheaval[] All;
     /// <summary>A match in which the land lies still.</summary>
@@ -136,7 +139,7 @@ public sealed class WildClock
                         // Its edge goes in and out as the ground and the crust let it, and its back is uneven.
                         int rough = Noise(grain, mx, my, 17_000) + Noise(grain + 9, mx, my, 7000) / 2, half = (a.Half * (1000 - along) + b.Half * along) + rough * 5;
                         int top = (a.Top * (1000 - along) + b.Top * along) / 100 + Noise(grain + 5, mx, my, 9000) * 28 / 100 - Math.Max(0, far - half) * slope / 1000;
-                        if (far > half + 24_000 || top < map.Ground[cell] + 120) continue;
+                        if (far > half + (ridge ? 7000 : 24_000) || top < map.Ground[cell] + 120) continue;
                         // The front is a tongue: at its side the lava comes later.
                         int when = (a.Second * (1000 - along) + b.Second * along) * second / 1000 + (int)((long)far * far / 1_000_000 * second / (ridge ? 90 : 55)) + rough * second / 400;
                         when = Math.Max(0, when);
@@ -144,6 +147,14 @@ public sealed class WildClock
                     }
             }
         }
+        // A cone of cinders grows around the vent.
+        for (int z = place.Peak[1] - ConeWide; z <= place.Peak[1] + ConeWide; z += 2)
+            for (int x = place.Peak[0] - ConeWide; x <= place.Peak[0] + ConeWide; x += 2)
+            {
+                int cell = map.CellAt(x * 1000, z * 1000), far = Numbers.Sqrt((long)(map.CentreX(cell) - place.Peak[0] * 1000) * (map.CentreX(cell) - place.Peak[0] * 1000) + (long)(map.CentreY(cell) - place.Peak[1] * 1000) * (map.CentreY(cell) - place.Peak[1] * 1000));
+                int top = place.Streams[0][0].Top * 10 + ConeHigh - (far < ConeRim ? (ConeRim - far) * 9 / 10 : (far - ConeRim) * 72 / 100) + Noise(grain + 5, map.CentreX(cell), map.CentreY(cell), 6000) * 6 / 10;
+                if (map.Has(cell) && top > map.Ground[cell] + 120) found[cell] = found.TryGetValue(cell, out var old) ? (Math.Min(old.When, far / 1000 * 6), Math.Max(old.Top, top)) : (far / 1000 * 6, top);
+            }
         KeyValuePair<int, (int When, int Top)>[] order = [.. found.OrderBy(f => f.Value.When).ThenBy(f => f.Key)];
         int[] line = [.. place.Streams[0].Skip(place.Shore - 1).SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
         return new Upheaval

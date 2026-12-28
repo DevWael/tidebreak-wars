@@ -247,7 +247,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         for (int f = 0; f < now.Gold.Length; f++)
         {
             GoldField field = Battle.Match.Gold[f];
-            if (!now.Knows(field.Cell)) continue;
+            if (field.Asleep || !now.Knows(field.Cell)) continue;
             // Three grains, and fewer when less is left. An empty one is a dark patch.
             Vector2 middle = box.Position + new Vector2(field.X, field.Y) / 1000 * scale;
             float grain = field.Size switch { GoldSize.Small => 1.4f, GoldSize.Large => 1.9f, _ => 2.4f };
