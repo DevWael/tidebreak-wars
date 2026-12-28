@@ -9,6 +9,7 @@ public partial class Terrain
     private Action? _undoPhoto;
     private (Color, Color, float, float) _photoSky;
     private float _skyBefore;
+    private static Texture2D? _dome; // made by tools/make_photo_sky.py
     /// <summary>The hour that the player has chosen, 0 to 24, or null for that of the match.</summary>
     public float? PhotoHour { get; set; }
 
@@ -32,7 +33,7 @@ public partial class Terrain
             _mornings = float.NaN;
         };
         sky.SkyCurve = 0.06f;
-        sky.SkyCover = _clouds ??= GD.Load<Texture2D>("res://assets/film/clouds.webp");
+        sky.SkyCover = _dome ??= GD.Load<Texture2D>("res://assets/photo/sky.webp");
         (_air.FogEnabled, _air.FogDensity, _air.FogSkyAffect) = (true, 0.0011f, 0);
         _photoSky = default;
         DressSky();
@@ -41,7 +42,8 @@ public partial class Terrain
     public void EndPhoto()
     {
         _stars?.QueueFree();
-        _stars = null;
+        _moon?.QueueFree();
+        (_stars, _moon) = (null, null);
         PhotoHour = null;
         Action? undo = _undoPhoto;
         _undoPhoto = null;
@@ -49,10 +51,15 @@ public partial class Terrain
         SetLook(null);
     }
 
-    /// <summary>The sun goes its way over the map. At night the moon stands where it always does.</summary>
+    /// <summary>The sun goes its way over the map, and at night the moon does, low enough to be in a picture.</summary>
     private void PhotoSun(float hour)
     {
-        if (DarkAt(hour) > 0.72f) return;
+        if (DarkAt(hour) > 0.72f)
+        {
+            float gone = (hour + 12) % 24 / 24 - 0.5f; // 0 at midnight
+            _sun.RotationDegrees = new Vector3(-(12 + 20 * Mathf.Cos(gone * 7)), (Land.Air.Sun?[1] ?? -92) + 128 + gone * 24 * 14, 0);
+            return;
+        }
         float high = Math.Max(9, 60 * Mathf.Sin(Mathf.Pi * Mathf.Clamp((hour - 5.4f) / 14.2f, 0, 1))), low = Mathf.SmoothStep(34, 10, high), yaw = Land.Air.Sun?[1] ?? -92;
         _sun.RotationDegrees = new Vector3(-high, yaw + (hour - 12.5f) * 11, 0);
         _sun.LightSpecular = Mathf.Lerp(0.5f, 0.2f, low); // from low above the ground wet grass would shine like a mirror
@@ -72,6 +79,7 @@ public partial class Terrain
         Color far = new Color(Land.Air.SkyHorizon).Lerp(new Color("f2a66a"), 0.8f * warm).Lerp(new Color("6f86ad"), 0.8f * night);
         (top, far) = (top.Lerp(new Color("6d7780"), grey), far.Lerp(new Color("8d969c"), grey));
         var now = (top, far, night, grey + warm);
+        if (_moon != null) ((ShaderMaterial)_moon.MaterialOverride).Tell("way", _sun.GlobalBasis.Z);
         if (now == _photoSky && _skyBefore == _air.BackgroundEnergyMultiplier) return; // Godot works out the light of the sky again whenever it changes
         (_photoSky, _skyBefore) = (now, _air.BackgroundEnergyMultiplier);
         var sky = (ProceduralSkyMaterial)_air.Sky.SkyMaterial;
@@ -83,10 +91,11 @@ public partial class Terrain
     }
 
     private MultiMeshInstance3D? _stars;
+    private MeshInstance3D? _moon;
 
     private void ShowStars(float bright)
     {
-        if (bright < 0.02f) { if (_stars != null) _stars.Visible = false; return; }
+        if (bright < 0.02f) { if (_stars != null) _stars.Visible = _moon!.Visible = false; return; }
         if (_stars == null)
         {
             var luck = new Random(11);
@@ -102,8 +111,18 @@ public partial class Terrain
             }
             AddChild(_stars = new MultiMeshInstance3D { Multimesh = sky, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://photo_stars.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(Vector3.One * -5000, Vector3.One * 10000) });
         }
-        _stars.Visible = true;
+        _moon ??= NewMoon();
+        _stars.Visible = _moon.Visible = true;
+        ((ShaderMaterial)_moon.MaterialOverride).Tell("bright", bright);
+        ((ShaderMaterial)_moon.MaterialOverride).Tell("way", _sun.GlobalBasis.Z);
         ((ShaderMaterial)_stars.MaterialOverride).Tell("bright", bright);
+    }
+
+    private MeshInstance3D NewMoon()
+    {
+        var moon = new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(18, 18) }, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://photo_moon.gdshader"), RenderPriority = 1 }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(Vector3.One * -5000, Vector3.One * 10000) };
+        AddChild(moon);
+        return moon;
     }
 
     /// <summary>One of the looks of PhotoLooks lies over the finished picture.</summary>
