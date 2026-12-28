@@ -5,7 +5,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
-public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing }
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing, War, Mark }
 
 /// <summary>Why somebody is not let in.</summary>
 public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
@@ -74,7 +74,8 @@ public sealed record StorySide(string Mission, BotLevel Level = BotLevel.Medium,
 /// <param name="Frame">Everything but the players.</param>
 /// <param name="Waves">In survival: what comes. Null in every other match.</param>
 /// <param name="Story">The mission. Null in every other match.</param>
-public sealed record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = null, StorySide? Story = null)
+/// <param name="War">The war for the coast that everybody at the table fights together: see Table.War.cs. Null in every other match.</param>
+public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = null, StorySide? Story = null, Conquest.Alliance? War = null)
 {
     /// <summary>So many hold a shore together at most: see docs/survival.md.</summary>
     public const int MostDefenders = 4;
@@ -82,12 +83,13 @@ public sealed record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = n
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
     public MatchSetup Deal(ulong seed, out int[] players)
     {
+        if (War != null) return DealWar(out players);
         if (Story is { } story)
         {
             players = [.. Enumerable.Range(0, Chairs.Length).Select(n => Chairs[n].Plays ? story.PlayerOf(n) : -1)];
@@ -144,7 +146,7 @@ public sealed record Passport(string Name, ulong Key, string Country = Table.Any
 }
 
 /// <summary>Turns everything that travels into bytes and back. Whatever is read is a stranger's: limits first.</summary>
-public static class Post
+public static partial class Post
 {
     public const int MostName = 20, MostOrders = 64, MostUnits = 4096, MostTurns = 4096, MostState = 1 << 28;
     private const int MostCell = 1 << 24;
@@ -206,7 +208,7 @@ public static class Post
         to.Long(setup.Seed).Text(NewCoast.OwnCoast.Card(setup.Map)).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
             .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Shared).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
-        return to;
+        return to.PutWar(setup);
     }
 
     /// <summary>The drawing of a player's own coast: it goes once, as a message of its own, before the first table or set-up on it. Those only name it (<see cref="NewCoast.OwnCoast.Card"/>).</summary>
@@ -257,7 +259,8 @@ public static class Post
         // Sides are numbered in the order in which they come, without a gap.
         if (players) for (int n = 0, most = -1; n < all.Length; n++) { if (all[n].Side > most + 1) throw new BadParcelException("A side is missing"); most = Math.Max(most, all[n].Side); if (n == all.Length - 1 && most < 1) throw new BadParcelException("Nobody is against them"); }
         if (players && survival && (all[^1] is not { Side: 1, Computer: not null } || all.SkipLast(1).Any(p => p.Side != 0))) throw new BadParcelException("The waves are the last player");
-        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Survival: survival, Shared: shared);
+        int war = ReadWar(ref from, all);
+        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Survival: survival, Shared: shared, War: war);
     }
 
     private static MissionPlan StoryOf(string id) => MissionPlan.Two.FirstOrDefault(m => m.Id == id) ?? throw new BadParcelException("There is no such mission for two");
@@ -277,10 +280,10 @@ public static class Post
         to.Yes(table.Waves != null);
         if (table.Waves is { } waves) to.Byte((byte)waves.Level).Text(waves.Country);
         if (table.Story is { } story) to.Byte((byte)story.Level).Yes(story.Turned); // which one the frame says
-        return to;
+        return table.Story != null ? to : to.Yes(table.War != null);
     }
 
-    public static Table ReadTable(ref Unpacking from, string? drawing = null)
+    public static Table ReadTable(ref Unpacking from, string? drawing = null, Conquest.Alliance? war = null)
     {
         MatchSetup frame = Setup(ref from, false, drawing);
         var chairs = new Chair[from.Num(2, World.MostPlayers)];
@@ -291,7 +294,8 @@ public static class Post
             var story = new StorySide(mission, from.One<BotLevel>(), from.Yes());
             return new Table(story.Frame, chairs, null, story);
         }
-        return from.Yes() == frame.Survival ? new Table(frame, chairs, frame.Survival ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
+        Table table = from.Yes() == frame.Survival ? new Table(frame, chairs, frame.Survival ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
+        return !from.Yes() ? table : table with { War = war ?? throw new BadParcelException("The war of this table did not come") };
     }
 
     public static Parcel Put(this Parcel to, IReadOnlyList<Person> persons)
