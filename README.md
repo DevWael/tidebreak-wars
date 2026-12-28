@@ -37,6 +37,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
+| [Shots and hits](docs/firepower.md) | What every weapon looks like from the barrel to where it lands, with marks, limits and the shooting range |
 | [Things break](docs/destruction.md) | How buildings, ships, vehicles, trees and the ground break and burn, what it costs, and how to take pictures of it |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
