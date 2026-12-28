@@ -58,7 +58,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 - The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
 - The match itself uses UDP 47816, or one of the next seven when that is taken. The address at the table is the one inside the house. A friend elsewhere needs the one of the router: see below.
 - Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
-- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing. On a coast that the game draws every computer draws it for itself, and nobody can start before all have the same: docs/new-coast.md. A coast that the host has drawn goes the same way, because its title is the whole drawing: docs/own-coast.md.
+- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing. On a coast that the game draws every computer draws it for itself, and nobody can start before all have the same: docs/new-coast.md. A coast that the host has drawn goes the same way. Its drawing comes once as a message of its own, and the table only names it: docs/own-coast.md.
 
 ## When something goes wrong
 
