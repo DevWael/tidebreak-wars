@@ -35,6 +35,8 @@ public sealed partial class Match
     /// <summary>Whether anything of gold and oil is in this match.</summary>
     public bool HasGold => HasBases && !Setup.UnlimitedMoney && Map.Plan.Starts.Length > 2;
 
+    private static int DigRateOf(GoldField field) => field.Fresh ? DigRate * 3 : DigRate;
+
     private static bool IsOfGold(UnitType type) => type.Role is Role.GoldRefinery or Role.GoldTruck or Role.OilRefinery;
 
     private void LayGold()
@@ -141,7 +143,7 @@ public sealed partial class Match
                 return stands && tick - truck.Asked > AskAgain ? Send(truck, slot, goal.Cell) : truck;
             case TruckJob.Digging:
                 GoldField here = Gold[truck.Field];
-                int room = CapacityOf(World.TypeOf(slot)) - truck.Load, part = Math.Min(Math.Min(room, here.Left), DigRate * TruckEvery / Tide.TicksPerSecond);
+                int room = CapacityOf(World.TypeOf(slot)) - truck.Load, part = Math.Min(Math.Min(room, here.Left), DigRateOf(here) * TruckEvery / Tide.TicksPerSecond);
                 if (!Within(slot, here.X, here.Y, here.Radius + 4000)) return truck with { Job = TruckJob.ToGold, Asked = 0 }; // somebody has pushed it away
                 if (World.IsTrap(World.Team[slot], World.Type[slot], cell, tick + 5 * Tide.TicksPerSecond)) return truck with { Job = TruckJob.Home, Since = tick, Asked = 0 }; // the sea comes
                 here.Left -= part;
@@ -228,9 +230,10 @@ public sealed partial class Match
             if (Map.Region(Mover.Land, field.Cell) != Map.Region(Mover.Land, World.CellOf(slot))) continue;
             long there = Numbers.Sqrt(Square(World.X[slot] - field.X, World.Y[slot] - field.Y)), back = Numbers.Sqrt(Square(World.X[refinery] - field.X, World.Y[refinery] - field.Y));
             // The real way is about a third longer than the straight line.
-            long time = (there + back) * 4 / 3 / speed + amount * Tide.TicksPerSecond / DigRate + UnloadTicks;
+            long time = (there + back) * 4 / 3 / speed + amount * Tide.TicksPerSecond / DigRateOf(field) + UnloadTicks;
             if (IsInDanger(field.X, field.Y) || !IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) continue;
             long worth = amount * 100_000L / time * (f == truck.Wanted ? 20 : 1);
+            if (field.Fresh && Setup.Players[player].Computer != null) worth = worth * 3 / 2; // it is for whoever comes first
             if (worth > most) (most, best) = (worth, f);
         }
         return best;

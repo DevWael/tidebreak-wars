@@ -137,7 +137,7 @@ public sealed partial class Match
         if (_gifts[number] is >= 0 and var gift)
         {
             GoldField field = Gold[gift];
-            (field.Left, field.Asleep) = (field.Full, false);
+            (field.Left, field.Asleep, field.Fresh) = (field.Full, false, true);
             Array.Fill(field.Seen, field.Full); // everybody has seen from afar what happened there
         }
         Tell(EventKind.LandSettles, number, one.Place, one.X, one.Y);

@@ -232,8 +232,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Area(Frame);
         if (box != Room) DrawRect(Room, new Color("0a141b"));
         DrawTextureRect(_map, box, false);
-        if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / _size;
+        if (Battle.Match.HasWild) PaintFields(now, box.Position, scale);
+        if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Bridge[] bridges = Map.Bridges;
         for (int n = 0; n < bridges.Length && n < now.BridgeStands.Length; n++)
         {
@@ -310,6 +311,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         if (now.Sight is { } sight) GoalPanel.Mark(this, box.Position + new Vector2(sight.X, sight.Z) * scale, 12, Clock * 2);
         if (now.Duty is { Place: { } goal }) GoalPanel.Mark(this, box.Position + new Vector2(goal.X, goal.Z) * scale, 9, Clock);
+        if (Battle.Match.HasWild) PaintWild(now, box.Position, scale);
         // Where a strike will hit, for everybody, and where fallout lies.
         foreach (StrikeState strike in now.Strikes)
         {
