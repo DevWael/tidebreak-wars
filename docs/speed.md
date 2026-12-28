@@ -173,7 +173,7 @@ The time before is the sum of two runs on the same machine: the first ended afte
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
 | Triangles of the ground of a map. On a map larger than 640 m the ground may be up to 6 times less exact to get there, see `GroundShape.Fit` | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
 | The coarser ground that throws the shadows | 120,000 | up to 103,000 | |
-| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 467,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
+| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 558,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 | Triangles of one unit or building from near | 37,000 | up to 36,129, Halberd | Leave out what nobody sees |
 | The same from far, when hundreds are on the screen | 1,800 | up to 1,757, the Codebreaker | `with m.only(0, 2)` in its script in `tools/models` |
 
@@ -234,12 +234,12 @@ Counted on December 28, 2026, before and after the work of [nature.md](nature.md
 
 | View | Triangles before | Now | Drawings before | Now |
 | --- | --- | --- | --- | --- |
-| Great Delta, usual height (205), three places | 616,000, 639,000, 325,000 | 560,000, 543,000, 312,000 | 1,694, 1,671, 1,645 | 1,808, 1,756, 1,670 |
-| Great Delta, near (60) | 707,000 | 1,096,000 | 1,460 | 1,514 |
-| Great Delta, far (330) | 796,000 | 696,000 | 2,316 | 2,367 |
-| Storm Coast, usual height, three places | 653,000, 402,000, 332,000 | 823,000, 425,000, 342,000 | 1,877, 1,776, 1,876 | 1,968, 1,817, 1,930 |
-| Storm Coast, near | 649,000 | 1,538,000 | 1,442 | 1,525 |
-| Storm Coast, far | 736,000 | 691,000 | 2,542 | 2,656 |
+| Great Delta, usual height (205), three places | 628,000, 639,000, 327,000 | 791,000, 760,000, 350,000 | 1,734, 1,711, 1,685 | 1,847, 1,796, 1,710 |
+| Great Delta, near (60) | 711,000 | 1,367,000 | 1,503 | 1,557 |
+| Great Delta, far (330) | 802,000 | 855,000 | 2,362 | 2,413 |
+| Storm Coast, usual height, three places | 665,000, 403,000, 336,000 | 839,000, 429,000, 349,000 | 1,903, 1,789, 1,895 | 1,994, 1,830, 1,949 |
+| Storm Coast, near | 648,000 | 1,540,000 | 1,483 | 1,566 |
+| Storm Coast, far | 745,000 | 702,000 | 2,551 | 2,665 |
 
 From near it is more, because crowns have single leaves and the ground has grass. How long a frame takes on a real graphics card was not measured. A leaf covers few points and is never see-through, and the 3D picture costs by the point: see "Measured" above.
 
@@ -247,15 +247,15 @@ Loading, from START to the first picture, three times each and both versions in 
 
 | What | Before | Now |
 | --- | --- | --- |
-| The first match of the program, Storm Coast | 6.3 to 6.7 s | 6.2 to 6.4 s |
-| After it Great Delta | 3.2 to 4.4 s | 3.4 to 3.9 s |
-| The same again | 1.2 to 1.5 s | 1.2 s |
-| Back to Storm Coast | 2.4 to 2.8 s | 2.3 to 2.6 s |
-| Most memory of the program | 2.72 to 2.78 GB | 2.70 to 2.74 GB |
+| The first match of the program, Storm Coast | 5.7 to 6.1 s | 5.3 to 6.0 s |
+| After it Great Delta | 3.9 to 4.1 s | 3.8 to 4.0 s |
+| The same again | 1.1 to 1.3 s | 1.2 to 1.3 s |
+| Back to Storm Coast | 2.3 to 2.6 s | 2.3 to 2.6 s |
+| Most memory of the program | 3.29 to 3.30 GB | 3.23 to 3.26 GB |
 
 - **Why it is not slower:** plants are put together in the menu with their map. The files are read straight into the lists for the graphics card. `Landscape.Unpack` copied heights and materials a second time and does not any more, so another map asked for 990 MB on the way instead of 1,046, before life on the maps came in.
 - **Looks for a point:** 2 of 12 for a plant, 3 of 3 for rocks and houses (`--budget`).
-- **Download:** the models of plants and scenery take 38.4 MB instead of 34.9 in the repository.
+- **Download:** the models of plants and scenery take 39.1 MB instead of 34.9 in the repository.
 
 ## Large armies
 

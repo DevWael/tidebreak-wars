@@ -74,7 +74,7 @@ void vertex() {
 	tone *= 1.0 + leaf * sky * (0.24 * gust - 0.08) * stands;
 	tone *= mix(1.0, 0.52, wet);
 	thing.z = leaf * sky * (1.0 - burnt);
-	thing.w = smoothstep(0.25, 0.95, sky) * mix(0.25, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
+	thing.w = smoothstep(0.15, 0.72, sky) * mix(0.35, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
 }
 
 void fragment() {
