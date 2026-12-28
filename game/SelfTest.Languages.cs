@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Commanders;
+using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -58,6 +59,7 @@ public partial class SelfTest
             await CheckLanguageOfMaps(tongue);
             await CheckLanguageOfFilm(tongue);
             await CheckLanguageOfCommanders(tongue);
+            await CheckLanguageOfCoast(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -536,6 +538,55 @@ public partial class SelfTest
         if (tongue.Id is "ar" or "es" or "pt" or "de" or "fr" or "ru" or "uk" && !two) wrong.Add("a woman and a man have the same title");
         Check($"{tongue.English}: the loading screen calls a woman and a man by the right word", wrong.Count == 0, string.Join("; ", wrong));
         main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The war for the coast: its pages, the panel of every region, what each commander says there, and the end. The land itself is not drawn, it has no words.</summary>
+    private async Task CheckLanguageOfCoast(Language.Tongue tongue)
+    {
+        War? before = Conquests.Current;
+        GetViewport().Disable3D = true;
+        var wrong = new List<string>();
+        CoastScreen Coastal() => Find<CoastScreen>(main).Last(s => !s.IsQueuedForDeletion());
+        void Judge(string where)
+        {
+            wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+        }
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            string large = size == 4 ? "-large" : "";
+            foreach (string page in (string[])["coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-fallen", "coast-end"])
+            {
+                main.Preview(page);
+                await Frames(page == "coast-fallen" ? 12 : 5);
+                Judge($"{page}{large}");
+                Shoot($"{tongue.Id}-{page}{large}");
+            }
+            main.Preview("coast");
+            await Frames(3);
+            foreach (Region region in Coast.Regions)
+            {
+                Coastal().Choose(region.Number);
+                await Frames(3);
+                Judge($"{region.Name}{large}");
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        // The longest line has four rows beside the face.
+        foreach (Country country in Country.All)
+            foreach (Memory memory in Enum.GetValues<Memory>())
+            {
+                string line = T(Words.Of(country.Id, memory));
+                float high = Game.Look.Letters.GetMultilineStringSize(line, HorizontalAlignment.Left, 316, 20).Y, row = Game.Look.Letters.GetHeight(20);
+                if (high > row * 4.5f) wrong.Add($"{high / row:F0} rows: {line}");
+            }
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: the war for the coast fits its pages", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        Conquests.Set(before);
+        main.ShowHome();
+        GetViewport().Disable3D = false;
         await Frames(2);
     }
 
