@@ -76,8 +76,7 @@ public partial class Battle
         };
         Prepare(_finale);
         (HudHidden, _ringDraw.Visible) = (true, false);
-        foreach (VentModel vent in _vents) vent.Undress();
-        foreach (HarbourMark mark in _harbours) mark.Undress();
+        Dress(false);
         Selected.Clear();
         for (int i = 0; i < Now.Count; i++) _before.Place[i] = Now.Place[i];
     }
