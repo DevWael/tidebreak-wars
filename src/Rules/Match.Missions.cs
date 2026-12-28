@@ -105,8 +105,8 @@ public sealed partial class Match
     /// <summary>The slot of who carries a parcel, or -1.</summary>
     public int CarrierOf(MissionThing thing) => thing.On == null ? -1 : Those(thing.On).DefaultIfEmpty(-1).First();
 
-    /// <summary>Whether somebody of the player's stands at a lever.</summary>
-    public bool IsPulled(MissionThing lever) => Count("own", lever.At, null) > 0;
+    /// <summary>Whether somebody of the player's stands at a lever, or nobody has to any more.</summary>
+    public bool IsPulled(MissionThing lever) => lever.Then is { } then && HasHappened(then) || Count("own", lever.At, null) > 0;
 
     // The sea moves while somebody stands at one of them.
     private void PullLevers(MissionPlan plan)

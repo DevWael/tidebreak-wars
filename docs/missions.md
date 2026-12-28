@@ -31,11 +31,11 @@ In the parcel is Station Ten, the new machine that should have taken over from S
 
 | | Mission | Map | What is new in it | The surprise |
 | --- | --- | --- | --- | --- |
-| 1 | The Parcel | Salt Coast | Crates in a salt lake that opens at low water. What is in them is yours. No base | One of them says good morning, and asks whether it is still 1962 |
-| 2 | Half a Handbook | planned | A base, and a rival who does to you what you do to him | While you take his half, he takes yours. Both have the wrong one now |
-| 3 | Trial Day | planned | Levers: whoever stands at one lets the sea go on to its next hour | Station Ten does exactly what it is told |
-| 4 | Hide and Seek | planned | Looking for somebody instead of shooting | Where it hides, and with whom |
-| 5 | First Shift | planned | Everything together, and all are on one side | Who says it first |
+| 1 | The Parcel | Salt Coast | Crates in a salt lake that is dry at low water. You open them in any order, and what is in them is yours. No base | One of them says good morning, asks whether it is still 1962, and starts the sea while everybody stands in it |
+| 2 | Half a Handbook | Great Delta | A sea that runs twice as fast. A base, a fort, and a courier who has to be stopped before his ferry goes | While you fetch the other half, the machine gives its own half away. Somebody had said please |
+| 3 | Trial Day | Wadden Sea | A lever: while one of yours stands beside it the sea moves, otherwise it stands still. One reader comes by ship, the other by tank. No base | The machine does exactly what it is told. Gleb tells it to go away |
+| 4 | Hide and Seek | Strait of Malacca | No mark on the map: Station Ten calls "Cold!" and "Warmer!" itself, because it cannot resist. The sea has stopped. No base | It sits with the old machine and tells it about its day. And you hold a fight so that a man has time to say sorry |
+| 5 | First Shift | Bay of the Mount | The lever as a weapon: you let the sea in while they cross the sand. All five commanders are on one side. No base | It wants no lever any more, and does not ask whether it did well. So somebody says it |
 
 ## How to write one
 
@@ -58,9 +58,9 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `players` | The first is the player. `side` 0 or 1, `country` or `army`, `colour`. With `"base": true` he builds, and `start` is his place on the map. `level` is that of a partner, `most` how many units his army may have |
 | `lock` | A fort that nobody can take before an event has happened. Its plate says "Closed" |
 | `places` | Names for places |
-| `things` | What only stands there for the story: `type` of a building, `at`, `player`. Nobody can shoot at it. After the event `then` it wears your colour and its lights go out |
+| `things` | What only stands there for the story: `type` of a building, `at`, `player`. Nobody can shoot at it. After the event `then` it wears your colour and its lights go out. `"type": "parcel"` is a crate that opens when one of yours comes near, or with `on` one that somebody with this tag carries. `"type": "lever"` moves the sea while one of yours stands at it, and by itself after `then` |
 | `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
-| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave |
+| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave. With `hidden` the mark comes only after so many seconds. `"at": "parcels"` is the next one that is closed |
 | `events` | What happens: see below |
 
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
@@ -73,6 +73,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type` |
 | `{"vent": "square", "side": 0}`, `{"place": "fort", "side": 0}` | Whose the vent or the fort is |
 | `{"tide": "Flood"}`, `{"money": 8000}` | The sea, the money of the player |
+| `{"opened": 2}` | So many crates are open. A group that is sent to `"at": "opened"` comes out of the last one |
 
 | `do` | |
 | --- | --- |
@@ -81,6 +82,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"send": {...}}` | A group arrives. `{"order": "counter", "to": "square"}` gives one another task |
 | `{"join": "player:2"}` | They belong to the player from now on |
 | `{"pay": 8000}`, `{"give": 5000, "player": 0}` | Money |
+| `{"gone": "ten"}` | They are not there any more |
 | `{"look": "mast", "seconds": 30}` | The clouds open over a place, and an arrow and a ring show it |
 | `{"mines": "ice-north", "to": "ice-south", "player": 3}` | Mines on a line, with `"sea": true` for ships. Nobody saw who laid them |
 | `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
@@ -109,6 +111,10 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | How large are their armies? | In The Toll at most 16 units on Easy, 18 on Medium, 12 on Hard and 9 on Admiral; in Relieved 20, 16, 14 and 12 | They help and do not take it from you |
 | Powers of the commander and upgrades? | No powers. Upgrades can be bought in every mission with a base | A power is one choice more, and a mission has enough to say. Upgrades belong to the buildings, and on the coast they are a temptation while you save |
 | Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
+| What if somebody does not find Station Ten? | After three minutes Henning has it on his radar, and the mark is there | Looking is fun, looking for ever is not |
+| What if the crates are opened in another order? | It does not matter. The machine always sits in the last one | Nobody may do it wrong |
+| Why does nothing count down at a lever? | The sea stands still until somebody comes, and the clock says only that | It is the only thing in the game that waits for you |
+| Why China? | The same as with France | You have no face and no name there either |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
 | Does the enemy cheat? | What a mission sends, it simply sends. Each level has its own numbers in the file | It is a story, and everybody sees where they come from |
 
@@ -121,6 +127,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `src/Rules/MissionPilot.cs` | Plays a mission in the way that is meant, for tests |
 | `game/MissionScreen.cs`, `Campaign.cs` | The page, and what is won: `user://missions.cfg` |
 | `game/GoalPanel.cs`, `Battle.Missions.cs`, `ResultScreen.Missions.cs` | The goal, the words, the end |
+| `game/StoryThings.cs` | The crates, the lever and the two machines |
 | `game/SelfTest.Missions.cs` | `PARTS=missions tools/selftest.sh`: the page, a mission with a save in the middle, won and lost |
 
 ## What was measured
@@ -136,6 +143,15 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 | 40% | 15:04, lost 8:45, lost 8:45, 20:48 | 37:16, 18:43, 19:13, 19:14 | 11:41, 15:54, lost 8:06, 16:29 | lost 25:00, 21:26, lost 18:00, lost 18:00 | lost 55:00, 24:19, 27:58, 40:00 |
 | nothing | lost 9:30, then 8:45 three times | lost 13:34, 9:04, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 | lost 25:00, 20:00, 18:00, 18:00 | lost 55:00, 50:00, 47:00, 38:25 |
 
+| Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
+| --- | --- | --- | --- | --- | --- |
+| 100% | 13:40 four times | 20:46, 18:49, 21:22, 18:59 | 13:11, 13:15, 13:14, 13:35 | 15:35, 15:54, 17:09, 21:35 | 13:50, 13:47, 13:47, 13:47 |
+| 70% | not measured | 43:10, 19:55, 31:59, 15:10 | 12:53, 12:57, 13:16, 13:59 | 16:57, 17:23, lost 10:45, lost 9:09 | 13:49, 13:47, 13:47, 13:47 |
+| 40% | 13:40, 13:40, 18:50, 20:09 | lost 54:27, 33:57, 33:45, 20:30 | 13:05, 12:54, 13:10, 13:32 | 18:31, 18:45, 26:52, 24:23 | 13:49, 13:46, 13:46, 13:46 |
+| nothing | lost 15:00, 13:00, 12:00, before 12:00 | lost 42:44, 12:36, 6:35, 6:44 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
+
+In Hide and Seek the pilot looks for nothing: it waits until the mark comes. Many of these missions follow the sea, so they take the same time on every level.
+
 On the coast and on the isles the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead.
 
 A tick takes 0.2 ms on the Mount and 0.7 ms on the coast. On the isles it is 0.6 ms on Easy and up to 3 ms on Hard and Admiral, because the computer in your place builds more than 200 units.
@@ -144,4 +160,4 @@ A tick takes 0.2 ms on the Mount and 0.7 ms on the coast. On the isles it is 0.6
 
 ## Voices
 
-Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.
+Two machines need voices of their own: the old one and the young one. Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.

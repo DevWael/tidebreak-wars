@@ -76,7 +76,9 @@ missions) # Before the Mount, three commanders in a queue at the toll gate, the 
     # Everybody looks the wrong way.
     shoot "conscripts,0,373,136,1,100,0,130;grenadiers,0,368,132,1,100,0,190;strider,1,384,124,1,100,0,60" \
         "0.2,378,130,21,mission-ten4,0.1,5,52" 1328x914 --mission=ten4 --nomines --tide=20 --level=0 --aim=5 --sun=30,60,fff0d0,3.6,2d6a94,bfe0d0 --parcel=384,124,2.4,0.4
-    save mission-ten1 mission-ten2 mission-ten3 mission-ten4 ;;
+    shoot "bulwark,0,322,274,1,100,0,90;halberd,2,332,271,1,100,0,70;halberd,3,341,264,1,100,0,50;bulwark,1,312,271,1,100,0,110;bulwark,4,303,264,1,100,0,130" \
+        "0.3,322,263,38,mission-ten5,0.05,9,50" 1328x914 --mission=ten5 --nomines --tide=20 --level=0 --aim=15 --sun=20,30,ffdcb0,3.8,2d5a94,f0c8b0 --parcel=329,261,0,0.3
+    save mission-ten1 mission-ten2 mission-ten3 mission-ten4 mission-ten5 ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
     scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"

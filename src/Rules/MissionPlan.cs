@@ -98,7 +98,7 @@ public sealed record MissionEvent(string Id, MissionDeed[] Do, MissionQuestion[]
 
 /// <summary>A building of the story that only stands there: nobody shoots at it, and nobody drives through it.</summary>
 /// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried, or "lever": while one of the player's stands beside it the sea moves, and otherwise it stands still.</param>
-/// <param name="Then">After this event it wears the colour of the player.</param>
+/// <param name="Then">After this event it wears the colour of the player. A lever moves the sea by itself from then on.</param>
 /// <param name="On">The tag of who carries the parcel.</param>
 public sealed record MissionThing(string Type, string? At = null, int Player = 0, string? Then = null, string? On = null)
 {

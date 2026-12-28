@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-236 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+262 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
 
@@ -289,3 +289,34 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten4_sea1` | Station Ten | the sun comes up | Then I come back! And I start the sea! | إذن أرجع! وأشغّل البحر! |
 | `m_ten4_slowly0` | Gleb Zalivnov | and one hears that he smiles | Slowly. | ببطء. |
 | `m_ten4_slowly20` | Station Ten | at full speed | SLOWLY! | ببطء!!! |
+
+## First Shift
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_ten5_briefing0` | Loretta Tarbrook | in the best of moods | Spring at the Mount. Both unions are here, and the kettle is on. | الربيع عند الجبل. الاتحادان هنا، والغلاية على النار. |
+| `m_ten5_briefing1` | Gleb Zalivnov | like a father at the school gate, who would never admit it | Today Station Ten runs the sea alone. It is the first shift. | اليوم تشغّل المحطة عشرة البحر وحدها. إنها أول مناوبة. |
+| `m_ten5_briefing2` | Station Ten | very nervous | I am not nervous! What is nervous? | أنا لست متوترة! ما معنى متوترة؟ |
+| `m_ten5_sandwiches0` | Hatem Elgisrawy | waves with both arms | Good morning, Commander! I brought sandwiches. And two tanks! | صباح الفل يا قائد! جبت سندوتشات. ودبابتين كمان! |
+| `m_ten5_used0` | Loretta Tarbrook | fondly, she has | That is Hatem, Commander. One gets used to him. | هذا حاتم أيها القائد. مع الوقت تعتاد عليه. |
+| `m_ten5_there2` | Station Ten | stage fright, a thin small voice | Everybody looks at me. How does the sea go? I have forgotten it! | الجميع ينظرون إليّ. كيف يعمل البحر؟ لقد نسيت! |
+| `m_ten5_nerves1` | Henning Brinkwerth | calm, he has read everything about it | Only nerves. There is a lever in the square. Help it, Commander. | مجرد توتر. في الساحة ذراع. ساعدها أيها القائد. |
+| `m_ten5_department0` | Station Nine | half asleep, apologises for its colleagues | Every first shift has an inspection. I am sorry. My old department. | لكل أول مناوبة تفتيش. آسفة. إنه قسمي القديم. |
+| `m_ten5_not-always0` | Gleb Zalivnov | looks at the lever, then at the sea | They come over the sand. Good. Sand is not always sand. | إنهم يأتون فوق الرمل. جيد. الرمل ليس رملاً دائماً. |
+| `m_ten5_colleague0` | Hatem Elgisrawy | claps | Ah, the sea! My favourite colleague! Look at them swim! | آه، البحر! أحب زميل عندي! بصوا بيعوموا إزاي! |
+| `m_ten5_high1` | Loretta Tarbrook | dry, already loading | High water! Now they come with boats. They have a form for everything. | المدّ! الآن يأتون بالقوارب. عندهم استمارة لكل شيء. |
+| `m_ten5_beginning0` | Station Ten | carefully hopeful | I remember the beginning! First water. And then more water? | تذكرت البداية! أولاً ماء. ثم ماء أكثر؟ |
+| `m_ten5_nearly-all0` | Henning Brinkwerth | as if he held a bicycle by the saddle | That is nearly all of it. Breathe slowly. | هذا كله تقريباً. تنفسي ببطء. |
+| `m_ten5_low1` | Station Nine | respectful, a little afraid of him | The Inspector comes himself. Please offer him a chair. | المفتش قادم بنفسه. قدّموا له كرسياً من فضلكم. |
+| `m_ten5_chair0` | Henning Brinkwerth | looks up, and further up | I do not have a chair of that size. | ليس عندي كرسي بهذا الحجم. |
+| `m_ten5_alone1` | Station Ten | suddenly sure, and it is true | Let go of the lever! I know it again! I can do it alone! | اتركوا الذراع! تذكرت كل شيء! أستطيع وحدي! |
+| `m_ten5_let1` | Gleb Zalivnov | quiet, he means more than the lever | Let it go, Commander. | اتركها أيها القائد. |
+| `m_ten5_watch2` | Henning Brinkwerth | shuts his watch very slowly | High water. To the second. | المدّ. في موعده بالثانية. |
+| `m_ten5_asks-not0` | Loretta Tarbrook | whispers | Listen. It does not ask. | اسمعوا. إنها لا تسأل. |
+| `m_ten5_well0` | Gleb Zalivnov | it takes him a moment, then it is quite easy | Station Ten. Well done. | المحطة عشرة. أحسنتِ. |
+| `m_ten5_first0` | Henning Brinkwerth | offended, and happy | I wanted to say that first. | أردت أن أقولها أنا أولاً. |
+| `m_ten5_eye0` | Hatem Elgisrawy | is crying himself | Well done, little one! Loretta, are you crying? | برافو عليكي يا صغيرة! لوريتا، إنتي بتعيطي؟ |
+| `m_ten5_sea-water0` | Loretta Tarbrook | nobody believes her | Sea water. Well done, Station Ten. | ماء البحر. أحسنتِ أيتها المحطة عشرة. |
+| `m_ten5_passed0` | Station Nine | warm, already half gone | Passed. Well done, colleague. And the light, please. I sleep. | ناجحة. أحسنتِ يا زميلتي. وأطفئي الضوء من فضلك. أنا نائمة. |
+| `m_ten5_page0` | Station Ten | quite still | There is no page for this. I think I am happy. | لا توجد صفحة لهذا. أظن أنني سعيدة. |
+| `m_ten5_write0` | Gleb Zalivnov | and one hears that the scarf is wet | Then we write one. | إذن نكتب واحدة. |
