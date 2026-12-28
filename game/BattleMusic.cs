@@ -144,6 +144,9 @@ public partial class BattleMusic : Node
         int main = Array.IndexOf(_band.Voices, _band.Main);
         bool sure = _band.Main.File != null && _begun[main] == _band.Main.Begun && _players[main].Playing;
         if (sure) _band.Main.At = _players[main].GetPlaybackPosition();
+        // The other piece too: it leads as soon as it has taken over, and added up from pictures its place would be wrong when the computer is busy.
+        Voice other = _band.Voices[1 - main];
+        if (other.File != null && _begun[1 - main] == other.Begun && _players[1 - main].Playing) other.At = _players[1 - main].GetPlaybackPosition() - delta; // the band adds it
         if (_battle != null || _band.Main.File != null) _band.Advance(delta, sure);
         for (int n = 0; n < _players.Length; n++)
         {
