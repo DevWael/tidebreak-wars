@@ -1,0 +1,93 @@
+{
+  "id": "ten5", "campaign": "ten", "number": 5,
+  "title": "First Shift",
+  "map": "Bay of the Mount",
+  "minutes": 15, "sea": "Normal", "seed": 54,
+  "briefing": [
+    {"who": "usa", "text": "Spring at the Mount. Both unions are here, and the kettle is on.", "mood": "in the best of moods"},
+    {"who": "russia", "text": "Today Station Ten runs the sea alone. It is the first shift.", "mood": "like a father at the school gate, who would never admit it"},
+    {"who": "ten", "text": "I am not nervous! What is nervous?", "mood": "very nervous"}
+  ],
+  "players": [
+    {"side": 0, "country": "china", "colour": 1},
+    {"side": 0, "country": "russia", "colour": 5},
+    {"side": 0, "country": "germany", "colour": 0},
+    {"side": 0, "country": "usa", "colour": 6},
+    {"side": 0, "country": "egypt", "colour": 3},
+    {"side": 1, "army": "Soviet", "colour": 2},
+    {"side": 1, "army": "Nato", "colour": 4}
+  ],
+  "places": {
+    "camp": [160, 322, 28], "lever": [322, 258, 20], "square": [323, 262, 45], "yard": [345, 280, 20], "gate": [321, 318, 16],
+    "east": [492, 300, 26], "sand": [420, 300, 25], "south-east": [470, 395, 22],
+    "north-west": [262, 40, 22], "north-east": [440, 30, 22], "west-sea": [60, 90, 25], "office": [560, 300, 25]
+  },
+  "things": [
+    {"type": "lever", "at": "lever", "then": "alone"}
+  ],
+  "units": [
+    {"type": "bulwark", "player": 0, "count": [4, 3, 3, 3], "at": "camp"},
+    {"type": "conscripts", "player": 0, "count": 5, "at": "camp"},
+    {"type": "grenadiers", "player": 0, "count": 4, "at": "camp"},
+    {"type": "clay-guard", "player": 0, "count": [2, 1, 1, 1], "at": "camp"},
+    {"type": "sappers", "player": 0, "count": 2, "at": "camp"}
+  ],
+  "goals": [
+    {"id": "places", "text": "Take your places on the Mount", "at": "lever"},
+    {"id": "come", "text": "Hold the lever until high water", "at": "lever", "until": "Flood"},
+    {"id": "go", "text": "Hold the lever until low water", "at": "lever", "until": "Ebb"},
+    {"id": "again", "text": "Hold on until the sea comes", "at": "lever", "until": "Rising"},
+    {"id": "trust", "text": "Hold the Mount until high water", "at": "lever", "until": "Flood"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "places"}]},
+    {"id": "sandwiches", "wait": 5, "do": [{"say": "egypt", "text": "Good morning, Commander! I brought sandwiches. And two tanks!", "mood": "waves with both arms"}]},
+    {"id": "used", "when": [{"after": "sandwiches", "seconds": 8}], "do": [{"say": "usa", "text": "That is Hatem, Commander. One gets used to him.", "mood": "fondly, she has"}]},
+
+    {"id": "there", "when": [{"after": "start", "seconds": 15}, {"near": "lever", "who": "own", "least": 1}], "do": [
+      {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
+    {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "come"}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}]},
+    {"id": "department", "when": [{"after": "there", "seconds": 16}], "do": [{"say": "nine", "text": "Every first shift has an inspection. I am sorry. My old department.", "mood": "half asleep, apologises for its colleagues"}]},
+    {"id": "not-always", "when": [{"after": "there", "seconds": 45}], "do": [{"say": "russia", "text": "They come over the sand. Good. Sand is not always sand.", "mood": "looks at the lever, then at the sea"}]},
+
+    {"id": "tanks", "when": [{"after": "there", "seconds": 25}], "every": [50, 45, 42, 40], "times": 5, "until": "high", "do": [
+      {"send": {"type": "bulwark", "player": 5, "count": [1, 1, 2, 2], "at": "east", "order": "Attack", "to": "gate"}},
+      {"send": {"type": "conscripts", "player": 5, "count": [1, 2, 2, 3], "at": "south-east", "order": "Attack", "to": "gate"}}]},
+    {"id": "colleague", "when": [{"after": "there", "seconds": 60}, {"tide": "Rising"}], "wait": 45, "do": [{"say": "egypt", "text": "Ah, the sea! My favourite colleague! Now they need boats!", "mood": "claps"}]},
+
+    {"id": "high", "when": [{"after": "there"}, {"tide": "Flood"}], "do": [{"done": "come"}, {"say": "usa", "text": "High water! Now they come with boats. They have a form for everything.", "mood": "dry, already loading"}]},
+    {"id": "go-on", "when": [{"after": "high", "seconds": 6}], "do": [{"goal": "go"}, {"send": {"type": "halberd", "player": 0, "count": 2, "at": "yard"}}]},
+    {"id": "boats", "when": [{"after": "high", "seconds": 15}], "every": [58, 52, 50, 48], "times": 6, "until": "low", "do": [
+      {"send": {"type": "mule", "player": 5, "count": [1, 2, 2, 2], "at": "north-east", "order": "Attack", "to": "square"}},
+      {"send": {"type": "strider", "player": 6, "count": [1, 1, 2, 2], "at": "north-west", "order": "Attack", "to": "square"}}]},
+    {"id": "beginning", "when": [{"after": "high", "seconds": 70}], "do": [{"say": "ten", "text": "I remember the beginning! First water. And then more water?", "mood": "carefully hopeful"}]},
+    {"id": "nearly-all", "when": [{"after": "beginning", "seconds": 7}], "do": [{"say": "germany", "text": "That is nearly all of it. Breathe slowly.", "mood": "as if he held a bicycle by the saddle"}]},
+
+    {"id": "low", "when": [{"after": "high"}, {"tide": "Ebb"}], "do": [{"done": "go"}, {"say": "nine", "text": "The Inspector comes himself. Please offer him a chair.", "mood": "respectful, a little afraid of him"}]},
+    {"id": "inspector", "when": [{"after": "low", "seconds": 6}], "do": [
+      {"goal": "again"}, {"send": {"type": "colossus", "player": 5, "at": "office", "tag": "inspector", "name": "The Inspector", "order": "Attack", "to": "gate", "health": [60, 90, 90, 95]}},
+      {"send": {"type": "panther", "player": 0, "count": 2, "at": "yard"}}, {"look": "office", "seconds": 14}]},
+    {"id": "chair", "when": [{"after": "inspector", "seconds": 8}], "do": [{"say": "germany", "text": "I do not have a chair of that size.", "mood": "looks up, and further up"}]},
+    {"id": "staff", "when": [{"after": "inspector", "seconds": 25}], "every": [55, 48, 48, 46], "times": 5, "until": "watch", "do": [
+      {"send": {"type": "coil-crawler", "player": 5, "count": 1, "at": "east", "order": "Attack", "to": "gate"}},
+      {"send": {"type": "grenadiers", "player": 5, "count": [1, 1, 2, 2], "at": "south-east", "order": "Attack", "to": "gate"}}]},
+    {"id": "alone", "when": [{"after": "inspector"}, {"tide": "Rising"}], "do": [{"done": "again"}, {"say": "ten", "text": "Let go of the lever! I know it again! I can do it alone!", "mood": "suddenly sure, and it is true"}]},
+    {"id": "let", "when": [{"after": "alone", "seconds": 7}], "do": [{"goal": "trust"}, {"say": "russia", "text": "Let it go, Commander.", "mood": "quiet, he means more than the lever"}]},
+
+    {"id": "watch", "when": [{"after": "alone"}, {"tide": "Flood"}], "do": [{"done": "trust"}, {"peace": true}, {"say": "germany", "text": "High water. To the second.", "mood": "shuts his watch very slowly"}]},
+    {"id": "asks-not", "when": [{"after": "watch", "seconds": 7}], "do": [{"say": "usa", "text": "Listen. It does not ask.", "mood": "whispers"}]},
+    {"id": "well", "when": [{"after": "watch", "seconds": 14}], "do": [{"say": "russia", "text": "Station Ten. Well done.", "mood": "it takes him a moment, then it is quite easy"}]},
+    {"id": "first", "when": [{"after": "watch", "seconds": 20}], "do": [{"say": "germany", "text": "I wanted to say that first.", "mood": "offended, and happy"}]},
+    {"id": "eye", "when": [{"after": "watch", "seconds": 26}], "do": [{"say": "egypt", "text": "Well done, little one! Loretta, are you crying?", "mood": "is crying himself"}]},
+    {"id": "sea-water", "when": [{"after": "watch", "seconds": 33}], "do": [{"say": "usa", "text": "Sea water. Well done, Station Ten.", "mood": "nobody believes her"}]},
+    {"id": "passed", "when": [{"after": "watch", "seconds": 40}], "do": [{"say": "nine", "text": "Passed. Well done, colleague. And the light, please. I sleep.", "mood": "warm, already half gone"}]},
+    {"id": "page", "when": [{"after": "watch", "seconds": 48}], "do": [{"say": "ten", "text": "There is no page for this. I think I am happy.", "mood": "quite still"}]},
+    {"id": "write", "when": [{"after": "watch", "seconds": 56}], "do": [{"say": "russia", "text": "Then we write one.", "mood": "and one hears that the scarf is wet"}]},
+    {"id": "won", "when": [{"after": "watch", "seconds": 63}], "do": [{"end": "won"}]},
+
+    {"id": "help", "when": [{"after": "there", "seconds": 10}, {"near": "square", "who": "own", "most": 12}], "every": [28, 32, 28, 26], "times": 60, "until": "watch", "do": [
+      {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "yard"}}, {"send": {"type": "conscripts", "player": 0, "count": 1, "at": "yard"}}, {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 1, 2], "at": "yard"}}]},
+    {"id": "taken", "when": [{"after": "there", "seconds": 20}, {"near": "square", "who": "own", "most": 0}, {"near": "square", "who": "theirs", "least": 1}], "wait": 25, "do": [{"end": "lost", "text": "The inspection has taken the Mount."}]},
+    {"id": "empty", "when": [{"after": "start", "seconds": [2400, 2100, 1800, 1680]}, {"not": "watch"}], "do": [{"end": "lost", "text": "The sea did not come, and the guests have gone home."}]}
+  ]
+}

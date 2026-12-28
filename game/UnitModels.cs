@@ -409,6 +409,8 @@ public partial class UnitModels : Node3D
 
     /// <summary>A place on a unit as it was last drawn.</summary>
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
+    /// <summary>How it was turned then, without its size.</summary>
+    public Basis TurnOf(int unit) => _pose[unit].Basis.Orthonormalized();
 
     /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
     public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)

@@ -21,9 +21,21 @@ Every spring both unions play for the Mount. It is a contest between neighbours,
 | 2 | The Toll | Storm Coast | Money as a goal, three bases beside each other, a fort that opens at low water | You pay, and the machine says thank you: that was the toll for one. Both partners said that they had paid |
 | 3 | Cold Post | Northern Fjords | The same road twice: over the ice with trucks, and as a sea with a ship. Mines on both, and snow. No base | The letter that lets the machine rest arrives after all these years, and has no stamp. Hatem has one. It is on a postcard to Loretta |
 | 4 | Nine Arms | Great Delta | Night. Landing by boat and by helicopter, two gates at one moment, and a submarine with somebody important in it. No base | The machine takes you for the night shift, 65 years late. Its guards are yours, and you keep the day shift out until your shift is over |
-| 5 | Relieved | planned | Both commanders have to relieve the machine, with the words of 1961 | |
+| 5 | Relieved | Coral Isles | A car with both commanders in it that has to go everywhere, over land and water. Four masts, each with its guards, and dusk | The form needs a witness, and that is you. The guards of each arm become yours. At the end nobody is beaten: somebody very tired goes to sleep |
 
-The second campaign, from the other side, comes after it.
+## Station Ten: the second campaign
+
+You lead China. Gleb Zalivnov is your partner: he says little, and never anything kind, because nobody told him that he may. Henning Brinkwerth is the rival. Both have waited since 1962 for a parcel.
+
+In the parcel is Station Ten, the new machine that should have taken over from Station Nine. It is young and eager, and has read half of the handbook. The other half went to the other union. So everything it does is half right: it runs the sea ahead of schedule, it calls every attack a drill, and it asks after each of them whether it did well. The first campaign is about somebody old who may stop. This one is about somebody young who has to hear "well done", from two people who are bad at saying it.
+
+| | Mission | Map | What is new in it | The surprise |
+| --- | --- | --- | --- | --- |
+| 1 | The Parcel | Salt Coast | Crates in a salt lake that is dry at low water. You open them in any order, and what is in them is yours. No base | One of them says good morning, asks whether it is still 1962, and starts the sea while everybody stands in it |
+| 2 | Half a Handbook | Great Delta | A sea that runs twice as fast. A base, a fort, and a courier who has to be stopped before his ferry goes | While you fetch the other half, the machine gives its own half away. Somebody had said please |
+| 3 | Trial Day | Wadden Sea | A lever: while one of yours stands beside it the sea moves, otherwise it stands still. One reader comes by ship, the other by tank. No base | The machine does exactly what it is told. Gleb tells it to go away |
+| 4 | Hide and Seek | Strait of Malacca | No mark on the map: Station Ten calls "Cold!" and "Warmer!" itself, because it cannot resist. The sea has stopped. No base | It sits with the old machine and tells it about its day. And you hold a fight so that a man has time to say sorry |
+| 5 | First Shift | Bay of the Mount | The lever as a weapon: you let the sea in while they cross the sand. All five commanders are on one side. No base | It wants no lever any more, and does not ask whether it did well. So somebody says it |
 
 ## How to write one
 
@@ -46,8 +58,9 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `players` | The first is the player. `side` 0 or 1, `country` or `army`, `colour`. With `"base": true` he builds, and `start` is his place on the map. `level` is that of a partner, `most` how many units his army may have |
 | `lock` | A fort that nobody can take before an event has happened. Its plate says "Closed" |
 | `places` | Names for places |
+| `things` | What only stands there for the story: `type` of a building, `at`, `player`. Nobody can shoot at it. After the event `then` it wears your colour and its lights go out. `"type": "parcel"` is a crate that opens when one of yours comes near, or with `on` one that somebody with this tag carries. `"type": "lever"` moves the sea while one of yours stands at it, and by itself after `then` |
 | `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
-| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave |
+| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave. With `hidden` the mark comes only after so many seconds. `"at": "parcels"` is the next one that is closed |
 | `events` | What happens: see below |
 
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
@@ -60,6 +73,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type` |
 | `{"vent": "square", "side": 0}`, `{"place": "fort", "side": 0}` | Whose the vent or the fort is |
 | `{"tide": "Flood"}`, `{"money": 8000}` | The sea, the money of the player |
+| `{"opened": 2}` | So many crates are open. A group that is sent to `"at": "opened"` comes out of the last one |
 
 | `do` | |
 | --- | --- |
@@ -68,6 +82,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"send": {...}}` | A group arrives. `{"order": "counter", "to": "square"}` gives one another task |
 | `{"join": "player:2"}` | They belong to the player from now on |
 | `{"pay": 8000}`, `{"give": 5000, "player": 0}` | Money |
+| `{"gone": "ten"}` | They are not there any more |
 | `{"look": "mast", "seconds": 30}` | The clouds open over a place, and an arrow and a ring show it |
 | `{"mines": "ice-north", "to": "ice-south", "player": 3}` | Mines on a line, with `"sea": true` for ships. Nobody saw who laid them |
 | `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
@@ -91,9 +106,17 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | Does it have to be a boat? | No. The gates count, however you came | Whoever finds a way of his own is right |
 | What if the submarine sinks? | Both commanders swim and take the next one, twice | As with the stamp |
 | Can partners win it alone? | They open the door and wait there for you: the fort counts when one of your own is in it | It is your mission |
-| How large are their armies? | At most 16 units on Easy, 18 on Medium, 12 on Hard and 9 on Admiral | They help and do not take it from you |
+| What if the car with the commanders is lost? | They are fine, and come again with another car after 12 seconds, as often as it takes | It must be allowed to drive in front |
+| Why can nobody shoot at the four arms? | They are workers who go to bed, not targets. As units they were rubble after seven minutes, before anybody had said good night to them | The story would have ended without its words |
+| How large are their armies? | In The Toll at most 16 units on Easy, 18 on Medium, 12 on Hard and 9 on Admiral; in Relieved 20, 16, 14 and 12 | They help and do not take it from you |
 | Powers of the commander and upgrades? | No powers. Upgrades can be bought in every mission with a base | A power is one choice more, and a mission has enough to say. Upgrades belong to the buildings, and on the coast they are a temptation while you save |
 | Do missions count in your record? | No. Level and best time stand on the page of the missions | A mission has other rules, and the numbers of the record would mean less |
+| What if somebody does not find Station Ten? | After three minutes Henning has it on his radar, and the mark is there | Looking is fun, looking for ever is not |
+| What if the crates are opened in another order? | It does not matter. The machine always sits in the last one | Nobody may do it wrong |
+| Why does nothing count down at a lever? | The sea stands still until somebody comes, and the clock says only that | It is the only thing in the game that waits for you |
+| How long does the courier wait for his ferry? | 10 minutes on Easy, then 6, 5 and 4:20. Some mules stand ready at home when he leaves | Your army may be anywhere on the map at that moment |
+| Two campaigns on one page? | Yes. With the largest text only one is open, and the other is a button | Ten missions do not fit there |
+| Why China? | The same as with France | You have no face and no name there either |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
 | Does the enemy cheat? | What a mission sends, it simply sends. Each level has its own numbers in the file | It is a story, and everybody sees where they come from |
 
@@ -106,25 +129,39 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `src/Rules/MissionPilot.cs` | Plays a mission in the way that is meant, for tests |
 | `game/MissionScreen.cs`, `Campaign.cs` | The page, and what is won: `user://missions.cfg` |
 | `game/GoalPanel.cs`, `Battle.Missions.cs`, `ResultScreen.Missions.cs` | The goal, the words, the end |
+| `game/StoryThings.cs` | The crates, the lever and the two machines |
 | `game/SelfTest.Missions.cs` | `PARTS=missions tools/selftest.sh`: the page, a mission with a save in the middle, won and lost |
 
 ## What was measured
 
 The pilot goes to the mark of the goal with everything it has, lets soldiers into the walls, and uses no other trick. With a base, a computer of the same level builds for it.
 
-| Used of the army | The Mount: Easy, Medium, Hard, Admiral | The Toll: Easy, Medium, Hard, Admiral | Cold Post: Easy, Medium, Hard, Admiral | Nine Arms: Easy, Medium, Hard, Admiral |
-| --- | --- | --- | --- | --- |
-| 100% | won 15:00, 14:58, 15:06, 15:57 | won 19:57, 18:10, 19:24, 18:25 | won 13:02, 14:43, 15:38, 17:09 | won 12:11, 13:25, 14:16, 23:54 |
-| 70% | won 15:00, 15:08, 15:08, lost 8:45 | won 23:14, 18:12, 19:38, 18:40 | won 11:51, lost 2:31, lost 2:50, won 15:17 | won 13:20, won 18:16, won 23:17, lost 22:24 |
-| 40% | won 15:04, lost 8:45, lost 8:45, won 20:48 | won 23:14, 17:59, 19:18, 18:30 | won 11:41, won 15:54, lost 2:39, lost 3:05 | lost 25:00, won 21:26, lost 18:00, lost 18:00 |
-| nothing | lost 9:30, then 8:45 three times | lost 13:46, 9:09, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 | lost 25:00, 20:00, 18:00, 18:00 |
+Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
-On the coast the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead; with a part of the army it sometimes loses all trucks on the first mines.
+| Used of the army | The Mount | The Toll | Cold Post | Nine Arms | Relieved |
+| --- | --- | --- | --- | --- | --- |
+| 100% | 15:00, 14:58, 15:06, 15:57 | 20:02, 19:50, 19:16, 18:57 | 13:09, 14:46, 15:38, 17:09 | 12:11, 13:25, 14:16, 23:54 | 18:00, 23:24, 27:17, 24:29 |
+| 70% | 15:00, 15:08, 15:08, lost 8:45 | 25:14, 18:46, 19:20, 18:45 | 11:41, 15:54, 16:01, 15:17 | 13:20, 18:16, 23:17, lost 22:24 | 33:12, 25:20, 35:18, 25:42 |
+| 40% | 15:04, lost 8:45, lost 8:45, 20:48 | 37:16, 18:43, 19:13, 19:14 | 11:41, 15:54, lost 8:06, 16:29 | lost 25:00, 21:26, lost 18:00, lost 18:00 | lost 55:00, 24:19, 27:58, 40:00 |
+| nothing | lost 9:30, then 8:45 three times | lost 13:34, 9:04, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 | lost 25:00, 20:00, 18:00, 18:00 | lost 55:00, 50:00, 47:00, 38:25 |
 
-A tick takes 0.2 ms on the Mount and 0.7 ms on the coast.
+| Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
+| --- | --- | --- | --- | --- | --- |
+| 100% | 13:40 four times | 19:53, 17:12, 17:08, 18:27 | 13:11, 13:15, 13:14, 13:35 | 15:27, 16:26, 16:44, 18:40 | 13:50, 13:47, 13:47, 13:47 |
+| 70% | 13:40, 13:40, 16:38, 20:43 | lost 45:23, 16:28, 22:17, 16:35 | 12:53, 12:57, 13:16, 13:59 | 16:42, 19:50, 17:08, 19:59 | 13:49, 13:47, 13:47, 13:47 |
+| 40% | 13:40, 13:40, 18:50, 20:09 | lost 56:24, 18:46, 18:10, 15:19 | 13:05, 12:54, 13:10, 13:32 | 17:59, 18:15, 20:47, 23:17 | 13:49, 13:46, 13:46, 13:46 |
+| nothing | lost 15:00, 13:00, 12:00, 12:00 | lost 42:44, 14:00, 6:47, 6:43 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
+
+In Half a Handbook on Easy a slow pilot loses, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
+
+In Hide and Seek the pilot looks for nothing: it waits until the mark comes. Many of these missions follow the sea, so they take the same time on every level.
+
+On the coast and on the isles the partners carry much of the attack, and a computer that builds for the player never forgets anything. So there the share of the army says little. In Cold Post the pilot sends engineers ahead.
+
+A tick takes 0.2 ms on the Mount and 0.7 ms on the coast. On the isles it is 0.6 ms on Easy and up to 3 ms on Hard and Admiral, because the computer in your place builds more than 200 units.
 
 **Not proven:** how hard it feels for people. The pilot never gets tired and never looks at the wrong place, but it is also not clever.
 
 ## Voices
 
-Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.
+Two machines need voices of their own: the old one and the young one. Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.
