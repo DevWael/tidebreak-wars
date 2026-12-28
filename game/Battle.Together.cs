@@ -29,6 +29,8 @@ public partial class Battle
     private void FollowTogether()
     {
         if (Together == null) return;
+        // A tick is told as soon as it is over. It must not wait for the turn behind it, for the referee may wait for this word.
+        if (_turn != null && _step.IsCompleted) { CheckStep(); EndTurn(); }
         _led = Together.PersonOf(Player)?.Presence == Presence.Led;
         if (_led)
         {

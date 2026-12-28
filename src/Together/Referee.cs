@@ -384,7 +384,8 @@ internal sealed class Referee
                 case Presence.Here or Presence.Slow:
                     if (silent > _settings.Hiccup) { (member.Presence, member.AwaySince, _folkChanged) = (Presence.Away, now, true); goto case Presence.Away; }
                     // How long ago the turn was given out that he plays now, in milliseconds. A little of it is only the way.
-                    double behind = member.Did >= _next ? 0 : now - _issuedAt[Math.Max(0, member.Did - _firstTurn)] - member.Pipe!.Trip - 500;
+                    double behind = member.Did >= _next - 1 ? 0 : // the last one alone holds nobody up, else each would wait for the other
+                        now - _issuedAt[Math.Max(0, member.Did - _firstTurn)] - member.Pipe!.Trip - 500;
                     // So the speed is found that his computer can do, and he sees the match as it is and not as it was long ago.
                     double passed = Math.Min(now - _last, 500) / 1000.0;
                     // Who was away, or stands still, is not slow.
