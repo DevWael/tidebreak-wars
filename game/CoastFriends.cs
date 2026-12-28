@@ -20,7 +20,16 @@ internal sealed class CoastFriends(Session session, Alliance war)
     public Color ColourOf(int chair) => Sides.Shade(ChairOf(chair).Colour);
 
     /// <summary>The chair of whoever gets the gift of each region this round, or -1.</summary>
-    public int[] Dealt() { int[] here = Here; return here.Length == 0 ? [.. Coast.Regions.Select(_ => -1)] : [.. war.Dealt(here.Length).Select(p => p < 0 ? -1 : here[p])]; }
+    public int[] Dealt()
+    {
+        // Asked in every picture, and it changes only with who is here.
+        if (!ReferenceEquals(_dealtFor, session.Table)) (_dealtFor, _dealt) = (session.Table, DealNow());
+        return _dealt;
+    }
+
+    private Table? _dealtFor;
+    private int[] _dealt = [.. Coast.Regions.Select(_ => -1)];
+    private int[] DealNow() { int[] here = Here; return here.Length == 0 ? [.. Coast.Regions.Select(_ => -1)] : [.. war.Dealt(here.Length).Select(p => p < 0 ? -1 : here[p])]; }
 
     /// <summary>The flags of all who are here, small, in the place of one.</summary>
     public void PaintFlags(CanvasItem on, Rect2 box)
