@@ -214,13 +214,14 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
+        bool film = Film != null && Opened == null; // else it is on the page of the story
+        if (coast && film) Next(T("Film"), () => Film!(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
         else if (battle.Together == null) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
-        if (Film != null) Next(T("Film"), () => Film(), 190, "film");
+        if (film) Next(T("Film"), () => Film!(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 
         void AddTrouble()

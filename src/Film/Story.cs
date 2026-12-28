@@ -120,6 +120,9 @@ public sealed class Story
     /// <param name="side">Whose, or -1 for anybody's.</param>
     public Hero? Best(int side) => _heroes.Values.Where(h => side < 0 || h.Side == side).OrderByDescending(h => h.Worth).ThenByDescending(h => h.Beaten).ThenBy(h => h.Id).Select(h => (Hero?)h).FirstOrDefault();
 
+    /// <summary>Everybody who destroyed something.</summary>
+    public Hero[] Heroes => [.. _heroes.Values];
+
     /// <summary>The moments that turned the match, in their order. Two are never nearer to each other than a twelfth of the match.</summary>
     public Turn[] Turns()
     {

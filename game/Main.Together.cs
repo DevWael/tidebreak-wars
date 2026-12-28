@@ -96,9 +96,10 @@ public partial class Main
 
         void ShowIt()
         {
-            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold };
+            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold, Saga = SagaNow };
             result.Replayed += moment => WatchMoment(moment, ShowIt);
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
+            if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowIt, seconds);
             result.Again += () => Friends?.Again();
             result.Home += ShowHome;
             result.Notes += () =>

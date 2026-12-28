@@ -1,0 +1,77 @@
+using Godot;
+using TidebreakWars.Film;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+// The page of the story of a match: from its table and from the page of replays. See docs/story.md.
+public partial class Main
+{
+    private StoryWork? _telling; // of the match whose film is worked out: see BeginFilm
+
+    /// <summary>The story of the match on the screen as soon as all of it is known.</summary>
+    internal Saga? SagaNow()
+    {
+        if (_telling is not { } telling || _filmWork is not { } work) return null;
+        telling.Finish(work.Show.Timeline.Done);
+        return telling.Saga;
+    }
+
+    /// <param name="back">Where one comes from.</param>
+    /// <param name="from">Seconds of the story.</param>
+    /// <param name="stands">It does not run on from there by itself.</param>
+    private void ShowStory(Action back, double from = 0, bool stands = false)
+    {
+        if (SagaNow() is not { } saga || _telling is not { } telling) return;
+        KeepStill();
+        var page = new StoryPage(telling, saga, IsInstanceValid(_battle) && _battle is { Ending: not null, Replay: null }) { From = from, Stands = stands, Still = _matchFilm != null ? _still : null };
+        page.Closed += back;
+        page.Film += () => { if (_filmWork is { } work) ShowFilm(work.Show.Head, work.Show.Tape, work.Show.OnlyOwn, () => ShowStory(back, page.Seconds, true)); };
+        page.Watch += (tick, place) => WatchFrom(tick, place, () => ShowStory(back, saga.Clock.SecondsAt(tick), true));
+        Show(page, back);
+    }
+
+    /// <summary>The story of a file of the page of replays: its tape is played once behind a loading screen.</summary>
+    private async void ShowStory(ReplayHead head, Tape tape, bool onlyOwn, Action back)
+    {
+        if (_loading) return;
+        _loading = true;
+        var screen = new LoadingScreen(tape.Setup);
+        Show(screen);
+        screen.Show(T("Loading"), 0.04f);
+        DropFilm();
+        byte player = Battle.Player;
+        try { await Beside.Run(() => _ = Landscape.Of(tape.Setup.Map).Mini); }
+        catch (Exception problem)
+        {
+            if (Beside.Ends) return;
+            GD.PushWarning($"There is no story: {problem.Message}");
+            (_loading, _telling) = (false, null);
+            back();
+            return;
+        }
+        if (!await Goes()) return;
+        Battle.Player = (byte)head.Me;
+        Paint.Choose(tape.Setup);
+        var telling = new StoryWork(head, tape, onlyOwn);
+        FilmWork work = _filmWork = new FilmWork(head, tape, onlyOwn, telling.Note);
+        _telling = telling;
+        while (SagaNow() == null)
+        {
+            if (work.Show.Timeline is { Done: true, Reached: <= 0 }) break; // nothing of it can be played
+            screen.Show(T("Loading"), 0.05f + 0.93f * Math.Max(0, work.Show.Timeline.Reached) / Math.Max(1, tape.Ticks));
+            if (!await Goes()) return;
+        }
+        _loading = false;
+        if (SagaNow() == null) Leave(); else ShowStory(Leave);
+
+        void Leave() { DropFilm(); Battle.Player = player; back(); }
+
+        async Task<bool> Goes()
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            return IsInstanceValid(this) && IsInsideTree();
+        }
+    }
+}
