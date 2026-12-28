@@ -207,6 +207,21 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         VBoxContainer course = Menu.Column(both, 8);
         HBoxContainer head = Menu.Row(table, 18);
         if (Sides.Many) Ranks(table, now, tight);
+        else if (battle.Match.Players.Length > 2)
+        {
+            // The numbers below are those of whole teams.
+            Menu.Heading(head, Sides.Name(Sides.Own), 24, Sides.Ink(Sides.Colour(Sides.Own)));
+            Flags(Sides.Own);
+            Menu.Gap(head);
+            Flags(1 - Sides.Own);
+            Menu.Heading(head, T("The enemy"), 24, Sides.Ink(Sides.Colour(1 - Sides.Own)));
+
+            void Flags(int side)
+            {
+                Nation[] nations = Sides.NationsOf(side);
+                foreach (Nation nation in nations) head.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 3 ? new Vector2(34, 22) : new Vector2(52, 34) });
+            }
+        }
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
             PauseScreen.Side(head, own, Sides.Ink(Sides.Colour(Sides.Own)));
