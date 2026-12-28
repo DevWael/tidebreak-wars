@@ -192,7 +192,7 @@ public partial class Terrain : Node3D
         if (Land.Ice != null)
         {
             _water.SetShaderParameter("freezes", true);
-            _water.SetShaderParameter("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
+            _water.SetShaderParameter("ice_map", Handed.Texture(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
             _water.SetShaderParameter("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
         _water.SetShaderParameter("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));

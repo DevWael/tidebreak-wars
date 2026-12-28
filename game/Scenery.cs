@@ -75,8 +75,8 @@ public partial class Scenery : Node3D
             {
                 Mesh stone = Stone();
                 ShaderMaterial grey = Paint("boulder");
-                grey.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
-                grey.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
+                grey.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
+                grey.SetShaderParameter("detail_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
                 foreach (var group in _placed.GroupBy(p => (p.Key.X, p.Key.Z)))
                 {
                     var stones = group.Where(p => p.Key.Name == name).SelectMany(p => p.Value).ToList();
@@ -129,7 +129,7 @@ public partial class Scenery : Node3D
         data[(int)Mesh.ArrayType.Vertex] = points;
         data[(int)Mesh.ArrayType.Index] = corners.Chunk(3).Where(c => kept.Contains(Of(place[c[0]]))).SelectMany(c => c).ToArray();
         var few = new ArrayMesh();
-        few.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        Handed.Surface(few, data);
         return few;
     }
 

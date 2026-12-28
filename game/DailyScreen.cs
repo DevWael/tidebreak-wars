@@ -32,7 +32,7 @@ internal static class DailyFace
     public static void Add(VBoxContainer into, Daily day, float wide, bool large = false)
     {
         MapPlan plan = MapFile.Plan(day.Setup.Map);
-        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.5f));
+        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = Handed.Texture(MapCard.Paint(plan.Id, 1.5f));
         Container both = large ? into : Menu.Row(into, 20);
         TextureRect map = Menu.Picture(both, picture, wide, large ? 200 : wide * 0.72f, true);
         map.SizeFlagsVertical = large ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin;

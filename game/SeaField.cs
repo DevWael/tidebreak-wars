@@ -322,12 +322,12 @@ public sealed class SeaField
     /// <summary>When a crest comes and how strong it is, for the sea between a height and one metre above it.</summary>
     public Texture2D Waves(int height)
     {
-        _wavePictures ??= [.. _waves.Select(w => ImageTexture.CreateFromImage(Image.CreateFromData(_wide, _high, false, Image.Format.Rgba16, System.Runtime.InteropServices.MemoryMarshal.AsBytes(w.AsSpan()))))];
+        _wavePictures ??= [.. _waves.Select(w => Handed.Texture(Image.CreateFromData(_wide, _high, false, Image.Format.Rgba16, System.Runtime.InteropServices.MemoryMarshal.AsBytes(w.AsSpan()))))];
         return _wavePictures[Math.Clamp(height, 0, Heights - 2)];
     }
 
     /// <summary>Rills and pools of the low ground.</summary>
-    public Texture2D Low => _lowPicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
+    public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
 
     /// <summary>How strong the swell is at a place, and when its crest comes there, in s.</summary>
     public (float Strong, float Late) At(float x, float z, float level)

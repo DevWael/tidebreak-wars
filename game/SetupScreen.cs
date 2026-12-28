@@ -366,7 +366,7 @@ public sealed partial class SetupScreen : Control
         _tide.Text = (MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water"), SeaSpeed.HighWater => T("High water"), _ => TideClock.NameOf(Tide.Phase(moment)) }).Caps();
         MapPlan plan = MatchChoice.Plan;
         Vector2 before = _mapPicture.GetSize();
-        _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
+        Handed.Over(_mapPicture, MapCard.Paint(plan.Id, sea));
         if (_mapPicture.GetSize() == before) return;
         _marks.Arrange();
         if (IsInstanceValid(_seats)) _seats!.Arrange();
@@ -512,7 +512,7 @@ public sealed partial class SetupScreen : Control
     /// <summary>A shore, small and at half tide, with its name.</summary>
     private sealed partial class ShoreKey(MapPlan plan) : Tile
     {
-        private readonly Texture2D _picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
+        private readonly Texture2D _picture = Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
 
         public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
 
