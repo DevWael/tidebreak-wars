@@ -51,6 +51,7 @@ class Forge(shapes.Fine):
         self.shapes, self._baked, self._thin, self._carving = [], False, False, None
         self._whole = False
         self.lighter = False    # True: level 1 leaves out small parts. Without it levels 0 and 1 are the same
+        self.kept = range(4)    # which levels are written
         self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
 
@@ -516,9 +517,10 @@ def _choose(*things):
 def unwrap(places, starts, weights, size):
     """Lays the triangles out in one square. starts: the first triangle of each shape, weights: how fine its texture is."""
     # Shapes that touch must not be sewn together, so each one is moved away from the others.
-    away = np.repeat(np.arange(len(starts) - 1) * 100.0, np.diff(starts))
-    moved = places.copy()
-    moved[..., 0] += away[:, None]
+    # A long row would end where Blender's numbers are too coarse for small shapes, and it crashes: then they stand in a block.
+    number = np.arange(len(starts) - 1)
+    away = np.stack([number, number * 0, number * 0] if len(number) <= 300 else [number % 9, number // 9 % 9, number // 81], 1) * 100.0
+    moved = places + np.repeat(away, np.diff(starts), 0)[:, None]
     thing = _object("flat", moved, np.zeros_like(moved) + [0, 1, 0], uv=np.zeros(places.shape[:2] + (2,)))
     _choose(thing)
     bpy.ops.object.mode_set(mode="EDIT")

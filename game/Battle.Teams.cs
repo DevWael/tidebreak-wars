@@ -87,7 +87,8 @@ public partial class Battle
 
     /// <summary>Somebody else is out of the match, and it goes on.</summary>
     /// <param name="More">What it means for the player, or nothing.</param>
-    public sealed record Defeat(string Name, Nation? Nation, int Side, bool Ally, string More);
+    /// <param name="Down">He has only lost his base, and plays on.</param>
+    public sealed record Defeat(string Name, Nation? Nation, int Side, bool Ally, string More, bool Down = false);
     public event Action<Defeat>? Defeated;
 
     /// <summary>Looks whether the player has just lost his last building. An ally can still fight on then.</summary>
