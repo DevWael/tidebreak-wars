@@ -232,11 +232,11 @@ public partial class UnitModels : Node3D
     {
         if (_paints[m] != null) return;
         Model model = Models[m];
-        Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
+        Mesh[] meshes = Standins.Levels($"res://assets/units/{model.File}.glb");
         var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
         string skin = _post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
-        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
-        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{skin}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{skin}_detail.webp"));
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
@@ -284,6 +284,9 @@ public partial class UnitModels : Node3D
         }
         return _levels[file] = levels!;
     }
+
+    /// <summary>The shapes of one file are given back, because nobody shows them now.</summary>
+    internal static void Forget(string file) { if (_levels.Remove(file, out Mesh[]? old)) foreach (Mesh mesh in old.Distinct()) mesh.Dispose(); }
 
     /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
     public static void KeepOnly(HashSet<string> models)

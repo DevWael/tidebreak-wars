@@ -102,6 +102,15 @@ public static class Ahead
         return found;
     }
 
+    /// <summary>Whether files that were asked for have come, so that <see cref="Load"/> takes no time.</summary>
+    public static bool Has(IEnumerable<string> files) => files.All(f => _kept.ContainsKey(f) || _asked.Contains(f) && ResourceLoader.LoadThreadedGetStatus(f) != ResourceLoader.ThreadLoadStatus.InProgress);
+
+    /// <summary>These files are given back.</summary>
+    public static void Drop(IEnumerable<string> files)
+    {
+        foreach (string file in files) { if (_kept.Remove(file, out Resource? old)) old.Dispose(); _asked.Remove(file); }
+    }
+
     /// <summary>A match begins with these models: what the last one had besides goes, or the memory would fill with every country that ever played.</summary>
     public static void KeepOnly(HashSet<string> models)
     {
