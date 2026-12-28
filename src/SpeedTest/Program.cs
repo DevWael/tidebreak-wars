@@ -48,6 +48,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
+//   dotnet run -c Release --project src/SpeedTest -- hunt [matches=20] [minutes=60] [from=0] [threads=3] [seconds=600] [only=17] [once] [story] [kind=bases|survival|mission|vents|harbour|wild] [less=Stuck]   looks for faults: matches with everything
+//                       drawn by chance, rules that always hold, a save in the middle of each and a replay of each third. once leaves save and replay out. See docs/hunt.md
 //   dotnet run -c Release --project src/SpeedTest -- replays [teams=1v1] [level] [minutes=30] [from=1] map="Great Delta"     a match, and the same from its replay: whether it is the same, how large it is, how long everything takes
 //   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
 //   dotnet run -c Release --project src/SpeedTest -- upgrades [count=20] [worth=8000] [only=arc-rounds,fire-shells] [threads=3] [from=1]     an army with an upgrade against one with more units for the same money
@@ -109,6 +111,7 @@ if (mode == "fleets")
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
+if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "missions") { Missions.Run(args[1..]); return 0; }
 if (mode == "waves")
 {
