@@ -313,7 +313,16 @@ public partial class Main : Node
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
         Task<bool> start = saved == null && replay == null && together == null ? PrepareStart(battle) : Task.FromResult(false);
         while (!start.IsCompleted) if (!await Frame()) return;
-        LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
+        if (together != null && chronicle == null && HasCurtains)
+        {
+            // The others hear at once that this world stands. The way in is flown only when some of them still load.
+            TidyUp();
+            together.Loaded();
+            start = PrepareStart(battle, true);
+            for (ulong since = Time.GetTicksMsec(); together.Waiting == 0 && (!start.IsCompleted || Time.GetTicksMsec() - since < 500);) if (!await Frame()) return;
+            if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
+        }
+        if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;

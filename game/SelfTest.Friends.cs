@@ -37,7 +37,16 @@ public partial class SelfTest
         await Frames(6); // until his row stands
         await Hit("AddComputer");
         Check("a computer sits down too", await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1 && !Seen("Go")!.Disabled));
+        // The other one needs longer to load: meanwhile the way in is flown, and it is cut when he is there.
+        Main.Curtains = friend.Builds = true;
         await Hit("Go");
+        Check("the start is seen while another one still loads", await Soon(() => main.BattleTogether is { Opening: true, Match.World.Tick: 0 } && !main.HasScreen, 90), $"{main.BattleTogether?.Opening}, {host.Stage}");
+        await Frames(20);
+        Shoot("friends-start");
+        Check("nobody plays before he is there", main.BattleTogether is { Match.World.Tick: 0 } && host.Waiting == 0);
+        friend.Builds = false;
+        Check("and it is cut when all are there", await Soon(() => main.BattleTogether is { Opening: false }, 3) && host.Waiting < 20, $"{host.Waiting} turns wait");
+        Main.Curtains = false;
         Check("START brings all into the match", await Soon(() => main.BattleTogether != null && host.Stage == Phase.Playing && friend.Session.Stage == Phase.Playing, 90), $"{host.Stage}, {friend.Session.Stage}");
         Battle battle = main.BattleTogether!;
         HideWorld(battle);
@@ -113,10 +122,15 @@ public partial class SelfTest
         MethodInfo remove = typeof(World).GetMethod("Remove", BindingFlags.Instance | BindingFlags.NonPublic)!;
         for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Team[i] != battle.Side && world.TypeOf(i).IsCore) remove.Invoke(world, [i, EventKind.Destroyed, -1]);
         int records = Records.Book.Matches.Count;
+        Main.Curtains = true;
         battle.Freeze();
+        Check("everybody sees the end of it", await Soon(() => battle.Ending != null, 40) && !Find<ResultScreen>(main).Any());
+        await Frames(60);
+        Shoot("friends-end");
         Check("the match ends", await Soon(() => Find<ResultScreen>(main).Any(), 40));
         await Frames(4);
         Shoot("friends-result");
+        Main.Curtains = null;
         Check("it counts in no record", Records.Book.Matches.Count == records);
         await Press("Play again");
         Check("one more match: all sit at the table again", await Soon(() => friend.Session.Stage == Phase.Table && Find<TogetherScreen>(main).Any(p => !p.IsQueuedForDeletion()) && Seen("Go") != null));
@@ -135,6 +149,9 @@ public partial class SelfTest
     {
         public Session Session => session;
         public bool Asleep { get; set; }
+        /// <summary>His computer is slow: he has the match, but his world does not stand yet.</summary>
+        public bool Builds { get; set; }
+        private bool _built = true;
         public Arrival? CameWith { get; private set; }
         private int _tick;
 
@@ -142,7 +159,8 @@ public partial class SelfTest
         {
             if (Asleep) return;
             session.Look();
-            if (session.TakeArrival() is { } arrival) { (_tick, CameWith) = (arrival.Tick, arrival.State == null ? null : arrival); session.Loaded(); }
+            if (session.TakeArrival() is { } arrival) { (_tick, CameWith) = (arrival.Tick, arrival.State == null ? null : arrival); _built = false; }
+            if (!_built && !Builds) { _built = true; session.Loaded(); }
             if (session.Stage == Phase.Table && !_sat && !session.Table!.Chairs[session.Chair].Ready) session.Wish(session.Table.Chairs[session.Chair] with { Ready = true });
             if (session.Stage == Phase.Playing) { _sat = true; while (session.Has(_tick)) session.Took(_tick++); }
         }
