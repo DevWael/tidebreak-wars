@@ -11,6 +11,9 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
     /// <summary>Whose name stands on it.</summary>
     public Commander Who => commander;
 
+    /// <summary>The name as it was drawn, for the self-test.</summary>
+    public string Shown { get; private set; } = "";
+
     public override void _Ready() => (MouseFilter, TextureFilter, TopLevel) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
 
     public override void _Process(double delta)
@@ -38,5 +41,6 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
         string name = T(commander.Name), title = T("Enemy commander").Caps();
         Look.Plain(this, new Vector2(Size.X / 2, box.End.Y - 52), title, Menu.Letters(title, 18, Size.X - 24, Look.Title), new Color(colour, _seen), HorizontalAlignment.Center, Look.Title);
         Look.Plain(this, new Vector2(Size.X / 2, box.End.Y - 19), name.Caps(), Menu.Letters(name.Caps(), 31, Size.X - 24, Look.Title), new Color(Look.Ink, _seen), HorizontalAlignment.Center, Look.Title);
+        Shown = name;
     }
 }

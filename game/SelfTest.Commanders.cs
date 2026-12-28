@@ -50,7 +50,7 @@ public partial class SelfTest
         MatchChoice.SetEnemy("usa");
         await Press("START");
         await Frames(2);
-        Check("the loading screen names the commander, and no more", Find<CommanderPoster>(main).Any(p => p.Who.Name == "Loretta Tarbrook") && !Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
+        Check("the loading screen names the commander, and no more", Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown.Contains("Tarbrook")) && !Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
         Rect2 screen = GetViewport().GetVisibleRect();
         Check("the picture of the commander stands on the loading screen, and covers no card", Find<CommanderPoster>(main).SingleOrDefault() is { Visible: true } poster && screen.Encloses(poster.GetGlobalRect())
             && !Find<PanelContainer>(main).Any(p => p.IsVisibleInTree() && p.GetGlobalRect().Intersects(poster.GetGlobalRect())), $"{Find<CommanderPoster>(main).FirstOrDefault()?.GetGlobalRect()}");

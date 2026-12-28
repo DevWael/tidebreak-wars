@@ -15,6 +15,7 @@ public sealed partial class Plumes : Node3D
 
     public static readonly Color Soot = new(0.028f, 0.025f, 0.023f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
 
+    private const float Drop = -3; // the pieces need 3 s to go into the ground: see chip.gdshader
     private readonly MultiMesh _puffs, _chips;
     private readonly ShaderMaterial _paint, _stuff;
     private readonly Random _dice = new(11);
@@ -90,6 +91,7 @@ public sealed partial class Plumes : Node3D
     /// <summary>One small piece.</summary>
     /// <param name="hot">1 for one that glows.</param>
     /// <param name="shines">1 for glass.</param>
+    /// <param name="stays">How long it lies there, in s. Drop: it is gone when it lands.</param>
     public void Chip(Vector3 place, Vector3 way, Vector3 size, Color colour, float stays, float hot = 0, float shines = 0, float wait = 0)
     {
         if (Skips) return;
@@ -102,7 +104,7 @@ public sealed partial class Plumes : Node3D
             low = Math.Max(_land.HeightAt(place.X + way.X * flies, place.Z + way.Z * flies), _level - 1.5f);
         }
         bool sinks = low < _level - 0.3f;
-        _chips.SetInstanceTransform(_nextChip, new Transform3D(way, size, new Vector3((float)_clock + wait, flies, sinks ? 0.1f : stays), place));
+        _chips.SetInstanceTransform(_nextChip, new Transform3D(way, size, new Vector3((float)_clock + wait, flies, sinks && stays > 0 ? 0.1f : stays), place));
         _chips.SetInstanceColor(_nextChip, colour);
         _chips.SetInstanceCustomData(_nextChip, new Color(_dice.NextSingle(), low + size.Y * 0.3f, hot, shines));
         _nextChip = (_nextChip + 1) % MostChips;
@@ -173,6 +175,36 @@ public sealed partial class Plumes : Node3D
     {
         for (int n = 0; n < 6; n++) Puff(Of.Spray, place, new Vector3(Any(-1, 1), Any(5, 10) + n * 1.5f, Any(-1, 1)) * Mathf.Sqrt(size) * 1.5f, size * Any(0.35f, 0.55f), size * 0.5f, Any(0.9f, 1.5f), Foam, 0, wait + n * 0.03f, brake: 0.6f);
         for (int n = 0; n < 6; n++) { float angle = Any(0, Mathf.Tau); Puff(Of.Spray, place, new Vector3(Mathf.Cos(angle) * 4, Any(3, 7), Mathf.Sin(angle) * 4) * Mathf.Sqrt(size), size * 0.35f, size * 0.7f, Any(0.8f, 1.3f), Foam, 0, wait, brake: 0.8f); }
+        if (size < 1.6f) return;
+        for (int n = 0; n < 5 * size; n++) { float angle = Any(0, Mathf.Tau); Chip(place + Vector3.Up, new Vector3(Mathf.Cos(angle) * Any(1, 5), Any(6, 12), Mathf.Sin(angle) * Any(1, 5)) * Mathf.Sqrt(size), Vector3.One * Any(0.12f, 0.26f) * Mathf.Sqrt(size), Foam, Drop, 0, 0.6f, wait + Any(0, 0.15f)); }
+        Haze(place, 2.2f * size, 3, wait + 0.5f);
+    }
+
+    /// <summary>One stretch of something very large that falls flat into the sea: sheets of water rise on both sides and fold over, drops
+    /// fly out of their edges, the hole closes with a jet, and mist stays and thins out.</summary>
+    /// <param name="side">Across the thing that falls.</param>
+    public void Surge(Vector3 place, Vector3 side, float size, float wait = 0)
+    {
+        Vector3 along = Vector3.Up.Cross(side);
+        foreach (int to in (ReadOnlySpan<int>)[-1, 1])
+        {
+            for (int n = 0; n < 9; n++)
+            {
+                // The lower ones run out, the higher ones stand like a wall.
+                float up = n / 8f, pace = Any(0.85f, 1.15f);
+                Puff(Of.Spray, place + side * to * 3 * size + along * Any(-5, 5), (side * to * (18 - 11 * up) + Vector3.Up * (6 + 15 * up) + along * Any(-2.5f, 2.5f)) * pace * size, Any(1.5f, 2.3f) * size, 1.5f * size, Any(1.3f, 1.8f) + 0.7f * up, Foam with { A = 0.95f - 0.3f * up }, 0, wait + Any(0, 0.12f), brake: 0.35f);
+            }
+            for (int n = 0; n < 9; n++)
+                Chip(place + side * to * 5 * size + along * Any(-5, 5) + Vector3.Up, (side * to * Any(6, 18) + Vector3.Up * Any(7, 15) + along * Any(-4, 4)) * size, Vector3.One * Any(0.12f, 0.34f) * size, Foam, Drop, 0, 0.6f, wait + Any(0, 0.2f));
+        }
+        for (int n = 0; n < 4; n++) Puff(Of.Spray, place + along * Any(-3, 3), new Vector3(Any(-1.5f, 1.5f), Any(10, 19), Any(-1.5f, 1.5f)) * size, Any(1.1f, 1.7f) * size, 1.0f * size, Any(1.5f, 2.2f), Foam, 0, wait + Any(0.7f, 1.1f), brake: 0.35f);
+        Haze(place, 7 * size, 5, wait + 0.4f);
+    }
+
+    /// <summary>Fine drops that hang over the sea after a great splash, drift with the wind and thin out.</summary>
+    private void Haze(Vector3 place, float reach, int count, float wait)
+    {
+        for (int n = 0; n < count; n++) Puff(Of.Smoke, place + Around(reach) with { Y = Any(1, reach * 0.6f) }, Around(reach * 0.4f) with { Y = Any(0, 1.5f) }, reach * Any(0.4f, 0.65f), reach * 0.25f, Any(4, 8), new Color(0.72f, 0.81f, 0.85f, Any(0.30f, 0.46f)), 0.35f, wait + Any(0, 0.9f));
     }
 
     /// <summary>Everything follows this clock. Call it in every picture before anything is born.</summary>
