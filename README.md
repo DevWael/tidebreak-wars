@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** stage 2, the tide toy, version 0.15. One small match against the computer is playable, with real 3D units, a real landscape, sound and music.
+**Status:** version 0.17. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -43,9 +43,11 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Trees, bushes and grass](docs/nature.md) | What grows on which map, how it is drawn, and how to add a plant |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
+| [Weight](docs/weight.md) | How vehicles, ships, aircraft and buildings lean, rock and roll, how the shader is told, and what it costs |
 | [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
+| [Sharp battles](docs/sharp-battles.md) | Twelve small battles with stars, their tricks, what was decided and measured |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
 | [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |

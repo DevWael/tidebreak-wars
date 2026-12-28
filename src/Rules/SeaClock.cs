@@ -30,6 +30,12 @@ public sealed class SeaClock(SeaSpeed speed)
     /// <summary>Whether somebody has held the sea in this match.</summary>
     internal bool WasHeld => _holds.Length > 0;
 
+    /// <summary>How far the tide already is in the first tick of the match, in ticks.</summary>
+    public int From { get; private set; }
+
+    /// <summary>Before the first tick: the match begins at this second of the normal tide.</summary>
+    internal void Begin(int second) => From = second * Tide.TicksPerSecond * Slower;
+
     /// <summary>The sea stands still from a tick on. A second hold while one lasts does nothing.</summary>
     internal void Hold(int tick, int length)
     {
@@ -56,11 +62,12 @@ public sealed class SeaClock(SeaSpeed speed)
 
     /// <summary>A tick of the match as a tick of a sea that nobody ever held.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    private int Moved(int tick) => _holds.Length == 0 ? tick : tick - HeldUntil(tick);
+    private int Moved(int tick) => From + (_holds.Length == 0 ? tick : tick - HeldUntil(tick));
 
     /// <summary>The first tick of the match in which the sea is as far as it would be at a tick without any hold.</summary>
     public int TickOf(int moved)
     {
+        moved -= From;
         foreach ((int from, int length, _) in _holds) { if (moved <= from) break; moved += length; }
         return moved;
     }

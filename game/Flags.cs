@@ -36,7 +36,8 @@ public partial class Flags : Node3D
 
     /// <param name="place">The foot of the pole.</param>
     /// <param name="size">1 for a command building.</param>
-    public void Draw(Nation? nation, Vector3 place, float size)
+    /// <param name="hoist">How far the flag is up, from 0 at the foot of the pole to 1.</param>
+    public void Draw(Nation? nation, Vector3 place, float size, float hoist = 1)
     {
         if (nation == null) return;
         if (_next == _poles.Count)
@@ -58,7 +59,8 @@ public partial class Flags : Node3D
         float wide = High * nation.Flag.GetWidth() / nation.Flag.GetHeight();
         stands.Visible = true;
         stands.Transform = new Transform3D(new Basis(Vector3.Up, _turn) * Basis.FromScale(Vector3.One * size), place);
-        flag.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, High, 1)), new Vector3(wide / 2 + 0.1f, Pole - High / 2 - 0.2f, 0));
+        flag.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, High, 1)), new Vector3(wide / 2 + 0.1f, Mathf.Lerp(High / 2 + 0.3f, Pole - High / 2 - 0.2f, hoist), 0));
+        flag.Visible = hoist > 0;
         flag.MaterialOverride = paint;
         _next++;
     }

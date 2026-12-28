@@ -49,7 +49,8 @@ public partial class Terrain
         Color top = new Color(Land.Air.SkyTop).SrgbToLinear(), far = new Color(Land.Air.SkyHorizon).SrgbToLinear(), sun = _sunNow.SrgbToLinear();
         float bright = _air.BackgroundEnergyMultiplier * Hour.Sky;
         if (!Hour.IsDay) (top, far) = (top.Lerp(new Color(0.030f, 0.040f, 0.062f), 0.85f), far.Lerp(_air.AmbientLightColor.SrgbToLinear(), 0.7f));
-        far = far.Lerp(far * sun * 1.15f, 0.6f);
+        if (_filmSky is { } shown) (top, far) = (shown.Top.SrgbToLinear(), shown.Far.SrgbToLinear()); // what one sees above it in a film
+        else far = far.Lerp(far * sun * 1.15f, 0.6f);
         Color grey = new Color(0.30f, 0.34f, 0.38f);
         Color flash = new Color(0.55f, 0.70f, 1f) * _flash;
         (top, far) = (top.Lerp(grey * 0.7f, _overcast) * bright + flash, far.Lerp(grey, _overcast) * bright + flash * 0.6f);

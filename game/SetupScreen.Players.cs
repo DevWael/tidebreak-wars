@@ -129,7 +129,7 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>A start place looks as on the map, so that nobody takes it for a team.</summary>
-    private static void PaintPlace(CanvasItem on, Rect2 room, int? start)
+    internal static void PaintPlace(CanvasItem on, Rect2 room, int? start)
     {
         if (start is not { } n) { Look.Icon(on, "flag", room.GetCenter(), 22, new Color(Open, 0.75f)); return; }
         on.DrawCircle(room.GetCenter(), 14, Menu.Ink, true, -1, true);
@@ -181,7 +181,7 @@ public sealed partial class SetupScreen
 
     /// <summary>The country of a computer in one line.</summary>
     /// <param name="called">What the map and the notes call it, where there are several.</param>
-    private sealed partial class CountryKey(Nation? nation, string? called) : Tile
+    internal sealed partial class CountryKey(Nation? nation, string? called) : Tile
     {
         protected override void Paint()
         {
@@ -196,7 +196,7 @@ public sealed partial class SetupScreen
             for (int n = 0; n < lines.Length && lines.Length > 1; n++) Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 - 3 + n * 15), lines[n], Look.Least, Menu.Ink, font: Look.Strong);
             (string name, int letters) = lines.Length > 1 ? ("", 19) : Look.Fit(room, 19, whole);
             Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 + 7), name, letters, Menu.Ink, font: Look.Strong);
-            if (!narrow) Look.Icon(this, "right", new Vector2(Size.X - 16, Size.Y / 2), 18, IsHovered() ? Colors.White : Menu.Sea);
+            if (!narrow && !Disabled) Look.Icon(this, "right", new Vector2(Size.X - 16, Size.Y / 2), 18, IsHovered() ? Colors.White : Menu.Sea);
         }
     }
 }

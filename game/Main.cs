@@ -3,6 +3,7 @@ using TidebreakWars.Record;
 using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
+using TidebreakWars.Together;
 
 namespace TidebreakWars.Game;
 
@@ -62,7 +63,9 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--diary=")) is { } diary) AddChild(new Diary(this, diary[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
+        else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
@@ -77,8 +80,9 @@ public partial class Main : Node
             var sea = new SeaField(land);
             GD.Print($"sea field: {Time.GetTicksMsec() - from} ms");
             sea.Save(field[12..]);
-            GetTree().Quit();
+            Beside.Quit(GetTree());
         }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--goodbye=")) is { } goodbye) AddChild(new Goodbye(this, goodbye[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--weigh=")) is { } weigh) AddChild(new Weigh(this, weigh[8..]));
         else if (arguments.Contains("--budget"))
         {
@@ -87,15 +91,16 @@ public partial class Main : Node
             catch (Exception problem) { wrong = [problem.ToString()]; } // without this the program would go on forever
             foreach (string line in wrong) GD.Print("FAIL " + line);
             GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
-            GetTree().Quit(wrong.Count);
+            Beside.Quit(GetTree(), wrong.Count);
         }
-        else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) GetTree().Quit(LifeMapCheck.Run(life[10..]));
-        else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) GetTree().Quit(DailyCheck.Run(days[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) Beside.Quit(GetTree(), LifeMapCheck.Run(life[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) Beside.Quit(GetTree(), DailyCheck.Run(days[8..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
@@ -111,6 +116,7 @@ public partial class Main : Node
     public override void _ExitTree()
     {
         Graphics.Lowered -= Tell;
+        LeaveTogether();
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 
@@ -147,7 +153,9 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        FollowMoments();
         CountToSave(delta);
+        LookTogether();
         if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
@@ -197,6 +205,7 @@ public partial class Main : Node
         {
             if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] is not { } name) return null;
             if (MapFile.All.FirstOrDefault(m => m.Id == name || m.Title == name) is { } plan) return plan.Title;
+            if (MapFile.Knows(name)) return name; // --map="New Coast 1.48213"
             GD.PrintErr($"There is no map '{name}'. There are: {string.Join(", ", MapFile.All.Select(m => m.Title))}");
             return null;
         }
@@ -254,61 +263,87 @@ public partial class Main : Node
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
         _battle.SaveWanted += SaveOrLoadQuickly;
+        _battle.PhotoWanted += () => BeginPhoto();
         _battle.FellOut += ShowOut;
+        _battle.RetryWanted += Retry;
         Battle battle = _battle;
-        battle.SideFell += () => { battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
+        battle.SideFell += () => { if (battle.Together == null) battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };
     }
 
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
     private void LoadMatch() => LoadMatch(MatchChoice.Setup(NewSeed()));
 
-    private async void LoadMatch(MatchSetup setup)
+    internal async void LoadMatch(MatchSetup setup)
     {
         if (_loading) return;
         _loading = true;
-        if (await SaveBeforeTheEnd()) await Build(setup, () => MatchState.Begin(new Match(setup)));
-        else _loading = false;
+        if (!await SaveBeforeTheEnd()) { _loading = false; return; }
+        try { await Build(setup, () => MatchState.Begin(new Match(setup))); }
+        catch (Exception problem)
+        {
+            // Without this the loading screen would stay for ever.
+            GD.PushError($"The match could not begin: {problem}");
+            _loading = false;
+            if (IsInstanceValid(this) && IsInsideTree()) ShowHome();
+        }
     }
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null)
     {
         LoadClock.Start();
+        Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? 0);
+        byte me = Battle.Player;
         var screen = new LoadingScreen(setup);
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
+        Battle.Player = me;
+        if (persons != null) Sides.Persons = persons;
         if (!await Step(T("Loading"), 0.35f)) return;
         // The last battle is gone now, but its pictures and lists lie in the memory until somebody tidies up: on another map that was one GB more.
         if (_matches > 0) LoadClock.Of("what the last match left", TidyUp);
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
-        Task<MatchState> land = Task.Run(() =>
+        Task<MatchState> land = Beside.Run(() =>
         {
             LoadClock.Of("what the menu has begun", () => Ahead.Finish(setup.Map, setup.Sea));
             // What is seen and what the rules know of the land do not need each other.
-            Task seen = Task.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
+            Task seen = Beside.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
             MatchState state = LoadClock.Of("the match", begin);
             seen.GetAwaiter().GetResult();
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(T("Loading"), 0.55f)) return;
-        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape))));
+        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together }));
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
+        if (saved == null) battle.AwaitFirstOrder(false);
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
-        _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
+        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
+        while (!start.IsCompleted) if (!await Frame()) return;
+        if (together != null && chronicle == null && HasCurtains)
+        {
+            // The others hear at once that this world stands. The way in is flown only when some of them still load.
+            TidyUp();
+            together.Loaded();
+            start = PrepareStart(battle, true);
+            for (ulong since = Time.GetTicksMsec(); together.Waiting == 0 && (!start.IsCompleted || Time.GetTicksMsec() - since < 500);) if (!await Frame()) return;
+            if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
+        }
+        if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
+        _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
-        if (_away && Settings.Has(Habit.PauseAway) && replay == null) ShowPause();
+        if (start.IsFaulted) GD.PushWarning($"There is no way in: {start.Exception}"); else if (start.Result) OpenStart(battle);
+        if (_away && Settings.Has(Habit.PauseAway) && replay == null && together == null) ShowPause();
 
         async Task<bool> Frame()
         {
@@ -353,14 +388,18 @@ public partial class Main : Node
         return (LoadClock.Now, longest);
     }
 
-    private void EndBattle()
+    /// <param name="keeps">Its replay is written down.</param>
+    private void EndBattle(bool keeps = true)
     {
-        if (!Filming) DropFilm();
-        Replays.Keep(_battle);
+        EndPhoto(false);
+        if (!Filming && !_jumping) DropFilm();
+        if (keeps) Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
+        if (!_jumping) (Battle.Player, Sides.Persons) = (0, new Dictionary<int, string>());
+        if (!_staysTogether && !_jumping) LeaveTogether();
         Hud = null; // it would hold the whole match in the memory until the next one stands
     }
 
@@ -374,6 +413,7 @@ public partial class Main : Node
         home.Play += ShowStart;
         home.Missions += () => ShowMissions();
         home.Conquest += () => ShowCoast();
+        home.Together += () => ShowTogether();
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
@@ -401,7 +441,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -411,8 +451,10 @@ public partial class Main : Node
         {
             case "coast-new" or "coast" or "coast-attack" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end": PreviewCoast(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
+            case "together" or "together-host" or "together-guest" or "together-list": PreviewTogether(name); break;
             case "start": ShowStart(); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
+            case "start-drawing" or "start-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
@@ -424,6 +466,7 @@ public partial class Main : Node
             case "missions": Campaign.Pretend(); ShowMissions(); break;
             case "missions-xi": Campaign.Pretend(); ShowMissions("xi1"); break;
             case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text
+            case "sharp" or "sharp-new" or "sharp-old": Campaign.PretendStars(name == "sharp-new" ? [] : [("bait", 7, 222), ("mortars", 3, 240), ("reef", 7, 177), ("bridge", 1, 204), ("wood", 5, 179)]); ShowMissions(name == "sharp-old" ? "reef" : TidebreakWars.Rules.MissionPlan.Sharp[name == "sharp" ? 5 : 0].Id); break; // no text
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
             case "home-daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowHome(); break;
@@ -493,12 +536,13 @@ public partial class Main : Node
         pause.Resume += Resume;
         pause.Options += () => ShowSettings(ShowPause);
         pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
-        pause.Restart += () => LoadMatch(_battle.Match.Setup);
+        pause.Restart += () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); };
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Keys += () => ShowHelp(true, ShowPause);
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
         pause.Leave += LeaveMatch;
+        pause.Photo += () => BeginPhoto(ShowPause);
         Show(pause, Resume);
     }
 
@@ -530,7 +574,7 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
-        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false, Replay: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
+        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false, Replay: null, Together: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
@@ -561,7 +605,7 @@ public partial class Main : Node
         bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
-        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = battle.Match.Setup.Map;
+        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = MapName.Full(battle.Match.Setup.Map);
         int waited = (int)Math.Round(battle.LongestWait), leads = now.LeadChanges;
         string facts =
             (battle.Base == null
@@ -579,14 +623,16 @@ public partial class Main : Node
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Conquests.Finish(battle);
+        if (battle.Together != null) { BeginFilm(battle); ShowResultTogether(battle, facts); return; }
         BeginFilm(battle);
-        if (battle.Mission != null) { ShowMissionResult(battle); return; }
+        if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
-        ShowTable();
+        PlayEnd(battle, ShowTable);
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle, news, medals);
+            var result = new ResultScreen(battle, news, medals) { Still = _still, Story = _story, Told = StoryTold };
+            result.Replayed += turn => WatchMoment(turn, ShowTable);
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };

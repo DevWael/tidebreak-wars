@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the lines of the missions for the sound agent: later/missions.md to read, later/missions.csv for a script.
 
-  python3 missions.py          reads data/missions/*.json and game/languages/*.json
+  python3 missions.py          reads data/missions/*.json, data/sharp/*.json and game/languages/*.json
   python3 missions.py check    only says whether both are up to date
 
 A file is called m_MISSION_briefingN or m_MISSION_EVENTN, where N is the place of the line in its list, from 0: the game looks for these names."""
@@ -19,6 +19,9 @@ SPEAKERS = {
     "russia": ("commander-russia", "Gleb Zalivnov"),
     "germany": ("commander-germany", "Henning Brinkwerth"),
     "north-korea": ("commander-north-korea", "Ryu Hae-sol"),
+    "france": ("commander-france", "Solène Courvallon"),
+    "pakistan": ("commander-pakistan", "Sarmad Tanoli"),
+    "ukraine": ("commander-ukraine", "Nazar Stepovenko"),
     "nine": ("machine-nine", "Station Nine"),
     "ten": ("machine-ten", "Station Ten"),
     "eleven": ("machine-eleven", "Station Eleven"),
@@ -35,7 +38,7 @@ ELEVEN = ("A lighthouse that walks, built in 1962 and forgotten. It has no words
 
 
 def lines():
-    for file in sorted((ROOT / "data/missions").glob("*.json")):
+    for file in [*sorted((ROOT / "data/missions").glob("*.json")), *sorted((ROOT / "data/sharp").glob("*.json"))]:
         plan = json.loads(file.read_text(encoding="utf-8"))
         for n, line in enumerate(plan["briefing"]):
             yield plan, f"m_{plan['id']}_briefing{n}", line["who"], line["mood"], line["text"]

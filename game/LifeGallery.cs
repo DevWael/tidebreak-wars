@@ -56,7 +56,7 @@ public partial class LifeGallery(string folder) : Node3D
                 await Sheet("poses-animals", [.. beasts.Select(k => new Pose(k, quarter, 0.4f, LifeModels.GrazeOf(k), Turn: 1.3f)), .. beasts.Select(k => new Pose(k, quarter, 0.5f, Turn: 1.3f)), new(LifeKind.HeronFlying, quarter, 0, 0.1f, 0.5f), new(LifeKind.WaderFlying, -quarter, 0, 0.1f, 0.5f)], false, far);
             }
         }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     /// <summary>One as it stands there: birds in the air spread their wings.</summary>

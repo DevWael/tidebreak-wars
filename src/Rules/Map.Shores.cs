@@ -25,18 +25,18 @@ public sealed partial class Map
         private readonly Mover _mover;
         private readonly int[] _from, _to;
         private readonly bool _plain, _still;
-        private readonly int _cycle, _slower, _now;
+        private readonly int _cycle, _slower, _now, _begins;
 
         public Shores(Map map, Mover mover)
         {
             (_map, _mover, _from, _to) = (map, mover, map._closedFrom[Sea(mover)], map._closedTo[Sea(mover)]);
             _plain = !map.Clock.WasHeld && !(map.HasRoads && mover == Mover.Land);
-            (_still, _cycle, _slower, _now) = (map.Clock.Still, map.Clock.Cycle, map.Clock.Slower, map.Clock.At(0));
+            (_still, _cycle, _slower, _now, _begins) = (map.Clock.Still, map.Clock.Cycle, map.Clock.Slower, map.Clock.At(0), map.Clock.From);
         }
 
         /// <summary>How far the sea is at a tick, for the questions below.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Moment(int tick) => _still ? _now : tick < _cycle ? tick : tick % _cycle;
+        public int Moment(int tick) => _still ? _now : (tick += _begins) < _cycle ? tick : tick % _cycle;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool NeverCloses(int cell) => _from[cell] == Never;

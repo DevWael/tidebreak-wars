@@ -163,4 +163,21 @@ public sealed class FilmTests
         Assert.True(own.Losses.Count <= all.Losses.Count);
         Assert.All(own.Losses, l => Assert.Contains(l, all.Losses));
     }
+
+    [Fact]
+    public void The_last_main_building_of_a_player_is_worth_more_than_its_price()
+    {
+        var match = new Match(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Medium));
+        World world = match.World;
+        world.KeepEvents = true;
+        var scout = new Scout();
+        void Step() { world.Events.Clear(); match.Step(); scout.Note(match); }
+        while (Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Team[i] == 1 && world.TypeOf(i).IsCore) < 3 && world.Tick < 900 * Second) Step();
+        int main = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Team[i] == 1 && world.TypeOf(i).Role == Role.Command), id = world.IdOf(main);
+        typeof(World).GetMethod("Remove", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(world, [main, EventKind.Destroyed, -1]);
+        scout.Note(match); // with the event of the blow
+        Step();
+        Step();
+        Assert.Equal(Math.Max(100, world.TypeOf(main).Cost) + 4000, scout.Losses.Last(l => l.Id == id).Value);
+    }
 }

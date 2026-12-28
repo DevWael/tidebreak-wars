@@ -13,7 +13,7 @@ namespace TidebreakWars.Game;
 public partial class Weigh(Main main, string parts) : Node
 {
     /// <summary>The models are chosen as if the picture had so many lines, however small the window is.</summary>
-    public static float Lines { get; } = OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--weigh")) ? 1440 : 0;
+    public static float Lines { get; } = OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--weigh") || a == "--strip=weight") ? 1440 : 0;
 
     private static string Option(string name, string normal) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal; // no text
     private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
@@ -31,7 +31,7 @@ public partial class Weigh(Main main, string parts) : Node
         if (!OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"loops at once: {AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJitForLoops", out bool quick) && !quick}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
         try { foreach (string part in parts.Split(',')) await Scene(part); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); _began = Time.GetTicksUsec(); } }

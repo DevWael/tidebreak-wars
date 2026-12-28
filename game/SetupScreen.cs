@@ -8,20 +8,16 @@ namespace TidebreakWars.Game;
 /// right who plays (SetupScreen.Players.cs). The kind of match stands above, and the rules that few people change behind one key.
 /// Every choice is saved at once.
 /// </summary>
-public sealed partial class SetupScreen : Control
+public sealed partial class SetupScreen : ChoiceScreen
 {
     public event Action? Start, Back;
 
-    // Everything must fit when text and panels are at their largest: 1600 x 900 of these units.
-    private bool _tight;
     private int PanelEdge => _tight ? 14 : 20;
 
-    private readonly Dictionary<string, FlagKey> _own = [], _other = [];
+    private readonly Dictionary<string, FlagKey> _own = [];
     private OwnPicture _picture = null!;
     private VBoxContainer _facts = null!, _players = null!;
     private HBoxContainer _changed = null!;
-    private Control? _window;
-    private Action? _leave; // what Esc does in the window, when it is not just to close it
 
     public override void _Ready()
     {
@@ -61,7 +57,7 @@ public sealed partial class SetupScreen : Control
         _changed.AddThemeConstantOverride("separation", _tight ? 14 : 22);
         _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         room.Resized += ShortenChanged;
-        Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
+        Menu.Key(foot, T("START"), () => { TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         FillPlayers();
         FocusOn(focused);
@@ -131,7 +127,7 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>All ten countries in two rows, one for each union.</summary>
-    private static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
+    internal static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
     {
         foreach (Union union in Enum.GetValues<Union>())
         {
@@ -156,28 +152,7 @@ public sealed partial class SetupScreen : Control
     /// <summary>For development pictures.</summary>
     public void ChooseOpponent() => PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
 
-    /// <summary>The window with all ten countries.</summary>
-    /// <param name="chance">Whether chance may pick it.</param>
-    private void PickCountry(string title, bool chance, string now, Action<string> choose)
-    {
-        NoteOpener();
-        _other.Clear();
-        (_window, VBoxContainer body) = Menu.Window(this, title, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
-        AddFlags(body, _other, Take, 104, 8);
-        if (chance)
-        {
-            var any = _other[MatchChoice.Any] = new FlagKey(null) { CustomMinimumSize = new Vector2(0, 76) };
-            any.Pressed += () => { Main.Click(); Take(MatchChoice.Any); };
-            body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-            body.AddChild(any);
-        }
-        foreach ((string id, FlagKey key) in _other) key.Mark(id == now);
-        Reach(_window);
-
-        void Take(string id) { _window?.QueueFree(); choose(id); }
-    }
-
-    private void Close()
+    private protected override void Close()
     {
         _window?.QueueFree();
         (_window, _leave, _list, _note) = (null, null, null, "");
@@ -195,6 +170,13 @@ public sealed partial class SetupScreen : Control
         NoteOpener();
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        FillRules(body);
+        Reach(_window);
+    }
+
+    /// <summary>The rules as they were chosen, each with its keys. A match together has the same.</summary>
+    internal static void FillRules(VBoxContainer body)
+    {
         bool bases = MatchChoice.Bases;
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
@@ -225,8 +207,6 @@ public sealed partial class SetupScreen : Control
             [.. Enum.GetValues<WeatherChoice>().Select(w => (WordOf(w), "", w == MatchChoice.Weather, (Action)(() => MatchChoice.SetWeather(w))))]);
         Rule(Half(sky), T("Time of day"), "",
             [.. Enum.GetValues<DayChoice>().Select(d => (DaySign.NameOf(d), "", d == MatchChoice.Day, (Action)(() => MatchChoice.SetDay(d))))]);
-
-        Reach(_window);
 
         static VBoxContainer Half(HBoxContainer row) { VBoxContainer half = Menu.Column(row, 0); (half.SizeFlagsHorizontal, half.SizeFlagsStretchRatio, half.CustomMinimumSize) = (SizeFlags.ExpandFill, 1, new Vector2(100, 0)); return half; }
 
@@ -260,26 +240,43 @@ public sealed partial class SetupScreen : Control
     private void AddShore(HBoxContainer into)
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 11, 0, true, PanelEdge, PanelEdge);
-        _mapName = Menu.Heading(panel, "", 28);
+        AddMapHead(panel);
         _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
         panel.AddChild(_map);
+        _map.AddChild(_drawing = new CoastSign { Visible = false });
         _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
         // Large letters, or more than seven maps, need two rows, or the names would not fit below their pictures.
-        bool twice = _tight || MatchChoice.Open.Length > 7;
-        var shores = new GridContainer { Columns = twice ? (MatchChoice.Open.Length + 1) / 2 : MatchChoice.Open.Length };
+        int maps = MatchChoice.Open.Length + 1;
+        bool twice = _tight || maps > 7;
+        var shores = new GridContainer { Columns = twice ? (maps + 1) / 2 : maps };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
         panel.AddChild(shores);
-        foreach (MapPlan plan in MatchChoice.Open)
+        Shore(null, () => { if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); }).Name = "NewCoast"; // no text
+        foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
+
+        ShoreKey Shore(MapPlan? plan, Action choose)
         {
             var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, twice ? 78 : 100), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); (_sea, _note) = (-1, ""); Refresh(); Callable.From(FillPlayers).CallDeferred(); };
+            key.Pressed += () => { Main.Click(); choose(); ShowMap(); };
             shores.AddChild(key);
             _shores.Add(key);
+            return key;
         }
+    }
+
+    /// <summary>Another map was chosen. It can have more places, or fewer, so the computers are shown anew too.</summary>
+    private void ShowMap()
+    {
+        (_sea, _note) = (-1, "");
+        Refresh();
+        Callable.From(FillPlayers).CallDeferred();
     }
 
     public override void _Process(double delta)
     {
+        ReadNumber(delta);
+        // A coast that is not drawn yet: its sign moves until the picture is there.
+        if (!ReadyToShow()) return;
         // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
         int moment = MatchChoice.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
@@ -302,6 +299,7 @@ public sealed partial class SetupScreen : Control
         _picture.Show(own, MatchChoice.Bases);
         ShowFacts(own);
         _mapName.Text = Shown(MatchChoice.Map).Caps();
+        ShowCoast();
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _marks.Show();
         ShowChanged();
@@ -366,7 +364,7 @@ public sealed partial class SetupScreen : Control
     // ---- Building blocks ----
 
     /// <summary>A tile of which one is chosen: the same frame, light and tick for flags, for chance and for shores.</summary>
-    private abstract partial class Tile : Button
+    internal abstract partial class Tile : Button
     {
         protected bool Chosen { get; set; }
         protected Tile() => (FocusMode, MouseDefaultCursorShape, TextureFilter) = (FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps);
@@ -413,7 +411,7 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>A flag and the name of the country, or a die for "anybody" with a line about it.</summary>
-    private sealed partial class FlagKey(Nation? nation) : Tile
+    internal sealed partial class FlagKey(Nation? nation) : Tile
     {
         public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
 
@@ -435,13 +433,21 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>A shore, small and at half tide, with its name.</summary>
-    private sealed partial class ShoreKey(MapPlan plan) : Tile
+    /// <param name="plan">Nothing for the coast that the game draws.</param>
+    internal sealed partial class ShoreKey(MapPlan? plan) : Tile
     {
-        private readonly Texture2D _picture = Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
+        private Texture2D? _picture = plan == null ? null : Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
+        private string _of = "";
 
-        public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
+        public void Mark()
+        {
+            Chosen = plan == null ? MatchChoice.OnCoast : plan.Title == MatchChoice.Map;
+            string coast = NewCoast.Coast.TitleOf(MatchChoice.CoastNumber);
+            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) ? (coast, Handed.Texture(MapCard.Paint(coast, 1.2f))) : ("", null);
+            QueueRedraw();
+        }
 
-        private string Called => plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
+        private string Called => plan == null ? T("New coast") : plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
         private bool Narrow => Size.X < 100 || Look.Wide(Called, Look.Least, Look.Strong) > Size.X - 6;
         private string[] Lines => Narrow ? InTwo(Called, Size.X - 6) : [Called];
@@ -451,9 +457,17 @@ public sealed partial class SetupScreen : Control
         protected override void Paint()
         {
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - (Narrow ? 42 : 37));
-            Vector2 size = _picture.GetSize();
-            Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-            Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
+            if (_picture != null)
+            {
+                Vector2 size = _picture.GetSize();
+                Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
+                Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
+            }
+            else
+            {
+                CoastSign.Chart(this, room, null);
+                Look.Icon(this, "chance", room.GetCenter(), Math.Min(room.Size.Y * 0.6f, 34), Colors.White);
+            }
             if (!Narrow) Title(Called);
             else
             {
@@ -477,7 +491,7 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>The unit that only the own country has, its flag and name, and who leads its army.</summary>
-    private sealed partial class OwnPicture : Control
+    internal sealed partial class OwnPicture : Control
     {
         private Nation? _nation;
         private Texture2D? _unit;

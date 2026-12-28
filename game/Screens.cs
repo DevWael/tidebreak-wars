@@ -18,7 +18,7 @@ public partial class Screens(Main main, string folder) : Node
     {
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private bool Wants(string name) => _only == null || _only.Contains(name);
@@ -40,6 +40,7 @@ public partial class Screens(Main main, string folder) : Node
         await Strike();
         await Ends();
         await NewMedals();
+        await Sharp();
     }
 
     private async Task Menus()
@@ -48,6 +49,7 @@ public partial class Screens(Main main, string folder) : Node
         {
             if (!Wants(name)) continue;
             main.Preview(name);
+            for (int n = 0; n < 3000 && name.EndsWith("-coast") && !CoastWork.IsReady(MatchChoice.Map); n++) { await Frames(1); await Task.Delay(10); } // no text
             await Mouse(1900, 1060);
             await Save(name, 6);
         }
@@ -361,6 +363,37 @@ public partial class Screens(Main main, string folder) : Node
             SampleRecord.Match(new DateTime(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc), 1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 521),
             SampleRecord.Match(new DateTime(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc), 2, "egypt", "france", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 548));
         await End("victory-best", BotLevel.Medium, BotLevel.Easy, true);
+    }
+
+    /// <summary>A sharp battle at its beginning and later, and both ends. With --battle=ID.</summary>
+    private async Task Sharp()
+    {
+        MissionPlan plan = MissionPlan.Find(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--battle="))?[9..]) ?? MissionPlan.Sharp[0];
+        foreach ((string name, SharpWay way) in ((string, SharpWay)[])[("sharp-battle", SharpWay.Trick), ("sharp-won", SharpWay.Trick), ("sharp-one", SharpWay.Plain), ("sharp-lost", SharpWay.Nothing)])
+        {
+            if (!Wants(name)) continue;
+            Campaign.PretendStars();
+            GetViewport().Disable3D = true;
+            _battle = main.StartMatch(plan.Setup(BotLevel.Medium));
+            _battle.Pilot = new SharpPilot(_battle.Match, way).Think;
+            if (name == "sharp-battle")
+            {
+                _battle.AwaitFirstOrder(true);
+                await Pass(1);
+                await Mouse(1900, 1060);
+                await Save("sharp-begin");
+                if (_battle.Frozen) _battle.Freeze();
+                _battle.SkipTo(plan.Minutes * Tide.TicksPerSecond * 25);
+                await Pass(1);
+                await Save(name);
+                continue;
+            }
+            _battle.SkipTo(int.MaxValue);
+            for (int n = 0; n < 200 && !main.HasScreen; n++) await Frames(1);
+            await Mouse(1900, 1060);
+            await Frames(45); // until the stars have come
+            await Save(name, 2);
+        }
     }
 
     /// <summary>A result with one new medal, with five and a new best, and with all at once.</summary>
