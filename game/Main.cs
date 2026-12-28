@@ -279,6 +279,7 @@ public partial class Main : Node
         catch (Exception problem)
         {
             // Without this the loading screen would stay for ever.
+            if (Beside.Ends) return;
             GD.PushError($"The match could not begin: {problem}");
             _loading = false;
             if (IsInstanceValid(this) && IsInsideTree()) ShowHome();
