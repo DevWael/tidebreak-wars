@@ -144,6 +144,7 @@ public sealed partial class Builder
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
+        AnswerWave();
         if (_buildings.Count == 0) { BeginAgain(); return; }
         LookAround();
         Survey();
@@ -151,7 +152,7 @@ public sealed partial class Builder
         if (_many) { FindSeats(); PickRival(); Recover(); }
         if (!Saves) SpendMore();
         PlaceReady();
-        if (!Saves) { OrderBuildings(); Settle(); OrderUnits(); BuyUpgrades(); }
+        if (!Saves) { OrderBuildings(); if (!SaveFallen()) Settle(); OrderUnits(); BuyUpgrades(); }
         PermitAbilities();
         SendCrews();
         TendNeighbours();

@@ -205,7 +205,7 @@ public partial class Battle
         [(typeof(Battle), "_began")] = "life in the world goes on from the tick", [(typeof(Battle), "_finale")] = "a match with a winner is not saved", [(typeof(Battle), "_lift")] = "a match with a winner is not saved", [(typeof(Battle), "_after")] = "a match with a winner is not saved", [(typeof(Battle), "FieldSeen")] = Told, [(typeof(Battle), "_lowered")] = Short, [(typeof(Battle), "_flagged")] = Again, [(typeof(Battle), "Lent")] = "for pictures only",
         [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
         [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
-        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
+        [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Received")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
         [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
         [(typeof(Battle), "WallLine")] = Hand, [(typeof(Battle), "GateHere")] = Hand, [(typeof(Battle), "WallWorth")] = Hand, [(typeof(Battle), "HoverWall")] = Hand, [(typeof(Battle), "_lineFrom")] = Hand, [(typeof(Battle), "_lineTo")] = Hand, [(typeof(Battle), "_lineAsked")] = Hand, [(typeof(Battle), "_lineTick")] = Hand, [(typeof(Battle), "_ghosts")] = Again, [(typeof(Battle), "_laid")] = Short, [(typeof(Battle), "_gateAsked")] = Short, [(typeof(Battle), "_walls")] = Again,
         [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand,
@@ -233,7 +233,7 @@ public partial class Battle
         [(typeof(Battle), "_flying")] = Short, [(typeof(Battle), "_landed")] = Short, [(typeof(Battle), "_dresses")] = Again, [(typeof(Battle), "_armies")] = Again,
         [(typeof(Battle), "DrawsMore")] = Made, [(typeof(Battle), "_shownGiants")] = Again,
         [(typeof(Battle), "Photo")] = View, [(typeof(Battle), "PhotoWanted")] = Told, [(typeof(Battle), "_beforePhoto")] = View, [(typeof(Battle), "_cameraBefore")] = View, [(typeof(Battle), "_stands")] = Again, [(typeof(Battle), "_tall")] = Again, [(typeof(Battle), "_photoNight")] = View,
-        [(typeof(Battle), "Together")] = Net, [(typeof(Battle), "_turn")] = Net, [(typeof(Battle), "_sent")] = Net, [(typeof(Battle), "_print")] = Net, [(typeof(Battle), "_keptNow")] = Net, [(typeof(Battle), "Kept")] = Net, [(typeof(Battle), "_led")] = Net,
+        [(typeof(Battle), "Together")] = Net, [(typeof(Battle), "_turn")] = Net, [(typeof(Battle), "_sent")] = Net, [(typeof(Battle), "_print")] = Net, [(typeof(Battle), "_keptNow")] = Net, [(typeof(Battle), "Kept")] = Net, [(typeof(Battle), "_led")] = Net, [(typeof(Battle), "_forgot")] = Net,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
         [(typeof(Alerts), "battle")] = Made,
     };
