@@ -2,7 +2,7 @@
   "id": "airships", "campaign": "sharp", "number": 7,
   "title": "Slow Airships",
   "map": "Wadden Sea",
-  "minutes": 4, "sea": "Normal", "seaFrom": 70, "seed": 107,
+  "minutes": 4, "sea": "Normal", "seaFrom": 70, "seed": 107, "look": [232, 318, 200],
   "briefing": [{"who": "russia", "text": "Three airships, nine flak guns. My airships are never in a hurry.", "mood": "proud"}],
   "aim": {"sign": "bomb", "text": "Bomb the main building", "number": 1},
   "stars": [

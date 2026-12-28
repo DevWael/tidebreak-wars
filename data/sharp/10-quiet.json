@@ -2,12 +2,12 @@
   "id": "quiet", "campaign": "sharp", "number": 10,
   "title": "No Noise",
   "map": "Ember Island",
-  "minutes": 4, "sea": "Normal", "hour": "Night", "seed": 110,
+  "minutes": 4, "sea": "Normal", "hour": "Night", "seed": 110, "look": [756, 706, 190],
   "briefing": [{"who": "germany", "text": "Take the harbour before sunrise. And please, the neighbours are asleep.", "mood": "whispers"}],
   "aim": {"sign": "flag", "text": "Take the harbour", "number": 4},
   "stars": [
     {"sign": "shield", "text": "Lose nobody", "count": "Lost", "most": 0},
-    {"sign": "silence", "text": "Not one shot", "count": "Shots", "most": 0}
+    {"sign": "gun", "text": "Not one shot", "count": "Shots", "most": 0}
   ],
   "players": [{"side": 0, "country": "germany", "colour": 0}, {"side": 1, "country": "china", "colour": 1}],
   "places": {"hackers": [770, 696, 8], "start": [772, 712, 10], "guns": [756, 722, 12], "b1": [414, 758, 12], "b2": [360, 730, 14], "b3": [352, 700, 10], "b4": [366, 778, 12], "quay": [316, 706, 16], "c1": [408, 684, 4], "c2": [408, 722, 4], "c3": [384, 658, 4], "c4": [386, 750, 4], "c5": [348, 672, 4], "p1": [414, 616, 6], "p2": [388, 612, 6], "p3": [362, 610, 6], "plants": [388, 612, 40], "harbour": [380, 715, 85]},
