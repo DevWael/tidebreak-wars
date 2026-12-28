@@ -34,6 +34,7 @@ public sealed class PowerMind
     private Random64 _dice;
     private int _next, _ready = -1;
 
+    internal byte Who => _player;
     public PowerMind(Match match, byte player, BotLevel level, ulong seed)
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));

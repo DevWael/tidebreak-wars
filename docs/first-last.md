@@ -71,4 +71,11 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 - **In Arabic and Persian the line runs from right to left,** as that of a replay.
 - **The word stands in the scene where it stands over the table,** so nothing jumps.
 - **After a film or a moment the field is a still picture.** Its battle is gone by then.
-- **Matches together over the network** cannot wait for a start. There it plays while the others still load, and is cut when all are there (`Battle.EndOverture`). That is the plan; it is not built, because this branch has no matches over the network.
+- **Matches together over the network** do not wait for a start. The short one is flown while others still load, and is cut in the moment in which all are there. When they are there within half a second, there is none. Under the face of a friend stands his own name. The end is seen by everybody, each with his own flag; when somebody wants one more match meanwhile, the table comes after the scene.
+
+## Open
+
+- **Not heard and not seen on a real screen.** Nobody has listened to the horns of ships and vehicles yet, and nothing here has run on a real graphics card.
+- **Seen only with help, or not at all.** The ring of ships was looked at in a match to which ships were added and whose harbour was set as won. A nuclear end was seen only as a defeat. What is left of a last wave is checked by the self-test, but no picture shows it leaving.
+- **The end of a team shows at most three flags.** With four allies of four countries one is left out.
+- **Pressing START at once** may pass by the villages, as said above. With the same number a match then has another way in than after a wait in the menu. Nothing but the picture depends on it.

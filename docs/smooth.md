@@ -31,14 +31,14 @@ Night and storm cost the same as the battle by day (before: 1,767 / 3.23 M and 1
 | Memory asked for with each picture | | 985 KB | 440 KB |
 | Memory of the program after three maps, without a renderer | | 2.7 GB | 1.9 GB |
 
-The newest trees and the undergrowth came after this count. With them the empty base of Storm Coast has 337 draws and 0.28 M triangles.
+The newest trees and the undergrowth came after this count. With them the empty base of Storm Coast has 337 draws and 0.28 M triangles, and the battle of 300 has 269 draws and 0.69 M without the panels.
 
 So three days of new art cost little. What was dear was older than that.
 
 **The five largest pieces, and what became of them**
 
 1. **Heaps of salvage: 80% of all triangles of an empty base.** All heaps of the whole map were one list with one shape of 2,435 triangles, drawn in every picture and once more in each of the two pictures of the shadows, wherever one looked. Now only those in view are drawn, with 591 triangles from the normal height.
-2. **Two pictures of shadows.** The sun drew everything twice, a sharp picture near the camera and a coarse one far away. When the camera looks down as usual, everything is about equally far away: one picture has the same points for each metre. Only the low view has two. (`Terrain.Shade.cs`)
+2. **Two pictures of shadows.** The sun drew everything twice, a sharp picture near the camera and a coarse one far away. When the camera looks down as usual, everything is about equally far away: one picture has the same points for each metre. Only the low view has two. (`Terrain.Shade.cs`) Under the new woods both look the same: 0.4 of 255 apart on average.
 3. **Empty lists.** Each model has a list for each of its four shapes and two for its shadow, some four hundred in all, and each was given to the graphics card also with nobody in it. Now an empty one is hidden. (`Throng.cs`)
 4. **Soldiers.** A man is 20 points high from the normal height and had 1,190 triangles, five to a squad. From there he has about 200 now. The shape is made while the game loads (`Coarser.cs`).
 5. **The work of the program for a picture**, next section.
@@ -47,7 +47,9 @@ Before and after look the same: the empty base from the normal height differs by
 
 ## The work of the program
 
-In a battle of 300 on Storm Coast, on a machine of the cloud:
+Measured once more with the new trees, on a quiet machine of the cloud and without a renderer: the empty base of Storm Coast takes 2.6 ms for a picture (6.1 before), the battle of 300 5.3 ms (9.0 before). A battle asks for 684 KB with each picture now, more than the 440 KB of the table; what came in between was not looked for. Godot rests 6.9 ms after each picture without a screen, but not with `--fixed-fps 60`, and all times here were taken with it.
+
+What was done:
 
 - Models are written into one list and go to the graphics card in one piece. Each number on its own was a call into the engine (`Throng.cs`).
 - What is in view is worked out here and not asked of the engine for each unit (`Edges` in `Throng.cs`, `Sight.cs` for the panels).
@@ -80,6 +82,7 @@ In a battle of 300 on Storm Coast, on a machine of the cloud:
 
 - When two armies reached a free vent in the same tick, the names over the vents ran into an error in every picture until one of them had it (`VentLabels.cs`).
 - In a replay the gold fields kept the look of the first team when one changed to the eyes of another (`GoldModels.LookAgain`).
+- On a very busy computer the thread that mixes the sound could end the program: [the sound](sound.md#the-thread-that-mixes).
 - The test of saved matches failed by luck at "it can be loaded with less than 8 s of work": it also counted the first pictures of the world, and without a graphics card one of them can take seconds. It counts only the loading now; the limit is the same.
 
 ## How to look again

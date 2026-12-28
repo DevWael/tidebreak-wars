@@ -186,13 +186,13 @@ public sealed partial class CoastScreen
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, (force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 19, Menu.Quiet);
+            Menu.Words(words, (force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet);
             Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         HBoxContainer foot = Menu.Row(body, 12);
         foot.CustomMinimumSize = new Vector2(0, 76);
         Button go = Menu.Key(foot, T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }, 0, 70, Menu.Kind.Main, 32, "again");
         (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill); // no text
-        _view.Look(null, Language.Rtl ? -0.2f : 0.2f);
+        _view.Look(null, Language.Rtl ? -0.27f : 0.27f);
     }
 }

@@ -82,6 +82,7 @@ public partial class Stage
             return;
         }
         int field = Field();
+        if (scene == "weight") { foreach (string type in who.Length > 0 ? who : ["halberd"]) await Weigh_(battle, type, field, far, turn, Mathf.DegToRad(Option("steep", "20").ToFloat())); return; } // Stage.Weight.cs
         if (scene is "transport" or "ship")
         {
             int home = scene == "ship" ? Enumerable.Range(0, map.Cells).Where(c => map.Has(c) && map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, map.Home(0, Mover.Land))).MinBy(c => map.Between(c, map.Harbour(0))) : field;
@@ -139,7 +140,7 @@ public partial class Stage
     {
         if (_follow is not { } eye) return;
         Vector3 at = eye.At() + Vector3.Up * 1.8f;
-        eye.Battle.Camera.Fov = 45;
+        eye.Battle.Camera.Fov = Option("fov", "45").ToFloat();
         eye.Battle.Camera.LookAtFromPosition(at + new Vector3(0, eye.Far * Mathf.Sin(eye.Steep), eye.Far * Mathf.Cos(eye.Steep)).Rotated(Vector3.Up, eye.Yaw), at);
     }
 }

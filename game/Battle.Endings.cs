@@ -148,6 +148,6 @@ public partial class Battle
     private void EndNight(double since)
     {
         if (_night == null) SetUpNight(new NightView(_terrain, new DayClock(DayChoice.Night)));
-        _night!.Held = Mathf.Lerp(1, Sunrise, Mathf.SmoothStep(0.4f, (float)Glories - 0.6f, (float)since));
+        _night!.Ending = Mathf.Lerp(1, Sunrise, Mathf.SmoothStep(0.4f, (float)Glories - 0.6f, (float)since));
     }
 }

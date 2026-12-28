@@ -63,17 +63,23 @@ public partial class Battle
         Vector3 view = StartView;
         Overture.Sight[] forts = [.. (Map.Plan.Forts ?? []).Select(f => new Overture.Sight(f.Name, GroundOf(Map.CellAt(f.Place[0], f.Place[1])), f.Reach, f.Great ? 34 : 26))];
         Task<LifePlan>? life = _life?.Planning;
-        return Task.Run(async () =>
+        return Beside.Run(async () =>
         {
             if (life != null) await Task.WhenAny(life, _hurries.Task);
             // What is worth flying past: forts and villages.
             Overture.Sight[] sights = life is { IsCompletedSuccessfully: true } ? [.. forts, .. life.Result.Villages.Where(v => v.Homes.Length > 2).Select(v => new Overture.Sight($"village {v.Number}", v.Middle, Math.Min(60, v.Reach), 14 + Math.Min(12, v.Homes.Length)))] : forts; // no text
             var way = new Overture(new Skyline(land, level, buildings), new Vector2(land.MapWide, land.MapHigh), home, view, far, down, turn, sights, rivals, brief);
             if (settles && _mainAt >= 0) SendConvoy(home, way.From);
-            _overture = way;
+            lock (_startDoor) { if (_tooLate) return false; _overture = way; }
             return true;
         });
     }
+
+    private readonly Lock _startDoor = new();
+    private bool _tooLate;
+
+    /// <summary>In a match together the others are ready before the way is found. Then there is no flight, and the search may end when it likes.</summary>
+    internal void DropOverture() { lock (_startDoor) (_tooLate, _overture) = (true, null); }
 
     /// <summary>For pictures and tests: how it comes, in words.</summary>
     internal string Convoy => _carrier == null ? "none" : $"{_carrier.Way.Length} m from {_carrier.Way[0].X:F0} {_carrier.Way[0].Z:F0} to {_carrier.Way[^1].X:F0} {_carrier.Way[^1].Z:F0}, with {_arrivals.Count}"; // no text
@@ -215,6 +221,7 @@ public partial class Battle
     private bool Perform(double delta)
     {
         if (_overture == null) return false;
+        if (Together is { Waiting: > 0 }) { EndOverture(); return false; } // all are there: nobody waits for a scene
         if (Paused) { SaveStandingStill(); return true; } // whoever saves from the menu does not wait for ever
         _opened += delta;
         _time += delta;

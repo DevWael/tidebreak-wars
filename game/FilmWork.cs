@@ -90,21 +90,25 @@ public sealed class FilmWork : IDisposable
     public FilmWork(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? also = null)
     {
         FilmSet.Measure(Landscape.Of(tape.Setup.Map));
-        Scout = new Scout(onlyOwn ? tape.Setup.Players[Battle.Player].Side : -1);
+        Scout = new Scout(onlyOwn ? tape.Setup.Players[head.Me].Side : -1);
         Show = new Showing(head, tape, onlyOwn, also == null ? Scout.Note : match => { Scout.Note(match); also(match); }) { Filmed = true };
         _sting = head.Result == ReplayResult.Left ? 3.4 : Rings + Sounds.Load(head.Result == ReplayResult.Won ? "music_win" : "music_loss").GetLength();
-        Task.Run(Prepare);
+        Beside.Run(Prepare);
     }
+
+    /// <summary>For the film behind the first screen: only these places and times, in the order of the match, and not what the editor chooses. See FilmStrip.</summary>
+    internal static Scene[]? Wanted { get; set; }
 
     private void Prepare()
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            while (!Show.Timeline.Done) { if (_end.IsCancellationRequested) return; Thread.Sleep(15); }
+            while (!Show.Timeline.Done) { if (_end.IsCancellationRequested || Beside.Ends) return; Thread.Sleep(15); }
             if (Show.Timeline.Wrong is { } wrong) throw new BrokenSaveException(wrong);
             Times.Add(clock.Elapsed.TotalSeconds);
             Script = Editor.Cut(Scout);
+            if (Wanted is { } wanted) Script = Script with { Scenes = [Script.Scenes[0], .. wanted, Script.Scenes[^1]], Climax = wanted.Length + 1 };
             Score = Score.For(Script);
             Over = LastBlow + _sting;
             FilmStage[] stages = [.. Divide()];
@@ -155,17 +159,18 @@ public sealed class FilmWork : IDisposable
         double unit = Score!.Piece.Unit;
         bool slow = Script!.Scenes[Script.Climax] == scene, strike = scene.Kind == SceneKind.Strike, leaves = stage.Leaves;
         int[] units = Score.Shots((int)Math.Round((stage.Lasts - (scene.Kind == SceneKind.End ? _sting : 0)) / unit));
-        double begins = scene.Kind == SceneKind.Opening ? scene.Tick : leaves ? scene.From.Tick - 8 : strike ? scene.Tick - unit * 20 : scene.Tick - FilmDirector.Before(scene.Kind, units, unit, slow);
+        bool wanted = Wanted?.Contains(scene) == true;
+        double begins = wanted || scene.Kind == SceneKind.Opening ? scene.Tick : leaves ? scene.From.Tick - 8 : strike ? scene.Tick - unit * 20 : scene.Tick - FilmDirector.Before(scene.Kind, units, unit, slow);
         int from = Math.Clamp((int)begins - RunIn, 0, Math.Max(0, Show.Ticks - 1));
         (MatchState state, Projector projector) = Show.Timeline.Reach(from, _end.Token).GetAwaiter().GetResult();
         Match match = state.Match;
         stage.Next = state.OrdersBefore + match.Log.Count;
         stage.Keep(state.Save(orders: false));
         Map map = match.World.Map;
-        int home = map.Home(match.World.StartOf(Battle.Player), Mover.Land);
+        int home = map.Home(match.World.StartOf(Show.Head.Me), Mover.Land);
         (int x, int y) = leaves ? (scene.From.X, scene.From.Y) : scene.X >= 0 ? (scene.X, scene.Y) : (map.CentreX(home), map.CentreY(home));
         // A match that nobody won ends where most of the own army is.
-        if (scene.X < 0 && scene.Kind == SceneKind.End) (x, y) = Crowd(match, scene.Side >= 0 ? scene.Side : match.World.SideOf(Battle.Player)) ?? (x, y);
+        if (scene.X < 0 && scene.Kind == SceneKind.End) (x, y) = Crowd(match, scene.Side >= 0 ? scene.Side : match.World.SideOf(Show.Head.Me)) ?? (x, y);
         Scene placed = scene with { X = x, Y = y };
         var middle = new Vector3(x / 1000f, 0, y / 1000f);
         int until = (int)(begins + stage.Lasts * 20 * (scene.Kind is SceneKind.Opening or SceneKind.End ? 1.6 : 2.6)) + 40;
@@ -176,7 +181,8 @@ public sealed class FilmWork : IDisposable
         bool dark = setup.Hour == DayChoice.Night || setup.Hour == DayChoice.Changing && NightView.DarkAt(match.World.Day, from) > 0.7f;
         Vector3? sun = dark ? null : Basis.FromEuler(new Vector3(Mathf.DegToRad(-20), Mathf.DegToRad(land.Air.Sun?[1] ?? -92), 0)).Z;
         var director = new FilmDirector(take, set, sun, new Vector2(land.MapWide, land.MapHigh));
-        if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Battle.Player));
+        if (wanted) director.LookAt(new Vector3(x / 1000f, Math.Max(Snapshot.GroundAt(map, x, y), take.Level), y / 1000f), begins, 8, scene.Kind != SceneKind.Opening);
+        else if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Show.Head.Me));
         else if (leaves) director.Launch(new Vector3(x / 1000f, Snapshot.GroundAt(map, x, y), y / 1000f), scene.From.Tick, stage.Lasts, Power.Of(match.World.Types[scene.Weapon])!);
         else if (strike) director.Blast(placed, begins, stage.Lasts, unit, slow, Power.Of(match.World.Types[scene.Weapon])!);
         else director.Play(placed, units, unit, slow, scene.Kind == SceneKind.End ? _sting : 0, above: scene == Above);
@@ -202,7 +208,7 @@ public sealed class FilmWork : IDisposable
     }
 
     /// <summary>The match at the beginning of a stage, ready to be drawn. It takes a moment, so it is asked for one stage ahead.</summary>
-    public Task<(MatchState State, Projector Projector)> Load(FilmStage stage) => Task.Run(() =>
+    public Task<(MatchState State, Projector Projector)> Load(FilmStage stage) => Beside.Run(() =>
         (MatchState.Load(stage.Whole(), fresh: MatchState.Begin(new Match(Show.Tape.Setup, replay: true), replay: true)), new Projector(Show.Tape, stage.Next)));
 
     public void Dispose()

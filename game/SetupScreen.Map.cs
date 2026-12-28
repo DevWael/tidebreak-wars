@@ -6,12 +6,10 @@ namespace TidebreakWars.Game;
 // The start places on the picture of the map: a numbered button for each. docs/teams.md, "Your place and your colour".
 public sealed partial class SetupScreen
 {
-    /// <summary>The colour of what is left to chance.</summary>
-    private static readonly Color Open = new("dfe9ef");
     private static Color ShadeOf(int player) => MatchChoice.ColourOf(player) is { } colour ? Sides.Shade(colour) : Open;
 
     /// <summary>A place on the map: small for a vent, large and with a sign for a base.</summary>
-    private static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
+    internal static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
     {
         float wide = icon == "" ? 7 : 14;
         on.DrawCircle(at, wide * size, Menu.Dark, true, -1, true);
@@ -37,6 +35,7 @@ public sealed partial class SetupScreen
         /// <summary>Everything as it was chosen.</summary>
         public new void Show()
         {
+            Visible = CoastWork.IsReady(MatchChoice.Map); // before that nobody knows where they lie
             int places = MatchChoice.CanPlace ? MatchChoice.Plan.Starts.Length : 0;
             while (_keys.Count > places) { Button last = _keys[^1]; _keys.RemoveAt(_keys.Count - 1); RemoveChild(last); last.QueueFree(); }
             while (_keys.Count < places)
@@ -77,7 +76,7 @@ public sealed partial class SetupScreen
         public void Arrange()
         {
             QueueRedraw();
-            if (picture.GetSize().X <= 0) return;
+            if (picture.GetSize().X <= 0 || !Visible) return;
             for (int n = 0; n < _keys.Count; n++) (_keys[n].Size, _keys[n].Position) = (Vector2.One * Reach * 2, On(MatchChoice.Plan.Starts[n].Land) - Vector2.One * Reach);
         }
 
