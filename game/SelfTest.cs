@@ -229,9 +229,9 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
-        // Twelve languages take too long for one part: each of the three reads every third.
-        for (int third = 0; third < 3; third++)
-            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
+        // Twelve languages take too long for one part: each of the four reads every fourth.
+        for (int quarter = 0; quarter < 4; quarter++)
+            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(quarter == 0 ? "" : $"{quarter + 1}")}")) { await CheckLanguages(quarter); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         Check("there is a part with this name", false, string.Join(' ', OS.GetCmdlineUserArgs()));
     }
