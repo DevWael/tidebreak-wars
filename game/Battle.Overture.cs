@@ -30,7 +30,15 @@ public partial class Battle
     public event Action<bool>? Landed;
 
     /// <summary>Finds the way at once, for pictures and tests.</summary>
-    internal bool PrepareOverture(bool brief) => PlanOverture(brief).GetAwaiter().GetResult();
+    internal bool PrepareOverture(bool brief)
+    {
+        _life?.Settle();
+        return PlanOverture(brief).GetAwaiter().GetResult();
+    }
+
+    private readonly TaskCompletionSource _hurries = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// <summary>Everything else is loaded: the way is found now with what is known, and nobody waits for the villages.</summary>
+    internal void HurryOverture() => _hurries.TrySetResult();
 
     /// <summary>Finds the way. It takes a moment, so it is done beside the drawing, behind the loading screen. The battle must rest meanwhile.</summary>
     /// <param name="brief">The player has seen this coast today.</param>
@@ -53,23 +61,18 @@ public partial class Battle
         Vector3[] rivals = [.. Enumerable.Range(0, Match.Players.Length).Where(p => Match.World.SideOf(p) != Side).Select(p => GroundOf(Map.Home(Match.World.StartOf(p), Mover.Land)))];
         (Landscape land, float level, float turn) = (_terrain.Land, WaterLevel, ChosenTurn);
         Vector3 view = StartView;
-        Overture.Sight[] sights = [.. SightsNear(home)];
-        return Task.Run(() =>
+        Overture.Sight[] forts = [.. (Map.Plan.Forts ?? []).Select(f => new Overture.Sight(f.Name, GroundOf(Map.CellAt(f.Place[0], f.Place[1])), f.Reach, f.Great ? 34 : 26))];
+        Task<LifePlan>? life = _life?.Planning;
+        return Task.Run(async () =>
         {
+            if (life != null) await Task.WhenAny(life, _hurries.Task);
+            // What is worth flying past: forts and villages.
+            Overture.Sight[] sights = life is { IsCompletedSuccessfully: true } ? [.. forts, .. life.Result.Villages.Where(v => v.Homes.Length > 2).Select(v => new Overture.Sight($"village {v.Number}", v.Middle, Math.Min(60, v.Reach), 14 + Math.Min(12, v.Homes.Length)))] : forts; // no text
             var way = new Overture(new Skyline(land, level, buildings), new Vector2(land.MapWide, land.MapHigh), home, view, far, down, turn, sights, rivals, brief);
             if (settles && _mainAt >= 0) SendConvoy(home, way.From);
             _overture = way;
             return true;
         });
-    }
-
-    /// <summary>What is worth flying past: forts and villages.</summary>
-    private IEnumerable<Overture.Sight> SightsNear(Vector3 home)
-    {
-        foreach (FortPlace fort in Map.Plan.Forts ?? []) yield return new(fort.Name, GroundOf(Map.CellAt(fort.Place[0], fort.Place[1])), fort.Reach, fort.Great ? 34 : 26);
-        if (!LifeView.Lives(Map)) yield break;
-        _life?.Settle();
-        foreach (LifePlan.Village village in _life?.Plan?.Villages ?? []) if (village.Homes.Length > 2) yield return new($"village {village.Number}", village.Middle, Math.Min(60, village.Reach), 14 + Math.Min(12, village.Homes.Length)); // no text
     }
 
     /// <summary>For pictures and tests: how it comes, in words.</summary>
@@ -90,7 +93,7 @@ public partial class Battle
     /// <summary>Everything that stands there in the first tick comes by the road from the sea: the command vehicle, and the first vehicles around it.</summary>
     private void SendConvoy(Vector3 home, float round)
     {
-        var search = new LifeSearch(Map);
+        var search = new LifeSearch(Map, apart: true); // the villages may still be worked out beside this
         var price = new byte[Map.Cells];
         for (int cell = 0; cell < Map.Cells; cell++) if (Map.Has(cell) && !Map.IsBlocked(cell) && !Map.IsBarred(Mover.Land, cell) && !Map.IsClosed(Mover.Land, cell, Now.Tick)) price[cell] = LifeSearch.Price(Map.KindAt(cell).Id == "road" ? 1 : 1.25f);
         int middle = CellOf(home);

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: where the time goes from START to the first picture. --loads="Salt Coast;Great Delta;Great Delta" starts
 /// one match after the other from the first screen, as a player does, and prints what each part of the loading took. With
-/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. See docs/quick.md.
+/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. --scenes is with the way in. See docs/quick.md.
 /// </summary>
 public static class LoadClock
 {
@@ -33,6 +33,10 @@ public static class LoadClock
 
     public static void Of(string name, Action work) => Of(name, () => { work(); return 0; });
 
+    /// <summary>For work that is waited for: from here on.</summary>
+    public static long Mark => Stopwatch.GetTimestamp();
+    public static void Since(string name, long mark) { if (On) Note(name, mark); }
+
     private static void Note(string name, long from)
     {
         lock (_door) _parts.Add(new Part(name, Stopwatch.GetElapsedTime(from).TotalMilliseconds, Stopwatch.GetElapsedTime(_start).TotalMilliseconds, System.Environment.CurrentManagedThreadId != _drawing));
@@ -52,6 +56,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
         try
         {
             string[] arguments = OS.GetCmdlineUserArgs();
+            if (arguments.Contains("--scenes")) Main.Curtains = true; // with the way in
             double wait = arguments.FirstOrDefault(a => a.StartsWith("--wait="))?[7..].ToFloat() ?? 0;
             GD.Print($"LOAD program to its first screen: {Time.GetTicksMsec()} ms");
             for (int n = 0; n < maps.Length; n++)

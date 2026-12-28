@@ -29,6 +29,8 @@ public sealed partial class NightView : Node3D
 
     /// <summary>How dark it is: 0 by day, 0.5 in the middle of dusk, 1 at night.</summary>
     public float Dark { get; private set; }
+    /// <summary>For the last minute of a match: so dark it is, whatever the hour is.</summary>
+    internal float? Held { get; set; }
     /// <summary>What is left of the light in fog and rain.</summary>
     public Color Mist => Colors.White.Lerp(new Color(0.24f, 0.31f, 0.44f), Mathf.SmoothStep(0.12f, 0.95f, Dark));
     /// <summary>How many lamps, shots and fires were lit in the last picture.</summary>
@@ -96,7 +98,7 @@ public sealed partial class NightView : Node3D
     /// <summary>Sets sun, moon and sky. Call it in every picture before the weather, which takes its part of the light.</summary>
     public void Begin(float tick, Camera3D camera, float level)
     {
-        Dark = Wanted != null && float.TryParse(Wanted, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float held) ? held : DarkAt(_clock, tick);
+        Dark = Held ?? (Wanted != null && float.TryParse(Wanted, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float held) ? held : DarkAt(_clock, tick));
         _terrain.SetHour(Dark);
         (_count, _shafts) = (0, 0);
         See(camera, level);
