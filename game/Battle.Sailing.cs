@@ -13,7 +13,7 @@ public partial class Battle
     /// <summary>The bow wave of a ship that floats, and spray when it is seen from near.</summary>
     private void DrawWave(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
-        if (place.Y > level - 0.8f && !type.Foils || Now.Depths[i] == Depth.Under || type.IsSnare) return;
+        if (place.Y - (type.Foils ? _wings[i] : 0) > level - 0.8f || Now.Depths[i] == Depth.Under || type.IsSnare) return;
         float flies = type.Foils ? Math.Clamp(_wings[i] / 1.35f, 0, 1) : 0, pace = _sailing.PaceOf(i);
         _sailing.Wave(i, type, place, heading, level, 1 - 0.45f * flies);
         if (pace < 0.55f || _zoom > 190 || !Camera.IsPositionInFrustum(place)) return;
@@ -22,10 +22,10 @@ public partial class Battle
         if (GD.Randf() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (GD.Randf() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);
     }
 
-    /// <summary>A salvo pushes the ship to the other side.</summary>
+    /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>
     private void Recoils(int unit, UnitType type, Vector3 to)
     {
-        if (type.Mover != Mover.Ship || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt)) return;
+        if (type.Mover != Mover.Ship || Now.Place[unit].Y > WaterLevel - 0.8f || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt)) return;
         Vector3 way = to - Now.Place[unit];
         _sailing.Shot(unit, type, Mathf.AngleDifference(Now.Heading[unit], Mathf.Atan2(way.X, way.Z)), Math.Min(0.30f, gun.Damage * gun.Volley / 2600f));
     }

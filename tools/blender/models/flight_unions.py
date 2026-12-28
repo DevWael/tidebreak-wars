@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import aero as a  # noqa: E402
 import details as d  # noqa: E402, F401
 import naval as n  # noqa: E402
-from aero import TURN, Body, Wing, craft, part, twins  # noqa: E402
+from aero import TURN, Body, Wing, craft, part, swapped, twins  # noqa: E402
 from make_models import UP, unit  # noqa: E402
 from soviet_units import star  # noqa: E402, F401
 
@@ -16,7 +16,7 @@ from soviet_units import star  # noqa: E402, F401
 # ---- NATO ----
 
 def cloudbreaker():
-    """A ship of the line in the sky: a fat white hull that carries its whole broadside on the left, on a black gallery: two bundles of barrels, a howitzer and a long gun. Four engines on a wide wing, two fins behind."""
+    """A ship of the line in the sky: a fat white hull that carries its whole broadside to starboard, on a black gallery: two bundles of barrels, a howitzer and a long gun. Four engines on a wide wing, two fins behind."""
     m = craft(1024, 421)
     b = Body(m, [(-8.7, 1.05, 0.22, 0.20, 0.20, 2), (-6.8, 0.80, 0.70, 0.62, 0.70, 2.3), (-4.4, 0.32, 1.12, 1.05, 1.18, 2.6), (-1.0, 0.0, 1.32, 1.42, 1.42, 2.8), (3.2, 0.0, 1.30, 1.40, 1.40, 2.8), (5.2, -0.05, 1.10, 1.14, 1.15, 2.5), (6.5, -0.18, 0.72, 0.74, 0.74, 2.2), (7.2, -0.26, 0.24, 0.24, 0.26, 2)], 26)
     b.skin("enamel", z1=6.0, whole=True)
@@ -28,7 +28,7 @@ def cloudbreaker():
     b.lid(-5.2, -3.6, 5, 45)
     b.lid(1.4, 3.0, 125, 160)
     for z in (3.9, 3.2, 2.5):
-        b.port(z, 162, 0.15, "warmlamp")
+        b.port(z, 18, 0.15, "warmlamp")
     # On its back: a dome that listens, louvres, a red light.
     with m.only(0, 3):
         m.lathe([0, 1.28, -3.0], [(0.50, 0), (0.56, 0.20), (0.40, 0.44), (0.0, 0.56)], "pale", 14)
@@ -37,24 +37,25 @@ def cloudbreaker():
         for z in (0.0, 0.6, 1.2):
             m.box([0, 1.57, z], [0.36, 0.06, 0.34], "amberlamp")
 
-    # The broadside: a gallery that stands far out, its roof in the colour of the side, drums of shells on it, and the guns.
-    m.slab([(1.0, 3.0), (2.35, 2.55), (2.35, -4.35), (0.9, -5.0)], -0.90, 0.34, "gun", bottom=True, bevel=0.05)
-    m.slab([(0.95, 3.35), (2.66, 2.80), (2.66, -4.60), (0.75, -5.5)], 0.34, 0.52, "team", bevel=0.04, bottom=True)
-    m.slab([(0.95, 3.30), (2.60, 2.75), (2.60, -4.55), (0.75, -5.4)], -1.08, -0.88, "enamel", bevel=0.04, bottom=True)
-    for z in (1.85, -0.7, -2.25, -3.75):
-        with m.only(0, 2), m.same("port of a gun"):
-            m.box([2.38, -0.28, z], [0.10, 0.90, 1.02], "dark", bevel=0.03)
-            m.lathe([1.95, 0.52, z], [(0.40, 0), (0.40, 0.26), (0.28, 0.36)], "amber", 10, cap="gun")
-    for z in (0.6, -1.48, -3.0, -4.42):
-        with m.only(0, 2), m.same("rib"):
-            m.box([2.45, -0.28, z], [0.20, 1.16, 0.22], "enamel", bevel=0.03)
-    for z in (1.85, -3.75):
-        a.gatling(m, [2.35, -0.30, z], [1, -0.14, 0], 1.75, 0.24, 6, "gun", "polished")
-    a.cannon(m, [2.35, -0.30, -0.7], [1, -0.14, 0], 2.75, 0.21, "gun", "shadow")
-    a.cannon(m, [2.35, -0.30, -2.25], [1, -0.14, 0], 2.25, 0.16, "gun", "shadow")
-    a.lamp(m, [2.0, -0.98, 2.95], [0.9, -0.35, 0.25], 0.32, "coollamp", deep=0.22, last=2)
-    # The other side: a blister of armour that balances it.
-    b.plate(-3.0, 3.4, 160, 205, 0.12, "pale", 0.2, bolts=0.3)
+    with swapped(m):    # it flies its round to starboard, and all its guns look at the middle
+        # The broadside: a gallery that stands far out, its roof in the colour of the side, drums of shells on it, and the guns.
+        m.slab([(1.0, 3.0), (2.35, 2.55), (2.35, -4.35), (0.9, -5.0)], -0.90, 0.34, "gun", bottom=True, bevel=0.05)
+        m.slab([(0.95, 3.35), (2.66, 2.80), (2.66, -4.60), (0.75, -5.5)], 0.34, 0.52, "team", bevel=0.04, bottom=True)
+        m.slab([(0.95, 3.30), (2.60, 2.75), (2.60, -4.55), (0.75, -5.4)], -1.08, -0.88, "enamel", bevel=0.04, bottom=True)
+        for z in (1.85, -0.7, -2.25, -3.75):
+            with m.only(0, 2), m.same("port of a gun"):
+                m.box([2.38, -0.28, z], [0.10, 0.90, 1.02], "dark", bevel=0.03)
+                m.lathe([1.95, 0.52, z], [(0.40, 0), (0.40, 0.26), (0.28, 0.36)], "amber", 10, cap="gun")
+        for z in (0.6, -1.48, -3.0, -4.42):
+            with m.only(0, 2), m.same("rib"):
+                m.box([2.45, -0.28, z], [0.20, 1.16, 0.22], "enamel", bevel=0.03)
+        for z in (1.85, -3.75):
+            a.gatling(m, [2.35, -0.30, z], [1, -0.14, 0], 1.75, 0.24, 6, "gun", "polished")
+        a.cannon(m, [2.35, -0.30, -0.7], [1, -0.14, 0], 2.75, 0.21, "gun", "shadow")
+        a.cannon(m, [2.35, -0.30, -2.25], [1, -0.14, 0], 2.25, 0.16, "gun", "shadow")
+        a.lamp(m, [2.0, -0.98, 2.95], [0.9, -0.35, 0.25], 0.32, "coollamp", deep=0.22, last=2)
+        # The other side: a blister of armour that balances it.
+        b.plate(-3.0, 3.4, 160, 205, 0.12, "pale", 0.2, bolts=0.3)
 
     with twins(m, {8: 9, 10: 11}):
         for _ in m.both("side"):
