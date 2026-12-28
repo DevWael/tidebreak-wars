@@ -6,7 +6,32 @@ December 28, 2026. In three days the game got new art everywhere: giants, soldie
 
 Counted, because there is no graphics card here: `--weigh=base,town,fight,war,late,night,storm,giant --map="Storm Coast"` (`game/Weigh.cs`). It puts up the same scenes in every version of the game, at the normal height, with models chosen as for 1440 lines. `--pieces` hides one thing after the other and says what each is worth, `--headless` times the work of the processor without the noise of a renderer.
 
-@@TABLE@@
+Draws and triangles for one picture, shadows included. "Before the new art" is #156, "before" the state of December 28 that this work began with:
+
+| Scene | Before the new art | Before | Now |
+| --- | --- | --- | --- |
+| Storm Coast, empty base | 1,814 / 1.82 M | 1,871 / 1.80 M | 316 / 0.24 M |
+| A base with 40 buildings more | | 1,874 / 1.94 M | 317 / 0.32 M |
+| Battle of 300 | | 1,804 / 3.24 M | 264 / 0.68 M |
+| Battle of 800 | 1,729 / 6.43 M | 1,804 / 5.53 M | 266 / 1.54 M |
+| Eight players, after 20 minutes | | 1,814 / 1.57 M | 286 / 0.33 M |
+| Two giants in a battle of 300 | | 1,894 / 3.33 M | 294 / 0.76 M |
+| Great Delta, empty base | 1,762 / 1.27 M | 1,834 / 1.27 M | 286 / 0.24 M |
+| Great Delta, battle of 800 | 1,785 / 6.38 M | 1,913 / 5.40 M | 334 / 1.75 M |
+| Coral Isles, battle of 800 | | 1,823 / 6.04 M | 287 / 1.84 M |
+| Ember Island, battle of 800 | | 1,835 / 5.71 M | 297 / 1.67 M |
+
+Night and storm cost the same as the battle by day (before: 1,767 / 3.23 M and 1,805 / 3.25 M).
+
+| Also | Before the new art | Before | Now |
+| --- | --- | --- | --- |
+| Pictures and lists in the memory of the graphics card, one match | 935 + 138 MB | 779 + 130 MB | 640 + 67 MB |
+| Draws of the panels, battle of 300 | | 1,219 | 795 |
+| The game's own work for a picture, battle of 300, in the middle | | 9.3 ms | 5.2 ms |
+| Memory asked for with each picture | | 985 KB | 440 KB |
+| Memory of the program after three maps, without a renderer | | 2.7 GB | 1.9 GB |
+
+So three days of new art cost little. What was dear was older than that.
 
 **The five largest pieces, and what became of them**
 
@@ -14,4 +39,44 @@ Counted, because there is no graphics card here: `--weigh=base,town,fight,war,la
 2. **Two pictures of shadows.** The sun drew everything twice, a sharp picture near the camera and a coarse one far away. When the camera looks down as usual, everything is about equally far away: one picture has the same points for each metre. Only the low view has two. (`Terrain.Shade.cs`)
 3. **Empty lists.** Each model has a list for each of its four shapes and two for its shadow, some four hundred in all, and each was given to the graphics card also with nobody in it. Now an empty one is hidden. (`Throng.cs`)
 4. **Soldiers.** A man is 20 points high from the normal height and had 1,190 triangles, five to a squad. From there he has about 200 now. The shape is made while the game loads (`Coarser.cs`).
-5. **The work of the program for a picture**: see below.
+5. **The work of the program for a picture**, next section.
+
+Before and after look the same: the empty base from the normal height differs by 0.15 of 255 on average, only in single points at the edges of shadows.
+
+## The work of the program
+
+In a battle of 300 on Storm Coast, on a machine of the cloud:
+
+- Models are written into one list and go to the graphics card in one piece. Each number on its own was a call into the engine (`Throng.cs`).
+- What is in view is worked out here and not asked of the engine for each unit (`Edges` in `Throng.cs`, `Sight.cs` for the panels).
+- A panel is painted 10 to 20 times a second and not 60 times. It answers mouse and keys at once all the same (`HudPart.Rests`). Bars over units, the frame of the view on the small map and everything that moves is painted for each picture.
+- Names of the numbers that shaders know are kept (`Tell.cs`), and a vent is told only what is new.
+- What can be built is asked a fifth at a time.
+
+## No stutters
+
+- **The program is translated beside the menu.** .NET translates each piece when it is needed for the first time. In the first 20 seconds of a battle these were 3,000 small stops, 1.2 s together. `Rehearsal.cs` goes through the code once while somebody looks at the menu, on a thread of its own and with the lowest right to work: 5 to 14 s of work, 45 MB. After that 0.4 s are left. With `TieredCompilationQuickJitForLoops` off in the project it was 0.15 s. That setting is in the project; when the game starts from the Godot editor it is not taken.
+- **Made while loading or beside the drawing** instead of in the battle: models that break (`Breakage`), the first house that falls, tracks in the sand, spray on the coast, the people of the land (one part with each picture).
+- **Shaders.** Each list is drawn for the first four pictures behind the loading screen, too small to see, so that its shader is ready. After that an empty one is hidden.
+
+## Memory
+
+- Only the models of the unions and countries that play are loaded (`Cast.cs`); another one comes when somebody sees it.
+- Giants are 50 MB. They come from the disk when a dock for one stands.
+- `Main.Hud` held the whole last match until the next one stood. Now it goes before the next one is made, and what the loading left is tidied up behind the loading screen.
+- 400 lines of voices came from the disk before each match. Each comes now when it is spoken.
+
+## Decided on the way
+
+- **No ReadyToRun.** The game could be translated when it is built. The first picture came no sooner, and a tick of the rules took two to three times as long, because the finished code is made for every processor and is replaced late.
+- **The sounds stay as they are.** Packed they would take 12 MB and not 58, but the game reads them to know how long each is heard.
+- **The pictures of the ground stay as fine as they are.** Half as fine would save 40 MB of memory and could be seen.
+- The rules (`src/Rules`) were not touched. The fingerprint of the speed test is the same.
+
+## A bug that was found
+
+When two armies reached a free vent in the same tick, the names over the vents ran into an error in every picture until one of them had it (`VentLabels.cs`).
+
+## How to look again
+
+`--weigh=fight --map="Storm Coast"` with a window of 320 x 180, one scene in one program: without a graphics card it takes 4 to 5 GB. `--pieces` first: that is how the heaps of salvage were found. `--headless` says how long the program works, how much memory it asks for and what is translated in the way of a picture. When other programs run beside it, trust the counts and not the times.
