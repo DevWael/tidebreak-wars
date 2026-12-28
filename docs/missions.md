@@ -114,6 +114,8 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | What if somebody does not find Station Ten? | After three minutes Henning has it on his radar, and the mark is there | Looking is fun, looking for ever is not |
 | What if the crates are opened in another order? | It does not matter. The machine always sits in the last one | Nobody may do it wrong |
 | Why does nothing count down at a lever? | The sea stands still until somebody comes, and the clock says only that | It is the only thing in the game that waits for you |
+| How long does the courier wait for his ferry? | 10 minutes on Easy, then 6, 5 and 4:20. Some mules stand ready at home when he leaves | Your army may be anywhere on the map at that moment |
+| Two campaigns on one page? | Yes. With the largest text only one is open, and the other is a button | Ten missions do not fit there |
 | Why China? | The same as with France | You have no face and no name there either |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
 | Does the enemy cheat? | What a mission sends, it simply sends. Each level has its own numbers in the file | It is a story, and everybody sees where they come from |
@@ -145,10 +147,12 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
 | Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
 | --- | --- | --- | --- | --- | --- |
-| 100% | 13:40 four times | 20:46, 18:49, 21:22, 18:59 | 13:11, 13:15, 13:14, 13:35 | 15:35, 15:54, 17:09, 21:35 | 13:50, 13:47, 13:47, 13:47 |
-| 70% | 13:40, 13:40, 16:38, lost 19:47 | 43:10, 19:55, 31:59, 15:10 | 12:53, 12:57, 13:16, 13:59 | 16:57, 17:23, lost 10:45, lost 9:09 | 13:49, 13:47, 13:47, 13:47 |
-| 40% | 13:40, 13:40, 18:50, 20:09 | lost 54:27, 33:57, 33:45, 20:30 | 13:05, 12:54, 13:10, 13:32 | 18:31, 18:45, 26:52, 24:23 | 13:49, 13:46, 13:46, 13:46 |
-| nothing | lost 15:00, 13:00, 12:00, 12:00 | lost 42:44, 12:36, 6:35, 6:44 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
+| 100% | 13:40 four times | 19:53, 17:12, 17:08, 18:27 | 13:11, 13:15, 13:14, 13:35 | 15:35, 15:54, 17:09, 21:35 | 13:50, 13:47, 13:47, 13:47 |
+| 70% | 13:40, 13:40, 16:38, 20:43 | lost 45:23, 16:28, 22:17, 16:35 | 12:53, 12:57, 13:16, 13:59 | 16:57, 17:23, lost 10:45, lost 9:09 | 13:49, 13:47, 13:47, 13:47 |
+| 40% | 13:40, 13:40, 18:50, 20:09 | lost 56:24, 18:46, 18:10, 15:19 | 13:05, 12:54, 13:10, 13:32 | 18:31, 18:45, 26:52, 24:23 | 13:49, 13:46, 13:46, 13:46 |
+| nothing | lost 15:00, 13:00, 12:00, 12:00 | lost 42:44, 14:00, 6:47, 6:43 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
+
+In Half a Handbook on Easy a slow pilot loses, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
 
 In Hide and Seek the pilot looks for nothing: it waits until the mark comes. Many of these missions follow the sea, so they take the same time on every level.
 

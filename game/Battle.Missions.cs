@@ -18,8 +18,11 @@ public sealed record GoalView(int Number, string Text, Vector3? Place, float Rea
         (Vector3? place, float reach) = (null, 0);
         if (goal.At is { } at && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
-        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, match.TicksOfGoal(goal), mission.GoalSince);
+        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), mission.GoalSince);
     }
+
+    // The sea stands still until somebody moves it: then no number says anything.
+    private static bool IsOpen(Match match, MissionGoal goal) => goal.Until != null && match.World.Map.Clock.HoldLeft(match.World.Tick) > TideClock.Open;
 }
 
 // Missions: what the player hears and sees of them. What happens is decided in Match.Missions.cs.

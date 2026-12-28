@@ -6,7 +6,7 @@
   "briefing": [
     {"who": "ten", "text": "The handbook has one hundred pages. I have fifty. That is nearly all!", "mood": "convinced, beaming"},
     {"who": "germany", "text": "The other fifty lie in Fork Fort. The safe has three locks.", "mood": "proud of every single lock"},
-    {"who": "russia", "text": "Three locks. Commander, take three tanks.", "mood": "simple mathematics again"}
+    {"who": "russia", "text": "Three locks. Commander, take three tanks. And soldiers.", "mood": "simple mathematics again"}
   ],
   "players": [
     {"side": 0, "country": "china", "colour": 1, "base": true, "start": 4},
@@ -24,18 +24,18 @@
     {"type": "parcel", "on": "courier"}
   ],
   "units": [
-    {"type": "halberd", "player": 2, "count": [2, 3, 5, 5], "at": "yard", "tag": "guard"},
+    {"type": "halberd", "player": 2, "count": [2, 2, 3, 4], "at": "yard", "tag": "guard"},
     {"type": "riflemen", "player": 2, "count": [2, 3, 4, 5], "at": "yard", "tag": "guard"},
     {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "gate", "tag": "guard"},
     {"type": "missile-team", "player": 2, "count": [1, 2, 4, 4], "at": "gate", "tag": "guard"},
-    {"type": "panther", "player": 2, "count": [0, 1, 2, 3], "at": "breach", "tag": "guard"},
+    {"type": "panther", "player": 2, "count": [0, 1, 1, 2], "at": "breach", "tag": "guard"},
     {"type": "riflemen", "player": 2, "count": [1, 2, 3, 3], "at": "breach", "tag": "guard"}
   ],
   "goals": [
     {"id": "army", "text": "Build an army", "seconds": [420, 400, 380, 360]},
     {"id": "safe", "text": "Take Fork Fort with soldiers", "at": "flag"},
     {"id": "home-with-it", "text": "Bring the handbook home", "at": "home", "carry": "book"},
-    {"id": "stop", "text": "Stop the courier", "at": "courier", "seconds": [330, 300, 270, 240]}
+    {"id": "stop", "text": "Stop the courier", "at": "courier", "seconds": [600, 360, 300, 260]}
   ],
   "events": [
     {"id": "start", "do": [{"take": "fort", "player": 2}, {"goal": "army"}]},
@@ -61,14 +61,14 @@
     {"id": "evening", "when": [{"after": "patience"}], "do": [{"say": "germany", "text": "It is late, and tomorrow is a working day. We finish this now.", "mood": "looks at his watch, still polite"}]},
     {"id": "ask", "when": [{"after": "march", "seconds": 60}, {"near": "fort", "who": "own", "least": 1}], "every": 200, "times": 40, "until": "opened", "do": [{"ask": true, "player": 1, "at": "gate"}]},
 
-    {"id": "locks", "when": [{"place": "fort", "side": 0}, {"near": "fort", "who": "own", "most": 0}], "wait": 3, "do": [{"say": "russia", "text": "The fort is open. I do not touch German locks.", "mood": "stands before them with his hands behind his back"}]},
+    {"id": "locks", "when": [{"not": "opened"}, {"place": "fort", "side": 0}, {"near": "fort", "who": "own", "most": 0}], "wait": 3, "do": [{"say": "russia", "text": "The fort is open. I do not touch German locks.", "mood": "stands before them with his hands behind his back"}]},
     {"id": "opened", "when": [{"after": "start", "seconds": 20}, {"place": "fort", "side": 0}, {"near": "fort", "who": "own", "least": 1}], "do": [
       {"done": "safe"}, {"say": "germany", "text": "All three locks? In one afternoon?", "mood": "hurt, but impressed"}]},
     {"id": "book", "when": [{"after": "opened", "seconds": 5}], "do": [
       {"send": {"type": "gold-crawler", "player": 0, "at": "yard", "tag": "book", "name": "Handbook"}}, {"goal": "home-with-it"}]},
     {"id": "copy", "when": [{"after": "book", "seconds": 5}, {"alive": "book", "most": 0}, {"not": "read"}], "wait": 8, "every": 25, "times": 40, "do": [
       {"send": {"type": "gold-crawler", "player": 0, "at": "yard", "tag": "book", "name": "Handbook"}},
-      {"say": "russia", "text": "It burns. In the safe lies a copy. Germans always have a copy.", "mood": "deep respect"}]},
+      {"say": "russia", "text": "It burns. In the safe lies a copy. Henning always has a copy.", "mood": "deep respect"}]},
     {"id": "follow", "when": [{"after": "opened", "seconds": 25}, {"not": "read"}], "every": [90, 80, 70, 60], "times": 20, "do": [
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "road"}},
       {"send": {"type": "halberd", "player": 2, "count": [0, 1, 1, 2], "at": "camp", "order": "Attack", "to": "road"}}]},
@@ -78,11 +78,11 @@
     {"id": "gave", "when": [{"after": "read", "seconds": 11}], "do": [
       {"say": "ten", "text": "I gave it to him! Did I do well?", "mood": "glows"},
       {"send": {"type": "workshop-walker", "player": 2, "at": "meadow", "tag": "courier", "name": "Courier", "order": "Move", "to": "ferry"}},
-      {"send": {"type": "halberd", "player": 2, "count": [1, 2, 3, 4], "at": "meadow", "tag": "escort", "order": "Hold", "to": "ferry"}},
-      {"goal": "stop"}]},
+      {"send": {"type": "halberd", "player": 2, "count": [0, 2, 3, 4], "at": "meadow", "tag": "escort", "order": "Hold", "to": "ferry"}},
+      {"send": {"type": "mule", "player": 0, "count": [4, 3, 2, 2], "at": "home"}}, {"goal": "stop"}]},
     {"id": "please", "when": [{"after": "gave", "seconds": 7}], "do": [{"say": "germany", "text": "I only said please. A very well brought up machine.", "mood": "honestly touched, and already running"}]},
     {"id": "wait-ferry", "when": [{"after": "gave", "seconds": 90}, {"not": "caught"}], "do": [{"say": "germany", "text": "My courier waits for the ferry. The ferry is never late.", "mood": "calm trust in timetables"}]},
-    {"id": "gone", "when": [{"after": "gave", "seconds": [330, 300, 270, 240]}, {"not": "caught"}], "do": [{"end": "lost", "text": "The ferry was on time, and your half is on it."}]},
+    {"id": "gone", "when": [{"after": "gave", "seconds": [600, 360, 300, 260]}, {"not": "caught"}], "do": [{"end": "lost", "text": "The ferry was on time, and your half is on it."}]},
 
     {"id": "caught", "when": [{"after": "gave", "seconds": 3}, {"alive": "courier", "most": 0}], "wait": 1, "do": [
       {"done": "stop"}, {"peace": true}, {"say": "ten", "text": "Both halves! Now I know everything! I read page fifty-one!", "mood": "cannot wait"}]},

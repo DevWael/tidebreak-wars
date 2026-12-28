@@ -44,6 +44,15 @@ public partial class SelfTest
             main.ShowMissions();
             await Frames(5);
             Check($"the page fits, size {size}", Fits() && Inside());
+            if (Find<Button>(main).Any(b => b.Name == "Campaign ten"))
+            {
+                Find<Button>(main).First(b => b.Name == "Campaign ten").EmitSignal(BaseButton.SignalName.Pressed);
+                await Frames(4);
+                Check("with large letters the other campaign opens in its place", Page().Chosen is { Campaign: "ten", Number: 1 } && Fits() && Inside() && Find<Button>(main).Any(b => b.Name == "Campaign nine"));
+                Shoot("missions-page-ten");
+                Find<Button>(main).First(b => b.Name == "Campaign nine").EmitSignal(BaseButton.SignalName.Pressed);
+                await Frames(4);
+            }
             Shoot($"missions-page-{size}");
         }
         await Tap(Key.Escape);
