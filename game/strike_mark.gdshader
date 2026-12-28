@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole), age in seconds, age from 0 to 1, a number of its own.
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash), age in seconds, age from 0 to 1, a number of its own.
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -56,6 +56,11 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 2.5) {
+		// Ash lies in soft drifts, pale on top of dark.
+		float drift = smoothstep(0.30, 0.75, 0.55 * lumps.x + 0.45 * fine.x);
+		colour = mix(vec3(0.075, 0.070, 0.068), vec3(0.24, 0.23, 0.225), drift) * mix(vec3(1.0), LEFT, night.x);
+		cover = smoothstep(1.0, 0.25, far + 0.5 * (lumps.x - 0.5)) * mix(0.65, 0.92, drift) * smoothstep(0.0, 3.0, age);
 	} else {
 		// Only light: the hole itself is one of Scars.cs.
 		float throat = smoothstep(0.85, 0.10, far + 0.25 * (fine.x - 0.5)), heat = clamp((throat * 0.95 + 0.55 * cracks * smoothstep(1.0, 0.6, far)) * exp(-age / 6.0), 0.0, 1.0);
