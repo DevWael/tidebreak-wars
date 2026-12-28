@@ -41,7 +41,7 @@ public sealed partial class Builder
         for (int n = Me.Queue.Count(j => j.Maker == id); n < Me.AtOnce; n++)
         {
             (int type, int score) = BestOf(factory);
-            if (type < 0 || score <= 0) return;
+            if (type < 0 || score <= 0 || _match.HasEnough(_player, _ordered)) return;
             Give(OrderKind.Build, -1, [factory], type);
             _have[type] += _world.Types[type].Cost;
             _ordered[type]++;
