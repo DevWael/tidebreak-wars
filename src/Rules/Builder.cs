@@ -27,8 +27,8 @@ public sealed partial class Builder
     {
         BotLevel.Easy => new(6 * Second, 25 * Second, 3, 2, 5, 8, 16, 18 * Second, false, 0),
         BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
-        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
-        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 70), // with 130 only NATO had what it liked: the Soviet Union won 4 of 60
+        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 4),
+        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 8), // with 130 the Soviet Union won 4 of 60, with 30 it won 11 of 55: only NATO has quick units that are also good
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -161,7 +161,7 @@ public sealed partial class Builder
         HuntSubmarines();
         SendHackers();
         Mend();
-        if (Plainly?.Invoke(_match, _player) != true) BuildWalls();
+        if (Plainly?.Invoke(_match, _player) != true && WithoutWalls?.Invoke(_match, _player) != true) BuildWalls();
         SendRunners();
         SeekPlaces();
         UseHouses();
@@ -472,12 +472,15 @@ public sealed partial class Builder
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
-            best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100);
+            best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100 * Liking(type) / 100);
         }
         return best;
 
         static (int, int) Better((int Type, int Score) old, int type, int score) => score > old.Score ? (type, score) : old;
     }
+
+    /// <summary>How much this commander likes a type, in percent, for the whole match: of several that are about equally good each commander has his own, so all of them are met.</summary>
+    private int Liking(int type) => 88 + Whim(type + 10_000) / 5;
 
     /// <summary>
     /// How well a type does for its money against what is expected, from 0 to 1000: for each enemy type the share of the
@@ -522,7 +525,7 @@ public sealed partial class Builder
         if (from.Crushes && to.Mover == Mover.Foot) harm *= 2;
         if (Watches) harm = harm * LeftOverAll(from, gun) / 100;
         if (MindsNight) harm = harm * LeftOverNights(from) / 100;
-        return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 60, 180) / 100;
+        return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 40, 180) / 100;
     }
 
     /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better players let units hold their ground too.</summary>
