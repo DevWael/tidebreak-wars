@@ -25,10 +25,10 @@ public sealed partial class CommanderFace(Nation nation) : Control
 
     /// <summary>Draws it into a box of any shape. What calls it should use TextureFilter LinearWithMipmaps, so that small flags stay smooth.</summary>
     /// <param name="strength">0 is nothing, 1 is all of it: for a card that comes and goes.</param>
-    public static new void Draw(CanvasItem on, Nation? nation, Rect2 box, float strength = 1, bool flag = true)
+    public static new void Draw(CanvasItem on, Nation? nation, Rect2 box, float strength = 1, bool flag = true, bool young = false)
     {
         var see = new Color(1, 1, 1, strength);
-        if (nation == null) DrawMachine(on, box, strength);
+        if (nation == null) DrawMachine(on, box, strength, young);
         else if (Portrait(nation) is { } portrait)
         {
             Vector2 size = portrait.GetSize(), part = box.Size / Math.Max(box.Size.X / size.X, box.Size.Y / size.Y);
@@ -55,20 +55,31 @@ public sealed partial class CommanderFace(Nation nation) : Control
         on.DrawRect(box.Grow(-0.75f), new Color(new Color("8c7440"), strength), false, 1.5f);
     }
 
-    /// <summary>Station Nine: an old round screen with one line that never rests, and the number under it.</summary>
-    private static void DrawMachine(CanvasItem on, Rect2 box, float strength)
+    /// <summary>Station Nine: an old round screen with one line that never rests, and the number under it. Station Ten is the same model, new: it glows, looks about, and its line runs the wrong way and too fast.</summary>
+    private static void DrawMachine(CanvasItem on, Rect2 box, float strength, bool young)
     {
         float clock = Time.GetTicksMsec() / 1000f, reach = Math.Min(box.Size.X, box.Size.Y * 0.72f) * 0.42f;
         var middle = new Vector2(box.GetCenter().X, box.Position.Y + reach + box.Size.Y * 0.09f);
-        Color above = new("33413c", strength), below = new("141c1a", strength), glow = new("f3c64b", strength);
+        Color above = new("33413c", strength), below = new("141c1a", strength), glow = new(young ? "7ff0c8" : "f3c64b", strength);
         on.DrawPolygon([box.Position, new Vector2(box.End.X, box.Position.Y), box.End, new Vector2(box.Position.X, box.End.Y)], [above, above, below, below]);
         on.DrawCircle(middle, reach * 1.14f, new Color("0b100f", strength), true, -1, true);
-        on.DrawCircle(middle, reach, new Color("2a2408", strength), true, -1, true);
+        on.DrawCircle(middle, reach, new Color(young ? "08302a" : "2a2408", strength), true, -1, true);
         on.DrawArc(middle, reach * 1.08f, 0, Mathf.Tau, 40, new Color("8c7440", strength), 2, true);
         for (int ring = 1; ring < 3; ring++) on.DrawArc(middle, reach * ring / 3, 0, Mathf.Tau, 32, new Color(glow, 0.22f * strength), 1, true);
-        for (int n = 0; n < 9; n++) on.DrawLine(middle, middle + Vector2.FromAngle(clock * 1.6f - n * 0.09f) * reach * 0.96f, new Color(glow, (0.75f - n * 0.08f) * strength), 2, true);
-        on.DrawCircle(middle, reach * 0.09f, glow, true, -1, true);
+        for (int n = 0; n < 9; n++) on.DrawLine(middle, middle + Vector2.FromAngle(young ? n * 0.09f - clock * 3.4f : clock * 1.6f - n * 0.09f) * reach * 0.96f, new Color(glow, (0.75f - n * 0.08f) * strength), 2, true);
+        if (young)
+        {
+            // Two eyes that look from side to side and blink now and then.
+            float shut = clock % 3.7f < 0.14f ? 0.12f : 1, look = Mathf.Sin(clock * 0.9f) * Mathf.Sin(clock * 0.37f) * reach * 0.16f;
+            foreach (int side in (ReadOnlySpan<int>)[-1, 1])
+            {
+                Vector2 eye = middle + new Vector2(side * reach * 0.34f + look, -reach * 0.08f);
+                on.DrawColoredPolygon([.. Enumerable.Range(0, 20).Select(n => eye + Vector2.FromAngle(n * Mathf.Tau / 20) * reach * 0.17f * new Vector2(1, shut))], glow);
+            }
+            on.DrawArc(middle + new Vector2(look, reach * 0.12f), reach * 0.34f, 0.5f, Mathf.Pi - 0.5f, 16, glow, Math.Max(2, reach * 0.07f), true);
+        }
+        else on.DrawCircle(middle, reach * 0.09f, glow, true, -1, true);
         int size = (int)Math.Max(12, box.Size.Y * 0.2f);
-        Look.Plain(on, new Vector2(middle.X, box.End.Y - box.Size.Y * 0.05f), "9", size, glow, HorizontalAlignment.Center, Look.Title); // no text
+        Look.Plain(on, new Vector2(middle.X, box.End.Y - box.Size.Y * 0.05f), young ? "10" : "9", size, glow, HorizontalAlignment.Center, Look.Title); // no text
     }
 }

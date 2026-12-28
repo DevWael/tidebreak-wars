@@ -100,6 +100,19 @@ public sealed partial class World
         if (++_work[i] >= LayTicks && (_work[i] - LayTicks) % LayTicks == 0) MineAsks.Add((i, cell)); // without money it asks again a second later
     }
 
+    /// <summary>A mission has mines on a line from the start of something: nobody saw who laid them.</summary>
+    internal void LayLine(byte player, bool sea, int from, int to)
+    {
+        int side = SideOf(player);
+        foreach (int cell in MineField.Places(Map, sea, from, to, area: false))
+        {
+            if (!CanLieAt(sea, cell)) continue;
+            var mine = new Mine(Map.CentreX(cell), Map.CentreY(cell), player, (byte)side, sea, Tick, 1 << side);
+            Mines.Add(mine);
+            Mark(mine, side, 1);
+        }
+    }
+
     private void LeaveMine(int i)
     {
         _fireAt[i] = -1;

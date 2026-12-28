@@ -8,6 +8,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
 {
     /// <summary>How much of the army it uses, in percent: a bad player leaves the rest at home. 0: it does nothing at all.</summary>
     public readonly int Skill = skill;
+    private const int Escort = 24; // so many are enough before the cargo follows
     private const int Every = 3 * Tide.TicksPerSecond;
     private int _goal = -2, _sent;
 
@@ -20,14 +21,24 @@ public sealed class MissionPilot(Match match, int skill = 100)
         MissionPlan plan = match.MissionPlan!;
         if (match.BuilderOf(0) is { } builder) builder.Saves = mission.Goal >= 0 && plan.Goals[mission.Goal].Money != null && (World.Tick > 7 * 60 * Tide.TicksPerSecond && match.ArmySize(0) >= 14 || match.ArmySize(0) >= 30);
         if (mission.Goal < 0 || plan.Goals[mission.Goal] is not { At: { } at, Money: null } goal) return;
+        if (match.IsHidden(goal)) return; // it finds nothing by itself and waits for the mark
         int cell = match.SpotOfGoal(at);
         if (cell < 0) return;
         int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
         int[] army = [.. all.Take(Math.Max(1, all.Length * Skill / 100))];
         // A base first gets an army together. After that all who are far from the mark and have nothing to do go there.
         if (plan.Players[0].Base && _goal != mission.Goal && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
+        if (goal.Stay is { } post)
+        {
+            // Those nearest to it stay there.
+            int there = match.PlaceOf(post);
+            int[] stays = [.. army.Where(i => World.Map.Between(World.CellOf(i), there) < 60_000L * 60_000).OrderBy(i => World.Map.Between(World.CellOf(i), there)).Take(Math.Max(3, army.Length / 3))];
+            army = [.. army.Except(stays)];
+            if (stays.Length < 3) cell = there; // first somebody has to be there again
+        }
+        if (goal.By is { } ferries) army = [.. army.Except(Ferry(match.UnitsOf(ferries), army, cell, goal.Stay != null && cell == match.PlaceOf(goal.Stay) ? cell : match.PlaceOf(goal.Dock!)))];
         // Until the sea comes the soldiers hold the walls.
-        if (goal.Until != null)
+        if (goal.Until != null && goal.Carry == null)
         {
             // Two squads stay at the mark, or an enemy could walk in between them.
             foreach (int i in army.Where(i => World.FitsInside(World.TypeOf(i))).Skip(2).Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter && World.Map.Between(World.CellOf(i), cell) < 60_000L * 60_000))
@@ -35,9 +46,78 @@ public sealed class MissionPilot(Match match, int skill = 100)
                     match.Give(new Command(0, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
         }
+        // What has to get there comes behind the army, when enough of it is there or the time is running out.
+        if (goal.Carry is { } carry && match.UnitsOf(carry) is { Length: > 0 } cargo)
+        {
+            army = [.. army.Except(cargo)];
+            if (World.Kind[cargo[0]] == Mover.Ship)
+            {
+                army = [.. army.Where(i => World.Kind[i] == Mover.Ship)]; // the others stay where they are
+                match.Give(new Command(0, OrderKind.Move, cell, -1, [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.CanClear(i) && World.Kind[i] == Mover.Air && World.Order[i] == OrderKind.None).Select(World.IdOf)]));
+            }
+            int[] first = [.. army.Where(i => World.Kind[i] == Mover.Ship == (World.Kind[cargo[0]] == Mover.Ship))];
+            if (first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) >= Math.Min((first.Length + 1) / 2, Escort) || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
+                match.Give(new Command(0, OrderKind.Move, cell, -1, [.. cargo.Where(i => World.Map.Between(World.CellOf(i), cell) > 8_000L * 8_000).Select(World.IdOf)]));
+            army = [.. army.Except(Sweep(army, cell))];
+        }
         bool fresh = _goal != mission.Goal || World.Tick - _sent > 45 * Tide.TicksPerSecond;
         if (fresh) (_goal, _sent) = (mission.Goal, World.Tick);
         int[] go = [.. army.Where(i => World.Map.Between(World.CellOf(i), cell) > 12_000L * 12_000 && (fresh || World.Order[i] == OrderKind.None && World.Aim[i] < 0)).Select(World.IdOf)];
         if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, cell, -1, go));
+    }
+
+    /// <summary>Transports fill, sail to the dock and let everybody out, again and again. Returns all who are not across yet.</summary>
+    private int[] Ferry(int[] ferries, int[] army, int cell, int dock)
+    {
+        int[] waits = [.. army.Where(i => !ferries.Contains(i) && World.Map.Between(World.CellOf(i), dock) > 120_000L * 120_000 && World.Map.Between(World.CellOf(i), cell) > 90_000L * 90_000)];
+        var free = waits.ToList();
+        foreach (int ferry in ferries)
+        {
+            if (World.LetsOut(ferry)) continue;
+            int inside = World.PassengersOf(ferry).Count;
+            bool boards = waits.Any(i => World.BoardsOf(i) == ferry);
+            if (inside > 0 && !boards)
+            {
+                bool there = World.Map.Between(World.CellOf(ferry), dock) < 15_000L * 15_000;
+                if (there || World.Order[ferry] != OrderKind.Move) match.Give(new Command(0, there ? OrderKind.Leave : OrderKind.Move, there ? -1 : dock, -1, [World.IdOf(ferry)]));
+            }
+            else if (inside == 0 && !boards)
+            {
+                int seats = World.TypeOf(ferry).Seats;
+                var crew = new List<int>();
+                foreach (int i in free.Where(i => World.BoardsOf(i) < 0).OrderBy(i => World.DistanceBetween(i, ferry)))
+                    if (World.SeatsFor(World.TypeOf(ferry), World.TypeOf(i)) is > 0 and var takes && takes <= seats) { crew.Add(i); seats -= takes; }
+                free.RemoveAll(crew.Contains);
+                if (crew.Count > 0) match.Give(new Command(0, OrderKind.Enter, -1, World.IdOf(ferry), [.. crew.Select(World.IdOf)]));
+            }
+        }
+        return [.. waits, .. ferries];
+    }
+
+    /// <summary>Engineers go first and stop where they find mines. Whoever is on the same way stays behind them. Returns who has had his orders.</summary>
+    private int[] Sweep(int[] army, int cell)
+    {
+        long Far(int i) => World.Map.Between(World.CellOf(i), cell);
+        int[] crews = [.. army.Where(i => World.TypeOf(i).Repairs && Far(i) > 40_000L * 40_000)];
+        if (crews.Length == 0) return [];
+        bool found = crews.Any(i => World.Mines.Any(m => !m.Sea && m.Side != 0 && m.IsKnownTo(0) && World.Map.Between(World.CellOf(i), World.Map.CellAt(m.X, m.Y)) < 27_000L * 27_000));
+        int front = crews.MinBy(Far), enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.TypeOf(i).Damage > 0 && World.Views[0].CanSee(i) && World.DistanceBetween(front, i) < 90_000L * 90_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(front, i));
+        if (enemy >= 0 && !found)
+        {
+            match.Give(new Command(0, OrderKind.None, -1, -1, [.. crews.Select(World.IdOf)]));
+            match.Give(new Command(0, OrderKind.AttackMove, World.CellOf(enemy), -1, [.. army.Except(crews).Where(i => World.Aim[i] < 0).Select(World.IdOf)]));
+            return army;
+        }
+        if (!found) match.Give(new Command(0, OrderKind.Move, cell, -1, [.. crews.Select(World.IdOf)]));
+        else foreach (int i in crews) // up to nine metres before the nearest one: from there they clear it
+        {
+            Mine[] near = [.. World.Mines.Where(m => !m.Sea && m.Side != 0 && m.IsKnownTo(0)).OrderBy(m => World.Map.Between(World.CellOf(i), World.Map.CellAt(m.X, m.Y)))];
+            long dx = World.X[i] - near[0].X, dy = World.Y[i] - near[0].Y, far = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
+            match.Give(new Command(0, OrderKind.Move, World.Map.CellAt((int)(near[0].X + dx * 9_000 / Math.Max(far, 9_000)), (int)(near[0].Y + dy * 9_000 / Math.Max(far, 9_000))), -1, [World.IdOf(i)]));
+        }
+        int first = crews.MinBy(Far), at = World.CellOf(first);
+        int[] behind = [.. army.Except(crews).Where(i => Far(i) < Far(first))], follow = [.. army.Except(crews).Except(behind).Where(i => World.Map.Between(World.CellOf(i), at) > 22_000L * 22_000)];
+        if (follow.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, at, -1, [.. follow.Select(World.IdOf)]));
+        return [.. army];
     }
 }

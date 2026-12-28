@@ -35,7 +35,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             // A group that was just made lights up.
             float made = Battle.GroupMade.Number == number ? Mathf.Clamp(1 - (float)(Battle.Seconds - Battle.GroupMade.At) / 0.9f, 0, 1) : 0;
             if (made > 0) { DrawRect(box.Grow(-1), new Color(Good, 0.4f * made)); DrawRect(box.Grow((1 - made) * 9), new Color(Good, made), false, 2); }
-            Plain(this, box.Position + new Vector2(9, 24), $"{number}", 21, chosen ? Good : Gold, font: Title);
+            Plain(this, box.Position + new Vector2(9, 24), Pad.OfGroup(number), 21, chosen ? Good : Gold, font: Title);
             int main = units.GroupBy(i => now.Type[i]).MaxBy(g => g.Count())!.Key;
             Icon(this, Icons.Of(Battle.Match.World.Types[main]), box.Position + new Vector2(37, 16), 23, Ink);
             Plain(this, box.Position + new Vector2(WideTab - 8, 23), $"{units.Length}", 18, Ink, HorizontalAlignment.Right, Strong);

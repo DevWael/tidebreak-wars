@@ -8,6 +8,7 @@ uniform int house; // whose paint the model comes with: 0 blue, 1 red
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform int moves; // what part 1 does: 0 turns (turret), 1 goes up (door), 2 slides along (gantry), 3 two halves slide apart (silo), 4 turns and rises out of the ground
+uniform float fine; // 1: a model of tools/blender: see unit.gdshader
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
@@ -75,23 +76,23 @@ void fragment() {
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
-	float pale = smoothstep(0.16, 0.34, min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
+	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
 	float trim = step(0.5, paint);
 	if (house == 1) {
 		// The red paint of the Soviet Union takes the colour of the side: in full on roofs and domes, which are seen from above.
-		// The walls keep the grey and brown of brick with a wash of it, so that windows, doors and pipes stand out.
-		float red_paint = smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b)) * step(colour.a, 0.3), keep = mix(0.10, 1.0, smoothstep(0.30, 0.55, facing.y));
+		// The walls keep the grey and brown of brick with a wash of it, so that windows, doors and pipes stand out. On fine models fire keeps its own red.
+		float red_paint = smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b)) * (1.0 - fine * step(0.08, colour.a)), keep = mix(0.10, 1.0, smoothstep(0.30, 0.55, facing.y));
 		colour.rgb = mix(colour.rgb, vec3(2.70, 2.36, 1.92) * bright + vec3(0.030, 0.026, 0.020), red_paint * (1.0 - keep));
 		trim = max(trim, red_paint * keep);
 	}
-	float worn = 0.34 + 1.25 * min(bright * bright, 0.55);
+	float worn = mix(0.34 + 1.25 * min(bright * bright, 0.55), 0.13 + 1.25 * min(bright, 0.75), fine);
 	vec3 blue = mix(colour.rgb * vec3(0.72, 0.75, 0.80), team * worn + 0.02, trim);
 	// The enemy has the same buildings, so he paints the walls as well.
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
 	vec3 painted = mix(blue, red, enemy);
 	if (country < 9.5) {
 		// Walls are only washed with the colours of the country, so that they still look like walls.
-		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * (0.25 + 1.25 * min(bright, 0.8));
+		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * mix(0.25 + 1.25 * min(bright, 0.8), 0.06 + 1.42 * min(bright, 0.85), fine);
 		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * 0.78, 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
@@ -113,9 +114,9 @@ void fragment() {
 		EMISSION -= remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) * 0.62 * night.x;
 		EMISSION += painted * (lamps(at.xz) * 0.42 + night.x * mix(vec3(0.05, 0.06, 0.08), vec3(0.30), trim)) * mix(0.15, 1.0, sight);
 		EMISSION += colour.rgb * colour.a * 2.6 * night.x * works;
-		// Warm windows in rows, some of them dark.
+		// Warm windows in rows, some of them dark. Fine models have windows of their own, which glow.
 		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
-		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim);
+		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim) * (1.0 - fine);
 		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx));
 	}
 }

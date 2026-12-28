@@ -87,6 +87,8 @@ public partial class SelfTest(Main main) : Node
         await Press("PLAY");
         await Frames(3);
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
@@ -1717,7 +1719,7 @@ public partial class SelfTest(Main main) : Node
                 if (room is not (PanelContainer or ScrollContainer or BaseButton)) continue;
                 listed |= room is ScrollContainer;
                 Rect2 edge = room.GetGlobalRect().Grow(1);
-                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && words.Size.X >= 20 && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
+                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && (words.Size.X >= 20 || label.Text.Length == 1) && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
                 GD.Print($"     '{label.Text}' {words} is not inside {room.GetType().Name} {edge}");
                 return false;
             }
