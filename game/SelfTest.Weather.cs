@@ -9,7 +9,7 @@ public partial class SelfTest
     private async Task CheckWeather()
     {
         Check("a new player has weather sometimes", MatchChoice.Weather == WeatherChoice.Sometimes && MatchChoice.Setup(1).Weather == WeatherChoice.Sometimes);
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         Shoot("weather-rules");
         await Press("Often");

@@ -17,8 +17,8 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         MatchChoice.Load();
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), overBattle, overBattle ? Menu.OverBattle : 0.55f);
         AddChild(root);
-        HBoxContainer tabs = Menu.Row(body);
-        _tabs = Menu.Choice(tabs, [T("The war"), T("Controller"), T("All keys")], !keys ? 0 : Pad.InUse ? 1 : 2, Show, 190, 42, 20);
+        HBoxContainer tabs = Menu.Head(body);
+        _tabs = Menu.Choice(tabs, [T("The war"), T("Controller"), T("All keys")], !keys ? 0 : Pad.InUse ? 1 : 2, Show, 190, 48, 21);
         _tabs[0].GetParent().SetMeta(PadMenus.Tabs, true);
         _page = Menu.Panel(body, Menu.Tight ? 8 : 12, sides: 26, above: Menu.Tight ? 14 : 20);
         _page.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
