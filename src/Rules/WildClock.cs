@@ -211,7 +211,7 @@ public sealed class WildClock
                         // Its edge goes in and out as the ground and the crust let it, and its back is uneven.
                         int rough = Noise(grain, mx, my, 17_000) + Noise(grain + 9, mx, my, 7000) / 2, half = (a.Half * (1000 - along) + b.Half * along) + rough * 5;
                         // Over the sea its outline has bays and points, and single rocks stand before it.
-                        if (!ridge) half += Noise(grain + 3, mx, my, 38_000) * (slide ? 5 : 11);
+                        if (!ridge) half += Noise(grain + 3, mx, my, 38_000) * (slide ? 5 : 19);
                         bool rock = !ridge && far > half + 5000 && Noise(grain + 13, mx, my, 9000) > 520;
                         int top = (a.Top * (1000 - along) + b.Top * along) / 100 + Noise(grain + 5, mx, my, 9000) * 28 / 100 - Math.Max(0, far - half) * slope / 1000;
                         if (rock) top = map.Ground[cell] < 3000 ? 2600 + Noise(grain + 5, mx, my, 5000) * 2 : 0;
