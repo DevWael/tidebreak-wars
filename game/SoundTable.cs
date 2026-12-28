@@ -81,6 +81,18 @@ public static class SoundTable
         new("sonar", Weight.Small, 1500, -9),
         new("passby", Weight.Small, 1500, -5),
         // Weapons of mass destruction
+        // The giants: tools/sounds/giants.py makes them.
+        new("giant_begun", Weight.Big, 0, 5, "thunder"),
+        new("giant_wakes_longlight", Weight.Big, 0, 5, "gates"),
+        new("giant_wakes_domna", Weight.Big, 0, 5, "gates"),
+        new("giant_step", Weight.Near, 60, 5, "blast"),
+        new("giant_wade", Weight.Near, 60, 3, "splash"),
+        new("giant_hammer", Weight.Near, 200, 3, "blast"),
+        new("giant_part", Weight.Big, 100, 4, "explode"),
+        new("giant_falls", Weight.Big, 400, 5, "sink"),
+        new("giant_down", Weight.Big, 400, 8, "blast"),
+        new("giant_light", Weight.Big, 200, 4, "rail"),
+        new("giant_erupts", Weight.Big, 200, 5, "blast"),
         new("launch", Weight.Big, 40, 5),
         new("gates", Weight.Big, 40, 4, "launch"),
         new("hammer", Weight.Big, 40, 4, "blast"),

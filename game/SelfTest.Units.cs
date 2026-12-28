@@ -51,7 +51,7 @@ public partial class SelfTest
         foreach (UnitType type in types.All.Where(t => Power.Of(t) == null || t.MadeBy.Length > 0))
         {
             var lacks = new List<string>();
-            if (type.IsBuilding ? !battle.Buildings.Has(type) : !UnitModels.Has(type.Model)) lacks.Add("model");
+            if (type.IsBuilding ? !battle.Buildings.Has(type) : !UnitModels.Has(type.Model) && !GiantModels.Has(type.Model)) lacks.Add("model");
             if (!ResourceLoader.Exists($"res://assets/portraits/{type.Model}.webp")) lacks.Add("picture");
             if (type.Job == "" || type.Weak == "" && !type.IsBuilding) lacks.Add("words");
             if (lacks.Count > 0) Check($"{type.Name} has a model, a picture and words", false, string.Join(", ", lacks));
