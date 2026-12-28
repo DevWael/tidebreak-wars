@@ -25,12 +25,12 @@ public static class Newcomer
 
     /// <summary>
     /// The first match with a base, until one is won: two tanks more at the start, the ground is known, no big weapons, and an enemy that is poorer. It is on the
-    /// south of Storm Coast, where the sea comes up to the base. The enemy has one tank more, and it comes at once: see Visit.
+    /// south of Storm Coast, where the sea comes up to the base. One of the enemy comes at once: see Visit.
     /// </summary>
     internal static MatchSetup Ease(MatchSetup match)
     {
         if (!(Pretends ?? HasNoSkirmish) || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap || match.Players[1].Computer != BotLevel.Easy) return match;
-        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Aids = [Aid.Tanks], Bonus = Weakened(match.Players[1].Country) }] };
+        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Bonus = Weakened(match.Players[1].Country) }] };
     }
 
     /// <summary>
@@ -43,18 +43,20 @@ public static class Newcomer
         return own with { Income = own.Income / 2, Speed = own.Speed * 60 / 100, Damage = own.Damage * 80 / 100 };
     }
 
-    private const int Leaves = 5 * Tide.TicksPerSecond;
+    private const int Leaves = 5 * Tide.TicksPerSecond, Again = 10 * Tide.TicksPerSecond, Arrived = 70 * Tide.TicksPerSecond;
 
     /// <summary>
-    /// One tank of the enemy drives to the base of a beginner as the match begins, and is there after a minute and a half. Easy would send nobody before
-    /// minute ten. It is an order like every other, so a replay has it too, and the rules know nothing of it.
+    /// A light vehicle of the enemy comes to the base of a beginner as the match begins, over the water, and is there within a minute. Easy would send nobody
+    /// before minute ten. It dies to the tanks that stand there and does nothing to buildings; a tank took the smelter of whoever looked elsewhere. It is
+    /// told several times, because its own commander has other plans. These are orders like every other, in the log of the match, so a replay has them by itself, and the rules know nothing of it.
     /// </summary>
-    internal static Command? Visit(Battle battle)
+    internal static Command? Visit(Match match)
     {
-        if (battle.Now.Tick != Leaves || battle.Replay != null || !IsEased(battle.Match.Setup)) return null;
-        World world = battle.Match.World;
-        int tank = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == 1 && world.Kind[i] == Mover.Tank, -1);
-        return tank < 0 ? null : new Command(1, OrderKind.AttackMove, world.Map.Home(world.StartOf(0), Mover.Land), -1, [world.IdOf(tank)]);
+        World world = match.World;
+        int tick = world.Tick;
+        if (tick >= Arrived || tick % Again != Leaves || !IsEased(match.Setup)) return null;
+        int guest = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == 1 && world.Kind[i] == Mover.Hover && world.TypeOf(i).Damage > 0, -1);
+        return guest < 0 ? null : new Command(1, OrderKind.AttackMove, world.Map.Home(world.StartOf(0), Mover.Land), -1, [world.IdOf(guest)]);
     }
 
     /// <summary>Whether a match is such a first one. It can be read from the match itself, so a saved one still knows it.</summary>

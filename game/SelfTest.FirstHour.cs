@@ -1,0 +1,81 @@
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+// --only=firsthour: who has never played gets a first screen with one way in, a first match at once and an easier one with a base. Whoever has played before gets nothing of it.
+public partial class SelfTest
+{
+    private async Task CheckFirstHour()
+    {
+        SampleRecord.Use();
+        SampleSaves.Use(0);
+        Campaign.Pretend();
+        Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
+        async Task<Battle> Begun()
+        {
+            await Done(() => Running() != null && !main.HasScreen);
+            Battle begun = Running()!;
+            HideWorld(begun);
+            return begun;
+        }
+
+        // ---- Who has played before ----
+
+        main.ShowHome();
+        await Frames(4);
+        Check("who has played before has the first screen that he knows", !Newcomer.IsNew && FindButton(main, "PLAY") != null && Find<DayCard>(main).Any());
+        MatchChoice.SetLevel(BotLevel.Easy);
+        MatchChoice.UseMap(MatchChoice.FirstMap);
+        MatchSetup usual = MatchChoice.Setup(11);
+        Check("and no help in a match", !Newcomer.IsEased(usual) && usual.Players.All(p => p.Aids == null && p.Bonus == null));
+
+        // ---- The first screen of somebody new ----
+
+        Newcomer.Pretends = true;
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            main.ShowHome();
+            await Frames(5);
+            Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && !Find<DayCard>(main).Any() && Fits() && Inside());
+            Check($"nothing is locked or gone, size {size}", new[] { "MATCH SET-UP", "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()));
+            Shoot($"first-hour-home-{size}");
+        }
+        await Press("PLAY");
+        Battle mount = await Begun();
+        Check("one click, and the first mission runs on Easy", mount.Match.Setup.Mission == Newcomer.First && mount.Match.Setup.Players[1].Computer == BotLevel.Easy, $"{mount.Match.Setup.Mission}");
+
+        // ---- The first match with a base ----
+
+        main.ShowHome();
+        await Frames(4);
+        MatchSetup eased = MatchChoice.Setup(11);
+        Check("the first match with a base gives two tanks and has a poorer enemy", Newcomer.IsEased(eased) && eased.Players[0].Aids?.Length == 2 && eased.Players[1].Bonus is { Income: < 60, Damage: < 90 });
+        Check("only against Easy", new[] { BotLevel.Medium, BotLevel.Hard }.All(level => !Newcomer.IsEased(Newcomer.Ease(usual with { Players = [usual.Players[0], usual.Players[1] with { Computer = level }] }))));
+        MatchState state = MatchState.Begin(new Match(eased));
+        for (int i = 0; i < 400; i++) state.Match.Step();
+        Match copy = MatchState.Load(state.Save()).Match;
+        for (int i = 0; i < 400; i++) { state.Match.Step(); copy.Step(); }
+        Check("it is saved with all of that", copy.Fingerprint() == state.Match.Fingerprint() && copy.Setup.Players[1].Bonus == eased.Players[1].Bonus);
+
+        await Press("QUICK MATCH");
+        Battle battle = await Begun();
+        await Until(() => !battle.Opening, 600);
+        Check("no card stands there before the mouse is moved", main.Hud!.TipShown == null);
+        int[] offers = battle.Base!.Offers(battle.OpenTab);
+        int hidden = offers.Count(t => battle.Base.Lack[t] == Lack.NeedsBuilding);
+        await Frames(3);
+        Check("what cannot be built yet is not in the menu", hidden > 0 && Newcomer.IsEased(battle.Match.Setup), $"{hidden}");
+        battle.SkipTo(2 * 60 * Tide.TicksPerSecond);
+        World world = battle.Match.World;
+        Check("one light vehicle of the enemy has come to him", battle.Match.Log.Count(l => l.Tick is < 1410 && l.Tick % 200 is >= 100 and < 104 && l.Command is { Kind: OrderKind.AttackMove, Player: 1, Units.Length: 1 }) >= 3, $"{battle.Match.Log.Count}");
+        Vector3 enemy = battle.GroundOf(battle.EnemyHome);
+        Check("the enemy base is no secret of the map", battle.Match.Setup.MapKnown && enemy.IsFinite() && world.Count > 0);
+        Newcomer.Pretends = null;
+        main.ShowHome();
+        await Frames(4);
+        Check("afterwards the first screen is the usual one", Find<DayCard>(main).Any());
+    }
+}

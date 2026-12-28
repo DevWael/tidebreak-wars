@@ -15,7 +15,7 @@ public partial class Visitor(Main main, string folder) : Node
     private double _seconds;
     private Battle? _battle;
     private readonly HashSet<string> _firsts = [];
-    private int _own;
+    private Dictionary<int, string> _mine = [];
     private TidePhase _phase;
 
     private string Orders => $"{folder}/orders.txt";
@@ -182,6 +182,8 @@ public partial class Visitor(Main main, string folder) : Node
             Tell($"  {(now.Player[i] == Battle.Player ? "own" : "other")} {battle.Match.World.Types[now.Type[i]].Id} at {now.Place[i].X:F0},{now.Place[i].Z:F0} screen {battle.Camera.UnprojectPosition(now.Place[i] + Vector3.Up * 1.5f).Round()} health {now.Health[i]:F1}");
         for (int v = 0; v < now.Owner.Length; v++) if (now.Found[v]) Tell($"  vent {v} owner {now.Owner[v]} screen {battle.Camera.UnprojectPosition(battle.VentPlace(v)).Round()}");
         Tell($"  starts {string.Join(", ", battle.Match.Setup.Players.Select(p => $"{p.Country} {p.Start}"))} seed {battle.Match.Setup.Seed}");
+        World world = battle.Match.World;
+        Tell("  army " + string.Join("; ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == Battle.Player && world.Kind[i] != Mover.Fixed).Select(i => $"{world.TypeOf(i).Name} {world.X[i] / 1000},{world.Y[i] / 1000} {world.Order[i]}")));
         Tell($"  money {battle.Base?.Money} guide '{main.Hud?.Part<Guide>().Said}'");
     }
 
@@ -191,7 +193,7 @@ public partial class Visitor(Main main, string folder) : Node
     {
         if (!main.Loads) _seconds += delta; // how long that takes depends on the computer
         Battle? battle = main.GetChildren().OfType<Battle>().FirstOrDefault(b => !b.IsQueuedForDeletion());
-        if (battle != _battle) { _battle = battle; _firsts.Clear(); _own = 0; Tell(battle == null ? "no match" : "a match is there"); }
+        if (battle != _battle) { _battle = battle; _firsts.Clear(); _mine = []; Tell(battle == null ? "no match" : "a match is there"); }
         if (battle == null) return;
         Snapshot now = battle.Now;
         if (battle.Opening) First("the way in");
@@ -205,9 +207,18 @@ public partial class Visitor(Main main, string folder) : Node
             if (now.Player[i] == Battle.Player) { own++; if (now.Aim[i] >= 0) First("an own unit shoots"); if (now.Health[i] < 0.999f && battle.Match.World.Health[i] > 0) First("something of mine is hurt"); }
             else if (now.Team[i] != Sides.Own) First("an enemy is seen");
         }
-        if (own < _own) Tell($"EVENT lost: {_own} to {own}");
-        _own = own;
+        World world = battle.Match.World;
+        Dictionary<int, string> mine = Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == Battle.Player).ToDictionary(world.IdOf, i => $"{world.TypeOf(i).Name} at {world.X[i] / 1000}, {world.Y[i] / 1000}");
+        if (_mine.Where(m => !mine.ContainsKey(m.Key)).Select(m => m.Value).ToArray() is { Length: > 0 } gone) Tell($"EVENT lost: {string.Join(", ", gone)}; {own} left, the sea took {world.LostToWater[Battle.Player]}; near the first: {Near(world, _mine.First(m => !mine.ContainsKey(m.Key)).Value)}");
+        _mine = mine;
         if (battle.Match.Winner >= 0) First($"the end, won by {battle.Match.Winner}");
+    }
+
+    /// <summary>Who of the others stands within 90 m of a place that is written like "Mule at 760, 1509".</summary>
+    private static string Near(World world, string place)
+    {
+        int[] at = [.. place[(place.LastIndexOf(" at ", StringComparison.Ordinal) + 4)..].Split(", ").Select(int.Parse)];
+        return string.Join(", ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] != Battle.Player && Math.Abs(world.X[i] / 1000 - at[0]) < 90 && Math.Abs(world.Y[i] / 1000 - at[1]) < 90).GroupBy(i => (world.Player[i], world.TypeOf(i).Name)).Select(g => $"{g.Count()} {g.Key.Name} of {g.Key.Item1}"));
     }
 
     private void First(string what) { if (_firsts.Add(what)) Tell("EVENT first: " + what); }
