@@ -70,7 +70,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
             }
         }
         catch (Exception problem) { GD.PushError($"{problem}"); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }

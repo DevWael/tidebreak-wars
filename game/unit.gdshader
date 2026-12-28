@@ -6,6 +6,10 @@ shader_type spatial;
 
 // One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a machine or the
 // wings of a bird, 8 and more rotors that turn around their own mast. UV2.y: 1 on team paint. Soldiers have soldier.gdshader.
+// 20 to 43 wheels, 50 the belts of tracks, from 64 on aerials on the hull and from 80 on the turret, from 100 on what hangs from the turret: the rest of
+// these numbers is how far a corner is from its foot, in m. tools/blender/rolls.py writes them, game/UnitModels.Weight.cs tells what they do: twice a
+// whole number over COLOR.r and .g (how far each side has rolled), .b (how an aerial bends), INSTANCE_CUSTOM.y and .a (how the body leans over its
+// wheels), and 32 times one over COLOR.a (how high it stands on its springs, and how the front wheels steer).
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform int kind; // 0 tank, 1 hovercraft, 2 ship: these wear painted stripes. 3 anything else: only its own paint is team colour
@@ -18,6 +22,12 @@ uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
 uniform float strides; // 1: a machine on four legs, parts 4 to 7, each with a hip in joints. INSTANCE_CUSTOM.z is where it is in its stride, plus 10 for each eighth of its speed
 uniform float lifts; // how far the second part rises when it opens, in m: INSTANCE_CUSTOM.y says how far it has
+uniform float size = 1.0; // how much larger than its file it is drawn
+uniform float pivot; // the height of the line around which the body leans, in m
+uniform vec4 wheels[24]; // where each one is, and how often it turns in one round of the way
+uniform float steers[24];
+uniform float round_way = 32.0; // m
+uniform float half_way = 1.0; // how far the last wheel is from the middle
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 
 varying flat vec3 team;
@@ -43,60 +53,100 @@ vec3 bent(vec3 v, vec3 joint, float angle) {
 }
 
 varying flat float under_cloud;
+varying flat float belt; // 1 on the belt of a track
+varying flat float ran;  // how far it has run, in m
+
+float whole(float value) { return floor(value * 0.5 + 0.00001); } // what lies over a number: UnitModels.Told
+float minus(float value, float room) { return value < room * 0.5 ? value : value - room; }
 
 void vertex() {
+	vec4 told = INSTANCE_CUSTOM;
+	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
+	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
+	told.y -= 2.0 * rolls;
+	told.w -= 2.0 * leans;
+	belt = 0.0;
+	ran = 0.0;
 	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
-	float part = floor(UV2.x + 0.5);
+	float part = belongs < 19.5 ? floor(belongs + 0.5) : belongs < 79.5 ? 0.0 : 1.0;
 	paint = UV2.y;
 	body = VERTEX;
 	facing = NORMAL;
-	team = COLOR.rgb;
-	enemy = enemy_of(COLOR.a);
-	country = country_of(COLOR.a);
-	burnt = INSTANCE_CUSTOM.a;
+	team = COLOR.rgb - 2.0 * over;
+	enemy = enemy_of(mod(COLOR.a, 32.0));
+	country = country_of(mod(COLOR.a, 32.0));
+	burnt = told.a;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 	if (strides > 0.5 && part >= 4.0 && part < 8.0) {
 		// Two legs across from each other swing forward while the other two carry.
-		float going = floor(INSTANCE_CUSTOM.z / 10.0) / 8.0, step_at = mod(INSTANCE_CUSTOM.z, 10.0) + (part == 4.0 || part == 7.0 ? 0.0 : PI);
+		float going = floor(told.z / 10.0) / 8.0, step_at = mod(told.z, 10.0) + (part == 4.0 || part == 7.0 ? 0.0 : PI);
 		float swing = going * 0.30 * sin(step_at);
 		VERTEX = bent(VERTEX, joints[int(part) - 4], -swing);
 		VERTEX.y += going * 0.9 * max(0.0, cos(step_at));
 		NORMAL.yz = turned(NORMAL.yz, -swing);
 	} else if (part >= 8.0) {
 		vec3 mast = joints[int(part) - 8];
-		float spun = INSTANCE_CUSTOM.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0);
+		float spun = told.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0);
 		if (spin_forward > 0.5) VERTEX.xy = turned(VERTEX.xy - mast.xy, spun) + mast.xy; // engines on a wing
 		else VERTEX.xz = turned(VERTEX.xz - mast.xz, spun) + mast.xz;
 	} else if (part >= 4.0) {
 		// Wings: each beats around its hinge, and the tip comes a little later.
-		float side = part < 6.0 ? 1.0 : -1.0, beat = INSTANCE_CUSTOM.z, tip = side * flaps * 1.15 * sin(beat - 0.95), root = side * flaps * sin(beat);
+		float side = part < 6.0 ? 1.0 : -1.0, beat = told.z, tip = side * flaps * 1.15 * sin(beat - 0.95), root = side * flaps * sin(beat);
 		vec3 hinge = joints[4] * vec3(side, 1.0, 1.0), wrist = joints[5] * vec3(side, 1.0, 1.0);
 		if (part == 5.0 || part == 7.0) { VERTEX.xy = turned(VERTEX.xy - wrist.xy, -tip) + wrist.xy; NORMAL.xy = turned(NORMAL.xy, -tip); }
 		VERTEX.xy = turned(VERTEX.xy - hinge.xy, -root) + hinge.xy;
 		NORMAL.xy = turned(NORMAL.xy, -root);
 	} else if (part == 1.0 || part == 2.0) {
-		if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
-		if (part == 2.0) VERTEX.y += lifts * INSTANCE_CUSTOM.y;
+		if (part == 2.0) VERTEX.z -= recoil * told.y;
+		if (part == 2.0) VERTEX.y += lifts * told.y;
 		VERTEX -= ring;
-		VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
+		VERTEX.xz = turned(VERTEX.xz, told.x);
 		VERTEX += ring;
-		NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.x);
-		TANGENT.xz = turned(TANGENT.xz, INSTANCE_CUSTOM.x);
-		BINORMAL.xz = turned(BINORMAL.xz, INSTANCE_CUSTOM.x);
+		NORMAL.xz = turned(NORMAL.xz, told.x);
+		TANGENT.xz = turned(TANGENT.xz, told.x);
+		BINORMAL.xz = turned(BINORMAL.xz, told.x);
 	} else if (part == 3.0) {
 		vec3 v = VERTEX - axle;
 		if (spin_forward > 0.5) {
-			v.xy = turned(v.xy, INSTANCE_CUSTOM.z);
-			NORMAL.xy = turned(NORMAL.xy, INSTANCE_CUSTOM.z);
+			v.xy = turned(v.xy, told.z);
+			NORMAL.xy = turned(NORMAL.xy, told.z);
 		} else {
-			v.xz = turned(v.xz, INSTANCE_CUSTOM.z);
-			NORMAL.xz = turned(NORMAL.xz, INSTANCE_CUSTOM.z);
+			v.xz = turned(v.xz, told.z);
+			NORMAL.xz = turned(NORMAL.xz, told.z);
 		}
 		VERTEX = v + axle;
 	}
-	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += floor(INSTANCE_CUSTOM.z / 10.0) / 8.0 * 0.12 * abs(sin(INSTANCE_CUSTOM.z));
+	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += floor(told.z / 10.0) / 8.0 * 0.12 * abs(sin(told.z));
+	if (belongs > 63.5) {
+		// It stays behind at its end. The turret has turned already.
+		float high = belongs >= 99.5 ? belongs - 100.0 : belongs >= 79.5 ? belongs - 80.0 : belongs - 64.0;
+		vec2 bends = vec2(minus(mod(over.z, 64.0), 64.0) * 0.0156, minus(floor(over.z / 64.0), 128.0) * 0.0078);
+		VERTEX.xz += bends * (belongs >= 99.5 ? high * 0.45 : high * high * 0.32);
+	} else if (belongs > 19.5) {
+		float at_z = belongs < 49.5 ? wheels[int(belongs - 19.5)].z : VERTEX.z;
+		ran = (VERTEX.x > 0.0 ? over.x : over.y) * round_way / 4096.0;
+		if (belongs < 49.5) {
+			int n = int(belongs - 19.5);
+			vec4 wheel = wheels[n];
+			float turns = -ran / round_way * wheel.w * TAU, aside = minus(floor(more / 256.0), 128.0) * 0.0125 * steers[n];
+			vec3 middle = vec3(VERTEX.x > 0.0 ? wheel.x : -wheel.x, wheel.yz);
+			VERTEX -= middle;
+			VERTEX.yz = turned(VERTEX.yz, turns); NORMAL.yz = turned(NORMAL.yz, turns); TANGENT.yz = turned(TANGENT.yz, turns); BINORMAL.yz = turned(BINORMAL.yz, turns);
+			VERTEX.xz = turned(VERTEX.xz, aside); NORMAL.xz = turned(NORMAL.xz, aside); TANGENT.xz = turned(TANGENT.xz, aside); BINORMAL.xz = turned(BINORMAL.xz, aside);
+			VERTEX += middle;
+		} else belt = over.x + over.y > 0.0 ? 1.0 : 0.0;
+		// The whole unit leans with its body. What runs on the ground is put back.
+		vec2 lean = vec2(minus(mod(leans, 1024.0), 1024.0), minus(rolls, 1024.0)) * 0.0004;
+		VERTEX.y -= (pivot + minus(mod(more, 256.0), 256.0) * 0.001) / size;
+		VERTEX.yz = turned(VERTEX.yz, lean.x); NORMAL.yz = turned(NORMAL.yz, lean.x);
+		VERTEX.xy = turned(VERTEX.xy, lean.y); NORMAL.xy = turned(NORMAL.xy, lean.y);
+		VERTEX.y += pivot / size;
+		// The row of wheels follows the ground between front and back.
+		float out_there = clamp(at_z / half_way, -1.15, 1.15);
+		VERTEX.y += minus(floor(leans / 1024.0), 32.0) * 0.03 * out_there * out_there / size;
+	}
 }
 
 float within(float value, float from, float to) { return step(from, value) * step(value, to); }
@@ -128,6 +178,13 @@ void fragment() {
 	if (enemy > 0.5 && sight < 0.55 && grain > sight * 1.8) discard;
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
+	float links = 1.0;
+	if (belt > 0.5) {
+		// The links run around: where one is on its way follows from the direction in which the belt looks there.
+		float along = (body.z * facing.y - body.y * facing.z) * size - ran, link = abs(fract(along * 6.0) - 0.5) * 2.0;
+		float sharp = 1.0 - smoothstep(0.25, 0.9, fwidth(along) * 6.0);
+		links = mix(1.0, mix(0.4, 2.2, smoothstep(0.30, 0.55, link)), sharp * (1.0 - smoothstep(0.5, 0.8, abs(facing.x))));
+	}
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
 	pale *= 1.0 - fine * smoothstep(0.45, 0.66, (colour.r - colour.b) / max(colour.r, 0.01)); // skin, wood and dust are no paint
@@ -165,6 +222,7 @@ void fragment() {
 		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.13 + 1.18 * min(bright, 0.75), fine) + 0.02;
 		painted = mix(coat, mark, trim) * 1.15;
 	}
+	painted *= links;
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
