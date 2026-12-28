@@ -46,6 +46,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
+| [Sharp battles](docs/sharp-battles.md) | Twelve small battles with stars, their tricks, what was decided and measured |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
 | [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |

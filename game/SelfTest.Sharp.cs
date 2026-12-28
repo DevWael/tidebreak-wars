@@ -47,6 +47,7 @@ public partial class SelfTest
         await Frames(30);
         Check("it stands still until the first order", battle.Frozen && battle.Now.Tick == 0, $"{battle.Now.Tick}");
         GoalPanel goals = main.Hud!.Part<GoalPanel>();
+        await Until(() => goals.StarsSaid.Length == 2, 100);
         Check("the stars stand below the goal, with what they count", goals.StarsSaid.SequenceEqual(["0 / 2", "0 / 4"]), string.Join(", ", goals.StarsSaid));
         Shoot("sharp-begin");
         await Tap(Key.Q);

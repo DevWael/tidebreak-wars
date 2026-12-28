@@ -313,7 +313,7 @@ public partial class Main : Node
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        Task<bool> start = saved == null && replay == null && together == null ? PrepareStart(battle) : Task.FromResult(false);
+        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         while (!start.IsCompleted) if (!await Frame()) return;
         if (together != null && chronicle == null && HasCurtains)
         {
