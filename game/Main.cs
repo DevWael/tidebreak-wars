@@ -68,7 +68,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--screens=")) is { } screens) AddChild(new Screens(this, screens[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--sea-field=")) is { } field)
         {
-            var land = Landscape.Of(WantedMap ?? "Wadden Sea");
+            var land = Landscape.Of(WantedMap ?? MapFile.All[0].Title);
             ulong from = Time.GetTicksMsec();
             var sea = new SeaField(land);
             GD.Print($"sea field: {Time.GetTicksMsec() - from} ms");
