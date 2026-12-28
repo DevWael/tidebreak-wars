@@ -409,8 +409,8 @@ public partial class UnitModels : Node3D
         Recoils(unit, type, target);
         if (!model.Turns) return pose * (model.Ring * model.Scale + end);
         // A new target can be far to the side. Hurry the turret, so that the shot does not leave past the barrel.
-        float looks = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
-        if (Weighs) _hurries[unit] = _clock + 0.16; else _turret[unit] = looks;
+        float looks = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), Weighs ? Mathf.Pi : 0.9f);
+        if (Weighs) _hurries[unit] = _clock + 0.16; else _turret[unit] = looks; // it is there in a tenth of a second
         return pose * (model.Ring * model.Scale + new Basis(Vector3.Up, looks) * end);
     }
 

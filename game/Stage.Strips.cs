@@ -140,7 +140,7 @@ public partial class Stage
     {
         if (_follow is not { } eye) return;
         Vector3 at = eye.At() + Vector3.Up * 1.8f;
-        eye.Battle.Camera.Fov = 45;
+        eye.Battle.Camera.Fov = Option("fov", "45").ToFloat();
         eye.Battle.Camera.LookAtFromPosition(at + new Vector3(0, eye.Far * Mathf.Sin(eye.Steep), eye.Far * Mathf.Cos(eye.Steep)).Rotated(Vector3.Up, eye.Yaw), at);
     }
 }

@@ -37,7 +37,7 @@ public partial class Stage
                 bool now = left.Count > 0 && f >= left[0].At * fps - 0.5f;
                 if (battle.Now.Alive[one]) where = battle.PlaceOf(one);
                 _follow = (battle, () => where, far, turn, steep);
-                battle.LookFrom(new Vector2(where.X, where.Z), 40, 0);
+                battle.LookFrom(new Vector2(where.X, where.Z), Math.Max(40, far), 0);
                 if (OS.GetCmdlineUserArgs().Contains("--tell")) GD.Print($"{part} {f}: {where} heading {battle.Now.Heading[one]:0.00}");
                 await Frame();
                 if (!now) continue;
@@ -55,7 +55,7 @@ public partial class Stage
         }
         bool Seen(EventKind a, int unit) => battle.Now.Events.Any(e => (e.Kind == a || a == EventKind.Shot && e.Kind == EventKind.Miss) && e.Unit == unit);
         GetViewport().Disable3D = true;
-        for (int n = 0; n < fps; n++) { battle.LookFrom(new Vector2(where.X, where.Z), 40, 0); await Frame(); }
+        for (int n = 0; n < fps; n++) { battle.LookFrom(new Vector2(where.X, where.Z), Math.Max(40, far), 0); await Frame(); }
         Give(one, OrderKind.Move, field + 9);
         await Play("wait", () => battle.Now.Moving[one], 4);
         await Play("go", () => world.X[one] > map.CentreX(field + 6), 6);

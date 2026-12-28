@@ -18,6 +18,7 @@ public partial class Battle
         {
             case Mover.Air: _soaring.Struck(slot, type, way, strong); break;
             case Mover.Tank or Mover.Hover: _units.Struck(slot, type, way, strong); break;
+            case Mover.Fixed when strong >= 80: _buildings.Push(slot, type, way, Math.Min(2, strong / 220)); break;
             // Shot throws a ship away from where it goes, so a hit is a shot the other way round.
             case Mover.Ship when Now.Place[slot].Y <= WaterLevel - 0.8f && strong * 12 > type.Health: _sailing.Shot(slot, type, Mathf.AngleDifference(Now.Heading[slot], Mathf.Atan2(-way.X, -way.Z)), Math.Min(0.24f, 0.9f * strong / type.Health)); break;
         }
