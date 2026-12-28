@@ -19,6 +19,7 @@ public partial class Main
         _music.Set(Music.Mood.Menu);
         page.Back += ShowHome;
         page.Triumph += () => _music.Set(Music.Mood.Won);
+        page.Races += RunRace;
         page.Begins += session =>
         {
             _keeper?.QueueFree();

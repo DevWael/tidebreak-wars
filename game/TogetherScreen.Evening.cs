@@ -73,6 +73,7 @@ public sealed partial class TogetherScreen
         HBoxContainer row = Menu.Row(_rows!, 8);
         Kind("KindHarbour", T("King of the harbour"), "anchor", harbour, MatchChoice.SetHarbour); // no text
         Kind("KindVents", T("Vents only"), "vent", vents, () => MatchChoice.SetBases(false)); // no text
+        AddRaceKey(row);
 
         void Kind(string id, string name, string icon, bool on, Action choose)
         {
