@@ -24,6 +24,7 @@ public partial class Battle
         _night?.Free();
         _night = null;
         _terrain.SetHour(0);
+        _terrain.OwnLight = false;
         _weather.Night = Colors.White;
     }
 

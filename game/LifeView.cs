@@ -57,6 +57,8 @@ public sealed partial class LifeView : Node3D
         AddChild(_crowd = new LifeCrowd(land));
         (_fear, _fights) = (new LifeFear(land.MapWide, land.MapHigh), new LifeFear(land.MapWide, land.MapHigh));
         Map map = battle.Map;
+        // Read with the rest of the match, and not when the plan is there: that can be long after the start.
+        foreach (string boat in land.Things.Where(BridgeView.Floats).Select(t => t.Name).Distinct()) { UnitModels.LoadLevels($"res://assets/scenery/{boat}.glb"); Scenery.Paint(boat); }
         _planning = Task.Run(() => { foreach (LifeKind kind in Enum.GetValues<LifeKind>()) LifeModels.Prepare(kind); return LifePlan.Of(map, land); });
         _crowd.Dress(LifeStyle.Of(map.Plan.Id).Skins);
     }

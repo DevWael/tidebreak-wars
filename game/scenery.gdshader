@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://shock.gdshaderinc"
 
 // Rocks, wrecks, trees and buildings. The same two textures as the units.
@@ -26,7 +27,10 @@ float patches(vec2 at) {
 	return mix(mix(luck.x, luck.y, part.x), mix(luck.z, luck.w, part.x), part.y);
 }
 
+varying flat float under_cloud;
+
 void vertex() {
+	under_cloud = cloud_shadow(MODEL_MATRIX[3].xz);
 	shade = COLOR.r;
 	lit = COLOR.a;
 	burnt = COLOR.g * (1.0 - COLOR.b); // what is no tree of a wood is white
@@ -77,7 +81,7 @@ void fragment() {
 	// Snow lies on whatever looks up.
 	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
 	if (weather.x + weather.z > 0.0) skin = mix(skin * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
-	ALBEDO = remembered(skin, sight) * (1.0 - mist);
+	ALBEDO = under_cloud * remembered(skin, sight) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;

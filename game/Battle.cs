@@ -129,6 +129,7 @@ public partial class Battle : Node3D
         AddChild(_missiles);
         AddChild(_domes);
         AddChild(_sailing);
+        AddChild(_seaLife = new SeaLife(_terrain));
         AddChild(_vehicles);
         AddChild(_upgrades);
         AddChild(_flags);
