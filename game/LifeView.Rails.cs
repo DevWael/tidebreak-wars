@@ -95,7 +95,7 @@ public sealed partial class LifeView
             Vector3 at = Hang(rope, part, 1.6f * side), ahead = Hang(rope, part + 0.01f, 1.6f * side) - at;
             float swing = _cabinRests > 0 ? 0.01f : 0.035f;
             _crowd.Put(LifeKind.CableCar, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(ahead.X, ahead.Z)) * new Basis(Vector3.Back, swing * Mathf.Sin(_time * 1.1f + side)), at), _plan.Style.Cloth[side < 0 ? 0 : 1], 0, 0, _moment.Dark > 0.1f && !afraid ? 1 : 0);
-            if (_moment.Dark > 0.2f && !afraid) _battle.Night?.Glow(at, 9, Lantern * 0.4f);
+            if (_moment.Dark > 0.2f && !afraid) Glow(at, 9, Lantern * 0.4f);
         }
     }
 
@@ -131,8 +131,8 @@ public sealed partial class LifeView
             Vector3 along = (front - rear).Normalized(), side = Vector3.Up.Cross(along).Normalized();
             _crowd.Put(n == 0 ? LifeKind.Engine : rails.Wagons[n - 1], new Transform3D(new Basis(side, along.Cross(side), along), body), n == 0 ? rails.Dye : _plan!.Style.Cloth[n % _plan.Style.Cloth.Length], 0, _trainRoll, lamp);
             if (n > 0) continue;
-            if (Math.Abs(_trainPace) > 0.3f || Mathf.Sin(_time) > 0.8f) _effects.Vapour(body + along * 1.4f + Vector3.Up * 2.6f, delta, Math.Abs(_trainPace) > 0.3f ? 1.5f : 0.6f);
-            if (lamp > 0) _battle.Night?.Cone(body + along * 2.4f, Mathf.Atan2(along.X, along.Z), 26, 9, new Color(1f, 0.88f, 0.66f) * 0.8f);
+            if (IsSeen(body) && (Math.Abs(_trainPace) > 0.3f || Mathf.Sin(_time) > 0.8f)) _effects.Vapour(body + along * 1.4f + Vector3.Up * 2.6f, delta, Math.Abs(_trainPace) > 0.3f ? 1.5f : 0.6f);
+            if (lamp > 0) Cone(body + along * 2.4f, Mathf.Atan2(along.X, along.Z), 26, 9, new Color(1f, 0.88f, 0.66f) * 0.8f);
         }
     }
 }

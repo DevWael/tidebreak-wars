@@ -14,6 +14,20 @@ public sealed partial class LifeView
     /// <summary>How many work in the bases in view.</summary>
     public int AtWork { get; private set; }
 
+    private readonly bool[] _hides = new bool[Snapshot.Capacity]; // an armed enemy of its own side is near
+
+    /// <summary>In a base they fear the enemies of that base, and not their own army.</summary>
+    private void AlarmBases(Snapshot now)
+    {
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Kind[i] != Mover.Fixed) continue;
+            _hides[i] = false;
+            foreach ((int unit, _) in _near.Around(now.Place[i], 70))
+                if (now.Kind[unit] != Mover.Fixed && now.Team[unit] != now.Team[i] && _battle.Match.World.Types[now.Type[unit]].Guns.Length > 0 && now.Place[unit].DistanceSquaredTo(now.Place[i]) < 80 * 80) { _hides[i] = true; break; }
+        }
+    }
+
     /// <summary>The building whose people are drawn now.</summary>
     private (int Slot, Vector3 Place, Basis Turn, float Ease, float Delta) _site;
 
@@ -26,7 +40,7 @@ public sealed partial class LifeView
             if (!now.Alive[i] || now.Kind[i] != Mover.Fixed || now.Remembered[i] || now.Unfolded[i] < 1) continue;
             UnitType type = _battle.Match.World.Types[now.Type[i]];
             Vector3 place = now.Place[i];
-            bool hides = _fear.Quiet(place, _time) < 14 || now.Health[i] < 0.25f;
+            bool hides = _hides[i] || _fights.Quiet(place, _time) < 14 || now.Health[i] < 0.25f;
             _ease[i] = Mathf.MoveToward(_ease[i], hides ? 0 : 1, delta * (hides ? 0.4f : 0.12f));
             if (_ease[i] <= 0.02f || now.Floats[i] || now.Legs[i] || type.OnWater || !_crowd.Sees(place, 16)) continue;
             _site = (i, place, new Basis(Vector3.Up, now.Heading[i]), _ease[i], delta);
@@ -46,7 +60,7 @@ public sealed partial class LifeView
     private bool IsFree(Vector3 at)
     {
         if (at.Y < _moment.Level + 0.05f || Math.Abs(at.Y - _site.Place.Y) > 1.6f) return false;
-        foreach ((int unit, _) in _near)
+        foreach ((int unit, _) in _near.Around(at, 6))
         {
             if (unit == _site.Slot || _moment.Now.Kind[unit] != Mover.Fixed) continue;
             UnitType type = _battle.Match.World.Types[_moment.Now.Type[unit]];
@@ -69,14 +83,14 @@ public sealed partial class LifeView
             Vector3 door = Spot(Math.Clamp(x, -type.Wide * 0.4f, type.Wide * 0.4f), type.Deep * 0.7f * Mathf.Sign(z == 0 ? 1 : z)), way = door - at;
             at = door.Lerp(at, _site.Ease);
             at.Y = _land.HeightAt(at.X, at.Z);
-            turn = Mathf.Atan2(way.X, way.Z) + (_fear.Quiet(at, _time) < 14 ? 0 : Mathf.Pi);
+            turn = Mathf.Atan2(way.X, way.Z) + (_hides[_site.Slot] || _fights.Quiet(at, _time) < 14 ? 0 : Mathf.Pi);
             (bend, phase, stride, lift, work) = (0.15f, _time * 11 + x, 0.9f, 0, 0);
         }
         _crowd.Put(kind, new Transform3D(Turned(turn, kind <= LifeKind.Pilot ? Tall : 1.1f), at), dye, bend, phase, stride, lift, work);
         if (!LifeModels.Stays(kind))
         {
             AtWork++;
-            if (_moment.Dark > 0.3f) _battle.Night?.Glow(at, 3.5f, Lantern * 0.35f);
+            if (_moment.Dark > 0.3f) Glow(at, 3.5f, Lantern * 0.35f);
         }
         return true;
     }
@@ -233,7 +247,7 @@ public sealed partial class LifeView
             (int Id, Vector3 Place, float Since, float Left) crew = _parked.TryGetValue(i, out var known) ? known : (now.Id[i], now.Place[i], Any(-1.5f, 0), 0);
             crew = now.Landed[i] ? crew with { Since = crew.Since + delta, Left = 0, Place = now.Place[i] } : crew with { Left = crew.Left + delta };
             _parked[i] = crew;
-            if (!_crowd.Sees(crew.Place, 20) || _fear.Quiet(crew.Place, _time) < 5) continue;
+            if (!_crowd.Sees(crew.Place, 20) || _fights.Quiet(crew.Place, _time) < 5 || _land.HeightAt(crew.Place.X, crew.Place.Z) < _moment.Level + 0.05f) continue; // no field on legs or floats
             // They come from the side of the field.
             var way = new Vector3(Mathf.Sin(now.Heading[i] + 1.9f), 0, Mathf.Cos(now.Heading[i] + 1.9f));
             float reach = _battle.Match.World.Types[now.Type[i]].Reach / 1000f, from = reach + 17;

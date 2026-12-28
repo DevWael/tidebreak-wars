@@ -24,6 +24,7 @@ public sealed partial class LifeView
             if (!_crowd.Sees(herd.Middle, herd.Reach + (afraid ? 60 : 8))) continue;
             (float walk, float run) = Gait(herd.Kind);
             bool small = herd.Kind is LifeKind.Hen or LifeKind.Goose;
+            List<(int Unit, float Reach)> around = _near.Around(herd.Middle, herd.Reach + 14);
             for (int n = 0; n < herd.Places.Length * share; n++)
             {
                 ref BeastState it = ref _herds[h][n];
@@ -41,7 +42,7 @@ public sealed partial class LifeView
                     it.Goal = own + new Vector3(Mathf.Sin(round), 0, Mathf.Cos(round)) * far;
                 }
                 // Out of the way of what drives.
-                foreach ((int unit, float reach) in _near)
+                foreach ((int unit, float reach) in around)
                 {
                     Vector3 gap = (it.Place - _moment.Now.Place[unit]) with { Y = 0 };
                     if (gap.Length() < reach + 4) { it.Goal = it.Place + gap.Normalized() * 5; it.Timer = 3; }
@@ -75,9 +76,8 @@ public sealed partial class LifeView
 
     private record struct FlockState(float Far, float Aloft, float Since, float Flown);
     private FlockState[] _flocks = [];
-    private float[] _gulls = [];
 
-    private void BeginBirds() => (_flocks, _gulls) = (new FlockState[_plan!.Birds.Count], new float[_plan.Flights.Count]);
+    private void BeginBirds() => _flocks = new FlockState[_plan!.Birds.Count];
 
     private void ShowBirds(float delta, float share)
     {
@@ -124,27 +124,11 @@ public sealed partial class LifeView
                 _crowd.Put(heron ? LifeKind.HeronFlying : LifeKind.WaderFlying, new Transform3D(Turned(flies) * new Basis(Vector3.Back, -0.35f * up), at), Colors.White, 0, _time * (heron ? 6 : 17) + luck * 9, 0, 0.1f, heron ? 0.5f : 0.75f);
             }
         }
-        for (int g = 0; g < _gulls.Length; g++)
-        {
-            LifePlan.Gulls gulls = _plan!.Flights[g];
-            bool afraid = _fear.Quiet(gulls.Middle, _time) < 30;
-            float fright = _gulls[g] = Mathf.MoveToward(_gulls[g], afraid ? 1 : 0, delta * (afraid ? 0.5f : 0.06f));
-            if (fright > 0.98f || _moment.Dark > 0.7f || !_crowd.Sees(gulls.Middle, gulls.Reach + 25)) continue;
-            for (int n = 0; n < gulls.Count * share; n++)
-            {
-                float luck = Mathf.Abs(Mathf.Sin(n * 45.1f + g * 3.3f)), pace = (0.13f + 0.07f * luck) * (n % 3 == 0 ? -1 : 1), round = (_time + 100 * gulls.Luck) * pace + n * 2.1f;
-                float wide = gulls.Reach * (0.35f + 0.6f * luck) * (1 + 3 * fright), wave = Mathf.Sin(_time * 0.21f + n * 1.7f);
-                Vector3 at = gulls.Middle + new Vector3(Mathf.Sin(round) * wide, 0, Mathf.Cos(round) * wide * 0.8f);
-                at.Y = Math.Max(gulls.Middle.Y, _moment.Level) + 11 + 8 * luck + 3 * wave + 30 * fright;
-                bool glides = Mathf.Sin(_time * 0.7f + n * 2.6f) > 0.1f && fright < 0.1f;
-                _crowd.Put(LifeKind.Gull, new Transform3D(Turned(round + (pace > 0 ? Mathf.Pi / 2 : -Mathf.Pi / 2)) * new Basis(Vector3.Back, pace > 0 ? -0.3f : 0.3f), at), Colors.White, 0, _time * 8 + n, 0, 0.12f, glides ? 0.05f : 0.5f);
-            }
-        }
     }
 
     private bool IsNear(Vector3 place, float reach)
     {
-        foreach ((int unit, _) in _near) if (_moment.Now.Kind[unit] != Mover.Fixed && _moment.Now.Place[unit].DistanceSquaredTo(place) < reach * reach) return true;
+        foreach ((int unit, _) in _near.Around(place, reach)) if (_moment.Now.Kind[unit] != Mover.Fixed && _moment.Now.Place[unit].DistanceSquaredTo(place) < reach * reach) return true;
         return false;
     }
 
@@ -174,7 +158,7 @@ public sealed partial class LifeView
             int one = _asked++ % _flat.Length;
             if (_flat[one] != 0) continue;
             Vector3 place = _plan!.Props[one].Place;
-            foreach ((int unit, float reach) in _near)
+            foreach ((int unit, float reach) in _near.Around(place, 6))
                 if (_moment.Now.Kind[unit] != Mover.Foot && new Vector2(_moment.Now.Place[unit].X - place.X, _moment.Now.Place[unit].Z - place.Z).Length() < reach + 0.6f) { _flat[one] = 1; if (_crowd.Sees(place, 2)) _effects.Whirl(place + Vector3.Up * 0.5f); break; }
         }
         for (int n = 0; n < _flat.Length; n++)
@@ -194,7 +178,7 @@ public sealed partial class LifeView
             if (_flat[n] != 0) size.Y *= 0.10f;
             bool lamp = thing.Kind == LifeKind.LampPost && _flat[n] == 0 && _moment.Dark > 0.12f && ease > 0.5f;
             _crowd.Put(thing.Kind, new Transform3D(new Basis(Vector3.Up, thing.Turn) * Basis.FromScale(size), thing.Place), thing.Kind == LifeKind.Hay ? Colors.White : thing.Dye, 0, 0, lamp ? 1 : 0);
-            if (lamp) _battle.Night?.Glow(thing.Place, 11, Lantern * 0.55f);
+            if (lamp) Glow(thing.Place, 11, Lantern * 0.55f);
         }
         if (_moment.Zoom > 300) return;
         for (int h = 0; h < _roofs.Length; h++)

@@ -29,7 +29,6 @@ public static partial class LifeModels
             case LifeKind.Goose: Goose(s); break;
             case LifeKind.Heron: Heron(s); break;
             case LifeKind.Wader: Wader(s); break;
-            case LifeKind.Gull: Gull(s); break;
             case LifeKind.HeronFlying: HeronFlying(s); break;
             case LifeKind.WaderFlying: WaderFlying(s); break;
         }
@@ -252,22 +251,6 @@ public static partial class LifeModels
         s.Part(LifePart.Neck, new(0, 0.20f, 0.075f)).Paint("8b7763", 1).Tube([(new(0, 0.19f, 0.06f), 0.034f, 0.036f), (new(0, 0.255f, 0.105f), 0.023f, 0.025f)], s.Fine ? 5 : 3).Ball(new(0, 0.265f, 0.115f), new(0.026f, 0.026f, 0.032f), 4, s.Fine ? 6 : 4);
         s.Paint("b8683c").Bar(new(0, 0.262f, 0.14f), new(0, 0.245f, 0.225f), 0.008f, 0.002f, 1, 3, 0);
         s.Paint("3f362e", 1).Tube([(new(0, 0.21f, 0.10f), 0.034f, 0.02f), (new(0, 0.215f, 0.112f), 0.032f, 0.02f)], s.Fine ? 5 : 3);
-    }
-
-    private static void Gull(LifeShape s)
-    {
-        // It flies: y = 0 is the middle of its body.
-        BirdBody(s, "f1efe8", 0, 0, 0.065f, 0.062f, 0.19f, 0.10f, 0.0f);
-        s.Paint("f1efe8", 1).Ball(new(0, 0.022f, 0.205f), new(0.042f, 0.042f, 0.055f), 4, s.Fine ? 6 : 4);
-        s.Paint("d9a944").Bar(new(0, 0.016f, 0.25f), new(0, 0.004f, 0.315f), 0.013f, 0.003f, 1, 3, 0);
-        for (int side = 1; side >= -1; side -= 2)
-        {
-            // Wide near the body, then swept back to a dark tip.
-            s.Part(side > 0 ? LifePart.LeftWing : LifePart.RightWing, new(side * 0.045f, 0.02f, 0)).Paint("a9b0b2", 1);
-            Vector3 a = new(side * 0.03f, 0.03f, 0.10f), b = new(side * 0.03f, 0.02f, -0.10f), c = new(side * 0.33f, 0.09f, 0.135f), d = new(side * 0.31f, 0.075f, -0.045f), e = new(side * 0.58f, 0.055f, 0.015f), f = new(side * 0.52f, 0.05f, -0.075f), g = new(side * 0.72f, 0.02f, -0.12f);
-            s.Quad(a, c, d, b).Quad(c, e, f, d).Paint("35383a", 1).Triangle(e, g, f);
-            if (s.Fine) s.Paint("f1efe8", 1).Quad(b, d, d + new Vector3(0, -0.003f, -0.03f), b + new Vector3(0, -0.003f, -0.03f)).Quad(d, f, f + new Vector3(0, -0.003f, -0.02f), d + new Vector3(0, -0.003f, -0.03f)).Quad(a, c, c + new Vector3(0, -0.012f, 0.012f), a + new Vector3(0, -0.012f, 0.012f));
-        }
     }
 
     /// <summary>One wing on each side: broad near the body, and swept back to a tip in a darker colour. It turns at the shoulder.</summary>

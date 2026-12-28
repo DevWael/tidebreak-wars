@@ -38,7 +38,7 @@ public sealed partial class LifeView
     private bool WantsOut(in LifePlan.Person who)
     {
         if (_moment.Wet || who.Luck < _moment.Dark * 0.8f || _moment.Dark > 0.3f && who.Kind == LifeKind.Child) return false;
-        if (who.Way.Bridges.Any(b => b < _moment.Now.BridgeStands.Length && !_moment.Now.BridgeStands[b])) return false;
+        if (!IsWhole(who.Way)) return false;
         return who.Task != LifeTask.Pick || SandFor(who.Way, 25);
     }
 
@@ -50,7 +50,7 @@ public sealed partial class LifeView
         return _moment.Level * 1000 < dry && _battle.Tides.Level(_tick + later) < dry && _battle.Tides.Level(_tick + later / 2) < dry;
     }
 
-    private float WorkTime(LifeTask task) => task switch { LifeTask.Farm => Any(40, 90), LifeTask.Fish => Any(30, 80), LifeTask.Pick => Any(60, 140), LifeTask.Play => Any(20, 60), LifeTask.Wash => Any(14, 26), _ => Any(12, 40) };
+    private float WorkTime(LifeTask task) => task switch { LifeTask.Farm => Any(40, 90), LifeTask.Fish => Any(30, 80), LifeTask.Pick => Any(60, 140), LifeTask.Play => Any(20, 60), LifeTask.Wash => Any(14, 26), LifeTask.Road => Any(3, 9), _ => Any(12, 40) };
 
     private void ShowPeople(float delta, float share)
     {
@@ -75,12 +75,14 @@ public sealed partial class LifeView
     {
         if (he.Doing == Doing.Inside)
         {
-            if (afraid) { he.Timer = Any(3, 55); return; } // when it is over, one after the other
+            // Not towards the war either, when only the far end of his way is near it.
+            if (afraid || _fear.Quiet(who.Way.Start, _time) < Calm || _fear.Quiet(who.Way.End, _time) < Calm) { he.Timer = Any(3, 55); return; } // when it is over, one after the other
             if ((he.Timer -= delta) > 0) return;
             if (!WantsOut(who) || HasFallen(_plan!.Homes[who.Home].House)) { he.Timer = Any(8, 30); return; }
             he = he with { Doing = Doing.GoesOut, Far = 0, Rests = _fear.Quiet(who.Way.Start, _time) < Calm + 90 ? Any(3, 7) : 0 }; // the first look goes around
             return;
         }
+        if (!IsWhole(who.Way)) { he = he with { Doing = Doing.Inside, Far = 0, Timer = 20 }; return; } // the bridge fell long after he had run
         if (afraid && he.Doing != Doing.RunsHome) (he.Doing, he.Waves) = (Doing.RunsHome, 0);
         else if (he.Doing is Doing.GoesOut or Doing.There && (_moment.Wet || who.Task == LifeTask.Pick && !SandFor(who.Way, 0))) he.Doing = Doing.GoesHome;
         if (he.Waves > 0 && he.Doing != Doing.RunsHome) { he.Waves -= delta; he.Pace = 0; return; }
@@ -150,7 +152,7 @@ public sealed partial class LifeView
             bool speaks = talks && Mathf.Sin(clock * 0.61f) < -0.2f;
             _crowd.Put(friend, new Transform3D(Turned(talks ? he.Heading + Mathf.Pi + 0.3f : he.Heading, Tall), beside), _plan!.Style.Cloth[(number * 5 + 2) % _plan.Style.Cloth.Length], 0, speaks ? clock * 3.1f : phase * (friend == LifeKind.Child ? 1.3f : 1) + 1, stride, speaks ? 0.5f : he.Waves > 0 ? lift : 0, speaks ? 0.4f : he.Waves > 0 ? work : 0);
         }
-        if (_moment.Dark > 0.3f && he.Doing != Doing.RunsHome) _battle.Night?.Glow(place + Vector3.Up, 3.4f, Lantern * 0.5f);
+        if (_moment.Dark > 0.3f && he.Doing != Doing.RunsHome) Glow(place + Vector3.Up, 3.4f, Lantern * 0.5f);
     }
 
     private static readonly Color Lantern = new(1f, 0.62f, 0.28f);
@@ -159,7 +161,8 @@ public sealed partial class LifeView
     private void Meet(ref PersonState he, in LifePlan.Person who, int number, ref Vector3 place, ref float heading, ref float lift, ref float work, ref float phase, float delta)
     {
         Vector2 at = new(place.X, place.Z), away = default;
-        foreach ((int unit, float reach) in _near)
+        List<(int Unit, float Reach)> around = _near.Around(place, 26);
+        foreach ((int unit, float reach) in around)
         {
             Vector3 there = _moment.Now.Place[unit];
             Vector2 gap = at - new Vector2(there.X, there.Z);
@@ -174,7 +177,7 @@ public sealed partial class LifeView
         {
             int nearest = -1;
             float best = 60;
-            foreach ((int unit, _) in _near) if (_moment.Now.Kind[unit] != Mover.Fixed && _moment.Now.Place[unit].DistanceTo(place) is var far && far < best) (best, nearest) = (far, unit);
+            foreach ((int unit, _) in around) if (_moment.Now.Kind[unit] != Mover.Fixed && _moment.Now.Place[unit].DistanceTo(place) is var far && far < best) (best, nearest) = (far, unit);
             if (nearest >= 0) heading = Mathf.Atan2(_moment.Now.Place[nearest].X - place.X, _moment.Now.Place[nearest].Z - place.Z);
             (lift, work, phase) = (2.3f, 0.6f, _time * 9 + number);
         }
