@@ -23,7 +23,7 @@ class Head:
         k = self.k
         w = 1.56 * k["eyewide"]
         t = np.clip(x / w, -1, 1)
-        up = 0.76 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
+        up = 0.71 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
         down = 0.56 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
         up, down = up * (1 - k["shut"]) - 0.30 * k["shut"], down * (1 - 0.32 * k["shut"])
         arch = lambda t, m: np.where(t < m, 1 - ((t - m) / (-1 - m)) ** 2, 1 - ((t - m) / (1 - m)) ** 2)

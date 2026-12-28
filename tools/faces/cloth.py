@@ -8,7 +8,7 @@ def torso(wide=15.0, deep=1.0, high=0.0, thick=1.0, bust=0.0):
     def form(p):
         q = np.stack([np.abs(p[..., 0]), p[..., 1], p[..., 2] - high], -1)
         d = rod(q, (0, -2.4, -24.0), (wide, -2.6, -25.4), 6.4 * thick, 6.0 * thick)
-        d = join(d, rod(q, (0, -2.8, -14.0), (wide * 0.7, -2.8, -22.5), 5.7, 4.2 * thick), 4.0)
+        d = join(d, rod(q, (0, -3.2, -18.6), (wide * 0.7, -2.8, -22.7), 4.9, 4.2 * thick), 3.6)
         d = join(d, ball(q, (0, -1.6, -38), (wide * 1.15, 11.5 * deep * thick, 19)), 5.0)
         d = join(d, rod(q, (wide + 0.6, -2.4, -26), (wide + 4.2, -1.0, -46), 6.2 * thick, 5.6 * thick), 2.0)
         if bust:
@@ -116,8 +116,8 @@ def cap(tilt=6.0, at=(0, -0.6, 6.2)):
 
     def top(p):
         q, r = own(p)
-        rise = 4.9 + 0.23 * q[:, 1] + 0.012 * q[:, 1] * np.abs(q[:, 1])
-        out = 1.0 + 0.36 * step(2.2, 5.6, q[:, 2] - 0.10 * q[:, 1])
+        rise = 3.9 + 0.21 * q[:, 1] + 0.012 * q[:, 1] * np.abs(q[:, 1])
+        out = 1.0 + 0.30 * step(2.2, 5.0, q[:, 2] - 0.10 * q[:, 1])
         side = (r - out) * 9.0
         lid = q[:, 2] - rise + 0.9 * step(1.32, 1.0, r) * 0 + 0.035 * np.maximum(6 - r * 6, 0) ** 2
         d = meet(meet(side, lid, 1.3), 2.0 - q[:, 2], 0.3)
