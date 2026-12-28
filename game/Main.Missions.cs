@@ -34,6 +34,7 @@ public partial class Main
     {
         Campaign.Keep(battle);
         var result = new ResultScreen(battle, [], []);
+        if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
         result.Again += () => LoadMatch(battle.Match.Setup);
         result.Home += ShowHome;
         result.Missions += () => ShowMissions(battle.Mission!.Id);
