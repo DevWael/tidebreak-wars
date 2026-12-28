@@ -70,7 +70,7 @@ Doing nothing loses every mission on every level.
 
 ## Tests
 
-`tests/Rules.Tests/MissionTests.cs` plays each mission on every level, wins it, loses it by doing nothing, saves it in the middle and watches its replay. `StationElevenTests.cs` looks at what is new: the giant that sleeps, the lamps, the guns in the storm, and the last night with a save in the dark. `PARTS=eleven tools/selftest.sh` looks at the screen: the page with three campaigns, the edges of the guns, the lamps, the goal that counts, the dark and the end.
+`tests/Rules.Tests/MissionPlayTests.cs` plays each mission on every level, wins it, loses it by doing nothing, saves it in the middle and watches its replay. `StationElevenTests.cs` looks at what is new: the giant that sleeps, the lamps, the guns in the storm, and the last night with a save in the dark. `PARTS=eleven tools/selftest.sh` looks at the screen: the page with three campaigns, the edges of the guns, the lamps, the goal that counts, the dark and the end.
 
 ## Not proven
 
