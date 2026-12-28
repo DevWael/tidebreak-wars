@@ -704,11 +704,9 @@ public partial class SelfTest
         }
         Video.Set(Setting.InterfaceSize, 2);
         GetViewport().Disable3D = false;
-        Language.Around.ExceptWith(OwnNames()); // the player gives them, so they are no words of ours
+        foreach (string name in (string[])[OwnSample.Ten.Name, OwnSample.Torn.Name]) if (name != "") Language.Around.RemoveWhere(text => text.Contains(name, StringComparison.OrdinalIgnoreCase)); // the player gives it, so it is no word of ours
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text of the drawn coasts fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
-
-        static string[] OwnNames() => [.. new[] { OwnSample.Ten.Name, OwnSample.Torn.Name }.SelectMany(n => new[] { n, n.Caps() })];
     }
 
     /// <summary>Survival with friends: the table, the panel of the waves with every trial, a friend without a base, and the result.</summary>
@@ -726,7 +724,7 @@ public partial class SelfTest
             {
                 main.Preview(page);
                 await Frames(6);
-                Judge($"{page}, size {size}");
+                await Judge($"{page}, size {size}");
                 Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
                 main.ShowHome();
                 foreach (SampleTable table in Find<SampleTable>(main)) table.QueueFree();
@@ -752,7 +750,7 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(6);
-            Judge($"the plan, size {size}");
+            await Judge($"the plan, size {size}");
             Shoot($"{tongue.Id}-shared{(size == 4 ? "-large" : "")}");
         }
         // The panel is as wide in every size. Its second line is beside the clock, and its key has the dots of all and the money.
@@ -765,7 +763,7 @@ public partial class SelfTest
         MethodInfo remove = typeof(World).GetMethod("Remove", BindingFlags.Instance | BindingFlags.NonPublic)!;
         await Raze(2);
         await Frames(30);
-        Judge("a friend without a base");
+        await Judge("a friend without a base");
         Shoot($"{tongue.Id}-shared-down");
         await Raze(0);
         await Raze(1);
@@ -774,19 +772,24 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(8);
-            Judge($"the result, size {size}");
+            await Judge($"the result, size {size}");
             if (!Find<GridContainer>(main).Any(g => g.Name == "Shares" && g.IsVisibleInTree())) wrong.Add("no table of what each one did");
             if (!Fits() || !Inside()) wrong.Add($"does not fit: the result, size {size}");
             Shoot($"{tongue.Id}-shared-end{(size == 4 ? "-large" : "")}");
         }
         Sides.Persons = new Dictionary<int, string>();
-        Language.Around.ExceptWith(names.Values.SelectMany(n => new[] { n, n.Caps() }));
+        foreach (string name in names.Values) { Language.Around.RemoveWhere(text => text.Contains(name, StringComparison.OrdinalIgnoreCase)); Texts.Missing.Remove(name); } // nobody translates a person
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text of survival with friends fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.ShowHome();
         await Frames(2);
 
-        void Judge(string where) => wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+        async Task Judge(string where)
+        {
+            Look.Written.Clear();
+            await Frames(1);
+            wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+        }
         void Small(string text, int size, float room, Font font)
         {
             while (size > 10 && Look.Wide(text, size, font) > room) size--;
