@@ -4408,7 +4408,7 @@
   "Your own coasts": "Tus costas",
   "Delete {0}?": "¿Borrar {0}?",
   "Keep": "Conservar",
-  "Repair can do no more. Move the start that blinks, or draw more land there.": "No se puede reparar más. Mueve el inicio que parpadea o dibuja más tierra ahí.",
-  "Repair can do no more. Draw it another way where it blinks.": "No se puede reparar más. Dibuja de otra forma lo que parpadea."
+  "Move this start": "Mueve este inicio",
+  "Draw this another way": "Dibuja esto de otra forma"
  }
 }
