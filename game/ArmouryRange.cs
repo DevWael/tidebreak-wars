@@ -45,20 +45,20 @@ public sealed partial class ArmouryView
 
     private static readonly Dictionary<string, (string Nato, string Soviet)> _faces = new()
     {
-        ["soldiers"] = ("riflemen", "conscripts"), ["missile soldiers"] = ("missile-team", "grenadiers"), ["engineers"] = ("engineers", "sappers"), ["snipers"] = ("longshot", "longshot"),
+        ["soldiers"] = ("riflemen", "conscripts"), ["missile soldiers"] = ("missile-team", "grenadiers"), ["engineers"] = ("engineers", "sappers"), ["snipers"] = ("longshot", "longshot"), // no text
         ["tanks"] = ("halberd", "bulwark"), ["vehicles"] = ("skiff-lancer", "mule"), ["artillery"] = ("gun-truck", "thunderhead"), ["jammers"] = ("hush", "static"),
         ["ships"] = ("lamplighter", "groundswell"), ["submarines"] = ("moray", "pike"), ["boats"] = ("coxswain", "splinter"),
         ["aircraft"] = ("hammerhead", "boar"), ["fighters"] = ("kestrel", "comet"), ["bombers"] = ("nightjar", "zeppelin"), ["drones"] = ("shrike", "hornets"), ["scouts"] = ("gull", "sparrow"),
-        ["buildings"] = ("barracks", "drill-hall"), ["turrets"] = ("sentinel-turret", "pillbox"), ["anti-air"] = ("skyguard", "flak-tower"), ["power plants"] = ("fusion-plant", "heat-plant"), ["extractors"] = ("brine-extractor", "bunker-extractor"),
+        ["buildings"] = ("barracks", "drill-hall"), ["turrets"] = ("sentinel-turret", "pillbox"), ["anti-air"] = ("skyguard", "flak-tower"), ["power plants"] = ("fusion-plant", "heat-plant"), ["extractors"] = ("brine-extractor", "bunker-extractor"), // no text
         ["lasers"] = ("lightkeeper", "lightkeeper"), ["lightning"] = ("storm-coil", "storm-coil"), ["fire"] = ("stoker", "stoker"), ["missiles"] = ("missile-team", "grenadiers"), ["radar"] = ("radar-uplink", "tech-works"),
     };
     // What else the cards call them.
     private static readonly (string Part, string Face)[] _words =
     [
-        ("missile soldiers", "missile soldiers"), ("anti-air", "anti-air"), ("against aircraft", "anti-air"), ("flak", "anti-air"), ("snipers", "snipers"), ("soldiers", "soldiers"), ("engineers", "engineers"), ("submarines", "submarines"), ("small boats", "boats"),
-        ("hovercraft", "vehicles"), ("guns of ships", "ships"), ("warships", "ships"), ("ships", "ships"), ("tanks", "tanks"), ("slow units", "tanks"), ("artillery", "artillery"), ("long guns", "artillery"), ("vehicles", "vehicles"), ("fighters", "fighters"),
-        ("bombers", "bombers"), ("scout", "scouts"), ("drones", "drones"), ("aircraft", "aircraft"), ("jammers", "jammers"), ("turrets", "turrets"), ("power plants", "power plants"), ("extractors", "extractors"), ("bases", "buildings"), ("buildings", "buildings"),
-        ("lasers", "lasers"), ("lightning", "lightning"), ("fire", "fire"), ("missiles", "missiles"), ("rockets", "missiles"), ("radar", "radar"), ("groups", "soldiers"), ("many", "soldiers"), ("everybody", "tanks"), ("all enemies", "tanks"), ("units", "vehicles"), ("enemies", "vehicles"),
+        ("missile soldiers", "missile soldiers"), ("anti-air", "anti-air"), ("against aircraft", "anti-air"), ("flak", "anti-air"), ("snipers", "snipers"), ("soldiers", "soldiers"), ("engineers", "engineers"), ("submarines", "submarines"), ("small boats", "boats"), // no text
+        ("hovercraft", "vehicles"), ("guns of ships", "ships"), ("warships", "ships"), ("ships", "ships"), ("tanks", "tanks"), ("slow units", "tanks"), ("artillery", "artillery"), ("long guns", "artillery"), ("vehicles", "vehicles"), ("fighters", "fighters"), // no text
+        ("bombers", "bombers"), ("scout", "scouts"), ("drones", "drones"), ("aircraft", "aircraft"), ("jammers", "jammers"), ("turrets", "turrets"), ("power plants", "power plants"), ("extractors", "extractors"), ("bases", "buildings"), ("buildings", "buildings"), // no text
+        ("lasers", "lasers"), ("lightning", "lightning"), ("fire", "fire"), ("missiles", "missiles"), ("rockets", "missiles"), ("radar", "radar"), ("groups", "soldiers"), ("many", "soldiers"), ("everybody", "tanks"), ("all enemies", "tanks"), ("units", "vehicles"), ("enemies", "vehicles"), // no text
     ];
 
     /// <summary>The words of a card as pictures: each of another kind, and no more than fit.</summary>
@@ -255,7 +255,7 @@ public sealed partial class ArmouryView
         Vector3 me = Mean(own), them = Mean(other);
         float apart = me.DistanceTo(them), size = _type!.IsGiant ? 60 : SizeOf(_type);
         WantedAt = me.Lerp(them, 0.42f) with { Y = 4 + (_type.Mover == Mover.Air ? 7 : 0) + (_type.IsGiant ? 14 : 0) };
-        (WantedYaw, WantedPitch, WantedFar) = (-1.02f, -0.30f, Math.Clamp(apart * 1.02f + 18 + size * 0.8f, 42, 210));
+        (WantedYaw, WantedPitch, WantedFar) = (-2.12f, -0.26f, Math.Clamp(apart * 0.92f + 14 + size * 0.8f, 34, 200));
         static float SizeOf(UnitType type) => type.IsBuilding ? type.Wide * 2 : UnitModels.LengthOf(type);
     }
 
@@ -333,23 +333,37 @@ public sealed partial class ArmouryView
         if (_type == null || _type.IsBuilding || _type.Mover == Mover.Air) { if (_ways != null) _ways.Visible = false; return; }
         if (SeaMoves) _waysUntil = Eye.Clock + 4;
         float shown = Mathf.Clamp((float)(_waysUntil - Eye.Clock) / 1.2f, 0, 1);
-        if (_ways == null) AddChild(_ways = new Decal { Size = new Vector3(WaysWide, 60, WaysHigh), Position = new Vector3(WaysX + WaysWide / 2f, 5, WaysZ + WaysHigh / 2f), UpperFade = 0.001f, LowerFade = 0.001f });
+        if (_ways == null) AddChild(_ways = new Decal { Size = new Vector3(WaysWide, 60, WaysHigh), Position = new Vector3(WaysX + WaysWide / 2f, 5, WaysZ + WaysHigh / 2f), UpperFade = 0.001f, LowerFade = 0.001f, CullMask = Battle.OnlyGround });
         _ways.Visible = shown > 0;
         if (shown <= 0) return;
-        _ways.AlbedoMix = 0.42f * shown;
-        _ways.EmissionEnergy = 0.5f * shown;
+        _ways.AlbedoMix = 0.75f * shown;
+        _ways.EmissionEnergy = 0.9f * shown;
         int level = World.Map.Clock.Level(World.Tick) / 60;
         if (level == _waysAt) return;
         _waysAt = level;
-        var points = new byte[WaysWide / 2 * (WaysHigh / 2) * 4];
-        for (int y = 0, at = 0; y < WaysHigh / 2; y++)
-            for (int x = 0; x < WaysWide / 2; x++, at += 4)
+        // A line of light where it ends, that fades inwards. A carpet of colour would hide what stands on it.
+        const int wide = WaysWide / 2, high = WaysHigh / 2, deep = 7;
+        var far = new int[wide * high]; // how many steps to where it cannot go
+        for (int y = 0, at = 0; y < high; y++)
+            for (int x = 0; x < wide; x++, at++)
             {
                 int cell = World.Map.CellAt((WaysX + x * 2 + 1) * 1000, (WaysZ + y * 2 + 1) * 1000);
-                bool open = !World.Map.IsClosed(_type.Mover, cell, World.Tick) && !World.Map.IsBarred(_type.Mover, cell);
-                (points[at], points[at + 1], points[at + 2], points[at + 3]) = (70, 235, 120, open ? (byte)255 : (byte)0);
+                far[at] = World.Map.IsClosed(_type.Mover, cell, World.Tick) || World.Map.IsBarred(_type.Mover, cell) ? 0 : deep;
             }
-        ImageTexture picture = ImageTexture.CreateFromImage(Image.CreateFromData(WaysWide / 2, WaysHigh / 2, false, Image.Format.Rgba8, points));
-        (_ways.TextureAlbedo, _ways.TextureEmission) = (picture, picture);
+        for (int pass = 0; pass < 2; pass++)
+            for (int n = 0; n < far.Length; n++)
+            {
+                int at = pass == 0 ? n : far.Length - 1 - n, back = pass == 0 ? -1 : 1, x = at % wide, y = at / wide;
+                if (x + back is >= 0 and < wide) far[at] = Math.Min(far[at], far[at + back] + 1);
+                if (y + back is >= 0 and < high) far[at] = Math.Min(far[at], far[at + back * wide] + 1);
+            }
+        var points = new byte[far.Length * 4];
+        for (int at = 0; at < far.Length; at++)
+            (points[at * 4], points[at * 4 + 1], points[at * 4 + 2], points[at * 4 + 3]) = (70, 235, 120, far[at] == 0 ? (byte)0 : (byte)(far[at] <= 1 ? 255 : 26 + 130 * (deep - far[at]) / deep));
+        ImageTexture picture = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, points));
+        var shine = new byte[points.Length]; // the light of a decal does not know how clear its picture is
+        for (int at = 0; at < points.Length; at += 4)
+            (shine[at], shine[at + 1], shine[at + 2], shine[at + 3]) = ((byte)(points[at] * points[at + 3] / 255), (byte)(points[at + 1] * points[at + 3] / 255), (byte)(points[at + 2] * points[at + 3] / 255), 255);
+        (_ways.TextureAlbedo, _ways.TextureEmission) = (picture, ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, shine)));
     }
 }

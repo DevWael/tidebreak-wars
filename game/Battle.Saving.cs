@@ -19,7 +19,7 @@ public partial class Battle
     /// <summary>How often the player went back to an earlier moment of this match.</summary>
     public int WentBack { get; }
     /// <summary>A person plays it, he has not lost everything, and nobody has won yet.</summary>
-    public bool CanSave => !_demo && Replay == null && !Now.Open && !_done && !_fell && !_sideFell;
+    public bool CanSave => !_demo && !Match.Trial && Replay == null && !Now.Open && !_done && !_fell && !_sideFell;
     /// <summary>It has a winner. The task that writes saves asks this too.</summary>
     public bool IsOver => Volatile.Read(ref _done);
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>

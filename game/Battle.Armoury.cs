@@ -10,6 +10,9 @@ public partial class Battle
     internal Action<float, float>? DrawsMore { get; set; }
 
     internal Terrain Ground => _terrain;
+    /// <summary>What is painted on this layer lies on the ground and not on who stands there.</summary>
+    internal const uint OnlyGround = 1u << 17;
+    internal void MarkGround() { foreach (MeshInstance3D part in _terrain.GetChildren().OfType<MeshInstance3D>()) part.Layers |= OnlyGround; }
     internal Effects Smoke => _effects;
     internal double ClockNow => _clock;
 

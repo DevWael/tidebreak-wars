@@ -81,7 +81,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         if (view.OnRange) AddRange(foot); else if (view.Chosen is { } one) AddShow(foot, one); else foreach ((ArmouryKind kind, string name, string icon) in Kinds) Sign(foot, icon, T(name), () => view.GoTo(kind));
         Menu.Gap(foot);
         if (!view.OnRange)
-            foreach ((float hour, string icon, string name) in new[] { (13f, "sun", T("Day", "time of day")), (18.8f, "dusk", T("Dusk", "time of day")), (23f, "moon", T("Night", "time of day")) })
+            foreach ((float hour, string icon, string name) in new[] { (13f, "sun", T("Day", "time of day")), (18.8f, "dusk", T("Dusk")), (23f, "moon", T("Night")) })
                 Sign(foot, icon, name, () => { view.SetHour(hour); Build(); }, view.Hour == hour);
         if (view.Chosen != null && !view.OnRange) Menu.Key(foot, T("TRY IT"), () => Try(), 190, 64, Menu.Kind.Main, 28, "attack").SetMeta(PadMenus.Main, true);
     }
@@ -202,6 +202,51 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         GetViewport().SetInputAsHandled();
     }
 
+    // ---- Controller: one stick walks, the other turns, the triggers go near and far. What is in the middle of the screen is meant. ----
+
+    private bool _aims;                                     // the controller goes around, and is not on the keys
+
+    public void Stick(Vector2 walk, Vector2 turn, float nearer, bool aims, float delta)
+    {
+        _aims = aims;
+        bool near = view.Chosen != null && !view.OnRange;
+        if (near) turn += walk; else if (walk != Vector2.Zero) Walk(walk * (12 + view.Far * 0.6f) * delta);
+        view.WantedYaw -= turn.X * 1.9f * delta;
+        view.WantedPitch = Mathf.Clamp(view.WantedPitch - turn.Y * 1.1f * delta, -1.35f, 0.42f);
+        if (nearer != 0) Zoom(Mathf.Exp(-nearer * 1.3f * delta));
+    }
+
+    public bool Push(JoyButton button)
+    {
+        switch (button)
+        {
+            case JoyButton.A or JoyButton.X when view.OnRange: view.Order(Middle); return true;
+            case JoyButton.A when view.Chosen == null: if (_over != null) Choose(_over); return true;
+            case JoyButton.A or JoyButton.X when view.Chosen != null: if (view.CanShoot) view.Shoot(); else view.Open(); return true;
+            case JoyButton.Y when view.OnRange: if (view.HasAbility) view.UseAbility(); return true;
+            case JoyButton.Y when view.Chosen != null: Try(); return true;
+            default: return false;
+        }
+    }
+
+    /// <summary>The next piece, or in the hall the next country.</summary>
+    public void Turn(int step)
+    {
+        if (view.OnRange) return;
+        if (view.Chosen != null) { Choose(view.Next(step)); return; }
+        string[] bays = [.. view.Plan.Reach.OrderBy(r => r.Value.From).Select(r => r.Key)];
+        view.GoTo(bays[Math.Clamp(Array.IndexOf(bays, view.BayNow) + step, 0, bays.Length - 1)]);
+    }
+
+    private Vector2 Middle => Size * new Vector2(0.5f, 0.54f);
+
+    /// <summary>Who stands closest to the middle of the screen.</summary>
+    private ArmouryPiece? InTheMiddle()
+    {
+        Camera3D camera = view.Battle.Camera;
+        return view.PieceAt(Middle) ?? view.Plan.Pieces.Where(p => !camera.IsPositionBehind(p.Middle)).Select(p => (Piece: p, Off: camera.UnprojectPosition(p.Middle).DistanceTo(Middle))).Where(p => p.Off < 260).OrderBy(p => p.Off).FirstOrDefault().Piece;
+    }
+
     private bool Tapped(Key key)
     {
         switch (key)
@@ -236,7 +281,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     public override void _Process(double delta)
     {
         float step = (float)Math.Min(delta, 0.1);
-        Vector2 way = Pad.View;
+        Vector2 way = Vector2.Zero;
         bool Down(Key key, Act act) => Input.IsPhysicalKeyPressed(key) || Keys.Holds(act);
         if (Down(Key.A, Act.ScrollLeft)) way.X--;
         if (Down(Key.D, Act.ScrollRight)) way.X++;
@@ -245,7 +290,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         if (way != Vector2.Zero) { if (view.Chosen != null && !view.OnRange) { view.WantedYaw -= way.X * 1.6f * step; view.WantedPitch = Mathf.Clamp(view.WantedPitch - way.Y * step, -1.35f, 0.42f); } else Walk(way * (10 + view.Far * 0.55f) * step); }
         if (Input.IsPhysicalKeyPressed(Key.Q)) view.WantedYaw += 1.4f * step;
         if (Input.IsPhysicalKeyPressed(Key.E)) view.WantedYaw -= 1.4f * step;
-        ArmouryPiece? over = view.OnRange || _pulls || GetViewport().GuiGetHoveredControl() is { } on && on != this ? null : view.PieceAt(GetViewport().GetMousePosition());
+        ArmouryPiece? over = Pad.InUse ? _aims && view.Chosen == null ? InTheMiddle() : null : view.OnRange || _pulls || GetViewport().GuiGetHoveredControl() is { } on && on != this ? null : view.PieceAt(GetViewport().GetMousePosition());
         if (over != _over) { _over = over; MouseDefaultCursorShape = over != null ? CursorShape.PointingHand : CursorShape.Arrow; }
         QueueRedraw();
     }
@@ -254,8 +299,8 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
 
     public override void _Draw()
     {
-        if (view.OnRange) { foreach (int unit in view.Everybody) Bar(unit); return; }
-        if (_over is { } piece && piece != view.Chosen && !Pad.InUse) Name(piece);
+        if (view.OnRange) { foreach (int unit in view.Everybody) Bar(unit); if (Pad.InUse && _aims) Aim(); return; }
+        if (_over is { } piece && piece != view.Chosen) Name(piece);
     }
 
     private void Name(ArmouryPiece piece)
@@ -266,10 +311,17 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         Vector2 at = camera.UnprojectPosition(head);
         string name = T(piece.Type.Name);
         float wide = Look.Wide(name, 24, Look.Title) + 28;
-        at = new Vector2(Mathf.Clamp(at.X, wide / 2 + 8, Size.X - wide / 2 - 8), Math.Max(at.Y, 60));
+        at = new Vector2(Mathf.Clamp(at.X, wide / 2 + 8, Size.X - wide / 2 - 8), Math.Max(at.Y, 128));
         var box = new Rect2(at.X - wide / 2, at.Y - 36, wide, 34);
         Look.Part(this, box, new Color(Look.Dark, 0.82f), new Color(piece.IsNato ? new Color("4fb4ff") : new Color("ff6a2c"), 0.9f));
         Look.Plain(this, new Vector2(at.X, at.Y - 11), name, 24, Look.Ink, HorizontalAlignment.Center, Look.Title);
+    }
+
+    /// <summary>Where the controller sends somebody.</summary>
+    private void Aim()
+    {
+        Color colour = view.Battle.FoeAt(Middle) >= 0 ? Bad : Look.Ink;
+        for (int n = 0; n < 4; n++) { Vector2 way = Vector2.Up.Rotated(n * Mathf.Pi / 2); DrawLine(Middle + way * 9, Middle + way * 21, Colors.Black with { A = 0.6f }, 5); DrawLine(Middle + way * 9, Middle + way * 21, colour, 2.5f, true); }
     }
 
     private void Bar(int unit)
