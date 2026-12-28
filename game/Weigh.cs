@@ -25,6 +25,8 @@ public partial class Weigh(Main main, string parts) : Node
     {
         RenderingServer.FramePreDraw += () => _scripts = (Time.GetTicksUsec() - _began) / 1000;
         AudioServer.SetBusMute(0, true);
+        // As for somebody who has been in the menu for some seconds.
+        if (!OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"loops at once: {AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJitForLoops", out bool quick) && !quick}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
         try { foreach (string part in parts.Split(',')) await Scene(part); }
         catch (Exception problem) { GD.PrintErr(problem); }
         GetTree().Quit();
@@ -57,6 +59,7 @@ public partial class Weigh(Main main, string parts) : Node
         (int first, int second) = (GC.CollectionCount(0), GC.CollectionCount(2));
         long asked = GC.GetTotalAllocatedBytes();
         TimeSpan paused = GC.GetTotalPauseDuration();
+        (TimeSpan translated, long pieces) = (System.Runtime.JitInfo.GetCompilationTime(true), System.Runtime.JitInfo.GetCompiledMethodCount(true));
         GD.Print("WEIGHING"); // a profiler can begin
         await Frames(drawn ? 20 : 60);
         int pictures = drawn ? Option("warm", "60").ToInt() : 1200; // no text
@@ -64,7 +67,7 @@ public partial class Weigh(Main main, string parts) : Node
         double[] order = [.. scripts.Order()];
         string name = $"{_map}, {part}"; // no text
         GD.Print($"WEIGH {name}: {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] != Mover.Fixed)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] == Mover.Fixed)} buildings");
-        if (!drawn) GD.Print($"  scripts of a picture: middle {order[order.Length / 2]:F2} ms, average {order.Average():F2}, 99% {order[(int)(order.Length * 0.99)]:F1}, most {order[^1]:F1}, over 5 ms {order.Count(s => s > 5)} of {order.Length}; asks for {(GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60):F0} KB, {GC.CollectionCount(0) - first} clean-ups ({GC.CollectionCount(2) - second} large), {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:F0} ms");
+        if (!drawn) GD.Print($"  scripts of a picture: middle {order[order.Length / 2]:F2} ms, average {order.Average():F2}, 99% {order[(int)(order.Length * 0.99)]:F1}, most {order[^1]:F1}, over 10 ms {order.Count(s => s > 10)} and over 16 ms {order.Count(s => s > 16)} of {order.Length}, all of the first second {scripts.Take(60).Sum():F0} ms; asks for {(GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60):F0} KB, {GC.CollectionCount(0) - first} clean-ups ({GC.CollectionCount(2) - second} large), {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:F0} ms; {System.Runtime.JitInfo.GetCompiledMethodCount(true) - pieces} pieces of the program translated in the way of a picture, {(System.Runtime.JitInfo.GetCompilationTime(true) - translated).TotalMilliseconds:F0} ms");
         _battle.Paused = true;
         view.Disable3D = false;
         if (drawn)
