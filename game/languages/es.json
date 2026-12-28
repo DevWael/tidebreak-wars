@@ -2143,7 +2143,6 @@
   "{0} to {1} of {2}": "{0} a {1} de {2}",
   "More": "Más",
   "The rest of this page": "El resto de esta página",
-  "No crossing": "Sin cruce",
   "A building is ready. Press again to place it.": "Hay un edificio listo. Presiona otra vez para colocarlo.",
   "Not in this match.": "No en esta partida.",
   "ORDERED": "EN COLA",
@@ -2479,13 +2478,10 @@
    "one": "{0} vehículo en peligro",
    "other": "{0} vehículos en peligro"
   },
-  "Sea in": "Sube en",
   "Sea returns in": "El mar vuelve en",
   "High water in": "Marea alta en",
-  "Leaves in": "Se va en",
   "Sea leaves in": "El mar se va en",
   "Low water in": "Marea baja en",
-  "to safety": "a salvo",
   "GREAT WAVE {0} OF {1}": "GRAN OLEADA {0} DE {1}",
   "WAVE {0} OF {1}": "OLEADA {0} DE {1}",
   "GREAT WAVE {0}": "GRAN OLEADA {0}",
@@ -4052,8 +4048,7 @@
   "Start": "Empezar",
   "Defend": "Defender",
   "This battle counts as lost": "Esta batalla contará como perdida",
-  "This war ends": "Esta guerra se acaba",
-  "War for the coast": "Guerra por la costa"
+  "This war ends": "Esta guerra se acaba"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUISTA",

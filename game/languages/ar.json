@@ -2278,7 +2278,6 @@
   "{0} to {1} of {2}": "من {0} إلى {1}، والكل {2}",
   "More": "المزيد",
   "The rest of this page": "بقية هذه الصفحة",
-  "No crossing": "لا عبور",
   "A building is ready. Press again to place it.": "مبنى جاهز. اضغط مجددًا لتضعه.",
   "Not in this match.": "غير متاح في هذه المباراة.",
   "ORDERED": "في الطابور",
@@ -2702,13 +2701,10 @@
    "many": "{0} مركبة في خطر",
    "other": "{0} مركبة في خطر"
   },
-  "Sea in": "يصل البحر بعد",
   "Sea returns in": "يعود البحر بعد",
   "High water in": "المدّ بعد",
-  "Leaves in": "ينحسر بعد",
   "Sea leaves in": "ينحسر البحر بعد",
   "Low water in": "الجَزْر بعد",
-  "to safety": "إلى الأمان",
   "GREAT WAVE {0} OF {1}": "الموجة الكبرى {0} من {1}",
   "WAVE {0} OF {1}": "الموجة {0} من {1}",
   "GREAT WAVE {0}": "الموجة الكبرى {0}",
@@ -4388,8 +4384,7 @@
   "Start": "ابدأ",
   "Defend": "دفاع",
   "This battle counts as lost": "ستُحسب هذه المعركة خسارة",
-  "This war ends": "ستنتهي هذه الحرب",
-  "War for the coast": "الحرب على الساحل"
+  "This war ends": "ستنتهي هذه الحرب"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "حرب الساحل",
