@@ -70,7 +70,13 @@ public partial class MissileModels : Node3D
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
         Crowds.MakeRoom(_bodies, _next);
         _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));
-        _bodies.SetInstanceColor(_next++, (own ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear());
+        Color paint = (own ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear();
+        _bodies.SetInstanceColor(_next++, paint);
+        if (gun.Flight != Flight.Drone) return;
+        // A drone has wings.
+        Crowds.MakeRoom(_bodies, _next);
+        _bodies.SetInstanceTransform(_next, new Transform3D(turn * new Basis(Vector3.Up, Mathf.Pi / 2) * Basis.FromScale(new Vector3(size * 1.3f, size * 0.25f, size * 1.1f)), place));
+        _bodies.SetInstanceColor(_next++, paint);
     }
 
     public void End() => _bodies.VisibleInstanceCount = _next;

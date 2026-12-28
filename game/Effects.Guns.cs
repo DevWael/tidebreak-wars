@@ -133,6 +133,9 @@ public partial class Effects
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
     }
 
+    /// <summary>Whether the next shot comes from several men.</summary>
+    public bool Squad { get; set; }
+
     /// <summary>A squad with rifles: thin quick lines, and small lights that run from man to man.</summary>
     private void Rifles(Weapon gun, in Dress dress, Vector3 from, Vector3 way, float length)
     {
@@ -151,7 +154,7 @@ public partial class Effects
         const int rounds = 3;
         for (int n = 0; n < rounds; n++)
         {
-            Vector3 man = n == 0 ? Vector3.Zero : new Vector3(way.Z, 0, -way.X) * (n % 2 == 0 ? 1.7f : -1.7f) + way * Any(-1, 0.6f); // another man of the squad
+            Vector3 man = n == 0 || !Squad ? Vector3.Zero : new Vector3(way.Z, 0, -way.X) * (n % 2 == 0 ? 1.7f : -1.7f) + way * Any(-1, 0.6f); // another man of the squad
             Add(Kind.Tracer, from + man, way * length - man + (n == 0 ? Vector3.Zero : Around(1.4f)), 0.17f, 0, 0.14f, dress.Shot, n * 0.09f, fly: n == 0 ? 0.05f : 0.11f, more: 12);
             Add(Kind.Flash, from + man, way * Any(2.4f, 3.4f), 0.55f, 0, 0.07f, dress.Hot, n * 0.09f);
         }
@@ -230,8 +233,8 @@ public partial class Effects
                 if (gun.Damage >= 300 && last.DistanceTo(here) > 2.5f) { Add(Kind.Ribbon, last, here - last, 0.10f, 0.4f, 0.5f, new Color(0.9f, 0.92f, 0.95f, 0.28f), brake: seed, more: gone); return here; }
                 return last.DistanceTo(here) > 2.5f ? here : last;
             case Flight.Drone:
-                Add(Kind.Light, here - way * 0.7f, Vector3.Zero, 2.6f, 0, blink, dress.Shot);
-                Add(Kind.Flash, here - way * 0.4f, -way * 2.2f, 0.45f, 0, blink, dress.Hot);
+                Add(Kind.Light, here - way * 0.7f, Vector3.Zero, 1.5f, 0, blink, dress.Shot);
+                Add(Kind.Flash, here - way * 1.2f, -way * 2.2f, 0.45f, 0, blink, dress.Hot);
                 if (last.DistanceTo(here) < 2.6f) return last;
                 Add(Kind.Ribbon, last, here - last, 0.17f, 0.5f, 1.0f, new Color(0.8f, 0.82f, 0.85f, 0.5f), brake: seed, more: gone);
                 return here;
