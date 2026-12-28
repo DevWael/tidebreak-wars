@@ -56,9 +56,10 @@ public partial class SelfTest
             await CheckLanguageOfPad(tongue);
             await CheckLanguageOfMaps(tongue);
             await CheckLanguageOfFilm(tongue);
+            HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
-            Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
+            Told("has a text for everything that was shown", Language.Around.Where(text => IsWord(text, names)).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
             Told("has a sign in its fonts for every letter", new[] { Look.Letters, Look.Strong, Look.Title }.SelectMany(font => Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray()).SelectMany(t => t).Distinct()
                 .Where(c => c > ' ' && !char.IsControl(c) && c is not (>= '\u200B' and <= '\u200F') && c is not (>= '\u2066' and <= '\u2069') && !Has(font, c)).Select(c => $"{c}")).Distinct());
@@ -86,7 +87,7 @@ public partial class SelfTest
 
     private static IEnumerable<string> WordsOf(string text) => System.Text.RegularExpressions.Regex.Matches(text, @"[\p{IsBasicLatin}\p{IsLatin-1Supplement}\p{IsLatinExtended-A}-[\P{L}]]{3,}").Select(m => m.Value.ToLowerInvariant()); // no text
 
-    private static bool IsWord(string text) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !KeyNamesOf().Any(k => text == k);
+    private static bool IsWord(string text, HashSet<string> names) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !names.Contains(text);
 
     /// <summary>What a player calls his saves in the pictures.</summary>
     private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse"];
