@@ -179,14 +179,16 @@ public partial class Battle : Node3D
     {
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
-        double played = Paused || Frozen ? 0 : delta * Speed;
+        bool settles = !Paused && Frozen && _settles > 0;
+        double played = settles ? delta : Paused || Frozen ? 0 : delta * Speed;
+        if (settles) _settles -= delta;
         _clock += played;
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
-        if (played > 0) AdvanceMatch(played); else SaveStandingStill();
+        if (settles) { } else if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
         (_sounds.Weather, _sounds.Dark) = (_weather.Now, _night?.Dark ?? 0);
         if (_weather.Thunders) _sounds.Rumble();
-        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen, (float)delta);
+        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen && !settles, (float)delta);
         FollowCommanders((float)delta);
         ReadPointer();
         FindPlace();

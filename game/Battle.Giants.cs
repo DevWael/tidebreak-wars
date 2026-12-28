@@ -9,6 +9,7 @@ public partial class Battle
     private GiantModels? _giants;
     private float _shock;                                   // how hard the ground shakes now
     private readonly Vector4[] _treads = new Vector4[4];    // the last steps: where, how strong and how wide. The trees bend away from them
+    private bool _stilled;
     private int _tread, _foamed = -1;                       // and the tick in which the last foam was painted
     private readonly HashSet<int> _boomed = [];             // of a falling one: which of its bursts have been
 
@@ -150,7 +151,8 @@ public partial class Battle
 
     private void ShakeTrees(float delta)
     {
-        bool any = false;
+        bool any = !_stilled; // the battle before this one, or before a jump in a replay, may have ended in the middle of a step
+        _stilled = true;
         for (int n = 0; n < _treads.Length; n++) { any |= _treads[n].Z > 0; _treads[n].Z = Math.Max(0, _treads[n].Z - delta * 0.55f); }
         if (any) RenderingServer.GlobalShaderParameterSet("treads", new Projection(_treads[0], _treads[1], _treads[2], _treads[3]));
     }
@@ -229,6 +231,9 @@ public partial class Battle
                 Tread(Now.Place[unit] + fell.Fall * length * 0.3f, 2, 60);
                 Tread(Now.Place[unit] + fell.Fall * length * 0.8f, 2, 60);
                 Quake(Now.Place[unit] + fell.Fall * length * 0.5f, 2.6f);
+                // Its top falls from the highest and comes down last, so the water rises along it from its feet.
+                for (float far = 0; far <= length; far += 7)
+                    if (On(Now.Place[unit] + fell.Fall * far) is var sea && BedAt(sea.X, sea.Z) < WaterLevel - 0.5f) _plumes.Surge(sea with { Y = WaterLevel }, Vector3.Up.Cross(fell.Fall), 0.75f + 0.45f * far / length, 0.25f * far / length);
                 for (float far = 4; far < length; far += 12)
                 {
                     Vector3 hit = On(Now.Place[unit] + fell.Fall * far);
