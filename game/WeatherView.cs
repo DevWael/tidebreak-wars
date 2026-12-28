@@ -123,7 +123,7 @@ public sealed partial class WeatherView : Node3D
     public void Show(float tick, Vector3 focus, float zoom, float level, float delta)
     {
         Thunders = false;
-        if (!Any) { if (_shown) (_shown, _pieces.Visible) = (false, false); return; }
+        if (!Any) { if (_shown) { (_shown, _pieces.Visible, Now) = (false, false, default); Clear(); _terrain.Darken(0, Colors.White, 1, 0); } return; }
         if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
         const float second = Tide.TicksPerSecond;
         float now = tick / second;

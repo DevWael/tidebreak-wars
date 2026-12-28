@@ -17,10 +17,14 @@ public partial class Battle
         if (!Match.HasWild) return;
         AddChild(_wild = new WildView(Match.Wild, Map, _terrain, _effects));
         _salvage?.Buried = _wild.Buries;
+        _wild.Grounded += () => { _gold?.Reground(); _salvage?.Reground(Map); };
     }
 
+    /// <summary>Before the next battle is made: the land is shared by all matches on a map.</summary>
+    internal void GiveBackLand() => _wild?.GiveBack();
+
     /// <summary>Development only, before the first tick: the land wakes at one place at one moment.</summary>
-    internal void WakeLand(int place, int from) { Match.WakeAt(place, from); _wild?.QueueFree(); _gold?.QueueFree(); SetUpGold(); SetUpWild(); }
+    internal void WakeLand(int place, int from) { Match.WakeAt(place, from); GiveBackLand(); _wild?.QueueFree(); _gold?.QueueFree(); SetUpGold(); SetUpWild(); }
 
     private void DrawWild(float tick, float level, float delta)
     {
@@ -29,7 +33,7 @@ public partial class Battle
         _sounds.Mountain(_wild.Loud, _wild.Howl);
         // Birds fly up and people run home, first near the mountain and then further away.
         float now = tick / Tide.TicksPerSecond;
-        if (Upheaval is not { } one || now - _stirred < 4 || tick < one.Told + 6 * Tide.TicksPerSecond || tick > one.DangerUntil) return;
+        if (Upheaval is not { } one || now - _stirred < 4 || tick < one.Told + 6 * Tide.TicksPerSecond || tick > one.WorstUntil) return;
         _stirred = now;
         float part = Mathf.Clamp((tick - one.Told) / (one.From - one.Told), 0, 1);
         _life?.Frighten(new Vector3(one.X / 1000f, 0, one.Y / 1000f), one.Reach / 1000f * (0.7f + 1.9f * part), now);
@@ -56,10 +60,6 @@ public partial class Battle
                 }
                 Jolt(place, 1.5f);
                 _sounds.PlayAt("blast", place);
-                break;
-            case EventKind.LandSettles:
-                _gold?.Reground();
-                _salvage?.Reground(Map);
                 break;
         }
     }

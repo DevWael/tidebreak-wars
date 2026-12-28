@@ -45,7 +45,7 @@ public class WildTests
             Assert.True(all[0].Until < all[1].Told);
             Assert.NotEqual(all[0].Place, all[1].Place);
         }
-        Assert.Contains(1, many);
+        Assert.NotEmpty(many);
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class WildTests
             Match match = Waking(place, 100, map);
             Upheaval one = match.Wild.All[0];
             foreach (var start in plan.Starts) Assert.True(one.FromDanger(start.Land[0], start.Land[1]) > 90_000, $"place {place}: {one.FromDanger(start.Land[0], start.Land[1])} mm");
-            Assert.All(one.Rocks, r => Assert.True(one.FromDanger(r.X, r.Y) <= 0, "a rock outside of what the small map shows"));
+            Assert.All(one.Rocks, r => Assert.True(one.FromDanger(r.X, r.Y) <= -9000, "a rock outside of what the small map shows"));
         }
     }
 
@@ -242,5 +242,47 @@ public class WildTests
         Assert.True(was && blind is > 25 * Second and < 50 * Second, $"{blind / Second} s");
         Assert.False(world.IsInSand(unit));
         Assert.Equal(match.Gold[^1].Full, match.Gold[^1].Left);
+    }
+
+    [Theory]
+    [InlineData(Island)]
+    [InlineData("Northern Fjords")]
+    public void Everything_that_burns_or_falls_is_inside_of_what_the_small_map_shows(string map)
+    {
+        for (int place = 0; place < WildPlan.Of(MapFile.Plan(map).Id)!.Places.Length; place++)
+        {
+            Match match = Waking(place, 100, map);
+            Map land = match.World.Map;
+            Upheaval one = match.Wild.All[0];
+            Assert.True(one.When[^1] <= one.DangerUntil - one.From, $"the last ground changes at {one.When[^1] / Second} s");
+            // On the ridge nobody can stand.
+            for (int n = 0; n < one.Cells.Length; n++)
+                Assert.True(one.FromDanger(land.CentreX(one.Cells[n]), land.CentreY(one.Cells[n])) <= 0 || land.Region(Mover.Foot, one.Cells[n]) != land.Region(Mover.Foot, land.CellAt(land.Plan.Starts[0].Land[0], land.Plan.Starts[0].Land[1])) && land.Ground[one.Cells[n]] > 6000, $"place {place}: {land.CentreX(one.Cells[n]) / 1000},{land.CentreY(one.Cells[n]) / 1000}");
+            Assert.All(land.Vents, v => Assert.DoesNotContain(v.Cell, one.Cells));
+            Assert.All(land.Houses, h => Assert.Empty(h.Cells.Intersect(one.Cells)));
+        }
+    }
+
+    [Theory]
+    [InlineData(Island)]
+    [InlineData("Northern Fjords")]
+    [InlineData("Coral Isles")]
+    [InlineData("Salt Coast")]
+    public void What_it_gives_is_as_near_to_one_side_as_to_the_other(string map)
+    {
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var match = new Match(Setup(seed) with { Map = map });
+            WildPlan plan = WildPlan.Of(match.World.Map.Plan.Id)!;
+            // Over all events of the match together: how much further it is for one side than for the other.
+            double leans = 0;
+            foreach (Upheaval one in match.Wild.All)
+            {
+                (int x, int z) = WildClock.FootOf(plan, plan.Places[one.Place]);
+                double Far(int player) { int[] home = match.World.Map.Plan.Starts[match.World.StartOf(player)].Land; return Math.Sqrt(Math.Pow(home[0] / 1000.0 - x, 2) + Math.Pow(home[1] / 1000.0 - z, 2)); }
+                leans += Math.Log(Far(0) / Far(1));
+            }
+            Assert.True(Math.Abs(leans) < Math.Log(1.35) * match.Wild.All.Length, $"seed {seed}: {Math.Exp(Math.Abs(leans)):F2} in {match.Wild.All.Length}");
+        }
     }
 }

@@ -78,6 +78,8 @@ void fragment() {
 	float inside = 1.0 - smoothstep(0.065, 0.095, COLOR.g);                 // the pit of the vent
 	river = max(river * (1.0 - cone), max(inside * supply, river * smoothstep(0.50, 0.62, core + 0.55 * (texture(paper_map, place.xz / 19.0).r - 0.5))));
 	float young = exp(-max(since - 4.0, 0.0) / 20.0);
+	// New lava is dark at its sides from the beginning, and its front is broken.
+	young *= mix(0.42, 1.0, smoothstep(0.10, 0.62, core + 0.7 * (broad - 0.5)));
 	float molten = clamp(max(young * mix(0.80, 0.0, cone), river * 0.95), 0.0, 1.0);
 	float embers = exp(-max(now - ends + 30.0, 0.0) / 70.0) * (1.0 - 0.8 * cone);
 
