@@ -21,7 +21,7 @@
     "north": [860, 720, 25], "south": [860, 1190, 25], "raid-north": [700, 500, 25], "raid-south": [620, 1130, 25], "gorge": [330, 930, 30], "pass": [1250, 860, 25]
   },
   "units": [
-    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 50}
+    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 85}
   ],
   "goals": [
     {"id": "army", "text": "Build an army", "seconds": [450, 455, 455, 460]},
@@ -37,6 +37,7 @@
 
     {"id": "comes", "when": [{"after": "start", "seconds": [450, 455, 455, 460]}], "do": [
       {"done": "army"}, {"send": {"type": "domna", "player": 2, "at": "stove-camp", "tag": "stove", "name": "The Stove", "least": 25, "order": "Move", "to": "light"}},
+      {"send": {"type": "sun-chariot", "player": 0, "count": [4, 3, 0, 0], "at": "home"}},
       {"send": {"type": "bulwark", "player": 2, "count": [1, 2, 3, 3], "at": "stove-camp", "order": "Attack", "to": "crater"}},
       {"look": "stove-camp", "seconds": 14}, {"say": "north-korea", "text": "The stove is warm. Please do not stand in front of it.", "mood": "a sincere safety notice"}]},
     {"id": "stop", "when": [{"after": "comes", "seconds": 10}], "do": [{"goal": "slow"}, {"say": "egypt", "text": "It stops for whoever stands in its way. Hold it until the sea comes!", "mood": "quick, with a plan"}]},
@@ -53,7 +54,7 @@
     {"id": "post", "when": [{"after": "cold", "seconds": 14}], "do": [{"say": "ten", "text": "Post for both giants! The Returns Office fetches everything without an address.", "mood": "reads happily, and then hears himself"}]},
     {"id": "wheel", "when": [{"after": "cold", "seconds": 22}], "do": [{"goal": "both"}, {"say": "north-korea", "text": "They want my stove? Take the wheel, Commander. My hands are cold.", "mood": "it costs her something"}]},
     {"id": "office-north", "when": [{"after": "cold", "seconds": 24}], "every": [48, 42, 36, 30], "times": 12, "until": "warm", "do": [
-      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "north", "order": "Attack", "to": "light"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "light"}},
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "ledge"}}]},
     {"id": "office-south", "when": [{"after": "cold", "seconds": 45}], "every": [60, 52, 44, 38], "times": 12, "until": "warm", "do": [
       {"send": {"type": "mule", "player": 4, "count": [1, 2, 3, 3], "at": "south", "order": "Attack", "to": "light"}},
