@@ -82,6 +82,7 @@ public partial class Stage
             return;
         }
         int field = Field();
+        if (scene == "weight") { foreach (string type in who.Length > 0 ? who : ["halberd"]) await Weigh_(battle, type, field, far, turn, Mathf.DegToRad(Option("steep", "20").ToFloat())); return; } // Stage.Weight.cs
         if (scene is "transport" or "ship")
         {
             int home = scene == "ship" ? Enumerable.Range(0, map.Cells).Where(c => map.Has(c) && map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, map.Home(0, Mover.Land))).MinBy(c => map.Between(c, map.Harbour(0))) : field;
