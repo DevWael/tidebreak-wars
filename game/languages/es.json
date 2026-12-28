@@ -2479,13 +2479,10 @@
    "one": "{0} vehículo en peligro",
    "other": "{0} vehículos en peligro"
   },
-  "Sea in": "Sube en",
   "Sea returns in": "El mar vuelve en",
   "High water in": "Marea alta en",
-  "Leaves in": "Se va en",
   "Sea leaves in": "El mar se va en",
   "Low water in": "Marea baja en",
-  "to safety": "a salvo",
   "GREAT WAVE {0} OF {1}": "GRAN OLEADA {0} DE {1}",
   "WAVE {0} OF {1}": "OLEADA {0} DE {1}",
   "GREAT WAVE {0}": "GRAN OLEADA {0}",

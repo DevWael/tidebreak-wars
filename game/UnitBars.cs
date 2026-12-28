@@ -127,9 +127,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.8f : 1), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
-            // Red is the enemy alone. Who is hardly alive has a short bar that is nearly white and beats.
-            Color colour = now.Team[i] != Sides.Own ? Danger : health > 0.3f ? OfHealth(health) : Low.Lerp(new Color("ffb03a"), 0.4f + 0.4f * Mathf.Sin((float)Clock * 7));
+            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
+            Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health); // red is the enemy alone
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
@@ -151,6 +150,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
             // One dark ground for all, friend and enemy: only what is left has a colour.
             DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.9f));
+            if (giant) DrawRect(bar.Grow(2.5f), new Color(Ink, 0.75f), false, 1.2f);
             float full = Math.Max(wide * health, 5);
             DrawRect(bar with { Size = new Vector2(full, high) }, colour);
             DrawRect(bar with { Size = new Vector2(full, 1.5f) }, new Color(1, 1, 1, 0.35f));
@@ -163,7 +163,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
             }
-            if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
+            if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);

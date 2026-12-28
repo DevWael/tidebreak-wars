@@ -2433,13 +2433,10 @@
   "{0} vehicles in danger": {
    "other": "{0}辆车有危险"
   },
-  "Sea in": "距涨潮",
   "Sea returns in": "距再次涨潮",
   "High water in": "距高水位",
-  "Leaves in": "距退潮",
   "Sea leaves in": "距再次退潮",
   "Low water in": "距低水位",
-  "to safety": "撤到安全处",
   "GREAT WAVE {0} OF {1}": "第{0}/{1}波大军",
   "WAVE {0} OF {1}": "第{0}/{1}波",
   "GREAT WAVE {0}": "第{0}波大军",

@@ -2479,13 +2479,10 @@
    "one": "{0} araç tehlikede",
    "other": "{0} araç tehlikede"
   },
-  "Sea in": "Denize",
   "Sea returns in": "Denizin dönmesine",
   "High water in": "Yükselmesine",
-  "Leaves in": "Çekilmesine",
   "Sea leaves in": "Denizin çekilmesine",
   "Low water in": "Tam çekilmesine",
-  "to safety": "güvenli yere",
   "GREAT WAVE {0} OF {1}": "BÜYÜK DALGA {0} / {1}",
   "WAVE {0} OF {1}": "DALGA {0} / {1}",
   "GREAT WAVE {0}": "BÜYÜK DALGA {0}",
