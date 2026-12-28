@@ -90,6 +90,7 @@ public sealed partial class LifePlan
         SetMarkets();
         GiveWork();
         MoorBoats();
+        MoorAlone();
         SendCars();
         LayRails();
         HangRope();

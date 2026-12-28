@@ -77,6 +77,9 @@ public static partial class LifeModels
     /// <summary>A thing, which is remembered in the fog, and not a living one or one that moves.</summary>
     public static bool Stays(LifeKind kind) => kind is LifeKind.Pylon or LifeKind.Halt or LifeKind.Skiff or (>= LifeKind.DinghyEmpty and <= LifeKind.SmackEmpty) or (>= LifeKind.Washing and < LifeKind.Kite);
 
+    /// <summary>Whether it is drawn a little larger from far away. Boats and what stands still have their size.</summary>
+    public static bool Grows(LifeKind kind) => kind <= LifeKind.FuelCart;
+
     /// <summary>The radius of its wheels in m, or 0. The phase grows by the way divided by it.</summary>
     public static float WheelOf(LifeKind kind) => kind switch
     {
