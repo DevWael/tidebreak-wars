@@ -44,13 +44,15 @@ public partial class Effects
 
     /// <summary>For the self-test: how long the last shot was given to its target, in s.</summary>
     internal float LastFlight { get; private set; }
+    /// <summary>And how many shots the last volley had, and when the first of them left, in s.</summary>
+    internal (int Rounds, float Wait) LastVolley { get; private set; }
 
     /// <summary>A volley leaves the barrel. What is slow flies by itself: see MissileModels and Fly.</summary>
     public void Shot(Weapon gun, in Dress dress, Vector3 from, Vector3 to, ReadOnlySpan<Round> rounds)
     {
         Vector3 way = to - from;
         float length = way.Length(), might = Might(gun);
-        if (rounds.Length > 0) LastFlight = rounds[0].Flies;
+        if (rounds.Length > 0) (LastFlight, LastVolley) = (rounds[0].Flies, (rounds.Length, rounds[0].Wait));
         if (length < 0.1f || !InView(from) && !InView(to)) return;
         way /= length;
         if (ShotOfItsOwn(gun, dress, from, way, length, rounds)) return;
@@ -73,7 +75,7 @@ public partial class Effects
             if (Rattles(gun))
             {
                 // Three small rounds; the first of them is the one that counts.
-                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.16f + 0.06f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.065f, fly: flies, more: 5.5f);
+                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.24f + 0.08f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.065f, fly: flies, more: 9);
                 Rattle(dress, barrel, way, side, might, wait, low);
             }
             else if (gun.DamageType == DamageType.Energy) Lance(dress, barrel, there, way, might, wait, flies);
@@ -93,8 +95,7 @@ public partial class Effects
     private void Muzzle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
         float fat = dress.Heavy;
-        Add(Kind.Star, end + way * 0.8f * might, Vector3.Zero, 3.2f * might, 0, 0.09f, dress.Hot, wait, more: Any(-0.5f, 0.5f));
-        Add(Kind.Flash, end, way * (6.2f + 0.8f * fat) * might, 1.35f * might * fat, 0, 0.12f, dress.Hot, wait);
+        Add(Kind.Flash, end, way * (7.4f + 0.8f * fat) * might, 1.35f * might * fat, 0, 0.12f, dress.Hot, wait);
         Add(Kind.Light, end + way * might, Vector3.Zero, 6.5f * might, 0, 0.16f, dress.Hot * 0.42f, wait);
         // Out of the brake at the end of the barrel, to both sides.
         foreach (int to in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, end - way * 0.2f, (side * to * 2.5f + way * (dress.Brass ? -0.2f : 1.1f)) * might, 0.6f * might * fat, 0, 0.08f, dress.Hot, wait);
@@ -127,7 +128,6 @@ public partial class Effects
     private void Rattle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
         for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(3.2f, 4.4f) * (0.6f + might), 0.64f * (0.6f + 0.6f * might), 0, 0.055f, dress.Hot, wait + n * 0.09f);
-        Add(Kind.Star, end + way * 0.4f, Vector3.Zero, 2.1f * (0.6f + 0.6f * might), 0, 0.07f, dress.Hot, wait, more: Any(-0.8f, 0.8f));
         Add(Kind.Light, end + way * 0.6f, Vector3.Zero, 3 * (0.5f + might), 0, 0.17f, dress.Hot * 0.33f, wait);
         if (_random.NextSingle() < 0.6f * Calm) Add(Kind.Smoke, end + way, way * 5 + Vector3.Up, 0.35f, 1.1f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.34f }, wait + 0.05f, brake: 3);
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
@@ -141,7 +141,7 @@ public partial class Effects
             // One man, one shot, a very long way: a hair of light that stays, and the air trembles along it.
             Add(Kind.Beam, from, way * length, 0.09f, 0, 0.30f, dress.Shot);
             Add(Kind.Ribbon, from, way * length, 0.10f, 0.45f, 0.9f, new Color(0.9f, 0.93f, 0.97f, 0.40f), 0.02f, brake: _random.NextSingle());
-            Add(Kind.Star, from + way * 0.3f, Vector3.Zero, 2.6f, 0, 0.12f, dress.Hot, more: 0.3f);
+            Glares(Glare.Cross, from + way * 0.3f, 2.2f, dress.Hot);
             Add(Kind.Flash, from, way * 4.2f, 0.45f, 0, 0.09f, dress.Hot);
             for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from + way * n * 0.4f, way * (4 + 5 * n), 0.25f, 0.9f, Any(0.5f, 0.9f), dress.Smoke, brake: 4);
             return;
@@ -151,11 +151,11 @@ public partial class Effects
         int rounds = gun.Damage < 20 ? 3 : 2;
         for (int n = 0; n < rounds; n++)
         {
-            Add(Kind.Tracer, from + (n == 0 ? Vector3.Zero : Around(0.5f) with { Y = 0 }), way * length + (n == 0 ? Vector3.Zero : Around(1.1f)), 0.09f, 0, 0.09f, dress.Shot, n * 0.08f, fly: 0.075f, more: 6);
-            Add(Kind.Flash, from, way * Any(1.3f, 1.9f), 0.30f, 0, 0.05f, dress.Hot, n * 0.08f);
+            Add(Kind.Tracer, from + (n == 0 ? Vector3.Zero : Around(0.5f) with { Y = 0 }), way * length + (n == 0 ? Vector3.Zero : Around(1.1f)), 0.17f, 0, 0.14f, dress.Shot, n * 0.09f, fly: n == 0 ? 0.05f : 0.11f, more: 12);
+            Add(Kind.Flash, from, way * Any(2.2f, 3), 0.46f, 0, 0.06f, dress.Hot, n * 0.09f);
         }
-        Add(Kind.Star, from + way * 0.2f, Vector3.Zero, 1.0f, 0, 0.05f, dress.Hot, more: Any(-0.8f, 0.8f));
-        Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 2.2f, 0, 0.2f, dress.Hot * 0.28f);
+        Glares(Glare.Petals, from + way * 0.2f, 1.5f, dress.Hot, life: 0.07f);
+        Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 2.6f, 0, 0.2f, dress.Hot * 0.28f);
     }
 
     /// <summary>A charge of light: a glowing slug, rings where it leaves, and no smoke at all.</summary>
@@ -164,7 +164,7 @@ public partial class Effects
         Add(Kind.Tracer, barrel, there, 0.62f * might, 0, flies + 0.05f, dress.Shot * 0.7f, wait, fly: flies, more: 8);
         Add(Kind.Tracer, barrel, there, 0.18f * might, 0, flies + 0.05f, new Color(1.7f, 1.8f, 2), wait, fly: flies, more: 6);
         Add(Kind.Beam, barrel, there, 0.13f * might, 0, 0.32f, dress.Shot * 0.45f, wait + flies * 0.5f); // the air glows after it
-        Add(Kind.Star, barrel + way * 0.5f, Vector3.Zero, 3.4f * might, 0, 0.14f, dress.Hot, wait, more: 0.785f);
+        Glares(Glare.Cross, barrel + way * 0.5f, 3.2f * might, dress.Hot, wait);
         Add(Kind.Flash, barrel, way * 3.6f * might, 1.0f * might, 0, 0.12f, dress.Shot, wait);
         Add(Kind.Light, barrel + way, Vector3.Zero, 6 * might, 0, 0.22f, dress.Shot * 0.4f, wait);
         for (int n = 0; n < Some(4); n++) Add(Kind.Spark, barrel, way * Any(6, 14) + Around(4), 0.07f, 0, Any(0.15f, 0.3f), dress.Shot, wait);
@@ -183,7 +183,6 @@ public partial class Effects
             for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from, Around(3) - up * 3, 0.5f, 1.6f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.35f }, wait, brake: 3);
             return;
         }
-        Add(Kind.Star, from, Vector3.Zero, 2.6f * might, 0, 0.10f, dress.Hot, wait, more: 0.4f);
         Add(Kind.Flash, from, -up * 5 * might, 1.1f * might, 0, 0.16f, dress.Hot, wait);
         int clouds = !low ? 1 : Some(number == 0 ? 6 : 3);
         for (int n = 0; n < clouds; n++) Add(Kind.Smoke, from - up * (0.4f + n * 0.4f), -up * (5 + 5 * n) * might + Around(1), (0.5f + 0.1f * n) * might, 2.0f * might * dress.Heavy, Any(0.9f, 1.8f), dress.Smoke with { A = 0.55f }, wait, brake: 3.4f);
@@ -214,6 +213,7 @@ public partial class Effects
     public Vector3 Fly(Weapon gun, in Dress dress, Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float delta)
     {
         if (!InView(here)) return here;
+        if (delta <= 0) return last; // the match stands still, and so does what was lit in the last picture
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f), blink = Math.Max(0.05f, delta * 1.6f);
         switch (gun.Flight)
         {
@@ -229,14 +229,15 @@ public partial class Effects
                 if (gun.Damage >= 300 && last.DistanceTo(here) > 2.5f) { Add(Kind.Ribbon, last, here - last, 0.10f, 0.4f, 0.5f, new Color(0.9f, 0.92f, 0.95f, 0.28f), brake: seed, more: gone); return here; }
                 return last.DistanceTo(here) > 2.5f ? here : last;
             case Flight.Drone:
-                Add(Kind.Light, here - way * 0.7f, Vector3.Zero, 1.5f, 0, blink, dress.Shot);
+                Add(Kind.Light, here - way * 0.7f, Vector3.Zero, 2.6f, 0, blink, dress.Shot);
+                Add(Kind.Flash, here - way * 0.4f, -way * 2.2f, 0.45f, 0, blink, dress.Hot);
                 if (last.DistanceTo(here) < 2.6f) return last;
-                Add(Kind.Ribbon, last, here - last, 0.13f, 0.5f, 0.8f, new Color(0.8f, 0.82f, 0.85f, 0.42f), brake: seed, more: gone);
+                Add(Kind.Ribbon, last, here - last, 0.17f, 0.5f, 1.0f, new Color(0.8f, 0.82f, 0.85f, 0.5f), brake: seed, more: gone);
                 return here;
             case Flight.Lob:
                 // The great shells glow, so that one can follow them and get out of the way.
                 Add(Kind.Light, here, Vector3.Zero, 2.4f * might, 0, blink, dress.Hot * 0.8f);
-                Add(Kind.Star, here, Vector3.Zero, 1.3f * might, 0, blink, dress.Hot, more: 0.4f);
+                Glares(Glare.Ball, here, 1.1f * might, dress.Hot, life: blink);
                 break;
             default:
                 Add(Kind.Flash, here - way * 0.4f, -way * Any(2.4f, 3.4f) * might, 0.55f * might, 0, blink, dress.Hot);
@@ -249,8 +250,8 @@ public partial class Effects
         Color smoke = lob ? dress.Smoke with { A = 0.30f } : rocket ? (dress.Brass ? new Color(0.42f, 0.36f, 0.31f, 0.52f) : new Color(0.72f, 0.74f, 0.76f, 0.55f)) : dress.Brass ? new Color(0.52f, 0.46f, 0.41f, 0.6f) : new Color(0.86f, 0.89f, 0.93f, 0.6f);
         // The bands of a great salvo are thinner and clearer, or nobody would see who stands below.
         float salvo = gun.Volley > 5 ? 0.72f : 1;
-        smoke.A *= salvo * salvo;
-        Add(Kind.Ribbon, last, here - last, (rocket ? 0.32f : 0.24f) * might * salvo, (rocket ? 0.85f : 0.62f) * might * dress.Heavy * salvo, rocket ? 2.1f : lob ? 1.1f : 1.7f, smoke, brake: seed, more: gone);
+        smoke.A *= salvo * salvo * (0.55f + 0.45f * Calm);
+        Add(Kind.Ribbon, last, here - last, (rocket ? 0.32f : 0.24f) * might * salvo, (rocket ? 0.85f : 0.62f) * might * dress.Heavy * salvo, (rocket ? 1.7f : lob ? 1.1f : 1.4f) * (0.5f + 0.5f * Calm), smoke, brake: seed, more: gone);
         return here;
     }
 }

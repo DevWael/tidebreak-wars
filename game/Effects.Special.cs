@@ -36,8 +36,8 @@ public partial class Effects
             // A pulse has no shell: rings of light run along the way to where it lands.
             float flies = rounds.Length > 0 ? rounds[0].Flies : 0.3f;
             for (int n = 0; n < 3; n++) Add(Kind.Tracer, from + Vector3.Up * n * 0.5f, way * length, 1.3f - n * 0.3f, 0, flies + 0.05f, Azure * (0.7f + 0.3f * n), n * 0.03f, fly: flies, more: 5);
-            Add(Kind.Star, from, Vector3.Zero, 6, 0, 0.25f, Azure, more: 0.785f);
-            Add(Kind.Light, from, Vector3.Zero, 9, 0, 0.4f, Azure * 0.8f);
+            Glares(Glare.Cross, from, 5, Azure);
+            Add(Kind.Light, from, Vector3.Zero, 9, 0, 0.22f, Azure * 0.5f);
             Add(Kind.Ring, @from with { Y = Bottom(from) + 0.6f }, Vector3.Zero, 1, 24, 0.5f, (Azure * 0.7f) with { A = 0.05f }, more: 0.18f, brake: 2.2f);
             return true;
         }
@@ -47,7 +47,7 @@ public partial class Effects
             case "light-blade":
                 // Three sweeps of light around her.
                 for (int n = 0; n < 2; n++) Add(Kind.Slash, from + Vector3.Up * (0.4f - 0.7f * n), n == 0 ? way : way.Rotated(Vector3.Up, 0.9f), 4.4f, 1.4f, 0.24f, dress.Shot, n * 0.13f);
-                Add(Kind.Star, from + way * length, Vector3.Zero, 2.4f, 0, 0.14f, dress.Hot, 0.05f, more: 0.6f);
+                Glares(Glare.Splinters, from + way * length, 2.4f, dress.Hot, 0.05f);
                 Sparks(from + way * length, 7, 7, Pale(dress.Shot, 0.5f));
                 return true;
             case "clay-crossbow":
@@ -103,7 +103,7 @@ public partial class Effects
         {
             // Quick and thin: many of them must not fill the picture.
             Add(Kind.Beam, from, to - from, 0.16f, 0, 0.16f, dress.Shot);
-            Add(Kind.Star, to, Vector3.Zero, 1.5f, 0, 0.12f, dress.Shot, more: 0.785f);
+            Glares(Glare.Splinters, to, 1.5f, dress.Shot);
             Add(Kind.Light, from, Vector3.Zero, 2, 0, 0.12f, dress.Shot * 0.5f);
             Sparks(to, Some(2), 6, Pale(dress.Shot, 0.6f));
             return;
@@ -117,9 +117,9 @@ public partial class Effects
     {
         var glow = new Color(colour.R * 0.6f, colour.G * 0.9f, colour.B * 1.6f);
         Add(Kind.Beam, from, to - from, 0.46f * strength, 0, life, glow * 0.8f);
-        Add(Kind.Star, from, Vector3.Zero, 1.8f * strength, 0, life * 0.7f, glow, more: 0.785f);
-        Add(Kind.Star, to, Vector3.Zero, 2.9f * strength, 0, life, glow, more: 0);
-        Add(Kind.Light, to, Vector3.Zero, 3.4f * strength, 0, life * 1.3f, glow * 0.8f);
+        Glares(Glare.Cross, from, 1.9f * strength, glow);
+        Glares(Glare.Splinters, to, 2.8f * strength, glow);
+        Add(Kind.Light, to, Vector3.Zero, 2.6f * strength, 0, life, glow * 0.55f);
         Add(Kind.Light, to, Vector3.Zero, 1.3f * strength, 0, life + 0.6f, new Color(1.6f, 0.55f, 0.12f), life * 0.5f); // what it has burnt glows on
         for (int n = 0, all = Some((int)(5 * strength)); n < all; n++) Add(Kind.Spark, to, Around(6) + Vector3.Up * Any(2, 7), 0.08f, 0, Any(0.25f, 0.5f), new Color(1.8f, 1.3f, 0.7f), Any(0, life * 0.6f));
         for (int n = 0, all = Some((int)(2 * strength)); n < all; n++) Add(Kind.Smoke, to, Vector3.Up * Any(2, 4) + Around(0.8f), 0.35f * strength, 1.2f, Any(0.7f, 1.2f), Haze with { A = 0.4f }, life * 0.4f);
@@ -146,9 +146,9 @@ public partial class Effects
                 last = next;
             }
         }
-        Add(Kind.Star, from, Vector3.Zero, 3.4f * strength, 0, 0.24f, Violet * 1.1f, more: 0.3f);
-        Add(Kind.Star, to, Vector3.Zero, 4.6f * strength, 0, 0.28f, Violet * 1.2f, more: 0.6f);
-        Add(Kind.Light, to, Vector3.Zero, 6 * strength, 0, 0.32f, Violet * 0.8f);
+        for (int time = 0; time < times; time++) Glares(Glare.Crooked, from, 3 * strength, Violet * 1.2f, time * 0.11f);
+        for (int time = 0; time < times; time++) Glares(Glare.Crooked, to, 4.4f * strength, Violet * 1.4f, time * 0.11f);
+        Add(Kind.Light, to, Vector3.Zero, 5 * strength, 0, 0.26f, Violet * 0.5f);
         // It runs away over the ground.
         for (int n = 0, all = strength > 0.75f ? Some(4) : 1; n < all; n++)
         {
@@ -191,7 +191,7 @@ public partial class Effects
         }
         for (int n = 0; n < Some(7); n++) Add(Kind.Spark, from, way * speed * Any(0.6f, 0.95f) + Around(2.5f), 0.09f, 0, Any(0.35f, 0.7f), new Color(1.2f, 1.7f, 2.1f), n * 0.07f);
         for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, end, new Vector3(Any(-5, 5), 0, Any(-5, 5)), 0.9f, 2, Any(0.9f, 1.6f), Ice with { A = 0.4f }, 0.3f + n * 0.08f, low, 2, 0.05f);
-        Add(Kind.Star, from, Vector3.Zero, 1.8f, 0, 0.4f, Frosty * 0.7f, more: 0.5f);
+        Glares(Glare.Crystal, from, 1.8f, Frosty * 0.8f);
         Add(Kind.Light, end, Vector3.Zero, 4.5f, 0, 0.55f, Frosty * 0.3f, 0.2f);
     }
 
@@ -201,7 +201,7 @@ public partial class Effects
         float flies = rounds.Length > 0 ? rounds[0].Flies : 0.2f;
         Add(Kind.Tracer, from, way * length, 0.40f * might, 0, flies + 0.05f, Frosty, fly: flies, more: 7);
         Add(Kind.Tracer, from, way * length, 0.16f * might, 0, flies + 0.05f, new Color(1.9f, 2.1f, 2.2f), fly: flies, more: 5);
-        Add(Kind.Star, from, Vector3.Zero, 3 * might, 0, 0.16f, Frosty, more: 0.5f);
+        Glares(Glare.Crystal, from, 3 * might, Frosty);
         Add(Kind.Light, from, Vector3.Zero, 5 * might, 0, 0.2f, Frosty * 0.4f);
         Add(Kind.Ribbon, from, way * length, 0.2f * might, 0.9f, 1.1f, Ice with { A = 0.5f }, flies * 0.5f, brake: _random.NextSingle());
         for (int n = 0; n < Some(7); n++) Add(Kind.Spray, from + way * length * (n + 0.5f) / 7, Around(1.2f), 0.5f, 0.8f, Any(0.5f, 1), new Color(0.85f, 0.97f, 1), flies * n / 7);
@@ -219,7 +219,7 @@ public partial class Effects
             float wide = gun.Blast / 1000f;
             Vector3 on_ = place with { Y = Bottom(place) + 0.7f };
             for (int n = 0; n < 2; n++) Add(Kind.Ring, on_, Vector3.Zero, 0.8f, wide * 2.3f, 0.62f, (Azure * (1.1f - 0.4f * n)) with { A = 0.15f }, n * 0.12f, more: 0.22f, brake: 2.1f);
-            Add(Kind.Star, place, Vector3.Zero, wide * 0.8f, 0, 0.25f, Azure, more: 0.785f);
+            Glares(Glare.Crooked, place, wide * 0.7f, Azure);
             Add(Kind.Light, place, Vector3.Zero, wide * 1.3f, 0, 0.4f, Azure * 0.8f);
             for (int n = 0; n < 4; n++) Lightning(place, place + new Vector3(Any(-1, 1), Any(-0.05f, 0.25f), Any(-1, 1)) * wide, 0.5f, 1);
             return true;
@@ -253,7 +253,7 @@ public partial class Effects
             case "firework-rockets":
                 Color colour = Festive[_random.Next(Festive.Length)];
                 Vector3 high = place + Vector3.Up * Any(1.5f, 5);
-                Add(Kind.Star, high, Vector3.Zero, 4.4f, 0, 0.2f, colour, more: Any(0, 1.5f));
+                Glares(Glare.Petals, high, 4, colour);
                 Add(Kind.Light, high, Vector3.Zero, 5.5f, 1, 0.35f, colour * 0.45f);
                 for (int n = 0, all = Some(18); n < all; n++) Add(Kind.Spark, high, Around(1).Normalized() * Any(10, 16) + Vector3.Up * 4, 0.13f, 0, Any(0.5f, 1), colour);
                 for (int n = 0, all = Some(6); n < all; n++) Add(Kind.Light, high, Around(1).Normalized() * Any(7, 11) + Vector3.Up * 3, 1.3f, 0.4f, Any(0.5f, 0.8f), colour);
@@ -275,7 +275,7 @@ public partial class Effects
     private void Shatter(Vector3 place, Vector3 way, float might, bool wet)
     {
         float low = Bottom(place);
-        Add(Kind.Star, place, Vector3.Zero, 3.6f * might, 0, 0.18f, Frosty, more: 0.5f);
+        Glares(Glare.Crystal, place, 3.8f * might, Frosty);
         Add(Kind.Light, place, Vector3.Zero, 5.5f * might, 0, 0.35f, Frosty * 0.4f);
         for (int n = 0, all = Some((int)(8 * might)); n < all; n++) Add(Kind.Chip, place, Around(6) - way * 3 + Vector3.Up * Any(4, 9), Any(0.12f, 0.24f) * might, 0, 1.5f, Shard, 0, low + 0.08f, 0.3f, more: 2.4f);
         for (int n = 0, all = Some((int)(6 * might)); n < all; n++) Add(Kind.Spark, place, Around(9) + Vector3.Up * 4, 0.09f, 0, Any(0.25f, 0.55f), new Color(1.1f, 1.7f, 2.1f));
