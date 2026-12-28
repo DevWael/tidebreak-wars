@@ -150,8 +150,9 @@ public sealed partial class CoastView : Node3D
 
     private void Group(string folder, string name, Transform3D[] places, bool fine = false)
     {
+        if (folder == "scenery" && Flora.IsPlant(name)) { AddChild(Scenery.Small(name, places)); return; } // no text
         Mesh[] levels = UnitModels.LoadLevels($"res://assets/{folder}/{name}.glb");
-        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = levels[fine ? 1 : name is "pine" or "palm" or "jungle" or "shrub" or "fishing-hut" ? 4 : 2], InstanceCount = places.Length };
+        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = levels[fine ? 1 : name == "fishing-hut" ? 4 : 2], InstanceCount = places.Length };
         for (int n = 0; n < places.Length; n++) { group.SetInstanceTransform(n, places[n]); group.SetInstanceColor(n, new Color(0.9f + 0.2f * (n * 0.618f % 1), 0, 0)); }
         ShaderMaterial paint;
         if (folder == "scenery") paint = Scenery.Paint(name); // no text
