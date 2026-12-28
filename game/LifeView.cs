@@ -1,0 +1,192 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Lets the people of the land live: they go out and come home, sail with the tide, and hide when the war comes. Only for the eye. It
+/// reads what the player knows and nothing more, and tells the rules nothing. What there is on a map: LifePlan.cs. How it works and why:
+/// docs/life.md.
+/// </summary>
+public sealed partial class LifeView : Node3D
+{
+    /// <summary>What it has to know of the battle for one picture.</summary>
+    /// <param name="Time">Seconds since the match began.</param>
+    /// <param name="Dark">How dark it is, 0 to 1.</param>
+    /// <param name="Wet">Rain, snow or a storm drives everybody in.</param>
+    public readonly record struct Moment(Snapshot Now, float Time, float Level, float Dark, bool Wet, float Zoom, Vector3 Focus);
+
+    /// <summary>So long it must be quiet before the first ones look out of their doors.</summary>
+    public const float Calm = 110;
+    private static readonly float[] Share = [0.35f, 0.7f, 1]; // of the setting Scenery
+
+    private readonly Battle _battle;
+    private readonly Map _map;
+    private readonly Landscape _land;
+    private readonly Effects _effects;
+    private readonly LifeCrowd _crowd;
+    private readonly LifeFear _fear;
+    private readonly Task<LifePlan> _planning;
+    private LifePlan? _plan;
+    private readonly Random _dice = new(77);
+    private float _time = -1;
+    private int _tick = -1;
+    private Moment _moment;
+
+    /// <param name="Afraid">Everybody is at home, and no lamp is lit.</param>
+    /// <param name="Ease">1 in peace, and slowly to 0 in fear.</param>
+    private record struct VillageState(bool Afraid, float Ease, bool Dimmed);
+    private VillageState[] _villages = [];
+
+    public LifePlan? Plan => _plan;
+    public LifeCrowd Crowd => _crowd;
+    /// <summary>Somewhere people run now: the place of a village whose bell rings.</summary>
+    public event Action<Vector3>? Alarmed;
+    /// <summary>For the light: the village at a place went dark or lit its lamps again.</summary>
+    public event Action<Vector3, bool>? Dimmed;
+
+    public LifeView(Battle battle, Landscape land, Effects effects)
+    {
+        (_battle, _map, _land, _effects) = (battle, battle.Map, land, effects);
+        AddChild(_crowd = new LifeCrowd(land));
+        _fear = new LifeFear(land.MapWide, land.MapHigh);
+        Map map = battle.Map;
+        _planning = Task.Run(() => { foreach (LifeKind kind in Enum.GetValues<LifeKind>()) LifeModels.Prepare(kind); return LifePlan.Of(map, land); });
+        _crowd.Dress(LifeStyle.Of(map.Plan.Id).Skins);
+    }
+
+    /// <summary>Whether anybody lives on a map: not on those for practice.</summary>
+    public static bool Lives(Map map) => !map.Plan.Practice && !OS.GetCmdlineUserArgs().Contains("--bare") && !OS.GetCmdlineUserArgs().Contains("--no-life");
+
+    /// <summary>For tests and pictures: waits until everybody is there.</summary>
+    public void Settle() { _planning.Wait(); Wake(); }
+
+    private bool Wake()
+    {
+        if (_plan != null) return true;
+        if (!_planning.IsCompleted) return false;
+        _plan = _planning.Result;
+        _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
+        BeginPeople();
+        BeginBoats();
+        BeginTrips();
+        BeginHerds();
+        BeginBirds();
+        BeginThings();
+        BeginRails();
+        return true;
+    }
+
+    private float Any(float from, float to) => from + (to - from) * _dice.NextSingle();
+
+    /// <summary>One picture. Everything moves by the time of the match, so it stands still with it.</summary>
+    public void Show(in Moment moment)
+    {
+        if (!Wake()) return;
+        _moment = moment;
+        float delta = moment.Time - _time;
+        if (_time < 0 || delta is < -0.5f or > 20) Begin(moment);
+        delta = _time < 0 ? 0 : Math.Clamp(moment.Time - _time, 0, 1.5f);
+        _time = moment.Time;
+        if (moment.Now.Tick != _tick) { _tick = moment.Now.Tick; Listen(moment.Now); }
+        ShowVillages(delta);
+        _crowd.Begin(_battle.Camera);
+        float share = Share[Video.Get(Setting.Scenery)];
+        ShowPeople(delta, share);
+        ShowBoats(delta, share);
+        ShowTrips(delta, share);
+        ShowHerds(delta, share);
+        ShowBirds(delta, share);
+        _smoking = delta;
+        ShowThings(share);
+        ShowRails(delta);
+        ShowBases(delta);
+        _crowd.End();
+    }
+
+    /// <summary>A match begins, was loaded, or a replay jumped: everybody is where he would be now.</summary>
+    private void Begin(in Moment moment)
+    {
+        _fear.Forget();
+        _time = moment.Time;
+        _tick = moment.Now.Tick;
+        Listen(moment.Now);
+        for (int v = 0; v < _villages.Length; v++) if (IsAfraid(v)) _villages[v] = _villages[v] with { Afraid = true, Ease = 0 };
+        PlacePeople();
+        PlaceBoats();
+        PlaceTrips();
+    }
+
+    /// <summary>Shots, hits, great weapons, and enemies in sight. An enemy whom the player does not see frightens nobody, or it would give him away.</summary>
+    private void Listen(Snapshot now)
+    {
+        foreach (ShotView shot in now.Shots) { _fear.Stir(shot.From, 105, _time); _fear.Stir(shot.To, 130, _time); }
+        foreach (StrikeState strike in now.Strikes) foreach (Vector3 place in strike.Places) _fear.Stir(place, 280, _time);
+        foreach (Event happened in now.Events)
+            if (happened.Kind is EventKind.Impact or EventKind.Destroyed or EventKind.MineHit or EventKind.HouseBurns or EventKind.HouseFell or EventKind.ShotAtStrike)
+                _fear.Stir(new Vector3(happened.X / 1000f, 0, happened.Y / 1000f), 110, _time);
+        if (now.Tick % 10 != 0) return;
+        _near.Clear();
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Kind[i] == Mover.Air) continue;
+            UnitType type = _battle.Match.World.Types[now.Type[i]];
+            if (now.Kind[i] == Mover.Fixed) { if (!now.Remembered[i]) _near.Add((i, type.Reach / 1000f + 1)); continue; }
+            _near.Add((i, Math.Clamp(type.Reach / 1000f, 1, 6)));
+            // Whose war it is does not matter to them: an army of the other side in sight is reason enough to go in.
+            if (now.Team[i] != now.Eyes && type.Guns.Length > 0) _fear.Stir(now.Place[i], 90, _time);
+        }
+    }
+
+    // Units and buildings on the ground, for who has to step aside or waves: their slots and how large they are.
+    private readonly List<(int Unit, float Reach)> _near = [];
+
+    private bool IsAfraid(int village)
+    {
+        LifePlan.Village v = _plan!.Villages[village];
+        float reach = Math.Min(v.Reach * 0.7f, 60);
+        foreach (Vector3 at in (ReadOnlySpan<Vector3>)[v.Middle, v.Middle + new Vector3(reach, 0, 0), v.Middle - new Vector3(reach, 0, 0), v.Middle + new Vector3(0, 0, reach), v.Middle - new Vector3(0, 0, reach)])
+            if (_fear.Quiet(at, _time) < Calm) return true;
+        return false;
+    }
+
+    /// <summary>Whether people at a place are hidden and their lamps dark.</summary>
+    public bool IsDark(int village) => village >= 0 && village < _villages.Length && _villages[village].Afraid;
+
+    private readonly HashSet<Vector2I> _dark = []; // the homes without light
+    /// <summary>The same for the house at a place.</summary>
+    public bool IsDarkAt(Vector3 place) => _dark.Contains(new Vector2I((int)place.X, (int)place.Z));
+
+    private void ShowVillages(float delta)
+    {
+        for (int v = 0; v < _villages.Length; v++)
+        {
+            ref VillageState state = ref _villages[v];
+            bool afraid = IsAfraid(v);
+            if (afraid && !state.Afraid) Alarmed?.Invoke(_plan!.Villages[v].Middle);
+            state.Afraid = afraid;
+            state.Ease = Mathf.MoveToward(state.Ease, afraid ? 0 : 1, delta * (afraid ? 0.25f : 0.08f));
+            if (state.Dimmed == state.Ease < 0.5f) continue;
+            state.Dimmed = state.Ease < 0.5f;
+            foreach (int home in _plan!.Villages[v].Homes)
+            {
+                Vector3 place = _plan.Homes[home].Place;
+                if (state.Dimmed) _dark.Add(new Vector2I((int)place.X, (int)place.Z)); else _dark.Remove(new Vector2I((int)place.X, (int)place.Z));
+                Dimmed?.Invoke(place, state.Dimmed);
+            }
+        }
+    }
+
+    private static Basis Turned(float heading, float size = 1) => new Basis(Vector3.Up, heading).Scaled(Vector3.One * size);
+
+    /// <summary>How something with wheels stands on a slope.</summary>
+    private Basis OnSlope(Vector3 place, float heading, float half)
+    {
+        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X);
+        ahead.Y = Math.Clamp((_land.HeightAt(place.X + ahead.X * half, place.Z + ahead.Z * half) - _land.HeightAt(place.X - ahead.X * half, place.Z - ahead.Z * half)) / (2 * half), -0.5f, 0.5f);
+        side.Y = Math.Clamp((_land.HeightAt(place.X + side.X, place.Z + side.Z) - _land.HeightAt(place.X - side.X, place.Z - side.Z)) / 2, -0.4f, 0.4f);
+        ahead = ahead.Normalized();
+        Vector3 up = ahead.Cross(side).Normalized();
+        return new Basis(up.Cross(ahead).Normalized(), up, ahead);
+    }
+}
