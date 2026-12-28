@@ -38,8 +38,13 @@ public partial class SelfTest
             if (battle == null && _hand.Next(25) == 0)
             {
                 Did("a new match");
-                main.StartMatch(SomeMatch());
+                MatchSetup match = SomeMatch();
+                // In some of them a computer plays beside the hands, so that there is a big base and an army after some minutes.
+                bool helped = _hand.Next(2) == 0;
+                if (helped) match = match with { Players = [match.Players[0] with { Computer = BotLevel.Hard }, .. match.Players[1..]] };
+                Battle begun = main.StartMatch(match);
                 await Settle();
+                if (helped && _hand.Next(3) > 0) { int minute = _hand.Next(4, 16); Did($"to minute {minute}"); begun.SkipTo(minute * 1200); await Frames(3); }
                 continue;
             }
             screens.Add(main.HasScreen ? main.ScreenName : "the match");
@@ -146,9 +151,11 @@ public partial class SelfTest
         Vector2 size = GetViewport().GetVisibleRect().Size;
         Vector2 Anywhere() => new(_hand.Next((int)size.X), _hand.Next((int)size.Y));
         bool ctrl = _hand.Next(8) == 0, alt = _hand.Next(8) == 0, shift = _hand.Next(6) == 0;
-        switch (_hand.Next(14))
+        if (_hand.Next(5) == 0) await Frames(_hand.Next(30, 240)); // the match has to go on, too
+        switch (_hand.Next(18))
         {
             case 0: Did("Esc"); await Tap(Key.Escape); return;
+            case 14 or 15: await BuildSomething(battle); return;
             case 1 or 2 or 3:
                 Act[] acts = [.. Enum.GetValues<Act>().Where(a => a is not Act.Picture)];
                 Act act = acts[_hand.Next(acts.Length)];
@@ -202,5 +209,35 @@ public partial class SelfTest
                 await Click(one.GetGlobalRect().GetCenter(), _hand.Next(5) == 0 ? MouseButton.Right : MouseButton.Left, ctrl, alt, shift);
                 return;
         }
+    }
+
+    /// <summary>What a player does most: he builds what he can, and puts it down near what he has.</summary>
+    private async Task BuildSomething(Battle battle)
+    {
+        if (battle.Base == null) return;
+        Match match = battle.Match;
+        World world = match.World;
+        if (match.Players[Battle.Player].Queue.FirstOrDefault(j => j.Ready) is { } ready)
+        {
+            int middle = Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == Battle.Player && world.TypeOf(i).BuildRange > 0).DefaultIfEmpty(-1).First();
+            if (middle < 0) return;
+            for (int tries = 0; tries < 200; tries++)
+            {
+                int cell = world.CellOf(middle) + _hand.Next(-40, 41) + _hand.Next(-40, 41) * world.Map.Width;
+                if (!world.Map.InGrid(cell) || !world.CanPlace(ready.Type, cell)) continue;
+                Did($"puts down {world.Types[ready.Type].Id}");
+                battle.LookAt(Flat(battle.GroundOf(cell)));
+                await Frames(3);
+                battle.StartPlacing(ready.Type);
+                await Click(battle.Camera.UnprojectPosition(battle.GroundOf(cell)), MouseButton.Left);
+                return;
+            }
+        }
+        int[] all = [.. Enumerable.Range(0, world.Types.Kinds.Count).Where(t => world.Types[t].Cost > 0 && match.MakerFor(Battle.Player, t) >= 0)];
+        if (all.Length == 0) return;
+        int type = all[_hand.Next(all.Length)];
+        Did($"builds {world.Types[type].Id}");
+        battle.Build(type, _hand.Next(4) == 0 ? 5 : 1);
+        await Frames(2);
     }
 }

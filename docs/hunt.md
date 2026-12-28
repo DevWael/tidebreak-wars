@@ -1,0 +1,59 @@
+# The hunt for faults
+
+Many things came into the game in two days, and each was tested for itself. The hunt tries them all together, so that the owner does not find the faults. What is wanted stands in [next/hunt.md](next/hunt.md).
+
+## Three ways to look
+
+| Who | How | What it finds |
+| --- | --- | --- |
+| **Machines that play** | `dotnet run -c Release --project src/SpeedTest -- hunt matches=100 minutes=60 threads=3` | Whole matches of computers with everything drawn by chance. `src/SpeedTest/Hunt.cs` |
+| **Hands that click wildly** | `PARTS=hands tools/selftest.sh` | A player who presses, clicks, builds, loads and changes settings without a plan. `game/SelfTest.Hands.cs` |
+| **Eyes** | `--diary=FOLDER` | A picture of a whole match every half minute, with all panels. `game/Diary.cs` |
+
+### Machines that play
+
+The number of a match is all that is needed to play it again.
+
+| Word | What it does |
+| --- | --- |
+| `only=334` | This one match |
+| `seconds=600` | No new match begins after ten minutes |
+| `once` | Without the save in the middle and without the replay |
+| `story` | What everybody has, every two minutes |
+| `kind=bases` | Only this kind: `bases`, `survival`, `mission`, `vents`, `harbour`, `wild` |
+| `trace=82,7600,600,20` | What the unit in slot 82 has in mind: from tick 7600, for 600 ticks, every 20. With `only=` |
+| `ground` | With `trace`: the ground around it, and whether a way leads to safe ground |
+| `less=Stuck` | Leaves a rule out |
+
+**The rules that always hold:**
+
+- Every unit has an owner, stands on the side of its owner and on the map, and has between 1 and its full health.
+- Nobody belongs to a player who is out.
+- Nobody stands in a building, a rock or a wall for a minute.
+- Nobody has an order and gets nowhere for four minutes. Who waits for the sea, for a wall to fall or on the sand at low water has a reason.
+- No money below zero, no job paid with less than nothing, no two buildings on the same ground.
+- No computer gives no order for six minutes.
+- A match without a winner after an hour is told. It is only a fault when one side is much stronger.
+- A match saved at any moment goes on in the same way, and a replay is the same match to the end.
+- `wild`: a player gives orders without sense beside those of his computer. They may do nothing, but they never break anything.
+
+### Hands that click wildly
+
+`-- --selftest --only=hands --hands=17 --seconds=600` is round 17, for ten minutes. In half of the matches a computer plays beside the hands, so that there is a big base. After an error it tells the last 14 things that were done. With `--fixed-fps 60` hardly a picture is drawn, and it goes ten times faster.
+
+It looks at three things: no error is printed, Esc or a key leads out of every screen, and no text leaves its place.
+
+## What was found and repaired
+
+| Nr. | What the player would have seen | Why | Match |
+| --- | --- | --- | --- |
+| 1 | A tank stands half inside a new building and stays there | It called the last cell of the building near enough to the way out | 334 |
+| 2 | On the big maps a soldier with nothing to do in deep water stands in the sea for the whole match | The way to safety asked how long a tank needs from there: for ever | 2004 |
+| 3 | Small jets sit on their mother beyond the edge of the map | Nobody held her wings to the map | 1000 |
+| 4 | A tank in a jam stands on a ledge of a cliff and never gets away | Friends pushed it corner to corner between two cliffs, where no way leads | 1000 |
+
+## What is not a fault
+
+- **Tanks wait for minutes** at the water with a slow sea: they wait for low water.
+- **Ships lie on the sand** for a whole low water. The computers' fleets are pushed there by their own ships in narrow harbours.
+- **Two Easy computers** against each other can take longer than an hour: an Easy army stays small, however much money it has.
