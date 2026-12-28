@@ -24,7 +24,7 @@ public partial class Battle
 
     private void WatchTide()
     {
-        if (Tides.Still) return; // nothing to warn of
+        if (Tides.Still || Filmed) return; // nothing to warn of
         TidePhase phase = Tides.Phase(Now.Tick);
         int left = Tides.TicksToNextPhase(Now.Tick);
         if (left > 12 * Tide.TicksPerSecond) _warned = false; // somebody has held the sea: it turns later, and is told again
