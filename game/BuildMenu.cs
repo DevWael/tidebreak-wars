@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// The build menu under the minimap: six pages as in Red Alert 3, a picture for everything that can be made, and the tools to
-/// build walls, repair and sell. Its own idea is the sea: every picture says whether the thing will be ready in time for the tide.
+/// build walls, repair and sell. Its own idea is the sea: every card says whether the thing will be ready in time for the tide.
 /// </summary>
 public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 {
@@ -54,10 +54,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Pad.InUse ? $"{Pad.Sign(PadKey.Build)} {T(Titles[open])}" : Titles[open], 19, Ink, font: Title);
-        // Once for the whole page: what is ordered now would find the sea against it.
-        if (Battle.Tides.Still ? Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood
-            : offers.Any(o => Battle.Match.World.Types[o] is { Upgrade: null } type && type.Mover != Mover.Fixed && own.Lack[o] == Lack.None && Late(type, now.Tick + own.Ticks[o]) != null))
-            Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), T("No crossing"), Shrunk(T("No crossing"), 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), Sea, HorizontalAlignment.Right, Strong);
         Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
         Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
@@ -166,7 +162,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             int wanted = own.Lack[index] == Lack.OnlyOne ? -1 : own.Wanted(index);
             if (wanted >= 0)
             {
-                float high = picture.Size.Y * 0.86f, side = Math.Min(high * 1.35f, picture.Size.X * 0.62f);
+                float high = picture.Size.Y * 0.66f, side = Math.Min(high * 1.35f, picture.Size.X * 0.5f);
                 var missing = new Rect2(picture.End.X - side - 3, picture.End.Y - high - 3, side, high);
                 DrawRect(missing.Grow(2), Dark);
                 Photo(this, Battle.Match.World.Types[wanted], missing, Colors.White);

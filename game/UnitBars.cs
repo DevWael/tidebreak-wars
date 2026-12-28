@@ -123,11 +123,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
             bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
             // Who stands under a giant has no bar over its body, or nobody would know whose it is.
-            if (!giant && !pointed && (Under(i) || Covered(at) && !(chosen && Battle.Selected.Count <= 8))) continue;
+            if (!giant && !pointed && !(chosen && (Battle.Selected.Count <= 8 || type.Health >= 3000)) && (Under(i) || Covered(at))) continue; // but the player must see what he has selected, above all what is dear
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
+            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
             Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health); // red is the enemy alone
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
@@ -149,7 +149,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
             // One dark ground for all, friend and enemy: only what is left has a colour.
-            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.9f));
+            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.72f));
             if (giant) DrawRect(bar.Grow(2.5f), new Color(Ink, 0.75f), false, 1.2f);
             float full = Math.Max(wide * health, 5);
             DrawRect(bar with { Size = new Vector2(full, high) }, colour);
