@@ -553,6 +553,55 @@ def boar():
     return m
 
 
+def underside(m, w):
+    """What the Storm Glider shows to those below: ribs, plates, a glowing coil under each fan, and copper wire from there to the tips."""
+    under = lambda u, s, out=0.0: w.at(u, s, -1, out)
+    whole = (0.05, 0.22, 0.45, 0.70, 0.95)
+    with m.only(0):
+        for u, wide, chord in ((1.02, 0.045, (0.05, 0.18, 0.31)), (1.02, 0.045, (0.74, 0.84, 0.95)), (2.0, 0.05, whole), (3.0, 0.055, whole)):
+            # Its walls and its back, from the front edge to the rear.
+            m.sheet([[under(u + e * wide, s, o * (1 - abs(s - 0.5) * 0.9)) for s in chord] for e, o in ((-1.5, -0.02), (-1, 0.075), (1, 0.075), (1.5, -0.02))], "lowsteel", crease=30)
+    for u in (0.55, 1.5, 2.5, 3.5):
+        w.seam([(u, 0.06), (u, 0.97)], 0.05, (-1,))
+    for u in (0.90, 1.14, 1.87, 2.13, 2.86, 3.14):
+        w.rivets([(u, 0.10), (u, 0.92)], 0.17, 0.034, -1)
+    w.seam([(0.3, 0.80), (4.2, 0.80)], 0.045, (-1,))
+    # A lid with bolts, and slits for air.
+    w.seam([(2.22, 0.30), (2.75, 0.30), (2.75, 0.66), (2.22, 0.66), (2.22, 0.30)], 0.045, (-1,))
+    with m.baked():
+        for k in range(5):
+            m.hose([under(q, 0.86 + 0.02 * k, 0.012) for q in (1.25, 1.75)], 0.022, "black", 6)
+    # The coil: a ring of copper around a dark mouth, light in it, and iron bars across.
+    c, x, z = 0.72, 2.02, -0.6
+    ring = lambda r, out: [below_(w, x + r * np.sin(t), z + r * np.cos(t), out) for t in np.arange(16) * TURN / 16]
+    with m.only(0, 1):
+        m.sheet([ring(c + 0.13, -0.01), ring(c + 0.09, 0.10), ring(c - 0.06, 0.10), ring(c - 0.10, 0.02)][::-1], "copper", True, 40)
+        m.sheet([ring(c - 0.09, 0.025), ring(c - 0.24, 0.03)][::-1], "coilglow", True, 60)
+        m.sheet([ring(c - 0.23, 0.032), ring(0.20, 0.036)][::-1], "black", True, 60)
+    with m.only(0):
+        m.sheet([ring(0.22, 0.02), ring(0.18, 0.11), ring(0.02, 0.13)][::-1], "polished", True, 40)
+        for t in (0.5, 2.6, 4.7):
+            p, q = (below_(w, x + r * np.sin(t), z + r * np.cos(t), 0.075) for r in (0.16, c - 0.04))
+            m.tube(p, q, 0.040, "iron", 5, ends=False)
+    with m.only(0, 1):
+        # Two wires along the wing: copper, and the light in the other.
+        m.hose([under(u, s, 0.03) for u, s in ((0.25, 0.16), (1.0, 0.13), (1.9, 0.12), (2.7, 0.15), (3.5, 0.22), (4.3, 0.36))], 0.042, "copper", 4)
+        m.hose([under(u, s, 0.03) for u, s in ((2.18, 0.36), (2.7, 0.24), (3.5, 0.31), (4.4, 0.45))], 0.034, "coilglow", 4)
+
+
+def below_(w, x, z, out):
+    """The place on the lower side of a wing above this point of the ground."""
+    u, s = 1.1, 0.5
+    for _ in range(12):
+        front, back, _thick = w.ends(u)
+        s = float(np.clip((front[2] - z) / (front[2] - back[2]), 0, 1))
+        here = w.at(u, s, -1)
+        near = w.at(u + 0.02, s, -1)
+        u += float(np.clip((x - here[0]) / max((near[0] - here[0]) / 0.02, 0.2), -0.5, 0.5))
+        u = float(np.clip(u, 0, 4))
+    return w.at(u, s, -1, out)
+
+
 def storm_glider():
     """A manta of iron that carries a thunderstorm: a tower of copper coils with a glowing crown between two great fans, wings like a cape, and two horns between which the lightning waits."""
     m = craft(512, 441)
@@ -565,8 +614,9 @@ def storm_glider():
         for _ in m.both("wing"):
             # A cape: broad at the body, drooping, its tip turned up.
             w = Wing(m, [([0.5, 0.16, 2.35], [0.5, 0.16, -2.85], 0.32), ([1.9, 0.12, 1.55], [1.9, 0.12, -2.55], 0.26), ([3.4, -0.10, 0.25], [3.4, -0.10, -2.35], 0.17), ([4.6, -0.12, -1.05], [4.6, -0.12, -2.55], 0.09), ([5.15, 0.32, -1.90], [5.15, 0.32, -2.85], 0.05), ([5.3, 0.85, -2.45], [5.3, 0.85, -2.95], 0.02)], curved=True)
-            w.skin("forged", 0, 2, low="lowsteel", tip=False)
-            w.skin("team", 2, 5, low="lowsteel")
+            w.skin("forged", 0, 2, tip=False)
+            w.skin("team", 2, 5)
+            underside(m, w)
             w.slab(0.2, 3.6, 0.015, 0.07, 0.025, "polished")
             w.rivets([(2.05, 0.14), (3.8, 0.14)], 0.24, 0.04)
             w.rivets([(2.05, 0.84), (3.6, 0.84)], 0.24, 0.04)
@@ -593,9 +643,21 @@ def storm_glider():
             with m.only(0, 3):
                 m.lathe([0.72, 0.02, 4.64], [(0.0, 0), (0.15, 0.06), (0.19, 0.18), (0.13, 0.31), (0.0, 0.36)], "coilglow", 10)
             f = Wing(m, [([0.62, 0.32, -1.9], [0.62, 0.32, -3.0], 0.07), ([1.05, 1.30, -2.85], [1.05, 1.30, -3.5], 0.03)])
-            f.skin("team")
+            f.skin("signteam")    # the same paint, under a name that level 1 never leaves out
             c = a.nacelle(m, 1.0, -0.66, [(-2.0, 0.06), (-1.2, 0.26), (0.9, 0.30), (2.1, 0.05)], "iron", 12)
             c.band(0.3, 0.16, 0.03, "polished", last=1)
+    # The belly: hoops, two lids with bolts, a lamp, and the skids it lands on, folded in.
+    b.hoops((-1.9, -0.55, 0.75, 2.2), 190, 350, 0.055, 0.17, 0.034)
+    b.lid(-0.40, 0.60, 236, 304, 0.05, 0.16)
+    b.lid(-1.75, -0.70, 240, 300, 0.05, 0.16)
+    b.seam([(0.75, 270), (3.1, 270)], 0.05)
+    a.lamp(m, b.at(1.45, 270), b.normal(1.45, 270), 0.15, "warmlamp", "polished", 1, 9, 0.04)
+    for _ in m.both("skid"):
+        with m.only(0):
+            m.hose([b.at(z, v, o) for z, v, o in ((2.75, 296, -0.02), (2.35, 298, 0.10), (0.9, 304, 0.11), (-1.6, 306, 0.11), (-2.0, 306, -0.02))], 0.060, "steel", 6)
+            for z, v in ((1.75, 301), (-1.05, 305)):
+                with m.same("clamp of a skid"):
+                    m.box(b.at(z, v, 0.03), [0.26, 0.14, 0.20], "iron", bottom=True)
     # The tower: three coils, porcelain between them, and the crown.
     m.lathe([0, 0.60, -0.7], [(0.88, 0), (0.84, 0.16), (0.70, 0.20)], "polished", 18, cap="iron")
     for k, (y, r) in enumerate(((0.80, 0.74), (1.06, 0.61), (1.30, 0.49))):

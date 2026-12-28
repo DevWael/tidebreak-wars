@@ -339,11 +339,13 @@ public partial class Battle
             case EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone: ReactToMission(happened); break;
             case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;
             case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
+            case EventKind.LastShown: LastShown.Add((place, _clock)); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); if (happened.Kind == EventKind.WentOut) GetOut(happened); break;
             case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
+            case EventKind.PlayerDown or EventKind.PlayerUp or EventKind.Gift: ReactToFriend(happened); break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Side;
                 int had = _held[happened.Unit];

@@ -1,6 +1,6 @@
 # Matches together
 
-Two to eight people, each on his own computer, against each other or side by side against computers. No account and no server of ours.
+Two to eight people, each on his own computer, against each other, side by side against computers, or up to four together against the waves of [survival](survival.md#with-friends). No account and no server of ours.
 
 ## Play with a friend
 
@@ -58,7 +58,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 - The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
 - The match itself uses UDP 47816, or one of the next seven when that is taken. The address at the table is the one inside the house. A friend elsewhere needs the one of the router: see below.
 - Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
-- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing. On a coast that the game draws every computer draws it for itself, and nobody can start before all have the same: docs/new-coast.md.
+- The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing. On a coast that the game draws every computer draws it for itself, and nobody can start before all have the same: docs/new-coast.md. A coast that the host has drawn goes the same way. Its drawing comes once as a message of its own, and the table only names it: docs/own-coast.md.
 
 ## When something goes wrong
 
@@ -77,7 +77,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
 
-After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
+After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
 
 ## Safe
 
@@ -93,7 +93,8 @@ After the match "Again" brings all who are still there back to the table. The ma
 
 - **UDP and not TCP.** A lost letter must not hold up the ones behind it, and the next one brings its orders again anyway.
 - **The computer that stands in plays Hard**, but its army keeps the values of a person.
-- **Without bases** (a race for vents), survival, missions and the conquest are not played together in the first version.
+- **Survival** is one of the usual matches above the list. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
+- **Without bases** (a race for vents), missions and the conquest are not played together in the first version.
 - **No chat**, only the marks for allies.
 
 ## To try it
@@ -104,6 +105,8 @@ After the match "Again" brings all who are still there back to the table. The ma
 
 `--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, crawl (a tick takes 70 ms), loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
 
+`--waves=Medium` lets all play survival together, and with `--hurry` everybody is always ready. `tools/together.sh FOLDER --waves=Medium --plan` shows it in two windows.
+
 ## Measured
 
 | What | Result |
@@ -113,6 +116,9 @@ After the match "Again" brings all who are still there back to the table. The ma
 | From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
 | Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
 | One computer that can do only 71 % of normal speed, 4 people | the match runs at about that speed; the others stand still for 0.4 s in 3 minutes; his orders take 0.6 s, those of the others 0.4 s |
+| Standing still in a long match, four people, survival on Medium, 40 ms one way with up to 30 ms more and 3 % lost | normal speed: 0.14 s in the first hour (17 waves). 4 times: 0.2 to 0.4 s in 31 minutes. 16 times: 35 s in 8 minutes, only the guests |
+
+**Why at 16 times:** a guest keeps at most 12 turns in hand. At normal speed they last 0.6 s, at 16 times only 37 ms, about as long as a letter may be late there. Tried for the first 50 minutes of that match: with at most 48 turns a guest stood still for 0.9 s instead of 7 s, but orders took 0.27 s instead of about 0.18 s. On an even network it was 0.1 s. It stays at 12: the match agrees all the same, and 16 times is for skipping quiet time. 8 times was not measured for this.
 
 ## Not proven
 

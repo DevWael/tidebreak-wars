@@ -13,6 +13,8 @@ namespace TidebreakWars.Rules;
 /// <param name="Rule">What it does, in the words that the player reads. Empty when it does nothing special.</param>
 public sealed record GroundKind(string Id, string Name, int[] Speed, int Tall, int Cover, int Wet, int Dries, string Rule)
 {
+    /// <summary>Trees that catch fire.</summary>
+    public bool Burns => Id is "forest" or "jungle";
     /// <summary>A flat roof or the walk on a wall: only soldiers get up, and they stand on top of it.</summary>
     public bool IsRoof => Cover > 0 && Speed[(int)Tread.Tracks] == 0;
     public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover"), r.Number("keel")], r.Number("tall_m") * 1000, r.Number("cover"), r.Number("wet"), r.Number("dries_s") * Tide.TicksPerSecond, r.Text("rule")))];
@@ -64,8 +66,11 @@ public static partial class MapFile
     private static readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
 
     /// <summary>All maps, by name in the order of the alphabet.</summary>
-    public static readonly MapPlan[] All = [.. typeof(MapFile).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("maps/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
+    public static readonly MapPlan[] All = [.. typeof(MapFile).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("maps/") && n.EndsWith(".json") && n != "maps/armoury.json").Order(StringComparer.Ordinal)
         .Select(n => JsonSerializer.Deserialize<MapPlan>(Catalogue.BuiltIn(n), _options)! with { Id = n[5..^5] }).Select(Checked)];
+
+    /// <summary>The ground of the armoury. It is not in the list, because nobody plays a match there.</summary>
+    public static readonly MapPlan Armoury = Checked(JsonSerializer.Deserialize<MapPlan>(Catalogue.BuiltIn("maps/armoury.json"), _options)! with { Id = "armoury" });
 
     /// <summary>A map with a mistake in its file must not get as far as a match.</summary>
     internal static MapPlan Checked(MapPlan plan)
@@ -92,7 +97,7 @@ public static partial class MapFile
                 throw new FormatException($"The map {plan.Id} has something at [{string.Join(", ", place)}], and that is not on its land. Places are x and y in mm");
     }
 
-    public static MapPlan Plan(string title) => All.FirstOrDefault(m => m.Title == title) ?? OfCoast(title) ?? throw new ArgumentException($"There is no map '{title}'", nameof(title));
+    public static MapPlan Plan(string title) => All.FirstOrDefault(m => m.Title == title) ?? (title == Armoury.Title ? Armoury : OfCoast(title)) ?? throw new ArgumentException($"There is no map '{title}'", nameof(title));
 
     /// <summary>Height in mm and kind of ground of each cell, row by row.</summary>
     public static (int Wide, int High, short[] Ground, byte[] Kind) Read(string id)

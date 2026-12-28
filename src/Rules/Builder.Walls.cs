@@ -193,8 +193,9 @@ public sealed partial class Builder
         (bool across, int dx, int dy) = Facing(at, home);
         // A few places further out and to both sides, until one is free.
         foreach (int further in (ReadOnlySpan<int>)[9, 12, 7, 15])
-            foreach (int aside in (ReadOnlySpan<int>)[0, 4, -4, 8, -8])
+            foreach (int side in (ReadOnlySpan<int>)[0, 4, -4, 8, -8])
             {
+                int aside = _turned ? -side : side; // the same for both sides of a mirrored map
                 int before = _world.TypeOf(gun).Wide / 2 + further, x = at % width + (across ? aside : Math.Sign(dx) * before), y = at / width + (across ? Math.Sign(dy) * before : aside);
                 (int fx, int fy, int tx, int ty) = across ? (x - ShieldHalf, y, x + ShieldHalf, y) : (x, y - ShieldHalf, x, y + ShieldHalf);
                 if (!OnMap(fx, fy) || !OnMap(tx, ty)) continue;

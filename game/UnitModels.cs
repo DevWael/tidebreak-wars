@@ -232,11 +232,11 @@ public partial class UnitModels : Node3D
     {
         if (_paints[m] != null) return;
         Model model = Models[m];
-        Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
+        Mesh[] meshes = Standins.Levels($"res://assets/units/{model.File}.glb");
         var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
         string skin = _post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
-        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
-        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{skin}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{skin}_detail.webp"));
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
@@ -275,9 +275,18 @@ public partial class UnitModels : Node3D
         levels[4] ??= levels[3];
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
         // A man is 20 points high from the usual height, and there are hundreds of them.
-        if (_soldiers.Contains(file)) levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+        if (_soldiers.Contains(file))
+        {
+            Mesh?[] whole = [.. levels];
+            levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+            // Those that nobody needs any more go at once, for the same reason as in KeepOnly.
+            foreach (Mesh? mesh in whole.Distinct()) if (!levels.Contains(mesh)) mesh?.Dispose();
+        }
         return _levels[file] = levels!;
     }
+
+    /// <summary>The shapes of one file are given back, because nobody shows them now.</summary>
+    internal static void Forget(string file) { if (_levels.Remove(file, out Mesh[]? old)) foreach (Mesh mesh in old.Distinct()) mesh.Dispose(); }
 
     /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
     public static void KeepOnly(HashSet<string> models)

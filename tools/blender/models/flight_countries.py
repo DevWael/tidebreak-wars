@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import aero as a  # noqa: E402
 import details as d  # noqa: E402
 import naval as n  # noqa: E402
-from wings import Smooth, seams  # noqa: E402
+from wings import Smooth, doors, seams  # noqa: E402
 from aero import TURN, Body, Wing, craft, part, twins  # noqa: E402
 from make_models import UP, unit  # noqa: E402
 import soviet_units  # noqa: E402, F401  its paints: iron, lowsteel, forged
@@ -372,7 +372,20 @@ def ghost():
         skin.piece([8.0, tip], [0.10, 0.30, 0.60, 0.90], "stealth", far=([0, 1], [0, 1, 3]))
         skin.piece([5.5, 7.0, tip], [0, 0.10], "pale", far=([0, 2], [0, 1]))
         skin.piece([5.5, 7.0, tip], [0.90, 1], "stealthdark", far=([0, 2], [0, 1]))
-        skin.piece([0, 1.0, 1.75, 3.7, 5.5, tip], [0, 0.32, 0.60, 1], "stealthdark", 0)
+        # Below: a pale front edge, the colour of the side near the tips, bays with teeth, doors for its wheels, joints.
+        skin.piece([0, 1.75, 3.7, 5.5], [0, 0.07], "pale", 0, far=([0, 3], [0, 1]))
+        skin.piece([0, 1.0, 1.75, 3.7, 5.5], [0.07, 0.32, 0.60, 1], "shadow", 0, far=(range(5), [0, 1, 3]))
+        skin.piece([5.5, 6.3], [0, 0.45, 1], "shadow", 0, far=([0, 1], [0, 2]))
+        skin.piece([6.3, 8.0], [0, 0.45, 1], "team", 0, far=([0, 1], [0, 2]))
+        skin.piece([8.0, tip], [0, 0.45, 1], "shadow", 0, far=([0, 1], [0, 2]))
+        for points, wide in (([(0.02, 1.7), (0.25, 1.35), (0.48, 1.7), (0.72, 1.35), (0.95, 1.7)], 0.055), ([(0.95, 1.7), (0.95, -2.0)], 0.055), ([(0.02, -2.0), (0.25, -2.35), (0.48, -2.0), (0.72, -2.35), (0.95, -2.0)], 0.055),
+                             ([(0.03, 1.55), (0.03, -2.2)], 0.05), ([(3.4, 1.9), (3.4, -3.9)], 0.04), ([(4.6, 1.0), (4.6, -3.1)], 0.04), ([(5.5, 0.3), (5.5, -1.9)], 0.04), ([(1.2, -1.2), (3.4, -1.5), (5.5, -1.0)], 0.04), ([(0.95, 2.3), (3.4, 0.6), (5.5, -0.2)], 0.04)):
+            seams(m, low, [points], wide, -1)
+        doors(m, low, [(1.75, 0.9), (2.55, 0.5), (2.55, -1.3), (1.75, -1.3)], -1)
+        doors(m, low, [(0.12, 3.6), (0.42, 3.4), (0.42, 2.3), (0.12, 2.3)], -1)
+        with m.only(0, 1):    # an eye that looks down, and two slits
+            m.lathe([0.68, low(0.68, 2.55) - 0.10, 2.55], [(0.0, 0.0), (0.12, 0.02), (0.17, 0.13)], ["coilglow", "gun"], 10)
+            m.box([1.35, low(1.35, -0.2) - 0.02, -0.2], [0.10, 0.10, 0.9], "gun", bottom=True)
         over = lambda x, z, h=0.03: [x, top(x, z) + h, z]
         # The intake: a wedge that stands on the wing, its mouth black, its lip a saw. The hot slot is behind it.
         high = top(2.35, 0.4) + 0.24
@@ -423,8 +436,8 @@ def ghost():
             m.face(turned(spine, shoulder, notch, tail), "stealth")
             m.face(turned(shoulder, kink, cut, notch), "stealth")
             m.face(turned(kink, wing, end, cut), "team")
-            m.face(turned(nose, belly, shoulder), "stealthdark")
-            m.face(turned(shoulder, belly, notch), "stealthdark")
+            m.face(turned(nose, belly, shoulder), "shadow")
+            m.face(turned(shoulder, belly, notch), "shadow")
             m.face(turned(notch, belly, tail), "flameglow")
             m.face([q - np.array([0, 0.06, 0]) for q in map(np.array, turned(shoulder, notch, end, wing))], "stealthdark")
         for lean in (0.36, -0.36):
@@ -550,7 +563,16 @@ def night_owl():
         m.solid([[(0.17, 0.50, 2.86), (0, 0.62, 2.86), (0, 0.10, 3.42)], [(0, 0.62, 2.86), (-0.17, 0.50, 2.86), (0, 0.10, 3.42)], [(0.17, 0.50, 2.86), (0, 0.10, 3.42), (0, -0.05, 2.86)], [(0, 0.10, 3.42), (-0.17, 0.50, 2.86), (0, -0.05, 2.86)]], "gilt")
     for _ in m.both("wing"):
         w = Wing(m, [([1.0, 0.24, 2.05], [1.0, 0.24, -2.1], 0.36), ([2.4, 0.38, 2.15], [2.4, 0.38, -2.0], 0.30), ([3.8, 0.42, 1.85], [3.8, 0.42, -1.75], 0.22), ([4.9, 0.38, 1.25], [4.9, 0.38, -1.35], 0.13)], curved=True)
-        w.skin("stealth", 0, 3, low="stealthdark", tip=False)
+        w.skin("stealth", 0, 3, low="shadow", tip=False)
+        # Below: the colour of the side again, joints, and two rows of soft feathers as an owl has them.
+        w.slab(1.25, 2.85, 0.16, 0.44, 0.02, "team", (-1,))
+        w.seam([(0.1, 0.10), (2.9, 0.10)], 0.04, (-1,))
+        w.seam([(0.3, 0.50), (2.9, 0.50)], 0.04, (-1,))
+        w.rivets([(0.3, 0.53), (2.9, 0.53)], 0.24, 0.024, -1)
+        for i in range(7):
+            u = 0.30 + 2.45 * i / 6
+            with m.only(0, 1):
+                a.feather(m, w.at(u, 0.56, -1, 0.03), w.at(u + 0.03, 0.80, -1, 0.10), 0.58, [0, -1, 0], "stealth" if i % 2 else "pale", 0.04, last=1)
         w.slab(1.15, 2.95, 0.14, 0.62, 0.02, "team")
         w.slab(0.1, 2.95, 0.015, 0.09, 0.02, "ivory")
         w.seam([(0.2, 0.72), (2.9, 0.72)], 0.04)
@@ -570,6 +592,15 @@ def night_owl():
             m.box([1.05, 0.86, -0.7], [0.42, 0.12, 1.3], "dark", bevel=0.03, taper=(0.8, 0.9))
         for i, v in enumerate((0.10, 0.34, 0.60)):
             a.feather(m, [0.12, 0.16 + 0.02 * i, -2.6], np.array([0.12, 0.10, -2.6]) + np.array([np.sin(v), 0, -np.cos(v)]) * (1.05 - 0.04 * i), 0.44, paint="team", thick=0.04)
+    # Its breast: rows of barred feathers, and the joints of the doors.
+    for r, z in enumerate((2.15, 1.55)):
+        for i in range(4 - r):
+            v = 270 + (i - (3 - r) / 2) * 27
+            with m.only(0, 1):
+                a.feather(m, b.at(z, v, 0.02), b.at(z - 0.78, v, 0.06), 0.62, b.normal(z - 0.3, v), "ivory" if r == 0 else "pale", 0.05, last=1)
+    b.hoops((-1.4, -0.75, 0.55), 205, 335, 0.034, 0.2, 0.024)
+    b.lid(-1.30, 0.45, 232, 308, 0.04, 0.2)
+    b.skin("team", -2.6, -1.55, 235, 305, 0.02, last=2)
     with m.only(0, 2):    # doors over its bombs
         for z in (0.95, -0.15):
             a.bomb(m, 0, -0.62, z + 0.5, 1.05, 0.24, "gun", "amber")
@@ -771,13 +802,30 @@ def arrow():
     a.pane(b, 2.2, 4.4, 40, 140, "canopy", (2.9, 3.6), (90,), 0.03, "gun", 0.03)
     b.skin("team", -6.6, 1.6, 72, 108, 0.025)
     b.hoops((1.9, -0.2, -2.4, -4.4), -30, 210, 0.03, 0.18, 0.02)
+    # Its belly: a bay with two doors, joints, and the stripe of the side.
+    b.skin("shadow", -6.8, 1.0, 200, 340, 0.012, last=1)
+    b.hoops((-0.4, -2.0, -3.6, -5.2), 205, 335, 0.034, 0.18, 0.022)
+    b.lid(-3.4, -0.6, 236, 304, 0.04, 0.2)
+    b.seam([(-3.4, 270), (-0.6, 270)], 0.04)
+    b.skin("team", -6.6, -4.2, 246, 294, 0.03, last=2)
     for _ in m.both("wing"):
         # The shaft grows wider along its whole length.
         c = Wing(m, [([0.30, 0.0, 4.6], [0.30, 0.0, -6.9], 0.12), ([1.0, 0.0, 1.9], [1.0, 0.0, -6.9], 0.10), ([1.75, 0.0, -1.3], [1.75, 0.0, -6.85], 0.10)])
-        c.skin("stealth", low="stealthdark", tip=False)
+        c.skin("stealth", low="shadow", tip=False)
+        # From below: panels, doors for its wheels, and the light edge of the shaft.
+        for u in (0.5, 1.0, 1.5):
+            c.seam([(u, 0.06), (u, 0.97)], 0.04, (-1,))
+        for t in (0.30, 0.55, 0.80):
+            c.seam([(0.1, t), (1.9, t)], 0.035, (-1,))
+            c.rivets([(0.1, t + 0.02), (1.9, t + 0.02)], 0.2, 0.022, -1)
+        c.slab(1.15, 1.85, 0.36, 0.60, 0.02, "stealth", (-1,), last=1)
         # Three feathers: one flat, one leaning up, both cut like those of an arrow.
         w = Wing(m, [([1.6, 0.0, -1.0], [1.6, 0.0, -6.8], 0.10), ([4.1, 0.02, -5.2], [4.1, 0.02, -7.35], 0.03)])
-        w.skin("team", low="stealthdark")
+        w.skin("team")
+        for t in (0.25, 0.5, 0.75):
+            w.seam([(t, 0.10), (t, 0.96)], 0.04, (-1,))
+        w.seam([(0.04, 0.70), (0.94, 0.70)], 0.04, (-1,))
+        w.rivets([(0.04, 0.66), (0.94, 0.66)], 0.2, 0.022, -1)
         for t in (0.25, 0.5, 0.75):
             w.seam([(t, 0.10), (t, 0.96)], 0.04)
         w.slab(0.02, 0.90, 0.02, 0.07, 0.014, "amberlamp")
