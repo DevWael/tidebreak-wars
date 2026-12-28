@@ -1,0 +1,63 @@
+# Trees, bushes and grass
+
+Everything here is for the eye. The map file still says where a plant stands and how large it is, and the rules still read only that. What a wood blocks and hides, the fingerprint of a match and the saves are the same as before.
+
+![Before and after on Great Delta and Storm Coast](../design/shots/nature-before-after.jpg)
+
+## What one sees
+
+- **Each coast has its own plants.** Tropical woods with coconut palms, bamboo and mangroves on stilts in the south; date palms and acacias on the Nile and the Salt Coast, with olives and papyrus on the Nile; oaks, poplars, planes and gorse on the Channel; umbrella pines and heath on Storm Coast; spruces, birches and heath in the north; golden larches and birches on Amber Estuary; marram grass on the dunes of the Wadden Sea. Dead trunks stand in the White Sea.
+- **No wood looks stamped.** A kind has two to four shapes, young and old, straight and leaning. Each plant is a little wider, higher and warmer or cooler than the next. Neighbours are often alike, so a wood has quarters, as real ones have.
+- **Ground between them.** From near there are grass, ferns, flowers in a few meadows and rows of young crops on fields. It grows where the ground says so, never on roads, tracks, buildings or under the highest water on sand.
+- **The line of high water.** Driftwood and weed lie in heaps where the highest sea ends. Rocks have the colour of their coast, are dark and wet below that line, and carry a belt of weed.
+- **Wind** goes through woods and grass in waves. A storm bends them, and a helicopter presses down what is under it.
+- **Weather.** Leaves shine and get darker in rain, and snow lies on top of them. What stood in the tide is wet and dries.
+- **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. What burnt stands black and bare to the end of the match.
+
+![Rain, night, snow and a blast](../design/shots/nature-weather.jpg)
+
+## Where it is
+
+| File | What |
+| --- | --- |
+| `game/Flora.cs` | What grows on which map, how large, and which shape |
+| `game/Planting.cs` | Puts all plants of a map together for the graphics card, beside the menu |
+| `game/PlantShapes.cs` | Reads the shapes |
+| `game/Scenery.Plants.cs`, `Scenery.Trees.cs` | Draws them; what falls, burns and loses leaves |
+| `game/plant.gdshader`, `wind.gdshaderinc` | How they look, turn into simpler shapes and move |
+| `game/Undergrowth.cs`, `undergrowth.gdshader` | Grass, ferns, flowers, crops |
+| `game/Battle.Nature.cs` | Which helicopters blow and who presses the grass |
+| `game/SelfTest.Nature.cs` | The part `nature` of the self-test |
+| `tools/blender/nature/` | Makes all shapes and pictures |
+
+## How it works
+
+- **Leaves are triangles.** No picture has holes, so nothing is drawn twice or thrown away behind another leaf, and edges are clean without edge smoothing. All plants share one shader and one stack of pictures (`leaves.webp`).
+- **Three levels of detail without a jump.** Each leaf knows the point where it is fixed and how large it is on the next level. On the way there some leaves shrink to nothing and the others grow, so when the shape is changed both look the same. The same number takes the leaves off a burnt tree.
+- **The middle level throws the shadow** for the finest one too. Small bushes throw none.
+- **Pieces.** The plants of one shape in 128 x 128 m are one drawing (240 m for small ones). Where fewer than twelve of a shape stand, they take the shape that is most common there.
+- **Grass is one square around the view** that repeats without end. Each blade asks the pictures of the ground whether it grows there. So a map of 2 km has grass everywhere and nothing is kept for it. It fades out between zoom 95 and 150, and with the setting Scenery on its lowest it is off.
+- **Beside the menu.** Reading and planting follow from the map alone, so they are done when a map is chosen, and once for all matches on it.
+
+## How to add a plant
+
+1. Write a function for it in `tools/blender/nature/grow.py` with `tree`, `bush`, `column`, `palm`, `tuft`, `conifer` or `blades`, and add its name to the list there.
+2. `python3 tools/blender/nature/grow.py NAME` writes `game/assets/nature/NAME.plant`. It needs numpy, scipy and pillow, not Blender. The same input always makes the same file.
+3. Name it in `game/Flora.cs` for the maps where it grows, with its share. A map without a row takes the first one, so a new map works at once.
+4. Look at it: `tools/look.sh FOLDER "20,300,250,60,near;20,300,250,205,usual" 1280x720 --nursery` puts every kind in all its shapes in rows. Judge it at 205, the usual height.
+
+The order of the pictures in `tiles.py` is part of every `.plant` file. Whoever changes it grows all kinds again.
+
+## Decided
+
+- **Units come first.** Crowns are calm and rather dark, flowers are few, and no plant is as bright as the colour of a team. Crowns are as wide as before, so they hide no more.
+- **A little too large.** Leaves are three to five times the real size. At the usual height real ones would be noise.
+- **Nothing grows back.** A burnt wood stays burnt in this match. A loaded match and a replay after a jump begin with whole woods, like ruins and craters: [destruction.md](destruction.md).
+- **Grass gives nothing away.** What nobody has seen yet has none, and only units that are drawn press it down.
+
+## Limits, and what is not proven
+
+- Measured without a graphics card only. Draws and triangles are counted; the time for one frame on a real one is not known.
+- From near (zoom 60) there are up to about twice as many triangles as before. From the usual height there are about as many as before.
+- At most four helicopters blow at the same time: those nearest to the view.
+- What it costs: [speed.md](speed.md#trees-bushes-and-grass).

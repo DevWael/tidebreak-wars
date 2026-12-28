@@ -157,6 +157,7 @@ public sealed class Landscape
     public void Prepare()
     {
         Planting.Of(this);
+        _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         lock (_work)
         {
             if (_meshes == null && _parts == null)

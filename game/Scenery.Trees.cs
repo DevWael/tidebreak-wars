@@ -134,6 +134,7 @@ public partial class Scenery
         _waiting.Clear();
         _moving.Clear();
         _torches.Clear();
+        foreach ((MultiMesh group, int n, _, _) in _solid) if (group.GetInstanceColor(n) is { A: < 1 } dark) group.SetInstanceColor(n, dark with { A = 1 }); // and all lamps are lit
         foreach (Tree tree in _trees.Values.SelectMany(t => t).Where(t => t.Down || t.Bare > 0))
         {
             (tree.Down, tree.Landed, tree.Way, tree.Stays, tree.Bare) = (false, false, Vector3.Zero, false, 0);
