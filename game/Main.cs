@@ -372,7 +372,6 @@ public partial class Main : Node
         home.Saves += () => ShowSaves();
         home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
-        home.Today += PlayDaily;
         home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
