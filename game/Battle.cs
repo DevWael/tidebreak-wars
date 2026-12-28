@@ -168,7 +168,7 @@ public partial class Battle : Node3D
         if (_memory != null) Recall(_memory);
     }
 
-    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); } // a step that has failed was told already
+    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); } // a step that has failed was told already
 
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
     public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
@@ -185,6 +185,7 @@ public partial class Battle : Node3D
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Rest);
+        if (Perform(delta) || Conclude(delta)) return;
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         FollowTogether();

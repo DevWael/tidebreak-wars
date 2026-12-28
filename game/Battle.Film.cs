@@ -9,7 +9,9 @@ public partial class Battle
     public bool Filmed => Replay is { Filmed: true };
 
     /// <summary>What a film of this match is made from, when it is over. Not for a match of two computers that somebody only watched.</summary>
-    internal (ReplayHead Head, Tape Tape)? FilmTape() => _demo || Replay != null || Match.Winner < 0 ? null : Taped();
+    internal (ReplayHead Head, Tape Tape)? FilmTape() => Lent ?? (_demo || Replay != null || Match.Winner < 0 ? null : Taped());
+    /// <summary>Development only: the tape that this battle is played from.</summary>
+    internal (ReplayHead Head, Tape Tape)? Lent { get; init; }
 
     /// <summary>What stands around for players goes: rings, beams, areas of danger. Then the light.</summary>
     private void DressForFilm()
