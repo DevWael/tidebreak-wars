@@ -201,9 +201,10 @@ public sealed partial class Headline(bool won, string reason) : Control
         float line = box.Position.Y + box.Size.Y * (Language.Rtl ? 0.58f : 0.66f);
         foreach ((float down, float dark) in (ReadOnlySpan<(float, float)>)[(7, 0.30f), (4, 0.55f)]) Look.Plain(on, new Vector2(middle, line + down), word, tall, new Color(0, 0, 0, dark * strength), HorizontalAlignment.Center, Look.Title);
         Look.Plain(on, new Vector2(middle, line), word, tall, new Color(light, strength), HorizontalAlignment.Center, Look.Title);
-        int letters = Menu.Letters(reason, 26, box.Size.X - 40, Look.Strong);
-        Look.Plain(on, new Vector2(middle, box.End.Y - 14), reason, letters, new Color(0, 0, 0, 0.75f * strength), HorizontalAlignment.Center, Look.Strong);
-        Look.Plain(on, new Vector2(middle, box.End.Y - 16), reason, letters, new Color(Menu.Ink, strength), HorizontalAlignment.Center, Look.Strong);
+        int letters = Menu.Letters(reason, 28, box.Size.X - 40, Look.Strong);
+        var place = new Vector2(middle, box.End.Y - 14);
+        foreach (Vector2 off in (ReadOnlySpan<Vector2>)[new(-2, 0), new(2, 0), new(0, -2), new(0, 2), new(-1.5f, 1.5f), new(1.5f, 1.5f), new(0, 4)]) Look.Plain(on, place + off, reason, letters, new Color(0.01f, 0.03f, 0.05f, 0.55f * strength), HorizontalAlignment.Center, Look.Strong);
+        Look.Plain(on, place, reason, letters, new Color(Menu.Ink, strength), HorizontalAlignment.Center, Look.Strong);
     }
 }
 
@@ -329,6 +330,6 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
 
     private static string SignOf(TurnKind kind) => kind switch
     {
-        TurnKind.FirstFight or TurnKind.Battle => "fight", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", _ => "flag",
+        TurnKind.FirstFight or TurnKind.Battle => "attack", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", _ => "flag",
     };
 }

@@ -6,4 +6,4 @@
 folder=$1 size=${SIZE:-960x540}; shift
 mkdir -p "$folder"; folder=$(cd "$folder" && pwd)
 xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-280}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" --audio-driver Dummy --fixed-fps 20 \
-    --rendering-method "${METHOD:-forward_plus}" --windowed --resolution "$size" -- "--curtain=$folder" "$@" 2>&1 | grep --line-buffered -v -e '^Godot Engine' -e '^Vulkan' -e '^$' -e 'godot-cpu-note' -e 'BUG: Unref' | head -60
+    --rendering-method "${METHOD:-forward_plus}" --windowed --resolution "$size" -- "--curtain=$folder" "$@" 2>&1 | grep --line-buffered -v -e '^Godot Engine' -e '^Vulkan' -e '^$' -e 'godot-cpu-note' -e 'BUG: Unref' -e '^ *\[' -e string_name | head -60

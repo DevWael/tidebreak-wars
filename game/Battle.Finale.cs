@@ -15,6 +15,7 @@ public partial class Battle
     private sealed class Finale
     {
         public required bool Won, Falls;                 // whether there is a last building to look at
+        public bool Hushed;                              // a nuclear weapon has decided it: nobody cheers and no gun fires (docs/countries.md, Respect)
         public required Vector3 Fell, Place;             // where it fell, and where the flag goes up
         public required float Reach, High;               // of what fell
         public Vector3? By;                              // who brought it down
@@ -42,6 +43,8 @@ public partial class Battle
     /// <summary>Seconds since the flag began to go up, or below 0.</summary>
     internal double GloryFor => _finale is { Raised: true } end ? end.Now - end.Began : -1;
     internal double EndedFor => _finale?.Now ?? 0;
+    /// <summary>Whether soldiers raise their arms.</summary>
+    internal bool Cheers => HasWon && _finale is not { Hushed: true };
     internal bool HasWon => _finale?.Won ?? Now.Winner == Side;
     /// <summary>For pictures and tests, in words.</summary>
     internal string Finality => _finale is not { } end ? "" : $"{(end.Falls ? $"fell at {end.Fell}" : "nothing fell")}, blow {(end.Blow != null ? "from its place" : "as it is seen")}, flag at {end.Place} {(end.Glory != null ? "from its place" : "somehow")}, {end.Guns.Length} guns, {end.Hulls.Length} ships"; // no text
@@ -68,7 +71,7 @@ public partial class Battle
         if (building != null && place == fell) place = BesideRuin(fell, reach, by);
         _finale = new Finale
         {
-            Won = winner == Side, Falls = last >= 0, Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
+            Won = winner == Side, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
             Drift = [.. Enumerable.Range(0, Now.Count).Select(i => Now.Alive[i] && Now.Moving[i] && i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] && _before.Place[i].DistanceTo(Now.Place[i]) < 4 ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default)],
         };
         Prepare(_finale);
@@ -177,7 +180,7 @@ public partial class Battle
         _began += (float)played;
         _after += played * Tide.TicksPerSecond;
         RollOut(end, (float)played);
-        if (end.Raised) if (end.Won) Salute(end); else Mourn(end, (float)delta);
+        if (end.Raised) if (!end.Won) Mourn(end, (float)delta); else if (!end.Hushed) Salute(end);
         FollowFinale(end, (float)delta);
         (_sounds.Weather, _sounds.Dark) = (_weather.Now, _night?.Dark ?? 0);
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, true, false, (float)delta);
@@ -192,7 +195,7 @@ public partial class Battle
     {
         end.Raised = true;
         (end.Began, end.Ends) = (end.Now, end.Now + Glories + (end.Won ? 0 : 1.2));
-        int[] near = NearOf(end.Side, end.Place, 170);
+        int[] near = NearOf(end.Side, end.Place, 320);
         end.Guns = [.. near.Where(i => Match.World.Types[Now.Type[i]] is { Guns.Length: > 0, IsGiant: false } type && Now.Kind[i] is Mover.Tank or Mover.Hover or Mover.Ship && Salutes(type)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(12)];
         end.Hulls = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] == Mover.Ship).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(4)];
         (end.NextGun, end.NextHorn) = (end.Now + 1.5, end.Now + 1.0);
@@ -307,7 +310,7 @@ public partial class Battle
     /// <summary>The flag of the winner, and those who raise it.</summary>
     private void DrawFinale(float delta)
     {
-        DrawLowered(delta);
+        DrawLowered();
         if (_finale is not { Raised: true } end) return;
         float since = (float)(end.Now - end.Began), hoist = Mathf.SmoothStep(0, 1, (since - 0.4f) / (end.Won ? 2.8f : 4.5f));
         _flags.Draw(end.Flag, end.Place, end.Pole, hoist);
@@ -322,7 +325,7 @@ public partial class Battle
             post.Y = HeightAt(post.X, post.Z);
             if (post.Y < WaterLevel - 0.6f) continue;
             float heading = angle + Mathf.Pi;
-            _units.Say(Parade + 20 + n, end.Won && hoist >= 1 && since > 5.4f + 0.2f * n ? Deed.Cheers : Deed.Salutes);
+            _units.Say(Parade + 20 + n, end.Won && !end.Hushed && hoist >= 1 && since > 5.4f + 0.2f * n ? Deed.Cheers : Deed.Salutes);
             _units.Draw(Parade + 20 + n, type, end.Side, player, post, new Basis(Vector3.Up, heading), heading, null, 0, 0, 1, FootAt);
         }
     }
@@ -331,20 +334,18 @@ public partial class Battle
 
     private readonly List<(Nation? Nation, Vector3 Place, double Born)> _lowered = [];
 
-    /// <summary>A main building is lost: its flag sinks while it falls.</summary>
+    /// <summary>A main building is lost: its flag comes down before it falls.</summary>
     private void LowerFlag(int slot, UnitType type, Vector3 spot)
     {
         if (Flags.FliesOn(type) && _before.Unfolded[slot] >= 1) _lowered.Add((Nation.Find(Match.Setup.Players[Now.Player[slot]].Country), spot + new Basis(Vector3.Up, _before.Heading[slot]) * Flags.PlaceOn(type), _clock));
     }
 
-    private void DrawLowered(float delta)
+    private const double Lowers = 1.1;
+
+    private void DrawLowered()
     {
-        _lowered.RemoveAll(f => _clock - f.Born > 3.2);
-        foreach ((Nation? nation, Vector3 place, double born) in _lowered)
-        {
-            float age = (float)(_clock - born), sinks = Mathf.SmoothStep(0.5f, 2.8f, age);
-            _flags.Draw(nation, place + Vector3.Down * sinks * 9, 1, 1 - Mathf.SmoothStep(0.1f, 2.4f, age));
-            _effects.Burn(place + Vector3.Down * sinks * 9 + Vector3.Up * 2, 0.6f, delta);
-        }
+        // Down its pole, whole and quickly: a flag is gone before its building falls (docs/countries.md, Respect).
+        _lowered.RemoveAll(f => _clock - f.Born > Lowers);
+        foreach ((Nation? nation, Vector3 place, double born) in _lowered) _flags.Draw(nation, place, 1, 1 - Mathf.SmoothStep(0, 0.9f, (float)((_clock - born) / Lowers)));
     }
 }
