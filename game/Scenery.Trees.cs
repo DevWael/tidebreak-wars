@@ -105,6 +105,24 @@ public partial class Scenery
         }
     }
 
+    /// <summary>All trees stand again as at the beginning: the next battle takes the same ground.</summary>
+    public void StandUp()
+    {
+        _waiting.Clear();
+        _moving.Clear();
+        _torches.Clear();
+        foreach (Tree tree in _trees.Values.SelectMany(t => t).Where(t => t.Down))
+        {
+            (tree.Down, tree.Landed, tree.Way) = (false, false, Vector3.Zero);
+            tree.Wait = tree.Fell = tree.Takes = tree.Angle = tree.Turned = tree.Burns = tree.Burnt = tree.Char = 0;
+            foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
+            {
+                group.SetInstanceTransform(n, tree.Where with { Origin = tree.Where.Origin - middle });
+                group.SetInstanceColor(n, new Color(tree.Shade, 0, 0));
+            }
+        }
+    }
+
     /// <summary>The Scenery setting leaves some out.</summary>
     private static bool Seen(Tree tree) => tree.Drawn.Count > 0 && tree.Drawn[0].Group is var group && (group.VisibleInstanceCount < 0 || tree.Drawn[0].Number < group.VisibleInstanceCount);
 
