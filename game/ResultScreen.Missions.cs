@@ -18,6 +18,7 @@ public sealed partial class ResultScreen
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next(T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
         Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
+        if (Film != null) Next(T("Film"), () => Film(), 210, "film", "Film"); // no text
         bool onward = won && mission.Next != null;
         Next(won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 290, "again", "Again", !onward); // no text
         if (onward) Next(T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true); // no text

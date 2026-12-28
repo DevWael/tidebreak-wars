@@ -248,7 +248,7 @@ godot --headless --path game --import                                   # then l
 
 The script joins the parts of a model into one mesh for each level of detail, so that hundreds of units are drawn in a few calls, and packs four textures into two. Units and scenery to include are listed at its top.
 
-**Models without the pack.** 31 units and buildings are made by scripts in `tools/models`, one function for each. `tools/shapes.py` has the shapes and the kinds of paint, `tools/parts.py` the wheels, tracks and hatches, and `tools/sky.c` measures the shade (it needs a C compiler; without one it takes minutes, and the shade differs a little). The same script always gives the same files:
+**Models without the pack.** Many units and buildings are made by scripts in `tools/models`, one function for each. `tools/shapes.py` has the shapes and the kinds of paint, `tools/parts.py` the wheels, tracks and hatches, and `tools/sky.c` measures the shade (it needs a C compiler; without one it takes minutes, and the shade differs a little). The same script always gives the same files:
 
 ```sh
 python3 tools/make_models.py panther                 # one model; --quick for a first look

@@ -121,7 +121,8 @@ public partial class Battle
         _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
     }
 
-    private Vector3 Shaking => Sway(Strikes.Shake + _shock + _jolt);
+    /// <summary>A strike, the steps and the fall of a giant, and ordinary explosions. The strongest one is felt: added up, a giant in a battle would shake the view all the time.</summary>
+    private Vector3 Shaking => Sway(new Vector3(Strikes.Shake, _shock, _jolt).Length());
 
     private string NameOf(int type) => Match.World.Types[type].Name;
 

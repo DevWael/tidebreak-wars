@@ -15,6 +15,7 @@ public partial class Main
         var page = new ReplaysScreen(chosen);
         page.Closed += ShowHome;
         page.Watch += file => WatchReplay(page, file);
+        page.Film += file => WatchReplay(page, file, true);
         Show(page, ShowHome);
         return page;
     }
@@ -22,7 +23,7 @@ public partial class Main
     /// <summary>For development pictures.</summary>
     internal void WatchForPictures(string file) => WatchReplay(ShowReplays(file), file);
 
-    private async void WatchReplay(ReplaysScreen page, string file)
+    private async void WatchReplay(ReplaysScreen page, string file, bool film = false)
     {
         if (_loading) return;
         _loading = true;
@@ -35,6 +36,7 @@ public partial class Main
         });
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
         if (tape == null) { _loading = false; if (IsInstanceValid(page)) page.Refused(file, Replays.Say(trouble, head)); return; }
+        if (film) { _loading = false; ShowFilm(head!, tape, goesOn, () => { ShowHome(); ShowReplays(file); }); return; }
         var show = new Showing(head!, tape, goesOn);
         show.Wanted += tick => JumpTo(show, tick);
         show.Closed += LeaveReplay;
