@@ -345,4 +345,30 @@ public class RebuildTests
 
         int Buildings() => Enumerable.Range(0, World.Count).Count(i => World.Alive[i] && World.Player[i] == 0 && World.TypeOf(i).IsBuilding);
     }
+
+    /// <summary>
+    /// A computer that has only a second base far from its first one went on looking for a place for its turret at the old front. The turret was
+    /// never placed, and everything finished behind it waited too: 35,000 in the pocket, five buildings ready, and nothing done for ten minutes.
+    /// </summary>
+    [Fact]
+    public void A_computer_builds_on_in_its_second_base_when_the_first_is_gone()
+    {
+        _match = new Match(new MatchSetup(5, [new PlayerSetup(0, BotLevel.Hard, Country: "iran", Start: 0), new PlayerSetup(1, BotLevel.Hard, Country: "egypt", Start: 1)], Map: "Great Delta", Mode: MatchMode.Bases));
+        const byte player = 1;
+        Run(3 * 60 * Second);
+        int start = Enumerable.Range(2, World.Map.Plan.Starts.Length - 2).MaxBy(s => World.Map.Between(World.Map.Home(s, Mover.Land), World.Map.Home(World.StartOf(player), Mover.Land)));
+        int[] old = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == player)];
+        Assert.True(World.Add(_match.Own(player, Role.Command), player, World.Map.Home(start, Mover.Land)) >= 0);
+        foreach (int i in old) World.Remove(i);
+        // Its rival looks on.
+        foreach (int i in Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && !World.TypeOf(i).IsBuilding).ToArray()) World.Remove(i);
+        PlayerState it = _match.Players[player];
+        it.Money = 20_000;
+        it.Queue.Clear();
+        int turret = _match.Own(player, Role.Turret), command = Enumerable.Range(0, World.Count).First(i => World.Alive[i] && World.Player[i] == player && World.TypeOf(i).Role == Role.Command);
+        it.Queue.Add(new Job(turret, World.IdOf(command), 0, Types[turret].BuildTicks, JobState.Ready));
+        Run(4 * 60 * Second);
+        int[] built = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == player && World.TypeOf(i).IsBuilding)];
+        Assert.True(built.Length >= 5, $"{built.Length} buildings ({string.Join(" ", built.Select(i => World.TypeOf(i).Id))}), waiting: {string.Join(" ", it.Queue.Select(j => $"{Types[j.Type].Id} {j.State}"))}, money {it.Money}");
+    }
 }

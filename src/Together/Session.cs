@@ -46,6 +46,7 @@ public sealed class Session : IDisposable
     private bool _wantsState;                                       // I have begun to come back, and the turns begin with the state
     private long _toldDid;
     private int _didTold = -1;
+    private (string Map, long At) _toldLand = ("", 0);
     private readonly List<string> _log = [];
     private const int Remembers = 6000;
 
@@ -75,6 +76,8 @@ public sealed class Session : IDisposable
     /// <summary>Tells every build of the rules apart.</summary>
     public ulong Rules { get; init; } = Pack.Rules;
     public string Version { get; init; } = "";
+    /// <summary>The print of a coast that the game draws, or nothing while it is not drawn yet. The game gives it, and it may not wait here. Without it nobody at the table can play on a coast.</summary>
+    public Func<string, ulong?>? Lands { get; set; }
     /// <summary>What has happened, for a report.</summary>
     public IReadOnlyList<string> Log => _log;
 
@@ -264,12 +267,21 @@ public sealed class Session : IDisposable
             try { Hear(message, now); }
             catch (BadParcelException problem) { Note($"the host says something wrong: {problem.Message}"); }
         if (Stage == Stage.Playing && _done != _didTold && now - _toldDid >= 100) { (_toldDid, _didTold) = (now, _done); _up?.Send(new Parcel(Word.Did).Num(_done)); }
+        if (Stage == Stage.Table && Table is { } table && (uint)Chair < (uint)table.Chairs.Length && table.Chairs[Chair].Land == LandState.Waits) TellLand(table.Frame.Map, now);
         // What he had said before gets a moment more to arrive.
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
         Flush(now);
         if (_referee != null) Tidy(now);
+    }
+
+    // The host compares the land of all before anybody can start.
+    private void TellLand(string map, long now)
+    {
+        if (_toldLand.Map == map && now - _toldLand.At < 3000 || Lands?.Invoke(map) is not { } print) return;
+        _toldLand = (map, now);
+        _up?.Send(new Parcel(Word.Land).Text(map).Long(print));
     }
 
     // Links that nobody reads any more go, but only when a last word on them has had the time to arrive.

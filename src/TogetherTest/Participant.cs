@@ -50,7 +50,13 @@ internal sealed class Participant : IDisposable
     private Arrival? _builds;
     public bool Over => Match is { Winner: >= 0 };
 
-    public Participant(string name, Session session, BotLevel level) => (Name, Session, _level) = (name, session, level);
+    public Participant(string name, Session session, BotLevel level)
+    {
+        (Name, Session, _level) = (name, session, level);
+        session.Lands = PrintOf;
+    }
+
+    public static ulong? PrintOf(string map) => NewCoast.Coast.NumberOf(map) is { } number ? NewCoast.Coast.Of(number).Print() : null;
 
     public void Look(long now, int until) { Listen(now); Go(now, until); }
 

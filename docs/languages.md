@@ -149,6 +149,12 @@ They are a story, so they are written anew in each language and not translated. 
 
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
 
+## Sharp battles
+
+- Each has one line, and it is a joke. It is told anew in each language. "The raiders never read the tide table", "But they can carry" and "Nobody there ever looks down" are hints: they may not say more than the English does. The trick itself stands in [sharp-battles.md](sharp-battles.md) and never in a text.
+- The title is short, like that of a chess puzzle, and the list has room for about 16 letters. "Give and Take" is the saying that each language has for it: Donnant donnant, Toma y daca, Al gülüm ver gülüm, 주거니 받거니.
+- What a star is for stands beside a number, so it has no word that would have to agree with it: "عودة الشاحنات", "Довести грузовики", not "four trucks".
+
 ## Matches together
 
 The words of a table where friends meet, short and warm: the host is the one who invites (Gastgeber, anfitrión, hôte, хозяин, 房主, 방장).
