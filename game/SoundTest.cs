@@ -136,6 +136,8 @@ public partial class SoundTest(Main main) : Node
 
         private long _lost;
         public void Clear() { Capture.ClearBuffer(); Heard.Clear(); _lost = Capture.GetDiscardedFrames(); }
+        /// <summary>Samples that came while there was no room for them.</summary>
+        public long Lost => Capture.GetDiscardedFrames() - _lost;
         public void Listen() { if (Capture.GetFramesAvailable() is > 0 and var ready) Heard.AddRange(Capture.GetBuffer(ready)); }
         public float Peak => Heard.Count == 0 ? 0 : Heard.Max(s => Math.Max(Math.Abs(s.X), Math.Abs(s.Y)));
 
@@ -172,7 +174,7 @@ public partial class SoundTest(Main main) : Node
             return Mean(all.Where(m => m > gate));
         }
 
-        public string Said => $"{Loudness():F1} LUFS, loudest 0.4 s {Moments().DefaultIfEmpty(-99).Max():F1}, peak {Mathf.LinearToDb(Peak):F1} dB, {Heard.Count(s => Math.Max(Math.Abs(s.X), Math.Abs(s.Y)) >= 1)} samples above 0 dB, {Heard.Count / AudioServer.GetMixRate():F0} s, lost {Capture.GetDiscardedFrames() - _lost}";
+        public string Said => $"{Loudness():F1} LUFS, loudest 0.4 s {Moments().DefaultIfEmpty(-99).Max():F1}, peak {Mathf.LinearToDb(Peak):F1} dB, {Heard.Count(s => Math.Max(Math.Abs(s.X), Math.Abs(s.Y)) >= 1)} samples above 0 dB, {Heard.Count / AudioServer.GetMixRate():F0} s, lost {Lost}";
 
         public void Save(string file)
         {
