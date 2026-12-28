@@ -130,6 +130,12 @@ public partial class Portraits(string folder) : Node3D
             Beside.Quit(GetTree());
             return;
         }
+        if (OS.GetCmdlineUserArgs().Contains("--near"))
+        {
+            await Near(picture, camera, units, floor, air, lights);
+            Beside.Quit(GetTree());
+            return;
+        }
         foreach (UnitType type in Catalogue.Standard.All.Where(t => !t.IsBuilding && UnitModels.Has(t.Model) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
             float size = UnitModels.LengthOf(type), high = UnitModels.HeightOf(type);
