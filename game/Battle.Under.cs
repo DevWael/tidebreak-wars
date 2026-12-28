@@ -33,7 +33,7 @@ public partial class Battle
         _dive?.Show(Camera, level, allowed);
         // Spray, smoke and bow waves lie on the other side of the surface. They are drawn a little towards the eye, so they would hang under it.
         bool deep = _dive is { Near: true } && Camera.GlobalPosition.Y < level - 0.7f;
-        if (_effects.Visible == deep) (_effects.Visible, _sailing.Visible, _plumes.Visible) = (!deep, !deep, !deep);
+        if (_effects.Visible == deep) foreach (Node3D one in (ReadOnlySpan<Node3D>)[_effects, _sailing, _plumes, _seaLife, WaterMarks]) one.Visible = !deep;
         if (_dive is { Near: true } dive) { Foam(dive, level, delta, fresh: !was); dive.Machines.End(); }
         if (_seaFloor == null) return;
         KeepFree();
@@ -113,7 +113,7 @@ public partial class Battle
             UnitType type = Match.World.Types[Now.Type[i]];
             float pace = _sailing.PaceOf(i);
             if (type.IsSnare) continue;
-            (Vector3 screw, Vector3 ahead, float wide) = ScrewOf(i, type, level);
+            (Vector3 screw, Vector3 ahead, float wide) = ScrewOf(i, type);
             if (Now.Place[i].Y > level - 0.8f) continue; // it lies on the ground
             dive.Machines.Turn(screw, ahead, wide, (float)(now * (1.5 + 9 * pace) % Math.Tau), true);
             if (delta <= 0 && !fresh || pace < 0.15f) continue;
@@ -129,11 +129,33 @@ public partial class Battle
         static float _random01() => Random.Shared.NextSingle();
     }
 
+    private readonly Dictionary<string, Vector2> _sterns = []; // of each model: how far behind the middle its hull ends under water, and how high above the keel
+
+    /// <summary>Read from the model itself: a ship is square behind and its screw turns near the keel, a boat that dives ends in a point.</summary>
+    private Vector2 SternOf(UnitType type)
+    {
+        if (_sterns.TryGetValue(type.Model, out Vector2 known)) return known;
+        var stern = new Vector2(_sailing.HullOf(type).Stern, 0.5f);
+        string file = $"res://assets/units/{type.Model}.glb"; // no text
+        if (ResourceLoader.Exists(file) && UnitModels.LoadLevels(file)[2] is ArrayMesh shape)
+        {
+            Vector3[] all = [.. shape.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array().Where(p => p.Y < 1.9f && Math.Abs(p.X) < 1.2f)];
+            if (all.Length > 0)
+            {
+                float end = all.Min(p => p.Z);
+                Vector3[] last = [.. all.Where(p => p.Z < end + 0.8f)];
+                stern = new Vector2(end, type.Dives > 0 ? last.Average(p => p.Y) : Math.Max(0.35f, last.Min(p => p.Y) + 0.1f));
+            }
+        }
+        return _sterns[type.Model] = stern;
+    }
+
     /// <summary>Where the screw of a ship turns, and which way it looks.</summary>
-    private (Vector3 Place, Vector3 Ahead, float Wide) ScrewOf(int i, UnitType type, float level)
+    private (Vector3 Place, Vector3 Ahead, float Wide) ScrewOf(int i, UnitType type)
     {
         Vector3 place = PlaceOf(i), ahead = new(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i]));
-        Sailing.Hull hull = _sailing.HullOf(type);
-        return (new Vector3(place.X, level - (Now.Depths[i] == Depth.None ? 0 : _sunk[i]) - 0.75f, place.Z) - ahead * Math.Abs(hull.Stern), ahead, Math.Clamp(hull.Wide * 0.22f, 0.35f, 1.1f));
+        Vector2 stern = SternOf(type);
+        float wide = type.Dives > 0 ? 0.75f : Math.Clamp(_sailing.HullOf(type).Wide * 0.22f, 0.35f, 0.8f);
+        return (place + Vector3.Up * (stern.Y - (Now.Depths[i] == Depth.None ? 0 : _sunk[i])) + ahead * (stern.X - 0.25f * wide), ahead, wide);
     }
 }

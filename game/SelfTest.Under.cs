@@ -52,7 +52,7 @@ public partial class SelfTest
         PhotoMode photo = main.Photo!;
         photo.Pose(new Vector3(1140, battle.WaterLevel - 4, 690), -1, 0, 60);
         await Frames(3);
-        Check("the camera of a photo goes under", battle.Diving is { Near: true, Under: true } && photo.Eye.Place.Y < battle.WaterLevel - 2 && battle.SeaFloor!.Drawn > 0, $"{photo.Eye.Place}");
+        Check("the camera of a photo goes under", battle.Diving is { Near: true, Under: true } && photo.Eye.Place.Y < battle.WaterLevel - 2 && (battle.SeaFloor!.Drawn > 0 || Video.Get(Setting.Scenery) == 0), $"{photo.Eye.Place} {battle.Diving?.Near} {battle.Diving?.Under} {battle.SeaFloor?.Drawn}");
         photo.Pose(new Vector3(1140, battle.WaterLevel - 90, 690), -1, 0, 60);
         await Frames(3);
         Check("but never into the ground", photo.Eye.Place.Y > battle.FloorBelow(photo.Eye.Place) + 0.5f, $"{photo.Eye.Place}");

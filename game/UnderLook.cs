@@ -66,10 +66,12 @@ public sealed partial class UnderLook(Main main, string folder) : Node
             // Over 0 with an f before it: metres over the floor.
             var place = new Vector3(n[0], view[2].StartsWith('f') ? battle.FloorBelow(new Vector3(n[0], 0, n[2])) + view[2][1..].ToFloat() : battle.WaterLevel + n[1], n[2]);
             photo.Pose(place, Mathf.DegToRad(n[3]), Mathf.DegToRad(n[4]), n[5]);
+            photo.Hides = !OS.GetCmdlineUserArgs().Contains("--keys"); // no keys on the picture
             battle.PlayALittle(6);
             for (int f = 0; f < 4; f++) await Frame();
             GD.Print($"{view[7]}: eye {photo.Eye.Place}, ground {battle.FloorBelow(photo.Eye.Place):F1}, water {battle.WaterLevel:F1}, floor {battle.SeaFloor?.Drawn} things, {battle.SeaFloor?.Triangles} triangles, {battle.SeaFloor?.Cost:F2} ms");
             foreach (int unit in units.Where(u => u >= 0 && world.Alive[u])) GD.Print($"  {world.TypeOf(unit).Id} at {battle.PlaceOf(unit)} {battle.Now.Depths[unit]}");
+            if (OS.GetCmdlineUserArgs().Contains("--list")) foreach (GeometryInstance3D one in battle.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Where(g => g.IsVisibleInTree() && g is not MultiMeshInstance3D { Multimesh.VisibleInstanceCount: 0 } and not MultiMeshInstance3D { Multimesh.InstanceCount: 0 })) GD.Print($"LIST {one.GetPath()} {(one as MultiMeshInstance3D)?.Multimesh.Mesh?.GetClass() ?? (one as MeshInstance3D)?.Mesh?.GetClass()} {((one.MaterialOverride ?? (one as MultiMeshInstance3D)?.Multimesh.Mesh?.SurfaceGetMaterial(0)) as ShaderMaterial)?.Shader.ResourcePath}");
             GD.Print($"{Time.GetTicksMsec()} ms: draws");
             RenderingServer.RenderLoopEnabled = true;
             for (int f = 0; f < 4; f++) await Frame();

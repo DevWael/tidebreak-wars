@@ -19,7 +19,7 @@ void fragment() {
 	if (sun_light.g > 0.01) {
 		float reach = min(far, 44.0), grain = fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453);
 		for (int n = 0; n < 14; n++) {
-			float at = reach * (float(n) + grain) / 14.0;
+			float at = reach * (float(n) + 0.25 + 0.5 * grain) / 14.0;
 			vec3 here = eye + way * at;
 			float below = lens_level - here.y;
 			vec2 from = here.xz + sun_way.xz / max(sun_way.y, 0.3) * below;

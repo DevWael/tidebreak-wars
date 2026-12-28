@@ -226,8 +226,8 @@ void fragment() {
 
 	if (dived && below > 0.0) {
 		// Seen from under water the floor has its own colours again: DiveView.cs takes the light away. The water has laid sand in ribs, a hand high, that fork and end.
-		float wander = textureLod(paper_map, place.xz / 61.0, 0.0).r + 0.35 * textureLod(paper_map, place.zx / 17.0, 0.0).r, at_rib = (place.x * 0.48 + place.z * 0.88 + 5.0 * wander) * 9.5;
-		float rib = smoothstep(26.0, 7.0, -VERTEX.z) * smoothstep(0.90, 0.985, up.y) * smoothstep(0.1, 0.6, open_sand) * smoothstep(0.30, 0.55, textureLod(paper_map, place.zx / 83.0, 0.0).r);
+		float wander = textureLod(paper_map, place.xz / 61.0, 0.0).r + 0.5 * uneven, at_rib = (place.x * 0.48 + place.z * 0.88 + 5.0 * wander) * 9.5;
+		float rib = smoothstep(26.0, 7.0, -VERTEX.z) * smoothstep(0.90, 0.985, up.y) * smoothstep(0.1, 0.6, open_sand) * smoothstep(0.30, 0.55, 0.5 + 0.5 * sin(patches * 1.7));
 		float crest = sin(at_rib + 0.55 * sin(at_rib));
 		colour *= mix(1.0, 2.6, smoothstep(0.0, 0.8, below)) * (1.0 + rib * (0.22 * crest - 0.08 * smoothstep(-0.4, -1.0, crest)) * smoothstep(0.05, 0.4, abs(fract(at_rib / 97.0) - 0.5)));
 		rough = 0.9;
