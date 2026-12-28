@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.17. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
+**Status:** version 0.18. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -268,16 +268,15 @@ tools/portraits.sh                                   # then new pictures for the
 ### Release
 
 ```sh
-mkdir -p build/windows
-godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip
-godot --headless --path game --export-release Windows ../build/windows/TidebreakWars.exe
-mkdir -p build/linux
-godot --headless --path game --export-release Linux ../build/linux/TidebreakWars.x86_64
+tools/release.sh            # builds for Mac, Windows and Linux, packs, asks, and puts it on the releases page
+tools/release.sh --build    # builds and packs only, into build/release-VERSION
 ```
+
+It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip`.
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
-Raise the version in `game/project.godot` and `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
+The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
 ## How the computer thinks
 
