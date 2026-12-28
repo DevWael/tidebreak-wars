@@ -18,6 +18,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
     private int[] _ticks = [];
     private bool _wished, _paced;
     private int _done;
+    private double _told;
 
     private static string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
 
@@ -49,6 +50,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
     public override async void _Process(double delta)
     {
         if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); GetTree().Quit(1); return; }
+        if ((_told += delta) > 10) { _told = 0; GD.Print($"TOGETHER {how.Split(':')[0]} {Time.GetTicksMsec() / 1000} s: {_session.Stage}, tick {main.BattleTogether?.Now.Tick}, {Engine.GetFramesPerSecond()} frames a second"); }
         if (_session.Stage == Now.Knocking) _session.Look();
         if (_session.Stage == Now.Table)
         {
