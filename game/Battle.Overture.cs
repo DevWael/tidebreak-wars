@@ -288,7 +288,7 @@ public partial class Battle
         for (int n = 0; n < Honour; n++)
         {
             Vector3 post = home + out_ * (half + 5.5f + 2.3f * (n % 2)) + along * ((n / 2 - (Honour / 2 - 1) / 2f) * 3.0f), door = home + out_ * (half * 0.45f) + along * (n - Honour / 2f) * 0.5f, off = home + out_ * 4.2f + along * ((n % 5 - 2) * 1.5f);
-            float since = opens ? (float)(_opened - Beat(-0.15) - 0.05 * n) : 99, runs = off.DistanceTo(post) / 8.5f; // away before it unfolds under them
+            float since = opens ? (float)(_opened - Beat(-0.15) - 0.05 * n) : 99, runs = off.DistanceTo(post) / 10f; // away before it unfolds under them
             if (since < 0) continue;
             Vector3 place;
             Deed deed = Deed.None;
