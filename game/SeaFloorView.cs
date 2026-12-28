@@ -14,6 +14,8 @@ public sealed partial class SeaFloorView : Node3D
     private readonly Landscape _land;
     private readonly Throng[] _near, _far;
     private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://seabed.gdshader") };
+    private readonly ShaderMaterial _carpet = new() { Shader = GD.Load<Shader>("res://weed_carpet.gdshader"), RenderPriority = -4 }; // before the water
+    private const float Leaves = 34; // m: from further away single leaves are only a flicker
     private SeaFloor? _floor;
     private (Vector3 Eye, Vector3 Ahead, float Level, float Share, int Clear, bool Dives)? _made;
     private int _young = Tuning;
@@ -35,7 +37,7 @@ public sealed partial class SeaFloorView : Node3D
         {
             bool dark = kind is SeaKind.Brain or SeaKind.Table or SeaKind.Staghorn or SeaKind.Basalt or SeaKind.Ribs or SeaKind.Stones or SeaKind.Smoker;
             _near[(int)kind] = Throng.Under(this, SeaShapes.Of(kind, true), _paint, field, dark ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
-            _far[(int)kind] = Throng.Under(this, SeaShapes.Of(kind, false), _paint, field, GeometryInstance3D.ShadowCastingSetting.Off);
+            _far[(int)kind] = Throng.Under(this, SeaShapes.Of(kind, false), SeaShapes.IsCarpet(kind) ? _carpet : _paint, field, GeometryInstance3D.ShadowCastingSetting.Off);
         }
     }
 
@@ -96,7 +98,7 @@ public sealed partial class SeaFloorView : Node3D
                     bool free = true;
                     foreach (Vector3 clear in _clearHere) free &= (one.Place.X - clear.X) * (one.Place.X - clear.X) + (one.Place.Z - clear.Y) * (one.Place.Z - clear.Y) > clear.Z * clear.Z;
                     if (!free) continue;
-                    bool fine = away < (dives ? 34 : Near) * (0.6f + 0.4f * Math.Min(2.5f, high));
+                    bool carpet = SeaShapes.IsCarpet(one.Kind), fine = away < (dives ? carpet ? 48 : 34 : carpet ? Leaves : Near) * (0.6f + 0.4f * Math.Min(2.5f, high));
                     (fine ? _near : _far)[(int)one.Kind].Put(new Transform3D(new Basis(Vector3.Up, one.Turn).Scaled(Vector3.One * one.Size), one.Place), Colors.White, new Color(one.Luck, one.Size, high, 0));
                     Drawn++;
                     Triangles += SeaShapes.TrianglesOf(one.Kind, fine);
