@@ -25,7 +25,7 @@ public partial class SoundTest(Main main) : Node
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SOUNDTEST PASS" : $"SOUNDTEST FAIL {_failed}");
-        GetTree().Quit(_failed);
+        Beside.Quit(GetTree(), _failed);
     }
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }

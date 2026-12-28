@@ -42,14 +42,45 @@ internal static class FilmCheck
         start = Stopwatch.GetTimestamp();
         var scout = new Scout();
         double watched = 0;
-        using var timeline = new Timeline(tape, watch: m => { long now = Stopwatch.GetTimestamp(); scout.Note(m); watched += Stopwatch.GetElapsedTime(now).TotalSeconds; });
+        using var timeline = new Timeline(tape, watch: m => { long now = Stopwatch.GetTimestamp(); scout.Note(m); if (args.Contains("sights")) Look(m); watched += Stopwatch.GetElapsedTime(now).TotalSeconds; });
         while (!timeline.Done) Thread.Sleep(5);
         double again = Stopwatch.GetElapsedTime(start).TotalSeconds;
         start = Stopwatch.GetTimestamp();
         Script script = Editor.Cut(scout);
         Console.WriteLine($"  Watched again in {again:F1} s, of which the scout took {watched:F2} s. The plan took {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms. {scout.Losses.Count} losses, {timeline.Wrong}");
         Print(script, match.World.Types);
+        if (args.Contains("sights")) PrintSights(match.World.Map);
+        if (args.Contains("sights")) foreach (Spell spell in match.World.Sky.Spells.Where(w => w.From < tape.Ticks)) Console.WriteLine($"    {spell.Kind} from tick {spell.From} to {spell.Until}");
         return timeline.Wrong == null ? 0 : 1;
+    }
+
+    private static readonly Dictionary<(string What, int Time, int X, int Y), int> _sights = [];
+
+    /// <summary>What is worth a calm look: soldiers on ropes, ships that fire together, giants that walk. For tools/home_film.sh.</summary>
+    private static void Look(Match match)
+    {
+        World world = match.World;
+        void Count(string what, int unit, int size) { var key = (what, world.Tick / 100, world.X[unit] / 1000 / size, world.Y[unit] / 1000 / size); _sights[key] = _sights.GetValueOrDefault(key) + 1; }
+        foreach (Event one in world.Events)
+        {
+            if (one.Kind == EventKind.WentOut && one.Other >= 0 && world.Kind[one.Other] == Mover.Air && world.TypeOf(one.Unit).Mover == Mover.Foot) Count("ropes", one.Unit, 40);
+            if (one.Kind == EventKind.Shot && world.Kind[one.Unit] == Mover.Ship) Count("fleet", one.Unit, 100);
+        }
+        if (world.Tick % 100 == 0) foreach (Giant giant in world.Giants) if (!giant.Falls && world.SlotOf(giant.Unit) is >= 0 and var slot && world.IsMoving(slot)) Count("giant", slot, 40);
+    }
+
+    private static void PrintSights(Map map)
+    {
+        // Villages: how many houses, and how much sea there is around them at high water.
+        foreach (var village in map.Houses.Where(h => !h.IsWall).GroupBy(h => (h.X / 90_000, h.Y / 90_000)).OrderByDescending(v => v.Count()).Take(14))
+        {
+            int x = (int)village.Average(h => h.X), y = (int)village.Average(h => h.Y), wet = 0;
+            for (int n = 0; n < 400; n++) { int px = x + (n % 20 - 10) * 9000, py = y + (n / 20 - 10) * 9000; if (px > 0 && py > 0 && px < map.Width * 2000 && map.CellAt(px, py) is var cell && cell >= 0 && cell < map.Ground.Length && map.Ground[cell] < Tide.FloodLevel - 500) wet++; }
+            Console.WriteLine($"    village of {village.Count()} houses at {x / 1000},{y / 1000}, {wet / 4}% sea");
+        }
+        foreach (var group in _sights.GroupBy(s => s.Key.What))
+            foreach (((string what, int time, int x, int y), int count) in group.OrderByDescending(s => s.Value).Take(12))
+            { int size = what == "fleet" ? 100 : 40; Console.WriteLine($"    {what} {count} at tick {time * 100} ({time / 12}:{time * 5 % 60:D2}), {x * size + size / 2},{y * size + size / 2}"); }
     }
 
     private static void Print(Script script, Catalogue types)
