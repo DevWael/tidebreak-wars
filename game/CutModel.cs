@@ -106,7 +106,11 @@ public sealed class CutModel
         // Whatever turns or slides is a piece for each part. The turret takes its barrel along.
         foreach (int part in shells.Values.Select(s => s.Part).Where(p => p > 0).Distinct().Order().ToArray())
         {
-            int its = part == 2 && kinds.FindIndex(k => k.Part == 1) is >= 0 and var turret ? turret : Piece_(part is 1 or 2 ? Piece.Turret : Piece.Spinner, part == 2 ? 1 : part, -1);
+            // A crane on legs stands on the ground: it falls over like a mast.
+            var all = shells.Values.Where(s => s.Part == part).ToArray();
+            float foot = all.Min(s => s.Least.Y), top = all.Max(s => s.Most.Y), broad = Math.Max(all.Max(s => s.Most.X) - all.Min(s => s.Least.X), all.Max(s => s.Most.Z) - all.Min(s => s.Least.Z));
+            bool crane = part == 1 && !manner.Whole && manner.Along == 0 && foot < box.Position.Y + 0.3f * tall && top > box.Position.Y + 0.75f * tall && top - foot > 6 && broad > 9;
+            int its = crane ? Piece_(Piece.Tower, part, groups++) : part == 2 && kinds.FindIndex(k => k.Part == 1) is >= 0 and var turret ? turret : Piece_(part is 1 or 2 ? Piece.Turret : Piece.Spinner, part == 2 ? 1 : part, -1);
             foreach ((int shell, var s) in shells) if (s.Part == part) own[shell] = its;
         }
         // Masts, chimneys and cranes: high and thin. They are cut across, and fall together until they hit the ground.

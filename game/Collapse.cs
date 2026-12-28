@@ -440,7 +440,7 @@ public sealed class Collapse
                         if (_steps > 0) (body.Speed, body.Spin) = ((place - body.Place) / Step, TurnOf(body.Turn, turn) / Step);
                         (body.Place, body.Turn) = (place, turn);
                         // A chimney or a tower breaks where it hits the ground.
-                        if (_scene.How is Ruin.Fold or Ruin.Topple or Ruin.Burst && time > 0.5f && body.Release > time && (Lowest(body) < GroundUnder(body.Place.X, body.Place.Z) || time > most * 0.55f)) body.Release = time;
+                        if (_scene.How is Ruin.Fold or Ruin.Topple or Ruin.Burst && time > 0.5f && body.Release > time && (Lowest(body) < GroundUnder(body.Place.X, body.Place.Z) && (_scene.How != Ruin.Fold || body.Turn.GetAngle() > 0.75f) || time > most * 0.55f)) body.Release = time;
                         if (_scene.How is not (Ruin.Wound or Ruin.Vehicle)) all = false;
                     }
                     if (time >= body.Release)

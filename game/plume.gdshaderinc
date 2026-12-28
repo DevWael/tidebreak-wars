@@ -28,7 +28,7 @@ void vertex() {
 	light_way = vec2(0.0);
 	if (night.x + night.y > 0.0 && puff.x > 1.5) {
 		paint.rgb = dusked(paint.rgb);
-		lit_by = lamps(middle.xz) * vec3(0.10, 0.095, 0.09);
+		lit_by = min(lamps(middle.xz), vec3(1.2)) * vec3(0.045, 0.043, 0.04);
 	}
 	float sees = fog_on < 0.5 ? 1.0 : textureLod(fog_map, middle.xz / fog_size, 0.0).g;
 	if (age < 0.0 || age > life || sees < 0.05) POSITION = vec4(0.0, 0.0, -2.0, 1.0);

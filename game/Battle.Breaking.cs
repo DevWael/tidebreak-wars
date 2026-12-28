@@ -134,8 +134,9 @@ public partial class Battle
         bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.5f + wide * 0.10f, n * (fuel ? 0.45f : 0.3f));
         Jolt(foot, 1.4f + wide * 0.22f);
+        if (wide > 5) Shock.Send(foot, 0.05f + wide * (fuel ? 0.014f : 0.008f));
+        _terrain.Scenery?.Fell(foot, wide * 1.35f, true);
         if (wet) { WaterMarks.Ring(foot with { Y = WaterLevel }, Math.Min(7, wide * 0.6f)); WaterMarks.Foam(foot with { Y = WaterLevel }, wide * 1.3f, 9); if (fuel) WaterMarks.Oil(foot with { Y = WaterLevel }, wide * 1.2f, 45); return; }
-        Scars.Burn(foot, wide * 1.25f, 170);
         // A column of black smoke that is seen from far.
         for (int n = 0; n < 5; n++) _plumes.Puff(Plumes.Of.Smoke, foot + Vector3.Up * 2, new Vector3(_plumes.Any(-1, 1), 4, _plumes.Any(-1, 1)), 1.2f + wide * 0.10f, 0.9f + wide * 0.05f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.6f }, 2.6f, 2.5f + n * 1.4f, fuel ? 50 : 32);
         // Then it burns here and there in the rubble, each fire for its own time.
@@ -212,6 +213,7 @@ public partial class Battle
                 case Ruin.Ship: Sinking(it, way, heart, age, level, delta); break;
                 case Ruin.Crash: Spiral(broken, it, way, heart, age, level, delta); break;
                 default:
+                    if (!it.Banged && age > 1.6f) { it.Banged = true; if (!it.Water) Scars.Burn(it.Scene.Stands.Origin, it.Type.Wide * 1.2f, 170); }
                     // A plant that made power ends in arcs of light.
                     if (it.Type.Role is Role.Power && age < 5 && (it.Arcs -= delta) < 0)
                     {
@@ -280,6 +282,7 @@ public partial class Battle
             WaterMarks.Ring(on, 5 * size);
             WaterMarks.Foam(on, half * 0.9f, 8);
             Jolt(on, 2.1f * size);
+            Shock.Send(on, 0.11f * size);
             // The tanks run out, and the sea burns long after the ship is gone.
             if (half > 7) WaterMarks.Oil(on + ahead * _plumes.Any(-0.3f, 0.3f) * half, half * 0.8f, 40 + 14 * size);
             _effects.Glow(on + Vector3.Up * 4, 12 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
