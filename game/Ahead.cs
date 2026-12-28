@@ -39,6 +39,8 @@ public static class Ahead
         CoastWork.Stop(); // a coast that is under way is that of the match: it waits for it, and does not draw it twice
         lock (_work) { }
         lock (_door) _wanted = null;
+        CoastWork.Stop(); // it may have asked once more meanwhile
+        NewCoast.Coast.KeepOnly(map);
     }
 
     /// <summary>Whether nothing is being prepared, for the watch over the time of loading.</summary>

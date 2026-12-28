@@ -17,18 +17,18 @@ Each coast begins with a story, and the land follows from it. No two stories hav
 | Bay | A long bay with mountains behind it, open to the sea on one side | One at its head, one on the island before its mouth | Leaves a wide floor of sand with one deep channel | coral, storm, ash |
 | Chain | Islands of unequal size on a reef | On the island in the middle | Joins and parts all of them | coral, delta |
 | River | It runs right across the land, bases on both banks | One at the mouth, one upstream | Fords | delta, desert, autumn |
-| Peninsula | High land before a mainland, harbours on the outside | One on the cape, one at the neck | Opens the neck, and beaches below the cliffs | autumn, storm, desert |
+| Peninsula | High land before a mainland, harbours on the outside | One on the cape, one at the neck | Opens beaches below the cliffs, with vents and salvage on them, and the small forts from the water. The ways over the land stay as they are | autumn, storm, desert |
 | Fjord | Snow and mountains, deep water between | One at its head, one before its mouth | At Ebb there is ice on both sides of the open channel that carries tanks; at Rising it breaks | north |
 | Lagoon | Desert around a salt lagoon | In the middle of the salt | The salt is the fastest ground, until the water comes | desert, coral |
 
-On a coast for eight the water is twice as long, with two smaller fortresses, each in the middle of four bases, and a range of hills between the two halves.
+The table tells of coasts for four. For eight the volcano and the lagoon are the same ring, only larger. On all others the water is twice as long, with two smaller fortresses, each in the middle of four bases, and a range of hills between the two halves.
 
 ## How a coast is made (src/NewCoast)
 
 1. **The drawing** (`Sketch.cs`, `Story.cs`). Fair is not what looks alike but what is alike for everybody. Four bases stand at the corners of a cell, two on each side of its axis: each has a neighbour on its own shore, with a small fort between them, and one across. What the axis is makes the story: a strait, a river, the spine of a peninsula. The drawing is made flat, then bent like a river and turned. The volcano and the lagoon are rings that are stretched and sheared. A drawing costs a tenth of a millisecond, so hundreds are thrown away before one is worth making land of.
 2. **The land** (`Raise.cs`, `Rain.cs`). Shores from noise that pushes the coordinates about; hills, on which rain then falls and cuts valleys; rivers; creeks in the flats, which find their way to deep water as real ones do; a hill for each base with two ramps, a low cliff around it and a harbour with deep water at every tide.
 3. **People** (`Raise.People.cs`, `Stamps.cs`). Roads, fields, villages, woods, and the forts. The forts are those of tools/maps, made once in every style and direction by `tools/maps/stamps.py` and kept in `data/coast/forts.bin`. The gap in the wall of each small fort looks to the water: only the Ebb opens it.
-4. **The judge** (`Measure.cs`, `Find.cs`). It counts as the rules do, in whole numbers, how many seconds everybody needs to everywhere. It lays vents and salvage where all have the same way to their own, and compares the ways to neighbours, forts, vents and by sea. The limits are those of `tools/maps/check_big.py`. A land that misses one is thrown away and the same story is drawn anew. The player never sees it.
+4. **The judge** (`Measure.cs`, `Find.cs`). It counts as the rules do, in whole numbers, how many seconds everybody needs to everywhere. It lays vents and salvage where all have the same way to their own, and compares the ways to neighbours, forts, vents and by sea. The limits are those of `tools/maps/check_big.py`; what is wider for eight in a row stands under Decisions. A land that misses one is thrown away and the same story is drawn anew. The player never sees it. After ten such tries (five for eight players) the story becomes a strait, which nearly always succeeds: nobody shall wait half a minute for a chain of islands. After 24 tries the best one would be taken; that has not been seen yet.
 5. **The painter** (`View.cs`). Colour, materials, plants and houses for each metre, only for the eye. It changes nothing for the rules.
 
 For everything else a coast is a map like the others: `MapFile.Coast.cs` gives the rules its plan and its ground, `Landscape` gives the game its picture.
@@ -36,15 +36,17 @@ For everything else a coast is a map like the others: `MapFile.Coast.cs` gives t
 ## One number, one land, for ever
 
 - The title is `New Coast VERSION.NUMBER`. Saves, replays and films keep only the title.
-- **Whoever changes anything that makes another land from the same number raises `Coast.Version` by one.** An old save then says that it is from another version. `CoastLandTests` holds the prints of three coasts and fails if the land changes. Colours and plants are free.
-- Mac and Linux must count the same. The code uses only + − × ÷, roots and floor, which are exact everywhere, and its own sine and arc tangent (`Exact.cs`). A test looks for anything else. No result depends on the order in which threads finish. Three coasts were drawn on Intel and on an emulated ARM processor and were the same to the last millimetre; on a real Mac nobody has compared them yet.
+- **Whoever changes anything that makes another land from the same number raises `Coast.Version` by one.** An old save then says that it is from another version. `CoastLandTests` holds the print of one coast of each story and fails if the land changes. Colours and plants are free.
+- Mac and Linux must count the same. The code uses only + − × ÷, roots and floor, which are exact everywhere, and its own sine and arc tangent (`Exact.cs`). A test looks for anything else. No result depends on the order in which threads finish. Four coasts were drawn on Intel and on an emulated ARM processor and were the same to the last millimetre; on a real Mac nobody has compared them yet.
 - The speeds of the ground stand in `Measure.cs` once more on purpose: a change in ground.csv must not change the coasts that people have saved.
 
 ## Decisions
 
 - **Plans that differ.** The first draft had one plan for all, a ring of bases with a fortress in the middle, in other colours. After three matches one would have known them all.
 - **Only 4 and 8 start places.** Cells of four are fair by their shape. Six would need another shape, and five or six players have room on a coast for eight.
-- **Wider limits for eight in a row.** Who lives at the end of a long coast is far from most others and has one neighbour less. So the ways to all others may be 42% apart there instead of 25%, those to the second nearest 40%, those of the ships to the second nearest 95% (Storm Coast has 89%).
+- **Wider limits for eight in a row.** Who lives at the end of a long coast is far from most others and has one neighbour less. So the best and the worst may be further apart there: the ways to all others 42% instead of 25%, to the second nearest start 40% instead of 25%, those of the ships to the second nearest 95% instead of 35% (Storm Coast has 89%), to the great fortress 35% for tanks and 37% for hovercraft instead of 25% and 30%, to the nearest vent of nobody 40% instead of 30%. Of those vents one may have twice as much within reach as another, else 1.7 times.
+- **Those in the middle of a long coast get two fields of salvage more, close to home.** They have neighbours on both sides and are attacked from both. See Measured.
+- **The ways slantwise between four bases are alike.** With one way of 890 m and the other of 640 the two at the blunt corners were near to everybody, everybody attacked them, and one of them won 11 of 12 matches or none.
 - **What the first hovercraft sees is alike for all.** On Ember Island it decided duels, and here too: with the same driving time to its salvage one start had earned 500 from it after fifteen minutes and another 6700. Now the low vent, the first field of salvage and the home vent of each start lie together, and equally far as the crow flies.
 - **The ways into a base are its two ramps.** At first the edge of the hill was soft and tanks climbed it anywhere, past the turret at the front. Now it is a low cliff.
 - **Harbours are coves**, longer than wide and crooked. The fleets begin in them, out of reach of the one across.

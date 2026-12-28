@@ -23,7 +23,7 @@ internal sealed class Find
     public float Miss { get; private set; }
 
     private readonly int _count;
-    private readonly float[][] _tank, _rising, _high, _ship, _hover; // seconds from each start to every cell
+    private readonly float[][] _tank, _rising, _ship, _hover; // seconds from each start to every cell
     private readonly int[][] _trail;
     private readonly float[] _far; // m to the nearest place that is taken
     private readonly bool[] _free, _seaFits, _fieldFits, _flatFits, _smallFits, _nearFits, _homeFits, _yardFits;
@@ -40,18 +40,17 @@ internal sealed class Find
         Seas = [.. Enumerable.Range(0, _count).Select(s => M.Cell(plan.Sea(s)))];
         Harbours = [.. Enumerable.Range(0, _count).Select(s => M.Cell(plan.Harbour(s)))];
         Fronts = new int[_count];
-        (_tank, _rising, _high, _ship, _hover, _trail) = (new float[_count][], new float[_count][], new float[_count][], new float[_count][], new float[_count][], new int[_count][]);
-        foreach ((int mover, int phase) in ((int, int)[])[(Tank, Ebb), (Tank, Rising), (Tank, High), (Ship, High), (Ship, Ebb), (Hover, High)]) M.Costs(mover, phase);
+        (_tank, _rising, _ship, _hover, _trail) = (new float[_count][], new float[_count][], new float[_count][], new float[_count][], new int[_count][]);
+        foreach ((int mover, int phase) in ((int, int)[])[(Tank, Ebb), (Tank, Rising), (Ship, High), (Ship, Ebb), (Hover, High)]) M.Costs(mover, phase);
         var ebbShips = new int[1][];
-        Parallel.For(0, _count * 5 + 1, k =>
+        Parallel.For(0, _count * 4 + 1, k =>
         {
-            int s = k / 5;
+            int s = k / 4;
             float[] Times(int[] ticks) { var t = new float[ticks.Length]; for (int n = 0; n < t.Length; n++) t[n] = Seconds(ticks[n]); return t; }
-            if (k == _count * 5) ebbShips[0] = M.Drive(Ship, Ebb, Seas[0]);
-            else if (k % 5 == 0) { _trail[s] = new int[M.Count]; _tank[s] = Times(M.Drive(Tank, Ebb, Homes[s], _trail[s])); }
-            else if (k % 5 == 1) _rising[s] = Times(M.Drive(Tank, Rising, Homes[s]));
-            else if (k % 5 == 2) _high[s] = Times(M.Drive(Tank, High, Homes[s]));
-            else if (k % 5 == 3) _ship[s] = Times(M.Drive(Ship, High, Seas[s]));
+            if (k == _count * 4) ebbShips[0] = M.Drive(Ship, Ebb, Seas[0]);
+            else if (k % 4 == 0) { _trail[s] = new int[M.Count]; _tank[s] = Times(M.Drive(Tank, Ebb, Homes[s], _trail[s])); }
+            else if (k % 4 == 1) _rising[s] = Times(M.Drive(Tank, Rising, Homes[s]));
+            else if (k % 4 == 2) _ship[s] = Times(M.Drive(Ship, High, Seas[s]));
             else _hover[s] = Times(M.Drive(Hover, High, Homes[s]));
         });
 
@@ -123,7 +122,7 @@ internal sealed class Find
                     for (int r = -6; r <= 6 && fits; r++) for (int c = -7; c <= 7 && fits; c++) fits = M.Deep(at + r * M.Wide + c);
                     if (fits) yards++;
                 }
-            if (yards < 8) Bad($"start {s + 1}: {yards} places for the yard", 20);
+            if (yards < 11) Bad($"start {s + 1}: {yards} places for the yard", 20);
             if (!reached[Seas[s]] || !reached[harbour]) Bad($"start {s + 1}: ships do not get out to sea", 60);
             if (shipsAtEbb[Seas[s]] == Never) Bad($"start {s + 1}: ships are shut in at low water", 60);
             for (int o = 0; o < s; o++)

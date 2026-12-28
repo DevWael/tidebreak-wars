@@ -186,7 +186,6 @@ internal sealed class Grid
         return line;
     }
 
-    public float Read(float[] field, P p) => field[At(p)];
 }
 
 internal static class Noise

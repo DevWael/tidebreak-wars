@@ -331,7 +331,7 @@ internal sealed partial class Raise
         Dice d = _dice.Part(4);
         float R = Plan.R, inner = Plan.Inner, road = Plan.Road;
         int count = Plan.Places;
-        float size = count == 8 ? 1 : count == 6 ? 0.9f : 0.8f;
+        float size = count == 8 ? 1 : 0.8f;
         if (Plan.Open != null) OpenHills(d);
         for (int n = 0; Plan.Open == null && n < count; n++)
         {
@@ -457,8 +457,7 @@ internal sealed partial class Raise
                 // The way in from the sea is deep, but where the ring of the bases crosses it the Ebb leaves a bar that tanks wade over.
                 if (mouth)
                 {
-                    float r = Hypot(G.X(n % G.Wide) - Plan.Middle.X, G.Z(n / G.Wide) - Plan.Middle.Z), bar = Step(64, 44, Math.Abs(Plan.Of(G.X(n % G.Wide), G.Z(n / G.Wide)).R - Plan.R + 10));
-                    _ = r;
+                    float bar = Step(64, 44, Math.Abs(Plan.Of(G.X(n % G.Wide), G.Z(n / G.Wide)).R - Plan.R + 10));
                     bed = Mix(bed, FordBed, bar);
                     float shore = Table([-46, -16, -6, 3, 14], [4, 2.4f, 1.1f, -0.4f, bed], inside);
                     if (inside > -46) Height[n] = Math.Min(Height[n], bar > 0.99f && inside > 12 ? FordBed : shore);
@@ -477,11 +476,9 @@ internal sealed partial class Raise
             along *= 1 / along.Long;
             Bridges.Add(new Span(middle - along * reach, middle + along * reach, 16, Deck));
         }
-        for (int k = 0; Plan.Open == null && k < _rivers.Count; k++)
+        if (Plan.Inward)
         {
-            if (k == 1) continue;
-            int gap = Plan.Inward ? Plan.River : 2 * k + 1;
-            float g = Plan.Gap[gap], reach = Plan.Inward ? 31 : 40;
+            float g = Plan.Gap[Plan.River], reach = 31;
             P middle = Plan.At(Plan.Road, g), along = Plan.At(Plan.Road, g + 40 / Plan.Road) - Plan.At(Plan.Road, g - 40 / Plan.Road);
             P way = along * (1 / along.Long);
             Bridges.Add(new Span(middle - way * reach, middle + way * reach, 16, Deck));

@@ -268,8 +268,15 @@ public partial class Main : Node
     {
         if (_loading) return;
         _loading = true;
-        if (await SaveBeforeTheEnd()) await Build(setup, () => MatchState.Begin(new Match(setup)));
-        else _loading = false;
+        if (!await SaveBeforeTheEnd()) { _loading = false; return; }
+        try { await Build(setup, () => MatchState.Begin(new Match(setup))); }
+        catch (Exception problem)
+        {
+            // Without this the loading screen would stay for ever.
+            GD.PushError($"The match could not begin: {problem}");
+            _loading = false;
+            if (IsInstanceValid(this) && IsInsideTree()) ShowHome();
+        }
     }
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>

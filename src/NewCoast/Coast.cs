@@ -96,7 +96,23 @@ public sealed class Coast
             _numbers.Add(number);
             if (_kept.Count > 3) { _kept.RemoveAt(0); _numbers.RemoveAt(0); }
         }
-        return coast.Value;
+        try { return coast.Value; }
+        catch
+        {
+            // Too little memory, perhaps. The next one who asks may have more luck.
+            lock (_door) if (_kept.IndexOf(coast) is >= 0 and var bad) { _kept.RemoveAt(bad); _numbers.RemoveAt(bad); }
+            throw;
+        }
+    }
+
+    /// <summary>A match begins on this map: the other coasts go, because each holds a hundred MB and more.</summary>
+    /// <param name="title">Any map. On one made by hand no coast stays.</param>
+    public static void KeepOnly(string title)
+    {
+        int number = NumberOf(title) ?? 0;
+        lock (_door)
+            for (int n = _numbers.Count - 1; n >= 0; n--)
+                if (_numbers[n] != number) { _numbers.RemoveAt(n); _kept.RemoveAt(n); }
     }
 
     // ---- The plan, for the rules: places in mm ----
@@ -132,6 +148,10 @@ public sealed class Coast
         void Add(ReadOnlySpan<byte> bytes) { foreach (byte b in bytes) print = (print ^ b) * 1099511628211; }
         Add(MemoryMarshal.AsBytes(Ground.AsSpan()));
         Add(Kind);
+        void Numbers(params int[] some) => Add(MemoryMarshal.AsBytes(some.AsSpan()));
+        foreach (var b in Bridges) Numbers([.. b.From, .. b.To, b.Wide, b.Deck]);
+        foreach (var f in Forts) Numbers([.. f.Place, f.Reach, f.Great ? 1 : 0, .. f.Gates.SelectMany(g => g), .. f.Weak]);
+        foreach (char c in Climate) Numbers(c);
         foreach (int[] at in (int[][])[.. Starts.SelectMany(s => (int[][])[s.Land, s.Sea, s.Harbour, s.Front]), .. Vents.SelectMany(v => v.Places).Concat(Salvage.SelectMany(s => s)).SelectMany(p => p)]) Add(MemoryMarshal.AsBytes(at.AsSpan()));
         return print;
     }
