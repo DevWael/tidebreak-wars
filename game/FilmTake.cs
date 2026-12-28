@@ -204,15 +204,25 @@ public sealed class FilmSet
     /// <summary>The sizes of the models, which only the main thread may look up. Call it before the first set is built.</summary>
     public static void Measure(Landscape land)
     {
+        MeasureLand(land);
+        foreach (string file in BuildingModels.Files) Measure(file);
+    }
+
+    private static void Measure(string file) { if (!_sizes.ContainsKey(file)) _sizes[file] = UnitModels.LoadLevels(file)[3].GetAabb().Size; }
+
+    /// <summary>Only what stands on this land. Its models are loaded already when a match shows it.</summary>
+    public static void MeasureLand(Landscape land)
+    {
         foreach (string name in land.Things.Select(t => t.Name).Where(n => !Flora.IsPlant(n)).Distinct())
             if (!_sizes.ContainsKey(name)) _sizes[name] = name == "stone" ? Vector3.One : UnitModels.LoadLevels($"res://assets/scenery/{name}.glb")[3].GetAabb().Size;
-        foreach (string file in BuildingModels.Files)
-            if (!_sizes.ContainsKey(file)) _sizes[file] = UnitModels.LoadLevels(file)[3].GetAabb().Size;
     }
 
     /// <summary>How wide, high and deep something of the land is, in m. Of a tree only its trunk is in the way.</summary>
     public static Vector3 SizeOf(Landscape land, Landscape.Thing thing) =>
         Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(1.2f, PlantShapes.Of(kind).High * large, 1.2f) : _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
+
+    /// <summary>The same for a building that is in the match now.</summary>
+    public static float Measured(UnitType type) { if (ResourceLoader.Exists($"res://assets/buildings/{type.Model}.glb")) Measure($"res://assets/buildings/{type.Model}.glb"); return HeightOf(type); }
 
     /// <summary>How high a building is, in m.</summary>
     public static float HeightOf(UnitType type) => _sizes.GetValueOrDefault($"res://assets/buildings/{type.Model}.glb", Vector3.One * 9).Y;

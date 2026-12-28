@@ -429,6 +429,7 @@ public sealed partial class PhotoMode
     private void PaintCopy()
     {
         _copy = default;
+        if (_shoots) _smallSince = Math.Max(_smallSince, _clock - 1); // as long as it is being written
         float age = (float)(_clock - _smallSince);
         if (_small == null || age > 7.5f) { if (_failed) Plain(this, new Vector2(Size.X - 24, 40), T("The photo could not be saved"), 22, Danger, HorizontalAlignment.Right, Strong); return; }
         float part = 1 - Mathf.Pow(1 - Mathf.Clamp((age - 0.10f) / 0.55f, 0, 1), 3), gone = Mathf.SmoothStep(6.8f, 7.5f, age);
