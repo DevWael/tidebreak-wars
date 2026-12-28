@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A small sign beside the tide clock: sun, dusk or moon, and when the time goes on, how long still. A match by day has none.</summary>
 public sealed partial class DaySign(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.1;
     /// <summary>Where it stands, right of the clock. The weather is beside it. With large letters there is room for one, and then the weather goes before.</summary>
     public Rect2 Box { get { Rect2 clock = Hud.Part<TideClock>().Box; return new Rect2(clock.End.X + 8, clock.Position.Y, 100, 88); } }
 

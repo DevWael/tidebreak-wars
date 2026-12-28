@@ -32,7 +32,7 @@ public sealed class Landscape
     public const float FloodLine = Tide.FloodLevel / 1000f;
 
     /// <summary>Something that stands on the ground.</summary>
-    /// <param name="Name">A model of assets/scenery, or "stone".</param>
+    /// <param name="Name">A model of assets/scenery, "stone", or a plant that Flora knows.</param>
     /// <param name="Sink">How deep it stands in the ground, in m.</param>
     public readonly record struct Thing(string Name, float X, float Z, float Size, float Turn, float Sink);
 
@@ -43,7 +43,10 @@ public sealed class Landscape
     private static readonly object _door = new();
     private static readonly Dictionary<string, Landscape> _made = [];
     /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough. Only the last one is kept.</summary>
-    public static Landscape Of(Map map) => Of(map.Title);
+    public static Landscape Of(Map map) => _latest is { } one && ReferenceEquals(one.Title, map.Title) ? one.Land : Of(map.Title);
+    // Whoever draws a unit asks some twenty times for each picture, so the last answer lies ready without a lock.
+    private sealed record Latest(string Title, Landscape Land);
+    private static volatile Latest? _latest;
 
     /// <summary>How many were made since the program began: see SelfTest.Loading.cs.</summary>
     public static int Made { get; private set; }
@@ -54,8 +57,9 @@ public sealed class Landscape
     {
         lock (_door)
         {
-            if (_made.TryGetValue(title, out Landscape? land)) return land;
+            if (_made.TryGetValue(title, out Landscape? land)) { _latest = new Latest(title, land); return land; }
             _made.Clear();
+            _latest = null;
             Made++;
             return _made[title] = new Landscape(MapFile.Plan(title).Id);
         }
@@ -77,8 +81,12 @@ public sealed class Landscape
     /// <summary>The swell over this ground. The work begins when somebody asks for the first time.</summary>
     public readonly Lazy<Task<SeaField>> Swell;
 
+    /// <summary>The name of its files.</summary>
+    public readonly string Id;
+
     private Landscape(string id)
     {
+        Id = id;
         Swell = new(() => Task.Run(() => new SeaField(this)));
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
@@ -152,6 +160,7 @@ public sealed class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
+        Planting.Of(this);
         _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         lock (_work)
         {
@@ -237,7 +246,13 @@ public sealed class Landscape
     private static byte[] Unpack(byte[] packed, int length = 0)
     {
         using var stream = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
-        using var all = new MemoryStream(length);
+        if (length > 0)
+        {
+            var known = GC.AllocateUninitializedArray<byte>(length); // nothing is copied a second time
+            stream.ReadExactly(known);
+            return known;
+        }
+        using var all = new MemoryStream();
         stream.CopyTo(all);
         return all.ToArray();
     }

@@ -37,6 +37,7 @@ public partial class WallModels : Node3D
     private readonly Battle _battle;
     private readonly Landscape _land;
     private readonly MultiMesh[] _groups = new MultiMesh[2 * Parts], _ghosts = new MultiMesh[Parts];
+    private readonly Dictionary<MultiMesh, Node3D> _draws = [];
     private readonly int[] _next = new int[2 * Parts], _nextGhost = new int[Parts];
     private readonly Dictionary<int, Piece> _pieces = []; // by the north-west cell
     private readonly List<int> _gone = [];
@@ -64,7 +65,7 @@ public partial class WallModels : Node3D
         MultiMesh Group(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow)
         {
             var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = 16, VisibleInstanceCount = 0 };
-            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = field });
+            AddChild(_draws[group] = new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = field });
             return group;
         }
     }
@@ -168,9 +169,12 @@ public partial class WallModels : Node3D
         foreach (MultiMesh group in _groups.Concat(_ghosts))
         {
             group.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));
-            group.VisibleInstanceCount = last ? 0 : 1;
+            Shown(group, last ? 0 : 1);
         }
     }
+
+    // An empty list is not drawn at all.
+    private void Shown(MultiMesh group, int count) { group.VisibleInstanceCount = count; _draws[group].Visible = count > 0; }
 
     /// <summary>Compares the pieces with what the player knows after a tick.</summary>
     private void Follow(Snapshot now)
@@ -238,7 +242,7 @@ public partial class WallModels : Node3D
             foreach ((Part part, Transform3D where, float lamp) in piece.Laid)
                 Crowds.Put(_groups[union + (int)part], _next[union + (int)part]++, where with { Origin = where.Origin + down + (part == Part.Leaf ? leaf : Vector3.Zero) }, colour, look with { B = lamp });
         }
-        for (int union = 0; union < 2; union++) for (int part = 0; part < Parts; part++) if ((Part)part != Part.Stone) _groups[union * Parts + part].VisibleInstanceCount = _next[union * Parts + part];
+        for (int union = 0; union < 2; union++) for (int part = 0; part < Parts; part++) if ((Part)part != Part.Stone) Shown(_groups[union * Parts + part], _next[union * Parts + part]);
     }
 
     /// <summary>Shows pieces that are not built, or lights up some that are. An empty list hides them all.</summary>
@@ -255,7 +259,7 @@ public partial class WallModels : Node3D
             Basis more = ghost.Over ? Basis.FromScale(new Vector3(1.0f, 1.02f, 1.12f)) : Basis.Identity;
             Lay(ghost.Cell, ghost.Gate, Neighbours(ghost.Cell, Same), Same, (part, where, _) => Crowds.Put(_ghosts[(int)part], _nextGhost[(int)part]++, where with { Basis = where.Basis * (part == Part.Post && ghost.Over ? Basis.FromScale(new Vector3(1.08f, 1.02f, 1.08f)) : more) }, colour, default));
         }
-        for (int part = 0; part < Parts; part++) _ghosts[part].VisibleInstanceCount = _nextGhost[part];
+        for (int part = 0; part < Parts; part++) Shown(_ghosts[part], _nextGhost[part]);
 
         int Same(int cell) => laid.TryGetValue(cell, out bool gate) ? gate ? 2 : 1 : now.WallAt(cell) is { } wall && wall.Side == Sides.Own ? wall.Gate ? 2 : 1 : 0;
     }
@@ -346,7 +350,7 @@ public partial class WallModels : Node3D
             Vector3 sinks = Vector3.Down * 1.6f * Math.Max(0, (stone.Age - RubbleStays) / RubbleSinks);
             Crowds.Put(_groups[stone.Union * Parts + (int)Part.Stone], next[stone.Union]++, new Transform3D(stone.Turn * Basis.FromScale(stone.Steel ? new Vector3(0.3f, 0.3f, 1.5f) * stone.Size : Vector3.One * stone.Size), stone.Place + sinks), stone.Colour, new Color(0.12f, 0, 0, stone.Steel ? stone.Union == 1 ? 3 : 1 : 0.3f));
         }
-        for (int union = 0; union < 2; union++) _groups[union * Parts + (int)Part.Stone].VisibleInstanceCount = next[union];
+        for (int union = 0; union < 2; union++) Shown(_groups[union * Parts + (int)Part.Stone], next[union]);
         _stonesShown = _stones.Count > 0;
     }
 }

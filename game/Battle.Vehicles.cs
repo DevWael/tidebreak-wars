@@ -15,7 +15,7 @@ public partial class Battle
     /// <summary>What a vehicle does besides driving and shooting. Call it for each in sight, in every frame.</summary>
     private void DrawVehicle(int i, UnitType type, Vector3 place, float level, float delta)
     {
-        if (Now.Crosses[i] == Crossing.Climb && _zoom < 200 && GD.Randf() < delta * 6) _effects.Whirl(place + Vector3.Up * 0.3f);
+        if (Now.Crosses[i] == Crossing.Climb && _zoom < 200 && Random.Shared.NextSingle() < delta * 6) _effects.Whirl(place + Vector3.Up * 0.3f);
         if (type.Stilts && Now.Moving[i] && place.Y < level && _zoom < 200) _effects.Bubble(new Vector3(place.X, level, place.Z), 2.6f, delta);
         if (Now.Afloat[i] && Now.Moving[i] && _zoom < 220) _effects.Bubble(new Vector3(place.X, level, place.Z), 3.4f, delta * 1.5f);
         if (type.Paves && Now.Moving[i] && _zoom < 220) _effects.Freeze(place + Vector3.Up * 1.5f, 1.4f, delta);

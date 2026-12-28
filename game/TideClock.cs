@@ -7,10 +7,11 @@ namespace TidebreakWars.Game;
 /// <summary>The tide clock at the top: the phase of the sea, the time to the next one, and how high the water stands through the whole cycle.</summary>
 public sealed partial class TideClock(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private static readonly Color[] PhaseColour = [new("e7c98f"), new("8fdcf5"), new("4fb4f0"), new("8fdcf5")];
     private static readonly int[] Begins = [0, Tide.RisingAt, Tide.FloodAt, Tide.FallingAt, Tide.Cycle];
 
-    public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 114);
+    public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 88);
 
     /// <summary>What the sea does, with the words of the clock. In a sentence: "Low water in 1:20".</summary>
     public static string NameOf(TidePhase phase) => phase switch { TidePhase.Ebb => T("Low water"), TidePhase.Rising => T("Sea comes"), TidePhase.Flood => T("High water"), _ => T("Sea leaves") };
@@ -60,8 +61,8 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         bool low = phase == TidePhase.Ebb;
         string name = low ? T("LOW WATER") : T("HIGH WATER");
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 65), T("NO TIDE IN THIS MATCH"), 16, PhaseColour[(int)phase], HorizontalAlignment.Center, Strong);
-        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
+        Plain(this, box.Position + new Vector2(580, 40), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), 19, 540 - Wide(name, 35, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
+        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 53, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float level = low ? bar.End.Y - 4 : bar.Position.Y + 3;
         DrawRect(new Rect2(bar.Position.X, level, bar.Size.X, bar.End.Y - level), new Color("2e9be0", 0.42f));
@@ -153,7 +154,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     private void PaintCurve(Snapshot now, Rect2 box, TidePhase phase, Color mark, float held = 0)
     {
         SeaClock sea = Battle.Tides;
-        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 76, 560, 24);
+        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 53, 560, 24);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float at = (now.Tick - sea.HeldUntil(now.Tick)) % sea.Cycle / (float)sea.Cycle;
         // The height of the water: flat, up, flat, down.
@@ -168,8 +169,6 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
             var part = new Rect2(X(Begins[p]), bar.Position.Y, X(Begins[p + 1]) - X(Begins[p]), bar.Size.Y);
             if (on) DrawRect(part, new Color(PhaseColour[p], 0.30f));
             if (p > 0) DrawRect(new Rect2(part.Position.X - 1, part.Position.Y, 2, part.Size.Y), new Color(0, 0, 0, 0.55f));
-            // The names stand above the water, so that neither the curve nor the marker runs through them.
-            Plain(this, new Vector2(part.GetCenter().X, bar.Position.Y - (Language.Rtl ? 13 : 11)), NameOf((TidePhase)p).Caps(), Shrunk(NameOf((TidePhase)p).Caps(), 16, part.Size.X - 6, Strong), on ? PhaseColour[p] : Quiet, HorizontalAlignment.Center, Strong);
         }
         DrawRect(bar, new Color(Line, 0.6f), false, 1);
         float marker = bar.Position.X + bar.Size.X * at;

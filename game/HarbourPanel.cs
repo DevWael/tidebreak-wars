@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>King of the harbour: a strip below the tide clock with the time of each team. The one whose clock runs is lit. A click shows the harbour.</summary>
 public sealed partial class HarbourPanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const float High = 42, Edge = 8, Sign_ = 46, MostWide = 150;
 
     /// <summary>Where it ends, or the end of the tide clock when there is no harbour.</summary>

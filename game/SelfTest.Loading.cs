@@ -14,6 +14,9 @@ public partial class SelfTest
     private async Task CheckLoading()
     {
         const string first = "Salt Coast", second = "Great Delta";
+        // Any country would do, but not another one in every match: its models come from the disk.
+        string enemy = MatchChoice.Enemy;
+        MatchChoice.SetEnemy("russia");
         main.ShowHome();
         await Frames(3);
         await Load(first); // whatever a program does once is done now
@@ -40,6 +43,7 @@ public partial class SelfTest
         int lands = Map.LandsMade, grounds = Landscape.Made;
         await Done(() => Map.LandsMade > lands && Landscape.Made > grounds);
         Loaded ready = await Load(first);
+        MatchChoice.SetEnemy(enemy);
         Check("a map that is chosen in the menu is prepared there", ready is { Lands: 0, Grounds: 0 }, $"{ready.Lands} and {ready.Grounds} were made after START");
         main.ShowHome();
         await Frames(3);
