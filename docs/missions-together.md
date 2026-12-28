@@ -16,21 +16,21 @@ Two people must have different work, or it is one army cut in halves. Each of th
 
 | Mission | For two | The player | The friend | Where they need each other |
 | --- | --- | --- | --- | --- |
-| Nine 1, The Mount | yes | storms the Mount and holds its walls | blocks the road at low water, then stops the boats with ships at high water | her ships can shell the mast, but only while the player sees it |
+| Nine 1, The Mount | yes | storms the Mount and holds its walls | blocks the road at low water, then stops the boats with ships at high water | at the end there is fog: her ships shell the mast, but only while the player sees it |
 | Nine 2, The Toll | **no** | | | three bases side by side: two people would do the same thing twice |
 | Nine 3, Cold Post | yes | drives the post and holds the fortress | clears the ice of mines, then brings the ship | the post cannot drive where nobody has cleared |
 | Nine 4, Nine Arms | yes | lands with boats and takes the west gate | flies with helicopters, takes the big guns and the east gate | the guns on the hill sink every boat; the switch of the flak that keeps the helicopters away is in the west gate; both gates at one moment |
-| Nine 5, Relieved | yes | leads one car and one commander by land | leads the other car and commander, by sea | both stand at the arm at one moment |
-| Ten 1, The Parcel | yes | opens the crates | takes the fortress, opens it and covers the drive | the parcel only gets through under his guns |
+| Nine 5, Relieved | yes | a base, an army and the car of Hatem | a fleet and the car of Loretta | both cars at one moment: at arm one, at the twin arms two and three, and in the fortress |
+| Ten 1, The Parcel | yes | opens the crates, drives the parcel up and holds the yard | takes the fortress, then guns and boats | the parcel only gets in when he has the fortress; his rockets reach the big gun, and the player sees it |
 | Ten 2, Half a Handbook | **no** | | | two equal bases again |
 | Ten 3, Trial Day | yes | stands at the lever, which starts and stops the sea | brings the ship, which needs water, and the tank, which needs ground | he can only move when the other gives him water or takes it away |
-| Ten 4, Hide and Seek | yes | keeps the guards away | stands beside Ten | they come from two sides at once |
-| Ten 5, First Shift | yes | holds the lever | fights on the sand, and has to be off it before the sea comes | the lever drowns friends too |
-| Eleven 1, The Wrong Light | yes | boats that hover and fight | submarines that see, and the heavy ship that shoots | the ship only hits what somebody sees |
-| Eleven 2, The Stove | yes | builds, and stands in the way | guards Eleven and the coast | later each has a giant, and one alone is not enough |
-| Eleven 3, This Way, Please | yes | lights the lamps ahead | walks with the giant | it goes where a lamp burns, and only there |
-| Eleven 4, Return to Sender | yes | vehicles | people on foot under the guns, at the switches | each switch blinds the guns that stop the other |
-| Eleven 5, The Last One Home | yes | builds, and holds the light | brings the boats home by sea | no boat finds home without the light |
+| Ten 4, Hide and Seek | yes | keeps the guards away | looks for Ten and stands beside it | it comes out only when the friend is there and no guard is near |
+| Ten 5, First Shift | yes | holds the lever | fights on the sand, and has to be off it before the sea comes | the lever drowns friends too; the Inspector only stops while the friend is near him, and only the sea stops him for good |
+| Eleven 1, The Wrong Light | yes | boats that hover and drive on land, then walks with the light | France: submarines and the heavy ship | only the first can stand on the island and take the guns, only the second sees what comes under water; the light walks when the way west is free |
+| Eleven 2, The Stove | yes | builds, and stands in the way of the stove | France: guards the beach, the light and the switch | only the first stops the stove, only the second keeps the switch; later each has a giant, and none may fall |
+| Eleven 3, This Way, Please | yes | lights the lamps ahead, and holds them | France: walks with the giant | it walks only while a lamp burns ahead and somebody is beside it |
+| Eleven 4, Return to Sender | yes | vehicles, from stop to stop in the storm | Ryu: people on foot at the switches | some guns are never blind, and their switch is on the side of the other |
+| Eleven 5, The Last One Home | yes | builds, and holds the light | Ryu: finds her boats and brings them home, the last one herself | boats only answer while somebody stands at the light; at the end the office comes by land and by sea at once |
 
 ## How a file is written
 
@@ -52,6 +52,7 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 ## Decisions
 
 - **The friend is the partner of the story,** never a second player from nowhere. So the voices, the faces and the jokes stay right.
+- **In Station Eleven the friend is France** (missions 1 to 3), who made friends with Hatem in Station Nine, and then Ryu, who changes sides in the story. The player is Hatem himself, and his face must not stand at the table twice.
 - **Exactly two.** No mission has honest work for three. When the friend leaves, the pilot of the tests leads his army for his goal, so the one who stays can still win. The computers of other matches would build a base and know nothing of a goal.
 - **A small file over the old one,** not a copy. The mission for one is not touched: every one of them has the same fingerprints as before.
 - **Two people get other work, and more enemies.** The numbers are measured with two pilots.
@@ -72,6 +73,17 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 | Nine 3, Cold Post | 12:46, 17/42 | 13:43, 36/66 | 16:05, 95/85 | 16:24, 169/102 | won up to Hard | always lost |
 | Nine 4, Nine Arms | 14:10 | 14:27 | 22:54, 186/137 | 34:19, 478/164 | won on Medium and Hard | lost (Medium and Hard) |
 | Nine 5, Relieved | 15:19, 34/45 | 18:09, 75/103 | 19:24, 87/149 | 27:15, 141/289 | won up to Hard | always lost |
+| Ten 1, The Parcel | 13:40, 13/59 | 13:40, 47/106 | 13:40, 86/140 | 13:40, 117/95 | won up to Medium | always lost |
+| Ten 3, Trial Day | 13:30, 18/53 | 13:58, 31/89 | 13:59, 88/110 | 14:01, 165/143 | won up to Hard | always lost |
+| Ten 4, Hide and Seek | 12:11, 13/32 | 13:37, 32/64 | 12:52, 60/80 | 13:22, 110/110 | won up to Hard | always lost |
+| Ten 5, First Shift | 14:01, 18/44 | 13:57, 25/56 | 13:57, 78/93 | 13:56, 122/98 | always won | always lost |
+| Eleven 1, The Wrong Light | 10:40, 15/34 | 10:51, 17/48 | 14:14, 73/88 | 17:03, 137/146 | won up to Hard | always lost |
+| Eleven 2, The Stove | 16:30, 59/69 | 16:30, 63/125 | 16:30, 97/187 | 16:30, 172/267 | won up to Hard | always lost |
+| Eleven 3, This Way, Please | 14:05, 23/48 | 13:24, 48/61 | 17:47, 116/116 | 22:18, 256/144 | won up to Hard | always lost |
+| Eleven 4, Return to Sender | 14:00, 48/48 | 15:44, 60/70 | 17:05, 120/87 | 16:27, 206/100 | always won | always lost |
+| Eleven 5, The Last One Home | 13:13, 19/50 | 13:01, 46/71 | 15:13, 67/138 | 16:48, 104/197 | always won | always lost |
+
+In Hide and Seek, Return to Sender and The Last One Home a few places moved by some metres after these numbers were taken; all three were won again on every level. The other way round, with the player idle and the friend at work, Hide and Seek and The Last One Home can be won on Easy.
 
 Each of them was also played to its end over a bad network (40 ms, 30 ms uneven, 3 % lost, 2 % twice), and both computers agreed.
 
@@ -79,4 +91,6 @@ Each of them was also played to its end over a bad network (40 ms, 30 ms uneven,
 
 - No two people have played any of it. The pilots do not talk, wait badly for each other, and never have an idea.
 - Nine Arms on Admiral is on the edge: of three pairs of pilots (100, 95 and 90 %) two won, in more than half an hour.
+- Where the sea sets the clock (all of Station Ten, The Stove) a higher level is not longer, only bloodier.
+- First Shift, Return to Sender and The Last One Home may be too easy for two good players on Hard and Admiral: pilots at 70 % still win.
 - In Relieved one can wait up to three minutes for the other at an arm. Its times change by minutes with small changes of the file.
