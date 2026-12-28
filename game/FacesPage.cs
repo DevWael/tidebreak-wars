@@ -30,7 +30,7 @@ public sealed partial class FacesPage(bool cards) : Control
         float wide = Size.X / across, high = Size.Y / 2, side = wide / 2 - 6;
         for (int n = 0; n < Everybody.Length; n++)
             for (int m = 0; m < Looks.Length; m++)
-                CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(n % across * wide + 4 + m % 2 * (side + 3), n / across * high + 4 + m / 2 * (high / 2 - 3), side, high / 2 - 7), young: Everybody[n] == "ten", look: Looks[m]);
+                CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(n % across * wide + 4 + m % 2 * (side + 3), n / across * high + 4 + m / 2 * (high / 2 - 3), side, high / 2 - 7), young: Everybody[n] == "ten", light: Everybody[n] == "eleven", look: Looks[m]);
     }
 
     // Everybody says something, first as in a match, then as on the result, and at the foot stand the smallest ones.
@@ -46,6 +46,7 @@ public sealed partial class FacesPage(bool cards) : Control
             CommanderCard.Show(this, new Rect2(10 + n % 3 * (CommanderCard.WideCard + 12), y, CommanderCard.WideCard, high), speech, Look.TeamColour[n % 2], voice: 1);
             if (n % 3 == 2) y += Enumerable.Range(n - 2, 3).Max(k => CommanderCard.HighOf(CommanderCard.Words(Commander.Lines.FirstOrDefault(l => l.Country == Everybody[k] && l.On == (k % 2 == 0 ? Occasion.Defeat : Occasion.Victory)) ?? line))) + 10;
         }
-        for (int n = 0; n < Everybody.Length; n++) CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(10 + n * 56, y, 48, 48), young: Everybody[n] == "ten");
+        if (Everybody.Length % 3 != 0) y += 130;
+        for (int n = 0; n < Everybody.Length; n++) CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(10 + n * 56, y, 48, 48), young: Everybody[n] == "ten", light: Everybody[n] == "eleven");
     }
 }

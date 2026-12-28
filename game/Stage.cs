@@ -109,6 +109,8 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
         if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
+        // --dark: the lamp of the lighthouse is out, as in the last mission.
+        if (OS.GetCmdlineUserArgs().Contains("--dark")) typeof(Mission).GetProperty("Dark")!.SetValue(battle.Match.Mission, true);
         if (Option("sun", "").Split(',') is { Length: 6 } sun) { SetHour(battle, sun); _sun = (battle, sun); }
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else if (Option("drag", "") == "") battle.HideHud();
         // --uses="KIND,PLAYER,X,Z,SECONDS;..." with --powers: powers of commanders that somebody uses, in the order of time.

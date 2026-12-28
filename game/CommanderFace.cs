@@ -24,7 +24,7 @@ public sealed partial class CommanderFace(Nation nation) : Control
     /// <param name="strength">0 is nothing, 1 is all of it: for a card that comes and goes.</param>
     public static new void Draw(CanvasItem on, Nation? nation, Rect2 box, float strength = 1, bool flag = true, bool young = false, FaceLook look = default, bool light = false)
     {
-        if (light) { LightFace.Draw(on, box, strength, look); return; }
+        if (light) { LightFace.Draw(on, box, strength); return; }
         var see = new Color(1, 1, 1, strength);
         if (nation == null) DrawMachine(on, box, strength, young, look);
         else if (FaceArt.Of(nation.Id) is { } art) art.Draw(on, box, strength, look);

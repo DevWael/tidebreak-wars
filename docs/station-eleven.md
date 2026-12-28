@@ -33,15 +33,18 @@ Missions 2 and 5 have a base, the others have none. Missions 1, 2, 3 and 5 have 
 | Why Ryu? | She had no part yet, and her card says that she works when nobody looks | Whoever is always out at night is the one for whom a light is left on. She has the best line of the five missions, and says it without moving her face |
 | Who is on the other side? | An office for parcels, with guns of both unions and no flag | No country is the enemy |
 | What does Eleven say in Morse? | HOME, from the first mission on | Who knows Morse is told the end at the start. Who does not hears it from Ten |
-| Can Eleven be destroyed? | In most of the time it keeps a part of its health. When it is your task to guard it, it can | One stray shell must not end a story, but a guard needs something to lose |
-| Does the stove need a trick? | No. Two of yours within 95 m, and it stands. Who shoots at it slows it down no more than who only stands there | The first thing that everybody tries is right |
-| What if I stand at an old lamp? | Eleven goes to the last lamp of the way that burns, and never back | Two groups at two lamps must not make it dance |
+| Can Eleven be destroyed? | Most of the time it keeps a part of its health. When it is your task to guard it, it can, and so can the stove | One stray shell must not end a story, but a guard needs something to lose |
+| Does the stove need a trick? | No. Two of yours within 95 m, and it stands. Who shoots at it slows it down no more than who only stands there. Without you it is at the light about a minute before high water | The first thing that everybody tries is right |
+| What if my army before the stove is gone? | While you have few units more tanks arrive, on Easy most of them | A newcomer builds slowly, and the sea does not wait |
+| What if I stand at an old lamp? | Eleven remembers how far it has come. It goes to the last lamp of the way that burns, and never back | Two groups at two lamps must not make it dance |
 | Can they light my lamps? | Only the wrong one | It was tried: Eleven then went to whoever had the most soldiers, and nobody understood why |
 | Why does the sea stand still in the third mission? | Ten holds it until the last lamp burns | The way over the sand is long, and one danger at a time is enough |
 | How do I see that guns are blind? | Their red edge goes faint, and the storm is on the screen with its time | No sentence has to explain it |
 | When does the storm come? | Every 92 to 100 seconds, for 44 on Easy and 30 on Admiral | Waiting is a part of it, but never a long one |
 | What if the truck with the box is lost? | "Only a corner is bent!" It comes again, up to six times | One lucky shell must not decide a quarter of an hour |
 | Can boats be sunk in the harbour? | No. Who is home is home | It is what the whole campaign is about |
+| Do more boats come than eight? | Only for those that were lost, one at a time | The one that is still outside has to be the only one |
+| Why does one hold the yard longest on Easy? | 5:20 on Easy and 3 minutes on Admiral, with far fewer enemies on Easy. It keeps the mission as long as the others | A newcomer has time to look around there |
 | Why the red bands? | The lighthouse of the story keeps its own coat, whoever leads it | It is the same one in five missions, and has to be known at once |
 
 ## The covers
@@ -49,6 +52,8 @@ Missions 2 and 5 have a base, the others have none. Missions 1, 2, 3 and 5 have 
 `tools/menu_art.sh FOLDER eleven` takes them from the game itself, one for each mission and one for the campaign. Each of the other campaigns shows the picture of its first mission.
 
 ## What was measured
+
+Each level was also played with 88 to 98% of the army, because one shell more or less changes a whole battle: the pilot won every one of these too, on every level that was tried (Hard and Admiral for missions 3 to 5, Easy, Medium and Admiral for the first two).
 
 The pilot of the tests goes to the mark of the goal and uses no trick except the one that the mission is about. Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
