@@ -48,7 +48,7 @@ public sealed partial class Minimap
     /// <summary>Until the rocks have stopped: everything inside this line is in danger.</summary>
     private void PaintWild(Snapshot now, Vector2 corner, Vector2 scale)
     {
-        if (Battle.Upheaval is not { } one || now.Tick >= one.RocksUntil) return;
+        if (Battle.Upheaval is not { } one || now.Tick >= one.DangerUntil || one.Line.Length == 0) return;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 5);
         Color line = Danger with { A = 0.75f + 0.25f * beat };
         foreach (Vector2[] border in BorderOf(one))
@@ -72,7 +72,7 @@ public sealed partial class Minimap
         for (int n = 0; n + 3 < one.Line.Length; n += 2)
         {
             Vector2 from = new Vector2(one.Line[n], one.Line[n + 1]) / 1000, to = new Vector2(one.Line[n + 2], one.Line[n + 3]) / 1000;
-            Vector2[] piece = Geometry2D.ConvexHull([.. Round(from, WildPlan.Beside), .. Round(to, WildPlan.Beside)])[..^1];
+            Vector2[] piece = Geometry2D.ConvexHull([.. Round(from, one.Beside / 1000f), .. Round(to, one.Beside / 1000f)])[..^1];
             for (int k = parts.Count - 1; k >= 0; k--)
             {
                 if (Geometry2D.IntersectPolygons(parts[k], piece).Count == 0) continue;

@@ -58,5 +58,5 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Where to look: the middle of what is in danger, between the peak and the end of the stream.</summary>
-    private static Vector2 PlaceOf(Upheaval one) => (new Vector2(one.X, one.Y) + new Vector2(one.Line[0], one.Line[1])) / 2000;
+    private static Vector2 PlaceOf(Upheaval one) => one.Line.Length == 0 ? new Vector2(one.X, one.Y) / 1000 : (new Vector2(one.X, one.Y) + new Vector2(one.Line[0], one.Line[1])) / 2000;
 }

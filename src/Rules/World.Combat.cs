@@ -34,6 +34,7 @@ public sealed partial class World
         if (type.Figures > 1) power = power * FiguresOf(i) / type.Figures;
         if (type.OverWater != 100) power = power * OverWater(i) / 100;
         if (Toll.Aircraft != 100 && Kind[i] == Mover.Air) power = power * Toll.Aircraft / 100;
+        if (Kind[i] == Mover.Air && IsInSand(i)) power = power * SandAircraft / 100;
         return IsActive(i) ? power * type.Ability.Damage / 100 : power;
     }
 

@@ -20,7 +20,7 @@ public sealed partial class WildView : Node3D
         public OmniLight3D[] Lights = [];
         public Vector3 Peak, Wind;
         public int Felled;
-        public float Told = one.Told / (float)Tide.TicksPerSecond, From = one.From / (float)Tide.TicksPerSecond, Rocks = one.RocksUntil / (float)Tide.TicksPerSecond, Until = one.Until / (float)Tide.TicksPerSecond;
+        public float Told = one.Told / (float)Tide.TicksPerSecond, From = one.From / (float)Tide.TicksPerSecond, Rocks = one.DangerUntil / (float)Tide.TicksPerSecond, Until = one.Until / (float)Tide.TicksPerSecond;
     }
 
     /// <summary>Whether lava flows over a place now.</summary>
