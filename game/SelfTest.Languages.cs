@@ -692,7 +692,7 @@ public partial class SelfTest
                 if (page.StartsWith("own-stuck")) // it stands where the key was that repairs
                 {
                     Label stuck = Find<Label>(main).Last(l => l.Name == "Stuck");
-                    (stuck.Text, stuck.Visible) = (page == "own-stuck" ? T("Repair can do no more. Move the start that blinks, or draw more land there.") : T("Repair can do no more. Draw it another way where it blinks."), true);
+                    (stuck.Text, stuck.Visible) = (page == "own-stuck" ? T("Move this start") : T("Draw this another way"), true);
                 }
                 if (page == "own-delete") await Click(Find<Button>(main).First(b => $"{b.Name}".StartsWith("Delete-") && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
                 await Frames(3);

@@ -247,7 +247,7 @@ public partial class SelfTest
         DisplayServer.ClipboardSet(Stuck);
         await Hit("PasteCode");
         await Real();
-        bool Told() => Find<Label>(main).Any(l => l.Name == "Stuck" && l.IsVisibleInTree() && l.Text.StartsWith("Repair can do no more. Move"));
+        bool Told() => Find<Label>(main).Any(l => l.Name == "Stuck" && l.IsVisibleInTree() && l.Text == "Move this start");
         bool offered = Has("RepairCoast") && !Told();
         if (offered) await Hit("RepairCoast");
         await Done(() => !Paper().Repairs);

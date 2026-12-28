@@ -4580,7 +4580,7 @@
   "Your own coasts": "Ваші береги",
   "Delete {0}?": "Видалити {0}?",
   "Keep": "Залишити",
-  "Repair can do no more. Move the start that blinks, or draw more land there.": "Більше не виправити. Пересуньте старт, що блимає, або додайте там суходолу.",
-  "Repair can do no more. Draw it another way where it blinks.": "Більше не виправити. Намалюйте інакше те, що блимає."
+  "Move this start": "Пересуньте цей старт",
+  "Draw this another way": "Намалюйте це інакше"
  }
 }
