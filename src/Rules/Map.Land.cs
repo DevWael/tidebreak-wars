@@ -58,6 +58,7 @@ public sealed partial class Map
         (HasIce, HasQuicksand) = (land.HasIce, land.HasQuicksand);
         Bridges = [.. land.Bridges.Select(b => new Bridge(b.Plan, [.. b.Cells]))];
         (_region, _steps, _retreat, _barred, _open, _speed) = (CopyAll(land._region), CopyAll(land._steps), CopyAll(land._retreat), CopyAll(land._barred), CopyAll(land._open), CopyAll(land._speed));
+        for (int lane = 0; lane < _regionSize.Length; lane++) _regionSize[lane].AddRange(land._regionSize[lane]);
         (_home, _own, _sideAt) = ([.. land._home], [.. land._own], [.. land._sideAt]);
         // A house never changes. What happens to it stands in the world.
         (Houses, _houseAt) = ([.. land.Houses], Copy(land._houseAt));

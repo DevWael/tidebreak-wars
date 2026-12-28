@@ -71,7 +71,7 @@ public partial class SelfTest
         await Press("START");
         await Frames(2);
         Shoot("harbour-loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = Running()!;
         await Until(() => battle.Now.Harbour != null && battle.Now.Tick > 30, 120);
         await Frames(4);
@@ -121,7 +121,7 @@ public partial class SelfTest
         await Until(() => Saves.Shelf.QuickSave() != null, 600);
         Check("the match can be saved, and nothing of it is forgotten", battle.CanSave && battle.Unfilled().Length == 0, string.Join(", ", battle.Unfilled()));
         await Tap(Key.O, ctrl: true);
-        await Until(() => Running() is { } b && b != battle && !main.HasScreen, 1200);
+        await Done(() => Running() is { } b && b != battle && !main.HasScreen);
         battle = Running()!;
         await Until(() => battle.Now.Harbour != null, 60);
         await Frames(4);

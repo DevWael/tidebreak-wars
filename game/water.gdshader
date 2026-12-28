@@ -184,7 +184,9 @@ void fragment() {
 		// Narrow across the view and long along it, and broken where a wave leans away.
 		vec3 half_moon = normalize(night_moon.xyz - way), right = vec3(-away.y, 0.0, away.x);
 		float side = dot(half_moon.xz, right.xz) - 0.50 * dot(lean, right.xz), far_off = dot(half_moon.xz, away) - 0.40 * dot(lean, away);
-		float sheen = exp(-side * side * 130.0 - far_off * far_off * 9.0), glints = exp(-side * side * 420.0 - far_off * far_off * 22.0) * smoothstep(0.03, 0.17, abs(dot(lean, away) + 0.35 * (small.r - 0.5))) * (0.55 + 0.6 * bubbles);
+		// In the middle it is nearly whole, to the sides only the waves that lean the right way still catch it.
+		float catches = abs(dot(lean, away) + 0.35 * (small.r - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * 14.0), core = exp(-side * side * 260.0), wing = exp(-side * side * 42.0);
+		float sheen = 0.7 * core * long_, glints = long_ * (0.75 * core * smoothstep(0.03, 0.14, catches) + wing * smoothstep(0.10 + 0.13 * (1.0 - wing), 0.17 + 0.13 * (1.0 - wing), catches));
 		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.12 * sheen + 0.85 * glints) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
