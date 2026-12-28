@@ -19,6 +19,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     }
 
     private readonly List<Seen> _all = [];
+    /// <summary>In a film nobody is warned: no red areas.</summary>
+    public bool Plain { get; set; }
 
     /// <summary>The flash on the screen, 0 to 1, how much the camera shakes, and how quiet everything else is after a blast.</summary>
     public float Flash { get; private set; }
@@ -59,7 +61,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             Seen seen = _all[n];
             StrikeState strike = seen.Last;
             bool over = now.Strikes.All(s => s.Number != strike.Number), left = seen.Look.Draw(strike, over, moment);
-            if (over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level);
+            if (Plain || over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level);
             Flash = Math.Max(Flash, seen.Look.Flash);
             Shake = Math.Max(Shake, seen.Look.Shake);
             dazzle = Math.Max(dazzle, seen.Look.Dazzle);

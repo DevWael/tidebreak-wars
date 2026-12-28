@@ -36,6 +36,7 @@ public static class Icons
         ["right"] = $"<path {Line} d='M8.500 4.500L16 12l-7.500 7.500'/>",
         ["chance"] = $"<path {Line} d='M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200zM3.500 7.200L12 12l8.500-4.800M12 12v9.500'/><circle fill='#fff' cx='12' cy='7.200' r='1.300'/><circle fill='#fff' cx='7' cy='12.500' r='1.200'/><circle fill='#fff' cx='8.600' cy='16.600' r='1.200'/><circle fill='#fff' cx='16.200' cy='14.600' r='1.300'/>",
         ["globe"] = $"<circle {Line} cx='12' cy='12' r='9.500'/><path {Line} d='M2.500 12h19M12 2.500c-5.300 5-5.300 14 0 19M12 2.500c5.300 5 5.300 14 0 19'/>",
+        ["film"] = $"<rect {Line} x='3' y='4.500' width='18' height='15' rx='2'/><path {Line} d='M7.500 4.500v15M16.500 4.500v15M3 9.500h4.500M3 14.500h4.500M16.500 9.500H21M16.500 14.500H21'/>",
         ["clock"] = $"<circle {Line} cx='12' cy='12' r='9'/><path {Line} d='M12 6.500V12l4 2.500'/>",
         ["disk"] = $"<path {Line} d='M4 4h12.500L20 7.500V20H4zM8 4v5.500h7V4M7.500 20v-6.500h9V20'/>",
         ["folder"] = $"<path {Line} d='M3 19V5h6.500l2 2.800H21V19zM12 10.500v5.500M9.500 13.500l2.500 2.500 2.500-2.500'/>",

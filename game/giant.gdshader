@@ -48,7 +48,7 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.9, state.a) * (1.0 - 0.6 * clamp(wet, 0.0, 1.0)) * (1.0 - 0.45 * weather.x);
 	METALLIC = detail.a * 0.75 * (1.0 - 0.6 * state.a);
 	SPECULAR = 0.5;
-	EMISSION = colour.rgb * colour.a * 2.6 * state.x * max(sight, 0.3) + heat * 3.0 * smoothstep(1.3, 0.0, edge);
+	EMISSION = colour.rgb * colour.a * 2.6 * state.x * max(sight, 0.3) + heat * 3.0 * smoothstep(1.3, 0.0, edge) * (1.0 - smoothstep(0.0, 0.6, state.a)); // the edge of one that lies in its broken dock grows cold
 	if (night.x > 0.0) {
 		vec3 lit = lamps(at.xz);
 		EMISSION += painted * (lit * mix(1.0, 0.45, smoothstep(0.0, 45.0, at.y)) + night.x * mix(vec3(0.15, 0.165, 0.20), vec3(0.42), trim)) * (1.0 - 0.6 * state.a);

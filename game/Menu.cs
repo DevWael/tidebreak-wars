@@ -463,9 +463,10 @@ public sealed partial class Emblem : Control
 /// <param name="name">Of a picture in assets/menu.</param>
 /// <param name="dark">How dark all of it is.</param>
 /// <param name="shade">How far the dark ground of a list at the left reaches, or 0.</param>
-public sealed partial class Backdrop(string name, float dark, float shade = 0) : Control
+/// <param name="name">The picture, or null when something else lies below and only the shade is needed.</param>
+public sealed partial class Backdrop(string? name, float dark, float shade = 0) : Control
 {
-    private readonly Texture2D _picture = GD.Load<Texture2D>($"res://assets/menu/{name}.webp");
+    private readonly Texture2D? _picture = name == null ? null : GD.Load<Texture2D>($"res://assets/menu/{name}.webp");
     private static double _clock; // it goes on when the next screen has the same picture
 
     public override void _Ready()
@@ -479,10 +480,7 @@ public sealed partial class Backdrop(string name, float dark, float shade = 0) :
     public override void _Draw()
     {
         if (Language.Rtl) DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, Size.X, 0)); // the menu stands at the right, so the ship and the tank go to the left
-        Vector2 size = _picture.GetSize();
-        float scale = Math.Max(Size.X / size.X, Size.Y / size.Y) * 1.06f, turn = (float)_clock * 0.045f;
-        Vector2 spare = size * scale - Size;
-        DrawTextureRect(_picture, new Rect2(-spare / 2 + new Vector2(Mathf.Sin(turn) * 0.5f * Size.X * 0.05f, Mathf.Cos(turn * 0.7f) * 0.5f * Size.Y * 0.05f), size * scale), false);
+        if (_picture != null) DrawPicture(_picture);
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.012f, 0.040f, 0.062f, dark));
         Color deep = new(0.012f, 0.035f, 0.055f, 0.94f), clear = new(deep, 0);
         if (shade > 0)
@@ -492,6 +490,14 @@ public sealed partial class Backdrop(string name, float dark, float shade = 0) :
         }
         Fade(new Rect2(0, 0, Size.X, 150), new Color(deep, 0.62f), clear, false);
         Fade(new Rect2(0, Size.Y - 220, Size.X, 220), clear, new Color(deep, 0.72f), false);
+    }
+
+    private void DrawPicture(Texture2D picture)
+    {
+        Vector2 size = picture.GetSize();
+        float scale = Math.Max(Size.X / size.X, Size.Y / size.Y) * 1.06f, turn = (float)_clock * 0.045f;
+        Vector2 spare = size * scale - Size;
+        DrawTextureRect(picture, new Rect2(-spare / 2 + new Vector2(Mathf.Sin(turn) * 0.5f * Size.X * 0.05f, Mathf.Cos(turn * 0.7f) * 0.5f * Size.Y * 0.05f), size * scale), false);
     }
 
     private void Fade(Rect2 box, Color from, Color to, bool across) => DrawPolygon([box.Position, new(box.End.X, box.Position.Y), box.End, new(box.Position.X, box.End.Y)], across ? [from, to, to, from] : [from, from, to, to]);
