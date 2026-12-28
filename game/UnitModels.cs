@@ -139,16 +139,16 @@ public partial class UnitModels : Node3D
         // The ships of the countries, from tools/models/ships_countries.py.
         new("beeline", 3, 29.2f, 8) { Axle = new(0, 3, 1), Spin = 0.5f, Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
         new("ricochet", 3, 18, 6) { Ring = new(0, 0, 4.3f), Muzzle = new(0, 3.3f, 2.8f), Recoil = 0.12f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4.6f, -7), Circle = 10 },
-        new("seawall", 3, 27.6f, 9.4f) { Ring = new(0, 0, 7.6f), Muzzle = new(0, 4, 4.4f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5.5f, -9), Circle = 15 },
-        new("saltkeep", 3, 23.2f, 9.4f) { Ring = new(0, 0, 0.2f), Muzzle = new(0, 8.2f, 7.5f), Recoil = 0.7f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -5), Circle = 13.4f },
+        new("seawall", 3, 27.6f, 9.4f) { Axle = new(0, 6.95f, -2.6f), Spin = 0.9f, Ring = new(0, 0, 7.6f), Muzzle = new(0, 4, 4.4f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5.5f, -9), Circle = 15 },
+        new("saltkeep", 3, 23.2f, 9.4f) { Axle = new(0, 5.7f, -5.95f), Spin = 0.5f, Ring = new(0, 0, 0.2f), Muzzle = new(0, 8.2f, 7.5f), Recoil = 0.7f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -5), Circle = 13.4f },
         new("hearthlight", 3, 24.8f, 9) { Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(1.7f, 8.6f, -7.6f), Circle = 13.6f },
         new("black-ice", 3, 27.6f, 9) { Axle = new(0, 7.5f, -0.6f), Spin = 0.4f, House = 1, Ring = new(0, 0, 6.2f), Muzzle = new(0, 4.9f, 5.2f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 8.8f, -10.2f), Circle = 15 },
-        new("ninelink", 3, 26.2f, 6) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 4, -8), Circle = 14.6f },
-        new("ninelink-part", 3, 8.2f, 5) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = new(0, 3.4f, -2), Circle = 5.4f },
-        new("noonday", 3, 25.6f, 11) { Ring = new(0, 0, -1.4f), Muzzle = new(0, 8.4f, 3.1f), FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5, -8), Circle = 14 },
+        new("ninelink", 3, 26.2f, 6) { Axle = new(0, 5.3f, -11.4f), Spin = 1.1f, Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 4, -8), Circle = 14.6f },
+        new("ninelink-part", 3, 8.2f, 5) { Axle = new(0, 5.1f, 0), Spin = 1.1f, Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = new(0, 3.4f, -2), Circle = 5.4f },
+        new("noonday", 3, 25.6f, 11) { Axle = new(0, 2.9f, -1.4f), Spin = 0.4f, Ring = new(0, 0, -1.4f), Muzzle = new(0, 8.4f, 3.1f), FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5, -8), Circle = 14 },
         new("night-net", 3, 20, 5) { Muzzle = new(3.2f, 2.2f, 3), Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 4, -3), Circle = 11.4f },
         new("snare", 3, 7.6f, 2.6f) { Turns = false, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = Vector3.Zero, Circle = 4.8f },
-        new("lenj", 3, 24, 12) { Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
+        new("lenj", 3, 24, 12) { Axle = new(1.75f, 6.6f, -6.6f), Spin = 1.1f, Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
         new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.6f, 0.5f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
         // The landing ships, from tools/models/transports.py.
         new("drawbridge", 3, 20.4f, 7.8f) { Axle = new(1.55f, 6.62f, -6.75f), Spin = 1.3f, Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
@@ -179,7 +179,7 @@ public partial class UnitModels : Node3D
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
     private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit"];
     /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
-    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush"];
+    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush", "seawall", "ninelink", "ninelink-part", "noonday", "lenj", "lenj-boat", "saltkeep"];
     public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");

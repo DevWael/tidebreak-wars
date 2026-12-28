@@ -95,7 +95,7 @@ def sunglass(s):
     shine = lattice(np.stack([cell, row, row * 0], -1), 410)
     edge = np.maximum(smooth(0.42, 0.47, np.abs((x + (row % 2) * 0.5) % 1 - 0.5)), smooth(0.42, 0.47, np.abs(y % 1 - 0.5)))
     colour = V(0.95, 0.62, 0.10) * (1 - shine[..., None]) + V(1.0, 0.94, 0.52) * shine[..., None]
-    return colour * (1 - 0.55 * edge)[..., None], 0.12, 0.8, (0.05 + 0.15 * shine ** 2) * (1 - edge), 0
+    return colour * (1 - 0.55 * edge)[..., None], 0.12, 0.8, (0.10 + 0.22 * shine ** 2) * (1 - edge), 0
 
 
 def reed(s):
@@ -152,11 +152,11 @@ def dragonscale(s):
 
 
 _new = dict(ice=ice, coldpit=coldpit, rime=rime, blackhull=blackhull, night=night, netting=netting, salt=salt, saltcap=saltcap, gold=gold, sunglass=sunglass, reed=reed, oldwood=oldwood, turquoise=turquoise,
-            firebrick=firebrick, hearth=hearth, scaleteam=dragonscale, amber=n.lit((1.0, 0.56, 0.10), 0.40), netlamp=n.lit((0.08, 0.92, 0.26), 0.40), white=n.lit((0.70, 0.96, 1.0), 0.40), coldlight=n.lit((0.07, 0.72, 0.78), 0.40),
-            jet=n.lit((0.14, 0.80, 0.86), 0.42))
+            firebrick=firebrick, hearthglow=hearth, scaleteam=dragonscale, amberlamp=n.lit((1.0, 0.44, 0.04), 0.42), netlamp=n.lit((0.08, 0.92, 0.26), 0.40), whitelamp=n.lit((0.70, 0.96, 1.0), 0.40), coldlight=n.lit((0.07, 0.72, 0.78), 0.40),
+            jetglow=n.lit((0.14, 0.80, 0.86), 0.42))
 for _name, _paint in _new.items():
     setattr(paints.Paint, _name, staticmethod(_paint))
-paints.SOFT |= {"ice", "coldpit", "rime", "netting", "sunglass", "hearth", "amber", "netlamp", "white", "coldlight", "jet", "turquoise"}
+paints.SOFT |= {"ice", "coldpit", "rime", "netting", "sunglass", "hearthglow", "amberlamp", "netlamp", "whitelamp", "coldlight", "jetglow", "turquoise"}
 paints.PAINTED |= {"rime"}
 paints.BARE |= dict(gold=0.3, night=0.9, blackhull=0.7, salt=0.12, saltcap=0.12)
 
@@ -367,8 +367,8 @@ def orb(s):
     return V(0.07, 0.68, 0.76) * (1 - line) + V(0.60, 0.98, 1.0) * line, 0.2, 0.0, 0.32 + 0.12 * line[..., 0], 0
 
 
-paints.Paint.orb = staticmethod(orb)
-paints.SOFT |= {"orb"}
+paints.Paint.orbglow = staticmethod(orb)
+paints.SOFT |= {"orbglow"}
 
 
 def shield(m, foot, out, wide, high, lean, name, slot=True):
@@ -449,7 +449,7 @@ def seawall():
                 horn(m, [(0, 4.55, 0.7), (0, 5.0, 1.75), (0, 6.2, 2.32), (0, 7.4, 2.12)], 0.30, "enamel", 6, 6, 0.35)
                 m.box([0, 3.6, 1.35], [0.34, 1.5, 0.5], "enamel", bevel=0.05, shift=(0, -0.55))
             m.place()
-    ball(m, (0, 6.95, z), 1.52, "orb", 16, 9)
+    ball(m, (0, 6.95, z), 1.52, "orbglow", 16, 9)
     m.part = 3
     for way in ((0.75, 1.0, 0), (-0.75, 1.0, 0.35), (0, 0.55, 1.0)):
         hoop(m, (0, 6.95, z), way, 1.72, 1.92, 0.11, "gun", 18, keep=False)
@@ -613,7 +613,7 @@ def black_ice():
         spindle(m, (0, y, 10.95), (0, 0, 1), [(0, 0.24), (0.12, 0.44), (0.45, 0.36), (0.45, 0.18)], "iron", 10)
         for t in np.arange(5) * TURN / 5 + 0.3:
             crystal(m, (0.26 * np.sin(t), y + 0.26 * np.cos(t), 10.75), V(0.75 * np.sin(t), 0.75 * np.cos(t), -1), 0.95, 0.13, 4)
-        m.disc([0, y, 11.405], [0, 0, 1], 0.17, "white", 10)
+        m.disc([0, y, 11.405], [0, 0, 1], 0.17, "whitelamp", 10)
     m.part = 0
     return m
 
@@ -632,7 +632,8 @@ def pagoda(m, z, y, wide, high, name, lift=0.22, lip="gold", roof="team"):
         with m.only(0, 1):
             for t in k:
                 m.hose([(r * np.sin(t), y + h, z + r * np.cos(t)) for r, h in ((wide * 1.30, lift + 0.10), (wide * 1.08, 0.16), (wide * 0.72, high * 0.38), (wide * 0.24, high * 1.0))], 0.055, lip, 5)
-        m.lathe([0, y + high * 0.98, z], [(wide * 0.24, 0), (wide * 0.24, 0.07), (0.10, 0.12), (0.20, 0.28), (0.13, 0.42), (0.01, 0.62)], lip, 8)
+        with m.only(0, 2):
+            m.lathe([0, y + high * 0.98, z], [(wide * 0.24, 0), (wide * 0.24, 0.07), (0.10, 0.12), (0.20, 0.28), (0.13, 0.42), (0.01, 0.62)], lip, 8)
 
 
 def twin_guns(m, z, house, name="twin"):
@@ -644,7 +645,7 @@ def twin_guns(m, z, house, name="twin"):
         for t in (0.9, 1.8, 2.7, 3.6, 4.5, 5.4):
             p, way = V(1.185 * np.sin(t), 3.80, 1.185 * np.cos(t)), V(np.sin(t), 0, np.cos(t))
             with m.only(0, 1):
-                m.disc(p + way * 0.02, way, 0.17, "amber", 8)
+                m.disc(p + way * 0.02, way, 0.17, "amberlamp", 8)
         with m.only(0, 2):
             m.box([0, 3.68, 1.05], [1.20, 0.58, 0.55], "gun", bevel=0.05)
     pagoda(m, 0, 4.02, 1.36, 0.72, name + " roof")
@@ -705,9 +706,9 @@ def joint(m, z, half=0):
             if half and at < 0:
                 continue
             with m.only(0, 2 if at else 3):
-                hoop(m, (0, 2.05, z + at), (0, 0, 1), r - 0.26, r, 0.20, "gold", 12, keep=False)
+                hoop(m, (0, 2.05, z + at), (0, 0, 1), r - 0.26, r, 0.20, "gold", 10, keep=False)
         with m.only(0, 2):
-            hoop(m, (0, 2.05, z + 0.36), (0, 0, 1), 0.3, 0.68, 0.10, "amber", 12)
+            hoop(m, (0, 2.05, z + 0.36), (0, 0, 1), 0.3, 0.68, 0.10, "amberlamp", 12)
 
 
 def dragon_head(m):
@@ -733,7 +734,7 @@ def dragon_head(m):
             for x, z, long in ((0.46, 12.55, 0.42), (0.70, 11.75, 0.28), (0.90, 11.2, 0.26)):
                 m.tube([x, 3.40, z], [x, 3.40 + long, z], 0.09, "plain", 5, ends=False, thin=0.01)
         # Eyes under heavy brows.
-        ball(m, (1.24, 4.86, 10.55), 0.34, "amber", 10, 6)
+        ball(m, (1.24, 4.86, 10.55), 0.34, "amberlamp", 10, 6)
         with m.only(0, 2):
             horn(m, [(0.72, 4.98, 11.5), (1.28, 5.34, 10.6), (1.60, 5.50, 9.6), (1.95, 5.72, 8.9)], 0.24, "gold", 6, 5, 0.1)
             m.disc([1.50, 4.86, 10.70], unit([0.86, 0.1, 0.42]), 0.12, "black", 6)
@@ -772,7 +773,7 @@ def ninelink():
             for z in (-10.9, -9.7, -8.5, -1.9, -0.7, 0.5, 7.0, 8.2):
                 x = 2.72 if abs(z % 9 - 4.5) > 3 else 2.55
                 m.tube([x - 0.2, 1.95, z], [x + 0.03, 1.95, z], 0.20, "gold", 10)
-                m.disc([x + 0.035, 1.95, z], [1, 0, 0], 0.14, "amber", 10)
+                m.disc([x + 0.035, 1.95, z], [1, 0, 0], 0.14, "amberlamp", 10)
     for z in (-4.5, 4.5):
         joint(m, z)
     twin_guns(m, -9.0, 0)
@@ -780,8 +781,9 @@ def ninelink():
     back = [(2.02, 2.05, 0.95, 0.95), (2.72, 1.45, 0.70, 0.85), (-1.98, 2.35, 1.05, 0.95), (-2.72, 1.95, 0.85, 0.85)]
     scales(m, 0.0, back, "back")
     scales(m, -9.0, back[:2], "rear")
-    n.barbette(m, 0, 2.68, 0.0, 1.50, 0.36, "gun")
-    n.barbette(m, 0, 2.68, -9.0, 1.50, 0.36, "gun")
+    with m.only(0, 2):
+        n.barbette(m, 0, 2.68, 0.0, 1.50, 0.36, "gun")
+        n.barbette(m, 0, 2.68, -9.0, 1.50, 0.36, "gun")
     # The neck.
     scales(m, 9.0, [(-1.15, 1.75, 1.95, 0.95), (-1.95, 2.05, 1.45, 0.95), (-2.75, 1.90, 0.95, 0.85)], "neck")
     dragon_head(m)
@@ -818,14 +820,14 @@ def ninelink_part():
     """One link that fights on alone, with half a joint at its end and two horns at its bow."""
     m = ship(512, 303)
     hull = link_hull(m, 0.0, [(2.2, 2.20, 2.76, 1.70, 1.05, 0.20), (3.3, 1.15, 2.92, 0.65, 0.35, 0.65), (4.1, 0.06, 3.10, 0.05, 0.04, 1.30)])
-    hull.ports((-1.9, -0.7, 0.5), 0.45, 0.14, "amber", "gold")
+    hull.ports((-1.9, -0.7, 0.5), 0.45, 0.14, "amberlamp", "gold")
     claws(m, 1.2, "paw")
     n.barbette(m, 0, 2.68, 0.0, 1.50, 0.36, "gun")
     twin_guns(m, 0.0, 1)
     scales(m, 0.0, [(2.02, 1.90, 0.62, 0.95), (-1.98, 2.35, 1.05, 0.95), (-2.72, 1.95, 0.85, 0.85)], "back")
     joint(m, -3.75, 1)
     for _ in m.both("bow"):
-        ball(m, (1.02, 2.86, 3.28), 0.24, "amber", 8, 5)
+        ball(m, (1.02, 2.86, 3.28), 0.24, "amberlamp", 8, 5)
         with m.only(0, 2):
             horn(m, [(0.95, 3.05, 3.1), (1.45, 3.45, 2.4), (1.95, 3.40, 1.5), (2.45, 3.60, 0.7)], 0.17, "gold", 6, 5, 0.12)
             horn(m, [(0.35, 2.85, 3.85), (1.1, 2.7, 4.1), (1.75, 2.9, 3.5), (2.2, 3.1, 2.7)], 0.075, "gold", 5, 6, 0.15)
@@ -866,7 +868,7 @@ def noonday():
         # The flower at its end: a bell of twelve petals.
         end, way = path[-1], ways[-1]
         spindle(m, end, way, [(-0.10, 0.24), (0.30, 0.34), (0.72, 0.62), (1.02, 1.02)], "gold", 12, 30, keep=False)
-        spindle(m, end, way, [(1.02, 1.02), (0.86, 0.60), (0.62, 0.16)], "team", 12, 30, cap="amber", keep=False)
+        spindle(m, end, way, [(1.02, 1.02), (0.86, 0.60), (0.62, 0.16)], "team", 12, 30, cap="amberlamp", keep=False)
         with m.only(0, 2):
             _, a, b = around(way)
             for u in np.arange(12) * TURN / 12:
@@ -929,9 +931,9 @@ def noonday():
         m.sheet([[V(x, y, -1.4) + V(np.cos(b) * nx + 0, np.cos(b) * ny, np.sin(b) * 0.42) * 1.0 for b in np.arange(8) * TURN / 8] for x, y, nx, ny in ((0.7, 3.95, 0.05, 0.36), (2.3, 4.10, -0.12, 0.30), (3.55, 5.0, -0.26, 0.16), (3.95, 6.2, -0.28, 0.0), (3.95, 7.1, -0.24, 0.0))], "gold", True, 60, coarse=(range(5), range(8)))
         with m.only(0, 2):
             m.tube([3.62, 7.0, -1.4], [4.35, 7.0, -1.4], 0.42, "gun", 12, bevel=0.04)
-            m.disc([4.36, 7.0, -1.4], [1, 0, 0], 0.26, "amber", 10)
+            m.disc([4.36, 7.0, -1.4], [1, 0, 0], 0.26, "amberlamp", 10)
     m.sheet([ring(3.62, 0.62), ring(2.7, 0.18), ring(1.6, -0.12), ring(0.6, -0.25)], "sunglass", True, 60, coarse=(range(4), range(0, 24, 2)))
-    m.face(ring(0.62, -0.24, 12), "amber")
+    m.face(ring(0.62, -0.24, 12), "amberlamp")
     m.sheet([ring(0.9, -0.62), ring(2.3, -0.36), ring(3.62, 0.30)], "team", True, 60, coarse=(range(3), range(0, 24, 2)))
     m.face(ring(0.9, -0.62, 12)[::-1], "gold")
     m.sheet([ring(r, o) for r, o in ((3.55, 0.28), (3.92, 0.34), (3.92, 0.64), (3.55, 0.66))], "gold", True, 30, coarse=(range(4), range(0, 24, 2)))
@@ -1046,7 +1048,7 @@ def lenj():
             for s in (0.62, 0.95):
                 m.hose([hull.side(z, s, 0.07) for z in zs], 0.085, "gold", 5)
             m.hose([hull.side(z, 0.22, 0.04) for z in zs[1:]], 0.13, "oldwood", 5)
-    hull.ports((-9.8, -8.6, -7.4, 5.4, 6.6, 7.8), 0.42, 0.16, "amber", "gold")
+    hull.ports((-9.8, -8.6, -7.4, 5.4, 6.6, 7.8), 0.42, 0.16, "amberlamp", "gold")
     hull.anchor(9.7, 0.40, 0.8, "iron")
     # The stem ends in a carved head of a wave.
     with m.only(0, 3):
@@ -1057,7 +1059,7 @@ def lenj():
     with m.only(0, 2):
         for x in (-1.35, 0.0, 1.35):
             arch = [(x + 0.44, 2.25), (x - 0.44, 2.25), (x - 0.44, 3.20), (x - 0.28, 3.60), (x, 3.85), (x + 0.28, 3.60), (x + 0.44, 3.20)]
-            m.face([(a, b, -11.60) for a, b in arch], "amber")
+            m.face([(a, b, -11.60) for a, b in arch], "amberlamp")
             m.hose([(a, b, -11.60) for a, b in arch + arch[:1]], 0.075, "gold", 5)
         m.box([0, 2.05, -11.75], [4.3, 0.16, 0.5], "gold", bottom=True)
         m.box([0, 4.15, -11.62], [5.2, 0.22, 0.24], "gold", bottom=True)
@@ -1086,7 +1088,7 @@ def lenj():
     with m.only(0, 2):
         for _ in m.both("lanterns"):
             m.tube([2.2, 6.1, -11.1], [2.2, 7.0, -11.3], 0.05, "gold", 5)
-            m.lathe([2.2, 6.95, -11.3], [(0.10, 0), (0.24, 0.12), (0.24, 0.42), (0.02, 0.66)], ["gold", "amber", "gold"], 8)
+            m.lathe([2.2, 6.95, -11.3], [(0.10, 0), (0.24, 0.12), (0.24, 0.42), (0.02, 0.66)], ["gold", "amberlamp", "gold"], 8)
 
     # The masts lean forward, and the sails hang across them.
     m.tube([0, 2.8, -0.4], [0, 10.4, 1.0], 0.27, "oldwood", 9, thin=0.17)
@@ -1169,8 +1171,8 @@ def lenj_boat():
     with m.only(0, 2):
         for x, paint in ((0.62, "portlamp"), (-0.62, "starlamp")):
             m.box([x, 1.98, -0.35], [0.16, 0.14, 0.22], paint, bottom=True)
-        for _ in m.both("jet"):
-            m.disc([0.38, 1.62, -2.6], [0, 0, -1], 0.10, "jet", 8)
+        for _ in m.both("jetglow"):
+            m.disc([0.38, 1.62, -2.6], [0, 0, -1], 0.10, "jetglow", 8)
     with m.only(0, 1):
         for _ in m.both("rail"):
             m.hose([(0.88, 1.6, -1.6), (0.92, 1.95, -0.9), (0.84, 2.0, 0.6), (0.5, 1.95, 1.7)], 0.03, "steel", 4)
@@ -1251,13 +1253,13 @@ def saltkeep():
                 bastion(m, 3.78, z, 2.70, 4.85, 0.66, "bastion", None, 6)
         with m.only(0, 1):
             for z in (4.3, 0.0, -4.3):
-                m.box([3.93, 3.75, z], [0.16, 0.78, 0.30], "amber", bottom=True)
+                m.box([3.93, 3.75, z], [0.16, 0.78, 0.30], "amberlamp", bottom=True)
                 m.box([3.93, 4.22, z], [0.26, 0.14, 0.62], "saltcap", bottom=True)
     # The gate: a broad opening between two slim towers, light behind its grille, a bridge that comes down on the bow.
     z = 8.95
     m.box([0, 4.05, z - 0.1], [3.0, 2.7, 1.0], "salt", "saltcap", bevel=0.07)
     arch = [(-0.82, 2.86), (0.82, 2.86), (0.82, 4.45), (0.55, 4.72), (-0.55, 4.72), (-0.82, 4.45)]
-    m.face([(x, y, z + 0.42) for x, y in arch], "amber")
+    m.face([(x, y, z + 0.42) for x, y in arch], "amberlamp")
     with m.only(0, 2):
         m.hose([(x * 1.08, y + (0.05 if y > 4 else 0), z + 0.42) for x, y in arch[1:] + arch[:1]], 0.12, "turquoise", 6)
         teeth(m, (-1.4, z + 0.2), (1.4, z + 0.2), 5.38, "gate", (0.42, 0.42, 0.32), 0.7)
@@ -1283,7 +1285,7 @@ def saltkeep():
             w = 0.07 if k in (1, 5) else 0.10
             shape = [(x - w, 0.34), (x + w, 0.34), (x + w, 0.72), (x - w, 0.72)]
             with m.only(0, 2):
-                m.face([d.on(q, a, b, 0.02) for a, b in shape], "amber")
+                m.face([d.on(q, a, b, 0.02) for a, b in shape], "amberlamp")
             with m.only(0, 1):
                 m.hose([d.on(q, a, b, 0.03) for a, b in shape + shape[:1]], 0.05, "turquoise", 5)
     m.slab([(x * 1.06, z * 1.05) for x, z in k1], 6.60, 6.86, "team", "team", bottom=True, bevel=0.05)
@@ -1312,7 +1314,7 @@ def saltkeep():
         for _ in m.both("turret"):
             d.hatch(m, 1.0, 8.60, -0.35, 0.27, scopes=3, material="polished")
             m.box([1.86, 8.0, 0.1], [0.42, 0.62, 1.5], "gun", bevel=0.05)
-            m.disc([1.9, 8.0, 0.87], [0, 0, 1], 0.22, "amber", 8)
+            m.disc([1.9, 8.0, 0.87], [0, 0, 1], 0.22, "amberlamp", 8)
             m.box([0.62, 7.95, 2.15], [0.80, 0.86, 0.85], "pale", bevel=0.06, taper=(0.9, 0.7))
     m.part = 2
     for x in (-0.62, 0.62):
@@ -1326,7 +1328,7 @@ def saltlight(s):
     vein = noise(s.P, 0.8, 419)
     face = 0.5 + 0.5 * np.sin(s.N[0] * 8.1 + s.N[2] * 5.7)
     hot = np.clip(0.25 + 0.5 * face + 0.7 * (vein - 0.4), 0, 1)[..., None]
-    return V(0.96, 0.42, 0.20) * (1 - hot) + V(1.0, 0.86, 0.56) * hot, 0.3, 0.0, 0.20 + 0.18 * hot[..., 0], 0
+    return V(0.92, 0.30, 0.13) * (1 - hot) + V(1.0, 0.66, 0.34) * hot, 0.3, 0.0, 0.20 + 0.18 * hot[..., 0], 0
 
 
 paints.Paint.saltlight = staticmethod(saltlight)
@@ -1370,7 +1372,7 @@ def hearthlight():
     # The hearth: a drum of brick with eight mouths, and coals in it that one sees from far above.
     z = -0.6
     m.lathe([0, 2.62, z], [(2.95, 0), (2.95, 0.34), (2.66, 0.44), (2.52, 1.85), (2.80, 2.00), (2.80, 2.34), (2.22, 2.44), (2.10, 1.70)], ["pale", "pale", "firebrick", "polished", "polished", "polished", "firebrick"], 24)
-    m.lathe([0, 4.05, z], [(2.18, 0.0), (1.55, 0.36), (0.8, 0.62), (0.01, 0.72)], "hearth", 16)
+    m.lathe([0, 4.05, z], [(2.18, 0.0), (1.55, 0.36), (0.8, 0.62), (0.01, 0.72)], "hearthglow", 16)
     with m.only(0, 2):
         for t in np.arange(8) * TURN / 8 + TURN / 16:
             m.place(2.60 * np.sin(t), 3.10, z + 2.60 * np.cos(t), t)
@@ -1660,7 +1662,7 @@ def ricochet():
     y, z = 4.05, -6.9
     spindle(m, (0, y, z), (0, 0, 1), [(-1.15, 1.32), (-0.2, 1.66), (0.65, 1.78), (0.95, 1.66), (0.80, 1.46), (-0.2, 1.42), (-1.15, 1.22), (-1.15, 1.32)], "team", 18, 40, keep=False)
     with m.only(0, 2):
-        hoop(m, (0, y, z - 1.12), (0, 0, 1), 1.02, 1.24, 0.07, "jet", 18)
+        hoop(m, (0, y, z - 1.12), (0, 0, 1), 1.02, 1.24, 0.07, "jetglow", 18)
         spindle(m, (0, y, z), (0, 0, 1), [(-1.7, 0.02), (-0.9, 0.36), (0.3, 0.40)], "enamel", 10)
         for t in (TURN / 4, TURN * 7 / 12, TURN * 11 / 12):
             o = V(np.cos(t), np.sin(t), 0)
@@ -1681,7 +1683,7 @@ def ricochet():
     m.slab(low, 2.72, 3.52, "enamel", "team", high=[(x * 0.70, (z - 4.2) * 0.62 + 4.1) for x, z in low], bevel=0.05)
     with m.only(0, 2):
         m.box([0, 3.60, 3.95], [0.34, 0.18, 0.42], "gun", bevel=0.03)
-        m.disc([0, 3.62, 4.165], [0, 0, 1], 0.07, "jet", 6)
+        m.disc([0, 3.62, 4.165], [0, 0, 1], 0.07, "jetglow", 6)
         m.box([0, 3.20, 5.15], [1.05, 0.34, 0.55], "gun", bevel=0.04)
     m.part = 2
     for x in (-0.32, 0.0, 0.32):
