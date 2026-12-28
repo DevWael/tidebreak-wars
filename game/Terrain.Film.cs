@@ -23,11 +23,11 @@ public partial class Terrain
             _air.AmbientLightSkyContribution = 0.75f;
             _air.AmbientLightColor = new Color("8f9fc4");
             far = far.Lerp(warm, 0.55f);
-            (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (top.Darkened(0.12f), far, far);
+            (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (top.Lerp(new Color("4b7fbe"), 0.45f), far, far);
             _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
             Darken(0, Colors.White, 1, 0);
         }
-        sky.SkyCurve = 0.11f;
+        sky.SkyCurve = 0.055f;
         _clouds ??= GD.Load<Texture2D>("res://assets/film/clouds.webp");
         (sky.SkyCover, sky.SkyCoverModulate) = (_clouds, new Color(1, 1, 1, day ? 0.62f : 0.30f));
         (_air.FogEnabled, _air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (true, far, 0.00085f, 0, day ? 0.12f : 0, 0.65f);

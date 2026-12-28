@@ -31,7 +31,7 @@ public sealed record Score(Piece Piece, int Entrance, int Title, int[] Units)
     public static Score For(Script script)
     {
         // The orchestra is for the great battles, guitars are for the quick ones.
-        bool great = script.Name is BattleName.Fire or BattleName.Siege or BattleName.Night or BattleName.Alliance or BattleName.Tide or BattleName.LastStand or BattleName.Fleet or BattleName.Winter;
+        bool great = script.Name is BattleName.Fire or BattleName.Siege or BattleName.Night or BattleName.Alliance or BattleName.Tide or BattleName.LastStand or BattleName.Fleet;
         Piece piece = great ? Piece.All[0] : Piece.All[(int)((uint)(script.Ticks + script.Scenes.Sum(s => s.X / 1000L)) % (uint)Piece.All.Count)];
         int scenes = script.Scenes.Length - 1, title = (int)Math.Ceiling(2.6 / piece.Unit);
         double wanted = scenes * Usual + title * piece.Unit;

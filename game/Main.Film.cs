@@ -84,7 +84,7 @@ public partial class Main
         };
         _film.Over += () =>
         {
-            AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2))));
+            AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2)))); // no text
             EndBattle();
             _film?.QueueFree();
             _film = null; // after the battle, so that the film can be seen once more without work

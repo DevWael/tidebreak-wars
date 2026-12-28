@@ -25,7 +25,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
     /// <summary>The clock of the pictures and not that of the music: for films that are written to a file, and for tests.</summary>
     public bool Steps { get; init; }
 
-    private readonly AudioStreamPlayer _music = new() { Bus = "Music" }, _voice = new() { Bus = "Commanders" };
+    private readonly AudioStreamPlayer _music = new() { Bus = "Music" }, _voice = new() { Bus = "Commanders" }; // no text
     private Battle? _battle;
     private Task<(MatchState, Projector)>? _next;
     private int _loads = -1, _cut = -1;
@@ -104,7 +104,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
         bool title = Now >= work.MusicAt - 0.06 && Now < work.TitleUntil;
         float black = title || _shown < 0 ? 1 : Stage == 0 ? 1 - (float)Math.Clamp(Now / 1.8, 0, 1) : 1 - (float)Math.Clamp(_shown / 0.10, 0, 1);
         Page.Black = Math.Max(Math.Max(black, (float)Math.Clamp((Now - work.Over + 1.5) / 1.3, 0, 1)), (float)leave);
-        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2) * (1 - (float)leave) * (title ? 0 : 1))));
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2) * (1 - (float)leave) * (title ? 0 : 1)))); // no text
         Play(leave);
     }
 

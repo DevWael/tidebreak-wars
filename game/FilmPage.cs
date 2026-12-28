@@ -25,7 +25,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
     private static readonly Texture2D _lens = new GradientTexture2D
     {
         Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1.08f, 0.5f), Width = 512, Height = 256,
-        Gradient = new Gradient { InterpolationMode = Gradient.InterpolationModeEnum.Cubic, Offsets = [0.45f, 0.75f, 1], Colors = [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0.13f), new Color(0, 0, 0, 0.42f)] },
+        Gradient = new Gradient { InterpolationMode = Gradient.InterpolationModeEnum.Cubic, Offsets = [0.45f, 0.75f, 1], Colors = [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0.08f), new Color(0, 0, 0, 0.30f)] },
     };
     private static Font Wide => Language.Rtl ? Look.Title : _wide; // Arabic letters hold on to each other
 
@@ -53,38 +53,36 @@ public sealed partial class FilmPage(FilmWork work) : Control
 
     private float Ease(double from, double lasts) => Mathf.SmoothStep(0, 1, (float)Math.Clamp((Now - from) / lasts, 0, 1));
 
-    /// <summary>The name of the battle. The game knows where and when it was, and what happened.</summary>
-    public static string NameOf(BattleName name, string map) => name switch
+    /// <summary>What kind of battle it was, for the small line over the name of the place. Two lines and not one sentence, so that it is right in every language.</summary>
+    public static string NameOf(BattleName name) => name switch
     {
-        BattleName.Night => T($"The Night at {map}"),
-        BattleName.Dusk => T($"The Last Light at {map}"),
-        BattleName.Fire => T($"Fire over {map}"),
-        BattleName.Tide => T($"The Tide at {map}"),
-        BattleName.Fleet => T($"The Sea Battle of {map}"),
-        BattleName.Siege => T($"The Siege of {map}"),
-        BattleName.Storm => T($"The Storming of {map}"),
-        BattleName.Turn => T($"The Turn at {map}"),
-        BattleName.LastStand => T($"The Last Stand at {map}"),
-        BattleName.Harbour => T($"The Harbour of {map}"),
-        BattleName.Winter => T($"The Winter Battle of {map}"),
-        BattleName.Sand => T($"The Sandstorm at {map}"),
-        BattleName.Rain => T($"Rain over {map}"),
-        BattleName.Fog => T($"The Fog of {map}"),
-        BattleName.Alliance => T($"The Great Battle of {map}"),
-        BattleName.Skirmish => T($"The Clash at {map}"),
-        _ => T($"The Battle of {map}"),
+        BattleName.Night => T("The night battle"),
+        BattleName.Dusk => T("The last light"),
+        BattleName.Fire => T("Fire from the sky"),
+        BattleName.Tide => T("The sea takes all"),
+        BattleName.Fleet => T("The sea battle"),
+        BattleName.Siege => T("The long siege"),
+        BattleName.Storm => T("The quick storm"),
+        BattleName.Turn => T("The turn of the tide"),
+        BattleName.LastStand => T("The last stand"),
+        BattleName.Harbour => T("The battle for the harbour"),
+        BattleName.Alliance => T("The great battle"),
+        BattleName.Skirmish => T("The first shots"),
+        _ => T("The battle"),
     };
 
-    private string Named => Rules.MissionPlan.Find(_show.Tape.Setup.Mission) is { } mission ? T(mission.Title) : NameOf(work.Script!.Name, _show.Tape.Setup.Map);
+    // A mission has its own name, and the place stands over it.
+    private (string Over, string Name) Names => Rules.MissionPlan.Find(_show.Tape.Setup.Mission) is { } mission ? (Shown(mission.Map), T(mission.Title)) : (NameOf(work.Script!.Name), Shown(_show.Tape.Setup.Map));
 
     private void Title(float strength, float age)
     {
-        string name = Shown(Named).Caps();
+        (string over, string name) = (Names.Over.Caps(), Names.Name.Caps());
         float middle = Size.X / 2, at = Size.Y / 2;
         // It comes slowly nearer.
-        int size = Menu.Letters(name, 104, Size.X * 0.84f, Wide);
+        int size = Menu.Letters(name, 124, Size.X * 0.84f, Wide);
         float near = 1 + age * 0.012f;
         DrawSetTransform(new Vector2(middle, at) * (1 - near), 0, Vector2.One * near);
+        Put(new Vector2(middle, at - size * 0.86f), over, 34, new Color(Menu.Gold, strength * Mathf.SmoothStep(0.25f, 0.8f, age)), Wide);
         Put(new Vector2(middle, at + size * 0.20f), name, size, new Color(Menu.Ink, strength), Wide);
         float half = Mathf.Lerp(40, Math.Min(Size.X * 0.36f, Look.Wide(name, size, Wide) / 2), Mathf.SmoothStep(0, 1.1f, age)), low = at + size * 0.52f;
         DrawRect(new Rect2(middle - half, low, half * 2, 2), new Color(Menu.Gold, strength * 0.9f));
@@ -101,9 +99,16 @@ public sealed partial class FilmPage(FilmWork work) : Control
         for (int n = 0; n < players.Length; n++)
         {
             if (n > 0 && Sides.SideOf(players[n]) != Sides.SideOf(players[n - 1])) x += between;
-            DrawTextureRect(Sides.NationOf(players[n])!.Flag, new Rect2(x, at.Y - high / 2, wide, high), false, new Color(1, 1, 1, strength));
+            Flag(Sides.NationOf(players[n])!, new Rect2(x, at.Y - high / 2, wide, high), strength);
             x += wide + gap;
         }
+    }
+
+    // With a thin edge, or the dark ones have no end on the black.
+    private void Flag(Nation nation, Rect2 at, float strength)
+    {
+        DrawTextureRect(nation.Flag, at, false, new Color(1, 1, 1, strength));
+        DrawRect(at, new Color(1, 1, 1, 0.35f * strength), false, 1.5f);
     }
 
     private void Speak(Commander who, Line line, float strength)
@@ -121,7 +126,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         float middle = Size.X / 2, at = Size.Y / 2;
         if (result == ReplayResult.Left)
         {
-            string name = Shown(Named).Caps();
+            string name = Names.Name.Caps();
             Put(new Vector2(middle, at + 22), name, Menu.Letters(name, 64, Size.X * 0.8f, Wide), new Color(Menu.Ink, strength), Wide, true);
             return;
         }
@@ -134,7 +139,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         string who = Shown(Menu.Facts(T($"{Sides.FullName(side)} won"), Look.Minutes(_show.Tape.Ticks)));
         Nation? nation = Sides.NationsOf(side).FirstOrDefault();
         float wide = Look.Wide(who, 32, Look.Strong), left = middle - (wide + (nation == null ? 0 : 72)) / 2, low = at + 92;
-        if (nation != null) DrawTextureRect(nation.Flag, new Rect2(Language.Rtl ? left + wide + 18 : left, low - 27, 54, 35), false, new Color(1, 1, 1, strength));
+        if (nation != null) Flag(nation, new Rect2(Language.Rtl ? left + wide + 18 : left, low - 27, 54, 35), strength);
         Put(new Vector2(left + (nation == null || Language.Rtl ? 0 : 72) + wide / 2, low), who, 32, new Color(Menu.Ink, strength), Look.Strong, true);
     }
 

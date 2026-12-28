@@ -79,7 +79,7 @@ public sealed partial class FilmStrip(Main main) : Node
     private static void Say(FilmWork work)
     {
         GD.Print($"worked out after {string.Join(", ", work.Times.Select(t => $"{t:F1}"))} s");
-        GD.Print($"{FilmPage.NameOf(work.Script!.Name, work.Show.Tape.Setup.Map)}: {work.Over:F1} s, music {work.Score!.Piece.File} from {work.Score.Entrance}, last blow at {work.LastBlow:F1}");
+        GD.Print($"{FilmPage.NameOf(work.Script!.Name)}: {work.Over:F1} s, music {work.Score!.Piece.File} from {work.Score.Entrance}, last blow at {work.LastBlow:F1}");
         for (int s = 0; s < work.Stages.Length; s++)
         {
             FilmStage stage = work.Stages[s];
