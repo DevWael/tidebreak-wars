@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))    # tools/models has a file ships.py too
 import details as d  # noqa: E402
 import paints
-import parts
+import model_parts as parts
 import soviet as so
 from kit import Forge
 from make_models import UP, lines, noise, smooth, unit

@@ -240,6 +240,7 @@ public sealed class Vision(Sightlines land)
     }
 
     /// <summary>Puts all open eyes together. Call it once after the eyes have moved.</summary>
+    [System.Runtime.CompilerServices.SkipLocalsInit] // the list on the stack is cleared once and not twice: 128 kB on a large map, for each team
     public void Combine(int tick)
     {
         if (!_changed) return;

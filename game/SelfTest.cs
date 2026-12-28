@@ -13,6 +13,18 @@ public partial class SelfTest(Main main) : Node
     /// <summary>A match with the vents in the north, the middle and the south.</summary>
     public const ulong Seed = 2;
 
+    // Without a graphics card nearly all of the time would go into pictures that nobody looks at. So only every 100th is drawn, which
+    // is enough to find a broken shader, and each one that is kept. tools/selftest.sh gives every picture
+    // 1/20 s, drawn or not: one tick, about as long as such a computer needs to draw one.
+    // Nothing else is different: the game does the same in a picture that is not drawn. --every-picture draws all of them.
+    private const int Drawn = 100;
+    private bool _rests;
+
+    public override void _Process(double delta)
+    {
+        if (_rests) RenderingServer.RenderLoopEnabled = SavePicture.AtWork || Engine.GetProcessFrames() % Drawn == 0;
+    }
+
     private int _failed;
     private readonly Errors _errors = new();
 
@@ -23,6 +35,7 @@ public partial class SelfTest(Main main) : Node
         // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
         Graphics.Smooth = false;
         Graphics.Set(Quality.Low, OS.GetCmdlineUserArgs().Contains("--world") ? 1 : 0.1f);
+        _rests = !OS.GetCmdlineUserArgs().Contains("--every-picture");
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
@@ -35,6 +48,19 @@ public partial class SelfTest(Main main) : Node
         main.ShowStart();
         await Frames(3);
         Check("menu is open", main.HasScreen);
+        if (!FromTheMenus)
+        {
+            // The checks of the first menus are the same for every part, and take 10 s. So only those parts do them that go on from there; the others begin with what they leave behind.
+            MatchChoice.SetSea(SeaSpeed.Normal);
+            MatchChoice.SetMap(Map.WaddenSea);
+            MatchChoice.SetCountry("north-korea");
+            MatchChoice.SetEnemy("germany");
+            Video.Set(Setting.InterfaceSize, 2);
+            main.ShowStart();
+            await Frames(3);
+            await RunPart();
+            return;
+        }
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
         Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
@@ -86,73 +112,21 @@ public partial class SelfTest(Main main) : Node
         await Press("Back");
         await Press("PLAY");
         await Frames(3);
-        if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); await CheckPace(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
-        if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
-        if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=replays")) { await CheckReplays(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
-        // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
-        Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
-        foreach (Power power in national) await CheckNational(power);
-        if (national.Length > 0) { CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=vehicles")) { await CheckVehicles(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=upgrades")) { await CheckUpgrades(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=ships")) { await CheckShips(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
-        // Twelve languages take too long for one part: each of the three reads every third.
-        for (int third = 0; third < 3; third++)
-            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await PressRule("Vents only");
         Check("the match can be played without bases", !MatchChoice.Bases);
         await Press("Easy");
         await Press("START");
         Shoot("loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         Check("menu closes and the match starts", !main.HasScreen && battle.Now.Count == 42);
         int[] enemies = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Team[i] != Battle.Player)];
         Check("the enemy is hidden and leaves no trace", enemies.Length == 21 && enemies.All(i => !battle.Now.Alive[i] && battle.Now.Place[i] == Vector3.Zero && battle.Now.Health[i] == 0 && battle.HoverUnit != i) && battle.Now.Army[1] == 0 && Fog.IsOn);
         Check("only the own shore is known", !battle.Now.Found[1] && battle.Now.Knows(battle.Match.World.Map.Home(0, Mover.Land)) && !battle.Now.Knows(battle.Match.World.Map.Home(1, Mover.Land)));
-        // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
+        // The world is drawn once for certain, so a broken shader has shown itself. Without it the rest goes ten times faster.
+        if (_rests) RenderingServer.ForceDraw();
         HideWorld(battle);
         // --only=orders, news, menus or settings checks one part. tools/selftest.sh runs all of them side by side.
         if (Wants("orders")) await CheckOrders(battle);
@@ -176,6 +150,69 @@ public partial class SelfTest(Main main) : Node
             await CheckSpeedTest(battle);
         }
         CheckErrors();
+    }
+
+    /// <summary>Whether this run also checks the first menus: the whole test, and the parts that play the match which is started there.</summary>
+    private static bool FromTheMenus => new[] { "orders", "news", "menus", "settings" }.Any(Wants);
+
+    private async Task RunPart()
+    {
+        if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); await CheckPace(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
+        if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
+        if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=loading")) { await CheckLoading(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=replays")) { await CheckReplays(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
+        // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
+        Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
+        foreach (Power power in national) await CheckNational(power);
+        if (national.Length > 0) { CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=vehicles")) { await CheckVehicles(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=upgrades")) { await CheckUpgrades(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=ships")) { await CheckShips(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
+        // Twelve languages take too long for one part: each of the three reads every third.
+        for (int third = 0; third < 3; third++)
+            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
+        Check("there is a part with this name", false, string.Join(' ', OS.GetCmdlineUserArgs()));
     }
 
     private async Task CheckCountries()
@@ -222,31 +259,26 @@ public partial class SelfTest(Main main) : Node
         battle.Build(plant);
         long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
         await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
-        List<(double Speed, double Way, double Work)> seen = [];
-        bool Faster() => seen.Count == 3 && seen[2].Way > seen[0].Way * 1.5 && seen[2].Work > seen[0].Work * 1.5 && Math.Abs(seen[2].Way / seen[0].Way - seen[2].Work / seen[0].Work) < 0.6;
-        // It goes by the clock. A computer that is busy with other tests cannot play twice as fast for a moment, so there are three tries.
-        for (int n = 0; n < 9 && !Faster(); n++)
+        // The test gives the battle its time itself, 3 s of it at each speed, and waits for every tick. So it is the same on a busy computer.
+        const double frame = 1.0 / 60;
+        List<(double Speed, int Ticks, double Way, long Work)> seen = [];
+        battle.ProcessMode = ProcessModeEnum.Disabled;
+        for (int n = 0; n < 3; n++)
         {
-            if (n % 3 == 0)
-            {
-                seen.Clear();
-                while (battle.Speed > 1) battle.ChangeSpeed(-1);
-                battle.Paused = true;
-                await Frames(3);
-                List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
-                for (int j = 0; n > 0 && j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the next try ends
-                battle.Paused = false;
-                await Frames(2);
-            }
-            ulong began = Time.GetTicksMsec();
-            Vector3 last = battle.PlaceOf(tank);
+            List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
+            for (int j = 0; j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the end
+            await battle.PlayForTest(frame);
+            Vector3 last = battle.Now.Place[tank];
             long work = Built();
+            int tick = battle.Now.Tick;
             double way = 0;
-            while (Time.GetTicksMsec() < began + 1200) { await Frames(1); way += battle.PlaceOf(tank).DistanceTo(last); last = battle.PlaceOf(tank); }
-            double real = (Time.GetTicksMsec() - began) / 1000.0;
-            seen.Add((battle.Speed, way / real, (Built() - work) / real));
+            for (int f = 0; f < 180; f++) { await battle.PlayForTest(frame); way += battle.Now.Place[tank].DistanceTo(last); last = battle.Now.Place[tank]; }
+            seen.Add((battle.Speed, battle.Now.Tick - tick, way, Built() - work));
             battle.ChangeSpeed(1);
         }
+        battle.ProcessMode = ProcessModeEnum.Inherit;
+        bool Near(double value, double wanted, double share) => Math.Abs(value - wanted) <= wanted * share;
+        bool Faster() => seen[0].Way > 5 && seen[0].Work > 0 && seen.All(s => Near(s.Ticks, 60 * s.Speed, 0.04) && Near(s.Way, seen[0].Way * s.Speed, 0.12) && Near(s.Work, seen[0].Work * s.Speed, 0.05));
         Check("at a higher speed of the game everything is faster, who drives as what is built", Faster(),
             string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
     }
@@ -331,6 +363,8 @@ public partial class SelfTest(Main main) : Node
         bool planning = battle.Planning;
         await Tap(Key.Z, ctrl: true);
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
+        // They keep silent for ten seconds, and while somebody else speaks. A voice takes its time however quick the pictures are.
+        for (int n = 0; n < 30 && battle.Sounds.Voices.CrewLines < 2; n++) { await Click(At(vent), MouseButton.Right); await Until(() => battle.Sounds.Voices.CrewLines >= 2, 60); }
         Check("the crews answered, once in ten seconds at most", battle.Sounds.Voices.CrewLines is >= 2 and var answers && answers <= battle.Seconds / Voices.BetweenCrews + 1, $"{battle.Sounds.Voices.CrewLines} in {battle.Seconds:F0} s");
 
 
@@ -457,7 +491,7 @@ public partial class SelfTest(Main main) : Node
         Check("the answers are copied", FindButton(main, "Copied") != null);
         await Press("Back");
         await Click(FindButton(main, "Play again")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0));
         HideWorld(main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion()));
         await Frames(10);
         Check("play again starts a new match", !main.HasScreen && main.GetChildren().OfType<Battle>().Any(b => b.Now.Tick < 200 && !b.IsQueuedForDeletion()));
@@ -741,7 +775,7 @@ public partial class SelfTest(Main main) : Node
         Settings.Set(Habit.Hints, true);
         await Press("Easy");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Guide guide = main.Hud!.Part<Guide>();
@@ -926,7 +960,7 @@ public partial class SelfTest(Main main) : Node
         MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
         MatchChoice.SetEnemy("germany");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);
@@ -1208,7 +1242,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Shoot("menu-unlimited");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         HideWorld(battle);
@@ -1330,7 +1364,7 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://match.cfg");
         Check("the rules change the same saved choice", MatchChoice.Sea == SeaSpeed.HighWater && kept.GetValue("match", "sea").AsString() == "HighWater" && Fits());
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b != old && !b.Paused), 600);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b != old && !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(3);
         Shoot("still-high");
@@ -1385,7 +1419,7 @@ public partial class SelfTest(Main main) : Node
 
         await Press("PLAY");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 300);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         Check("the match starts at the chosen speed", battle.Speed == 4, $"{battle.Speed}");
@@ -1393,9 +1427,10 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Kp2);
         await Tap(Key.Kp2);
         await Tap(Key.Kp6);
+        string far = $"{battle.WantedZoom} {battle.Yaw}";
         bool farther = battle.WantedZoom > 155 && battle.Yaw > 0.8f;
         await Tap(Key.Kp5);
-        Check("the key for the normal view goes back to the chosen distance and rotation", farther && battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4));
+        Check("the key for the normal view goes back to the chosen distance and rotation", farther && battle.WantedZoom == 150 && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 4), $"{far}, then {battle.WantedZoom} {battle.Yaw}");
         await Until(() => Mine().Length > 0 && Mine().All(Greeted), 60);
         int before = Mine().Length;
         Check("the first units have the chosen stance and use every ability by themselves", before > 0 && Mine().All(Greeted) && Theirs().All(i => battle.Match.World.Stances[i] == Stance.Guard));
@@ -1703,7 +1738,7 @@ public partial class SelfTest(Main main) : Node
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()
         {
-            await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0) && !main.HasScreen, 900);
+            await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && !b.Paused && b.Now.Winner < 0) && !main.HasScreen);
             Battle begun = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
             HideWorld(begun);
             await Frames(4);
@@ -1735,7 +1770,10 @@ public partial class SelfTest(Main main) : Node
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
     private void Shoot(string name)
     {
-        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder[8..]}/{name}.png");
+        if (_rests) RenderingServer.ForceDraw();
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is not { } folder) return;
+        using Image picture = GetViewport().GetTexture().GetImage(); // 6 MB that the collector of C# knows nothing of
+        QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 
     /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
@@ -1984,6 +2022,7 @@ public partial class SelfTest(Main main) : Node
         public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify, int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
         {
             if (errorType == (int)ErrorType.Warning || Meant is { } meant && (rationale + code).Contains(meant)) return;
+            Console.Error.WriteLine($"ERROR {rationale} {code}"); // with all lines that say where it came from
             lock (_seen) _seen.Add($"{(rationale.Length > 0 ? rationale : code)} ({file}:{line})");
         }
     }
@@ -2009,7 +2048,18 @@ public partial class SelfTest(Main main) : Node
     }
 
     private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-    private async Task Until(Func<bool> ready, int frames) { for (int i = 0; i < frames && !ready(); i++) await Frames(1); }
+    /// <summary>Waits for work that another thread does, such as a save on its way to the disk. How many pictures come meanwhile says nothing about it, so this goes by the clock, and gives up only when it hangs.</summary>
+    private async Task Done(Func<bool> ready)
+    {
+        ulong last = Time.GetTicksMsec() + 90_000;
+        while (!ready() && Time.GetTicksMsec() < last) await Frames(1);
+    }
+    /// <summary>Waits for so many pictures at most, and for no less than the time that they take on a screen: much goes on beside the drawing, and a picture that is not drawn is over at once.</summary>
+    private async Task Until(Func<bool> ready, int frames)
+    {
+        ulong last = Time.GetTicksMsec() + (ulong)frames * 1000 / 60;
+        for (int i = 0; (i < frames || Time.GetTicksMsec() < last) && !ready(); i++) await Frames(1);
+    }
 
     private static void Hold(Key key, bool down, bool ctrl = false, bool alt = false, bool shift = false) =>
         Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });

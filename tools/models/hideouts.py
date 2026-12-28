@@ -1,9 +1,9 @@
 """National weapons that are a place where something is kept: aircraft, submarines, drones."""
 import numpy as np
 
-import parts
+import model_parts as parts
 from make_models import noise, smooth
-from parts import oval, ring, section
+from model_parts import oval, ring, section
 from shapes import Fine, Finish
 
 
