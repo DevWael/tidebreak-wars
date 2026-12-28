@@ -17,7 +17,7 @@ Between two scenes the picture is black for a moment. Inside a scene the cuts ar
 
 | File | What it does |
 | --- | --- |
-| `src/Film/Scout.cs` | Watches the whole tape once and writes down losses, victories, big weapons, landings, escapes from the sea, bridges, great waves |
+| `src/Film/Scout.cs` | Watches the whole tape once and writes down losses, victories, big weapons, giants, landings, escapes from the sea, bridges, great waves |
 | `src/Film/Editor.cs` | Chooses the scenes, the great moment and the kind of battle |
 | `src/Film/Score.cs` | Chooses the music and where it sets in, and deals its bars out to the scenes and shots |
 | `game/FilmWork.cs` | Does all this beside the drawing, rehearses every scene and keeps the match at its beginning |
@@ -35,7 +35,8 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 
 - **The film is played, not recorded.** Each scene is the real match, loaded at its beginning like a save. So it is as sharp as the screen, and needs no disk.
 - **It is worked out while the result is read.** From the list of replays a loading screen shows how far it is. It begins when three scenes are ready, the others follow.
-- **A moment is worth what was destroyed there,** and more when both sides lost something. A second scene of the same kind, at the same place or in the same part of the match is worth less. That gives the arc. Two scenes are at least 20 seconds of the match apart.
+- **A moment is worth what was destroyed there,** and more when both sides lost something. A giant that falls is worth more than any battle, and a base where one building after the other goes down more than its price. A second scene of the same kind, at the same place or in the same part of the match is worth less. That gives the arc. Two scenes are at least 20 seconds of the match apart.
+- **A giant falls for eight seconds, and the film gives it all of them.** The camera stands low, sees it past those who shoot at it, and goes down with it from the side or from where it falls to. A fall in the last 20 seconds is the end of the film.
 - **A short match has a short film:** two scenes for the first 45 seconds, eight from a quarter of an hour on.
 - **A place for the camera is out** when it is in the ground, a building, a tree or the sea, when something drives through it, or when a building or a wall of smoke hides what the shot is about. Of the others the one wins that has the subject in a good size, much going on, and light from the side. Two shots in a row are not of the same kind, and a unit that had its own shot in a scene is worth much less there afterwards. A subject that is cut at the edge of the picture is worth less. Soldiers are never nearer than 25 m: their models are not made for it.
 - **The way of a unit is smoothed** before the camera goes along with it, so it does not shake with each turn.
@@ -48,15 +49,22 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 
 ## The film behind the first screen
 
-`game/HomeFilm.cs` plays `game/assets/film/home.ogv`, 28 seconds without a beginning or an end, behind the menu. The same director made it, from three matches between computers.
+**Not drawn yet:** it waits for the new models, so today the old picture stands there. Everything else is ready.
+
+`game/HomeFilm.cs` plays `game/assets/film/home.ogv`, 28 seconds without a beginning or an end, behind the menu. The same director makes it, from three matches between computers.
 
 - **It is a video and not a battle,** so it costs no loading time and hardly any work: the computer stays cool while a menu is open.
+- **It is 1280x720 and about 12 MB,** at a fixed rate of data. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
 - **A still picture (`home.webp`, its first one) stands there** until the video runs. Without the two files the old picture is there.
-- **It is made anew with `tools/home_film.sh FOLDER`,** when models or maps look different. It takes about an hour without a graphics card. `tools/film.sh REPLAY FOLDER --shot=STAGE,SHOT,SECONDS,SPEED,ASIDE` draws one shot at full rate.
+- **It is made anew with `tools/home_film.sh FOLDER`,** when models or maps look different. It takes one to two hours without a graphics card. `tools/film.sh REPLAY FOLDER --shot=STAGE,SHOT,SECONDS,SPEED,ASIDE` draws one shot at full rate.
 
 ## Making pictures of it
 
     tools/film.sh REPLAY FOLDER [--plan] [--each=2] [--only=3,4]
+
+The last fight of a giant, three pictures of each shot:
+
+![A giant is shot at, staggers, and falls into the sea](../design/shots/35-film-giant.jpg)
 
 It saves one picture of each shot and puts them on one sheet. `--plan` only says which scenes and shots there would be. A tape for it comes from `dotnet run -c Release --project src/SpeedTest -- film 1v1 Hard from=5 map="Storm Coast" minutes=40 out=FILE`: see the first lines of `src/SpeedTest/FilmCheck.cs`.
 

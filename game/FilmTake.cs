@@ -85,6 +85,8 @@ public sealed class Take
     public readonly (Vector3 Place, float Half)[] Walls;
     /// <summary>The lumps of gold: they are higher than a car.</summary>
     public readonly (float X, float Z, float Size)[] Gold;
+    /// <summary>Giants that lie there already: where from, which way, and how long.</summary>
+    public readonly (Vector2 Foot, Vector2 Way, float Long)[] Wrecks;
 
     /// <param name="play">Plays one tick.</param>
     /// <param name="eyes">Whose sight the film has, or -1 for everything.</param>
@@ -96,6 +98,7 @@ public sealed class Take
         world.Events.Clear();
         var now = new Snapshot(match);
         now.ShowReplay(eyes);
+        Wrecks = [.. world.GiantWrecks.Select(w => (new Vector2(w.X, w.Y) / 1000, new Vector2(w.FallX, w.FallY).Normalized(), GiantPlan.Of(world.Types[w.Type]).Long / 1000f))];
         var known = new Dictionary<int, Actor>();
         for (int step = 0; ; step++)
         {
@@ -225,6 +228,8 @@ public sealed class FilmSet
         foreach (Actor building in take.Actors.Where(a => a.IsBuilding))
             Stand(building.Places[0].X, building.Places[0].Z, building.Reach + 0.5f, building.Places[0].Y + HeightOf(building.Type));
         foreach ((Vector3 place, float half) in take.Walls) Stand(place.X, place.Z, half, place.Y + WallModels.Top + 0.4f);
+        foreach ((Vector2 foot, Vector2 way, float length) in take.Wrecks)
+            for (float far = -8; far < length + 6; far += 5) Stand(foot.X + way.X * far, foot.Y + way.Y * far, 13, land.HeightAt(foot.X + way.X * far, foot.Y + way.Y * far) + 17);
         foreach ((float x, float z, float size) in take.Gold) Stand(x, z, size, land.HeightAt(x, z) + size * 1.6f);
     }
 
