@@ -11,9 +11,14 @@ public sealed partial class TransportLabels(Hud hud) : HudPart(hud)
     public IReadOnlyDictionary<int, (Rect2 Box, string Text)> Signs => _signs;
     private readonly Dictionary<int, (Rect2 Box, string Text)> _signs = [];
 
+    /// <summary>Who has the sign that he waits for a transport, for the self-test.</summary>
+    public IReadOnlyCollection<int> Waiting => _waiting;
+    private readonly HashSet<int> _waiting = [];
+
     protected override void Paint(Snapshot now)
     {
         _signs.Clear();
+        _waiting.Clear();
         bool asks = !Battle.PointerOnScreen && Battle.BoardAdvice() != null;
         for (int i = 0; i < now.Count; i++)
         {
@@ -21,6 +26,18 @@ public sealed partial class TransportLabels(Hud hud) : HudPart(hud)
             bool mine = now.Player[i] == Battle.Player, open = mine && (Battle.Selected.Contains(i) || asks && Battle.HoverUnit == i || now.Coming[i] > 0);
             if (now.Cargo[i] > 0 || open) Sign(now, i, type, open);
         }
+        foreach (int i in Battle.Selected) if (now.Alive[i] && now.Boards[i] >= 0 && !now.Moving[i]) Waits(now, i);
+    }
+
+    /// <summary>He was called into a transport and stands waiting for it. Only while he is selected.</summary>
+    private void Waits(Snapshot now, int i)
+    {
+        if (!Hud.Sight.See(now.Place[i] + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 1), out Vector2 at)) return;
+        var box = new Rect2(at.X - 13, at.Y - 52, 26, 26);
+        if (box.Position.X < 0 || box.Position.Y < 0 || box.End.X > Size.X || box.End.Y > Size.Y || Hud.IsUnderPanel(box)) return;
+        _waiting.Add(i);
+        Part(this, box, new Color(Dark, 0.7f), new Color(Gold, 0.5f), 1);
+        Icon(this, "aboard", box.GetCenter(), 18, Gold);
     }
 
     private void Sign(Snapshot now, int i, UnitType type, bool open)
