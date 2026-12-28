@@ -33,11 +33,14 @@ public partial class SpeedTest
     private double _paused;
     private long _asked;
     private (int Small, int Middle, int Large) _cleaned;
+    private TimeSpan _translated; // see Rehearsal
+    private long _pieces;
 
     private void Record()
     {
         (_count, _first, _last, _compiled) = (0, 0, 0, Graphics.Compiled());
         (_paused, _asked) = (GC.GetTotalPauseDuration().TotalMilliseconds, GC.GetTotalAllocatedBytes());
+        (_translated, _pieces) = (System.Runtime.JitInfo.GetCompilationTime(true), System.Runtime.JitInfo.GetCompiledMethodCount(true));
         _cleaned = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
         Spent.Switch(true);
         if (!_records) GetTree().ProcessFrame += Note;
@@ -117,6 +120,7 @@ public partial class SpeedTest
         Report($"  Processor, ms for a picture on average (most): {string.Join(", ", _chores.Select(c => $"{c.Name} {c.Average:F2} ({c.Most:F1})"))}"); // no text
         Report($"  The rules, beside it: {ticks} ticks, {tick:F2} ms on average, most {longestTick:F1}"); // no text
         Report($"  Clean-ups of C#: {small - middle} small, {middle - large} middle, {large} large, {all.Sum(p => p.Pause):F1} ms in all, most {all.Max(p => p.Pause):F1} · {asked / 1024.0 / _count:F0} KB asked for by a picture{(alone ? "" : ", with the check of the rules that ran beside")}"); // no text
+        Report($"  Translated in the way of a picture: {System.Runtime.JitInfo.GetCompiledMethodCount(true) - _pieces} pieces of the program, {(System.Runtime.JitInfo.GetCompilationTime(true) - _translated).TotalMilliseconds:F0} ms in all; {(Rehearsal.Done.Methods > 0 ? $"{Rehearsal.Done.Methods} before in {Rehearsal.Done.Seconds:F0} s" : "the menu had no time for it")}"); // no text
         return r;
     }
 
