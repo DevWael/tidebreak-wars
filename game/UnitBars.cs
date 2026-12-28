@@ -53,6 +53,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
+    /// <summary>The signs over the squads as they stand now, for the same reason.</summary>
+    public IEnumerable<Rect2> Signs => _squads.Select(s => new Rect2(s.At - new Vector2(18, 18), new Vector2(s.Count > 1 ? 54 : 36, 36)));
     private readonly List<Rect2> _boxes = [], _taken = [], _giants = [];
     private readonly List<int> _walking = []; // all giants, so that nobody looks through the whole army for them
 
@@ -121,12 +123,12 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
             bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
             // Who stands under a giant has no bar over its body, or nobody would know whose it is.
-            if (!giant && !pointed && (Under(i) || Covered(at) && !(chosen && Battle.Selected.Count <= 8))) continue;
+            if (!giant && !pointed && !(chosen && (Battle.Selected.Count <= 8 || type.Health >= 3000)) && (Under(i) || Covered(at))) continue; // but the player must see what he has selected, above all what is dear
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.8f : 1), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
-            Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health);
+            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
+            Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health); // red is the enemy alone
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
@@ -147,7 +149,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
             // One dark ground for all, friend and enemy: only what is left has a colour.
-            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.9f));
+            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.72f));
+            if (giant) DrawRect(bar.Grow(2.5f), new Color(Ink, 0.75f), false, 1.2f);
             float full = Math.Max(wide * health, 5);
             DrawRect(bar with { Size = new Vector2(full, high) }, colour);
             DrawRect(bar with { Size = new Vector2(full, 1.5f) }, new Color(1, 1, 1, 0.35f));
@@ -160,7 +163,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
             }
-            if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
+            if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);

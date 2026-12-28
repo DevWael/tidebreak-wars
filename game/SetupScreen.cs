@@ -8,20 +8,16 @@ namespace TidebreakWars.Game;
 /// right who plays (SetupScreen.Players.cs). The kind of match stands above, and the rules that few people change behind one key.
 /// Every choice is saved at once.
 /// </summary>
-public sealed partial class SetupScreen : Control
+public sealed partial class SetupScreen : ChoiceScreen
 {
     public event Action? Start, Back;
 
-    // Everything must fit when text and panels are at their largest: 1600 x 900 of these units.
-    private bool _tight;
     private int PanelEdge => _tight ? 14 : 20;
 
-    private readonly Dictionary<string, FlagKey> _own = [], _other = [];
+    private readonly Dictionary<string, FlagKey> _own = [];
     private OwnPicture _picture = null!;
     private VBoxContainer _facts = null!, _players = null!;
     private HBoxContainer _changed = null!;
-    private Control? _window;
-    private Action? _leave; // what Esc does in the window, when it is not just to close it
 
     public override void _Ready()
     {
@@ -131,7 +127,7 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>All ten countries in two rows, one for each union.</summary>
-    private static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
+    internal static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
     {
         foreach (Union union in Enum.GetValues<Union>())
         {
@@ -156,28 +152,7 @@ public sealed partial class SetupScreen : Control
     /// <summary>For development pictures.</summary>
     public void ChooseOpponent() => PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
 
-    /// <summary>The window with all ten countries.</summary>
-    /// <param name="chance">Whether chance may pick it.</param>
-    private void PickCountry(string title, bool chance, string now, Action<string> choose)
-    {
-        NoteOpener();
-        _other.Clear();
-        (_window, VBoxContainer body) = Menu.Window(this, title, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
-        AddFlags(body, _other, Take, 104, 8);
-        if (chance)
-        {
-            var any = _other[MatchChoice.Any] = new FlagKey(null) { CustomMinimumSize = new Vector2(0, 76) };
-            any.Pressed += () => { Main.Click(); Take(MatchChoice.Any); };
-            body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-            body.AddChild(any);
-        }
-        foreach ((string id, FlagKey key) in _other) key.Mark(id == now);
-        Reach(_window);
-
-        void Take(string id) { _window?.QueueFree(); choose(id); }
-    }
-
-    private void Close()
+    private protected override void Close()
     {
         _window?.QueueFree();
         (_window, _leave, _list, _note) = (null, null, null, "");
@@ -195,6 +170,13 @@ public sealed partial class SetupScreen : Control
         NoteOpener();
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        FillRules(body);
+        Reach(_window);
+    }
+
+    /// <summary>The rules as they were chosen, each with its keys. A match together has the same.</summary>
+    internal static void FillRules(VBoxContainer body)
+    {
         bool bases = MatchChoice.Bases;
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
@@ -225,8 +207,6 @@ public sealed partial class SetupScreen : Control
             [.. Enum.GetValues<WeatherChoice>().Select(w => (WordOf(w), "", w == MatchChoice.Weather, (Action)(() => MatchChoice.SetWeather(w))))]);
         Rule(Half(sky), T("Time of day"), "",
             [.. Enum.GetValues<DayChoice>().Select(d => (DaySign.NameOf(d), "", d == MatchChoice.Day, (Action)(() => MatchChoice.SetDay(d))))]);
-
-        Reach(_window);
 
         static VBoxContainer Half(HBoxContainer row) { VBoxContainer half = Menu.Column(row, 0); (half.SizeFlagsHorizontal, half.SizeFlagsStretchRatio, half.CustomMinimumSize) = (SizeFlags.ExpandFill, 1, new Vector2(100, 0)); return half; }
 
@@ -384,7 +364,7 @@ public sealed partial class SetupScreen : Control
     // ---- Building blocks ----
 
     /// <summary>A tile of which one is chosen: the same frame, light and tick for flags, for chance and for shores.</summary>
-    private abstract partial class Tile : Button
+    internal abstract partial class Tile : Button
     {
         protected bool Chosen { get; set; }
         protected Tile() => (FocusMode, MouseDefaultCursorShape, TextureFilter) = (FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps);
@@ -431,7 +411,7 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>A flag and the name of the country, or a die for "anybody" with a line about it.</summary>
-    private sealed partial class FlagKey(Nation? nation) : Tile
+    internal sealed partial class FlagKey(Nation? nation) : Tile
     {
         public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
 
@@ -454,7 +434,7 @@ public sealed partial class SetupScreen : Control
 
     /// <summary>A shore, small and at half tide, with its name.</summary>
     /// <param name="plan">Nothing for the coast that the game draws.</param>
-    private sealed partial class ShoreKey(MapPlan? plan) : Tile
+    internal sealed partial class ShoreKey(MapPlan? plan) : Tile
     {
         private Texture2D? _picture = plan == null ? null : Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
         private string _of = "";
@@ -511,7 +491,7 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>The unit that only the own country has, its flag and name, and who leads its army.</summary>
-    private sealed partial class OwnPicture : Control
+    internal sealed partial class OwnPicture : Control
     {
         private Nation? _nation;
         private Texture2D? _unit;

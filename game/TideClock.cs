@@ -94,22 +94,23 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
         bool ships = phase is TidePhase.Flood or TidePhase.Falling;
         string means = danger == 0 ? "" : ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger");
-        string next = phase switch { TidePhase.Ebb => danger > 0 ? T("Sea in") : T("Sea returns in"), TidePhase.Rising => danger > 0 ? "" : T("High water in"), TidePhase.Flood => danger > 0 ? T("Leaves in") : T("Sea leaves in"), _ => danger > 0 ? "" : T("Low water in") }, time = Minutes(left);
+        string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 520 - Wide(name, 35, Title) - Wide(time, 35, Title);
-        int soft = Shrunk(next, 19, danger > 0 ? free / 2 : free);
-        if (danger > 0) {
-            int clear = Shrunk(means, 19, free - Wide(next, soft) - 50, Strong);
-            Plain(this, box.Position + new Vector2(34 + Wide(name, 35, Title), 40), means, clear, Colors.White, font: Strong);
-            // The key that saves them, and what it does.
-            float x = 44 + Wide(name, 35, Title) + Wide(means, clear, Strong);
-            // A long name of a key needs the room of the words behind it.
+        int soft = Shrunk(next, 19, danger > 0 ? free - 150 : free);
+        if (danger > 0)
+        {
+            // How many, and the key that saves them. The card under the mouse has the words.
+            float x = box.Position.X + 40 + Wide(name, 35, Title);
+            var plate = new Rect2(x - 6, box.Position.Y + 14, 50 + Wide($"{danger}", 27, Title), 33);
+            Look.Part(this, plate, new Color("a81f14"));
+            Icon(this, ships ? "ship" : "tank", new Vector2(x + 16, plate.GetCenter().Y), 27, Colors.White);
+            Plain(this, new Vector2(x + 36, plate.End.Y - 7), $"{danger}", 27, Colors.White, font: Title);
             string key = Keys.Short(Act.Retreat);
-            float room = 556 - Wide(time, 35, Title) - Wide(next, soft) - x, words = Wide(T("to safety"), 17) + 6;
-            bool told = CapWide(key) + words <= room;
-            float cap = Look.Cap(this, box.Position + new Vector2(x, 21), key, most: Math.Max(40, told ? room - words : room));
-            KeyNames["TideClock Retreat"] = (new Rect2(box.Position + new Vector2(x, 0), Math.Max(40, room), box.Size.Y), new Rect2(box.Position + new Vector2(x, 21), cap, 25), key); // no text
-            if (told) Plain(this, box.Position + new Vector2(x + cap + 6, 40), T("to safety"), 17, Colors.White);
+            float room = box.End.X - 40 - Wide(time, 35, Title) - Wide(next, soft) - plate.End.X - 10;
+            float cap = Look.Cap(this, new Vector2(plate.End.X + 10, box.Position.Y + 18), key, most: Math.Max(40, room));
+            KeyNames["TideClock Retreat"] = (new Rect2(plate.End.X + 10, box.Position.Y, Math.Max(40, room), box.Size.Y), new Rect2(plate.End.X + 10, box.Position.Y + 18, cap, 25), key); // no text
+            Button(plate, _ => { }, new Tip(means, "", Act.Retreat));
         }
         Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
         Plain(this, box.Position + new Vector2(580, 41), time, 35, colour, HorizontalAlignment.Right, Title);

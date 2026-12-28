@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 /// the same take gives the same shots.
 /// </summary>
 /// <param name="sun">The way to the sun, or null when there is none.</param>
-public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 size)
+public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 size)
 {
     private const int Looks = 9; // moments of a shot that are looked at
     private ShotKind? _last;
