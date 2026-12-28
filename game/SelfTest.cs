@@ -1235,7 +1235,7 @@ public partial class SelfTest(Main main) : Node
     {
         await Press("Easy");
         await PressRule("Vents only");
-        await Press("Change rules");
+        await Press("Rules");
         bool closed = FindButton(main, "Unlimited money")!.Disabled;
         await Press("Done");
         await PressRule("With bases");
@@ -1352,13 +1352,13 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Shoot("setup-sea-large");
         Check("the largest text still fits the line with the rules", Fits());
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         Shoot("rules-sea-large");
         Check("the largest text still fits the rules", Fits());
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(4);
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         await Press("Off, high water");
         await Press("Done");
@@ -1781,7 +1781,7 @@ public partial class SelfTest(Main main) : Node
         QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 
-    /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
+    /// <summary>Changes a rule of the match in the window behind "Rules".</summary>
     private async Task PressRule(string rule)
     {
         if (FindButton(main, rule) == null) await Press("Rules");
