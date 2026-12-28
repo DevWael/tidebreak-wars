@@ -54,7 +54,7 @@ public class TogetherTests
             Assert.Equal(order.Units, back.Units);
             Assert.Equal(order with { Units = [] }, back with { Units = order.Units } with { Units = back.Units.Length == 0 ? [] : [] }, new Same());
         }
-        MatchSetup setup = Villages.Table(3, 2, "Storm Coast") is var table ? (table with { Chairs = [.. table.Chairs.Select(c => c.Kind == ChairKind.Open ? c with { Kind = ChairKind.Person, Ready = true } : c)] }).Deal(77, out _) : null!;
+        MatchSetup setup = Villages.Table(3, 2, "Storm Coast") is var table ? (table with { Chairs = [.. table.Chairs.Select(c => c.Kind == ChairKind.Open ? c with { Kind = ChairKind.Person, Ready = true } : c)] }).Deal(77, out _)! with { Wild = true } : null!;
         var letter = new Unpacking(new Parcel().Put(setup).Written);
         Assert.Null(Things.Difference(setup, Post.Setup(ref letter, true)));
         letter.End();
@@ -122,7 +122,7 @@ public class TogetherTests
     {
         // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.
         string[] never = ["Forbidden", "First", "Survival", "Day", "Mission", "War"];
-        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants"];
+        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild"];
         Assert.Equal([.. never.Concat(sent).Order()], typeof(MatchSetup).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order());
     }
 
