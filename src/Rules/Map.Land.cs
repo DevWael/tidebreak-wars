@@ -1,3 +1,5 @@
+using TidebreakWars.NewCoast;
+
 namespace TidebreakWars.Rules;
 
 // Working out the land is most of the work of a new match: where everybody can go, when the sea closes each cell, how far it
@@ -78,7 +80,9 @@ public sealed partial class Map
                 own.Add(land);
                 if (own.Count > (Keep > 1 ? 5 : 2)) own.RemoveAt(0);
                 _kept.Add((name, own));
+                // Of coasts there are as many as there are numbers, and hardly two tests ask for the same one.
                 if (_kept.Count > Keep) _kept.RemoveAt(0);
+                else if (Keep > 1 && _kept.Count(k => Coast.Knows(k.Name)) > 3) _kept.RemoveAt(_kept.FindIndex(k => Coast.Knows(k.Name)));
             }
         }
         return land.Value;
