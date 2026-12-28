@@ -59,4 +59,4 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 - **In Arabic and Persian the line runs from right to left,** as that of a replay.
 - **The word stands in the scene where it stands over the table,** so nothing jumps.
 - **After a film or a moment the field is a still picture.** Its battle is gone by then.
-- **Matches together over the network** cannot wait for a start. There it plays while the others still load, and is cut when all are there (`Battle.EndOverture`). That is the plan; it is not built, because this branch has no matches over the network.
+- **Matches together over the network** do not wait for a start. The short one is flown while others still load, and is cut in the moment in which all are there. When they are there within half a second, there is none. Under the face of a friend stands his own name. The end is seen by everybody, each with his own flag; when somebody wants one more match meanwhile, the table comes after the scene.

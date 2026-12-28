@@ -30,7 +30,7 @@ public partial class Main
     {
         if (Friends is not { } session) return;
         session.Look();
-        if (Filming) return; // what has happened meanwhile he sees after his film
+        if (Filming || _afterMoment != null || _battle is { InScene: true, Now.Winner: >= 0 }) return; // what has happened meanwhile he sees after his film, or after the last scene
         if (session.Stage == Now.Refused)
         {
             Refusal why = session.Refusal;
@@ -92,11 +92,12 @@ public partial class Main
     private void ShowResultTogether(Battle battle, string facts)
     {
         battle.Together!.IsOver();
-        ShowIt();
+        PlayEnd(battle, ShowIt);
 
         void ShowIt()
         {
-            var result = new ResultScreen(battle, [], []);
+            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold };
+            result.Replayed += moment => WatchMoment(moment, ShowIt);
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
             result.Again += () => Friends?.Again();
             result.Home += ShowHome;
