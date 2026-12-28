@@ -56,14 +56,18 @@ class Finder:
     def spot(self, n):
         return [float(self.land.x.flat[n]), float(self.land.z.flat[n])]
 
-    def own(self, ground, wanted, gap, within=0.05, lead=0.85, inward=0.0, small=False):
-        """One place for each start, all about equally many seconds away, or None. inward: how much a place nearer to the middle of the map is liked."""
+    def own(self, ground, wanted, gap, within=0.05, lead=0.85, inward=0.0, small=False, by=None):
+        """One place for each start, all about equally many seconds away, or None. inward: how much a place nearer to the middle of the map is liked. by: for each start a place, and how near and how far from it (metres) its own may lie."""
         times, count = self.ship if ground == "sea" else self.tank, len(self.starts)
         cand, best = [], None
         far = (self.small if small else self.fits[ground]) & self.apart(gap)
         for n in range(count):
             at = np.flatnonzero(far & (times[n] < wanted * 2) & (times[n] < np.delete(times, n, 0).min(0) * lead))
             x, z = self.land.x.flat[at], self.land.z.flat[at]
+            if by:
+                (bx, bz), least, most = by[0][n], *by[1:]
+                there = (np.hypot(x - bx, z - bz) > least) & (np.hypot(x - bx, z - bz) < most)
+                at, x, z = at[there], x[there], z[there]
             like = inward * np.hypot(x - self.middle[0], z - self.middle[1]) / 1000 + 0.12 * np.sin(x / 17 + n) * np.cos(z / 13)
             if ground == "sea":         # hovercraft take the vents at sea before the first ship is built: better a place that those of the neighbours reach late
                 like = like + np.clip(self.hover[n].flat[at] / np.delete(self.hover, n, 0).min(0).flat[at] - 0.7, 0, 1.5)
@@ -121,10 +125,10 @@ class Finder:
             else:
                 print("no place for", name)
 
-    def salvage(self, own, free, lead=0.85):
-        """own: seconds of the fields of each start. lead: how much sooner than anybody else it is there: with 0.98 one start of Coral Isles lost its fields to a neighbour, and 32 of 40 duels. free: places of those for nobody; the seed takes one of two near each."""
-        for wanted in own:
-            got = self.own("flats", wanted, 24, within=0.06, lead=lead, inward=0.25, small=True)
+    def salvage(self, own, free, lead=0.85, beside=None):
+        """own: seconds of the fields of each start. lead: how much sooner than anybody else it is there: with 0.98 one start of Coral Isles lost its fields to a neighbour, and 32 of 40 duels. free: places of those for nobody; the seed takes one of two near each. beside: the own vents on the flats: the first field lies in sight of whoever takes that vent. On Ember Island starts whose field lay further away had 1200 instead of 5000 after three minutes, and lost."""
+        for k, wanted in enumerate(own):
+            got = self.own("flats", wanted, 24, within=0.06, lead=lead, inward=0.25, small=True, by=(beside, 40, 76) if beside and k == 0 else None)
             for n in range(len(self.starts)):
                 if got:
                     self.out["salvage"].append({"start": n, "places": [got[n]]})
@@ -141,7 +145,15 @@ class Finder:
             else:
                 print("no salvage at", place)
 
-    def finish(self, least=34, apart=0.045, wish={}):
-        guard_fronts(self.out, self.h, self.kind, least=least)
+    def even_flats(self, apart=0.045, wish={}):
+        """Moves the own vents on the flats to where they are fair, before the salvage is laid beside them, and tells where they are. finish() must then leave them there."""
         fair_flats(self.out, self.h, self.kind, apart=apart, wish=wish, room=check_big.EXTRACTOR[0] + 6)
+        got = [v["places"][0] for v in sorted((v for v in self.out["vents"] if v["ground"] == "flats" and v["start"] is not None), key=lambda v: v["start"])]
+        self.take(got)
+        return got
+
+    def finish(self, least=34, apart=0.045, wish={}, flats=True):
+        guard_fronts(self.out, self.h, self.kind, least=least)
+        if flats:
+            fair_flats(self.out, self.h, self.kind, apart=apart, wish=wish, room=check_big.EXTRACTOR[0] + 6)
         return self.out
