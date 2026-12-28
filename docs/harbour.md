@@ -63,7 +63,7 @@ Storm Coast is the old one with four start places.
 
 **Eight teams, 24 matches, 3 wins are fair:** Salt Coast 5, 2, 4, 1, 6, 0, 5, 1. Great Delta 2, 1, 1, 2, 3, 5, 6, 4. Northern Fjords 1, 0, 4, 4, 3, 5, 5, 2, 31 minutes on average.
 
-**The starts are not all equal, and the harbour is not the reason.** Start 2 of Salt Coast, start 5 of Great Delta and start 2 of Northern Fjords won none of about 20 matches, with the harbour and without it. So the reason was there before, most likely the land.
+**The starts are not all equal, and the harbour is not the reason.** Start 2 of Salt Coast, start 5 of Great Delta and start 2 of Northern Fjords won none of about 20 matches, with the harbour and without it. The reason was the land. It was changed on December 28, 2026, after these matches: [maps.md](maps.md#fair-starts-in-matches-of-four). The harbour is not measured again yet.
 
 **The time of a tick** with eight computers on Salt Coast, 30 minutes, three matches each, one at a time: 1.33, 1.42 and 1.72 ms on average with the harbour, 1.58, 1.36 and 1.60 ms without. The harbour costs nothing that can be seen.
 
