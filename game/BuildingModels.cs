@@ -33,14 +33,14 @@ public partial class BuildingModels : Node3D
         new("missile-silo", 16, 3) { Light = true },
         new("high-dam", 24, 1) { Light = true }, new("orbital-uplink", 18) { Light = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f }, new("bomber-base", 28) { Light = true },
         new("submarine-pen", 30) { Light = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true }, new("dragon-battery", 18) { Light = true }, new("ash-mast", 18) { Light = true }, new("drone-hive", 18, 1) { Light = true },
-        // The big arsenal: tools/models/arsenal_nato.py and arsenal_soviet.py.
-        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.4f, 0.7f)) { Light = true }, new("shield-dome", 10, 0, default, new(0, 5.35f, 0)) { Light = true }, new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f) { Light = true },
-        new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)) { Light = true }, new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f) { Light = true }, new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f) { Light = true },
-        new("crystal-spire", 11) { Light = true }, new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Light = true, Mill = true },
+        // The big arsenal: tools/blender/models/nato_defences.py and soviet_defences.py.
+        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.4f, 0.7f)), new("shield-dome", 10, 0, default, new(0, 5.35f, 0)), new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f),
+        new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)), new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f), new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f),
+        new("crystal-spire", 11), new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Mill = true },
         new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
         new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.75f), default, new(0.5f, 2.2f, 0.9f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 14.6f, 0), default, new(0, 1.45f, 1.0f)) { Light = true },
         new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 11, 0)) { Light = true },
-        new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f) { Light = true }, // what a Workshop Walker puts up
+        new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f), // what a Workshop Walker puts up
         new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
