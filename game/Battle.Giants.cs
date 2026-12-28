@@ -60,7 +60,7 @@ public partial class Battle
         {
             if (at.Y < level - 1) _effects.Wade(at with { Y = level }, 1.1f); else { _effects.Tread(at, 1.2f); _effects.Explode(at, 1.3f); }
             _sounds.PlayAt("giant_step", at);
-            Shock(at, 0.5f);
+            Quake(at, 0.5f);
         }
     }
 
@@ -118,7 +118,7 @@ public partial class Battle
 
     /// <summary>How near something is to the view: 1 in the middle of it, 0 far away.</summary>
     private float NearTo(Vector3 place) => Mathf.SmoothStep(260, 50, new Vector2(place.X - _focus.X, place.Z - _focus.Z).Length());
-    private void Shock(Vector3 place, float force) => _shock = Math.Max(_shock, force * NearTo(place));
+    private void Quake(Vector3 place, float force) => _shock = Math.Max(_shock, force * NearTo(place));
 
     private void ShakeTrees(float delta)
     {
@@ -174,7 +174,8 @@ public partial class Battle
                 else { _effects.Tread(foot, size); _terrain.Trails.Stain(foot, 5 * size, false, 170); }
                 _sounds.PlayAt(wet ? "giant_wade" : "giant_step", foot, softer: heavy ? 0 : 3);
                 Tread(foot, 1, heavy ? 34 : 26);
-                Shock(foot, heavy ? 0.42f : 0.24f);
+                Quake(foot, heavy ? 0.42f : 0.24f);
+                if (!wet) _terrain.Scenery?.Fell(foot, heavy ? 4.5f : 3.5f, heavy, 0.3f); // what stands where it steps lies down
                 break;
             case EventKind.GiantStrikes:
                 _strikes.Add((_clock + 0.6, unit));
@@ -184,7 +185,7 @@ public partial class Battle
                 Vector3 hurt = Giants.PlaceOn(unit, new Vector3(0, 14, 0));
                 _effects.Explode(hurt, 2.2f);
                 _sounds.PlayAt("giant_part", hurt);
-                Shock(hurt, 0.5f);
+                Quake(hurt, 0.5f);
                 break;
             case EventKind.GiantFalls:
                 _sounds.PlayAt("giant_falls", place);
@@ -198,7 +199,16 @@ public partial class Battle
                 _sounds.PlayAt("giant_down", Now.Place[unit]);
                 Tread(Now.Place[unit] + fell.Fall * length * 0.3f, 2, 60);
                 Tread(Now.Place[unit] + fell.Fall * length * 0.8f, 2, 60);
-                Shock(Now.Place[unit] + fell.Fall * length * 0.5f, 2.6f);
+                Quake(Now.Place[unit] + fell.Fall * length * 0.5f, 2.6f);
+                for (float far = 4; far < length; far += 12)
+                {
+                    Vector3 hit = On(Now.Place[unit] + fell.Fall * far);
+                    if (BedAt(hit.X, hit.Z) < WaterLevel - 0.5f) { WaterMarks.Foam(hit with { Y = WaterLevel }, 12, 9); continue; }
+                    _terrain.Scenery?.Fell(hit, 11, true, 0.5f);
+                    Scars.Crater(hit, 5);
+                    Scars.Burn(hit, 9, 90);
+                }
+                Shock.Send(Now.Place[unit] + fell.Fall * length * 0.5f, 0.3f);
                 break;
         }
     }
@@ -210,7 +220,7 @@ public partial class Battle
         for (int n = _strikes.Count - 1; n >= 0; n--)
         {
             if (_strikes[n].When > _clock) continue;
-            if (GiantOf(_strikes[n].Slot) is { } giant) { Vector3 at = On(giant.At); _effects.Pound(at); if (BedAt(at.X, at.Z) < WaterLevel - 0.5f) _effects.Wade(at, 1.4f); Tread(at, 1.4f, 34); Shock(at, 0.8f); _sounds.PlayAt("giant_step", at); }
+            if (GiantOf(_strikes[n].Slot) is { } giant) { Vector3 at = On(giant.At); _effects.Pound(at); if (BedAt(at.X, at.Z) < WaterLevel - 0.5f) _effects.Wade(at, 1.4f); Tread(at, 1.4f, 34); Quake(at, 0.8f); _sounds.PlayAt("giant_step", at); }
             _strikes.RemoveAt(n);
         }
     }
@@ -222,7 +232,7 @@ public partial class Battle
         if (!IsGiant(type)) return false;
         if (type.Ability.Effect == Effect.GreatLight) { _effects.GreatLight(Giants.MuzzleOf(unit), On(Now.Place[unit]), type.Ability.Radius / 1000f); _sounds.PlayAt("giant_light", Now.Place[unit]); }
         else { _effects.Erupt(Giants.PlaceOn(unit, new Vector3(0, 34, -7))); _sounds.PlayAt("giant_erupts", Now.Place[unit]); }
-        Shock(Now.Place[unit], 0.9f);
+        Quake(Now.Place[unit], 0.9f);
         return true;
     }
 

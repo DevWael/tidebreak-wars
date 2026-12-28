@@ -146,7 +146,9 @@ public partial class Battle : Node3D
         }
         SetUpGold();
         SetUpMines();
+        SetUpBreaking();
         SetUpStrikes();
+        SetUpGround();
         SetUpBoons();
         ReadFirst();
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);

@@ -82,6 +82,22 @@ night_moon={
 "type": "vec4",
 "value": Vector4(0, 1, 0, 0)
 }
+shock_one={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shock_one_sea={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shock_two={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shock_two_sea={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 weather={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
