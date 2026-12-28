@@ -48,7 +48,7 @@ public sealed class Coast
     /// <summary>Whether the title is of any coast, also one that this version cannot draw any more.</summary>
     public static bool IsTitle(string? title) => title?.StartsWith(Name + " ", StringComparison.Ordinal) == true;
 
-    private const int Most = 24, Patience = 5, MostPlans = 4000;
+    private const int Most = 24, MostPlans = 4000;
 
     public Coast(int number)
     {
@@ -57,7 +57,7 @@ public sealed class Coast
         Find? find = null;
         for (int plan = 0, tries = 0; tries < Most; plan++)
         {
-            var next = new Plan(number / 2, Places, plan, easy: tries >= Patience); // nobody waits half a minute for a chain of islands
+            var next = new Plan(number / 2, Places, plan, easy: tries >= (Places == 4 ? 10 : 5)); // nobody waits half a minute for a chain of islands
             if (plan % MostPlans != MostPlans - 1 && next.Uneven() > 1.13f) continue;
             tries++;
             var raised = new Raise(next);

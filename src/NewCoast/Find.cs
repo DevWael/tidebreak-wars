@@ -205,7 +205,7 @@ internal sealed class Find
         Spread("ships to the nearest start", Nth(ship, 0), Sailing, 6);
         Spread("ships to the second nearest", Nth(ship, 1), long_ ? LongSailing : Sailing, 6);
         float near = Nth(tank, 0).Min();
-        if (near is < 55 or > 135) Bad($"the nearest neighbour is {near:F0} s away", 3);
+        if (near is < 60 or > 110) Bad($"the nearest neighbour is {near:F0} s away", 3);
         // Forts: the way into the court.
         float[] Court(Func<Fortress, bool> which, float[][] time) => [.. Enumerable.Range(0, _count).Select(s => Land.Forts.Where(which).Min(f => Inside(f, time[s])))];
         Spread("tanks to the great fortress", Court(f => f.Great, _tank), long_ ? SmallFort : Fortress);
@@ -356,7 +356,7 @@ internal sealed class Find
             bool last = lead > 1.12f;
             if (last && !rows) break;
             if (lead > 1.18f) wet = 2; // from island to island the way itself goes under
-            OwnVents("Mud", _flatFits, _tank, seconds, 42, 1, lead, ships, last ? 0.14f : rows ? 0.09f : 0.05f);
+            OwnVents("Mud", _flatFits, _tank, seconds, 42, 1, lead, ships, rows ? 0.069f : 0.05f);
             if (Wrong.Count == had) break;
             if (lead < (rows ? 1.18f : 1)) { Wrong.RemoveAt(had); Miss = missed; }
         }
