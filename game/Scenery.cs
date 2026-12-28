@@ -21,10 +21,11 @@ public partial class Scenery : Node3D
     /// <summary>The same shape in other colours needs only another picture: the larch is a pine in autumn.</summary>
     public static string Shape(string name) => name switch { "larch" => "pine", "shrub-red" => "shrub", _ => name }; // no text
 
-    public Scenery(Landscape land)
+    /// <param name="lives">The people of the land are there, and with them the sheep walk: see LifeView.</param>
+    public Scenery(Landscape land, bool lives)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing)) Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !(lives && thing.Name == "sheep")) Put(thing); // boats float: see BridgeView
         Build();
     }
 

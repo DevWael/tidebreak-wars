@@ -69,7 +69,7 @@ public partial class Terrain : Node3D
         LoadClock.Of("ground: pictures", SetTextures);
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land)));
+        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
     }
 
     public override void _EnterTree()

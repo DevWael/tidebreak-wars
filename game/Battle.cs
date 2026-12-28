@@ -114,6 +114,7 @@ public partial class Battle : Node3D
         AddChild(_weather = new WeatherView(_terrain, Match.World.Sky));
         SetUpNight(NightView.For(_terrain, Match.World.Day));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
+        SetUpLife();
         _sounds = LoadClock.Of("sounds", () => new Sounds());
         _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);
         AddChild(_sounds);

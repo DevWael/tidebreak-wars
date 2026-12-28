@@ -66,6 +66,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--lifegallery=")) is { } gallery) AddChild(new LifeGallery(gallery[14..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--screens=")) is { } screens) AddChild(new Screens(this, screens[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--sea-field=")) is { } field)
@@ -86,6 +87,7 @@ public partial class Main : Node
             GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
             GetTree().Quit(wrong.Count);
         }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) GetTree().Quit(LifeMapCheck.Run(life[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) GetTree().Quit(DailyCheck.Run(days[8..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
