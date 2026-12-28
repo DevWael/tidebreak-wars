@@ -21,9 +21,10 @@ public sealed partial class LifePlan
         if (Style.Wagons is not { } wagons) return;
         // Flat, dry, away from the bases and not through a village.
         var price = new float[_map.Cells];
+        var trees = new HashSet<int>(_land.Things.Where(t => t.Size > 0.45f && t.Name is not "stone").SelectMany(t => { int c = CellAt(t.X, t.Z); return (int[])[c, c - 1, c + 1, c - _map.Width, c + _map.Width]; })); // no text
         for (int c = 0; c < _map.Cells; c++)
         {
-            if (_onFoot[c] <= 0 || _taken[c] || _map.Ground[c] < 3500) continue;
+            if (_onFoot[c] <= 0 || _taken[c] || trees.Contains(c) || KindOf(c) == "forest" || _map.Ground[c] < 3500) continue;
             Vector2 at = Flat(c);
             if (IsForWar(at, 22)) continue;
             int x = c % _map.Width, y = c / _map.Width;

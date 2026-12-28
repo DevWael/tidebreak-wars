@@ -181,6 +181,8 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 
+**Life in the world** (December 28, 2026, [life.md](life.md)), Storm Coast with bases after 4.5 minutes from the normal height, over two villages: 2,013,530 triangles in 2,026 calls with it and 1,985,618 in 1,954 without it, shadows included. That is 1.4% and 3.7% more. The rules pay nothing. Where nobody is in view it takes 0.13 to 0.22 ms for a picture (Amber Estuary and Great Delta, no graphics card, two at once). The plan of a map takes 1.0 to 2.2 s once, beside the loading (four at once). A model of a living thing may have 1,800 triangles from near and 420 from far; the budget counts them. Not measured on a real graphics card yet.
+
 Smoke of chimneys only comes while fewer than a third of the 1,400 puffs are in use, so it takes nothing away from a battle.
 
 ## Large armies
