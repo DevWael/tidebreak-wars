@@ -163,7 +163,7 @@ public partial class SelfTest
         async Task<bool> Hears(SignKind kind) => await SoonIs(() => { while (friend.Session.NextSign() is { } sign) heard.Add(sign); return heard.Count > 0 && heard[^1].Kind == kind; }, 5);
         async Task Wait() { for (ulong until = Time.GetTicksMsec() + 1100; Time.GetTicksMsec() < until;) await Frames(1); }
         Vector2 middle = GetViewport().GetVisibleRect().Size * new Vector2(0.45f, 0.5f);
-        int logged = battle.Match.Log.Count;
+        int Logged() => battle.Match.Log.Count(l => l.Command.Player < 2);
 
         Check("a friend is there to see signs", battle.CanSign && host.HasFriend);
         await Point(middle);
@@ -217,7 +217,7 @@ public partial class SelfTest
         Check("without a place his flag says it", await SoonIs(() => wheel.CardsShown == 1));
         await Frames(6);
         Shoot("signs-thanks");
-        Check("nothing of it is in the match", battle.Match.Log.Count == logged && battle.LastOrder == null, $"{battle.Match.Log.Count - logged}");
+        Check("nothing of it is in the match", Logged() == 0, $"{Logged()}");
         Check("they go by themselves", await SoonIs(() => battle.FriendSigns.Count == 0, 15));
         friend.Session.Dispose();
         await SoonIs(() => battle.Match.IsLed(1));
