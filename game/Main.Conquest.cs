@@ -18,7 +18,7 @@ public partial class Main
         screen.Fight += Fight;
         screen.Triumph += () => _music.Set(Music.Mood.Won);
         Show(screen); // Esc closes a panel of the map first: it listens itself
-        if (Conquests.Current is { Over: false } war && war.Powers.Length > 1) Task.Run(() => Landscape.Of(war.Fight is { } fight ? Coast.Regions[fight.Region].Map : MatchChoice.FirstMap));
+        if (Conquests.Current is { Over: false } war && war.Powers.Length > 1) Beside.Run(() => Landscape.Of(war.Fight is { } fight ? Coast.Regions[fight.Region].Map : MatchChoice.FirstMap));
         return screen;
     }
 

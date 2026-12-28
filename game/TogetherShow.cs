@@ -63,7 +63,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
 
     public override async void _Process(double delta)
     {
-        if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); GetTree().Quit(1); return; }
+        if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); Beside.Quit(GetTree(), 1); return; }
         if ((_told += delta) > 10) { _told = 0; GD.Print($"TOGETHER {how.Split(':')[0]} {Time.GetTicksMsec() / 1000} s: {_session.Stage}, tick {main.BattleTogether?.Now.Tick}, {Engine.GetFramesPerSecond()} frames a second"); }
         if (_session.Stage == Now.Knocking) _session.Look();
         if (_session.Stage == Now.Table)
@@ -81,7 +81,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (Option("fight") is { } most)
         {
             // Both see the same fight between the two of them, each from his own side.
-            if (battle.Match.Winner >= 0) { GD.Print("TOGETHER FAIL the match is over, and nowhere so many fought"); GetTree().Quit(1); return; }
+            if (battle.Match.Winner >= 0) { GD.Print("TOGETHER FAIL the match is over, and nowhere so many fought"); Beside.Quit(GetTree(), 1); return; }
             if (Fight(battle, int.Parse(most)) is not { } place) return;
             if (_session.IsHost) _session.SetPace(100, false);
             battle.LookFrom(place, Option("zoom")?.ToFloat() ?? 90, 0);
@@ -98,6 +98,6 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (_done < _ticks.Length) return;
         await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
         GD.Print($"TOGETHER END {string.Join(" | ", _session.Log.TakeLast(6))}");
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 }
