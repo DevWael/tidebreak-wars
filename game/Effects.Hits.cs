@@ -88,11 +88,11 @@ public partial class Effects
             case Struck.Steel or Struck.Air:
                 // White hot for a moment. Sparks fly back to where it came from, and the plate glows.
                 Add(Kind.Star, place, Vector3.Zero, 4.4f * might, 0, 0.13f, WhiteHot, more: Any(-0.4f, 0.4f));
-                for (int n = 0; n < 3; n++) Add(Kind.Fire, place + Around(0.4f), -way * Any(2, 6) * might + Vector3.Up * 2 + Around(1.4f), Any(0.6f, 0.9f) * might, 1.9f * might, Any(0.22f, 0.42f), Colors.White, brake: 3);
+                for (int n = 0; n < 3; n++) Add(Kind.Fire, place + Around(0.4f), -way * Any(2, 6) * might + Vector3.Up * 2 + Around(1.4f), Any(0.7f, 1.05f) * might, 2.6f * might, Any(0.3f, 0.6f), Colors.White, brake: 3);
                 for (int n = 0, all = Some((int)(9 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(3, 15) * might + Around(7 * might) + Vector3.Up * Any(1, 6), 0.09f + 0.02f * might, 0, Any(0.25f, 0.65f), n % 3 == 0 ? WhiteHot : Ember);
                 for (int n = 0; n < Some(2); n++) Add(Kind.Chip, place, -way * Any(2, 6) + Around(4) + Vector3.Up * Any(4, 7), 0.16f * might, 0, 1.4f, Iron, 0, Bottom(place) + 0.1f, 0.4f, more: 1.6f);
                 Add(Kind.Light, place, Vector3.Zero, 1.5f * might, 0, 0.8f, new Color(1.5f, 0.42f, 0.06f), 0.1f);
-                for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place + Around(0.5f), Around(1.6f) + Vector3.Up * 2, 0.5f * might, 1.5f * might, Any(0.7f, 1.3f), Soot with { A = 0.62f }, 0.08f, brake: 2.4f);
+                for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place + Around(0.5f), Around(1.8f) + Vector3.Up * 3, 0.75f * might, 2.1f * might, Any(1, 1.9f), Soot with { A = 0.68f }, 0.1f, brake: 2.4f);
                 break;
             case Struck.Stone:
                 Add(Kind.Star, place, Vector3.Zero, 3.2f * might, 0, 0.10f, Warm * 1.4f, more: Any(-0.4f, 0.4f));

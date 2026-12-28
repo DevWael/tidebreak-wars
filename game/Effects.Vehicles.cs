@@ -15,7 +15,7 @@ public partial class Effects
         Beam(from, to, Colors.White, 0.9f, 0.8f);
         float length = from.DistanceTo(to);
         for (int n = 1; n < 12; n++) Add(Kind.Light, from + way * length * n / 12, Vector3.Zero, 1.4f, 2.2f, 0.45f, colour.SrgbToLinear() * 0.5f, n * 0.012f);
-        for (int n = 0; n < 14; n++) Add(Kind.Smoke, from + way * length * n / 14, Vector3.Up * 0.8f + Around(0.5f), 0.7f, 1.5f, Any(0.7f, 1.3f), new Color(0.8f, 0.88f, 0.95f, 0.35f));
+        Add(Kind.Ribbon, from, to - from, 0.35f, 1.1f, 1.5f, new Color(0.82f, 0.90f, 0.97f, 0.5f), 0.15f, brake: _random.NextSingle());
         Add(Kind.Light, from, Vector3.Zero, 7, 0, 0.3f, colour.SrgbToLinear());
     }
 
@@ -33,11 +33,12 @@ public partial class Effects
     {
         const float life = 0.62f;
         float speed = reach * 1.6f / (1 - Mathf.Exp(-1.6f * life)), turn = Any(0, 1);
-        for (int n = 0; n < 24; n++)
+        for (int n = 0; n < 22; n++)
         {
-            Vector3 way = new(Mathf.Sin((n + turn) * Mathf.Tau / 24), Any(0, 0.05f), Mathf.Cos((n + turn) * Mathf.Tau / 24));
-            Add(Kind.Fire, place + way * 3, way * speed * Any(0.55f, 0.88f), 1.1f, 3.4f, life * Any(0.8f, 1.1f), Colors.White, Any(0, 0.16f));
+            Vector3 way = new(Mathf.Sin((n + turn) * Mathf.Tau / 22), Any(0, 0.05f), Mathf.Cos((n + turn) * Mathf.Tau / 22));
+            Add(Kind.Fire, place + way * 3, way * speed * (n % 2 == 0 ? Any(0.72f, 0.88f) : Any(0.4f, 0.6f)), 1.5f, 6.4f, life * Any(0.8f, 1.15f), Colors.White, Any(0, 0.12f));
         }
+        Add(Kind.Ring, place, Vector3.Zero, 2, reach * 2.2f, 0.5f, new Color(1.9f, 0.62f, 0.12f, 0.2f), more: 0.35f, brake: 1.8f);
         for (int n = 0; n < 6; n++) Add(Kind.Smoke, place + new Vector3(Mathf.Sin(n * 1.05f), 0.2f, Mathf.Cos(n * 1.05f)) * reach * 0.6f, Vector3.Up * 3 + Around(1), 1.4f, 2, Any(0.8f, 1.4f), Haze with { A = 0.35f }, 0.25f);
         Add(Kind.Light, place, Vector3.Zero, reach * 0.8f, 0, 0.45f, Warm * 0.5f);
     }

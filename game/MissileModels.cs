@@ -66,7 +66,7 @@ public partial class MissileModels : Node3D
     public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own)
     {
         if (way.LengthSquared() < 0.0001f) return;
-        float size = Math.Clamp(gun.Damage / 60f, 1.4f, 3.6f);
+        float size = Math.Clamp(gun.Damage / 60f, gun.Flight == Flight.Drone ? 2.2f : 1.4f, 3.6f);
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
         Crowds.MakeRoom(_bodies, _next);
         _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));

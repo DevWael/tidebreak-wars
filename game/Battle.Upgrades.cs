@@ -73,7 +73,7 @@ public partial class Battle
                 if (drone == null) break;
                 Mount mount = UnitModels.MountOf(Match.World.Types[Now.Type[unit]]);
                 Vector3 from = _units.PlaceOn(unit, new Vector3(mount.Half + 1.7f * mount.Size, mount.RearTop.Y + 1.8f * mount.Size, 0.6f)), to = (Now.Alive[happened.X] ? Now : _before).Place[happened.X] + Vector3.Up * 1.4f;
-                _effects.Tinge(from, to, new Color("52ffb0"), true);
+                _effects.Tinge(from, to, new Color("52ffb0"), true, 0);
                 break;
         }
     }

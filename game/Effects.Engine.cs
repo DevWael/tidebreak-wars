@@ -16,6 +16,8 @@ public partial class Effects
     private sealed class Ring(MultiMesh draw)
     {
         public readonly MultiMesh Draw = draw;
+        /// <summary>A copy of the places, only for measurements.</summary>
+        public readonly Transform3D[]? Kept = OS.GetCmdlineUserArgs().Any(a => a == "--heavy" || a.StartsWith("--range=")) ? new Transform3D[draw.InstanceCount] : null;
         private int _next;
         private double _lastEnds;
         private readonly int[] _ends = new int[80]; // how many end in each tenth of a second from now on
@@ -29,6 +31,7 @@ public partial class Effects
             int at = _next;
             _next = (_next + 1) % Draw.InstanceCount;
             Draw.SetInstanceTransform(at, where);
+            if (Kept != null) Kept[at] = where;
             Draw.SetInstanceColor(at, colour);
             Draw.SetInstanceCustomData(at, more);
             if (Draw.VisibleInstanceCount <= at) Draw.VisibleInstanceCount = at + 1;
@@ -87,9 +90,21 @@ public partial class Effects
         }
     }
 
-    /// <summary>For measurements.</summary>
-    internal string Count => $"{_haze.Alive} of {MostHaze} that cover, {_glow.Alive} of {MostGlow} that shine, {_haze.Born + _glow.Born} born so far";
-    internal (int Haze, int Glow, int Born) Load => (_haze.Alive, _glow.Alive, _haze.Born + _glow.Born);
+    /// <summary>For measurements: how many are alive, and how often they cover the picture all together, as if all were in view.</summary>
+    internal string Count => $"{_haze.Alive} of {MostHaze} that cover, {_glow.Alive} of {MostGlow} that shine, {Layers():F2} layers, {_haze.Born + _glow.Born} born so far";
+
+    private float Layers()
+    {
+        float area = 0, high = 2 * _far * Mathf.Tan(Mathf.DegToRad(GetViewport().GetCamera3D().Fov / 2)), wide = high * 16 / 9;
+        foreach (Ring list in (Ring[])[_haze, _glow])
+            foreach (Transform3D place in list.Kept!)
+            {
+                Basis puff = place.Basis; // way; size, growth, life; born, kind
+                float age = (float)_clock - puff.Z.X, size = puff.Y.X + puff.Y.Y * (1 - Mathf.Exp(-1.6f * age)) / 1.6f;
+                if (age >= 0 && age <= puff.Y.Z) area += puff.Z.Y is > 3.5f and not ((int)Kind.Star or (int)Kind.Ring) ? 2 * size * Math.Min(puff.X.Length(), 14) : 4 * size * size;
+            }
+        return area / (high * wide);
+    }
 
     /// <summary>How much of what is not important is shown: less in a great battle and from far away, so that one can still read it.</summary>
     private float Calm => Mathf.Lerp(1, 0.35f, Mathf.SmoothStep(MostHaze * 0.25f, MostHaze * 0.8f, _haze.Alive)) * Mathf.Lerp(1, 0.6f, Mathf.SmoothStep(190, 330, _far));
@@ -115,6 +130,10 @@ public partial class Effects
         // The Effects setting leaves out smoke, spray and sparks, but never the flashes and tracers that tell who shoots.
         if ((covers || kind == Kind.Spark) && _random.NextSingle() > Share[Video.Get(Setting.Effects)]) return;
         if (kind == Kind.Tracer && grow < 0) (kind, grow) = (Kind.Beam, 0); // a line that is there at once
+        // Seen from the usual height a flash is a few points wide, so what tells of a hit is a little larger there.
+        float near = 1 + 0.35f * Mathf.SmoothStep(110, 230, _far);
+        if (kind is Kind.Star or Kind.Flash) (size, way) = (size * near, way * near);
+        else if (kind == Kind.Fire && life < 1.3f) (size, grow) = (size * (near + 1) / 2, grow * (near + 1) / 2);
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
         if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
