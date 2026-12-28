@@ -96,7 +96,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             if (Sides.NationOf(person.Player) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
             DrawRect(flag, Sides.ColourOf(person.Player), false, 2);
             Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, 18, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
-            string sign = person.Presence switch { Presence.Slow => "slower", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            string sign = person.Presence switch { Presence.Slow when session.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
             if (sign != "") Icon(this, sign, new Vector2(box.End.X - 15, y), 15, Gold);
             y += 27;
         }

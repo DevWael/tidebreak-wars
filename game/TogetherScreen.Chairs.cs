@@ -31,7 +31,7 @@ public sealed partial class TogetherScreen
             More("AddComputer", T("One more computer"), new Chair(ChairKind.Computer, TeamFor(chairs), Level: LevelNow(chairs)));
             void More(string id, string name, Chair chair) => Menu.Key(more, name, () => _session!.SetChair(free, chair), 0, _tight ? 40 : 44, size: 19, icon: "plus").Name = id;
         }
-        _rows.AddChild(new Faces([.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Plays).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _rows.AddChild(new Faces([.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Kind != ChairKind.Closed).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
         Reach(this);
         FocusOn(focused);
     }
@@ -170,7 +170,7 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>The commanders of all beside each other, each over his colour, and the persons with their names.</summary>
-    private sealed partial class Faces((Nation? Nation, Color Colour, string Name)[] all) : Control
+    private sealed partial class Faces((Nation? Nation, Color Colour, string? Name)[] all) : Control
     {
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // they breathe
@@ -182,9 +182,21 @@ public sealed partial class TogetherScreen
             if (high < 70) return;
             Look.Turn(this);
             float x = (Size.X - wide * all.Length - gap * (all.Length - 1)) / 2;
-            foreach ((Nation? nation, Color colour, string name) in all)
+            foreach ((Nation? nation, Color colour, string? name) in all)
             {
                 var box = new Rect2(x, Size.Y - high, wide, high);
+                if (name == null)
+                {
+                    // Nobody sits here yet: an empty place that breathes.
+                    float light = Breath;
+                    DrawRect(box, new Color("0f2733") { A = 0.55f });
+                    Dashes(this, box.Grow(-2), new Color(Menu.Gold, light));
+                    Look.Icon(this, "person", box.GetCenter() - new Vector2(0, high * 0.06f), Math.Min(wide, high) * 0.45f, new Color(Menu.Gold, light * 0.6f));
+                    string word = T("Waiting");
+                    Look.Plain(this, new Vector2(x + wide / 2, box.End.Y - 14), word, Menu.Letters(word, 20, wide - 10, Look.Strong), new Color(Menu.Gold, light), HorizontalAlignment.Center, Look.Strong);
+                    x += wide + gap;
+                    continue;
+                }
                 if (nation != null) CommanderFace.Draw(this, nation, box);
                 else
                 {
@@ -204,6 +216,14 @@ public sealed partial class TogetherScreen
         }
     }
 
+    private static float Breath => 0.6f + 0.3f * Mathf.Sin(Time.GetTicksMsec() / 500f);
+
+    private static void Dashes(CanvasItem on, Rect2 box, Color colour)
+    {
+        Vector2 right = new(box.End.X, box.Position.Y), low = new(box.Position.X, box.End.Y);
+        foreach ((Vector2 from, Vector2 to) in (ReadOnlySpan<(Vector2, Vector2)>)[(box.Position, right), (right, box.End), (low, box.End), (box.Position, low)]) on.DrawDashedLine(from, to, colour, 2, 9);
+    }
+
     /// <summary>A place that waits for a person.</summary>
     private sealed partial class OpenKey : SetupScreen.Tile
     {
@@ -212,9 +232,10 @@ public sealed partial class TogetherScreen
         protected override void Paint()
         {
             var frame = new Rect2(6, 5, (Size.Y - 10) * 1.6f, Size.Y - 10);
-            float light = 0.55f + 0.35f * Mathf.Sin(Time.GetTicksMsec() / 500f);
+            float light = Breath;
+            Dashes(this, new Rect2(2, 2, Size.X - 4, Size.Y - 4), new Color(Menu.Gold, light * 0.8f));
             Look.Icon(this, "person", frame.GetCenter(), Size.Y - 16, new Color(Menu.Gold, light));
-            Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 + 7), T("Free place"), 19, Menu.Quiet, font: Look.Strong);
+            Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 + 7), T("Waiting"), 19, Menu.Gold, font: Look.Strong);
         }
     }
 
