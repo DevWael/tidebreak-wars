@@ -78,7 +78,7 @@ Point 40. All ships and aircraft are made with Blender now, and ships do more wi
 `Sailing.cs` and `hull_wave.gdshader`. All of it is for the eye. The rules do not know it, so matches stay the same.
 
 - **A bow wave that fits.** The width and the ends of a hull are read from its model at the height of the sea. From them come the curl at the bow, two arms of short crests, low waves between them and boiling water behind the stern. It grows with speed, bends in a turn, and is gone when the ship lies still. All waves together are one drawing.
-- **Rolling.** A small boat dances and lifts its bow when it hurries. A large ship rolls slowly. All lean out of a turn, and a salvo of large guns pushes the hull to the other side.
+- **Rolling.** A small boat dances, lifts its bow when it hurries and lies down into a turn. A large ship rolls slowly and leans out of it, and a salvo of large guns pushes the hull to the other side. More of this: [weight.md](weight.md).
 - **At night** red and green light lies on the water beside a ship, and white light behind it. Who hides shows none.
 
 ## Decisions

@@ -163,9 +163,9 @@ public partial class BuildingModels : Node3D
         Model model = Models[m];
         float since = (float)(_clock - _fired[slot]);
         if (since < 1) aim = _shotWay[slot];
-        if (model.Moves is 0 or 4 && !asleep)
-            _turret[slot] = Mathf.Wrap(Mathf.RotateToward(_turret[slot], aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, (aim == null ? 0.6f : 3) * _delta), -Mathf.Pi, Mathf.Pi);
-        if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
+        Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, aim != null, asleep, works, out float spins); // BuildingModels.Weight.cs
+        bool dim = IsDim(slot, asleep);
+        if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], LetsOut(slot, works) && !asleep ? 1 : 0, _delta * 0.7f);
         float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * model.Slides, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
         // It comes down on ropes, slowly at the end.
         float left = Math.Clamp(1 - age / Landing, 0, 1);
@@ -173,9 +173,10 @@ public partial class BuildingModels : Node3D
         var turn = new Basis(Vector3.Up, heading);
         // A base grows out of its vehicle: first to its width, then to its height.
         Basis shape = unfolded >= 1 ? turn : turn * Basis.FromScale(new Vector3(Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded)), Mathf.Lerp(0.18f, 1, Mathf.SmoothStep(0.25f, 1, unfolded)), Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded))));
+        if (leans is { } lean) shape *= lean;
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
-        _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (dim ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
         if (!_edges.See(place, model.Long + 6)) return;
         float size = model.Long * _points / (place - _eye).Length();
         int level = 0;
@@ -183,7 +184,7 @@ public partial class BuildingModels : Node3D
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, model.Swings ? (works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) + Mathf.Tau : Mathf.Pi) : asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : !model.Surge ? 0 : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
+        var pose = new Color(part, kick, spins, (dim ? 1 : dark ? 2 : !model.Surge ? 0 : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player);
         if (!InPieces.Contains(slot))
@@ -266,6 +267,7 @@ public partial class BuildingModels : Node3D
         Vector3 ring = pose * model.Ring, end = model.Muzzle;
         if (other) end.X = -end.X;
         float heading = pose.Basis.GetEuler().Y;
+        if (type.Guns.FirstOrDefault() is { } gun && gun.Flight is Flight.Shell or Flight.Lob or Flight.Bolt or Flight.Rocket or Flight.Missile) Push(slot, type, pose.Origin - target, Math.Clamp(gun.Damage * Math.Min(4, gun.Volley) / 160f, 0.1f, 1.6f));
         _fired[slot] = _clock;
         _shotWay[slot] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         _turret[slot] = Mathf.RotateToward(_turret[slot], _turret[slot] + Mathf.AngleDifference(_turret[slot], _shotWay[slot] - heading), 1.2f);
