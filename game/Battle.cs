@@ -56,7 +56,7 @@ public partial class Battle : Node3D
     public Nation? Nation => Nation.Find(Match.Setup.Players[Player].Country);
     public Nation? EnemyNation => Nation.Find(Match.Setup.Players.First(p => p.Side != Side).Country);
     /// <summary>The enemy in words: "France (Medium)".</summary>
-    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : T(nation.Name))} ({T(Levels)})" : Match.Players.Length > 2 ? $"{Teams} ({T(Levels)})" : T(Levels);
+    public string EnemyName => Together != null ? string.Join(T(", ", "list"), Enumerable.Range(0, Match.Setup.Players.Length).Where(p => Match.Setup.Players[p].Side != Side).Select(Sides.PlayerName)) : EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : T(nation.Name))} ({T(Levels)})" : Match.Players.Length > 2 ? $"{Teams} ({T(Levels)})" : T(Levels);
 
     /// <summary>How well the enemies play: "Hard", or "Easy to Admiral" when they differ. Level is that of the best one, as in the record.</summary>
     public string Levels { get; }
@@ -78,6 +78,8 @@ public partial class Battle : Node3D
         BotLevel?[] levels = [.. setup.Players.Where(p => p.Side != setup.Players[Player].Side).Select(p => p.Computer).Where(l => l != null)];
         Level = levels.Max() ?? BotLevel.Easy;
         (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{LevelNames[(int)levels.Min()!]} to {LevelNames[(int)Level]}", "levels") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
+        if (levels.Length == 0 && Sides.Persons.Count > 0) Levels = ""; // only persons play
+
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
         (Replay, _projector, Chronicle) = (replay, projector, saved?.Memory.Chronicle ?? chronicle ?? new Chronicle());

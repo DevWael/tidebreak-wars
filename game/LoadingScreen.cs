@@ -104,7 +104,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), 21, Menu.Ink, Look.Strong);
                 // Every enemy has his commander.
                 Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
-                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : T("You"), 17, new Color("c3d5de"));
+                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : p == Battle.Player ? T("You") : Sides.PersonOf(p) ?? "", 17, new Color("c3d5de"));
             }
         }
     }

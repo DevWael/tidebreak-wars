@@ -23,7 +23,8 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         (Shown, Bottom) = (null, 0);
         if (Battle.Together is not { } session || now.Winner >= 0) return;
         _news.RemoveAll(n => n.Until < Clock);
-        List(session);
+        // With several teams the panel above has the names already, as long as each plays for himself.
+        if (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1)) List(session);
         Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
         if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
         if (awaited != null && (Clock - _waitsSince > 0.4 || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);

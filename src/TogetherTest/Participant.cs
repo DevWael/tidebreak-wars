@@ -7,7 +7,7 @@ namespace TidebreakWars.TogetherTest;
 /// <summary>A person of the test: the part of the game that plays a match together, without a window. A robot gives his orders, and they take the same way over the network as those of a person.</summary>
 internal sealed class Participant : IDisposable
 {
-    private static Participant? _thinks;
+    [ThreadStatic] private static Participant? _thinks;
     static Participant() => Match.Diverted = (match, order) =>
     {
         if (_thinks is not { } one || match != one.Match) return false;
@@ -42,11 +42,20 @@ internal sealed class Participant : IDisposable
 
     public Participant(string name, Session session, BotLevel level) => (Name, Session, _level) = (name, session, level);
 
-    public void Look(long now, int until)
+    public void Look(long now, int until) { Listen(now); Go(now, until); }
+
+    public void Listen(long now)
     {
         Session.Look();
         if (Session.TakeArrival() is { } arrival) (_builds, _builtAt) = (arrival, now + BuildsFor);
         if (_builds != null && now >= _builtAt) { Build(_builds); _builds = null; }
+    }
+
+    /// <summary>Whether <see cref="Go"/> has work to do. Those of several persons can run beside each other.</summary>
+    public bool Works => Match != null && Session.Stage == Stage.Playing;
+
+    public void Go(long now, int until)
+    {
         double delta = _last < 0 ? 0 : now - _last;
         _last = now;
         if (Match == null || Session.Stage != Stage.Playing) return;
