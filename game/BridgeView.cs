@@ -39,7 +39,7 @@ public partial class BridgeView : Node3D
             _bridges.Add((whole, fall));
         }
         _stood = [.. _bridges.Select(_ => true)];
-        foreach (Landscape.Thing thing in land.Things.Where(Floats))
+        foreach (Landscape.Thing thing in land.Things.Where(t => Floats(t) && !LifeView.Lives(battle.Map))) // where people live, they sail them: see LifeView.Traffic.cs
         {
             MeshInstance3D boat = Piece(thing.Name);
             boat.Transform = new Transform3D(new Basis(Vector3.Up, thing.Turn).Scaled(Vector3.One * thing.Size), new Vector3(thing.X, 0, thing.Z));
