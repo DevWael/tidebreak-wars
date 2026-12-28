@@ -89,14 +89,14 @@ void fragment() {
 	float threads = 0.62 * bubbles + 0.38 * lace;
 	// The edge itself: a bright line while a tongue runs up. When it slides back its foam stays, gets holes and is gone.
 	float fresh = smoothstep(0.40, 0.10, tongue.y), old = smoothstep(0.02, 0.2, tongue.y) * (1.0 - tongue.y);
-	float foam = smoothstep(0.75 + 0.35 * tongue.z * lace, 0.0, shore) * (0.30 + 0.70 * fresh) * smoothstep(0.12, 0.42, threads + 0.4 * fresh);
-	foam += smoothstep(0.86 - 0.62 * old, 1.12 - 0.62 * old, threads + 0.12) * smoothstep(3.0 + 2.2 * tongue.z, 0.5, beach) * (0.35 + 0.65 * smoothstep(0.0, 0.3, swell.y));
+	float foam = smoothstep(0.75 + 0.35 * tongue.z * lace, 0.0, shore) * (0.30 + 0.70 * fresh) * smoothstep(0.08, 0.66, threads + 0.4 * fresh);
+	foam += smoothstep(0.78 - 0.62 * old, 1.42 - 0.62 * old, threads + 0.12) * smoothstep(3.0 + 2.2 * tongue.z, 0.5, beach) * (0.35 + 0.65 * smoothstep(0.0, 0.3, swell.y));
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves lace.
 	float breaks = smoothstep(high * 1.7, high * 0.75, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.10, 0.38, strong);
 	if (breaks > 0.0) {
 		float parts = smoothstep(0.30, 0.62, tongue.w + 0.25 * strong); // no crest breaks everywhere at once
 		float front = smoothstep(0.0, 0.03, tongue.y) * smoothstep(0.17, 0.05, tongue.y + 0.10 * (0.5 - threads)), trail = smoothstep(0.02, 0.10, tongue.y) * exp(-2.6 * tongue.y);
-		foam += breaks * parts * max(front * (0.65 + 0.5 * threads), smoothstep(1.02 - 0.85 * trail, 1.35 - 0.85 * trail, threads + 0.35));
+		foam += breaks * parts * max(front * (0.65 + 0.5 * threads), smoothstep(0.96 - 0.85 * trail, 1.60 - 0.85 * trail, threads + 0.35));
 	}
 	// Against a cliff or a wall the sea stands up and falls back.
 	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
@@ -116,7 +116,7 @@ void fragment() {
 	float wake = trail_at(on_map).g * inside;
 	foam += smoothstep(0.12, 0.75, wake * (0.45 + 1.1 * max(bubbles, lace)));
 	if (ridge.z > 0.0) foam += smoothstep(0.30, 0.95, ridge.z * (0.55 + 0.9 * max(bubbles, lace)));
-	foam = smoothstep(0.06, 0.82, foam); // white or nothing: half of it looks like milk
+	foam = smoothstep(0.04, 1.05, foam); // thin at its edge, or it looks cut out of paper; but not much wider, or it looks like milk
 
 	// Water that turns back into land at Ebb.
 	float stripe = smoothstep(0.55, 0.60, fract((place.x + place.z) / 7.0)) * preview * step(-1.2, shape.r) * inside;

@@ -1,0 +1,137 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Grass, flowers, ferns and crops from near. From the usual height a blade is smaller than a point of the screen, so there is
+/// nothing of it then and it costs nothing. Nothing is worked out for a map: undergrowth.gdshader looks at the ground itself.
+/// </summary>
+public partial class Undergrowth : Node3D
+{
+    private const float Square = 124; // m
+    private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
+    private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
+    // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
+    private static readonly float[] Grass = [0, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
+    private static readonly float[] Fern = [0, 0.05f, 0, 0, 0, 0, 0, 0.04f, 0, 0, 0.60f, 0, 0, 0, 0, 0.60f];
+    private static readonly float[] Flower = [0, 0.75f, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0.1f, 0, 0, 0, 0, 0.2f];
+    private static readonly float[] Crop = [0, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+    public static readonly string[] Kinds = ["grass", "fern", "flowers", "crop"];
+
+    private readonly List<(MultiMesh Group, ShaderMaterial Paint)> _layers = [];
+    private readonly Vector4[] _things = new Vector4[Most];
+    private readonly List<(float Far, Vector4 Thing)> _found = [];
+
+    /// <summary>Whether anything of it can be seen now.</summary>
+    public bool Shows => Visible;
+
+    public Undergrowth(Terrain terrain)
+    {
+        Visible = false;
+        // A quiet map has flowers of two colours, and not of all.
+        int hue = terrain.Land.Id.Sum(c => c) % 3;
+        Layer("grass", 0, Sizes[0], Grass, 0, 0.88f);
+        Layer("grass", 1, Sizes[1], Grass, 0, 0.82f);
+        Layer("fern", 0, Sizes[2], Fern, 0, 0.35f);
+        Layer("flowers", hue, Sizes[3], Flower, 1, 0);
+        Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0);
+        Layer("crop", 0, Sizes[5], Crop, 0, 0.25f);
+
+        void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
+        {
+            Vector4[] dunes = new Vector4[2];
+            float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : likes[p])];
+            (int across, int along, float loose) = size;
+            if (likes == Grass) // sand carries it above the highest water only. Marram grass holds the dunes of the Wadden Sea
+            {
+                int n = Array.IndexOf(terrain.Land.Palette, (byte)0);
+                if (n >= 0) dunes[n / 4][n % 4] = terrain.Land.Id == "wadden-sea" ? 1 : 0.08f;
+            }
+            if (here.Max() < 0.02f) return; // nothing on this map carries it
+            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
+            terrain.TeachGround(paint);
+            paint.SetShaderParameter("leaves", Scenery.LeafPictures);
+            paint.SetShaderParameter("likes_0", new Vector4(here[0], here[1], here[2], here[3]));
+            paint.SetShaderParameter("likes_1", new Vector4(here[4], here[5], here[6], here[7]));
+            paint.SetShaderParameter("dunes_0", dunes[0]);
+            paint.SetShaderParameter("dunes_1", dunes[1]);
+            paint.SetShaderParameter("flood", Landscape.FloodLine);
+            paint.SetShaderParameter("side", Square);
+            paint.SetShaderParameter("patches", patches);
+            paint.SetShaderParameter("blend", blend);
+            if (kind == "crop") paint.SetShaderParameter("broad", 8f);
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
+            group.Buffer = ListOf(across, along, loose);
+            _layers.Add((group, paint));
+            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
+        }
+    }
+
+    // Where the plants of one layer stand in the square. It is the same on every map, so it is worked out once, beside the menu.
+    private static readonly Dictionary<(int, int, float), float[]> _lists = [];
+    private static float[] ListOf(int across, int along, float loose)
+    {
+        lock (_lists)
+        {
+            if (_lists.TryGetValue((across, along, loose), out float[]? known)) return known;
+            var dice = new Random(across * 1000 + along);
+            float wide = Square / across, deep = Square / along;
+            var data = new float[across * along * Numbers];
+            for (int n = 0; n < across * along; n++)
+            {
+                float turn = dice.NextSingle() * Mathf.Tau, size = 0.75f + 0.6f * dice.NextSingle();
+                float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + Math.Max(loose, 0.4f) * (dice.NextSingle() - 0.5f)) * deep;
+                (float sin, float cos) = (Mathf.Sin(turn) * size, Mathf.Cos(turn) * size);
+                ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, 1, 1, 1, 1, dice.NextSingle() * 0.82f, 0, 0, 0];
+                row.CopyTo(data.AsSpan(n * Numbers));
+            }
+            for (int n = across * along - 1; n > 0; n--) // in any order, so that leaving out the last ones thins it evenly
+            {
+                int other = dice.Next(n + 1);
+                for (int k = 0; k < Numbers; k++) (data[n * Numbers + k], data[other * Numbers + k]) = (data[other * Numbers + k], data[n * Numbers + k]);
+            }
+            return _lists[(across, along, loose)] = data;
+        }
+    }
+
+    public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f)];
+
+    /// <summary>Before the things of a picture are named.</summary>
+    /// <param name="focus">Where the player looks.</param>
+    public void Begin(Vector3 focus, float zoom)
+    {
+        int setting = Video.Get(Setting.Scenery);
+        float amount = setting == 0 ? 0 : Mathf.SmoothStep(Gone, Near, zoom);
+        Visible = amount > 0.02f;
+        _found.Clear();
+        if (!Visible) return;
+        foreach ((MultiMesh group, ShaderMaterial paint) in _layers)
+        {
+            group.VisibleInstanceCount = setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
+            paint.SetShaderParameter("centre", new Vector2(focus.X, focus.Z));
+            paint.SetShaderParameter("amount", amount);
+        }
+        (_focus, _reach) = (focus, Square * 0.6f);
+    }
+
+    private Vector3 _focus;
+    private float _reach;
+
+    /// <summary>Something stands or drives here.</summary>
+    public void Press(Vector3 place, float wide, bool building)
+    {
+        float far = new Vector2(place.X - _focus.X, place.Z - _focus.Z).Length() - wide;
+        if (far < _reach) _found.Add((far, new Vector4(place.X, place.Z, wide, building ? 1 : 0.5f)));
+    }
+
+    public void End()
+    {
+        if (!Visible) return;
+        Array.Clear(_things);
+        if (_found.Count > Most) _found.Sort((a, b) => a.Thing.W != b.Thing.W ? b.Thing.W.CompareTo(a.Thing.W) : a.Far.CompareTo(b.Far)); // buildings first: grass inside one is worse than grass that stands upright
+        for (int n = 0; n < Math.Min(Most, _found.Count); n++) _things[n] = _found[n].Thing;
+        foreach ((_, ShaderMaterial paint) in _layers) paint.SetShaderParameter("things", _things);
+    }
+}

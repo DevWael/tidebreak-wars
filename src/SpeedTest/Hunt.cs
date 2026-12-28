@@ -23,6 +23,7 @@ internal static class Hunt
 
     /// <summary>Draws the ground around a unit at the first tick of its trace: ground.</summary>
     private static bool ShowGround;
+    private static bool Beside; // the loaded match runs beside the first one, and the first difference between them is told by name
 
     /// <summary># solid, ~ closed for it now, + never closed, . open now. A letter is a region other than its own, and v a step that is too high to its right or below.</summary>
     private static void DrawGround(Match match, int slot)
@@ -56,6 +57,7 @@ internal static class Hunt
     public static int Run(string[] words)
     {
         ShowGround = words.Contains("ground");
+        Beside = words.Contains("beside");
         if (words.FirstOrDefault(w => w.StartsWith("trace=")) is { } eye) Trace = eye[6..].Split(',').Select(int.Parse).ToArray() is [var slot, var since, var during, var every] ? (slot, since, during, every) : throw new ArgumentException(eye);
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int from = int.Parse(Said("from") ?? "0"), matches = int.Parse(Said("matches") ?? "20"), minutes = int.Parse(Said("minutes") ?? "60"), threads = int.Parse(Said("threads") ?? "3");
@@ -110,6 +112,9 @@ internal static class Hunt
         private int[] _lastOrder = [];
         private int _read; // orders of the log that were looked at
 
+        private readonly List<(int Tick, bool On)> _saving = []; // when the computer beside a pilot began to save its money, and when it stopped
+        private void Save(Match copy, int tick) { if (_saving.FindLastIndex(s => s.Tick <= tick) is >= 0 and var n && copy.BuilderOf(0) is { } mate) mate.Saves = _saving[n].On; }
+
         public void Play()
         {
             string at = "making the match";
@@ -126,6 +131,9 @@ internal static class Hunt
                 _awake = _match.HasGiants && _dice.Next(3) > 0;
                 bool falling = _dice.Next(2) == 0;
                 byte[]? saved = null;
+                Match? beside = null;
+                int passed = 0;
+                bool parted = false;
                 int savedAt = 0, printsBefore = 0;
                 long time = 0, late = 0, worst = 0;
                 var ticks = Stopwatch.StartNew();
@@ -145,11 +153,28 @@ internal static class Hunt
                         saveAt = -1;
                     }
                     if (_match.World.Tick == saveAt && !(_all && _match.World.Tick < 5 * Minute)) (saved, savedAt, printsBefore) = (state.Save(), saveAt, chronicle.Prints.Count);
+                    if (Beside && saved != null && beside == null) (beside, passed) = (MatchState.Load(saved).Match, _given.Count);
+                    int before = _match.Log.Count;
                     _pilot?.Think();
+                    if (_pilot != null)
+                    {
+                        // The pilot stands beside the match, also when a computer plays with him: his orders, and whether that computer saves its money for him.
+                        for (int n = before; n < _match.Log.Count; n++) _given.Add(_match.Log[n]);
+                        if (_match.BuilderOf(0) is { } mate && (_saving.Count == 0 || _saving[^1].On != mate.Saves)) _saving.Add((_match.World.Tick, mate.Saves));
+                    }
                     if (_wild >= 0 && _dice.Next(12) == 0) { _given.Add((_match.World.Tick, Nonsense())); _match.Give(_given[^1].Command); }
                     long now = Stopwatch.GetTimestamp();
                     _match.Step();
                     long took = Stopwatch.GetTimestamp() - now;
+                    if (beside != null && !parted)
+                    {
+                        for (; passed < _given.Count; passed++) beside.Give(_given[passed].Command);
+                        Save(beside, _match.World.Tick - 1);
+                        beside.Step();
+                        beside.World.Events.Clear();
+                        beside.World.Events.AddRange(_match.World.Events); // only for the pictures and sounds
+                        if (MatchState.Difference(_match, beside) is { } way) { parted = true; Console.WriteLine($"  Loaded at {savedAt}, not the same at {_match.World.Tick}: {way}"); }
+                    }
                     time += took;
                     late = (late * 599 + took * 1000) / 600; // the mean of the last half minute
                     worst = Math.Max(worst, late);
@@ -168,12 +193,13 @@ internal static class Hunt
                 if (saved != null)
                 {
                     Match copy = MatchState.Load(saved).Match;
-                    // The wild one and the pilot stand beside the match, so their orders come from the log.
-                    var own = (_wild >= 0 ? _given : _pilot != null ? _match.Log.Where(o => _setup.Players[o.Command.Player].Computer == null) : []).Where(o => o.Tick >= savedAt).ToList();
+                    // The wild one and the pilot stand beside the match, so their orders were written down.
+                    var own = _given.Where(o => o.Tick >= savedAt).ToList();
                     int given = 0, until = Math.Min(last, savedAt + 10 * Minute), minute = printsBefore;
                     while (copy.World.Tick < until && copy.Winner < 0)
                     {
                         while (given < own.Count && own[given].Tick <= copy.World.Tick) copy.Give(own[given++].Command);
+                        Save(copy, copy.World.Tick);
                         if (copy.World.Tick > savedAt && copy.World.Tick % Chronicle.Minute == 0 && minute < chronicle.Prints.Count && copy.Fingerprint() != chronicle.Prints[minute++]) { Say("Loaded match goes another way", $"saved at {savedAt}, other at {copy.World.Tick}"); break; }
                         copy.Step();
                     }
