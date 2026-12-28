@@ -2,12 +2,13 @@
 # Makes the film behind the first screen anew, for example when the models have changed: game/assets/film/home.ogv and home.webp.
 #   tools/home_film.sh FOLDER [PART...]     1 2 3 4 5 6 join; without a part, all of them
 #   PREVIEW=1 tools/home_film.sh FOLDER     only four pictures of each part, on one sheet: FOLDER/preview.webp. Look at it first
-# FOLDER gets the raw pictures and the tapes. It takes two to three hours without a graphics card, the preview 15 minutes. It needs GODOT, dotnet,
+# FOLDER gets the raw pictures and the tapes. It takes three hours without a graphics card, the preview 15 minutes. It needs GODOT, dotnet,
 # xvfb and ffmpeg with libtheora. When rules or computers change, the same seed is another match: then look for new moments with
 #   dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5012 map="Storm Coast" minutes=26 hour=Dusk sights
 # which lists villages, giants that walk, ships that fire together and soldiers on ropes, with the tick and the place in m.
+# The film in the game was drawn with the rules of commit 3cbe24e1: from there this one command draws the same film again.
 set -e
-[ $# -ge 1 ] || { sed -n '2,9s/^# *//p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,10s/^# *//p' "$0"; exit 2; }
 cd "$(dirname "$0")/.."
 mkdir -p "$1"; folder=$(realpath "$1"); shift
 seconds=8 fade=1 rate=24 parts="1 2 3 4 5 6"
