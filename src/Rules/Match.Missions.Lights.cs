@@ -13,7 +13,10 @@ public sealed partial class Match
     public int CountOfGoal(MissionGoal goal) => goal.Who == null ? 0 : Count(goal.Who, goal.At, null);
 
     /// <summary>Whether a lamp burns, and for whom: 0 it is dark, 1 for the player and his friends, 2 for the others.</summary>
-    public int LampOf(int thing) => !IsOpened(thing) ? 0 : Count("theirs", MissionPlan!.Things![thing].At, null) > 0 && Count("own", MissionPlan.Things[thing].At, null) == 0 ? 2 : 1;
+    public int LampOf(int thing) => !IsOpened(thing) ? 0 : IsWrong(MissionPlan!.Things![thing]) && Count("theirs", MissionPlan.Things[thing].At, null) > 0 && Count("own", MissionPlan.Things[thing].At, null) == 0 ? 2 : 1;
+
+    /// <summary>A lamp of the others: they can light it too.</summary>
+    private bool IsWrong(MissionThing lamp) => Setup.Players[lamp.Player].Side != 0;
 
     // A lamp burns while somebody stands beside it.
     private void LightLamps(Mission mission, MissionPlan plan)
@@ -21,18 +24,17 @@ public sealed partial class Match
         for (int n = 0; n < mission.Opened.Length; n++)
         {
             if (plan.Things![n].Type != MissionThing.Lamp) continue;
-            bool burns = Count("own", plan.Things[n].At, null) + Count("theirs", plan.Things[n].At, null) > 0;
+            bool burns = Count("own", plan.Things[n].At, null) > 0 || IsWrong(plan.Things[n]) && Count("theirs", plan.Things[n].At, null) > 0;
             if (burns != mission.Opened[n] >= 0) mission.Opened[n] = burns ? World.Tick : -1;
         }
     }
 
-    /// <summary>A giant goes to the lamp that was lit last, and stands when all are dark.</summary>
+    /// <summary>A giant goes to the last lamp of the file that burns, and stands when all are dark. So somebody who still stands at an old lamp never calls it back.</summary>
     private void FollowLamps(MissionUnit unit, int i)
     {
         MissionThing[] things = MissionPlan!.Things ?? [];
         int best = -1;
-        for (int n = 0; n < things.Length; n++)
-            if (things[n].Type == MissionThing.Lamp && Mission!.Opened[n] >= 0 && (best < 0 || Mission.Opened[n] > Mission.Opened[best])) best = n;
+        for (int n = 0; n < things.Length; n++) if (things[n].Type == MissionThing.Lamp && IsOpened(n)) best = n;
         int cell = best < 0 ? -1 : PlaceOf(things[best].At!);
         if (cell == unit.Cell && (cell < 0 || World.Order[i] != OrderKind.None || Map.Between(World.CellOf(i), cell) < MissionThere)) return;
         unit.Cell = cell;

@@ -74,9 +74,10 @@ public sealed class MissionPilot(Match match, int skill = 100)
         // What is carried drives by itself, but not away from its guards.
         army = [.. army.Where(i => i != ward)];
         int at = World.CellOf(ward), near = army.Count(i => World.Map.Between(World.CellOf(i), at) < 45_000L * 45_000);
-        if (goal.Carry != null) match.Give(new Command(0, near >= Math.Min(4, army.Length) ? OrderKind.Move : OrderKind.None, near >= Math.Min(4, army.Length) ? cell : -1, -1, [World.IdOf(ward)]));
         int[] first = goal.Carry != null ? [] : [.. army.OrderByDescending(i => World.TypeOf(i).Speed).Take(Math.Max(3, army.Length / 4))], guards = [.. army.Except(first)];
         int enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] is not (Mover.Air or Mover.Fixed) && World.Views[0].CanSee(i) && World.DistanceBetween(ward, i) < 110_000L * 110_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(ward, i));
+        bool goes = near >= Math.Min(4, army.Length) && (enemy < 0 || World.DistanceBetween(ward, enemy) > 75_000L * 75_000 || match.World.Tick - match.Mission!.GoalSince > 6 * 60 * Tide.TicksPerSecond);
+        if (goal.Carry != null) match.Give(new Command(0, goes ? OrderKind.Move : OrderKind.None, goes ? cell : -1, -1, [World.IdOf(ward)]));
         int to = enemy >= 0 ? World.CellOf(enemy) : at;
         int[] go = [.. guards.Where(i => World.Aim[i] < 0 && World.Map.Between(World.CellOf(i), to) > 22_000L * 22_000).Select(World.IdOf)];
         if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, to, -1, go));

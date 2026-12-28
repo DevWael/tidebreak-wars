@@ -45,7 +45,7 @@ public sealed record MissionLine(string Who, string Text, string Mood = "");
 public sealed record MissionGroup(string Type, int Player, string At, ByLevel? Count = null, string Tag = "", MissionTask Order = MissionTask.Guard, string? To = null, bool Legs = false, ByLevel? Health = null, string? Name = null,
     bool Asleep = false, bool Calm = false, int Least = 0, bool Blind = false);
 
-/// <summary>Guard: stay. Move: go there and fight only on the way when shot at. Attack: go there, fight all on the way, and then hunt. Hold: the same, but stay there. Hunt: go for the nearest enemy, again and again. Inside: soldiers go into the house or wall nearest to To. Stand: stop where they are. Lamps: go to the lamp that was lit last.</summary>
+/// <summary>Guard: stay. Move: go there and fight only on the way when shot at. Attack: go there, fight all on the way, and then hunt. Hold: the same, but stay there. Hunt: go for the nearest enemy, again and again. Inside: soldiers go into the house or wall nearest to To. Stand: stop where they are. Lamps: go to the last lamp in the list of things that burns.</summary>
 public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside, Stand, Lamps }
 
 /// <summary>What the player has to do now. There is one on the screen at a time.</summary>
