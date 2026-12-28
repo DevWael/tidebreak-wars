@@ -20,7 +20,10 @@ public sealed partial class Breakage : Node3D
         internal CutModel.Manner Manner;
         internal ShaderMaterial Paint = null!;
         internal Task<CutModel>? Cutting;
+        internal bool Failed;
         internal MultiMesh? Group;
+        internal Node3D? Draw;
+        internal int Drawn = Warm.Pictures; // it is there for some pictures although nothing has broken yet: then its shader is ready
         internal int Next;
         /// <summary>The pieces, or nothing as long as somebody still cuts.</summary>
         public CutModel? Cut { get; internal set; }
@@ -55,7 +58,9 @@ public sealed partial class Breakage : Node3D
     private readonly Dictionary<string, Look> _looks = [];
     // Kept from match to match, because a jump in a replay makes everything new.
     private static readonly Dictionary<string, Task<CutModel>> Cuts = [];
+    private static readonly Dictionary<string, CutModel.Raw> Raws = []; // read, but not cut yet
     private static readonly Dictionary<Shader, Shader> Torn = [];
+    private static readonly Dictionary<Shader, StringName[]> Knobs = []; // what can be set in the paint of the whole model
     // Two at a time, so that hundreds of losses at once do not stand before the next step of the rules.
     private static readonly TaskFactory Workers = new(new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler);
     private readonly List<Broken> _all = [];
@@ -77,16 +82,24 @@ public sealed partial class Breakage : Node3D
     }
 
     /// <summary>Makes a model ready to break. The cutting goes on beside the game.</summary>
-    public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most)
+    /// <param name="read">Only what has to be asked of the graphics card: the cutting begins when it is asked for again.</param>
+    public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most, bool read = false)
     {
-        if (_looks.TryGetValue(name, out Look? known)) return known;
-        (Mesh[] levels, ShaderMaterial paint) = skin();
+        if (!_looks.TryGetValue(name, out Look? look))
+        {
+            (Mesh[] levels, ShaderMaterial paint) = skin();
+            if (!Cuts.ContainsKey(name) && !Raws.ContainsKey(name)) Raws[name] = CutModel.Read(levels, most);
+            _looks[name] = look = new Look { Manner = manner, Paint = Broke(paint, manner) };
+        }
+        if (read || look.Cutting != null || look.Failed) return look;
         if (!Cuts.TryGetValue(name, out Task<CutModel>? cutting))
         {
-            CutModel.Raw raw = CutModel.Read(levels, most);
+            Raws.Remove(name, out CutModel.Raw? raw);
+            raw ??= CutModel.Read(skin().Levels, most);
             Cuts[name] = cutting = Workers.StartNew(() => new CutModel(raw, manner));
         }
-        return _looks[name] = new Look { Manner = manner, Paint = Broke(paint, manner), Cutting = cutting };
+        look.Cutting = cutting;
+        return look;
     }
 
     // ---- The paint ----
@@ -171,8 +184,9 @@ public sealed partial class Breakage : Node3D
             Torn[whole.Shader] = torn = new Shader { Code = code };
         }
         var paint = new ShaderMaterial { Shader = torn };
-        foreach (Godot.Collections.Dictionary one in whole.Shader.GetShaderUniformList())
-            if (one["name"].AsStringName() is var name && whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
+        if (!Knobs.TryGetValue(whole.Shader, out StringName[]? knobs)) Knobs[whole.Shader] = knobs = [.. whole.Shader.GetShaderUniformList().Select(one => one.AsGodotDictionary()["name"].AsStringName())];
+        foreach (StringName name in knobs)
+            if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
         paint.SetShaderParameter("broken_poses", _poses);
         if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
         return paint;
@@ -193,7 +207,7 @@ public sealed partial class Breakage : Node3D
     /// <param name="old">It broke long ago: it lies there at once.</param>
     public Broken? Break(Look look, Collapse.Scene scene, Color colour, float stays, int weight, bool lives = false, object? tag = null, bool old = false)
     {
-        if (Ready(look) is not { } cut) return null;
+        if (CutOf(look) is not { } cut) return null;
         int slot = Array.IndexOf(_taken, false, 0, Room[Video.Get(Setting.Effects)]);
         if (slot < 0)
         {
@@ -220,13 +234,13 @@ public sealed partial class Breakage : Node3D
     }
 
     /// <summary>Whether a model is cut. The first time it also makes the list that draws it.</summary>
-    private CutModel? Ready(Look look)
+    private CutModel? CutOf(Look look)
     {
         if (look.Cut != null) return look.Cut;
         if (look.Cutting is not { IsCompleted: true } cutting) return null;
-        if (cutting.IsFaulted) { GD.PushError($"a model cannot be cut: {cutting.Exception}"); look.Cutting = null; return null; }
+        if (cutting.IsFaulted) { GD.PushError($"a model cannot be cut: {cutting.Exception}"); (look.Cutting, look.Failed) = (null, true); return null; }
         look.Group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = cutting.Result.ToMesh(), InstanceCount = Slots, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = look.Group, MaterialOverride = look.Paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(look.Draw = new MultiMeshInstance3D { Multimesh = look.Group, MaterialOverride = look.Paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         return look.Cut = cutting.Result;
     }
 
@@ -238,7 +252,7 @@ public sealed partial class Breakage : Node3D
     {
         _clock = clock;
         // One model in each picture, so that no picture has to wait for many.
-        if (_looks.Values.FirstOrDefault(l => l.Cut == null && l.Cutting is { IsCompleted: true }) is { } next) Ready(next);
+        if (_looks.Values.FirstOrDefault(l => l.Cut == null && l.Cutting is { IsCompleted: true }) is { } next) CutOf(next);
         foreach (Look look in _looks.Values) look.Next = 0;
         Godot.Collections.Array<Plane> edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
         for (int n = _all.Count - 1; n >= 0; n--)
@@ -278,7 +292,13 @@ public sealed partial class Breakage : Node3D
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
         }
-        foreach (Look look in _looks.Values) if (look.Group != null) look.Group.VisibleInstanceCount = look.Next;
+        foreach (Look look in _looks.Values)
+        {
+            if (look.Group == null) continue;
+            look.Group.VisibleInstanceCount = look.Next;
+            if (look.Drawn > 0) look.Drawn--;
+            look.Draw!.Visible = look.Next > 0 || look.Drawn > 0;
+        }
     }
 
     /// <summary>For tests and pictures: waits for everything that is worked out beside the game.</summary>
@@ -292,5 +312,6 @@ public sealed partial class Breakage : Node3D
     {
         try { Settle(); } catch (AggregateException) { } // told already
         if (Cuts.Count > 80) Cuts.Clear(); // about 1 MB each
+        if (Raws.Count > 160) Raws.Clear();
     }
 }

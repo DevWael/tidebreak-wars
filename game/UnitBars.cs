@@ -4,10 +4,9 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>Health bars, group numbers and warnings above the units.</summary>
+/// <summary>Health bars, ranks and warnings above the units.</summary>
 public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 {
-    private readonly int[] _group = new int[Snapshot.Capacity];
     /// <summary>Over the building: what is happening to it, whose work it is, and for how long. It can be read from the normal height.</summary>
     private void PaintHack(Snapshot now, HackView hack)
     {
@@ -20,8 +19,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     /// <summary>A plate over a place: a sign, a few words, and a bar that says how far something has come.</summary>
     private void Banner(Vector3 place, string icon, string text, Color colour, bool steady, float part)
     {
-        if (Battle.Camera.IsPositionBehind(place)) return;
-        Vector2 at = Battle.Camera.UnprojectPosition(place);
+        if (!Hud.Sight.See(place, out Vector2 at)) return;
         if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
         float wide = Wide(text, 16, Strong) + 34;
         var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
@@ -55,7 +53,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
-    private readonly List<Rect2> _boxes = [], _taken = [];
+    private readonly List<Rect2> _boxes = [], _taken = [], _giants = [];
+    private readonly List<int> _walking = []; // all giants, so that nobody looks through the whole army for them
 
     private readonly List<(Vector2 At, int Player, string Sign, float Health, int Count)> _squads = [];
 
@@ -67,12 +66,12 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     {
         if (Battle.Base == null) return;
         float edge = Hud.MapFrame.Position.X;
+        Vector2 all = Size;
         var rows = new List<(float Y, int Type, float Health, int Count)>();
         foreach (int i in Battle.Selected)
         {
-            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || Battle.Camera.IsPositionBehind(Battle.PlaceOf(i))) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(Battle.PlaceOf(i));
-            if (at.X < edge - 16 || at.X > Size.X || at.Y < 0 || at.Y > Size.Y || !Hud.IsUnderPanel(new Rect2(at - Vector2.One * 6, Vector2.One * 12))) continue;
+            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || !Hud.Sight.See(Battle.PlaceOf(i), out Vector2 at)) continue;
+            if (at.X < edge - 16 || at.X > all.X || at.Y < 0 || at.Y > all.Y || !Hud.IsUnderPanel(new Rect2(at - Vector2.One * 6, Vector2.One * 12))) continue;
             int near = rows.FindIndex(r => r.Type == now.Type[i] && Math.Abs(r.Y - at.Y) < 80);
             if (near < 0) { rows.Add((at.Y, now.Type[i], now.Health[i], 1)); continue; }
             rows[near] = ((rows[near].Y * rows[near].Count + at.Y) / (rows[near].Count + 1), rows[near].Type, rows[near].Health + now.Health[i], rows[near].Count + 1);
@@ -92,6 +91,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
+        Vector2 all = Size;
         _boxes.Clear();
         _taken.Clear();
         _squads.Clear();
@@ -103,30 +103,38 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         foreach (FieldView field in now.Grounds) PaintField(field);
         for (int i = 0; i < now.Count; i++) if (now.Alive[i] && now.Slung[i] >= 0) PaintLift(now, i);
         PaintMines();
-        // The number of the group of each selected unit. The smallest one counts.
-        Array.Fill(_group, -1);
-        for (int g = 9; g >= 0; g--) foreach (int i in Battle.UnitsOf(g)) _group[i] = g;
+        NoteGiants();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
-            if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit) NoteSquad(i, now.Player[i]);
+            if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit)
+            {
+                NoteSquad(i, now.Player[i]);
+                if (!now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
+            }
             bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
-            if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place);
-            if (at.X < -60 || at.Y < -20 || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
+            if (!Hud.Sight.See(place, out Vector2 at)) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
+            if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
+            bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
+            // Who stands under a giant has no bar over its body, or nobody would know whose it is.
+            if (!giant && !pointed && (Under(i) || Covered(at) && !(chosen && Battle.Selected.Count <= 8))) continue;
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
-            int parts = type.Figures > 1 ? type.Figures : Math.Clamp(type.Health / Notch, 3, 14); // of a squad one part for each man
-            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 9 : 7;
+            int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
+            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.8f : 1), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
             Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health);
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
             for (int step = 0; step < 6 && _taken.Count < 250 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
+            // The bar of a giant stays in sight below the panels at the top. Of the others none looks out from behind a panel.
+            if (giant) bar.Position = new Vector2(bar.Position.X, Math.Max(12, bar.Position.Y));
+            if (giant) for (int step = 0; step < 20 && bar.Position.Y < Size.Y / 3 && Hud.IsUnderPanel(bar.Grow(16)); step++) bar.Position += new Vector2(0, 10);
+            else if (!pointed && Hud.IsUnderPanel(bar.Grow(3))) continue;
             at.Y = bar.Position.Y;
             _taken.Add(bar);
             if (now.Kind[i] is Mover.Land or Mover.Ship && Hud.Part<TideClock>().Warns(now, i))
@@ -138,40 +146,64 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
-            // It stands on a line in the colour of its player.
-            DrawRect(bar.GrowIndividual(1.5f, 1.5f, 1.5f, 5), new Color(0, 0.02f, 0.03f, 0.85f));
-            DrawRect(new Rect2(bar.Position.X, bar.End.Y + 1.5f, wide, 2.5f), Sides.ColourOf(now.Player[i]));
-            if (now.Team[i] != Sides.Own) DrawRect(bar, new Color("47535a")); // what an enemy has lost stays visible
-            DrawRect(bar with { Size = new Vector2(wide * health, high) }, colour);
-            DrawRect(bar with { Size = new Vector2(wide * health, 1.5f) }, new Color(1, 1, 1, 0.35f));
+            // One dark ground for all, friend and enemy: only what is left has a colour.
+            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.9f));
+            float full = Math.Max(wide * health, 5);
+            DrawRect(bar with { Size = new Vector2(full, high) }, colour);
+            DrawRect(bar with { Size = new Vector2(full, 1.5f) }, new Color(1, 1, 1, 0.35f));
             for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
             // With more than one enemy the sign says which, and with allies a dot says whose it is.
             if (now.Team[i] == Sides.Own ? now.Player[i] != Battle.Player : Sides.Many) Sides.Draw(this, new Vector2(bar.Position.X - 10, bar.GetCenter().Y), 6.5f, Sides.SignOf(now.Team[i]), Sides.ColourOf(now.Player[i]), new Color(0, 0.02f, 0.03f, 0.9f));
             if (type.Role == Role.GoldTruck && now.Team[i] == Sides.Own)
             {
-                var gold = new Rect2(bar.Position.X, bar.End.Y + 2, wide, 4);
+                var gold = new Rect2(bar.Position.X, bar.End.Y + 3, wide, 4);
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
             }
-            if (now.Rank[i] > 0) Chevrons(this, new Vector2(bar.End.X + 12, at.Y + 3), now.Rank[i], 1.55f);
-            if (chosen && _group[i] >= 0) { var tag = new Rect2(at.X - wide / 2 - 22, at.Y - 7, 19, 22); DrawRect(tag, new Color(Dark, 0.85f)); Plain(this, new Vector2(tag.GetCenter().X, tag.End.Y - 4), $"{_group[i]}", 20, Ink, HorizontalAlignment.Center, Title); }
-            if (pointed) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
+            if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
+            if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
             if (now.Caught[i] && now.Team[i] == Sides.Own && Clock % 0.8 < 0.55)
                 Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Bad);
         }
 
-        foreach ((Vector2 at, int player, string sign, float health, int count) in _squads) MarkSquad(at, player, sign, health / count, count);
+        foreach ((Vector2 at, int player, string sign, float health, int count) in _squads)
+            if (!Hud.IsUnderPanel(new Rect2(at - new Vector2(18, 18), new Vector2(54, 36)))) MarkSquad(at, player, sign, health / count, count);
         PointUnder(now);
+
+        bool Under(int i)
+        {
+            foreach (int g in _walking)
+                if (g != i && now.Kind[i] is not (Mover.Air or Mover.Fixed) && new Vector2(now.Place[g].X - now.Place[i].X, now.Place[g].Z - now.Place[i].Z).Length() < 20) return true;
+            return false;
+        }
+
+        // The body of each giant on the screen. What lies behind it has no bar on its body: it would look like a part of the giant.
+        void NoteGiants()
+        {
+            _giants.Clear();
+            _walking.Clear();
+            for (int g = 0; g < now.Count; g++)
+            {
+                UnitType type = Battle.Match.World.Types[now.Type[g]];
+                if (!now.Alive[g] || !type.IsGiant) continue;
+                _walking.Add(g);
+                if (Battle.Camera.IsPositionBehind(Battle.PlaceOf(g))) continue;
+                Vector2 foot = Battle.Camera.UnprojectPosition(Battle.PlaceOf(g)), head = Battle.Camera.UnprojectPosition(Battle.PlaceOf(g) + Vector3.Up * UnitModels.HeightOf(type));
+                float tall = foot.Y - head.Y;
+                _giants.Add(new Rect2(head.X - tall * 0.45f, head.Y, tall * 0.9f, tall));
+            }
+        }
+
+        bool Covered(Vector2 at) => _giants.Exists(g => g.HasPoint(at));
 
         // Squads of one kind that stand close together share a badge.
         void NoteSquad(int i, int player)
         {
             Vector3 over = Battle.PlaceOf(i) + Vector3.Up * 5.5f;
-            if (Battle.Camera.IsPositionBehind(over)) return;
-            Vector2 at = Battle.Camera.UnprojectPosition(over);
-            if (!new Rect2(Vector2.Zero, Size).HasPoint(at)) return;
+            if (!Hud.Sight.See(over, out Vector2 at)) return;
+            if (!new Rect2(Vector2.Zero, all).HasPoint(at)) return;
             string sign = SignOf(Battle.Match.World.Types[now.Type[i]]);
             int near = _squads.FindIndex(s => s.Player == player && s.Sign == sign && s.At.DistanceTo(at) < 52);
             if (near < 0) { _squads.Add((at, player, sign, now.Health[i], 1)); return; }
@@ -186,9 +218,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             Color side = Sides.ColourOf(player);
             if (team == Sides.Own)
             {
-                DrawCircle(at, 14, new Color(Dark, 0.88f), true, -1, true);
-                DrawCircle(at, 10.5f, side.Darkened(0.15f), true, -1, true);
-                DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
+                Disc(this, at, 14, new Color(Dark, 0.88f));
+                // A whole ring is a disc under another one. Only one with a gap has to be drawn as a line.
+                if (health > 0.995f) { Disc(this, at, 13.4f, OfHealth(1)); Disc(this, at, 11.2f, new Color(Dark, 1)); }
+                Disc(this, at, 10.5f, side.Darkened(0.15f));
+                if (health <= 0.995f) DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
             }
             else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(16, new Color(Dark, 0.88f)), (13.5f, side.Darkened(0.12f))])
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);

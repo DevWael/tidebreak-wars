@@ -1,0 +1,65 @@
+# The screens as one piece
+
+How the menus and the battle screen hang together, what was decided for it, and how to keep it so. How they are judged: [ui-review.md](ui-review.md). Words: [wording.md](wording.md).
+
+## The ways
+
+| From the start of the program to | Clicks |
+| --- | --- |
+| The match that was left | 1: CONTINUE |
+| The same choice as last time | 1: QUICK MATCH |
+| A match of one's own | 2: PLAY, START. Each change in the set-up is one more |
+| A mission | 2: the card, START MISSION |
+| The war for the coast | 1 to the map |
+| The challenge of the day | 2: the card, PLAY |
+
+## The first screen
+
+`game/HomeScreen.cs`, the cards in `game/HomeCards.cs`.
+
+- **At the left the way into a match,** and nothing else is golden there. Below it, small, what was played: saved matches, replays, the record.
+- **Below three large doors with pictures:** the next mission with the face of who gives it, the map of the war for the coast, the map of the day. They make curious without a word. Each opens its page. The card of the war has a line of the colours of all powers once a war is going on.
+- **Above at the right what is not play:** language, help, settings, quit. The credits stand beside the version.
+- **The middle stays free** for the picture, and for the film when it is drawn.
+- Gone: the strip with the four phases of the sea. It only explained. The key "Play today", which started a match straight from the first screen: all three doors do the same now, they open a page.
+- `assets/menu/coast.webp` is a picture of the real map: `--coast=FOLDER --coast-at=day,0`, cut to 1360 x 660 from (330, 125). Make it again when the coast changes.
+
+## The set-up
+
+`game/SetupScreen.cs`, `.Players.cs`, `.Survival.cs`, `.Map.cs`, `.Fields.cs`. Everything in one view, from left to right: **you**, **the map**, **who plays**.
+
+- **The kind of match** stands in the head: with bases, king of the harbour, survival, vents only. It was in two places before.
+- **You:** the unit that only this country has, the commander, colour, country, what it is good and bad at.
+- **The map** is as large as there is room. A click on a number takes that place, a second click gives it back to chance. The names of the countries stand at their places.
+- **Who plays:** one level for all, the usual matches, and a row for each computer: country, level, colour, place, team, and a cross to take it out. With one computer the row has no level and no team, because the row above says it. "One more" adds one.
+- **Below** the faces of the commanders one will meet. A single enemy left to chance is one of five.
+- **Rules** has the rest behind one key. Beside the key stands only what is not as usual. When that is too much for the line, only the signs stay, and START never moves.
+- A computer is called by its country everywhere on this screen. One left to chance is "Computer 3" in its row, on the map and in every note, and two of the same country have their number too. A single one left to chance is "Surprise".
+- While the settings give every side a fixed colour, the own colour cannot be pressed.
+- Gone: the window "Who plays, and where?", the window for the ally in survival, the line with seven rules, "8 teams" on every map, the sentence about the map, the legend.
+
+## One hand
+
+- **Back** is always at the lower left, 170 x 56, and Esc does the same. The war for the coast has it there too now. The main key is golden and always at the lower right of what it belongs to.
+- **The pages of a screen** stand in the head at the right: `Menu.Head(body)`. So do the kinds of match.
+- **Large pictures** have a thin steel edge and brass corners; under the mouse the edge gets golden and the picture comes a little closer (0.2 s).
+- A new page takes `Menu.Screen`, `Menu.Head`, `Menu.Panel` and `Menu.Key`, and needs no sizes of its own.
+
+## The battle screen
+
+Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades and a giant, by day and at night (`PARTS="late-base,late-army,late-giant" tools/screens.sh FOLDER 1728x1117`, and the same names with `-night`). Fewer and larger things:
+
+- **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
+- **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
+- **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea.
+- **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The enemies lie on top and are larger.
+- **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
+- **The row of work** has three jobs, or the first two and how many more there are. What is ready comes first; else they stand in the order in which they were ordered.
+- **A picture in the build menu** has a bar while it is made, a lock and the small picture of the building that is missing, or a tick when there can be only one and it is there. No words over it. The name of a missing building is in the card under the mouse.
+- **The upgrades of a page** leave it together, with the last one. Until then each keeps its place with a tick, and no other picture ever moves for it.
+- **Pages, tools, orders and stances** have a sign and their key. The name is in the card under the mouse. The name of the open page stands above its pictures.
+- **Powers** that wait show the time until they can be used, and no price.
+- **The unit card** has up to nine kinds of units, and a key for the next ones. Each has one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
+- **Fields on the ground** are only an edge, and not green: green is for what is selected.
+- The tide clock says the phase once. The card of an ability has its name, whether it is ready, and the switch.
+- The strip "Left-click: build here" goes with the hints of the first match, when somebody switches them off. What a strike would hit, and sea legs, stay.

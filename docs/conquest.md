@@ -27,7 +27,7 @@ Everything comes from one seed. The same seed and the same results give the same
 | | First region | Second | Third |
 |---|---|---|---|
 | **Money** | 2,000 | 1,500 more | 1,000 more |
-| **Tanks** | A tank and a light vehicle | 1 tank more | 1 tank more |
+| **Tanks** | A tank | 1 more | 1 more |
 | **Aircraft** | An airfield with a fighter. Soviet Union: a drone | A bomber. Soviet Union: a fighter | Two drones. Soviet Union: a bomber |
 | **Warship** | A warship | Another vessel | A warship |
 | **Walls and turrets** | Two turrets and a wall with a gate | An anti-air turret | One more turret and wall |
@@ -45,10 +45,10 @@ The player has the gifts of all his regions. An enemy has those of the region he
 
 | Ship | Money | Walls | Sight | Aircraft | Tanks | One of each | Three of each |
 |---|---|---|---|---|---|---|---|
-| 62% of 140 | 66% of 74 | 54% of 73 | 57% of 100 | 56% of 60 | 71% of 40 | 95% of 20 | 100% of 20 |
+| 62% of 140 | 66% of 74 | 54% of 73 | 57% of 100 | 56% of 60 | 65% of 120 | 95% of 20 | 100% of 20 |
 
-- Tanks are above the 55 to 65% that were wanted. With two full tanks it was 79%.
-- Only aircraft were measured on the last code, the others on earlier builds.
+- Tanks are at the upper edge of the 55 to 65% that were wanted: 63% in the first 60 matches, 67% in 60 others. A light vehicle beside the tank made it 71% in the same 120, a light vehicle alone 72% of 60, two tanks 79%.
+- Only aircraft and tanks were measured on late code, the others on earlier builds.
 - The unions differ: the first aircraft won 16 of 36 for NATO and 16 of 21 for the Soviet Union.
 - Only Medium, one against one, was measured. The other levels were checked for building on as usual.
 - A match without gifts is the same as before to the last bit: 84 matches (60 Medium with both unions, 24 Medium against Hard) have the same fingerprint with and without this code.

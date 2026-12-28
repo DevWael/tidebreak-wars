@@ -26,7 +26,7 @@ public static class BoonArt
     /// <summary>The colour of its light, on the picture and on the map.</summary>
     public static Color ColourOf(BoonKind kind) => kind switch
     {
-        BoonKind.Smoke => new("c9d2d6"), BoonKind.Repair => new("6fe08a"), BoonKind.Photo => new("ffe08a"), BoonKind.Hold => new("8fe9ff"),
+        BoonKind.Smoke => new("c9d2d6"), BoonKind.Repair => new("4fd0e0"), BoonKind.Photo => new("ffe08a"), BoonKind.Hold => new("8fe9ff"),
         BoonKind.Drop => new("f3c57a"), BoonKind.Rush => new("ff9b52"), _ => new("a99bff"),
     };
 
@@ -60,6 +60,6 @@ public static class BoonArt
         var image = new Image();
         image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{Wide}' height='{High}' viewBox='0 0 {Wide} {High}'>{Scene(kind)}</svg>", 4);
         image.GenerateMipmaps();
-        return _made[kind] = ImageTexture.CreateFromImage(image);
+        return _made[kind] = Handed.Texture(image);
     }
 }

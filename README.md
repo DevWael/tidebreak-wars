@@ -40,11 +40,14 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Shots and hits](docs/firepower.md) | What every weapon looks like from the barrel to where it lands, with marks, limits and the shooting range |
 | [Things break](docs/destruction.md) | How buildings, ships, vehicles, trees and the ground break and burn, what it costs, and how to take pictures of it |
+| [Trees, bushes and grass](docs/nature.md) | What grows on which map, how it is drawn, and how to add a plant |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
+| [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
+| [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
@@ -70,7 +73,7 @@ Each stage has a gate to pass before the next one starts. See the [build plan](d
 
 Download the newest build from the [releases page](https://github.com/DevWael/tidebreak-wars/releases), or open the `game` folder in Godot 4.8 (.NET version) and press Play. You need the .NET 10 SDK for the second way, and the first start takes some minutes while Godot prepares the models and textures.
 
-**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, big weapons, and how well the computer plays. A click on the map takes a start place, and a row of eight colours is above your country. PLAYERS, PLACES makes it a match of up to eight: friends and enemies, each with a country, a colour, a start place, a level and a team ([how](docs/teams.md#the-choice-before-the-match)). SURVIVAL there is twenty waves against your base, alone or with a friend ([how](docs/survival.md)). It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
+**The menus.** PLAY opens the match set-up: your country and the computer's, the kind of match, the map, clouds or a known map, big weapons, and how well the computer plays. A click on the map takes a start place, and a row of eight colours is below your commander. At the right stands who plays: up to seven computers, friends and enemies, each with a country, a colour, a start place, a level and a team ([how](docs/teams.md#the-choice-before-the-match)). SURVIVAL at the top is twenty waves against your base, alone or with a friend ([how](docs/survival.md)). It remembers what you chose, and QUICK MATCH starts that match again at once. HOW TO PLAY shows the four phases of the sea and the way to the first tank, and on a second page all keys. While a match loads, the screen says who plays against whom, what is being done and how far it is, and gives a tip. Ten countries stand in two unions, NATO and the Soviet Union, and each does one thing better than the others: see [Two unions, ten countries](docs/countries.md).
 
 ![The match set-up: ten countries, the shores, the computer and the rules of the match](design/shots/start.jpg)
 
@@ -93,7 +96,7 @@ There are two kinds of match:
 - **With bases** (new): your Harbour Command makes buildings. A Fusion Plant gives power, brine extractors on vents you hold earn money (with more than two start places gold and oil do too), Barracks, War Hangar and Naval Yard make units. Destroy every enemy building that makes something. On low ground a building stops at high water, unless it stands on sea legs.
 - **Vents only:** free units every 30 seconds. The vents lie on the seabed, dry land at low water and sea at high water. Each one you hold earns a point a second. The first side to 1,000 points wins, which takes 6 to 8 minutes. They lie in other places in every match, three or four of them, so you have to look for them. The minimap says how many you have found.
 
-**Unlimited money** is one of the rules of a match with bases: Change rules, on the match set-up. Nobody runs out of money then, the computer included. Building still takes its time. An army has no limit, with money or without.
+**Unlimited money** is one of the rules of a match with bases: Rules, on the match set-up. Nobody runs out of money then, the computer included. Building still takes its time. An army has no limit, with money or without.
 
 **Infantry and engineers.** Riflemen are cheap and hold ground, missile teams beat tanks and ships, and tanks drive over both. Engineers take an enemy building that is below half of its health, and repair yours: right-click the building. At high water infantry swims, but it cannot fight in the water. 
 
@@ -211,7 +214,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 `tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one table, `game/SoundTable.cs`, with what gives way when too much happens at once. New files are found by their names: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
-`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules on purpose, a rules test (`tools/rules_test.sh Crowd`) tells the new number for `Crowd.Expected`, with which the speed test of the game compares.
 
 ### Graphics and speed
 
@@ -226,9 +229,9 @@ The 3D picture has a fixed number of points, whatever the screen has, and is enl
 
 Each part can also be set on its own in Settings. `game/Video.cs` lists all settings, their texts and presets.
 
-The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game works out what the computer can draw in time, goes there and says so when it reaches a lower preset. When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. When the graphics card or the processor is nearly too slow, the game takes away a little of what nobody misses, and only what helps the slow one. If the frame rate still stays under 58 (or under 87% of a slower screen), more goes, and the game says so when one can see it: [the order](docs/speed.md#what-a-slow-computer-loses). When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
 
-"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, plays a battle on every map, and measures what each part of the picture costs. It takes about three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
+"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, looks at every picture of a battle, and measures what each part of the picture costs. It takes one minute, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
 
 On a Mac with a Retina screen Godot counts real pixels, so a full-screen window on a 16-inch MacBook Pro is about 3456 x 2160.
 

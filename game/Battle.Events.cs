@@ -182,7 +182,7 @@ public partial class Battle
                 Vector3 stopped = place with { Y = Math.Max(Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y), WaterLevel) + (guards ? 7 : 4.2f) };
                 if (guards) stopped = InTheAir(happened.Other, stopped);
                 if (guards) _effects.Beam(FireOf(happened.Unit, stopped), stopped, new Color("8fd8ff"));
-                _effects.Burst(guards ? stopped : stopped + new Vector3(GD.Randf() * 6 - 3, 0, GD.Randf() * 6 - 3));
+                _effects.Burst(guards ? stopped : stopped + new Vector3(Random.Shared.NextSingle() * 6 - 3, 0, Random.Shared.NextSingle() * 6 - 3));
                 _sounds.PlayAt(guards ? "laser" : "flak", stopped);
                 break;
             case EventKind.Impact:
@@ -250,7 +250,7 @@ public partial class Battle
                 {
                     // A building goes up in several places and leaves a black patch as wide as itself.
                     UnitType fallen = Match.World.Types[Now.Type[happened.Unit]];
-                    for (int n = 0; n < 2 + fallen.Wide / 3; n++) _effects.Explode(spot + new Vector3((GD.Randf() - 0.5f) * fallen.Wide * 1.6f, 1 + 3 * GD.Randf(), (GD.Randf() - 0.5f) * fallen.Deep * 1.6f), 1.2f);
+                    for (int n = 0; n < 2 + fallen.Wide / 3; n++) _effects.Explode(spot + new Vector3((Random.Shared.NextSingle() - 0.5f) * fallen.Wide * 1.6f, 1 + 3 * Random.Shared.NextSingle(), (Random.Shared.NextSingle() - 0.5f) * fallen.Deep * 1.6f), 1.2f);
                     _ruins.Add((fallen, spot, _clock));
                 }
                 if (flew) { }

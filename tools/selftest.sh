@@ -8,17 +8,19 @@ size=${1:-960x540}
 [ $# -gt 0 ] && shift
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for part in ${PARTS:-orders pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film size forts places houses transports teams allies players wishes survival missions conquest harbour daily breaking firepower units arsenal upgrades warriors ships vehicle gold boons giants mines vehicles flyers guide languages languages2 languages3 commanders narrator powers patrol life walls weather sea night weapons-nato weapons-soviet}; do
+for part in ${PARTS:-orders pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film size forts places houses transports teams allies players wishes survival missions eleven conquest harbour daily breaking nature firepower units arsenal upgrades warriors ships vehicle gold boons giants mines vehicles flyers guide languages languages2 languages3 commanders narrator powers patrol life walls weather sea night weapons-nato weapons-soviet hands cleanup}; do
     mkdir -p "$work/$part"
-    XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
-        --fixed-fps 20 --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1 &
+    { XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
+        --fixed-fps 20 --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1; echo $? > "$work/$part.code"; } &
 done
 [ -n "$PARTS" ] || timeout -k 5 "${LIMIT:-240}" "$GODOT" --headless --path "$(dirname "$0")/../game" -- --budget > "$work/budget.txt" 2>&1 & # what the graphics card may be asked for: docs/speed.md
 wait
 failed=0
-for part in ${PARTS:-orders pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film size forts places houses transports teams allies players wishes survival missions conquest harbour daily breaking firepower units arsenal upgrades warriors ships vehicle gold boons giants mines vehicles flyers guide languages languages2 languages3 commanders narrator powers patrol life walls weather sea night weapons-nato weapons-soviet}; do
+for part in ${PARTS:-orders pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film size forts places houses transports teams allies players wishes survival missions eleven conquest harbour daily breaking nature firepower units arsenal upgrades warriors ships vehicle gold boons giants mines vehicles flyers guide languages languages2 languages3 commanders narrator powers patrol life walls weather sea night weapons-nato weapons-soviet hands cleanup}; do
     grep -E "^(ok|FAIL|ERROR|     |   at )" "$work/$part.txt"
     grep -q "^SELFTEST PASS" "$work/$part.txt" || { failed=1; echo "FAIL part $part"; grep -q "^SELFTEST" "$work/$part.txt" || tail -15 "$work/$part.txt"; }
+    # A player sees it too when the game dies while it closes: 128 and more is a signal.
+    [ "$(cat "$work/$part.code")" -lt 128 ] || { failed=1; echo "FAIL part $part: the program died with signal $(($(cat "$work/$part.code") - 128)), also if all is well above"; tail -15 "$work/$part.txt"; }
 done
 if [ -z "$PARTS" ]; then grep -E "^(FAIL|BUDGET)" "$work/budget.txt"; grep -q "^BUDGET PASS" "$work/budget.txt" || { failed=1; tail -15 "$work/budget.txt"; }; fi
 [ $failed = 0 ] && echo "SELFTEST PASS" || echo "SELFTEST FAIL"

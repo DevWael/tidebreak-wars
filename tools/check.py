@@ -139,6 +139,12 @@ def wording_checks():
         check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in its text, see docs/wording.md")
 
 
+def handed_checks():
+    """What the engine's library makes inside a call nobody holds, so it can be lost in the middle: docs/hunt.md. src/Holder holds all the rest."""
+    for file in sorted((ROOT / "game").glob("*.cs")):
+        check(file.name == "Handed.cs" or "AddSurfaceFromArrays(" not in file.read_text(encoding="utf8"), f"game/{file.name}: use Handed.Surface in the place of AddSurfaceFromArrays")
+
+
 def language_checks():
     """Every text of the game stands in the table of every language: tools/languages.py."""
     for problem in languages.problems():
@@ -163,6 +169,7 @@ if __name__ == "__main__":
     screen_checks(units, structures)
     wording_checks()
     language_checks()
+    handed_checks()
     voices = subprocess.run([sys.executable, ROOT / "tools/sounds/voices/missions.py", "check"], capture_output=True, text=True)
     check(voices.returncode == 0, voices.stderr.strip())
     pacing_checks()

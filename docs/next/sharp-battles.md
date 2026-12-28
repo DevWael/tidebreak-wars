@@ -1,0 +1,30 @@
+You make **sharp battles** for the game Tidebreak Wars (Godot 4.8 .NET, C#): twelve small battles of three to eight minutes. Your branch: `sharp-battles`.
+
+**Why.** A match takes 20 to 40 minutes. Sometimes one has ten. And many of the finest things of this game (the tide, mines, walls, hackers, ships that hide, airships, giants) are never seen by somebody who always builds the same army. A sharp battle has one situation, a fixed army, no base or half of one, one clear aim, and a trick that one finds.
+
+**To do** (look first at docs/missions.md, data/missions/*.json, src/Rules/Match.Missions*.cs, MissionPilot.cs, docs/daily.md, docs/medals.md, docs/interface.md, the missions page on branch interface, docs/arsenal.md, docs/firepower.md):
+- **Twelve ideas first, on one page,** each in one sentence that makes curious, each about another thing of the game and on another place of the large maps, by day, night, in snow or in a storm. For example: bring six trucks over the flats before the sea comes; hold a fort for four minutes with what is inside; sink a fleet that is stronger, with the Ebb; stop a giant with twelve soldiers; take a harbour without a loud shot. No idea twice, none that is only "destroy all".
+- **Three stars each,** and one sees at once what they are for: done; done with little loss or in time; and one that needs the trick. Stars are shown on the page and kept in the record. Nothing is locked: all twelve are open from the start, sorted from easy to hard.
+- **Again at once:** one key begins it anew in under two seconds. That is what makes such battles addictive, so make it really quick.
+- **No text to read before:** a picture, the place on the map, one short line of a commander who fits, and the aim as a sign with a number. What is there to be found out is found out by playing.
+- **Where one finds it:** beside the campaigns on the missions page, as one more page, not one more door on the first screen.
+- **Tested like the missions:** a pilot who plays the trick wins with three stars, a pilot who does the obvious wins with one, doing nothing loses; each at three speeds of the sea if the sea matters. Measure how long each takes.
+- The scenes are made of what the missions can do already. If one idea needs a new rule, make it small and useful for others too.
+
+Show me early: the page with the twelve sentences, before you build the second half. I may change some.
+
+**Start** from origin/claude/wonderful-faraday-rx0das: it is main with what comes next. Take newer states of it whenever it suits you, without asking; your pull request goes to main. Read docs/threads.md (rules for all threads; your work is new and has no point there yet, so describe it in a document of your own and leave docs/threads.md to me), docs/wording.md, docs/rules.md, docs/saves.md, docs/teams.md, docs/economy.md, docs/countries.md (Respect), docs/arsenal.md. Set up with tools/cloud_setup.sh.
+
+**Taste:** Red Alert 3 is the taste, never the source: no names, looks or sounds from it. The owner plays mostly alone against computers. He wants: easy to understand at once, no annoying clicks, hits that feel strong, few messages (no cards, no news that makes noise, lost units are silent), short simple words.
+
+**The owner's words: "I need you to impress me. Go wild."** So this must be something one wants to show to a friend. Do not stop at the first version that works: make it, look at pictures of it as a strict judge who knows the best strategy games, repair the weakest thing, and again, until you are proud of it. But the game must stay easy to understand, quick and fair.
+
+**Texts.** Few words on the screen. No helper lines (docs/wording.md, rule 8): the owner dislikes every line that explains the screen. Every new text goes through T(), N() or P() and gets an Arabic line in game/languages/ar.json (docs/languages.md; `python3 tools/languages.py` and `tools/check.py` say what is missing). The other eleven languages come from the languages thread after the join; missing texts there are no fault of yours. Arabic is read from right to left: look at it too.
+
+**The owner is busy and may be asleep.** Decide everything by yourself, write the decision down in your document, never wait for an answer. If the test only fails at "at a higher speed of the game everything is faster" or in the part `saves` by a time limit, run that part alone: they measure by the clock.
+
+**Others at work at the same time:** balance, fair starts, characters of the commanders, a hunt for faults, speed (smooth), languages, the film for the home screen, new-coast, interface, together (matches over a network), first and last (the start and the end of a match), and four new ones: weight (how things move), camera (photo mode), sharp battles, wild land (great events of the maps). Talk to nobody but me. Keep your code in files of your own and changes in shared files small. The machine: 4 processors, 15 GB. One full test at a time.
+
+**Rules.** Work only on your own branch, commit and push often. Author's name and email from `git log -1 --format='%an%n%ae' origin/main`. No Claude attribution, no session links, no model names in commits, code or the text you write for the pull request (a footer that GitHub adds by itself is known; keep it out of commit messages). Simple English. GitHub only through `gh api` (REST). Save quota: two or three sub-agents in all, one of them as the fresh reader at the end. Keep your rules in files of your own and changes in shared files small. Split long measurements and run them side by side, but not beside a test. A test that waits for a match must also stop when `match.Winner >= 0`. You need not wait for the owner's approval for normal steps; if the permission system blocks something, do not work around it, tell me. Merge main when I tell you.
+
+**At the end:** newest main merged, tools/test_all.sh ALL PASS, docs, one pull request with two or three pictures. Report its number, the tested commit and tree, and what is not reached or not proven to me (your parent session). I merge.

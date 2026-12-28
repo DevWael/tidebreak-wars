@@ -12,27 +12,56 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 | Medium | 16 fps, 3D 3840 x 2160 | 21 fps, 3D 3110 x 1951 |
 | Low | 24 fps, 3D 3840 x 2160 | 45 fps, 3D 2419 x 1518 |
 
-600 units cost no more than 300. The time goes with the number of points: about 9.5 ms for each million at High, 7 at Medium and 4 at Low, and 6 to 7 ms always. `Graphics.Easier` works with these numbers to find a picture that a slow computer can draw. When a part gets cheaper, measure again and change them.
+600 units cost no more than 300. The time goes with the number of points: about 9.5 ms for each million at High, 7 at Medium and 4 at Low, and 6 to 7 ms always. `Easing` works with these numbers to find a picture that a slow computer can draw. When a part gets cheaper, measure again and change them.
 
 ## The speed test
 
-"Speed test" in Settings, Graphics, when no match is running. It takes about three minutes and copies its report. Nothing waits for the screen while it measures.
+"Speed test" in Settings, Graphics, when no match is running. It takes one minute and copies its report. Nothing waits for the screen while it measures. A clock gives each part its share of the minute. A slow computer leaves out what is least important, and the report says what that was.
 
-1. **Tried ...** The best picture that is fast enough while a battle stands still, from High downwards. 14 ms are the limit there, because a battle that goes on needs more.
-2. **PASS, CLOSE or FAIL** for each map: a battle with 300 units that goes on, at that picture. PASS is the goal above.
-3. **Tables** for two maps. The battle stands still, and one thing at a time is switched off. The columns are the time of a whole frame, the work of the graphics card, and how much of it is saved without this thing. After the line come the parts of that work, in the order in which it is done:
+| Part | Until second | What it does |
+| --- | --- | --- |
+| Loading | | Storm Coast with bases, 300 units and 24 buildings around a vent, all panels on |
+| The best picture | 20 | From High at 1440p. What one picture takes tells what the others will take, so two or three tries are enough. 14 ms are the limit while the battle stands still |
+| A battle that goes on | | 9 s. Every picture is noted. When it is too slow, 4 s more with fewer points, until second 34 |
+| What costs most | 45 | The battle stands still and one thing at a time is switched off for an eighth of a second, up to three rounds |
+| Wadden Sea | | 5 s, only when it still fits. It is the map of the first reports |
 
-| Part | What is in it |
-| --- | --- |
-| depth and normals | The first round over everything that is not transparent. With contact shading (Ultra) it works out the bumps of the ground as well, so the ground is drawn twice. Without it an Apple card has nothing to do here |
-| shadows, contact shading, ground and units | The main round |
-| sky | |
-| water and effects | |
-| glow, enlarging and panels | Everything after the 3D picture |
+The report, in its order:
 
-What two things save together is not the sum of both. "Everything again" at the end shows how much the numbers drift, for example because the computer gets warm.
+- **The computer**, its window and screen, and the settings of the player.
+- **PASS, CLOSE or FAIL.** PASS is the goal above. Then how many pictures took more than 1.5 times and twice the usual time.
+- **The longest pictures**, when they came, and what each is made of. "Scripts" is the work of the game, with its two largest parts. "Setup" is the engine that gets ready what has changed. "Clean-up" is the memory of C# and lies inside the others. "New programs" are shaders that were made at that moment. "Waiting" is mostly the graphics card.
+- **Processor**: the parts of the game (`game/Spent.cs`), the dearest first. The rules run beside the drawing, so their ticks are not a part of a picture.
+- **Saved without it**: each thing is compared with the picture before and after it, so a computer that gets warmer does not matter. "±" is how much the rounds differ. What two things save together is not the sum of both.
+- **"ms for each million points and ms always"** are the two numbers from which `Easing` starts.
+- **The graphics card by its order**: depth and normals (only with contact shading), shadows with ground and units, sky, water and effects, and all that comes after the 3D picture.
+- **Memory**, triangles and calls, the check that the rules give the same as everywhere, and one sentence at the end: what costs most here.
 
-For development: `--speedtest --quick --quit` measures two frames of everything, to see that it works; with `--short` only a small part, up to the end. Without a graphics card use a window of 160 x 90.
+"Find the best for me" does the first three parts and keeps the result. It takes at most 40 s.
+
+For development: `--speedtest --quick --quit` measures one or two pictures of everything, to see that it works; `--map=NAME` takes another map, `--choose` does what "Find the best for me" does, `--shot=FOLDER` keeps two pictures. Without a graphics card use a small window. With `--headless` all of it runs in its real time, but the graphics card has nothing to tell.
+
+## What a slow computer loses
+
+`Graphics` looks at the pictures of 1.5 s at a time, and Godot tells how long the graphics card and the processor worked at each. `Easing` decides (`game/Easing.cs`):
+
+- **Early.** When one of them needs more than 93% of the time for a picture twice in a row, something goes before the game stutters. That is only what nobody misses.
+- **From the one who is slow.** Fewer points do nothing for a processor.
+- **Little by little.** No more goes than is needed. The player is only told when one can see it.
+- **Far too slow** (less than 70% of the wanted rate, and the graphics card is the reason): at once to a preset and a number of points that fit, `Graphics.Easier`.
+- **Pictures are late, but nobody is busy:** then it is another program. Only what nobody misses goes. When it stays like that three times, it counts as the graphics card.
+- **At a high speed of the game** the pictures can wait for the rules. No setting helps there, so nothing is lowered for it (`Strain.Wait`).
+- It never goes up again by itself, so it cannot swing.
+
+| Order | For the graphics card | For the processor |
+| --- | --- | --- |
+| Nobody misses it | Points: 8% of the lines. Shadows less soft. Points: 15% of the lines | Effects Medium. Scenery Some |
+| Hardly | Contact shading. Detail of far units. Effects Medium. Scenery Some. Points: 28% of the lines | Contact shading |
+| One sees it | Water Simple. Bloom. Anti-aliasing Fast. Shadows Low. Points: 40% of the lines. Effects, scenery, unit detail and filtering at their lowest. 540 lines. No shadows | Effects Low. Scenery Few. No shadows |
+
+Plants and people go one by one over some seconds. The setting V-Sync was set anew with every change, which made all pictures of the window anew; now only when it is another one. Another number of lines still makes the pictures of the 3D view anew once. So a step is at least 5%, and there are few of them. Anti-aliasing and contact shading need other shaders, so they come late.
+
+How much each thing costs is an estimate from the measurements of version 0.13. The next report of the speed test says it for the new game: put its numbers into `Easing.Points`, `Easing.Always` and `Easing.Chores`.
 
 ## What Godot does with our settings
 
@@ -53,7 +82,7 @@ What was done about it after version 0.13.1:
 - The ground shader kept a list of eight materials in memory for every point. A graphics card then works at fewer points at once. Now it takes the three largest into three variables. The picture differs by 0.4 to 0.7 of 255.
 - The materials are looked up once at the fitting size instead of with filtering at an angle. From the normal height a point covers 1.24 times as much ground one way as the other, which made every look two.
 - The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm where the sea never ends), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.FormPicture`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
-- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They keep every fourth leaf, twice as large. The fullest view there went from 1,150,000 to 564,000 triangles.
+- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They kept every fourth leaf, twice as large (now they have a shape of their own: [nature.md](nature.md)). The fullest view there went from 1,150,000 to 564,000 triangles.
 
 ## A map of 2 km
 
@@ -175,11 +204,11 @@ The time before is the sum of two runs on the same machine: the first ended afte
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
 | Triangles of the ground of a map. On a map larger than 640 m the ground may be up to 6 times less exact to get there, see `GroundShape.Fit` | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
 | The coarser ground that throws the shadows | 120,000 | up to 103,000 | |
-| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
+| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 558,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 | Triangles of one unit or building from near | 37,000 | up to 36,129, Halberd | Leave out what nobody sees |
 | The same from far, when hundreds are on the screen | 1,800 | up to 1,757, the Codebreaker | `with m.only(0, 2)` in its script in `tools/models` |
 
-**A night** costs the ground, the sea, units and houses one look more, into the picture of all lights (384 to 896 points a side, one drawing with up to 1,500 lights). By day neither the picture nor the look is there. "At night" in the speed test shows what it costs on a real graphics card; nobody has measured it on one yet.
+**A night** costs the ground, the sea, units and houses one look more, into the picture of all lights (384 to 896 points a side, one drawing with up to 1,500 lights). By day neither the picture nor the look is there. Nobody has measured on a real graphics card yet what it costs.
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 
@@ -229,6 +258,35 @@ December 28, 2026: the battle of the speed test, 300 units on Wadden Sea, 24 sec
 400 hits of heavy rockets in one moment cost 6 to 8 ms, once. What nobody sees is not drawn, so battles elsewhere cost nothing here. **Not measured:** the time of a real graphics card.
 
 `--speedtest --heavy --headless` with `--fixed-fps 30` measures it again in 15 seconds.
+
+## Trees, bushes and grass
+
+Counted on December 28, 2026, before and after the work of [nature.md](nature.md), both with everything else that was new on that day. Pictures of 640 x 360 at High, shadows counted too. "Before" is the version without it.
+
+| View | Triangles before | Now | Drawings before | Now |
+| --- | --- | --- | --- | --- |
+| Great Delta, usual height (205), three places | 628,000, 639,000, 327,000 | 791,000, 760,000, 350,000 | 1,734, 1,711, 1,685 | 1,847, 1,796, 1,710 |
+| Great Delta, near (60) | 711,000 | 1,367,000 | 1,503 | 1,557 |
+| Great Delta, far (330) | 802,000 | 855,000 | 2,362 | 2,413 |
+| Storm Coast, usual height, three places | 665,000, 403,000, 336,000 | 839,000, 429,000, 349,000 | 1,903, 1,789, 1,895 | 1,994, 1,830, 1,949 |
+| Storm Coast, near | 648,000 | 1,540,000 | 1,483 | 1,566 |
+| Storm Coast, far | 745,000 | 702,000 | 2,551 | 2,665 |
+
+From near it is more, because crowns have single leaves and the ground has grass. How long a frame takes on a real graphics card was not measured. A leaf covers few points and is never see-through, and the 3D picture costs by the point: see "Measured" above.
+
+Loading, from START to the first picture, three times each and both versions in turn, without a picture, on four processors with two versions of the same day:
+
+| What | Before | Now |
+| --- | --- | --- |
+| The first match of the program, Storm Coast | 5.7 to 6.1 s | 5.3 to 6.0 s |
+| After it Great Delta | 3.9 to 4.1 s | 3.8 to 4.0 s |
+| The same again | 1.1 to 1.3 s | 1.2 to 1.3 s |
+| Back to Storm Coast | 2.3 to 2.6 s | 2.3 to 2.6 s |
+| Most memory of the program | 3.29 to 3.30 GB | 3.23 to 3.26 GB |
+
+- **Why it is not slower:** plants are put together in the menu with their map. The files are read straight into the lists for the graphics card. `Landscape.Unpack` copied heights and materials a second time and does not any more, so another map asked for 990 MB on the way instead of 1,046, before life on the maps came in.
+- **Looks for a point:** 2 of 12 for a plant, 3 of 3 for rocks and houses (`--budget`).
+- **Download:** the models of plants and scenery take 39.1 MB instead of 34.9 in the repository.
 
 ## Large armies
 

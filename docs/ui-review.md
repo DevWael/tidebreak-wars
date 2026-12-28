@@ -102,6 +102,47 @@ Rounds that brought nothing are in the table too. By the last rule above, round 
 
 The last round of each area judged the code after it was merged with eleven other changes, so its scenes are not quite those of the rounds before: the tide is longer, and the picture of the fleet comes from a match for the vents. After it a few things that the judges named were still put right: the dots around a fleet, the warning about shallow water, the tile of a building in work, the colour of a price, some labels. Nobody has scored those.
 
+### December 2026: the screens as one piece
+
+What was changed is in [interface.md](interface.md). Two rounds, with **one** new judge each instead of three, so a point more or less says nothing.
+
+| Menus | Identity | Hierarchy | Navigation | Type | Craft | Content | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Judge 1 | 82 | 76 | 81 | 72 | 74 | 76 | **77.0** |
+| Judge 2 | 82 | 77 | 80 | 76 | 75 | 81 | **78.3** |
+
+| Battle | Field | Glance | Hierarchy | Legibility | Commands | Craft | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Judge 1 | 80 | 71 | 68 | 64 | 75 | 76 | **72.5** |
+| Judge 2 | 80 | 74 | 73 | 68 | 75 | 77 | **74.6** |
+
+The second judge still found things in the battle: names of orders that were too small, and red for ships that only wait. Both were put right afterwards, and nobody has scored that.
+
+### December 2026: the battle screen in a late match
+
+Five rounds with three new judges each. They saw six pictures of a real match after 15 minutes: 40 buildings, 60 units, a giant, powers and upgrades, by day at 1728x1117 and by night at 1600x900. Each number is the weighted mean of one judge.
+
+| Round | Judges | Mean | What was changed after it |
+| --- | --- | --- | --- |
+| 1 | 71.2, 72.2, 72.1 | **71.8** | larger health bars, owned vents as small discs, one line at the mouse, one number for power, upgrades leave the menu when they are there |
+| 2 | 72.4, 75.5, 73.9 | **73.9** | what is ready stands large and first, one thick bar for each kind, a giant keeps its bar in sight |
+| 3 | 74.4, 75.6, 76.7 | **75.6** | fields are only an edge, work is a bar on its picture, times with signs at the mouse, a tick for what one has |
+| 4 | 75.3, 73.9, 75.0 | **74.7** | one dark ground for every bar, no price on what one has |
+| 5 | 76.0, 77.2, 76.0 | **76.4** | no bars on the body of a giant, no unit signs cut by a panel, what is too dear is clearly darker |
+
+A round differs from the next by about as much as two judges of one round, so only the way from the first to the last says something. The changes after round 5 were not scored.
+
+What the last judges still name, and what was left:
+
+- The small map is crowded at the home base. Own units that stand close could share one mark.
+- Names in the build menu are small at 1600x900. Larger ones need shorter names or fewer columns, in twelve languages.
+- The plate of a missile silo lies over the head of a giant at the top. At 1600x900 there is no room for it beside the tide clock.
+- Red is the colour of the enemy and of own units that are nearly dead.
+- The time label at the mouse can lie over the sign of a unit.
+- The judges do not agree about the row of work: some want names there, some want only pictures.
+
+The battle before and after: [interface-battle.jpg](../design/shots/interface-battle.jpg), left the old state and right the new one, after 15 minutes of the same start. The two matches went their own ways, because the game changed in between too.
+
 Pictures of the screens before and after are in [ui-review](ui-review).
 
 ## The models

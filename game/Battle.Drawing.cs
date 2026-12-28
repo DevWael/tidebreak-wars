@@ -13,7 +13,7 @@ public partial class Battle
     private readonly MissileModels _missiles;
     private MultiMeshInstance3D _ringDraw = null!;
     private readonly Vector3[] _up = new Vector3[Snapshot.Capacity];
-    private int _rings;
+    private Throng _rings = null!;
     private Vector3 _mark;
     private Color _markColour;
     private Terrain _terrain = null!;
@@ -142,6 +142,7 @@ public partial class Battle
 
     private void DrawBuilding(int i, Vector3 place, float level, float delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Buildings);
         UnitType type = Match.World.Types[Now.Type[i]];
         if (!_buildings.Has(type)) return;
         float ground = Snapshot.GroundAt(Match.World.Map, (int)(place.X * 1000), (int)(place.Z * 1000)), age = Now.Born[i] == 0 || Now.Unfolded[i] < 1 ? 100 : (Now.Tick - Now.Born[i]) / (float)Tide.TicksPerSecond;
@@ -168,7 +169,7 @@ public partial class Battle
             for (int n = 0; n < (Now.Health[i] < 0.25f ? 3 : 1); n++)
                 _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
         }
-        if (age is > 1.3f and < 1.9f && GD.Randf() < delta * 40) _effects.Whirl(place + new Vector3((GD.Randf() - 0.5f) * type.Wide * 2.2f, 0.3f, (GD.Randf() - 0.5f) * type.Deep * 2.2f));
+        if (age is > 1.3f and < 1.9f && Random.Shared.NextSingle() < delta * 40) _effects.Whirl(place + new Vector3((Random.Shared.NextSingle() - 0.5f) * type.Wide * 2.2f, 0.3f, (Random.Shared.NextSingle() - 0.5f) * type.Deep * 2.2f));
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
@@ -193,7 +194,7 @@ public partial class Battle
                 Ring(from.Lerp(to, part) + Vector3.Up * 2.5f * Mathf.Sin(part * Mathf.Pi), Vector3.Up, 0.34f, 0.55f, colour with { A = 0.95f });
             }
         }
-        if (hack.Done) _effects.Jammed(to + new Vector3((GD.Randf() - 0.5f) * type.Wide * 1.6f, GD.Randf() * 3 - 1, (GD.Randf() - 0.5f) * type.Deep * 1.6f), delta * 2.5f);
+        if (hack.Done) _effects.Jammed(to + new Vector3((Random.Shared.NextSingle() - 0.5f) * type.Wide * 1.6f, Random.Shared.NextSingle() * 3 - 1, (Random.Shared.NextSingle() - 0.5f) * type.Deep * 1.6f), delta * 2.5f);
     }
 
     // ---- Under water ----
@@ -217,14 +218,11 @@ public partial class Battle
     /// <summary>The hull under the dark water: green while nobody knows, red when it is found. That of an enemy is always red.</summary>
     private void Outline(int i, Vector3 place, float level, float heading, UnitType type)
     {
-        Crowds.MakeRoom(_ringDraw.Multimesh, _rings);
         bool seen = IsEnemy(i) || Now.Exposed[i];
         Color colour = seen ? new Color(1f, 0.30f, 0.20f, 0.65f + 0.35f * Mathf.Sin((float)_clock * 6)) : new Color(0.45f, 1f, 0.80f, Now.Silent[i] ? 0.35f : 0.7f);
         float half = type.Reach / 1000f, wide = 3.6f;
         var turn = new Basis(Vector3.Up, heading);
-        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(turn * Basis.FromScale(new Vector3(wide, 1, half + 1)), new Vector3(place.X, level + 0.35f, place.Z)));
-        _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
-        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(half, 0.3f, wide - 1, 0));
+        _rings.Put(new Transform3D(turn * Basis.FromScale(new Vector3(wide, 1, half + 1)), new Vector3(place.X, level + 0.35f, place.Z)), colour.SrgbToLinear(), new Color(half, 0.3f, wide - 1, 0));
     }
 
     /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit.</summary>
@@ -263,13 +261,14 @@ public partial class Battle
             float ground = _terrain.Land.HeightAt(wreck.X, wreck.Z);
             if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.2f, Gold with { A = 0.5f });
         }
-        _salvage.Show(_fieldSeen, Now.Wrecks);
+        _salvage.Show(Camera, _fieldSeen, Now.Wrecks);
     }
 
     private static float Stays(Mover kind, bool drowned) => kind == Mover.Air ? 6 : drowned ? 14 : kind == Mover.Ship ? 9 : 13;
 
     private void Draw(float delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Land);
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend;
         float level = Mathf.Lerp(Tides.Level(Math.Max(0, Now.Tick - 1)), Tides.Level(Now.Tick), blend) / 1000f;
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
@@ -279,6 +278,7 @@ public partial class Battle
         _weather.Show(tick, _focus, _zoom, level, delta);
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
+        Spent.To(Spent.Part.Units);
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);
         _flags.Begin(Camera, delta);
@@ -287,7 +287,7 @@ public partial class Battle
         _seaLife.Begin(delta);
         _vehicles.Begin();
         _upgrades.Begin();
-        _rings = 0;
+        _rings.Begin();
         DrawWounds();
         for (int i = 0; i < Now.Count; i++)
         {
@@ -314,7 +314,7 @@ public partial class Battle
             if (DrawPose(i, type, place, heading))
             {
                 DrawVehicle(i, type, place, level, delta);
-                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.42f, new Color(0.55f, 1f, 0.45f, 1f));
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);
@@ -325,7 +325,7 @@ public partial class Battle
             DrawUpgrades(i, type, place, heading, level, delta);
             if (kind == Mover.Foot)
             {
-                if (Now.Swims[i] && GD.Randf() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
+                if (Now.Swims[i] && Random.Shared.NextSingle() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
                 if (type.Ability.Effect == Effect.Mend && Now.Active[i]) _effects.Weld(place, type.Ability.Radius / 1000f, delta);
             }
             else if (Now.Health[i] < 0.6f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), 0.7f - Now.Health[i], delta);
@@ -334,7 +334,7 @@ public partial class Battle
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
-            if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && GD.Randf() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(GD.Randf() < 0.5f ? 2 : -2, 0.4f, -4)));
+            if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && Random.Shared.NextSingle() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(Random.Shared.NextSingle() < 0.5f ? 2 : -2, 0.4f, -4)));
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
             // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.
@@ -344,12 +344,14 @@ public partial class Battle
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
         DrawGiants(tick, level, delta);
+        Spent.To(Spent.Part.Effects);
         DrawPlaces(level, delta);
         DrawThings(delta);
         DrawHarbour(level);
         DrawHouses(delta);
         DrawWrecks(level, delta);
         DrawBreaking(level, delta);
+        Spent.To(Spent.Part.Units);
         _domes.End();
         _sailing.End();
         EndSea(level);
@@ -366,6 +368,7 @@ public partial class Battle
         _pontoons.End();
         _flags.End();
 
+        Spent.To(Spent.Part.Effects);
         double age = _time - _markTime;
         if (age < 0.7) Mark(_mark, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
         if (_formation is { } lineStart && _formationEnd is { } lineEnd)
@@ -385,8 +388,8 @@ public partial class Battle
         DrawFlares(level, delta);
         DrawFields(level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
-        if (_rings == 0) _ringDraw.Multimesh.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50));
-        _ringDraw.Multimesh.VisibleInstanceCount = Math.Max(1, _rings);
+        if (_rings.Count == 0) _rings.Put(new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50), default, default);
+        _rings.End();
 
         for (int v = 0; v < _vents.Length; v++)
         {
@@ -396,13 +399,17 @@ public partial class Battle
             _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock);
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
+        Spent.To(Spent.Part.Buildings);
         _bridges?.Show(Now, level, _clock, delta, _effects);
         _walls.Show(Now, level, delta, _effects, _sounds);
+        Spent.To(Spent.Part.Effects);
         _effects.Level = WaterLevel;
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         DrawGround(level, delta);
+        Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
+        Spent.To(Spent.Part.Effects);
         _effects.Draw(delta);
         DrawNight(level);
 
@@ -447,11 +454,8 @@ public partial class Battle
     /// <param name="slim">How wide the ring is across the heading, as a part of its length.</param>
     private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour, float heading = 0, float slim = 1)
     {
-        Crowds.MakeRoom(_ringDraw.Multimesh, _rings);
         // The picture is 1 m larger than the ring on each side, so that a line of any width fits.
         Vector3 across = up.Cross(new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading))).Normalized();
-        _ringDraw.Multimesh.SetInstanceTransform(_rings, new Transform3D(new Basis(across * (radius * slim + 1), up, across.Cross(up) * (radius + 1)), place));
-        _ringDraw.Multimesh.SetInstanceColor(_rings, colour.SrgbToLinear());
-        _ringDraw.Multimesh.SetInstanceCustomData(_rings++, new Color(radius, line, radius * slim, 0));
+        _rings.Put(new Transform3D(new Basis(across * (radius * slim + 1), up, across.Cross(up) * (radius + 1)), place), colour.SrgbToLinear(), new Color(radius, line, radius * slim, 0));
     }
 }

@@ -91,8 +91,10 @@ public partial class Battle : Node3D
         Look.Post = Match.MissionPlan?.HasPost == true;
         _sailing = new Sailing(land);
         (_upgrades, _domes, _vehicles) = LoadClock.Of("upgrades, domes and vehicles", () => (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land)));
-        _units = LoadClock.Of("models of units", () => new UnitModels(land: land, post: Look.Post));
-        _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land: land));
+        HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
+        Ahead.KeepOnly(cast);
+        _units = LoadClock.Of("models of units", () => new UnitModels(land, Look.Post, cast));
+        _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land, cast));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land) { Ground = Map }, new MissileModels(land), new Pontoons(land)));
         _effects.Felt = _units.Feel;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
@@ -136,11 +138,7 @@ public partial class Battle : Node3D
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
         {
-            Multimesh = new MultiMesh
-            {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, InstanceCount = 1200, VisibleInstanceCount = 0,
-                Mesh = new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } },
-            },
+            Multimesh = (_rings = new Throng(Throng.Empty(new PlaneMesh { Size = new Vector2(2, 2), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ring.gdshader"), RenderPriority = 1 } }))).Draw,
             CustomAabb = Landscape.Field(_terrain.Land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         _vents = [.. Match.World.Map.Vents.Select((_, v) => new VentModel(VentPlace(v), _terrain.Land))];
@@ -183,6 +181,7 @@ public partial class Battle : Node3D
 
     public override void _Process(double delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Rest);
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         bool settles = !Paused && Frozen && _settles > 0;
@@ -269,7 +268,7 @@ public partial class Battle : Node3D
             if (!_step.IsCompleted)
             {
                 TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
-                if (delta < TickLength || rest <= TimeSpan.Zero || !_step.Wait(rest)) break;
+                if (delta < TickLength || rest <= TimeSpan.Zero || !Strain.Wait(_step, rest)) break;
             }
             NextTick();
             if (Stopwatch.GetElapsedTime(start) > MostWork) break;
@@ -288,6 +287,7 @@ public partial class Battle : Node3D
     /// <summary>Shows what the last tick has brought. The same one again does no harm. Tells whether the match goes on.</summary>
     private bool ShowTick()
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.World);
         CheckStep();
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
