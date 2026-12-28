@@ -237,15 +237,17 @@ public sealed partial class World
         }
     }
 
-    /// <summary>Whether the straight line to a cell has no step that is too high.</summary>
+    /// <summary>Whether the straight line to a cell has no step that is too high, and for a ship no ground that is dry now.</summary>
     private bool NoCliff(int i, int goal)
     {
-        if (Kind[i] == Mover.Ship) return true;
+        bool sails = Kind[i] == Mover.Ship;
+        if (sails && Map.IsClosed(Mover.Ship, CellOf(i), Tick)) return true;
         long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i];
         int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dy)) / 250) + 1, last = CellOf(i);
         for (int n = 1; n <= steps; n++)
         {
             int cell = Map.CellAt((int)(X[i] + dx * n / steps), (int)(Y[i] + dy * n / steps));
+            if (sails) { if (Map.IsClosed(Mover.Ship, cell, Tick)) return false; continue; } // the way leads around a rock that low water has laid bare
             if (cell != last && (!Map.CanStep(Kind[i], last, cell) || Map.HasWalls && Map.IsWalled(Team[i], cell))) return false;
             last = cell;
         }

@@ -343,7 +343,11 @@ public sealed partial class Map
 
     /// <summary>Whether the ground lets a mover step between two neighbouring cells. Ships ignore slope. Nobody drives into a building, but out of one.</summary>
     public bool CanStep(Mover mover, int a, int b) =>
-        (!_blocked[b] || _blocked[a]) && (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
+        (!_blocked[b] || _blocked[a]) && IsGroundFor(mover, a, b);
+
+    /// <summary>The same as if nobody had built anything: regions and retreat times are measured like this, also in the middle of a match when a bridge falls.</summary>
+    private bool IsGroundFor(Mover mover, int a, int b) =>
+        (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
 
     public bool IsBlocked(int cell) => _blocked[cell];
 
@@ -489,7 +493,7 @@ public sealed partial class Map
             }
             void Visit(int from, int to)
             {
-                if (region[to] != 0 || !EverOpen(mover, to) || !CanStep(mover, from, to)) return;
+                if (region[to] != 0 || !EverOpen(mover, to) || !IsGroundFor(mover, from, to)) return;
                 region[to] = next;
                 queue.Enqueue(to);
             }
@@ -531,7 +535,7 @@ public sealed partial class Map
                         int nx = x + dx, ny = y + dy;
                         if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
                         int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
-                        if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
+                        if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !(unless == null ? IsGroundFor(mover, next, cell) : CanStep(mover, next, cell))) continue;
                         if (unless != null && time[next] == int.MaxValue) _touched.Add(next);
                         time[next] = arrive;
                         lists[arrive % lists.Length].Add(next);
