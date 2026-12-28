@@ -33,6 +33,7 @@ public partial class Battle
         public int Fired, Sounded;
         public float Turns;                              // the way round of the view over the field
         public Skyline? Sky;
+        public readonly float[] Back = [.. Enumerable.Repeat(-1f, Party)]; // of those who raise the flag: see StepsBack
         public bool Harbour, Dawns;                      // it was won there, or by surviving: Battle.Endings.cs
         public Parading? Ring;
         public string Horn = "horn"; // no text
@@ -361,7 +362,7 @@ public partial class Battle
         for (int n = 0; n < (end.Won ? Party : 6); n++)
         {
             float row = n % 3, angle = end.Won ? end.Turns + (n - (Party - 1) / 2f) * 0.19f : end.Turns + (n - 2.5f) * 0.42f, far = end.Won ? 7.4f + 1.5f * row : 6.2f + 0.5f * (n % 2);
-            Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * far;
+            Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * (far + StepsBack(end, n, angle, far));
             post.Y = HeightAt(post.X, post.Z);
             if (post.Y < WaterLevel - 0.6f) continue;
             float joy = end.Won && !end.Hushed ? since - 2.2f - 0.11f * ((n * 4) % Party) : -1;
@@ -369,6 +370,20 @@ public partial class Battle
             _units.Say(Parade + 20 + n, joy > 0.3f ? Deed.Cheers : Deed.Salutes);
             _units.Draw(Parade + 20 + n, type, end.Side, player, post, new Basis(Vector3.Up, heading), heading, null, 0, 0, 1, FootAt);
         }
+    }
+
+    /// <summary>Nobody stands in a tank that has stopped there: so far further from the flag he is, in m.</summary>
+    private float StepsBack(Finale end, int number, float angle, float far)
+    {
+        if (end.Back[number] >= 0) return end.Back[number];
+        for (float more = 0; more < 9; more += 0.8f)
+        {
+            Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * (far + more);
+            bool free = true;
+            for (int i = 0; i < Now.Count && free; i++) free = !Now.Alive[i] || Now.Kind[i] == Mover.Air || Now.Within[i] >= 0 || new Vector2(Now.Place[i].X - post.X, Now.Place[i].Z - post.Z).Length() > (Now.Kind[i] == Mover.Foot ? 0.9f : Match.World.Types[Now.Type[i]].Reach / 1000f + 0.7f);
+            if (free) return end.Back[number] = more;
+        }
+        return end.Back[number] = 0;
     }
 
     // ---- A flag that comes down ----
