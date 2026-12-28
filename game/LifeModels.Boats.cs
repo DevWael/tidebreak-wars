@@ -8,13 +8,13 @@ public static partial class LifeModels
     /// <summary>How deep a boat goes, in m: so much higher does it lie on the sand.</summary>
     public static float KeelOf(LifeKind kind) => kind switch
     {
-        LifeKind.Dinghy or LifeKind.DinghyEmpty or LifeKind.Skiff => 0.16f, LifeKind.Sailboat or LifeKind.SailboatEmpty => 0.42f, LifeKind.Longboat or LifeKind.LongboatEmpty => 0.26f, LifeKind.Smack or LifeKind.SmackEmpty => 0.95f, _ => 0,
+        LifeKind.Dinghy or LifeKind.DinghyEmpty or LifeKind.Skiff => 0.16f, LifeKind.Sailboat or LifeKind.SailboatEmpty => 0.42f, LifeKind.Longboat or LifeKind.LongboatEmpty or LifeKind.WeddingBoat => 0.26f, LifeKind.Smack or LifeKind.SmackEmpty => 0.95f, _ => 0,
     };
 
     /// <summary>How much higher than its waterline a boat is drawn, in m: the sea has waves and no hole for a boat, so it would show through the floor.</summary>
     public static float RideOf(LifeKind kind) => kind switch
     {
-        LifeKind.Dinghy or LifeKind.DinghyEmpty or LifeKind.Skiff => 0.10f, LifeKind.Sailboat or LifeKind.SailboatEmpty => 0.26f, LifeKind.Longboat or LifeKind.LongboatEmpty => 0.18f, _ => 0,
+        LifeKind.Dinghy or LifeKind.DinghyEmpty or LifeKind.Skiff => 0.10f, LifeKind.Sailboat or LifeKind.SailboatEmpty => 0.26f, LifeKind.Longboat or LifeKind.LongboatEmpty => 0.18f, LifeKind.WeddingBoat => 0.34f, _ => 0,
     };
 
     private static void Boat(LifeShape s, LifeKind kind)
@@ -28,6 +28,7 @@ public static partial class LifeModels
             case LifeKind.SailboatEmpty: Sailboat(s, false); break;
             case LifeKind.Longboat: Longboat(s, true); break;
             case LifeKind.LongboatEmpty: Longboat(s, false); break;
+            case LifeKind.WeddingBoat: WeddingBoat(s); break;
             case LifeKind.Smack: Smack(s, true); break;
             case LifeKind.SmackEmpty: Smack(s, false); break;
         }
