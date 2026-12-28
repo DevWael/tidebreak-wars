@@ -21,20 +21,26 @@ public class MissionTests
         while (match.Winner < 0 && match.World.Tick < until) { pilot.Think(); match.Step(); each?.Invoke(match); match.World.Events.Clear(); }
     }
 
-    /// <summary>What is left of a mission that was played to its end, and of its first ten minutes.</summary>
-    private sealed record Played(MatchSetup Setup, int Winner, int Tick, bool[] Done, (int Tick, Command Command)[] Orders, int Until, ulong Print);
+    /// <summary>What is left of a mission that was played to its end: a save after nine minutes and who played it, and a fingerprint after ten and after eleven.</summary>
+    private sealed record Played(MatchSetup Setup, int Winner, int Tick, bool[] Done, byte[] Save, MissionPilot Pilot, ulong Saved, (int Tick, Command Command)[] Orders, int Until, ulong Print, ulong Later);
 
-    // The one on Medium is played once, for two tests.
+    // The one on Medium is played once, for three tests.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Played>> _medium = [];
     private static Played Medium(MissionPlan plan) => _medium.GetOrAdd(plan.Id, _ => new(() =>
     {
-        const int begin = 10 * 60 * Tide.TicksPerSecond;
-        var match = new Match(plan.Setup(BotLevel.Medium, plan.Players[0].Base ? BotLevel.Medium : null));
+        const int minute = 60 * Tide.TicksPerSecond;
+        MatchState state = MatchState.Begin(new Match(plan.Setup(BotLevel.Medium, plan.Players[0].Base ? BotLevel.Medium : null)));
+        Match match = state.Match;
         var pilot = new MissionPilot(match, 100);
-        Go(match, pilot, begin);
+        // In the middle, with a goal that is reached, words that were said and units on their way.
+        Go(match, pilot, 9 * minute);
+        (byte[] save, MissionPilot then, ulong saved) = (state.Save(), pilot.For(match), match.Fingerprint());
+        Go(match, pilot, 10 * minute);
         ((int, Command)[] orders, int until, ulong print) = ([.. match.Log], match.World.Tick, match.Fingerprint());
-        Go(match, pilot, 60 * 60 * Tide.TicksPerSecond);
-        return new Played(match.Setup, match.Winner, match.World.Tick, [.. match.Mission!.Done], orders, until, print);
+        Go(match, pilot, 11 * minute);
+        ulong later = match.Fingerprint();
+        Go(match, pilot, 60 * minute);
+        return new Played(match.Setup, match.Winner, match.World.Tick, [.. match.Mission!.Done], save, then, saved, orders, until, print, later);
     })).Value;
 
     [Fact]
@@ -133,14 +139,11 @@ public class MissionTests
     [Theory, MemberData(nameof(All))]
     public void A_saved_mission_goes_on_in_the_same_way(string id)
     {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        MatchState state = MatchState.Begin(new Match(plan.Setup(BotLevel.Medium)));
-        // In the middle, with a goal that is reached, words that were said and units on their way.
-        Go(state.Match, new MissionPilot(state.Match), 9 * 60 * Tide.TicksPerSecond);
-        Match copy = MatchState.Load(state.Save()).Match;
-        Assert.Equal(state.Match.Fingerprint(), copy.Fingerprint());
-        foreach (Match match in (ReadOnlySpan<Match>)[state.Match, copy]) Go(match, new MissionPilot(match), 11 * 60 * Tide.TicksPerSecond);
-        Assert.Equal(state.Match.Fingerprint(), copy.Fingerprint());
+        Played played = Medium(MissionPlan.Find(id)!);
+        Match copy = MatchState.Load(played.Save).Match;
+        Assert.Equal(played.Saved, copy.Fingerprint());
+        Go(copy, played.Pilot.For(copy), 11 * 60 * Tide.TicksPerSecond);
+        Assert.Equal(played.Later, copy.Fingerprint());
     }
 
     /// <summary>The orders of the mission are not in the log, because the mission gives them again.</summary>
