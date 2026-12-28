@@ -240,7 +240,14 @@ public sealed partial class Builder
                 return;
             }
             if (GivesUpDock(job) || GivesUp(job)) return;
-            if (job.Type != _yard || _match.Players.Length <= 2) return;
+            if (job.Type == _command) return;
+            if (job.Type != _yard)
+            {
+                // It takes the money back. What has no place would keep everything behind it waiting for ever.
+                _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
+                return;
+            }
+            if (_match.Players.Length <= 2) return;
             // The harbour is too far from the base. It takes the money back and does without ships.
             _landlocked = true;
             _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
