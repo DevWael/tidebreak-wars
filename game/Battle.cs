@@ -30,7 +30,7 @@ public partial class Battle : Node3D
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
     /// <summary>The last words of a mission are heard at the normal speed.</summary>
-    public double Speed => Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
+    public double Speed => Filmed ? Replay!.Pace : Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;
@@ -89,6 +89,7 @@ public partial class Battle : Node3D
         (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
         Look.Post = Match.MissionPlan?.HasPost == true;
+        _sailing = new Sailing(land);
         (_upgrades, _domes, _vehicles, _units, _buildings, _effects, _missiles, _pontoons) = (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land), new UnitModels(land: land, post: Look.Post), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
         _effects.Felt = _units.Feel;
         Now.Open = _before.Open = _spare.Open = open;
@@ -122,6 +123,7 @@ public partial class Battle : Node3D
         AddChild(_pontoons);
         AddChild(_missiles);
         AddChild(_domes);
+        AddChild(_sailing);
         AddChild(_vehicles);
         AddChild(_upgrades);
         AddChild(_flags);
@@ -153,6 +155,7 @@ public partial class Battle : Node3D
         SetUpBoons();
         ReadFirst();
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
+        if (Filmed) DressForFilm();
         _focus = StartView;
         _phase = Tides.Phase(Now.Tick);
         if (_memory != null) Recall(_memory);

@@ -53,8 +53,25 @@ public partial class Battle
             // It smokes for the rest of the match, a little.
             for (int n = 0; n < 3; n++) _effects.Burn(On(wreck.Place + wreck.Fall * (12 + 17 * n)) + Vector3.Up * 6, 0.38f, delta * 0.6f);
         }
+        Giants.DrawHalves(BedAt, Collapses);
+        foreach (GiantModels.Half half in Giants.Halves)
+            for (int n = 0; n < 3 && half.Age < 30 - 6 * n; n++) _effects.Burn(half.Heart + new Vector3(5 * Mathf.Sin(n * 2.4f + half.Heart.X), 2 + 3 * n * half.Whole, 5 * Mathf.Cos(n * 2.4f + half.Heart.X)), 0.9f - 0.012f * half.Age, delta);
         Giants.DrawPieces(BedAt, Lands, (at, amount) => { if (amount > 0) _effects.Burn(at + Vector3.Up * 2, amount, delta); });
         Giants.End();
+
+        // One that was never finished comes down in the ruin of its dock.
+        void Collapses(GiantModels.Half half)
+        {
+            Vector3 foot = On(half.Place);
+            var dust = new Color(0.42f, 0.36f, 0.30f, 0.40f);
+            _plumes.Roll(foot, 17, dust, 0);
+            _plumes.Billow(foot, 14, 12 * half.Whole, dust, 0);
+            for (int n = 0; n < 4; n++) _plumes.Ball(half.Heart + new Vector3(7 * Mathf.Sin(n * 1.7f), 2, 7 * Mathf.Cos(n * 1.7f)), 3.4f, 0.16f * n);
+            _plumes.Scatter(half.Heart, 6, 15, 22, new Color(0.10f, 0.09f, 0.08f), 0.55f, hot: 1);
+            _sounds.PlayAt("giant_part", foot);
+            Quake(foot, 0.6f + 0.8f * half.Whole);
+            Shock.Send(foot, 0.12f + 0.1f * half.Whole);
+        }
 
         void Lands(Vector3 at)
         {
@@ -62,6 +79,17 @@ public partial class Battle
             _sounds.PlayAt("giant_step", at);
             Quake(at, 0.5f);
         }
+    }
+
+    /// <summary>For tests: how many unfinished giants lie in the ruins of their docks.</summary>
+    internal int HalfGiants => _giants?.Halves.Count ?? 0;
+
+    /// <summary>A dock is broken with a giant in it: that falls too, and does not only disappear.</summary>
+    private void Abandon(int dock, UnitType type)
+    {
+        if (type.Role != Role.GiantDock || dock >= _before.Count || _before.Grows[dock] is not (> 0.02f and var part)) return;
+        Giants.Abandon(Match.World.Types.All.First(t => t.IsGiant && t.MadeBy.Contains(type.Index)), Now.Team[dock], Now.Player[dock], _before.Place[dock], _before.Heading[dock], part);
+        for (int n = 0; n < 5; n++) _plumes.Ball(_before.Place[dock] + new Vector3(6 * Mathf.Sin(n * 2.4f), 4 + 6 * n * part, 6 * Mathf.Cos(n * 2.4f)), 2.6f, 0.22f * n);
     }
 
     /// <summary>The ground or the bed of the sea.</summary>
