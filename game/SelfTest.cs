@@ -274,12 +274,14 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         HideWorld(battle);
         World world = battle.Match.World;
+        battle.Rest().Wait();
         int tank = world.Add(battle.Match.Own(Battle.Player, Role.Tank), Battle.Player, world.Map.Home(0, Mover.Land)), plant = battle.Match.Own(Battle.Player, Role.Power);
         while (battle.Speed > 1) battle.ChangeSpeed(-1);
         while (battle.Speed < 1) battle.ChangeSpeed(1);
+        battle.Rest().Wait();
         world.Give(new Command(Battle.Player, OrderKind.Move, world.Map.Home(1, Mover.Land), -1, [world.IdOf(tank)]));
         battle.Build(plant);
-        long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
+        long Built() { battle.Rest().Wait(); return battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work); } // never while the rules work
         await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
         // The test gives the battle its time itself, 3 s of it at each speed, and waits for every tick. So it is the same on a busy computer.
         const double frame = 1.0 / 60;
@@ -287,6 +289,7 @@ public partial class SelfTest(Main main) : Node
         battle.ProcessMode = ProcessModeEnum.Disabled;
         for (int n = 0; n < 3; n++)
         {
+            battle.Rest().Wait();
             List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
             for (int j = 0; j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the end
             await battle.PlayForTest(frame);
