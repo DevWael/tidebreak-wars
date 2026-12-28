@@ -13,11 +13,10 @@ public sealed partial class Sailing : Node3D
     /// <summary>A hull at the water: half its width, where it begins and ends from the middle, and how long the model is.</summary>
     public readonly record struct Hull(float Wide, float Stem, float Stern, float Long);
 
-    private readonly MultiMesh _waves;
+    private readonly Throng _waves;
     private readonly Dictionary<string, Hull> _hulls = [];
     private readonly float[] _pace = new float[Snapshot.Capacity], _turn = new float[Snapshot.Capacity];
     private readonly Vector2[] _tilt = new Vector2[Snapshot.Capacity], _push = new Vector2[Snapshot.Capacity]; // over the bow and to the side: how far, and how fast
-    private int _next;
     private float _delta;
     private double _clock;
 
@@ -25,16 +24,20 @@ public sealed partial class Sailing : Node3D
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://hull_wave.gdshader"), RenderPriority = 1 };
         paint.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-        _waves = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = Vector2.One }, InstanceCount = 16, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = _waves, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        _waves = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One }));
+        AddChild(new MultiMeshInstance3D { Multimesh = _waves.Draw, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
     }
 
     /// <summary>For the self-test: how many ships draw a wave now.</summary>
-    internal int Waves => _next;
+    internal int Waves => _waves.Count;
     internal float PaceOf(int unit) => _pace[unit];
 
-    public void Begin(float delta) => (_next, _delta, _clock) = (0, delta, _clock + delta);
-    public void End() => _waves.VisibleInstanceCount = _next;
+    public void Begin(float delta)
+    {
+        _waves.Begin();
+        (_delta, _clock) = (delta, _clock + delta);
+    }
+    public void End() => _waves.End();
 
     /// <summary>Read from the model itself, so a new hull has its wave at once.</summary>
     public Hull HullOf(UnitType type)
@@ -97,6 +100,6 @@ public sealed partial class Sailing : Node3D
         var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Transform3D where = new(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(across, 1, along)), new Vector3(place.X, level + 0.07f, place.Z) + way * back);
         float bend = Math.Clamp(_turn[unit] / Math.Max(0.05f, _pace[unit] * type.Speed / 1000f) * 0.5f, -0.02f, 0.02f);
-        Crowds.Put(_waves, _next++, where, new Color(0.5f + bend / 0.04f, unit * 0.618f % 1, 0), new Color(pace, hull.Wide, hull.Stem, hull.Stern));
+        _waves.Put(where, new Color(0.5f + bend / 0.04f, unit * 0.618f % 1, 0), new Color(pace, hull.Wide, hull.Stem, hull.Stern));
     }
 }

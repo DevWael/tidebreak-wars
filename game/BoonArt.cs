@@ -60,6 +60,6 @@ public static class BoonArt
         var image = new Image();
         image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{Wide}' height='{High}' viewBox='0 0 {Wide} {High}'>{Scene(kind)}</svg>", 4);
         image.GenerateMipmaps();
-        return _made[kind] = ImageTexture.CreateFromImage(image);
+        return _made[kind] = Handed.Texture(image);
     }
 }

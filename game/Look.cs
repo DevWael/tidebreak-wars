@@ -29,7 +29,17 @@ public static class Look
 
     public static Color OfHealth(float health) => health > 0.6f ? Good : health > 0.3f ? Gold : Bad;
 
-    public static float Wide(string text, int size, Font? font = null) => (font ?? Letters).GetStringSize(Shown(text), HorizontalAlignment.Left, -1, size).X;
+    public static float Wide(string text, int size, Font? font = null)
+    {
+        font ??= Letters;
+        if ((Language.Now, Pad.InUse) is var words && words != _words) { _wide.Clear(); _words = words; }
+        if (_wide.TryGetValue((text, size, font), out float known)) return known;
+        if (_wide.Count > 6000) _wide.Clear(); // numbers that count never come back
+        return _wide[(text, size, font)] = font.GetStringSize(Shown(text), HorizontalAlignment.Left, -1, size).X;
+    }
+    // The panels ask for the same few hundred texts in every picture, and the engine sets each of them anew to measure it.
+    private static readonly Dictionary<(string, int, Font), float> _wide = [];
+    private static (object? Language, bool Pad) _words;
 
     /// <summary>Text with a dark edge, for use straight on the battlefield.</summary>
     public static void Text(CanvasItem on, Vector2 place, string text, int size, Color colour, HorizontalAlignment align = HorizontalAlignment.Left, Font? font = null)
@@ -71,6 +81,31 @@ public static class Look
 
     /// <summary>Where the names of keys were drawn last, and on what, for the self-test.</summary>
     public static readonly Dictionary<string, (Rect2 On, Rect2 Text, string Says)> KeyNames = [];
+
+    /// <summary>A filled circle with a soft edge, from a picture that was made once. Many of them in a row are one drawing; with DrawCircle each is a shape of its own that the engine works out anew.</summary>
+    public static void Disc(CanvasItem on, Vector2 middle, float radius, Color colour)
+    {
+        // The picture has two points of room around the circle, so that its smaller sizes do not touch the edge.
+        float half = radius * DiscSide / (DiscSide - 4);
+        on.DrawTextureRect(_disc ??= MakeDisc(), new Rect2(middle - Vector2.One * half, Vector2.One * half * 2), false, colour);
+    }
+
+    private const int DiscSide = 128;
+    private static Texture2D? _disc;
+
+    private static ImageTexture MakeDisc()
+    {
+        var points = new byte[DiscSide * DiscSide * 2];
+        for (int y = 0, at = 0; y < DiscSide; y++)
+            for (int x = 0; x < DiscSide; x++, at += 2)
+            {
+                float far = new Vector2(x + 0.5f - DiscSide / 2f, y + 0.5f - DiscSide / 2f).Length();
+                (points[at], points[at + 1]) = (255, (byte)(255 * Math.Clamp(DiscSide / 2f - 2 - far + 0.5f, 0, 1)));
+            }
+        Image picture = Image.CreateFromData(DiscSide, DiscSide, false, Image.Format.La8, points);
+        picture.GenerateMipmaps();
+        return Handed.Texture(picture);
+    }
 
     /// <summary>The short name of a key on a button, never wider than its room there.</summary>
     public static void KeyName(CanvasItem on, Act act, Rect2 button, Vector2 place, float room, Color colour, HorizontalAlignment align, int size = 16)
@@ -228,7 +263,7 @@ public static class Look
         var image = new Image();
         image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{side}' height='{side}' viewBox='0 0 {side} {side}'>{shapes}</svg>", Finer);
         image.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(image);
+        return Handed.Texture(image);
     }
 
     private static ImageTexture? _waves;
@@ -255,7 +290,7 @@ public static class Look
                 shapes += $"<path d='M{x - 12} {y}A12 12 0 0 1 {x + 12} {y}' {arc}/><path d='M{x - 7} {y}A7 7 0 0 1 {x + 7} {y}' {arc}/>";
             var image = new Image();
             image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'>{shapes}</svg>", 1);
-            return ImageTexture.CreateFromImage(image);
+            return Handed.Texture(image);
         }
     }
 
@@ -305,7 +340,7 @@ public static class Look
         if (image.IsCompressed()) image.Decompress();
         image.Resize(image.GetWidth() / 2, image.GetHeight() / 2, Image.Interpolation.Lanczos);
         image.AdjustBcs(1.12f, 0.92f, 0.10f);
-        return _greyed[type.Model] = ImageTexture.CreateFromImage(image);
+        return _greyed[type.Model] = Handed.Texture(image);
     }
 
     /// <summary>In this match the gold trucks of NATO carry the post: see <see cref="MissionPlan.HasPost"/>.</summary>

@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The control groups above the unit card: number, main type, how many, and their health. A click selects a group, a second one goes there, Shift adds it.</summary>
 public sealed partial class GroupBar(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     public const int High = 38;
     private const int WideTab = 100;
 
