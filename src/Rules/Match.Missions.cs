@@ -21,11 +21,14 @@ public sealed class Mission
     /// <summary>For each thing of the plan the tick in which it was opened, or -1, and the last one that was.</summary>
     internal readonly int[] Opened;
     internal int LastOpened = -1;
+    /// <summary>How many have come with each name.</summary>
+    internal readonly int[] Came;
 
     internal Mission(MissionPlan plan)
     {
         (Happened, Times, Since, Done) = (new int[plan.Events.Length], new int[plan.Events.Length], new int[plan.Events.Length], new bool[plan.Goals.Length]);
         Opened = new int[plan.Things?.Length ?? 0];
+        Came = new int[Match.TagsOf(plan).Length];
         Array.Fill(Opened, -1);
         Array.Fill(Happened, -1);
         Array.Fill(Since, -1);
@@ -187,7 +190,7 @@ public sealed partial class Match
     /// <summary>After everything else: whether the player has anything left with which he can go on.</summary>
     private void EndOfMission()
     {
-        if (Mission is not { Peace: false } || Winner >= 0) return;
+        if (Mission is not { Peace: false } || Winner >= 0 || MissionPlan!.IsSharp) return; // a sharp battle says itself when it is lost
         if (IsBaseless(0) ? Count("own", null, null) > 0 : HasCore(0)) return;
         Players[0].Out = true;
         Winner = 1;
@@ -226,6 +229,7 @@ public sealed partial class Match
         if (q.Tide != null) return Map.Clock.Phase(World.Tick) == q.Tide;
         if (q.Money is { } money) return Players[0].Money >= money.At(MissionLevel);
         if (q.Not != null) return !HasHappened(q.Not);
+        if (q.Counts is { } counts) return CountOf(counts, null) is var so && so >= (q.Least ?? 0) && so <= (q.Most ?? int.MaxValue);
         if (q.Opened is { } opened) return mission.Opened.Count(t => t >= 0) >= opened;
         return mission.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == q.After)] is >= 0 and var at && World.Tick - at >= seconds;
     }
@@ -326,7 +330,9 @@ public sealed partial class Match
             if (group.Player != 0) World.Auto[i] = true;
             var unit = new MissionUnit(World.IdOf(i), tag) { Task = group.Order, Cell = group.To == null ? -1 : PlaceOf(group.To), X = World.X[i], Y = World.Y[i], Since = World.Tick };
             (unit.Least, unit.Blind) = (group.Least, group.Blind);
-            Mission!.Units.Add(unit);
+            Mission mission = Mission!;
+            mission.Units.Add(unit);
+            if (group.Tag != "") mission.Came[tag]++;
             Settle(group, i, quietly);
             Tell(unit, i);
         }
@@ -389,6 +395,7 @@ public sealed partial class Match
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since, mission.Opened]) foreach (int number in numbers) hash.Add(number);
         foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
         if (mission.Dark) hash.Add(1);
+        if (MissionPlan!.IsSharp) foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Came, World.Fired, World.LostToMines]) foreach (int number in numbers) hash.Add(number);
         if (Setup.Weather == WeatherChoice.None) foreach (Spell spell in World.Sky.Spells) { hash.Add((int)spell.Kind); hash.Add(spell.From); hash.Add(spell.Until); }
         foreach (MissionUnit unit in mission.Units) { hash.Add(unit.Id); hash.Add((int)unit.Task); hash.Add(unit.Cell); hash.Add(unit.Target); hash.Add(unit.Since); }
     }

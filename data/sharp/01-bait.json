@@ -1,0 +1,32 @@
+{
+  "id": "bait", "campaign": "sharp", "number": 1,
+  "title": "Six Trucks",
+  "map": "Bay of the Mount",
+  "minutes": 4, "sea": "Normal", "seaFrom": 50, "seed": 101,
+  "briefing": [{"who": "usa", "text": "Six trucks on the sand. The raiders never read the tide table.", "mood": "grins"}],
+  "aim": {"sign": "truck", "text": "Trucks home", "number": 4},
+  "stars": [
+    {"sign": "shield", "text": "Lose 2 at most", "count": "Lost", "most": 2},
+    {"sign": "wave", "text": "The sea takes 4", "count": "Drowned", "least": 4}
+  ],
+  "players": [{"side": 0, "country": "usa", "colour": 0}, {"side": 1, "country": "france", "colour": 1}],
+  "places": {"start": [250, 120, 22], "guard": [225, 160, 16], "bait": [385, 215, 12], "home": [85, 325, 36], "camp": [440, 330, 22], "camp-2": [400, 360, 20]},
+  "units": [
+    {"type": "gold-runner", "player": 0, "count": 6, "at": "start", "tag": "trucks", "name": "Supply Truck"},
+    {"type": "skiff-lancer", "player": 0, "count": 3, "at": "bait", "tag": "skiffs"},
+    {"type": "halberd", "player": 0, "count": 3, "at": "guard"},
+    {"type": "cuirassier", "player": 1, "count": 3, "at": "camp", "tag": "raiders", "order": "Hunt", "bold": true},
+    {"type": "cuirassier", "player": 1, "count": 3, "at": "camp-2", "tag": "raiders", "order": "Hunt", "bold": true}
+  ],
+  "goals": [{"id": "go", "text": "Bring the trucks home", "at": "home", "who": "trucks", "need": 4, "carry": "trucks"},
+    {"id": "wash", "text": "The sea comes", "until": "Flood"}],
+  "events": [
+    {"id": "start", "do": [{"goal": "go"}]},
+    {"id": "in", "when": [{"near": "home", "who": "trucks", "least": 1}], "every": 1, "times": 400, "do": [{"safe": "trucks", "at": "home"}]},
+    {"id": "home", "when": [{"near": "home", "who": "trucks", "least": 4}], "do": [{"done": "go"}, {"goal": "wash"}]},
+    {"id": "dry", "when": [{"after": "home"}, {"alive": "raiders", "most": 0}], "wait": 2, "do": [{"end": "won"}]},
+    {"id": "sea", "when": [{"after": "home"}, {"tide": "Flood"}], "wait": 5, "do": [{"end": "won"}]},
+    {"id": "late", "when": [{"not": "home"}, {"tide": "Falling"}], "do": [{"end": "lost", "text": "The trucks are not home."}]},
+    {"id": "few", "when": [{"alive": "trucks", "most": 3}], "do": [{"end": "lost", "text": "Too many trucks are lost."}]}
+  ]
+}

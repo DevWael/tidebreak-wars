@@ -9,6 +9,8 @@ public sealed partial class World
     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
     public readonly int[] LostInBattle;
     public readonly int[] LostToWater;
+    /// <summary>For missions: how many volleys each player has fired, and how many units each side has lost to mines.</summary>
+    public readonly int[] Fired = new int[MostPlayers], LostToMines = new int[MostPlayers];
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
     public int RangeOf(int i) => IsActive(i) ? Reaching(i, RangeOf(Player[i], Type[i])) * TypeOf(i).Ability.Range / 100 : Reaching(i, RangeOf(Player[i], Type[i]));
@@ -201,6 +203,7 @@ public sealed partial class World
         if (Health[victim] > 0) return;
         if (IsGiant(victim)) { Fell(victim, i, OwnerOf(from)); return; }
         if (Kind[victim] != Mover.Fixed) CountLoss(LostInBattle, victim);
+        if (from <= FromMine) CountLoss(LostToMines, victim);
         Shake(victim);
         if (TypeOf(victim).Breaks >= 0) BreakUp(victim);
         Destroy(victim, EventKind.Destroyed, OwnerOf(from));
