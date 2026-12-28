@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 // in real matches. Nothing may be printed as an error, no screen may be without a way out, and no text may leave its place.
 //   PARTS=hands tools/selftest.sh 960x540                        a short round, as in tools/test_all.sh
 //   ... -- --selftest --only=hands --hands=17 --seconds=600       another one, and longer. The same number does the same things
+//   ... --at=own-new,armoury                                      goes back to these pages again and again: see Main.Preview
 public partial class SelfTest
 {
     private readonly List<string> _did = [];
@@ -22,6 +23,7 @@ public partial class SelfTest
         (_hand, _round) = (new Random(number), number);
         SampleRecord.Use();
         SampleSaves.Use(0);
+        string[] pages = Said("at")?.Split(',') ?? [];
         ulong end = Time.GetTicksMsec() + (ulong)seconds * 1000;
         int seen = _errors.Seen.Length, steps = 0, lost = 0, cut = 0, matches = 0;
         HashSet<string> screens = [], told = [];
@@ -36,7 +38,14 @@ public partial class SelfTest
             await Settle();
             Battle? battle = Running();
             if (battle != null && battle != last) { last = battle; matches++; HideWorld(battle); }
-            if (battle == null && _hand.Next(25) == 0)
+            if (battle == null && pages.Length > 0 && (_hand.Next(40) == 0 || Find<HomeScreen>(main).Any()))
+            {
+                string page = pages[_hand.Next(pages.Length)];
+                Did($"the page {page}");
+                main.Preview(page);
+                await Settle();
+            }
+            if (battle == null && _hand.Next(pages.Length > 0 ? 400 : 25) == 0)
             {
                 Did("a new match");
                 MatchSetup match = SomeMatch();
@@ -106,9 +115,18 @@ public partial class SelfTest
     private async Task InMenu()
     {
         Rect2 view = GetViewport().GetVisibleRect();
-        switch (_hand.Next(12))
+        Vector2 Anywhere() => new(_hand.Next((int)view.Size.X), _hand.Next((int)view.Size.Y));
+        switch (_hand.Next(14))
         {
             case 0: Did("Esc"); await Tap(Key.Escape); return;
+            case 12 or 13:
+                if (Find<HomeScreen>(main).Any()) goto default; // it could meet QUIT
+                // Draws on a map, turns a model, or does nothing.
+                Vector2 from = Anywhere(), to = Anywhere();
+                MouseButton with = (MouseButton)_hand.Next(1, 4);
+                Did($"drags {with} from {from} to {to}");
+                await Drag(from, to, with);
+                return;
             case 1:
                 Key[] keys = [Key.Tab, Key.Enter, Key.Up, Key.Down, Key.Left, Key.Right, Key.Space, Key.A, Key.F5, Key.F9, Key.Delete, Key.End];
                 Key key = keys[_hand.Next(keys.Length)];
@@ -229,6 +247,7 @@ public partial class SelfTest
                 Did($"puts down {world.Types[ready.Type].Id}");
                 battle.LookAt(Flat(battle.GroundOf(cell)));
                 await Frames(3);
+                if (Running() != battle) return; // a loaded match has taken its place meanwhile
                 battle.StartPlacing(ready.Type);
                 await Click(battle.Camera.UnprojectPosition(battle.GroundOf(cell)), MouseButton.Left);
                 return;
