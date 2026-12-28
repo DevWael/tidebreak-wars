@@ -163,14 +163,17 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=life")) { await CheckLife(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=sea")) { await CheckSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
@@ -178,6 +181,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }

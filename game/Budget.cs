@@ -17,6 +17,8 @@ public static class Budget
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
     /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>
     public const int Near = 37_000, Far = 1_800;
+    /// <summary>The same for people, animals, boats and carts: there are many of them.</summary>
+    public const int LifeNear = 1_800, LifeFar = 420;
 
     public static List<string> Check()
     {
@@ -52,6 +54,14 @@ public static class Budget
             (near, far) = (Math.Max(near, triangles[0]), Math.Max(far, triangles[3]));
             if (triangles[0] > Near || triangles[3] > Far || triangles.Zip(triangles.Skip(1)).Any(t => t.Second > t.First)) wrong.Add($"{file} has {string.Join(", ", triangles)} triangles; {Near:N0} from near and {Far:N0} from far are allowed, and no level may have more than the one before");
         }
+        int alive = 0, tiny = 0;
+        foreach (LifeKind kind in Enum.GetValues<LifeKind>())
+        {
+            (int fine, int coarse) = (LifeModels.TrianglesOf(kind, true), LifeModels.TrianglesOf(kind, false));
+            (alive, tiny) = (Math.Max(alive, fine), Math.Max(tiny, coarse));
+            if (fine > LifeNear || coarse > LifeFar || coarse > fine) wrong.Add($"{kind} of the living world has {fine} triangles from near and {coarse} from far; {LifeNear:N0} and {LifeFar} are allowed");
+        }
+        GD.Print($"     life: up to {alive:N0} of {LifeNear:N0} triangles from near, {tiny} of {LifeFar} from far");
         GD.Print($"     models: up to {near:N0} of {Near:N0} triangles from near, {far:N0} of {Far:N0} from far");
         return wrong;
     }

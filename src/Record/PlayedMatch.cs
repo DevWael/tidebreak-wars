@@ -64,6 +64,8 @@ public sealed record PlayedMatch
     public int? Waves { get; init; }
     /// <summary>The day whose challenge this was, as 20261227. Null in every other match.</summary>
     public int? Day { get; init; }
+    /// <summary>It was a fight of the conquest: both sides began with what their regions give, so its time is no best time.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool War { get; init; }
     /// <summary>The goal of survival is reached, and the player goes on. A later line with the same number takes the place of this one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool GoesOn { get; init; }
     /// <summary>What a <see cref="Witness"/> saw. Null when none was there: then nobody knows.</summary>
@@ -115,7 +117,7 @@ public sealed record PlayedMatch
             Teams = [.. Enumerable.Range(0, match.VentsTaken.Length).Select(t => new PlayedTeam(match.HasBases ? 0 : match.Points[t] / Tide.TicksPerSecond, match.VentsTaken[t], t < mostVents.Length ? mostVents[t] : null, match.World.LostInBattle[t], match.World.LostToWater[t]))],
             Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), SeaHeld = match.World.Map.Clock.HeldUntil(match.World.Tick), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders, Deeds = deeds, Id = id, WentBack = wentBack,
-            Day = setup.Day == 0 ? null : setup.Day, Waves = match.Survival?.Survived, GoesOn = match.Survival != null && match.Winner < 0,
+            Day = setup.Day == 0 ? null : setup.Day, War = setup.War != 0, Waves = match.Survival?.Survived, GoesOn = match.Survival != null && match.Winner < 0,
         };
     }
 

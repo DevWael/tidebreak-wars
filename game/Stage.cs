@@ -183,6 +183,7 @@ public partial class Stage(Main main, string folder) : Node
 
     private static void SetHour(Battle battle, string[] sun)
     {
+        battle.FindChildren("*", "", true, false).OfType<Terrain>().First().OwnLight = true;
         var light = battle.FindChildren("*", "DirectionalLight3D", true, false).OfType<DirectionalLight3D>().First();
         light.RotationDegrees = new Vector3(-sun[0].ToFloat(), sun[1].ToFloat(), 0);
         (light.LightColor, light.LightEnergy) = (new Color(sun[2]), sun[3].ToFloat());

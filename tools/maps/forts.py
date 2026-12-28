@@ -45,7 +45,7 @@ FOOT = {
     "water-tower": [(SHUT, -4, 4, -4, 4)], "farmhouse": [(SHUT, -8, 8, -4, 4)],
 }
 BASTION = [(-8, -6), (8, -6), (8, 3), (0, 12), (-8, 3)]          # the angular bastion of the north, seen from above
-FOOT |= {name.replace("north-", style): foot for name, foot in FOOT.items() if name.startswith("north-") for style in ("coral-", "yard-")}        # the same pieces in other paint
+FOOT |= {name.replace("north-", style): foot for name, foot in FOOT.items() if name.startswith("north-") for style in ("coral-", "yard-", "ash-")}        # the same pieces in other paint
 FOOT |= {"yard-crane": [(SHUT, -3.4, 3.4, -3.4, 3.4)], "yard-hull": [(SHUT, -7.4, 7.4, -20, 20)], "yard-shed": [(SHUT, -12, 12, -7, 7)]}
 SCALE = {"gatehouse": 1.25}                                     # the old gate of the Mount is 8 m wide; a fortress needs 10
 STAND_IN = {"wall": "rampart", "tower": "tower", "bastion": "tower", "gate": "gatehouse", "citadel": "keep", "keep": "keep", "watch": "water-tower", "barracks": "farmhouse", "post": "tower", "drum": "tower", "bank": "sandbags", "house": "farmhouse", "store": "farmhouse"}     # until a model is there
@@ -59,6 +59,7 @@ STYLES = {
 }
 
 STYLES["coral"] = {**{k: v.replace("north-", "coral-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["coral-barracks"], "civil": ["coral-barracks"], "trees": [("palm", 0.75, 1.1), ("jungle", 0.4, 0.6)]}
+STYLES["ash"] = {**{k: v.replace("north-", "ash-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["ash-barracks"], "civil": ["ash-barracks"], "trees": [("pine", 0.4, 0.7)]}
 STYLES["yard"] = {**{k: v.replace("north-", "yard-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["yard-barracks"], "civil": ["yard-barracks"], "trees": [("larch", 0.45, 0.75)]}
 
 # How a piece looks from high above, for the pictures of big.py: wide, deep, high in metres, colour. Walls are darker than the ground of their maps, landmarks have the colour of their roofs.
@@ -73,6 +74,7 @@ BLOCKS = {
 }
 BLOCKS |= {name.replace("north-", "coral-"): (*block[:3], "a8573a" if name[6:] in ("gate", "citadel", "watch", "barracks", "drum", "post") else "8fa05c" if name[6:] in ("bastion", "bank") else "d8cfb8") for name, block in BLOCKS.items() if name.startswith("north-")}
 BLOCKS |= {name.replace("north-", "yard-"): (*block[:3], "474e55" if name[6:] in ("gate", "citadel", "watch", "barracks", "drum", "post") else "8a7440" if name[6:] in ("bastion", "bank") else "7a4636") for name, block in BLOCKS.items() if name.startswith("north-")}
+BLOCKS |= {name.replace("north-", "ash-"): (*block[:3], "7a3a2a" if name[6:] in ("gate", "citadel", "watch", "barracks", "drum", "post") else "6c7a34" if name[6:] in ("bastion", "bank") else "3c3836") for name, block in BLOCKS.items() if name.startswith("north-")}
 BLOCKS |= {"yard-crane": (4, 4, 20, "7a4630"), "yard-hull": (9, 38, 6, "b09a70"), "yard-shed": (25, 14, 9, "6c7072")}
 
 
@@ -296,7 +298,7 @@ def plan_walls(fort, style):
 def raise_fort(w, height, fort):
     """
     fort: a dictionary with
-        name, style ("north", "delta", "desert", "storm", "coral", "yard"), great (True or False), floor (height of the court in m)
+        name, style ("north", "delta", "desert", "storm", "coral", "yard", "ash"), great (True or False), floor (height of the court in m)
         corners [(x, z), ...]       the line of the wall: any polygon without crossings. An edge with a gate is at least 36 m long
         gates, breaches [(edge, 0..1), ...]     edge n runs from corner n to n + 1. They move by up to 4 m, so that whole pieces of wall fit
         open_edges [edge, ...]      no wall there, for example on a cliff
