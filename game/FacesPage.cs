@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class FacesPage(bool cards) : Control
 {
     private static readonly FaceLook[] Looks = [default, new(Talks: true), new(FaceMood.Content, 1), new(FaceMood.Beaten, 1)];
-    private static readonly string[] Everybody = [.. Commander.All.Select(c => c.Country), "nine", "ten"]; // no text
+    private static readonly string[] Everybody = [.. Commander.All.Select(c => c.Country), "nine", "ten", "eleven"]; // no text
 
     public override void _Ready()
     {
@@ -23,13 +23,14 @@ public sealed partial class FacesPage(bool cards) : Control
         if (cards) Cards(); else Moods();
     }
 
-    // Six across, and for each four moods.
+    // As many across as needed, and for each four moods.
     private void Moods()
     {
-        float wide = Size.X / 6, high = Size.Y / 2, side = wide / 2 - 6;
+        int across = (Everybody.Length + 1) / 2;
+        float wide = Size.X / across, high = Size.Y / 2, side = wide / 2 - 6;
         for (int n = 0; n < Everybody.Length; n++)
             for (int m = 0; m < Looks.Length; m++)
-                CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(n % 6 * wide + 4 + m % 2 * (side + 3), n / 6 * high + 4 + m / 2 * (high / 2 - 3), side, high / 2 - 7), young: Everybody[n] == "ten", look: Looks[m]);
+                CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(n % across * wide + 4 + m % 2 * (side + 3), n / across * high + 4 + m / 2 * (high / 2 - 3), side, high / 2 - 7), young: Everybody[n] == "ten", look: Looks[m]);
     }
 
     // Everybody says something, first as in a match, then as on the result, and at the foot stand the smallest ones.
@@ -45,6 +46,6 @@ public sealed partial class FacesPage(bool cards) : Control
             CommanderCard.Show(this, new Rect2(10 + n % 3 * (CommanderCard.WideCard + 12), y, CommanderCard.WideCard, high), speech, Look.TeamColour[n % 2], voice: 1);
             if (n % 3 == 2) y += Enumerable.Range(n - 2, 3).Max(k => CommanderCard.HighOf(CommanderCard.Words(Commander.Lines.FirstOrDefault(l => l.Country == Everybody[k] && l.On == (k % 2 == 0 ? Occasion.Defeat : Occasion.Victory)) ?? line))) + 10;
         }
-        for (int n = 0; n < Everybody.Length; n++) CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(10 + n * 56, y, 48, 48), young: n == 11);
+        for (int n = 0; n < Everybody.Length; n++) CommanderFace.Draw(this, Nation.Find(Everybody[n]), new Rect2(10 + n * 56, y, 48, 48), young: Everybody[n] == "ten");
     }
 }
