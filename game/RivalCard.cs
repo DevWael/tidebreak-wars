@@ -25,7 +25,7 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
     /// <summary>The score as it is drawn, for the self-test.</summary>
     public string Score => RivalScore.Of(rivalry);
 
-    private readonly Control _all = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Control _all = new() { MouseFilter = MouseFilterEnum.Ignore, LayoutDirection = LayoutDirectionEnum.Ltr }; // every place in it is worked out here
     private Mask _mask = null!;
     private CommanderFace _face = null!;
     private Front _front = null!;

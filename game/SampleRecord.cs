@@ -82,7 +82,10 @@ internal static class SampleRecord
         {
             RivalMatch match = RivalMatch.Of(rival)!;
             var seen = new Meeting(First: 420, By: Way.Air, Land: 1500, Air: 9000, Met: 16000, Flew: 9500, Last: Way.Air, Length: 1500);
-            matches.Add(Match(day, seed++, "usa", rival, match.Map, level, PlayedMatch.KindOf(match.Setup(1, "usa", BotLevel.Easy)), won, 1500) with { Rivals = [new RivalNote(1, seen)] }); // no text
+            matches.Add(Match(day, seed++, "usa", rival, match.Map, level, PlayedMatch.KindOf(match.Setup(1, "usa", BotLevel.Easy)), won, 1500) with
+            {
+                Rivals = [new RivalNote(1, seen)], Deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 2, EbbKills = 22, FloodKills = 19, HeldFlood = 5, FloodRaid = 5, AtSea = 6, Wrecks = 14, TopRank = World.Ranks, Captured = 1 },
+            }); // no text
             day = day.AddHours(23.5);
         }
         return [.. matches];

@@ -115,8 +115,10 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
     }
 
     private Vector2 _card;
-    /// <summary>With large letters there is only room for both when his picture is smaller.</summary>
-    private bool Small => Rival != null && Menu.Tight;
+    /// <summary>Above medals and with large letters there is only room for both when his picture is smaller.</summary>
+    private bool Small => Rival != null && (Crowded || Menu.Tight);
+    /// <summary>Medals stand below it.</summary>
+    public bool Crowded { get; init; }
 
     public override void _Process(double delta) { _age += delta; QueueRedraw(); }
 
