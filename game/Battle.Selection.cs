@@ -76,6 +76,12 @@ public partial class Battle
             Vector3 place = PlaceOf(i) + Vector3.Up * 1.5f;
             if (Camera.IsPositionBehind(place)) continue;
             float distance = (Camera.UnprojectPosition(place) - screen).Length(), reach = 1500f / _zoom * (Now.Kind[i] == Mover.Ship ? 4.6f : 2.8f);
+            // A giant is as high as a tower: any place on it will do.
+            if (IsGiant(Match.World.Types[Now.Type[i]]))
+            {
+                Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
+                (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
+            }
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
             nearest = distance;
             best = i;

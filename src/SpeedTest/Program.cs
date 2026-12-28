@@ -24,7 +24,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
-//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [trace] [table=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
@@ -48,6 +48,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
+//   dotnet run -c Release --project src/SpeedTest -- giants [matches] [level] [teams=1v1] [from=1] [threads=3] [off] [story] [full]     when giants come, what becomes of them, and whether their owners win. off: the same matches without them. full: everybody has one after three minutes, and the time of a tick is measured
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- replays [teams=1v1] [level] [minutes=30] [from=1] map="Great Delta"     a match, and the same from its replay: whether it is the same, how large it is, how long everything takes
@@ -136,6 +137,7 @@ if (mode == "powers") return Powers(Number(1, 12));
 if (mode == "countries") return Countries(Number(1, 40), Level(2));
 if (mode == "defences") return Defences(Number(1, 10));
 if (mode == "medals") return MedalCheck.All(Number(1, 10), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), map, sea, args.FirstOrDefault(a => a.StartsWith("kind="))?[5..] ?? "", args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel player) ? player : BotLevel.Admiral, parallel);
+if (mode == "giants") return GiantCheck.Show(map, Number(1, 6), Level(2), args.FirstOrDefault(a => a.StartsWith("teams="))?[6..] ?? "1v1", sea, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("off"), args.Contains("story"), args.Contains("full"), parallel);
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 

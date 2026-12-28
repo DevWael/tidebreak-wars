@@ -65,6 +65,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Strider** | 1,050 | 17 s | 900 light | 7 m/s | 105 m | War Hangar | Radar Uplink |
 | **Base Carrier** | 3,500 | 60 s | 3,000 heavy | 4.6 m/s | 60 m | War Hangar | — |
 | **Gold Runner** | 600 | 12 s | 700 light | 10.5 m/s | 55 m | War Hangar | Gold Refinery |
+| **Longlight** | 7,000 | 220 s | 9,500 heavy | 3.4 m/s | 140 m | Deep Cradle | — |
 
 - **Halberd.** Your main tank. Strong in most fights, and it can drive over soldiers.
   - Lance cannon: 120 energy every 2.5 s, 55 m. Damage a second: 36 to infantry, 48 to light vehicles, 60 to tanks, 48 to ships.
@@ -105,6 +106,12 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 - **Gold Runner.** Truck that brings gold home by itself. Fast but weak. Drives home when enemies shoot at it. No weapon.
   - Weak against: All enemies.
   - Sea: Leaves low ground before the sea comes.
+- **Longlight.** A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.
+  - Lantern ray: 240 energy every 3 s, 105 m, 5 m blast. Damage a second: 60 to infantry, 80 to light vehicles, 100 to tanks, 80 to ships.
+  - F, Great Light: Blinds all enemies nearby for 8 seconds.
+  - Strong against: Tanks, ships.
+  - Weak against: Many units at once.
+  - Sea: Walks everywhere. Only in the sea does its shield come back..
 
 ### Aircraft
 
@@ -210,6 +217,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Airfield** | 1,500 | 30 s | 2,400 heavy | — | 90 m | Harbour Command | Radar Uplink |
 | **Gold Refinery** | 1,500 | 22 s | 2,200 heavy | — | 60 m | Harbour Command | Fusion Plant |
 | **Oil Refinery** | 1,300 | 24 s | 1,500 heavy | — | 60 m | Harbour Command | Fusion Plant |
+| **Deep Cradle** | 2,000 | 40 s | 3,600 heavy | — | 70 m | Harbour Command | Radar Uplink |
 
 - **Harbour Command.** Your main building. It lets you build all other buildings and earns a little money.
   - Weak against: Engineers, bombers, artillery.
@@ -231,6 +239,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Engineers, bombers, artillery.
 - **Oil Refinery.** Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
   - Weak against: Engineers, bombers, artillery.
+- **Deep Cradle.** Builds the Longlight in the open. Everybody hears it.
+  - Weak against: Bombers, artillery, tanks.
+  - Sea: Needs dry ground or sea legs..
 
 ### Defences
 
@@ -324,6 +335,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Magnet Crane** | 1,100 | 17 s | 1,300 heavy | 5.4 m/s | 80 m | Foundry | Tech Works |
 | **Crawling Bastion** | 3,500 | 65 s | 3,800 heavy | 4 m/s | 55 m | Foundry | — |
 | **Gold Crawler** | 750 | 15 s | 1,300 heavy | 7.2 m/s | 55 m | Foundry | Gold Smelter |
+| **Domna** | 7,000 | 220 s | 17,000 heavy | 3 m/s | 120 m | Casting Pit | — |
 
 - **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
   - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
@@ -372,6 +384,12 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Soldiers.
   - Weak against: Tanks, missile soldiers, aircraft.
   - Sea: Leaves low ground before the sea comes.
+- **Domna.** A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.
+  - Burning slag: 560 fire every 5 s, 10 to 74 m, 9 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
+  - F, Eruption: Burning rocks fall on the enemy for 5 seconds.
+  - Strong against: Buildings, tanks, soldiers.
+  - Weak against: Artillery, ships.
+  - Sea: Walks everywhere. In deep water its fire goes out..
 
 ### Aircraft
 
@@ -469,6 +487,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Airship Mast** | 1,300 | 28 s | 2,400 heavy | — | 100 m | Command Bastion | Tech Works |
 | **Gold Smelter** | 1,500 | 24 s | 2,800 heavy | — | 60 m | Command Bastion | Heat Plant |
 | **Oil Works** | 1,300 | 26 s | 1,900 heavy | — | 60 m | Command Bastion | Heat Plant |
+| **Casting Pit** | 2,000 | 40 s | 4,000 heavy | — | 70 m | Command Bastion | Tech Works |
 
 - **Command Bastion.** Your main building. It lets you build all other buildings and earns a little money. Stronger than the NATO one.
   - Weak against: Engineers, bombers, artillery.
@@ -490,6 +509,9 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: Engineers, bombers, artillery.
 - **Oil Works.** Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
   - Weak against: Engineers, bombers, artillery.
+- **Casting Pit.** Builds the Domna in the open. Everybody hears it.
+  - Weak against: Bombers, artillery, tanks.
+  - Sea: Needs dry ground or sea legs..
 
 ### Defences
 

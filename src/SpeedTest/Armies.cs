@@ -92,7 +92,7 @@ internal static class Armies
         List<Row> Play(ulong seed)
         {
             string[] names = Draw(seed, sizes);
-            MatchSetup setup = MatchSetup.Teams(seed, map, teams, level) with { Sea = sea, Landmarks = args.Contains("places"), UnlimitedMoney = args.Contains("rich"), Boons = args.Contains("powers") };
+            MatchSetup setup = MatchSetup.Teams(seed, map, teams, level) with { Sea = sea, Landmarks = args.Contains("places"), UnlimitedMoney = args.Contains("rich"), Boons = args.Contains("powers"), Giants = args.Contains("giants") };
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
             var match = new Match(setup, types: types);
             World world = match.World;

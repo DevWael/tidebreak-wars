@@ -7,7 +7,7 @@ public sealed partial class World
     private void Think(int i)
     {
         if (_drag[i] >= 100 || _landsAt[i] != 0) { _idle[i] = 0; return; } // something holds it, or it is on a jump, so it is not stuck
-        if (Kind[i] == Mover.Air) return; // the sea and the ground do not matter up there
+        if (Kind[i] == Mover.Air || TypeOf(i).IsGiant) return; // the sea and the ground do not matter up there
         int cell = CellOf(i);
         Mover kind = Kind[i];
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
@@ -135,11 +135,12 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_pushX[i], _pushY[i], _slow[i]) = (0, 0, 1000); }
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_pushX[i], _pushY[i], _slow[i]) = (0, 0, 1000); }
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
             if (TypeOf(i).Jet) { if (TypeOf(i).Circles > 0) FlyRound(i); else Fly(i); TakePhoto(i); continue; }
+            if (TypeOf(i).IsGiant) { Stride(i); continue; }
             if (_lifter[i] != 0) { Dangle(i); continue; }
             if (_landsAt[i] != 0) { Cross(i); continue; }
             UnitTicks++;
@@ -268,7 +269,7 @@ public sealed partial class World
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
-                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet || IsUp(i) && !SameHeight(me, TypeOf(other))) continue; // they pass over each other
+                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet || TypeOf(other).IsGiant || IsUp(i) && !SameHeight(me, TypeOf(other))) continue; // they pass over each other, or between its legs
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
