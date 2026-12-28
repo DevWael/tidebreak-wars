@@ -188,7 +188,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders));
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6));
         all.AddChild(new Headline(won, Reason(battle)) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }

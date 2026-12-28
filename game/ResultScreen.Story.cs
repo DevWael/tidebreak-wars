@@ -86,7 +86,7 @@ public sealed partial class ResultScreen
     /// <summary>What counts in this kind of match, in one number for each side, and what it is called.</summary>
     private (string Tag, Func<int, string> Of) Count(Snapshot now)
     {
-        if (now.Harbour is { } held) return (T("Harbour"), side => Look.Minutes(held.Held[side]));
+        if (now.Harbour is { } held) return (T("Time in the harbour"), side => Look.Minutes(held.Held[side]));
         if (battle.Base == null) return (T("Points"), side => $"{now.Score[side]:N0}");
         return (T("Lost", "units"), side => $"{now.LostInBattle[side] + now.LostToWater[side]:N0}");
     }
@@ -151,8 +151,10 @@ public sealed partial class ResultScreen
             picture.AddChild(edge);
             Label name = Menu.Heading(column, type.Name, 28, Menu.Gold);
             (name.HorizontalAlignment, name.AutowrapMode) = (HorizontalAlignment.Center, TextServer.AutowrapMode.WordSmart);
-            Label deed = Menu.Words(column, P(hero.Beaten, $"{hero.Beaten} destroyed", $"{hero.Beaten} destroyed"), 22, Menu.Ink, Look.Strong);
-            deed.HorizontalAlignment = HorizontalAlignment.Center;
+            HBoxContainer deed = Menu.Row(column, 10);
+            deed.Alignment = BoxContainer.AlignmentMode.Center;
+            Menu.Sign(deed, "attack", 26, Menu.Quiet);
+            Menu.Words(deed, $"{hero.Beaten}", 32, Menu.Ink, Look.Title);
         }
     }
 
@@ -178,13 +180,18 @@ public sealed partial class Headline(bool won, string reason) : Control
 
     public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
-    public override void _Draw() => Write(this, new Rect2(Vector2.Zero, Size), won, reason, Strength);
+    public override void _Draw() { DrawSetTransform(-GlobalPosition); Write(this, GetGlobalRect(), won, reason, Strength); }
 
     public static float High(bool tight) => tight ? 176 : 206;
 
     public static void Write(CanvasItem on, Rect2 box, bool won, string reason, float strength)
     {
         if (strength <= 0) return;
+        // A veil over the sky, so that the word can be read before white clouds and pale sand.
+        float left = -400, right = on.GetViewportRect().Size.X + 400, foot = box.End.Y + 30;
+        Color veil = new(0.01f, 0.03f, 0.05f, 0.50f * strength), clear = new(veil, 0);
+        on.DrawPolygon([new(left, -60), new(right, -60), new(right, box.GetCenter().Y), new(left, box.GetCenter().Y)], [veil, veil, new(veil, 0.40f * strength), new(veil, 0.40f * strength)]);
+        on.DrawPolygon([new(left, box.GetCenter().Y), new(right, box.GetCenter().Y), new(right, foot), new(left, foot)], [new(veil, 0.40f * strength), new(veil, 0.40f * strength), clear, clear]);
         Color light = won ? new Color("ffc45a") : new Color("e4ebf0");
         float middle = box.GetCenter().X;
         string word = won ? T("YOU ARE VICTORIOUS!") : T("YOU ARE DEFEATED");

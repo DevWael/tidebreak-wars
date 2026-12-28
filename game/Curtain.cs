@@ -70,7 +70,7 @@ public sealed partial class Curtain(Main main, string folder) : Node
             File.WriteAllBytes(kept, state.Save(orders: false));
         }
         GD.Print($"at tick {state.Match.World.Tick} after {_watch.Elapsed.TotalSeconds:F0} s");
-        Battle battle = main.StageEnd(head!, tape, state, projector);
+        Battle battle = main.StageEnd(moments.Contains("table") ? head : null, tape, state, projector);
         while (battle.Ending == null) await Frame();
         GD.Print($"the match is over after {_watch.Elapsed.TotalSeconds:F0} s, won by {battle.Now.Winner}");
         foreach (string wanted in moments)

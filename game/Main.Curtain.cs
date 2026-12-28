@@ -128,11 +128,11 @@ public partial class Main
     }
 
     /// <summary>Development only: a match shortly before its end, played on from its tape. See Curtain.cs.</summary>
-    internal Battle StageEnd(ReplayHead head, Tape tape, MatchState state, Projector projector)
+    internal Battle StageEnd(ReplayHead? head, Tape tape, MatchState state, Projector projector)
     {
         Close();
         EndBattle();
-        Begin(new Battle(state, projector: projector) { Lent = (head, tape) });
+        Begin(new Battle(state, projector: projector) { Lent = head == null ? null : (head, tape) });
         Enter();
         return _battle!;
     }
