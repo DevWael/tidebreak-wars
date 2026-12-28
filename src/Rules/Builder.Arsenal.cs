@@ -31,7 +31,7 @@ public sealed partial class Builder
             bool hurt = false;
             foreach (int i in _buildings) hurt |= _world.Quiet(i) < 60 * Second;
             // One more when the base has what it needs, and one more after an attack.
-            return Math.Max(wanted, 1 + _character.Guns + (Guarding && _world.Tick > 5 * Minute ? 1 : 0) + (hurt && _world.Tick > 3 * Minute ? 1 : 0) + (_level >= BotLevel.Hard && _world.Tick > 12 * Minute ? 1 : 0));
+            return Math.Max(wanted, 1 + _character.Guns + Math.Min(0, GunsAhead) + (Guarding && _world.Tick > 5 * Minute ? 1 : 0) + (hurt && _world.Tick > 3 * Minute ? 1 : 0) + (_level >= BotLevel.Hard && _world.Tick > 12 * Minute ? 1 : 0));
         }
     }
 
@@ -42,7 +42,7 @@ public sealed partial class Builder
         foreach (int i in _buildings) if (IsDefence(i)) { if (HitsJets(_world.TypeOf(i))) against++; else ground++; }
         if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500) && BestDefence(air: true) is >= 0 and var guard) return guard;
         if (TheirAids(Aid.Tanks) > 0 && ground < 2 && BestDefence(air: false) is >= 0 and var answer) return answer;
-        if (Count(_hangar) == 0 && GunsAhead == 0) return -1;
+        if (Count(_hangar) == 0 && GunsAhead <= 0) return -1;
         if (ShoreGun() is >= 0 and var shore) return shore;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
