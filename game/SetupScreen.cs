@@ -43,7 +43,7 @@ public sealed partial class SetupScreen : Control
         _sea = -1;
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), dark: 0.52f);
         AddChild(root);
-        AddKinds(body.GetChild<HBoxContainer>(0));
+        AddKinds(Menu.Head(body));
         HBoxContainer three = Menu.Row(body, _tight ? 12 : 16);
         three.SizeFlagsVertical = SizeFlags.ExpandFill;
         AddCountry(three);
@@ -53,7 +53,7 @@ public sealed partial class SetupScreen : Control
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Button rules = Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
-        (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter);
+        (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
         _changed = Menu.Row(foot, _tight ? 14 : 22);
         (_changed.SizeFlagsHorizontal, _changed.ClipContents) = (SizeFlags.ExpandFill, true);
         Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
@@ -64,10 +64,8 @@ public sealed partial class SetupScreen : Control
 
     // ---- The kind of match ----
 
-    private void AddKinds(HBoxContainer head)
+    private void AddKinds(HBoxContainer row)
     {
-        Menu.Gap(head);
-        HBoxContainer row = Menu.Row(head, 6);
         var group = new ButtonGroup();
         foreach ((string name, string id, bool chosen, Action choose) in (ReadOnlySpan<(string, string, bool, Action)>)
             [(T("With bases"), "KindBases", MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour, () => MatchChoice.SetBases(true)), (T("King of the harbour"), "KindHarbour", MatchChoice.Harbour, MatchChoice.SetHarbour), // no text

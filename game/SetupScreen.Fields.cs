@@ -101,7 +101,7 @@ public sealed partial class SetupScreen
     /// <summary>For development pictures: opens the list of a field.</summary>
     internal async void PressField(string name)
     {
-        await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
+        for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         FindChildren(name, "Button", true, false).OfType<Button>().Last().EmitSignal(BaseButton.SignalName.Pressed); // no text
     }
 

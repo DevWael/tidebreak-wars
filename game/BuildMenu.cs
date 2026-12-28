@@ -52,8 +52,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Pad.InUse ? $"{Pad.Sign(PadKey.Build)} {T(Titles[open])}" : Titles[open], 19, Ink, font: Title);
-        // While the sea moves the clock and each picture say when the way is open. When it stands still it can be closed for the whole match.
-        if (Battle.Tides.Still && (Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood))
+        // Once for the whole page: what is ordered now would find the sea against it.
+        if (Battle.Tides.Still ? Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood
+            : offers.Any(o => Battle.Match.World.Types[o] is { Upgrade: null } type && type.Mover != Mover.Fixed && own.Lack[o] == Lack.None && Late(type, now.Tick + own.Ticks[o]) != null))
             Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), T("No crossing"), Shrunk(T("No crossing"), 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), Sea, HorizontalAlignment.Right, Strong);
         Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
@@ -211,14 +212,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         if (type.Mover != Mover.Fixed && type.Upgrade == null && can && job.Type < 0 && Late(type, now.Tick + own.Ticks[index]) is { } sea)
         {
-            // It would be ready at the wrong time of the tide.
-            var wet = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
-            DrawRect(wet, new Color("0e3a52"));
-            string says = T("No crossing"); // it can be ordered, and it is safe at home
-            int small = Shrunk(says, 15, wet.Size.X - 24, Title);
-            float left = wet.GetCenter().X - (Wide(says, small, Title) + 18) / 2;
-            Icon(this, sea, new Vector2(left + 7, wet.GetCenter().Y), 15, Sea);
-            Plain(this, new Vector2(left + 18, wet.End.Y - 5), says, small, new Color("cdefff"), font: Title);
+            // It would be ready at the wrong time of the tide: a sign, and the name of the page says what it means.
+            var corner = new Vector2(picture.End.X - 14, picture.End.Y - 14);
+            DrawCircle(corner, 11, new Color("0e3a52"), true, -1, true);
+            Icon(this, sea, corner, 15, Sea);
         }
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && index == own.Command && count == 0)
@@ -262,7 +259,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         DrawRect(box, new Color(Line, 0.35f), false, 1);
         const int most = 6;
         var lines = own.Jobs.GroupBy(j => j.Type).Select(g => (Job: g.OrderByDescending(j => j.State == JobState.Ready).ThenByDescending(j => j.Share).First(), Count: g.Count())).OrderByDescending(l => l.Job.State == JobState.Ready).ThenByDescending(l => l.Job.Share).ToArray();
-        if (lines.Length == 0) { Plain(this, box.GetCenter() + new Vector2(0, 5), T("Nothing in production"), 16, new Color(Quiet, 0.8f), HorizontalAlignment.Center); return; }
+        if (lines.Length == 0) return;
         if (lines.Length <= 3)
         {
             float room = (box.Size.X - 6 - 4 * (Math.Max(2, lines.Length) - 1)) / Math.Max(2, lines.Length);

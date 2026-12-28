@@ -106,7 +106,7 @@ public sealed partial class SetupScreen
             for (int n = 0; n < plan.Starts.Length; n++)
             {
                 if (MatchChoice.HolderOfStart(n) is not (>= 0 and var holder)) continue;
-                string name = Called(holder);
+                string name = MatchChoice.NameOf(holder);
                 float wide = Look.Wide(name, 17, Look.Strong) + 12;
                 Vector2 at = On(plan.Starts[n].Land) + new Vector2(0, Reach + 13);
                 if (at.Y + 12 > Size.Y) at.Y -= 2 * Reach + 26;
