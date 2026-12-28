@@ -1,0 +1,44 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// What is heavy moves like it, for the eye only: docs/weight.md. The springs of vehicles are in UnitModels.Weight.cs, those of aircraft in Soaring.cs.
+public partial class Battle
+{
+    private readonly Soaring _soaring = new();
+
+    /// <summary>A shot has hit somebody: he gives way to where it was going.</summary>
+    private void Shakes(Weapon gun, int slot, Vector3 way)
+    {
+        if (slot < 0 || !Now.Alive[slot] || way == Vector3.Zero || !UnitModels.Weighs) return;
+        UnitType type = Match.World.Types[Now.Type[slot]];
+        float strong = gun.Damage * (gun.Volley > 1 ? 1.4f : 1);
+        switch (Now.Kind[slot])
+        {
+            case Mover.Air: _soaring.Struck(slot, type, way, strong); break;
+            case Mover.Tank or Mover.Hover: _units.Struck(slot, type, way, strong); break;
+            // Shot throws a ship away from where it goes, so a hit is a shot the other way round.
+            case Mover.Ship when Now.Place[slot].Y <= WaterLevel - 0.8f && strong * 12 > type.Health: _sailing.Shot(slot, type, Mathf.AngleDifference(Now.Heading[slot], Mathf.Atan2(-way.X, -way.Z)), Math.Min(0.24f, 0.9f * strong / type.Health)); break;
+        }
+    }
+
+    /// <summary>Dust, mud or spray behind what drives: most when it starts, brakes or turns hard.</summary>
+    private void DrawWheelDust(int i, UnitType type, Vector3 place, float level, float delta)
+    {
+        if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves) return;
+        (float speed, float jerks) = _units.DrivesHow(i);
+        if (speed < 0.8f && jerks < 0.15f) return;
+        float ground = HeightAt(place.X, place.Z), size = Math.Clamp(type.Reach / 4200f, 0.75f, 2.2f), quick = Math.Clamp(speed / 9, 0, 1.4f);
+        bool glides = Now.Kind[i] == Mover.Hover, wet = ground < level - 0.12f;
+        if (wet && (Now.Afloat[i] || ground < level - 1.4f) && !glides) return;
+        // From high above there are fewer and larger clouds.
+        float high = Mathf.SmoothStep(60, 200, _zoom), many = (1.2f + 4.2f * quick + 13 * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
+        if (Random.Shared.NextSingle() >= delta * many) return;
+        Mount mount = UnitModels.MountOf(type);
+        float side = (Random.Shared.NextSingle() < 0.5f ? 1 : -1) * mount.Half * 0.78f;
+        Vector3 foot = _units.PlaceOn(i, new Vector3(side, 0, mount.Rear * 0.9f));
+        foot.Y = Math.Max(ground, level) + 0.25f;
+        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks, 0.2f, 1), wet);
+    }
+}

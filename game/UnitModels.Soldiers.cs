@@ -41,6 +41,7 @@ public partial class UnitModels
     {
         if (_blasts.Count > 60) _blasts.RemoveAt(0);
         _blasts.Add((place, size, _clock));
+        Shake(place, size); // and what stands on wheels rocks: UnitModels.Weight.cs
     }
 
     /// <summary>A squad comes out of a vehicle in this moment: they jump down, or slide down on ropes when it is in the air.</summary>

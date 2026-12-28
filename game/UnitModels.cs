@@ -335,7 +335,7 @@ public partial class UnitModels : Node3D
         float runs = Weighs ? 0.42f + 0.03f * model.Long : 0.5f, kick = since < runs ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / runs, Weighs ? 0.27f : 0.35f)) : 0; // back at once, and slowly forward again
         if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
         if (model.Strides) (_spin[unit], _opened[unit]) = ((_spin[unit] + _delta * 5.2f * speed) % Mathf.Tau, Mathf.MoveToward(_opened[unit], speed, _delta * 2.5f));
-        else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
+        else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt) * Awake(unit)) % Mathf.Tau;
         if (!_edges.See(place, model.Long + 6)) return;
 
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }

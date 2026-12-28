@@ -17,7 +17,7 @@ public partial class Stage
         if (kind.Mover == Mover.Ship)
         {
             // The middle of the widest deep water.
-            bool Deep(int cell) => map.Has(cell) && map.CanPark(Mover.Ship, cell) && map.NeverCloses(Mover.Ship, cell);
+            bool Deep(int cell) => cell >= 0 && cell < map.Cells && map.Has(cell) && map.CanPark(Mover.Ship, cell) && map.NeverCloses(Mover.Ship, cell);
             field = Enumerable.Range(0, map.Cells).Where(c => c % 7 == 0 && Deep(c) && Enumerable.Range(-4, 26).All(x => Deep(c + x * 2) && Deep(c + x * 2 + 10 * map.Width) && Deep(c + x * 2 - 10 * map.Width))).DefaultIfEmpty(map.Harbour(0)).First();
         }
         int one = world.Add(world.Types.Find(type), 0, field), foe = world.Add(world.Types.Find(Option("foe", kind.Mover == Mover.Ship ? "pike" : "bulwark")), 1, field + 12 - 8 * map.Width);
