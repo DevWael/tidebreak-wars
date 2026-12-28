@@ -50,8 +50,8 @@ public partial class Effects
                 Glares(Glare.Splinters, from + way * length, 2.4f, dress.Hot, 0.05f);
                 Sparks(from + way * (length - 1.2f) + Vector3.Up * 1.5f, 16, 13, new Color(2.1f, 1.5f, 0.7f));
                 // The cut glows in the steel for a while.
-                Vector3 cut = side * 1.7f + Vector3.Up * 0.9f;
-                Add(Kind.Beam, from + way * (length - 1.2f) + Vector3.Up * 1.5f - cut, cut * 2, 0.38f, 0, 1.0f, new Color(1.9f, 0.62f, 0.10f), 0.06f);
+                Vector3 cut = side * 1.5f + Vector3.Up * 0.3f;
+                Add(Kind.Beam, from + way * (length - 1.6f) + Vector3.Up * 0.7f - cut, cut * 2, 0.30f, 0, 1.0f, new Color(1.7f, 0.42f, 0.05f), 0.06f);
                 return true;
             case "clay-crossbow":
                 // A bolt of burnt clay: no fire at all, a string that snaps, and a thick shaft with a red tip.
@@ -225,9 +225,9 @@ public partial class Effects
             // A front of light that runs out as far as the pulse works.
             float wide = gun.Blast / 1000f;
             Vector3 on_ = place with { Y = Bottom(place) + 0.7f };
-            for (int n = 0; n < 2; n++) Add(Kind.Ring, on_, Vector3.Zero, 0.8f, wide * 2.3f, 0.62f, (Azure * (3.6f - 1.4f * n)) with { A = 0.45f }, n * 0.12f, more: 0.16f, brake: 2.1f);
+            for (int n = 0; n < 2; n++) Add(Kind.Ring, on_, Vector3.Zero, 0.8f, wide * 2.3f, 0.62f, (Azure * (3.6f - 1.4f * n)) with { A = 0.45f }, n * 0.12f, more: 0.3f, brake: 2.1f);
             Glares(Glare.Crooked, place, wide * 0.7f, Azure);
-            Add(Kind.Light, place, Vector3.Zero, wide * 0.8f, 0, 0.3f, Azure * 0.5f);
+            Add(Kind.Light, place, Vector3.Zero, wide * 0.5f, 0, 0.2f, Azure * 0.4f);
             for (int n = 0; n < 4; n++) Lightning(place, place + new Vector3(Any(-1, 1), Any(-0.05f, 0.25f), Any(-1, 1)) * wide, 0.5f, 1);
             return true;
         }

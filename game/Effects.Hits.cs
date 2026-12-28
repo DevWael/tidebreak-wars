@@ -59,7 +59,7 @@ public partial class Effects
             case Struck.Water: Add(Kind.Spray, at with { Y = _level }, Vector3.Up * Any(3, 4.5f), 0.32f, 0.5f, 0.5f, Foam); break;
             case Struck.Stone: Add(Kind.Smoke, at, -way * 2 + Vector3.Up, 0.3f, 1, 0.5f, Plaster with { A = 0.6f }); break;
             // People: only dust. No blood in this game.
-            default: Add(Kind.Smoke, at, Vector3.Up * 3 - way, 0.65f, 2.2f, 0.8f, DustOf(at).Lerp(Colors.White, 0.2f) with { A = 0.8f }); Add(Kind.Chip, at, Around(2) + Vector3.Up * 4, 0.10f, 0, 0.8f, Clod, 0, Bottom(at) + 0.05f, 0.3f, more: 1.2f); break;
+            default: Add(Kind.Smoke, at, Vector3.Up * 3 - way, 0.9f, 2.6f, 0.9f, DustOf(at).Lerp(Colors.White, 0.35f) with { A = 0.8f }); Add(Kind.Chip, at, Around(2) + Vector3.Up * 4, 0.10f, 0, 0.8f, Clod, 0, Bottom(at) + 0.05f, 0.3f, more: 1.2f); break;
         }
     }
 
@@ -72,7 +72,7 @@ public partial class Effects
         {
             Vector3 at = place + (n == 0 ? Vector3.Zero : Around(0.9f));
             Glares(hard ? Glare.Splinters : Glare.Petals, at, (hard ? 2.6f : 2.1f) * (0.5f + might), Warm * 1.3f, n * 0.07f, 0.08f);
-            Add(Kind.Smoke, at, -way * 2 + Vector3.Up * (hard ? 1 : 3), 0.7f, 2.3f, Any(0.6f, 1.0f), hard ? Soot with { A = 0.6f } : on == Struck.Stone ? Plaster with { A = 0.6f } : DustOf(at), n * 0.07f, brake: 2.6f);
+            Add(Kind.Smoke, at, -way * 2 + Vector3.Up * (hard ? 1 : 3), 0.95f, 2.7f, Any(0.7f, 1.1f), hard ? Soot with { A = 0.6f } : on == Struck.Stone ? Plaster with { A = 0.6f } : DustOf(at), n * 0.07f, brake: 2.6f);
         }
         if (hard) for (int n = 0; n < Some(4); n++) Add(Kind.Spark, place, -way * Any(2, 7) + Around(5) + Vector3.Up * 3, 0.07f, 0, Any(0.2f, 0.4f), Ember);
         Add(Kind.Light, place, Vector3.Zero, 2.4f * (0.5f + might), 0, 0.12f, Warm * 0.5f);
