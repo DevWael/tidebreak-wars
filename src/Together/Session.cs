@@ -162,6 +162,9 @@ public sealed class Session : IDisposable
     public bool IsMine(Command order, int tick) => order.Player == Player && tick >= _ownFrom;
     private int _ownFrom;
 
+    /// <summary>Grows whenever a computer has taken over and my orders on their way count no more, even when I was back before anybody saw it.</summary>
+    public int Forgot { get; private set; }
+
     /// <summary>Orders of my own that have not come back in a turn yet.</summary>
     internal int Links => _links.Count;
     internal int Unheard => _mine.Count;
@@ -477,7 +480,7 @@ public sealed class Session : IDisposable
             if (before == Presence.Led && person.Presence == Presence.Here) _news.Enqueue(new News(NewsKind.Back, person.Player));
         }
         Persons = persons;
-        if (PersonOf(Player)?.Presence == Presence.Led) { _mine.Clear(); _asked.Clear(); }
+        if (PersonOf(Player)?.Presence == Presence.Led) { _mine.Clear(); _asked.Clear(); Forgot++; }
     }
 
     // --- When the host is gone ---
