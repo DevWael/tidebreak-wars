@@ -57,7 +57,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         _changed.AddThemeConstantOverride("separation", _tight ? 14 : 22);
         _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         room.Resized += ShortenChanged;
-        Menu.Key(foot, T("START"), () => { TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";
+        Menu.Key(foot, T("START"), () => { _head.TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         FillPlayers();
         FocusOn(focused);
@@ -232,7 +232,6 @@ public sealed partial class SetupScreen : ChoiceScreen
     private readonly List<ShoreKey> _shores = [];
     /// <summary>For the self-test: every map can be read in the row of maps.</summary>
     public bool MapNamesFit => _shores.Count > 0 && _shores.All(k => k.Fits);
-    private Label _mapName = null!;
     private float _sea = -1;
     private double _tideClock;
 
@@ -274,7 +273,6 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     public override void _Process(double delta)
     {
-        ReadNumber(delta);
         // A coast that is not drawn yet: its sign moves until the picture is there.
         if (!ReadyToShow()) return;
         // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
@@ -298,7 +296,6 @@ public sealed partial class SetupScreen : ChoiceScreen
         Nation own = Nation.Find(MatchChoice.Country)!;
         _picture.Show(own, MatchChoice.Bases);
         ShowFacts(own);
-        _mapName.Text = Shown(MatchChoice.Map).Caps();
         ShowCoast();
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _marks.Show();

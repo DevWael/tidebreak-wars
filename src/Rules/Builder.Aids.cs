@@ -24,10 +24,12 @@ public sealed partial class Builder
     }
 
     /// <summary>
-    /// Who knows the whole coast finds every vent in the first minutes, and one extractor after the other would leave it without
-    /// an army until minute five. So after a few it builds what makes units.
+    /// On a big map one extractor after the other would leave it without an army until minute five or six, with the price of three factories in the bank.
+    /// So what makes units comes first as soon as it has two extractors and money for more than the next one. Who knows the whole coast finds every vent
+    /// in the first minutes: after three it builds what makes units, whatever is in the bank.
     /// </summary>
-    private bool FactoryComesFirst => _match.AidsOf(_player, Aid.Sight) > 0 && Count(_extractor) >= VentsAtFirst && (Count(_hangar) == 0 || Count(_match.Own(_player, Role.Barracks)) == 0);
+    private bool FactoryComesFirst => (Me.Money > EnoughForBoth && Count(_extractor) >= 2 || _match.AidsOf(_player, Aid.Sight) > 0 && Count(_extractor) >= VentsAtFirst) && (Count(_hangar) == 0 || Count(_match.Own(_player, Role.Barracks)) == 0);
+    private const int EnoughForBoth = 2500; // brine-fire
     private const int VentsAtFirst = 3;
 
     /// <summary>And its first hovercraft go by what is nearer, a vent or salvage. Otherwise all the salvage of the first minutes would lie there while they drive from vent to vent.</summary>

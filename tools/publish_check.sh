@@ -1,0 +1,18 @@
+#!/bin/sh
+# Builds the C# side as the export does it, for each computer that players have, and looks whether the code of the game is in it and has been through
+# src/Holder. Godot goes on with an export when this fails, and the player gets a game without code. One minute.
+#   tools/publish_check.sh [RUNTIME ...]
+here=$(cd "$(dirname "$0")/.." && pwd)
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+[ $# -gt 0 ] || set -- osx-arm64 osx-x64 win-x64 linux-x64
+for runtime in "$@"; do
+    # As Godot's own export asks for it: ExportRelease, --self-contained and GodotTargetPlatform.
+    dotnet publish "$here/game/TidebreakWars.csproj" -c ExportRelease -r "$runtime" --self-contained true -p:GodotTargetPlatform="$(case $runtime in osx-*) echo macos ;; win-*) echo windows ;; *) echo linuxbsd ;; esac)" -o "$out/$runtime" -v quiet -nologo > "$out/$runtime.txt" 2>&1 ||
+        { echo "FAIL $runtime does not build"; grep -E "error|Unhandled" "$out/$runtime.txt" | sort -u | head -5; bad=1; continue; }
+    code="$out/$runtime/TidebreakWars.dll"
+    if [ ! -s "$code" ]; then echo "FAIL $runtime has no code of the game"; bad=1
+    elif ! grep -q HeldForTheEngine "$code"; then echo "FAIL $runtime has not been through src/Holder"; bad=1
+    else echo "ok   $runtime"; fi
+done
+[ -z "$bad" ] && echo "PUBLISH PASS"

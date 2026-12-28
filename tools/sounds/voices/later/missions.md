@@ -485,7 +485,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_lift_briefing0` | Sarmad Tanoli | a small smile at the last word | Eight guns, and my vultures have no bombs. But they can carry. | ثمانية مدافع، ونسوري بلا قنابل. لكنها تعرف كيف تحمل. |
+| `m_lift_briefing0` | Sarmad Tanoli | a small smile at the last word | Eight guns, and my vultures have no bombs. But they can carry. | ثمانية مدافع، ونسوري بلا قنابل. لكنها حمّالة من الدرجة الأولى. |
 
 ## Slow Airships
 
@@ -503,7 +503,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_soldiers_briefing0` | Solène Courvallon | dry | It is as tall as the lighthouse, and it burns. We are twelve. | طوله كطول المنارة، وهو يشتعل. ونحن اثنا عشر. |
+| `m_soldiers_briefing0` | Solène Courvallon | dry | It is as tall as the lighthouse, and it burns. We are twelve. | طوله كطول الفنار، وهو يشتعل. ونحن اثنا عشر. |
 
 ## No Noise
 

@@ -32,6 +32,7 @@ internal sealed class Referee
         public double Pace = 1;                             // the part of the chosen speed that his computer can keep up with
         public double Lag;                                  // ticks from what he sees when he gives an order to the tick in which it would be done
         public readonly Dictionary<int, ulong> Prints = [];
+        public (string Map, ulong Print) Land = ("", 0);    // the last coast that his computer has drawn, and its print
     }
 
     private readonly List<(Pipe Pipe, long Since)> _strangers = [];
@@ -91,7 +92,7 @@ internal sealed class Referee
 
     public void SetFrame(MatchSetup frame)
     {
-        int room = RoomOf(frame), teams = MapFile.Plan(frame.Map).Starts.Length;
+        int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
         if (chairs.Length > room)
         {
@@ -103,13 +104,14 @@ internal sealed class Referee
         }
         else if (chairs.Length < room) chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
         bool other = Table.Frame.Map != frame.Map;
+        // The host is always ready: else he could not start any more after a change.
         for (int n = 0; n < chairs.Length; n++)
-            chairs[n] = chairs[n] with { Ready = false, Team = chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
+            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
         Table = new Table(frame with { Players = [] }, chairs);
         TellTable();
     }
 
-    internal static int RoomOf(MatchSetup frame) => MapFile.Plan(frame.Map).Starts.Length is var starts && starts == 2 ? 4 : starts;
+    internal static int RoomOf(MatchSetup frame) => MapFile.PlacesOf(frame.Map) is var starts && starts == 2 ? 4 : starts;
 
     /// <summary>The host changes a place: his own, that of a computer, or an open one. A place with a person he can only close, and then the person has to go; he can also put him into a team.</summary>
     public void SetChair(int n, Chair chair)
@@ -132,7 +134,7 @@ internal sealed class Referee
     {
         Chair[] chairs = Table.Chairs;
         Chair old = chairs[n];
-        int teams = MapFile.Plan(Table.Frame.Map).Starts.Length;
+        int teams = MapFile.PlacesOf(Table.Frame.Map);
         if ((uint)chair.Team >= (uint)teams) chair = chair with { Team = old.Team };
         if (chair.Start >= teams || teams == 2) chair = chair with { Start = -1 };
         for (int other = 0; other < chairs.Length; other++)
@@ -154,7 +156,22 @@ internal sealed class Referee
 
     private void TellTable()
     {
+        CompareLand();
         foreach (Member member in _members) member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
+    }
+
+    /// <summary>On a coast that the game draws all must have drawn the same as the host.</summary>
+    private void CompareLand()
+    {
+        string map = Table.Frame.Map;
+        bool drawn = NewCoast.Coast.IsTitle(map);
+        Member? host = _members.Find(m => m.Chair == 0);
+        for (int n = 0; n < Table.Chairs.Length; n++)
+        {
+            LandState land = !drawn || _members.Find(m => m.Chair == n) is not { } member ? LandState.Same : member.Land.Map != map ? LandState.Waits
+                : host == null || host.Land.Map != map || host.Land.Print == member.Land.Print ? LandState.Same : LandState.Other; // the host waits himself then
+            if (Table.Chairs[n].Land != land) Table.Chairs[n] = Table.Chairs[n] with { Land = land };
+        }
     }
 
     /// <summary>Everybody gets the set-up and builds the world of the match.</summary>
@@ -260,6 +277,10 @@ internal sealed class Referee
                 Chair wish = Post.ReadChair(ref from), own = Table.Chairs[member.Chair];
                 Take(member.Chair, own with { Country = wish.Country, Colour = wish.Colour, Start = wish.Start, Team = wish.Team, Ready = member.Chair == 0 || wish.Ready });
                 break;
+            case Word.Land when Setup == null:
+                member.Land = (from.Text(60), from.Long());
+                if (member.Land.Map == Table.Frame.Map) TellTable();
+                break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
                 Command order = Post.Order(ref from);
@@ -288,7 +309,7 @@ internal sealed class Referee
                 if (Setup == null) Stand(member);
                 else { member.Left = true; Lose(member, now); }
                 return;
-            case Word.Me or Word.Wish or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again: return; // a little too late
+            case Word.Me or Word.Wish or Word.Land or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again: return; // a little too late
             default: throw new BadParcelException("That is for the referee to say");
         }
         from.End();
