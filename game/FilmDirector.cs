@@ -19,6 +19,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private Actor? _lastActor;
     private readonly HashSet<Actor> _seen = []; // who had a shot of his own in this scene
     public readonly List<FilmShot> Shots = [];
+    private bool _calm; // a shot for the first screen: the view is turned aside for the menu, so both sides of it have to be free
 
     private readonly record struct Try(ShotKind Kind, Func<double, Vector3> Anchor, Func<double, Vector3> Target, Func<double, (Vector3, float)> About, (float, float) Round, (float, float) Up, (float, float) Far, (float, float) Fov, float Hand, Actor? Who, float Wish, Func<double, Vector3>? Rides = null, Flying? Flight = null);
 
@@ -47,6 +48,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     /// <param name="units">It is about whoever is there and moves or shoots, and not about the place.</param>
     public void LookAt(Vector3 place, double tick, double seconds, bool units)
     {
+        _calm = true;
         var tries = new List<Try>();
         double until = tick + seconds * 20;
         if (units)
@@ -412,6 +414,18 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             (Vector3 place, float reach) = shot.About(tick);
             bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && (wide || !take.IsVeiled(eye.Place, place, tick));
             if (!clear) blocked++;
+            // Not for a base from above: there the ground itself is near. And not for one who stands before us himself.
+            if (from.Rides == null && eye.Place.DistanceTo(place) > reach + 20)
+            {
+                if (set.IsClose(eye.Place, eye.Target, 0)) return -80 - blocked;
+                if (set.IsClose(eye.Place, eye.Target, 0.28f) || set.IsClose(eye.Place, eye.Target, -0.28f)) worth -= 4;
+            }
+            if (_calm)
+            {
+                if (set.IsClose(eye.Place, eye.Target, 0.15f) || set.IsClose(eye.Place, eye.Target, 0.30f) || set.IsClose(eye.Place, eye.Target, 0.45f) || set.IsClose(eye.Place, eye.Target, -0.2f)) return -70;
+                foreach (Actor house in take.Actors)
+                    if (house.IsBuilding && house != from.Who && take.StepOf(tick) >= house.Since && tick < house.Falls && house.Places[0].DistanceTo(eye.Place) is var near && near < house.Reach + 38 && eye.Shows(house.Places[0].Lerp(eye.Target, 0.2f))) worth -= 9;
+            }
             float far = eye.Place.DistanceTo(place), tall = reach / (far * Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)));
             // It should fill from a sixth to a half of the height.
             worth += clear ? 12 * Math.Clamp(1.2 - Math.Abs(Math.Log2(Math.Max(0.01, tall) / 0.38)) * 0.55, 0, 1) : 0;
