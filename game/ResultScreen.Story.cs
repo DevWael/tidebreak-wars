@@ -203,6 +203,14 @@ public sealed partial class Headline(bool won, string reason) : Control
         Look.Plain(on, new Vector2(middle, line), word, tall, new Color(light, strength), HorizontalAlignment.Center, Look.Title);
         int letters = Menu.Letters(reason, 28, box.Size.X - 40, Look.Strong);
         var place = new Vector2(middle, box.End.Y - 14);
+        // A soft dark of its own behind the sentence: what flies there may be as light as the letters.
+        float half = Look.Wide(reason, letters, Look.Strong) / 2, soft = 90, mid = place.Y - 9;
+        Color shade = new(0.01f, 0.03f, 0.05f, 0.62f * strength), none = new(shade, 0);
+        foreach (float to in (ReadOnlySpan<float>)[-26, 26])
+        {
+            on.DrawPolygon([new(middle - half, mid + to), new(middle + half, mid + to), new(middle + half, mid), new(middle - half, mid)], [none, none, shade, shade]);
+            foreach (int side in (ReadOnlySpan<int>)[-1, 1]) on.DrawPolygon([new(middle + side * half, mid + to), new(middle + side * (half + soft), mid), new(middle + side * half, mid)], [none, none, shade]);
+        }
         foreach (Vector2 off in (ReadOnlySpan<Vector2>)[new(-2, 0), new(2, 0), new(0, -2), new(0, 2), new(-1.5f, 1.5f), new(1.5f, 1.5f), new(0, 4)]) Look.Plain(on, place + off, reason, letters, new Color(0.01f, 0.03f, 0.05f, 0.55f * strength), HorizontalAlignment.Center, Look.Strong);
         Look.Plain(on, place, reason, letters, new Color(Menu.Ink, strength), HorizontalAlignment.Center, Look.Strong);
     }

@@ -20,7 +20,7 @@ public partial class Battle
         public required float Reach, High;               // of what fell
         public Vector3? By;                              // who brought it down
         public Nation? Flag;
-        public float Pole = 2.1f;                        // how large the flag is
+        public float Pole => Won ? 1.35f : 2.1f;                        // how large the flag is
         public int Side;                                 // of the winner
         public double Now, Began, Ends;             // seconds since the last tick, since the flag, and when the table comes
         public Task<(FilmShot? Blow, FilmShot? Glory)>? Search;
@@ -51,7 +51,7 @@ public partial class Battle
     /// <summary>The time has come for the table.</summary>
     public event Action? FieldSeen;
     private const double Slow = 0.26, Glories = 6.6; // the pace of the last blow, and the seconds between the flag and the table
-    private const int Party = 6;                    // so many raise the flag
+    private const int Party = 9;                    // so many raise the flag, and fewer that of the enemy
 
     /// <summary>The match is over. Call it in the moment in which it ends, while the events of its last tick are still there.</summary>
     internal void BeginFinale()
@@ -138,12 +138,13 @@ public partial class Battle
         var size = new Vector2(land.MapWide, land.MapHigh);
         var buildings = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed).Select(i => (Now.Place[i], (float)Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep), Now.Place[i].Y + FilmSet.HeightOf(Match.World.Types[Now.Type[i]]))).ToArray();
         float level = WaterLevel;
+        Vector3[] crowd = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0).Select(i => Now.Place[i])];
         end.Search = Task.Run(() =>
         {
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }
             FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By) : null;
-            FilmShot? glory = With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
+            FilmShot? glory = end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
         });
@@ -308,7 +309,7 @@ public partial class Battle
                 float part = Mathf.SmoothStep(0, 1, (float)Math.Min(1, field / 4.5)), far = Mathf.Lerp(off.Length(), 150, part), up = Mathf.Lerp(Mathf.Asin(off.Y / off.Length()), 0.42f, part), round = Mathf.Atan2(off.X, off.Z) + 0.022f * (float)field * Mathf.SmoothStep(0, 5, (float)field);
                 // The table takes the lower half of the screen, so the place itself moves up.
                 Vector3 look = eye.Target.Lerp(end.Place + Vector3.Down * 14, part), place = look + new Vector3(Mathf.Sin(round) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Cos(round) * Mathf.Cos(up)) * far;
-                if (end.Sky is { } sky) place.Y = Math.Max(place.Y, sky.TopAt(place.X, place.Z) + 6);
+                if (end.Sky is { } sky) place.Y = Math.Max(place.Y, sky.TopAt(place.X, place.Z) + Mathf.Lerp(0.8f, 6, part));
                 eye = new Eye(place, look, Mathf.Lerp(eye.Fov, 42, part), far);
             }
         }
@@ -331,20 +332,21 @@ public partial class Battle
     {
         DrawLowered();
         if (_finale is not { Raised: true } end) return;
-        float since = (float)(end.Now - end.Began), hoist = Mathf.SmoothStep(0, 1, (since - 0.4f) / (end.Won ? 2.8f : 4.5f));
+        float since = (float)(end.Now - end.Began), hoist = Mathf.SmoothStep(0, 1, (since - 0.3f) / (end.Won ? 2.0f : 4.5f));
         _flags.Draw(end.Flag, end.Place, end.Pole, hoist);
         int player = Array.FindIndex(Match.Setup.Players, p => p.Side == end.Side);
         if (player < 0 || Match.Own(player, Role.Rifles) is not (>= 0 and var rifles)) return;
         UnitType type = Match.World.Types[rifles];
-        // In a ring around the foot of the pole, towards the camera, with their backs to nobody.
-        for (int n = 0; n < Party; n++)
+        // Won: a loose crowd before the flag. They salute it while it goes up, then they turn round to us and raise their arms. Lost: a few in a half ring, and quiet.
+        for (int n = 0; n < (end.Won ? Party : 6); n++)
         {
-            float angle = end.Turns + (n - (Party - 1) / 2f) * 0.42f;
-            Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * (6.2f + 0.5f * (n % 2));
+            float row = n % 3, angle = end.Won ? end.Turns + (n - (Party - 1) / 2f) * 0.19f : end.Turns + (n - 2.5f) * 0.42f, far = end.Won ? 7.4f + 1.5f * row : 6.2f + 0.5f * (n % 2);
+            Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * far;
             post.Y = HeightAt(post.X, post.Z);
             if (post.Y < WaterLevel - 0.6f) continue;
-            float heading = angle + Mathf.Pi;
-            _units.Say(Parade + 20 + n, end.Won && !end.Hushed && hoist >= 1 && since > 5.4f + 0.2f * n ? Deed.Cheers : Deed.Salutes);
+            float joy = end.Won && !end.Hushed ? since - 2.2f - 0.11f * ((n * 4) % Party) : -1;
+            float heading = Mathf.LerpAngle(angle + Mathf.Pi, end.Turns + 0.25f * (row - 1), Mathf.SmoothStep(0, 0.4f, joy));
+            _units.Say(Parade + 20 + n, joy > 0.3f ? Deed.Cheers : Deed.Salutes);
             _units.Draw(Parade + 20 + n, type, end.Side, player, post, new Basis(Vector3.Up, heading), heading, null, 0, 0, 1, FootAt);
         }
     }

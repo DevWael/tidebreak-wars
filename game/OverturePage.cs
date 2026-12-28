@@ -39,23 +39,31 @@ public sealed partial class OverturePage(Battle battle) : Control
         if (battle.Flown is not { } flight || _enemies.Length == 0 || Settings.CommanderTalk == CommanderTalk.Off) return;
         double from = flight.Arrives * 0.14, until = flight.Arrives * 1.02;
         int count = _enemies.Length;
-        float wide = Math.Min(172, (Size.X - 120) / count - 22), high = wide * 1.16f, x = (Size.X - count * (wide + 22) + 22) / 2;
-        for (int n = 0; n < count; n++, x += wide + 22)
+        float wide = count == 1 ? 250 : Math.Min(196, (Size.X * 0.86f) / count - 22), high = wide * 1.16f, edge = Size.X * 0.055f;
+        for (int n = 0; n < count; n++)
         {
-            // One after the other, and all go together.
-            float age = (float)(battle.Opened - from) - n * 0.16f, strength = Math.Clamp(age / 0.35f, 0, 1) * Math.Clamp((float)(until - battle.Opened) / 0.45f, 0, 1);
+            // From the side and with some weight, one after the other. All leave together, the way they came.
+            float age = (float)(battle.Opened - from) - n * 0.13f, goes = Math.Clamp((float)(until - battle.Opened) / 0.3f, 0, 1), strength = Math.Clamp(age / 0.2f, 0, 1) * goes;
             if (strength <= 0) continue;
-            float rise = 18 * (1 - Mathf.SmoothStep(0, 0.45f, age));
-            (int player, Nation nation, Commander commander) = _enemies[Language.Rtl ? count - 1 - n : n];
-            var box = new Rect2(x, Size.Y - high - 74 + rise, wide, high);
-            Color colour = Sides.ColourOf(player);
-            DrawRect(box.Grow(3), new Color(0, 0, 0, 0.5f * strength));
+            float part = Math.Clamp(age / 0.5f, 0, 1) - 1, comes = 1 + 2.4f * part * part * part + 1.4f * part * part, x = edge + n * (wide + 22) - (1 - comes) * (edge + wide) - (1 - goes) * 60;
+            (int player, Nation nation, Commander commander) = _enemies[n];
+            var box = new Rect2(Language.Rtl ? Size.X - x - wide : x, Size.Y - high - (count == 1 ? 70 : 96), wide, high);
+            Color colour = Sides.ColourOf(player), ink = new(colour.Lightened(0.45f), strength);
+            DrawRect(box.Grow(4), new Color(0, 0, 0, 0.5f * strength));
             CommanderFace.Draw(this, nation, box, strength, look: new(FaceMood.Calm, Mathf.SmoothStep(0.3f, 1, age), false));
-            DrawRect(box.Grow(2), new Color(colour, strength), false, 3);
+            DrawRect(box.Grow(2), new Color(colour, strength), false, 4);
             string name = T(commander.Name);
-            int letters = Menu.Letters(name, 24, wide + 16, Title);
-            Plain(this, new Vector2(box.GetCenter().X, box.End.Y + 31), name, letters, new Color(0, 0, 0, 0.8f * strength), HorizontalAlignment.Center, Title);
-            Plain(this, new Vector2(box.GetCenter().X, box.End.Y + 29), name, letters, new Color(colour.Lightened(0.45f), strength), HorizontalAlignment.Center, Title);
+            // One stands alone with his flag and his name beside him, several have them below.
+            float tall = count == 1 ? 46 : 22, flag = tall * nation.Flag.GetWidth() / nation.Flag.GetHeight();
+            int letters = count == 1 ? Menu.Letters(name, 46, Size.X * 0.4f, Title) : Menu.Letters(name, 24, wide - flag - 6, Title);
+            float words = Wide(name, letters, Title), start = count == 1 ? wide + 24 : (wide - flag - 8 - words) / 2;
+            var cloth = new Vector2(count == 1 ? start : start, count == 1 ? high - 104 : high + 10);
+            var text = new Vector2(count == 1 ? start : start + flag + 8, count == 1 ? high - 8 : high + 30);
+            float Across(float left, float size) => Language.Rtl ? box.End.X - left - size : box.Position.X + left;
+            DrawTextureRect(nation.Flag, new Rect2(Across(cloth.X, flag), box.Position.Y + cloth.Y, flag, tall), false, new Color(1, 1, 1, strength));
+            var line = new Vector2(Across(text.X, words), box.Position.Y + text.Y);
+            Plain(this, line + new Vector2(0, 3), name, letters, new Color(0, 0, 0, 0.8f * strength), HorizontalAlignment.Left, Title);
+            Plain(this, line, name, letters, ink, HorizontalAlignment.Left, Title);
         }
     }
 }

@@ -43,7 +43,7 @@ public sealed class Overture
     {
         (_sky, _base, _last, _lastFar, _lastUp, _lastYaw) = (sky, home, focus, far, down, yaw);
         _lastEye = focus + Polar(yaw, down, far);
-        (Arrives, Turned, Lasts) = brief ? (1.5, 2.9, 5.0) : (6.4, 9.2, 11.8);
+        (Arrives, Turned, Lasts) = brief ? (1.5, 2.9, 5.0) : (5.2, 7.7, 9.8);
         Find(size, [.. sights], rivals, brief);
     }
 
@@ -59,8 +59,8 @@ public sealed class Overture
         for (int n = 0; n < 24; n++)
         {
             float round = n * Mathf.Tau / 24, left = Mathf.AngleDifference(round, _lastYaw), to = round + Math.Clamp(left, -0.75f, 0.75f);
-            foreach (float up in (float[])[0.17f, 0.24f, 0.33f, 0.46f])
-                foreach (float far in (float[])[56, 66, 78])
+            foreach (float up in (float[])[0.09f, 0.14f, 0.21f, 0.32f, 0.46f])
+                foreach (float far in (float[])[36, 42, 50, 64])
                 {
                     bool good = true;
                     for (int k = 0; k <= 4 && good; k++)
@@ -68,7 +68,7 @@ public sealed class Overture
                         Vector3 eye = _base + Vector3.Up * 4 + Polar(Mathf.Lerp(round, to, k / 4f), up, far);
                         good = eye.Y > _sky.TopAt(eye.X, eye.Z) + 3 && _sky.Sees(eye, _base + Vector3.Up * 6, 20) && _sky.Sees(eye, _base + Vector3.Up * 2 + Polar(_lastYaw + 0.6f, 0, 14), 8);
                     }
-                    if (good) rounds.Add((round, to, up, far, -up * 26 - Math.Abs(left) * 5 - Math.Abs(far - 62) * 0.15f - Math.Max(0, Math.Abs(left) - 2.3f) * 14));
+                    if (good) rounds.Add((round, to, up, far, -up * 26 - Math.Abs(left) * 5 - Math.Abs(far - 40) * 0.2f - Math.Max(0, Math.Abs(left) - 2.3f) * 14));
                 }
         }
         if (rounds.Count == 0) rounds.Add((_lastYaw - 0.7f, _lastYaw, 0.7f, 90, 0)); // in a deep forest one looks from higher up
@@ -94,7 +94,7 @@ public sealed class Overture
                         {
                             Vector2 first = pass + Vector2.FromAngle(n * Mathf.Tau / 24) * away;
                             float length = away + pass.DistanceTo(end);
-                            if (first.X < -120 || first.Y < -120 || first.X > size.X + 120 || first.Y > size.Y + 120 || length is < 220 or > 440) continue;
+                            if (first.X < -120 || first.Y < -120 || first.X > size.X + 120 || first.Y > size.Y + 120 || length is < 190 or > 380) continue;
                             Vector2 comes = (pass - first).Normalized(), goes = sight == null ? comes : (end - pass).Normalized(), inwards = (home - end).Normalized();
                             float bend = Math.Abs(comes.AngleTo(goes)), last = Math.Abs(goes.AngleTo(inwards));
                             if (bend > 1.15f || last > 1.5f) continue;
@@ -109,7 +109,7 @@ public sealed class Overture
                             }
                             bool starts = _sky.TopAt(first.X, first.Y) <= _sky.Level + 0.05f;
                             float sea = wet / (float)Math.Max(1, of), rival = rivals.Count == 0 ? 999 : rivals.Min(r => new Vector2(r.X, r.Z).DistanceTo(first)), own = home.DistanceTo(first);
-                            float worth = turn.Worth + (sight?.Worth ?? 0) + (starts ? 30 : 0) + 34 * Math.Min(sea, 0.6f) - bend * 13 - last * 7 - climb * 0.16f - Math.Abs(length - 330) * 0.06f - (rival < own ? 40 + (own - rival) * 0.3f : 0);
+                            float worth = turn.Worth + (sight?.Worth ?? 0) + (starts ? 30 : 0) + 34 * Math.Min(sea, 0.6f) - bend * 13 - last * 7 - climb * 0.16f - Math.Abs(length - 290) * 0.06f - (rival < own ? 40 + (own - rival) * 0.3f : 0);
                             if (worth <= best) continue;
                             (best, OverSea, Passes, _sight, _sightReach) = (worth, sea, sight?.Name ?? "", sight?.Place, sight?.Reach ?? 0);
                             (_round, _up, _far) = ((turn.Round, turn.To), turn.Up, turn.Far);
@@ -159,7 +159,8 @@ public sealed class Overture
         {
             float top = _sky.Level;
             foreach (Vector2 aside in (Vector2[])[default, new(4, 0), new(-4, 0), new(0, 4), new(0, -4)]) top = Math.Max(top, _sky.TopAt(_way[n].X + aside.X, _way[n].Y + aside.Y));
-            needs[n] = top + (top <= _sky.Level + 0.05f ? 7.5f : 8.5f);
+            // Over land high enough that single plants are no picture, and down again where the base comes into sight.
+            needs[n] = top + (top <= _sky.Level + 0.05f ? 7.5f : Mathf.Lerp(7, 16, Mathf.SmoothStep(16, 80, (count - 1 - n) * Step)));
         }
         needs[^1] = end;
         // As high as it must be with a slope that is no more than so steep, seen from both sides.
@@ -200,7 +201,9 @@ public sealed class Overture
         return part < brakes ? pace * part : 1 - pace * (1 - part) * (1 - part) / (2 * (1 - brakes));
     }
 
-    private Vector3 Turning(double now) => _base + Vector3.Up * 4 + Polar(Mathf.Lerp(_round.From, _round.To, Mathf.SmoothStep(0, 1, (float)Math.Clamp((now - Arrives + 0.6) / (Turned - Arrives + 1.2), 0, 1))), _up, _far * (1 - 0.10f * (float)Math.Clamp((now - Arrives) / (Turned - Arrives), 0, 1)));
+    private float RoundAt(double now) => Mathf.Lerp(_round.From, _round.To, Mathf.SmoothStep(0, 1, (float)Math.Clamp((now - Arrives + 0.6) / (Turned - Arrives + 1.2), 0, 1)));
+    private float FarAt(double now) => _far * (1 - 0.10f * (float)Math.Clamp((now - Arrives) / (Turned - Arrives), 0, 1));
+    private Vector3 Turning(double now) => _base + Vector3.Up * 4 + Polar(RoundAt(now), _up, FarAt(now));
 
     public Eye At(double now)
     {
@@ -219,11 +222,12 @@ public sealed class Overture
         }
         float home = Mathf.SmoothStep(0, 1, (float)Math.Clamp((now - Arrives * 0.56) / (Arrives * 0.44 + 0.3), 0, 1));
         look = Towards(place, look, heart, home);
-        float fov = Mathf.Lerp(Wide, 46, home), rise = (float)Math.Clamp((now - Turned) / (Lasts - Turned), 0, 1);
+        double leaves = Turned - 0.8;
+        float fov = Mathf.Lerp(Wide, 46, home), rise = (float)Math.Clamp((now - leaves) / (Lasts - leaves), 0, 1);
         if (rise > 0)
         {
-            // Up to the usual view: around the base, not straight through what stands there.
-            float part = rise * rise * rise * (rise * (6 * rise - 15) + 10), round = Mathf.LerpAngle(_round.To, _lastYaw, part), up = Mathf.Lerp(_up, _lastUp, part), far = Mathf.Lerp(_far * 0.90f, _lastFar, part);
+            // Up to the usual view: around the base, not straight through what stands there, and out of the turn without a stop.
+            float part = rise * rise * (3 - 2 * rise), round = Mathf.LerpAngle(RoundAt(now), _lastYaw, part), up = Mathf.Lerp(_up, _lastUp, part), far = Mathf.Lerp(FarAt(now), _lastFar, part);
             place = (_base + Vector3.Up * 4).Lerp(_last, part) + Polar(round, up, far);
             look = heart.Lerp(_last, part);
             fov = Mathf.Lerp(46, Usual, part);
