@@ -34,6 +34,7 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 - `Axle`, `Chimneys`, `Ring` and `Muzzle` stand in the table of `game/BuildingModels.cs`.
 - Keep the footprint, the height, the doors, pads, berths and muzzles of the old model.
 - Take a new portrait: `MODELS=concord-hq tools/portraits.sh`.
+- If Blender crashes while it sets normals (`_object` in `kit.py`), a shape has triangles with two equal corners. Change its number of sides or its radius a little.
 - Red that glows stays red on Soviet models; other red paint takes the colour of the side.
 - Give windows and lamps a glow (the fourth value of a paint). At night the game paints rows of lit windows on other buildings, but not on fine ones: these show only their own.
 - The searchlight of a defence stands just above its gun (`Ring` and `Muzzle`), so keep that place free.
@@ -43,5 +44,8 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 - **One of the six trial models waits:** the riflemen, because the scripts of other soldiers take their bodies from that file. `make.py` makes it only when it is named.
 - **The 25 weapons and defences of the big arsenal and the countries stay** as `tools/models` makes them. All were baked again with the new light and looked at side by side: nearly no difference, and each is known at once already.
 - **Soviet vehicles are dark at first sight:** warm steel that no country paints over, and the coat of the country on about a tenth of what is seen from above. With more of it, a Bulwark in the white of Russia looked like a tank of NATO.
+- **All 35 vehicles are new.** The 28 of the second round lie in `{nato,soviet}_vehicles.py` and `{nato,soviet}_countries.py`. Each has one strong outline and one to three large fields in the colour of the side.
+- **As many tubes as shots:** the Furnace shows eight tubes and the Drone Truck four drones, which is what they fire. Before, there were 24 and six.
+- **The Post Truck** wears the shape of the Gold Runner. After a change to that one, run `make.py post-truck` too and delete its `.glb`.
 - **Shipyards:** only the trolley of the crane runs. Before, the whole crane did, and its legs walked over water.
 - **Smoke** is only for the eye and follows what the player may know: a remembered building does not smoke.

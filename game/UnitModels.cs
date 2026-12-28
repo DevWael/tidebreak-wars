@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public partial class UnitModels : Node3D
 {
 
-    /// <summary>A model and its joints, in m. They come from the scripts in tools/models or the files of the asset pack.
+    /// <summary>A model and its joints, in m. They come from the scripts in tools/models and tools/blender/models or the files of the asset pack.
     /// Ring, Axle and Joints are places in the file. Where Scale makes a unit larger than its file, Smoke and Jets are places on what is drawn, and so is Muzzle, except for soldiers.</summary>
     /// <param name="Paint">How the shader paints it: 0 tank, 1 hovercraft, 2 ship, 3 anything else.</param>
     /// <param name="Long">Its length, for the level of detail.</param>
@@ -108,7 +108,7 @@ public partial class UnitModels : Node3D
         Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
         Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
         Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
-        // The vehicles of the big arsenal, from tools/models/vehicles.py and vehicles_countries.py.
+        // The vehicles of the big arsenal, from tools/blender/models/{nato,soviet}_vehicles.py and {nato,soviet}_countries.py; the Clay Guard is in tools/models/vehicles_countries.py.
         new("chameleon", 3, 10, 3.6f) { Ring = new(0, 0, 0), Muzzle = new(0, 1.9f, 5.9f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.9f, -2.8f), Circle = 6.4f },
         new("refractor", 3, 8.2f, 4.6f) { Ring = new(0, 0, -1.1f), Muzzle = new(0, 2.85f, 2.35f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, 1.2f), Circle = 5.6f },
         new("strider", 3, 9, 7.4f) { Strides = true, Joints = [new(1, 5, 0.95f), new(-1, 5, 0.95f), new(1, 5, -0.95f), new(-1, 5, -0.95f)], Muzzle = new(0.82f, 4.42f, 3.7f), Recoil = 0.25f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 5.8f, -2), Circle = 5.8f },
@@ -125,7 +125,7 @@ public partial class UnitModels : Node3D
         new("sun-chariot", 3, 6.4f, 5) { House = 1, Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
         new("turtle", 3, 9.4f, 4) { House = 1, Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
         new("mirror-tank", 3, 10, 4) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
-        // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
+        // The vehicles that carry an economy: tools/blender/models/{nato,soviet}_vehicles.py. On the base vehicles the radar and the great gear turn.
         new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
         new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
         new("gold-runner", 3, 8, 3) { Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 2.8f), Circle = 5.4f },

@@ -1,12 +1,10 @@
 """
 Pieces for the vehicles of the big arsenal. The six that all countries of a union share are in tools/blender/models/{nato,soviet}_vehicles.py;
-the ten of the countries are in vehicles_countries.py and use the pieces from here.
+those of the countries are in {nato,soviet}_countries.py there. Some units that are still made here use these pieces.
 """
 import numpy as np
 
-from shapes import Fine
-import parts
-from trucks import arc, axles, fan, frame, pane, prism, ram, torus, tyre
+from trucks import ram
 
 
 def barrel(m, y, start, end, thick, muzzle=True, x=0.0, sleeve=True, paint="enamel"):
@@ -19,49 +17,12 @@ def barrel(m, y, start, end, thick, muzzle=True, x=0.0, sleeve=True, paint="enam
         m.disc([x, y, end + thick * 0.42], [0, 0, 1], thick * 0.8, "black", 8)
 
 
-def running_gear(m, x, long, count=6, radius=0.38, wide=0.62, top=1.04, ends=0.36, y=0.74, z=0.0):
-    """Both tracks of a tank."""
-    reach = long / 2 - 0.9
-    for side in (-1, 1):
-        parts.tracks(m, side * x, [z + reach - n * 2 * reach / (count - 1) for n in range(count)], radius, wide, front=(z + long / 2, y), back=(z - long / 2, y - 0.04), ends=ends, top=top)
-
-
-def tank_hull(m, wide, front, back, low, deck, paint="enamel", nose=1.5, skirt=True, x=1.5):
-    """A belly between the tracks, a hull over them with a slanted front, skirts and an engine deck."""
-    m.box([0, low - 0.12, (front + back) / 2 - 0.1], [x * 2 - 0.66, 0.66, front - back - 0.9], "dark", bottom=True)
-    prism(m, [(front, low, wide), (back, low, wide), (back + 0.12, deck, wide - 0.12), (front - nose, deck, wide - 0.12)], paint, 0.05)
-    m.face([[-wide * 0.7, low - 0.5, front - 0.5], [wide * 0.7, low - 0.5, front - 0.5], [wide, low, front], [-wide, low, front]], paint)
-    if skirt:
-        for _ in m.both("skirt"):
-            long = (front - back - 0.8) / 4
-            for n in range(4):
-                m.box([wide + 0.03, low - 0.18, back + 0.4 + long * (n + 0.5)], [0.08, 0.60, long - 0.06], paint, bottom=True, bevel=0.02)
-            m.box([wide + 0.07, low + 0.10, (front + back) / 2 - 0.2], [0.08, 0.14, front - back - 1.0], "team", bottom=True, bevel=0.015)
-    for side in (-1, 1):
-        parts.lamp(m, side * (wide - 0.42), (low + deck) / 2, front - nose * 0.52, 0.11)
-        parts.lamp(m, side * (wide - 0.25), (low + deck) / 2, back + 0.02, 0.07, "tail", -1, "red")
-    with m.only(0, 2):
-        m.box([0, deck + 0.03, back + 1.05], [wide * 1.5, 0.07, 1.5], "pale", bevel=0.02)
-        m.box([0, (low + deck) / 2, back + 0.02], [wide * 1.1, (deck - low) * 0.6, 0.10], "grille", bottom=True)
-    with m.only(0, 1):
-        for side in (-1, 1):
-            fan(m, side * wide * 0.36, deck + 0.07, back + 1.05, 0.46)
-
-
 def ball(m, at, radius, material, sides=14, flat=1.0):
     """A round body. flat below 1 makes it lower than wide."""
     for first, last, around, steps in ((0, 1, sides, 7), (2, 3, 8, 4)):
         with m.only(first, last):
             turned = np.linspace(-np.pi / 2, np.pi / 2, steps + 1)
             m.lathe(at, [(max(radius * np.cos(a), 1e-3), radius * flat * np.sin(a)) for a in turned], material, around)
-
-
-def plate_up(m, x, y, z, wide, high, material, thick=0.07, lean=-0.35):
-    """A standing plate with a point, that looks along x and leans back."""
-    side = [(z + wide / 2, y), (z - wide / 2, y), (z - wide / 2 + lean * high, y + high * 0.75), (z + lean * high, y + high), (z + wide / 2 + lean * high * 0.6, y + high * 0.6)]
-    right, left = [[x + thick / 2, b, a] for a, b in side], [[x - thick / 2, b, a] for a, b in side]
-    count = len(side)
-    m.solid([right[::1], left[::-1]] + [[left[(n + 1) % count], right[(n + 1) % count], right[n], left[n]] for n in range(count)], material, 0.012)
 
 
 def leg(m, part, hip, knee, foot, thick=0.24, paint="enamel", claw=0.55):
