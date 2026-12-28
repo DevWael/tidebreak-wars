@@ -198,7 +198,7 @@ internal sealed partial class Raise
         float R = Plan.R, road = Plan.Road;
         var woods = new List<(P At, float Reach)>();
         if (Plan.Open != null) OpenPlaces(woods, d);
-        for (int s = 0; Plan.Open == null && s < Plan.Places; s++)
+        for (int s = 0; Plan.Open == null && Plan.Drawn == null && s < Plan.Places; s++)
             foreach (int k in (int[])[-1, 1])
             {
                 // Everybody gets woods of the same size at about the same places, so that nobody has an army in the trees beside the door.
@@ -209,6 +209,7 @@ internal sealed partial class Raise
             }
         float[] wave = G.Noise(30, _seed + 230, 3), field = new float[G.Count];
         Array.Fill(field, -99);
+        if (Plan.Drawn != null) G.Change(field, (n, _, _) => _grove[n] + 7 * wave[n] + 2 * Small[n]);
         foreach (var (at, reach) in woods)
             G.Around(at, reach * 1.9f, (n, _) => field[n] = Math.Max(field[n], reach * 1.12f - Hypot(_bx[n] - at.X, _bz[n] - at.Z) + 13 * wave[n] + 4 * Small[n]));
         // On green hills trees climb the flanks. That is only to be seen: nobody gets up there anyway.
@@ -226,12 +227,13 @@ internal sealed partial class Raise
         Dice d = _dice.Part(8);
         float[] lean = G.Slope(G.Blur(Height, 3)), soft = G.Blur(Height, 9);
         float half = Turn / Plan.Places / 2;
-        for (int s = 0; Plan.Open == null && s < Plan.Places; s++)
+        if (Plan.Drawn != null) _villages.AddRange(Plan.Drawn.Villages);
+        for (int s = 0; Plan.Open == null && Plan.Drawn == null && s < Plan.Places; s++)
             foreach (int k in (int[])[-1, 1]) _villages.Add(Plan.At(Plan.Road + Plan.Land * 30, Plan.Start[s] + k * half * 0.80f));
         for (int v = 0; v < _villages.Count; v++)
         {
             P middle = _villages[v];
-            int want = 4;
+            int want = Plan.Drawn != null ? 7 : 4;
             for (int go = 0; go < 260 && want > 0; go++)
             {
                 P at = new(2 * Exact.Floor((middle.X + 21 * d.Bell()) / 2), 2 * Exact.Floor((middle.Z + 21 * d.Bell()) / 2));
@@ -239,14 +241,14 @@ internal sealed partial class Raise
                 if (at.X < 24 || at.Z < 24 || at.X > G.MapWide - 24 || at.Z > G.MapHigh - 24) continue;
                 if (Dry[n] < 12 || Hill[n] > -8 || Base[n] > -18 || Ramp[n] > 0.01f || RoadFar[n] < 9 || Level[n] > 0 || lean[n] > 0.16f || Height[n] < 3.3f || Way[n] > 0) continue;
                 if (Houses.Exists(h => Hypot(h.X - at.X, h.Z - at.Z) < 16)) continue;
-                string name = Climate.Houses[(4 - want) % Climate.Houses.Length];
+                string name = Climate.Houses[Math.Abs(4 - want) % Climate.Houses.Length];
                 float turn = Atan2(soft[n - 3] - soft[n + 3], soft[n - 3 * G.Wide] - soft[n + 3 * G.Wide]) + (d.Luck(0.35f) ? Pi / 2 : 0) + d.Between(-0.12f, 0.12f);
                 Houses.Add(new(name, at.X, at.Z, name == "farmhouse" ? 0.8f : name.StartsWith("house") ? 0.8f : d.Between(0.95f, 1.15f), turn, 0.15f));
                 want--;
             }
         }
         // A lighthouse where the land looks out to sea, on every second headland.
-        for (int q = 1; Plan.Open == null && q < Plan.Places; q += 2)
+        for (int q = 1; Plan.Open == null && Plan.Drawn == null && q < Plan.Places; q += 2)
             if (!Plan.Inward || q == Plan.Mouth) foreach (int k in Plan.Inward ? (int[])[-1, 1] : [1]) _lights.Add(Plan.At(Plan.R + (Plan.Inward ? 150 : 112), Plan.Gap[q] + k * (Plan.Inward ? 100 : 60) / Plan.R));
         foreach (P seek in _lights)
             {
@@ -269,7 +271,7 @@ internal sealed partial class Raise
     private void NameGround()
     {
         float[] lean = G.Slope(Height);
-        bool dunes = Plan.Story == Story.Lagoon;
+        bool dunes = Plan.Story == Story.Lagoon || Plan.Drawn != null && Climate.Name == "desert";
         G.Rows(r =>
         {
             for (int c = 0, n = r * G.Wide; c < G.Wide; c++, n++)
@@ -309,6 +311,7 @@ internal sealed partial class Raise
     public bool Frozen(int n)
     {
         if (Basin[n] > 0 || Channel[n]) return false;
+        if (Plan.Drawn != null) return _shoal[n] > -16 - 14 * Large[n]; // a shelf around the flats
         if (Plan.Open is { } open) return open.Flat(new P(_bx[n], _bz[n]) - Plan.Middle).X < open.Last + 60 + 40 * Large[n];
         return false;
     }
