@@ -55,7 +55,7 @@ public class SharedSurvivalTests
         Assert.False(match.Survival.Fights);
         int money = match.Players[1].Money;
         Give(match, 0, OrderKind.CallWave);
-        match.Step();
+        Wait(match, 10); // its parts look at their places one after the other
         Assert.True(match.Survival.Fights);
         Assert.True(match.Players[1].Money > money + 500);
     }
@@ -243,7 +243,7 @@ public class SharedSurvivalTests
         Give(match, 0, OrderKind.TakeSide, 0, type: 7);
         match.Step();
         waves.Until = match.World.Tick + 1;
-        Wait(match, 3);
+        Wait(match, 10);
         Assert.True(waves.Fights);
         Give(match, 1, OrderKind.TakeSide, 0, type: 7); // too late
         match.Step();

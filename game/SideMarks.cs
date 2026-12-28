@@ -25,7 +25,7 @@ public sealed partial class SideMarks(Hud hud) : HudPart(hud)
             Vector2[] seen = [.. shape.Select(p => Battle.SignAt(Battle.OnLand(p.X, p.Y))).OfType<Vector2>()];
             if (seen.Length < shape.Length) continue;
             int[] taken = Battle.TakenBy(g);
-            Color colour = taken.Length > 0 ? AllyMarks.ColourOf(taken[0]) : WaveView.ColourOf(group.Kind);
+            Color colour = taken.Length > 0 ? AllyMarks.ColourOf(taken[0]) : Gold;
             if (Geometry2D.TriangulatePolygon(seen).Length > 0) DrawColoredPolygon(seen, new Color(colour, taken.Length > 0 ? 0.42f : 0.14f));
             DrawPolyline([.. seen, seen[0]], new Color(Dark, 0.6f), 7, true);
             DrawPolyline([.. seen, seen[0]], colour, 3.4f, true);

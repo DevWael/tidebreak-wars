@@ -21,6 +21,7 @@ public sealed partial class Survival
     public readonly int[] Held = new int[World.MostPlayers], Gave = new int[World.MostPlayers];
     /// <summary>Parts of the next wave that still have to find their way in: one in each tick, because that is long work and all computers do it.</summary>
     internal readonly List<(int Kind, int Money, int Against)> Plans = [];
+    internal int LinedUp;                           // so many parts have looked at their places, now that the wave is due
     internal int LandsAt;                           // the wave of the next landing, or of the last one; below 0 when there was no water for it
 }
 
@@ -146,6 +147,20 @@ public sealed partial class Match
         if (Stands(target) && !AddGroup(waves, (WaveKind)kind, money, target)) AddGroup(waves, (WaveKind)kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land, money, target);
         if (waves.Plans.Count == 0) ComeInSight(waves);
         _measuredWays.Clear();
+    }
+
+    /// <summary>
+    /// The wave is due. Each part looks once more whether its place still fits, one part in a tick, because to find another place is long work.
+    /// So it starts a third of a second later at most.
+    /// </summary>
+    private bool IsLinedUp(Survival waves)
+    {
+        if (IsPlanning(waves)) return false;
+        if (waves.LinedUp >= waves.Groups.Count) { waves.LinedUp = 0; return true; }
+        waves.Until = World.Tick;
+        RefitGroup(waves, waves.LinedUp++, Walls());
+        _measuredWays.Clear();
+        return false;
     }
 
     /// <summary>The plan of a wave is not finished yet.</summary>
@@ -303,6 +318,7 @@ public sealed partial class Match
         hash.Add((long)waves.Focus << 32 | (uint)waves.LandsAt);
         foreach (int taken in waves.Taken) hash.Add(taken);
         hash.Add(waves.Plans.Count);
+        hash.Add(waves.LinedUp);
         for (int p = 0; p < Raider; p++) { hash.Add(waves.Down[p] ? 1 : 0); hash.Add(waves.Held[p]); hash.Add(waves.Gave[p]); }
     }
 }

@@ -178,7 +178,7 @@ public sealed partial class Match
             // He sees early when a part has to come from elsewhere, because he has built or looks there now.
             else if (tick % (IsShared ? LookEvery : LookAgain) == 0 && waves.Until - tick > 25 * Tide.TicksPerSecond) Refit(waves);
             if (IsShared) StartWhenAllWant(waves);
-            if (tick >= waves.Until) { while (IsPlanning(waves)) PlanPart(waves); Launch(waves); }
+            if (tick >= waves.Until && (!IsShared || IsLinedUp(waves))) Launch(waves);
         }
         if (waves.Fights && tick % 10 == 0) Release(waves);
         if (tick % LookEvery != 0) return;
@@ -444,34 +444,34 @@ public sealed partial class Match
     private void Refit(Survival waves)
     {
         List<int> walls = Walls();
-        for (int n = 0; n < waves.Groups.Count; n++)
-        {
-            WaveGroup group = waves.Groups[n];
-            bool fits = !Players[group.Against].Out && (!IsShared || Stands(group.Against)) && group.Units.All(u => World.Types[u.Type].Mover == Mover.Air ? IsFarFrom(walls, u.From, Away) : IsHidden(walls, u.From) && !IsWatched(u.From) && StillOpen(World.Types[u.Type], u.From, waves.Until));
-            if (fits) continue;
-            waves.Groups.RemoveAt(n--);
-            int worth = group.Units.Sum(u => World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? World.Types[squads.Type].Cost * squads.Count : 0);
-            int target = Players[group.Against].Out || IsShared && !Stands(group.Against) ? Another(group.Against) : group.Against, before = waves.Groups.Count;
-            WaveKind other = group.Kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land;
-            // Nothing at all is hidden from him: then it comes from where it was planned.
-            if (!AddGroup(waves, group.Kind, worth, target) && !AddGroup(waves, other, worth, target)) waves.Groups.Add(group);
-            WaveGroup now = waves.Groups[^1];
-            waves.Groups.RemoveAt(waves.Groups.Count - 1);
-            waves.Groups.Insert(++n, now);
-            if (IsShared && !_startsNow) break; // the next one in two seconds: it is long work
-        }
+        for (int n = 0; n < waves.Groups.Count; n++) if (RefitGroup(waves, n, walls) && IsShared) break; // the next one in two seconds: it is long work
         _measuredWays.Clear();
     }
 
-    private bool _startsNow;                        // only while a wave starts
+    /// <summary>One part of the wave comes from elsewhere if its place does not fit any more.</summary>
+    private bool RefitGroup(Survival waves, int n, List<int> walls)
+    {
+        WaveGroup group = waves.Groups[n];
+        bool fits = !Players[group.Against].Out && (!IsShared || Stands(group.Against)) && group.Units.All(u => World.Types[u.Type].Mover == Mover.Air ? IsFarFrom(walls, u.From, Away) : IsHidden(walls, u.From) && !IsWatched(u.From) && StillOpen(World.Types[u.Type], u.From, waves.Until));
+        if (fits) return false;
+        waves.Groups.RemoveAt(n);
+        int worth = group.Units.Sum(u => World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? World.Types[squads.Type].Cost * squads.Count : 0);
+        int target = Players[group.Against].Out || IsShared && !Stands(group.Against) ? Another(group.Against) : group.Against;
+        WaveKind other = group.Kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land;
+        // Nothing at all is hidden from him: then it comes from where it was planned.
+        if (!AddGroup(waves, group.Kind, worth, target) && !AddGroup(waves, other, worth, target)) waves.Groups.Add(group);
+        WaveGroup now = waves.Groups[^1];
+        waves.Groups.RemoveAt(waves.Groups.Count - 1);
+        waves.Groups.Insert(n, now);
+        return true;
+    }
 
     private void Launch(Survival waves)
     {
         // It was planned a while ago. The player may have built there meanwhile, or called it at another tide: then it starts elsewhere.
+        // With several people the parts have had their look one after the other, in the ticks before.
         waves.Until = World.Tick;
-        _startsNow = true;
-        Refit(waves);
-        _startsNow = false;
+        if (!IsShared) Refit(waves);
         waves.Coming.Clear();
         // One of each kind in turn, so that a part of the wave is never only slow or only quick ones.
         var left = waves.Groups.Select(g => g.Units.Select(u => u.Count).ToArray()).ToArray();

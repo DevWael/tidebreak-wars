@@ -33,6 +33,7 @@ internal static class Waves
             long start = Stopwatch.GetTimestamp();
             match.Step();
             times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            if (story && times[^1] > 150) Console.WriteLine($"{world.Tick / 1200.0,5:F1} min  a slow tick {world.Tick}: {times[^1]:F0} ms, wave {wave} {(fought ? "fights" : "break")}{(waves.Wave != wave ? ", over" : waves.Fights != fought ? ", starts" : "")}, groups {waves.Groups.Count}, units {Enumerable.Range(0, world.Count).Count(i => world.Alive[i])}, garbage {GC.CollectionCount(2)}");
             if (plans && (waves.Wave != wave || waves.Fights != fought)) planned = Math.Max(planned, times[^1]);
             foreach (Event e in world.Events)
             {

@@ -19,7 +19,7 @@ You hold a base on a big shore, alone, with one computer friend, or together wit
 - **Share the sides:** one click on an arrow of the small map, or on the flag in the row, says "this one is mine". Arrow and flag get your colour, on the small map, in the panel and on the ground. Another click gives it back. Two can take the same side.
 - **START NOW** needs all people who play. The dots in the key show who is ready.
 - **What comes next** stands below the wave: what is special about the next two waves, and for whom.
-- **Help:** in the row of a friend one key gives 500 money, the other one the units you have chosen. No giants, no gold trucks, no buildings.
+- **Help:** in the row of a friend one key gives 500 money, the other one the units you have chosen. No giants, no gold trucks, no buildings, and never your last base vehicle. For more than five units the key asks, and a second click gives them.
 - **Who has lost the last base plays on** with the units that are left, and a crossed-out house shows it to all. Build a base vehicle, choose it and give it to them: it becomes one of their own union. Computer friends do that by themselves.
 - **It is over when nobody has a base.** After wave 20 all have won. It ends when all people press "Stop here".
 - **At the end** everybody sees what each one did. The best result together is kept for each coast, level and number of defenders, apart from that of one person alone.
@@ -98,7 +98,9 @@ MEASURED
 | One owner for each side? | No, several can take the same one | With three people and two sides somebody would be left out. Who has taken it first gives the colour, the others are dots |
 | Does taking a side change the wave? | No. It is a promise and no rule. The result counts the sides that were yours in beaten waves | A plan has to be free. Nobody should be punished for helping elsewhere |
 | When are trials told? | Two waves before | One wave to earn, one to build |
-| Why does a landing have no fixed wave? | The sea decides. Two waves before, the rules guess which one meets the high water | A landing on dry ground is none |
+| Why does a landing have no fixed wave? | The sea decides. Two waves before, the rules guess which one meets the high water. If there is no high water in time after all, it is a wave like the others | A landing on dry ground is none |
+| Can a landing be called early? | Only at high water. Until then the key says AT HIGH WATER, and all may already say that they are ready. The longer break is not paid for: at most the usual one of the level | Else calling it would take the danger away and be paid best of all |
+| Sides taken while a wave fights? | No, only in the break | The plan is made before. In the fight an arrow must not catch a click that was meant for the ground |
 | What about somebody who is away? | A computer plays for him. It says that it is ready as soon as all others are | Nobody waits for an empty chair, and nobody is overrun by a computer in a hurry |
 | Friends who are computers | They take the side that comes for them when nobody else has after 12 seconds | So one sees which one is still free |
 | Somebody falls in a break | His part of the wave does not come. The rest stays as it is planned | A new plan would throw away what the others have shared |
