@@ -138,7 +138,7 @@ public static partial class MatchChoice
         _loaded = true;
         CoastNumber = SomeNumber();
         var file = new ConfigFile();
-        if (file.Load(Path) != Error.Ok) return;
+        if (!file.LoadWhole(Path)) return;
         if (Rules.Country.Find(file.GetValue("match", "country", "").AsString()) is { } own) Country = own.Id;
         string enemy = file.GetValue("match", "enemy", Any).AsString();
         _enemy = Rules.Country.Find(enemy)?.Id ?? Any;
@@ -174,6 +174,6 @@ public static partial class MatchChoice
         var file = new ConfigFile();
         foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
-        if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
+        if (!file.SaveWhole(Path)) GD.PushWarning("The choice of match could not be saved.");
     }
 }

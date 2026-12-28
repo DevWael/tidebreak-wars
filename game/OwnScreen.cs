@@ -295,8 +295,9 @@ internal sealed partial class OwnScreen : Control
     {
         _said?.QueueFree();
         _said = Menu.Words(_paper, words, 24, new Color("ffb3a3"), Look.Strong);
-        _said.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        _said.Position += new Vector2(-_said.Size.X / 2, 24);
+        _said.HorizontalAlignment = HorizontalAlignment.Center;
+        _said.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        _said.Position += new Vector2(0, 24);
         Label said = _said;
         GetTree().CreateTimer(3).Timeout += () => { if (IsInstanceValid(said)) said.QueueFree(); };
     }

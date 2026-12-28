@@ -154,6 +154,7 @@ public sealed partial class World
             if (IsCaught(i) || IsSwimming(i)) return;
             if (FliesToLand(i)) return;
             Halt(i);
+            _boards[i] = 0; // no transport that called him before counts any more
             _later[i] = -1;
             _mendFrom[i] = _sally[i] = 0;
             // Staying here is the order now. A tank that gets free goes on with what was planned behind the lock.
@@ -205,6 +206,7 @@ public sealed partial class World
         if (_plan[i].Count == 0 || IsAwaited(i)) return false;
         (OrderKind kind, int cell, int target, int pace) = _plan[i][0];
         _plan[i].RemoveAt(0);
+        _boards[i] = 0; // whoever ran from the sea on his way into a transport has something newer to do
         Release(i);
         if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
         if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
