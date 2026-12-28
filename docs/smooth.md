@@ -31,6 +31,8 @@ Night and storm cost the same as the battle by day (before: 1,767 / 3.23 M and 1
 | Memory asked for with each picture | | 985 KB | 440 KB |
 | Memory of the program after three maps, without a renderer | | 2.7 GB | 1.9 GB |
 
+The newest trees and the undergrowth came after this count. With them the empty base of Storm Coast has 337 draws and 0.28 M triangles.
+
 So three days of new art cost little. What was dear was older than that.
 
 **The five largest pieces, and what became of them**
@@ -71,11 +73,14 @@ In a battle of 300 on Storm Coast, on a machine of the cloud:
 - **No ReadyToRun.** The game could be translated when it is built. The first picture came no sooner, and a tick of the rules took two to three times as long, because the finished code is made for every processor and is replaced late.
 - **The sounds stay as they are.** Packed they would take 12 MB and not 58, but the game reads them to know how long each is heard.
 - **The pictures of the ground stay as fine as they are.** Half as fine would save 40 MB of memory and could be seen.
-- The rules (`src/Rules`) were not touched. The fingerprint of the speed test is the same.
+- The rules (`src/Rules`) were not touched. The match of the speed test ends with the same fingerprint with and without this work.
+- **When a computer is still too slow**, what one misses least goes first, early and a little at a time: [the order](speed.md#what-a-slow-computer-loses).
 
-## A bug that was found
+## Bugs that were found
 
-When two armies reached a free vent in the same tick, the names over the vents ran into an error in every picture until one of them had it (`VentLabels.cs`).
+- When two armies reached a free vent in the same tick, the names over the vents ran into an error in every picture until one of them had it (`VentLabels.cs`).
+- In a replay the gold fields kept the look of the first team when one changed to the eyes of another (`GoldModels.LookAgain`).
+- The test of saved matches failed by luck at "it can be loaded with less than 8 s of work": it also counted the first pictures of the world, and without a graphics card one of them can take seconds. It counts only the loading now; the limit is the same.
 
 ## How to look again
 

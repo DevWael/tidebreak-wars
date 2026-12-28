@@ -99,6 +99,7 @@ public partial class Battle
         _before.Read(Match);
         Match.World.Events.Clear();
         Match.World.Events.AddRange(unseen);
+        _gold?.LookAgain();
         Fog?.Forget();
         Fog?.ShowNow(Now);
     }

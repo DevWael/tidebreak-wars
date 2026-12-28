@@ -185,9 +185,8 @@ public static class Video
     {
         var done = Lowering.Nothing;
         if (look.Lines < DrawnLines - 1) (_most, done) = (look.Lines, Lowering.Lines);
-        else _most = DrawnLines; // a lower preset must not bring more lines than now
         int[] now = Values, next = [.. now.Zip(look.Values, Math.Min)];
-        next[(int)Setting.Resolution] = now[(int)Setting.Resolution]; // the lines are kept apart
+        next[(int)Setting.Resolution] = now[(int)Setting.Resolution]; // the lines are kept apart, so a lower preset brings no more of them
         if (!next.SequenceEqual(now))
         {
             Easing.Thin(now[(int)Setting.Scenery] - next[(int)Setting.Scenery]);
