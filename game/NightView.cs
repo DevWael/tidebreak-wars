@@ -86,6 +86,7 @@ public sealed partial class NightView : Node3D
     /// <summary>How dark it is at a tick: 0 to 1, and slowly from one to the other.</summary>
     public static float DarkAt(DayClock clock, float tick)
     {
+        if (clock.Morning >= 0) return Mathf.Clamp(1 - (tick - clock.Morning) / (DayClock.Rises * 1.3f), 0, 1);
         if (clock.Choice != DayChoice.Changing) return clock.At(0) switch { Daylight.Dusk => 0.5f, Daylight.Night => 1, _ => 0 };
         float now = tick % DayClock.Cycle;
         const float ease = 12 * Tide.TicksPerSecond; // the first red comes a little before the rules call it dusk
