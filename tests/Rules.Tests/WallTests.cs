@@ -421,4 +421,26 @@ public class WallTests
         for (int t = 0; t < 1200; t++) { match.Step(); loaded.Match.Step(); }
         Assert.Equal(match.Fingerprint(), loaded.Match.Fingerprint());
     }
+
+    /// <summary>
+    /// Found by the hunt: match 452 of kind=giants. A truck was pushed into the wall of its own side. The free cell beside it was so near that it called itself there
+    /// without a move, again and again.
+    /// </summary>
+    [Fact]
+    public void Who_was_pushed_into_an_own_wall_comes_out_of_it()
+    {
+        int at = Field(0, 12);
+        Order(OrderKind.Wall, At(at, -8, -8), At(at, 8, -8));
+        Run(6);
+        // Wherever in the piece it stands: also less than 1.5 m from a cell beside the wall.
+        foreach ((int x, int y) in (ReadOnlySpan<(int, int)>)[(0, 0), (0, 700), (0, 1800), (0, -900), (500, 2900)])
+        {
+            int tank = World.Add(World.Types.Find("halberd"), 0, at);
+            (World.X[tank], World.Y[tank]) = (Land.CentreX(At(at, 0, -8)) + x, Land.CentreY(At(at, 0, -8)) + y);
+            Assert.True(Land.IsWalled(World.Team[tank], World.CellOf(tank)));
+            Run(12);
+            Assert.False(Land.IsWalled(World.Team[tank], World.CellOf(tank)), $"{x}, {y}: still in the wall");
+            World.Remove(tank);
+        }
+    }
 }
