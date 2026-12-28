@@ -141,6 +141,9 @@ public sealed partial class Match
         return -1;
     }
 
+    /// <summary>The player has to look for the place of the goal himself, still.</summary>
+    public bool IsHidden(MissionGoal goal) => goal.Hidden is { } hidden && World.Tick - Mission!.GoalSince < hidden.At(MissionLevel) * Tide.TicksPerSecond;
+
     /// <summary>How many ticks are left for a goal with a clock: until the sea is so, or until its seconds are over. 0: it has none.</summary>
     public int TicksOfGoal(MissionGoal goal) => goal.Until is { } phase ? Map.Clock.TicksUntil(phase, World.Tick)
         : goal.Seconds is { } seconds ? Math.Max(1, Mission!.GoalSince + seconds.At(MissionLevel) * Tide.TicksPerSecond - World.Tick) : 0;
@@ -275,6 +278,7 @@ public sealed partial class Match
             int[] who = [.. Those(deed.Order)];
             foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && who.Contains(slot)) { (unit.Task, unit.Cell, unit.Since) = (deed.Task, cell, World.Tick); Tell(unit, slot); }
         }
+        if (deed.Gone != null) foreach (int i in Those(deed.Gone).ToArray()) World.TakeAway(i);
         if (deed.Join != null) foreach (int i in Those(deed.Join).ToArray()) World.Join(i, (byte)deed.Player);
         if (deed.Join != null) foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && World.Player[slot] == 0) unit.Task = MissionTask.Guard; // from now on the player leads them
         if (deed.Pay is { } price) { int sum = Math.Min(price.At(MissionLevel), Players[0].Money); Players[0].Money -= sum; mission.Paid += sum; }

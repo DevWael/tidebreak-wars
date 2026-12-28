@@ -47,7 +47,7 @@
   ],
   "events": [
     {"id": "start", "do": [{"goal": "crates"}]},
-    {"id": "wait", "when": [{"after": "start", "seconds": 220}, {"not": "awake"}], "do": [{"calm": 1200}]},
+    {"id": "wait", "when": [{"after": "start", "seconds": 220}, {"not": "awake"}], "do": [{"calm": 7000}]},
     {"id": "hello", "wait": 6, "do": [{"say": "germany", "text": "Good morning! My name is on the parcel. In block letters.", "mood": "friendly and exact, like a neighbour at the fence"}]},
     {"id": "three", "when": [{"after": "hello", "seconds": 7}], "do": [{"say": "russia", "text": "Three crates. One is ours. We open all three.", "mood": "very simple mathematics"}]},
 

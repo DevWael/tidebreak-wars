@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-200 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+236 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
 
@@ -248,3 +248,44 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten3_exactly0` | Station Ten | very quiet, for the first time | Yes. I do exactly what you say. | نعم. أفعل ما تقوله بالضبط. |
 | `m_ten3_gone0` | Henning Brinkwerth | looks at an empty place | Gleb. It is gone. What did you say to it? | جليب. لقد ذهبت. ماذا قلت لها؟ |
 | `m_ten3_told0` | Gleb Zalivnov | slowly understands what he has done | I told it to go. It listens very well. | قلت لها أن تذهب. إنها تسمع الكلام جيداً. |
+
+## Hide and Seek
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_ten4_briefing0` | Henning Brinkwerth | worried, and tries to sound like a report | Station Ten is gone, and the sea has stopped. It is low everywhere. | ذهبت المحطة عشرة، وتوقف البحر. الجزر في كل مكان. |
+| `m_ten4_briefing1` | Gleb Zalivnov | looks at his boots | It went into the jungle. I told it to go. | دخلت الأدغال. أنا قلت لها أن تذهب. |
+| `m_ten4_briefing2` | Henning Brinkwerth | firm and kind | Then we look for it. All of us. And quietly, Gleb. | إذن نبحث عنها. كلنا. وبهدوء يا جليب. |
+| `m_ten4_game0` | Station Ten | whispers into the radio, much too loud | You are looking for me? I love this game! You are cold! | أتبحثون عني؟ أحب هذه اللعبة! أنتم بعيدون! |
+| `m_ten4_too0` | Henning Brinkwerth | through his field glasses | Its guards look for it as well. They bring tanks. | حرّاسها يبحثون عنها أيضاً. ومعهم دبابات. |
+| `m_ten4_cold10` | Station Ten | giggles | Cold! | بعيد! |
+| `m_ten4_warm10` | Station Ten | holds its breath | Warmer! | أقرب! |
+| `m_ten4_radar10` | Henning Brinkwerth | whispers, ashamed | There! My radar has it. Do not tell it that we cheat. | هناك! وجدها راداري. لا تقولوا لها إننا نغش. |
+| `m_ten4_found12` | Station Ten | jumps out of the leaves | Found! You are good at this! | وجدتموني! أنتم ماهرون! |
+| `m_ten4_order0` | Gleb Zalivnov | it is the only way he knows | Come back. That is an order. | ارجعي. هذا أمر. |
+| `m_ten4_exact1` | Station Ten | not angry, only exact | You said: go away. I do exactly what you say. | قلتَ: اذهبي من هنا. وأنا أفعل ما تقوله بالضبط. |
+| `m_ten4_off12` | Henning Brinkwerth | turns his map round | It walks through the sea. North, I think. | إنها تمشي في البحر. نحو الشمال، على ما أظن. |
+| `m_ten4_cold20` | Station Ten | sings | Cold! Very cold! | بعيد! بعيد جداً! |
+| `m_ten4_warm20` | Station Ten | whispers | Warmer! I do not breathe! | أقرب! أنا لا أتنفس! |
+| `m_ten4_friendly0` | Henning Brinkwerth | carefully | Gleb, have you tried to be friendly? | جليب، هل جرّبت أن تكون لطيفاً؟ |
+| `m_ten4_never0` | Gleb Zalivnov | an honest question | When? | متى؟ |
+| `m_ten4_radar20` | Henning Brinkwerth | conspirator | I have it on the radar again. We say nothing. | ظهرت على الرادار مجدداً. لن نقول شيئاً. |
+| `m_ten4_found22` | Station Ten | full of admiration | Found again! How do you do it? | وجدتموني مجدداً! كيف تفعلون ذلك؟ |
+| `m_ten4_lunch0` | Henning Brinkwerth | the kindest thing he can think of | I have made a timetable for you. With lunch breaks. | أعددت لك جدولاً. وفيه استراحات غداء. |
+| `m_ten4_beautiful1` | Station Ten | sad for one short moment | It is beautiful. But he said: go away. | إنه جميل. لكنه قال: اذهبي من هنا. |
+| `m_ten4_off22` | Gleb Zalivnov | and wishes it had not | It has a good memory. | ذاكرتها قوية. |
+| `m_ten4_cold30` | Station Ten | the game is not so funny any more | Cold! Please keep looking. | بعيد! واصلوا البحث من فضلكم. |
+| `m_ten4_warm30` | Station Ten | really whispers this time | Warmer. But be quiet, please. | أقرب. لكن بهدوء من فضلكم. |
+| `m_ten4_radar30` | Henning Brinkwerth | quiet | It sits still over there. I think it is waiting for us. | إنها جالسة هناك بلا حراك. أظن أنها تنتظرنا. |
+| `m_ten4_found32` | Station Ten | very soft | Shh. The old one sleeps here. I tell it about my day. | هس. العجوز نائمة هنا. أحكي لها عن يومي. |
+| `m_ten4_snores0` | Station Nine | deep asleep, polite even there | Zzz. Exact change, please. | خخخ. المبلغ بالضبط من فضلكم. |
+| `m_ten4_now1` | Henning Brinkwerth | a hand on his shoulder | Now, Gleb. Say it. We keep the guards away. | الآن يا جليب. قلها. نحن نُبعد الحرّاس. |
+| `m_ten4_i0` | Gleb Zalivnov | begins, and stops at once | Station Ten. I. | المحطة عشرة. أنا. |
+| `m_ten4_longer0` | Gleb Zalivnov | sweats more than in any battle | This is not easy. Shoot a little longer, Commander. | هذا ليس سهلاً. أطلق النار قليلاً بعد أيها القائد. |
+| `m_ten4_nearly0` | Henning Brinkwerth | between two explosions, patient | You are nearly there, Gleb. It begins with an S. | اقتربت يا جليب. الكلمة تبدأ بحرف الألف. |
+| `m_ten4_sorry2` | Gleb Zalivnov | three short sentences, the hardest of his life | I am sorry. Come back. Please. | آسف. ارجعي. من فضلك. |
+| `m_ten4_book0` | Station Ten | looks it up twice | Sorry? That is not in the handbook. | آسف؟ هذه ليست في الكتيّب. |
+| `m_ten4_write0` | Henning Brinkwerth | already has his pencil out | Then we write it in. Page one hundred and one. | إذن نكتبها فيه. الصفحة مئة وواحد. |
+| `m_ten4_sea1` | Station Ten | the sun comes up | Then I come back! And I start the sea! | إذن أرجع! وأشغّل البحر! |
+| `m_ten4_slowly0` | Gleb Zalivnov | and one hears that he smiles | Slowly. | ببطء. |
+| `m_ten4_slowly20` | Station Ten | at full speed | SLOWLY! | ببطء!!! |

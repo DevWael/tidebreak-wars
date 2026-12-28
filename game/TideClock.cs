@@ -125,7 +125,10 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         _alarmed = false;
         Look.Part(this, box.Grow(-5), new Color(light, 0.10f + 0.07f * beat), new Color(light, 0.75f + 0.25f * beat), 2.5f);
         Plain(this, box.Position + new Vector2(20, 41), name, 35, PhaseColour[(int)phase], font: Title);
-        string time = Minutes(held + Tide.TicksPerSecond - 1), word = T("Held for", "the sea");
+        // In some missions nobody knows how long, and then no number stands there.
+        bool open = held > 30 * 60 * Tide.TicksPerSecond;
+        if (open) share = 1;
+        string time = open ? "" : Minutes(held + Tide.TicksPerSecond - 1), word = open ? T("The sea stands still") : T("Held for", "the sea");
         Plain(this, box.Position + new Vector2(580, 41), time, 35, light, HorizontalAlignment.Right, Title);
         float free = 480 - Wide(name, 35, Title) - Wide(time, 35, Title);
         int size = Shrunk(word, 21, free, Strong);

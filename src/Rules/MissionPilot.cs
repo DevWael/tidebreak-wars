@@ -21,6 +21,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
         MissionPlan plan = match.MissionPlan!;
         if (match.BuilderOf(0) is { } builder) builder.Saves = mission.Goal >= 0 && plan.Goals[mission.Goal].Money != null && (World.Tick > 7 * 60 * Tide.TicksPerSecond && match.ArmySize(0) >= 14 || match.ArmySize(0) >= 30);
         if (mission.Goal < 0 || plan.Goals[mission.Goal] is not { At: { } at, Money: null } goal) return;
+        if (match.IsHidden(goal)) return; // it finds nothing by itself and waits for the mark
         int cell = match.SpotOfGoal(at);
         if (cell < 0) return;
         int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];

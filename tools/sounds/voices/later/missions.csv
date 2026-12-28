@@ -199,3 +199,39 @@ m_ten3_away0,commander-russia,"annoyed, without looking up",Quiet. Go away. I am
 m_ten3_exactly0,machine-ten,"very quiet, for the first time",Yes. I do exactly what you say.,نعم. أفعل ما تقوله بالضبط.
 m_ten3_gone0,commander-germany,looks at an empty place,Gleb. It is gone. What did you say to it?,جليب. لقد ذهبت. ماذا قلت لها؟
 m_ten3_told0,commander-russia,slowly understands what he has done,I told it to go. It listens very well.,قلت لها أن تذهب. إنها تسمع الكلام جيداً.
+m_ten4_briefing0,commander-germany,"worried, and tries to sound like a report","Station Ten is gone, and the sea has stopped. It is low everywhere.",ذهبت المحطة عشرة، وتوقف البحر. الجزر في كل مكان.
+m_ten4_briefing1,commander-russia,looks at his boots,It went into the jungle. I told it to go.,دخلت الأدغال. أنا قلت لها أن تذهب.
+m_ten4_briefing2,commander-germany,firm and kind,"Then we look for it. All of us. And quietly, Gleb.",إذن نبحث عنها. كلنا. وبهدوء يا جليب.
+m_ten4_game0,machine-ten,"whispers into the radio, much too loud",You are looking for me? I love this game! You are cold!,أتبحثون عني؟ أحب هذه اللعبة! أنتم بعيدون!
+m_ten4_too0,commander-germany,through his field glasses,Its guards look for it as well. They bring tanks.,حرّاسها يبحثون عنها أيضاً. ومعهم دبابات.
+m_ten4_cold10,machine-ten,giggles,Cold!,بعيد!
+m_ten4_warm10,machine-ten,holds its breath,Warmer!,أقرب!
+m_ten4_radar10,commander-germany,"whispers, ashamed",There! My radar has it. Do not tell it that we cheat.,هناك! وجدها راداري. لا تقولوا لها إننا نغش.
+m_ten4_found12,machine-ten,jumps out of the leaves,Found! You are good at this!,وجدتموني! أنتم ماهرون!
+m_ten4_order0,commander-russia,it is the only way he knows,Come back. That is an order.,ارجعي. هذا أمر.
+m_ten4_exact1,machine-ten,"not angry, only exact",You said: go away. I do exactly what you say.,قلتَ: اذهبي من هنا. وأنا أفعل ما تقوله بالضبط.
+m_ten4_off12,commander-germany,turns his map round,"It walks through the sea. North, I think.",إنها تمشي في البحر. نحو الشمال، على ما أظن.
+m_ten4_cold20,machine-ten,sings,Cold! Very cold!,بعيد! بعيد جداً!
+m_ten4_warm20,machine-ten,whispers,Warmer! I do not breathe!,أقرب! أنا لا أتنفس!
+m_ten4_friendly0,commander-germany,carefully,"Gleb, have you tried to be friendly?",جليب، هل جرّبت أن تكون لطيفاً؟
+m_ten4_never0,commander-russia,an honest question,When?,متى؟
+m_ten4_radar20,commander-germany,conspirator,I have it on the radar again. We say nothing.,ظهرت على الرادار مجدداً. لن نقول شيئاً.
+m_ten4_found22,machine-ten,full of admiration,Found again! How do you do it?,وجدتموني مجدداً! كيف تفعلون ذلك؟
+m_ten4_lunch0,commander-germany,the kindest thing he can think of,I have made a timetable for you. With lunch breaks.,أعددت لك جدولاً. وفيه استراحات غداء.
+m_ten4_beautiful1,machine-ten,sad for one short moment,It is beautiful. But he said: go away.,إنه جميل. لكنه قال: اذهبي من هنا.
+m_ten4_off22,commander-russia,and wishes it had not,It has a good memory.,ذاكرتها قوية.
+m_ten4_cold30,machine-ten,the game is not so funny any more,Cold! Please keep looking.,بعيد! واصلوا البحث من فضلكم.
+m_ten4_warm30,machine-ten,really whispers this time,"Warmer. But be quiet, please.",أقرب. لكن بهدوء من فضلكم.
+m_ten4_radar30,commander-germany,quiet,It sits still over there. I think it is waiting for us.,إنها جالسة هناك بلا حراك. أظن أنها تنتظرنا.
+m_ten4_found32,machine-ten,very soft,Shh. The old one sleeps here. I tell it about my day.,هس. العجوز نائمة هنا. أحكي لها عن يومي.
+m_ten4_snores0,machine-nine,"deep asleep, polite even there","Zzz. Exact change, please.",خخخ. المبلغ بالضبط من فضلكم.
+m_ten4_now1,commander-germany,a hand on his shoulder,"Now, Gleb. Say it. We keep the guards away.",الآن يا جليب. قلها. نحن نُبعد الحرّاس.
+m_ten4_i0,commander-russia,"begins, and stops at once",Station Ten. I.,المحطة عشرة. أنا.
+m_ten4_longer0,commander-russia,sweats more than in any battle,"This is not easy. Shoot a little longer, Commander.",هذا ليس سهلاً. أطلق النار قليلاً بعد أيها القائد.
+m_ten4_nearly0,commander-germany,"between two explosions, patient","You are nearly there, Gleb. It begins with an S.",اقتربت يا جليب. الكلمة تبدأ بحرف الألف.
+m_ten4_sorry2,commander-russia,"three short sentences, the hardest of his life",I am sorry. Come back. Please.,آسف. ارجعي. من فضلك.
+m_ten4_book0,machine-ten,looks it up twice,Sorry? That is not in the handbook.,آسف؟ هذه ليست في الكتيّب.
+m_ten4_write0,commander-germany,already has his pencil out,Then we write it in. Page one hundred and one.,إذن نكتبها فيه. الصفحة مئة وواحد.
+m_ten4_sea1,machine-ten,the sun comes up,Then I come back! And I start the sea!,إذن أرجع! وأشغّل البحر!
+m_ten4_slowly0,commander-russia,and one hears that he smiles,Slowly.,ببطء.
+m_ten4_slowly20,machine-ten,at full speed,SLOWLY!,ببطء!!!

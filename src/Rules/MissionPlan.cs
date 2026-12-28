@@ -52,7 +52,8 @@ public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside }
 /// <param name="Carry">The tag of what has to get there. Only for the pilot of the tests: the army goes first, and these follow.</param>
 /// <param name="By">The tag of the transports that bring the army there, also only for the pilot. They go to Dock.</param>
 /// <param name="Stay">A place that the pilot does not leave: a third of the army stays there.</param>
-public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null, string? By = null, string? Dock = null, string? Stay = null);
+/// <param name="Hidden">The mark is only shown after so many seconds: the player has to look for the place.</param>
+public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null, string? By = null, string? Dock = null, string? Stay = null, ByLevel? Hidden = null);
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
 /// <param name="Near">So many of Who are within a place.</param>
@@ -84,9 +85,10 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Ask">The computer of Player is asked to go to At, as with the key for allies.</param>
 /// <param name="Take">The place to capture nearest to a place belongs to Player.</param>
 /// <param name="Peace">The enemies of the mission stop, and nobody can lose any more: before the last words.</param>
+/// <param name="Gone">Whoever has this tag is not there any more.</param>
 /// <param name="End">"won", or "lost" with Text for why.</param>
 public sealed record MissionDeed(string? Say = null, string? Text = null, string Mood = "", string? Goal = null, string? Done = null, MissionGroup? Send = null, string? Order = null, MissionTask Task = MissionTask.Attack, string? To = null,
-    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null);
+    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, string? Gone = null);
 
 /// <summary>Something that happens once all of When is so, and Wait seconds later.</summary>
 /// <param name="Every">It happens again after so many seconds, as often as When is so.</param>
@@ -211,7 +213,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
                 if (d.End is not (null or "won" or "lost")) return $"{e.Id} ends with '{d.End}': won or lost";
                 if (d.Mines != null && (!Place(d.Mines) || d.To == null)) return $"{e.Id} lays mines from '{d.Mines}' to '{d.To}', and that is no line";
                 if ((d.Look ?? d.Take ?? d.To) is { } place && !Place(place) || d.Ask && !Place(d.At)) return $"{e.Id} has a place that is not there";
-                if ((d.Order ?? d.Join) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
+                if ((d.Order ?? d.Join ?? d.Gone) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
                 if (d.Order != null && d.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold && d.Order != null && d.To == null) return $"{e.Id} sends '{d.Order}' nowhere";
                 if ((uint)d.Player >= plan.Players.Length) return $"{e.Id} speaks of a player who is not there";
             }
