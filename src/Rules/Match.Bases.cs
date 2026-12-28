@@ -138,8 +138,9 @@ public sealed partial class Match
             // The same kind of building of the other union does as well: whoever has taken one may use it.
             for (int i = 0; i < World.Count && !there; i++) there = World.TypeOf(i).Role == World.Types[need].Role && World.TypeOf(i).IsBuilding && Owns(player, i);
             if (!there) return Own(player, World.Types[need].Role) is >= 0 and var own ? own : need;
+            if (LacksBehind(player, World.Types[need].Role) is >= 0 and var before) return before;
         }
-        return -1;
+        return LacksForMaker(player, type);
     }
 
     /// <summary>The id of the building that would make a type soonest, or -1. A building that the sea has stopped comes last.</summary>

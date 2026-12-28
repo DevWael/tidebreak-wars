@@ -188,7 +188,7 @@ public partial class Scenery : Node3D
     }
 
     /// <summary>Where people live: at night there is light behind the glass.</summary>
-    public static bool HasWindows(string name) => name is "apartments" or "clock-tower" or "farmhouse" or "fishing-hut" or "gatehouse" or "house-a" or "house-b" or "house-c" or "keep" or "lighthouse" or "norman-a" or "norman-b" or "tide-station" or "tower" or "windmill" || name.EndsWith("-house") || name.EndsWith("-barracks") || name.EndsWith("-citadel") || name.EndsWith("-keep") || name is "yard-gate" or "yard-shed";
+    public static bool HasWindows(string name) => name is "apartments" or "clock-tower" or "farmhouse" or "fishing-hut" or "gatehouse" or "house-a" or "house-b" or "house-c" or "keep" or "lighthouse" or "norman-a" or "norman-b" or "tide-station" or "tower" or "windmill" || name.EndsWith("-house") || name.EndsWith("-barracks") || name.EndsWith("-citadel") || name.EndsWith("-keep") || name is "ash-gate" or "coral-gate" or "yard-gate" or "yard-shed";
 
     public static ShaderMaterial Paint(string name)
     {
