@@ -21,10 +21,15 @@ public sealed class Sightlines
     private readonly int _across;
     private const int Wall = int.MaxValue;
 
-    // The cells around an eye, the nearest first, so a short view is the first part of a long one. Each cell knows the
-    // one before it on the way out from the eye: when that one is closed, this one is too.
-    internal static readonly (sbyte X, sbyte Y, ushort Before)[] Around;
-    /// <summary>For each of them, how far it is from the eye in Ground.</summary>
+    // The cells around an eye, the nearest first.
+    private static readonly (int X, int Y)[] _around;
+    private readonly int[] _way; // for each of them, how far it is from the eye in Ground
+    /// <summary>
+    /// The same cells in the order in which a view goes out from the eye: behind each cell come all whose way leads over it, and Next is
+    /// the first that comes after those. So when a cell is closed the view goes on there. Rank: its number among the nearest.
+    /// </summary>
+    internal static readonly (sbyte X, sbyte Y, ushort Rank, ushort Next)[] Tree;
+    /// <summary>For each cell of the tree, how far it is from the eye in Ground.</summary>
     internal readonly int[] Way;
     private static readonly int[] _within = new int[Border + 1]; // how many of them lie within a number of cells
 
@@ -48,7 +53,17 @@ public sealed class Sightlines
         cells = [.. cells.OrderBy(c => c.X * c.X + c.Y * c.Y).ThenBy(c => c.Y).ThenBy(c => c.X)];
         var place = new Dictionary<(int, int), int>();
         for (int n = 0; n < cells.Count; n++) place[cells[n]] = n;
-        Around = [.. cells.Select(c => ((sbyte)c.X, (sbyte)c.Y, (ushort)place[Before(c.X, c.Y)]))];
+        _around = [.. cells];
+        ILookup<int, int> behind = Enumerable.Range(1, cells.Count - 1).ToLookup(n => place[Before(cells[n].X, cells[n].Y)]);
+        Tree = new (sbyte, sbyte, ushort, ushort)[cells.Count];
+        int next = 0;
+        Grow(0);
+        void Grow(int n)
+        {
+            int own = next++;
+            foreach (int further in behind[n]) Grow(further);
+            Tree[own] = ((sbyte)cells[n].X, (sbyte)cells[n].Y, (ushort)n, (ushort)next);
+        }
         for (int reach = 0; reach <= Border; reach++) _within[reach] = cells.Count(c => c.X * c.X + c.Y * c.Y <= reach * reach);
     }
 
@@ -64,7 +79,8 @@ public sealed class Sightlines
     {
         (Wide, High) = (map.Width * Map.CellSize / CellSize, map.Height * Map.CellSize / CellSize);
         (Cells, Words, _across) = (Wide * High, (Wide + 63) / 64, Wide + 2 * Border);
-        Way = [.. Around.Select(c => c.Y * _across + c.X)];
+        _way = [.. _around.Select(c => c.Y * _across + c.X)];
+        Way = [.. Tree.Select(c => c.Y * _across + c.X)];
         int size = _across * (High + 2 * Border);
         (Ground, Low, _smoke) = (new int[size], new int[size], new int[size]);
         Array.Fill(Ground, Wall);
@@ -109,7 +125,7 @@ public sealed class Sightlines
         int cell = CellAt(x, y), cx = cell % Wide, cy = cell / Wide, count = Within(radius);
         for (int n = 0; n < count; n++)
         {
-            int at = At(cx, cy) + Way[n];
+            int at = At(cx, cy) + _way[n];
             _smoke[at] += on ? 1 : -1;
             Ground[at] = _smoke[at] > 0 ? Wall : _bare[at];
         }
@@ -137,7 +153,6 @@ public sealed class Vision(Sightlines land)
     private readonly ulong[] _seen = new ulong[land.High * land.Words], _found = new ulong[land.High * land.Words];
     private readonly int[] _left = new int[land.Cells];
     private bool _changed = true;           // an eye has moved, opened or closed since the last Combine
-    private readonly bool[] _clear = new bool[Sightlines.Around.Length];
 
     /// <summary>One bit for each cell in sight now. A row is Sightlines.Words long.</summary>
     public ReadOnlySpan<ulong> Seen => _seen;
@@ -190,51 +205,30 @@ public sealed class Vision(Sightlines land)
         Array.Clear(eye.View);
         if (land.IsOpen(eye.Limit) || eye.Limit > TeamView.Tower + Sightlines.SeesUp) { FillCircle(eye, cx, cy, cells); return; }
         int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
-        var around = Sightlines.Around;
-        int[] ground = land.Ground, way = land.Way;
-        ulong[] view = eye.View;
-        _clear[0] = true;
         int groping = land.IsSmoke(from) ? Sightlines.Within(TeamView.SmokeSight) : 0; // a unit in the middle of smoke still sees who stands beside it
-        if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit, groping); return; }
         int first = -eye.Top * words - eye.Left;
-        view[first + cy * words + cx / 64] |= 1UL << cx % 64;
+        eye.View[first + cy * words + cx / 64] |= 1UL << cx % 64;
         // This is asked for some hundred million cells in a match, so nobody asks whether a list is long enough: they were all made for this one.
-        ref var next = ref MemoryMarshal.GetArrayDataReference(around);
-        ref int ways = ref MemoryMarshal.GetArrayDataReference(way), heights = ref MemoryMarshal.GetArrayDataReference(ground);
-        ref bool open = ref MemoryMarshal.GetArrayDataReference(_clear);
-        ref ulong bits = ref MemoryMarshal.GetArrayDataReference(view);
-        for (int n = 1; n < count; n++)
+        ref var tree = ref MemoryMarshal.GetArrayDataReference(Sightlines.Tree);
+        ref int ways = ref MemoryMarshal.GetArrayDataReference(land.Way), heights = ref MemoryMarshal.GetArrayDataReference(land.Ground), low = ref MemoryMarshal.GetArrayDataReference(land.Low);
+        ref ulong bits = ref MemoryMarshal.GetArrayDataReference(eye.View);
+        int all = Sightlines.Tree.Length, near = land.Wooded ? Sightlines.Within(TeamView.WoodSight) : 0;
+        for (int n = 1; n < all;)
         {
-            next = ref Unsafe.Add(ref next, 1);
-            bool clear = false;
-            if (Unsafe.Add(ref open, (int)next.Before))
+            ref var next = ref Unsafe.Add(ref tree, n);
+            int rank = next.Rank;
+            if (rank >= count) { n = next.Next; continue; }
+            int at = from + Unsafe.Add(ref ways, n);
+            bool further = Unsafe.Add(ref heights, at) <= limit;
+            if (!further)
             {
-                int at = from + Unsafe.Add(ref ways, n);
-                clear = Unsafe.Add(ref heights, at) <= limit || n < groping && land.IsSmoke(at) && land.Low[at] <= limit;
+                // Smoke stops the view, and trees do like a wall. But the first trees are seen, and from inside a wood one sees a little way.
+                if (Unsafe.Add(ref low, at) > limit || rank >= groping && (!land.Wooded || land.IsSmoke(at))) { n = next.Next; continue; }
+                further = rank < near || !land.Wooded;
             }
-            Unsafe.Add(ref open, n) = clear;
-            if (!clear) continue;
             int x = cx + next.X;
             Unsafe.Add(ref bits, first + (cy + next.Y) * words + (x >> 6)) |= 1UL << x;
-        }
-    }
-
-    // Trees stop the view like a wall, but the first of them are seen, and from inside a wood one sees a little way.
-    private void LookAmongTrees(Eye eye, int cx, int cy, int from, int count, int limit, int groping)
-    {
-        var around = Sightlines.Around;
-        int[] way = land.Way;
-        int near = Sightlines.Within(TeamView.WoodSight), words = eye.Span, first = -eye.Top * words - eye.Left;
-        eye.View[first + cy * words + cx / 64] |= 1UL << cx % 64;
-        for (int n = 1; n < count; n++)
-        {
-            ref readonly var next = ref around[n];
-            int at = from + way[n];
-            bool open = _clear[next.Before], seen = open && land.Low[at] <= limit && (n < groping || !land.IsSmoke(at));
-            _clear[n] = seen && (land.Ground[at] <= limit || n < near);
-            if (!seen) continue;
-            int x = cx + next.X;
-            eye.View[first + (cy + next.Y) * words + x / 64] |= 1UL << x % 64;
+            n = further ? n + 1 : next.Next;
         }
     }
 
