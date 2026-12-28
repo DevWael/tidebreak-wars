@@ -76,7 +76,7 @@ void fragment() {
 	// One channel stays open in the middle, narrower and cooler the further it has run.
 	float river = supply * smoothstep(0.12, 0.72, core * mix(1.15, 0.80, smoothstep(250.0, 480.0, run)) + 0.45 * (broad - 0.5)) * mix(1.0, 0.70, smoothstep(180.0, 480.0, run));
 	float inside = 1.0 - smoothstep(0.065, 0.095, COLOR.g);                 // the pit of the vent
-	river = max(river * (1.0 - cone), max(inside * supply, river * step(0.55, core)));
+	river = max(river * (1.0 - cone), max(inside * supply, river * smoothstep(0.50, 0.62, core + 0.55 * (texture(paper_map, place.xz / 19.0).r - 0.5))));
 	float young = exp(-max(since - 4.0, 0.0) / 20.0);
 	float molten = clamp(max(young * mix(0.80, 0.0, cone), river * 0.95), 0.0, 1.0);
 	float embers = exp(-max(now - ends + 30.0, 0.0) / 70.0) * (1.0 - 0.8 * cone);
@@ -101,8 +101,10 @@ void fragment() {
 	float heat = one.x * mix(0.52, 1.0, molten) * smoothstep(0.03, 0.35, molten) + 0.10 * molten;
 	heat = max(heat, one.x * embers * 0.58 * (0.8 + 0.2 * sin(now * 0.9 + one.z * 40.0)));
 	// Clots that fell on the cone glow for a moment, always others.
-	vec2 clot = floor(place.xz / 2.1);
-	float beat = fract(now * 0.21 + luck(clot) * 9.0), dot_ = smoothstep(0.62, 0.15, length(fract(place.xz / 2.1) - 0.5 + 0.3 * (luck2(clot) - 0.5)) + 0.4 * (grain - 0.5));
+	vec2 thrown = place.xz / 2.7 + 2.2 * vec2(lump, texture(paper_map, place.zx / 31.0).r);
+	thrown.x += 7.0 * luck(vec2(floor(thrown.y), 4.0));
+	vec2 clot = floor(thrown);
+	float beat = fract(now * 0.21 + luck(clot) * 9.0), dot_ = smoothstep(0.62, 0.15, length(fract(thrown) - 0.5 + 0.5 * (luck2(clot) - 0.5)) * (1.0 + 1.6 * luck(clot + 5.0)) + 0.4 * (grain - 0.5));
 	heat = max(heat, cone * supply * dot_ * step(0.45, luck(clot + floor(now * 0.21 + luck(clot) * 9.0))) * exp(-3.2 * beat) * smoothstep(0.40, 0.10, COLOR.g));
 	heat = max(heat, smoothstep(2.2, 0.0, since) * 0.85 * (1.0 - cone));                                 // its front
 	vec3 light = glowing(heat) * (0.92 + 0.08 * sin(now * 3.1 + run * 0.3));
