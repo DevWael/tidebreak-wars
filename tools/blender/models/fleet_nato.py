@@ -23,10 +23,10 @@ def eelskin(s):
 
 
 def nestglow(s):
-    """The room behind a round door: bright in the middle."""
+    """The room behind a round door: warm light, brightest in the middle."""
     far = np.hypot(s.a, s.b - s.high / 2) / max(0.01, min(s.wide, s.high) / 2)
     light = smooth(1.05, 0.15, far)
-    return np.array([0.16, 0.34, 0.42]) + light[..., None] * np.array([0.55, 0.62, 0.52]), 0.5, 0.0, 0.14 + 0.36 * light, 0
+    return np.array([0.50, 0.25, 0.06]) + light[..., None] * np.array([0.50, 0.50, 0.26]), 0.5, 0.0, 0.20 + 0.32 * light, 0
 
 
 
