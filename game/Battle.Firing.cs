@@ -71,8 +71,13 @@ public partial class Battle
         flying.Gone = flying.Muzzle.DistanceTo(here);
         if (gun.Flight != Flight.Torpedo) return;
         _terrain.Trails.Track(here);
+        if (shot.Team == Sides.Own && (_torpedo.Tick < Now.Tick - 1 || shot.Start <= _torpedo.Start)) _torpedo = (Now.Tick, shot.Start, here, way, end);
         if (delta > 0 && here.Y < WaterLevel && flying.Last != before) Stir(here - way * 2.8f, (before - way * 2.8f) with { Y = here.Y }, 0);
     }
+
+    private (int Tick, int Start, Vector3 Place, Vector3 Way, Vector3 To) _torpedo = (-100, 0, default, default, default);
+    /// <summary>The first torpedo of the player that runs now, for a camera that goes with it.</summary>
+    internal (int Start, Vector3 Place, Vector3 Way, Vector3 To)? TorpedoOnItsWay => _torpedo.Tick >= Now.Tick - 1 ? (_torpedo.Start, _torpedo.Place, _torpedo.Way, _torpedo.To) : null;
 
     /// <summary>What was hit at a place, and how high.</summary>
     /// <param name="slot">The unit, or -1.</param>

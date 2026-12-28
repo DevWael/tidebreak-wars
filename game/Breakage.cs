@@ -268,6 +268,8 @@ public sealed partial class Breakage : Node3D
         return look.Cut = cutting.Result;
     }
 
+    /// <summary>How many sunken ships lie there.</summary>
+    public int Staying => _taken.AsSpan(Usual).Count(true);
     /// <summary>Whether something is drawn from its pieces already. Until then the whole one still has to be.</summary>
     public bool Shows(Broken broken) => !broken.Gone && broken.Way != null;
 

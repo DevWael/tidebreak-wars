@@ -23,9 +23,9 @@ public readonly record struct Eye(Vector3 Place, Vector3 Target, float Fov, floa
 /// The kinds of shots. Fly: slowly over a base or a fleet. Beside: along with somebody at the height of its driver. Chase: behind him. Front: it comes
 /// towards us. Shoulder: past the one who shoots to the one who is hit. Orbit: around what falls. Long: a long lens from far away, over the water.
 /// Still: the camera lies on the shore and they go past. Crane: it begins low and rises. Down: from above. Missile: behind one. Rise: a weapon is
-/// launched. Blast: the hit of a great weapon from far away. Away: the last look back.
+/// launched. Below: from under the sea, up to a ship that sinks. Blast: the hit of a great weapon from far away. Away: the last look back.
 /// </summary>
-public enum ShotKind { Fly, Beside, Chase, Front, Shoulder, Orbit, Long, Still, Crane, Down, Missile, Rise, Blast, Away }
+public enum ShotKind { Fly, Beside, Chase, Front, Shoulder, Orbit, Long, Still, Crane, Down, Missile, Rise, Blast, Away, Below }
 
 /// <summary>One shot: a way for the camera around something that moves, and how fast the time goes.</summary>
 public sealed class FilmShot

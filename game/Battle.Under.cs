@@ -33,7 +33,7 @@ public partial class Battle
         _dive?.Show(Camera, level, allowed);
         // Spray, smoke and bow waves lie on the other side of the surface. They are drawn a little towards the eye, so they would hang under it.
         bool deep = _dive is { Near: true } && Camera.GlobalPosition.Y < level - 0.7f;
-        if (_effects.Visible == deep) (_effects.Visible, _sailing.Visible) = (!deep, !deep);
+        if (_effects.Visible == deep) (_effects.Visible, _sailing.Visible, _plumes.Visible) = (!deep, !deep, !deep);
         if (_dive is { Near: true } dive) { Foam(dive, level, delta, fresh: !was); dive.Machines.End(); }
         if (_seaFloor == null) return;
         KeepFree();
