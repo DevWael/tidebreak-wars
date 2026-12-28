@@ -164,7 +164,11 @@
   "Night Net": "تور شب",
   "Snare": "کمند",
   "Lenj": "لنج",
-  "Lenj boat": "قایق لنج"
+  "Lenj boat": "قایق لنج",
+  "Deep Cradle": "گهواره‌ی ژرف",
+  "Casting Pit": "گودال مذاب",
+  "Longlight": "نور دور",
+  "Domna": "دومنا"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "تانک اصلی شما. در بیشتر نبردها قوی است و سربازها را زیر می‌گیرد.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "کشتی، خودرو، برجک",
   "Submarines, bombers, Bristler": "زیردریایی، بمب‌افکن، خارپشت",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "قایق راکت‌انداز کوچک لنج. کنارش می‌ماند و هرچه نزدیک شود می‌زند.",
-  "Coxswain, soldiers, drones": "سکان‌دار، سرباز، پهپاد"
+  "Coxswain, soldiers, drones": "سکان‌دار، سرباز، پهپاد",
+  "Builds the Longlight in the open. Everybody hears it.": "نور دور را در فضای باز می‌سازد. همه صدایش را می‌شنوند.",
+  "Builds the Domna in the open. Everybody hears it.": "دومنا را در فضای باز می‌سازد. همه صدایش را می‌شنوند.",
+  "Bombers, artillery, tanks": "بمب‌افکن‌ها، توپخانه، تانک‌ها",
+  "Needs dry ground or sea legs.": "زمین خشک یا پایه‌ی دریایی می‌خواهد.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "فانوس دریایی که راه می‌رود. پرتوش هرچه روی یک خط باشد می‌سوزاند و پهپادهایش دور را می‌زنند. در هر نبرد یکی.",
+  "Many units at once": "نیروهای زیاد با هم",
+  "Walks everywhere. Only in the sea does its shield come back.": "همه‌جا راه می‌رود. سپرش فقط در دریا پر می‌شود.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "کوره‌ای که راه می‌رود. چکشش ساختمان‌ها را خرد می‌کند و سرباره‌اش زمین را می‌سوزاند. در هر نبرد یکی.",
+  "Buildings, tanks, soldiers": "ساختمان‌ها، تانک‌ها، سربازها",
+  "Walks everywhere. In deep water its fire goes out.": "همه‌جا راه می‌رود. در آب عمیق آتشش خاموش می‌شود."
  },
  "abilities and effects": {
   "Lock Down": "استقرار",
@@ -604,7 +618,11 @@
   "In a snare": "در کمند",
   "A snare holds it: shoot or wait": "کمند نگهش داشته: کمند را بزنید یا صبر کنید",
   "Hit a mine": "روی مین رفت",
-  "Slow for a moment": "یک لحظه کند است"
+  "Slow for a moment": "یک لحظه کند است",
+  "Great Light": "نور بزرگ",
+  "Blinds all enemies nearby for 8 seconds": "همه‌ی دشمنان نزدیک را 8 ثانیه کور می‌کند",
+  "Eruption": "فوران",
+  "Burning rocks fall on the enemy for 5 seconds": "5 ثانیه سنگ‌های سوزان روی دشمن می‌بارد"
  },
  "countries": {
   "United States": "ایالات متحده",
@@ -2509,7 +2527,9 @@
   "{0} lost#matches": {
    "one": "{0} باخت",
    "other": "{0} باخت"
-  }
+  },
+  "{0} is being built": "در حال ساخت: {0}",
+  "{0} builds {1}": "{0} می‌سازد: {1}"
  },
  "powers of a commander": {
   "Smoke": "دود",
@@ -2551,7 +2571,8 @@
   "Held for#the sea": "ایستاده",
   "Drives and shoots faster": "تندتر می‌رود و شلیک می‌کند",
   "No power": "بدون برق",
-  "Does nothing until the power is back": "تا برق برنگردد کار نمی‌کند"
+  "Does nothing until the power is back": "تا برق برنگردد کار نمی‌کند",
+  "Giants": "غول‌ها"
  },
  "hints": {
   "No more hints": "راهنمایی بس است",
