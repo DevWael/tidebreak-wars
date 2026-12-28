@@ -455,7 +455,7 @@ def fitted(m, cab):
                 shape.make = lambda q, make=shape.make: [(moved(points), *more) for points, *more in make(q)]
 
 
-def cab_fittings(m, back, front, low, high, top, screens, window, paint="team", lamps=(-0.72, -0.24, 0.24, 0.72), light="lantern", step=False):
+def cab_fittings(m, back, front, low, high, top, screens, window, paint="team", lamps=(-0.72, -0.24, 0.24, 0.72), light="lantern"):
     """All that a cab has to touch: seals around the glass, wipers, a visor, lamps on the roof, doors with hinges and handles, rails and mirrors.
     back to top: see fitted(). screens: the panes in front. window: the one in the door at the side with x > 0."""
     for pane in screens:
@@ -496,11 +496,6 @@ def cab_fittings(m, back, front, low, high, top, screens, window, paint="team", 
                 m.hose([[1.13, 2.52, 2.52], [1.52, 2.62, 2.78], [1.52, 2.02, 2.80], [1.20, 1.92, 2.78]], 0.020, "gun", 4)
                 m.box([1.56, 2.32, 2.80], [0.27, 0.50, 0.08], "iron", bottom=True)
                 m.face([[1.665, 2.11, 2.757], [1.455, 2.11, 2.757], [1.455, 2.53, 2.757], [1.665, 2.53, 2.757]], "lens")
-            if step:
-                with m.only(0):
-                    m.box([1.46, 0.50, 1.62], [0.34, 0.06, 0.46], "iron", bottom=True)
-                    for z in (1.41, 1.83):
-                        m.box([1.60, 0.68, z], [0.05, 0.32, 0.05], "iron")
 
 
 def boiler_fittings(m, y, r, z0, z1, slits=6):

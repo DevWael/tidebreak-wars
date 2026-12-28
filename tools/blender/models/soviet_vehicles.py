@@ -380,8 +380,12 @@ def static():
     for _ in m.both("cab"):
         m.face([[1.135, 1.88, 1.66], [1.135, 1.88, 0.76], [1.015, 2.46, 0.80], [1.015, 2.46, 1.44]], "glass")
     cab_fittings(m, *cab, [[[x - 0.42, 1.90, 1.817], [x + 0.42, 1.90, 1.817], [x + 0.40, 2.46, 1.580], [x - 0.40, 2.46, 1.580]] for x in (-0.50, 0.50)],
-                 [[1.135, 1.88, 1.66], [1.135, 1.88, 0.76], [1.015, 2.46, 0.80], [1.015, 2.46, 1.44]], lamps=(-0.76, 0.76), step=True)
+                 [[1.135, 1.88, 1.66], [1.135, 1.88, 0.76], [1.015, 2.46, 0.80], [1.015, 2.46, 1.44]], lamps=(-0.76, 0.76))
     for side in (-1, 1):
+        with m.only(0):    # a step that hangs from the running board
+            m.box([side * 1.27, 0.36, 1.10], [0.30, 0.05, 0.50], "iron", bottom=True)
+            for z in (0.88, 1.32):
+                m.box([side * 1.27, 0.53, z], [0.06, 0.36, 0.05], "iron", bottom=True)
         so.number(m, "16", [side * 1.13, 1.20, 1.24], [side, -0.1, 0], [0, 1, 0], 0.30)
     d.hatch(m, 0.0, 2.71, 1.06, 0.30, scopes=0, material="forged")
     # The bed and a generator that lies across it.
