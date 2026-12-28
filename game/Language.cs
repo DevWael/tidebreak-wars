@@ -107,7 +107,7 @@ public static partial class Language
     private static void GiveLetters(Tongue tongue)
     {
         foreach ((Font font, string weight) in (ReadOnlySpan<(Font, string)>)[(Look.Letters, "Medium"), (Look.Strong, "SemiBold"), (Look.Title, "Bold")])
-            font.Fallbacks = tongue.Fonts == null ? [] : [LettersOf(tongue, weight)];
+            font.Fallbacks = tongue.Fonts == null ? [Pad.Font] : [LettersOf(tongue, weight), Pad.Font]; // the signs of a controller are letters too
     }
 
     /// <summary>The letters of a language, also when it is not the one of the game: its name in the list of languages.</summary>
@@ -236,7 +236,9 @@ public static partial class Texts
     private const char LeftMark = '\u200E';
 
     /// <summary>What everything goes through that is drawn or stands on a button: names from the data and texts from lists get their translation here.</summary>
-    public static string Shown(string text)
+    public static string Shown(string text) => Pad.Words(InOwn(text));
+
+    private static string InOwn(string text)
     {
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;

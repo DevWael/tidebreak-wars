@@ -64,6 +64,8 @@ Threads that change the same files do not run at the same time.
 **13. Things to capture.** Engineers and soldiers take neutral places: oil rig (income), lighthouse (sight), old fort (guns and shelter), field hospital (heals soldiers), radio mast (shows a part of the map for a moment), and the fortresses of point 26. Different places in every match, fair for all. The computer fights over them.
   - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
 
+**27. Models made with Blender.** All buildings of both unions, then the largest ships, in groups of six to eight: [models.md](models.md). First group: the trial and the seven most seen buildings of each union.
+
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
   - State: done. How it works: "Weather" in [rules.md](rules.md#weather). The sounds that are missing are in [sound.md](sound.md#weather).
 
@@ -110,6 +112,7 @@ Threads that change the same files do not run at the same time.
 **7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions. *There: the tool, the page and the first two missions of the first campaign: [missions.md](missions.md). Still to come: three more, and the second campaign.*
 
 **6. Controller.** A whole match and every menu can be played with it: a pointer that sticks to units, wheels for orders and building, groups, camera. Signs for the keys of the kinds in use. Changing to the mouse works at any moment.
+  - State: done, but nobody has tried it with a real controller yet. How it works: [controller.md](controller.md).
 
 **5. Languages.** All texts come from tables. English, German, French, Spanish and Arabic, with writing from right to left and a font that has the letters. Speech stays English with written lines. A test finds texts that are missing or do not fit. Nobody who speaks these languages has read them: say so in the menu.
 

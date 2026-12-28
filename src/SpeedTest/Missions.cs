@@ -1,7 +1,7 @@
 using TidebreakWars.Rules;
 
 
-/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [story].</summary>
+/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [story] [trace]. trace: where everybody is, every ten seconds.</summary>
 internal static class Missions
 {
     public static void Run(string[] words)
@@ -9,10 +9,10 @@ internal static class Missions
         int skill = words.FirstOrDefault(w => w.StartsWith("skill="))?[6..] is { } share ? int.Parse(share) : 100;
         BotLevel[] levels = words.Select(w => Enum.TryParse(w, true, out BotLevel level) && !int.TryParse(w, out _) ? level : (BotLevel?)null).OfType<BotLevel>().ToArray() is { Length: > 0 } some ? some : Enum.GetValues<BotLevel>();
         foreach (MissionPlan plan in MissionPlan.All.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
-            foreach (BotLevel level in levels) Play(plan, level, skill, words.Contains("story"));
+            foreach (BotLevel level in levels) Play(plan, level, skill, words.Contains("story"), words.Contains("trace"));
     }
 
-    private static void Play(MissionPlan plan, BotLevel level, int skill, bool story)
+    private static void Play(MissionPlan plan, BotLevel level, int skill, bool story, bool trace)
     {
         var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
         var pilot = new MissionPilot(match, skill);
@@ -33,6 +33,9 @@ internal static class Missions
                 else if (e.Kind == EventKind.MissionSaid) Console.WriteLine($"  {Now()}  {plan.Events[e.Unit].Do[e.Other].Say}: {plan.Events[e.Unit].Do[e.Other].Text}");
                 else if (e.Kind is EventKind.GoalGiven or EventKind.GoalDone) Console.WriteLine($"  {Now()}  {(e.Kind == EventKind.GoalDone ? "DONE" : "GOAL")} {plan.Goals[e.Unit].Text}   [{Armies()}]");
             world.Events.Clear();
+            if (trace && world.Tick % 200 == 0)
+                Console.WriteLine($"    {Now()} mines {world.Mines.Count(m => m.IsKnownTo(0))}/{world.Mines.Count}  " + string.Join("  ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && !world.IsAboard(i) && world.Kind[i] != Mover.Fixed)
+                    .GroupBy(i => (Player: world.Player[i], world.TypeOf(i).Id)).Select(g => $"{g.Key.Player} {g.Key.Id} " + string.Join(" ", g.Select(i => $"{world.X[i] / 1000},{world.Y[i] / 1000}" + (world.TypeOf(i).Seats > 0 ? $"({world.PassengersOf(i).Count})" : ""))))));
             if (story && world.Tick % 1200 == 0) Console.WriteLine($"  {Now()}  [{Armies()}] money {match.Players[0].Money}");
         }
         double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
