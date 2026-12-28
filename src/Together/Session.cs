@@ -363,6 +363,8 @@ public sealed partial class Session : IDisposable
             case Word.War: HearWar(ref from); break;
             case Word.Evening: HearEvening(ref from); break;
             case Word.Mark: HearMarks(ref from); break;
+            case Word.Race: HearRace(ref from); break;
+            case Word.Sign: HearSign(ref from); break;
             case Word.Drawing: _drawing = Post.ReadDrawing(ref from); break;
             case Word.Table:
                 if (Setup != null) ForgetMatch(); // the host wants one more
