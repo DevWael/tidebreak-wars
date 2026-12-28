@@ -38,7 +38,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         Show(Chosen);
     }
 
-    /// <summary>All campaigns with their missions. With large letters only the one of the chosen mission is open, and each other one is a button.</summary>
+    /// <summary>The campaign of the chosen mission with its missions. Each other one is a button with its picture.</summary>
     private void List()
     {
         VBoxContainer left = _list;
@@ -46,14 +46,31 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         var group = new ButtonGroup();
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
-            if (Menu.Tight && campaign.Key != Chosen.Campaign)
+            if (campaign.Key != Chosen.Campaign)
             {
-                Menu.Key(left, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 0, 60, size: 26).Name = $"Campaign {campaign.Key}"; // no text
+                Menu.Key(left, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 0, Menu.Tight ? 60 : 104, size: 26).Name = $"Campaign {campaign.Key}"; // no text
+                Cover(left.GetChild<Button>(left.GetChildCount() - 1), campaign.Key);
                 continue;
             }
             Menu.Heading(left, Campaign.NameOf(campaign.Key), 30, Menu.Gold);
             foreach (MissionPlan mission in campaign) Entry(left, mission, group);
         }
+    }
+
+    // The picture of a campaign lies over its button, with its name on it.
+    private static void Cover(Button key, string campaign)
+    {
+        var picture = new TextureRect { Texture = GD.Load<Texture2D>($"res://assets/menu/{(campaign == "xi" ? "campaign-xi" : $"mission-{campaign}1")}.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+        picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 3);
+        key.AddChild(picture);
+        void Shade() => picture.Modulate = key.IsHovered() || key.HasFocus() ? Colors.White : new Color(0.72f, 0.74f, 0.78f);
+        foreach (StringName signal in (ReadOnlySpan<StringName>)[Control.SignalName.MouseEntered, Control.SignalName.MouseExited, Control.SignalName.FocusEntered, Control.SignalName.FocusExited]) key.Connect(signal, Callable.From(Shade));
+        Shade();
+        Label name = Menu.Heading(key, Campaign.NameOf(campaign), 28, Menu.Gold);
+        name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (name.OffsetLeft, name.OffsetRight, name.OffsetBottom, name.VerticalAlignment) = (18, -18, Menu.Tight ? 0 : -8, Menu.Tight ? VerticalAlignment.Center : VerticalAlignment.Bottom);
+        name.AddThemeConstantOverride("outline_size", 9);
+        name.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.05f, 0.08f, 0.85f));
     }
 
     private void Entry(VBoxContainer into, MissionPlan mission, ButtonGroup group)
@@ -180,7 +197,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         public override void _Draw()
         {
             Look.Turn(this);
-            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking)); // no text
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             float right = name == "" ? 0 : Look.Wide(name, 18, Look.Strong) + 20; // the name follows the first sentence, near the face
             int letters = Menu.Letters(text, 24, Size.X - Indent - right, Look.Strong);

@@ -31,6 +31,10 @@ public static partial class LifeModels
             case LifeKind.Wader: Wader(s); break;
             case LifeKind.HeronFlying: HeronFlying(s); break;
             case LifeKind.WaderFlying: WaderFlying(s); break;
+            case LifeKind.Seal: Seal(s); break;
+            case LifeKind.Dolphin: Dolphin(s); break;
+            case LifeKind.Whale: Whale(s); break;
+            case LifeKind.Fluke: Fluke(s); break;
         }
     }
 

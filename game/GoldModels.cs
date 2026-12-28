@@ -58,6 +58,9 @@ public partial class GoldModels : Node3D
     /// <summary>Whether anything of a field is drawn.</summary>
     public bool IsDrawn(int field) => _hidden[field] < _fields[field].Lumps;
 
+    /// <summary>Somebody else looks now, who may not have seen everything: see Battle.SeeAs.</summary>
+    public void LookAgain() => Array.Fill(_shown, -1);
+
     /// <param name="left">What is left in each field as far as the player knows, from 0 to 1.</param>
     /// <param name="known">Whether the player has seen a place. Gold shines, so it would show through the clouds.</param>
     public void Show(ReadOnlySpan<float> left, Func<Vector3, bool> known)
