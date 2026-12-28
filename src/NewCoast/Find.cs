@@ -26,7 +26,7 @@ internal sealed class Find
     private readonly float[][] _tank, _rising, _high, _ship, _hover; // seconds from each start to every cell
     private readonly int[][] _trail;
     private readonly float[] _far; // m to the nearest place that is taken
-    private readonly bool[] _free, _seaFits, _fieldFits, _flatFits, _smallFits, _homeFits, _yardFits;
+    private readonly bool[] _free, _seaFits, _fieldFits, _flatFits, _smallFits, _nearFits, _homeFits, _yardFits;
 
     private void Bad(string what, float how) { Wrong.Add(what); Miss += how; }
 
@@ -67,6 +67,7 @@ internal sealed class Find
         _fieldFits = M.Whole(Field, 13);
         _flatFits = M.Whole(Flat, 11);
         _smallFits = M.Whole(Flat, 5);
+        _nearFits = M.Whole(n => _free[n] && M.Ground[n] > 150 && land.Base[At(n)] < -3 && land.Level[At(n)] < 0.02f, 5);
         _homeFits = M.Whole(n => _free[n] && M.Safe(n) && land.Base[At(n)] > 5, 11);
         _yardFits = M.Whole(n => _free[n] && land.Court[At(n)], 11);
         _far = new float[M.Count];
@@ -248,12 +249,15 @@ internal sealed class Find
     private static float Luck(int n) => Noise.Luck(n, 7, 5) * 0.10f;
 
     /// <summary>One place for each start, all about equally many seconds away.</summary>
-    private int[]? Own(bool[] fits, float[][] time, float wanted, float gap, float lead, float within, Func<int, int, float>? like = null)
+    /// <param name="who">Only these starts get one.</param>
+    private int[]? Own(bool[] fits, float[][] time, float wanted, float gap, float lead, float within, Func<int, int, float>? like = null, int[]? who = null)
     {
-        var cand = new List<(int Cell, float Time, float Like)>[_count];
-        Parallel.For(0, _count, s =>
+        who ??= [.. Enumerable.Range(0, _count)];
+        var cand = new List<(int Cell, float Time, float Like)>[who.Length];
+        Parallel.For(0, who.Length, w =>
         {
-            var list = cand[s] = [];
+            int s = who[w];
+            var list = cand[w] = [];
             for (int n = 0; n < M.Count; n++)
             {
                 float t = time[s][n];
@@ -271,9 +275,9 @@ internal sealed class Find
             // First the wanted time, then a little less and a little more.
             float t = wanted * (1 + 0.02f * ((k + 1) / 2) * (k % 2 == 0 ? 1 : -1));
             if (t < wanted * 0.62f) continue;
-            var picks = new int[_count];
+            var picks = new int[who.Length];
             bool all = true;
-            for (int s = 0; s < _count && all; s++)
+            for (int s = 0; s < picks.Length && all; s++)
             {
                 float best = 1e9f;
                 picks[s] = -1;
@@ -286,7 +290,7 @@ internal sealed class Find
             }
             if (!all) continue;
             bool apart = true;
-            for (int a = 0; a < _count; a++) for (int b = 0; b < a; b++) apart &= M.Apart(picks[a], picks[b]) > gap;
+            for (int a = 0; a < picks.Length; a++) for (int b = 0; b < a; b++) apart &= M.Apart(picks[a], picks[b]) > gap;
             if (!apart) continue;
             Take(picks);
             return picks;
@@ -314,31 +318,55 @@ internal sealed class Find
         return Math.Abs(own - wanted) / 400;
     }
 
+    /// <summary>Whether there is room for salvage beside a low vent.</summary>
+    private bool Beside(int s, int n)
+    {
+        for (int k = 0; k < 48; k++)
+        {
+            float off = 42 + 10 * (k % 3), a = k * (Exact.Pi / 24);
+            int at = n + Exact.Floor(off / 2 * Exact.Sin(a)) * M.Wide + Exact.Floor(off / 2 * Exact.Cos(a));
+            if ((uint)at < (uint)M.Count && _smallFits[at] && _tank[s][at] is > 28 and < 56 && Crow(s, at, 170) < 50) return true;
+        }
+        return false;
+    }
+
     private void LayVents()
     {
+        bool rows = _count == 8 && Land.Plan.Open != null;
         // Where two harbours look at each other across one water nobody has a sea of his own: then each has one that both reach at once.
-        if (Land.Plan.Open is { Band: true }) OwnVents("Sea", _seaFits, _ship, 21, 44, 1, 1.7f, (s, n) => 0.3f * _ship[s][n] / Enumerable.Range(0, _count).Where(o => o != s).Min(o => _ship[o][n]), 0.12f);
+        int seas = Wrong.Count;
+        float clean = Miss;
+        if (Land.Plan.Open is { Band: true }) SharedSea();
         else OwnVents("Sea", _seaFits, _ship, Land.Plan.Inward ? 13 : 16, 44, 2, 0.8f);
+        foreach (float seconds in (float[])[28, 38]) if (rows && Wrong.Count > seas) { Wrong.RemoveAt(seas); Miss = clean; SharedSea(0.25f, seconds, 2.5f); }
+        void SharedSea(float within = 0.12f, float wanted = 21, float lead = 1.7f) => OwnVents("Sea", _seaFits, _ship, wanted, 44, 1, lead, (s, n) => 0.3f * _ship[s][n] / Enumerable.Range(0, _count).Where(o => o != s).Min(o => _ship[o][n]), within);
         // On small islands there is no room for them on dry land. Then everybody gets a second one on the flats.
         int had = Wrong.Count;
         float missed = Miss;
         OwnVents("Field", _fieldFits, _tank, 27, 40, 2, 0.90f);
         if (Wrong.Count > had) { Wrong.RemoveAt(had); Miss = missed; OwnVents("Field", _flatFits, _tank, 27, 40, 2, 0.90f); }
         // The low ones count in a race: tanks have to be there equally soon also while the sea rises, and ships at Flood.
-        float ships(int s, int n) => float.IsInfinity(_ship[s][n]) || _rising[s][n] > 1.12f * _tank[s][n] + 1 ? 99 : 0.002f * _ship[s][n] + Crow(s, n, 185);
+        float wet = 1.12f; // how much longer the way may be while the sea rises
+        float ships(int s, int n) => float.IsInfinity(_ship[s][n]) || _rising[s][n] > wet * _tank[s][n] + 1 ? 99 : (rows && !Beside(s, n) ? 0.4f : 0) + 0.002f * _ship[s][n] + (wet > 1.5f ? Math.Min(Crow(s, n, 185), 1) : Crow(s, n, 185));
         int before = Vents.Count;
         (had, missed) = (Wrong.Count, Miss);
         // Where the shore is far for everybody they lie further out, and between many arms of water ships may be a little less even.
-        foreach ((float seconds, float lead) in ((float, float)[])[(42, 0.92f), (58, 0.94f), (34, 0.94f), (72, 0.96f), (46, 1.10f)])
+        foreach ((float seconds, float lead) in ((float, float)[])[(42, 0.92f), (58, 0.94f), (34, 0.94f), (72, 0.96f), (46, 1.10f), (60, 1.15f), (52, 1.20f)])
         {
-            OwnVents("Mud", _flatFits, _tank, seconds, 42, 1, lead, ships, _count == 8 && Land.Plan.Open != null ? 0.09f : 0.05f);
+            bool last = lead > 1.12f;
+            if (last && !rows) break;
+            if (lead > 1.18f) wet = 2; // from island to island the way itself goes under
+            OwnVents("Mud", _flatFits, _tank, seconds, 42, 1, lead, ships, last ? 0.14f : rows ? 0.09f : 0.05f);
             if (Wrong.Count == had) break;
-            if (lead < 1) { Wrong.RemoveAt(had); Miss = missed; }
+            if (lead < (rows ? 1.18f : 1)) { Wrong.RemoveAt(had); Miss = missed; }
         }
         if (Vents.Count > before) _low = Vents[^1].Places[0];
 
         // The first field of salvage lies in sight of the low vent, and the home vent on that side of the base: what the first hovercraft sees on its way decides who is rich after three minutes.
-        if (_low.Length > 0 && Own(_smallFits, _tank, 38, 24, 0.94f, 0.12f, (s, n) => M.Apart(n, _low[s]) is > 76 or < 34 ? 99 : Crow(s, n, 170)) is { } first) Salvage.Add(new([], [first]));
+        // Where eight live there is less room for eight such places at once, so there it may lie a little further off, or above the flats.
+        int[]? InSight(bool[] fits, int most, float lead, float within) => Own(fits, _tank, 38, 24, lead, within, (s, n) => M.Apart(n, _low[s]) is var off && (off > most || off < 34) ? 99 : Crow(s, n, 170));
+        int[]? first = _low.Length == 0 ? null : InSight(_smallFits, 76, 0.94f, 0.12f) ?? (_count == 8 ? InSight(_smallFits, 110, 0.97f, 0.16f) ?? InSight(_nearFits, 110, 0.97f, 0.20f) ?? InSight(_nearFits, 150, 1.02f, 0.20f) : null);
+        if (first != null) Salvage.Add(new([], [first]));
         else if (_low.Length > 0) Bad("no salvage in sight of the low vents", 6);
         OwnVents("Home", _homeFits, _tank, 9.5f, 38, 1, 0.85f, (s, n) => Math.Max(Math.Abs(n % M.Wide - Homes[s] % M.Wide), Math.Abs(n / M.Wide - Homes[s] / M.Wide)) * 2 < 34 ? 99 : _low.Length == 0 ? 0 : M.Apart(n, _low[s]) / 300f);
         // The order of the list is that of the maps made by hand.
@@ -386,6 +414,10 @@ internal sealed class Find
             if (Own(_smallFits, _tank, wanted[k], 24, go < wanted.Length ? 0.92f : 0.96f, 0.07f, (s, n) => _low.Length > 0 && M.Apart(n, _low[s]) is var off && (off > most || off < 34) ? 99 : Crow(s, n, 200)) is { } picks) Salvage.Add(new([], [picks]));
         }
         if (Salvage.Count < 2) Bad($"{Salvage.Count} own fields of salvage", 8);
+        // On a long coast those in the middle have neighbours on both sides and are attacked from both. They get two fields more, close to home, or they win half as often as the others.
+        if (rows)
+            foreach (float seconds in (float[])[24, 32])
+                if (Own(_nearFits, _tank, seconds, 24, 0.9f, 0.25f, null, [1, 2, 5, 6]) is { } more) Salvage.Add(new([], [more]));
         // And what is worth going out for: fields far out on the flats that two neighbours reach equally soon.
         var found = Enumerable.Range(0, _count).Select(_ => new List<int[]>()).ToArray();
         for (int go = 0; go < 2 * _count; go++)
@@ -409,9 +441,10 @@ internal sealed class Find
     /// <summary>What each start can hope for of the vents that belong to nobody.</summary>
     private void Shares()
     {
+        bool long_ = Land.Plan.Open != null && _count == 8;
         int[] open = [.. Vents.Where(v => v.Names.Length == 1).Select(v => v.Places[0][0])];
         if (open.Length == 0) return;
-        Spread("tanks to the nearest vent of nobody", [.. Enumerable.Range(0, _count).Select(s => open.Min(n => _tank[s][n]))], Contested, OwnSlack);
+        Spread("tanks to the nearest vent of nobody", [.. Enumerable.Range(0, _count).Select(s => open.Min(n => _tank[s][n]))], long_ ? LongNear : Contested, OwnSlack);
         var part = new float[_count];
         foreach (int n in open)
         {
@@ -420,6 +453,8 @@ internal sealed class Find
             for (int s = 0; s < _count; s++) all += Weight(s);
             for (int s = 0; s < _count; s++) part[s] += Weight(s) / all;
         }
-        if (part.Max() > 1.7f * part.Min()) Bad($"vents of nobody within reach: {string.Join(" ", part.Select(p => $"{p:F1}"))}", 2 * (part.Max() / part.Min() - 1.7f) + 0.5f);
+        // The ends of a long coast have a neighbour less, and so they are strong with fewer vents too.
+        float most = long_ ? 2 : 1.7f, least = part.Select((p, s) => long_ && s is (0 or 3 or 4 or 7) ? 1.4f * p : p).Min();
+        if (part.Max() > most * least) Bad($"vents of nobody within reach: {string.Join(" ", part.Select(p => $"{p:F1}"))}", 2 * (part.Max() / least - most) + 0.5f);
     }
 }

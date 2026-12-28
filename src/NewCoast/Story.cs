@@ -52,12 +52,13 @@ internal sealed class Plan
     /// <summary>The drawing, when this coast is no ring.</summary>
     public readonly Sketch? Open;
 
-    public Plan(int number, int places, int attempt)
+    /// <param name="easy">The story is a strait, whatever the number says: that one nearly always has room for everything.</param>
+    public Plan(int number, int places, int attempt, bool easy = false)
     {
         (Number, Places) = (number, places);
         var first = new Dice((ulong)number * 16 + (ulong)places);
         // The story and the climate belong to the number. Another attempt only draws the same story anew.
-        (Story, string[] climates) = Stories[number % Stories.Length];
+        (Story, string[] climates) = Stories[easy ? (int)Story.Strait : number % Stories.Length];
         Climate = Climate.Of(climates[first.Of(climates.Length)]);
         Dice = first.Part(100 + attempt);
         Dice d = Dice.Part(1);
