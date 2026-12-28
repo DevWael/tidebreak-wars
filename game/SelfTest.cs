@@ -1958,6 +1958,7 @@ public partial class SelfTest(Main main) : Node
         Check("what an older version had lowered is forgotten, and an own mix stays", Video.DrawnLines > 301 && Video.Has(Setting.Shade) && Video.Get(Setting.Smoothing) == 3, $"{Video.DrawnLines} lines");
         Video.Load("user://graphics-test.cfg");
         CheckResolution();
+        await CheckEasing();
         Video.SetPreset((int)Quality.High);
         Video.Set(Setting.ShowRate, 0);
         Video.Set(Setting.Water, 0);
