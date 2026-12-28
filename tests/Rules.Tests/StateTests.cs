@@ -184,6 +184,11 @@ public class StateTests
         distances(ref second)[part].Left++;
         Assert.Contains("_field", MatchState.Difference(one, other));
         distances(ref second)[part].Left--;
+        // Between the distances lie bytes that belong to no number. What is in them is left from other work, and it is no difference.
+        Span<byte> bytes = Plain.Bytes(distances(ref second).AsSpan());
+        Assert.Equal(16, bytes.Length / distances(ref second).Length);
+        for (int at = 12; at < bytes.Length; at += 16) bytes[at] ^= 0xFF;
+        Assert.Null(MatchState.Difference(one, other));
         foreach (PathFinder finder in finders) Assert.True(finder.Go(int.MaxValue, path));
         Assert.Null(MatchState.Difference(one, other));
         distances(ref second)[part].Left++;
@@ -201,6 +206,20 @@ public class StateTests
             typeof(PathFinder).GetMethod("LookEverywhere", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(finder, null);
             return finder;
         }
+    }
+
+    /// <summary>What a list looks like in memory can differ although its numbers are the same. A print of it would refuse a good save.</summary>
+    [Fact]
+    public void A_print_is_only_made_of_lists_without_holes()
+    {
+        Assert.True(Plain.HasHoles(typeof((int, int, int))));
+        Assert.True(Plain.HasHoles(typeof((int, byte))));
+        Assert.False(Plain.HasHoles(typeof((int, int))));
+        Assert.False(Plain.HasHoles(typeof(PathFinder.Stop)));
+        Assert.False(Plain.HasHoles(typeof(Mover)));
+        foreach (MatchMode mode in Enum.GetValues<MatchMode>())
+            foreach (object list in new Origin(new Match(MatchSetup.Teams(3, "Great Delta", "4v4", BotLevel.Hard, false, mode))).Prints.Keys)
+                Assert.False(Plain.HasHoles(list.GetType().GetElementType()!), $"a print was made of {list.GetType().Name}");
     }
 
     public static TheoryData<string> Weapons => [.. Power.All.Select(p => p.Id)];

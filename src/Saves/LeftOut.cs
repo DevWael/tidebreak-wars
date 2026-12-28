@@ -58,13 +58,14 @@ internal sealed class SearchPart : Part
     private static readonly FieldInfo _look = Fields.Of(typeof(PathFinder)).First(f => f.Name == "_look");
 
     /// <summary>The distances of each part of a large map to the goal: only one kind of search asks for them, and nobody does when it is over.</summary>
-    private static Span<byte> FarOf(PathFinder finder) => _heapSize(ref finder) > 0 && _look.GetValue(finder)!.ToString() == "Field" ? Plain.Bytes(_field(ref finder).AsSpan()) : [];
+    private static Span<(int, int, int)> FarOf(PathFinder finder) => _heapSize(ref finder) > 0 && _look.GetValue(finder)!.ToString() == "Field" ? _field(ref finder) : [];
 
     public override void Write(Pen pen, object owner)
     {
         var finder = (PathFinder)owner;
-        pen.Int(FarOf(finder).Length);
-        pen.Bytes(FarOf(finder));
+        Span<byte> far = Plain.Bytes(FarOf(finder));
+        pen.Int(far.Length);
+        pen.Bytes(far);
         int search = _search(ref finder);
         int[] time = _time(ref finder), parent = _parent(ref finder), seen = _seen(ref finder), done = _done(ref finder);
         bool[] waited = _waited(ref finder);
@@ -129,7 +130,8 @@ internal sealed class SearchPart : Part
     {
         (var a, var b) = ((PathFinder)one, (PathFinder)other);
         int search = _search(ref a);
-        if (!FarOf(a).SequenceEqual(FarOf(b))) return "_field";
+        if (!FarOf(a).SequenceEqual(FarOf(b))) // number by number: there are holes between them, see Plain.HasHoles
+            return "_field";
         if (!_heap(ref a).AsSpan(0, _heapSize(ref a)).SequenceEqual(_heap(ref b).AsSpan(0, _heapSize(ref b)))) return "_heap";
         for (int at = 0; search > 0 && at < _seen(ref a).Length; at++)
         {
