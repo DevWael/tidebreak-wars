@@ -246,7 +246,7 @@ def joins(line, *more):
     """Whether one hears that something was joined: how much quieter the 0.1 s before and after each join are than the bars around it, and how far the first beat is from the bar line."""
     said = dict(m.split('=') for m in more if '=' in m)
     _, rest = read(line)
-    late, dips = [], []
+    late, dips, names = [], [], []
     for time, cue, piece, bar, what, *_ in rest['B']:
         if what not in ('jumps', 'goes') or cue == 'Build': continue
         x = render(line, (t := float(time)) - 2, 4, said.get('layers')).mean(1)
@@ -254,10 +254,12 @@ def joins(line, *more):
         true = 2 - (float(bar) - round(float(bar))) * 240 / PIECES[piece][0]
         e = np.sqrt(np.convolve(x ** 2, np.ones(1764) / 1764, 'same'))[::88]
         near = e[int((true - 0.1) * RATE / 88):int((true + 0.12) * RATE / 88)]
+        names.append(f'{int(t) // 60}:{t % 60:04.1f} {cue} {piece} {round(float(bar))}')
         dips.append(20 * np.log10(near.min() / np.median(e) + 1e-6))
         rise = np.maximum(0, np.diff(np.log(np.sqrt(np.convolve(band(x, 1500, None) ** 2, np.ones(220) / 220, 'same'))[::44] + 1e-5)))
         window = rise[int((true - 0.05) * RATE / 44):int((true + 0.06) * RATE / 44)]
         late.append((window.argmax() * 44 / RATE - 0.05) * 1000)
+    for n in np.argsort(dips)[:8]: print(f'  {dips[n]:.0f} dB, first beat {late[n]:.0f} ms: {names[n]}')
     print(f'{len(dips)} joins. Quietest moment around each: median {np.median(dips):.1f} dB, worst {min(dips):.1f} dB. First beat after the bar line: median {np.median(late):.0f} ms, nine of ten between {np.percentile(late, 5):.0f} and {np.percentile(late, 95):.0f} ms')
 
 

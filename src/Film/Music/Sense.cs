@@ -132,7 +132,7 @@ public sealed class Sense(int side, bool open = false)
             {
                 long now = Root(least), before = _distance.GetValueOrDefault(id, now + 1);
                 _distance[id] = now;
-                if (now < Near && now <= before) coming += cost;
+                if (now < Near && now < before) coming += cost;
             }
             else _distance.Remove(id);
         }
