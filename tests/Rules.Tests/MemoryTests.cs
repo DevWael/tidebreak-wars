@@ -9,8 +9,8 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>Rivals who remember: docs/rivals.md.</summary>
 public class MemoryTests : RecordFolder
 {
-    private static readonly Meeting Flies = new(500, Way.Air, Air: 12_000, Met: 14_000, Flew: 12_000, Length: 1200), Sails = new(500, Way.Sea, Sea: 12_000, Met: 14_000, Sailed: 12_000, Length: 1200),
-        Rushes = new(200, Way.Land, Land: 12_000, Met: 14_000, Length: 900), Hides = new(900, Way.Land, Land: 5000, Met: 8000, Walls: 9000, Length: 1500), Usual = new(480, Way.Land, Land: 9000, Air: 1000, Met: 20_000, Flew: 2000, Walls: 2000, Length: 1200);
+    private static readonly Meeting Flies = new(500, Way.Air, Air: 12_000, Met: 14_000, Flew: 12_000), Sails = new(500, Way.Sea, Sea: 12_000, Met: 14_000, Sailed: 12_000),
+        Rushes = new(200, Way.Land, Land: 12_000, Met: 14_000), Hides = new(900, Way.Land, Land: 5000, Met: 8000, Walls: 9000), Usual = new(480, Way.Land, Land: 9000, Air: 1000, Met: 20_000, Flew: 2000, Walls: 2000);
 
     private static MatchSetup Against(string rival, Recall? memory, BotLevel level = BotLevel.Medium, ulong seed = 5) =>
         MatchSetup.Bases(seed, null, level).With("france", rival) is var setup ? setup with { Players = [setup.Players[0], setup.Players[1] with { Memory = memory }] } : null!;
@@ -113,6 +113,26 @@ public class MemoryTests : RecordFolder
     }
 
     [Fact]
+    public void A_record_that_somebody_has_changed_gives_no_nonsense()
+    {
+        Assert.Equal(0, (Rushes with { First = int.MaxValue }).Shows(Habit.Rush));
+        Assert.True((Flies with { Met = int.MaxValue, Walls = int.MaxValue }).Teaches);
+        PlayedMatch strange = Played.One(1) with { Players = [new(0, "france"), new(1, "russia", "7")] };
+        Assert.Null(Rivalry.Of([strange], "russia").Best);
+        // Two of the same country: the one who has seen more tells the other.
+        PlayedMatch two = Played.One(1) with { Players = [new(0, "france"), new(1, "russia", "Medium"), new(1, "russia", "Medium")], Rivals = [new(1, new Meeting()), new(2, Flies)] };
+        Assert.Equal(Habit.Air, Rivalry.Of([two], "russia").Remembers(0)?.Main);
+    }
+
+    [Fact]
+    public void With_three_sides_nobody_keeps_notes_but_an_old_memory_still_counts()
+    {
+        MatchSetup three = MatchSetup.Teams(3, "Storm Coast", "1v1v1", BotLevel.Easy, person: true).With("france", "russia", "iran");
+        Assert.Null(new Match(three).NotesOf(1));
+        Assert.NotNull(Rivalry.Bring(three, [Kept(1, PlayedMatch.Win, Flies)]).Players[1].Memory);
+    }
+
+    [Fact]
     public void Who_does_something_else_than_expected_has_fooled_it()
     {
         Assert.True(new RivalNote(1, Sails, new Recall(0, Air: 70)).Fooled);
@@ -139,5 +159,6 @@ public class MemoryTests : RecordFolder
         Assert.Equal(Remark.Of("usa", "after", "air"), Remark.Parts("usa", null, Flies, false));
         Assert.Equal(Remark.Of("usa", "after", "fooled"), Remark.Parts("usa", new Recall(0, Sea: 70), Flies, false));
         Assert.Null(Remark.Parts("usa", null, Usual, false));
+        Assert.Null(Remark.Parts("usa", null, Flies, true)); // who has won learns nothing
     }
 }

@@ -32,6 +32,7 @@ public static class Remark
     {
         if (!seen.Teaches) return null;
         if (brought?.Main is { } expected) return Of(country, "after", seen.Shows(expected) < Recall.Least ? "fooled" : won ? "held" : "beaten");
+        if (won) return null; // he has nothing to learn, and his last word says the rest
         Habit habit = Enum.GetValues<Habit>().MaxBy(seen.Shows);
         return seen.Shows(habit) >= 50 ? Of(country, "after", NameOf(habit)) : null;
     }

@@ -67,7 +67,7 @@ public sealed partial class HomeScreen : Control
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, line);
         Button rivals = Entry(left, T("Rivals"), "", () => Rivals?.Invoke(), Menu.Kind.Plain, 28, line);
-        if (Rivalry.All(Records.Book.Matches).Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended) is { } angry && Nation.Find(angry.Country) is { } from && Commander.Of(angry.Country) is { } who) Wants(rivals, from, T($"Revenge: {who.Name}"));
+        if (Rivalry.All(Records.Book.Matches).Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended) is { } angry && Nation.Find(angry.Country) is { } from && Commander.Of(angry.Country) is { } who) Wants(rivals, from, who.Woman ? T($"Revenge: {who.Name}", "woman") : T($"Revenge: {who.Name}"));
         Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, line);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 2 : 10) });
 

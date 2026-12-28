@@ -135,7 +135,7 @@ public sealed record PlayedMatch
     private static RivalNote[]? RivalsOf(Match match, int me)
     {
         PlayerSetup[] players = match.Setup.Players;
-        RivalNote[] notes = Recall.IsFor(match.Setup) ? [.. Enumerable.Range(0, players.Length).Where(n => players[n].Side != players[me].Side && match.NotesOf(n) != null).Select(n => new RivalNote(n, match.NotesOf(n)!, players[n].Memory))] : [];
+        RivalNote[] notes = Recall.IsFor(match.Setup) && match.World.Sides == 2 ? [.. Enumerable.Range(0, players.Length).Where(n => players[n].Side != players[me].Side && match.NotesOf(n) != null).Select(n => new RivalNote(n, match.NotesOf(n)!, players[n].Memory))] : [];
         return notes.Length == 0 ? null : notes;
     }
 

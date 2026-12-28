@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace TidebreakWars.Rules;
 
 /// <summary>How somebody comes: on the ground (hovercraft too), with ships, or through the air.</summary>
@@ -16,16 +18,12 @@ public enum Habit : byte { Air, Sea, Rush, Walls }
 /// <param name="Met">All armed units of the player that it has met.</param>
 /// <param name="Flew">Those of them that fly. So too Sailed.</param>
 /// <param name="Walls">The guns and walls of the player that it has met.</param>
-/// <param name="Second">When it saw a second base of the player for the first time, or 0 for never.</param>
-/// <param name="Last">What came to its buildings most in the last minutes. When it lost, that is what beat it.</param>
-/// <param name="Own">With what it came to the buildings of the player most. When it won, that is what beat him.</param>
-/// <param name="Length">How long the match was.</param>
-public sealed record Meeting(int First = 0, Way By = Way.None, int Land = 0, int Sea = 0, int Air = 0, int Met = 0, int Flew = 0, int Sailed = 0, int Walls = 0, int Second = 0, Way Last = Way.None, Way Own = Way.None, int Length = 0)
+public sealed record Meeting(int First = 0, Way By = Way.None, int Land = 0, int Sea = 0, int Air = 0, int Met = 0, int Flew = 0, int Sailed = 0, int Walls = 0)
 {
     /// <summary>A match in which hardly anything was seen teaches nothing.</summary>
     public const int Little = 2500;
 
-    public bool Teaches => Met + Walls >= Little;
+    [JsonIgnore] public bool Teaches => (long)Met + Walls >= Little;
 
     /// <summary>How clearly a habit showed in this match, from 0 to 100.</summary>
     public int Shows(Habit habit)
@@ -37,7 +35,7 @@ public sealed record Meeting(int First = 0, Way By = Way.None, int Land = 0, int
             // What came to the door counts for more than what was only seen somewhere.
             Habit.Air => Part(Air * 2L + Flew, came * 2 + Met, 20, 50),
             Habit.Sea => Part(Sea * 2L + Sailed, came * 2 + Met, 15, 45),
-            Habit.Rush => First == 0 || By != Way.Land ? 0 : Math.Clamp((Late - First) * 100 / (Late - Early), 0, 100),
+            Habit.Rush => First == 0 || By != Way.Land ? 0 : (int)Math.Clamp((Late - (long)First) * 100 / (Late - Early), 0, 100),
             _ => First is > 0 and < Late ? 0 : Part(Walls, (long)Walls + Met, 25, 55),
         };
 
@@ -46,7 +44,7 @@ public sealed record Meeting(int First = 0, Way By = Way.None, int Land = 0, int
 
     private const int Early = 210, Late = 390;      // seconds: from when on a first attack is no rush any more, and before when it certainly is one
 
-    public bool MakesSense => First >= 0 && Land >= 0 && Sea >= 0 && Air >= 0 && Met >= 0 && Flew >= 0 && Sailed >= 0 && Walls >= 0 && Second >= 0 && Length >= 0 && By <= Way.Air && Last <= Way.Air && Own <= Way.Air;
+    [JsonIgnore] public bool MakesSense => First >= 0 && Land >= 0 && Sea >= 0 && Air >= 0 && Met >= 0 && Flew >= 0 && Sailed >= 0 && Walls >= 0 && By <= Way.Air;
 }
 
 /// <summary>
@@ -61,11 +59,13 @@ public sealed record Recall(int About, int Air = 0, int Sea = 0, int Rush = 0, i
     public const int Back = 3;
     /// <summary>Below this it is no habit, and nothing is said or done.</summary>
     public const int Least = 25;
+    /// <summary>From here on it does something about it, after its level and its character have had their say.</summary>
+    public const int Acts = 30;
 
     public int Of(Habit habit) => habit switch { Habit.Air => Air, Habit.Sea => Sea, Habit.Rush => Rush, _ => Walls };
 
     /// <summary>What it is surest of, or null when it expects nothing in particular.</summary>
-    public Habit? Main => Enum.GetValues<Habit>().MaxBy(Of) is var most && Of(most) >= Least ? most : null;
+    [JsonIgnore] public Habit? Main => Enum.GetValues<Habit>().MaxBy(Of) is var most && Of(most) >= Least ? most : null;
 
     /// <summary>
     /// The newest match counts half, the one before a third, the third a sixth. After one match nobody is certain. And whoever wins gets careless:

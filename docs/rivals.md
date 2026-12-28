@@ -11,9 +11,7 @@ Only what its own side has seen in the match (`Builder.Memory.cs`), as whole num
 | The first attack: when, and with what | The first time that units worth 1,500 come within 110 m of its buildings |
 | What came to its buildings | Money of the units on the ground, at sea and in the air. Each unit counts once |
 | What it met of you | Money of all armed units it has seen, and of those how much flies and swims |
-| Guns and walls | Money of the defences it has seen |
-| Your second base | When it saw it first |
-| What beat it, what beat you | What came to its buildings most in the last minutes, and with what it came to yours |
+| Guns | Money of the defences it has seen |
 
 From this it makes **four habits**, each from 0 to 100. A player can understand all four:
 
@@ -24,27 +22,33 @@ From this it makes **four habits**, each from 0 to 100. A player can understand 
 | A rush | the first attack on the ground after 6:30 | before 3:30 |
 | Behind walls | a quarter of what it saw were guns, or an early attack | 55% |
 
-**How sure it is.** The last three matches count, the newest half, then a third, then a sixth. After one match it is 70% as sure, after two 85%. Below 25 it is no habit: it says and does nothing.
+**How sure it is.** The last three matches count, the newest half, then a third, then a sixth. After one match it is 70% as sure, after two 85%.
 
-**It gets careless.** After a win it prepares with 80%, after two in a row 60%, after three 40%. After a defeat with all it has. So nobody runs away over many matches.
+**It gets careless.** After a win it is 80% as sure, after two in a row 60%, after three 40%. After a defeat it prepares with all it has. So nobody runs away over many matches.
+
+**Words and deeds.** From 25 on it says something, from 30 on it does something. Before that the level counts (Easy 20%, Medium 85%, Hard and Admiral 100%) and the character (`data/game/rivals.csv`: Zalivnov, who never turns round, 60%, Stepovenko 80%, all others 100%). So on Easy it only talks.
 
 ## What follows from it
 
-A memory is an expectation. The computer always asked what it may meet; now it knows something before it has seen it. It sees no more, gets no money, and none of its numbers is better.
+It sees no more, gets no money, and none of its numbers is better.
 
-| Habit | What it does, at 45 and more |
+| Habit | What it does |
 | --- | --- |
-| all | It expects units worth up to 5,000 of that kind and builds what is good against them, by its own taste. This fades to nothing in 14 minutes |
-| Air | A gun against aircraft from minute 2, from 75 on a second one from minute 5 |
-| Sea | The yard comes right after the factory, a gun at the shore from minute 5, mines before the harbour, more ships |
-| Rush | One gun more in the first 9 minutes, from 75 on two, before the factory stands if need be, and a wall before them |
-| Walls | Long guns are worth up to half as much more, and fewer guards stay at home |
+| Air | A gun against aircraft after 3 minutes, a second after 5, a third after 7 when it is sure (75). An extractor before the barracks, because somebody who gathers aircraft comes late. No gun against the ground at first. When it attacks and knows where an airfield stands, it goes there |
+| Rush | One gun more at the door until minute 9, even before the factory, a wall before it, and long guns are worth up to 30% more |
+| Sea | A gun at the shore after 5 minutes, two when it is sure, mines before its harbour, no gun against the ground at first |
+| Walls | Long guns are worth up to 30% more, no gun against the ground at first |
 
-**You can fool it.** When your first real attack comes in another way than expected, it lets go of half of what it expected. What it has built until then stands in the wrong place, and that is your advantage.
+**You can fool it.** When your first real attack comes in another way than expected, it keeps only a third of what it expected and stops. What it has built until then stands there for nothing, and that is your advantage.
 
-**Level:** on Easy a fifth of all this, on Medium 85%, on Hard and Admiral all of it. The words are the same everywhere.
+**What was tried and left out.** Each preparation was measured alone, against somebody with the habit and against somebody without.
 
-**Character:** `data/game/rivals.csv` says how much each commander lets a memory change how they fight.
+- To expect whole armies that nobody has seen yet: 3 to 23 points weaker. It buys the wrong units.
+- A yard at once against a fleet: 4 to 8 points weaker.
+- An earlier extractor, a stronger liking for long guns or fewer guards against sea and walls: 15 to 35 points stronger, and just as much against somebody without any habit. That is no memory but hidden strength. It went to the thread `balance` instead.
+- Your second base, what beat whom and how long it took: nothing follows from them, so they are not kept.
+
+**The final measurements are being made.**
 
 ## Where it is kept
 
