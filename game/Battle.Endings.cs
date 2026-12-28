@@ -104,8 +104,11 @@ public partial class Battle
                 if (at.Y < WaterLevel + 0.4f || Math.Abs(HeightAt(at.X + 4, at.Z) - HeightAt(at.X - 4, at.Z)) > 1.4f || Math.Abs(HeightAt(at.X, at.Z + 4) - HeightAt(at.X, at.Z - 4)) > 1.4f) continue;
                 if (!Free(at, 10)) continue;
                 // The camera stands further out and looks past the flag to the base.
-                bool room = true;
+                // The soldiers stand between, on level ground and not down a slope.
+                var aside = new Vector3(out_.Z, 0, -out_.X);
+                bool room = Level();
                 for (int k = 1; k <= 4 && room; k++) { Vector3 eye = at + out_ * (6 + 6.5f * k); room = Free(eye, 3) && HeightAt(eye.X, eye.Z) < at.Y + 2.5f && !Map.IsBlocked(CellOf(eye)); }
+                bool Level() { foreach (float step in (ReadOnlySpan<float>)[5, 8, 11]) foreach (float left in (ReadOnlySpan<float>)[-5, 0, 5]) if (at + out_ * step + aside * left is var post && Math.Abs(HeightAt(post.X, post.Z) - at.Y) > 0.9f) return false; return true; }
                 float worth = (room ? 60 : 0) - far * 0.45f;
                 if (worth > best) (best, found) = (worth, at);
             }
@@ -137,7 +140,7 @@ public partial class Battle
         }
     }
 
-    private const float Sunrise = 0.30f; // how dark it still is in the end: the sun stands low and red
+    private const float Sunrise = 0.24f; // how dark it still is in the end: the sun stands low and red
 
     /// <summary>It was a long night, whatever the hour of the match was, and now it goes.</summary>
     private void EndNight(double since)

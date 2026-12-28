@@ -74,6 +74,8 @@ public sealed partial class Curtain(Main main, string folder) : Node
         {
             // More ships near the harbour than the match had.
             int[] water = [.. Enumerable.Range(0, match.World.Map.Cells).Where(c => match.World.Map.Has(c) && !match.World.Map.IsBlocked(c) && !match.World.Map.IsBarred(Mover.Ship, c) && !match.World.Map.IsClosed(Mover.Ship, c, before)).OrderBy(c => Math.Pow(c % match.World.Map.Width - harbour.Cell % match.World.Map.Width, 2) + Math.Pow(c / match.World.Map.Width - harbour.Cell / match.World.Map.Width, 2)).Where((_, n) => n % 120 == 119).Take(fleet)];
+            typeof(Harbour).GetProperty("Holder")!.SetValue(harbour, 0);
+            harbour.Held[0] = Harbour.Goal - 1; // whatever ended this match, here it is the harbour
             foreach (int cell in water) match.World.Add(match.Own(0, cell % 2 == 0 ? Role.Warship : Role.Raider), 0, cell);
         }
         Battle battle = main.StageEnd(moments.Contains("table") ? head : null, tape, state, projector);
