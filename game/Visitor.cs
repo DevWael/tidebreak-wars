@@ -1,0 +1,213 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: somebody at the screen, from outside. --visit=FOLDER reads FOLDER/orders.txt while it is being written, line by line,
+/// moves the mouse, presses keys and takes pictures, and writes down in FOLDER/log.txt at which second what was on the screen.
+/// See tools/visit.sh and docs/first-hour.md. Places are those of the 1920 x 1080 screen.
+/// </summary>
+public partial class Visitor(Main main, string folder) : Node
+{
+    private readonly List<string> _log = [];
+    private int _line, _clicks, _keys;
+    private double _seconds;
+    private float _wall;
+    private Battle? _battle;
+    private readonly HashSet<string> _firsts = [];
+    private int _own;
+    private TidePhase _phase;
+
+    private string Orders => $"{folder}/orders.txt";
+
+    public override async void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        try { await Follow(); }
+        catch (Exception problem) { Tell("PROBLEM " + problem); }
+        Beside.Quit(GetTree());
+    }
+
+    private async Task Follow()
+    {
+        Tell("the program is there");
+        while (true)
+        {
+            string[] lines = File.Exists(Orders) ? File.ReadAllText(Orders) is var all && all.EndsWith('\n') ? all.Split('\n')[..^1] : all.Split('\n')[..^1] : [];
+            if (_line >= lines.Length) { RenderingServer.RenderLoopEnabled = false; await Task.Delay(30); continue; } // the time of the game stands still while nobody says what to do
+            string line = lines[_line++].Trim();
+            if (line is "" || line[0] == '#') continue;
+            if (line == "end") return;
+            await Do(line, line.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            Tell($"done {_line} {line}");
+        }
+    }
+
+    private async Task Do(string line, string[] part)
+    {
+        float F(int n) => part[n].ToFloat();
+        string rest = line.Contains(' ') ? line[(line.IndexOf(' ') + 1)..] : "";
+        switch (part[0])
+        {
+            case "wait": await Frames((int)(F(1) * 20)); break;
+            case "move": await Move(new(F(1), F(2))); break;
+            case "click" or "right" or "twice":
+                await Click(new(F(1), F(2)), part[0] == "right" ? MouseButton.Right : MouseButton.Left, part[0] == "twice", part.Contains("shift"), part.Contains("ctrl"));
+                break;
+            case "press":
+                if (Buttons().FirstOrDefault(b => b.Text.Equals(rest, StringComparison.OrdinalIgnoreCase) || b.Name == rest) is not { } button) { Tell($"NOT THERE: {rest}"); break; }
+                await Click(button.GetGlobalRect().GetCenter(), MouseButton.Left, false, false, false);
+                break;
+            case "picture": // of the build menu, by the id of the type
+                if (main.Hud?.Part<BuildMenu>().Pictures.GetValueOrDefault(main.Hud.Battle.Match.World.Types.Find(part[1])) is { } box && box.Size != Vector2.Zero) await Click(box.GetCenter(), MouseButton.Left, false, false, false);
+                else Tell($"NOT THERE: {part[1]}");
+                break;
+            case "drag":
+                Press(new(F(1), F(2)), MouseButton.Left, true);
+                for (int n = 1; n <= 6; n++) { await Move(new Vector2(F(1), F(2)).Lerp(new(F(3), F(4)), n / 6f)); }
+                Press(new(F(3), F(4)), MouseButton.Left, false);
+                _clicks++;
+                await Frames(2);
+                break;
+            case "wheel":
+                for (int n = 0; n < (int)Math.Abs(F(3)); n++) { Press(new(F(1), F(2)), F(3) > 0 ? MouseButton.WheelUp : MouseButton.WheelDown, true); await Frames(1); }
+                break;
+            case "key": Key(part, true); await Frames(1); Key(part, false); await Frames(2); _keys++; break;
+            case "hold": Key(part, true); await Frames((int)(F(2) * 20)); Key(part, false); await Frames(2); _keys++; break;
+            case "pad": Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Enum.Parse<JoyButton>(part[1]), Pressed = true, Pressure = 1 }); await Frames(part.Length > 2 ? (int)(F(2) * 20) : 2); Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Enum.Parse<JoyButton>(part[1]) }); await Frames(2); _clicks++; break;
+            case "stick": Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Enum.Parse<JoyAxis>(part[1]), AxisValue = F(2) }); await Frames((int)(F(3) * 20)); Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Enum.Parse<JoyAxis>(part[1]), AxisValue = 0 }); await Frames(2); break;
+            case "match": // until the match has begun: the loading takes as long as this computer needs
+                for (ulong until = Time.GetTicksMsec() + 240_000; Time.GetTicksMsec() < until && !(main.Hud is { Battle: { Paused: false } }); ) await Frames(1);
+                break;
+            case "until": // a second of the match
+                for (int n = 0; n < 40_000 && _battle != null && _battle.Match.Winner < 0 && _battle.Now.Tick < F(1) * Tide.TicksPerSecond; n++) await Frames(1);
+                break;
+            case "skip": _battle?.SkipTo((int)(F(1) * Tide.TicksPerSecond)); await Frames(3); break; // the minutes that nobody looks at
+            case "over": for (int n = 0; n < 90_000 && _battle is { Match.Winner: < 0 }; n++) await Frames(1); break;
+            case "helper": // a computer goes on in the place of the player
+                if (_battle is { } battle) { var bot = new Bot(battle.Match, Battle.Player, Enum.Parse<BotLevel>(part[1]), 7); battle.Pilot = bot.Think; }
+                break;
+            case "look": await See(part[1], true); break;
+            case "count": await See(part[1], false); break;
+            case "where": Where(); break;
+            default: Tell("UNKNOWN " + line); break;
+        }
+    }
+
+    // ---- What is on the screen ----
+
+    private IEnumerable<Button> Buttons() => Under<Button>(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.IsQueuedForDeletion());
+
+    private static IEnumerable<T> Under<T>(Node node) where T : Node
+    {
+        foreach (Node child in node.GetChildren())
+        {
+            if (child is T found) yield return found;
+            foreach (T deeper in Under<T>(child)) yield return deeper;
+        }
+    }
+
+    /// <summary>A picture, and every word on it.</summary>
+    private async Task See(string name, bool picture)
+    {
+        (Language.Watches, RenderingServer.RenderLoopEnabled) = (true, true);
+        await Frames(2);
+        Look.Written.Clear();
+        await Frames(picture ? 2 : 1);
+        if (picture)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServerInstance.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SaveJpg($"{folder}/{name}.jpg", 0.88f);
+        }
+        (Language.Watches, RenderingServer.RenderLoopEnabled) = (false, false);
+        var screen = GetViewport().GetVisibleRect();
+        string[] painted = [.. Look.Written.Where(w => IsInstanceValid(w.On)).Select(w => w.Text).Distinct()];
+        Look.Written.Clear();
+        string[] said = [.. Under<Control>(GetTree().Root).Where(c => c.IsVisibleInTree() && screen.Intersects(c.GetGlobalRect())).Select(c => c switch { Label l => l.Text, Button b => b.Text, RichTextLabel r => r.GetParsedText(), _ => "" }).Where(t => t != "")];
+        string[] texts = [.. said, .. painted.Except(said)];
+        int words = texts.Sum(t => t.Split([' ', '\n'], StringSplitOptions.RemoveEmptyEntries).Count(w => w.Any(char.IsLetter)));
+        Tell($"SEEN {name}: {words} words, {texts.Length} texts, {Buttons().Count()} buttons{(_battle != null ? $", match second {_battle.Now.Tick / (float)Tide.TicksPerSecond:F0}" : "")}\n    {string.Join(" | ", texts.Select(t => t.Replace('\n', ' ')))}");
+    }
+
+    /// <summary>The own units and what is known, with their place on the screen.</summary>
+    private void Where()
+    {
+        if (_battle is not { } battle) { foreach (Button b in Buttons()) Tell($"  button '{b.Text}' {b.Name} {b.GetGlobalRect()}"); return; }
+        Snapshot now = battle.Now;
+        foreach (int i in Enumerable.Range(0, now.Count).Where(i => now.Alive[i]))
+            Tell($"  {(now.Player[i] == Battle.Player ? "own" : "other")} {battle.Match.World.Types[now.Type[i]].Id} at {now.Place[i].X:F0},{now.Place[i].Z:F0} screen {battle.Camera.UnprojectPosition(now.Place[i] + Vector3.Up * 1.5f).Round()} health {now.Health[i]:F1}");
+        for (int v = 0; v < now.Owner.Length; v++) if (now.Found[v]) Tell($"  vent {v} owner {now.Owner[v]} screen {battle.Camera.UnprojectPosition(battle.VentPlace(v)).Round()}");
+        Tell($"  money {battle.Base?.Money} guide '{main.Hud?.Part<Guide>().Said}'");
+    }
+
+    // ---- What happens for the first time ----
+
+    public override void _Process(double delta)
+    {
+        _seconds += delta;
+        Battle? battle = main.GetChildren().OfType<Battle>().FirstOrDefault(b => !b.IsQueuedForDeletion());
+        if (battle != _battle) { _battle = battle; _firsts.Clear(); _own = 0; Tell(battle == null ? "no match" : "a match is there"); }
+        if (battle == null) return;
+        Snapshot now = battle.Now;
+        if (battle.Opening) First("the way in");
+        if (!battle.Paused && !battle.Opening && now.Tick > 0) First("the first tick");
+        TidePhase phase = battle.Tides.Phase(now.Tick);
+        if (phase != _phase) { _phase = phase; Tell($"EVENT the sea: {phase}"); }
+        int own = 0;
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i]) continue;
+            if (now.Player[i] == Battle.Player) { own++; if (now.Aim[i] >= 0) First("an own unit shoots"); if (now.Health[i] < 0.999f && battle.Match.World.Health[i] > 0) First("something of mine is hurt"); }
+            else if (now.Team[i] != Sides.Own) First("an enemy is seen");
+        }
+        if (own < _own) Tell($"EVENT lost: {_own} to {own}");
+        _own = own;
+        if (battle.Match.Winner >= 0) First($"the end, won by {battle.Match.Winner}");
+    }
+
+    private void First(string what) { if (_firsts.Add(what)) Tell("EVENT first: " + what); }
+
+    private void Tell(string text)
+    {
+        string line = $"{_seconds,7:F1} s | wall {Time.GetTicksMsec() / 1000f,6:F1} | match {(_battle == null ? "-" : $"{_battle.Now.Tick / (float)Tide.TicksPerSecond:F1}"),6} | {_clicks} clicks {_keys} keys | {text}";
+        File.AppendAllText($"{folder}/log.txt", line + "\n");
+    }
+
+    // ---- The hands ----
+
+    private async Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private Vector2 Window(Vector2 place) => GetViewport().GetScreenTransform() * place;
+
+    private async Task Move(Vector2 place)
+    {
+        Vector2 at = Window(place);
+        Input.WarpMouse(at);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+        await Frames(1);
+    }
+
+    private void Press(Vector2 place, MouseButton button, bool down, bool twice = false, bool shift = false, bool ctrl = false)
+    {
+        Vector2 at = Window(place);
+        Input.ParseInputEvent(new InputEventMouseButton { DoubleClick = twice && down, Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down, ShiftPressed = shift, CtrlPressed = ctrl });
+    }
+
+    private async Task Click(Vector2 place, MouseButton button, bool twice, bool shift, bool ctrl)
+    {
+        await Move(place);
+        Press(place, button, true, false, shift, ctrl);
+        await Frames(1);
+        Press(place, button, false, false, shift, ctrl);
+        await Frames(1);
+        if (twice) { Press(place, button, true, true, shift, ctrl); await Frames(1); Press(place, button, false, false, shift, ctrl); }
+        await Frames(2);
+        _clicks++;
+    }
+
+    private static void Key(string[] part, bool down)
+    {
+        Key key = Enum.Parse<Key>(part[1]);
+        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down, CtrlPressed = part.Contains("ctrl"), ShiftPressed = part.Contains("shift"), AltPressed = part.Contains("alt") });
+    }
+}
