@@ -165,7 +165,7 @@ public partial class BuildingModels : Node3D
         if (since < 1) aim = _shotWay[slot];
         Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, aim != null, asleep, works, out float spins); // BuildingModels.Weight.cs
         bool dim = IsDim(slot, asleep);
-        if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
+        if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], LetsOut(slot, works) && !asleep ? 1 : 0, _delta * 0.7f);
         float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * model.Slides, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
         // It comes down on ropes, slowly at the end.
         float left = Math.Clamp(1 - age / Landing, 0, 1);
