@@ -42,8 +42,9 @@ public partial class SelfTest
 
     private async Task Seconds(double seconds)
     {
+        // By the clock on the wall and by the time of the game: on a busy computer few pictures come in half a second, and a button is held by the time of the game.
         ulong until = Time.GetTicksMsec() + (ulong)(seconds * 1000);
-        while (Time.GetTicksMsec() < until) await Frames(1);
+        for (double played = 0; Time.GetTicksMsec() < until || played < seconds; played += GetProcessDeltaTime()) await Frames(1);
     }
 
     private async Task PadHold(JoyButton button, double seconds)
