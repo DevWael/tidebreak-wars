@@ -179,6 +179,19 @@ def twins(m, parts):
 
 
 @contextmanager
+def swapped(m):
+    """What is made inside is written for port and stands to starboard, or the other way round."""
+    start = len(m.shapes)
+    yield m
+
+    def other(make):
+        return lambda quality: [(np.asarray(points)[::-1] * [-1, 1, 1], paint, np.asarray(spots)[::-1] * [-1, 1], *rest) for points, paint, spots, *rest in make(quality)]
+    for shape in m.shapes[start:]:
+        for one in (shape, *shape.carved):
+            one.make = other(one.make)
+
+
+@contextmanager
 def part(m, number):
     before, m.part = m.part, number
     yield m
@@ -423,6 +436,7 @@ class Wing:
     def slab(self, u0, u1, s0, s1, thick, paint, sides=(1,), last=2, cut=0.05):
         """Something flat that lies on the wing: a field of cells, a plate, a walk. It has edges."""
         m = self.m
+        s0, s1 = max(s0, 0.008), min(s1, 0.99)    # right on the edge its two sides would touch, and Blender breaks down
         thick = max(thick, 0.05 * min(1, self.thick.max() / 0.10))    # the baking must not find the wing below it
         us = between(self.u, u0, u1, 2 if self.curved else 0)
         ss = between([0.005, 0.02, 0.04, 0.07, 0.10, 0.14, 0.28, 0.45, 0.65, 0.85], s0, s1)

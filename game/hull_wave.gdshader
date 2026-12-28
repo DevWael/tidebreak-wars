@@ -33,7 +33,7 @@ void fragment() {
 	float pace = hull.x, wide = hull.y, length_ = hull.z - hull.w;
 	float s = hull.z - at.y;                       // behind the stem
 	float behind = max(0.0, at.y < hull.w ? hull.w - at.y : 0.0);
-	float side = at.x + bend * behind * behind;    // the way it came was a curve
+	float side = at.x - bend * behind * behind;    // the way it came was a curve
 	float x = abs(side), t = s / length_;
 	float bubbles = texture(foam_map, on_map / 9.0).r, lace = texture(foam_map, on_map.yx / 23.0 + 0.3).r;
 	float shape = wide * sqrt(clamp(t / 0.42, 0.0, 1.0));      // half the width of the hull here

@@ -21,6 +21,7 @@ public partial class UnitModels : Node3D
         public Vector3 Axle;                // the third part spins around it
         public Vector3[] Joints = [];       // the hips and knees of a soldier, or the masts of the rotors
         public Vector3 Muzzle;              // from the ring
+        public bool OneSide;                // all its guns are on the side of Muzzle, or the shots change sides
         public float Recoil;
         public int Bears = 99;              // upgrades sit on its parts up to this one: not on a sun that turns above it, nor on horns in front of it
         public bool SpinForward, Turns = true, Walks;
@@ -151,16 +152,16 @@ public partial class UnitModels : Node3D
         new("night-net", 3, 20, 5) { Axle = new(0, 4.6f, -2.3f), Spin = 1.1f, Muzzle = new(3.2f, 2.2f, 3), Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 4, -3), Circle = 11.4f },
         new("snare", 3, 7.6f, 2.6f) { Axle = new(0, 1.6f, 0), Spin = 0.7f, Turns = false, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = Vector3.Zero, Circle = 4.8f },
         new("lenj", 3, 24, 12) { Axle = new(1.75f, 6.6f, -6.6f), Spin = 1.1f, Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
-        new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.6f, 0.5f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
+        new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.5f, 1.2f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
         // The landing ships, from fleet_nato.py and fleet_soviet.py there.
         new("drawbridge", 3, 20.4f, 7.8f) { Axle = new(1.55f, 6.62f, -6.75f), Spin = 1.3f, Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
         new("oxcart", 3, 23.2f, 7.4f) { House = 1, Axle = new(0, 7.62f, -8.75f), Spin = 1.2f, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(2.9f, 7, -9.2f), Circle = 13 },
         // The aircraft of the big arsenal, from tools/blender/models/flight_unions.py and flight_countries.py.
         Flyer("hammerhead", 10.5f, 2.6f, 5.4f) with { Joints = [new(0, 1.78f, -0.2f)], Spin = 30, Muzzle = new(2.95f, 0, 5), Smoke = new(0.7f, 1, -1.5f) },
-        Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(2.6f, -0.6f, -0.6f), Smoke = new(3, 1.4f, -0.5f) },
+        Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(-4.4f, -0.6f, -0.6f), OneSide = true, Smoke = new(3, 1.4f, -0.5f) },
         Flyer("boar", 10.8f, 3.6f, 6, 1) with { Joints = [new(0, 2.05f, -0.6f), new(0, 2.8f, -0.6f)], Spin = 21, Muzzle = new(2, -0.5f, 1.3f), Smoke = new(0.8f, 1.4f, -2) },
         Flyer("storm-glider", 10.4f, 2.6f, 5.8f, 1) with { Joints = [new(2, 0.36f, -0.6f), new(-2, 0.36f, -0.6f)], Spin = 26, Muzzle = new(0.75f, 0.12f, 4.8f), Smoke = new(0, 0.6f, -2) },
-        Flyer("sky-carrier", 20.4f, 5.4f, 12.4f) with { Joints = [new(6, 0.5f, -6.6f), new(-6, 0.5f, -6.6f), new(6.35f, 0.5f, 0), new(-6.35f, 0.5f, 0), new(6, 0.5f, 6.4f), new(-6, 0.5f, 6.4f)], Axle = new(-4.3f, 3.6f, -0.8f), Spin = 16, Muzzle = new(4.3f, -0.8f, 4.8f), Smoke = new(1.7f, 0.5f, -9), Deck = 1.55f },
+        Flyer("sky-carrier", 20.4f, 5.4f, 12.4f) with { Joints = [new(6, 0.5f, -6.6f), new(-6, 0.5f, -6.6f), new(6.35f, 0.5f, 0), new(-6.35f, 0.5f, 0), new(6, 0.5f, 6.4f), new(-6, 0.5f, 6.4f)], Spin = 16, Muzzle = new(4.8f, 0.66f, 5), Smoke = new(1.7f, 0.5f, -9), Deck = 1.55f },
         Flyer("wren", 4.2f, 1, 2.4f) with { Muzzle = new(0.8f, -0.1f, 0.6f), Smoke = Vector3.Zero, Jets = [new(0, 0, -2)] },
         Flyer("arrow", 17.4f, 2.4f, 8.8f) with { Muzzle = new(0, -0.4f, 1), Smoke = new(1.35f, 0.4f, -6), Jets = [new(1.35f, 0.05f, -8), new(-1.35f, 0.05f, -8)] },
         Flyer("swallow", 12.2f, 1.8f, 6.4f) with { Muzzle = new(1.5f, 0, 1.2f), Smoke = new(0.6f, 0.3f, -2.6f), Jets = [new(0.62f, 0, -3), new(-0.62f, 0, -3)] },
@@ -181,7 +182,7 @@ public partial class UnitModels : Node3D
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
     private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit", "longhorn", "gun-truck", "cuirassier", "workshop-walker", "markhor", "indus", "steppe-raider", "wagon-fort", "gold-runner", "base-carrier", "strider", "refractor", "chameleon", "gold-crawler", "static", "coil-crawler", "colossus", "magnet-crane", "crawling-bastion", "furnace", "icebreaker", "carrier-hunter", "sun-chariot", "crossing-rig", "sea-tigers", "turtle", "drone-truck", "mirror-tank"];
     /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
-    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush", "seawall", "ninelink", "ninelink-part", "noonday", "lenj", "lenj-boat", "saltkeep", "hearthlight", "night-net", "snare", "ricochet", "humpback", "boar", "comet", "storm-glider", "hornets", "simurgh", "solar-ibis", "blizzard", "ghost", "night-owl", "lammergeier", "swallow", "stork"];
+    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush", "seawall", "ninelink", "ninelink-part", "noonday", "lenj", "lenj-boat", "saltkeep", "hearthlight", "night-net", "snare", "ricochet", "humpback", "boar", "comet", "storm-glider", "hornets", "simurgh", "solar-ibis", "blizzard", "ghost", "night-owl", "lammergeier", "swallow", "stork", "arrow", "dragon-kite", "dragon-link", "night-crane", "wren", "fledgling"];
     public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
@@ -372,7 +373,7 @@ public partial class UnitModels : Node3D
         if (_pose[unit].Origin.DistanceTo(place) > 5) _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place); // never drawn yet
         Transform3D pose = _pose[unit];
         Vector3 ring = pose * (model.Ring * model.Scale), end = model.Muzzle;
-        if (other) end.X = -end.X;
+        if (other && !model.OneSide) end.X = -end.X;
         _fired[unit] = _clock;
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         if (model.Style != "") return FireOfSquad(unit, model, type, place, heading, _shotWay[unit]);
