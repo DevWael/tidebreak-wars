@@ -63,7 +63,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         starts[^1] = begins;
         for (int n = lengths.Length - 2; n >= 0; n--)
         {
-            speeds[n] = n == 0 && lengths.Length > 2 && scene.Kind is not (SceneKind.Strike or SceneKind.Tide) ? 2.5 : 1;
+            speeds[n] = n == 0 && lengths.Length > 2 && IsQuick(scene.Kind) ? 2.5 : 1;
             starts[n] = starts[n + 1] - lengths[n] * 20 * speeds[n];
         }
         for (int n = 0; n < lengths.Length; n++)
@@ -75,11 +75,14 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         }
     }
 
+    /// <summary>Whether the first of many shots of a scene is in quick time. A giant takes eight seconds to fall, and each of them counts.</summary>
+    private static bool IsQuick(SceneKind kind) => kind is not (SceneKind.Strike or SceneKind.Tide or SceneKind.GiantFalls or SceneKind.GiantWakes);
+
     /// <summary>How far back a scene begins, in ticks before its height. The same numbers as in Play.</summary>
     public static double Before(SceneKind kind, int[] units, double unit, bool slow)
     {
         double lead = kind == SceneKind.End ? units[^1] * unit : unit * (units[^1] > 2 && unit < 1.6 ? 2 : 1), all = (slow ? lead - 0.35 + 0.1 : lead) * 20;
-        for (int n = 0; n < units.Length - 1; n++) all += units[n] * unit * 20 * (n == 0 && units.Length > 2 && kind is not (SceneKind.Strike or SceneKind.Tide) ? 2.5 : 1);
+        for (int n = 0; n < units.Length - 1; n++) all += units[n] * unit * 20 * (n == 0 && units.Length > 2 && IsQuick(kind) ? 2.5 : 1);
         return all;
     }
 
@@ -128,7 +131,29 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     }
 
     /// <summary>How much room somebody needs in a picture. Soldiers are made to be seen as a group: from near their faces are crude.</summary>
-    private static float Size(Actor one) => one.Type.Mover == Mover.Foot ? 9.5f : one.Reach;
+    private static float Size(Actor one) => one.Type.Mover == Mover.Foot ? 9.5f : one.Type.IsGiant ? 32 : one.Reach;
+
+    private const float Heart = 25; // m: the middle of a giant above its feet
+
+    /// <summary>A giant as somebody on the ground sees it: from low, and up to it.</summary>
+    private static IEnumerable<Try> Tower(ShotKind kind, Actor giant, Take take, float wish)
+    {
+        Func<double, Vector3> foot = t => giant.At(take.StepOf(t)) + Vector3.Up * 2, look = t => foot(t) + Vector3.Up * Heart;
+        return Around(kind, look, foot, Size(giant), t => (look(t), Size(giant)), [2.5f, 6, 13], [85, 115, 150], 1, 0.92f, (46, 43), 16, wish, giant);
+    }
+
+    /// <summary>It falls: from the side, or towards us. The camera goes down with it.</summary>
+    private static IEnumerable<Try> Topple(ShotKind kind, Actor giant, Take take, float wish)
+    {
+        (Vector3 way, int down) = giant.Topples!.Value;
+        Vector3 foot = giant.At(take.StepOf(down)), middle = foot + way * 26 + Vector3.Up * 2;
+        Vector3 Look(double t) => (foot + Vector3.Up * Heart).Lerp(foot + way * 28 + Vector3.Up * 9, Mathf.SmoothStep(0, 1, (float)Math.Clamp((t - down + 66) / 70, 0, 1)));
+        foreach (Try one in Around(kind, Look, _ => middle, 34, t => (Look(t), 34), [3, 7, 13], [90, 120, 155], 1, kind == ShotKind.Away ? 1.5f : 0.95f, (47, 45), 14, wish, giant, rises: kind == ShotKind.Away ? 12 : 0))
+        {
+            float round = (one.Round.Item1 + one.Round.Item2) / 2, ahead = Mathf.Sin(round) * way.X + Mathf.Cos(round) * way.Z;
+            yield return one with { Wish = wish * (ahead > 0.6f ? 1.25f : ahead > -0.4f ? 1.1f : 0.7f) }; // away from us one sees the least of it
+        }
+    }
 
     // ---- What each part of a scene is made of ----
 
@@ -136,8 +161,9 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private List<Try> Gather(Scene scene, double from, double until)
     {
         var tries = new List<Try>();
-        foreach (Actor one in Best(Near(scene, from, until, 190).Where(a => Moves(a, from, until) > 12), 5, a => Math.Min(70, Moves(a, from, until)) * (scene.Side < 0 || a.Team == scene.Side ? scene.Kind == SceneKind.End ? 3 : 1.4 : 1) + Math.Min(a.Type.Cost, 2500) / 60.0 + (a.Id == scene.Unit ? 60 : 0)))
+        foreach (Actor one in Best(Near(scene, from, until, 190).Where(a => Moves(a, from, until) > 12), 5, a => Math.Min(70, Moves(a, from, until)) * (scene.Side < 0 || a.Team == scene.Side ? scene.Kind == SceneKind.End ? 3 : 1.4 : 1) + Math.Min(a.Type.Cost, 2500) / 60.0 + (a.Id == scene.Unit ? 60 : 0) + (a.Type.IsGiant ? 90 : 0)))
         {
+            if (one.Type.IsGiant) { tries.AddRange(Tower(ShotKind.Rise, one, take, 1.15f)); continue; }
             tries.AddRange(Behind(one, from, Ground(scene), 1));
             tries.AddRange(Alongside(one, from, 0.95f));
             tries.AddRange(Before(one, from, 0.95f));
@@ -162,8 +188,9 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private List<Try> Fight(Scene scene, double from, double until)
     {
         var tries = new List<Try>();
-        foreach (Actor one in Best(Near(scene, from, until).Where(a => a.Shots((int)from - 5, (int)until + 5) > 0), 6, a => Math.Min(8, a.Shots((int)from, (int)until)) * 12 + Math.Min(a.Type.Cost, 3000) / 40.0 + (a.Id == scene.Unit ? 200 : 0)))
+        foreach (Actor one in Best(Near(scene, from, until).Where(a => a.Shots((int)from - 5, (int)until + 5) > 0), 6, a => Math.Min(8, a.Shots((int)from, (int)until)) * 12 + Math.Min(a.Type.Cost, 3000) / 40.0 + (a.Id == scene.Unit ? 200 : 0) + (a.Type.IsGiant ? 60 : 0)))
         {
+            if (one.Type.IsGiant) { tries.AddRange(Tower(ShotKind.Rise, one, take, 1.1f)); continue; }
             Vector3 at = one.At(take.StepOf((from + until) / 2));
             if (Aim(one, from, until) is { } goal && goal.DistanceTo(at) is > 8 and < 190) tries.AddRange(Over(one, goal, 1.15f));
             tries.AddRange(Alongside(one, from, 0.9f));
@@ -180,6 +207,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         Actor? falls = take.Actors.Find(a => a.Id == scene.Unit && a.Falls != int.MaxValue) ?? take.Actors.Where(a => a.Falls >= scene.Tick - 60 && a.Falls <= scene.Tick + 60 && a.At(take.StepOf(a.Falls)).DistanceTo(Ground(scene)) < 75).MaxBy(a => (a.IsBuilding, a.Type.Cost, -a.Id));
         var tries = new List<Try>();
         ShotKind kind = last ? ShotKind.Away : ShotKind.Orbit;
+        if (take.Actors.Find(a => a.Id == scene.Unit && a.Type.IsGiant) is { } giant) return [.. giant.Topples != null ? Topple(kind, giant, take, 1.2f) : Tower(kind, giant, take, 1.2f)];
         if (scene.Kind == SceneKind.Hero && take.Actors.Find(a => a.Id == scene.Unit) is { } hero && Lives(hero, from, until))
         {
             Func<double, Vector3> look = t => hero.At(take.StepOf(t)) + Vector3.Up * 1.6f;
@@ -274,6 +302,8 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     {
         if (one.Type.Mover == Mover.Foot) wish *= 0.85f; // soldiers in the front fall, and then one looks at them
         Func<double, Vector3> anchor = t => one.At(take.StepOf(t)) + Vector3.Up * 1.4f;
+        // At a giant one looks up.
+        if (take.Actors.Exists(a => a.Type.IsGiant && new Vector2(a.At(take.StepOf(take.From)).X - goal.X, a.At(take.StepOf(take.From)).Z - goal.Z).Length() < 45)) goal += Vector3.Up * 20;
         foreach (float angle in (float[])[11, 19, 30])
             foreach (int side in (int[])[-1, 1])
                 foreach (float high in (float[])[6, 11, 17])

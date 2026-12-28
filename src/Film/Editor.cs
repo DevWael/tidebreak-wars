@@ -53,7 +53,7 @@ public static class Editor
         long worth = Root(one.Worth) * 10;
         foreach (Scene other in chosen)
         {
-            if (other.Kind == one.Kind) worth = worth * (one.Kind == SceneKind.Clash ? 80 : one.Kind == SceneKind.Strike ? 62 : one.Kind == SceneKind.BaseFalls ? 70 : 45) / 100;
+            if (other.Kind == one.Kind) worth = worth * (one.Kind == SceneKind.Clash ? 80 : one.Kind == SceneKind.Strike ? 62 : one.Kind is SceneKind.BaseFalls or SceneKind.GiantFalls ? 70 : 45) / 100;
             long x = (one.X - other.X) / 1000, y = (one.Y - other.Y) / 1000;
             if (x * x + y * y < 90 * 90) worth = worth * 85 / 100;
         }
@@ -82,6 +82,9 @@ public static class Editor
                 long hit = seen.Losses.Where(l => l.Tick >= one.Tick - 5 && l.Tick <= one.Tick + 12 * Second && Near(l.X, l.Y, one.X, one.Y, 110)).Sum(l => (long)l.Value);
                 scene = one with { Worth = hit == 0 ? 2000 : one.Worth + 2 * hit };
             }
+            else if (one.Kind == SceneKind.GiantFalls)
+                // And what it has buried.
+                scene = one with { Worth = one.Worth + 2 * seen.Losses.Where(l => l.Tick >= one.Tick - 1 && l.Tick <= one.Tick + 5 && Near(l.X, l.Y, one.X, one.Y, 60)).Sum(l => (long)l.Value) };
             else if (one.Kind is SceneKind.FirstFight or SceneKind.Landing or SceneKind.Bridge)
                 scene = one with { Worth = one.Worth + seen.Losses.Where(l => l.Tick >= one.Tick && l.Tick <= one.Tick + 10 * Second && Near(l.X, l.Y, one.X, one.Y, 90)).Sum(l => (long)l.Value) };
             all.Add(scene);
@@ -108,14 +111,14 @@ public static class Editor
             Scout.Loss middle = losses[n];
             while (losses[from].Tick < middle.Tick - before) from++;
             long sum = 0, buildings = 0, sea = 0;
-            int sides = 0, best = n, by = -1;
+            int sides = 0, best = n, by = -1, fallen = 0;
             for (int k = from; k < losses.Count && losses[k].Tick <= middle.Tick + after; k++)
             {
                 Scout.Loss one = losses[k];
                 if (!Near(one.X, one.Y, middle.X, middle.Y, wide)) continue;
                 sum += one.Value;
                 sides |= 1 << one.Side;
-                if (one.Building) { buildings += one.Value; if (!losses[best].Building || one.Value > losses[best].Value) best = k; }
+                if (one.Building) { buildings += one.Value; fallen++; if (!losses[best].Building || one.Value > losses[best].Value) best = k; }
                 if (one.Sea) sea += one.Value;
                 if (one.By >= 0 && one.By != one.Side) by = one.By;
             }
@@ -123,6 +126,8 @@ public static class Editor
             Scout.Loss top = losses[best];
             // Both lose something: a fight, and not a hunt.
             long worth = (sides & (sides - 1)) != 0 ? sum * 5 / 4 : sum;
+            // A base that falls apart is worth more than its price: one building after the other goes down.
+            if (buildings * 3 > sum) worth = worth * (100 + 20 * Math.Min(5, fallen - 1)) / 100;
             if (buildings * 3 > sum) all.Add((new Scene(SceneKind.BaseFalls, top.Tick, top.X, top.Y, worth) { Unit = top.Id, Side = by }, worth));
             else all.Add((new Scene(SceneKind.Clash, middle.Tick, middle.X, middle.Y, worth) { Side = by }, worth));
         }
@@ -190,6 +195,8 @@ public static class Editor
     private static Scene End(Scout seen)
     {
         int last = Math.Max(0, seen.Ticks - 1);
+        // Whoever loses a giant at the very end has a picture for the end.
+        if (seen.Found.FindLast(s => s.Kind == SceneKind.GiantFalls && s.Tick >= last - Apart) is { } giant) return giant with { Kind = SceneKind.End, Side = seen.Winner };
         Scout.Loss[] fell = [.. seen.Losses.Where(l => l.Tick >= seen.Ticks - (seen.Winner >= 0 ? 10 : 45) * Second)];
         if (seen.Winner >= 0 && fell.Any(l => l.Side != seen.Winner)) fell = [.. fell.Where(l => l.Side != seen.Winner)];
         if (fell.Length == 0) return new Scene(SceneKind.End, last, -1, -1, 1000) { Side = seen.Winner };
@@ -208,6 +215,7 @@ public static class Editor
         int minutes = seen.Ticks / Second / 60;
         if (setup.Survival) return BattleName.LastStand;
         if (setup.Harbour) return BattleName.Harbour;
+        if (Has(SceneKind.GiantFalls)) return BattleName.Giant;
         if (scenes.Any(s => s.Kind == SceneKind.Strike && Power.Of(Catalogue.Standard[s.Weapon]) is { Nuclear: true } && s.Worth > 9000)) return BattleName.Fire;
         if (lost > 0 && sea * 4 > lost && sea > 4000) return BattleName.Tide;
         if (lost == 0) return BattleName.Quiet;

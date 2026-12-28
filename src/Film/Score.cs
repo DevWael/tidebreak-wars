@@ -31,7 +31,7 @@ public sealed record Score(Piece Piece, int Entrance, int Title, int[] Units)
     public static Score For(Script script)
     {
         // The orchestra is for the great battles, guitars are for the quick ones.
-        bool great = script.Name is BattleName.Fire or BattleName.Siege or BattleName.Night or BattleName.Alliance or BattleName.Tide or BattleName.LastStand or BattleName.Fleet;
+        bool great = script.Name is BattleName.Fire or BattleName.Siege or BattleName.Night or BattleName.Alliance or BattleName.Tide or BattleName.LastStand or BattleName.Fleet or BattleName.Giant;
         Piece piece = great ? Piece.All[0] : Piece.All[(int)((uint)(script.Ticks + script.Scenes.Sum(s => s.X / 1000L)) % (uint)Piece.All.Count)];
         int scenes = script.Scenes.Length - 1, title = (int)Math.Ceiling(2.6 / piece.Unit);
         double wanted = scenes * Usual + title * piece.Unit;
@@ -50,7 +50,7 @@ public sealed record Score(Piece Piece, int Entrance, int Title, int[] Units)
             Scene scene = script.Scenes[n + 1];
             // A small one gets a short look, or the film stays with one burning car for ten seconds.
             int size = 45 + (int)(55 * Editor.Root(scene.Worth * 10_000 / most) / 100);
-            weights[n] = scene.Kind switch { SceneKind.Strike => 135, SceneKind.End => 110, _ => 100 } * (scene.Kind is SceneKind.End or SceneKind.Strike ? 100 : size) + (n + 1 == script.Climax ? 4500 : 0);
+            weights[n] = scene.Kind switch { SceneKind.Strike or SceneKind.GiantFalls => 135, SceneKind.End => 110, _ => 100 } * (scene.Kind is SceneKind.End or SceneKind.Strike or SceneKind.GiantFalls ? 100 : size) + (n + 1 == script.Climax ? 4500 : 0);
         }
         var share = new int[count];
         Array.Fill(share, Math.Min(least, units / count));

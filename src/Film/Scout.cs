@@ -77,6 +77,15 @@ public sealed class Scout(int eyes = -1)
                 int weapon = happened.Other;
                 Found.RemoveAll(s => s.Kind == SceneKind.Strike && s.Weapon == weapon && s.Side == world.SideOf(unit) && s.Tick > world.Tick);
                 break;
+            case EventKind.GiantWakes:
+                // It stands up in the middle of its nine seconds.
+                Found.Add(new Scene(SceneKind.GiantWakes, world.Tick + 6 * Second, happened.X, happened.Y, 9000) { Unit = world.IdOf(unit), Side = world.Team[unit] });
+                break;
+            case EventKind.GiantDown when world.Giants.Find(g => g.Unit == world.IdOf(unit)) is { } giant:
+                // Nothing in this game is larger. The place is the middle of where it lies.
+                int half = GiantPlan.Of(world.TypeOf(unit)).Long / 2;
+                Found.Add(new Scene(SceneKind.GiantFalls, world.Tick, happened.X + (int)((long)giant.FallX * half / 1000), happened.Y + (int)((long)giant.FallY * half / 1000), 40_000) { Unit = giant.Unit, Side = giant.FelledBy < 0 ? -1 : world.SideOf(giant.FelledBy) });
+                break;
             case EventKind.BridgeDown: Found.Add(new Scene(SceneKind.Bridge, world.Tick, happened.X, happened.Y, 2500)); break;
             case EventKind.WaveCame when Match.IsGreat(unit) && match.Survival is { Groups.Count: > 0 } waves:
                 int from = waves.Groups[0].From;
