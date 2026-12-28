@@ -451,11 +451,24 @@ def coil_crawler():
     m = Forge(1024, 104)
     m.lighter = True
     chassis(m, 1.64, 0.84, [2.95, 1.80, 0.62, -0.58, -1.78, -2.95], 0.44, (3.92, 0.84), (-4.06, 0.80), 0.42, 1.40, 1.76, -4.55, 4.66)
+    nose(m, 1.64, 0.84, 1.40, 1.76, 4.66, 3.92, z0=-4.55)
     c = -0.4
     # Behind: an engine with louvres between four insulators.
     m.box([0, 1.90, -3.42], [2.44, 0.28, 1.96], "team", bevel=0.05)
     d.louvres(m, [[-0.50, 2.045, -3.05], [0.50, 2.045, -3.05], [0.50, 2.045, -3.95], [-0.50, 2.045, -3.95]], count=5, deep=0.06, frame=0.06, material="lowsteel")
+    top = [[-1.22, 2.04, -2.44], [1.22, 2.04, -2.44], [1.22, 2.04, -4.40], [-1.22, 2.04, -4.40]]
+    rivets(m, top, UP, 0.26, 0.030, 0.10)
+    for z in (-2.86, -4.12):
+        m.gap([[-1.18, 2.043, z], [1.18, 2.043, z]], UP, 0.034)
     for _ in m.both("poles"):
+        # Lids beside the louvres, and slits in the side of the engine.
+        with m.only(0, 1):
+            d.plate(m, [[0.68, 2.04, -2.96], [1.12, 2.04, -2.96], [1.12, 2.04, -4.02], [0.68, 2.04, -4.02]], thick=0.045, material="team", bevel=0, slope=0.025)
+        with m.baked(), m.thin():
+            for z in np.arange(-3.0, -4.05, -0.16):
+                m.box([0.90, 2.088, z], [0.30, 0.02, 0.05], "black")
+            for z in (-2.80, -3.20, -3.60, -4.00):
+                m.box([1.222, 1.90, z], [0.03, 0.10, 0.26], "black")
         for z in (-2.75, -3.95):
             insulator(m, 1.66, 1.47, z, 0.30, 0.82, "blue_glow")
         with m.only(0, 1):
@@ -465,6 +478,20 @@ def coil_crawler():
     cast(m, c, [(1.94, 1.86, 1.86, 1.86), (2.20, 1.90, 1.90, 1.90)], "team", 18, square=2)
     lid = cast(m, c, [(2.20, 1.90, 1.90, 1.90), (2.46, 1.74, 1.74, 1.74), (2.62, 1.36, 1.36, 1.36)], "team", 18, cap="team", square=2)
     rivets(m, lid[0], UP, 0.30, 0.036, 0.10)
+    # Shields on its rim, joints and rivets on its slope, and a brass lead from the foot of each stay.
+    for q in np.arange(8) * TURN / 8:
+        if abs(np.sin(q)) > 0.1 or np.cos(q) < 0:    # not under the arm
+            m.place(0, 0, c, q)
+            with m.only(0, 1), m.same("shield"):
+                m.box([0, 2.07, 1.89], [1.02, 0.25, 0.09], "team", bottom=True, taper=(0.94, 1))
+            m.bolts([[e, 2.07 + h, 1.937] for e in (-0.42, 0.42) for h in (-0.07, 0.07)], [0, 0, 1], 0.026)
+    for q in np.arange(16) * TURN / 16 + TURN / 32:
+        w = np.array([np.sin(q), 0, np.cos(q)])
+        m.place()
+        m.gap([w * r + [0, h + 0.004, c] for r, h in ((1.88, 2.215), (1.74, 2.46), (1.36, 2.62), (1.16, 2.62))], UP + w * 0.5, 0.034)
+        for e in (-0.07, 0.07):
+            v = np.array([np.sin(q + e), 0, np.cos(q + e)])
+            m.bolts([v * 1.80 + [0, 2.35, c], v * 1.54 + [0, 2.545, c]], UP + v * 0.6, 0.028)
     with m.only(0, 2):
         m.lathe([0, 2.55, c], [(0.86, 0), (0.60, 0.2), (0.46, 1.7)], "iron", 14)
     for n, (y, radius, thick) in enumerate(((2.92, 1.10, 0.25), (3.44, 0.88, 0.23), (3.90, 0.66, 0.20))):
@@ -488,6 +515,13 @@ def coil_crawler():
         m.place(0, 2.36 + (z - 1.0) * 0.122, z, 0, np.pi / 2)
         torus(m, 0.46 - n * 0.05, 0.15, "winding", f"arm coil {n}", sides=16)
     m.place()
+    # A brass collar with bolts holds the ball, and four claws reach around it.
+    with m.only(0, 1):
+        drum(m, 0, 2.625, [(3.17, 0.22), (3.19, 0.33), (3.31, 0.33), (3.33, 0.22)], "gilt", 12)
+        for q in np.arange(4) * TURN / 4 + TURN / 8:
+            v = np.array([np.cos(q), np.sin(q), 0])
+            with m.same("claw"):
+                m.hose([np.array([0, 2.66, 3.66]) + v * r + [0, 0, h] for r, h in ((0.28, -0.40), (0.44, -0.24), (0.50, 0.02), (0.44, 0.24))], 0.040, "iron", 4)
     ball(m, 0, 2.68, 3.66, 0.46, "blue_glow", "ball in front")
     m.part = 0
     return m
