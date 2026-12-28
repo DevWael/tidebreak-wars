@@ -23,7 +23,7 @@ public sealed class Sum
         LostInBattle += match.OwnTeam.LostInBattle;
         TheirsToSea += match.TheirsToSea;
         TheirsInBattle += match.TheirsInBattle;
-        if (match.Won && match.WentBack == 0 && (Fastest == null || match.Seconds < Fastest.Seconds)) Fastest = match;
+        if (match.Won && match.WentBack == 0 && !match.War && (Fastest == null || match.Seconds < Fastest.Seconds)) Fastest = match;
         if (Longest == null || match.Seconds > Longest.Seconds) Longest = match;
         Last = match;
     }
@@ -87,7 +87,7 @@ public sealed record Best(BestKind Kind, PlayedMatch? Before = null, int Count =
         if (!before.Any(m => m.Won)) found.Add(new Best(BestKind.FirstWin));
         else if (match.Level != "" && !before.Any(m => m.Won && m.Level == match.Level)) found.Add(new Best(BestKind.FirstOnLevel));
         // The page shows whole seconds, so only a whole second is a better time.
-        PlayedMatch? fastest = match.Waves != null ? null : before.Where(m => m.Won && m.WentBack == 0 && m.Course == match.Course).MinBy(m => m.Seconds);
+        PlayedMatch? fastest = match.Waves != null || match.War ? null : before.Where(m => m.Won && m.WentBack == 0 && !m.War && m.Course == match.Course).MinBy(m => m.Seconds);
         if (fastest != null && match.WentBack == 0 && Math.Floor(match.Seconds) < Math.Floor(fastest.Seconds)) found.Add(new Best(BestKind.Faster, fastest));
         Tally old = new(before);
         if (old.Row + 1 >= ShortestRow && old.Row + 1 > old.LongestRow) found.Add(new Best(BestKind.Row, Count: old.Row + 1));

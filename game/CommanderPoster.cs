@@ -12,6 +12,12 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
     /// <summary>The name as it was drawn, for the self-test.</summary>
     public string Shown { get; private set; } = "";
 
+    /// <summary>The words above the name as they were drawn, for the self-test.</summary>
+    public string Titled { get; private set; } = "";
+
+    /// <summary>What stands above the name. Many languages have a word of their own for a woman.</summary>
+    public static string Title(Commander commander) => commander.Woman ? T("Enemy commander", "woman") : T("Enemy commander");
+
     public override void _Ready() => (MouseFilter, TextureFilter, TopLevel) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
 
     public override void _Process(double delta)
@@ -36,9 +42,9 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
         DrawPolygon([new(2, top), new(Size.X - 2, top), new(Size.X - 2, top + Plate * 0.7f), new(2, top + Plate * 0.7f)], [none, none, dark, dark]);
         DrawRect(new Rect2(2, top + Plate * 0.7f, Size.X - 4, box.End.Y - 2 - top - Plate * 0.7f), dark);
         DrawRect(new Rect2(2, box.End.Y - 6, Size.X - 4, 4), new Color(colour, _seen));
-        string name = T(commander.Name), title = T("Enemy commander").Caps();
+        string name = T(commander.Name), title = Title(commander).Caps();
         Look.Plain(this, new Vector2(Size.X / 2, box.End.Y - 52), title, Menu.Letters(title, 18, Size.X - 24, Look.Title), new Color(colour, _seen), HorizontalAlignment.Center, Look.Title);
         Look.Plain(this, new Vector2(Size.X / 2, box.End.Y - 19), name.Caps(), Menu.Letters(name.Caps(), 31, Size.X - 24, Look.Title), new Color(Look.Ink, _seen), HorizontalAlignment.Center, Look.Title);
-        Shown = name;
+        (Shown, Titled) = (name, title);
     }
 }
