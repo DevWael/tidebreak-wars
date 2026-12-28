@@ -181,7 +181,7 @@ internal sealed partial class Raise
         for (int n = 0; n < far.Length; n++)
         {
             float half = Turn / Plan.Places / 2, side = n % 2 == 0 ? -1 : 1;
-            (far[n], at[n], wide[n]) = (wild * (d.Luck(0.62f) ? d.Between(22, 74) : -d.Between(10, 34)), Plan.Gap[n / 2] + side * half * d.Between(0.08f, 0.5f), half * d.Between(0.16f, 0.36f));
+            (far[n], at[n], wide[n]) = (wild * (d.Luck(0.62f) ? d.Between(34, 96) : -d.Between(16, 52)), Plan.Gap[n / 2] + side * half * d.Between(0.08f, 0.5f), half * d.Between(0.16f, 0.36f));
         }
         return new Ring(a =>
         {
@@ -352,7 +352,7 @@ internal sealed partial class Raise
             case Story.Estuary or Story.Lagoon or Story.Bay:
             {
                 // Two arms of deep water hold the sands in the middle between them. Where the river comes in they end.
-                float end = Math.Abs(Plan.Off(Plan.Gap[Plan.River], a)) * inner, off = Math.Max(34, 36 + 24 * large + 6 * middle) - Math.Abs(r - inner - Plan.Arms[a]) - 60 * Step(0.30f, 0.12f, end / (Turn / Plan.Places * inner)), ford = Step(50, 36, Math.Abs(dg) + 6 * middle);
+                float end = Math.Abs(Plan.Off(Plan.Gap[Plan.River], a)) * inner, off = Math.Max(34, 37 + 36 * large + 8 * middle) - Math.Abs(r - inner - Plan.Arms[a]) - 60 * Step(0.30f, 0.12f, end / (Turn / Plan.Places * inner)), ford = Step(50, 36, Math.Abs(dg) + 6 * middle);
                 float bed = Table([-9, 0, 8, 20], [1.0f, 0.2f, -1.8f, -4.2f], off);
                 if (off > -9)
                 {

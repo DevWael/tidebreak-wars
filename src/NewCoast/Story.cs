@@ -67,8 +67,8 @@ internal sealed class Plan
         StartR = new float[places];
         for (int n = 0; n < places; n++) (Start[n], StartR[n]) = (begin + step * n, R + d.Between(-16, 16));
         // A bean, an egg, a blunt triangle. The bases move along it until all have the same way to their neighbours.
-        float w2 = d.Between(0.04f, 0.085f), w3 = d.Between(0.02f, 0.05f), w5 = d.Between(0.012f, 0.03f), p2 = d.Between(0, Turn), p3 = d.Between(0, Turn), p5 = d.Between(0, Turn);
-        Arms = Ring.Wave(Dice.Part(20), 0, places == 4 ? 12 : 24, 2, 6);
+        float w2 = d.Between(0.055f, 0.11f), w3 = d.Between(0.03f, 0.065f), w5 = d.Between(0.012f, 0.03f), p2 = d.Between(0, Turn), p3 = d.Between(0, Turn), p5 = d.Between(0, Turn);
+        Arms = Ring.Wave(Dice.Part(20), 0, places == 4 ? 20 : 40, 2, 7);
         _wide = new Ring(a => 1 + w2 * Sin(2 * a + p2) + w3 * Sin(3 * a + p3) + w5 * Sin(5 * a + p5));
         for (int go = 0; go < 60; go++)
             for (int n = 0; n < places; n++)

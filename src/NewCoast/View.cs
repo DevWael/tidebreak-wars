@@ -178,7 +178,7 @@ public sealed class View
                 if (wood > 0.02f && hill < 1) { t = t.To(floor[0].To(floor[1], 0.5f + 0.7f * small), 0.8f * wood); Lay(share, under, 0.8f * wood); }
 
                 // Bases: trodden ground whose edge runs out into the land.
-                float trod = Step(-2, 14, home + 20 * patch + 7 * grain) * Step(-7, 0, home);
+                float trod = home < -7 ? 0 : (0.45f * Step(0, 30, home + 34 * patch + 12 * grain) + 0.55f * Step(34, 78, home + 40 * patch + 14 * middle + 9 * grain)) * Step(-7, 0, home);
                 if (trod > 0)
                 {
                     Tone y = yard[0].To(yard[1], Step(-0.3f, 0.3f, patch)).To(green[0], 0.65f * Step(0.05f, 0.4f, middle + 0.4f * grain)).To(green[3], 0.4f * Step(0.1f, 0.5f, small));
