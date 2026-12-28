@@ -152,7 +152,7 @@ public sealed class Session : IDisposable
     /// <summary>The turn was brought into the match.</summary>
     public void Took(int tick)
     {
-        _done = tick + 1;
+        (_done, _tookAt) = (tick + 1, _clock());
         foreach (Command order in _turns[tick - _first].Orders)
             if (IsMine(order, tick) && _mine.TryDequeue(out _) && _asked.TryDequeue(out var asked)) Delay = Delay == 0 ? _clock() - asked.Item2 : Delay * 0.9 + (_clock() - asked.Item2) * 0.1;
         if (_done - _first > Remembers + 500) { _turns.RemoveRange(0, 500); _first += 500; }
@@ -161,6 +161,7 @@ public sealed class Session : IDisposable
     /// <summary>Whether this order in a turn is one that I have given here. In the turns from before I came back are those of my last program.</summary>
     public bool IsMine(Command order, int tick) => order.Player == Player && tick >= _ownFrom;
     private int _ownFrom;
+    private long _tookAt;                                           // when the last turn was played
 
     /// <summary>Grows whenever a computer has taken over and my orders on their way count no more, even when I was back before anybody saw it.</summary>
     public int Forgot { get; private set; }
@@ -210,10 +211,12 @@ public sealed class Session : IDisposable
     {
         get
         {
-            double more = Waiting - _target;
+            // In hand are never more turns than fill 600 milliseconds: in a slow match a few of them are a long time.
+            double more = Waiting - Math.Min(_target, Math.Max(1.5, 600 * _real / 100.0 / Referee.TickLength));
             double correction = more > 40 ? 8 : more > 12 ? 2 + (more - 12) / 5 : more > 1 ? 1 + Math.Min(0.6, (more - 1) * 0.07) : more < -1 ? 0.93 : 1;
             // The slowed speed is for those who have to wait for turns. Whoever has some waiting plays them as quickly as he can, or he would stay behind for ever.
-            double free = Math.Clamp((more - 1) / 3, 0, 1);
+            // All wait for him then, so a turn that lies here for more than a second is played at once.
+            double free = Waiting > 0 && _clock() - _tookAt > 1000 ? 1 : Math.Clamp((more - 1) / 3, 0, 1);
             return (_real + (Percent - _real) * free) / 100.0 * correction;
         }
     }
