@@ -32,7 +32,7 @@ public sealed class Landscape
     public const float FloodLine = Tide.FloodLevel / 1000f;
 
     /// <summary>Something that stands on the ground.</summary>
-    /// <param name="Name">A model of assets/scenery, or "stone".</param>
+    /// <param name="Name">A model of assets/scenery, "stone", or a plant that Flora knows.</param>
     /// <param name="Sink">How deep it stands in the ground, in m.</param>
     public readonly record struct Thing(string Name, float X, float Z, float Size, float Turn, float Sink);
 

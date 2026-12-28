@@ -46,5 +46,9 @@ public partial class SelfTest
         wood.DriveOver(bush, 1.5f);
         Check("a vehicle presses the bushes in its way flat", wood.Harmed().Fallen > 0);
         wood.StandUp();
+        wood.Sweep(place, Vector3.Right, 30, 12, 1000);
+        Check("a wave throws down the trees that it reaches", wood.Harmed().Fallen > 3, $"{wood.Harmed().Fallen} fell");
+        wood.StandUp();
+        FilmSet.Measure(Landscape.Of("Great Delta")); // a film knows the plants, which have no model file
     }
 }

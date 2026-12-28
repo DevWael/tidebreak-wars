@@ -14,6 +14,7 @@ public partial class Scenery
     private void BuildPlants()
     {
         Planting planting = Planting.Of(_land);
+        HashSet<string> woods = Flora.Woods(_land);
         float[] turns = [0, FirstTurn, planting.LastTurn, 0];
         for (int level = 0; level < Levels - 1; level++) LeafPaint(level).SetShaderParameter("turns", new Vector2(turns[level + 1] * Turning, turns[level + 1]));
         LeafPaint(1).SetShaderParameter("from", FirstTurn);
@@ -29,7 +30,7 @@ public partial class Scenery
             for (int level = first; level <= last; level++)
             {
                 var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = kind.Mesh(piece.Shape, level), InstanceCount = piece.Plants.Length, Buffer = piece.List };
-                _thin.Add(group);
+                if (piece.Small || !woods.Contains(piece.Kind)) _thin.Add(group);
                 drawn[level - first] = group;
                 // The middle level begins at once, because from near it throws the shadow for the finest: see plant.gdshader.
                 var drawing = new MultiMeshInstance3D

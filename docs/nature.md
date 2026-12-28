@@ -10,11 +10,11 @@ Everything here is for the eye. The map file still says where a plant stands and
 
 - **Each coast has its own plants.** Tropical woods with coconut palms, bamboo and mangroves on stilts in the south; date palms and acacias on the Nile and the Salt Coast, with olives and papyrus on the Nile; oaks, poplars, planes and gorse on the Channel; umbrella pines and heath on Storm Coast; spruces, birches and heath in the north; golden larches and birches on Amber Estuary; marram grass on the dunes of the Wadden Sea. Dead trunks stand in the White Sea.
 - **No wood looks stamped.** A kind has two to four shapes, young and old, straight and leaning. Each plant is a little wider, higher and warmer or cooler than the next. Neighbours are often alike, so a wood has quarters, as real ones have.
-- **Ground between them.** From near there are grass, ferns, flowers in a few meadows and rows of young crops on fields. It grows where the ground says so, never on roads, tracks, buildings or under the highest water on sand.
+- **Ground between them.** From near there are grass, ferns, flowers in a few meadows and rows of young crops on fields. It grows where the ground says so, never on roads, tracks or under buildings (the 24 nearest), nor under the highest water on sand.
 - **The line of high water.** Driftwood and weed lie in heaps where the highest sea ends. Rocks have the colour of their coast, are dark and wet below that line, and carry a belt of weed.
 - **Wind** goes through woods and grass in waves. A storm bends them, and a helicopter presses down what is under it.
 - **Weather.** Leaves shine and get darker in rain, and snow lies on top of them. What stood in the tide is wet and dries.
-- **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. What burnt stands black and bare to the end of the match.
+- **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. Most of what burns falls, some stands. What burnt stays black and bare to the end of the match.
 
 ![Snow on the White Sea and in the fjords, and a wood 4 seconds after a blast](../design/shots/nature-weather.jpg)
 
@@ -53,8 +53,9 @@ The order of the pictures in `tiles.py` is part of every `.plant` file. Whoever 
 ## Decided
 
 - **Units come first.** Crowns are calm and rather dark, flowers are few, and no plant is as bright as the colour of a team. Crowns are as wide as before, so they hide no more.
-- **One body from the usual height.** There the leaves of a crown differ less and its sunny side is a little brighter, so trees separate from each other.
+- **One calm body from the usual height.** There a crown is darker than the ground around it, has light only on its upper side, and its leaves differ less. So a wood lies back and units of both sides stand out: `tools/look.sh ... --meet` puts tanks and men of two sides into the view to judge it.
 - **A little too large.** Leaves are three to five times the real size. At the usual height real ones would be noise.
+- **"Few" leaves out no wood.** The setting Scenery thins palms, conifers and bushes. Jungle, mangroves and reeds block or hide, so they are always drawn in full, as before.
 - **Nothing grows back.** A burnt wood stays burnt in this match. A loaded match and a replay after a jump begin with whole woods, like ruins and craters: [destruction.md](destruction.md).
 - **Grass gives nothing away.** What nobody has seen yet has none, and only units that are drawn press it down.
 
@@ -62,5 +63,5 @@ The order of the pictures in `tiles.py` is part of every `.plant` file. Whoever 
 
 - Measured without a graphics card only. Draws and triangles are counted; the time for one frame on a real one is not known.
 - From near (zoom 60) there are more triangles than before: 1.6 times as many on Great Delta, 2.4 times on Storm Coast. From the usual height it is between 15% fewer and 26% more.
-- At most four helicopters blow at the same time: those nearest to the view.
+- At most four helicopters blow at the same time: those that matter most from where one looks, by size and distance.
 - What it costs: [speed.md](speed.md#trees-bushes-and-grass).

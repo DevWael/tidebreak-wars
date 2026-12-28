@@ -29,6 +29,7 @@ public static class Flora
             ["shrub-red"] = [new("shrub-red")],
             ["reeds"] = [new("reeds")],
         },
+        ["ember"] = new() { ["pine"] = [new("birch", 0.62f, 0, 1.4f), new("spruce", 0.26f), new("snag", 0.12f)], ["shrub"] = [new("heath", 0.7f), new("shrub-red", 0.3f)] },
         ["bay"] = new() { ["jungle"] = [new("oak", 0.70f), new("poplar", 0.18f), new("plane", 0.12f)], ["shrub"] = [new("gorse")] },
         ["storm-coast"] = new() { ["jungle"] = [new("oak", 0.56f), new("pine", 0.36f), new("plane", 0.08f)], ["shrub"] = [new("gorse", 0.55f), new("heath", 0.45f)] },
         ["great-delta"] = new() { ["palm"] = [new("coconut", 0.80f), new("banana", 0.20f, 0, 0.95f)], ["shrub"] = [new("shrub", 0.8f), new("bloom", 0.2f)] },
@@ -56,6 +57,9 @@ public static class Flora
     public static string[] KindsOf(Landscape land) => [.. land.Things.Select(t => t.Name).Distinct().SelectMany(n => Row(land.Id, n) ?? []).Select(p => p.Kind).Append("drift").Append("kelp").Distinct()];
 
     private static Part[]? Row(string map, string name) => _maps.GetValueOrDefault(map)?.GetValueOrDefault(name) ?? _maps[""].GetValueOrDefault(name);
+
+    /// <summary>The kinds of woods that block or hide. The setting Scenery leaves none of their large plants out.</summary>
+    public static HashSet<string> Woods(Landscape land) => [.. new[] { "jungle", "mangrove", "reeds" }.SelectMany(n => Row(land.Id, n) ?? []).Select(p => p.Kind)];
 
     /// <summary>Bushes and grass are pressed flat where a tree would fall.</summary>
     public static bool IsLow(string kind) => kind is "shrub" or "bloom" or "heath" or "gorse" or "saltbush" or "shrub-red" or "marram" or "reeds" or "papyrus" or "fern" or "drift";

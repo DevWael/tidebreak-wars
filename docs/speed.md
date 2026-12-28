@@ -53,7 +53,7 @@ What was done about it after version 0.13.1:
 - The ground shader kept a list of eight materials in memory for every point. A graphics card then works at fewer points at once. Now it takes the three largest into three variables. The picture differs by 0.4 to 0.7 of 255.
 - The materials are looked up once at the fitting size instead of with filtering at an angle. From the normal height a point covers 1.24 times as much ground one way as the other, which made every look two.
 - The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm where the sea never ends), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.FormPicture`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
-- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They keep every fourth leaf, twice as large. The fullest view there went from 1,150,000 to 564,000 triangles.
+- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They kept every fourth leaf, twice as large (now they have a shape of their own: [nature.md](nature.md)). The fullest view there went from 1,150,000 to 564,000 triangles.
 
 ## A map of 2 km
 

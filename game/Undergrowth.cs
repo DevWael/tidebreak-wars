@@ -130,7 +130,7 @@ public partial class Undergrowth : Node3D
     {
         if (!Visible) return;
         Array.Clear(_things);
-        if (_found.Count > Most) _found.Sort((a, b) => a.Far.CompareTo(b.Far));
+        if (_found.Count > Most) _found.Sort((a, b) => a.Thing.W != b.Thing.W ? b.Thing.W.CompareTo(a.Thing.W) : a.Far.CompareTo(b.Far)); // buildings first: grass inside one is worse than grass that stands upright
         for (int n = 0; n < Math.Min(Most, _found.Count); n++) _things[n] = _found[n].Thing;
         foreach ((_, ShaderMaterial paint) in _layers) paint.SetShaderParameter("things", _things);
     }
