@@ -215,6 +215,7 @@ public sealed class WildClock
         KeyValuePair<int, (int When, int Top)>[] order = plan.Kind is WildKind.Volcano or WildKind.Slide ? Ground(map, plan, place, ref dice) : plan.Kind == WildKind.Ship ? Berth(map, place) : plan.Kind == WildKind.Fire ? Wood(map, plan, place, ref dice) : [];
         // Beside a stream it is dangerous from its shore on, beside the way of a whirlwind everywhere.
         int[] line = LineOf(plan, place);
+        if (plan.Kind == WildKind.Ship) line = [.. BehindOf(map, place.Streams[0]), .. line];
         return new Upheaval
         {
             Kind = plan.Kind, Place = number, Told = from - WildPlan.Told * second, From = from, DangerUntil = from + plan.Pace.Danger * second, Until = from + plan.Pace.Lasts * second,
@@ -263,6 +264,19 @@ public sealed class WildClock
             if (off <= WildPlan.HullHalf * Math.Min(1000, 350 + along * 4)) found.Add(new(cell, (WildPlan.HullSails * Tide.TicksPerSecond, map.Ground[cell])));
         }
         return [.. found];
+    }
+
+    /// <summary>When it begins a ship lies behind the first bend of its way with its whole length: from there on it is dangerous, as far as that is on the map.</summary>
+    private static int[] BehindOf(Map map, Bend[] way)
+    {
+        long dx = way[0].X - way[1].X, dz = way[0].Z - way[1].Z, far = Math.Max(1, Numbers.Sqrt((dx * dx + dz * dz) * 1_000_000));
+        int x = way[0].X * 1000, z = way[0].Z * 1000;
+        for (int run = WildPlan.HullLong; run > 0; run -= 2)
+        {
+            (int bx, int bz) = ((int)(x + dx * 1_000_000 * run / far), (int)(z + dz * 1_000_000 * run / far));
+            if (bx >= 0 && bz >= 0 && bx < map.Wide * Map.CellSize && bz < map.High * Map.CellSize) return [bx, bz];
+        }
+        return [];
     }
 
     /// <summary>The ground that a stream of lava or of rock leaves: when it comes to each cell, and how high it is then.</summary>

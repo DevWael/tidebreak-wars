@@ -50,6 +50,7 @@ public sealed partial class Match
         {
             Upheaval one = Wild.All[n];
             int tick = World.Tick;
+            if (one.Kind == WildKind.Ship && _poured[n] > 0 && tick % Tide.TicksPerSecond == 0) Map.KeepLava(); // the wreck stays closed, whatever falls beside it
             if (tick < one.Told || tick > one.Until) continue;
             if (tick == one.Told) Tell(EventKind.LandStirs, n, one.Place, one.X, one.Y);
             if (tick % Tide.TicksPerSecond == 0 && tick >= one.From - LeavesBefore) Reveal(n, one);
@@ -161,8 +162,9 @@ public sealed partial class Match
         {
             if (!World.Alive[i] || World.Kind[i] == Mover.Air || World.IsAboard(i) || World.IsLifted(i)) continue;
             int far = WildClock.FromLine(World.X[i], World.Y[i], bx, by, sx, sy).Far;
-            if (far >= HullWave) continue;
-            int percent = far < hull ? HullHarm : lies ? 0 : HullHarm * (HullWave - far) / (HullWave - hull) / 6;
+            bool under = far < hull || lies && World.Kind[i] == Mover.Fixed && Map.Under(World.TypeOf(i), World.CellOf(i)).Any(one.Reached.ContainsKey);
+            if (far >= HullWave && !under) continue;
+            int percent = under ? HullHarm : lies ? 0 : HullHarm * (HullWave - far) / (HullWave - hull) / 6;
             if (percent > 0) World.Harm(i, World.TypeOf(i).Health * (long)percent * WhirlEvery / Tide.TicksPerSecond);
         }
         if (lies) World.HurtWallsOn([.. one.Cells]);

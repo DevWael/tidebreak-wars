@@ -32,7 +32,7 @@ public class WildTests
     [InlineData("Amber Estuary", "4v4")]
     [InlineData("New Coast 1.49", "1v1")]
     [InlineData("New Coast 1.40", "2v2")]
-    [InlineData("New Coast 1.42", "1v1")]
+    [InlineData("New Coast 1.58", "1v1")]
     [InlineData("New Coast 1.51", "4v4")]
     [InlineData("New Coast 1.52", "1v1")]
     public void It_wakes_once_or_twice_between_minute_8_and_20_and_never_two_at_a_time(string map, string teams)
@@ -65,7 +65,7 @@ public class WildTests
     [InlineData("Great Delta")]
     [InlineData("Amber Estuary")]
     [InlineData("New Coast 1.49")]
-    [InlineData("New Coast 1.42")]
+    [InlineData("New Coast 1.58")]
     [InlineData("New Coast 1.51")]
     [InlineData("New Coast 1.52")]
     public void Nothing_dangerous_comes_near_a_start_place(string map)
@@ -262,6 +262,9 @@ public class WildTests
     [Theory]
     [InlineData(Island)]
     [InlineData("Northern Fjords")]
+    [InlineData("New Coast 1.47")]
+    [InlineData("New Coast 1.63")]
+    [InlineData("New Coast 1.49")]
     public void Everything_that_burns_or_falls_is_inside_of_what_the_small_map_shows(string map)
     {
         for (int place = 0; place < WildPlan.Of(MapFile.Plan(map).Id)!.Places.Length; place++)
@@ -304,7 +307,7 @@ public class WildTests
     [Theory]
     [InlineData(49, WildKind.Volcano)]
     [InlineData(40, WildKind.Sand)]
-    [InlineData(42, WildKind.Ship)]
+    [InlineData(58, WildKind.Ship)]
     [InlineData(51, WildKind.Fire)]
     [InlineData(52, WildKind.Whirl)]
     public void Each_new_coast_finds_places_that_are_even_for_every_two_neighbours(int number, WildKind kind)
@@ -378,5 +381,52 @@ public class WildTests
         while (match.World.Tick < one.Until + 10 * Second) { match.Step(); again.Step(); }
         Assert.Null(MatchState.Difference(match, again));
         Assert.Equal(match.Fingerprint(), again.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData("Storm Coast")]
+    [InlineData("New Coast 1.58")]
+    [InlineData("New Coast 1.59")]
+    public void A_ship_harms_nobody_outside_of_what_the_small_map_shows(string map)
+    {
+        WildPlan plan = WildPlan.Of(MapFile.Plan(map).Id)!;
+        Assert.Equal(WildKind.Ship, plan.Kind);
+        for (int place = 0; place < plan.Places.Length; place++)
+        {
+            Match match = Waking(place, 100, map);
+            Map land = match.World.Map;
+            Upheaval one = match.Wild.All[0];
+            for (int tick = one.From; tick < one.DangerUntil; tick += Second)
+            {
+                (int bx, int by, int sx, int sy) = one.Hull(tick);
+                for (int part = 0; part <= 20; part++)
+                {
+                    (int x, int y) = (bx + (sx - bx) / 20 * part, by + (sy - by) / 20 * part);
+                    if (x < 0 || y < 0 || x >= land.Wide * Map.CellSize || y >= land.High * Map.CellSize) continue;
+                    // Its wave harms up to 26.5 m to each side.
+                    Assert.True(one.FromDanger(x, y) <= -26_500, $"place {place}, second {(tick - one.From) / Second}, {part * 5}% from the bow: {one.FromDanger(x, y)} mm");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void The_wreck_stays_closed_when_a_building_beside_it_falls()
+    {
+        Match match = Waking(0, 60, "Storm Coast");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        while (world.Tick <= one.Until) match.Step();
+        // A building that falls opens all cells under it, also those on which the wreck lies.
+        world.Map.Block(world.Types[Enumerable.Range(0, world.Types.Count).First(n => world.Types[n].IsBuilding && world.Types[n].Wide > 3)], one.Cells[one.Cells.Length / 2], false);
+        Assert.Contains(one.Cells, c => !world.Map.IsBlocked(c));
+        for (int n = 0; n <= Second; n++) match.Step();
+        Assert.All(one.Cells, c => Assert.True(world.Map.IsBlocked(c)));
+    }
+
+    [Fact]
+    public void The_menu_knows_of_every_map_whether_there_is_something()
+    {
+        foreach (MapPlan map in MapFile.All) Assert.Equal(WildPlan.Of(map.Id) != null, WildPlan.IsThere(map.Title));
     }
 }

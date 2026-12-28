@@ -33,7 +33,7 @@ public sealed partial class WildView : Node3D
     public bool Buries(Vector3 place)
     {
         foreach (Seen seen in _all)
-            if (_last > seen.From && _last < seen.Until && seen.Buried.TryGetValue(_map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), out int when) && _last - seen.From > when / (float)Tide.TicksPerSecond) return true;
+            if (seen.One.Kind != WildKind.Fire && _last > seen.From && _last < seen.Until && seen.Buried.TryGetValue(_map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), out int when) && _last - seen.From > when / (float)Tide.TicksPerSecond) return true;
         return false;
     }
 

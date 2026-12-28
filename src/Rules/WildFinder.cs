@@ -31,8 +31,8 @@ internal sealed class WildFinder
         (_wide, _high, _ground, _kind) = MapFile.Read(plan.Id);
         _homes = [.. plan.Starts.Select(s => (s.Land[0] / 1000, s.Land[1] / 1000))];
         _bars = [.. GroundKind.All.Select(k => k.Speed[(int)Tread.Tracks] == 0)];
-        _open = Reached(_kind, _bars, int.MinValue);
-        _dry = Reached(_kind, _bars, Wet);
+        _open = Reached(_kind, _bars, int.MinValue, _homes);
+        _dry = Reached(_kind, _bars, Wet, _homes);
         // Neighbours: nobody else stands in the circle between them.
         _pairs = [.. from a in Enumerable.Range(0, _homes.Length) from b in Enumerable.Range(a + 1, _homes.Length - a - 1)
             where Enumerable.Range(0, _homes.Length).All(c => c == a || c == b || Square(_homes[a], _homes[c]) + Square(_homes[b], _homes[c]) >= Square(_homes[a], _homes[b])) select (a, b)];
@@ -45,7 +45,7 @@ internal sealed class WildFinder
         string climate = MapFile.Alike(plan.Id);
         if (climate is "estuary" && land.Woods() is var trees && land.IsFair(WildKind.Fire, trees)) return new WildPlan(WildKind.Fire, trees);
         if (climate is "storm-coast" or "estuary" or "great-delta" && land.Shores(true) is var hull && land.IsFair(WildKind.Ship, hull)) return new WildPlan(WildKind.Ship, hull);
-        if (climate == "salt-coast" && land.Sand() is { Length: > 0 } sand) return new WildPlan(WildKind.Sand, sand);
+        if (climate == "salt-coast" && land.Sand() is var sand && land.IsFair(WildKind.Sand, sand)) return new WildPlan(WildKind.Sand, sand);
         if (climate is "ember" or "coral" && land.Noses(true) is var fire && land.IsFair(WildKind.Volcano, fire)) return new WildPlan(WildKind.Volcano, fire);
         if (land.Noses(false) is var rock && land.IsFair(WildKind.Slide, rock)) return new WildPlan(WildKind.Slide, rock);
         return land.Shores(false) is { Length: > 0 } wind ? new WildPlan(WildKind.Whirl, wind) : null;
@@ -62,11 +62,11 @@ internal sealed class WildFinder
     private int At(int x, int z) => Has(x, z) ? _ground[Cell(x, z)] : int.MinValue / 2;
     private static (int X, int Z) Along((int X, int Z) from, (int X, int Z) way, int far) => (from.X + way.X * far / 1000, from.Z + way.Z * far / 1000);
 
-    private bool[] Reached(byte[] kind, bool[] bars, int least, (int X, int Z)? bow = null, (int X, int Z) stern = default)
+    private bool[] Reached(byte[] kind, bool[] bars, int least, (int X, int Z)[] homes, (int X, int Z)? bow = null, (int X, int Z) stern = default)
     {
         var seen = new bool[_ground.Length];
         var queue = new Queue<int>();
-        foreach ((int x, int z) in bow == null ? _homes : _homes[..1]) if (!seen[Cell(x, z)]) { seen[Cell(x, z)] = true; queue.Enqueue(Cell(x, z)); }
+        foreach ((int x, int z) in homes) if (!seen[Cell(x, z)]) { seen[Cell(x, z)] = true; queue.Enqueue(Cell(x, z)); }
         while (queue.TryDequeue(out int cell))
             for (int n = 0; n < 4; n++)
             {
@@ -115,7 +115,7 @@ internal sealed class WildFinder
         for (int z = 24; z < _high * 2 - 24; z += 8)
             for (int x = 24; x < _wide * 2 - 24; x += 8)
             {
-                if (At(x, z) < (fire ? 14_000 : 12_000) || !IsClear((x, z), fire ? 100 : 70)) continue;
+                if (At(x, z) < (fire ? 14_000 : 12_000) || !IsClear((x, z), fire ? 100 : 130)) continue;
                 for (int way = 0; way < _ways.Length; way++) if (Nose((x, z), way, fire) is { } one) found.Add(one);
             }
         return Choose(found, 8, 170, Swims);
@@ -182,7 +182,18 @@ internal sealed class WildFinder
         if (streams.Skip(1).SelectMany(s => s).Concat(stream.Skip(shore)).Any(b => !IsClear((b.X, b.Z), beside))) return null;
         // Where one gets across at the Flood anyway little is gained.
         bool new_ = !IsShort((arms[0][^1].X, arms[0][^1].Z), (arms[1][^1].X, arms[1][^1].Z), across * 2);
+        if (streams.Any(s => IsBuilt(s, s == streams[0] ? shore : 0))) return null;
         return ((new_ ? 0 : 150) + (uneven - 100) * 8 + across + foot / 2 - Math.Min(top, 26_000) / 250, pair, place);
+    }
+
+    /// <summary>Whether somebody lives where a stream comes.</summary>
+    private bool IsBuilt(Bend[] stream, int from)
+    {
+        for (int n = Math.Max(0, from - 1); n + 1 < stream.Length; n++)
+            for (int z = Math.Min(stream[n].Z, stream[n + 1].Z) - 58; z <= Math.Max(stream[n].Z, stream[n + 1].Z) + 58; z += 2)
+                for (int x = Math.Min(stream[n].X, stream[n + 1].X) - 58; x <= Math.Max(stream[n].X, stream[n + 1].X) + 58; x += 2)
+                    if (Has(x, z) && GroundKind.All[_kind[Cell(x, z)]].IsRoof && WildClock.FromLine(x, z, stream[n].X, stream[n].Z, stream[n + 1].X, stream[n + 1].Z).Far < 58) return true;
+        return false;
     }
 
     private static int Length(Bend[] arm) => Far((arm[0].X, arm[0].Z), (arm[^1].X, arm[^1].Z));
@@ -293,7 +304,7 @@ internal sealed class WildFinder
                 }
                 // Better on ground that the Flood spares, near the water, after a long way.
                 long bad = (uneven - 100) * 10 + (_dry[Cell(x, z)] && At(x, z) >= Wet + 300 ? 0 : 70) + Numbers.Sqrt(least) + ((ship ? 720 : 460) - Math.Min(ship ? 720 : 460, long_)) / 2;
-                found.Add((bad, pair, new WildPlace([way[0].X, way[0].Z], ship ? 34 : 46, [bends], bends.Length - 1, [x, z], [1, 0])));
+                found.Add((bad, pair, new WildPlace([way[0].X, way[0].Z], ship ? 48 : 46, [bends], bends.Length - 1, [x, z], [1, 0])));
             }
         return Choose(found, 10, 140, place => !ship || Swims(place) && Drives(place));
 
@@ -348,7 +359,17 @@ internal sealed class WildFinder
             for (int k = 0; k <= n - 8; k += 11) bends.Add(way[k]);
             bends.Add(way[n]);
             bends.Add(Point(26));
-            return bends;
+            // Round corners: her hull is stiff and swings out where the way is sharp. Of the last piece only a little is lost.
+            var round = new List<(int X, int Z)> { bends[0] };
+            for (int k = 1; k + 1 < bends.Count; k++)
+            {
+                ((int X, int Z) a, (int X, int Z) b, (int X, int Z) c) = (bends[k - 1], bends[k], bends[k + 1]);
+                int after = k + 2 == bends.Count ? 10 : 30;
+                round.Add((b.X + (a.X - b.X) * 30 / 100, b.Z + (a.Z - b.Z) * 30 / 100));
+                round.Add((b.X + (c.X - b.X) * after / 100, b.Z + (c.Z - b.Z) * after / 100));
+            }
+            round.Add(bends[^1]);
+            return round;
         }
         return null;
     }
@@ -356,11 +377,14 @@ internal sealed class WildFinder
     /// <summary>Whether she keeps away from the harbours, where fleets lie, and from the bases.</summary>
     private bool Lies(List<(int X, int Z)> way)
     {
+        // At first she lies behind the first bend.
+        int first = Math.Max(1, Far(way[0], way[1]));
+        way = [(way[0].X + (way[0].X - way[1].X) * WildPlan.HullLong / first, way[0].Z + (way[0].Z - way[1].Z) * WildPlan.HullLong / first), .. way];
         for (int n = 0; n + 1 < way.Count; n++)
             for (int part = 0; part < 8; part++)
             {
                 (int X, int Z) at = (way[n].X + (way[n + 1].X - way[n].X) * part / 8, way[n].Z + (way[n + 1].Z - way[n].Z) * part / 8);
-                if (_plan.Starts.Any(s => Far((s.Harbour[0] / 1000, s.Harbour[1] / 1000), at) < 85) || !IsClear(at, 34) || n + 2 < way.Count && At(at.X, at.Z) > -900) return false;
+                if (_plan.Starts.Any(s => Far((s.Harbour[0] / 1000, s.Harbour[1] / 1000), at) < 85) || !IsClear(at, 48) || n + 2 < way.Count && Has(at.X, at.Z) && At(at.X, at.Z) > -900) return false;
             }
         return true;
     }
@@ -381,8 +405,13 @@ internal sealed class WildFinder
         Bend a = place.Streams[0][^2], b = place.Streams[0][^1];
         int far = Far((a.X, a.Z), (b.X, b.Z));
         (int X, int Z) stern = (b.X + (a.X - b.X) * WildPlan.HullLong / far, b.Z + (a.Z - b.Z) * WildPlan.HullLong / far);
-        bool[] now = Reached(_kind, _bars, int.MinValue, (b.X, b.Z), stern);
-        return _homes.All(h => now[Cell(h.X, h.Z)] == _open[Cell(h.X, h.Z)]) && now[Cell(place.Gift[0], place.Gift[1])];
+        bool[] one = Reached(_kind, _bars, int.MinValue, _homes[..1], (b.X, b.Z), stern), before = Reached(_kind, _bars, int.MinValue, _homes[..1]), all = Reached(_kind, _bars, int.MinValue, _homes, (b.X, b.Z), stern);
+        if (_homes.Any(h => one[Cell(h.X, h.Z)] != before[Cell(h.X, h.Z)]) || !all[Cell(place.Gift[0], place.Gift[1])]) return false;
+        // And no corner of the shore is shut in between the hull and the water: the wreck never goes away.
+        int lost = 0;
+        for (int cell = 0; cell < all.Length; cell++)
+            if (_open[cell] && !all[cell] && WildClock.FromLine(cell % _wide * 2, cell / _wide * 2, b.X, b.Z, stern.X, stern.Z).Far > WildPlan.HullHalf + 3) lost++;
+        return lost < 5;
     }
 
     // ---- A fire: through a wood between two neighbours ----
