@@ -87,7 +87,7 @@ internal sealed partial class PhotoFilm : SubViewport
     {
         DateTime now = DateTime.Now;
         Task before = _kept;
-        Task<string?> mine = Task.Run(async () => { await before; try { return Write(image, folder, map, now); } finally { image.Dispose(); } });
+        Task<string?> mine = Beside.Run(() => { before.Wait(); try { return Write(image, folder, map, now); } finally { image.Dispose(); } });
         _kept = mine.ContinueWith(_ => { }, TaskScheduler.Default);
         return mine;
     }
