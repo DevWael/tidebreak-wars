@@ -359,7 +359,7 @@ public partial class Main : Node
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
             case "credits": ShowCredits(); break;
             case "missions": Campaign.Pretend(); ShowMissions(); break;
-            case "missions-won": Campaign.Pretend(("nine1", BotLevel.Hard, 937)); ShowMissions(); break;
+            case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
             case "home-daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowHome(); break;

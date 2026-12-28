@@ -146,9 +146,9 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 | Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
 | --- | --- | --- | --- | --- | --- |
 | 100% | 13:40 four times | 20:46, 18:49, 21:22, 18:59 | 13:11, 13:15, 13:14, 13:35 | 15:35, 15:54, 17:09, 21:35 | 13:50, 13:47, 13:47, 13:47 |
-| 70% | not measured | 43:10, 19:55, 31:59, 15:10 | 12:53, 12:57, 13:16, 13:59 | 16:57, 17:23, lost 10:45, lost 9:09 | 13:49, 13:47, 13:47, 13:47 |
+| 70% | 13:40, 13:40, 16:38, lost 19:47 | 43:10, 19:55, 31:59, 15:10 | 12:53, 12:57, 13:16, 13:59 | 16:57, 17:23, lost 10:45, lost 9:09 | 13:49, 13:47, 13:47, 13:47 |
 | 40% | 13:40, 13:40, 18:50, 20:09 | lost 54:27, 33:57, 33:45, 20:30 | 13:05, 12:54, 13:10, 13:32 | 18:31, 18:45, 26:52, 24:23 | 13:49, 13:46, 13:46, 13:46 |
-| nothing | lost 15:00, 13:00, 12:00, before 12:00 | lost 42:44, 12:36, 6:35, 6:44 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
+| nothing | lost 15:00, 13:00, 12:00, 12:00 | lost 42:44, 12:36, 6:35, 6:44 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
 
 In Hide and Seek the pilot looks for nothing: it waits until the mark comes. Many of these missions follow the sea, so they take the same time on every level.
 
