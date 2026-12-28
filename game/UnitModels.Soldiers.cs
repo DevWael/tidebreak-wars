@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What a squad does besides walking and shooting. The battle says it before it draws the squad.</summary>
-public enum Deed : byte { None, Works, Swims, Flies, LiesLow, Cheers, Special }
+public enum Deed : byte { None, Works, Swims, Flies, LiesLow, Cheers, Special, Salutes }
 
 /// <summary>
 /// The soldiers. In the rules a squad is one unit; here each man of it walks by himself: he follows his place in the squad at his own
@@ -41,6 +41,7 @@ public partial class UnitModels
     {
         if (_blasts.Count > 60) _blasts.RemoveAt(0);
         _blasts.Add((place, size, _clock));
+        Shake(place, size); // and what stands on wheels rocks: UnitModels.Weight.cs
     }
 
     /// <summary>A squad comes out of a vehicle in this moment: they jump down, or slide down on ropes when it is in the air.</summary>
@@ -90,7 +91,7 @@ public partial class UnitModels
     /// <summary>Where a man of a squad belongs: a loose group that keeps its shape while the squad turns, so nobody runs around his friends.</summary>
     private static Vector3 Post(int unit, int n, int of, float apart, Vector3 place, float heading)
     {
-        if (of < 2) return place;
+        if (of < 2 || unit >= Parade) return place;
         float angle = (Alone(unit) ? heading : unit * 2.4f) + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = (1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0)) * apart;
         return new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
     }
@@ -124,6 +125,9 @@ public partial class UnitModels
         (float sin, float cos) = Mathf.SinCos(angle);
         return new Vector3(way.X * cos + way.Z * sin, way.Y, way.Z * cos - way.X * sin);
     }
+
+    /// <summary>From this slot on there are men who are in no match: each stands where he is put. See Battle.Overture.cs and Battle.Finale.cs.</summary>
+    public const int Parade = Snapshot.Capacity - 60;
 
     // The first slots are those of portraits and of a stage: there a squad stands as it is turned.
     private static bool Alone(int unit) => unit == 0;
@@ -160,11 +164,12 @@ public partial class UnitModels
                 at = end.Lerp(RopeTo(unit, end), (1 - down) * (1 - 0.35f * down)); // he brakes a little before the ground
             }
             man.At.Y = at.Y;
-            float twist = TwistOf(man, unit, aim, moves);
-            var body = new Basis(Vector3.Up, man.Faces);
+            Man shown = Posed(unit, n, all, man);
+            float twist = TwistOf(shown, unit, aim, moves);
+            var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
             float size = model.Scale * (0.965f + 0.07f * Own(unit, n, 2));
-            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(man, all), man.Before, 4 * (n % 3 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(man.Changed, 0.995f));
+            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(shown, all), shown.Before, 4 * (n % 3 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
             Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * size), at), colour, custom);
         }
     }
@@ -215,6 +220,7 @@ public partial class UnitModels
         else if (deed == Deed.Swims) wants = "swim";
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
+        else if (deed == Deed.Salutes && !goes && man.Turning < 0.5f) wants = all.Has("salute");
         else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : man.Speed > (man.Does == "run" ? 1.75f : 2.05f) && all.Knows("run") ? "run" : "walk";
         else if (deed == Deed.Works && all.Knows("work")) wants = "work";
         else if (deed == Deed.Special && all.Knows("special")) wants = "special";

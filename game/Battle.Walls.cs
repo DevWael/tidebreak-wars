@@ -145,8 +145,8 @@ public partial class Battle
     private void DrawLineGhost()
     {
         _ghosts.Clear();
-        _laid.RemoveAll(l => !_orders.Contains(l.Order) && Now.Tick > l.Tick + 2);
-        for (int n = 0; n < _laid.Count; n++) if (_orders.Contains(_laid[n].Order)) _laid[n] = _laid[n] with { Tick = Now.Tick };
+        _laid.RemoveAll(l => !Unheard.Contains(l.Order) && Now.Tick > l.Tick + 2);
+        for (int n = 0; n < _laid.Count; n++) if (Unheard.Contains(_laid[n].Order)) _laid[n] = _laid[n] with { Tick = Now.Tick };
         // An order that waits for the next tick, or for the end of a pause.
         foreach ((_, WallPlan plan, _) in _laid) Add(plan);
         if (WallLine is { } line) Add(line);

@@ -2,7 +2,7 @@
   "id": "nine2", "campaign": "nine", "number": 2,
   "title": "The Toll",
   "map": "Storm Coast",
-  "minutes": 20, "sea": "Slow", "seed": 11, "landmarks": true, "money": [6000, 5000, 5000, 5000],
+  "minutes": 20, "sea": "Slow", "seed": 20, "landmarks": true, "money": [6000, 5000, 5000, 5000],
   "lock": {"place": "fort", "until": "open"},
   "briefing": [
     {"who": "egypt", "text": "The second mast stands in Tempest Fort. It wants money.", "mood": "cannot believe it himself"},

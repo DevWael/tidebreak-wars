@@ -84,8 +84,8 @@ vec4 look() {
 		return vec4(colour * (all * 0.9 + rim * 0.8), all * 0.72);
 	}
 	if (mode == 3) {
-		// Only a border that turns slowly. A filled circle would swallow the rings of the units that are selected.
-		float edge = ring(far, outer - 0.6, 0.7) * (0.45 + 0.55 * step(0.35, fract(angle * floor(outer * 0.4) + turn * 0.6)));
+		// Only a thin border that turns slowly. What is selected has the strongest ring, and a filled circle would swallow the rings of the units that are selected.
+		float edge = ring(far, outer - 0.6, 0.35) * (0.25 + 0.35 * step(0.35, fract(angle * floor(outer * 0.4) + turn * 0.6)));
 		float all = clamp(edge * 0.8, 0.0, 1.0) * strength;
 		return vec4(colour * all, all * 0.55);
 	}

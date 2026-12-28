@@ -1,0 +1,102 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// How aircraft hang in the air: they lean into a curve, put the nose down to go faster and up to stop, give way when they are hit, and rock on
+/// their legs when they touch down. A small drone does it at once, an airship takes its time. It is also how a ship lies on dry ground.
+/// All of it is for the eye: docs/weight.md.
+/// </summary>
+public sealed class Soaring
+{
+    private struct Wing
+    {
+        public Vector3 Place;
+        public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists;
+        public double Seen;
+    }
+
+    private readonly Wing[] _wings = new Wing[Snapshot.Capacity];
+
+    /// <summary>How heavy it is for the eye: 0.35 for a drone, 1 for a fighter, up to 2.6 for an airship.</summary>
+    private static float HeavyOf(UnitType type) => World.FallsHard(type) ? Math.Clamp(UnitModels.LengthOf(type) / 8, 1.7f, 2.6f) : Math.Clamp(UnitModels.LengthOf(type) / 11, 0.35f, 1.6f);
+
+    /// <summary>How an aircraft leans now. Call it once for each in every picture.</summary>
+    /// <param name="sits">How far it is down on its legs, from 0 to 1.</param>
+    /// <param name="jammed">Nobody holds the stick.</param>
+    /// <param name="down">How far it sinks into its legs, in m.</param>
+    public Basis Lean(int unit, UnitType type, Vector3 place, float heading, float sits, bool jammed, double clock, float delta, out float down)
+    {
+        ref Wing it = ref _wings[unit];
+        if (!UnitModels.Weighs)
+        {
+            // How it was before, for pictures side by side.
+            (float turned, float idle) = (delta > 0 && clock - it.Seen < 0.3 ? Mathf.AngleDifference(it.Heading, heading) / delta * 0.05f : 0, jammed ? 0.35f * Mathf.Sin((float)clock * 9 + unit) : 0.03f * Mathf.Sin((float)clock * 1.3f + unit * 2.1f));
+            (it.Bank, bool stays, bool goes) = (Mathf.Lerp(it.Bank, sits > 0.6f ? 0 : Math.Clamp(turned * (type.Jet ? 9 : 2), type.Jet ? -0.95f : -0.3f, type.Jet ? 0.95f : 0.3f), 1 - Mathf.Exp(-5 * delta)), sits > 0.6f, place.DistanceTo(it.Place) > 0.01f);
+            (it.Place, it.Heading, it.Seen, down) = (place, heading, clock, 0);
+            return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, stays ? 0 : type.Jet ? idle * 0.5f : goes ? 0.22f + idle : idle) * new Basis(Vector3.Back, -it.Bank + (stays ? 0 : idle));
+        }
+        Vector3 went = place - it.Place;
+        float dt = delta, heavy = HeavyOf(type), rests = Mathf.SmoothStep(0.55f, 0.98f, sits);
+        bool jet = type.Jet, airship = World.FallsHard(type);
+        if (clock - it.Seen > Math.Max(0.3, delta * 2.5) || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits };
+        else if (dt > 0)
+        {
+            float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), soon = 1 - Mathf.Exp(-dt / 0.09f);
+            it.Speed = Mathf.Lerp(it.Speed, (went.X * Mathf.Sin(heading) + went.Z * Mathf.Cos(heading)) / dt, soon);
+            it.Slow = Mathf.Lerp(it.Slow, it.Speed, 1 - Mathf.Exp(-dt / (0.45f + 0.35f * heavy)));
+            it.Turn = Mathf.Lerp(it.Turn, Mathf.AngleDifference(it.Heading, heading) / dt, soon);
+            float climbs = Math.Clamp(went.Y / dt / full, -1, 1), hurries = Math.Clamp(it.Speed / full, 0, 1.2f), pushed = Math.Clamp((it.Speed - it.Slow) / full, -1, 1);
+            // A wing turns by leaning, so it leans far. An airship hardly does, and to the outside.
+            float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * hurries * 0.36f, -0.5f, 0.5f);
+            float nose = airship ? -0.16f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.15f * hurries + 0.34f * pushed;
+            (bank, nose) = (bank * (1 - rests), nose * (1 - rests));
+            float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 1.1f : 1.15f);
+            // It touches the ground: down into its legs, and a wobble.
+            if (sits >= 0.97f && it.Sits < 0.97f)
+            {
+                it.SinksPace -= 1.5f;
+                it.BankPace += (unit % 2 == 0 ? 0.30f : -0.30f) / Mathf.Sqrt(heavy);
+                it.NosePace += 0.34f / Mathf.Sqrt(heavy);
+            }
+            for (float left = Math.Min(dt, 0.5f); left > 1e-5f; left -= 0.017f)
+            {
+                float step = Math.Min(left, 0.017f);
+                it.BankPace -= ((it.Bank - bank) * beat * beat + it.BankPace * damp) * step;
+                it.Bank += it.BankPace * step;
+                it.NosePace -= ((it.Nose - nose) * beat * beat + it.NosePace * damp) * step;
+                it.Nose += it.NosePace * step;
+                it.SinksPace -= (it.Sinks * 90 + it.SinksPace * 7) * step;
+                it.Sinks += it.SinksPace * step;
+            }
+        }
+        (it.Place, it.Heading, it.Seen, it.Sits) = (place, heading, clock, sits);
+        float now = (float)clock, own = unit * 2.1f, air = (1 - rests) * (jet ? 0.012f : airship ? 0.012f : 0.03f / Mathf.Sqrt(heavy)), slow = airship ? 0.5f : 1.3f;
+        float sways = jammed ? (1 - rests) * 0.35f * Mathf.Sin(now * 9 + unit) : air * Mathf.Sin(now * slow + own), nods = jammed ? sways : air * 0.8f * Mathf.Sin(now * slow * 0.77f + own * 1.7f);
+        down = rests > 0 ? Math.Clamp(it.Sinks, -0.35f, 0.15f) * rests : (1 - rests) * (jet ? 0 : (airship ? 0.25f : 0.14f) * Mathf.Sin(now * slow * 0.6f + own));
+        return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Clamp(it.Nose, -0.6f, 0.6f) + nods) * new Basis(Vector3.Back, -Math.Clamp(it.Bank, -1.2f, 1.2f) + sways);
+    }
+
+    /// <summary>Something burst at it: it is thrown aside, and catches itself again.</summary>
+    /// <param name="way">Where it is pushed, in the world.</param>
+    public void Struck(int unit, UnitType type, Vector3 way, float damage)
+    {
+        ref Wing it = ref _wings[unit];
+        float strong = Math.Min(0.9f, 3.2f * damage / Math.Max(1, type.Health)) / Mathf.Sqrt(HeavyOf(type));
+        if (strong < 0.05f) return;
+        float to = Mathf.Atan2(way.X, way.Z) - it.Heading;
+        it.BankPace = Math.Clamp(it.BankPace + Mathf.Sin(to) * strong * 2.2f, -2.5f, 2.5f);
+        it.NosePace = Math.Clamp(it.NosePace + Mathf.Cos(to) * strong * 1.2f, -1.5f, 1.5f);
+    }
+
+    /// <summary>A ship on dry ground lies down on one side, slowly, and comes up again with the water.</summary>
+    public Basis Lists(int unit, UnitType type, bool dry, bool isNew, float delta)
+    {
+        ref Wing it = ref _wings[unit];
+        it.Lists = isNew ? dry ? 1 : 0 : Mathf.MoveToward(it.Lists, dry ? 1 : 0, delta * (dry ? 0.32f : 0.5f));
+        if (it.Lists <= 0) return Basis.Identity;
+        float lies = Mathf.SmoothStep(0, 1, it.Lists), side = unit % 2 == 0 ? 1 : -1;
+        return Basis.FromEuler(new Vector3(-0.03f * lies, 0, side * lies * Math.Clamp(3.2f / UnitModels.LengthOf(type), 0.07f, 0.17f)));
+    }
+}

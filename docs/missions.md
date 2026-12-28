@@ -75,6 +75,17 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave. With `hidden` the mark comes only after so many seconds. `"at": "parcels"` is the next one that is closed. `who` and `need` count "3 / 8" of them at the place. For the pilot too: `storm` goes only while the weather hides it, `escort` is a tag that it stays with |
 | `events` | What happens: see below |
 
+The [sharp battles](sharp-battles.md) have four parts more, and any mission can have the first two:
+
+| Part | What it says |
+| --- | --- |
+| `seaFrom` | The second of the normal tide at which it begins: 0 low water, 150 the sea comes, 240 high water, 390 it leaves |
+| `look` | Where the camera begins: x, y and how far away |
+| `aim` | `sign`, `number`, `text`: what the first star is for. `"time": true` when the number is seconds |
+| `stars` | Two more: `sign`, `text`, what `count`s (`Lost`, `Drowned`, `Shots`, `Seconds`, `Left`, `Fell`, `Happened`, `Wounds`), `of` which tag or event, and `least` or `most` |
+
+A group with `"bold": true` follows its enemy also over ground that the sea will take. In `when`, `{"counts": "Shots", "least": 1}` asks for what the stars count. A goal with `"fell": "guns", "need": 8` shows how many of a tag are gone.
+
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target. For giants there are two more: `Stand` goes on, but stands while two of yours are within 95 m, and `Lamps` goes to the last lamp of the file that burns.
 
 **An event** happens once when everything in `when` is so for `wait` seconds. With `every` and `times` it comes again, `until` another event has happened.
