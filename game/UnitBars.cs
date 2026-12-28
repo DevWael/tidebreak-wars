@@ -53,6 +53,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
+    /// <summary>The signs over the squads as they stand now, for the same reason.</summary>
+    public IEnumerable<Rect2> Signs => _squads.Select(s => new Rect2(s.At - new Vector2(18, 18), new Vector2(s.Count > 1 ? 54 : 36, 36)));
     private readonly List<Rect2> _boxes = [], _taken = [], _giants = [];
     private readonly List<int> _walking = []; // all giants, so that nobody looks through the whole army for them
 
@@ -126,7 +128,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
             float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.8f : 1), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
-            Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health);
+            // Red is the enemy alone. Who is hardly alive has a short bar that is nearly white and beats.
+            Color colour = now.Team[i] != Sides.Own ? Danger : health > 0.3f ? OfHealth(health) : Low.Lerp(new Color("ffb03a"), 0.4f + 0.4f * Mathf.Sin((float)Clock * 7));
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.

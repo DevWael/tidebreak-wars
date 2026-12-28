@@ -27,7 +27,9 @@ public static class Look
         _ => new Color("7df08f"),
     };
 
-    public static Color OfHealth(float health) => health > 0.6f ? Good : health > 0.3f ? Gold : Bad;
+    public static Color OfHealth(float health) => health > 0.6f ? Good : health > 0.3f ? Gold : Low;
+    /// <summary>Hardly alive. Nearly white, because red is the enemy.</summary>
+    public static readonly Color Low = new("fff0d2");
 
     public static float Wide(string text, int size, Font? font = null)
     {
