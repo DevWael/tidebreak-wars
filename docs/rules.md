@@ -623,7 +623,7 @@ The same with 40 matches on each of the other maps, first side : second side:
 
 ## The wild land
 
-`MatchSetup.Wild`: once or twice in a match on Ember Island, Northern Fjords, Coral Isles and Salt Coast the land does something great, the same for everybody and told 75 seconds before. All about it: [wild.md](wild.md).
+`MatchSetup.Wild`: once or twice in a match on every large map and every new coast the land does something great, the same for everybody and told 75 seconds before. All about it: [wild.md](wild.md).
 
 ## Weather
 

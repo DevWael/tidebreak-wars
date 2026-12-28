@@ -4187,7 +4187,9 @@
   "Rockfall": "Desmoronamento",
   "Not on this map": "Não há neste mapa",
   "Volcano": "Vulcão",
-  "Whirlwind": "Tromba-d'água"
+  "Whirlwind": "Tromba-d'água",
+  "Ghost ship": "Navio fantasma",
+  "Forest fire": "Incêndio florestal"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "O COMPUTADOR JOGA POR",
@@ -4405,6 +4407,8 @@
   "Draw": "Desenhar",
   "Your own coasts": "Suas costas",
   "Delete {0}?": "Apagar {0}?",
-  "Keep": "Manter"
+  "Keep": "Manter",
+  "Repair can do no more. Move the start that blinks, or draw more land there.": "Não dá para consertar mais. Mova o ponto que pisca ou desenhe mais terra ali.",
+  "Repair can do no more. Draw it another way where it blinks.": "Não dá para consertar mais. Desenhe de outro jeito onde pisca."
  }
 }
