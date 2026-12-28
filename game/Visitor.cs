@@ -95,6 +95,9 @@ public partial class Visitor(Main main, string folder) : Node
             case "helper": // a computer goes on in the place of the player
                 _battle?.Match.StandIn(Battle.Player, Enum.Parse<BotLevel>(part[1]));
                 break;
+            case "pilot": // the one of the tests plays a mission on, until a second of the match
+                if (_battle is { } mission) { mission.Pilot = new MissionPilot(mission.Match).Think; mission.SkipTo((int)(float.Parse(part[1]) * Tide.TicksPerSecond)); mission.Pilot = null; }
+                break;
             case "look": await See(part[1], true); break;
             case "count": await See(part[1], false); break;
             case "where": Where(); break;
