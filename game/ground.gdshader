@@ -161,14 +161,15 @@ void fragment() {
 	colour *= 1.0 - 0.55 * track * (0.75 + 0.25 * step(0.4, fract(dot(place.xz, vec2(1.1, 0.9)))));
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
-	float wet = smoothstep(wet_line + 0.18, wet_line - 0.12, height + 0.10 * uneven), damp = wet, film = 0.0;
+	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0;
 	if (height < 3.7 && height > level - 0.4) {
 		vec2 stays = full ? texture(low_map, at).rg : vec2(0.0);
 		float gone = height - damp_line, even = smoothstep(0.88, 0.99, up.y);
 		damp = max(wet, 0.62 * smoothstep(0.35, -0.35, gone + 0.9 * uneven + 0.7 * specks - 0.5 * stays.r));
 		float rill = smoothstep(0.18, 0.70, stays.r) * smoothstep(1.3, 0.2, gone), pool = smoothstep(0.10, 0.34, stays.g - 0.45 * max(gone, 0.0)) * smoothstep(1.4, 0.6, gone) * even;
-		film = max(max(rill * 0.8, pool), wet * even * (0.30 + 0.55 * smoothstep(-0.12, 0.16, uneven + specks)));
+		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(-0.03, -0.15, uneven + 1.3 * specks + 0.5 * (shade - 1.0) - 0.35 * stays.r));
 		damp = max(damp, max(rill, pool));
+		colour *= 1.0 - 0.40 * film; // clear water over dark sand: what is bright in it is the sky
 		film *= smoothstep(level - 0.06, level + 0.03, height); // under the sea it is no mirror
 		colour = mix(colour, colour * vec3(0.72, 0.90, 0.92), pool); // water stands on it
 		// The highest place that the sea reached: weed, wood and shells, in a line that breaks off and begins again.
@@ -229,14 +230,14 @@ void fragment() {
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
-		vec3 light = sky_in(way, lean) * (0.30 + 0.80 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
-		if (night.x > 0.0) light += 0.30 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
+		vec3 light = sky_in(way, lean) * vec3(0.78, 0.98, 1.20) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
+		if (night.x > 0.0) light += 0.75 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
 		EMISSION += light * film * mix(0.35, 1.0, fog.y) * (1.0 - mist) * (1.0 - covered);
 	}
 	if (night.x > 0.0) {
 		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
 		vec3 lit = lamps(place.xz);
-		EMISSION += (colour * lit + lit * (0.05 * shine + 0.16 * mist)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += (colour * lit + lit * (0.05 * shine + 0.16 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
 		EMISSION += colour * night.x * (0.30 * floods * preview + 0.45 * (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning) * (1.0 - covered);
 	}
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), max(0.5 * damp, film)), 1.0);

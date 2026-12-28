@@ -110,7 +110,8 @@ public partial class Terrain : Node3D
         ShowSea(level, tick, Math.Min(passed, 1));
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         // Colour and pools last longer than the wet of the rules, for the eye.
-        float slowly = Tides.Still ? 0.25f : cycle < Tide.RisingAt ? 3.2f * Mathf.Exp(-cycle / (85f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 3.2f * (cycle - Tide.FallingAt) / falling : 0;
+        const float most = 2.65f, rest = 0.55f; // nothing is left when the sea turns, so nothing jumps
+        float slowly = Tides.Still ? 0.25f : cycle < Tide.RisingAt ? Math.Max(0, (most + rest) * Mathf.Exp(-cycle / (85f * Tide.TicksPerSecond)) - rest) : cycle > Tide.FallingAt ? most * (cycle - Tide.FallingAt) / falling : 0;
         _ground.SetShaderParameter("damp_line", level + 0.12f + slowly);
         _ground.SetShaderParameter("high_water", Tides.Still ? level + 0.1f : Tide.FloodLevel / 1000f);
         _ground.SetShaderParameter("warning", warning);
@@ -196,7 +197,6 @@ public partial class Terrain : Node3D
             _water.SetShaderParameter("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
             _water.SetShaderParameter("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
-        _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
         _water.SetShaderParameter("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     }
 

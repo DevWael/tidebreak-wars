@@ -1,11 +1,10 @@
 // What the sea and the wet ground beside it have in common: the swell that SeaField.cs worked out for this map, the tongues of water
 // that run up the beach, and the sky that both show as mirrors. Needs fog.gdshaderinc and clouds.gdshaderinc.
 uniform sampler2D swell_map : filter_linear, repeat_disable; // when a crest comes, how strong it is; the same for a sea one metre higher
-uniform sampler2D low_map : filter_linear, repeat_disable;   // rills, and how deep a pool is
+uniform sampler2D low_map : hint_default_black, filter_linear, repeat_disable;   // rills, and how deep a pool is
 uniform float swell_part;  // how far the sea is between those two heights
 uniform float swell_there; // 0 until the picture is ready
 uniform float flow;        // the time of the waves: it stands still while somebody holds the sea
-uniform vec3 to_sun;
 uniform vec3 sky_top;      // the light of the sky above, and near the horizon
 uniform vec3 sky_far;
 uniform vec4 glitter;      // where the sun would have to stand to glitter in the middle of the view, and how strongly

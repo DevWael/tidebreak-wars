@@ -73,8 +73,8 @@ void fragment() {
 	vec3 wade = vec3(0.050, 0.330, 0.330), sail = vec3(0.006, 0.105, 0.130), deep = vec3(0.003, 0.028, 0.066);
 	vec3 colour = mix(mix(wade, sail, smoothstep(0.7, 1.4, depth)), deep, smoothstep(2.4, 7.4, depth + 0.8 * uneven));
 	colour *= tint;
-	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.62, 0.95, 1.25), 0.55 * night.x);
-	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.95, 1.05, 1.10) + 0.006, 0.45 * weather_falls.z); // the sea has the colour of the sky
+	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
+	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
 	// Light shines through a crest, and the valley behind it is dark: so one sees the swell from far above, also under a grey sky.
 	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y);
 	colour = mix(colour * (1.0 - 0.30 * strong), colour * 1.35 + vec3(0.004, 0.030, 0.030) * tint, crest * crest * strong * smoothstep(0.3, 1.2, depth));
@@ -102,11 +102,14 @@ void fragment() {
 	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
 	if (wall > 0.0) foam += wall * smoothstep(1.5 + 5.0 * strong * (1.0 - tongue.y), 0.0, beach) * smoothstep(0.85 * tongue.y, 0.5 + 0.85 * tongue.y, threads + 0.35);
 	foam += (0.26 + 0.44 * weather.w) * smoothstep(0.62 - 0.20 * weather.w, 1.0 - 0.10 * weather.w, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth) * (0.25 + 0.75 * smoothstep(0.05, 0.5, swell.y)); // the wind makes white horses, none in a lagoon
-	if (weather.w > 0.3 && depth > 1.0) {
-		// A storm draws the foam out into long streaks, and tears the crests off.
+	if (weather.w > 0.3 && depth > 0.8) {
+		// In a storm the crests break far out too: rows of white with gaps, steep in front, lace behind them, and shreds that the wind tears off.
 		vec2 wind = mist_front.xy, drawn = vec2(dot(uv, wind), dot(uv, vec2(-wind.y, wind.x)));
-		float streaks = texture(foam_map, drawn / vec2(130.0, 21.0) - vec2(flow * 0.05, 0.0), SHARP).r;
-		foam += smoothstep(0.3, 0.8, weather.w) * swell.y * (0.42 * smoothstep(0.45, 0.95, streaks * (0.55 + 0.6 * lace)) + 0.85 * smoothstep(0.80, 1.0, crest) * smoothstep(0.40, 0.75, threads * (0.6 + 0.8 * streaks)));
+		float shreds = texture(foam_map, drawn / vec2(44.0, 9.0) - vec2(flow * 0.16, 0.0), SHARP).r, wild = smoothstep(0.3, 0.55, weather.w) * smoothstep(0.08, 0.45, swell.y);
+		float row = smoothstep(0.36, 0.56, tongue.w + 0.22 * uneven), behind = tongue.y + 0.09 * (0.5 - threads);
+		float lip = smoothstep(0.0, 0.025, tongue.y) * smoothstep(0.15, 0.05, behind), back = smoothstep(0.03, 0.10, tongue.y) * exp(-4.5 * tongue.y);
+		foam += wild * row * (lip * (0.75 + 0.5 * threads) + 0.9 * smoothstep(0.98 - 0.75 * back, 1.22 - 0.75 * back, threads + 0.22));
+		foam += wild * 0.55 * smoothstep(0.62, 0.92, shreds) * smoothstep(0.55, 0.0, tongue.y) * smoothstep(0.30, 0.55, tongue.w);
 	}
 	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
@@ -167,7 +170,7 @@ void fragment() {
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
 	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
 	float mist = 0.0;
-	if (mist_colour.a > 0.0) mist = mist_over(place.xz, level, sheet.a);
+	if (mist_colour.a > 0.0) mist = mist_over(place.xz, level, sheet.a) * mix(1.0, 0.45, weather_falls.x); // rain leaves the sea its depth
 	if (dawn > 0.0) colour = mix(colour, vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 0.95, 1.0), dawn * dawn_mist(above, uneven) * smoothstep(0.2, 2.0, low));
 	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
@@ -175,12 +178,14 @@ void fragment() {
 	EMISSION = (sky * mirror * mix(0.45, 1.0, fog.y) * (1.0 - night.x * 0.6) + vec3(1.0, 0.93, 0.78) * spark * smoothstep(0.0, 0.5, depth) * fog.y * (1.0 - weather_falls.z) * (1.0 - night.x)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * dim * (1.0 - covered) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + sheet.rgb * covered;
 	if (night.x > 0.0) {
 		vec2 away = way.xz / max(length(way.xz), 0.1);
-		vec3 lit = lamps(place.xz + lean * 9.0) + 1.3 * lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)); // and what stands there, drawn out on the water
+		vec3 lit = lamps(place.xz + lean * 9.0) + 2.4 * lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)); // and what stands there, drawn out on the water
 		EMISSION += lit * (colour + vec3(0.045)) * mix(0.10, 1.0, fog.y) * (1.0 - covered);
 		// The moon, or the evening sun, lies on the waves as a road of light.
-		float road = max(0.0, dot(normalize(vec3(lean.x * 0.55, 1.0, lean.y * 0.55)), normalize(normalize(CAMERA_POSITION_WORLD - place) + night_moon.xyz)));
-		float sheen = pow(road, 90.0), glints = pow(road, 700.0) * (0.4 + 1.2 * lace);
-		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.07 * sheen + 0.50 * glints) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		// Narrow across the view and long along it, and broken where a wave leans away.
+		vec3 half_moon = normalize(night_moon.xyz - way), right = vec3(-away.y, 0.0, away.x);
+		float side = dot(half_moon.xz, right.xz) - 0.50 * dot(lean, right.xz), far_off = dot(half_moon.xz, away) - 0.40 * dot(lean, away);
+		float sheen = exp(-side * side * 130.0 - far_off * far_off * 9.0), glints = exp(-side * side * 420.0 - far_off * far_off * 22.0) * smoothstep(0.03, 0.17, abs(dot(lean, away) + 0.35 * (small.r - 0.5))) * (0.55 + 0.6 * bubbles);
+		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.12 * sheen + 0.85 * glints) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
 	if (held > 0.0) {

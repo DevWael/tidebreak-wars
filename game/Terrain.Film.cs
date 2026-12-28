@@ -26,7 +26,6 @@ public partial class Terrain
             _air.AmbientLightColor = new Color("8f9fc4");
             far = far.Lerp(warm, 0.55f);
             (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (top.Lerp(new Color("4b7fbe"), 0.45f), far, far);
-            _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
             Darken(0, Colors.White, 1, 0);
         }
         sky.SkyCurve = 0.055f;
