@@ -14,6 +14,7 @@ public partial class Battle
     /// <summary>The last moment of the replay is on the screen.</summary>
     public bool AtEnd => Replay is { } show && (Now.Tick >= show.Ticks || _broken && Now.Tick == Match.World.Tick);
     private volatile bool _broken;
+    private double _settles; // s: after its last moment the match stands still, but what is falling just then still comes down
     private int _replayTaken = -1; // the tick at which it was kept last
 
     /// <summary>One tick of the rules, beside the drawing.</summary>
@@ -38,7 +39,7 @@ public partial class Battle
     private void KeepToTheReplay()
     {
         Now.Events.RemoveAll(e => IsPrivate(e.Kind));
-        if (AtEnd) Frozen = true;
+        if (AtEnd && !Filmed && !Frozen) (Frozen, _settles) = (true, 8);
     }
 
     /// <summary>The mouse only moves the view.</summary>
@@ -65,6 +66,11 @@ public partial class Battle
         catch (AggregateException) { return null; }
         if (_replayTaken == Match.World.Tick) return null;
         _replayTaken = Match.World.Tick;
+        return Taped();
+    }
+
+    private (ReplayHead Head, Tape Tape) Taped()
+    {
         ReplayResult result = Match.Winner >= 0 ? Match.Winner == Side ? ReplayResult.Won : ReplayResult.Lost
             : Match.IsOut(Side) ? ReplayResult.Lost : Match.Survival is { Won: true } ? ReplayResult.Won : ReplayResult.Left;
         return (ReplayHead.Of(Match, Player, result) with { Match = Id }, Tape.Of(Match, Chronicle));
@@ -97,12 +103,13 @@ public partial class Battle
     }
 
     /// <summary>Hands the ground on to the battle that comes after a jump, without tracks. Not when a house has fallen: it may stand there again.</summary>
-    internal void LeaveGround()
+    internal void LeaveGround(Showing? to = null)
     {
         if (_houseFell.Contains(true)) return;
         RemoveChild(_terrain);
         _terrain.Trails.Clear();
-        Replay!.KeepGround(_terrain);
+        _terrain.Scenery?.StandUp();
+        (to ?? Replay!).KeepGround(_terrain);
     }
 
     /// <summary>After a jump: the view, the speed and the rest are as they were.</summary>

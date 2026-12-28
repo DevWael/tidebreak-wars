@@ -2,7 +2,7 @@
 import numpy as np
 
 import details as d
-import parts
+import model_parts as parts
 from kit import Forge
 from wheels import window
 
@@ -28,11 +28,11 @@ def quad(outline, high, k, y0, y1):
     return [[outline[a][0], y0, outline[a][1]], [outline[b][0], y0, outline[b][1]], [high[b][0], y1, high[b][1]], [high[a][0], y1, high[a][1]]]
 
 
-def porthole(m, at, way, radius=0.20):
+def porthole(m, at, way, radius=0.20, paint="glass"):
     at, way = np.asarray(at, float), np.asarray(way, float)
     with m.only(0, 1):
         m.tube(at - way * 0.02, at + way * 0.05, radius * 1.3, "gun", 12)
-        m.disc(at + way * 0.052, way, radius, "glass", 12)
+        m.disc(at + way * 0.052, way, radius, paint, 12)
 
 
 def door(m, wall, a, b=(0.04, 0.80)):
@@ -51,7 +51,8 @@ def door(m, wall, a, b=(0.04, 0.80)):
 
 def lamplighter():
     """NATO's frigate: a high bow, a wheelhouse with a broad view, and a lantern like a lighthouse behind it. A gun in front, missiles beside the funnel, a landing deck behind."""
-    m = Forge(2048, 71)
+    import naval as sea    # the words of the newer ships: naval.py takes the rail and the doors from here
+    m = Forge(1024, 71)
     m.lighter = True
     m.dusty = False
     zs = np.array([-12.4, -10.5, -7.5, -4, 0, 3.5, 6.5, 9.0, 10.9, 12.0, 12.7])
@@ -64,7 +65,7 @@ def lamplighter():
     order = range(len(zs))[::-1]
     for _ in m.both("hull"):
         skin = lambda share, y: [[at_sea[k] * (1 - share) + at_deck[k] * share, y(k), lean(y(k), zs[k])] for k in order]
-        m.sheet([[[at_sea[k] * 0.55, 0.0, lean(0.0, zs[k])] for k in order], skin(0, lambda k: 1.22)], "red", crease=60)
+        m.sheet([[[at_sea[k] * 0.55, 0.0, lean(0.0, zs[k])] for k in order], skin(0, lambda k: 1.22)], "keelred", crease=60)
         m.sheet([skin(0, lambda k: 1.22), skin(0.06, lambda k: 1.42)], "gun", crease=60)
         m.sheet([skin(0.06, lambda k: 1.42), skin(0.55, lambda k: (1.42 + sheer[k]) / 2), skin(1, lambda k: sheer[k])], "enamel", crease=60)
         # A strake along the side, the bulwark of the bow, plates, scuppers and portholes.
@@ -80,7 +81,8 @@ def lamplighter():
             m.gap([[w0 + (w1 - w0) * 0.06 + 0.01, 1.45, z], [w0 + (w1 - w0) * 0.55 + 0.01, (1.42 + deck(z)) / 2, z], [w1 + 0.01, deck(z) - 0.2, z]], [1, 0.1, 0], 0.03, "seam")
         for z in (-8.4, -5.2, -1.6, 2.2):
             w = float(np.interp(z, zs, at_sea)) * 0.45 + wide(z) * 0.55
-            porthole(m, [w + 0.01, (1.42 + deck(z)) / 2 + 0.05, z], [0.98, -0.18, 0], 0.17)
+            porthole(m, [w + 0.01, (1.42 + deck(z)) / 2 + 0.05, z], [0.98, -0.18, 0], 0.17, "warmlamp")
+            sea.spot(m, np.array([w + 0.01, (1.42 + deck(z)) / 2 + 0.05, z]), np.array([0.98, -0.18, 0]), 0.17, "warmlamp")
         rail(m, [[wide(z) - 0.12, deck(z) + 0.02, z] for z in (6.3, 3.5, 0, -4, -7.5, -10.5, -12.25)])
         # The anchor in its pocket.
         with m.only(0, 2):
@@ -95,13 +97,14 @@ def lamplighter():
     for side in (-1, 1):
         # Letters on a plate of their own: both sides of the hull share a picture, and one of them would be mirrored.
         along = [8.7, 7.75, 6.8, 6.5, 6.1][::side]
-        spot = lambda z, f: [side * (float(np.interp(z, zs, at_sea)) * (1 - f) + wide(z) * f + 0.035), 1.42 + (deck(z) - 1.42) * f, z]
+        spot = lambda z, f: [side * (float(np.interp(z, zs, at_sea)) * (1 - f) + wide(z) * f + 0.08), 1.42 + (deck(z) - 1.42) * f, z]
         p = [[spot(z, f) for z in along] for f in (0.10, 0.55, 0.62)]
         with m.only(0, 2):
-            m.sheet(p, "enamel", crease=60, coarse=(range(3), range(5)))
+            m.sheet(p, "signplate", crease=60, coarse=(range(3), range(5)))
         m.write("F31", np.mean(np.array(p).reshape(-1, 3), 0), [side * 0.9, -0.1, 0.4], [0, 1, 0], 0.72, depth=0.5)
+        m.marks[-1]["on"] = "sign"
     rows = [k for k in range(len(zs))]
-    m.sheet([[[a * (at_deck[k] - 0.02), sheer[k] + 0.05 * (1 - abs(a)), zs[k]] for k in rows] for a in (-1, -0.72, 0, 0.72, 1)], "deck", crease=60, coarse=(range(5), range(len(zs))))
+    m.sheet([[[a * (at_deck[k] - 0.02), sheer[k] + 0.05 * (1 - abs(a)), zs[k]] for k in rows] for a in (-1, -0.72, 0, 0.72, 1)], "slate", crease=60, coarse=(range(5), range(len(zs))))
     # The landing deck: a ring with its letter, nets at the sides, eyes to tie something down.
     pad = Image_ring()
     m.write(pad, [0, 2.6, -9.6], [0, 1, 0], [0, 0, 1], 4.6, (0.97, 0.97, 0.97), 1.0)
@@ -110,7 +113,7 @@ def lamplighter():
     # The house: one long deck, the wheelhouse on it.
     low = [(1.10, 4.45), (2.55, 3.15), (2.70, -5.9), (-2.70, -5.9), (-2.55, 3.15), (-1.10, 4.45)]
     low_top = [(1.00, 4.10), (2.40, 2.95), (2.52, -5.8), (-2.52, -5.8), (-2.40, 2.95), (-1.00, 4.10)]
-    m.slab(low, 2.45, 4.60, "enamel", "deck", high=low_top, bevel=0.06)
+    m.slab(low, 2.45, 4.60, "enamel", "slate", high=low_top, bevel=0.06)
     up = [(1.15, 3.40), (2.35, 2.25), (2.35, -1.4), (-2.35, -1.4), (-2.35, 2.25), (-1.15, 3.40)]
     up_top = [(1.30, 3.72), (2.52, 2.45), (2.45, -1.5), (-2.45, -1.5), (-2.52, 2.45), (-1.30, 3.72)]
     m.slab(up, 4.60, 6.35, "enamel", high=up_top, bevel=0.05)
@@ -118,7 +121,7 @@ def lamplighter():
     # Windows all around, as one dark band with frames between them.
     for k, count in ((5, 4), (0, 3), (4, 3), (1, 4), (3, 4)):
         span = (0.05, 0.95) if k in (5, 0, 4) else ((0.03, 0.62) if k == 1 else (0.38, 0.97))
-        m.face([d.on(walls[k], x, y, 0.015) for x, y in ((span[0], 0.47), (span[1], 0.47), (span[1], 0.86), (span[0], 0.86))], "pane")
+        m.face([d.on(walls[k], x, y, 0.015) for x, y in ((span[0], 0.47), (span[1], 0.47), (span[1], 0.86), (span[0], 0.86))], "litpane")
         with m.only(0, 1):
             for n in range(count + 1):
                 x = span[0] + (span[1] - span[0]) * n / count
@@ -133,7 +136,7 @@ def lamplighter():
     lower = [quad(low, low_top, k, 2.45, 4.60) for k in range(6)]
     for _ in m.both("house"):
         for a in (0.16, 0.27, 0.38, 0.62, 0.73):
-            window(m, lower[1], (a, a + 0.062), (0.50, 0.76), 0.06)
+            window(m, lower[1], (a, a + 0.062), (0.50, 0.76), 0.06, glass="litpane")
         door(m, lower[1], (0.46, 0.545), (0.06, 0.86))
         door(m, walls[1], (0.70, 0.90), (0.03, 0.88))
         # The wings of the bridge with their lamps.
@@ -261,6 +264,10 @@ def lamplighter():
             with m.only(0, 1):
                 m.disc([x, 3.95, 10.905], [0, 0, 1], 0.07, "black", 8)
     m.part = 0
+    # The bow in the colour of the side, and the lamps.
+    hull = type("Deck", (), {"wide": staticmethod(wide), "deck": staticmethod(deck), "z": zs})()
+    sea.field(m, hull, 8.6, 11.6, "team", 0.22)
+    sea.navlamps(m, 3.30, 5.62, 0.35, 0.24)
     # The capstan and the chains on the bow.
     with m.only(0, 2):
         m.lathe([0, deck(9.7) + 0.04, 9.7], [(0.40, 0), (0.40, 0.10), (0.22, 0.16), (0.22, 0.42), (0.34, 0.50)], "gun", 14, cap="steel")

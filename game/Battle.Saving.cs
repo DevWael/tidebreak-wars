@@ -25,7 +25,7 @@ public partial class Battle
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
     public bool WorthSaving => CanSave && (Now.Tick - _firstTick >= 10 * Tide.TicksPerSecond || OrdersGiven != _firstOrders);
     /// <summary>How long the last save held up the main thread, in ms.</summary>
-    public double SaveCost { get; private set; }
+    public (double Work, double Took) SaveCost { get; private set; }
 
     /// <summary>The hint about the first water was given.</summary>
     public bool TideSaid { get; set; }
@@ -52,13 +52,14 @@ public partial class Battle
     /// <summary>A small picture of the battlefield as the player sees it, without panels. Empty where nothing can be drawn.</summary>
     public Task<byte[]> TakePicture()
     {
-        long start = Stopwatch.GetTimestamp();
+        WorkClock clock = WorkClock.Start();
         if (_picture == null) AddChild(_picture = new SavePicture());
         Task<byte[]> picture = _picture.Take(Camera);
-        PictureCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        PictureCost = (clock.Work, clock.Took);
         return picture;
     }
-    public double PictureCost { get; private set; }
+    /// <summary>What a save has cost the thread that draws, in ms: its work, and the time by the clock.</summary>
+    public (double Work, double Took) PictureCost { get; private set; }
 
     // Only when the last tick is over. First comes the save, when somebody wants one, and then the tick.
     private void StartStep(bool tick)
@@ -66,7 +67,7 @@ public partial class Battle
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
         if (wanted == null) { if (tick) _step = Task.Run(Play); return; }
         _wanted = null;
-        long start = Stopwatch.GetTimestamp();
+        WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
         try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack }, Things.Write(Remember())); }
@@ -79,7 +80,7 @@ public partial class Battle
                 catch (Exception problem) { wanted.SetException(problem); }
             if (tick) Play();
         });
-        SaveCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        SaveCost = (clock.Work, clock.Took);
     }
 
     /// <summary>A save while no tick comes: in a menu, or while the match stands still.</summary>
@@ -215,13 +216,16 @@ public partial class Battle
         [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_flares")] = Short, [(typeof(Battle), "_wings")] = Short, [(typeof(Battle), "_wasSettled")] = Short, [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_oilFires")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
         [(typeof(Battle), "_flashAt")] = Short, [(typeof(Battle), "_links")] = Again,
         [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
-        [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_upgrades")] = Again, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
+        [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_upgrades")] = Again, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_sailing")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "_parcels")] = Again, [(typeof(Battle), "_levers")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
+        [(typeof(Battle), "_breakage")] = "ruins are seen for a minute", [(typeof(Battle), "_plumes")] = Short, [(typeof(Battle), "_known")] = Again, [(typeof(Battle), "_wounds")] = Again, [(typeof(Battle), "_ofHouses")] = Again, [(typeof(Battle), "_costs")] = Again, [(typeof(Battle), "BreakingCost")] = Again, [(typeof(Battle), "_cleared")] = Again, [(typeof(Battle), "_threatened")] = Again,
         [(typeof(Battle), "_mines")] = Again, [(typeof(Battle), "_mineFrom")] = Hand, [(typeof(Battle), "_minePlan")] = Hand, [(typeof(Battle), "MineBlasts")] = Short,
         [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,
         [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon",
         [(typeof(Battle), "_weather")] = "the weather follows from the match and its tick", [(typeof(Battle), "_night")] = "the hour follows from the tick", [(typeof(Battle), "_homes")] = Again, [(typeof(Battle), "_blinked")] = Short,
         [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
-        [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short,
+        [(typeof(Battle), "Scars")] = "the ground is made again without its craters, and soon there are new ones", [(typeof(Battle), "WaterMarks")] = Short, [(typeof(Battle), "_jolt")] = Short,
+        [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short, [(typeof(Battle), "_cameFrom")] = Short,
+        [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
         [(typeof(Alerts), "battle")] = Made,
     };

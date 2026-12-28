@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport, GiantDock, Giant }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -247,7 +247,10 @@ public sealed class UnitType
     /// <summary>Something it makes cannot swim, so it has to stand where the ground falls dry.</summary>
     public bool MakesLandUnits { get; internal set; }
     /// <summary>A player lives as long as one of these stands: what makes buildings or units.</summary>
-    public bool IsCore => Makes.Length > 0;
+    public bool IsCore => Makes.Length > 0 && Role != Role.GiantDock;
+    /// <summary>A walking fortress, one for each player in a match: see World.Giants.cs. OfGiants: that, or where it is built.</summary>
+    public bool IsGiant => Role == Role.Giant;
+    public bool OfGiants => Role is Role.Giant or Role.GiantDock;
     /// <summary>A player is not out as long as he has one of these: what makes something, or a vehicle that becomes a base.</summary>
     public bool KeepsAlive => IsCore || Role == Role.BaseVehicle;
     public bool IsBuilding => Mover == Mover.Fixed;

@@ -54,7 +54,7 @@ pillbox,Pillbox,soviet,turret,fixed,heavy,,ironward-pillbox,fortress-gun,,,850,2
 flak-tower,Flak Tower,soviet,antiair,fixed,heavy,,ironward-flak,flak-guns,,guards=34 shield_ms=1200,950,1700,0,0,110,3500,0,4000,8,8,-10,defences,17000,0,bastion,drill-hall,0,0,ground
 conscripts,Conscripts,soviet,rifles,foot,infantry,dig-in,conscripts,bolt-rifle,,figures=4,150,300,4000,314,65,1600,0,2100,0,0,0,infantry,6000,1,drill-hall,,0,0,none
 grenadiers,Grenadiers,soviet,rockets,foot,infantry,quick-load,grenadiers,rpg,,figures=3,300,270,3800,314,65,1500,0,1900,0,0,0,infantry,9000,1,drill-hall,,0,0,none
-sappers,Sappers,soviet,engineer,foot,infantry,field-workshop,engineers,,,figures=2 repairs,450,180,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,drill-hall,,0,0,none
+sappers,Sappers,soviet,engineer,foot,infantry,field-workshop,sappers,,,figures=2 repairs,450,180,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,drill-hall,,0,0,none
 sparrow,Sparrow Drone,soviet,scout,air,air,sweep,gull,,,flies=8 lasts=100,120,90,22000,157,115,1500,0,1700,0,0,0,aircraft,4000,1,drill-hall,,0,0,none
 mule,Mule,soviet,raider,hover,light,surge-boost,mule,autocannon,,,760,700,11200,110,90,2300,-1500 1500,4200,0,0,0,vehicles,11000,1,foundry dry-dock,,0,0,none
 bulwark,Bulwark,soviet,tank,land,heavy,ram-speed,bulwark,twin-cannon,,crushes,1250,1850,5600,45,80,3200,-2600 2600,5900,0,0,0,vehicles,18000,2,foundry,tech-works,0,0,none
@@ -170,3 +170,7 @@ drawbridge,Drawbridge,nato,transport,ship,hull,,drawbridge,,,seats=8 settles=100
 oxcart,Oxcart,soviet,transport,ship,hull,,oxcart,,,seats=10 settles=100 loyal,1000,2700,12500,42,85,4400,-7200 0 7200,11600,0,0,0,ships,16000,2,dry-dock,,0,0,none
 haversack,Haversack,nato,transport,air,air,,haversack,,,flies=13 seats=4 loyal,800,520,20000,95,90,3800,-3000 3000,7000,0,0,0,aircraft,14000,2,airfield,,0,0,none
 humpback,Humpback,soviet,transport,air,air,,humpback,,,flies=13 seats=6 loyal,1000,820,15000,70,90,4600,-3600 3600,8600,0,0,0,aircraft,16000,2,mast,,0,0,none
+deep-cradle,Deep Cradle,nato,giant-dock,fixed,heavy,,deep-cradle,,,single,2000,3600,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,harbour-command,radar-uplink,0,0,ground
+casting-pit,Casting Pit,soviet,giant-dock,fixed,heavy,,casting-pit,,,single,2000,4000,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,bastion,tech-works,0,0,ground
+longlight,Longlight,nato,giant,hover,heavy,great-light,longlight,lantern-ray,,single loyal stilts guards=24 shield_ms=700,7000,9500,3400,12,140,8000,0,16000,0,0,0,vehicles,220000,12,deep-cradle,,0,0,none
+domna,Domna,soviet,giant,hover,heavy,eruption,domna,ladle-slag,,single loyal stilts,7000,17000,3000,10,120,8500,0,17000,0,0,0,vehicles,220000,12,casting-pit,,0,0,none
