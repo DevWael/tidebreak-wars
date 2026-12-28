@@ -63,7 +63,7 @@ internal static class Characters
             MatchSetup setup = MatchSetup.Teams((ulong)seed, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Landmarks = args.Contains("places") };
             int next = 0;
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = n == own ? id : others[(turn + next++) % others.Length].Id })] };
-            if (half == "with") players.Add(setup, new(own, table.First(c => c.Country == id), counters.FirstOrDefault(c => c.Country == id) ?? Character.None));
+            if (half == "with") players.Add(setup, new(own, Character.In(table, setup.Players[own]), Character.In(counters, setup.Players[own])));
             var match = new Match(setup);
             World world = match.World;
             var watch = new Watch { Player = own };
