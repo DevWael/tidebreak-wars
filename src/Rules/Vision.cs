@@ -21,8 +21,8 @@ public sealed class Sightlines
     private readonly int _across;
     private const int Wall = int.MaxValue;
 
-    // The cells around an eye, the nearest first.
-    private static readonly (int X, int Y)[] _around;
+    // The cells around an eye, the nearest first. Each knows the one before it on the way out from the eye: when that one is closed, this one is too.
+    internal static readonly (sbyte X, sbyte Y, ushort Before)[] Around;
     private readonly int[] _way; // for each of them, how far it is from the eye in Ground
     /// <summary>
     /// The same cells in the order in which a view goes out from the eye: behind each cell come all whose way leads over it, and Next is
@@ -53,8 +53,8 @@ public sealed class Sightlines
         cells = [.. cells.OrderBy(c => c.X * c.X + c.Y * c.Y).ThenBy(c => c.Y).ThenBy(c => c.X)];
         var place = new Dictionary<(int, int), int>();
         for (int n = 0; n < cells.Count; n++) place[cells[n]] = n;
-        _around = [.. cells];
-        ILookup<int, int> behind = Enumerable.Range(1, cells.Count - 1).ToLookup(n => place[Before(cells[n].X, cells[n].Y)]);
+        Around = [.. cells.Select(c => ((sbyte)c.X, (sbyte)c.Y, (ushort)place[Before(c.X, c.Y)]))];
+        ILookup<int, int> behind = Enumerable.Range(1, cells.Count - 1).ToLookup(n => (int)Around[n].Before);
         Tree = new (sbyte, sbyte, ushort, ushort)[cells.Count];
         int next = 0;
         Grow(0);
@@ -62,7 +62,7 @@ public sealed class Sightlines
         {
             int own = next++;
             foreach (int further in behind[n]) Grow(further);
-            Tree[own] = ((sbyte)cells[n].X, (sbyte)cells[n].Y, (ushort)n, (ushort)next);
+            Tree[own] = (Around[n].X, Around[n].Y, (ushort)n, (ushort)next);
         }
         for (int reach = 0; reach <= Border; reach++) _within[reach] = cells.Count(c => c.X * c.X + c.Y * c.Y <= reach * reach);
     }
@@ -79,7 +79,7 @@ public sealed class Sightlines
     {
         (Wide, High) = (map.Width * Map.CellSize / CellSize, map.Height * Map.CellSize / CellSize);
         (Cells, Words, _across) = (Wide * High, (Wide + 63) / 64, Wide + 2 * Border);
-        _way = [.. _around.Select(c => c.Y * _across + c.X)];
+        _way = [.. Around.Select(c => c.Y * _across + c.X)];
         Way = [.. Tree.Select(c => c.Y * _across + c.X)];
         int size = _across * (High + 2 * Border);
         (Ground, Low, _smoke) = (new int[size], new int[size], new int[size]);
