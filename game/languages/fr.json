@@ -4187,7 +4187,9 @@
   "Rockfall": "Éboulement",
   "Whirlwind": "Trombe marine",
   "Wild land": "Nature déchaînée",
-  "Not on this map": "Pas sur cette carte"
+  "Not on this map": "Pas sur cette carte",
+  "Ghost ship": "Vaisseau fantôme",
+  "Forest fire": "Feu de forêt"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "UN ORDINATEUR JOUE POUR",
@@ -4405,6 +4407,8 @@
   "Draw": "Dessiner",
   "Your own coasts": "Vos propres côtes",
   "Delete {0}?": "Supprimer {0} ?",
-  "Keep": "Garder"
+  "Keep": "Garder",
+  "Move this start": "Déplacez ce départ",
+  "Draw this another way": "Dessinez ceci autrement"
  }
 }

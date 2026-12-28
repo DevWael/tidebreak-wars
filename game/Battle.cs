@@ -324,6 +324,7 @@ public partial class Battle : Node3D
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Witness.Note(Match); // before the picture of the tick takes the events away
+        ListenForMusic();
         if (Replay == null) Chronicle.Note(Match);
         Now.Read(Match, _before);
         if (Replay != null) KeepToTheReplay();

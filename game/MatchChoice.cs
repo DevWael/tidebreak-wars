@@ -38,7 +38,7 @@ public static partial class MatchChoice
     /// <summary>Wild land: once or twice in a match the land does something great. See docs/wild.md.</summary>
     public static bool Wild { get; private set; } = true;
     /// <summary>Whether the land of the map of the moment can do something great: it needs bases, and a match against others, not against waves.</summary>
-    public static bool HasWild => Bases && !Survival && Open.FirstOrDefault(m => m.Title == Map) is { } map && WildPlan.Of(map.Id) != null;
+    public static bool HasWild => Bases && !Survival && WildPlan.IsThere(Map);
     public static bool HasPlaces => Bases && Plan is { Practice: false, Starts.Length: > 2 };
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
