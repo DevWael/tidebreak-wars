@@ -67,6 +67,7 @@ public sealed partial class Builder
     private int _aloft;                             // what it knows of bombers, airships, attack drones and jammers of the enemy, in brine-fire
     private readonly int[] _expects, _have;         // what it expects of the enemy, and what it has, for each type, in brine-fire
 
+    internal byte Who => _player;
     public Builder(Match match, byte player, BotLevel level, ulong seed)
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
