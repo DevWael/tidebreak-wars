@@ -251,7 +251,7 @@ public sealed partial class LifeView
                 _crowd.Put(puller, new Transform3D(turn.Scaled(Vector3.One * 1.15f), before), Colors.White, 0, it.Roll * 1.4f, stride, 0.05f, 0.04f);
             }
             if (lamp > 0 && !parked && trip.Kind is not (LifeKind.Cart or LifeKind.Bicycle)) Cone(place + turn.Z * 1.5f, heading, 22, 9, new Color(1f, 0.88f, 0.66f) * 0.75f);
-            if (it.Pace > 3 && !_moment.Wet && _moment.Zoom < 150 && _land.Air.Snow <= 0 && GD.Randf() < delta * 2.2f && IsSeen(place)) _effects.Whirl(place - turn.Z * 2 + Vector3.Up * 0.2f);
+            if (it.Pace > 3 && !_moment.Wet && _moment.Zoom < 150 && _land.Air.Snow <= 0 && Random.Shared.NextSingle() < delta * 2.2f && IsSeen(place)) _effects.Whirl(place - turn.Z * 2 + Vector3.Up * 0.2f);
         }
     }
 

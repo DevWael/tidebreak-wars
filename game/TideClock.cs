@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>The tide clock at the top: the phase of the sea, the time to the next one, and how high the water stands through the whole cycle.</summary>
 public sealed partial class TideClock(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private static readonly Color[] PhaseColour = [new("e7c98f"), new("8fdcf5"), new("4fb4f0"), new("8fdcf5")];
     private static readonly int[] Begins = [0, Tide.RisingAt, Tide.FloodAt, Tide.FallingAt, Tide.Cycle];
 

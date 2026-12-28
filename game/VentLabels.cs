@@ -53,6 +53,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             // The bar fills towards the side that is taking the vent.
             var bar = new Rect2(box.Position.X + 6, box.End.Y - 9, wide - 12, 5);
             DrawRect(bar, new Color(1, 1, 1, 0.14f));
+            if (taker < 0) continue; // two armies came in the same moment, and nobody has begun to take it
             if (Sides.Many) { DrawRect(bar with { Size = new Vector2(bar.Size.X * capture, 5) }, Sides.Colour(taker)); continue; }
             if (taker == Sides.Own) capture = -capture;
             float middle = bar.GetCenter().X, half = bar.Size.X / 2;

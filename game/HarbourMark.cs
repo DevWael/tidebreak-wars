@@ -52,8 +52,8 @@ public partial class HarbourMark : Node3D
         Put(new CylinderMesh { TopRadius = 0.85f, BottomRadius = 0.85f, Height = 1.9f, RadialSegments = 10, Rings = 0 }, _lamp, _top + 10.1f);
         Put(new CylinderMesh { TopRadius = 0.1f, BottomRadius = 1.4f, Height = 1.1f, RadialSegments = 10, Rings = 0 }, _iron, _top + 11.6f);
         AddChild(_glow = new OmniLight3D { Position = Vector3.Up * (_top + 10), OmniRange = 34, LightEnergy = 3 });
-        AddChild(_light = new MeshInstance3D { Position = Vector3.Up * (_top + Tall / 2), Mesh = new CylinderMesh { TopRadius = 5, BottomRadius = 3.4f, Height = Tall, RadialSegments = 20, Rings = 1, CapTop = false, CapBottom = false, Material = _beam }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000 });
-        AddChild(_band = new MeshInstance3D { Mesh = Band(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000, CustomAabb = new Aabb(new Vector3(-Radius, -8, -Radius), new Vector3(2 * Radius, 20, 2 * Radius)) });
+        AddChild(Warm.Up(_light = new MeshInstance3D { Position = Vector3.Up * (_top + Tall / 2), Mesh = new CylinderMesh { TopRadius = 5, BottomRadius = 3.4f, Height = Tall, RadialSegments = 20, Rings = 1, CapTop = false, CapBottom = false, Material = _beam }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }));
+        AddChild(Warm.Up(_band = new MeshInstance3D { Mesh = Band(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-Radius, -8, -Radius), new Vector3(2 * Radius, 20, 2 * Radius)) }));
         Mesh buoy = UnitModels.LoadLevels("res://assets/scenery/buoy.glb")[0];
         for (int n = 0; n < Buoys; n++)
         {
@@ -108,13 +108,13 @@ public partial class HarbourMark : Node3D
         _lamp.AlbedoColor = counts || next ? colour : new Color("4b565c");
         if (!_band.Visible) return;
         bool changes = counts && harbour.Taker >= 0 && harbour.Taken > 0;
-        _ring.SetShaderParameter("colour", changes ? Sides.Light(harbour.Taker) : colour);
-        _ring.SetShaderParameter("taken", changes ? harbour.Taken : holder >= 0 ? 1f : 0f);
-        _ring.SetShaderParameter("level", level - Position.Y);
-        _ring.SetShaderParameter("pulse", counts && harbour.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : next ? beat * 0.6f : 0);
-        _beam.SetShaderParameter("colour", colour);
+        _ring.Tell("colour", changes ? Sides.Light(harbour.Taker) : colour);
+        _ring.Tell("taken", changes ? harbour.Taken : holder >= 0 ? 1f : 0f);
+        _ring.Tell("level", level - Position.Y);
+        _ring.Tell("pulse", counts && harbour.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : next ? beat * 0.6f : 0);
+        _beam.Tell("colour", colour);
         // Where units fight for it nothing may cover them.
-        _beam.SetShaderParameter("strength", next ? 0.35f + 0.4f * beat : holder < 0 ? 0.55f : harbour.Contested ? 0.4f : 1f);
+        _beam.Tell("strength", next ? 0.35f + 0.4f * beat : holder < 0 ? 0.55f : harbour.Contested ? 0.4f : 1f);
         _glow.LightColor = colour;
     }
 }
