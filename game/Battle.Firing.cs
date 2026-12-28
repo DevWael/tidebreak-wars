@@ -42,6 +42,7 @@ public partial class Battle
         // Nothing in the air: it is there at once.
         if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
         _effects.Shot(gun, dress, from, to, rounds[..found]);
+        if (gun.Flight is Flight.Shell or Flight.Lob && Effects.Might(gun) >= 1.2f) Jolt(from, 1 + Effects.Might(gun) * 0.45f); // one feels a great gun, within the setting for it
     }
 
     /// <summary>What a shot on its way looks like in this picture. Call it for each that is in the air.</summary>
@@ -77,6 +78,7 @@ public partial class Battle
                 Mover.Foot => (Struck.Men, place),
                 Mover.Air => (Struck.Air, place with { Y = Math.Max(place.Y, seen.Place[slot].Y + 0.5f) }),
                 Mover.Fixed => (type.OnWater ? Struck.Steel : Struck.Stone, place + Vector3.Up * 1.2f),
+                Mover.Ship => (Struck.Steel, place + Vector3.Up * 1.6f),
                 _ => (Struck.Steel, place),
             };
         }
@@ -105,6 +107,7 @@ public partial class Battle
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
         Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun, came));
         _effects.Land(gun, dress, on, spot, way);
+        if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
     }
 
     private readonly Dictionary<int, string> _armies = []; // of each weapon: who has it

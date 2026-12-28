@@ -145,7 +145,7 @@ void fragment() {
 	} else if (is(BEAM)) {
 		// White inside, its colour around it, and light that runs along it.
 		float wide = abs(p.x), run = texture(lumps_map, vec2(p.x * 0.08 + puff.z, (p.y * more.y * 0.5 - age * 26.0) * 0.045)).r;
-		float glow = pow(max(0.0, 1.0 - wide), 2.2), core = smoothstep(0.34, 0.12, wide), end = smoothstep(1.0, 0.97, abs(p.y)), now = 1.0 - age * age;
+		float glow = pow(max(0.0, 1.0 - wide), 2.2), core = smoothstep(0.26, 0.08, wide), end = smoothstep(1.0, 0.97, abs(p.y)), now = 1.0 - age * age;
 		ALBEDO = (paint.rgb * glow * (0.55 + 1.1 * run) + mix(paint.rgb, vec3(2.6), 0.75) * core) * end * now;
 		ALPHA = (0.35 * glow + 0.6 * core) * end * now * paint.a;
 	} else if (is(RING)) {
@@ -180,10 +180,10 @@ void fragment() {
 		ALBEDO = (paint.rgb * edge + vec3(2.2) * edge * edge * edge) * now;
 		ALPHA = edge * 0.6 * now;
 	} else {
-		// A spark or a tracer: hottest at its head.
-		float line = smoothstep(1.0, 0.2, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
-		float now = is(TRACER) ? smoothstep(1.0, 0.8, age) : 1.0 - age * age;
-		ALBEDO = mix(paint.rgb, vec3(1.0), line * line * 0.35) * line * 2.4 * now;
-		ALPHA = line * 0.8 * (is(TRACER) ? now : 1.0 - age);
+		// A spark or a tracer: white hot only in the middle of its head, so that its colour is seen.
+		float line = smoothstep(1.0, 0.1, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
+		float now = is(TRACER) ? smoothstep(1.0, 0.8, age) : 1.0 - age * age, core = smoothstep(0.42, 0.12, abs(p.x)) * smoothstep(-0.2, 0.8, p.y);
+		ALBEDO = mix(paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
+		ALPHA = line * 0.85 * (is(TRACER) ? now : 1.0 - age);
 	}
 }

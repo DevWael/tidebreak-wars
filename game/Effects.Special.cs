@@ -165,10 +165,10 @@ public partial class Effects
         const float life = 0.8f;
         float speed = length * 1.6f / (1 - Mathf.Exp(-1.6f * life)), low = Bottom(from);
         Add(Kind.Flash, from, way * length * 0.38f, 0.6f, 0, 0.5f, dress.Hot);
-        for (int n = 0; n < 17; n++)
+        for (int n = -4; n < 17; n++)
         {
             Vector3 aim = (way + new Vector3(Any(-0.07f, 0.07f), Any(-0.05f, 0.05f), Any(-0.07f, 0.07f))) * speed * Any(0.78f, 1.02f);
-            Add(Kind.Fire, from + way * Any(0, 1.5f), aim, 0.55f, 4.4f, life * Any(0.8f, 1.12f), Colors.White, n * 0.0295f, low);
+            Add(Kind.Fire, from + way * (n < 0 ? length * (5 + n) * 0.09f : Any(0, 1.5f)), aim, 0.95f, 5.4f, life * Any(0.8f, 1.12f), Colors.White, Math.Max(0, n) * 0.0295f, low);
         }
         for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from + way * length * Any(0.55f, 1), way * 4 + Vector3.Up * Any(3, 6), 1.1f, 2.4f, Any(1.1f, 2), Soot with { A = 0.6f }, 0.35f + n * 0.1f);
         for (int n = 0; n < Some(4); n++) Add(Kind.Spark, from, way * speed * Any(0.5f, 0.9f) + Around(4), 0.08f, 0, Any(0.4f, 0.8f), Ember, n * 0.1f);
@@ -183,11 +183,11 @@ public partial class Effects
         float speed = length * 1.6f / (1 - Mathf.Exp(-1.6f * life));
         Vector3 end = from + way * length;
         float low = Bottom(end);
-        Add(Kind.Beam, from, way * length, 0.5f, 0, 0.55f, (Frosty * 0.30f) with { A = 0.3f });
-        for (int n = 0; n < Some(15); n++)
+        Add(Kind.Ribbon, from, way * length, 0.55f, 1.6f, 0.75f, Ice with { A = 0.42f }, brake: _random.NextSingle());
+        for (int n = -4; n < 15; n++)
         {
             Vector3 aim = (way + new Vector3(Any(-0.05f, 0.05f), Any(-0.03f, 0.04f), Any(-0.05f, 0.05f))) * speed * Any(0.75f, 1.02f);
-            Add(Kind.Smoke, from + way * Any(0, 1.5f), aim, 0.5f, 3.2f, life * Any(0.8f, 1.1f), Ice, n * 0.033f, low, fly: 0);
+            Add(Kind.Smoke, from + way * (n < 0 ? length * (5 + n) * 0.09f : Any(0, 1.5f)), aim, 0.85f, 4.2f, life * Any(0.8f, 1.1f), Ice, Math.Max(0, n) * 0.033f, low, fly: 0);
         }
         for (int n = 0; n < Some(7); n++) Add(Kind.Spark, from, way * speed * Any(0.6f, 0.95f) + Around(2.5f), 0.09f, 0, Any(0.35f, 0.7f), new Color(1.2f, 1.7f, 2.1f), n * 0.07f);
         for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, end, new Vector3(Any(-5, 5), 0, Any(-5, 5)), 0.9f, 2, Any(0.9f, 1.6f), Ice with { A = 0.4f }, 0.3f + n * 0.08f, low, 2, 0.05f);
