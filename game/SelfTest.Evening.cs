@@ -19,9 +19,9 @@ public partial class SelfTest
             for (ulong last = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < last;) { if (done()) return true; await Frames(1); }
             return done();
         }
-        Mate Sit(string name, string country, int port)
+        Mate Sit(string name, string country, int port, Passport? passport = null)
         {
-            var mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, port), Passport.New(name, country), version: Main.Version));
+            var mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, port), passport ?? Passport.New(name, country), version: Main.Version));
             AddChild(mate);
             return mate;
         }
@@ -48,7 +48,8 @@ public partial class SelfTest
         await Hit("OpenMatch");
         await Soon(() => Seen("Go") != null);
         Session host = ((TogetherScreen)main.ScreenNow!).Session!;
-        Mate sami = Sit("Sami", "germany", host.Port);
+        Passport samis = Passport.New("Sami", "germany");
+        Mate sami = Sit("Sami", "germany", host.Port, samis);
         await Soon(() => !Seen("Go")!.Disabled);
         await Frames(6);
         await Hit("KindHarbour");
@@ -152,7 +153,7 @@ public partial class SelfTest
         await Wins(battle, 0);
         await Press("Main menu");
         Check("whoever goes home sees who has won the evening", await Soon(() => main.ScreenNow is GoodbyeScreen) && Seen("Goodbye") != null && Fits() && Inside());
-        await Frames(60);
+        await Soon(() => false, 2); // they have come up
         Shoot("evening-goodbye");
         Check("and the others play on at another computer", await Soon(() => sami.Session.IsHost, 30));
         Check("the evening is kept", Evenings.All is [{ Games.Length: var games }] && games == (over ? 4 : 3));
@@ -160,6 +161,21 @@ public partial class SelfTest
         Check("and the next one knows who won it", Evenings.LastWinners(both, null).SequenceEqual(host.Evening.Winners) && Evenings.LastWinners(both, host.Evening).Length == 0);
         await Hit("Goodbye");
         Check("and then the first screen", Find<HomeScreen>(main).Any() && host.Stage == Phase.Ended);
+        sami.Session.Dispose();
+
+        // ---- The next evening ----
+        Evenings.Clear();
+        Evenings.Keep(host.Evening with { Id = 77, Last = host.Evening.Last - 2 * Evening.Ends });
+        main.ShowTogether();
+        await Frames(4);
+        await Hit("OpenMatch");
+        await Soon(() => Seen("Go") != null);
+        Session next = ((TogetherScreen)main.ScreenNow!).Session!;
+        sami = Sit("Sami", "germany", next.Port, samis);
+        Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && Seen("Evening") == null && next.Evening is { IsEmpty: true });
+        await Frames(20);
+        Shoot("evening-next");
+        await Press("Back");
         sami.Session.Dispose();
         Main.Curtains = null;
         MatchChoice.SetBases(true);

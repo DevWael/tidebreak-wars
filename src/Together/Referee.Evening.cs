@@ -99,7 +99,7 @@ internal sealed partial class Referee
     {
         // Whoever has not come to the new host by now has gone too.
         if (_places.Count == 0) _placesSince = -1; else if (_placesSince < 0) _placesSince = _now; else if (_now - _placesSince > 2 * _settings.Gather) { _places.Clear(); TellTable(); }
-        if (!_peersChanged || !PlaysOn) return;
+        if (!_peersChanged || Evening == null && !PlaysOn) return;
         TellPeers(m => m.Chair);
         ToAll(new Parcel(Word.Folk).Put(PersonsAtTable()));
     }

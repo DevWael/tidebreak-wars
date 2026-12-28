@@ -25,6 +25,23 @@ public sealed partial class TogetherScreen
         body.AddChild(_strip = new EveningStrip(evening, Identity.Passport.Print, seen < evening.Games.Length ? 1 : 0) { Name = "Evening", CustomMinimumSize = new Vector2(0, _tight ? 92 : 112) }); // no text
     }
 
+    // ---- The evening before ----
+
+    private ulong[] _lastBest = [];
+    private int _lastHere = -1;
+
+    /// <summary>A small cup beside the name of who has won the last evening of these friends.</summary>
+    private bool WonLast(int chair) => _session?.Persons.FirstOrDefault(p => p.Player == chair) is { } person && _lastBest.Contains(person.Key);
+
+    private void FollowLastEvening(Session session)
+    {
+        int here = 0;
+        foreach (Person person in session.Persons) here = HashCode.Combine(here, person.Key, person.Player);
+        if (here == _lastHere) return;
+        (_lastHere, _lastBest) = (here, Evenings.LastWinners([.. session.Persons.Select(p => p.Key)], session.Evening));
+        _rows?.PropagateCall(CanvasItem.MethodName.QueueRedraw);
+    }
+
     /// <summary>A match that runs can be watched. A round of the war has no room for guests.</summary>
     private static bool CanWatch(Invitation match) => match.Runs && !match.Map.StartsWith(HouseCall.Coast);
 
@@ -157,6 +174,7 @@ public sealed partial class TogetherScreen
     private void FollowEvening()
     {
         if (_session is not { } session || _shown == null) return;
+        FollowLastEvening(session);
         if (_wasHost != session.IsHost && _rows != null) { _rows = null; Callable.From(Build).CallDeferred(); return; } // the old host has left, and I am the next one
         if (!_starts || !session.IsHost) return;
         if (Time.GetTicksMsec() / 1000.0 > _startsUntil || _window != null) { _starts = false; return; }

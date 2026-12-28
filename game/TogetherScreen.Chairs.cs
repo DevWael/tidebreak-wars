@@ -125,7 +125,7 @@ public sealed partial class TogetherScreen
         plate.AddThemeStyleboxOverride("panel", ground);
         into.AddChild(plate);
         HBoxContainer row = Menu.Row(plate, 6);
-        var key = open ? (Button)new OpenKey() : new SetupScreen.CountryKey(Nation.Find(chair.Country), person ? chair.Name : null);
+        var key = open ? (Button)new OpenKey() : new SetupScreen.CountryKey(Nation.Find(chair.Country), person ? chair.Name : null) { Best = () => person && WonLast(at) };
         (key.Name, key.CustomMinimumSize, key.SizeFlagsHorizontal, key.Disabled) = ($"Country{at}", new Vector2(150, high), SizeFlags.ExpandFill, !mayDress || open); // no text
         key.Pressed += () =>
         {

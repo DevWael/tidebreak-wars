@@ -16,7 +16,8 @@ public sealed partial class TourneyPlan(Tourney tourney, Func<ulong, (string Nam
         Look.Turn(this);
         int count = tourney.Duels.Length, next = tourney.Next, rounds = tourney.IsRound ? 1 : 1 + RoundOf(count - 1);
         int[] round = [.. Enumerable.Range(0, count).Select(n => tourney.IsRound ? 0 : rounds - 1 - Depth(n))];
-        float crown = 118, gap = tourney.IsRound ? 0 : 34, wide = Math.Min(290, (Size.X - crown - gap * rounds) / rounds), row = Math.Clamp(Size.Y / Math.Max(1, round.GroupBy(r => r).Max(g => g.Count())) - 12, 52, 84);
+        float crown = 130, gap = tourney.IsRound ? 0 : 34, wide = Math.Min(340, (Size.X - crown - gap * rounds) / rounds), row = Math.Clamp(Size.Y / Math.Max(1, round.GroupBy(r => r).Max(g => g.Count())) - 12, 52, 84);
+        float left = (Size.X - crown - rounds * (wide + gap)) / 2; // it stands in the middle
         var place = new Vector2[count];                      // the middle of the left edge
         foreach (int n in Enumerable.Range(0, count).OrderBy(n => round[n]))
         {
@@ -26,7 +27,7 @@ public sealed partial class TourneyPlan(Tourney tourney, Func<ulong, (string Nam
             // In the middle of those it comes from.
             float[] from = [.. new[] { duel.FromA, duel.FromB }.Where(f => f >= 0).Select(f => place[f].Y)];
             if (from.Length == 2) y = from.Average();
-            place[n] = new Vector2(round[n] * (wide + gap), y);
+            place[n] = new Vector2(left + round[n] * (wide + gap), y);
         }
         foreach (int n in Enumerable.Range(0, count))
             foreach (int from in (ReadOnlySpan<int>)[tourney.Duels[n].FromA, tourney.Duels[n].FromB])
@@ -40,7 +41,7 @@ public sealed partial class TourneyPlan(Tourney tourney, Func<ulong, (string Nam
         for (int n = 0; n < count; n++) Box(tourney.Duels[n], new Rect2(place[n] - new Vector2(0, row / 2), wide, row), n == next);
 
         // The cup at the end, over the one who has won it.
-        float at = rounds * (wide + gap) + crown / 2;
+        float at = left + rounds * (wide + gap) + crown / 2;
         var cup = new Vector2(at, tourney.IsRound ? Size.Y / 2 : place[count - 1].Y);
         if (!tourney.IsRound) DrawLine(place[count - 1] + new Vector2(wide, 0), cup - new Vector2(44, 0), tourney.Champion >= 0 ? Menu.Gold : new Color("4d6472"), 2.5f, true);
         Cups.Draw(this, cup - new Vector2(0, tourney.Champion >= 0 ? 14 : 0), 66, tourney.Champion >= 0 ? Menu.Gold : new Color("44525b"));
