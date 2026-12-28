@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 replay=$(realpath "$1"); mkdir -p "$2"; folder=$(realpath "$2"); shift 2
 size=${FILM_SIZE:-1280x720}
 run=(); [ "$(uname)" = Linux ] && [ -z "$DISPLAY" ] && run=(xvfb-run -a -s "-screen 0 ${size}x24")
-"${run[@]}" "${GODOT:-godot}" --path game --resolution "$size" --windowed --audio-driver Dummy --fixed-fps ${FILM_RATE:-20} -- "--film=$replay" "--strip=$folder" "$@" 2>&1 | sed -u '/^ERROR: BUG: Unref/,$d' | grep --line-buffered -v -e '^Godot Engine' -e '^Vulkan' -e '^$'
+"${run[@]}" "${GODOT:-godot}" --path game --resolution "$size" --windowed --audio-driver Dummy --fixed-fps ${FILM_RATE:-20} -- "--match-film=$replay" "--strip=$folder" "$@" 2>&1 | sed -u '/^ERROR: BUG: Unref/,$d' | grep --line-buffered -v -e '^Godot Engine' -e '^Vulkan' -e '^$'
 command -v ffmpeg >/dev/null || exit 0
 ls "$folder"/[0-9]*.webp >/dev/null 2>&1 || exit 0
 rm -f "$folder/sheet.webp"

@@ -54,6 +54,7 @@ public partial class SelfTest
             await CheckLanguageOfHarbourAndBoons(tongue);
             await CheckLanguageOfMissions(tongue);
             await CheckLanguageOfPad(tongue);
+            await CheckLanguageOfMaps(tongue);
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
             Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
@@ -405,13 +406,20 @@ public partial class SelfTest
             await Frames(1);
             wrong.AddRange(Outside().Select(w => $"{what}: {w}"));
         }
-        Campaign.Pretend([.. MissionPlan.All.Select(m => (m.Id, BotLevel.Medium, 900))]);
+        Campaign.Pretend([.. MissionPlan.All.Select(m => (m.Id, BotLevel.Admiral, 900))]);
         foreach (MissionPlan plan in MissionPlan.All)
         {
             Video.Set(Setting.InterfaceSize, 4);
             main.ShowMissions(plan.Id);
             await Read($"the page of {plan.Id}");
             if (!Fits()) wrong.Add($"the page of {plan.Id} does not fit");
+            // The title of a mission and its best time stand on one key.
+            foreach (Button key in Find<Button>(main).Where(b => b.IsVisibleInTree() && MissionPlan.All.Any(m => b.Text.EndsWith("   " + T(m.Title)))))
+            {
+                if (key.GetChildren().OfType<Label>().FirstOrDefault() is not { } best) { wrong.Add($"no time beside '{key.Text}'"); continue; }
+                float needs = Look.Wide(key.Text, key.GetThemeFontSize("font_size"), Look.Strong) + Look.Wide(best.Text, best.GetThemeFontSize("font_size"), Look.Strong) + 32 + 6;
+                if (needs > key.Size.X) wrong.Add($"'{key.Text}' runs into '{best.Text}': needs {needs:F0} and has {key.Size.X:F0}");
+            }
             Shoot($"{tongue.Id}-page-{plan.Id}");
         }
         Video.Set(Setting.InterfaceSize, 2);
@@ -469,6 +477,34 @@ public partial class SelfTest
         if (Pad.InUse) wrong.Add("the mouse does not take over again");
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text about the controller fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The set-up of a match with each map: its name and what it says about itself.</summary>
+    private async Task CheckLanguageOfMaps(Language.Tongue tongue)
+    {
+        string before = MatchChoice.Plan.Title;
+        var wrong = new List<string>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            foreach (MapPlan map in MatchChoice.Maps)
+            {
+                MatchChoice.SetMap(map.Title);
+                main.Preview("start");
+                await Frames(4);
+                string where = $"{map.Title}, size {size}";
+                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == T(map.About))) wrong.Add($"does not say what it is: {where}");
+                wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+                if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+                if (map.Title == MatchChoice.Maps[^1].Title || map.Title == "Amber Estuary") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        MatchChoice.SetMap(before);
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every map fits the page of the set-up", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.ShowHome();
         await Frames(2);
     }

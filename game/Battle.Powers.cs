@@ -111,6 +111,7 @@ public partial class Battle
     private void DrawStrikes(float tick, float level, float delta)
     {
         Strikes.Draw(Now, tick, level, Camera, _focus, delta);
+        DrawShock(delta);
         float most = Settings.Has(Habit.BrightFlashes) ? 0.92f : 0.22f;
         foreach (Vector3 place in Strikes.Bangs) _sounds.PlayAt("blast", place);
         if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);
@@ -120,7 +121,7 @@ public partial class Battle
         _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
     }
 
-    private Vector3 Shaking => Strikes.Shake <= 0 || Paused ? Vector3.Zero : new Vector3(GD.Randf() - 0.5f, (GD.Randf() - 0.5f) * 0.6f, GD.Randf() - 0.5f) * Strikes.Shake * _zoom / 160;
+    private Vector3 Shaking => Sway(Strikes.Shake + _shock + _jolt);
 
     private string NameOf(int type) => Match.World.Types[type].Name;
 
@@ -156,6 +157,7 @@ public partial class Battle
                 break;
             case EventKind.Struck:
                 HearHit(Power.Of(Match.World.Types[happened.Other])!, place);
+                MarkStrike(Power.Of(Match.World.Types[happened.Other])!, place);
                 break;
         }
     }

@@ -4,7 +4,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Development only: the film of a replay without the menus. --film=FILE shows it, for example with --write-movie. With --strip=FOLDER it saves
+/// Development only: the film of a replay without the menus. --match-film=FILE shows it, for example with --write-movie. With --strip=FOLDER it saves
 /// pictures instead: --each=N of every shot (one is usual), the title and the end. --only=2,5 takes only these stages, --plan says only what it would be.
 /// --shot=... saves every picture of one shot, for the film behind the first screen: see Whole.
 /// Start it with --fixed-fps 20: then a film takes as long as its pictures need, and is the same each time. See tools/film.sh.

@@ -120,6 +120,7 @@ public partial class SpeedTest : Node3D
         await Fight(_quick ? 0.1 : 2.5);
         _battle!.Paused = true;
         // Fast enough while it stands still, then proved in a battle that goes on.
+        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await Heavy(); GetTree().Quit(); return; }
         int choice = await Choose(Usual, true);
         while (true)
         {
@@ -515,6 +516,28 @@ public partial class SpeedTest : Node3D
         double average = still ? Middle(_frames) : _frames.Average(), slow = _frames.Order().ElementAt((int)(count * 0.99));
         double[] parts = [.. Enumerable.Range(0, StopWatch.Parts.Length).Select(p => _steps.Count == 0 ? 0 : Middle(_steps.Select(s => s[p])))];
         return new Reading(average, slow, Middle(_card), Middle(_processor), parts, triangles / count, calls / count);
+    }
+
+    /// <summary>Development only, --heavy: the battle goes on for 24 seconds of the game, two by two. Use it with --fixed-fps 30.</summary>
+    private async Task Heavy()
+    {
+        Video.SetPreset(Mild, save: false);
+        FreeRate();
+        Rid view = GetViewport().GetViewportRid();
+        _battle!.Paused = false;
+        for (int part = 0; part < 12; part++)
+        {
+            List<double> scripts = [], drawing = [], calls = [], triangles = [];
+            for (int n = 0; n < 60; n++)
+            {
+                await Frames(1);
+                scripts.Add(_scripts);
+                drawing.Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu());
+                calls.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame));
+                triangles.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame));
+            }
+            GD.Print($"HEAVY {part * 2,2} s: {_battle.Match.World.Alive.Count(a => a)} units, scripts {Middle(scripts):F2} ms (most {scripts.Max():F1}), drawing {Middle(drawing):F2} ms, {calls.Average():F0} calls (most {calls.Max():F0}), {triangles.Average() / 1e6:F2} million triangles (most {triangles.Max() / 1e6:F2})");
+        }
     }
 
     private static double Middle(IEnumerable<double> values) { double[] all = [.. values.Order()]; return all[all.Length / 2]; }

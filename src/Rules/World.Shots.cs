@@ -173,6 +173,7 @@ public sealed partial class World
                 if (_gifted && Team[i] != shot.Team) GiveMore(shot, gun, i, direct: false);
             }
         }
+        if (gun.Embers > 0 && gun.Blast > 0) SetAlight(shot, gun);
         if (_gifted) SetGiftAlight(shot, gun);
         if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, harmed, shot.ToX, shot.ToY));
     }
@@ -191,6 +192,7 @@ public sealed partial class World
         foreach (int i in _guardians)
         {
             long dx = X[i] - x, dy = Y[i] - y, reach = TypeOf(i).Guards;
+            if (TypeOf(i).IsGiant && (IsHelpless(i) || !GiantOf(i).Has(GiantPart.Side))) continue;
             if (Team[i] == shot.Team || dx * dx + dy * dy > reach * reach || Tick < _blindUntil[i] || IsStopped(i) || IsLifted(i) || NoPower[i] || IsCaught(i) || !Intercepts(i)) continue;
             if (KeepEvents) Events.Add(new Event(EventKind.Intercepted, i, shot.Gun, x, y));
             return true;

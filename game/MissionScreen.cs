@@ -15,6 +15,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
     public MissionPlan Chosen { get; private set; } = MissionPlan.Find(wanted) is { } plan && Campaign.IsOpen(plan) ? plan : Campaign.Next;
     private VBoxContainer _briefing = null!;
+    private VBoxContainer _list = null!;
     private readonly CommanderVoice _voice = new();
     private readonly List<Speaks> _lines = [];
     private int _line = -1;
@@ -29,25 +30,38 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        VBoxContainer left = Menu.Panel(both, 10, 400, sides: 22, above: 18);
+        _list = Menu.Panel(both, 10, 400, sides: 22, above: 18);
+        List();
+
+        _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
+        Show(Chosen);
+    }
+
+    /// <summary>All campaigns with their missions. With large letters only the one of the chosen mission is open, and each other one is a button.</summary>
+    private void List()
+    {
+        VBoxContainer left = _list;
+        foreach (Node old in left.GetChildren()) { left.RemoveChild(old); old.QueueFree(); }
         var group = new ButtonGroup();
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
+            if (Menu.Tight && campaign.Key != Chosen.Campaign)
+            {
+                Menu.Key(left, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 0, 60, size: 26).Name = $"Campaign {campaign.Key}"; // no text
+                continue;
+            }
             Menu.Heading(left, Campaign.NameOf(campaign.Key), 30, Menu.Gold);
             foreach (MissionPlan mission in campaign) Entry(left, mission, group);
         }
         Menu.Gap(left);
         Menu.Key(left, T("Back"), () => Closed?.Invoke(), 0, 54, icon: "back").Name = "Back";
-
-        _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
-        Show(Chosen);
     }
 
     private void Entry(VBoxContainer into, MissionPlan mission, ButtonGroup group)
     {
         bool open = Campaign.IsOpen(mission);
         Button key = Menu.Key(into, $"{mission.Number}   {T(mission.Title)}", () => Show(mission), 0, 66, size: 24, option: true);
-        (key.Name, key.Alignment, key.ButtonGroup, key.Disabled) = ($"Mission{mission.Number}", HorizontalAlignment.Left, group, !open); // no text
+        (key.Name, key.Alignment, key.ButtonGroup, key.Disabled) = (mission.Campaign == MissionPlan.All[0].Campaign ? $"Mission{mission.Number}" : mission.Id, HorizontalAlignment.Left, group, !open); // no text
         key.SetPressedNoSignal(mission == Chosen);
         string about = Campaign.Won(mission) is { } won ? Menu.Facts(MatchChoice.NameOf(won.Level), Records.Time(won.Seconds)) : "";
         if (about == "") return;
@@ -55,6 +69,9 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -16;
+        // A long title becomes smaller before it runs into the level and the time.
+        float told = Look.Wide(about, 17, Look.Strong) + 16 + 16 + 10;
+        key.Resized += () => key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, 24, key.Size.X - told, Look.Strong));
     }
 
     private void Show(MissionPlan mission)
@@ -129,8 +146,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         public override void _Draw()
         {
             Look.Turn(this);
-            if (first) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, 44, High), 1);
-            string text = Language.Said(voice) ?? T(line.Text), name = first ? T(Commander.Of(line.Who)?.Name ?? "Station Nine") : "";
+            if (first) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, 44, High), young: line.Who == "ten"); // no text
+            string text = Language.Said(voice) ?? T(line.Text), name = first ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             float right = name == "" ? 0 : Look.Wide(name, 18, Look.Strong) + 20;
             Look.Plain(this, new Vector2(Indent, 31), text, Menu.Letters(text, 24, Size.X - Indent - right, Look.Strong), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
             if (name != "") Look.Plain(this, new Vector2(Size.X, 30), name, 18, Menu.Quiet, HorizontalAlignment.Right, Look.Strong);

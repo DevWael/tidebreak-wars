@@ -1,0 +1,65 @@
+{
+  "title": "Amber Estuary",
+  "about": "A river mouth in the cold north. In low water tanks cross the mud and the ice.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [373000, 809000], "sea": [41000, 591000], "harbour": [267000, 767000], "front": [417000, 793000], "landReach": 42, "seaReach": 24},
+    {"land": [661000, 483000], "sea": [539000, 201000], "harbour": [609000, 391000], "front": [679000, 515000], "landReach": 42, "seaReach": 24},
+    {"land": [1129000, 345000], "sea": [1165000, 49000], "harbour": [1157000, 237000], "front": [1121000, 379000], "landReach": 42, "seaReach": 24},
+    {"land": [1527000, 671000], "sea": [1665000, 527000], "harbour": [1627000, 663000], "front": [1495000, 685000], "landReach": 42, "seaReach": 24},
+    {"land": [1581000, 1145000], "sea": [1779000, 1387000], "harbour": [1689000, 1207000], "front": [1531000, 1145000], "landReach": 42, "seaReach": 24},
+    {"land": [1287000, 1479000], "sea": [1395000, 1757000], "harbour": [1339000, 1577000], "front": [1265000, 1453000], "landReach": 42, "seaReach": 24},
+    {"land": [817000, 1621000], "sea": [757000, 1917000], "harbour": [777000, 1729000], "front": [829000, 1589000], "landReach": 42, "seaReach": 24},
+    {"land": [441000, 1293000], "sea": [139000, 1331000], "harbour": [339000, 1287000], "front": [471000, 1279000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["Hoar Cape Home Vent", "Amber Bay Home Vent", "Larch Bay Home Vent", "North Ria Home Vent", "South Ria Home Vent", "Peat Bay Home Vent", "Heather Bay Home Vent", "Snow Goose Cape Home Vent"], "places": [[[351000, 853000], [709000, 495000], [1171000, 371000], [1571000, 693000], [1559000, 1101000], [1327000, 1511000], [775000, 1595000], [443000, 1345000]]]},
+    {"names": ["Hoar Cape Sea Vent", "Amber Bay Sea Vent", "Larch Bay Sea Vent", "North Ria Sea Vent", "South Ria Sea Vent", "Peat Bay Sea Vent", "Heather Bay Sea Vent", "Snow Goose Cape Sea Vent"], "places": [[[123000, 609000], [547000, 115000], [1077000, 45000], [1703000, 461000], [1829000, 1457000], [1433000, 1831000], [831000, 1879000], [73000, 1389000]]]},
+    {"names": ["Hoar Cape Heath Vent", "Amber Bay Heath Vent", "Larch Bay Heath Vent", "North Ria Heath Vent", "South Ria Heath Vent", "Peat Bay Heath Vent", "Heather Bay Heath Vent", "Snow Goose Cape Heath Vent"], "places": [[[401000, 653000], [549000, 605000], [969000, 365000], [1457000, 533000], [1467000, 1029000], [1263000, 1631000], [839000, 1463000], [327000, 1181000]], [[353000, 621000], [601000, 647000], [1031000, 493000], [1423000, 511000], [1611000, 973000], [1109000, 1513000], [997000, 1589000], [281000, 1225000]]]},
+    {"names": ["Hoar Cape Shore Vent", "Amber Bay Shore Vent", "Larch Bay Shore Vent", "North Ria Shore Vent", "South Ria Shore Vent", "Peat Bay Shore Vent", "Heather Bay Shore Vent", "Snow Goose Cape Shore Vent"], "places": [[[155000, 879000], [739000, 725000], [1079000, 601000], [1751000, 769000], [1815000, 1113000], [1357000, 1259000], [689000, 1413000], [293000, 1107000]]]},
+    {"names": ["Lichen Vent"], "places": [[[637000, 779000]]]},
+    {"names": ["Bearberry Vent"], "places": [[[939000, 587000]]]},
+    {"names": ["Reindeer Vent"], "places": [[[1389000, 431000]]]},
+    {"names": ["Bridge Vent"], "places": [[[1785000, 887000]]]},
+    {"names": ["Sedge Vent"], "places": [[[1273000, 1165000]]]},
+    {"names": ["Bog Vent"], "places": [[[1023000, 1417000]]]},
+    {"names": ["Crowberry Vent"], "places": [[[705000, 1373000]]]},
+    {"names": ["Ice Gate Vent"], "places": [[[807000, 959000]]]},
+    {"names": ["Shipyard Vent"], "places": [[[983000, 965000]]]},
+    {"names": ["Tower Vent"], "places": [[[967000, 657000]]]},
+    {"names": ["Ropewalk Vent"], "places": [[[1315000, 881000]]]},
+    {"names": ["Kiln Vent"], "places": [[[1009000, 1311000]]]},
+    {"names": ["Seal Pool Vent"], "places": [[[725000, 921000]]]},
+    {"names": ["Herring Vent"], "places": [[[1501000, 87000]]]},
+    {"names": ["Walrus Vent"], "places": [[[1733000, 1783000]]]}
+  ],
+  "salvage": [
+    [[[567000, 941000], [809000, 653000], [1109000, 573000], [1317000, 575000], [1389000, 1229000], [1111000, 1345000], [835000, 1387000], [663000, 1263000]]],
+    [[[611000, 903000], [707000, 743000], [1163000, 607000], [1739000, 819000], [1331000, 1085000], [1047000, 1403000], [935000, 1393000], [699000, 1227000]]],
+    [[[607000, 989000], [857000, 699000], [1115000, 645000], [1223000, 731000], [1293000, 1063000], [1131000, 1219000], [951000, 1373000], [659000, 1103000]]],
+    [[[837000, 799000]], [[905000, 845000]]],
+    [[[1111000, 1021000]], [[1181000, 1053000]]],
+    [[[1195000, 569000]], [[1273000, 617000]]],
+    [[[933000, 1265000]], [[981000, 1265000]]]
+  ],
+  "forts": [
+    {"name": "Old Shipyard", "place": [983000, 963000], "reach": 53, "great": true, "gates": [[925000, 917000], [1053000, 897000], [975000, 1041000]], "weak": [{"place": [1041000, 1011000], "phase": "Ebb"}]},
+    {"name": "Pilot Battery", "place": [549000, 1047000], "reach": 25, "great": false, "gates": [[567000, 1049000]], "weak": [{"place": [571000, 1031000], "phase": "Ebb"}]},
+    {"name": "Raft Tower", "place": [967000, 657000], "reach": 21, "great": false, "gates": [[939000, 655000]], "weak": [{"place": [969000, 691000], "phase": "Ebb"}]},
+    {"name": "Ropewalk Fort", "place": [1317000, 879000], "reach": 22, "great": false, "gates": [[1319000, 851000]], "weak": [{"place": [1331000, 905000], "phase": "Ebb"}]},
+    {"name": "Tar Kiln Ruin", "place": [1011000, 1311000], "reach": 26, "great": false, "gates": [[1017000, 1279000], [1035000, 1327000], [999000, 1343000]], "weak": [{"place": [983000, 1301000], "phase": "Ebb"}]}
+  ],
+  "bridges": [
+    {"name": "Raftsmen's Bridge", "from": [1499500, 856075], "to": [1499820, 918858], "wide": 16000, "deck": 3720}
+  ],
+  "lands": [
+    ["River mud", "Dry in low water, slow for tanks. Ships only in high water."],
+    ["Sea ice", "It carries tanks in low water. When the sea rises it breaks."],
+    ["Salt marsh", "The sea covers it in high water. Then ships sail there."],
+    ["Larch forest", "Hides units. Slow, and no hovercraft."],
+    ["Ring road", "Dry at every tide. Where fire breaks its bridge, ships get through."],
+    ["Fortresses", "Each has a gap in its wall that opens in low water."]
+  ]
+}
