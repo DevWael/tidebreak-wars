@@ -24,6 +24,7 @@ public partial class UnitModels : Node3D
         public float Recoil;
         public bool SpinForward, Turns = true, Walks;
         public bool Strides;                // a machine on four legs: the joints are its hips
+        public string Style = "";           // how a soldier holds what he has: one of assets/units/moves. Then UnitModels.Soldiers.cs draws him
         public bool Heavy;                  // it walks, and is no soldier: nobody lies there when it falls
         public float Lifts;                 // its second part rises so far when it opens
         public bool Rides;                  // a soldier on wheels: he takes no steps, and leans into his turns. The sixth and later joints are what rolls and turns
@@ -64,7 +65,7 @@ public partial class UnitModels : Node3D
         new("halberd", 3, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
         new("skiff-lancer", 3, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
         new("lamplighter", 2, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
-        Soldier("riflemen", new(0, 1.1f, 0.9f)), Soldier("missile-team", new(-0.245f, 1.64f, 0.78f), 0.16f), Soldier("engineers", new(0.1f, 1.3f, 0.6f)) with { House = 2 },
+        Soldier("riflemen", new(0, 1.1f, 0.9f)) with { Style = "rifle" }, Soldier("missile-team", new(-0.245f, 1.64f, 0.78f), 0.16f), Soldier("engineers", new(0.1f, 1.3f, 0.6f)) with { House = 2 },
         Soldier("hacker", new(-0.1f, 2.21f, -0.02f)) with { High = 4.4f }, Soldier("cracker", new(0, 2.09f, -0.26f)) with { House = 1, High = 4.4f },
         // Drones are drawn larger than life too.
         new("gull", 3, 2.3f * 2.1f, 1.5f) { Joints = [new(0.8f, 0.1f, -0.7f), new(-0.8f, 0.1f, -0.7f), new(0.8f, 0.1f, 0.7f), new(-0.8f, 0.1f, 0.7f)], Scale = 2.1f, Spin = 31, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.2f },
@@ -75,7 +76,7 @@ public partial class UnitModels : Node3D
         new("hush", 3, 7.4f, 3) { Joints = [new(-2.35f, 0.9f, 0.1f), new(2.35f, 0.9f, 0.1f)], Axle = new(0, 1.7f, -0.55f), Spin = 14, Turns = false, FinerAbove = [330, 170, 92], CoarseShadow = 260, Smoke = new(0, 0.9f, -2.4f), Circle = 5.4f },
         new("lightkeeper", 3, 7.6f, 4.3f) { Ring = new(0, 3.18f, -1.78f), Axle = new(0, 3.1f, 1.32f), Muzzle = new(0, 0, 1.05f), FinerAbove = [450, 200, 95], CoarseShadow = 260, Smoke = new(0, 2.4f, 0.3f), Circle = 5.4f },
         // The Soviet Union. Its red paint takes the colour of the side.
-        Soldier("conscripts", new(0.05f, 1.03f, 1.05f)) with { House = 1 }, Soldier("grenadiers", new(-0.215f, 1.69f, 1.16f), 0.16f) with { House = 1 },
+        Soldier("conscripts", new(0.05f, 1.03f, 1.05f)) with { House = 1, Style = "old" }, Soldier("grenadiers", new(-0.215f, 1.69f, 1.16f), 0.16f) with { House = 1 },
         new("mule", 3, 8.3f, 4.3f) { House = 1, Ring = new(0.6f, 3, -0.2f), Muzzle = new(0, 0.2f, 2.15f), Recoil = 0.15f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.6f, -2.6f), Circle = 5 },
         new("bulwark", 3, 11.7f, 4.4f) { House = 1, Ring = new(0, 2.05f, -0.4f), Muzzle = new(0.5f, 0.63f, 7.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -4), Circle = 7.2f },
         new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 1.2f, 2.6f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
@@ -221,10 +222,12 @@ public partial class UnitModels : Node3D
         {
             Model model = Models[m];
             Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
-            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://unit.gdshader") };
+            var paint = new ShaderMaterial { Shader = GD.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
             string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
             paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
             paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+            if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
+            if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
             paint.SetShaderParameter("kind", model.Paint);
             paint.SetShaderParameter("house", model.House);
             paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
@@ -292,6 +295,16 @@ public partial class UnitModels : Node3D
         _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : model.Walks ? 8 : 3.5f) * _delta);
         _turret[unit] = Mathf.Wrap(_turret[unit], -Mathf.Pi, Mathf.Pi);
         Color colour = Paint.Of(team, player);
+        if (model.Style != "")
+        {
+            if (model.Rides && _delta > 0)
+            {
+                float leans = Mathf.Clamp(Mathf.AngleDifference(_way[unit], heading) / _delta * 0.3f, -0.45f, 0.45f);
+                (_way[unit], _lean[unit]) = (heading, Mathf.Lerp(_lean[unit], leans * speed, 1 - Mathf.Exp(-5 * _delta)));
+            }
+            DrawSquad(unit, m, type, place, heading, aim, speed > 0, burnt, figures, colour, ground);
+            return;
+        }
         KeepSquad();
         _pose[unit] = new Transform3D(turn, place);
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
@@ -362,6 +375,7 @@ public partial class UnitModels : Node3D
 
     public void End()
     {
+        DrawDead();
         _fallen.RemoveAll(f => _clock - f.Born > FallenStay);
         foreach ((int m, Color colour, Transform3D place, float way, double born) in _fallen)
         {
@@ -393,6 +407,7 @@ public partial class UnitModels : Node3D
         if (other) end.X = -end.X;
         _fired[unit] = _clock;
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
+        if (model.Style != "") return FireOfSquad(unit, model, type, place, heading, _shotWay[unit]);
         if (model.Walks)
         {
             Vector3 man = PlaceInSquad(unit, GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], type.Figures) - 1)), type.Figures, model.Apart, pose.Origin, heading, null);
@@ -413,6 +428,7 @@ public partial class UnitModels : Node3D
     public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)
     {
         if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        if (Models[m].Style != "") { foreach (Transform3D chest in ChestsOf(unit, type, m, figures)) yield return chest * (new Vector3(0, 1.05f, -0.35f) * Models[m].Scale); yield break; }
         Transform3D pose = _pose[unit];
         float heading = Mathf.Atan2(pose.Basis.Z.X, pose.Basis.Z.Z);
         for (int n = 0; n < Math.Min(figures, MostFigures); n++) yield return PlaceInSquad(unit, n, type.Figures, Models[m].Apart, pose.Origin, heading, null) + pose.Basis * new Vector3(0, 0.9f, -0.35f) * Models[m].Scale;
