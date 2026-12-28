@@ -26,6 +26,7 @@ internal static class LeftOut
     {
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
         [(typeof(Map), "_known")] = "what follows from the untouched land, for all matches on it: worked out again when it is not there",
+        [(typeof(PathFinder), "_paces")] = "filled anew whenever a search begins or goes on",
         [(typeof(PathFinder), "_near")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
         [(typeof(PathFinder), "_field")] = "every search that needs it fills it anew. SearchPart saves it while such a search is under way",
         [(NotesPart.Notes, "_nodes")] = "NotesPart saves the pages that are in use. The rest is left from older searches",

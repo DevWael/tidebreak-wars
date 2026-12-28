@@ -19,7 +19,8 @@ internal sealed class Blocks
     /// <param name="Longest">The cell that the tide leaves open for the longest time.</param>
     /// <param name="Shortest">And the one for the shortest.</param>
     /// <param name="Long">When the sea closes those two. The searches ask for it some million times, and in the tables of the map each cell lies somewhere else.</param>
-    public readonly record struct Part(int Cell, int Longest, int Shortest, Map.Shut Long, Map.Shut Short);
+    /// <param name="One">The ground at the first two: one goes over whichever is quicker at the moment.</param>
+    public readonly record struct Part(int Cell, int Longest, int Shortest, Map.Shut Long, Map.Shut Short, Map.Footground One = default, Map.Footground Two = default);
 
     /// <param name="From">The part of this block that it leaves.</param>
     /// <param name="Block">Where it leads to, and the part there.</param>
@@ -179,7 +180,7 @@ internal sealed class Blocks
                 if (shut < Shut(longest)) longest = cell;
                 if (shut > Shut(shortest)) shortest = cell;
             }
-        return new Part(best, longest, shortest, _map.ShutAt(mover, longest), _map.ShutAt(mover, shortest));
+        return new Part(best, longest, shortest, _map.ShutAt(mover, longest), _map.ShutAt(mover, shortest), _map.GroundAt(best), _map.GroundAt(longest));
 
         int Shut(int cell) => _map.NeverCloses(mover, cell) ? 0 : (_map.UntilOpen(mover, cell, 0) - _map.UntilClosed(mover, cell, 0) + _map.Clock.Cycle) % _map.Clock.Cycle;
     }

@@ -233,11 +233,13 @@ public sealed partial class Map
     public int Harbour(int start) => Place(Plan.Starts[start].Harbour);
 
     /// <summary>Whose closed times a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static int Sea(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
 
     private const int Lanes = 4;
     private static readonly Mover[] _movers = [Mover.Land, Mover.Hover, Mover.Ship, Mover.Foot];
     /// <summary>Whose ways a mover takes: land, hover, ship or foot. Aircraft are asked about like soldiers, who get into every wood.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static int Lane(Mover mover) => mover switch { Mover.Land => 0, Mover.Hover => 1, Mover.Ship => 2, _ => 3 };
 
     /// <summary>The mover whose closed times say where a unit is in trouble: infantry swims, but it does not stay in the water.</summary>
@@ -250,6 +252,7 @@ public sealed partial class Map
     public int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
 
     /// <summary>The square of the distance between two cells, in mm.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public long Between(int a, int b)
     {
         long dx = CentreX(a) - CentreX(b), dy = CentreY(a) - CentreY(b);
@@ -270,9 +273,11 @@ public sealed partial class Map
     public int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
     public int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public bool IsClosed(Mover mover, int cell, int tick) => IsClosedAt(mover, cell, Clock.At(tick)) && !(HasRoads && mover == Mover.Land && _road[cell] > tick);
 
     /// <summary>The same at a moment of the normal tide, whatever the sea does in this match.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private bool IsClosedAt(Mover mover, int cell, int t)
     {
         int from = _closedFrom[Sea(mover)][cell];
@@ -354,6 +359,7 @@ public sealed partial class Map
         (!_blocked[b] || _blocked[a]) && IsGroundFor(mover, a, b);
 
     /// <summary>The same as if nobody had built anything: regions and retreat times are measured like this, also in the middle of a match when a bridge falls.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private bool IsGroundFor(Mover mover, int a, int b) =>
         (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
 
