@@ -103,6 +103,7 @@ public static partial class MatchChoice
     {
         Map = title;
         if (NewCoast.Coast.NumberOf(title) is { } number) CoastNumber = number;
+        else if (OnOwn) _own = title;
         Save();
     }
     /// <summary>For development: any map, and only until the game ends.</summary>
@@ -144,7 +145,8 @@ public static partial class MatchChoice
         Giants = file.GetValue("match", "giants", true).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
         if (file.GetValue("match", "coast", 0).AsInt32() is > 0 and <= NewCoast.Coast.MostNumber and var number) (CoastNumber, _typedCoast) = (number, file.GetValue("match", "coast_typed", false).AsBool());
-        Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
+        Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : NewCoast.OwnCoast.Of(map) != null || Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
+        _own = file.GetValue("match", "own_coast", "").AsString();
         _level = Read("level", _level);
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
@@ -164,7 +166,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

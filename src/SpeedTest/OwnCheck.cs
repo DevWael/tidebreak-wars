@@ -15,6 +15,7 @@ internal static class OwnCheck
         foreach (int n in only)
         {
             Drawing d = OwnSamples.All[n];
+            if (args.Contains("titles")) { Console.WriteLine(OwnCoast.TitleOf(d)); continue; }
             var clock = Stopwatch.StartNew();
             var layout = new Layout(d);
             long sketch = clock.ElapsedMilliseconds;
@@ -27,6 +28,18 @@ internal static class OwnCheck
             if (args.Contains("repair") && coast.Marks.Count > 0)
             {
                 clock.Restart();
+                if (args.Contains("steps"))
+                {
+                    Drawing step = d;
+                    for (int go = 0; go < 4; go++)
+                    {
+                        var look = new Coast(step, null, mend: true);
+                        Console.WriteLine($"      {step.Strokes.Count} strokes, starts {string.Join(" ", look.LaidStarts)}: {string.Join(", ", look.Marks.Select(m => $"{m.Fault} {m.Start + 1}"))}");
+                        if (folder != null) Picture($"{folder}/{n:00}-step{go}.png", step, look);
+                        if (look.Marks.Count == 0) break;
+                        step = look.Repair(go);
+                    }
+                }
                 Drawing whole = Coast.RepairAll(d);
                 var again = new Coast(whole);
                 Console.WriteLine($"   repaired in {clock.ElapsedMilliseconds} ms, {whole.Strokes.Count - d.Strokes.Count} strokes more, code {Code.Write(whole).Length}: {string.Join(", ", again.Marks.Select(m => $"{m.Fault} {m.Start + 1}"))}");

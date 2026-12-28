@@ -29,7 +29,8 @@ internal sealed class Layout
     public readonly List<(P At, bool Great)> Forts = [];
     public readonly List<P> Villages = [];
 
-    public Layout(Drawing drawing, Paper? paper = null)
+    /// <param name="light">Only bases, harbours and ramps: enough to say how far it is from one to another.</param>
+    public Layout(Drawing drawing, Paper? paper = null, bool light = false)
     {
         (Drawing, Paper) = (drawing, paper ?? new Paper(drawing));
         const int part = Square / Paper.Cell;
@@ -46,12 +47,13 @@ internal sealed class Layout
         }
         Dice = new Dice((ulong)drawing.Luck * 977 + (ulong)drawing.Climate * 13 + 5);
         (_toSea, _seaward) = ToWater(Largest());
-        (_toWater, _waterward) = ToWater(Waters(14));
+        (_toWater, _waterward) = ToWater(Waters(190)); // as much as the judge calls a sea
         Bases = Order(drawing.Starts is { } own ? [.. own.Select(Held)] : Seek(drawing.Places));
         int count = Bases.Length;
         (Look, Channels, Ramps, AtSea) = (new P[count], new P[count][], new P[count * 2][], new bool[count]);
         for (int s = 0; s < count; s++) FindHarbour(s);
         for (int s = 0; s < count; s++) FindRamps(s);
+        if (light) return;
         FindForts();
         FindVillages();
         LayRoads();
@@ -66,7 +68,7 @@ internal sealed class Layout
     private P Place(int n) => new(n % Wide * Square + Square / 2, n / Wide * Square + Square / 2);
     private bool On(P p, float room) => p.X >= room && p.Z >= room && p.X <= Drawing.WideM - room && p.Z <= Drawing.HighM - room;
     /// <summary>A base must lie on the map with all of its hill.</summary>
-    private P Held(Spot s) => Held(new P(s.X * Spot.Step, s.Y * Spot.Step), 150);
+    private P Held(Peg s) => Held(new P(s.X * Peg.Step, s.Y * Peg.Step), 150);
     private P Held(P p, float room) => new(Clamp(p.X, room, Drawing.WideM - room), Clamp(p.Z, room, Drawing.HighM - room));
     private static bool Wet(Brush b) => b is Brush.Sea or Brush.Ford;
 
@@ -142,8 +144,8 @@ internal sealed class Layout
         {
             P p = Place(n);
             if (!On(p, 168)) continue;
-            float sea = _toSea[n] >= Shut ? 60 : _toSea[n];
-            worth[n] = 0.05f + (0.15f + 0.8f * Step(10, 90, inside[n])) * (0.35f + 0.65f * Step(40, 120, cliff[n])) * (sea < 12 ? Step(2, 8, sea) * 0.4f + 0.6f : Mix(1, 0.15f, Step(18, 46, sea)));
+            float sea = Math.Min(60, Math.Min(_toSea[n], _toWater[n] + 5)); // a bay that has no way out is good too, only less
+            worth[n] = 0.05f + (0.15f + 0.8f * Step(10, 90, inside[n])) * (0.35f + 0.65f * Step(40, 120, cliff[n])) * (sea < 12 ? Step(2, 8, sea) * 0.4f + 0.6f : Mix(1, 0.08f, Step(17, 30, sea)));
         }
         return worth;
     }
@@ -168,16 +170,20 @@ internal sealed class Layout
         {
             float near = 1e9f, all = 0, value = 0, less = 1;
             int bases = 0;
+            int whole = 0;
+            float shortest = 1e9f, longest = 0;
             for (int a = 0; a < picks.Length; a++)
             {
                 if (picks[a] < 0) continue;
+                whole++;
                 value += values[picks[a]];
                 less = Math.Min(less, values[picks[a]]);
                 foreach (P p in sets[picks[a]].AsSpan(0, 1))
                 {
-                    float own = 1e9f;
+                    float own = 1e9f, sum = 0;
                     for (int b = 0; b < picks.Length; b++)
-                        if (picks[b] >= 0) foreach (P q in sets[picks[b]]) if ((a != b || q != p) && p.To(q) is var far && far < own) own = far;
+                        if (picks[b] >= 0) foreach (P q in sets[picks[b]]) if (a != b || q != p) { float far = p.To(q); sum += far; if (far < own) own = far; }
+                    (shortest, longest) = (Math.Min(shortest, sum), Math.Max(longest, sum));
                     if (own > ideal) own = ideal;
                     near = Math.Min(near, own);
                     all += own;
@@ -185,16 +191,27 @@ internal sealed class Layout
                 }
             }
             // Never so near that two hills touch.
-            return 1.2f * near / ideal + 0.5f * all / bases / ideal + 0.6f * value / bases + 1.0f * less - (near < 300 ? (300 - near) / 60 : 0);
+            return 1.2f * near / ideal + 0.5f * all / bases / ideal + 0.6f * value / bases + 1.7f * less - (whole == picks.Length && shortest > 0 ? 0.5f * (longest / shortest - 1) : 0) - (near < 300 ? (300 - near) / 60 : 0);
         }
         var best = new int[some];
         float good = float.MinValue;
         // Some beginnings, each walked uphill until nothing helps any more.
-        for (int go = 0; go < 3 && places.Length > 0; go++)
+        for (int go = 0; go < 6 && places.Length > 0; go++)
         {
             var picks = new int[some];
             Array.Fill(picks, -1);
             float value = 0;
+            if (go > 1)
+            {
+                // Around the middle, as wide as the paper allows.
+                for (int a = 0; a < some; a++)
+                {
+                    float turn = (a + 0.25f * (go - 2)) * Turn / (some * parts);
+                    P at = new(Drawing.WideM * (0.5f + 0.37f * Cos(turn)), Drawing.HighM * (0.5f + 0.37f * Sin(turn)));
+                    picks[a] = Enumerable.Range(0, places.Length).MinBy(k => Place(places[k]).To(at));
+                }
+                value = Value(picks);
+            }
             for (int round = 0; round < 6; round++)
             {
                 bool moved = false;
@@ -202,7 +219,7 @@ internal sealed class Layout
                 {
                     int was = picks[a], choice = was;
                     float most = was < 0 ? float.MinValue : value;
-                    if (go > 0 && round == 0 && a == 0) { picks[0] = Dice.Of(places.Length); moved = true; value = Value(picks); continue; }
+                    if (go == 1 && round == 0 && a == 0) { picks[0] = Dice.Of(places.Length); moved = true; value = Value(picks); continue; }
                     for (int k = 0; k < places.Length; k++) { picks[a] = k; float v = Value(picks); if (v > most + 0.0001f) (most, choice) = (v, k); }
                     (picks[a], value) = (choice, most);
                     moved |= choice != was;
@@ -252,7 +269,7 @@ internal sealed class Layout
         // To deep water, and a little further, so that the channel ends where ships can turn.
         for (int n = at, wet = 0; n >= 0 && wet < 3 && steps < 60; n = next[n], steps++)
         {
-            wet = Wet(Kind[n]) ? wet + 1 : 0;
+            wet = far[n] < 0.05f ? wet + 1 : 0;
             if (steps % 3 == 2 && Place(n) is var p && p.To(line[^1]) > 30 && p.To(b) > Around + 40) line.Add(p);
         }
         if (line.Count == 2) { P more = b + look * (Around + 100); line.Add(On(more, 10) ? more : (h0 + out_ * 3) * 0.25f); }
@@ -260,13 +277,25 @@ internal sealed class Layout
     }
 
     /// <summary>A ditch from the harbour of a start to the largest sea, or null when there is none at all.</summary>
-    public Spot[]? ToSea(int s)
+    public Peg[]? ToSea(int s)
     {
         int at = At(Bases[s] + Look[s] * (Around + 30));
         if (_toSea[at] >= Shut) return null;
+        // Around the bases of others and their harbours, and not through forts.
+        var (cost, before) = Ways([at], n =>
+        {
+            P p = Place(n);
+            float dig = _toSea[n] < 0.05f ? 0.05f : Kind[n] switch { Brush.Sea or Brush.Ford => 0.3f, Brush.Flats => 1, Brush.Cliff => 5, _ => 2.2f };
+            for (int o = 0; o < Bases.Length; o++) if (p.To(Bases[o]) < 190) dig += o == s ? 8 : 20;
+            foreach (var (f, great) in Forts) if (p.To(f) < (great ? 170 : 130)) dig += 10;
+            return dig;
+        });
+        int end = Enumerable.Range(0, Kind.Length).Where(n => _toSea[n] < 0.05f && Place(n) is var p && Bases.All(b => b.To(p) > 190)).DefaultIfEmpty(-1).MinBy(n => n < 0 ? Shut : cost[n]);
+        if (end < 0) return null;
         var way = new List<int>();
-        for (int n = at, wet = 0; n >= 0 && wet < 4; n = _seaward[n]) { way.Add(n); wet = _toSea[n] < 0.05f ? wet + 1 : 0; }
-        return [.. way.Where((_, i) => i % 3 == 0 || i == way.Count - 1).Select(n => Spot.At(Place(n).X, Place(n).Z))];
+        for (int n = end; n >= 0; n = before[n]) way.Add(n);
+        way.Reverse();
+        return [.. way.Where((_, i) => i % 3 == 0 || i == way.Count - 1).Select(n => Peg.At(Place(n).X, Place(n).Z))];
     }
 
     private int FarFromOthers(P b)
@@ -337,7 +366,7 @@ internal sealed class Layout
             foreach (Keep k in own)
             {
                 // Not on top of a base: there it moves aside.
-                P at = Held(new P(k.At.X * Spot.Step, k.At.Y * Spot.Step), k.Great ? 90 : 60);
+                P at = Held(new P(k.At.X * Peg.Step, k.At.Y * Peg.Step), k.Great ? 90 : 60);
                 float off = k.Great ? 236 : 196;
                 for (int go = 0; go < 3; go++) foreach (P b in Bases) if (at.To(b) is var far && far < off) at = Held(b + (far < 1 ? new P(1, 0) : (at - b) * (1 / far)) * (off + 2), k.Great ? 90 : 60);
                 Forts.Add((at, k.Great));
@@ -376,7 +405,7 @@ internal sealed class Layout
 
     private void FindVillages()
     {
-        if (Drawing.Villages is { } own) { Villages.AddRange(own.Select(v => Held(new P(v.X * Spot.Step, v.Y * Spot.Step), 40))); return; }
+        if (Drawing.Villages is { } own) { Villages.AddRange(own.Select(v => Held(new P(v.X * Peg.Step, v.Y * Peg.Step), 40))); return; }
         float[] room = Distance.To(Wide, High, n => Kind[n] != Brush.Land, 8, Square);
         for (int go = 0; go < Bases.Length + 1; go++)
         {
@@ -411,7 +440,7 @@ internal sealed class Layout
             P p = Place(n);
             for (int s = 0; s < Bases.Length; s++) if (p.To(Bases[s]) < 148 && !ends.Contains(n)) step += 14;
             foreach (var (f, great) in Forts) if (p.To(f) < (great ? 84 : 52)) step += 10;
-            return road[n] ? 0.45f : step + 1.2f * Step(44, 14, shore[n]) + 0.5f * Noise.Luck(n % Wide, n / Wide, 31 + Drawing.Luck);
+            return road[n] ? 0.45f : step + 1.2f * Step(44, 14, shore[n]) + 0.9f * (1 + Noise.At(p.X, p.Z, 120, 31 + Drawing.Luck, 2));
         }
         void Lay(int[] from, int[] to, P[] first, P[] last)
         {
@@ -425,7 +454,10 @@ internal sealed class Layout
             if (way.Count < 3) return;
             var line = new List<P>();
             if (first.Length > 0) line.Add(first[Array.IndexOf(from, way[0]) is >= 0 and var f && f < first.Length ? f : 0]);
-            for (int k = 2; k < way.Count - 2; k += 3) line.Add((Place(way[k - 1]) + Place(way[k]) * 2 + Place(way[k + 1])) * 0.25f);
+            // The way over squares has corners. A road swings around them.
+            P[] soft = [.. way.Select(Place)];
+            for (int round = 0; round < 5; round++) { P[] was = [.. soft]; for (int k = 1; k < soft.Length - 1; k++) soft[k] = (was[k - 1] + was[k] * 2 + was[k + 1]) * 0.25f; }
+            for (int k = 2; k < way.Count - 2; k += 3) line.Add(soft[k] + new P(Noise.At(soft[k].X, soft[k].Z, 90, 41 + Drawing.Luck), Noise.At(soft[k].X, soft[k].Z, 90, 42 + Drawing.Luck)) * 14);
             line.Add(last.Length > 0 ? last[Array.IndexOf(to, end) is >= 0 and var l && l < last.Length ? l : 0] : Place(end));
             Roads.Add([.. line]);
         }
@@ -444,4 +476,18 @@ internal sealed class Layout
 
     /// <summary>How soon each base is at each other one, for whoever looks for better places. More than 1e8: never.</summary>
     public float Between(int a, int b) => Drives[a][At(Bases[b])];
+
+    /// <summary>How many squares each base reaches first, of those that are not too far.</summary>
+    public int[] Shares()
+    {
+        var many = new int[Bases.Length];
+        for (int n = 0; n < Kind.Length; n++)
+        {
+            int who = -1;
+            float best = 42; // about 110 s for a tank
+            for (int s = 0; s < many.Length; s++) if (Drives[s][n] < best) (best, who) = (Drives[s][n], s);
+            if (who >= 0) many[who]++;
+        }
+        return many;
+    }
 }

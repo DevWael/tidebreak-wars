@@ -6,14 +6,14 @@ public static class OwnSamples
     // Points in hundredths of the paper.
     private static Stroke S(Brush brush, int size, Fair fair, int side, params int[] at)
     {
-        var line = new Spot[at.Length / 2];
+        var line = new Peg[at.Length / 2];
         for (int n = 0; n < line.Length; n++) line[n] = new(at[2 * n] * side / 100, at[2 * n + 1] * side / 100);
         return new Stroke(brush, size, fair, line);
     }
 
     private static Drawing Of(string name, string climate, int paper, int places, Fair fair, params (Brush Brush, int Size, int[] At)[] strokes)
     {
-        int side = Drawing.Papers[paper] / Spot.Step;
+        int side = Drawing.Papers[paper] / Peg.Step;
         return new Drawing { Name = name, Wide = side, High = side, Climate = Array.IndexOf(Drawing.Climates, climate), Places = places, Strokes = [.. strokes.Select(s => S(s.Brush, s.Size, fair, side, s.At))] };
     }
 

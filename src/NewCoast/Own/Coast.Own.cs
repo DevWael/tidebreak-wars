@@ -8,11 +8,11 @@ public sealed partial class Coast
     /// <summary>What is unfair or cannot be reached on a drawn coast.</summary>
     public IReadOnlyList<Mark> Marks { get; } = [];
     /// <summary>Everything that stands on it as it came to lie, also what the game has laid itself: so the page can show it and the player can take hold of it.</summary>
-    public Spot[] LaidStarts { get; } = [];
+    public Peg[] LaidStarts { get; } = [];
     public Keep[] LaidForts { get; } = [];
-    public Spot[] LaidVillages { get; } = [];
+    public Peg[] LaidVillages { get; } = [];
     public Veins[] LaidVents { get; } = [];
-    private readonly Func<Drawing>? _repair;
+    private readonly Func<int, Drawing>? _repair;
 
     /// <param name="pause">Called now and then between the steps. What it throws ends the work.</param>
     /// <param name="mend">Somebody may ask for <see cref="Repair"/>. The judge needs a lot of memory for that, so it is only kept then.</param>
@@ -30,10 +30,10 @@ public sealed partial class Coast
         Bridges = [];
         int great = 0;
         Forts = [.. land.Forts.Select(f => (f.Great && great++ > 0 ? "Lighthouse Fort" : NameOf(f), Mm(m.Cell(f.Middle)), Exact.Floor(f.Stamp.Reach / 2 + 0.5f), f.Great, f.Holes.Where(h => !h.Gap || h.At != f.Weak.At).Select(h => Mm(m.Cell(h.At))).ToArray(), Mm(m.Cell(f.Weak.At))))];
-        Spot At(int cell) => Spot.At(cell % Wide * 2 + 1, cell / Wide * 2 + 1);
-        LaidStarts = [.. layout.Bases.Select(b => Spot.At(b.X, b.Z))];
-        LaidForts = [.. layout.Forts.Select(f => new Keep(Spot.At(f.At.X, f.At.Z), f.Great))];
-        LaidVillages = [.. layout.Villages.Select(v => Spot.At(v.X, v.Z))];
+        Peg At(int cell) => Peg.At(cell % Wide * 2 + 1, cell / Wide * 2 + 1);
+        LaidStarts = [.. layout.Bases.Select(b => Peg.At(b.X, b.Z))];
+        LaidForts = [.. layout.Forts.Select(f => new Keep(Peg.At(f.At.X, f.At.Z), f.Great))];
+        LaidVillages = [.. layout.Villages.Select(v => Peg.At(v.X, v.Z))];
         LaidVents = [.. judge.Groups.Select(g => new Veins(g.Kind, [.. g.Cells.Select(At)]))];
         _land = land;
         _view = new(() => { var view = new View(_land!); _land = null; return view; });
@@ -41,21 +41,23 @@ public sealed partial class Coast
     }
 
     /// <summary>The drawing with what is wrong on this coast put right, as far as one look can say. It takes a second or two.</summary>
-    public Drawing Repair() => _repair?.Invoke() ?? Drawing!;
+    public Drawing Repair(int round = 0) => _repair?.Invoke(round) ?? Drawing!;
 
     /// <summary>The same until nothing is wrong any more, or until it does not get better.</summary>
     public static Drawing RepairAll(Drawing drawing, Action? pause = null)
     {
         Drawing best = drawing;
         float least = float.MaxValue;
-        for (int go = 0; go < 5; go++)
+        for (int go = 0; go < 4; go++)
         {
             var coast = new Coast(drawing, pause, mend: true);
             float wrong = coast.Marks.Sum(m => m.Fault is Fault.NoWay ? 100 : m.Fault is Fault.NoSea ? 60 : 5);
-            if (wrong >= least) break;
-            (best, least) = (drawing, wrong);
+            // From the best one on, and from the newest when it is as good: then something else may be left over.
+            if (wrong <= least) (best, least) = (drawing, wrong); else drawing = best;
             if (wrong == 0) break;
-            drawing = coast.Repair();
+            Drawing next = coast.Repair(go);
+            if (wrong > least && Code.Write(next) == Code.Write(best)) break;
+            drawing = next;
         }
         return best;
     }

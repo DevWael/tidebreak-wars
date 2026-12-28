@@ -36,7 +36,7 @@ public sealed class Paper
         foreach (var (a, b) in Pairs(new((int)(x0 / 2), (int)(z0 / 2)), new((int)(x1 / 2), (int)(z1 / 2)), fair, 4)) Pull(a.X, a.Y, b.X, b.Y, Drawing.Sizes[size] / 2, cell => Lay(brush, cell));
     }
 
-    private IEnumerable<(Spot, Spot)> Pairs(Spot a, Spot b, Fair fair, int fine)
+    private IEnumerable<(Peg, Peg)> Pairs(Peg a, Peg b, Fair fair, int fine)
     {
         using var one = Drawing.Copies(a, fair, _stepsWide * fine, _stepsHigh * fine).GetEnumerator();
         using var two = Drawing.Copies(b, fair, _stepsWide * fine, _stepsHigh * fine).GetEnumerator();
@@ -46,20 +46,20 @@ public sealed class Paper
     /// <summary>Every cell under a stroke, and some of them more than once.</summary>
     public void Under(Stroke stroke, Action<int> cell)
     {
-        Spot[] soft = Soft(stroke.Line);
+        Peg[] soft = Soft(stroke.Line);
         for (int n = 0; n < Math.Max(1, soft.Length - 1); n++)
             foreach (var (a, b) in Pairs(soft[n], soft[Math.Min(n + 1, soft.Length - 1)], stroke.Fair, 4)) Pull(a.X, a.Y, b.X, b.Y, Drawing.Sizes[stroke.Size] / 2, cell);
     }
 
     /// <summary>A soft line through the points (Catmull and Rom), in steps of 2 m.</summary>
-    private static Spot[] Soft(Spot[] line)
+    private static Peg[] Soft(Peg[] line)
     {
-        const int fine = Spot.Step / 2;
-        if (line.Length < 3) return [.. line.Select(p => new Spot(p.X * fine, p.Y * fine))];
-        var soft = new List<Spot>(line.Length * 4);
+        const int fine = Peg.Step / 2;
+        if (line.Length < 3) return [.. line.Select(p => new Peg(p.X * fine, p.Y * fine))];
+        var soft = new List<Peg>(line.Length * 4);
         for (int k = 0; k + 1 < line.Length; k++)
         {
-            Spot b = line[k], c = line[k + 1], a = k > 0 ? line[k - 1] : new(2 * b.X - c.X, 2 * b.Y - c.Y), d = k + 2 < line.Length ? line[k + 2] : new(2 * c.X - b.X, 2 * c.Y - b.Y);
+            Peg b = line[k], c = line[k + 1], a = k > 0 ? line[k - 1] : new(2 * b.X - c.X, 2 * b.Y - c.Y), d = k + 2 < line.Length ? line[k + 2] : new(2 * c.X - b.X, 2 * c.Y - b.Y);
             for (int t = 0; t < 4; t++) soft.Add(new(On(a.X, b.X, c.X, d.X, t), On(a.Y, b.Y, c.Y, d.Y, t)));
         }
         soft.Add(new(line[^1].X * fine, line[^1].Y * fine));

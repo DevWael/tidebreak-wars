@@ -1,0 +1,118 @@
+shader_type canvas_item;
+render_mode unshaded;
+
+// The paper of "Your own coast". Where the game has made real land of the strokes this shows it, with light, shadows and a sea that comes and goes. Where the hand has painted since, it
+// makes a coast out of the strokes at once: rough, but with shores, hills and the same sea. docs/own-coast.md.
+uniform sampler2D now_kind : filter_linear, repeat_disable;     // land, land or flats, cliff, wood: what is on the paper
+uniform sampler2D made_kind : filter_linear, repeat_disable;    // the same when the real picture was begun
+uniform sampler2D colour_map : filter_linear, repeat_disable;   // the land from above, and where it freezes
+uniform sampler2D height_map : filter_linear, repeat_disable;   // in m, with everything that stands on it
+uniform sampler2D old_colour : filter_linear, repeat_disable;
+uniform sampler2D old_height : filter_linear, repeat_disable;
+uniform sampler2D cloud_map : filter_linear, repeat_enable;     // soft noise
+uniform vec2 size = vec2(1600.0);   // of the map, in m
+uniform float level = 0.0;          // of the sea, in m above low water
+uniform float fresh = 0.0;          // 0 to 1: the newest picture comes
+uniform float has = 0.0;            // there is a real picture
+uniform float had = 0.0;            // and there was one before it
+uniform vec3 sand = vec3(0.76, 0.68, 0.52);
+uniform vec3 grass = vec3(0.42, 0.50, 0.24);
+uniform vec3 stone = vec3(0.44, 0.41, 0.38);
+uniform vec3 wood = vec3(0.17, 0.25, 0.12);
+
+float noise(vec2 m, float wide) { return texture(cloud_map, m / wide).r - 0.5; }
+
+vec4 kind_at(vec2 m) {
+	// The rough edge of the brush gets bays, as the maker of the land gives them.
+	vec2 bend = vec2(noise(m, 620.0), noise(m + vec2(311.0, 97.0), 620.0)) * 58.0 + vec2(noise(m, 210.0), noise(m + vec2(71.0, 143.0), 210.0)) * 26.0;
+	return texture(now_kind, (m + bend) / size);
+}
+
+// Height and colour of the strokes. The slope of a shore comes from asking a little beside it too.
+vec4 rough_at(vec2 m) {
+	vec4 k = kind_at(m) * 2.0;
+	k += kind_at(m + vec2(9.0, 0.0)) + kind_at(m - vec2(9.0, 0.0)) + kind_at(m + vec2(0.0, 9.0)) + kind_at(m - vec2(0.0, 9.0));
+	return k / 6.0;
+}
+
+float rough_height(vec2 m, vec4 k) {
+	float hill = smoothstep(0.35, 1.0, k.b);
+	return mix(-7.0, 1.05, smoothstep(0.1, 0.9, k.g)) + 3.0 * smoothstep(0.35, 0.8, k.r) + hill * (14.0 + 16.0 * abs(noise(m, 130.0)) + 9.0 * noise(m, 47.0)) + 0.5 * noise(m, 90.0) + smoothstep(0.4, 0.8, k.a) * (3.0 + 7.0 * noise(m, 23.0));
+}
+
+vec3 rough_colour(vec2 m, vec4 k) {
+	vec3 c = mix(sand, grass * (1.0 + 0.7 * noise(m, 170.0) + 0.4 * noise(m, 40.0)), smoothstep(0.5, 0.75, k.r));
+	c = mix(c, wood * (1.0 + 1.1 * noise(m, 19.0)), smoothstep(0.4, 0.65, k.a));
+	return mix(c, stone * (1.0 + 0.9 * noise(m, 60.0)), smoothstep(0.35, 0.65, k.b));
+}
+
+vec3 lit(vec3 c, vec2 lean) {
+	// The sun stands in the north-west, as on every map of the game.
+	float light = dot(normalize(vec3(-lean, 1.0)), normalize(vec3(-0.55, -0.55, 0.75)));
+	return c * (0.42 + 0.86 * max(light, 0.0));
+}
+
+vec3 sea(vec3 ground, float h, vec2 m, float ice) {
+	float depth = level - h;
+	if (ice > 0.5 && level < 0.5) return mix(ground, vec3(0.76, 0.83, 0.88) * (0.95 + 0.25 * noise(m, 50.0)), 0.85);
+	// Wet sand where the sea has just been.
+	float wet = smoothstep(0.55, 0.0, -depth);
+	ground *= 1.0 - 0.28 * wet;
+	if (depth <= 0.0) return ground;
+	float swell = noise(m + vec2(TIME * 5.0, TIME * 3.0), 150.0) + 0.6 * noise(m - vec2(TIME * 4.0, -TIME * 2.0), 61.0);
+	vec3 shallow = mix(ground, vec3(0.36, 0.67, 0.66), clamp(0.28 + depth * 0.32, 0.0, 0.72)), deep = mix(vec3(0.10, 0.40, 0.52), vec3(0.035, 0.155, 0.255), smoothstep(1.5, 6.5, depth));
+	vec3 c = mix(shallow, deep, smoothstep(0.7, 2.4, depth));
+	c *= 1.0 + 0.16 * swell;
+	c += vec3(0.05, 0.07, 0.07) * smoothstep(0.34, 0.5, swell);
+	// The line of foam at the shore breathes.
+	float reach = 0.24 + 0.14 * sin(TIME * 1.3 + 9.0 * noise(m, 240.0));
+	c = mix(c, vec3(0.90, 0.95, 0.93), 0.75 * smoothstep(reach, 0.03, depth) * smoothstep(-0.25, 0.12, noise(m + vec2(TIME * 2.0, 0.0), 27.0) + 0.12));
+	return c;
+}
+
+float shade(sampler2D heights, vec2 m, float h) {
+	// Hills, trees and walls throw shadows.
+	float dark = 0.0;
+	for (int n = 1; n <= 9; n++) {
+		float far = float(n) * 2.6;
+		dark = max(dark, smoothstep(0.0, 1.6, texture(heights, (m - vec2(0.7071) * far) / size).r - h - far * 0.62));
+	}
+	return 1.0 - 0.46 * dark;
+}
+
+vec3 real(sampler2D colours, sampler2D heights, vec2 m) {
+	vec2 at = m / size, e = vec2(1.4) / size;
+	float h = texture(heights, at).r;
+	vec4 c = texture(colours, at);
+	vec2 lean = vec2(texture(heights, at + vec2(e.x, 0.0)).r - texture(heights, at - vec2(e.x, 0.0)).r, texture(heights, at + vec2(0.0, e.y)).r - texture(heights, at - vec2(0.0, e.y)).r) / 2.8;
+	vec3 land = lit(c.rgb, lean * 0.75);
+	if (h > level) land *= shade(heights, m, h);
+	return sea(land * 1.12, h, m, c.a);
+}
+
+void fragment() {
+	vec2 m = UV * size;
+	vec4 k = rough_at(m);
+	float h = rough_height(m, k), mine = 1.0;
+	if (has > 0.5) {
+		// Only where something is new since the picture was begun.
+		vec4 off = abs(texture(now_kind, UV) - texture(made_kind, UV));
+		for (int n = 0; n < 6; n++) { vec2 by = vec2(cos(float(n) * 1.0472), sin(float(n) * 1.0472)) * 13.0 / size; off = max(off, abs(texture(now_kind, UV + by) - texture(made_kind, UV + by))); }
+		mine = smoothstep(0.12, 0.5, max(max(off.r, off.g), max(off.b, off.a)));
+	}
+	vec3 rough = vec3(0.0);
+	if (mine > 0.0 || fresh < 1.0) {
+		vec2 lean = vec2(rough_height(m + vec2(6.0, 0.0), rough_at(m + vec2(6.0, 0.0))) - h, rough_height(m + vec2(0.0, 6.0), rough_at(m + vec2(0.0, 6.0))) - h) / 6.0;
+		rough = sea(lit(rough_colour(m, k), lean) * 1.08, h, m, 0.0);
+	}
+	vec3 c = rough;
+	if (has > 0.5 && mine < 1.0) {
+		vec3 made = real(colour_map, height_map, m);
+		if (fresh < 1.0) made = mix(had > 0.5 ? real(old_colour, old_height, m) : rough, made, fresh);
+		c = mix(made, rough, mine);
+	}
+	// The edge of the paper gets a little darker, like a chart.
+	vec2 rim = min(m, size - m);
+	c *= 0.80 + 0.20 * smoothstep(0.0, 34.0, min(rim.x, rim.y));
+	COLOR = vec4(c, 1.0);
+}

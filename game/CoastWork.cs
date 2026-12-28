@@ -1,5 +1,4 @@
 using Godot;
-using TidebreakWars.NewCoast;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -21,7 +20,7 @@ public static class CoastWork
     private static int _workers;
 
     /// <summary>Whether everything that the menu shows of this map is there. Only a coast has to be drawn first.</summary>
-    public static bool IsReady(string title) => Coast.NumberOf(title) is null || MapFile.PlanIfReady(title) != null && MapCard.HasCoast(title);
+    public static bool IsReady(string title) => CoastKey.Of(title) is null || MapFile.PlanIfReady(title) != null && MapCard.HasCoast(title);
 
     /// <summary>Asks for a coast. Whatever this page wanted before is of no use any more. Other maps need nothing.</summary>
     /// <returns>Whether it is ready.</returns>
@@ -29,7 +28,7 @@ public static class CoastWork
     {
         lock (_door)
         {
-            if (Coast.NumberOf(title) is not { } number || IsReady(title)) { _wanted.Remove(page); return true; }
+            if (CoastKey.Of(title) is not { } number || IsReady(title)) { _wanted.Remove(page); return true; }
             _wanted[page] = number;
             if (_drawn.Contains(number) || _failed.Contains(number) || _workers >= AtOnce) return false;
             _workers++;
@@ -42,7 +41,7 @@ public static class CoastWork
     public static void Stop() { lock (_door) { _wanted.Clear(); _failed.Clear(); } }
 
     /// <summary>A page closes: nobody waits for its coast any more.</summary>
-    public static void Leave(string title, Page page) { lock (_door) if (_wanted.TryGetValue(page, out int number) && number == Coast.NumberOf(title)) _wanted.Remove(page); }
+    public static void Leave(string title, Page page) { lock (_door) if (_wanted.TryGetValue(page, out int number) && number == CoastKey.Of(title)) _wanted.Remove(page); }
 
     private static async Task Work()
     {
@@ -53,7 +52,7 @@ public static class CoastWork
             int number;
             lock (_door)
             {
-                number = Beside.Ends ? 0 : _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(Coast.TitleOf(n)));
+                number = Beside.Ends ? 0 : _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(CoastKey.TitleOf(n)));
                 if (number == 0)
                 {
                     // Drawing leaves some hundred MB behind that nobody needs any more.
@@ -63,7 +62,7 @@ public static class CoastWork
                 _drawn.Add(number);
             }
             drew = true;
-            string title = Coast.TitleOf(number);
+            string title = CoastKey.TitleOf(number);
             try
             {
                 MapFile.Plan(title);

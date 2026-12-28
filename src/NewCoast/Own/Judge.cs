@@ -286,9 +286,9 @@ internal sealed class Judge
             bool[] fits = group.Kind == SeaVent ? _seaFits : group.Kind == Salvage ? M.Whole(n => _free[n] && M.Ground[n] > 150, 5) : M.Whole(n => _free[n] && M.Ground[n] > 150, 11);
             if (group.At.Length != 1 && group.At.Length != _count) continue; // drawn for other starts
             var cells = new List<int>();
-            foreach (Spot spot in group.At)
+            foreach (Peg spot in group.At)
             {
-                int from = M.Cell(new P(spot.X * Spot.Step, spot.Y * Spot.Step));
+                int from = M.Cell(new P(spot.X * Peg.Step, spot.Y * Peg.Step));
                 int? at = null;
                 foreach (float reach in (float[])[60, 300, 1500]) if (at == null) at = Nearest(Clear(fits, group.Kind == Salvage ? 22 : 34), from, reach);
                 if (at is not { } cell) break;
@@ -313,8 +313,10 @@ internal sealed class Judge
             var (from, to) = Gap(part[0], s);
             Add(Fault.NoWay, s, Place(from), Place(to), 100);
         }
+        int[] water = [.. Enumerable.Range(0, _count).Select(Water)];
+        // Where nobody has a sea it is the same for all.
         for (int s = 0; s < _count; s++)
-            if (!Sails(s)) Add(Fault.NoSea, s, Place(Harbours[s]), Place(Harbours[s]), 60);
+            if (water[s] < 12_000 && water.Max() > 3 * water[s]) Add(Fault.NoSea, s, Place(Harbours[s]), Place(Harbours[s]), 60);
 
         float[] nearest = [.. Enumerable.Range(0, _count).Select(s => Others(s).Min())], mean = [.. Enumerable.Range(0, _count).Select(s => Others(s).Average())];
         float[] land = new float[_count];
@@ -339,14 +341,8 @@ internal sealed class Judge
         IEnumerable<float> Others(int s) => Enumerable.Range(0, _count).Where(o => o != s).Select(o => float.IsInfinity(_tank[s][Homes[o]]) ? float.IsInfinity(_hover[s][Homes[o]]) ? 240 : _hover[s][Homes[o]] * 1.6f : _tank[s][Homes[o]]);
     }
 
-    /// <summary>Whether ships from here get to somebody else, or far out.</summary>
-    private bool Sails(int s)
-    {
-        for (int o = 0; o < _count; o++) if (o != s && !float.IsInfinity(_ebbShip[s][Harbours[o]])) return true;
-        int water = 0;
-        foreach (float t in _ebbShip[s]) if (!float.IsInfinity(t)) water++;
-        return water > 60_000; // cells: about a quarter of a square kilometre
-    }
+    /// <summary>How many cells ships from here reach at low water. A pond has about 2000.</summary>
+    private int Water(int s) { int water = 0; foreach (float t in _ebbShip[s]) if (!float.IsInfinity(t)) water++; return water; }
 
     /// <summary>The two nearest cells of two starts that tanks do not get between.</summary>
     private (int, int) Gap(int one, int other)
@@ -364,19 +360,20 @@ internal sealed class Judge
     // ---- Putting it right ----
 
     /// <summary>The drawing with what is wrong put right as far as this look at it can say: ways through water and hills, water for shut harbours, starts moved. The strokes stand at the end, like any others.</summary>
-    public Drawing Repaired()
+    /// <param name="round">Which look this is. What did not help the first time is tried another way: harbours without a sea get water, or their starts move to it.</param>
+    public Drawing Repaired(int round)
     {
         Drawing d = Layout.Drawing;
         var more = new List<Stroke>();
         foreach (Mark mark in Marks.Where(m => m.Fault == Fault.NoWay)) more.AddRange(Way(mark.Start));
-        foreach (Mark mark in Marks.Where(m => m.Fault == Fault.NoSea)) if (Ditch(mark.Start) is { } ditch) more.Add(ditch);
+        if (more.Count > 0 || round % 2 == (d.Starts == null ? 1 : 0)) foreach (Mark mark in Marks.Where(m => m.Fault == Fault.NoSea)) if (Ditch(mark.Start) is { } ditch) more.Add(ditch);
         if (more.Count > 0) d = d with { Strokes = [.. d.Strokes, .. more], Starts = Kept() };
         // Better places only when everybody can get everywhere: before that nobody knows how far it is.
         else if (Marks.Count > 0) d = d with { Starts = Better() };
         return d;
     }
 
-    private Spot[] Kept() => [.. Layout.Bases.Select(b => Spot.At(b.X, b.Z))];
+    private Peg[] Kept() => [.. Layout.Bases.Select(b => Peg.At(b.X, b.Z))];
 
     /// <summary>From one group of starts to another: a ford through deep water, a pass through hills.</summary>
     private IEnumerable<Stroke> Way(int to)
@@ -405,7 +402,7 @@ internal sealed class Judge
             while (k + 1 < way.Count && !open[way[k + 1]]) k++;
             // A little into the open ground on both sides.
             int[] piece = [.. way[Math.Max(0, first - 2)..Math.Min(way.Count, k + 3)]];
-            Spot[] line = [.. piece.Where((_, i) => i % 3 == 0 || i == piece.Length - 1).Select(n => new Spot((n % wide * Layout.Square + 8) / Spot.Step, (n / wide * Layout.Square + 8) / Spot.Step))];
+            Peg[] line = [.. piece.Where((_, i) => i % 3 == 0 || i == piece.Length - 1).Select(n => new Peg((n % wide * Layout.Square + 8) / Peg.Step, (n / wide * Layout.Square + 8) / Peg.Step))];
             bool wet = piece.Count(n => Layout.Kind[n] is Brush.Sea or Brush.Ford or Brush.Flats) * 2 > piece.Length;
             // Through hills a pass of plain ground; through water first flats at the banks, where the brush finds no deep water, and the ford between them.
             if (piece.Any(n => Layout.Kind[n] == Brush.Cliff)) yield return new Stroke(Brush.Land, 2, Fair.None, line);
@@ -415,18 +412,18 @@ internal sealed class Judge
 
     private Stroke? Ditch(int s)
     {
-        return Layout.ToSea(s) is { } line ? new Stroke(Brush.Sea, 1, Fair.None, line) : null;
+        return Layout.ToSea(s) is { } line ? new Stroke(Brush.Sea, 2, Fair.None, line) : null;
     }
 
     /// <summary>Other places for the starts, a few steps away, as long as each step makes the ways more alike. It asks only the drawing, so it can try hundreds.</summary>
-    private Spot[] Better()
+    private Peg[] Better()
     {
         Drawing d = Layout.Drawing;
-        Spot[] now = Kept();
-        float Value(Spot[] starts)
+        Peg[] now = Kept();
+        float Value(Peg[] starts)
         {
             for (int a = 0; a < starts.Length; a++) for (int b = 0; b < a; b++) if ((starts[a].X - starts[b].X) * (starts[a].X - starts[b].X) + (starts[a].Y - starts[b].Y) * (starts[a].Y - starts[b].Y) < 42 * 42) return 1e9f;
-            var l = new Layout(d with { Starts = starts, Villages = [] }, Layout.Paper);
+            var l = new Layout(d with { Starts = starts }, Layout.Paper, light: true);
             float[] near = new float[starts.Length], mean = new float[starts.Length];
             float shut = 0;
             for (int s = 0; s < starts.Length; s++)
@@ -438,6 +435,9 @@ internal sealed class Judge
             }
             float middle = near.Order().ElementAt(near.Length / 2), away = mean.Order().ElementAt(near.Length / 2), value = shut + 20 / near.Min();
             for (int s = 0; s < near.Length; s++) value += Math.Max(0, middle / Math.Max(1, near[s]) - 1.1f) * 3 + Math.Max(0, mean[s] / away - 1.2f) * 2 + 0.3f * Math.Abs(near[s] - middle) / middle;
+            int[] land = l.Shares();
+            float all = Math.Max(1, land.Sum() / (float)land.Length);
+            foreach (int own in land) value += 4 * Math.Max(0, 0.72f - own / all);
             return value;
         }
         float value = Value(now);
@@ -446,13 +446,13 @@ internal sealed class Judge
             {
                 // The one that stands worst is asked first.
                 bool moved = false;
-                foreach (int s in Marks.Where(m => m.Fault is Fault.Close or Fault.Poor).Select(m => m.Start).Concat(Enumerable.Range(0, _count)).Distinct())
+                foreach (int s in Marks.Where(m => m.Fault is not Fault.NoWay).Select(m => m.Start).Concat(Enumerable.Range(0, _count)).Distinct())
                 {
-                    var tries = new (float Value, Spot At)[8];
-                    Spot[] here = now;
+                    var tries = new (float Value, Peg At)[8];
+                    Peg[] here = now;
                     Parallel.For(0, 8, k =>
                     {
-                        Spot at = new(here[s].X + far * ((k < 4 ? k : k + 1) % 3 - 1), here[s].Y + far * ((k < 4 ? k : k + 1) / 3 - 1));
+                        Peg at = new(here[s].X + far * ((k < 4 ? k : k + 1) % 3 - 1), here[s].Y + far * ((k < 4 ? k : k + 1) / 3 - 1));
                         bool on = at.X >= 19 && at.Y >= 19 && at.X <= d.Wide - 19 && at.Y <= d.High - 19;
                         tries[k] = (on ? Value([.. here.Select((p, n) => n == s ? at : p)]) : 1e9f, at);
                     });

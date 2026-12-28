@@ -7,26 +7,26 @@ public enum Brush : byte { Sea, Flats, Land, Cliff, Wood, Ford }
 public enum Fair : byte { None, Sides, Ends, Half, Quarters }
 
 /// <summary>A place on the drawing, in steps of 8 m from the corner in the north-west.</summary>
-public readonly record struct Spot(int X, int Y)
+public readonly record struct Peg(int X, int Y)
 {
     public const int Step = 8;
     /// <summary>From m.</summary>
-    public static Spot At(float x, float z) => new((int)MathF.Round(x / Step), (int)MathF.Round(z / Step));
+    public static Peg At(float x, float z) => new((int)MathF.Round(x / Step), (int)MathF.Round(z / Step));
 }
 
 /// <summary>One pull of the brush.</summary>
 /// <param name="Size">Which of <see cref="Drawing.Sizes"/>.</param>
-public sealed record Stroke(Brush Brush, int Size, Fair Fair, Spot[] Line)
+public sealed record Stroke(Brush Brush, int Size, Fair Fair, Peg[] Line)
 {
     public bool Same(Stroke other) => Brush == other.Brush && Size == other.Size && Fair == other.Fair && Line.AsSpan().SequenceEqual(other.Line);
 }
 
 /// <summary>A fortress that the player has put down.</summary>
-public readonly record struct Keep(Spot At, bool Great);
+public readonly record struct Keep(Peg At, bool Great);
 
 /// <summary>Vents or salvage that belong together, as the rules know them: one for each start in their order, or one alone.</summary>
 /// <param name="Kind">Of <see cref="Judge.Names"/>. Salvage is the last one.</param>
-public sealed record Veins(int Kind, Spot[] At);
+public sealed record Veins(int Kind, Peg[] At);
 
 /// <summary>
 /// A coast that a player has drawn: strokes on paper, and what stands on it. It never changes; whoever draws gets a new one, so going back costs nothing. Everything the land needs is in
@@ -54,20 +54,20 @@ public sealed record Drawing
     public string Name { get; init; } = "";
 
     public IReadOnlyList<Stroke> Strokes { get; init; } = [];
-    public IReadOnlyList<Spot>? Starts { get; init; }
+    public IReadOnlyList<Peg>? Starts { get; init; }
     public IReadOnlyList<Keep>? Forts { get; init; }
-    public IReadOnlyList<Spot>? Villages { get; init; }
+    public IReadOnlyList<Peg>? Villages { get; init; }
     public IReadOnlyList<Veins>? Vents { get; init; }
 
     /// <summary>In the order in which the page shows them.</summary>
     public static readonly string[] Climates = ["coral", "storm", "delta", "desert", "north", "autumn", "ash"];
 
-    public int WideM => Wide * Spot.Step;
-    public int HighM => High * Spot.Step;
+    public int WideM => Wide * Peg.Step;
+    public int HighM => High * Peg.Step;
     public int Count => Starts?.Count ?? Places;
 
     /// <summary>Where a place comes to lie in each part of a fair drawing, itself first.</summary>
-    public static IEnumerable<Spot> Copies(Spot at, Fair fair, int wide, int high)
+    public static IEnumerable<Peg> Copies(Peg at, Fair fair, int wide, int high)
     {
         yield return at;
         switch (fair)
@@ -92,7 +92,7 @@ public sealed record Drawing
     /// <summary>
     /// A line as the hand has drawn it, with only the points that matter: what is left out lies nearer than `off` to the line through the others (Douglas and Peucker). In m; the line that comes back in steps.
     /// </summary>
-    public static Spot[] Thin(IReadOnlyList<(float X, float Z)> hand, float off)
+    public static Peg[] Thin(IReadOnlyList<(float X, float Z)> hand, float off)
     {
         var keep = new bool[hand.Count];
         keep[0] = keep[^1] = true;
@@ -113,8 +113,8 @@ public sealed record Drawing
             parts.Push((a, at));
             parts.Push((at, b));
         }
-        var line = new List<Spot>();
-        for (int n = 0; n < hand.Count; n++) if (keep[n] && Spot.At(hand[n].X, hand[n].Z) is var spot && (line.Count == 0 || line[^1] != spot)) line.Add(spot);
+        var line = new List<Peg>();
+        for (int n = 0; n < hand.Count; n++) if (keep[n] && Peg.At(hand[n].X, hand[n].Z) is var spot && (line.Count == 0 || line[^1] != spot)) line.Add(spot);
         while (line.Count > MostPoints) for (int n = line.Count - 2; n > 0 && line.Count > MostPoints; n -= 2) line.RemoveAt(n);
         return [.. line];
     }
