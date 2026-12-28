@@ -20,12 +20,12 @@ varying vec4 thing;         // 1 leaf 0 wood, mist, how much light comes through
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
-	float burnt = INSTANCE_CUSTOM.y, luck = COLOR.g, leaf = COLOR.a, big = length(MODEL_MATRIX[1].xyz);
+	float burnt = INSTANCE_CUSTOM.x > 0.0 ? INSTANCE_CUSTOM.y : 0.0, luck = COLOR.g, leaf = COLOR.a, big = length(MODEL_MATRIX[1].xyz);
 	// The sprays that the next level does not have shrink into their branches, and the others grow to cover for them.
 	float away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, NODE_POSITION_WORLD);
 	float size = mix(1.0, CUSTOM0.w, smoothstep(turns.x, turns.y, away));
 	if (burnt > 0.0) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - burnt) : 1.0;
-	if (INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off
+	if (INSTANCE_CUSTOM.x > 0.0 && INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off
 	if (size != 1.0) VERTEX = mix(CUSTOM0.xyz, VERTEX, size);
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(root);
@@ -61,8 +61,9 @@ void vertex() {
 	}
 	wet = smoothstep(sea_line.y + 0.25, sea_line.y - 0.25, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y);
 	// Each tree has a tone of its own, and each spray too. In a gust leaves show their pale side.
-	float warm = INSTANCE_CUSTOM.z - 0.5, sky = COLOR.r;
-	tone = vec3(1.0 + 0.34 * warm, 1.0 + 0.06 * warm, 1.0 - 0.30 * warm) * INSTANCE_CUSTOM.x;
+	bool alone = INSTANCE_CUSTOM.x <= 0.0; // one that is not of a wood: see VehicleModels.cs
+	float warm = alone ? 0.0 : INSTANCE_CUSTOM.z - 0.5, sky = COLOR.r;
+	tone = vec3(1.0 + 0.34 * warm, 1.0 + 0.06 * warm, 1.0 - 0.30 * warm) * (alone ? 1.0 : INSTANCE_CUSTOM.x);
 	tone *= mix(1.0, 0.86 + 0.28 * luck, leaf);
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
 	tone *= 1.0 + leaf * sky * (0.24 * gust - 0.08) * stands;

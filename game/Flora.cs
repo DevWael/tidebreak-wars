@@ -75,6 +75,13 @@ public static class Flora
         return (parts[0].Kind, size * SizeOf(parts[0].Kind));
     }
 
+    /// <summary>The kind of tree that stands most on a map, or of bush where there are no trees.</summary>
+    public static string Commonest(Landscape land)
+    {
+        var all = land.Things.Select(t => Of(land.Id, t)?.Kind).OfType<string>().GroupBy(k => k).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Select(g => g.Key).ToArray();
+        return all.FirstOrDefault(k => !IsLow(k)) ?? all.FirstOrDefault() ?? "spruce";
+    }
+
     /// <summary>Which of the shapes of its kind stands at a place. Neighbours are often alike, so a piece of a wood has few drawings.</summary>
     public static int Shape(float x, float z, int shapes) => (int)(Quarter(x, z, 34, 5, 0.5f) * shapes);
 }

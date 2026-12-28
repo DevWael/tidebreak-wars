@@ -43,7 +43,7 @@ public partial class Scenery
     {
         if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
         else WashAshore();
-        Turns[1] = Fullness(_grown.Where(g => !Flora.IsLow(g.Key.Kind)).Select(g => (g.Key.X, g.Key.Z, g.Value.Count))) > Crowded ? 212 : 300;
+        Turns[1] = LastTurn(_grown.SelectMany(g => g.Value.Select(p => (g.Key.Kind, p.Where.Origin.X, p.Where.Origin.Z))));
         foreach (var ((name, shape, small, _, _), list) in _grown.OrderBy(g => g.Key))
         {
             Kind kind = Of(name);
@@ -99,6 +99,19 @@ public partial class Scenery
         GD.Print(string.Join(' ', kinds));
     }
 
+    /// <summary>For the budget: a kind and shape as one name, whether it is drawn as a small one, the triangles of its levels, and where they change.</summary>
+    private static (string Name, bool Small, int[] Triangles)? Counted(Landscape land, in Landscape.Thing thing)
+    {
+        if (Flora.Of(land.Id, thing) is not (string name, float)) return null;
+        Kind kind = Of(name);
+        int shape = Flora.Shape(thing.X, thing.Z, kind.Shapes.Length);
+        return ($"{name}/{shape}", thing.Size < 0.45f, [.. kind.Shapes[shape].Select(m => ((ArrayMesh)m).SurfaceGetArrayIndexLen(0) / 3)]);
+    }
+
+    /// <summary>From where on the plants of a map are drawn in the coarsest shape. A thick wood changes sooner.</summary>
+    private static float LastTurn(IEnumerable<(string Kind, float X, float Z)> plants) =>
+        Fullness(plants.Where(p => !Flora.IsLow(p.Kind)).GroupBy(p => (Mathf.FloorToInt(p.X / Piece), Mathf.FloorToInt(p.Z / Piece))).Select(g => (g.Key.Item1, g.Key.Item2, g.Count()))) > Crowded ? 212 : 300;
+
     /// <summary>The most plants in three by three pieces of the map.</summary>
     private static int Fullness(IEnumerable<(int X, int Z, int Count)> pieces)
     {
@@ -132,6 +145,9 @@ public partial class Scenery
     public static TextureLayered LeafPictures => Ahead.Load<TextureLayered>("res://assets/nature/leaves.webp");
     /// <summary>One shape of a kind for who draws it by himself.</summary>
     public static Mesh PlantMesh(string kind, int shape, int level) => Of(kind).Shapes[shape][level];
+
+    /// <summary>For a plant that is drawn alone and never changes its level.</summary>
+    public static ShaderMaterial LonePaint() => LeafPaint(Levels - 1);
 
     private static ShaderMaterial LeafPaint(int level)
     {
