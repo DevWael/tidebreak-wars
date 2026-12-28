@@ -34,7 +34,7 @@ public static class CoastWork
             if (_drawn.Contains(number) || _failed.Contains(number) || _workers >= AtOnce) return false;
             _workers++;
         }
-        Task.Run(Work);
+        Beside.Run(Work);
         return false;
     }
 
@@ -53,7 +53,7 @@ public static class CoastWork
             int number;
             lock (_door)
             {
-                number = _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(Coast.TitleOf(n)));
+                number = Beside.Ends ? 0 : _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(Coast.TitleOf(n)));
                 if (number == 0)
                 {
                     // Drawing leaves some hundred MB behind that nobody needs any more.

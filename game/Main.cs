@@ -65,6 +65,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
+        else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
@@ -152,6 +153,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        FollowMoments();
         CountToSave(delta);
         LookTogether();
         if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();
@@ -261,6 +263,7 @@ public partial class Main : Node
         layer.AddChild(Hud = new Hud(_battle));
         _battle.Finished += ShowResult;
         _battle.SaveWanted += SaveOrLoadQuickly;
+        _battle.PhotoWanted += () => BeginPhoto();
         _battle.FellOut += ShowOut;
         Battle battle = _battle;
         battle.SideFell += () => { if (battle.Together == null) battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
@@ -385,6 +388,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
+        EndPhoto(false);
         if (!Filming && !_jumping) DropFilm();
         Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();
@@ -534,6 +538,7 @@ public partial class Main : Node
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
         pause.Leave += LeaveMatch;
+        pause.Photo += () => BeginPhoto(ShowPause);
         Show(pause, Resume);
     }
 
