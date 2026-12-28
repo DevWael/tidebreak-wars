@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace TidebreakWars.Rules;
 
 // The search on large maps. A way of two kilometres would open some hundred thousand cells. So it is looked for twice: first
@@ -66,6 +69,7 @@ public sealed partial class PathFinder
 
     // How long it takes to the goal from each part, when no tide is in the way: from its last cell, and the pace up to there.
     private (int Left, int Last, int Slow)[] _field = [];
+    private List<int>? _measured; // which parts have a distance there. Null: nobody knows, as after loading
 
     private enum Look : byte { Follow, Strip, Careful, Stay, Field, Plain, Safety }
     private Look _look;
@@ -233,52 +237,60 @@ public sealed partial class PathFinder
         if (Hasty && _best < int.MaxValue) { Unsure = true; _look = Look.Plain; _heapSize = 0; return; }
         if (_best < int.MaxValue) { Again++; _limit = SecondLook; Open(Look.Plain); return; }
         Lost++;
-        bool any = Measure();
+        // Whether there is a way at all is known without measuring, and somebody in a hurry wants to know no more.
+        int from = PartAt(_task.Start), to = PartAt(_task.Goal);
+        int all = 0;
+        bool any = to >= 0 && map.Blocks!.Joins(_task.Mover, to, from, out all);
+        if (any && !Hasty) Measure(); else if (to >= 0) Opened += all * Rough;
         Open(Look.Field);
         if (any && Hasty) Unsure = true;
         if (!any || Hasty) _heapSize = 0; // nothing joins the two, or it is for somebody with more time
     }
 
     /// <summary>Works out for every part how far it is to the goal, from the goal outwards.</summary>
-    private bool Measure()
+    private void Measure()
     {
-        (_, _, _, int speed, int start, int goal, int tick, _, _) = _task;
-        int width = map.Width, to = PartAt(goal), from = PartAt(start), looked = 0, span = Math.Min(_best / 3, _cycle / 4);
-        if (_field.Length == 0) _field = new (int, int, int)[map.Blocks!.Count * Blocks.Most];
-        Array.Fill(_field, (int.MaxValue, 0, 0));
-        if (to < 0) return false;
+        (_, _, _, int speed, _, int goal, int tick, _, _) = _task;
+        int width = map.Width, to = PartAt(goal), looked = 0, span = Math.Min(_best / 3, _cycle / 4);
+        if (_field.Length == 0) (_field, _measured) = (new (int, int, int)[map.Blocks!.Count * Blocks.Most], null);
+        // The table has room for the most parts that every block can have, so it is some megabytes, and nearly all of it stays as it is.
+        if (_measured == null) { Array.Fill(_field, (int.MaxValue, 0, 0)); _measured = []; }
+        foreach (int part in _measured) _field[part] = (int.MaxValue, 0, 0);
+        _measured.Clear();
+        var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
+        ReadOnlySpan<int> levels = [map.Clock.Level(tick), map.Clock.Level(tick + span), map.Clock.Level(tick + 2 * span), map.Clock.Level(tick + 3 * span)];
+        ref var field = ref MemoryMarshal.GetArrayDataReference(_field);
         _heapSize = 0;
-        _field[to] = (0, goal, Slow(to));
+        _field[to] = (0, goal, 0);
         Push(0, to, false);
         while (_heapSize > 0)
         {
             int cost = (int)(_heap[0] >> 32), part = Pop(false);
-            (int rest, int last, int slow) = _field[part];
-            if (cost != rest) continue;
-            int lastY = last / width, lastX = last - lastY * width;
+            ref var own = ref Unsafe.Add(ref field, part);
+            if (cost != own.Left) continue;
+            _measured.Add(part);
+            int lastY = own.Last / width, lastX = own.Last - lastY * width, number = part % Blocks.Most;
             looked++;
             Blocks.Block here = _blocks[part / Blocks.Most];
-            int number = part % Blocks.Most;
             if (number >= here.Parts.Length) continue;
-            for (int n = here.First[number]; n < here.First[number + 1]; n++)
+            // Asked for once, when its turn comes, and not for each way that leads to it.
+            long slow = own.Slow = Slow(here.Parts[number], paces, levels);
+            foreach (ref readonly Blocks.Link link in here.Links.AsSpan(here.First[number]..here.First[number + 1]))
             {
-                ref readonly Blocks.Link link = ref here.Links[n];
-                int next = link.Block * Blocks.Most + link.To, far = rest + (int)(Way(link.X - lastX, link.Y - lastY) * (long)slow >> 20);
-                if (far >= _field[next].Left) continue;
-                _field[next] = (far, link.Cell, Slow(next));
-                Push(far, next, false);
+                int other = link.Block * Blocks.Most + link.To, far = cost + (int)(Way(link.X - lastX, link.Y - lastY) * slow >> 20);
+                ref var next = ref Unsafe.Add(ref field, other);
+                if (far >= next.Left) continue;
+                (next.Left, next.Last) = (far, link.Cell);
+                Push(far, other, false);
             }
         }
         Opened += looked * Rough;
-        _heapSize = 0;
-        return from < 0 || _field[from].Left < int.MaxValue;
 
         // The best pace while it is on its way, or in the whole tide.
-        int Slow(int part)
+        int Slow(Blocks.Part of, in Map.Paces paces, ReadOnlySpan<int> levels)
         {
-            Blocks.Part of = _blocks[part / Blocks.Most].Parts[part % Blocks.Most];
             int pace = 1;
-            for (int n = 0; n < 4; n++) pace = Math.Max(pace, PaceIn(of, tick + n * span));
+            for (int n = 0; n < levels.Length; n++) pace = Math.Max(pace, Math.Max(paces.Speed(of.One, of.Cell, tick + n * span, levels[n]), paces.Speed(of.Two, of.Longest, tick + n * span, levels[n])));
             return (int)(((long)Sub << 20) / (pace + pace / 16));
         }
     }
@@ -391,7 +403,7 @@ public sealed partial class PathFinder
     /// <summary>How fast one gets on in a part. While its low ground is under water already one goes over the high.</summary>
     private int PaceIn(Blocks.Part part, int tick) => Math.Max(SpeedOn(map, _task.Tread, _task.Speed, part.Cell, tick, _wades), SpeedOn(map, _task.Tread, _task.Speed, part.Longest, tick, _wades));
 
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int Way(int dx, int dy) { dx = Math.Abs(dx); dy = Math.Abs(dy); return Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828; }
 
     private void Room(int points)

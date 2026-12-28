@@ -77,6 +77,52 @@ internal sealed class Blocks
     public int BlockAt(int x, int y) => (y >> Shift) * Wide + (x >> Shift);
     public static int Inside(int x, int y) => (y & Size - 1) << Shift | x & Size - 1;
 
+    /// <summary>Which parts of a lane hang together.</summary>
+    /// <param name="Version">Of the blocks for which it is true.</param>
+    /// <param name="Of">For each part the number of those that it belongs to.</param>
+    /// <param name="Size">And how many parts those are.</param>
+    private sealed record Joined(int Version, int[] Of, int[] Size);
+    private readonly Joined?[] _joined = new Joined?[4];
+
+    /// <summary>Whether one can get from one part to another when the sea lets him.</summary>
+    /// <param name="all">How many parts one can get to from there, with itself.</param>
+    public bool Joins(Mover mover, int from, int to, out int all)
+    {
+        int lane = Lane(mover);
+        if (_joined[lane] is not { } joined || joined.Version != Version) _joined[lane] = joined = Join(_blocks[lane]);
+        int mine = joined.Of[from];
+        all = joined.Size[mine];
+        return to < 0 || joined.Of[to] == mine;
+    }
+
+    // Every step can be taken in both directions, see Map.CanStep. So whoever can be reached can also get back, and one walk through all finds them.
+    private Joined Join(Block[] blocks)
+    {
+        var of = new int[Count * Most];
+        List<int> size = [0], row = [];
+        for (int start = 0; start < of.Length; start++)
+        {
+            if (of[start] != 0 || start % Most >= blocks[start / Most].Parts.Length) continue;
+            row.Clear();
+            row.Add(start);
+            of[start] = size.Count;
+            for (int n = 0; n < row.Count; n++)
+            {
+                Block here = blocks[row[n] / Most];
+                int number = row[n] % Most;
+                foreach (ref readonly Link link in here.Links.AsSpan(here.First[number]..here.First[number + 1]))
+                {
+                    int next = link.Block * Most + link.To;
+                    if (of[next] != 0) continue;
+                    of[next] = size.Count;
+                    row.Add(next);
+                }
+            }
+            size.Add(row.Count);
+        }
+        return new Joined(Version, of, [.. size]);
+    }
+
     /// <summary>Goes up when the ground changes. Whoever searches meanwhile has to begin again.</summary>
     public int Version { get; private set; }
 
