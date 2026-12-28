@@ -127,7 +127,7 @@ public sealed class Session : IDisposable
         {
             _mine.Enqueue(order);
             _asked.Enqueue((order, _clock()));
-            if (!_holds) _up?.Send(new Parcel(Word.Order).Put(order));
+            if (!_holds) _up?.Send(new Parcel(Word.Order).Put(order).Num(_done));
         }
     }
 
@@ -202,9 +202,7 @@ public sealed class Session : IDisposable
     {
         get
         {
-            // The host hears himself at once. He waits as long as the others do, so that nobody has quicker hands than they.
-            double target = IsHost && Persons.Count > 1 ? Math.Max(_target, Math.Min(6, 2 + Persons.Max(p => p.Trip) / (Referee.TickLength * 100.0 / Percent))) : _target;
-            double more = Waiting - target;
+            double more = Waiting - _target;
             double correction = more > 40 ? 8 : more > 12 ? 2 + (more - 12) / 5 : more > 1 ? 1 + Math.Min(0.6, (more - 1) * 0.07) : more < -1 ? 0.93 : 1;
             return Percent / 100.0 * correction;
         }
@@ -419,7 +417,7 @@ public sealed class Session : IDisposable
         if (_resume < 0 || !Has(_resume - 1)) return;
         int heard = 0;
         for (int tick = Math.Max(_done, _first); tick < _resume; tick++) heard += _turns[tick - _first].Orders.Count(o => o.Player == Player);
-        foreach (Command order in _mine.Skip(heard)) _up?.Send(new Parcel(Word.Order).Put(order));
+        foreach (Command order in _mine.Skip(heard)) _up?.Send(new Parcel(Word.Order).Put(order).Num(_done));
         (_holds, _resume) = (false, -1);
     }
 

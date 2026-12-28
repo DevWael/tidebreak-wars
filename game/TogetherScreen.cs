@@ -124,7 +124,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         Menu.Heading(left, T("Matches near you"), 30);
         _houses = Menu.Column(left, 8);
         _houses.SizeFlagsVertical = SizeFlags.ExpandFill;
-        ShowHouses(_pretended ?? _search?.Found ?? []);
+        ShowHouses(Houses);
 
         VBoxContainer right = Menu.Panel(two, 12, _tight ? 480 : 560, sides: 24, above: 20);
         var picture = new SetupScreen.OwnPicture { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 200) };
@@ -172,6 +172,9 @@ public sealed partial class TogetherScreen : ChoiceScreen
         into.AddChild(field);
         return field;
     }
+
+    internal IReadOnlyList<Invitation> Houses => _pretended ?? _search?.Found ?? [];
+    private bool _changed;          // the list of the house is not the one on the screen
 
     private void ShowHouses(IReadOnlyList<Invitation> all)
     {
@@ -277,7 +280,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         try { _session = Session.Join(new UdpCarrier(), at, Identity.Passport, version: Main.Version); _session.Breathe(); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
         ShowFoot();
-        ShowHouses(_pretended ?? _search?.Found ?? []);
+        ShowHouses(Houses);
     }
 
     private void OpenMatch()
@@ -338,7 +341,12 @@ public sealed partial class TogetherScreen : ChoiceScreen
                     break;
             }
         }
-        else if (_pretended == null && (_search ??= new HouseSearch(Identity.Passport)).Look()) ShowHouses(_search.Found);
+        else if (_pretended == null)
+        {
+            _changed |= (_search ??= new HouseSearch(Identity.Passport)).Look();
+            // Not under a finger: a new list between down and up would swallow the click.
+            if (_changed && !Input.IsMouseButtonPressed(MouseButton.Left)) { _changed = false; ShowHouses(_search.Found); }
+        }
         MoveSea(delta);
     }
 }
