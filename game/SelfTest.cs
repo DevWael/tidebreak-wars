@@ -171,6 +171,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=sea")) { await CheckSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }

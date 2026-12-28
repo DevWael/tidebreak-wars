@@ -74,9 +74,12 @@ public sealed class Landscape
     /// <summary>How much of the sea freezes at each point, or null on a map without ice.</summary>
     public readonly byte[]? Ice;
     public readonly Air Air;
+    /// <summary>The swell over this ground. The work begins when somebody asks for the first time.</summary>
+    public readonly Lazy<Task<SeaField>> Swell;
 
     private Landscape(string id)
     {
+        Swell = new(() => Task.Run(() => new SeaField(this)));
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
         {
