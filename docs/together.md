@@ -67,11 +67,12 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | Somebody is silent for 1.5 s | The match waits and shows his flag. When he is heard again it goes on by itself |
 | He is away for 10 s more, or he leaves | A computer (Hard, without the help that a level gets) leads his army. The match goes on |
 | He comes back | From a short break: the missing turns. In a new program: the state as in a save, then the missing turns, played quickly. When he is up to date the army is his again. A key in his settings says who he is |
-| A slow computer | The match gets slower by degrees, and nobody sees a jump. Its person has a small sign |
+| A slow computer | The referee measures how old the turn is that it plays, and finds the speed that it can do. All clocks run at that speed, so nobody sees a jump, and its person gives orders into the present. When it gets quicker the match does too |
 | His program answers, but his match stands still for 10 s | As if he were away: a computer plays until he has caught up |
 | The host leaves | The person with the lowest number goes on as the host. All know who that is, and where he is. An order that was on its way is said again, once. This also works while the others still build the world |
 | The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
 | Nobody else can be found | He plays on alone, with computers in place of the others |
+| Two persons have the same name | The second becomes "Player 2". A key, not the name, says who somebody is |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
@@ -101,16 +102,17 @@ After the match "Again" brings all who are still there back to the table. The ma
     src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
     tools/together.sh FOLDER            # two windows of the game play one match, with pictures
 
-`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
+`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, crawl (a tick takes 70 ms), loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
 
 ## Measured
 
 | What | Result |
 | --- | --- |
-| Whole matches that agree to the end | 50 of 50, 2 to 5 players on four maps, 1.45 million ticks, all on a bad network and at 8 times the speed. 45 had a winner, 5 were stopped after 45 minutes of the match and agreed until then |
+| Whole matches that agree to the end | 50 of 50 and, with newer rules, giants, much weather and night, 30 of 30: 2 to 5 players on five maps, all on a bad network and at 8 times the speed. 13 of the 80 were stopped after 45 minutes of the match without a winner, and agreed until then |
 | Letters at normal speed, 3 people | guest 0.7 to 0.8 KB a second, host 1.4 KB in a house, 2.5 KB on a bad network |
 | From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
 | Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
+| One computer that can do only 71 % of normal speed, 4 people | the match runs at about that speed; the others stand still for 0.4 s in 3 minutes; his orders take 0.6 s, those of the others 0.4 s |
 
 ## Not proven
 

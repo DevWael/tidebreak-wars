@@ -168,11 +168,36 @@ public class TogetherTests
     [InlineData("-1:loads=1;-2:leave=0")]
     [InlineData("300:crash=1;700:back=1;800:leave=0")]
     [InlineData("300:cheat=2;405:leave=0")]
+    [InlineData("-1:loads=2;-1:loads=1;-2:leave=2")]
+    [InlineData("1:leave=2;120:back=2")]
+    [InlineData("60:crash=1;150:back=1")]
     [InlineData("300:freeze=2;700:thaw=2;1100:cut=1;1110:mend=1")]
     public void Three_persons_agree_to_the_end(string story)
     {
         string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
         Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
+    public void Two_of_the_same_name_are_told_apart()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using Session host = Session.Host(house, Passport.New("Player"), Villages.Table(3, 0, "Storm Coast"), clock: () => now, rules: 1);
+        Session[] guests = [.. Enumerable.Range(0, 2).Select(_ => Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("Player"), clock: () => now, rules: 1))];
+        for (int n = 0; n < 200; n++) { now += 5; host.Look(); foreach (Session guest in guests) guest.Look(); }
+        Assert.Equal(["Player", "Player 2", "Player 3"], guests[1].Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
+        foreach (Session guest in guests) guest.Dispose();
+    }
+
+    [Fact]
+    public void One_slow_computer_makes_the_match_slower_and_loses_nobody()
+    {
+        string told = Villages.Play(3, 0, 1800, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, "100:crawl=1");
+        Assert.StartsWith("ok", told);
+        int lasts = int.Parse(System.Text.RegularExpressions.Regex.Match(told, @", (\d+) s, bytes").Groups[1].Value);
+        Assert.InRange(lasts, 110, 150); // 90 at normal speed, and 124 is all that he can do
     }
 
     [Fact]
