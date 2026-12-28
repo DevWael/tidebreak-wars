@@ -159,6 +159,21 @@ public class OwnCoastTests
         Assert.Equal((torn.Wide, torn.Climate, torn.Luck, torn.Name, torn.Count), (better.Wide, better.Climate, better.Luck, better.Name, better.Count));
     }
 
+    // Little land around a start: it is moved, and when that does not help it gets land. Places that somebody has chosen where nobody can play go, and the game looks for others.
+    [Theory]
+    [InlineData("Fjords", false)]
+    [InlineData("Scribble", false)]
+    [InlineData("Ten strokes", true)]
+    public void Repair_does_not_give_up_early(string name, bool close)
+    {
+        Drawing d = Sample(name);
+        if (close) d = d with { Starts = [new(100, 100), new(122, 100), new(100, 122), new(122, 122)] };
+        Assert.NotEmpty(new Coast(d).Marks);
+        Drawing better = Coast.RepairAll(d);
+        Assert.Empty(new Coast(better).Marks);
+        Assert.True(d.Count == better.Count && d.Strokes.Zip(better.Strokes).All(s => s.First.Same(s.Second)));
+    }
+
     [Fact]
     public void Strokes_that_nobody_sees_go_and_the_picture_stays()
     {

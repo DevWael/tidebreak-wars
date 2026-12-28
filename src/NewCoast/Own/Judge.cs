@@ -372,6 +372,10 @@ internal sealed class Judge
         var more = new List<Stroke>();
         foreach (Mark mark in Marks.Where(m => m.Fault == Fault.NoWay)) more.AddRange(Way(mark.Start));
         if (more.Count > 0 || round % 2 == (d.Starts == null ? 1 : 0)) foreach (Mark mark in Marks.Where(m => m.Fault == Fault.NoSea)) if (Ditch(mark.Start) is { } ditch) more.Add(ditch);
+        // Moving a little did not help: then the places that he has chosen go, and the game looks for others on the whole coast.
+        if (round == 2 && more.Count == 0 && d.Starts != null) return d with { Starts = null, Vents = null };
+        // No better place for a start: then it gets land around it, all around or only on the side of the middle.
+        if (more.Count == 0 && round > 2 && Marks.All(m => m.Fault is Fault.Poor or Fault.Close)) more.AddRange(Marks.Where(m => m.Fault == Fault.Poor).Select(m => Room(m.Start, round % 2 == 0)));
         if (more.Count > 0) d = d with { Strokes = [.. d.Strokes, .. more], Starts = Kept() };
         // Better places only when everybody can get everywhere: before that nobody knows how far it is.
         else if (Marks.Count > 0) d = d with { Starts = Better() };
@@ -413,6 +417,17 @@ internal sealed class Judge
             if (piece.Any(n => Layout.Kind[n] == Brush.Cliff)) yield return new Stroke(Brush.Land, 2, Fair.None, line);
             if (wet) yield return new Stroke(Brush.Ford, 2, Fair.None, line);
         }
+    }
+
+    private Stroke Room(int s, bool all)
+    {
+        P at = Layout.Bases[s];
+        (float x, float z) = (Layout.Drawing.WideM / 2f - at.X, Layout.Drawing.HighM / 2f - at.Z);
+        float far = Exact.Sqrt(Math.Max(1, x * x + z * z));
+        (x, z) = (x / far * 110, z / far * 110);
+        const float slant = 0.7071f;
+        (float X, float Z)[] ring = [(-z, x), ((x - z) * slant, (x + z) * slant), (x, z), ((x + z) * slant, (z - x) * slant), (z, -x), ((z - x) * slant, (-x - z) * slant), (-x, -z), ((-x - z) * slant, (x - z) * slant), (-z, x)];
+        return new Stroke(Brush.Land, 5, Fair.None, [.. ring[..(all ? 9 : 5)].Select(r => new Peg(Exact.Floor(Math.Clamp(at.X + r.X, 0, Layout.Drawing.WideM) / Peg.Step), Exact.Floor(Math.Clamp(at.Z + r.Z, 0, Layout.Drawing.HighM) / Peg.Step)))]);
     }
 
     private Stroke? Ditch(int s)
