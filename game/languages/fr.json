@@ -4196,8 +4196,8 @@
   "COME BACK": "REVENIR",
   "Has begun": "Déjà commencée",
   "{0} of {1} players": {
-   "one": "{0} joueur sur {1}",
-   "other": "{0} joueurs sur {1}"
+   "one": "{0} sur {1} joueur",
+   "other": "{0} sur {1} joueurs"
   },
   "Looking for matches": "Recherche de parties",
   "Connecting": "Connexion",
