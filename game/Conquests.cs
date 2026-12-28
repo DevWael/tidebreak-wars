@@ -57,7 +57,7 @@ public static class Conquests
     /// <summary>A match is over. If it was the fight of this round, the map changes. A match that was played once more from an old save changes nothing.</summary>
     public static bool Finish(Battle battle)
     {
-        if (Current is not { Fight: not null } war || battle.Replay != null || battle.Match.Setup.War != war.Mark || battle.Now.Winner < 0) return false;
+        if (Current is not { Fight: not null } war || battle.Replay != null || battle.Together != null || battle.Match.Setup.War != war.Mark || battle.Now.Winner < 0) return false;
         End(war, battle.Now.Winner == battle.Side);
         return true;
     }

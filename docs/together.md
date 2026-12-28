@@ -95,7 +95,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 - **The computer that stands in plays Hard**, but its army keeps the values of a person.
 - **Survival** is one of the usual matches above the list. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
 - **Missions** for two are the fourth kind of match at the table. The mission travels as its name, with its level and who is whom (`Table.Story`); both have the file. Nobody chooses a country, a colour or a place there: they belong to the story.
-- **Without bases** (a race for vents) and the conquest are not played together in the first version.
+- **Without bases** (a race for vents) is not played together in the first version. The war for the coast is: [war-together.md](war-together.md).
 - **No chat**, only the marks for allies.
 
 ## To try it
