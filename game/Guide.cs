@@ -20,6 +20,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private sealed record Hint(string Title, string Text, int Picture = -1, Vector3? Place = null);
 
     private Hint? _hint;
+    private bool _sent; // the army of a beginner goes to the enemy base
     private double _asked = -1, _tideUntil = -1, _byeUntil = -1;
 
     public float Bottom { get; private set; }
@@ -28,6 +29,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     public Vector3? Place => _hint?.Place;
     /// <summary>What ends the hints for good, for the self-test.</summary>
     public Rect2 Cross { get; private set; }
+    /// <summary>The plate at the edge that says where the place lies, for the self-test.</summary>
+    public Rect2? Sign { get; private set; }
     public string Said => _hint == null ? "" : $"{_hint.Title}: {_hint.Text}";
 
     /// <summary>It begins below the panel of the teams, or that of the waves.</summary>
@@ -35,12 +38,13 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        (Bottom, Rebuild) = (0, null);
+        (Bottom, Rebuild, Sign) = (0, null, null);
         if (now.Wave?.Shared != null) { _hint = null; if (now.Wave.Shared.Down[Battle.Player]) return; if (Battle.Base is { LacksCommand: false }) return; } // friends who play together know the game
         if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
         if (Battle.Mission != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
+        if (_sent && hint.Place is { } goal) { Light(goal); return; } // he is on his way: the sign is enough
         float high = Tall(hint.Text, WideCard - 44, 18) + 54;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
@@ -53,8 +57,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, 18, Ink);
         Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
-        Button(end, _ => Settings.Set(Habit.Hints, false), new Tip(T("No more hints"), T("Turn on again in Settings.")));
-        if (Clock < _byeUntil || Clock < _tideUntil) return;
+        Button(end, _ => { Settings.Set(Habit.Hints, false); _byeUntil = -1; }, new Tip(T("No more hints"), T("Turn on again in Settings.")));
+        if (Clock < _byeUntil && hint.Place == null || Clock < _tideUntil) return;
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
     }
@@ -121,8 +125,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !Battle.FirstUnits.Contains(now.Id[i])))
         {
             Settings.Set(Habit.Hints, false);
-            _byeUntil = Clock + ByeStays;
-            return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."));
+            _byeUntil = Clock + (Newcomer.IsEased(Battle.Match.Setup) ? double.PositiveInfinity : ByeStays);
+            return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."), Place: Newcomer.IsEased(Battle.Match.Setup) ? EnemyBase : null);
         }
         int refinery = Battle.Match.HasGold ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
@@ -138,6 +142,9 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (!power && !own.Unlimited && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
         return Get(own, types, next, power ? T("You need power.") : next == tank ? T($"Press {Keys.Name(Act.Vehicles)}.") : types[next].Makes.Any(t => !types[t].IsBuilding) ? T("It makes your units.") : T("You need it for tanks."));
     }
+
+    private Vector3 EnemyBase => Battle.GroundOf(Battle.EnemyHome);
+
 
     private static bool Has(Snapshot now, Func<int, bool> wanted) => Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && wanted(now.Type[i]));
 
@@ -157,7 +164,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     {
         string name = types[type].Name;
         JobView job = own.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
-        if (Battle.Placing == type) return new Hint(T($"A place for the {name}"), types[type].OnVent ? T("Click a vent that you hold.") : T("Green is good. Click to build."));
+        if (Battle.Placing == type) return new Hint(T($"A place for the {name}"), types[type].OnVent ? T("Click a vent that you hold.") : T("Green is good. Click to build."), Place: types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint(T($"The {name} is ready"), types[type].OnVent ? FreeVent() is null ? T("Take a free vent first. Stand on it for 6 seconds.") : T("Click its picture, then the glowing vent.") : T("Click its picture, then the ground near your base."), type, types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0) return new Hint(T($"The {name} is being made"), job.State == JobState.NoMoney ? T("Waiting for money.") : T($"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}."));
         // Advice that cannot be followed now says what to wait for.
@@ -227,7 +234,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private void Signpost(Vector3 place, Vector2 at, bool behind)
     {
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
-        string name = T(VentAt(place)).Caps();
+        bool enemy = place == EnemyBase;
+        string called = enemy ? T("Destroy the enemy base") : T(VentAt(place)), name = called.Caps();
         var half = new Vector2(Wide(name, 20, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
         while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - half, half * 2).Grow(30))) reach -= 12;
@@ -238,8 +246,15 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Vector2 foot = edge + way * (to + 10) + (half.X / Math.Max(0.001f, Math.Abs(way.X)) < half.Y / Math.Max(0.001f, Math.Abs(way.Y)) ? new Vector2(Math.Sign(way.X), 0) : new Vector2(0, Math.Sign(way.Y))) * 12;
         DrawColoredPolygon([foot + way * 24, foot + side * 16, foot + way * 6, foot - side * 16], Gold);
         Part(this, box, new Color(Dark, 0.92f), Gold, 2);
-        Icon(this, "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
+        Icon(this, enemy ? "attack" : "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
         Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, 20, Ink, font: Title);
-        Button(box, _ => Battle.LookAt(new Vector2(place.X, place.Z)), new Tip(VentAt(place), T("Click to look there.")));
+        Sign = Seen(box);
+        // An order goes there as if one had clicked the place itself, in a first match ready for a fight.
+        Button(box, press =>
+        {
+            if (Battle.Selected.Count == 0 || press.ButtonIndex != MouseButton.Right && Battle.Pending == null) Battle.LookAt(new Vector2(place.X, place.Z));
+            else if (Battle.Pending == null && Newcomer.IsEased(Battle.Match.Setup)) { Battle.Give(OrderKind.AttackMove, Battle.CellOf(place), -1); _sent = enemy; }
+            else Battle.OrderToPlace(place, press.ShiftPressed);
+        }, new Tip(called, T("Click to look there.")));
     }
 }

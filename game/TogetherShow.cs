@@ -40,7 +40,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
                 Watch();
                 return;
             }
-            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7);
+            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7, together: true);
             int people = int.Parse(Option("people") ?? "2");
             // The persons sit on different sides as long as there are any.
             int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
