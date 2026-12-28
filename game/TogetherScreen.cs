@@ -32,7 +32,7 @@ internal static class Identity
     {
         if (_key != 0) return;
         var file = new ConfigFile();
-        if (file.Load(Path) == Error.Ok)
+        if (file.LoadWhole(Path))
         {
             _name = file.GetValue("me", "name", "").AsString();
             if (_name.Length > Post.MostName) _name = _name[..Post.MostName];
@@ -48,7 +48,7 @@ internal static class Identity
         var file = new ConfigFile();
         file.SetValue("me", "name", _name ?? "");
         file.SetValue("me", "key", $"{_key:x16}"); // no text
-        if (file.Save(Path) != Error.Ok) GD.PushWarning("The name for matches together could not be saved.");
+        if (!file.SaveWhole(Path)) GD.PushWarning("The name for matches together could not be saved.");
     }
 }
 

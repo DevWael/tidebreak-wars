@@ -20,6 +20,7 @@ internal sealed partial class OwnScreen : Control
     private readonly List<OwnTile> _tools = [], _sizes = [], _fair = [], _climates = [], _places = [];
     private OwnTile _sea = null!;
     private Button _undo = null!, _redo = null!, _repair = null!, _copy = null!, _play = null!;
+    private Label _stuck = null!;
     private Control? _window;
     private double _copied, _save;
     private string _kept = ""; // the code that is on the disk
@@ -207,6 +208,8 @@ internal sealed partial class OwnScreen : Control
         _repair = Menu.Key(panel, T("Repair"), _paper.Repair, 0, _tight ? 54 : 60, Menu.Kind.Plain, 24, "repair");
         _repair.Name = "RepairCoast"; // no text
         foreach (string state in (ReadOnlySpan<string>)["icon_normal_color", "font_color"]) _repair.AddThemeColorOverride(state, new Color("ffb3a3"));
+        _stuck = Menu.Words(panel, "", _tight ? 18 : 21, new Color("ffb3a3"), wrap: 100); // no text
+        (_stuck.Name, _stuck.Visible) = ("Stuck", false); // no text
         Menu.Gap(panel);
         Menu.Tag(panel, T("Share"));
         _copy = Menu.Key(panel, T("Copy code"), Copy, 0, 48, size: 20, icon: "link");
@@ -242,6 +245,7 @@ internal sealed partial class OwnScreen : Control
         (_undo.Disabled, _redo.Disabled) = (!_paper.CanUndo, !_paper.CanRedo);
         _repair.Visible = _paper.Repairs || _paper.CanRepair;
         _repair.Disabled = _paper.Repairs;
+        SayStuck();
         (_play.Disabled, _copy.Disabled) = (_paper.IsEmpty || _paper.Waits, _paper.IsEmpty || _paper.Waits);
         _save = 0.5;
     }
@@ -290,13 +294,23 @@ internal sealed partial class OwnScreen : Control
         _name.Text = drawing.Name;
     }
 
+    // It stays where the button was until he has changed something.
+    private void SayStuck()
+    {
+        _stuck.Visible = _paper.IsStuck;
+        if (!_paper.IsStuck) return;
+        bool moves = _paper.Made!.Coast.Marks.All(m => m.Fault is Fault.Close or Fault.Poor);
+        _stuck.Text = moves ? T("Repair can do no more. Move the start that blinks, or draw more land there.") : T("Repair can do no more. Draw it another way where it blinks.");
+    }
+
     private Label? _said;
     private void Say(string words)
     {
         _said?.QueueFree();
         _said = Menu.Words(_paper, words, 24, new Color("ffb3a3"), Look.Strong);
-        _said.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        _said.Position += new Vector2(-_said.Size.X / 2, 24);
+        _said.HorizontalAlignment = HorizontalAlignment.Center;
+        _said.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        _said.Position += new Vector2(0, 24);
         Label said = _said;
         GetTree().CreateTimer(3).Timeout += () => { if (IsInstanceValid(said)) said.QueueFree(); };
     }

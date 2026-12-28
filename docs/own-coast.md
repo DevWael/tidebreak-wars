@@ -4,6 +4,8 @@ The player draws with a thick brush, and the game makes a real coast out of it, 
 
 ![Ten rough strokes, and the coast that the game made of them at low water and at high water](../design/shots/own-coast-first.jpg)
 
+![A battle on that coast, north of its citadel at low water](../design/shots/own-coast-3-battle.jpg)
+
 ![The page: a coast on it, with everything that stands there](../design/shots/own-coast-page.jpg)
 
 ![Islands without a way between them, and what Repair makes of them](../design/shots/own-coast-repair.jpg)
@@ -27,7 +29,14 @@ Keys: 1 to 9 are the tools, Space the sea, Ctrl+Z and Ctrl+Y back and forward. A
 
 While the hand moves, the strokes look like land at once. About half a second after it rests the game begins with the real coast, which then grows out of the strokes in the same place. Everything is kept by itself.
 
-**With friends:** at the table of a match together the host finds Own coast among the maps. Every computer makes the land out of the title, and nobody can start before all have the same (docs/together.md).
+**With friends:** at the table of a match together the host finds Own coast among the maps. Every computer makes the land out of the drawing, and nobody can start before all have the same (docs/together.md).
+
+How the drawing travels:
+
+- The host sends it once to everybody, as a message of its own (`Word.Drawing`), before the first table or set-up on it. Whoever comes later, or comes back in a new program, gets it first. A new host sends it again to the others.
+- The table and the set-up only carry a card: `Own Coast #` and 16 signs, a print of the drawing. The table is told again with every click, and a drawing can have 6000 letters. The name is not in the card, because the drawing brings it.
+- A drawing of more than 6000 letters or one that cannot be read is refused, and so is a card that does not belong to the last drawing that came.
+- Everybody puts the full title back at once. So a save or a replay of a guest carries the whole coast.
 
 **An empty paper needs no word:** a brush draws a ghost of a coast on it until the mouse comes.
 
@@ -35,7 +44,7 @@ While the hand moves, the strokes look like land at once. About half a second af
 
 - **A red line:** tanks never get from here to there. One can still play: hovercraft and ships do.
 - **A red start:** it has no sea, an enemy much nearer than others have, or much less land.
-- **Repair** draws the missing ways and channels as strokes and moves start places. It is one step and can be taken back. When it can do no more its button goes, and what is left stays red.
+- **Repair** draws the missing ways and channels as strokes and moves start places. When moving a start a little does not help, the places that the player has chosen go and the game looks for others. A start that has little land everywhere gets land around it. It is one step and can be taken back. When it can do no more its button goes, the place sends out red rings, and a line below says what to do: move that start, or draw it another way.
 - **What is drawn can always be played.** Starts, harbours, ramps, vents and salvage are found on any land; in the open sea each base gets its own hill. Only one thing is changed without a question: where hills shut somebody in completely, the game opens a pass, because such a match would never end.
 
 ## How it is made
@@ -83,7 +92,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 - **Twenty drawings** (`src/SpeedTest/OwnSamples.cs`), among them nothing but sea, one lake, only islands, a snake, nothing but hills, a wall, a scribble. Two matches of computers on Medium on each, everybody for himself, at most 60 minutes: both ended on 17 of them. On the other three four matches each ran up to two hours: all ended on the snake (55 minutes on average) and on the scribble (48), and three of four on six starts in a row (34, 66 and 104 minutes).
 - **The land** takes 1 to 5 seconds, its picture 1 to 2 more.
 - **The code** of ten strokes has 125 letters, those of the twenty drawings 21 to 125, a big map without strokes about 55. After Repair they had up to 183. Drawn long it grows: made-up strokes of 100 to 600 m gave 555 letters for 50, 1067 for 100, 2078 for 200 and 4085 for 400 (`own long`). Some messages take no more than 2000. The length is shown when the code is copied, and it is golden above that.
-- **Repair** put 5 of the 7 drawings with faults right, in 4 to 26 seconds.
+- **Repair** puts all 7 drawings with faults right, in 3 to 17 seconds, and 73 of 74 scribbles made by chance, in 3 to 11 seconds.
 - **The page** needs 1.4 ms for a picture, and 1.8 while the land is made; one in a hundred then takes 50 ms, the longest 110. This is the work of the processor alone, without a graphics card. While the hand draws, the maker rests. The longest picture during six strokes was 6 ms.
 - **The paper** asks at most 50 times for a point of a picture, and the budget test keeps it there. It was over 100 at first.
 - **To leave processors free for the page** was tried and is gone: the land took nearly twice as long, and the longest pictures were as long as before.
@@ -97,7 +106,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 
 ## Not reached, not proven
 
-- Repair leaves something red on two of the twenty drawings: a start with little land where there is no other place for it.
+- Repair leaves one of 80 made-up scribbles red (a start in a corner). It says so there.
 - Computers do not always end a match on six starts in a row as they are drawn there, with two harbours that have no way to the sea: one of four was still open after two hours. The game marks both starts red, and Repair gives them a sea. Whether the matches end sooner then was not tried.
 - No bridges, and no brush for rivers: a thin stroke of deep sea is one.
 - The pictures in a second were not measured with a real graphics card, and nobody has judged the feel of the brush by hand.

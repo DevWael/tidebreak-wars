@@ -252,7 +252,7 @@ public sealed partial class TogetherScreen
         var all = new HFlowContainer();
         all.AddThemeConstantOverride("h_separation", 22);
         MatchSetup frame = _shown!.Frame;
-        if (_shown.Waves is { } waves && !IsHost) Say("wave", $"{T("Survival")}: {MatchChoice.NameOf(waves.Level)}"); // no text
+        if (_shown.Waves is { } waves && !IsHost) Say("wave", $"{T("Survival")}: {T(MatchChoice.NameOf(waves.Level))}"); // no text
         if (frame.Sea != MatchChoice.UsualSea) Say("wave", frame.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
         if (frame.Weather != WeatherChoice.Sometimes) Say("w-rain", frame.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (frame.Hour != DayChoice.Day) Say("moon", DaySign.NameOf(frame.Hour));
@@ -262,7 +262,7 @@ public sealed partial class TogetherScreen
         if (!frame.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
         if (!frame.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
         if (!frame.Landmarks && MapFile.PlacesOf(frame.Map) > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
-        if (!frame.Wild && frame.Mode == MatchMode.Bases && MapFile.All.FirstOrDefault(m => m.Title == frame.Map) is { } land && WildPlan.Of(land.Id) != null) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
+        if (!frame.Wild && frame.Mode == MatchMode.Bases && WildPlan.IsThere(frame.Map)) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
         if (all.GetChildCount() > 0) _tableFacts.AddChild(all); else all.Free();
 
         void Say(string icon, string words)

@@ -178,6 +178,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     internal static void FillRules(VBoxContainer body)
     {
         bool bases = MatchChoice.Bases;
+        HashSet<Node> narrow = []; // rows with three or four rules
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
@@ -185,6 +186,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
         (string, string, bool, Action) all = Weapon(national ? T("All", "weapons") : T("Allowed"), "", MassWeapons.All), none = Weapon(T("None", "weapons"), "", MassWeapons.None);
         HBoxContainer means = Menu.Row(body, 28), brief = Menu.Row(body, 28), sky = Menu.Row(body, 28);
+        narrow.UnionWith([brief, sky]);
         Rule(Half(means), T("Money"), bases ? "" : T("Not in this match"),
             [(T("Earned", "rule"), "", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              (T("Unlimited money"), "", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
@@ -216,6 +218,14 @@ public sealed partial class SetupScreen : ChoiceScreen
         void Rule(VBoxContainer into, string name, string about, (string Name, string About, bool Chosen, Action Choose)[] options, bool on = true)
         {
             VBoxContainer part = Menu.Column(into, 6);
+            if (!on && about != "" && narrow.Contains(into.GetParent()))
+            {
+                // Three or four share the row, and there is no room beside the name. Nobody can press the keys now, so the reason stands in their place.
+                Menu.Named(part, name);
+                Label why = Menu.Words(part, about, 20, Menu.Quiet);
+                (why.AutowrapMode, why.CustomMinimumSize, why.SizeFlagsHorizontal) = (TextServer.AutowrapMode.WordSmart, new Vector2(190, 50), SizeFlags.ExpandFill);
+                return;
+            }
             Menu.Named(part, name, about);
             HBoxContainer row = Menu.Row(part, 10);
             var group = new ButtonGroup();
