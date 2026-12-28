@@ -24,6 +24,23 @@ public sealed partial class Match
         World.FinishWalls();
     }
 
+    /// <summary>Nothing lies or burns there any more: wrecks, mines, smoke, fire and what is in the air.</summary>
+    public void Sweep()
+    {
+        if (!Trial) return;
+        TakeWalls();
+        for (int side = 0; side < 2; side++) World.TakeUpMines(side);
+        World.Shots.Clear();
+        World.GiantWrecks.Clear();
+        World.Breakups.Clear();
+        World.Fields.Clear();
+        World.Embers.Clear();
+        World.Smokes.Clear();
+        World.Storms.Clear();
+        World.Sufferings.Clear();
+        Wrecks.Clear();
+    }
+
     /// <summary>No wall stands any more.</summary>
     public void TakeWalls()
     {

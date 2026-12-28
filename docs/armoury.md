@@ -30,11 +30,12 @@ What one learns there needs no reading:
 - **A live battle on its own map.** The hall, a piece near and the range are one place, `data/maps/armoury.json`. So nothing loads between them, and light, sea, models and sounds are those of a match. The map is in no list of maps (`MapFile.Armoury`).
 - **The pieces are no units.** They are drawn by the models of the battle (`Battle.DrawsMore`), and the rules do not know them. On the range real units stand: they are put there with `World.Add` and aim, hit, drown and die by the rules of every match.
 - **Nobody wins there** (`Match.Trial`), and there is always power. Nobody has a bonus of a commander or a level. A match that is no trial does not notice any of this.
-- **Targets hold still and do not shoot.** Up to three stand there whom the weapon can hurt, the best first. They come again after three seconds, and so does whoever was lost. Who shoots further than it sees gets nearer targets, because nobody looks for it.
+- **Targets hold still and do not shoot.** Up to three stand there whom the weapon can hurt, the best first. They come again after some seconds, and so does whoever was lost. Who shoots further than it sees gets nearer targets, because nobody looks for it.
 - **A wall stands beside them** for whoever can break one. A click on it is the order to shoot at it. It is whole again some seconds after the last shot.
 - **The sea needs three seconds** on the range and not ninety, and then it stays (`SeaClock.Shift`). Nothing else may call that.
+- **Day is the first light**, because the colours of the countries are true then.
 - **The Soviet Union is red, also when it is ours.** The bars above say who is who.
-- **The giants stand in the middle**, NATO goes to the left and the Soviet Union to the right. What both unions build stands in both halves.
+- **The giants stand in the middle**, with a row of tanks before them. NATO goes to the left and the Soviet Union to the right. What both unions build stands in both halves.
 
 ## How it stays quick
 
@@ -72,4 +73,6 @@ Measured without a graphics card on the computer of the tests, with the build th
 ## What it does not do
 
 - **No tank opens its hatch.** Hatches are no parts of their own in the models ([weight.md](weight.md#not-reached)). Buildings open their doors and work.
+- **The giants do not walk in the hall.** They shoot there, and walk on the range.
+- **With "me blue, allies green, enemies red" switched on** in the settings, whoever is ours is blue on the range, also from the Soviet Union, as in every match.
 - **Stars** stand beside the name, as in a match over the unit. The model does not change.

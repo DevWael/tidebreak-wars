@@ -4,14 +4,14 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>Whom a word of the cards means, as a picture and as an opponent: "Tanks" is a tank of the other union.</summary>
-/// <param name="Word">The word on the card, in the language of the player.</param>
+/// <param name="Word">The English word on the card.</param>
 public sealed record ArmouryFoe(string Word, UnitType Type, int Count);
 
 // The range: a shore beside the hall. What is tried there are real units in a real match: they aim, hit, drown and die as in every other one.
 public sealed partial class ArmouryView
 {
     private const float PostX = 872;                       // m: where one stands who tries something
-    private const double Rests = 3.2;                      // s until somebody who was lost comes again
+    private const double Rests = 5.5;                      // s until somebody who was lost comes again
 
     private sealed class Tried(UnitType type, byte player, Vector2 off, bool fights)
     {
@@ -43,6 +43,9 @@ public sealed partial class ArmouryView
 
     // ---- Whom it meets ----
 
+    /// <summary>What both unions build belongs to the half of the hall from which it was taken.</summary>
+    private bool IsSoviet(UnitType type) => Chosen is { } one && one.Type == type ? !one.IsNato : type.Army == "soviet" || Country.Find(type.Army)?.Union == Union.Soviet;
+
     private static readonly Dictionary<string, (string Nato, string Soviet)> _faces = new()
     {
         ["soldiers"] = ("riflemen", "conscripts"), ["missile soldiers"] = ("missile-team", "grenadiers"), ["engineers"] = ("engineers", "sappers"), ["snipers"] = ("longshot", "longshot"), // no text
@@ -66,7 +69,7 @@ public sealed partial class ArmouryView
     {
         Catalogue types = World.Types;
         string english = strong ? type.Strong : type.Weak;
-        bool nato = type.Army == "soviet" || Country.Find(type.Army)?.Union == Union.Soviet; // the others
+        bool nato = IsSoviet(type); // the others
         var found = new List<ArmouryFoe>();
         foreach (string word in english.Split(", ", StringSplitOptions.RemoveEmptyEntries))
         {
@@ -83,7 +86,7 @@ public sealed partial class ArmouryView
     private List<UnitType> Targets(UnitType type)
     {
         Catalogue types = World.Types;
-        bool nato = type.Army == "soviet" || Country.Find(type.Army)?.Union == Union.Soviet;
+        bool nato = IsSoviet(type);
         string[] all = ["tanks", "vehicles", "soldiers", "ships", "aircraft", "buildings"];
         UnitType[] those = [.. all.Select(f => types[types.Find(nato ? _faces[f].Nato : _faces[f].Soviet)])];
         if (type.Damage == 0 && type.Brood < 0) return type.Hacks > 0 ? [types[types.Find(nato ? "fusion-plant" : "heat-plant")]] : [];
@@ -100,7 +103,7 @@ public sealed partial class ArmouryView
         Battle.SkipTo(World.Tick); // the rules rest
         Clear();
         Need(type);
-        string other = type.Army == "soviet" || Country.Find(type.Army)?.Union == Union.Soviet ? "usa" : "russia";
+        string other = IsSoviet(type) ? "usa" : "russia";
         Paint.Wear(coat, foe is { } named && Country.Find(named.Type.Army) is { } own ? own.Id : other);
         // The Soviet Union stays red also when it is ours.
         PlayerSetup[] both = Battle.Match.Setup.Players;
@@ -150,7 +153,7 @@ public sealed partial class ArmouryView
     {
         if (_fence is not { } fence) return;
         if (World.Walls.Any(w => w.Gone)) { if (_broken < 0) _broken = Eye.Clock; } else _broken = -1;
-        if (_broken < 0 || Eye.Clock - _broken < Rests * 3 || World.Shots.Count > 0) return;
+        if (_broken < 0 || Eye.Clock - _broken < Rests * 2 || World.Shots.Count > 0) return;
         _broken = -1;
         Battle.Match.TakeWalls();
         Battle.Match.Fence(1, fence.From, fence.To);
@@ -172,9 +175,8 @@ public sealed partial class ArmouryView
     private void Clear()
     {
         for (int i = 0; i < World.Count; i++) Battle.Match.Take(i);
-        Battle.Match.TakeWalls();
+        Battle.Match.Sweep();
         _fence = null;
-        World.Shots.Clear();
         _tried.Clear();
         Battle.Selected.Clear();
     }
@@ -300,7 +302,7 @@ public sealed partial class ArmouryView
         Vector3 me = Mean(own), them = Mean(other);
         float apart = me.DistanceTo(them), size = _type!.IsGiant ? 60 : SizeOf(_type);
         WantedAt = me.Lerp(them, 0.42f) with { Y = 4 + (_type.Mover == Mover.Air ? 7 : 0) + (_type.IsGiant ? 14 : 0) };
-        (WantedYaw, WantedPitch, WantedFar) = (High ? -1.72f : -1.95f, -0.26f, Math.Clamp(apart * 0.92f + 14 + size * 0.8f, 34, 200));
+        (WantedYaw, WantedPitch, WantedFar) = (High ? -1.72f : -1.95f, -0.26f, Math.Clamp(apart * 0.80f + 7 + size * 0.7f, 24, 190));
         static float SizeOf(UnitType type) => type.IsBuilding ? type.Wide * 2 : UnitModels.LengthOf(type);
     }
 

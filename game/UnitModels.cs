@@ -278,6 +278,9 @@ public partial class UnitModels : Node3D
         return _levels[file] = levels!;
     }
 
+    /// <summary>The shapes of one file are given back, because nobody shows them now.</summary>
+    internal static void Forget(string file) { if (_levels.Remove(file, out Mesh[]? old)) foreach (Mesh mesh in old.Distinct()) mesh.Dispose(); }
+
     /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
     public static void KeepOnly(HashSet<string> models)
     {

@@ -82,7 +82,7 @@ public partial class SelfTest
         Check("the mouse turns the view, and chooses nobody meanwhile", Math.Abs(view.WantedYaw - yaw) > 0.3f && view.Chosen == null, $"{view.WantedYaw - yaw:F2}");
         foreach (string bay in ArmouryPlan.Bays)
         {
-            Button key = Find<Button>(screen).First(b => b.TooltipText == (Nation.Find(bay)?.Name ?? "?") || b.Text == (bay == "nato" ? "NATO" : bay == "soviet" ? "Soviet Union" : "?"));
+            Button key = Find<Button>(screen).First(b => SaidBy(b) == (Nation.Find(bay)?.Name ?? "?") || b.Text == (bay == "nato" ? "NATO" : bay == "soviet" ? "Soviet Union" : "?"));
             await Click(key.GetGlobalRect().GetCenter(), MouseButton.Left);
             if (view.BayNow != bay) Check($"a key leads to {bay}", false, view.BayNow);
         }
@@ -97,7 +97,8 @@ public partial class SelfTest
         }
     }
 
-    private static Button Named(Node screen, string name) => Find<Button>(screen).First(b => b.TooltipText == name && !b.IsQueuedForDeletion());
+    private static string SaidBy(Button key) => key.HasMeta(ArmouryScreen.Said) ? key.GetMeta(ArmouryScreen.Said).AsString() : "";
+    private static Button Named(Node screen, string name) => Find<Button>(screen).First(b => SaidBy(b) == name && !b.IsQueuedForDeletion());
 
     private async Task CheckNear(ArmouryScreen screen, ArmouryView view)
     {
@@ -120,7 +121,7 @@ public partial class SelfTest
         await Tap(Key.Space);
         for (int n = 0; n < 130; n++) { await Frames(1); if (tank.Aim is { } aim && Math.Abs(aim) > 0.5f) splashes++; }
         Check("it turns its turret and shoots", splashes > 5 && tank.Aim == null, $"{splashes}");
-        await Click(Find<Button>(screen).First(b => b.TooltipText == "Germany").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(Find<Button>(screen).First(b => SaidBy(b) == "Germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("a flag gives it the paint of the country", tank.Coat == "germany");
         await Click(Named(screen, "Stars").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(Named(screen, "Damage").GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -162,6 +163,12 @@ public partial class SelfTest
         await Click(new Vector2(1050, 760), MouseButton.Left);
         await Frames(60);
         Check("a click sends it somewhere", view.Battle.PlaceOf(own).DistanceTo(stood) > 3, $"{view.Battle.PlaceOf(own).DistanceTo(stood):F1} m");
+        // The keys and clicks of a match mean nothing here.
+        await Tap(Key.P);
+        await Tap(Key.Z);
+        await Tap(Key.G);
+        await Frames(6);
+        Check("the keys of a match do nothing here", !view.Battle.Frozen && !view.Battle.Paused && view.Battle.Selected.Count == 0 && view.OnRange && world.Alive[own]);
         Wall[] wall = [.. world.Walls.Where(w => !w.Gone)];
         int firm = wall.Sum(w => w.Health);
         view.WantedAt = view.Battle.PlaceOf(own).Lerp(new Vector3(world.MiddleOf(wall[2]).X, 0, world.MiddleOf(wall[2]).Y) / 1000f, 0.8f);

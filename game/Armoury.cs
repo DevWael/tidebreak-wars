@@ -67,7 +67,22 @@ public sealed class ArmouryPlan
                 Row(ArmouryKind.Vehicles, bay is "nato" or "soviet" ? 2 : 1, 184, -21);
                 Row(ArmouryKind.Aircraft, bay is "nato" or "soviet" ? 2 : 1, 170, -34);
                 Row(ArmouryKind.Defences, 1, 136, 0);
-                Row(ArmouryKind.Buildings, bay is "nato" or "soviet" ? 2 : 1, 103, -34);
+                Row(ArmouryKind.Buildings, bay is "nato" or "soviet" ? 3 : 1, 104, -29);
+                float before = 0; // so wide are those of the first row that stand before the giant
+                if (bay is "nato" or "soviet")
+                {
+                    int first = rows.FindIndex(r => KindOf(r.Row[0]) == ArmouryKind.Vehicles), many = 0;
+                    UnitType[] tanks = rows[first].Row;
+                    while (many < tanks.Length - 1 && before + WideOf(tanks[many]) < Gap - 4) before += WideOf(tanks[many++]);
+                    float x = Middle + (nato ? -3 : 3), room = (Gap - 4 - before) / many;
+                    foreach (UnitType type in tanks[..many])
+                    {
+                        float step = WideOf(type) + room;
+                        Pieces.Add(new ArmouryPiece(--slot, type, ArmouryKind.Vehicles, bay, new Vector3(x + (nato ? -step : step) / 2, Deck + Stand, 206), SizeOf(type), HighOf(type)));
+                        x += nato ? -step : step;
+                    }
+                    rows[first] = rows[first] with { Row = tanks[many..] };
+                }
                 float wide = Math.Max(26, rows.Max(r => r.Row.Sum(WideOf)));
                 foreach ((UnitType[] row, float z, float up) in rows)
                 {

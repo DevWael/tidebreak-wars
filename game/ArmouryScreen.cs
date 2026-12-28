@@ -81,7 +81,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         if (view.OnRange) AddRange(foot); else if (view.Chosen is { } one) AddShow(foot, one); else foreach ((ArmouryKind kind, string name, string icon) in Kinds) Sign(foot, icon, T(name), () => view.GoTo(kind));
         Menu.Gap(foot);
         if (!view.OnRange)
-            foreach ((float hour, string icon, string name) in new[] { (13f, "sun", T("Day", "time of day")), (18.8f, "dusk", T("Dusk")), (23f, "moon", T("Night")) })
+            foreach ((float hour, string icon, string name) in new[] { (ArmouryView.Day, "sun", T("Day", "time of day")), (ArmouryView.Dusk, "dusk", T("Dusk")), (ArmouryView.Night, "moon", T("Night")) })
                 Sign(foot, icon, name, () => { view.SetHour(hour); Build(); }, view.Hour == hour);
         if (view.Chosen != null && !view.OnRange) Menu.Key(foot, T("TRY IT"), () => Try(), 190, 64, Menu.Kind.Main, 28, "attack").SetMeta(PadMenus.Main, true);
     }
@@ -89,9 +89,26 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     private static Button Sign(Container into, string icon, string name, Action press, bool on = false, Color? tint = null)
     {
         Button key = Menu.Key(into, "", press, 60, 56, icon: icon, option: true);
-        (key.TooltipText, key.ToggleMode, key.ButtonPressed) = (name, on, on);
+        (key.ToggleMode, key.ButtonPressed) = (on, on);
+        Says(key, name);
         if (tint is { } colour) key.Modulate = colour;
         return key;
+    }
+
+    /// <summary>The name of a key with a sign, at once when somebody is on it.</summary>
+    public const string Said = "says"; // no text
+    private static void Says(Button key, string name)
+    {
+        key.SetMeta(Said, name);
+        key.Draw += () =>
+        {
+            if (!key.IsHovered()) return;
+            float wide = Look.Wide(name, 20, Look.Strong) + 22, x = (key.Size.X - wide) / 2, left = key.GlobalPosition.X + x, right = left + wide - key.GetViewportRect().Size.X;
+            x += Math.Max(0, 8 - left) - Math.Max(0, right + 8);
+            var box = new Rect2(x, key.GlobalPosition.Y > 300 ? -38 : key.Size.Y + 6, wide, 31);
+            Look.Part(key, box, new Color(Look.Dark, 0.94f), new Color(Menu.Sea, 0.8f));
+            Look.Plain(key, new Vector2(box.GetCenter().X, box.Position.Y + 22), name, 20, Look.Ink, HorizontalAlignment.Center, Look.Strong);
+        };
     }
 
     private void AddBays(Container top)
@@ -107,8 +124,9 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     private static Button Flag(Container into, Nation nation, Action press, float wide, bool on = false)
     {
         Button key = Menu.Key(into, "", press, wide, 44, option: true);
-        (key.TooltipText, key.SizeFlagsVertical, key.ToggleMode, key.ButtonPressed) = (T(nation.Name), SizeFlags.ShrinkBegin, on, on);
+        (key.SizeFlagsVertical, key.ToggleMode, key.ButtonPressed) = (SizeFlags.ShrinkBegin, on, on);
         var flag = new TextureRect { Texture = nation.Flag, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore };
+        Says(key, T(nation.Name));
         key.AddChild(flag);
         flag.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 7);
         return key;
@@ -254,7 +272,8 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         {
             case Key.Left when view.Chosen != null && !view.OnRange: Choose(view.Next(-1)); return true;
             case Key.Right when view.Chosen != null && !view.OnRange: Choose(view.Next(1)); return true;
-            case Key.Enter or Key.KpEnter when view.Chosen != null: Try(view.Foe); return true;
+            case Key.Enter or Key.KpEnter when view.OnRange: view.SetCount(view.Count); Build(); return true;
+            case Key.Enter or Key.KpEnter when view.Chosen != null: Try(); return true;
             case Key.F when view.OnRange && view.HasAbility: view.UseAbility(); return true;
             case Key.Space when view.Chosen != null && !view.OnRange: view.Shoot(); return true;
             case Key.Key1 or Key.Key2 or Key.Key3 when view.OnRange: view.SetCount((int)(key - Key.Key0)); Build(); return true;
@@ -283,7 +302,8 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     {
         float step = (float)Math.Min(delta, 0.1);
         Vector2 way = Vector2.Zero;
-        bool Down(Key key, Act act) => Input.IsPhysicalKeyPressed(key) || Keys.Holds(act);
+        bool near = view.Chosen != null && !view.OnRange; // there the arrows go to the next one
+        bool Down(Key key, Act act) => Input.IsPhysicalKeyPressed(key) || !near && Keys.Holds(act);
         if (Down(Key.A, Act.ScrollLeft)) way.X--;
         if (Down(Key.D, Act.ScrollRight)) way.X++;
         if (Down(Key.W, Act.ScrollUp)) way.Y--;
@@ -312,7 +332,9 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         Vector2 at = camera.UnprojectPosition(head);
         string name = T(piece.Type.Name);
         float wide = Look.Wide(name, 24, Look.Title) + 28;
-        at = new Vector2(Mathf.Clamp(at.X, wide / 2 + 8, Size.X - wide / 2 - 8), Math.Max(at.Y, 128));
+        // Who is higher than the screen has his name at his side, and not on the keys above.
+        if (at.Y < 128) at = camera.UnprojectPosition(piece.Middle) is var middle ? new Vector2(middle.X + wide * 0.5f + 40, Mathf.Clamp(middle.Y, 150, Size.Y - 130)) : at;
+        at.X = Mathf.Clamp(at.X, wide / 2 + 8, Size.X - wide / 2 - 8);
         var box = new Rect2(at.X - wide / 2, at.Y - 36, wide, 34);
         Look.Part(this, box, new Color(Look.Dark, 0.82f), new Color(piece.IsNato ? new Color("4fb4ff") : new Color("ff6a2c"), 0.9f));
         Look.Plain(this, new Vector2(at.X, at.Y - 11), name, 24, Look.Ink, HorizontalAlignment.Center, Look.Title);
@@ -347,7 +369,8 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
 
         public FoeKey(ArmouryFoe foe, Color colour, bool on, Action press)
         {
-            (_foe, _colour, _on, CustomMinimumSize, TooltipText) = (foe, colour, on, new Vector2(112, 74), T(foe.Word));
+            (_foe, _colour, _on, CustomMinimumSize) = (foe, colour, on, new Vector2(112, 74));
+            Says(this, T(foe.Type.Name));
             foreach (string state in (string[])["normal", "hover", "pressed", "focus", "disabled"]) AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
             Pressed += () => { Main.Click(); press(); };
         }
