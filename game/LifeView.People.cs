@@ -12,6 +12,7 @@ public sealed partial class LifeView
     private PersonState[] _people = [];
     /// <summary>How many are outside now, for tests.</summary>
     public int Outside { get; private set; }
+    internal bool IsInside(int person) => _people[person].Doing == Doing.Inside;
     /// <summary>How many of them run.</summary>
     public int Running { get; private set; }
 

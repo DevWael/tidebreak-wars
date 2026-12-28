@@ -7,7 +7,7 @@ public sealed partial class LifeCrowd : Node3D
 {
     private const int Numbers = 20; // of one in the list: where it stands (12), its colour and bend (4), how it moves (4)
     /// <summary>Points on the screen: larger things get the fine model, smaller ones nothing at all.</summary>
-    private const float Fine = 34, Least = 3.2f;
+    private const float Fine = 34, Least = 4;
 
     private sealed class Group
     {
@@ -22,7 +22,7 @@ public sealed partial class LifeCrowd : Node3D
     private readonly Plane[] _edges = new Plane[6];
     private int _sides;
     private Vector3 _eye;
-    private float _points;
+    private float _points, _drawn; // how large 1 m is at a distance of 1 m: in the window, and in the 3D picture, which may have fewer points
 
     /// <summary>How many were drawn in the last picture, with how many triangles and calls.</summary>
     public int Drawn { get; private set; }
@@ -44,7 +44,8 @@ public sealed partial class LifeCrowd : Node3D
         _sides = 0;
         if (camera.IsInsideTree()) foreach (Plane edge in camera.GetFrustum()) if (_sides < 6) _edges[_sides++] = edge;
         _eye = camera.GlobalPosition;
-        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
+        _points = camera.GetWindow().Size.Y / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
+        _drawn = _points * camera.GetViewport().Scaling3DScale;
     }
 
     /// <summary>Whether something of this size would be seen at a place, for whoever wants to save the work.</summary>
@@ -63,8 +64,9 @@ public sealed partial class LifeCrowd : Node3D
         for (int n = 0; n < _sides; n++) if (_edges[n].DistanceTo(where.Origin) > size + 3) return; // and its shadow
         float seen = size * _points / (where.Origin - _eye).Length();
         if (seen < Least) return;
-        int at = (int)kind * 2 + (seen < Fine ? 1 : 0);
-        Group group = _groups[at] ??= Make(kind, seen < Fine);
+        bool far = seen * _drawn < Fine * _points;
+        int at = (int)kind * 2 + (far ? 1 : 0);
+        Group group = _groups[at] ??= Make(kind, far);
         if ((group.Count + 1) * Numbers > group.List.Length) Array.Resize(ref group.List, group.List.Length * 2);
         Span<float> to = group.List.AsSpan(group.Count++ * Numbers, Numbers);
         Basis b = where.Basis;

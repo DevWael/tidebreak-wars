@@ -13,6 +13,8 @@ public sealed partial class LifeView
     private readonly Dictionary<int, MeshInstance3D> _hulls = []; // the boats with a model of the map
     /// <summary>How many boats are away from their mooring.</summary>
     public int AtSea { get; private set; }
+    /// <summary>For tests: boats that lie where they cannot.</summary>
+    internal int BoatsWrong { get; private set; }
 
     private void BeginBoats()
     {
@@ -63,7 +65,7 @@ public sealed partial class LifeView
 
     private void ShowBoats(float delta, float share)
     {
-        AtSea = 0;
+        AtSea = BoatsWrong = 0;
         for (int n = 0; n < _boats.Length; n++)
         {
             LifePlan.Boat boat = _plan!.Boats[n];
@@ -87,6 +89,7 @@ public sealed partial class LifeView
             it.Far = Math.Clamp(it.Far + it.Pace * delta, 0, length);
             bool away = it.Far > 1.5f, manned = away || it.Out && carries;
             if (away) AtSea++;
+            if (away && _land.HeightAt(boat.Way.At(it.Far, out _).X, boat.Way.At(it.Far, out _).Z) > _moment.Level + 0.3f) BoatsWrong++;
             place = boat.Way.At(it.Far, out heading);
             float shown = Mathf.SmoothStep(0, 12, it.Far), clock = _time + boat.Luck * 90;
             // On the way back the bow turns around at the end of the way, in a wide curve.
