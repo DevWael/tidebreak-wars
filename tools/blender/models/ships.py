@@ -52,7 +52,7 @@ def door(m, wall, a, b=(0.04, 0.80)):
 def lamplighter():
     """NATO's frigate: a high bow, a wheelhouse with a broad view, and a lantern like a lighthouse behind it. A gun in front, missiles beside the funnel, a landing deck behind."""
     import naval as sea    # the words of the newer ships: naval.py takes the rail and the doors from here
-    m = Forge(2048, 71)
+    m = Forge(1024, 71)
     m.lighter = True
     m.dusty = False
     zs = np.array([-12.4, -10.5, -7.5, -4, 0, 3.5, 6.5, 9.0, 10.9, 12.0, 12.7])
