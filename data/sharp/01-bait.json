@@ -2,7 +2,7 @@
   "id": "bait", "campaign": "sharp", "number": 1,
   "title": "Six Trucks",
   "map": "Bay of the Mount",
-  "minutes": 4, "sea": "Normal", "seaFrom": 50, "seed": 101,
+  "minutes": 4, "sea": "Normal", "seaFrom": 12, "seed": 101,
   "briefing": [{"who": "usa", "text": "Six trucks on the sand. The raiders never read the tide table.", "mood": "grins"}],
   "aim": {"sign": "truck", "text": "Trucks home", "number": 4},
   "stars": [
