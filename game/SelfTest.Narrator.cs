@@ -127,6 +127,9 @@ public partial class SelfTest
         Check("the sea is told by the voice alone, without a text", voices.Said.Count(s => s.Name == "flood_soon") == 1 && !written.Any(w => w.Contains("sea", StringComparison.OrdinalIgnoreCase) || w.Contains("water")), $"{Heard()} / {string.Join("; ", written)}");
 
         // A save in the middle.
+        int hacked = voices.Said.Count(s => s.Name == "hacked");
+        await Watch(() => { voices.Announce("hacked"); return voices.Said.Count(s => s.Name == "hacked") > hacked; }, 2000); // he says it again after a pause of 30 s
+        await Watch(() => !voices.IsAnnouncing, 400);
         voices.Announce("hq_danger");
         await Watch(() => battle.Now.Tick > 220, 1500);
         double clock = voices.Narrator.Memory.Clock;

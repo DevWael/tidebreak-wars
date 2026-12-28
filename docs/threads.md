@@ -11,7 +11,7 @@ The owner's order of December 25, 2026: build all of this. One thread for each p
 5. **A match that does not use your feature stays exactly the same.** So the expected fingerprint in `game/SpeedTest.cs` and in the tests stays too. If your point cannot work without changing it, say so in the pull request and give the reason.
 6. **The computer can use it too,** or it is a present for the player. Then measure: `countries 200 Medium plain` stays between 47% and 60% for each country, `bases 200 Medium Medium change soviet=1` between 45% and 55%.
 7. **No clocks, floating point or unordered loops in `src/Rules`.** The same seed and orders give the same match.
-8. **Tests come with it:** rules tests for each rule, and a part or steps in the self-test that play it with mouse and keys. A new part goes into a group of `tools/test_all.sh`.
+8. **Tests come with it:** rules tests for each rule, and a part or steps in the self-test that play it with mouse and keys. A new part goes into both lists of `tools/selftest.sh`; `tools/test_all.sh` takes it from there.
 9. **Look at it.** Take pictures with the tools in `tools/` at 1600 x 900 and look at every one before you call it finished. Text fits at every size. The style is that of the menus that are there.
 10. **Speed counts.** The graphics budget passes, and the rules stay within their time. Do not raise a limit to get through.
 11. **Other people's work:** no names, logos, music or models from other games. What comes from outside needs a free licence and a line in [sources.md](sources.md).

@@ -210,8 +210,8 @@ public partial class Scenery : Node3D
     public static ShaderMaterial Paint(string name)
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scenery.gdshader") };
-        paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
-        paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/scenery/{Shape(name)}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/scenery/{Shape(name)}_detail.webp"));
         paint.SetShaderParameter("sway", Shape(name) switch { "palm" => 0.35f, "pine" => 0.14f, "shrub" => 0.10f, "reeds" => 0.5f, _ => 0f });
         if (HasWindows(name)) paint.SetShaderParameter("windows", 1f);
         if (name is "pine") paint.SetShaderParameter("tint", new Vector3(1.05f, 1.1f, 0.85f));
