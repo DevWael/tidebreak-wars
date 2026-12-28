@@ -72,7 +72,7 @@
     {"id": "well", "when": [{"after": "year", "seconds": 8}], "do": [{"say": "egypt", "text": "Well played. You will get a postcard.", "mood": "a good loser, almost"}]},
 
     {"id": "wakes", "when": [{"after": "year", "seconds": 17}], "do": [
-      {"send": {"type": "storm-coil", "player": 3, "at": "mast", "tag": "mast-itself", "legs": true}},
+      {"send": {"type": "storm-coil", "player": 3, "at": "mast", "tag": "mast-itself", "legs": true, "name": "Mast"}},
       {"send": {"type": "strider", "player": 3, "count": [2, 2, 2, 3], "at": "mast", "tag": "watch"}},
       {"look": "mast", "seconds": 30},
       {"say": "nine", "text": "Station Nine. Good morning. Somebody is standing on me.", "mood": "a very old, very polite machine"}]},

@@ -22,29 +22,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
-UNITS = ["halberd", "skiff-lancer", "lamplighter"]
 # Later units: name in the game, folder in the pack, first level of detail to keep, texture size.
 # Soldiers are small on the screen and there are many of them, so they start with a coarser level.
 MORE_UNITS = [("riflemen", "concord/units/warden", 2, 1024),
               ("engineers", "meridian/units/tinker", 2, 1024),
-              ("gull", "concord/units/gull", 0, 1024), ("kestrel", "concord/units/kestrel", 0, 1024),
-              ("conscripts", "ironward/units/conscript", 2, 1024),
-              ("mule", "ironward/units/mule", 0, 1024), ("bulwark", "ironward/units/bulwark", 0, 2048),
-              ("thunderhead", "ironward/units/thunderhead", 0, 1024), ("pike", "ironward/units/pike", 0, 1024),
-              ("zeppelin", "ironward/units/zeppelin-forge", 0, 1024)]
-# Buildings are larger and there are fewer of them, but nobody looks at one from as near as at a tank.
-BUILDINGS = [("concord-hq", 2048), ("concord-power", 1024), ("concord-extractor", 1024), ("concord-hangar", 1024),
-             ("concord-navalyard", 1024), ("concord-radar", 1024), ("concord-sentinel", 1024),
-             ("concord-barracks", 1024), ("concord-airfield", 1024), ("concord-skyguard", 1024),
-             ("concord-halo", 1024),
-             ("ironward-bastion", 2048), ("ironward-furnace", 1024), ("ironward-hall", 1024),
-             ("ironward-foundry", 1024), ("ironward-drydock", 1024), ("ironward-techworks", 1024), ("ironward-mast", 1024),
-             ("ironward-pillbox", 1024), ("ironward-flak", 1024)]
+              ("conscripts", "ironward/units/conscript", 2, 1024)]
 LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
-FIRST = {"concord-airfield": 1, "concord-halo": 1}  # these have more small parts than anybody can see
 ROTORS = {"rotor_BL": 8, "rotor_BR": 9, "rotor_FL": 10, "rotor_FR": 11}
 PART = LEGS | ROTORS | {"turret": 1, "gun": 1, "barrel": 2, "fan": 3, "radar": 3, "dish": 3, "door": 1, "gantry": 1, "rack": 1, "prop": 3}
 # Object, first level of detail to keep, texture size.
@@ -176,36 +162,11 @@ def save(path, pixels, quality=90):
     Image.fromarray(pixels).save(path, method=4, quality=quality, exact=True, alpha_quality=95)
 
 
-# Where red paint gives way to dark steel, so that red is the accent and not everything. For each triangle: its middle, the
-# way it faces, and its part (1 and 2 turn with the turret). The front, the turret and the edges of the roof stay red.
-STEEL = {
-    "bulwark": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) | (np.abs(at[:, 0]) < 1.5) & (at[:, 2] < 0.4)),
-    "mule": lambda at, way, part: (part == 0) & ((np.abs(way[:, 0]) > 0.6) & (at[:, 1] < 2.0) | (way[:, 1] > 0.5) & (at[:, 2] < -0.4) & (np.abs(at[:, 0]) < 0.55)),
-}
-
-
-def bare_steel(colour, mesh, rule):
-    """Takes the red paint off some triangles of a model. Everything else on them, such as rust, bolts and numbers, stays."""
-    place, normal, uv, extra, faces = mesh
-    corners, size = faces.reshape(-1, 3), colour.shape[0]
-    chosen = rule(place[corners].mean(1), normal[corners].mean(1), extra[corners[:, 0], 0])
-    picture = Image.new("L", (size, size))
-    pen = ImageDraw.Draw(picture)
-    for triangle in corners[chosen]:
-        pen.polygon([tuple(p) for p in uv[triangle] % 1.0001 * size], fill=255, outline=255)
-    c = colour.astype(float)
-    red = np.clip((c[..., 0] - 1.7 * np.maximum(c[..., 1], c[..., 2])) / 12, 0, 1) * (np.asarray(picture) > 0)
-    grey = (c @ np.array([0.45, 0.45, 0.10]))[..., None] * np.array([0.72, 0.75, 0.80])
-    return (c + (grey - c) * red[..., None]).round().astype("u1")
-
-
-def pack_textures(folder, name, out, size, mesh=None):
+def pack_textures(folder, name, out, size):
     part = lambda kind: image(folder / "textures" / f"{name}_{kind}.jpg", size)
     colour, normal, orm = part("BaseColor"), part("Normal"), part("ORM")
     glow = part("Emissive") if (folder / "textures" / f"{name}_Emissive.jpg").exists() else np.zeros_like(colour)
     light = glow.max(2)
-    if name in STEEL:
-        colour = bare_steel(colour, mesh, STEEL[name])
     # Where something glows, show the colour of the glow.
     colour = np.where(light[..., None] > 40, glow, colour)
     save(out.with_name(out.name + "_colour.webp"), np.dstack([colour, light]))
@@ -218,7 +179,7 @@ def pack_object(folder, name, out, first, size, unit):
     if name in PLANTS:
         levels.append((4, thin_out(levels[-1][1], 0.38, 1.55)))
     write_glb(out.with_suffix(".glb"), levels, unit)
-    pack_textures(folder, name, out, size, levels[0][1])
+    pack_textures(folder, name, out, size)
     return f"{name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels)
 
 
@@ -272,9 +233,7 @@ def write_import_settings():
 def main():
     pack = Path(sys.argv[1])
     only = set(sys.argv[2:])
-    jobs = [(pack_object, pack / "concord/units" / u, u, OUT / "units" / u, 0, 2048, True) for u in UNITS]
-    jobs += [(pack_object, pack / place, place.split("/")[-1], OUT / "units" / n, first, size, True) for n, place, first, size in MORE_UNITS]
-    jobs += [(pack_object, pack / b.split("-")[0] / "structures" / b, b, OUT / "buildings" / b, FIRST.get(b, 0), size, True) for b, size in BUILDINGS]
+    jobs = [(pack_object, pack / place, place.split("/")[-1], OUT / "units" / n, first, size, True) for n, place, first, size in MORE_UNITS]
     jobs += [(pack_object, pack / "environment" / n, n, OUT / "scenery" / n[4:], first, size, False) for n, first, size in SCENERY]
     jobs += [(pack_ground, pack / "terrain", OUT / "terrain"), (pack_water, pack / "terrain", OUT / "terrain")]
     with ThreadPoolExecutor(3) as pool:

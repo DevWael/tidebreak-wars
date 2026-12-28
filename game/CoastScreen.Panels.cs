@@ -1,0 +1,343 @@
+using Godot;
+using TidebreakWars.Commanders;
+using TidebreakWars.Conquest;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// The panels on the map: the powers at the lower left, a region at the right, how a war begins, and how it ends.
+public sealed partial class CoastScreen
+{
+    private Control? _side, _question;
+    private Label _round = null!;
+    private TextureRect _hour = null!;
+
+    /// <summary>What a region gives, in words and numbers. Match.Aids.cs has the rules.</summary>
+    public static string NameOf(Aid aid) => aid switch
+    {
+        Aid.Ship => T("Warship"), Aid.Money => T("Money"), Aid.Walls => T("Walls and turrets"), Aid.Sight => T("Map open"), Aid.Aircraft => T("Aircraft"), _ => T("Tanks"),
+    };
+
+    private void AddFrame()
+    {
+        _signs.War = _war;
+        _signs.State = n => _news != null || IsNew || _war.Over ? default : _war.Fight != null || _chosen is { } c && _war.FightFor(c) != null ? (false, false, n == _chosen) : (_war.CanAttack(n), _war.CanDefend(n), n == _chosen);
+        var head = new CoastHead { MouseFilter = MouseFilterEnum.Ignore };
+        head.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        head.OffsetBottom = 84;
+        _panels.AddChild(head);
+        var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", 9)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        _panels.AddChild(edges);
+        HBoxContainer row = Menu.Row(edges, 16);
+        row.AddChild(new Emblem { CustomMinimumSize = new Vector2(50, 50) });
+        Menu.Heading(row, T("Conquest"), 40);
+        Menu.Gap(row);
+        if (!IsNew)
+        {
+            row.AddChild(new CoastPowers(_war, _view) { CustomMinimumSize = new Vector2(CoastPowers.Wide(_war), CoastPowers.High), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            Menu.Gap(row);
+            _hour = Menu.Sign(row, "sun", 34, Menu.Gold);
+            _round = Menu.Heading(row, "", 28);
+            ShowRound(_war.News.Count > 0 ? _war.Round - 1 : _war.Round);
+        }
+        Menu.Key(row, T("Back"), () => Closed?.Invoke(), 150, 50, size: 21, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        if (IsNew || _war.Over) return;
+        var corner = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        corner.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
+        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (24, 204, -70, -22);
+        _panels.AddChild(corner);
+        Menu.Key(corner, T("New war"), AskForAnother, 180, 48, size: 20, icon: "again").Name = "Other"; // no text
+    }
+
+    private void ShowRound(int round)
+    {
+        _round.Text = T($"Round {round}").Caps();
+        _hour.Texture = Icons.Get(War.HourOf(round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, 64);
+        _hour.Modulate = War.HourOf(round) switch { DayChoice.Dusk => new Color("ff9d5c"), DayChoice.Night => new Color("b9cdf5"), _ => Menu.Gold };
+    }
+
+    private void Clear() { _side?.QueueFree(); _side = null; }
+
+    /// <summary>A panel at the side of the screen, where the writing ends.</summary>
+    private VBoxContainer Side(float wide)
+    {
+        Clear();
+        var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide); // Godot turns it to the left for Arabic, but not the margins
+        edges.OffsetLeft = -wide - 28;
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 28 : 0), ("right", Language.Rtl ? 0 : 28), ("top", 98), ("bottom", 26)]) edges.AddThemeConstantOverride("margin_" + side, room);
+        _panels.AddChild(_side = edges);
+        VBoxContainer body = Menu.Panel(edges, Menu.Tight ? 9 : 13, wide, sides: 26, above: 20);
+        ((Control)body.GetParent()).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        // It slides in.
+        Control panel = (Control)body.GetParent();
+        panel.Modulate = Colors.Transparent;
+        panel.CreateTween().TweenProperty(panel, "modulate", Colors.White, 0.22); // no text
+        return body;
+    }
+
+    // ---- A region ----
+
+    private void ShowRegion(int region, Fight? fight)
+    {
+        Region place = Coast.Regions[region];
+        int owner = _war.Posts[region].Owner;
+        if (fight == null)
+        {
+            // Nothing to do there: whose it is, and what it gives.
+            VBoxContainer small = Side(400);
+            Menu.Heading(small, place.Name, 34, Sides.Ink(Sides.Colour(owner)));
+            HBoxContainer who = Menu.Row(small, 12);
+            if (Nation.Find(_war.Powers[owner].Country) is { } nation) who.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
+            Menu.Words(who, owner == War.Player ? T("You") : T(Commander.Of(_war.Powers[owner].Country)!.Name), 21, font: Look.Strong);
+            Gives(small, place.Aid);
+            return;
+        }
+        Force enemy = _war.Powers[fight.Enemy];
+        Nation flag = Nation.Find(enemy.Country)!;
+        Color ink = Sides.Ink(Sides.Colour(fight.Enemy));
+        VBoxContainer body = Side(500);
+        HBoxContainer head = Menu.Row(body, 12);
+        Menu.Heading(head, place.Name, 40).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        if (_war.IsCapital(fight.Attack ? region : fight.From)) Menu.Sign(head, "best", 34, Menu.Gold);
+
+        // Who stands there, and what he thinks of you.
+        HBoxContainer leads = Menu.Row(body, 16);
+        leads.AddChild(new CommanderFace(flag) { CustomMinimumSize = new Vector2(104, 118) });
+        VBoxContainer about = Menu.Column(leads, 2, true);
+        about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Heading(about, T(Commander.Of(enemy.Country)!.Name), 27, ink);
+        Menu.Words(about, Menu.Facts(flag.Name, MatchChoice.NameOf(_war.LevelOf(fight))), 19, Menu.Quiet);
+        Menu.Words(about, T(Words.Of(enemy.Country, _war.MemoryOf(fight.Enemy))), 20, Menu.Ink, wrap: 316);
+        Menu.Line(body);
+
+        // Where: the map, the hour, the sea and the weather.
+        HBoxContainer where = Menu.Row(body, 16);
+        TextureRect map = Menu.Picture(where, CoastMaps.Of(place.Map), 150, 108, true);
+        map.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        VBoxContainer facts = Menu.Column(where, 5, true);
+        facts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Words(facts, T(place.Map), 22, font: Look.Strong);
+        Fact(War.HourOf(_war.Round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, War.HourOf(_war.Round) switch { DayChoice.Dusk => T("Dusk"), DayChoice.Night => T("Night"), _ => T("Day") });
+        Fact("wave", place.Sea == SeaSpeed.Normal ? T("Fast sea") : T("Slow sea"));
+        if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
+        Menu.Line(body);
+
+        // What both bring, side by side.
+        Brings(body, T("You"), _war.AidsOf(War.Player, region), Sides.Ink(Sides.Colour(War.Player)));
+        Brings(body, T("Enemy"), _war.EnemyAids(fight), ink);
+        Menu.Line(body);
+
+        // What is won.
+        int[] along = _war.FallAlong(region);
+        Menu.Tag(body, T("If you win"), Menu.Gold, 20);
+        List<Aid> have = [.. Coast.Regions.Where(r => _war.Posts[r.Number].Owner == War.Player).Select(r => r.Aid)];
+        foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
+
+        HBoxContainer foot = Menu.Row(body, 12);
+        foot.CustomMinimumSize = new Vector2(0, 72);
+        if (_war.Fight != null)
+        {
+            Button give = Menu.Key(foot, T("Give up"), AskToGiveUp, 150, 66, Menu.Kind.Danger, 21);
+            give.Name = "GiveUp";
+            Button go = Menu.Key(foot, Conquests.SaveOf(_war) != null ? T("Continue") : T("Start"), Begin, 0, 66, Menu.Kind.Main, 30, "play");
+            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
+        }
+        else
+        {
+            Button go = Menu.Key(foot, fight.Attack ? T("Attack") : T("Defend"), Begin, 0, 72, Menu.Kind.Main, 34, fight.Attack ? "attack" : "shield");
+            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
+        }
+
+        if (foot.GetChildCount() > 0) PadHand.Show(foot.GetChild<Button>(-1));
+
+        void Fact(string icon, string text, Color? colour = null)
+        {
+            HBoxContainer line = Menu.Row(facts, 9);
+            Menu.Sign(line, icon, 22, colour ?? Menu.Sea);
+            Menu.Words(line, text, 19, colour);
+        }
+    }
+
+    private static void Gives(Container into, Aid aid)
+    {
+        HBoxContainer line = Menu.Row(into, 10);
+        Menu.Sign(line, CoastSigns.IconOf(aid), 28, Menu.Gold);
+        Menu.Words(line, NameOf(aid), 22, Menu.Gold, Look.Strong);
+    }
+
+    /// <summary>What one more region of a kind adds: the second one gives less than the first. Match.Aids.cs has the amounts.</summary>
+    private string MoreOf(Aid aid, List<Aid> have)
+    {
+        int before = have.Count(a => a == aid);
+        have.Add(aid);
+        if (before >= Match.MostAids) return $"{T("Money")} +{Match.AidLeft:N0}"; // no text
+        Union union = Country.Find(_war.Powers[War.Player].Country)!.Union;
+        int more = aid switch { Aid.Money => Match.AidMoney(before + 1) - Match.AidMoney(before), Aid.Tanks => Match.AidTanks(before + 1) - Match.AidTanks(before), Aid.Aircraft => Match.AidAircraft(before + 1, union) - Match.AidAircraft(before, union), _ => 0 };
+        return more == 0 ? NameOf(aid) : $"{NameOf(aid)} +{more:N0}"; // no text
+    }
+
+    private void Prize(Container into, int region, List<Aid> have)
+    {
+        HBoxContainer line = Menu.Row(into, 10);
+        Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, Menu.Gold);
+        Menu.Words(line, Coast.Regions[region].Name, 22, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(line, MoreOf(Coast.Regions[region].Aid, have), 19, Menu.Gold);
+    }
+
+    /// <summary>One sign for each kind, and how many of it.</summary>
+    private static void Brings(Container into, string who, Aid[] aids, Color colour)
+    {
+        HBoxContainer line = Menu.Row(into, 14);
+        line.CustomMinimumSize = new Vector2(0, 34);
+        Menu.Tag(line, who, colour, 21).CustomMinimumSize = new Vector2(92, 0);
+        foreach (IGrouping<Aid, Aid> kind in aids.GroupBy(a => a))
+        {
+            HBoxContainer one = Menu.Row(line, 3);
+            (one.TooltipText, one.MouseFilter, one.CustomMinimumSize) = (NameOf(kind.Key), MouseFilterEnum.Stop, new Vector2(0, 40)); // the number belongs to it too
+            Menu.Sign(one, CoastSigns.IconOf(kind.Key), 30, Menu.Ink);
+            if (kind.Count() > 1) Menu.Heading(one, $"{kind.Count()}", 22, Menu.Gold).CustomMinimumSize = new Vector2(20, 0); // no text
+        }
+    }
+
+    // ---- Giving up ----
+
+    private void Ask(string title, string yes, Action done)
+    {
+        CloseQuestion();
+        (Control root, VBoxContainer body) = Menu.Question(this, title, 620, CloseQuestion);
+        _question = root;
+        HBoxContainer row = Menu.Row(body, 14);
+        Menu.Key(row, yes, () => { CloseQuestion(); done(); }, 260, 58, Menu.Kind.Danger, 24).Name = "Yes"; // no text
+        Menu.Gap(row);
+        Menu.Key(row, T("Back"), CloseQuestion, 260, 58, Menu.Kind.Main, 24, "back").Name = "No";
+    }
+
+    private void CloseQuestion() { _question?.QueueFree(); _question = null; }
+
+    private void AskForAnother() => Ask(T("This war ends"), T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); });
+
+    private void AskToGiveUp() => Ask(T("This battle counts as lost"), T("Give up"), () =>
+    {
+        _war.Finish(false);
+        Conquests.Keep();
+        Changed?.Invoke();
+    });
+
+    // ---- How it begins ----
+
+    private void ShowStart()
+    {
+        VBoxContainer body = Side(520);
+        Menu.Heading(body, T("War for the coast"), 38, Menu.Gold);
+        Menu.Tag(body, T("Your country"));
+        var flags = new GridContainer { Columns = 5, MouseFilter = MouseFilterEnum.Ignore };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) flags.AddThemeConstantOverride(gap, 8);
+        body.AddChild(flags);
+        var group = new ButtonGroup();
+        Label name = null!;
+        foreach (Nation nation in Nation.All)
+        {
+            var key = new Button { Name = $"Country-{nation.Id}", CustomMinimumSize = new Vector2(86, 60), ToggleMode = true, ButtonGroup = group, ButtonPressed = nation.Id == MatchChoice.Country, MouseFilter = MouseFilterEnum.Stop }; // no text
+            Menu.Dress(key, option: true, side: 8);
+            var flag = new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(62, 40), Position = new Vector2(12, 10), Size = new Vector2(62, 40) };
+            key.AddChild(flag);
+            key.Pressed += () => { Main.Click(); MatchChoice.SetCountry(nation.Id); Changed?.Invoke(); };
+            flags.AddChild(key);
+        }
+        name = Menu.Words(body, Menu.Facts(Nation.Find(MatchChoice.Country)!.Name, Nation.Find(MatchChoice.Country)!.Specialty), 22, font: Look.Strong);
+        name.CustomMinimumSize = new Vector2(0, 30);
+        Menu.Tag(body, T("Level"));
+        BotLevel[] levels = Enum.GetValues<BotLevel>();
+        Button[] choice = Menu.Choice(body, [.. levels.Select(MatchChoice.NameOf)], (int)MatchChoice.Level, n => { MatchChoice.SetLevel(levels[n]); }, 0, 52, 21);
+        for (int n = 0; n < choice.Length; n++) choice[n].Name = $"Level{n}"; // no text
+        Menu.Line(body);
+        Menu.Tag(body, T("Enemies"));
+        for (int n = 1; n < _war.Powers.Length; n++)
+        {
+            Nation nation = Nation.Find(_war.Powers[n].Country)!;
+            HBoxContainer line = Menu.Row(body, 12);
+            line.AddChild(new ColorRect { Color = Sides.Colour(n), CustomMinimumSize = new Vector2(8, 34), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+            line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(50, 33) });
+            Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 22, font: Look.Strong);
+        }
+        HBoxContainer foot = Menu.Row(body, 12);
+        foot.CustomMinimumSize = new Vector2(0, 76);
+        Button go = Menu.Key(foot, T("Start"), () =>
+        {
+            // The same coast as on the map behind this panel, at the level that is chosen now.
+            Conquests.Set(War.Begin(_war.Seed, MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour));
+            Changed?.Invoke();
+        }, 0, 72, Menu.Kind.Main, 34, "play");
+        (go.Name, go.SizeFlagsHorizontal) = ("Begin", SizeFlags.ExpandFill); // no text
+        _view.Look(null, Language.Rtl ? -0.17f : 0.17f, true);
+    }
+}
+
+/// <summary>The dark band at the top that carries the name, with a thin line of brass.</summary>
+public sealed partial class CoastHead : Control
+{
+    public override void _Draw()
+    {
+        Color deep = new(0.012f, 0.035f, 0.055f, 0.90f);
+        DrawPolygon([Vector2.Zero, new(Size.X, 0), new(Size.X, Size.Y), new(0, Size.Y)], [deep, deep, new Color(deep, 0.55f), new Color(deep, 0.55f)]);
+        DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), new Color(Look.Brass, 0.55f));
+    }
+}
+
+/// <summary>Everybody who fights for the coast, in the band at the top: colour, flag, how many regions, and a bar with a part for each. Who has fallen is grey.</summary>
+public sealed partial class CoastPowers(War war, CoastView view) : Control
+{
+    private const float Each = 186;
+    public const float High = 64;
+    public static float Wide(War war) => war.Powers.Length * Each - 10;
+    private readonly float[] _shown = new float[war.Powers.Length];
+
+    public override void _Ready()
+    {
+        (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
+        for (int n = 0; n < _shown.Length; n++) _shown[n] = Held(n);
+    }
+
+    private int Held(int power) => Coast.Regions.Count(r => view.OwnerOf(r.Number) == power);
+
+    public override void _Process(double delta)
+    {
+        for (int n = 0; n < _shown.Length; n++) _shown[n] = Mathf.MoveToward(_shown[n], Held(n), (float)delta * 3);
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        Look.Turn(this);
+        for (int n = 0; n < war.Powers.Length; n++)
+        {
+            Nation nation = Nation.Find(war.Powers[n].Country)!;
+            float left = n * Each;
+            bool lives = Held(n) > 0;
+            Color colour = Sides.Colour(n), ink = !lives ? new Color(Menu.Quiet, 0.45f) : n == War.Player ? Menu.Gold : Menu.Ink;
+            DrawRect(new Rect2(left, 0, Each - 10, High), new Color(colour.Darkened(0.55f), lives ? 0.55f : 0.12f));
+            DrawRect(new Rect2(left, 0, 6, High), new Color(colour, lives ? 1 : 0.3f));
+            // Whoever is changing glows for a moment.
+            if (Mathf.Abs(_shown[n] - Held(n)) > 0.02f) DrawRect(new Rect2(left, 0, Each - 10, High), new Color(colour, 0.35f));
+            Look.Unmirrored(this, nation.Flag, new Rect2(left + 15, 10, 51, 34), new Color(1, 1, 1, lives ? 1 : 0.35f));
+            if (lives) Look.Plain(this, new Vector2(left + 76, 40), $"{Held(n)}", 36, ink, font: Look.Title); // no text
+            else Look.Icon(this, "lost", new Vector2(left + 90, 28), 24, ink); // no text
+            if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 18, 36), T("You"), Menu.Letters(T("You"), 20, 58, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
+            // A bar with a part for each region.
+            const float part = 158f / 18;
+            for (int r = 0; r < Coast.Regions.Length; r++)
+                if (Mathf.Clamp(_shown[n] - r, 0, 1) is > 0 and var full) DrawRect(new Rect2(left + 15 + r * part, 52, (part - 2) * full, 6), Sides.Ink(colour));
+        }
+        Look.Straight(this);
+    }
+}
+
+/// <summary>The small pictures of the maps, made once.</summary>
+internal static class CoastMaps
+{
+    private static readonly Dictionary<string, Texture2D> _pictures = [];
+    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = ImageTexture.CreateFromImage(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
+}

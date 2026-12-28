@@ -66,7 +66,7 @@ public sealed partial class Match
     public int PlaceOf(string name) => MissionPlan!.Places[name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
 
     /// <summary>All names of units in a mission, in the order of the file.</summary>
-    internal static string[] TagsOf(MissionPlan plan) => [.. (plan.Units ?? []).Concat(plan.Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>()).Select(g => g.Tag).Where(t => t != "").Distinct()];
+    internal static string[] TagsOf(MissionPlan plan) => [.. plan.Groups.Select(g => g.Tag).Where(t => t != "").Distinct()];
 
     /// <summary>Where the mark of a goal stands: a place, or whoever has that name. -1: he is not there.</summary>
     public int SpotOfGoal(string at)
@@ -74,6 +74,17 @@ public sealed partial class Match
         if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
         int slot = Those(at).DefaultIfEmpty(-1).First();
         return slot < 0 ? -1 : World.CellOf(slot);
+    }
+
+    /// <summary>The slots of all whom the mission calls something else than their type, with that name.</summary>
+    public IEnumerable<(int Slot, string Name)> NamedUnits()
+    {
+        if (Mission == null) yield break;
+        string[] tags = TagsOf(MissionPlan!);
+        MissionGroup[] named = [.. MissionPlan!.Groups.Where(g => g.Name != null)];
+        if (named.Length == 0) yield break;
+        foreach (MissionUnit unit in Mission.Units)
+            if (unit.Tag >= 0 && Array.Find(named, g => g.Tag == tags[unit.Tag]) is { Name: { } name } && World.SlotOf(unit.Id) is >= 0 and var slot) yield return (slot, name);
     }
 
     /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>
@@ -183,6 +194,9 @@ public sealed partial class Match
         return count;
     }
 
+    /// <summary>The slots of all who have a name.</summary>
+    internal int[] UnitsOf(string tag) => [.. Those(tag)];
+
     private IEnumerable<int> Those(string who)
     {
         int tag = who is "own" or "ours" or "theirs" || who.StartsWith("player:") ? -1 : Array.IndexOf(TagsOf(MissionPlan!), who);
@@ -207,6 +221,8 @@ public sealed partial class Match
             if (mission.Goal == goal) { mission.Goal = -1; Tell(EventKind.GoalDone, goal, 0); }
         }
         if (deed.Send is { } group) Send(group, quietly: false);
+        if (deed.Calm is { } calm) World.HoldSea(calm.At(MissionLevel) * Tide.TicksPerSecond);
+        if (deed.Mines != null) World.LayLine((byte)deed.Player, deed.Sea, PlaceOf(deed.Mines), PlaceOf(deed.To!));
         if (deed.Order != null)
         {
             int cell = deed.To == null ? -1 : PlaceOf(deed.To);
@@ -240,7 +256,7 @@ public sealed partial class Match
         {
             int i = World.Add(type, (byte)group.Player, cell, group.Legs, quietly);
             if (i < 0) return;
-            if (group.Health < 100) World.Health[i] = World.Health[i] / 100 * group.Health;
+            if (group.Health is { } health) World.Health[i] = World.Health[i] / 100 * health.At(MissionLevel);
             if (group.Player != 0) World.Auto[i] = true;
             var unit = new MissionUnit(World.IdOf(i), tag) { Task = group.Order, Cell = group.To == null ? -1 : PlaceOf(group.To), X = World.X[i], Y = World.Y[i], Since = World.Tick };
             Mission!.Units.Add(unit);

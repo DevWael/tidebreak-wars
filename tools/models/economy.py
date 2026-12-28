@@ -65,7 +65,27 @@ def riveted_team(s):
     return colour * (1 - 0.25 * rivet)[..., None], rough, metal, glow, bump + 0.02 * rivet
 
 
-for paint in (gold, nugget_paint, beacon_light, oxide, riveted_team):
+def letters(s):
+    """Envelopes that lie across each other, with a stamp on many. For the truck that carries the post of a mission. The glow keeps paper white under the coat of a country."""
+    a, b = s.a / 0.62, s.b / 0.42
+    i, j = np.floor(a), np.floor(b)
+    x, y = a - i, b - j
+    own = lattice(np.stack([i, j, i * 0 + 2], -1), 151)
+    kind = lattice(np.stack([i, j, i * 0 + 3], -1), 152)
+    edge = np.minimum(np.minimum(x, 1 - x) * 0.62, np.minimum(y, 1 - y) * 0.42)
+    paper = np.array([0.86, 0.84, 0.77]) * (1 - own[..., None]) + np.array([0.97, 0.96, 0.93]) * own[..., None]
+    paper = np.where((kind > 0.80)[..., None], np.array([0.80, 0.66, 0.46]), paper)                                   # some are brown
+    stamp = (np.abs(x - 0.80) < 0.10) & (np.abs(y - 0.70) < 0.15) & (kind > 0.25)
+    paper = np.where(stamp[..., None], np.array([0.20, 0.45, 0.38]), paper)
+    return paper * (0.42 + 0.58 * smooth(0.0, 0.035, edge))[..., None], 0.85, 0.0, 0.20, 0.03 * smooth(0.0, 0.05, edge)
+
+
+def parcel(s):
+    string = np.maximum(np.abs(s.a % 0.24 - 0.12) < 0.015, np.abs(s.b % 0.24 - 0.12) < 0.015)[..., None]
+    return np.where(string, np.array([0.90, 0.88, 0.80]), np.array([0.70, 0.53, 0.34])), 0.9, 0.0, 0.16, 0
+
+
+for paint in (gold, nugget_paint, beacon_light, oxide, riveted_team, letters, parcel):
     setattr(Finish, paint.__name__, staticmethod(paint))
 
 
@@ -465,7 +485,7 @@ def crawling_bastion():
 
 # ---- The gold trucks ----
 
-def gold_runner():
+def gold_runner(cargo=("gold", "nugget_paint")):
     """NATO's gold truck: six wheels, a cab like a wedge of glass, an open hopper full of gold and a scoop on two yellow arms."""
     m = Fine(1024, 153)
     rows = (2.30, -1.05, -2.55)
@@ -516,7 +536,7 @@ def gold_runner():
             m.box([1.20, 0.72, 0.50], [0.52, 0.42, 0.75], "pale", bottom=True, bevel=0.03)
             for z in rows[1:]:
                 m.box([1.27, 0.86, z - 0.72], [0.46, 0.44, 0.03], "rubber", bottom=True)
-    heap(m, -1.44, 1.44, -3.50, 0.72, 1.98, 0.88, 40, 3, (0.13, 0.25), 0.8)
+    heap(m, -1.44, 1.44, -3.50, 0.72, 1.98, 0.88, 40, 3, (0.13, 0.25), 0.8, cargo)
     ram(m, [0, 1.0, 0.86], [0, 1.9, 0.90], 0.09)
     tail(m, 1.25, 1.02, -3.62)
     # The scoop, with teeth. Its arms start behind the cab.
@@ -530,7 +550,7 @@ def gold_runner():
             with m.same("tooth"):
                 m.box([x, 0.20, 4.18], [0.14, 0.07, 0.22], "gun", bottom=True, bevel=0.01)
         for n, x in enumerate((-0.9, -0.3, 0.25, 0.8)):
-            nugget(m, x, 0.30, 3.88 - 0.05 * (n % 2), 0.17, n)
+            nugget(m, x, 0.30, 3.88 - 0.05 * (n % 2), 0.17, n, cargo[1])
     for _ in m.both("arm"):
         plank(m, 1.50, 1.57, [(4.10, 0.17), (3.62, 0.17), (3.54, 0.94), (3.72, 0.94)], "yellow", 0.015)
         plank(m, 1.585, 1.685, [(3.78, 0.42), (3.52, 0.42), (0.78, 1.34), (0.78, 1.62), (1.02, 1.62), (3.30, 0.92), (3.78, 0.72)], "yellow", 0.02)
@@ -671,4 +691,5 @@ def gold_crawler():
     return m
 
 
-MODELS = {"base-carrier": (base_carrier, "units"), "crawling-bastion": (crawling_bastion, "units"), "gold-runner": (gold_runner, "units"), "gold-crawler": (gold_crawler, "units")}
+# The post truck is the gold truck in another paint: the game only needs its two pictures, so delete its .glb again.
+MODELS = {"base-carrier": (base_carrier, "units"), "crawling-bastion": (crawling_bastion, "units"), "gold-runner": (gold_runner, "units"), "post-truck": (lambda: gold_runner(("letters", "parcel")), "units"), "gold-crawler": (gold_crawler, "units")}

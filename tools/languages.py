@@ -162,6 +162,10 @@ def data_texts():
     for row in table("commanders/lines"):  # the lines with a voice stand in languages/voices
         if f"e_{row['country']}_{row['event']}{row['number']}" not in spoken:
             yield "data/commanders/lines.csv", row["line"]
+    for row in table("conquest/lines"):
+        yield "data/conquest/lines.csv", row["line"]
+    for region in json.loads((ROOT / "data/conquest/coast.json").read_text(encoding="utf8"))["regions"]:
+        yield "data/conquest/coast.json", region["name"]
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
     for file in sorted((ROOT / "data/missions").glob("*.json")):

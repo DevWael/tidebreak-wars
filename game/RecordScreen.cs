@@ -87,6 +87,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         VBoxContainer right = Menu.Column(head, 0);
         right.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Button[] pages = Menu.Choice(right, [T("Matches"), T("Medals")], _medals ? 1 : 0, page => { if (_medals == (page == 1)) return; _medals = page == 1; Callable.From(Build).CallDeferred(); }, 250, 50, 22);
+        pages[0].GetParent().SetMeta(PadMenus.Tabs, true);
         string[] says = [$"{book.Matches.Count:N0}", T($"{book.Medals.Count(m => m.Won != null)} of {book.Medals.Count}")];
         for (int n = 0; n < 2; n++)
         {
