@@ -128,6 +128,7 @@ public sealed partial class PhotoMode
     {
         if (_open is not { } sign) return;
         float part = Mathf.Clamp((at.X - _bar.Position.X) / Math.Max(1, _bar.Size.X), 0, 1);
+        if (sign == Sign.Tilt && Math.Abs(part - 0.5f) < 0.018f) part = 0.5f; // easy to find with the mouse
         SetPart(sign, Language.Rtl && sign != Sign.Tilt ? 1 - part : part); // a horizon tips to the side to which one pulls
     }
 
@@ -151,7 +152,7 @@ public sealed partial class PhotoMode
                 Eye.Lens = Mathf.RadToDeg(2 * Mathf.Atan(wide * Mathf.Pow(narrow / wide, part)));
                 break;
             case Sign.Soft: (Eye.Soft, _softened) = (part, true); break;
-            case Sign.Tilt: Eye.Tilt = Math.Abs(part - 0.5f) < 0.018f ? 0 : Mathf.DegToRad((part - 0.5f) * 60); break;
+            case Sign.Tilt: Eye.Tilt = Math.Abs(part - 0.5f) < 0.001f ? 0 : Mathf.DegToRad((part - 0.5f) * 60); break;
             case Sign.Hour: SetHour(Mathf.Lerp(First, Last, part)); break;
             case Sign.Edges: Edges = part; break;
         }
