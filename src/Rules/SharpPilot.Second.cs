@@ -46,4 +46,27 @@ public sealed partial class SharpPilot
 
         void Row(int row, bool then, params int[] who) => Mine(Cell(1746 - row * 7, 342 - row * 5), Cell(1758 - row * 7, 324 - row * 5), false, then, who);
     }
+
+    // The icebreaker drives out to the rock, and the tanks come home on the road behind it. Or they fight and wait for low water.
+    private void Ice()
+    {
+        int[] tanks = All("tanks"), ice = All("ice");
+        if (tanks.Length == 0) return;
+        if (Trick && ice.Length > 0)
+        {
+            // Over the sand banks: the deep sea beside them never freezes.
+            if (Once("out"))
+            {
+                Give(OrderKind.Move, Cell(346, 108), ice);
+                Queue(OrderKind.Move, Cell(432, 104), ice);
+            }
+            if (Far(ice[0], Cell(432, 104)) < 8 && Once("back"))
+            {
+                Give(OrderKind.Move, Cell(346, 108), [.. ice, .. tanks]);
+                Queue(OrderKind.Move, Place("home"), [.. ice, .. tanks]);
+            }
+        }
+        else if (Map.Clock.Phase(World.Tick) == TidePhase.Ebb && Once("ebb", 20)) Give(OrderKind.Move, Place("home"), tanks);
+        if (_once.ContainsKey("back") && Once("again", 4)) Give(OrderKind.Move, Place("home"), [.. tanks.Where(i => Far(i, Place("rock")) < 16 || World.Order[i] == OrderKind.None && Far(i, Place("home")) > 28)]);
+    }
 }
