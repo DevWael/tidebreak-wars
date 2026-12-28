@@ -22,10 +22,12 @@ public sealed partial class LifeView
         for (int n = 0; n < _boats.Length; n++)
         {
             if (_plan.Boats[n].Model is not { } model) continue;
-            var hull = new MeshInstance3D { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{model}.glb")[1], MaterialOverride = Scenery.Paint(model) };
-            AddChild(_hulls[n] = hull);
+            (Mesh shape, Material paint) = Hull(model);
+            AddChild(_hulls[n] = new MeshInstance3D { Mesh = shape, MaterialOverride = paint });
         }
     }
+
+    private static (Mesh Shape, Material Paint) Hull(string model) => (UnitModels.LoadLevels($"res://assets/scenery/{model}.glb")[1], Scenery.Paint(model));
 
     private void PlaceBoats()
     {

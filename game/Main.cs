@@ -61,6 +61,7 @@ public partial class Main : Node
         else if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--diary=")) is { } diary) AddChild(new Diary(this, diary[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));

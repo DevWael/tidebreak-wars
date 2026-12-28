@@ -398,6 +398,7 @@ public partial class Battle
         }
         _bridges?.Show(Now, level, _clock, delta, _effects);
         _walls.Show(Now, level, delta, _effects, _sounds);
+        _effects.Level = WaterLevel;
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         DrawGround(level, delta);
@@ -429,7 +430,7 @@ public partial class Battle
     /// <summary>The ground or the road of a bridge, in m.</summary>
     private float HeightAt(float x, float z) => Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));
 
-    /// <summary>Shots that take their time: missiles and rockets with their smoke. Quick ones are streaks: see Effects.Shot.</summary>
+    /// <summary>Shots that take their time: missiles and rockets with their smoke. Quick ones are streaks: see Battle.Firing.cs.</summary>
     private void DrawShots(float tick, float delta)
     {
         _missiles.Begin();
@@ -437,11 +438,7 @@ public partial class Battle
         {
             Weapon gun = Match.World.Types.Weapons[shot.Gun];
             if (!MissileModels.Shows(gun.Flight) || tick < shot.Start) continue;
-            float all = Math.Max(1, shot.Land - shot.Start), part = Math.Clamp((tick - shot.Start) / all, 0, 1);
-            Vector3 here = MissileModels.On(gun, shot.From, shot.To, part), next = MissileModels.On(gun, shot.From, shot.To, part + 0.02f);
-            _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
-            _effects.Trail(gun.Flight, here, (next - here).Normalized(), delta);
-            if (gun.Flight == Flight.Torpedo) _terrain.Trails.Track(here);
+            DrawFlying(shot, gun, tick, delta);
         }
         DrawHoming();
         _missiles.End();
