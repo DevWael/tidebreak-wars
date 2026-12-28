@@ -56,7 +56,7 @@ public sealed class Band(int first)
         Cue.Night => new(-7.5, 1500, [Use.Low, Use.Calm], true, Low: 0.5),
         Cue.Sea => new(-5, 260, [Use.Calm, Use.Lead, Use.Low], true),
         Cue.Comes => new(-3.5, 300, [Use.Fight, Use.Open], false, Drums: 0.55, Low: 0.7),
-        Cue.Fight => new(-3, Open, [Use.Fight], false, true),
+        Cue.Fight => new(-2, Open, [Use.Fight], false, true),
         Cue.Ahead => new(-0.5, Open, [Use.Ahead], false, true),
         Cue.Great => new(-0.8, Open, [Use.Great], false, true, Drums: 1),
         Cue.Brink => new(-3, 1100, [Use.Break, Use.Fight], false, true, Drums: 0.6, Low: 1),
