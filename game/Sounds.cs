@@ -353,7 +353,7 @@ public partial class Sounds : Node3D
         // Fog swallows the gulls and the wind. Snow has no loop of its own yet: it is a strong wind.
         (WeatherKind kind, float strength) = Weather;
         _wanted["rain"] = kind == WeatherKind.Rain ? 0.75f * strength : 0;
-        _wanted["mountain"] = _mountain;
+        _wanted["mountain"] = 0.85f * _mountain;
         _wanted["sandstorm"] = kind == WeatherKind.Sand ? 0.7f * strength : 0;
         _wanted["wind"] += strength * kind switch { WeatherKind.Snow => 0.9f, WeatherKind.Sand => 0.4f, WeatherKind.Rain => 0.25f, WeatherKind.Fog => -0.15f, _ => 0 };
         _wanted["sandstorm"] = Math.Max(_wanted["sandstorm"], _howl);
