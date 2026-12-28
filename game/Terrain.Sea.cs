@@ -1,0 +1,89 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// The swell, the sky in the water, the shadows of clouds and the light of the morning. All of it is for the eye: see docs/sea-sky.md.
+public partial class Terrain
+{
+    private readonly Task<SeaField> _field;
+    private int _swellFrom = -1;
+    private double _drift;
+    private float _overcast;
+    private Color _sunNow = Colors.White;
+
+    /// <summary>The swell of this map, or null while it is worked out.</summary>
+    public SeaField? Swell => _field.IsCompletedSuccessfully ? _field.Result : null;
+    /// <summary>The time of the waves in s. It stands still while somebody holds the sea.</summary>
+    public double Flow => _flow;
+    /// <summary>A picture with a light of its own: no morning and no evening comes by itself.</summary>
+    public bool OwnLight { get; set; }
+
+    /// <summary>What the shaders of sea and wet ground need in every picture.</summary>
+    private void ShowSea(float level, float tick, double delta)
+    {
+        if (!OwnLight && _hour is null or { IsDay: true }) Morning(tick);
+        // The first pictures wait for the swell, or they would not all show the same sea.
+        SeaField? swell = Swell ?? (tick < 2 || !Graphics.Adapts ? _field.GetAwaiter().GetResult() : null);
+        int from = Math.Clamp((int)level, 0, 2);
+        ReadOnlySpan<ShaderMaterial> both = [_ground, _water];
+        if (swell != null && from != _swellFrom)
+        {
+            foreach (ShaderMaterial part in both)
+            {
+                part.SetShaderParameter("low_map", swell.Low);
+                part.SetShaderParameter("swell_map", swell.Waves(from));
+                part.SetShaderParameter("swell_there", 1f);
+            }
+            _swellFrom = from;
+        }
+        Color top = new Color(Land.Air.SkyTop).SrgbToLinear(), far = new Color(Land.Air.SkyHorizon).SrgbToLinear(), sun = _sunNow.SrgbToLinear();
+        float bright = _air.BackgroundEnergyMultiplier * Hour.Sky;
+        if (!Hour.IsDay) (top, far) = (top.Lerp(new Color(0.030f, 0.040f, 0.062f), 0.85f), far.Lerp(_air.AmbientLightColor.SrgbToLinear(), 0.7f));
+        far = far.Lerp(far * sun * 1.15f, 0.6f);
+        Color grey = new Color(0.30f, 0.34f, 0.38f);
+        (top, far) = (top.Lerp(grey * 0.7f, _overcast) * bright, far.Lerp(grey, _overcast) * bright);
+        Vector4 glitter = default;
+        if (GetViewport()?.GetCamera3D() is { } camera)
+        {
+            // The real sun stands beside the view at most hours. For the eye it comes half of the way round, so that its path lies on the water.
+            Vector3 back = camera.GlobalBasis.Z, real = _sun.GlobalBasis.Z, wanted = new Vector3(-back.X, back.Y * 0.80f, -back.Z).Normalized();
+            Vector3 there = (real * 0.45f + wanted * 0.55f).Normalized();
+            glitter = new Vector4(there.X, there.Y, there.Z, _sun.LightEnergy * 0.5f * (1 - _overcast));
+        }
+        _drift += delta * 5.5;
+        foreach (ShaderMaterial part in both)
+        {
+            part.SetShaderParameter("flow", _flow);
+            part.SetShaderParameter("swell_part", Math.Clamp(level - from, 0, 1));
+            part.SetShaderParameter("sky_top", new Vector3(top.R, top.G, top.B));
+            part.SetShaderParameter("sky_far", new Vector3(far.R, far.G, far.B));
+            part.SetShaderParameter("glitter", glitter);
+            part.SetShaderParameter("dawn", Dawn * (1 - _overcast));
+        }
+        // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
+        float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? 0.34f : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
+        RenderingServer.GlobalShaderParameterSet("cloud_shade", new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+    }
+
+    private const float Clouds = 1150; // m that one picture of clouds covers
+    private Vector2 _wind = new(0.9f, 0.45f);
+
+    /// <summary>How much of the mist of the morning is left.</summary>
+    public float Dawn { get; private set; }
+
+    /// <summary>
+    /// A match by day begins in the morning: the sun is low and warm, and mist lies on the water. After some minutes it is a day like
+    /// any other, and a very long match ends in the light of the evening. The rules call all of it day, and it is bright enough for that.
+    /// </summary>
+    private void Morning(float tick)
+    {
+        float minutes = tick / (60f * Tide.TicksPerSecond), early = Mathf.SmoothStep(6.5f, 0.5f, minutes), late = 0.85f * Mathf.SmoothStep(24, 36, minutes), warm = Math.Max(early, late);
+        Dawn = Mathf.SmoothStep(3.2f, 0.3f, minutes) * 0.42f;
+        Air look = Land.Air;
+        float pitch = look.Sun?[0] ?? -44, yaw = look.Sun?[1] ?? -92;
+        _sun.RotationDegrees = new Vector3(Mathf.Lerp(pitch, Math.Max(pitch, -27), warm), yaw - 26 * early + 24 * late, 0);
+        _hour = new HourLight(look.SunEnergy * (1 + 0.06f * warm), new Color(look.SunColour).Lerp(Evening, 0.52f * warm), 1 - 0.12f * warm, 1, true);
+        Darken(0, Colors.White, 1, 0);
+    }
+}

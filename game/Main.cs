@@ -66,6 +66,15 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--screens=")) is { } screens) AddChild(new Screens(this, screens[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--sea-field=")) is { } field)
+        {
+            var land = Landscape.Of(WantedMap ?? "Wadden Sea");
+            ulong from = Time.GetTicksMsec();
+            var sea = new SeaField(land);
+            GD.Print($"sea field: {Time.GetTicksMsec() - from} ms");
+            sea.Save(field[12..]);
+            GetTree().Quit();
+        }
         else if (arguments.Contains("--budget"))
         {
             List<string> wrong;
