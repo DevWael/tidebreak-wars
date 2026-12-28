@@ -151,13 +151,13 @@ public sealed partial class Breakage : Node3D
             string code = whole.Shader.Code;
             code = Regex.Replace(code, @"render_mode[^;]*;", "");
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
-            (int from, int to) = Body(code, "void vertex()");
-            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("COLOR.a", "mod(COLOR.a, 32.0)");
-            string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : "");
+            (int from, int to) = Body(code, "void vertex()"); // no text
+            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("COLOR.a", "mod(COLOR.a, 32.0)"); // no text
+            string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
-            (_, to) = Body(code, "void fragment()");
-            code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3") + code[to..];
-            code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0");
+            (_, to) = Body(code, "void fragment()"); // no text
+            code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3") + code[to..]; // no text
+            code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
             _shaders[whole.Shader] = torn = new Shader { Code = code };
         }
         var paint = new ShaderMaterial { Shader = torn };
@@ -260,7 +260,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner.Whole ? 0.93f : 0.72f, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.72f }, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);

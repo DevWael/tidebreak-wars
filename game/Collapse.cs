@@ -404,7 +404,7 @@ public sealed class Collapse
             body.Release = Bang + Any(0, 0.05f);
             Vector3 flat = Flat(fast);
             // It ploughs on: forward, and up again a little.
-            body.Kick = -fast + flat * Math.Min(17, (fast with { Y = 0 }).Length() * 0.62f + 2) * Any(0.35f, 1) + Vector3.Up * Any(1, _scene.Slow ? 3 : 8) * Light(body) + Around(_scene.Slow ? 2 : 3.2f);
+            body.Kick = flat * Math.Min(17, (fast with { Y = 0 }).Length() * 0.62f + 2) * Any(0.35f, 1) + Vector3.Up * Any(1, _scene.Slow ? 3 : 8) * Light(body) + Around(_scene.Slow ? 2 : 3.2f);
             body.KickSpin = Around(_scene.Slow ? 0.8f : 5) * Light(body);
         }
         return Math.Min(14, Bang + 5);
@@ -440,13 +440,14 @@ public sealed class Collapse
                         if (_steps > 0) (body.Speed, body.Spin) = ((place - body.Place) / Step, TurnOf(body.Turn, turn) / Step);
                         (body.Place, body.Turn) = (place, turn);
                         // A chimney or a tower breaks where it hits the ground.
-                        if (_scene.How is Ruin.Fold or Ruin.Topple or Ruin.Burst && time > 0.5f && body.Release > time && Lowest(body) < GroundUnder(body.Place.X, body.Place.Z)) body.Release = time;
+                        if (_scene.How is Ruin.Fold or Ruin.Topple or Ruin.Burst && time > 0.5f && body.Release > time && (Lowest(body) < GroundUnder(body.Place.X, body.Place.Z) && (_scene.How != Ruin.Fold || body.Turn.GetAngle() > 0.75f) || time > most * 0.55f)) body.Release = time;
                         if (_scene.How is not (Ruin.Wound or Ruin.Vehicle)) all = false;
                     }
                     if (time >= body.Release)
                     {
                         body.Free = true;
-                        body.Speed = body.Speed.LimitLength(60) + body.Kick;
+                        // What hits the ground has the speed of the whole, not that of a wing tip that whirls around.
+                        body.Speed = (_scene.How == Ruin.Crash && time >= Bang ? Vector3.Zero : body.Speed.LimitLength(40)) + body.Kick;
                         body.Spin = body.Spin.LimitLength(6) + body.KickSpin;
                     }
                     else if (body.Release < float.MaxValue) all = false;

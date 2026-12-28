@@ -50,6 +50,18 @@ public partial class Battle
         return _breakage.Prepare(type.Model, () => type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type), manner, triangles);
     }
 
+    /// <summary>For tests: the model of a type and how it is cut, or nothing when it does not break.</summary>
+    internal (Mesh[] Levels, CutModel.Manner Manner, int Triangles)? SkinToBreak(UnitType type)
+    {
+        if (type.Mover == Mover.Foot || type.Chain || (type.IsBuilding ? !_buildings.Has(type) : !UnitModels.Has(type.Model) || type.Figures > 1)) return null;
+        (CutModel.Manner manner, int triangles) = MannerOf(type);
+        return ((type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type)).Levels, manner, triangles);
+    }
+    internal bool ReadyToBreak(UnitType type) => LookOf(type) is { Cut: not null };
+    /// <summary>For tests: how long the last picture took for everything here, in ms.</summary>
+    internal double BreakingCost { get; private set; }
+    private double _costs; // of the events since the last picture
+
     /// <summary>Each model is cut when the first of its type is seen, one in each picture, long before one breaks.</summary>
     private void PrepareToBreak()
     {
@@ -59,6 +71,14 @@ public partial class Battle
 
     /// <summary>A building, vehicle, ship or aircraft is lost and breaks. False when nobody could break it: then it burns as a whole.</summary>
     private bool BreakApart(int unit, UnitType type, Vector3 spot, bool drowned, bool flew)
+    {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        bool broke = TryToBreak(unit, type, spot, drowned, flew);
+        _costs += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        return broke;
+    }
+
+    private bool TryToBreak(int unit, UnitType type, Vector3 spot, bool drowned, bool flew)
     {
         if (_sounds.Voices.Rehearses || drowned && type.Mover != Mover.Ship || LookOf(type) is not { } look) return false;
         (Transform3D where, Color moves) = type.IsBuilding ? _buildings.LastOf(unit) : _units.LastOf(unit, type);
@@ -114,8 +134,9 @@ public partial class Battle
         bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.5f + wide * 0.10f, n * (fuel ? 0.45f : 0.3f));
         Jolt(foot, 1.4f + wide * 0.22f);
+        if (wide > 5) Shock.Send(foot, 0.05f + wide * (fuel ? 0.014f : 0.008f));
+        _terrain.Scenery?.Fell(foot, wide * 1.35f, true);
         if (wet) { WaterMarks.Ring(foot with { Y = WaterLevel }, Math.Min(7, wide * 0.6f)); WaterMarks.Foam(foot with { Y = WaterLevel }, wide * 1.3f, 9); if (fuel) WaterMarks.Oil(foot with { Y = WaterLevel }, wide * 1.2f, 45); return; }
-        Scars.Burn(foot, wide * 1.25f, 170);
         // A column of black smoke that is seen from far.
         for (int n = 0; n < 5; n++) _plumes.Puff(Plumes.Of.Smoke, foot + Vector3.Up * 2, new Vector3(_plumes.Any(-1, 1), 4, _plumes.Any(-1, 1)), 1.2f + wide * 0.10f, 0.9f + wide * 0.05f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.6f }, 2.6f, 2.5f + n * 1.4f, fuel ? 50 : 32);
         // Then it burns here and there in the rubble, each fire for its own time.
@@ -177,7 +198,9 @@ public partial class Battle
     /// <summary>Smoke, foam, sparks and light of what lies in pieces.</summary>
     private void DrawBreaking(float level, float delta)
     {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
         PrepareToBreak();
+        ClearSites();
         foreach (Breakage.Broken broken in _breakage.All)
         {
             if (broken.Lives || broken.Way is not { } way || broken.Tag is not Remains it) continue;
@@ -190,6 +213,7 @@ public partial class Battle
                 case Ruin.Ship: Sinking(it, way, heart, age, level, delta); break;
                 case Ruin.Crash: Spiral(broken, it, way, heart, age, level, delta); break;
                 default:
+                    if (!it.Banged && age > 1.6f) { it.Banged = true; if (!it.Water) Scars.Burn(it.Scene.Stands.Origin, it.Type.Wide * 1.2f, 170); }
                     // A plant that made power ends in arcs of light.
                     if (it.Type.Role is Role.Power && age < 5 && (it.Arcs -= delta) < 0)
                     {
@@ -203,6 +227,23 @@ public partial class Battle
         }
         _plumes.Draw(_clock, level);
         _breakage.Draw(_clock, Camera, delta);
+        (BreakingCost, _costs) = (_costs + System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds, 0);
+    }
+
+    private int _cleared; // the tick in which somebody last looked for ruins under new buildings
+
+    /// <summary>Where somebody builds again the rubble goes into the ground.</summary>
+    private void ClearSites()
+    {
+        if (Now.Tick < _cleared + 10 && Now.Tick >= _cleared) return;
+        _cleared = Now.Tick;
+        foreach (Breakage.Broken ruin in _breakage.All)
+        {
+            if (ruin.Lives || ruin.Tag is not Remains { Type.IsBuilding: true } it || it == _ofHouses || _clock - ruin.Born is not (> 1 and var age) || age > ruin.Stays) continue;
+            for (int i = 0; i < Now.Count; i++)
+                if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - ruin.Where.Origin) is var way && Math.Max(Math.Abs(way.X), Math.Abs(way.Z)) < Match.World.Types[Now.Type[i]].Wide + it.Type.Wide)
+                { (ruin.Stays, ruin.Sinks) = ((float)age, 1.4f); break; }
+        }
     }
 
     private void SmokeOf(Breakage.Broken broken, Remains it, Collapse way, Vector3 heart, float age, float level, float delta)
@@ -241,6 +282,7 @@ public partial class Battle
             WaterMarks.Ring(on, 5 * size);
             WaterMarks.Foam(on, half * 0.9f, 8);
             Jolt(on, 2.1f * size);
+            Shock.Send(on, 0.11f * size);
             // The tanks run out, and the sea burns long after the ship is gone.
             if (half > 7) WaterMarks.Oil(on + ahead * _plumes.Any(-0.3f, 0.3f) * half, half * 0.8f, 40 + 14 * size);
             _effects.Glow(on + Vector3.Up * 4, 12 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
@@ -310,6 +352,6 @@ public partial class Battle
     internal void Wreck(int unit)
     {
         _step.Wait();
-        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]);
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]); // no text
     }
 }
