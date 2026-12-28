@@ -14,6 +14,9 @@ public sealed record RivalMatch(string Country, string Map, SeaSpeed Sea, Weathe
 
     public static RivalMatch? Of(string? country) => All.FirstOrDefault(m => m.Country == country);
 
+    /// <summary>The rival whose match this is, or null for every other match.</summary>
+    public static RivalMatch? Of(MatchSetup setup) => All.FirstOrDefault(m => m.Is(setup));
+
     /// <summary>The person is the first player. Start places and colours are not chosen yet.</summary>
     public MatchSetup Setup(ulong seed, string own, BotLevel level) => MatchSetup.Bases(seed, red: level).With(own, Country) with
     {
@@ -21,5 +24,5 @@ public sealed record RivalMatch(string Country, string Map, SeaSpeed Sea, Weathe
     };
 
     /// <summary>Whether a match is this one, whoever plays it and at which level. So it can be started again, also out of a save.</summary>
-    public bool Is(MatchSetup setup) => setup.Players.Length == 2 && setup.Players[1].Computer != null && setup.Players[1].Country == Country && Setup(setup.Seed, setup.Players[0].Country ?? "", setup.Players[1].Computer!.Value) with { Players = setup.Players } == setup;
+    public bool Is(MatchSetup setup) => setup.Players.Length == 2 && setup.Players[0].Computer == null && setup.Players[1].Computer != null && setup.Players[1].Country == Country && Setup(setup.Seed, setup.Players[0].Country ?? "", setup.Players[1].Computer!.Value) with { Players = setup.Players } == setup;
 }

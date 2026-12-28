@@ -298,7 +298,7 @@ public partial class Main : Node
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? 0);
         byte me = Battle.Player;
-        var screen = new LoadingScreen(setup);
+        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null);
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
@@ -449,7 +449,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-guest-coast", "start-drawing", "start-coast"];
+    internal static readonly string[] Previews = ["home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-guest-coast", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -458,7 +458,7 @@ public partial class Main : Node
         switch (name)
         {
             case "coast-new" or "coast" or "coast-attack" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end": PreviewCoast(name); break;
-            case "rivals" or "rivals-new" or "rivals-revenge" or "home-rivals": PreviewRivals(name); break;
+            case "rivals" or "rivals-new" or "rivals-revenge" or "home-rivals" or "loading-rival" or "loading-rivals": PreviewRivals(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-guest-coast": PreviewTogether(name); break;
             case "start": ShowStart(); break;
@@ -642,11 +642,13 @@ public partial class Main : Node
         {
             var result = new ResultScreen(battle, news, medals) { Still = _still, Story = _story, Told = StoryTold };
             result.Replayed += turn => WatchMoment(turn, ShowTable);
+            RivalMatch? rival = RivalMatch.Of(battle.Match.Setup);
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
-            result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
+            result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else if (rival != null) LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country, battle.Level)); else LoadMatch(); };
             result.Harder += () =>
             {
+                if (rival != null) { MatchChoice.SetRivalLevel(battle.Level + 1); LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country)); return; }
                 if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
                 if (MatchChoice.Many) MatchChoice.Raise();
                 if (battle.Match.Survival != null) MatchChoice.SetLevel(battle.Level + 1);
@@ -655,6 +657,7 @@ public partial class Main : Node
             result.Home += ShowHome;
             result.Onward += () => ShowCoast();
             result.Change += ShowStart;
+            result.Rivals += ShowRivals;
             result.Calendar += () => ShowDays(Daily.DateOf(battle.Match.Setup.Day) ?? Daily.Today);
             result.Notes += () =>
             {

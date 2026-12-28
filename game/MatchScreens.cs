@@ -184,7 +184,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Calendar, Notes, Film;
+    public event Action? Again, Harder, Home, Change, Rivals, Calendar, Notes, Film;
 
     public override void _Ready()
     {
@@ -194,7 +194,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6));
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6) { Rival = RivalTalk.After(battle, word.Player) });
         all.AddChild(new Headline(won, Reason(battle)) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
@@ -217,6 +217,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
+        else if (RivalMatch.Of(battle.Match.Setup) != null) Next(T("Rivals"), () => Rivals?.Invoke(), 230, "person");
         else if (battle.Together == null) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
