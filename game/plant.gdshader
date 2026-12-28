@@ -66,7 +66,10 @@ void vertex() {
 	// Each tree has a tone of its own, and each spray too. In a gust leaves show their pale side.
 	float warm = INSTANCE_CUSTOM.z - 0.5, sky = COLOR.r;
 	tone = vec3(1.0 + 0.34 * warm, 1.0 + 0.06 * warm, 1.0 - 0.30 * warm) * INSTANCE_CUSTOM.x;
-	tone *= mix(1.0, 0.86 + 0.28 * luck, leaf);
+	// From the usual height a crown is one body: its leaves differ less, and its sunny side is brighter.
+	float far_off = smoothstep(80.0, 220.0, away);
+	tone *= mix(1.0, mix(0.86 + 0.28 * luck, 0.98 + 0.06 * luck, far_off), leaf);
+	tone *= 1.0 + 0.09 * far_off * leaf * sky * sky;
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
 	tone *= 1.0 + leaf * sky * (0.24 * gust - 0.08) * stands;
 	tone *= mix(1.0, 0.52, wet);
