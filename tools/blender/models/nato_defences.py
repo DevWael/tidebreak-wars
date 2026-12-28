@@ -92,7 +92,13 @@ def hotsalt(s):
     hot = smooth(6.1, 3.6, s.P[..., 1] + 0.8 * (cloud - 0.5))
     colour = np.clip(colour * (0.84 + 0.30 * cloud)[..., None] * face, 0, 1)
     colour = colour * (1 - hot[..., None]) + np.array([1.0, 0.74, 0.22]) * hot[..., None] * (0.50 + 0.50 * face)
-    return colour, 0.2, 0.0, np.clip(0.13 + 0.10 * face + 0.32 * hot, 0, 0.6), 0
+    # From near: steps of growth across each face, veins and cracks inside, and dust of salt.
+    steps = noise(np.stack([s.b * 2.6 + 0.35 * s.a, s.b * 0 + way[0] * 9, s.b * 0], -1), 0.5, 25)
+    vein = smooth(0.030, 0.0, np.abs(noise(s.P, 1.5, 26, 3) - 0.5))
+    frost = smooth(0.60, 0.80, noise(s.P, 0.35, 29, 4))
+    colour = colour * (0.80 + 0.36 * steps)[..., None]
+    colour = colour * (1 - 0.24 * np.clip(vein, 0, 1) * (1 - 0.8 * hot))[..., None] + np.array([1.0, 0.62, 0.225]) * (0.20 * frost)[..., None]
+    return np.clip(colour, 0, 1), 0.2 + 0.25 * frost, 0.0, np.clip(0.13 + 0.10 * face + 0.32 * hot - 0.08 * np.clip(vein, 0, 1), 0, 0.6), 0.02 * steps - 0.02 * np.clip(vein, 0, 1)
 
 
 def crust(s):
@@ -218,6 +224,33 @@ def ball(m, x, y, z, radius, material, last=3):
         if one <= last:
             with m.only(one, 1 if one == 0 else one), m.whole():
                 m.lathe([x, y, z], [(max(radius * np.cos(t), 0.0), radius * np.sin(t)) for t in np.linspace(-np.pi / 2, np.pi / 2, steps)], material, sides)
+
+
+def dome(m, profile, count, start=0.0, wide=0.034, bolts=0.24, rings=(), skip=()):
+    """Joints from the rim to the middle of a round roof, with bolts beside them, and rings of joints. profile: (radius, height) from outside to inside; rings: radii."""
+    profile = np.asarray(profile, float)
+    height = lambda r: float(np.interp(r, profile[::-1, 0], profile[::-1, 1]))
+    spots = np.linspace(profile[0, 0], profile[-1, 0], 7)
+    way = lambda r, t: unit([np.sin(t) * (height(r - 0.05) - height(r + 0.05)), 0.1, np.cos(t) * (height(r - 0.05) - height(r + 0.05))])
+    for k in range(count):
+        if k in skip:
+            continue
+        t = start + k * 2 * np.pi / count
+        for a, b in zip(spots[:-1], spots[1:]):
+            m.gap([[np.sin(t) * r, height(r) + 0.004, np.cos(t) * r] for r in (a, b)], way((a + b) / 2, t), wide)
+        for r in np.arange(profile[-1, 0] + 0.12, profile[0, 0] - 0.06, bolts):
+            for off in (-0.10, 0.10):
+                m.bolts([[np.sin(t) * r + np.cos(t) * off, height(r), np.cos(t) * r - np.sin(t) * off]], way(r, t), 0.026)
+    for r in rings:
+        turns = np.linspace(0, 2 * np.pi, 33)
+        for a, b in zip(turns[:-1], turns[1:]):
+            m.gap([[np.sin(t) * r, height(r) + 0.004, np.cos(t) * r] for t in (a, b)], way(r, (a + b) / 2), wide)
+
+
+def studs(m, y, r, count, radius=0.03, start=0.0, up=False):
+    """Bolts around y: on a wall, or on a flat ring."""
+    for t in start + np.arange(count) * 2 * np.pi / count:
+        m.bolts([[np.sin(t) * r, y, np.cos(t) * r]], UP if up else [np.sin(t), 0, np.cos(t)], radius)
 
 
 def hexagon(m, profile, material, start=0.0):
@@ -457,16 +490,82 @@ def vanishing_gun():
         for k in (-0.60, -0.20, 0.20, 0.60):
             with m.same("shell"):
                 m.lathe([-3.10 + k * 0.72, 0.92, -3.10 - k * 0.72], [(0.17, 0), (0.17, 0.78), (0.02, 1.26)], ["brass", "orange"], 8)
+    # The magazines have lids with hinges and handles, the walls joints, a door and gratings, the ring of the pit bolts.
+    for x, z in ((3.24, 3.24), (-3.24, 3.24), (3.24, -3.24)):
+        turned = np.arctan2(x, z)
+        with at(m, x, 1.30, z, turned):
+            m.gap([[-0.95, 0, 0.10], [0.95, 0, 0.10], [0.62, 0, 0.36], [-0.62, 0, 0.36]], UP, 0.036, closed=True)
+            m.row([-1.10, 0, -0.30], [1.10, 0, -0.30], UP, 0.22, 0.030)
+            m.gap([[-1.25, 0, -0.42], [1.25, 0, -0.42]], UP, 0.036)
+            with m.only(0, 1):
+                m.hose([[-0.20, -0.01, 0.22], [-0.20, 0.10, 0.22], [0.20, 0.10, 0.22], [0.20, -0.01, 0.22]], 0.026, "gun", 4)
+                for h in (-0.7, 0.7):
+                    m.box([h, 0.02, 0.0], [0.26, 0.07, 0.12], "gun")
+    for n in around(m, 4):
+        with m.baked():
+            for x in (-2.4, -0.8, 0.8, 2.4):
+                m.gap([[x, 0.06, 4.92], [x, 0.88, 4.52]], [0, 0.42, 0.9], 0.040)
+            m.row([-3.0, 0.76, 4.60], [3.0, 0.76, 4.60], [0, 0.42, 0.9], 0.30, 0.032)
+    with m.only(0, 1):
+        with at(m, 0, 0.44, -4.72, np.pi, -0.43):    # a way in behind
+            m.box([0, 0, 0], [1.05, 0.80, 0.12], "gun", bottom=True, bevel=0.03)
+            m.box([0, -0.02, 0.05], [0.84, 0.66, 0.10], "enamel", bottom=True, bevel=0.03)
+            m.box([0.28, 0.0, 0.12], [0.06, 0.22, 0.05], "gun", bottom=True)
+        for s in (-1, 1):
+            with at(m, s * 4.72, 0.47, 0, s * np.pi / 2, -0.43):
+                m.box([0, 0, 0], [1.5, 0.56, 0.08], "gun", bottom=True, bevel=0.02)
+                for h in (-0.16, 0, 0.16):
+                    m.box([0, h, 0.05], [1.32, 0.07, 0.07], "enamel", bottom=True)
+    studs(m, 1.32, 2.90, 32, 0.034, up=True)
     m.part = 1
     # What comes up: a drum with the gun in it, and its roof.
     big(m, [0, 0.55, 0], [(2.02, 0), (1.92, 2.0), (1.92, 3.25)], "enamel", 24, None, (0, 1, 2), (0, 2))
     with m.only(0, 2):
         big(m, [0, 1.25, 0], [(2.02, 0), (2.02, 0.34)], "stripes", 24)
+    for n in around(m, 8, np.pi / 8):
+        m.gap([[0, 1.68, 1.925], [0, 3.6, 1.925]], [0, 0, 1], 0.034)
+    for y in (1.80, 2.66, 3.50):
+        studs(m, y, 1.905, 40, 0.026)
+    for a, b in zip(np.linspace(0, 2 * np.pi, 33)[:-1], np.linspace(0, 2 * np.pi, 33)[1:]):
+        m.gap([[np.sin(t) * 1.93, 2.58, np.cos(t) * 1.93] for t in (a, b)], [np.sin((a + b) / 2), 0, np.cos((a + b) / 2)], 0.034)
+    # It climbs on three toothed rails. Between them: a ladder behind, a grating and a door for shells at the sides.
+    for t in (np.pi / 2 + 0.65, np.pi, -np.pi / 2 - 0.65):
+        with at(m, angle=t), m.only(0, 1), m.same("rail of the lift"):
+            m.box([0.52, 2.15, 1.86], [0.20, 3.0, 0.24], "gun", bottom=True, bevel=0.02)
+            with m.baked():
+                for y in np.arange(1.75, 3.6, 0.24):
+                    m.box([0.52, y, 1.985], [0.14, 0.10, 0.04], "iron", bottom=True)
+    with at(m, angle=np.pi), m.only(0, 1):
+        for y in np.arange(1.85, 3.5, 0.32):
+            m.tube([-0.62, y, 2.04], [-0.12, y, 2.04], 0.028, "gun", 4, ends=False)
+        for x in (-0.62, -0.12):
+            m.tube([x, 1.72, 2.04], [x, 3.62, 2.04], 0.034, "gun", 5)
+    for s in (-1, 1):
+        with at(m, angle=s * np.pi / 2), m.only(0, 1):
+            m.box([0, 2.62, 1.90], [0.92, 1.05, 0.14], "gun", bottom=True, bevel=0.03)
+            m.box([0, 2.62, 1.96], [0.74, 0.86, 0.12], "enamel", bottom=True, bevel=0.03)
+            m.box([0.24, 2.62, 2.03], [0.07, 0.26, 0.06], "gun", bottom=True)
     big(m, [0, 3.62, 0], [(1.90, 0), (2.58, 0.10), (2.70, 0.24), (2.70, 0.62), (2.52, 0.80)], ["dark", "enamel", "team", "team"], 32, None, (0, 1, 3, 4), (1, 3, 4))
     big(m, [0, 4.40, 0], [(2.52, 0), (2.10, 0.26), (1.45, 0.46), (0.72, 0.57), (0.0, 0.60)], "team", 32, None, (0, 1, 2, 4), (0, 1, 2, 4))
     # A crest runs over it from back to front, as on the helmet of a cuirassier.
     crest = [[0, 4.52, -2.42], [0, 4.86, -1.75], [0, 5.06, -0.9], [0, 5.12, 0.0], [0, 5.06, 0.9], [0, 4.86, 1.75], [0, 4.46, 2.55]]
     bar(m, crest, [1, 0, 0], [0.50, 0.54, 0.58, 0.60, 0.62, 0.64, 0.60], 0.30, "enamel", coarse=(0, 1, 3, 5, 6))
+    # The roof is made of plates: joints, bolts, a hatch, eyes for the crane and two periscopes.
+    roof = [(2.50, 4.41), (2.10, 4.66), (1.45, 4.86), (0.72, 4.97), (0.40, 4.99)]
+    dome(m, roof, 8, np.pi / 8, 0.040, 0.26, (1.62,))
+    studs(m, 4.08, 2.705, 40, 0.032)
+    for n in around(m, 8, np.pi / 8):
+        m.gap([[0, 3.88, 2.705], [0, 4.22, 2.705]], [0, 0, 1], 0.040)
+    with at(m, 1.22, 4.80, -0.72, np.arctan2(1.22, -0.72), 0.26):
+        d.hatch(m, 0, 0, 0, 0.36, np.pi, "hatch of the roof", 0, "team")
+    with m.only(0, 1):
+        for t in (0.95, -0.95, np.pi - 0.75, np.pi + 0.75):
+            with at(m, 2.05 * np.sin(t), 4.66, 2.05 * np.cos(t), t, 0.36):
+                m.hose([[-0.13, -0.02, 0], [-0.10, 0.17, 0], [0.10, 0.17, 0], [0.13, -0.02, 0]], 0.034, "gun", 4)
+        for x in (-0.82, 0.72):
+            with at(m, x, 4.80, 1.25):
+                m.box([0, 0.12, 0], [0.30, 0.34, 0.28], "gun", bevel=0.03)
+                m.face([[-0.10, 0.10, 0.145], [0.10, 0.10, 0.145], [0.10, 0.24, 0.145], [-0.10, 0.24, 0.145]], "lens")
     m.box([0, 4.12, 2.60], [1.45, 0.34, 0.40], "gun", bottom=True, bevel=0.04)
     m.face([[-0.60, 4.02, 2.81], [0.60, 4.02, 2.81], [0.60, 4.23, 2.81], [-0.60, 4.23, 2.81]], "beam")
     m.box([0, 3.0, 1.85], [1.75, 1.10, 0.75], "gun", bottom=True, taper=(0.9, 0.8), bevel=0.07)
@@ -479,6 +578,17 @@ def vanishing_gun():
     with m.only(0, 2):
         for z in (5.52, 5.86):
             m.box([0, 3.0, z], [1.02, 0.40, 0.15], "black", bottom=True)
+    # Collars, a rail of bolts and the pipes that cool it.
+    with at(m, 0, 3.0, 0, 0, np.pi / 2):
+        for z, r in ((2.35, 0.565), (3.45, 0.565), (5.38, 0.425), (6.08, 0.425)):
+            studs(m, z, r, 16, 0.024)
+        for z in (2.62, 3.20):
+            for a, b in zip(np.linspace(0, 2 * np.pi, 17)[:-1], np.linspace(0, 2 * np.pi, 17)[1:]):
+                m.gap([[np.sin(t) * 0.565, z, np.cos(t) * 0.565] for t in (a, b)], [np.sin((a + b) / 2), 0, np.cos((a + b) / 2)], 0.034)
+    with m.only(0, 1):
+        for s in (-1, 1):
+            m.hose([[s * 0.72, 2.72, 2.1], [s * 0.66, 2.70, 2.7], [s * 0.60, 2.74, 3.5], [s * 0.46, 2.80, 3.95]], 0.06, "brass", 6)
+            m.box([s * 0.72, 3.0, 2.24], [0.10, 0.62, 0.10], "gun", bottom=True)
     m.part = 0
     return m
 
@@ -557,6 +667,16 @@ def field_turret():
     # The body: a round tin with a lid in the colour of the side.
     m.lathe([0, 1.04, -0.05], [(0.74, 0), (0.80, 0.10), (0.80, 0.86)], "enamel", 14, cap="enamel")
     m.lathe([0, 1.88, -0.05], [(0.90, 0), (0.90, 0.16), (0.72, 0.26)], "team", 14, cap="team")
+    with at(m, 0, 0, -0.05):
+        studs(m, 1.96, 0.905, 20, 0.022)
+        studs(m, 2.145, 0.62, 14, 0.020, up=True)
+        studs(m, 1.20, 0.805, 20, 0.020)
+        for t in (np.pi - 1.1, np.pi + 1.1):
+            m.gap([[np.sin(t) * 0.81, 1.10, np.cos(t) * 0.81], [np.sin(t) * 0.81, 1.86, np.cos(t) * 0.81]], [np.sin(t), 0, np.cos(t)], 0.026)
+        with at(m, angle=np.pi), m.only(0, 1):    # the lid over its clockwork, and a tin for its shells
+            m.box([0, 1.52, 0.80], [0.62, 0.50, 0.08], "gun", bottom=True, bevel=0.02)
+            for y in (1.40, 1.52, 1.64):
+                m.box([0, y, 0.84], [0.50, 0.055, 0.06], "enamel", bottom=True)
     # Two great shields, like an open book. Their pale edge parts them from everything behind them.
     for s in (-1, 1):
         def plate(grow, front, deep):
@@ -571,11 +691,36 @@ def field_turret():
         m.solid(plate(0.0, 0.05, 0.12), "team", 0.03)
         with m.whole():
             m.solid(plate(0.10, -0.02, 0.12), "enamel")
+        # Bolts along the edges, a rib, a slit to look through and a dent or two.
+        front = np.array(plate(0.0, 0.05, 0.12)[0])
+        front = front if s > 0 else front[::-1]
+        way = unit(np.cross(front[1] - front[0], front[3] - front[0])) * s
+        spot = lambda u, v: (front[0] * (1 - u) + front[1] * u) * (1 - v) + (front[3] * (1 - u) + front[2] * u) * v
+        m.gap([spot(u, v) for u, v in ((0.12, 0.10), (0.88, 0.10), (0.88, 0.90), (0.12, 0.90))], way, 0.026, closed=True)
+        for (u, v), (u2, v2) in (((0.06, 0.05), (0.94, 0.05)), ((0.94, 0.05), (0.94, 0.95)), ((0.94, 0.95), (0.06, 0.95)), ((0.06, 0.95), (0.06, 0.05))):
+            m.row(spot(u, v), spot(u2, v2), way, 0.20, 0.026)
+        with m.only(0, 1):
+            for u in (0.32, 0.72):
+                a, b, side = spot(u, 0.16), spot(u, 0.60), unit(front[1] - front[0]) * 0.05
+                m.solid([[a - side + way * 0.06, a + side + way * 0.06, b + side + way * 0.06, b - side + way * 0.06][::s], [a - side, a - side + way * 0.06, b - side + way * 0.06, b - side][::s],
+                         [a + side + way * 0.06, a + side, b + side, b + side + way * 0.06][::s], [b - side + way * 0.06, b + side + way * 0.06, b + side, b - side][::s], [a - side, a + side, a + side + way * 0.06, a - side + way * 0.06][::s]], "gun")
+            q = [spot(0.30, 0.70), spot(0.74, 0.70), spot(0.74, 0.79), spot(0.30, 0.79)]
+            m.face([c + way * 0.012 for c in q][::s], "black")
     m.box([0, 1.68, 0.72], [0.66, 0.70, 0.80], "gun", bottom=True, bevel=0.05)
     m.part = 2
     m.tube([0, 1.68, 0.9], [0, 1.68, 1.65], 0.33, "enamel", 12)
     m.tube([0, 1.68, 1.6], [0, 1.68, 2.35], 0.22, "gun", 10, ends=False)
     m.tube([0, 1.68, 2.25], [0, 1.68, 2.78], 0.34, "enamel", 12)
+    with at(m, 0, 1.68, 0, 0, np.pi / 2):
+        for z, r in ((1.22, 0.335), (1.54, 0.335), (2.36, 0.345), (2.66, 0.345)):
+            studs(m, z, r, 12, 0.020)
+    with m.only(0, 1):
+        m.box([0, 2.06, 1.24], [0.10, 0.12, 0.34], "gun", bevel=0.015)
+        for z in (1.72, 1.90, 2.08):
+            m.tube([0, 1.68, z], [0, 1.68, z + 0.06], 0.255, "gun", 10)
+        m.box([-0.46, 1.42, 0.95], [0.34, 0.36, 0.46], "enamel", bottom=True, bevel=0.03)    # shells in a tin
+        for k in range(4):
+            m.tube([-0.34 + 0.03 * k, 1.63 + 0.03 * k, 0.80 + 0.10 * k], [-0.12 + 0.03 * k, 1.68 + 0.03 * k, 0.80 + 0.10 * k], 0.035, "brass", 6)
     m.disc([0, 1.68, 2.785], [0, 0, 1], 0.22, "black", 8)
     # The key lies flat, so that it is seen from the height of play. (Upright, its two rings looked like the reels of a film camera.)
     m.part = 3
@@ -587,6 +732,10 @@ def field_turret():
                 turns = np.linspace(0, 2 * np.pi, sides, endpoint=False)
                 out = lambda r, z: [[s * 0.94 + r * np.cos(t) * 1.35, 2.72 + z, r * np.sin(t)] for t in turns]
                 m.sheet([out(0.22, 0.14), out(0.64, 0.14), out(0.64, -0.14), out(0.22, -0.14), out(0.22, 0.14)], "key", True, 30, coarse=(range(5), range(sides)))
+        turns = np.linspace(0, 2 * np.pi, 25)
+        for r in (0.30, 0.56):
+            for a, b in zip(turns[:-1], turns[1:]):
+                m.gap([[s * 0.94 + r * np.cos(t) * 1.35, 2.864, r * np.sin(t)] for t in (a, b)], UP, 0.024)
     m.part = 0
     return m
 
@@ -615,6 +764,14 @@ def crystal_spire():
         with m.same("tiles"), m.whole():
             m.face([[outer[a][0], 1.53, outer[a][1]], [outer[b][0], 1.53, outer[b][1]], [inner[b][0], 1.92, inner[b][1]], [inner[a][0], 1.92, inner[a][1]]], "tile_team")
     m.lathe([0, 1.80, 0], [(1.98, 0.10), (1.30, 0.32), (0.6, 0.40)], "crust", 12, cap="crust")
+    # Young crystals grow around its foot.
+    r = np.random.default_rng(11)
+    with m.only(0, 1):
+        for n in range(11):
+            t = n * 2 * np.pi / 11 + r.uniform(-0.2, 0.2)
+            far, high, thick = r.uniform(1.35, 1.80), r.uniform(0.40, 0.95), r.uniform(0.11, 0.20)
+            with at(m, np.sin(t) * far, 1.92, np.cos(t) * far, t, r.uniform(0.15, 0.6), r.uniform(-0.3, 0.3)):
+                hexagon(m, [(thick * 0.85, 0), (thick, high * 0.7), (0, high)], "hotsalt", t)
     # The great crystal: six faces, pointed at both ends. It leans, and nothing but three claws and a ring holds it.
     with at(m, -0.62, 1.75, -0.18, CROOKED[0], CROOKED[1]):
         r = np.random.default_rng(5)
@@ -631,8 +788,20 @@ def crystal_spire():
             with m.only(one, 1 if one == 0 else one), m.whole():
                 band = [(1.25, 1.28), (2.22, 1.20), (2.42, 1.42), (2.42, 1.86), (2.22, 2.10), (1.55, 2.02)]
                 m.lathe([0, 0, 0], band, ["dark", "team", "team", "team", "team"], sides)
+        for n in around(m, 12, 0.55 + np.pi / 12):
+            m.gap([[0, 1.42, 2.424], [0, 1.86, 2.424]], [0, 0, 1], 0.050)
+            m.gap([[0, 1.88, 2.40], [0, 2.09, 2.24]], [0, 0.65, 0.75], 0.050)
+        studs(m, 1.50, 2.425, 48, 0.034)
+        studs(m, 1.78, 2.425, 48, 0.034)
         for n in around(m, 3, 0.55):
             path = [[0, -0.15, 2.05], [0, 1.0, 2.50], [0, 2.1, 2.62], [0, 3.05, 2.42], [0, 3.70, 1.86]]
+            # A clasp of the ring under each claw, a rib and rivets on its back, and a pin at its root.
+            with m.only(0, 1):
+                m.box([0, 1.64, 2.36], [1.22, 0.98, 0.30], "copper", bottom=True, bevel=0.05)
+                bar(m, [[0, 0.30, 2.50], [0, 1.0, 2.76], [0, 2.1, 2.88], [0, 2.95, 2.68]], [1, 0, 0], [0.20, 0.24, 0.22, 0.10], 0.14, "copper")
+            for x in (-0.30, 0.30):
+                for y, z in ((0.45, 2.52), (0.80, 2.66), (1.15, 2.75), (1.50, 2.79), (1.85, 2.83), (2.20, 2.84), (2.50, 2.77)):
+                    m.bolts([[x, y, z]], [0, 0, 1], 0.045, "bolt")
             with m.same("claw"):
                 bar(m, path, [1, 0, 0], [0.90, 0.94, 0.90, 0.66, 0.14], [0.50, 0.46, 0.44, 0.36, 0.12], "bright_copper", coarse=(0, 1, 2, 3, 4))
     return m

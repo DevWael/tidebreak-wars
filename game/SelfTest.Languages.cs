@@ -678,9 +678,9 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["own", "own-new", "own-start", "own-all", "own-delete"])
+            foreach (string page in (string[])["own", "own-stuck", "own-stuck-far", "own-new", "own-start", "own-all", "own-delete"])
             {
-                main.Preview(page == "own-delete" ? "own-all" : page);
+                main.Preview(page == "own-delete" ? "own-all" : page.StartsWith("own-stuck") ? "own" : page);
                 await Frames(4);
                 if (page == "own")
                 {
@@ -688,6 +688,11 @@ public partial class SelfTest
                     Find<Button>(screen).First(b => b.Name == "RepairCoast").Visible = true;
                     Find<Button>(screen).First(b => b.Name == "CopyCode").Text = T($"Copied: {4085:N0} letters").Caps();
                     typeof(OwnScreen).GetMethod("Say", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(screen, [size == 2 ? T("The paper is full") : T("No code of a coast")]);
+                }
+                if (page.StartsWith("own-stuck")) // it stands where the key was that repairs
+                {
+                    Label stuck = Find<Label>(main).Last(l => l.Name == "Stuck");
+                    (stuck.Text, stuck.Visible) = (page == "own-stuck" ? T("Repair can do no more. Move the start that blinks, or draw more land there.") : T("Repair can do no more. Draw it another way where it blinks."), true);
                 }
                 if (page == "own-delete") await Click(Find<Button>(main).First(b => $"{b.Name}".StartsWith("Delete-") && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
                 await Frames(3);
