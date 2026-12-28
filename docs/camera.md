@@ -40,6 +40,7 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 | `game/Battle.Photo.cs` | What a battle does for it: takes away rings and beams, says what is under the mouse, where the camera has room |
 | `game/Main.Photo.cs` | In and out, and other moments |
 | `game/Terrain.Photo.cs`, `photo_stars.gdshader`, `photo_moon.gdshader` | Sun, sky, haze, stars and the moon, which goes its way with the hour. The clouds: `tools/make_photo_sky.py` |
+| `game/Scenery.Photo.cs` | Trees and houses are as fine through a long lens as if one stood before them |
 | `game/PhotoLooks.cs` | The six looks: a cube of 24 x 24 x 24 colours each |
 | `game/PhotoFilm.cs`, `photo_frame.gdshader` | A second camera that draws the picture without signs, and the file. Dark edges and bars |
 | `game/UnitModels.Photo.cs` | Soldiers who pose |
