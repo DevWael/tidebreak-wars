@@ -92,6 +92,20 @@ public partial class SelfTest
             Check($"that fits, size {size}", Has("Fight") && Fits() && Inside());
         }
 
+        // ---- By controller ----
+
+        main.ShowCoast();
+        await Frames(20);
+        await PadTap(JoyButton.DpadRight, 10);
+        Check("the cross finds the regions that can be chosen", PadPlace()?.Name.ToString().StartsWith("Region") == true, $"{PadPlace()?.Name}");
+        bool there = await PadToButton(b => b.Name == $"Region{goal}");
+        await PadTap(JoyButton.A, 14);
+        Check("A opens one, and the ring goes to the fight", there && Coastal().Chosen == goal && PadPlace()?.Name == "Fight", $"{there} {PadPlace()?.Name}");
+        Shoot("conquest-pad");
+        await PadTap(JoyButton.B, 50);
+        Check("B closes it, and the ring is on the region again", Coastal().Chosen == null && PadPlace()?.Name == $"Region{goal}", $"{PadPlace()?.Name}");
+        await Point(goal);
+
         // ---- Its match, left and gone on with ----
 
         await Hit("Fight");
@@ -140,8 +154,10 @@ public partial class SelfTest
         await Hit("GiveUp");
         await Hit("Yes");
         Check("a battle that is given up is lost", war is { Round: 3, Losses: 2, Fight: null });
-        await Tap(Key.Space);
-        await Frames(4);
+        await PadTap(JoyButton.DpadDown, 10);
+        await PadToButton(b => b.Name == "Skip");
+        await PadTap(JoyButton.A, 8);
+        Check("a button of the controller goes to the end of the news too", !Coastal().Plays);
 
         goal = CoastSample.Best(war);
         int[] along = war.FallAlong(goal);

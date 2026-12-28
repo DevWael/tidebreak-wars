@@ -85,6 +85,7 @@ public sealed partial class CoastScreen(War? war) : Control
     internal void Choose(int? region)
     {
         if (_war.Fight is { } fight) region = fight.Region; // until it is over nothing else can be done
+        int? before = _chosen;
         _chosen = region;
         _attack?.QueueFree();
         _attack = null;
@@ -93,7 +94,7 @@ public sealed partial class CoastScreen(War? war) : Control
         LightUp();
         _view.Dim(next != null);
         _view.Look(region, next != null ? (Language.Rtl ? -0.24f : 0.24f) : 0, near: next != null ? 0.60f : 0.86f);
-        if (region is { } shown) ShowRegion(shown, next); else Clear();
+        if (region is { } shown) ShowRegion(shown, next); else { Clear(); if (before is { } last) _signs.Hold(last); }
     }
 
     private void LightUp()
@@ -176,9 +177,56 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        AddKeys();
     }
 
-    public override void _Process(double delta) { _clock += delta; QueueRedraw(); }
+    // For the controller: the cross goes from button to button, so what can be chosen has one while it is in use. And one for all that plays by itself.
+    private readonly Button[] _keys = [.. Coast.Regions.Select(_ => new Button())];
+    private readonly Button _skip = new();
+
+    private void AddKeys()
+    {
+        foreach (Button key in (Button[])[.. _keys, _skip])
+        {
+            (key.Visible, key.FocusMode, key.Size) = (false, FocusModeEnum.None, new Vector2(66, 66));
+            foreach (string look in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]) key.AddThemeStyleboxOverride(look, new StyleBoxEmpty());
+            AddChild(key);
+        }
+        for (int n = 0; n < _keys.Length; n++) { int region = n; (_keys[n].Name, _keys[n].Size) = ($"Region{n}", new Vector2(66, 66)); _keys[n].Pressed += () => { Main.Click(); screen.Choose(region); }; } // no text
+        _skip.Name = "Skip"; // no text
+        _skip.Pressed += screen.Hurry;
+    }
+
+    // The camera glides after a choice. Until it stands the ring stays on this one, unless the player goes on.
+    private Control? _held;
+    private double _until;
+    private bool _had;
+
+    public void Hold(int region) { PlaceKeys(); (_held, _until) = (_keys[region], _clock + 1.6); PadHand.Show(_held); }
+
+    private void PlaceKeys()
+    {
+        Rect2 room = new Rect2(0, 90, Size.X, Size.Y - 90).Grow(-34);
+        _skip.Visible = Pad.InUse && screen.Plays;
+        (_skip.Position, _skip.Size) = (new Vector2(Size.X / 2 - 200, Size.Y - 120), new Vector2(400, 80));
+        for (int n = 0; n < _keys.Length; n++)
+        {
+            Vector2 at = screen.View.Camera.UnprojectPosition(screen.View.PlaceOf(n) + Above);
+            (bool open, bool threatened, _) = State(n);
+            _keys[n].Visible = Pad.InUse && (open || threatened) && room.HasPoint(at);
+            _keys[n].Position = at - _keys[n].Size / 2;
+        }
+        // The first look goes to the map, and not to the button that leaves it.
+        Control? first = _skip.Visible ? _skip : _keys.FirstOrDefault(k => k.Visible);
+        if (first != null && !_had && _held == null) { (_held, _until) = (first, _clock + 0.3); PadHand.Show(first); }
+        _had = first != null;
+        if (_held == null) return;
+        if (_clock > _until || PadHand.Goal is { } other && other != _held || !_held.Visible) _held = null; else PadHand.Show(_held);
+    }
+
+    private static readonly Vector3 Above = new(0, 26, -13);
+
+    public override void _Process(double delta) { _clock += delta; PlaceKeys(); QueueRedraw(); }
 
     /// <summary>The region whose sign is at a place, or -1.</summary>
     public int Under(Vector2 point)
@@ -193,7 +241,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
         foreach (Region region in Coast.Regions.OrderBy(r => r.Y))
         {
             int n = region.Number, owner = view.OwnerOf(n);
-            Vector3 place = view.PlaceOf(n) + new Vector3(0, 26, -13);
+            Vector3 place = view.PlaceOf(n) + Above;
             if (view.Camera.IsPositionBehind(place)) continue;
             Vector2 at = _at[n] = view.Camera.UnprojectPosition(place);
             (bool open, bool threatened, bool chosen) = State(n);

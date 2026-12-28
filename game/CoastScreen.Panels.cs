@@ -151,6 +151,8 @@ public sealed partial class CoastScreen
             (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
         }
 
+        if (foot.GetChildCount() > 0) PadHand.Show(foot.GetChild<Button>(-1));
+
         void Fact(string icon, string text, Color? colour = null)
         {
             HBoxContainer line = Menu.Row(facts, 9);
@@ -197,7 +199,7 @@ public sealed partial class CoastScreen
         (Control root, VBoxContainer body) = Menu.Question(this, title, 620, CloseQuestion);
         _question = root;
         HBoxContainer row = Menu.Row(body, 14);
-        Menu.Key(row, yes, () => { CloseQuestion(); done(); }, 260, 58, Menu.Kind.Danger, 24).Name = "Yes";
+        Menu.Key(row, yes, () => { CloseQuestion(); done(); }, 260, 58, Menu.Kind.Danger, 24).Name = "Yes"; // no text
         Menu.Gap(row);
         Menu.Key(row, T("Back"), CloseQuestion, 260, 58, Menu.Kind.Main, 24, "back").Name = "No";
     }
