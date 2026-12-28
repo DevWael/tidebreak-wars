@@ -14,6 +14,10 @@ public sealed partial class Map
 
     internal Shut ShutAt(Mover mover, int cell) => new(_closedFrom[Sea(mover)][cell], _closedTo[Sea(mover)][cell]);
 
+    /// <summary>What decides how fast one gets on at a cell. Kind is -1 where that has to be asked for: on a bridge and on ice.</summary>
+    internal readonly record struct Footground(int Height, int Kind);
+    internal Footground GroundAt(int cell) => new(Ground[cell], _deck[cell] > 0 || _ice[cell] ? -1 : Kind[cell]);
+
     /// <summary>The sea for one kind of mover. Make it anew in each tick: roads of ice and somebody who holds the sea change what it can use.</summary>
     internal readonly struct Shores
     {
@@ -79,13 +83,13 @@ public sealed partial class Map
     internal readonly ref struct Paces
     {
         /// <summary>For each kind of ground: dry, shallow and deep, each straight and across. 0: this has to be asked for.</summary>
-        public static readonly int Size = GroundKind.All.Length * 6;
+        public static readonly int Size = GroundKind.All.Length * 9;
 
         private readonly Map _map;
         private readonly Tread _tread;
         private readonly int _speed;
         private readonly bool _wades, _roads, _odd;
-        private readonly ReadOnlySpan<int> _table;
+        private readonly ReadOnlySpan<int> _table, _speeds;
         private readonly byte[] _kind;
         private readonly byte[] _deck;
         private readonly bool[] _ice;
@@ -95,6 +99,7 @@ public sealed partial class Map
         {
             _map = map;
             _table = table;
+            _speeds = table[(GroundKind.All.Length * 6)..];
             (_tread, _speed, _wades) = (tread, speed, wades);
             (_kind, _deck, _ice, _ground) = (map.Kind, map._deck, map._ice, map.Ground);
             (_roads, _odd) = (map.HasRoads, map.HasIce || map.Bridges.Length > 0);
@@ -110,11 +115,24 @@ public sealed partial class Map
                     _ => (part, wades ? part : shallow, speed / 4),
                 };
                 if (GroundKind.All[kind].Dries > 0 && tread is not (Tread.Keel or Tread.Hover)) dry = 0; // it is slow for a while after the sea has left
-                Span<int> row = table.Slice(kind * 6, 6);
+                Span<int> row = table.Slice(kind * 6, 6), own = table.Slice(GroundKind.All.Length * 6 + kind * 3, 3);
+                (own[0], own[1], own[2]) = (dry, wet, deep);
                 (row[0], row[1], row[2], row[3], row[4], row[5]) = (Time(false, dry), Time(true, dry), Time(false, wet), Time(true, wet), Time(false, deep), Time(true, deep));
             }
 
             static int Time(bool across, int speed) => speed <= 0 ? 0 : (across ? 2828 : 2000) * 16 / speed;
+        }
+
+        /// <summary>How fast one gets on at a cell: PathFinder.SpeedOn for somebody who knows the ground there.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int Speed(Footground ground, int cell, int tick, int level)
+        {
+            if (!_roads && ground.Kind >= 0)
+            {
+                int depth = level - ground.Height, speed = _speeds[ground.Kind * 3 + (depth <= 0 ? 0 : depth <= WadeDepth ? 1 : 2)];
+                if (speed > 0) return speed;
+            }
+            return PathFinder.SpeedOn(_map, _tread, _speed, cell, tick, _wades);
         }
 
         /// <param name="level">The height of the sea at that tick.</param>

@@ -306,6 +306,7 @@ public sealed partial class PathFinder
         Push(0, from, false);
         int found = -1;
         var shore = new Map.Shores(map, mover);
+        var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         int begins = shore.Moment(tick);
         while (_heapSize > 0)
         {
@@ -318,12 +319,12 @@ public sealed partial class PathFinder
             if (part == to) { found = state; break; }
             Blocks.Block here = _blocks[block];
             if (number >= here.Parts.Length) continue;
-            Blocks.Part me = here.Parts[number];
+            ref readonly Blocks.Part me = ref here.Parts[number];
             int speaker = careful ? me.Shortest : me.Longest;
             Map.Shut mine = careful ? me.Short : me.Long;
             bool caught = shore.IsClosed(mine, speaker, now, moment);
             if (caught && mover == Mover.Ship) continue;
-            int mustLeave = caught ? 0 : shore.UntilClosed(mine, speaker, now, moment), pace = PaceIn(me, now);
+            int mustLeave = caught ? 0 : shore.UntilClosed(mine, speaker, now, moment), level = map.Clock.Level(now), pace = Math.Max(paces.Speed(me.One, me.Cell, now, level), paces.Speed(me.Two, me.Longest, now, level));
             if (!careful) pace += pace >> 5;
             for (int n = here.First[number]; n < here.First[number + 1]; n++)
             {
@@ -390,6 +391,7 @@ public sealed partial class PathFinder
     /// <summary>How fast one gets on in a part. While its low ground is under water already one goes over the high.</summary>
     private int PaceIn(Blocks.Part part, int tick) => Math.Max(SpeedOn(map, _task.Tread, _task.Speed, part.Cell, tick, _wades), SpeedOn(map, _task.Tread, _task.Speed, part.Longest, tick, _wades));
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static int Way(int dx, int dy) { dx = Math.Abs(dx); dy = Math.Abs(dy); return Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828; }
 
     private void Room(int points)
@@ -459,7 +461,7 @@ public sealed partial class PathFinder
         Blocks blocks = map.Blocks!;
         ushort[]? mines = map.MineCost(team, mover);
         var shore = new Map.Shores(map, mover);
-        var paces = new Map.Paces(map, tread, speed, _wades, stackalloc int[Map.Paces.Size]);
+        var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         int begins = shore.Moment(tick);
         bool walls = map.HasWalls;
         int straight = (int)(((long)Sub << 20) / Math.Max(1, (speed * blocks.Best[(int)tread] + 99) / 100));

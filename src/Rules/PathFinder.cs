@@ -28,6 +28,7 @@ public sealed partial class PathFinder(Map map)
     private readonly int[] _near = new int[map.Blocks == null ? map.Cells * Windows * Entry : 0];
     private const int Entry = 4, Time = 0, Parent = 1, Seen = 2, Over = 3;
     private long[] _heap = new long[4096];
+    private int[]? _paces;                  // for Map.Paces, which fills it each time. On the stack it would keep the runtime from making these long methods quick
     private int _heapSize, _search;
     private bool _wades;                    // shallow water does not slow the unit down
     private bool _mirror;                   // who starts in the south looks at the map from the other side, so equal routes are chosen alike
@@ -95,7 +96,7 @@ public sealed partial class PathFinder(Map map)
         (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
         ushort[]? mines = map.MineCost(team, mover);
         var shore = new Map.Shores(map, mover);
-        var paces = new Map.Paces(map, tread, speed, _wades, stackalloc int[Map.Paces.Size]);
+        var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         int all = map.Cells, width = map.Width, goalX = goal == Safety ? 0 : goal % width, goalY = goal == Safety ? 0 : goal / width, begins = shore.Moment(tick);
         bool walls = map.HasWalls;
         int[] near = _near;
