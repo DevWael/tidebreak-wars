@@ -74,15 +74,15 @@ void fragment() {
 		float r = 0.80 * length(vec2(along / state.z, across * mix(1.0, state.z, 0.6))) / size;
 		// Ragged tongues: thick lakes in the middle, a thin film outside, and holes that grow while it burns.
 		float body = 1.0 - r + 1.9 * (c.r - 0.5) + 0.42 * (a.r - 0.55) + 0.16 * (b.r - 0.55) - 0.85 * state.y * state.y;
-		float film = smoothstep(0.0, 0.06, body), thick = smoothstep(0.14, 0.75, body);
+		float film = smoothstep(0.0, 0.06, body), thick = smoothstep(0.05, 0.42, body);
 		// Thin film: the colours follow its thickness, the waves and the look, in broad bands. Thick oil is nearly black.
 		float order = 0.35 + 2.3 * body + 0.35 * a.r + 0.9 * (lean.x + lean.y) + 0.5 * look.y;
 		vec3 bow = 0.5 + 0.5 * cos(TAU * (order + vec3(0.0, 0.33, 0.62)));
-		bow = mix(vec3(0.30), bow * bow, 0.72) * vec3(1.05, 1.0, 0.72);
+		bow = mix(vec3(0.33), bow * bow, 0.48) * vec3(1.05, 1.0, 0.72);
 		float band = film * (1.0 - thick);
 		vec3 mirror = normalize(vec3(lean.x * 0.9, 1.0, lean.y * 0.9));
 		float sheen = pow(max(0.0, dot(mirror, normalize(look + to_sun))), 30.0), back = pow(1.0 - max(0.0, dot(mirror, look)), 2.0);
-		light = vec3(0.010, 0.009, 0.008) + bow * (0.012 + 0.20 * band) * (0.7 + back) + sky * (0.012 + 0.22 * back) * (0.5 + 5.0 * abs(lean.x)) + vec3(1.0, 0.93, 0.80) * sheen * 0.14;
+		light = vec3(0.020, 0.013, 0.008) + bow * (0.006 + 0.17 * band) * (0.7 + back) + sky * (0.012 + 0.22 * back) * (0.5 + 5.0 * abs(lean.x)) + vec3(1.0, 0.93, 0.80) * sheen * 0.14;
 		light *= film * day;
 		light += lamp_light * (0.035 + 0.13 * bow * band + 0.05 * thick) * film;
 		cover = film * mix(0.62, 0.95, thick);
@@ -91,22 +91,23 @@ void fragment() {
 		float web = mix(texture(foam_map, one * 0.95).r, texture(foam_map, two * 0.95).r, other);
 		// Heads of white water well up in the middle; outside only lace is left, with green water full of air under it.
 		float body = 1.0 - far / size + 0.85 * (c.r - 0.55) - 0.55 * (1.0 - mark.w);
-		float heads = smoothstep(0.42, 0.85, mixed * 0.9 + 0.62 * body - 0.12), lace = smoothstep(0.30, 0.75, web + 0.55 * body - 0.10) * smoothstep(-0.12, 0.22, body);
+		float heads = 0.85 * smoothstep(0.52, 1.0, mixed * 0.9 + 0.62 * body - 0.12), lace = smoothstep(0.30, 0.75, web + 0.55 * body - 0.10) * smoothstep(-0.12, 0.22, body);
 		float white = max(heads * smoothstep(0.05, 0.35, body), lace * 0.85), under = smoothstep(-0.05, 0.55, body) * 0.62;
 		vec3 colour = mix(vec3(0.045, 0.20, 0.21) * under, vec3(0.74, 0.80, 0.80) * (0.55 + 0.62 * mixed), white);
 		light = colour * day + lamp_light * 0.55 * white;
 		cover = max(white * 0.94, under);
 	} else if (mark.x < 2.5) {
 		// Several crests, one behind the other. The first is the longest, and foam rides on it while it is young.
-		float gone = state.y, wide = 0.55 + 0.42 * size + 0.030 * gone, behind = (gone - far + 0.5 * (c.r - 0.5) * size) / wide;
-		float train = smoothstep(-0.55, 0.0, behind) * exp(-max(behind, 0.0) * 0.42) * step(-0.6, behind);
+		float gone = state.y, wide = 0.50 + 0.34 * size + 0.022 * gone, behind = (gone - far + 0.5 * (c.r - 0.5) * size) / wide;
+		float train = smoothstep(-0.55, 0.0, behind) * exp(-max(behind, 0.0) * 0.42) * step(-0.6, behind) * (1.0 - smoothstep(1.7, 2.2, behind) * step(size, 2.5)); // a small one has two waves
 		float swing = cos(behind * TAU * 0.62), slope = sin(behind * TAU * 0.62);
 		vec2 way = off / max(far, 0.01);
 		float sunny = dot(way * slope, normalize(to_sun.xz)) * 0.6 + slope * dot(way, normalize(look.xz)) * 0.55 + 0.35 * swing;
-		float strength = train * share;
+		float whole = 0.25 + 0.75 * smoothstep(0.38, 0.66, 0.5 * a.r + 0.5 * b.r + 0.7 * (c.r - 0.5)); // nowhere closed
+		float strength = train * share * whole * 0.55;
 		light = (vec3(0.42, 0.56, 0.58) * day + lamp_light * 0.5) * max(0.0, sunny) * strength * 0.62;
 		cover = strength * (0.34 * max(0.0, -sunny) + 0.10);
-		float crest = smoothstep(0.60, 1.0, swing) * exp(-max(behind, 0.0) * 1.6) * smoothstep(0.30, 0.75, texture(foam_map, place.xz / 9.0).r + 0.5 * (a.r - 0.5) + 0.9 * (share - 0.55)) * smoothstep(0.30, 0.9, share) * train;
+		float crest = smoothstep(0.86, 1.0, swing) * exp(-max(behind, 0.0) * 1.6) * smoothstep(0.30, 0.75, texture(foam_map, place.xz / 9.0).r + 0.5 * (a.r - 0.5) + 0.9 * (share - 0.55)) * smoothstep(0.30, 0.9, share) * train * whole * 0.6;
 		light = mix(light, vec3(0.74, 0.80, 0.80) * day + lamp_light * 0.5, crest * 0.85);
 		cover = mix(cover, 0.92, crest * 0.85);
 		share = 1.0;

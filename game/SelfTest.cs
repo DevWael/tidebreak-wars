@@ -1371,7 +1371,7 @@ public partial class SelfTest(Main main) : Node
         await Choose("AllAbilitiesSwitch");
         await Choose("PauseAwaySwitch");
         first &= Settings.Has(Habit.CameraShake);
-        await Choose("CameraShakeSwitch");
+        Settings.Set(Habit.CameraShake, false); // its switch is further down the page
         await Frames(2);
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
