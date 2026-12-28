@@ -294,26 +294,23 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int count = mines ? 14 : 13;
         float side = Math.Min(62, (box.Size.X - 24 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
-        int letters = 17;
-        while (letters > (Language.IsEnglish ? Least : 10) && Orders.Select(o => o.Name).Concat(Stances.Select(s => s.Name)).Max(n => Wide(n, letters, Title)) > side - 5) letters--;
-        foreach ((Act act, string name, string icon, OrderKind waits) in Orders) Key(act, act == Act.Scatter && Battle.AnyoneInside ? T("Out", "of a house") : name, icon, waits != OrderKind.None && Battle.Pending == waits);
-        if (mines) Key(Act.LayMines, T("Mines"), "o-mine", Battle.Pending == OrderKind.LayMines);
+        foreach ((Act act, _, string icon, OrderKind waits) in Orders) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
+        if (mines) Key(Act.LayMines, "o-mine", Battle.Pending == OrderKind.LayMines);
         x += 12;
         // The four stances are one switch: exactly one of them is on.
         Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
-        foreach ((Act act, string name, string icon, Stance which) in Stances) Key(act, name, icon, which == stance);
+        foreach ((Act act, _, string icon, Stance which) in Stances) Key(act, icon, which == stance);
         // A switch of its own: any stance goes with it.
         x += 12;
-        Key(Act.GoHome, T("Repair", "order"), "repair", same.All(Battle.CaresOf));
+        Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
 
-        // The sign, what it does in a word, and the key for it.
-        void Key(Act act, string name, string icon, bool lit)
+        // The sign, and the key for it. The name stands in the card under the mouse.
+        void Key(Act act, string icon, bool lit)
         {
             var key = new Rect2(x, y, side, high);
             KeyBox(this, key, Hovers(key), lit);
-            Relief(this, icon, new Vector2(key.GetCenter().X, y + 16), 24, lit ? new Color("241400") : Brass.Lightened(0.25f));
-            Plain(this, new Vector2(key.GetCenter().X, y + 42), name, letters, lit ? Dark : Ink, HorizontalAlignment.Center, Title);
-            KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 57), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
+            Relief(this, icon, new Vector2(key.GetCenter().X, y + 22), 32, lit ? new Color("241400") : Brass.Lightened(0.25f));
+            KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
             Button(key, press => Battle.Do(act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Everybody out"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = Seen(key);
             x += side + 4;
