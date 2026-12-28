@@ -24,13 +24,23 @@ public static class Newcomer
     private static bool HasNoSkirmish => Records.IsOwn && !Godot.FileAccess.FileExists("user://match.cfg") && !Records.Book.Matches.Any(m => m.Won);
 
     /// <summary>
-    /// The first match with a base, until one is won: two tanks more at the start, the ground is known, and no big weapons. It is on the
+    /// The first match with a base, until one is won: two tanks more at the start, the ground is known, no big weapons, and an enemy that is poorer. It is on the
     /// south of Storm Coast, where the sea comes up to the base. The enemy has one tank more, and it comes at once: see Visit.
     /// </summary>
     internal static MatchSetup Ease(MatchSetup match)
     {
         if (!(Pretends ?? HasNoSkirmish) || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap || match.Players[1].Computer != BotLevel.Easy) return match;
-        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Aids = [Aid.Tanks] }] };
+        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Aids = [Aid.Tanks], Bonus = Weakened(match.Players[1].Country) }] };
+    }
+
+    /// <summary>
+    /// The enemy of a beginner earns half, builds at 60% and shoots at 80%. Measured with a whole Easy computer that wakes up after five minutes
+    /// in the place of the player: without this it lost 3 of 3 after 17 to 24 minutes, with it 0 of 6.
+    /// </summary>
+    private static Bonus Weakened(string? country)
+    {
+        Bonus own = Country.Find(country)?.Bonus ?? Bonus.None;
+        return own with { Income = own.Income / 2, Speed = own.Speed * 60 / 100, Damage = own.Damage * 80 / 100 };
     }
 
     private const int Leaves = 5 * Tide.TicksPerSecond;
