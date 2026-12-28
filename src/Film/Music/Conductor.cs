@@ -9,7 +9,7 @@ public enum Cue : byte { Build, Scout, Night, Sea, After, Comes, Fight, Ahead, G
 /// </summary>
 public sealed class Conductor
 {
-    public const double Least = 20, LeastDown = 28, LeastBack = 32, NotAgain = 60, Settles = 9, Afterwards = 32, SeaLasts = 75;
+    public const double Least = 20, LeastDown = 28, LeastBack = 32, NotAgain = 60, Settles = 9, Afterwards = 32, SeaLasts = 75, ComesLasts = 80;
     private const int FightAt = 90, FightEnds = 30, GreatAt = 230;
     /// <summary>What is usual in this match, over about three minutes. One gets used to a long war: then only what is more than usual is a great battle, and what is much less is a break.</summary>
     private const double Usual = 170;
@@ -75,7 +75,8 @@ public sealed class Conductor
         if (fights) return (Cue.Fight, "a fight");
         // After something great there is only the sea, also when the next ones are on their way: they are heard after it.
         if (_big && Now >= Cue.Fight) return (Cue.After, "it is over: only the sea");
-        if (now.Coming >= ComesAt) return (Cue.Comes, $"an attack that comes: worth {now.Coming}");
+        // An army that only stands before a base is no news after a while.
+        if (now.Coming >= ComesAt && !(Now == Cue.Comes && Stayed > ComesLasts)) return (Cue.Comes, $"an attack that comes: worth {now.Coming}");
         if (_sea is > 0 and < SeaLasts) return (Cue.Sea, "the sea returns");
         if (now.Dark) return (Cue.Night, "night");
         return now.Met ? (Cue.Scout, "scouting") : (Cue.Build, "building");

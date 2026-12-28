@@ -25,7 +25,8 @@ internal static class MusicCheck
         var (sense, conductor, band, story) = (new Sense(match.World.SideOf(0)), new Conductor(), new Band((int)(seed % 3)) { Line = line }, new Story());
         var written = new StringBuilder();
         var changes = new List<(double Time, Cue Cue, string Why)> { (0, conductor.Now, conductor.Why) };
-        long spent = 0, worst = 0;
+        long spent = 0;
+        var ticks = new List<long>();
         double time = 0, last = 0, loudest = 0;
         int pictures = 0, most = 0;
         var readings = new List<(double Time, Reading Now)>();
@@ -46,7 +47,8 @@ internal static class MusicCheck
                 most = Math.Max(most, now.Heat);
             }
             long took = Stopwatch.GetTimestamp() - begin;
-            (spent, worst) = (spent + took, match.World.Tick > 200 ? Math.Max(worst, took) : 0);
+            spent += took;
+            if (match.World.Tick > 200) ticks.Add(took);
             for (double until = match.World.Tick / (20 * speed); time < until; pictures++)
             {
                 begin = Stopwatch.GetTimestamp();
@@ -59,7 +61,7 @@ internal static class MusicCheck
             }
         }
         Console.WriteLine($"{teams} on {map}, seed {seed}: {match.World.Tick / 1200.0:F1} min, winner {match.Winner}, {changes.Count - 1} changes, hottest {most}, two pieces together at most at {loudest:P0} of their loudness");
-        Console.WriteLine($"  Time: {Stopwatch.GetElapsedTime(0, spent).TotalMilliseconds / Math.Max(1, pictures):F4} ms in a picture, at most {Stopwatch.GetElapsedTime(0, worst).TotalMilliseconds:F2} ms in a tick");
+        Console.WriteLine($"  Time: {Stopwatch.GetElapsedTime(0, spent).TotalMilliseconds / Math.Max(1, pictures):F4} ms in a picture, 999 of 1000 ticks below {Stopwatch.GetElapsedTime(0, ticks.Order().ElementAtOrDefault(ticks.Count * 999 / 1000)).TotalMilliseconds:F3} ms");
         foreach ((double at, Cue cue, string why) in changes) Console.WriteLine($"  {(int)at / 60,3}:{at % 60:00} {cue,-7} {why}");
         if (args.Contains("bars")) foreach (Bar one in line) Console.WriteLine($"      {(int)one.Time / 60,3}:{one.Time % 60:00.00} {one.Cue,-7} {one.What,-12} {one.Piece} bar {one.At:F2}");
         double gap = changes.Skip(1).Zip(changes.Skip(2), (a, b) => b.Time - a.Time).DefaultIfEmpty(99).Min();

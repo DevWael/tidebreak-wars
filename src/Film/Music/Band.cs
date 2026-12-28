@@ -61,7 +61,7 @@ public sealed class Band(int first)
         Cue.Great => new(-0.8, Open, [Use.Great], false, true, Drums: 1),
         Cue.Brink => new(-3, 1100, [Use.Break, Use.Fight], false, true, Drums: 0.6, Low: 1),
         Cue.Giant => new(-0.8, Open, [Use.Great], false, true, Drums: 1),
-        Cue.Weapon => new(-2.5, Open, [Use.Drums], false, true, Low: 1),
+        Cue.Weapon => new(-5, Open, [Use.Drums], false, true, Low: 1),
         Cue.Last => new(-0.8, Open, [Use.Great], false, true, Drums: 1),
         _ => new Style(-60, 200, [], true),
     })];
@@ -96,6 +96,11 @@ public sealed class Band(int first)
     private double _time, _rest = 1.5, _inPiece, _blown = -1000, _since;
     private int _main, _act = first, _count;
     private bool _turned;                           // the cue is new and nothing is planned for it yet
+
+    /// <summary>Whether another piece or other bars have begun, still silent, so that they are there in time.</summary>
+    public Voice? Coming => _next is { Piece: not null } && Other.File != null && Other.Gain <= 0 ? Other : null;
+    /// <summary>Where the coming one has to be now.</summary>
+    public double ComingAt => _next is { Piece: { } piece, Passage: { } passage } next ? piece.AtBar(passage.From) - (next.Exit - Main.At) : 0;
 
     /// <summary>What the conductor wants from now on. Call it once a second.</summary>
     public void Follow(Cue cue, in Reading now)
@@ -276,7 +281,7 @@ public sealed class Band(int first)
         // The drums belong to one piece and stand on its bars.
         string? file = Piece is { } p && p.File.StartsWith("music_fight") ? p.File.Replace("fight", "drums") : null;
         double loud = file == null ? 0 : _style.Drums;
-        if (loud > 0 && drums.File != file && drums.Gain <= 0.01) drums.Begin(file!, (Piece!.BarAt(Main.At) % Drummed + Drummed) % Drummed * Piece.Bar);
+        if (loud > 0 && drums.File != file && drums.Gain <= 0.01) drums.Begin(file!, ((Piece!.BarAt(Main.At) - _passage.From) % Drummed + Drummed) % Drummed * Piece.Bar);
         if (drums.File != null)
         {
             if (drums.File != file) loud = 0;
