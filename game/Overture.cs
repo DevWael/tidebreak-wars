@@ -28,6 +28,8 @@ public sealed class Overture
     private float _sightReach;
     private (float From, float To) _round;
     private float _up, _far;
+    /// <summary>From which side the camera sees the base when it is unfolded.</summary>
+    public float Rests => _round.To;
     private const float Step = 2, Usual = 40, Wide = 54; // m, and the angle of the lens at the end and low over the ground, in degrees
 
     /// <summary>What can be flown past.</summary>

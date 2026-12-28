@@ -282,8 +282,8 @@ public partial class Battle
         if (!opens && (_crewLeaves < 0 || _honour == null || _clock > _crewLeaves + 5) || _mainAt < 0 || opens && _opened < Beat(0.05) || Match.Own(Player, Role.Rifles) is not (>= 0 and var rifles)) return;
         UnitType type = Match.World.Types[rifles], main = Match.World.Types[Now.Type[_mainAt]];
         Vector3 home = Now.Place[_mainAt];
-        // On the side from which the camera sees them when it stops.
-        float side = _honour ??= Mathf.LerpAngle(_overture!.From, ChosenTurn, 0.6f), half = Math.Max(main.Wide, main.Deep);
+        // On the side from which the camera sees them salute.
+        float side = _honour ??= Mathf.LerpAngle(_overture!.Rests, ChosenTurn, 0.2f), half = Math.Max(main.Wide, main.Deep);
         Vector3 out_ = new(Mathf.Sin(side), 0, Mathf.Cos(side)), along = new(out_.Z, 0, -out_.X);
         for (int n = 0; n < Honour; n++)
         {
