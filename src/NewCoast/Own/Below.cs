@@ -8,7 +8,7 @@ namespace TidebreakWars.NewCoast;
 /// </summary>
 public static class Below
 {
-    private sealed record Sheet(string Map, int Wide, int High, string Climate, Spot[] Starts, Keep[] Forts, byte[] Kind);
+    private sealed record Sheet(string Map, int Wide, int High, string Climate, Peg[] Starts, Keep[] Forts, byte[] Kind);
     private static readonly Lazy<Sheet[]> _sheets = new(Read);
 
     /// <summary>The titles of the maps, in the order of their numbers: the first is -1.</summary>
@@ -39,7 +39,7 @@ public static class Below
         if (under < 0) return _sheets.Value[-under - 1];
         lock (_door) { int at = _coasts.FindIndex(c => c.Number == under); if (at >= 0) return _coasts[at].Sheet; }
         Coast coast = Coast.Of(under);
-        Spot At(int[] mm) => new((mm[0] + 4000) / 8000, (mm[1] + 4000) / 8000);
+        Peg At(int[] mm) => new((mm[0] + 4000) / 8000, (mm[1] + 4000) / 8000);
         var sheet = Make("", coast.Wide, coast.High, coast.Climate, coast.Ground, coast.Kind, [.. coast.Starts.Select(s => At(s.Land))], [.. coast.Forts.Select(f => (At(f.Place), f.Reach, f.Great))]);
         lock (_door)
         {
@@ -50,7 +50,7 @@ public static class Below
     }
 
     /// <summary>The areas of a land: for each 4 m what most of it is.</summary>
-    private static Sheet Make(string map, int cellsWide, int cellsHigh, string climate, short[] ground, byte[] kind, Spot[] starts, (Spot At, int Reach, bool Great)[] forts)
+    private static Sheet Make(string map, int cellsWide, int cellsHigh, string climate, short[] ground, byte[] kind, Peg[] starts, (Peg At, int Reach, bool Great)[] forts)
     {
         int wide = Math.Min(Drawing.MostSide, cellsWide / 4), high = Math.Min(Drawing.MostSide, cellsHigh / 4);
         var sheet = new byte[wide * high * 4];
@@ -76,7 +76,7 @@ public static class Below
                 return soil is Soil.Forest or Soil.Jungle or Soil.Grove or Soil.Mangrove ? Brush.Wood : Brush.Land;
             }
         }
-        return new Sheet(map, wide, high, climate, [.. starts.Select(s => new Spot(Math.Min(s.X, wide), Math.Min(s.Y, high)))], [.. forts.Take(Drawing.MostKeeps).Select(f => new Keep(new(Math.Min(f.At.X, wide), Math.Min(f.At.Y, high)), f.Great))], sheet);
+        return new Sheet(map, wide, high, climate, [.. starts.Select(s => new Peg(Math.Min(s.X, wide), Math.Min(s.Y, high)))], [.. forts.Take(Drawing.MostKeeps).Select(f => new Keep(new(Math.Min(f.At.X, wide), Math.Min(f.At.Y, high)), f.Great))], sheet);
     }
 
     // ---- The file ----
@@ -84,7 +84,7 @@ public static class Below
     /// <summary>For the tool that makes the file. New maps go to the end: the numbers stay.</summary>
     internal static byte[] Pack(IEnumerable<(string Map, int Wide, int High, string Climate, short[] Ground, byte[] Kind, int[][] Starts, (int[] At, int Reach, bool Great)[] Forts)> maps)
     {
-        static Spot At(int[] mm) => new((mm[0] + 4000) / 8000, (mm[1] + 4000) / 8000);
+        static Peg At(int[] mm) => new((mm[0] + 4000) / 8000, (mm[1] + 4000) / 8000);
         using var packed = new MemoryStream();
         using (var zip = new GZipStream(packed, CompressionLevel.SmallestSize))
         using (var file = new BinaryWriter(zip))
@@ -94,7 +94,7 @@ public static class Below
             foreach (Sheet s in all)
             {
                 file.Write(s.Map); file.Write(s.Wide); file.Write(s.High); file.Write(s.Climate);
-                file.Write(s.Starts.Length); foreach (Spot p in s.Starts) { file.Write(p.X); file.Write(p.Y); }
+                file.Write(s.Starts.Length); foreach (Peg p in s.Starts) { file.Write(p.X); file.Write(p.Y); }
                 file.Write(s.Forts.Length); foreach (Keep k in s.Forts) { file.Write(k.At.X); file.Write(k.At.Y); file.Write(k.Great); }
                 file.Write(s.Kind);
             }
@@ -113,7 +113,7 @@ public static class Below
             string map = file.ReadString();
             int wide = file.ReadInt32(), high = file.ReadInt32();
             string climate = file.ReadString();
-            var starts = new Spot[file.ReadInt32()];
+            var starts = new Peg[file.ReadInt32()];
             for (int k = 0; k < starts.Length; k++) starts[k] = new(file.ReadInt32(), file.ReadInt32());
             var forts = new Keep[file.ReadInt32()];
             for (int k = 0; k < forts.Length; k++) forts[k] = new(new(file.ReadInt32(), file.ReadInt32()), file.ReadBoolean());

@@ -99,7 +99,7 @@ internal sealed partial class Raise
                 }
                 Border[n] = (second - first) / (2 * Math.Max(1, Hypot(ax - bx, az - bz)));
                 Parcel[n] = luck;
-                bool free = Dry[n] > 13 && Hill[n] < -7 && Base[n] < -11 && Ramp[n] < 0.02f && RoadFar[n] > 9 && Basin[n] < 0.01f && _keep[n] > -78;
+                bool free = (_grove.Length == 0 || _grove[n] < -6) && Dry[n] > 13 && Hill[n] < -7 && Base[n] < -11 && Ramp[n] < 0.02f && RoadFar[n] > 9 && Basin[n] < 0.01f && _keep[n] > -78;
                 Tilled[n] = free && Large[n] + 0.5f * (luck - 0.5f) > -0.32f;
                 if (!Tilled[n] || !rice || luck > 0.62f) continue;
                 float edge = Math.Min(Math.Min(Border[n] - 3.4f, RoadFar[n] - 10), Math.Min(Dry[n] - 14, Math.Min(-Hill[n] - 8, -Base[n] - 12)));

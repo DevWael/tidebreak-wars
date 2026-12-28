@@ -120,7 +120,7 @@ internal sealed partial class Raise
                 else
                 {
                     float off = -rim, away = -land;
-                    h = Math.Max(Table([0, 5, 10, 16, 26, 50, 100, 200, 320], [1.6f, 0.5f, -0.7f, -1.7f, -2.8f, -4.6f, -6.8f, -8.8f, -10], away * (1 + 0.2f * middle)), Table([0, 6, 16, 40, 90, 180], [0.12f, -0.9f, -2.3f, -4.2f, -6.6f, -8.8f], off * (1 + 0.2f * middle))) - 0.7f * large * Step(20, 60, off);
+                    h = Math.Max(Table([0, 5, 9, 14, 24, 50, 100, 200, 320], [1.6f, 0.4f, -0.9f, -2.0f, -3.0f, -4.8f, -6.8f, -8.8f, -10], away * (1 + 0.2f * middle)), Table([0, 6, 16, 40, 90, 180], [0.12f, -0.9f, -2.3f, -4.2f, -6.6f, -8.8f], off * (1 + 0.2f * middle))) - 0.7f * large * Step(20, 60, off);
                     if (wade.Length > 0 && wade[n] > 0.02f && h < FordBed) h = Mix(h, FordBed, Step(0.05f, 0.45f, wade[n]));
                 }
                 (Dry[n], Height[n]) = (land, h);

@@ -93,7 +93,7 @@ public static class Code
         if (count > Drawing.MostStrokes) throw new FormatException();
         var strokes = new Stroke[count];
         (int brush, int size, int fair) = (2, 3, 0);
-        Spot last = new(wide / 2, high / 2);
+        Peg last = new(wide / 2, high / 2);
         for (int n = 0; n < count; n++)
         {
             Stroke? s = d?.Strokes[n];
@@ -104,15 +104,15 @@ public static class Code
             if (brush > (int)Brush.Ford || size >= Drawing.Sizes.Length || fair > (int)Fair.Quarters) throw new FormatException();
             int points = bits.Number("points", (s?.Line.Length ?? 1) - 1) + 1;
             if (points > Drawing.MostPoints) throw new FormatException();
-            var line = new Spot[points];
-            Spot way = default;
+            var line = new Peg[points];
+            Peg way = default;
             for (int k = 0; k < points; k++)
             {
                 string how = k == 0 ? "to" : "on";
-                Spot p = s?.Line[k] ?? default;
+                Peg p = s?.Line[k] ?? default;
                 // The hand mostly goes on the way it went: half of the last step is expected again.
-                Spot guess = k == 0 ? last : new(last.X + way.X / 2, last.Y + way.Y / 2);
-                Spot at = new(guess.X + bits.Signed(how + "x", p.X - guess.X), guess.Y + bits.Signed(how + "y", p.Y - guess.Y));
+                Peg guess = k == 0 ? last : new(last.X + way.X / 2, last.Y + way.Y / 2);
+                Peg at = new(guess.X + bits.Signed(how + "x", p.X - guess.X), guess.Y + bits.Signed(how + "y", p.Y - guess.Y));
                 if (at.X < -64 || at.Y < -64 || at.X > wide + 64 || at.Y > high + 64) throw new FormatException();
                 way = k == 0 ? default : new(at.X - last.X, at.Y - last.Y);
                 line[k] = last = at;
@@ -120,9 +120,9 @@ public static class Code
             strokes[n] = new Stroke((Brush)brush, size, (Fair)fair, line);
         }
 
-        Spot Place(Spot p)
+        Peg Place(Peg p)
         {
-            Spot at = new(bits.Plain(p.X, 8), bits.Plain(p.Y, 8));
+            Peg at = new(bits.Plain(p.X, 8), bits.Plain(p.Y, 8));
             return at.X <= wide && at.Y <= high ? at : throw new FormatException();
         }
         T[]? Some<T>(IReadOnlyList<T>? list, int most, Func<T, T> one)
@@ -134,7 +134,7 @@ public static class Code
             for (int n = 0; n < some; n++) all[n] = one(reads ? default! : list![n]);
             return all;
         }
-        Spot[]? starts = Some(d?.Starts, 8, Place), villages = Some(d?.Villages, Drawing.MostVillages, Place);
+        Peg[]? starts = Some(d?.Starts, 8, Place), villages = Some(d?.Villages, Drawing.MostVillages, Place);
         if (starts is { Length: < 2 }) throw new FormatException();
         Keep[]? forts = Some(d?.Forts, Drawing.MostKeeps, k => new Keep(Place(k.At), bits.Yes("great", k.Great)));
         Veins[]? vents = Some(d?.Vents, 64, g =>
