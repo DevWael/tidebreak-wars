@@ -125,8 +125,10 @@ public partial class Weigh(Main main, string parts) : Node
         foreach (int cell in Enumerable.Range(0, world.Map.Cells).OrderBy(c => Far(c, home)).Take(12000))
         {
             if (put == count) break;
-            if (!world.CanPlace(kinds[put % kinds.Length], cell)) continue;
-            UnitType type = world.Types[kinds[put % kinds.Length]];
+            // The next kind in turn that may stand here: some never may, such as one that needs a vent.
+            int kind = Enumerable.Range(put, kinds.Length).Select(n => kinds[n % kinds.Length]).FirstOrDefault(k => world.CanPlace(k, cell), -1);
+            if (kind < 0) continue;
+            UnitType type = world.Types[kind];
             world.Add(type.Index, 0, cell, quietly: true);
             put++;
         }
