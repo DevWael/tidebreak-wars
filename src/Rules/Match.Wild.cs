@@ -8,7 +8,7 @@ public sealed partial class Match
     private const int LavaBurns = 12;               // percent of the whole health in a second
     private const int SlideHarms = 70;              // the same for a mountain that comes down
     private const int WaveAfter = 4 * Tide.TicksPerSecond, WaveSpeed = 1100; // mm a tick
-    private const int WhirlEvery = 4, WhirlReach = 32_000, WhirlCore = 12_000, WhirlHarm = 30; // ticks, mm, and percent of the whole health in a second
+    private const int WhirlEvery = 4, WhirlReach = 32_000, WhirlCore = 12_000, WhirlHarm = 30, HullHarm = 60, HullWave = 28_000; // ticks, mm, and percent of the whole health in a second
     private const int LeavesBefore = 40 * Tide.TicksPerSecond; // units go out of the danger so long before it begins
     private const int RockReach = 9000, RockCore = 3500, RockHarm = 260; // mm and hit points
     private const int WildMargin = 9000;            // mm between the danger and where they go
@@ -63,6 +63,7 @@ public sealed partial class Match
                 case WildKind.Volcano: if (tick % LavaEvery == 0) Flow(n, LavaBurns); break;
                 case WildKind.Slide: Flow(n, SlideHarms); Surge(one); break;
                 case WildKind.Whirl: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Whirl(one); break;
+                case WildKind.Ship: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Ram(n, one); break;
                 case WildKind.Sand: break; // World.Sky.cs
             }
         }
@@ -145,6 +146,27 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>
+    /// The ship without a crew goes its way, whoever is in it. Under its hull everything breaks, and its wave tears at what is
+    /// beside it. When it lies on the shore it stays there like a building.
+    /// </summary>
+    private void Ram(int number, Upheaval one)
+    {
+        (int bx, int by, int sx, int sy) = one.Hull(World.Tick);
+        bool lies = World.Tick >= one.From + WildPlan.HullSails * Tide.TicksPerSecond;
+        if (lies && _poured[number] == 0) { Map.Pour(one.Cells); _poured[number] = one.Cells.Length; }
+        const int hull = (WildPlan.HullHalf + 3) * 1000;
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] == Mover.Air || World.IsAboard(i) || World.IsLifted(i)) continue;
+            int far = WildClock.FromLine(World.X[i], World.Y[i], bx, by, sx, sy).Far;
+            if (far >= HullWave) continue;
+            int percent = far < hull ? HullHarm : lies ? 0 : HullHarm * (HullWave - far) / (HullWave - hull) / 6;
+            if (percent > 0) World.Harm(i, World.TypeOf(i).Health * (long)percent * WhirlEvery / Tide.TicksPerSecond);
+        }
+        if (lies) World.HurtWallsOn([.. one.Cells]);
+    }
+
     /// <summary>One rock hits the ground.</summary>
     private void FallRock(int number, Hit rock)
     {
@@ -183,7 +205,7 @@ public sealed partial class Match
     private void Settle(int number)
     {
         Upheaval one = Wild.All[number];
-        if (one.Cells.Length > 0) Map.Harden(one.Cells, one.Tops);
+        if (one.Cells.Length > 0 && one.Kind != WildKind.Ship) Map.Harden(one.Cells, one.Tops);
         if (_gifts[number] is >= 0 and var gift)
         {
             GoldField field = Gold[gift];
