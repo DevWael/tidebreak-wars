@@ -300,3 +300,23 @@ An army has no limit. A match with bases has room for 4,000 units and buildings 
 | `war` 1000, 1 minute | 5.7 ms | 15 ms | 83 ms |
 
 With 1,300 units on the screen and all of them chosen, the game itself needs about 25 ms for a frame that also plays a tick: 9 to take over the tick, 7 to place the units, 4 for the small map, 2 for the bars and 3 for the panels. No real graphics card has shown that many yet. A slow tick does not hold up the picture at normal speed; at 16x the match then runs slower than asked.
+
+## The rules, December 28, 2026
+
+A tick has 50 ms, and the pictures need some of them. The heaviest match we know is six rich Admirals, everybody for himself, on the map for eight (`ticks` of `src/SpeedTest`). One program alone on a machine of the cloud, the same match with the same end before and after:
+
+| Mean of a tick in the worst half minute | Before | Now |
+| --- | --- | --- |
+| Seed 5, 14 minutes | 21.1 ms | 14.5 ms |
+| Seed 3, 25 minutes | 30.3 ms | 16.9 ms |
+
+**What took so long, and what became of it.** Nothing of it changes a match: 48 matches of every kind (`prints`) end with the same fingerprints.
+
+- **Ships without a quick way.** When the first look over the blocks gives no way, the distance of the whole map to the goal is measured. In the worst half minutes this happened 2.4 times in each tick, at 5 ms. Half of them only wanted to know whether there is a way at all: that is known for each part of the map now (`Blocks.Joins`). And a ship is as quick at every tide, so what was measured for one is right for all with the same goal and speed until somebody builds (`Blocks.Known`).
+- **Ways** keep what belongs together in one place: the time, the way back and the marks of a cell, and for a part of a block when the sea closes it and how quick one is there. (`PathFinder`, `Map.Shores.cs`)
+- **Sight.** A view goes out from the eye branch by branch. Where one is closed all behind it is left out at once (`Sightlines.Tree`).
+- **The commander** plays no plan twice while he thinks, asks eight groups at once who is near, and does not ask for the sea where it never comes (`Forecast`, `Bot.Foresee`).
+- **Roots** need two divisions and not up to 31 steps (`Numbers.Sqrt`).
+- **What follows from the land alone** is worked out once for all matches on it (`Map.Once`): the ways to the vents, of trucks, to harbours and places.
+
+**How to change something here:** `prints` before and after, and compare the lists. `ticks` alone on the machine, because the times of a cloud machine differ by half from one minute to the next.
