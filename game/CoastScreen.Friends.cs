@@ -325,7 +325,7 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         CoastView view = screen.View;
         // Our regions wear the colour of the friend who gets their gift.
         int[] dealt = friends.Dealt(), here = friends.Here;
-        if (here.Length > 1)
+        if (here.Length > 1 && !friends.Alliance.War.Over)
             for (int n = 0; n < dealt.Length; n++)
                 if (dealt[n] >= 0 && view.OwnerOf(n) == War.Player && here.Contains(dealt[n]) && On(view.PlaceOf(n) + CoastSigns.Above) is { } at && !screen.Covers(new Rect2(at - new Vector2(70, 34), 140, 110)))
                     DrawArc(at, 23, 0, Mathf.Tau, 40, friends.ColourOf(dealt[n]).Lightened(0.12f), 5, true);
