@@ -373,7 +373,7 @@ public sealed partial class War
         return war is { Version: Layout } && war.MakesSense() ? war : null;
     }
 
-    private bool MakesSense()
+    internal bool MakesSense()
     {
         bool Place(int region) => region >= 0 && region < Regions.Length;
         bool Who(int power) => power >= 0 && power < Powers.Length;

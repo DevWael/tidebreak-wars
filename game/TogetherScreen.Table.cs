@@ -185,6 +185,7 @@ public sealed partial class TogetherScreen
 
     private void TableChanged()
     {
+        if (FollowWar()) return;
         bool first = _shown == null || _rows == null;
         Table? before = _shown;
         _shown = _session!.Table!;

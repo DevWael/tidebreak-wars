@@ -52,11 +52,12 @@ public sealed partial class CoastScreen(War? war) : Control
         _war = war ?? War.Begin(NewSeed(), MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour);
         AddChild(_view = new CoastView(_war));
         AddChild(_signs = new CoastSigns(this));
+        AddFriends();
         AddChild(_panels = new Control { MouseFilter = MouseFilterEnum.Ignore });
         _panels.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddFrame();
         if (IsNew) { ShowStart(); return; }
-        if (_war.News.Count > 0) { PlayNews(); return; }
+        if (_war.News.Count > 0 && !(_friends != null && Wars.IsTold(_friends.Alliance))) { PlayNews(); return; }
         Rest();
     }
 
@@ -75,6 +76,7 @@ public sealed partial class CoastScreen(War? war) : Control
     private void Rest()
     {
         if (_war.Over) { ShowEnd(); return; }
+        if (IsFreshTogether) { ShowStartTogether(); return; }
         foreach (Region region in Coast.Regions) _view.SetArmy(region.Number, _war.Posts[region.Number].Army);
         _threat?.QueueFree();
         _threat = null;
@@ -92,6 +94,7 @@ public sealed partial class CoastScreen(War? war) : Control
         Fight? next = region is { } r ? _war.Fight ?? _war.FightFor(r) : null;
         if (next is { Attack: true }) _attack = _view.Point(next.From, next.Region, Sides.Colour(War.Player));
         LightUp();
+        PointAt(region);
         _view.Dim(next != null);
         _view.Look(region, next != null ? (Language.Rtl ? -0.24f : 0.24f) : 0, near: next != null ? 0.60f : 0.86f);
         if (region is { } shown) ShowRegion(shown, next); else { Clear(); if (before is { } last) _signs.Hold(last); }
@@ -150,6 +153,7 @@ public sealed partial class CoastScreen(War? war) : Control
 
     private void Begin()
     {
+        if (_friends != null) { BeginTogether(); return; }
         if (_chosen is not { } region || _war.Fight == null && !_war.Choose(region)) return;
         Conquests.Keep();
         Fight?.Invoke(_war);
@@ -224,7 +228,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
         if (_clock > _until || PadHand.Goal is { } other && other != _held || !_held.Visible) _held = null; else PadHand.Show(_held);
     }
 
-    private static readonly Vector3 Above = new(0, 26, -13);
+    internal static readonly Vector3 Above = new(0, 26, -13);
 
     public override void _Process(double delta) { _clock += delta; PlaceKeys(); QueueRedraw(); }
 

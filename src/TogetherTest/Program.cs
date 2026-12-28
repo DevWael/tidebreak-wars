@@ -9,6 +9,7 @@ using TidebreakWars.TogetherTest;
 //   host --port=47816 --people=2 --computers=2 [--minutes=30] [--speed=16] [--seed=1] [--map="Storm Coast"] [--weather=DELAY,WOBBLE,LOST,TWICE] [--hour=night] [--sky=often] [--out=FILE]
 //   join --at=127.0.0.1:47816 [...]
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
+//   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
 string Text(string name, string usual) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
 int Number(string name, int usual) => int.Parse(Text(name, $"{usual}"));
@@ -19,13 +20,14 @@ Villages.Sky = Enum.Parse<WeatherChoice>(Text("sky", "Sometimes"), true); // the
 Villages.Waves = Text("waves", "") is { Length: > 0 } level ? Enum.Parse<BotLevel>(level, true) : null;
 Villages.Hurry = args.Contains("--hurry");
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);
-int until = minutes * 60 * Tide.TicksPerSecond;
+int until = Number("ticks", minutes * 60 * Tide.TicksPerSecond);
 
 return args.FirstOrDefault() switch
 {
     "host" => One(true),
     "join" => One(false),
     "village" => Villages.Run(people, computers, Number("matches", 1), until, Number("seed", 1), Text("map", "Storm Coast"), weather, speed, Text("story", "")),
+    "war" => WarVillages.Run(people, Number("rounds", 4), until, Number("wars", 1), Number("seed", 1), weather, speed, Text("story", "")),
     _ => Usage(),
 };
 
