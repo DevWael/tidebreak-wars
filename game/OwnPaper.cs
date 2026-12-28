@@ -32,6 +32,8 @@ internal sealed partial class OwnPaper : Control
     /// <summary>What is wrong can be put right: the game has not tried it on this drawing yet.</summary>
     public bool CanRepair => IsReal && Made!.Coast.Marks.Count > 0 && Code.Write(Drawing with { Name = "" }) != _asGoodAsItGets;
     private string _asGoodAsItGets = "";
+    /// <summary>The game has tried, and something is still wrong: that is for the player to change.</summary>
+    public bool IsStuck => IsReal && Made!.Coast.Marks.Count > 0 && !CanRepair;
     /// <summary>Nothing is on the paper.</summary>
     public bool IsEmpty => Drawing is { Strokes.Count: 0, Under: 0, Starts: null, Forts: null, Villages: null };
     /// <summary>The sea on this paper: it is low, or high.</summary>
@@ -498,6 +500,14 @@ internal sealed partial class OwnPaper : Control
         {
             if (!p.IsReal) return;
             float beat = 0.5f + 0.5f * Mathf.Sin((float)p._clock * 4);
+            // What the game cannot put right calls the player: rings that nobody overlooks.
+            if (p.IsStuck)
+                foreach (Mark m in p.Made!.Coast.Marks)
+                    for (int ring = 0; ring < 2; ring++)
+                    {
+                        float age = (float)((p._clock / 1.4 + ring * 0.5) % 1);
+                        DrawArc((p.OnScreen(m.X, m.Z) + p.OnScreen(m.ToX, m.ToZ)) / 2, 20 + 70 * age, 0, Mathf.Tau, 64, new Color(Look.Danger, 1 - age), 7 * (1 - age) + 1, true);
+                    }
             foreach (Mark m in p.Made!.Coast.Marks)
             {
                 Vector2 from = p.OnScreen(m.X, m.Z), to = p.OnScreen(m.ToX, m.ToZ);

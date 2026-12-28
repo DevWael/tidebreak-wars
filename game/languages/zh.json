@@ -4102,7 +4102,9 @@
   "Volcano": "火山",
   "Rockfall": "山崩",
   "Whirlwind": "龙卷风",
-  "Not on this map": "此地图没有"
+  "Not on this map": "此地图没有",
+  "Ghost ship": "幽灵船",
+  "Forest fire": "森林大火"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "电脑代打",
@@ -4319,6 +4321,8 @@
   "Draw": "绘制",
   "Your own coasts": "你的海岸",
   "Delete {0}?": "删除{0}？",
-  "Keep": "保留"
+  "Keep": "保留",
+  "Repair can do no more. Move the start that blinks, or draw more land there.": "无法继续修复。请移动闪烁的起始位置，或在那里多画些陆地。",
+  "Repair can do no more. Draw it another way where it blinks.": "无法继续修复。请把闪烁的地方换个画法。"
  }
 }
