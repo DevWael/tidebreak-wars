@@ -88,6 +88,9 @@ public partial class Visitor(Main main, string folder) : Node
                 for (int n = 0; n < 40_000 && _battle != null && _battle.Match.Winner < 0 && _battle.Now.Tick < F(1) * Tide.TicksPerSecond; n++) await Frames(1);
                 break;
             case "skip": _battle?.SkipTo((int)(F(1) * Tide.TicksPerSecond)); await Frames(3); break; // the minutes that nobody looks at
+            case "follow": // does what the hints say, with the pauses of somebody who reads, until a second of the match
+                while (_battle is { } led && led.Match.Winner < 0 && led.Now.Tick < F(1) * Tide.TicksPerSecond && Settings.Has(Habit.Hints)) await FollowHint(led);
+                break;
             case "over": for (int n = 0; n < 90_000 && _battle is { Match.Winner: < 0 }; n++) await Frames(1); break;
             case "helper": // a computer goes on in the place of the player
                 _battle?.Match.StandIn(Battle.Player, Enum.Parse<BotLevel>(part[1]));
@@ -97,6 +100,39 @@ public partial class Visitor(Main main, string folder) : Node
             case "where": Where(); break;
             default: Tell("UNKNOWN " + line); break;
         }
+    }
+
+    private string _hint = "";
+
+    private async Task FollowHint(Battle battle)
+    {
+        Guide guide = main.Hud!.Part<Guide>();
+        BuildMenu menu = main.Hud.Part<BuildMenu>();
+        World world = battle.Match.World;
+        string said = guide.Said.Split(':')[0];
+        if (said != _hint) { Tell($"HINT {guide.Said}"); _hint = said; await Frames(50); return; } // reads
+        if (battle.Placing >= 0)
+        {
+            Vector3 near = guide.Place ?? battle.HomePlace;
+            int middle = battle.CellOf(near), wide = world.Map.Width;
+            int[] sites = [.. from y in Enumerable.Range(-24, 49) from x in Enumerable.Range(-24, 49) let cell = middle + y * wide + x where x * x + y * y > 30 && battle.Match.CheckPlace(Battle.Player, battle.Placing, cell, false) == Site.Fine orderby x * x + y * y select cell];
+            Vector2? at = world.Types[battle.Placing].OnVent && guide.Place is { } vent ? battle.Camera.UnprojectPosition(vent)
+                : sites.Select(c => (Vector2?)battle.Camera.UnprojectPosition(battle.GroundOf(c))).FirstOrDefault(p => new Rect2(60, 160, 1400, 720).HasPoint(p!.Value));
+            if (at is { } spot) await Click(spot, MouseButton.Left, false, false, false); else Tell("NO PLACE on the screen");
+        }
+        else if (guide.Picture >= 0)
+        {
+            Tab page = world.Types[guide.Picture].Tab;
+            await Click((page == battle.OpenTab ? menu.Pictures.GetValueOrDefault(guide.Picture) : menu.PageBox(page)).GetCenter(), MouseButton.Left, false, false, false);
+        }
+        else if (guide.Sign is { } sign) { Tell("the place is out of sight"); await Click(sign.GetCenter(), MouseButton.Left, false, false, false); }
+        else if (guide.Place is { } place)
+        {
+            Key(["key", "Q"], true); await Frames(1); Key(["key", "Q"], false); _keys++;
+            await Click(battle.Camera.UnprojectPosition(place), MouseButton.Right, false, false, false);
+            await Frames(200);
+        }
+        await Frames(16);
     }
 
     // ---- What is on the screen ----
