@@ -156,6 +156,7 @@ public partial class Screens(Main main, string folder) : Node
             string end = day == DayChoice.Night ? "-night" : "";
             if (!((string[])["late-base", "late-army", "late-giant"]).Any(n => Wants(n + end))) continue;
             Open(MatchSetup.Teams(5, "Storm Coast", "1v1", BotLevel.Hard) with { Boons = true, Giants = true, Hour = day }); // no text
+            Settings.Set(Habit.Hints, false); // they are for the first match
             _battle.SkipTo(18000);
             Match match = _battle.Match;
             World world = match.World;

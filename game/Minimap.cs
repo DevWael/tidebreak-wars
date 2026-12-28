@@ -197,7 +197,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
                 // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
-                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]);
+                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * 1.2f;
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
                 _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
@@ -246,11 +246,17 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
             Color side = now.Owner[v] < 0 ? new Color("d3dde2") : Sides.Colour(now.Owner[v]).Lightened(0.12f);
-            Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 11)];
+            if (now.Owner[v] >= 0)
+            {
+                // Who holds it hardly ever changes: a small disc, so that the armies are seen. Only a free one is large.
+                DrawCircle(at, 5.6f, new Color("0a141b"), true, -1, true);
+                if (Sides.Many) Sides.Draw(this, at, 4.4f, Sides.SignOf(now.Owner[v]), side, new Color("0a141b")); else DrawCircle(at, 3.8f, side, true, -1, true);
+                continue;
+            }
+            Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 9)];
             DrawColoredPolygon(hexagon, new Color("0a141b"));
             DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
-            if (Sides.Many && now.Owner[v] >= 0) Sides.Draw(this, at, 6, Sides.SignOf(now.Owner[v]), side, new Color("0a141b"));
-            else Icon(this, "vent", at, 14, side);
+            Icon(this, "vent", at, 12, side);
         }
         for (int n = 0; n < now.Places.Length; n++)
         {
@@ -353,7 +359,6 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         corners.Add(corners[0]);
         DrawPolyline([.. corners], new Color(1, 1, 1, 0.8f), 1.5f);
         // How many there are is no secret: the computer knows it too. Where they are is.
-        if (now.Found.Contains(false)) Plate(this, new Vector2(box.Position.X + 11, box.End.Y - 9), P(now.Found.Length, $"{now.Found.Count(f => f)} of {now.Found.Length} vent found", $"{now.Found.Count(f => f)} of {now.Found.Length} vents found"), 15, Ink);
         DrawRect(box, Line, false, 2);
     }
 }

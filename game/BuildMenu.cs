@@ -15,8 +15,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private const int Gap = 6, High = 96, Rows = 3, Usual = 9, Most = 16, QueueHigh = 54, Head = 196;
     private int _leaf;                              // which part of a very long page is open
     private static readonly string[] Titles = [N("BASE"), N("DEFENCE"), N("SOLDIERS"), N("VEHICLES"), N("AIRCRAFT"), N("SHIPS")];
-    private static readonly (Tab Tab, string Icon, Act Act, string Short)[] Pages =
-        [(Tab.Structures, "base", Act.Structures, N("BASE")), (Tab.Defences, "shield", Act.Support, N("DEFENCE")), (Tab.Infantry, "person", Act.Infantry, N("SOLDIERS")), (Tab.Vehicles, "tank", Act.Vehicles, N("TANKS")), (Tab.Aircraft, "plane", Act.Aircraft, N("AIR")), (Tab.Ships, "ship", Act.Ships, N("SHIPS"))];
+    private static readonly (Tab Tab, string Icon, Act Act)[] Pages =
+        [(Tab.Structures, "base", Act.Structures), (Tab.Defences, "shield", Act.Support), (Tab.Infantry, "person", Act.Infantry), (Tab.Vehicles, "tank", Act.Vehicles), (Tab.Aircraft, "plane", Act.Aircraft), (Tab.Ships, "ship", Act.Ships)];
 
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
@@ -100,7 +100,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
         float wide = (room - Gap * 5) / 6;
-        foreach ((Tab tab, string icon, Act act, string name) in Pages)
+        foreach ((Tab tab, string icon, Act act) in Pages)
         {
             var key = new Rect2(at, wide, 58);
             at.X += wide + Gap;
@@ -111,9 +111,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             if (ready && Clock % 1 < 0.5) DrawRect(key.Grow(-1), new Color(Good, 0.35f));
             // One letter stands beside the sign. A longer name gets a line of its own above it.
             bool beside = Wide(Keys.Short(act), 16, Strong) <= wide / 2 - 12;
-            Icon(this, icon, key.Position + (beside ? new Vector2(wide / 2 - 7, 22) : new Vector2(wide / 2, 29)), beside ? 25 : 20, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
+            Icon(this, icon, key.Position + (beside ? new Vector2(wide / 2 - 7, 31) : new Vector2(wide / 2, 37)), beside ? 31 : 26, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
             KeyName(this, act, key, beside ? new Vector2(key.End.X - 6, key.Position.Y + 20) : new Vector2(key.GetCenter().X, key.Position.Y + 16), wide - 6, new Color(Gold, some ? 1 : 0.5f), beside ? HorizontalAlignment.Right : HorizontalAlignment.Center, beside ? 16 : 14);
-            Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6), name, Shrunk(name, 14, wide - 4, Title), new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.5f), HorizontalAlignment.Center, Title);
             // Work on another page stays visible as a thin line.
             if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
             Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? T("A building is ready. Press again to place it.") : "" : T("Not in this match."), act));
@@ -130,7 +129,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string[] called = InLines(T(type.Name), box.Size.X - 6);
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - (called.Length > 1 ? 33 : 23));
         DrawRect(box, new Color("0b1b25"));
-        Photo(this, type, picture, can ? dear ? new Color(0.86f, 0.86f, 0.88f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.25f : 0 : 0.85f);
+        Photo(this, type, picture, can ? dear ? new Color(0.52f, 0.54f, 0.58f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.55f : 0 : 0.85f);
 
         // The first job of this type that is being worked on, as a clock that uncovers the picture.
         JobView job = jobs.FirstOrDefault(j => j.State != JobState.Ready, new JobView(-1, -1, default, 0, 0));
@@ -141,14 +140,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Color colour = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad ? Gold : Ink;
             int size = Shrunk(text, box.Size.X < 90 ? 15 : 18, picture.Size.X - 12, Title);
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
-            // While all goes well the time stands in the list above, and once is enough.
-            if (IsTime(job))
-            {
-                var strip = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
-                DrawRect(strip, new Color("123f5c"));
-                Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 5), T("BUILDING", "being built"), Shrunk(T("BUILDING", "being built"), 15, strip.Size.X - 6, Title), new Color("cdefff"), HorizontalAlignment.Center, Title);
-            }
-            else
+            // While all goes well the light that uncovers the picture is enough. The time stands in the list above.
+            if (!IsTime(job))
             {
                 Part(this, plate, new Color(Dark, 0.80f));
                 Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
@@ -173,7 +166,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
                 var missing = new Rect2(picture.End.X - side - 3, picture.End.Y - high - 3, side, high);
                 DrawRect(missing.Grow(2), Dark);
                 Photo(this, Battle.Match.World.Types[wanted], missing, Colors.White);
-                DrawRect(missing.Grow(0.5f), Gold, false, 1.5f);
+                DrawRect(missing.Grow(0.5f), new Color(Line, 0.8f), false, 1);
             }
             else if (own.Why(index) is { Length: > 0 } why)
             {
@@ -236,7 +229,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 6), T("BUILD THIS"), Shrunk(T("BUILD THIS"), 17, strip.Size.X - 6, Title), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), new Color(Gold, 0.5f + 0.5f * beat), false, 3);
         }
-        DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : Country.Find(type.Army) != null ? new Color(Gold, can ? 0.75f : 0.4f) : new Color(Line, can ? 0.6f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
+        DrawRect(box, ready > 0 ? Good : placing ? Gold : hot ? Ink : new Color(Line, can && !dear ? 0.75f : 0.3f), false, ready > 0 || hot ? 2 : 1.2f);
         Button(box, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);
@@ -275,8 +268,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     {
         DrawRect(box, new Color(0, 0, 0, 0.35f));
         DrawRect(box, new Color(Line, 0.35f), false, 1);
-        const int most = 6;
-        var lines = own.Jobs.GroupBy(j => j.Type).Select(g => (Job: g.OrderByDescending(j => j.State == JobState.Ready).ThenByDescending(j => j.Share).First(), Count: g.Count())).OrderByDescending(l => l.Job.State == JobState.Ready).ThenByDescending(l => l.Job.Share).ToArray();
+        const int most = 4;
+        var lines = own.Jobs.GroupBy(j => j.Type).Select(g => (Job: g.OrderByDescending(j => j.State == JobState.Ready).ThenByDescending(j => j.Share).First(), Count: g.Count())).OrderByDescending(l => l.Job.State == JobState.Ready).ToArray(); // else in the order in which they were ordered, so that nothing changes places
         if (lines.Length == 0) return;
         if (lines.Length <= 3)
         {
@@ -284,7 +277,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             for (int n = 0; n < lines.Length; n++) PaintLarge(lines[n].Job, lines[n].Count, new Rect2(box.Position.X + 3 + n * (room + 4), box.Position.Y + 3, room, box.Size.Y - 6));
             return;
         }
-        float wide = (box.Size.X - 6 - 4 * (most - 1)) / most;
+        float aside = lines.Length > most ? 36 : 0, wide = (box.Size.X - 6 - 4 * (most - 1) - aside) / most;
         for (int n = 0; n < Math.Min(lines.Length, most); n++)
         {
             (JobView job, int count) = lines[n];
@@ -293,16 +286,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
             Photo(this, type, tile, ready ? Colors.White : new Color(0.80f, 0.84f, 0.88f), 0.42f, 1.3f);
             if (ready) DrawRect(tile, new Color(Good, 0.15f + 0.12f * Mathf.Sin((float)Clock * 6)));
-            var strip = new Rect2(tile.Position.X, tile.End.Y - 17, wide, 17);
+            var strip = new Rect2(tile.Position.X, tile.End.Y - 19, wide, 19);
             DrawRect(strip, new Color(Dark, 0.82f));
             string says = ShortState(job, stuck);
-            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 14, wide - 4, Title), ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 16, wide - 4, Title), ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
             if (!ready) Bar(this, new Rect2(tile.Position.X, strip.Position.Y - 3, wide, 3), job.Share, stuck ? Gold : Sea);
             if (count > 1) { Part(this, new Rect2(tile.End.X - 18, tile.Position.Y + 1, 17, 17), new Color("4fb4f0")); Plain(this, new Vector2(tile.End.X - 9.5f, tile.Position.Y + 15), $"{count}", 14, Dark, HorizontalAlignment.Center, Strong); }
             DrawRect(tile, ready ? Good : Hovers(tile) ? Ink : new Color(Line, 0.6f), false, 1.2f);
             WorkButton(tile, job, type, ready, stuck);
         }
-        if (lines.Length > most) { var more = new Rect2(box.End.X - 30, box.Position.Y + 3, 27, 18); Part(this, more, Dark, Gold); Plain(this, new Vector2(more.GetCenter().X, more.End.Y - 4), $"+{lines.Length - most}", 14, Gold, HorizontalAlignment.Center, Strong); }
+        if (lines.Length > most) Plain(this, new Vector2(box.End.X - 3 - aside / 2 + 2, box.GetCenter().Y + 7), $"+{lines.Length - most}", 20, Gold, HorizontalAlignment.Center, Title);
     }
 
     /// <summary>Up to three jobs have room for the time and a bar, up to two also for a name.</summary>
@@ -367,11 +360,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         bool lit = Battle.Tool == tool;
         KeyBox(this, box, Hovers(box), lit);
         Turn(this, box);
-        // One letter stands behind the name. A longer key gets a line of its own above it.
+        // One letter stands behind the name. A longer key is only in the card under the mouse.
         bool beside = Wide(Keys.Short(act), 16, Strong) <= box.Size.X - 45 - Wide(name, 18, Title);
         Icon(this, icon, box.Position + new Vector2(17, 18), 19, lit ? Dark : Ink);
-        Plain(this, box.Position + new Vector2(31, beside ? 24.5f : 31), name, beside ? 18 : Shrunk(name, 16, box.Size.X - 37, Title), lit ? Dark : Ink, font: Title);
-        KeyName(this, act, box, new Vector2(box.End.X - 9, box.Position.Y + (beside ? 24 : 15)), beside ? 30 : box.Size.X - 40, lit ? Dark : Gold, HorizontalAlignment.Right, beside ? 16 : 14);
+        Plain(this, box.Position + new Vector2(31, 24.5f), name, Shrunk(name, 18, box.Size.X - 37, Title), lit ? Dark : Ink, font: Title);
+        if (beside) KeyName(this, act, box, new Vector2(box.End.X - 9, box.Position.Y + 24), 30, lit ? Dark : Gold, HorizontalAlignment.Right, 16);
         Straight(this);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, "", act));
         _keys[act] = box;
