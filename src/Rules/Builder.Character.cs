@@ -9,10 +9,12 @@ public sealed partial class Builder
 
     private const long AtPlace = 70_000L * 70_000;  // square mm: who is this near to where he was sent is there
     private const int LooksFor = 90 * Second;       // so long it waits for somebody to look before it attacks all the same
-    private const int LeastGroup = 4;               // strength of a group that can do something by itself
+    private const int LeastGroup = 3;               // strength of a group that can do something by itself
+    private const int Quick = 7500 / Tide.TicksPerSecond; // mm in a tick: who drives so fast gets away again
     private const long Elsewhere = 120_000L * 120_000; // square mm: nearer than this it is the same place
 
     private readonly Character _character;
+    private readonly int[] _wing;                   // attackers: 0 the main army, else the group of a split attack that they belong to
     private int _unfitSince = -1;                   // since when it would attack, if its army were in a better state
     private int _lookAt = -1, _lookSince;           // where it wants to have a look before it attacks, and since when
     private readonly Dictionary<int, int> _struckAt = []; // only looked up: since when somebody of it is at a place
@@ -127,6 +129,7 @@ public sealed partial class Builder
     /// <returns>Those who are left for the first place.</returns>
     private int[] Fan(int[] ready, int target)
     {
+        foreach (int i in ready) _wing[i] = 0;
         int groups = Math.Min(_character.Fronts, Strength(ready) / LeastGroup);
         if (groups < 2) return ready;
         int[] left = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => i)];
@@ -139,6 +142,7 @@ public sealed partial class Builder
             places.Add(next);
             if (_many && !CanCross(Base, next, group)) continue;
             Give(OrderKind.AttackMove, next, group, cautious: true);
+            foreach (int i in group) _wing[i] = places.Count - 1;
             left = [.. left.Except(group)];
         }
         return left;
@@ -155,6 +159,10 @@ public sealed partial class Builder
             if (places.Exists(p => Far(p, at) < Elsewhere) || !CanReach(at, false)) continue;
             (least, best) = (Far(Base, at), at);
         }
+        // Nothing known? A vent on the other half may well have an owner, and everybody knows where vents are.
+        if (best >= 0 || EnemyHome(Base) is not (>= 0 and var home)) return best;
+        foreach (Vent vent in Map.Vents)
+            if (Far(home, vent.Cell) < Far(Base, vent.Cell) && Far(home, vent.Cell) < least && !places.Exists(p => Far(p, vent.Cell) < Elsewhere) && CanReach(vent.Cell, false)) (least, best) = (Far(home, vent.Cell), vent.Cell);
         return best;
     }
 
@@ -184,7 +192,7 @@ public sealed partial class Builder
         {
             int[] fit = [.. pack.Where(i => _world.Health[i] > _world.TypeOf(i).Health * 40 && !IsTooRough(i, pack.Key, away: true))];
             bool there = fit.Any(i => Far(_world.CellOf(i), pack.Key) < AtPlace), done = there && _character.Stays > 0 && IsLongThere(pack.Key);
-            int goal = fit.Length < 2 ? -1 : !done && IsPrey(pack.Key) ? pack.Key : PreyFor(_world.CellOf(fit[0]), taken, pack.Key);
+            int goal = fit.Length < Math.Min(2, _character.Raid) ? -1 : !done && IsPrey(pack.Key) ? pack.Key : PreyFor(_world.CellOf(fit[0]), taken, pack.Key);
             if (done || there && goal != pack.Key) _wasThere[pack.Key] = tick;
             foreach (int i in pack)
             {
@@ -200,17 +208,26 @@ public sealed partial class Builder
             if (free.Length > 0) Give(OrderKind.AttackMove, goal, free);
         }
         if (packs >= _character.Packs || !_character.Tides && !IsNightForRaids && Map.Clock.Phase(tick) == TidePhase.Ebb) return;
-        int[] ready = ReadyToRaid();
+        int[] ready = [.. ReadyToRaid().Concat(QuickOnLand(tick))];
         int size = Math.Max(_character.Raid, Math.Min(MostRaiders, ready.Length / (_character.Packs - packs)));
         for (int n = 0; packs < _character.Packs && ready.Length - n >= _character.Raid; packs++, n += size)
         {
             int prey = PreyFor(Base, taken, -1);
             if (prey < 0) return;
             taken.Add(prey);
-            int[] party = [.. ready.Skip(n).Take(size)];
+            int[] party = [.. ready.Skip(n).Take(size).Where(i => _world.Kind[i] is not (Mover.Land or Mover.Foot) || CanCross(Base, prey, [i]))];
+            if (party.Length < Math.Min(2, _character.Raid)) continue;
             foreach (int i in party) (_role[i], _way[i]) = (Post.Raider, prey);
             Give(OrderKind.AttackMove, prey, party);
         }
+    }
+
+    /// <summary>Whoever raids at every water also sends the quick ones on wheels, while the sea leaves them the time to come back.</summary>
+    private IEnumerable<int> QuickOnLand(int tick)
+    {
+        SeaClock clock = Map.Clock;
+        if (!_character.Tides || !clock.Still && (clock.Phase(tick) != TidePhase.Ebb || clock.TicksToNextPhase(tick) < 50 * Second)) return [];
+        return _mine.Where(i => _role[i] == Post.Army && _world.Kind[i] is Mover.Land or Mover.Foot && _world.TypeOf(i) is { Armour: not Armour.Heavy, Damage: > 0, Speed: >= Quick, Role: not Role.Flak } && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70);
     }
 
     private bool IsPrey(int cell) => Enemies().Exists(e => e.Cell == cell && IsPreyType(_world.TypeOf(e.Unit)));

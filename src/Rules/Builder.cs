@@ -100,7 +100,7 @@ public sealed partial class Builder
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
         // On a map for many the computers do not all think in the same tick. The seed decides who begins.
         _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? (match.Players.Length > 2 ? match.TurnOf(player) : player) * _habits.Reaction / match.Players.Length : 0);
-        _gathers = new bool[slots];
+        (_gathers, _wing) = (new bool[slots], new int[slots]);
         _arsenal = [.. match.Offers(player, _command).Where(t => IsDefence(types[t]))];
         _ = (match.BasePlaces, match.DryGround);
         PlanYard();
@@ -141,7 +141,7 @@ public sealed partial class Builder
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
             if (_world.TypeOf(i).IsGiant) { _giants.Add(i); continue; } // led by itself: Builder.Giants.cs
-            if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
+            if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i], _wing[i]) = (_world.Generation[i], Post.Army, -1, 0, 0, 0);
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
@@ -902,17 +902,17 @@ public sealed partial class Builder
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         // They wait a moment for each other. One by one they would only be shot one by one.
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
-        foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship))
+        foreach (IGrouping<(bool Ships, int Wing), int> part in free.GroupBy(i => (_world.Kind[i] == Mover.Ship, _wing[i])))
         {
             // While most of the others still fight, they help them instead of going on alone.
-            int[] fighting = [.. away.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == part.Key && !free.Contains(i))];
+            int[] fighting = [.. away.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == part.Key.Ships && _wing[i] == part.Key.Wing && !free.Contains(i))];
             if (fighting.Length > 2 * part.Count())
             {
                 int[] late = [.. part.Where(i => fighting.Min(f => _world.DistanceBetween(i, f)) > 25_000L * 25_000)];
                 if (late.Length > 0) Give(OrderKind.AttackMove, _world.CellOf(fighting.MinBy(f => _world.DistanceBetween(late[0], f))), late, cautious: true);
                 continue;
             }
-            int goal = Target(_world.CellOf(part.First()), part.Key, Strength(part) >= StrongNow / 2);
+            int goal = Target(_world.CellOf(part.First()), part.Key.Ships, Strength(part) >= StrongNow / 2);
             if (goal >= 0) Give(OrderKind.AttackMove, goal, part, cautious: true); else foreach (int i in part) _role[i] = Post.Army;
         }
         int[] hurt = [.. _mine.Where(i => _role[i] == Post.Army && !_world.TypeOf(i).Jet && _world.Order[i] == OrderKind.None && _world.Health[i] < _world.TypeOf(i).Health * 60 && !_match.IsAtFactory(i) && tick - _sentAt[i] > 15 * Second)];
