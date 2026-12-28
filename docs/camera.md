@@ -46,7 +46,7 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 | `game/UnitModels.Photo.cs` | Soldiers who pose |
 | `game/PhotoStrip.cs`, `tools/photo.sh` | Photos out of a replay by a list, for builders |
 
-**Going back** needs a second match that has come to that moment. It begins at the newest save that is old enough (`SaveShelf.Before`, which only looks and does not count as going back), so it has to play three minutes at most and not the whole match. It starts when the photo mode is opened, beside the drawing: a match that nobody photographs pays nothing. Until it is there the sign for "back" is grey. The last 3 seconds before a moment are played at once, so that smoke hangs in the air.
+**Going back** needs a second match that has come to that moment. It begins at the newest save that is old enough (`SaveShelf.Before`, which only looks and does not count as going back), so it mostly has to play a few minutes and not the whole match. Without automatic saves it plays all of it, and at a high speed the last save is further away: then "back" stays grey for longer. It starts when the photo mode is opened, beside the drawing: a match that nobody photographs pays nothing. Until it is there the sign for "back" is grey. The last 3 seconds before a moment are played at once, so that smoke hangs in the air.
 
 **Hour and weather** are held for the eye only (`NightView.Held`, `WeatherView.Forced`). The rules know nothing of either.
 
@@ -58,3 +58,15 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 - **Trees are in the way only with their trunks,** or nobody could fly through a wood.
 - **Bars are in the picture** and do not cut it, so every photo of a screen has the same size.
 - **The effects and voices are silent,** wind and sea stay. The shutter is the only sound.
+- **Close, everything is as fine as it can be,** with its own shadow, whatever the settings say, and there is a little more light from the sky in the shadows by day.
+
+## Pictures
+
+All taken with the mode itself out of replays: [the giant at sunset](../design/shots/camera-giant.jpg), [an attack from the air](../design/shots/camera-airship.jpg), [snow](../design/shots/camera-snow.jpg), [an army on its way](../design/shots/camera-army.jpg), [a giant in the rain](../design/shots/camera-rain.jpg), [a base at night](../design/shots/camera-night.jpg), and [the row of signs](../design/shots/camera-row.jpg).
+
+## What still looks plain from near
+
+- The spruces are smooth cones, one on the other.
+- Vehicles on a steep slope can have wheels in the air.
+- Dishes and domes of some vehicles have corners.
+- The first step back in time makes the ground anew, so the picture stands still for a moment.
