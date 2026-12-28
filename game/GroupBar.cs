@@ -42,9 +42,9 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             Plain(this, box.Position + new Vector2(WideTab - 8, 23), $"{units.Length}", 18, Ink, HorizontalAlignment.Right, Strong);
             // The bar is the health of all together, the notch that of the weakest.
             float all = units.Average(i => now.Health[i]), least = units.Min(i => now.Health[i]);
-            var bar = new Rect2(box.Position + new Vector2(6, High - 8), WideTab - 12, 4);
+            var bar = new Rect2(box.Position + new Vector2(5, High - 10), WideTab - 10, 6);
             Bar(this, bar, all, OfHealth(all));
-            if (least < all - 0.05f) DrawRect(new Rect2(bar.Position.X + bar.Size.X * least - 1, bar.Position.Y - 2, 2, 8), OfHealth(least));
+            if (least < all - 0.05f) DrawRect(new Rect2(bar.Position.X + bar.Size.X * least - 1, bar.Position.Y - 1, 2, 8), OfHealth(least));
             if (Battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk && a.Units.Overlaps(units)))
             {
                 Vector2 corner = box.Position + new Vector2(62, 16);

@@ -207,15 +207,17 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     /// <summary>Every unit has a mark of its own. So an army shows how many it has, what they are and where they go.</summary>
     private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
     {
+        // The enemies lie on top: they are what one looks for.
+        foreach (bool ours in (ReadOnlySpan<bool>)[true, false])
         foreach (Mover layer in Layers)
             for (int i = 0; i < now.Count; i++)
             {
-                if (now.Kind[i] != layer || !now.Alive[i]) continue;
+                if (now.Kind[i] != layer || !now.Alive[i] || now.Team[i] == Sides.Own != ours) continue;
                 bool own = now.Team[i] == Sides.Own, mine = now.Player[i] == Battle.Player;
                 Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
                 // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
-                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]);
+                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.2f : 1.45f);
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
                 _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
@@ -248,13 +250,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (!now.Knows(field.Cell)) continue;
             // Three grains, and fewer when less is left. An empty one is a dark patch.
             Vector2 middle = box.Position + new Vector2(field.X, field.Y) / 1000 * scale;
-            float grain = field.Size switch { GoldSize.Small => 1.9f, GoldSize.Large => 2.6f, _ => 3.4f };
+            float grain = field.Size switch { GoldSize.Small => 1.4f, GoldSize.Large => 1.9f, _ => 2.4f };
             int grains = now.Gold[f] > 0.6f ? 3 : now.Gold[f] > 0.25f ? 2 : now.Gold[f] > 0.02f ? 1 : 0;
             for (int n = 0; n < 3; n++)
             {
                 Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
-                Disc(this, spot, grain + 1.1f, new Color(Edge, 0.75f));
-                Disc(this, spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"));
+                Disc(this, spot, grain + 0.8f, new Color(Edge, 0.75f));
+                Disc(this, spot, grain, n < grains ? new Color("b8954a") : new Color("5a4c2c"));
             }
         }
         for (int v = 0; v < now.Owner.Length; v++)
@@ -264,11 +266,17 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
             Color side = now.Owner[v] < 0 ? new Color("d3dde2") : Sides.Colour(now.Owner[v]).Lightened(0.12f);
-            Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 11)];
+            if (now.Owner[v] >= 0)
+            {
+                // Who holds it hardly ever changes: a small disc, so that the armies are seen. Only a free one is large.
+                Disc(this, at, 4.8f, new Color("0a141b"));
+                if (Sides.Many) Sides.Draw(this, at, 4.4f, Sides.SignOf(now.Owner[v]), side, new Color("0a141b")); else Disc(this, at, 3.2f, side);
+                continue;
+            }
+            Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 9)];
             DrawColoredPolygon(hexagon, new Color("0a141b"));
             DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
-            if (Sides.Many && now.Owner[v] >= 0) Sides.Draw(this, at, 6, Sides.SignOf(now.Owner[v]), side, new Color("0a141b"));
-            else Icon(this, "vent", at, 14, side);
+            Icon(this, "vent", at, 12, side);
         }
         for (int n = 0; n < now.Places.Length; n++)
         {
@@ -361,7 +369,6 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 1.8f, true);
         }
         // How many there are is no secret: the computer knows it too. Where they are is.
-        if (now.Found.Contains(false)) Plate(this, new Vector2(box.Position.X + 11, box.End.Y - 9), P(now.Found.Length, $"{now.Found.Count(f => f)} of {now.Found.Length} vent found", $"{now.Found.Count(f => f)} of {now.Found.Length} vents found"), 15, Ink);
         DrawRect(box, Line, false, 2);
     }
 }
