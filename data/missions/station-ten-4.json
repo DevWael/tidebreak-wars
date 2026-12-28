@@ -71,6 +71,7 @@
     {"id": "beautiful", "when": [{"after": "found2", "seconds": 12}], "do": [{"order": "ten", "task": "Move", "to": "water-two"}, {"say": "ten", "text": "It is beautiful. But he said: go away.", "mood": "sad for one short moment"}]},
     {"id": "off2", "when": [{"after": "found2", "seconds": 24}], "do": [{"gone": "ten"}, {"goal": "find-three"}, {"say": "russia", "text": "It has a good memory.", "mood": "and wishes it had not"}]},
 
+    {"id": "whisper", "when": [{"after": "off2", "seconds": 8}], "do": [{"say": "germany", "text": "East, I think. I hear somebody whisper there.", "mood": "a hand behind his ear"}]},
     {"id": "cold3", "when": [{"after": "off2", "seconds": 30}, {"near": "three-warm", "who": "own", "most": 0}], "every": 40, "times": 40, "until": "found3", "do": [{"say": "ten", "text": "Cold! Please keep looking.", "mood": "the game is not so funny any more"}]},
     {"id": "warm3", "when": [{"after": "off2", "seconds": 14}, {"near": "three-warm", "who": "own", "least": 1}], "every": 32, "times": 40, "until": "found3", "do": [{"say": "ten", "text": "Warmer. But be quiet, please.", "mood": "really whispers this time"}]},
     {"id": "radar3", "when": [{"after": "off2", "seconds": [180, 200, 210, 210]}, {"not": "found3"}], "do": [{"say": "germany", "text": "It sits still over there. I think it is waiting for us.", "mood": "quiet"}]},

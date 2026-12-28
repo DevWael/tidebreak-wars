@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-262 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+267 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
 
@@ -101,6 +101,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine4_loud0` | Hatem Elgisrawy | shouts, then notices it | GOOD LUCK, COMMANDER! | بالتوفيييق يا سيادة القائد! |
 | `m_nine4_closed0` | Station Nine | sleepy, polite | The station is closed. Please come back in the morning. | المحطة مغلقة. تفضّلوا بالعودة في الصباح. |
 | `m_nine4_inside6` | Loretta Tarbrook | reads it from an old plan | The door has two locks: two gates, one moment. I send you wings. | للباب قفلان: بوابتان في لحظة واحدة. سأرسل إليك أجنحة. |
+| `m_nine4_sunrise0` | Loretta Tarbrook | looks at the sky | It is morning soon, Commander. Both gates, quickly! | سيطلع الصبح قريباً أيها القائد. البوابتان، بسرعة! |
 | `m_nine4_hired2` | Station Nine | strict, then relieved | You are the night shift. You are 65 years late. | أنتم نوبة الليل. تأخرتم 65 سنة. |
 | `m_nine4_yes0` | Loretta Tarbrook | quick whisper | Say yes, Commander. Just say yes. | قل نعم أيها القائد. فقط قل نعم. |
 | `m_nine4_duty1` | Station Nine | hands over the keys | My guards are yours now. The day shift must not come in early. | حرّاسي صاروا تحت أمركم. لا تدعوا نوبة النهار تدخل قبل موعدها. |
@@ -169,11 +170,13 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten1_no0` | Gleb Zalivnov | as short as it is written | No. | لا. |
 | `m_ten1_late3` | Station Ten | shocked, then full of energy | Then I am late! I start the sea at once! | إذن لقد تأخرت! سأشغّل البحر فوراً! |
 | `m_ten1_who0` | Henning Brinkwerth | outraged on behalf of good order | Who told it to start the sea? We are all standing in it! | من قال لها أن تشغّل البحر؟ نحن جميعاً نقف فيه! |
-| `m_ten1_up0` | Gleb Zalivnov | calm, there is work to do | Load it up, Commander. The fortress is high. | حمّل الطرد أيها القائد. القلعة عالية. |
+| `m_ten1_up0` | Gleb Zalivnov | calm, there is work to do | Drive it up, Commander. The fortress is high. | اصعد به أيها القائد. القلعة عالية. |
 | `m_ten1_truck1` | Station Ten | like a child after a slide | The truck fell over! That was exciting! Again, please! | انقلبت الشاحنة! كان هذا ممتعاً! مرة أخرى من فضلك! |
+| `m_ten1_truck-wet1` | Station Ten | like a child after a slide | The truck went swimming! That was exciting! Again, please! | الشاحنة ذهبت لتسبح! كان هذا ممتعاً! مرة أخرى من فضلك! |
 | `m_ten1_arrives1` | Station Ten | proud, waits for the answer | A drill! I love drills. Did I do well? | تدريب! أحب التدريبات. هل أحسنت؟ |
-| `m_ten1_stood1` | Gleb Zalivnov | dry, although nothing else is | You called the sea. We were standing in it. | أنتِ ناديتِ البحر. ونحن كنا نقف فيه. |
+| `m_ten1_stood0` | Gleb Zalivnov | dry, although nothing else is | You called the sea. We were standing in it. | أنتِ ناديتِ البحر. ونحن كنا نقف فيه. |
 | `m_ten1_thanks0` | Station Ten | takes it for praise, very happy | Thank you! | شكراً! |
+| `m_ten1_crane0` | Henning Brinkwerth | satisfied, everything runs to plan | My crane is on its way. It will collect the crates. | رافعتي في الطريق. ستجمع الصناديق. |
 | `m_ten1_property0` | Henning Brinkwerth | as if he rang the bell | I come to collect my property. Please have it ready. | جئت لأستلم ما يخصني. جهّزوه من فضلكم. |
 | `m_ten1_fragile0` | Henning Brinkwerth | shouts to his own men, worried | It says fragile! Shoot carefully, everybody! | مكتوب عليه: قابل للكسر! أطلقوا النار بحذر جميعاً! |
 | `m_ten1_guards0` | Station Ten | so proud of the idea | I have called my guards to help us! | ناديت حرّاسي ليساعدونا! |
@@ -192,7 +195,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 |---|---|---|---|---|
 | `m_ten2_briefing0` | Station Ten | convinced, beaming | The handbook has one hundred pages. I have fifty. That is nearly all! | الكتيّب مئة صفحة. عندي خمسون. هذا كله تقريباً! |
 | `m_ten2_briefing1` | Henning Brinkwerth | proud of every single lock | The other fifty lie in Fork Fort. The safe has three locks. | الخمسون الأخرى في حصن المفترق. وللخزنة ثلاثة أقفال. |
-| `m_ten2_briefing2` | Gleb Zalivnov | simple mathematics again | Three locks. Commander, take three tanks. | ثلاثة أقفال. أيها القائد، خذ ثلاث دبابات. |
+| `m_ten2_briefing2` | Gleb Zalivnov | simple mathematics again | Three locks. Commander, take three tanks. And soldiers. | ثلاثة أقفال. أيها القائد، خذ ثلاث دبابات. وجنوداً. |
 | `m_ten2_march3` | Gleb Zalivnov | puts down his tea | Enough tanks. We go and knock. | دبابات كافية. نذهب ونطرق الباب. |
 | `m_ten2_hello0` | Station Ten | happy and far too quick | I run the sea now! Twice as fast as the old one! | أنا أشغّل البحر الآن! أسرع مرتين من القديمة! |
 | `m_ten2_field0` | Gleb Zalivnov | looks at the sea | Build fast, Commander. My tanks stand in a field. | ابنِ بسرعة أيها القائد. دباباتي تقف في حقل. |
@@ -204,7 +207,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten2_evening0` | Henning Brinkwerth | looks at his watch, still polite | It is late, and tomorrow is a working day. We finish this now. | الوقت متأخر، وغداً يوم عمل. ننهي هذا الآن. |
 | `m_ten2_locks0` | Gleb Zalivnov | stands before them with his hands behind his back | The fort is open. I do not touch German locks. | الحصن مفتوح. أنا لا ألمس الأقفال الألمانية. |
 | `m_ten2_opened1` | Henning Brinkwerth | hurt, but impressed | All three locks? In one afternoon? | الأقفال الثلاثة كلها؟ في عصر يوم واحد؟ |
-| `m_ten2_copy1` | Gleb Zalivnov | deep respect | It burns. In the safe lies a copy. Germans always have a copy. | احترق. في الخزنة نسخة. عند الألمان دائماً نسخة. |
+| `m_ten2_copy1` | Gleb Zalivnov | deep respect | It burns. In the safe lies a copy. Henning always has a copy. | احترق. في الخزنة نسخة. عند هينينج دائماً نسخة. |
 | `m_ten2_read1` | Station Ten | chatty, no idea | Wonderful! A nice man has just asked for my half, too. | رائع! وقبل قليل طلب رجل لطيف نصفي أنا أيضاً. |
 | `m_ten2_told0` | Gleb Zalivnov | very slowly | And what did you tell him? | وماذا قلتِ له؟ |
 | `m_ten2_gave0` | Station Ten | glows | I gave it to him! Did I do well? | أعطيته إياه! هل أحسنت؟ |
@@ -222,7 +225,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
 | `m_ten3_briefing0` | Henning Brinkwerth | a host who has just cleaned | Welcome to my coast. Please wipe your tracks. | أهلاً بكم على ساحلي. امسحوا جنازيركم من فضلكم. |
-| `m_ten3_briefing1` | Gleb Zalivnov | as if he spoke of the dentist | We read the other half together. He reads. I listen. | نقرأ النصف الآخر معاً. هو يقرأ. وأنا أسمع. |
+| `m_ten3_briefing1` | Gleb Zalivnov | as if he spoke of the dentist | We read the other half together. He reads. I listen. | اليوم قراءة النصف الآخر معاً. هو يقرأ. وأنا أسمع. |
 | `m_ten3_briefing2` | Station Ten | has put on a clean cover for it | Trial day! Today I do exactly what you say! | يوم التجربة! اليوم أفعل ما تقولونه بالضبط! |
 | `m_ten3_page0` | Henning Brinkwerth | reads aloud, with pleasure | Page fifty-one: the sea obeys the lever. Stand beside it, and it moves. | الصفحة الحادية والخمسون: البحر يطيع الذراع. قف بجانبها فيتحرك البحر. |
 | `m_ten3_stops0` | Henning Brinkwerth | lifts one finger | Go away from it, and the sea stops. | ابتعد عنها، فيتوقف البحر. |
@@ -231,6 +234,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten3_come1` | Gleb Zalivnov | makes no comment on it, one hears that | Stay there, Commander. He needs water. He comes by ship. | ابقَ هناك أيها القائد. هو يحتاج إلى ماء. سيأتي بسفينة. |
 | `m_ten3_rest0` | Station Ten | sings it nearly | I do exactly what you say! Is that not nice? | أفعل ما تقولونه بالضبط! أليس هذا جميلاً؟ |
 | `m_ten3_high3` | Henning Brinkwerth | in uniform, with the book under his arm | One does not come to a reading on foot. Escort, please! | لا أحد يأتي إلى أمسية قراءة ماشياً. رافقوني من فضلكم! |
+| `m_ten3_leave0` | Henning Brinkwerth | counts the centimetres under his keel | Leave the lever now, please! Or my ship lies dry. | اتركوا الذراع الآن من فضلكم! وإلا جنحت سفينتي. |
 | `m_ten3_second1` | Henning Brinkwerth | dripping, with dignity | I have a second ship. One always has a second ship. | عندي سفينة ثانية. يجب أن تكون هناك دائماً سفينة ثانية. |
 | `m_ten3_moored1` | Station Ten | ticks something off | Reader two is here! Now reader one! | القارئ الثاني هنا! والآن القارئ الأول! |
 | `m_ten3_ground1` | Gleb Zalivnov | as if everybody knew that | I come by tank. A tank needs ground, Commander. | أنا آتي بدبابة. والدبابة تحتاج إلى أرض أيها القائد. |
@@ -243,7 +247,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten3_louder0` | Henning Brinkwerth | shouts over the guns, still reading | Page fifty-three. The guards may go home. Louder, Gleb! | الصفحة الثالثة والخمسون. يمكن للحرّاس أن يعودوا إلى بيوتهم. أعلى يا جليب! |
 | `m_ten3_shout0` | Gleb Zalivnov | so loud that the card trembles | THE GUARDS MAY GO HOME. | يمكن للحرّاس أن يعودوا إلى بيوتهم!!! |
 | `m_ten3_nine-now0` | Station Ten | reports every step with joy | They are on page nine now! They like the pictures! | وصلوا إلى الصفحة التاسعة! أعجبتهم الصور! |
-| `m_ten3_end-of-page2` | Station Ten | cannot stand still for joy | They go home! Did I do well? Did I? Did I? | إنهم يعودون! هل أحسنت؟ هل؟ هل؟ |
+| `m_ten3_end-of-page3` | Station Ten | cannot stand still for joy | They go home! Did I do well? Did I? Did I? | إنهم يعودون! هل أحسنت؟ هل؟ هل؟ |
 | `m_ten3_away0` | Gleb Zalivnov | annoyed, without looking up | Quiet. Go away. I am reading. | هدوء. اذهبي من هنا. أنا أقرأ. |
 | `m_ten3_exactly0` | Station Ten | very quiet, for the first time | Yes. I do exactly what you say. | نعم. أفعل ما تقوله بالضبط. |
 | `m_ten3_gone0` | Henning Brinkwerth | looks at an empty place | Gleb. It is gone. What did you say to it? | جليب. لقد ذهبت. ماذا قلت لها؟ |
@@ -253,7 +257,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_ten4_briefing0` | Henning Brinkwerth | worried, and tries to sound like a report | Station Ten is gone, and the sea has stopped. It is low everywhere. | ذهبت المحطة عشرة، وتوقف البحر. الجزر في كل مكان. |
+| `m_ten4_briefing0` | Henning Brinkwerth | worried, and tries to sound like a report | Station Ten is gone, and the sea has stopped. It is low everywhere. | ذهبت المحطة عشرة، وتوقف البحر. الجَزْر في كل مكان. |
 | `m_ten4_briefing1` | Gleb Zalivnov | looks at his boots | It went into the jungle. I told it to go. | دخلت الأدغال. أنا قلت لها أن تذهب. |
 | `m_ten4_briefing2` | Henning Brinkwerth | firm and kind | Then we look for it. All of us. And quietly, Gleb. | إذن نبحث عنها. كلنا. وبهدوء يا جليب. |
 | `m_ten4_game0` | Station Ten | whispers into the radio, much too loud | You are looking for me? I love this game! You are cold! | أتبحثون عني؟ أحب هذه اللعبة! أنتم بعيدون! |
@@ -274,6 +278,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten4_lunch0` | Henning Brinkwerth | the kindest thing he can think of | I have made a timetable for you. With lunch breaks. | أعددت لك جدولاً. وفيه استراحات غداء. |
 | `m_ten4_beautiful1` | Station Ten | sad for one short moment | It is beautiful. But he said: go away. | إنه جميل. لكنه قال: اذهبي من هنا. |
 | `m_ten4_off22` | Gleb Zalivnov | and wishes it had not | It has a good memory. | ذاكرتها قوية. |
+| `m_ten4_whisper0` | Henning Brinkwerth | a hand behind his ear | East, I think. I hear somebody whisper there. | نحو الشرق، على ما أظن. أسمع أحداً يهمس هناك. |
 | `m_ten4_cold30` | Station Ten | the game is not so funny any more | Cold! Please keep looking. | بعيد! واصلوا البحث من فضلكم. |
 | `m_ten4_warm30` | Station Ten | really whispers this time | Warmer. But be quiet, please. | أقرب. لكن بهدوء من فضلكم. |
 | `m_ten4_radar30` | Henning Brinkwerth | quiet | It sits still over there. I think it is waiting for us. | إنها جالسة هناك بلا حراك. أظن أنها تنتظرنا. |
@@ -303,7 +308,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten5_nerves1` | Henning Brinkwerth | calm, he has read everything about it | Only nerves. There is a lever in the square. Help it, Commander. | مجرد توتر. في الساحة ذراع. ساعدها أيها القائد. |
 | `m_ten5_department0` | Station Nine | half asleep, apologises for its colleagues | Every first shift has an inspection. I am sorry. My old department. | لكل أول مناوبة تفتيش. آسفة. إنه قسمي القديم. |
 | `m_ten5_not-always0` | Gleb Zalivnov | looks at the lever, then at the sea | They come over the sand. Good. Sand is not always sand. | إنهم يأتون فوق الرمل. جيد. الرمل ليس رملاً دائماً. |
-| `m_ten5_colleague0` | Hatem Elgisrawy | claps | Ah, the sea! My favourite colleague! Look at them swim! | آه، البحر! أحب زميل عندي! بصوا بيعوموا إزاي! |
+| `m_ten5_colleague0` | Hatem Elgisrawy | claps | Ah, the sea! My favourite colleague! Now they need boats! | آه، البحر! أحب زميل عندي! دلوقتي محتاجين مراكب! |
 | `m_ten5_high1` | Loretta Tarbrook | dry, already loading | High water! Now they come with boats. They have a form for everything. | المدّ! الآن يأتون بالقوارب. عندهم استمارة لكل شيء. |
 | `m_ten5_beginning0` | Station Ten | carefully hopeful | I remember the beginning! First water. And then more water? | تذكرت البداية! أولاً ماء. ثم ماء أكثر؟ |
 | `m_ten5_nearly-all0` | Henning Brinkwerth | as if he held a bicycle by the saddle | That is nearly all of it. Breathe slowly. | هذا كله تقريباً. تنفسي ببطء. |

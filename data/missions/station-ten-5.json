@@ -53,7 +53,7 @@
     {"id": "tanks", "when": [{"after": "there", "seconds": 25}], "every": [50, 45, 42, 40], "times": 5, "until": "high", "do": [
       {"send": {"type": "bulwark", "player": 5, "count": [1, 1, 2, 2], "at": "east", "order": "Attack", "to": "gate"}},
       {"send": {"type": "conscripts", "player": 5, "count": [1, 2, 2, 3], "at": "south-east", "order": "Attack", "to": "gate"}}]},
-    {"id": "colleague", "when": [{"after": "there", "seconds": 60}, {"tide": "Rising"}], "wait": 45, "do": [{"say": "egypt", "text": "Ah, the sea! My favourite colleague! Look at them swim!", "mood": "claps"}]},
+    {"id": "colleague", "when": [{"after": "there", "seconds": 60}, {"tide": "Rising"}], "wait": 45, "do": [{"say": "egypt", "text": "Ah, the sea! My favourite colleague! Now they need boats!", "mood": "claps"}]},
 
     {"id": "high", "when": [{"after": "there"}, {"tide": "Flood"}], "do": [{"done": "come"}, {"say": "usa", "text": "High water! Now they come with boats. They have a form for everything.", "mood": "dry, already loading"}]},
     {"id": "go-on", "when": [{"after": "high", "seconds": 6}], "do": [{"goal": "go"}, {"send": {"type": "halberd", "player": 0, "count": 2, "at": "yard"}}]},

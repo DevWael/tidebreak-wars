@@ -19,7 +19,7 @@
     "crate-east": [1172, 690, 13], "crate-north": [1030, 612, 13], "crate-south": [1030, 790, 13],
     "north": [985, 545, 25], "north-post": [1050, 640, 18], "south-post": [1040, 770, 18], "east-post": [1150, 712, 14],
     "fort": [990, 925, 48], "yard": [1015, 915, 22],
-    "south-road": [1155, 1160, 25], "east-road": [1255, 860, 18],
+    "hill": [1105, 955, 14], "south-road": [1155, 1160, 25], "east-road": [1255, 860, 18],
     "channel": [905, 700, 25], "west-water": [860, 960, 25]
   },
   "things": [
@@ -42,8 +42,8 @@
   ],
   "goals": [
     {"id": "crates", "text": "Open the three crates", "at": "parcels"},
-    {"id": "carry", "text": "Bring the parcel up into the fortress", "at": "yard", "carry": "ten"},
-    {"id": "hold", "text": "Hold the fortress until low water", "at": "yard", "until": "Falling"}
+    {"id": "carry", "text": "Bring the parcel up into the fortress", "at": "yard", "until": "Falling", "carry": "ten"},
+    {"id": "hold", "text": "Hold the fortress until the sea leaves", "at": "yard", "until": "Falling"}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "crates"}]},
@@ -73,22 +73,28 @@
     {"id": "late", "when": [{"after": "awake", "seconds": 10}], "do": [
       {"calm": 0}, {"send": {"type": "gold-crawler", "player": 0, "at": "opened", "tag": "ten", "name": "Station Ten"}}, {"goal": "carry"},
       {"say": "ten", "text": "Then I am late! I start the sea at once!", "mood": "shocked, then full of energy"}]},
-    {"id": "who", "when": [{"after": "awake", "seconds": 18}], "do": [{"say": "germany", "text": "Who told it to start the sea? We are all standing in it!", "mood": "outraged on behalf of good order"}]},
-    {"id": "up", "when": [{"after": "awake", "seconds": 25}, {"not": "arrives"}], "do": [{"say": "russia", "text": "Load it up, Commander. The fortress is high.", "mood": "calm, there is work to do"}]},
+    {"id": "who", "when": [{"after": "late", "seconds": 8}, {"tide": "Rising"}], "do": [{"say": "germany", "text": "Who told it to start the sea? We are all standing in it!", "mood": "outraged on behalf of good order"}]},
+    {"id": "up", "when": [{"after": "awake", "seconds": 25}, {"not": "arrives"}], "do": [{"say": "russia", "text": "Drive it up, Commander. The fortress is high.", "mood": "calm, there is work to do"}]},
     {"id": "chase", "when": [{"after": "awake", "seconds": 30}], "do": [
       {"send": {"type": "panther", "player": 2, "count": 1, "at": "east-road", "order": "Attack", "to": "yard"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 2, 3, 2], "at": "channel", "order": "Hunt"}}]},
-    {"id": "truck", "when": [{"after": "late", "seconds": 5}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
+    {"id": "truck", "when": [{"not": "rises"}, {"after": "late", "seconds": 5}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
       {"send": {"type": "gold-crawler", "player": 0, "at": "road", "tag": "ten", "name": "Station Ten"}},
       {"say": "ten", "text": "The truck fell over! That was exciting! Again, please!", "mood": "like a child after a slide"}]},
 
+    {"id": "rises", "when": [{"after": "late"}, {"tide": "Rising"}], "wait": 60, "do": []},
+    {"id": "truck-wet", "when": [{"after": "rises"}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
+      {"send": {"type": "gold-crawler", "player": 0, "at": "hill", "tag": "ten", "name": "Station Ten"}},
+      {"say": "ten", "text": "The truck went swimming! That was exciting! Again, please!", "mood": "like a child after a slide"}]},
     {"id": "again", "when": [{"after": "arrives"}, {"alive": "ten", "most": 0}], "wait": 8, "every": 25, "times": 40, "until": "leaves", "do": [
       {"send": {"type": "gold-crawler", "player": 0, "at": "yard", "tag": "ten", "name": "Station Ten"}}]},
 
     {"id": "arrives", "when": [{"near": "fort", "who": "ten", "least": 1}], "wait": 2, "do": [{"done": "carry"}, {"say": "ten", "text": "A drill! I love drills. Did I do well?", "mood": "proud, waits for the answer"}]},
-    {"id": "stood", "when": [{"after": "arrives", "seconds": 7}], "do": [{"goal": "hold"}, {"say": "russia", "text": "You called the sea. We were standing in it.", "mood": "dry, although nothing else is"}]},
-    {"id": "thanks", "when": [{"after": "arrives", "seconds": 13}], "do": [{"say": "ten", "text": "Thank you!", "mood": "takes it for praise, very happy"}]},
+    {"id": "stay", "when": [{"after": "arrives", "seconds": 4}], "do": [{"goal": "hold"}]},
+    {"id": "stood", "when": [{"after": "arrives", "seconds": 7}, {"after": "who", "seconds": 6}], "do": [{"say": "russia", "text": "You called the sea. We were standing in it.", "mood": "dry, although nothing else is"}]},
+    {"id": "thanks", "when": [{"after": "stood", "seconds": 6}], "do": [{"say": "ten", "text": "Thank you!", "mood": "takes it for praise, very happy"}]},
     {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
+    {"id": "crane", "when": [{"after": "start", "seconds": [720, 600, 540, 540]}, {"not": "awake"}], "do": [{"say": "germany", "text": "My crane is on its way. It will collect the crates.", "mood": "satisfied, everything runs to plan"}]},
     {"id": "slow", "when": [{"after": "start", "seconds": [900, 780, 720, 720]}, {"not": "awake"}], "do": [{"end": "lost", "text": "Henning has collected all three crates."}]},
 
     {"id": "property", "when": [{"after": "arrives", "seconds": 45}], "do": [{"say": "germany", "text": "I come to collect my property. Please have it ready.", "mood": "as if he rang the bell"}]},

@@ -41,7 +41,7 @@
     {"id": "ship", "text": "Bring Henning's ship to the lighthouse", "at": "dock", "carry": "reader-two", "stay": "lever"},
     {"id": "hold-go", "text": "Hold the lever until low water", "at": "lever", "until": "Ebb"},
     {"id": "tank", "text": "Bring Gleb's tank to the lighthouse", "at": "islet", "carry": "reader-one"},
-    {"id": "read", "text": "Protect the two readers", "at": "islet", "seconds": [120, 130, 140, 150]}
+    {"id": "read", "text": "Hold the lighthouse while they read", "at": "islet", "seconds": [120, 130, 140, 150]}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "find"}]},
@@ -70,6 +70,7 @@
       {"done": "hold-come"}, {"send": {"type": "seawall", "player": 0, "at": "far-east", "tag": "reader-two", "name": "Henning's Ship"}}, {"send": {"type": "splinter", "player": 0, "count": [3, 2, 2, 2], "at": "far-east"}},
       {"say": "germany", "text": "One does not come to a reading on foot. Escort, please!", "mood": "in uniform, with the book under his arm"}]},
     {"id": "sail", "when": [{"after": "high", "seconds": 4}], "do": [{"goal": "ship"}]},
+    {"id": "leave", "when": [{"after": "sail", "seconds": 6}, {"near": "lever", "who": "own", "least": 1}, {"not": "moored"}], "do": [{"say": "germany", "text": "Leave the lever now, please! Or my ship lies dry.", "mood": "counts the centimetres under his keel"}]},
     {"id": "second", "when": [{"after": "sail"}, {"alive": "reader-two", "most": 0}, {"not": "moored"}], "wait": 8, "every": 25, "times": 40, "do": [
       {"send": {"type": "seawall", "player": 0, "at": "far-east", "tag": "reader-two", "name": "Henning's Ship"}},
       {"say": "germany", "text": "I have a second ship. One always has a second ship.", "mood": "dripping, with dignity"}]},
@@ -81,6 +82,7 @@
     {"id": "older", "when": [{"after": "yes"}, {"alive": "reader-one", "most": 0}, {"not": "both"}], "wait": 8, "every": 25, "times": 40, "do": [
       {"send": {"type": "bulwark", "player": 0, "at": "garage", "tag": "reader-one", "name": "Gleb's Tank"}},
       {"say": "russia", "text": "That was an old tank. I have older ones.", "mood": "climbs into the next one"}]},
+    {"id": "taken", "when": [{"after": "glad", "seconds": 10}, {"near": "islet", "who": "own", "most": 0}, {"near": "islet", "who": "theirs", "least": 1}, {"not": "end-of-page"}], "wait": 25, "do": [{"end": "lost", "text": "The guards have taken the lighthouse, and the book."}]},
     {"id": "late", "when": [{"after": "start", "seconds": [2400, 2100, 1800, 1680]}, {"not": "both"}], "do": [{"end": "lost", "text": "It is evening. The trial day is over."}]},
 
     {"id": "both", "when": [{"after": "yes"}, {"near": "islet", "who": "reader-one", "least": 1}], "wait": 2, "do": [
@@ -93,7 +95,7 @@
     {"id": "louder", "when": [{"after": "glad", "seconds": 48}], "do": [{"say": "germany", "text": "Page fifty-three. The guards may go home. Louder, Gleb!", "mood": "shouts over the guns, still reading"}]},
     {"id": "shout", "when": [{"after": "glad", "seconds": 56}], "do": [{"say": "russia", "text": "THE GUARDS MAY GO HOME.", "mood": "so loud that the card trembles"}]},
     {"id": "nine-now", "when": [{"after": "glad", "seconds": 85}], "do": [{"say": "ten", "text": "They are on page nine now! They like the pictures!", "mood": "reports every step with joy"}]},
-    {"id": "end-of-page", "when": [{"after": "glad", "seconds": [120, 130, 140, 150]}], "do": [{"done": "read"}, {"peace": true}, {"say": "ten", "text": "They go home! Did I do well? Did I? Did I?", "mood": "cannot stand still for joy"}]},
+    {"id": "end-of-page", "when": [{"after": "glad", "seconds": [120, 130, 140, 150]}], "do": [{"done": "read"}, {"order": "player:3", "task": "Move", "to": "fields"}, {"peace": true}, {"say": "ten", "text": "They go home! Did I do well? Did I? Did I?", "mood": "cannot stand still for joy"}]},
     {"id": "away", "when": [{"after": "end-of-page", "seconds": 7}], "do": [{"say": "russia", "text": "Quiet. Go away. I am reading.", "mood": "annoyed, without looking up"}]},
     {"id": "exactly", "when": [{"after": "end-of-page", "seconds": 13}], "do": [{"say": "ten", "text": "Yes. I do exactly what you say.", "mood": "very quiet, for the first time"}]},
     {"id": "gone", "when": [{"after": "end-of-page", "seconds": 23}], "do": [{"say": "germany", "text": "Gleb. It is gone. What did you say to it?", "mood": "looks at an empty place"}]},
