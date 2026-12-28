@@ -111,7 +111,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             SavesScreen.Flag(row, SavesScreen.Enemy(facts)?.Country, flag);
             words = Words();
             RecordScreen.Cut(Menu.Words(words, SavesScreen.Sides(facts), 21, Menu.Ink, Look.Strong));
-            RecordScreen.Cut(Menu.Words(words, Shown(head.Map), 18, Soft));
+            RecordScreen.Cut(Menu.Words(words, MapName.Full(head.Map), 18, Soft));
         }
         else
         {
@@ -158,7 +158,9 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         foreach (Node old in into.GetChildren()) { into.RemoveChild(old); old.QueueFree(); }
         if (Chosen is not { } one) return;
         // The map from above.
-        var picture = new TextureRect { Texture = MapOf(one.Head?.Map), CustomMinimumSize = new Vector2(0, _tight ? 230 : 320), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" }; // no text
+        Vector2 room = new(0, _tight ? 230 : 320);
+        TextureRect picture = one.Head is { } played && Rules.MapFile.Knows(played.Map) ? new MapPicture(played.Map, CoastWork.Page.List) { CustomMinimumSize = room, Name = "Shot" } // no text
+            : new TextureRect { CustomMinimumSize = room, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" }; // no text
         into.AddChild(picture);
         string wrong = WrongWith(one);
         if (one.Head is { } head)
@@ -167,7 +169,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             RecordScreen.Cut(Menu.Heading(into, SavesScreen.Sides(facts), 30)).Name = "Title"; // no text
             if (wrong != "") Wrong();
             Menu.Line(into);
-            Fact("flag", T("Map"), Shown(head.Map));
+            Fact("flag", T("Map"), MapName.Full(head.Map));
             Fact("base", T("Match"), RecordScreen.NameOf(3, head.Mode));
             Fact("person", SavesScreen.Enemies(facts).Length > 1 ? T("Enemies") : T("Enemy"), SavesScreen.Levels(facts));
             Fact("best", T("Result"), Replays.ResultOf(head.Result), Replays.ColourOf(head.Result));
@@ -198,15 +200,6 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             Menu.Tag(line, name).CustomMinimumSize = new Vector2(78, 0);
             RecordScreen.Cut(Menu.Words(line, text, 20, colour));
         }
-    }
-
-    private static readonly Dictionary<string, Texture2D> _maps = [];
-
-    private static Texture2D? MapOf(string? title)
-    {
-        if (title == null || Rules.MapFile.All.FirstOrDefault(m => m.Title == title) is not { } plan) return null;
-        if (_maps.TryGetValue(title, out Texture2D? ready)) return ready;
-        return _maps[title] = Handed.Texture(MapCard.Paint(plan.Id, 1.5f));
     }
 
     private void WatchChosen() { if (_question == null && Chosen is { } one && WrongWith(one) == "") Watch?.Invoke(one.File); }

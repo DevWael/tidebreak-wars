@@ -39,7 +39,7 @@ public sealed partial class PadHand : Node
     public PadWheel? Wheel { get; private set; }
     public Rect2? Ring { get; private set; }
     public (Vector2 Middle, float Radius)? Circle { get; private set; }
-    public bool Rests => Lead?.Film != null; // nothing of it is in a film
+    public bool Rests => Lead is { } lead && (lead.Film != null || lead.Photo != null); // nothing of it is in a film or on a photo
     public bool ShowsPointer => InBattle || !_byCross;
 
     private PadHand() { (Name, ProcessMode, ProcessPriority) = ("Controller", ProcessModeEnum.Always, -100); _view = new PadView(this); } // no text. Before the battle, which reads the pointer
@@ -80,6 +80,7 @@ public sealed partial class PadHand : Node
             case InputEventJoypadButton button:
                 GetViewport().SetInputAsHandled(); // Godot would move a focus of its own with it
                 if (Lead?.Film is { } film) { if (button.Pressed && !_away) film.Leave(); break; } // as every key does
+                if (Battle is { InScene: true, Paused: false } scene && !Lead!.HasScreen) { if (button.Pressed && !_away) scene.HurryScene(); break; }
                 if ((int)button.ButtonIndex is var index && index is >= 0 and < Pad.LeftTrigger && !_away) Note(index, button.Pressed, button.Device);
                 break;
             case InputEventJoypadMotion motion:
@@ -280,6 +281,7 @@ public sealed partial class PadHand : Node
         if (_away) { _back = true; return; } // the pointer of the computer belongs to another program now
         At = At.Clamp(Vector2.Zero, Edge);
         if (_back) { _back = false; Move(At); }
+        if (Lead?.Photo is { } photo) { Photograph(photo); return; }
         bool fights = InBattle;
         if (fights != _wasIn) { Release(); _wasIn = fights; _place = default; _ways.Clear(); Pad.View = Vector2.Zero; Pad.Pushes = false; }
         if (_asked != null) { while (_news.TryDequeue(out var press)) if (press.Down && _asked is { } answer) { _asked = null; answer(press.Button); } return; }

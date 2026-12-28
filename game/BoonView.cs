@@ -21,7 +21,8 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
     }
 
     private static readonly SphereMesh _cloth = new() { Radius = 3.4f, Height = 4.2f, IsHemisphere = true, RadialSegments = 16, Rings = 6 };
-    private static readonly StandardMaterial3D _white = new() { AlbedoColor = new Color("ece6d6"), Roughness = 0.9f, CullMode = BaseMaterial3D.CullModeEnum.Disabled }, _wood = new() { AlbedoColor = new Color("8f6331"), Roughness = 0.85f }, _dark = new() { AlbedoColor = new Color("2a2b26"), Roughness = 0.9f };
+    private static readonly StandardMaterial3D _white = new() { AlbedoColor = new Color("ece6d6"), Roughness = 0.9f, CullMode = BaseMaterial3D.CullModeEnum.Disabled }, _wood = new() { AlbedoColor = new Color("8f6331"), Roughness = 0.85f }, _dark = new() { AlbedoColor = new Color("2a2b26"), Roughness = 0.9f },
+        _pale = new() { AlbedoColor = new Color("c9a066"), Roughness = 0.85f }, _sign = new() { AlbedoColor = BoonArt.ColourOf(BoonKind.Repair), Roughness = 0.6f, EmissionEnabled = true, Emission = BoonArt.ColourOf(BoonKind.Repair), EmissionEnergyMultiplier = 0.35f }; // it is seen at night too
     private readonly Dictionary<int, Scene> _scenes = [];
 
     /// <summary>What has begun to work in this picture.</summary>
@@ -55,6 +56,8 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
 
     /// <summary>Nothing lies on the ground that only tells a player where it works.</summary>
     public bool Plain { get; set; }
+    /// <summary>The photo mode comes and goes in the middle of a match.</summary>
+    public void Undress(bool away) { Plain = away; foreach (Spot field in GetChildren().OfType<Spot>()) field.Visible = !away; }
 
     private Scene Begin(UsedBoonView used)
     {
@@ -68,11 +71,33 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
         }
         if (used.Kind == BoonKind.Repair)
         {
-            AddChild(scene.Crate = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(3, 2.4f, 3) }, MaterialOverride = _wood, Visible = false });
+            AddChild(scene.Crate = Supplies());
             Chute(scene, 1);
         }
         if (used.Kind == BoonKind.Drop) Chute(scene, 9);
         return scene;
+    }
+
+    /// <summary>The crate that hangs on the parachute and then stands in the middle: boards in a frame of light beams, two straps, and a lid in the colour of the power, so that one knows from above what it is.</summary>
+    private static MeshInstance3D Supplies()
+    {
+        const float wide = 3, high = 2.4f, beam = 0.3f;
+        var crate = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(wide, high, wide) }, MaterialOverride = _wood, Visible = false };
+        foreach (float x in (ReadOnlySpan<float>)[-1, 1])
+        {
+            foreach (float z in (ReadOnlySpan<float>)[-1, 1]) Part(new(beam, high + 0.1f, beam), new(x * (wide - beam) / 2 * 1.04f, 0, z * (wide - beam) / 2 * 1.04f), _pale);
+            foreach (float y in (ReadOnlySpan<float>)[-1, 1])
+            {
+                Part(new(wide + 0.1f, beam, beam), new(0, y * (high - beam) / 2 * 1.04f, x * (wide - beam) / 2 * 1.04f), _pale);
+                Part(new(beam, beam, wide + 0.1f), new(x * (wide - beam) / 2 * 1.04f, y * (high - beam) / 2 * 1.04f, 0), _pale);
+            }
+            Part(new(0.24f, high + 0.22f, wide + 0.22f), new(x * 0.62f, 0, 0), _dark);
+        }
+        Part(new(1.0f, 0.12f, wide - 2 * beam), new(0, high / 2 + 0.04f, 0), _sign);
+        Part(new(wide - 2 * beam, 0.12f, 0.9f), new(0, high / 2 + 0.02f, 0), _sign);
+        return crate;
+
+        void Part(Vector3 size, Vector3 at, Material paint) => crate.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = paint, Position = at });
     }
 
     private void Chute(Scene scene, int count)

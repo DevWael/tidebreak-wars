@@ -60,6 +60,7 @@ public partial class SelfTest
             await CheckLanguageOfFilm(tongue);
             await CheckLanguageOfCommanders(tongue);
             await CheckLanguageOfCoast(tongue);
+            await CheckLanguageOfTogether(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -94,7 +95,7 @@ public partial class SelfTest
     private static bool IsWord(string text, HashSet<string> names) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !names.Contains(text);
 
     /// <summary>What a player calls his saves in the pictures.</summary>
-    private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse"];
+    private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse", "Nour", "Sami", "Lena", "Mei"];
 
     private static IEnumerable<string> KeyNamesOf() => Enum.GetValues<Act>().SelectMany(a => (string[])[Keys.Get(a).ToString(), Keys.Get(a, 1).ToString(), Keys.Get(a).Short, Keys.Get(a, 1).Short]);
 
@@ -437,7 +438,7 @@ public partial class SelfTest
         await Until(() => battle.Spoken != null, 200);
         await Read("the start of a mission");
         Shoot($"{tongue.Id}-mission");
-        battle.Pilot = new MissionPilot(battle.Match);
+        battle.Pilot = new MissionPilot(battle.Match).Think;
         battle.SkipTo(8 * 1200);
         // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
         for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
@@ -588,6 +589,38 @@ public partial class SelfTest
         main.ShowHome();
         GetViewport().Disable3D = false;
         await Frames(2);
+    }
+
+    /// <summary>Matches together: the door with matches of the house, the table of a host and that of a guest.</summary>
+    private async Task CheckLanguageOfTogether(Language.Tongue tongue)
+    {
+        string country = MatchChoice.Country, map = MatchChoice.Plan.Title;
+        bool bases = MatchChoice.Bases;
+        var wrong = new List<string>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            foreach (string page in (string[])["together", "together-host", "together-guest", "together-list"])
+            {
+                main.Preview(page);
+                await Frames(6);
+                Look.Written.Clear();
+                await Frames(1);
+                string where = $"{page}, size {size}";
+                wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+                if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+                Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
+                main.ShowHome();
+                foreach (SampleTable table in Find<SampleTable>(main)) table.QueueFree();
+                await Frames(2);
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        MatchChoice.SetBases(bases);
+        MatchChoice.SetMap(map);
+        MatchChoice.SetCountry(country);
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of matches together fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
     }
 
     /// <summary>The words of a film in its own wide letters, without a film: measured, and all of them on one picture.</summary>

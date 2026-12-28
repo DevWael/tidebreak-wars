@@ -12,11 +12,12 @@ namespace TidebreakWars.Game;
 /// </summary>
 /// <param name="picture">It fills the card.</param>
 /// <param name="about">One fact: which mission is next, how far the war is.</param>
+/// <param name="live">A picture that comes later, in place of the one above.</param>
 /// <param name="from">Which part of a picture that is too high is seen: 0 is its top, 1 its foot.</param>
-public partial class HomeCard(string name, string about, Texture2D? picture, float from = 0.5f) : Button
+public partial class HomeCard(string name, string about, Texture2D? picture, float from = 0.5f, TextureRect? live = null) : Button
 {
     private const int Foot = 74;
-    private readonly TextureRect _picture = new() { Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly TextureRect _picture = live ?? new() { Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = MouseFilterEnum.Ignore };
     private float _near;
     /// <summary>What the card shows on its picture besides the words, from the upper left corner.</summary>
     protected virtual void Paint(float near) { }
@@ -51,7 +52,7 @@ public partial class HomeCard(string name, string about, Texture2D? picture, flo
     public override void _Process(double delta)
     {
         _near = Mathf.MoveToward(_near, IsHovered() ? 1 : 0, (float)delta * 5);
-        Vector2 whole = picture?.GetSize() ?? Size;
+        Vector2 whole = _picture.Texture?.GetSize() ?? Size;
         _picture.Size = whole * Math.Max(Size.X / whole.X, Size.Y / whole.Y) * (1.01f + 0.05f * Mathf.SmoothStep(0, 1, _near));
         _picture.Position = (Size - _picture.Size) * new Vector2(0.5f, from);
         QueueRedraw();
@@ -118,7 +119,7 @@ public sealed partial class CoastCard(War? war) : HomeCard(T("CONQUEST"), war is
 }
 
 /// <summary>The challenge of the day: its map, who plays against whom, and what became of it.</summary>
-public sealed partial class DayCard(Daily day, DayResult? result) : HomeCard(T("Daily challenge"), Menu.Facts([T(day.Setup.Map), .. day.Twists.Select(DailyFace.NameOf)]), DailyFace.MapOf(day))
+public sealed partial class DayCard(Daily day, DayResult? result) : HomeCard(T("Daily challenge"), Menu.Facts([T(day.Setup.Map), .. day.Twists.Select(DailyFace.NameOf)]), null, live: new MapPicture(day.Setup.Map, CoastWork.Page.Day))
 {
     protected override void Paint(float near)
     {

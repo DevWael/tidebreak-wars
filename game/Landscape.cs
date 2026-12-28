@@ -87,7 +87,18 @@ public sealed class Landscape
     private Landscape(string id)
     {
         Id = id;
-        Swell = new(() => Task.Run(() => new SeaField(this)));
+        Swell = new(() => Beside.Run(() => new SeaField(this)));
+        if (NewCoast.Coast.NumberOf(id) is { } number)
+        {
+            // A coast that the game has drawn itself: nothing comes from the disk.
+            NewCoast.View view = NewCoast.Coast.Of(number).View;
+            (Wide, High, _height, _colour, _share, Palette, Ice, Air) = (view.Wide, view.High, view.Height, view.Colour, view.Share, view.Palette, view.Ice, System.Text.Json.JsonSerializer.Deserialize<Air>(view.Look, Air.Names)!);
+            (MapWide, MapHigh) = (Wide - 2 * Beyond, High - 2 * Beyond);
+            Things = [.. view.Pieces.Select(p => new Thing(p.Name, p.X, p.Z, p.Size, p.Turn, p.Sink))];
+            (Shape, _form) = (new Half[Wide * High * 2], new Half[Wide * High * 4]);
+            LeanAll();
+            return;
+        }
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
         {
