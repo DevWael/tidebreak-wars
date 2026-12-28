@@ -4153,7 +4153,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "بهترین تصویر برای این رایانه: {0} با {1}p. اکنون: {2} با {3}p.",
   "What costs most here: {0}": "پرهزینه‌ترین چیز در اینجا: {0}",
   "The whole report is copied. Paste it into a message.": "کل گزارش کپی شد. آن را در یک پیام بچسبان.",
-  "Back to the menu": "بازگشت به منو"
+  "Back to the menu": "بازگشت به منو",
+  "Wild land": "خشم طبیعت",
+  "Volcano": "آتشفشان",
+  "Rockfall": "ریزش کوه",
+  "Whirlwind": "گردباد",
+  "Not on this map": "در این نقشه نیست"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "کامپیوتر بازی می‌کند به جای",
@@ -4325,13 +4330,20 @@
   "9 gone in a minute": "9 تا در یک دقیقه",
   "Radar gone by 2:00": "نابودی رادار پیش از 2:00",
   "None past the tanks": "هیچ‌کس از تانک‌ها نگذرد",
-  "As good as new": "مثل روز اول"
- },
- "wild land": {
-  "Volcano": "آتشفشان",
-  "Rockfall": "ریزش کوه",
-  "Whirlwind": "گردباد",
-  "Wild land": "خشم طبیعت",
-  "Not on this map": "در این نقشه نیست"
+  "As good as new": "مثل روز اول",
+  "Armoury": "زرادخانه",
+  "ARMOURY": "زرادخانه",
+  "TRY IT": "امتحان کنید",
+  "NATO": "ناتو",
+  "Soviet Union": "شوروی",
+  "Numbers": "مشخصات",
+  "Health": "جان",
+  "Fly": "پرواز",
+  "Drive": "حرکت",
+  "Open": "باز کردن",
+  "Shoot": "شلیک",
+  "Stars": "ستاره‌ها",
+  "Next": "بعدی",
+  "Targets": "هدف‌ها"
  }
 }
