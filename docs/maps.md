@@ -87,21 +87,26 @@ Land for eight start places, no two alike and none of them a mirror. Each has on
 
 The rules put players as far apart as the map allows. On a map for eight that is about four minutes for a tank, and one against one took 35 to 37 minutes. So the set-up gives the two sides start places near each other, and the seed chooses which and who gets which. The lists are in `game/MatchChoice.Starts.cs`. The rules did not change, and a saved match keeps its places. Whoever chooses a place gets it, and the others still start near: [teams.md](teams.md#your-place-and-your-colour). Three teams or more and uneven teams are still spread out by the rules.
 
-Only neighbours are one to two minutes apart. Most of them are not equal: of 30 pairs, 11 ended about 13 to 3 or worse in 16 duels. These are the even ones (December 26, 2026, Medium, first side to second side; the length is on the slow sea, which is what a new player has):
+Only neighbours are one to two minutes apart. Most of them are not equal: many pairs end 36 to 12 or worse. These are the even ones (Medium, slow sea, which is what a new player has; first side to second side). The lists of the first four maps are from December 28, 2026, after [their start places were made fairer](#fair-starts-in-matches-of-four):
 
-| Map | One against one with bases (48 duels each) | Length | Race for vents (24 each) | Length | Two against two, four places in a row (24 or 32 each) | Length |
+| Map | One against one with bases (96 duels each) | Length | Race for vents (96 each) | Length | Two against two, four places in a row (24 each) | Length |
 | --- | --- | --- | --- | --- | --- | --- |
-| Storm Coast (December 27, 2026) | 1-8 43:45, 5-6 46:42 (88 each) | 22, 20 min | 5-6 21:27 (48) | 6 min | 2,3 against 4,5 29:23; 4,5 against 6,7 31:19 (52 and 51) | 31, 28 min |
-| Salt Coast | 3-4 24:23, 6-7 18:30, 7-8 19:29 | 22 to 24 min | 1-2 13:11, 4-5 12:12 | 6 min | 7,8 against 1,2 12:18; 8,1 against 2,3 19:13 | 38, 32 min |
-| Great Delta | 1-2 28:20, 4-5 27:20, 5-6 28:19, 6-7 27:19 | 20 to 25 min | 2-3 13:11, 4-5 10:14 | 8 min | 5,6 against 7,8 13:13, 6 open | 37 min |
-| Northern Fjords | 6-7 28:20, 1-8 30:18 | 20, 21 min | 1-2 11:13, 5-6 10:14 | 5 to 6 min | 2,3 against 4,5 13:17; 7,8 against 1,2 12:20 | 33, 31 min |
+| Storm Coast | 2-3 47:46, 3-4 46:47, 4-5 49:46, 5-6 43:52 | 21 to 25 min | 4-5 39:57 | 8 min | 2,3 against 4,5 9:15; 4,5 against 6,7 13:8, 3 open | 33, 34 min |
+| Salt Coast | 4-5 55:41, 6-7 47:48 | 20 to 23 min | 2-4 25:23, 2-8 20:28, 5-7 28:20 (48 each) | 6 to 7 min | 3,4 against 5,6 13:10; 6,7 against 8,1 11:13; 8,1 against 2,3 13:11 | 25 to 33 min |
+| Great Delta | 3-4 52:44, 5-6 51:43, 7-8 53:42 | 18 to 26 min | 2-3 55:41, 3-4 38:58 | 8 to 9 min | 2,3 against 4,5 12:12; 8,1 against 2,3 14:10 | 30, 27 min |
+| Northern Fjords | 3-4 45:51, 6-7 49:47 | 18 to 21 min | 1-2 49:47, 5-6 43:53 | 5 to 6 min | 4,5 against 6,7 13:11 | 29 min |
 | Coral Isles (24 duels each, December 27) | 1-2 14:10, 2-3 10:14, 3-4 13:11, 1-8 9:14 | 18 to 21 min | 4-5 13:11, no other pair is even | 5 min | 1,2 against 3,4 6:6; 2,3 against 4,5 6:6; 7,8 against 1,2 5:6 (12 each, normal sea) | 26 to 31 min |
 | Amber Estuary (December 27; 48 duels each) | 1-2 26:22, 2-3 20:28, 4-5 20:28, 5-6 22:26, 6-7 21:27, 1-8 23:25 | 16 to 19 min | 3-4 11:13 | 6 min | 1,2 against 3,4 7:5; 7,8 against 1,2 5:7 (12 each, normal sea) | 22 to 27 min |
 | Ember Island (December 28; 48 duels each) | 2-3 27:21, 3-4 23:25, 4-5 20:28, 5-6 27:21, 7-8 22:26, 1-8 26:22 | 17 to 19 min | 1-2 29:19, 6-7 24:24, 7-8 23:25 (48 each) | 5 to 6 min | 1,2 against 3,4 14:10; 2,3 against 4,5 13:10; 4,5 against 6,7 12:12; 6,7 against 8,1 11:13; 7,8 against 1,2 11:12; 8,1 against 2,3 10:14 (24 each, normal sea; in the race and here half of them before the last small change of the ramps) | 22 to 31 min |
 
-**With places to capture** (Medium, normal sea, December 26, 2026) most of these pairs stay near even: Storm Coast 5-6 36:44 (December 27, 2026); Salt Coast 3-4 4:7, 6-7 14:10, 7-8 6:6; Great Delta 4-5 6:6, 5-6 6:4, 6-7 3:9; Northern Fjords 6-7 14:10, 1-8 5:7. Two do not: Storm Coast 1-8 ended 26:54, and Great Delta 1-2 ended 18:6. So one against one with places does not get these two (`MatchChoice.UnevenWithPlaces`).
+Half of the 96 matches were played before the giants and the new prices of the units came, and half after, with other seeds.
 
-They were chosen from the same matches, so a new count can be a little less even. A tank needs 76 to 136 s from one to the other. **A new map needs its lists**, and the self-test says so. `pairs 32 Medium only=1-2,2-3 sea=Slow map="NAME"` measures one against one and its length, with `vents` the race, and `rows 12 Medium map="NAME"` two against two on every four places in a row.
+- **No start place next to another is even in the race on Salt Coast** (the best were 2-3 with 67:29 and 3-4 with 26:70). So there is one start place between the two. The way is longer, but the race is not.
+- **Storm Coast has no row that is clearly even** for two against two. The two in the list are the nearest, and they were 29:23 and 31:19 in an older count.
+- **With places to capture** all these pairs stay near even (Medium, slow sea, 48 each): Storm Coast 2-3 21:24, 3-4 28:19, 4-5 18:28, 5-6 26:22; Salt Coast 4-5 24:23, 6-7 23:24; Great Delta 3-4 26:22, 5-6 28:18, 7-8 23:23; Northern Fjords 3-4 19:27, 6-7 28:20.
+- **The daily challenge** keeps the old lists until the end of January 2027: [daily.md](daily.md#how-a-day-is-made).
+
+They were chosen from the same matches, so a new count can be a little less even. A tank needs 76 to 136 s from one neighbour to the other. **A new map needs its lists**, and the self-test says so. `pairs 32 Medium only=1-2,2-3 sea=Slow map="NAME"` measures one against one and its length, with `vents` the race, and `rows 12 Medium map="NAME"` two against two on every four places in a row.
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
 
@@ -149,7 +154,18 @@ On December 28, 2026 the start places of the four big maps were made fairer. No 
 
 ![Northern Fjords start 2, at low and at high water](../design/shots/fair-starts-fjords.jpg)
 
-**Not measured yet:** eight teams, two against two and matches without places on the changed maps, and king of the harbour.
+**All these numbers are from before the giants and the new prices of the units** (commit b17a4e32). With them (commit d1365606) 40 matches a map were played again, seeds 3001 to 3040, 20 for each start. **Many did not end within 60 minutes:** on Storm Coast 25 of 40, on Great Delta 15, on Northern Fjords 12, on Salt Coast 5. Before, it was 3 to 8 of 60. The maps are the same in both, so it is not the maps. The reason was not found here.
+
+| Wins of 20 with giants and new prices | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Salt Coast (35 of 40 ended) | 6 | 2 | 5 | 5 | 5 | 3 | 2 | 7 |
+| Great Delta (25) | 6 | 5 | 2 | 3 | 2 | 1 | 4 | 2 |
+| Northern Fjords (28) | 7 | 7 | 5 | 2 | 2 | 2 | 2 | 1 |
+| Storm Coast (15) | 0 | 2 | 2 | 3 | 3 | 1 | 2 | 2 |
+
+So few wins prove nothing about a single start. **Measure again when matches end as they did before.**
+
+**Not measured yet:** eight teams and matches of four without places on the changed maps, and king of the harbour.
 
 ## Ways to play
 
