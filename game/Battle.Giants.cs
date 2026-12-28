@@ -77,13 +77,13 @@ public partial class Battle
         if (giant.FellAt > 0) { Dies(giant, tick, delta, slender); return; }
         if (wakes < 1)
         {
-            // Steam bursts from its joints, and the water of the dock runs off.
-            float force = Mathf.SmoothStep(0.1f, 0.35f, wakes) * (1.2f - wakes);
+            // Steam bursts from its joints, and the water of the dock runs off. It is over when it takes the first step, so that everybody sees the feet.
+            float force = Mathf.SmoothStep(0.1f, 0.35f, wakes) * Mathf.SmoothStep(0.8f, 0.4f, wakes);
             for (int n = 0; n < 6; n++)
             {
                 float angle = n * Mathf.Tau / 6 + 0.5f;
-                var way = new Vector3(Mathf.Sin(angle), 0.12f, Mathf.Cos(angle));
-                _effects.Vent(Giants.PlaceOn(i, new Vector3(way.X * 8, slender ? 1 : 3, way.Z * 8)), way * 15, 2.2f, 16 * force, delta);
+                var way = new Vector3(Mathf.Sin(angle), slender ? 0.12f : 0.55f, Mathf.Cos(angle));
+                _effects.Vent(Giants.PlaceOn(i, new Vector3(way.X * 8, slender ? 1 : 11, way.Z * 8)), way * 15, 2.2f, 16 * force, delta);
             }
             _shock = Math.Max(_shock, 0.10f * NearTo(place) * Mathf.SmoothStep(0.25f, 0.4f, wakes));
         }
@@ -233,7 +233,7 @@ public partial class Battle
         float wakes = Math.Clamp(1 - (giant.WakesAt - Now.Tick) / (float)World.Wakes, 0, 1), bright = giant.FellAt > 0 ? 0.3f : wakes < 0.4f ? 0 : wakes;
         if (type.Army == "nato")
         {
-            night.Glow(place, 48, Cool * 0.42f * bright);
+            night.Glow(place, 48, Cool * 0.3f * bright);
             if (giant.Parts[(int)GiantPart.Main] <= 0) return;
             float at = Giants.LanternOf(i);
             var way = new Vector3(Mathf.Sin(at), 0, Mathf.Cos(at));
@@ -246,5 +246,7 @@ public partial class Battle
         night.Glow(place, 58, Steam * (0.75f * bright * fire * (0.92f + 0.08f * Mathf.Sin((float)_clock * 7))));
         Vector3 front = place + new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * 16;
         night.Glow(front, 34, Steam * (0.8f * bright * fire));
+        // What is in the ladle shines on the ground below it, wherever the arm goes.
+        if (giant.Parts[(int)GiantPart.Main] > 0) night.Glow(Giants.LadleOf(i) with { Y = level }, 40, Molten * (bright * fire));
     }
 }
