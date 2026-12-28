@@ -69,7 +69,7 @@ def bird(m, x, y, z, turned=0.0, name="bird"):
 
 def dovecote():
     """A dovecote at sea: a long white vault with twelve lit nests, a bird in each, a ridge that opens, and a broad deck behind it where they come home."""
-    m = ship(2048, 295)
+    m = ship(1024, 295)
     hull = n.Hull(m, [(-13.0, 3.95, 3.10, 3.30, 2.3, 0.40), (-10.5, 4.25, 3.10, 3.70, 2.7, 0.10), (-6.0, 4.28, 3.10, 3.75, 2.8, 0.0), (0.0, 4.28, 3.12, 3.72, 2.7, 0.0), (4.0, 4.12, 3.22, 3.35, 2.1, 0.0), (7.2, 3.45, 3.42, 2.40, 1.3, 0.05),
                       (9.8, 2.40, 3.72, 1.35, 0.6, 0.20), (11.8, 1.22, 4.00, 0.50, 0.2, 0.50), (12.9, 0.45, 4.18, 0.14, 0.08, 0.9), (13.4, 0.05, 4.26, 0.03, 0.02, 1.3)], deck="slate", split=0.66, bulwark=(8.2, 0.60), lip="enamel", rake=0.55)
     hull.ports((-11.6, -9.9, -8.2, -6.5, -4.8, -3.1, -1.4, 0.3, 2.0, 3.7, 8.6, 9.8), 0.36, 0.17, "coollamp")

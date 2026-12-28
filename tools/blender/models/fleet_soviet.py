@@ -31,7 +31,7 @@ def studs(m, hull, places, share=0.30, step=0.5):
 
 def groundswell():
     """A castle of guns: one huge turret that turns on a great brass gear, four long barrels over the bow, and behind them a tower of lit storeys between two burning funnels."""
-    m = ship(2048, 293)
+    m = ship(1024, 293)
     hull = n.Hull(m, [(-15.2, 2.90, 3.00, 2.55, 1.70, 0.35), (-13.6, 3.55, 2.95, 3.25, 2.10, 0.12), (-10.5, 4.05, 2.92, 3.80, 2.70, 0.02), (-6.0, 4.25, 2.92, 4.05, 3.00, 0.0), (0.0, 4.28, 2.96, 4.08, 3.00, 0.0), (4.5, 4.25, 3.04, 3.95, 2.70, 0.0),
                       (8.5, 3.80, 3.22, 3.10, 1.90, 0.02), (11.4, 2.95, 3.48, 2.00, 1.00, 0.10), (13.6, 1.85, 3.76, 0.95, 0.42, 0.25), (15.0, 0.85, 3.98, 0.34, 0.16, 0.45), (15.9, 0.06, 4.14, 0.05, 0.04, 0.80)],
                   side="forged", low="coppered", upper="team", split=0.52, deck="teak", lip="polished", bulwark=(10.8, 0.62), inner="lowsteel", rake=0.25)
@@ -193,7 +193,7 @@ def spines(m, centre, radius, rings, name, long=1.7, thick=0.075, tip="polished"
 
 def bristler():
     """A hedgehog of the sea: a great dome of plates with fire in its cracks, two small ones beside it, and forty barrels with brass tips that point at everything above."""
-    m = ship(2048, 292)
+    m = ship(1024, 292)
     hull = n.Hull(m, [(-10.2, 2.85, 2.60, 2.50, 1.7, 0.30), (-8.4, 3.25, 2.56, 2.95, 2.1, 0.10), (-5.0, 3.52, 2.56, 3.20, 2.4, 0.0), (0.0, 3.62, 2.68, 3.25, 2.4, 0.0), (3.4, 3.38, 2.90, 2.85, 1.9, 0.0), (6.0, 2.62, 3.20, 1.95, 1.1, 0.08), (8.0, 1.72, 3.50, 1.05, 0.5, 0.3), (9.6, 0.76, 3.82, 0.34, 0.16, 0.7), (10.6, 0.06, 4.04, 0.04, 0.03, 1.1)],
                   side="forged", low="coppered", upper="team", split=0.50, deck="teak", lip="polished", bulwark=(7.4, 0.55), inner="lowsteel", rake=0.35)
     hull.ports((-9.0, -7.8, -6.6, -5.4, -4.2, -3.0, -1.8, -0.6, 0.6, 1.8, 3.0, 4.2), 0.30, 0.16, "ember", "polished")
@@ -370,7 +370,7 @@ def horn(m, points, radii, paint="polished", sides=10, last=3):
 
 def oxcart():
     """An ox that pulls its own cart: two great brass horns on the doors of the bow, burning eyes, a ring in its nose, walls of ribs, and two fat funnels behind."""
-    m = ship(2048, 612)
+    m = ship(1024, 612)
     hull = n.Hull(m, [(-11.3, 3.70, 2.15, 3.35, 2.4, 0.30), (-9.5, 4.10, 2.15, 3.82, 2.8, 0.05), (-5.0, 4.15, 2.15, 3.90, 3.0, 0.0), (0.0, 4.15, 2.15, 3.90, 3.0, 0.0), (4.0, 4.15, 2.15, 3.88, 2.9, 0.0), (7.6, 4.10, 2.15, 3.75, 2.4, 0.05), (9.6, 3.40, 2.15, 2.95, 1.6, 0.30), (10.9, 1.80, 2.15, 1.45, 0.7, 0.60), (11.3, 0.50, 2.15, 0.40, 0.2, 0.8)],
                   side="forged", low="coppered", upper="forged", split=0.4, deck=None, lip="iron", rake=0)
     m.sheet([[(s * w, 2.16, z) for z, w in ((-6.6, 3.5), (7.6, 3.4), (10.4, 1.7))] for s in (-1, 1)], "teak", crease=60)
