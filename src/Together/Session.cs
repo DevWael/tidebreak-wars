@@ -21,7 +21,7 @@ public readonly record struct News(NewsKind Kind, int Player);
 /// shows what it says about the others. On the computer of the host the referee sits inside, and the host talks with him in
 /// the same way as all others do. The game uses it from one thread and calls <see cref="Look"/> in every picture. See <see cref="Breathe"/> for the rest.
 /// </summary>
-public sealed class Session : IDisposable
+public sealed partial class Session : IDisposable
 {
     private readonly ICarrier _carrier;
     private readonly Lock _door = new();
@@ -272,6 +272,7 @@ public sealed class Session : IDisposable
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
+        SendMark(now);
         Flush(now);
         if (_referee != null) Tidy(now);
     }
@@ -356,11 +357,13 @@ public sealed class Session : IDisposable
         var from = new Unpacking(message);
         switch ((Word)from.Byte())
         {
+            case Word.War: HearWar(ref from); break;
+            case Word.Mark: HearMarks(ref from); break;
             case Word.Drawing: _drawing = Post.ReadDrawing(ref from); break;
             case Word.Table:
                 if (Setup != null) ForgetMatch(); // the host wants one more
                 int chair = from.Num(0, World.MostPlayers - 1);
-                Table table = Post.ReadTable(ref from, _drawing);
+                Table table = Post.ReadTable(ref from, _drawing, War);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
                 break;
             case Word.No:
@@ -546,6 +549,7 @@ public sealed class Session : IDisposable
         Note("I am the host now");
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
+        _referee.WarNow = War;
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;

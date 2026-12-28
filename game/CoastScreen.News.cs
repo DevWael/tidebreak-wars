@@ -96,8 +96,8 @@ public sealed partial class CoastScreen
         foreach ((CoastView.Arrow arrow, _, _) in _arrows) if (arrow != _threat) arrow.QueueFree();
         _arrows.Clear();
         if (_ending) { ShowStory(); return; }
-        _war.News.Clear();
-        Conquests.Keep();
+        if (_friends != null) Wars.Tell(_friends.Alliance); // the news stay for whoever comes later
+        else { _war.News.Clear(); Conquests.Keep(); }
         Rest();
     }
 
@@ -186,9 +186,10 @@ public sealed partial class CoastScreen
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, (force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet);
+            Menu.Words(words, (force.FellTo == War.Player ? _friends != null ? T("Beaten by us") : T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet);
             Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
+        if (_friends != null) { EndTogether(body); return; }
         HBoxContainer foot = Menu.Row(body, 12);
         foot.CustomMinimumSize = new Vector2(0, 76);
         Button go = Menu.Key(foot, T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }, 0, 70, Menu.Kind.Main, 32, "again");
