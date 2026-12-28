@@ -48,7 +48,6 @@ public sealed partial class Map
         (Houses, _houseAt) = ([.. land.Houses], Copy(land._houseAt));
         foreach (var time in land._knownTimes) _knownTimes.Add(time.Key, time.Value);
         if (land.Blocks != null) Blocks = new Blocks(this, land.Blocks);
-        _touched.AddRange(land._touched); // left from the work, and of no use. So the copy is the same in every field
         (Vents, Salvage) = ([], []); // the seed chooses them
 
         static T[] Copy<T>(T[] list) => list.AsSpan().ToArray();

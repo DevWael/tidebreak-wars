@@ -117,13 +117,14 @@ public sealed partial class Map
         }
         _home = [.. Plan.Starts.SelectMany(s => (int[])[Place(s.Land), Place(s.Sea)])];
         for (int m = 0; m < 4; m++) FindClosedTimes((Mover)m);
-        foreach (Mover m in _movers)
+        // Each of them writes only into lists of its own, so it does not matter which one is done first.
+        Parallel.ForEach(_movers, m =>
         {
             _region[Lane(m)] = new int[Cells];
             _steps[Lane(m)] = new byte[Cells];
             FindRegions(m);
             FindSteps(m);
-        }
+        });
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         Houses = FindHouses(out _houseAt);
         _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
@@ -493,7 +494,8 @@ public sealed partial class Map
 
     /// <summary>Works out the time to the nearest cell that has the time 0, for all cells.</summary>
     /// <param name="unless">Leaves out what these times beat already.</param>
-    private void Spread(Mover mover, int[] time, int[]? unless = null)
+    /// <param name="touched">Begins with the cells that have the time 0, and gets all that got a time.</param>
+    private void Spread(Mover mover, int[] time, int[]? unless = null, List<int>? touched = null)
     {
         Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
         // One list for each time. No step takes longer than there are lists, so they can be used in turn.
@@ -501,7 +503,7 @@ public sealed partial class Map
         foreach (int percent in _speed[(int)tread]) slowest = Math.Min(slowest, Pace[Sea(mover)] * percent / 100);
         var lists = new List<int>[2828 / Math.Max(1, slowest) + 2];
         for (int n = 0; n < lists.Length; n++) lists[n] = [];
-        if (unless != null) lists[0].AddRange(_touched);
+        if (touched != null) lists[0].AddRange(touched);
         else
             for (int cell = 0; cell < Cells; cell++)
                 if (time[cell] == 0 && !(cell > Width && cell < Cells - Width - 1 && (time[cell - 1] | time[cell + 1] | time[cell - Width] | time[cell + Width] | time[cell - Width - 1] | time[cell - Width + 1] | time[cell + Width - 1] | time[cell + Width + 1]) == 0)) lists[0].Add(cell);
@@ -520,7 +522,7 @@ public sealed partial class Map
                         if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
                         int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
                         if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !CanStep(mover, next, cell)) continue;
-                        if (unless != null && time[next] == int.MaxValue) _touched.Add(next);
+                        if (time[next] == int.MaxValue) touched?.Add(next);
                         time[next] = arrive;
                         lists[arrive % lists.Length].Add(next);
                     }
