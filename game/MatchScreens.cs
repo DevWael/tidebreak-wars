@@ -221,6 +221,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder && !(first && won));
         if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
+        if (first && won) return; // the next match is what counts now
         if (Film != null) Next(T("Film"), () => Film(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 

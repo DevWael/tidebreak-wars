@@ -20,6 +20,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private sealed record Hint(string Title, string Text, int Picture = -1, Vector3? Place = null);
 
     private Hint? _hint;
+    private bool _sent; // the army of a beginner goes to the enemy base
     private double _asked = -1, _tideUntil = -1, _byeUntil = -1;
 
     public float Bottom { get; private set; }
@@ -42,6 +43,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Battle.Mission != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
+        if (_sent && hint.Place is { } goal) { Light(goal); return; } // he is on his way: the sign is enough
         float high = Tall(hint.Text, WideCard - 44, 18) + 54;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
@@ -232,7 +234,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     {
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
         bool enemy = place == EnemyBase;
-        string called = enemy ? T("The enemy base") : T(VentAt(place)), name = called.Caps();
+        string called = enemy ? T("Destroy the enemy base") : T(VentAt(place)), name = called.Caps();
         var half = new Vector2(Wide(name, 20, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
         while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - half, half * 2).Grow(30))) reach -= 12;
@@ -250,7 +252,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Button(box, press =>
         {
             if (Battle.Selected.Count == 0 || press.ButtonIndex != MouseButton.Right && Battle.Pending == null) Battle.LookAt(new Vector2(place.X, place.Z));
-            else if (Battle.Pending == null && Newcomer.IsEased(Battle.Match.Setup)) Battle.Give(OrderKind.AttackMove, Battle.CellOf(place), -1);
+            else if (Battle.Pending == null && Newcomer.IsEased(Battle.Match.Setup)) { Battle.Give(OrderKind.AttackMove, Battle.CellOf(place), -1); _sent = enemy; }
             else Battle.OrderToPlace(place, press.ShiftPressed);
         }, new Tip(called, T("Click to look there.")));
     }

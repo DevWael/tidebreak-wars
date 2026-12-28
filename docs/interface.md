@@ -20,6 +20,7 @@ How the menus and the battle screen hang together, what was decided for it, and 
 - **At the left the way into a match,** and nothing else is golden there. Below it, small, what was played: saved matches, replays, the record.
 - **Below three large doors with pictures:** the next mission with the face of who gives it, the map of the war for the coast, the map of the day. They make curious without a word. Each opens its page. The card of the war has a line of the colours of all powers once a war is going on.
 - **Above at the right what is not play:** language, help, settings, quit. The credits stand beside the version.
+- **Who has never played** has only PLAY, QUICK MATCH and MORE. PLAY begins The Mount at once, MORE brings all of this page. After the first match it is as above: [first-hour.md](first-hour.md).
 - **The middle stays free** for the picture, and for the film when it is drawn.
 - Gone: the strip with the four phases of the sea. It only explained. The key "Play today", which started a match straight from the first screen: all three doors do the same now, they open a page.
 - `assets/menu/coast.webp` is a picture of the real map: `--coast=FOLDER --coast-at=day,0`, cut to 1360 x 660 from (330, 125). Make it again when the coast changes.

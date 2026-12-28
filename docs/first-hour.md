@@ -58,20 +58,72 @@ In order of weight. The seconds are those of the match, where nothing else is sa
 
 **What is good and has to stay:** the way in over the coast, the hints from the first power plant to the first tank (every one worked at the first try), the green frame of what is ready, the end over the real field, the Arabic side, which has the same order and no broken line.
 
+## What was changed
+
+Everything here is for somebody who has never played (`game/Newcomer.cs`). Whoever has played before sees the same screens and the same matches as always, except for the two points at the end. No text explains anything, nothing is locked, no window opens, and no key has changed.
+
+| | For a new player | Why |
+| --- | --- | --- |
+| **First screen** | PLAY, QUICK MATCH, and MORE for all the rest. After the first match it is the usual one | There were 14 keys to read |
+| **PLAY** | The Mount on Easy, at once, with no page before it | An army, a castle and the sea, and the first shot after 25 s |
+| **QUICK MATCH** | An easier match with a base, until one is won: two tanks more at the start, the ground is known, no big weapons, giants or powers. The enemy earns half, builds at 60% and shoots at 80% | With the usual Easy an Easy computer that wakes up after five minutes in the place of the player lost 3 of 3. Now it wins 12 of 12, after 11 to 24 minutes |
+| **A visitor** | A light vehicle of the enemy comes over the water to the tanks and is there within a minute | Nothing happened for eleven minutes. It was a tank first, and it took the smelter of whoever had his tanks elsewhere |
+| **The sea** | The match begins as the sea leaves. The sea bed comes up while one builds, and the way to the enemy is dry as the first tank is ready | The first water came while the first army was on its way |
+| **After the first tank** | A sign at the edge of the screen: "Destroy the enemy base". A right-click on it sends the army there | The hints ended just there |
+| **The build menu** | Only what can be built, until the first tank. Units show their picture and their price, the name is on its card. The card goes when its picture is clicked | 125 words at the most |
+| **Loading** | A picture, who plays, and the bar | Nobody could read 85 words in three seconds |
+| **The end** | After a win: main menu, play again, and in gold a new coast | The golden key led to Medium, straight from the easiest match |
+
+Two things are for everybody. **No card stands over the match before the mouse is moved,** because it still lies where START was. **The Mount is shorter:** the sea comes after 2:20 instead of 5:00, on Easy the attacks on the castle come closer together, and the view begins with the army and the castle in one picture.
+
+### Decisions
+
+- The help is in the match itself (`MatchSetup.SeaFrom`, `Aids`, `Bonus`), so a save and a replay have it too. The visit is an order in the log like every other one.
+- A win in the easier match counts in the record. It is a match on Easy, and to say anything else would be one more text.
+- "Never played" means: no match that is over, saved or to be seen again, no mission, no war, and no choice in the set-up. The easier match goes on after a loss, and ends with a win or with the first change in the set-up.
+- Tried and taken out: to send the first army to the enemy base by a hint (the match was over after three minutes), or to a vent in the middle (a fight in 4 of 6). A match that begins at low water: the first army met the rising sea on its way.
+
+## How it is now
+
+| Measured | Before | PLAY | QUICK MATCH |
+| --- | --- | --- | --- |
+| Clicks to the first order | 2 | 1 | 1 |
+| Seconds to it, without loading | 22 | 7 | 12, or 2 when the way in is skipped |
+| First own shot, who follows the screen | 11:34 | 0:25 | 0:47 |
+| First own shot, 12 matches with other luck, one plays who does nothing | | | 0:46 to 1:02, in all 12 |
+| Words: first screen, loading | 43, 85 | 14, 4 | 14, 20 |
+| Words in the first ten minutes | 64 to 125 | 39 to 52 | 51 to 66 |
+| The sea changes the ground on the screen | not seen | from 2:20 | from the first second |
+| Who follows the screen and then attacks | lost at 19:34 | | won at 6:39 and 6:54 |
+| Who gives one order and nothing more | | holds the castle at 6:30 | |
+
 ## Scores
 
-| Point | Before, own | Before, fresh eyes |
-| --- | --- | --- |
-| 1 One way in | 4 | 5 |
-| 2 Quick to the first order | 7 | 7 |
-| 3 One knows what to do | 3 | 3 |
-| 4 The first shot | 0 | 3 |
-| 5 Something wonderful | 0 | 2 |
-| 6 Nobody waits | 0 | 3 |
-| 7 Few words | 2 | 4 |
-| 8 The sea is a pleasure | 1 | 4 |
-| 9 The end leads on | 3 | 4 |
-| 10 For everybody | 5 | 4 |
-| **Together** | **25** | **39** |
+| Point | Before, own | Before, fresh eyes | After the first repairs, fresh eyes | After the second, fresh eyes | At the end, own |
+| --- | --- | --- | --- | --- | --- |
+| 1 One way in | 4 | 5 | 7 | 10 | 10 |
+| 2 Quick to the first order | 7 | 7 | 10 | 10 | 10 |
+| 3 One knows what to do | 3 | 3 | 7 | 7 | 9 |
+| 4 The first shot | 0 | 3 | 10 | 9 | 10 |
+| 5 Something wonderful | 0 | 2 | 5 | 6 | 8 |
+| 6 Nobody waits | 0 | 3 | 6 | 5 | 7 |
+| 7 Few words | 2 | 4 | 7 | 6 | 7 |
+| 8 The sea is a pleasure | 1 | 4 | 6 | 7 | 8 |
+| 9 The end leads on | 3 | 4 | 5 | 6 | 8 |
+| 10 For everybody | 5 | 4 | 7 | 7 | 8 |
+| **Together** | **25** | **39** | **70** | **73** | **85** |
 
-The fresh judge saw 23 pictures and the measure, and nothing else. What holds it down, in that judge's order: the hints lead to no fight, they stop at the first tank, nothing memorable happens early, the sea is hidden, and there is too much on the screen.
+Each fresh judge was another one, saw only pictures and the measure, and was told no earlier score. The first saw 23 pictures, the second 31, the third 35.
+
+**The aim of 90 is not reached.** The third judge gave 73. After that the unit names, the powers, two of the five keys at the end and the longest quiet minutes in The Mount were taken away, and only the own score was taken again: nobody else has looked at the last state. What stands in the way of more:
+
+- **40 words at every step** cannot be had in a match with a base. The clock, the money, seven buildings with their names and the bar of the army are about 50. Less would hide what one needs.
+- **20 seconds without anything** neither. The army drives for 70 s to the enemy base, on the smallest of the large maps. One can build meanwhile, but the screen shows the own base.
+- **The sea returns after 7:56 in the quick match,** and who attacks well has won by then. Earlier it would meet the first army on its way.
+- **The end of The Mount** still has five keys, because it is the same one for old players.
+
+![](../design/shots/first-hour-now-1.jpg) ![](../design/shots/first-hour-now-2.jpg) ![](../design/shots/first-hour-now-3.jpg) ![](../design/shots/first-hour-now-4.jpg)
+
+**Not proven:** no person has played it. All walks were made by a program that is led from outside, so nobody has laughed or sighed. With a controller only the way into The Mount and to the castle was played, and the quick match only as far as the first selection.
+
+`PARTS=firsthour tools/selftest.sh` plays the first screen, both ways in and what must not change for old players.
