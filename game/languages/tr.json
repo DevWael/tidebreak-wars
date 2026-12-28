@@ -2143,7 +2143,6 @@
   "{0} to {1} of {2}": "{0}-{1} / {2}",
   "More": "Devamı",
   "The rest of this page": "Sayfanın devamı",
-  "No crossing": "Geçit yok",
   "A building is ready. Press again to place it.": "Bir bina hazır. Koymak için tekrar basın.",
   "Not in this match.": "Bu maçta yok.",
   "ORDERED": "SIRADA",
@@ -2479,13 +2478,10 @@
    "one": "{0} araç tehlikede",
    "other": "{0} araç tehlikede"
   },
-  "Sea in": "Denize",
   "Sea returns in": "Denizin dönmesine",
   "High water in": "Yükselmesine",
-  "Leaves in": "Çekilmesine",
   "Sea leaves in": "Denizin çekilmesine",
   "Low water in": "Tam çekilmesine",
-  "to safety": "güvenli yere",
   "GREAT WAVE {0} OF {1}": "BÜYÜK DALGA {0} / {1}",
   "WAVE {0} OF {1}": "DALGA {0} / {1}",
   "GREAT WAVE {0}": "BÜYÜK DALGA {0}",
@@ -4052,8 +4048,7 @@
   "Start": "Başla",
   "Defend": "Savun",
   "This battle counts as lost": "Bu savaş yenilgi sayılacak",
-  "This war ends": "Bu savaş bitecek",
-  "War for the coast": "Kıyı savaşı"
+  "This war ends": "Bu savaş bitecek"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "FETİH",

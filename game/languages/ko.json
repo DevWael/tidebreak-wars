@@ -2119,7 +2119,6 @@
   "{0} to {1} of {2}": "{0}~{1} / {2}",
   "More": "더 보기",
   "The rest of this page": "나머지 목록",
-  "No crossing": "건널 수 없음",
   "A building is ready. Press again to place it.": "건물이 준비됐습니다. 다시 눌러 배치하십시오.",
   "Not in this match.": "이 게임에는 없습니다.",
   "ORDERED": "예약됨",
@@ -2433,13 +2432,10 @@
   "{0} vehicles in danger": {
    "other": "위험한 차량 {0}대"
   },
-  "Sea in": "밀물까지",
   "Sea returns in": "밀물까지",
   "High water in": "만조까지",
-  "Leaves in": "썰물까지",
   "Sea leaves in": "썰물까지",
   "Low water in": "간조까지",
-  "to safety": "대피",
   "GREAT WAVE {0} OF {1}": "대형 웨이브 {0}/{1}",
   "WAVE {0} OF {1}": "웨이브 {0}/{1}",
   "GREAT WAVE {0}": "대형 웨이브 {0}",
@@ -3968,8 +3964,7 @@
   "Start": "시작",
   "Defend": "방어",
   "This battle counts as lost": "이 전투는 패배로 기록됩니다",
-  "This war ends": "지금 전쟁은 끝납니다",
-  "War for the coast": "해안 쟁탈전"
+  "This war ends": "지금 전쟁은 끝납니다"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "정복",

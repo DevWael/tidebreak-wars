@@ -2143,7 +2143,6 @@
   "{0} to {1} of {2}": "{0} تا {1} از {2}",
   "More": "بیشتر",
   "The rest of this page": "بقیه‌ی این صفحه",
-  "No crossing": "راه نیست",
   "A building is ready. Press again to place it.": "یک ساختمان آماده است. برای نصبش دوباره بزنید.",
   "Not in this match.": "در این نبرد نیست.",
   "ORDERED": "در صف",
@@ -2479,13 +2478,10 @@
    "one": "{0} خودرو در خطر",
    "other": "{0} خودرو در خطر"
   },
-  "Sea in": "تا آمدن آب",
   "Sea returns in": "تا بازگشت آب",
   "High water in": "تا بالا آمدن آب",
-  "Leaves in": "تا رفتن آب",
   "Sea leaves in": "تا رفتن آب",
   "Low water in": "تا پایین رفتن آب",
-  "to safety": "به جای امن",
   "GREAT WAVE {0} OF {1}": "موج بزرگ {0} از {1}",
   "WAVE {0} OF {1}": "موج {0} از {1}",
   "GREAT WAVE {0}": "موج بزرگ {0}",
@@ -4052,8 +4048,7 @@
   "Start": "شروع",
   "Defend": "دفاع",
   "This battle counts as lost": "این نبرد باخت حساب می‌شود",
-  "This war ends": "این جنگ تمام می‌شود",
-  "War for the coast": "جنگ بر سر ساحل"
+  "This war ends": "این جنگ تمام می‌شود"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",
