@@ -12,7 +12,7 @@ import model_parts as parts
 import soviet as so
 from kit import Forge
 from make_models import UP, lines, noise, smooth, unit
-from soviet_units import TURN, body, exhaust, rivets, star
+from soviet_units import TURN, bed_edge, body, boiler_fittings, cab_fittings, exhaust, rivets, rubber, star
 from soviet_units import cast as cast_
 from tanks import running_gear
 from trucks import drum, prism
@@ -897,6 +897,16 @@ def crawling_bastion():
             running_gear(m, 2.72, [1.30, 0.0, -1.30], 0.50, 1.46, (2.02, 1.12), (-2.02, 1.12), 0.46)
             housing(m, 1.95, 3.60, 2.56, 1.50, 2.86)
             m.gap([[2.0, 2.862, 0], [3.55, 2.862, 0]], UP, 0.05)
+            # Doors to the wheels, lids on the roof.
+            for q, half, high in ((0.0, 0.62, 2.50), (1.42, 0.52, 2.22), (-1.42, 0.52, 2.22)):
+                door = [[3.602, 1.66, q + half], [3.602, 1.66, q - half], [3.602, high, q - half], [3.602, high, q + half]]
+                with m.only(0, 1):
+                    d.plate(m, door, thick=0.055, material="lowsteel", bevel=0, slope=0.04)
+                m.outline([[p[0] + 0.056, p[1], p[2]] for p in door], 0.10, 0.22, 0.03, 0.028)
+                with m.baked():
+                    m.box([3.665, 2.0, q - half * 0.6], [0.05, 0.09, 0.24], "iron")
+            for q in (0.72, -0.72):
+                m.outline([[2.20, 2.864, q + 0.42], [3.34, 2.864, q + 0.42], [3.34, 2.864, q - 0.42], [2.20, 2.864, q - 0.42]], 0.04, 0.24, 0.036, 0.030)
             m.place()
         d.lamp(m, 2.75, 1.90, 7.32, 0.46, 0.28)
         parts.lamp(m, 2.75, 1.85, -7.34, 0.12, "tail", -1, "red")
@@ -908,6 +918,29 @@ def crawling_bastion():
                     drum(m, 2.70, 1.50, [(q - 0.12, 0.655), (q + 0.12, 0.655)], "gilt", 14)
     m.box([0, 1.45, 0], [3.7, 1.5, 12.8], "dark", bottom=True)
     m.slab([(1.9, 6.75), (2.55, 6.2), (2.95, 1.9), (2.95, -1.9), (2.55, -6.6), (2.0, -7.2), (-2.0, -7.2), (-2.55, -6.6), (-2.95, -1.9), (-2.95, 1.9), (-2.55, 6.2), (-1.9, 6.75)][::1], 2.05, 3.30, "lowsteel", "forged", bevel=0.07)
+    # The hull: plates with rivets, lit portholes, a ladder up to the fort, a rail behind, a hatch with a ring to tow.
+    for _ in m.both("hull"):
+        edge = lambda z: float(np.interp(z, [-7.2, -6.6, -1.9, 1.9, 6.2, 6.75], [2.0, 2.55, 2.95, 2.95, 2.55, 1.9]))
+        for z in (5.4, 4.0, 2.6, 0.62, -0.62, -2.6, -4.0, -5.4):
+            m.gap([[edge(z) + 0.004, 2.14, z], [edge(z) + 0.004, 3.22, z]], [1, 0, 0], 0.045)
+            for e in (-0.12, 0.12):
+                m.row([edge(z + e), 2.20, z + e], [edge(z + e), 3.16, z + e], [1, 0, 0], 0.2, 0.034, "forged")
+        m.gap([[edge(z) + 0.004, 2.48, z] for z in (6.1, 1.9, -1.9, -6.5)], [1, 0, 0], 0.04)
+        with m.only(0, 1):
+            for z in (1.35, 0.0, -1.35):
+                with m.same("porthole"):
+                    m.tube([2.90, 2.86, z], [3.03, 2.86, z], 0.19, "gilt", 8)
+                    m.disc([3.034, 2.86, z], [1, 0, 0], 0.135, "lantern", 8)
+            parts.ladder(m, [2.30, 3.34, 3.62], [2.24, 4.96, 3.62], 0.46, (0, 0, 1), 0.36)
+        m.row([edge(1.4) - 0.12, 3.302, 1.4], [edge(6.0) - 0.12, 3.302, 6.0], UP, 0.3, 0.04, "forged")
+    stern = [[1.92, 2.12, -7.2], [-1.92, 2.12, -7.2], [-1.92, 3.22, -7.2], [1.92, 3.22, -7.2]]
+    m.outline(stern, 0.08, 0.30, 0.04, 0.038)
+    with m.only(0, 1):
+        d.plate(m, stern, (0.36, 0.64), (0.14, 0.80), 0.07, "lowsteel", 0, 0.24)
+        m.hose([d.on(stern, a, b, h) for a, b, h in ((0.46, 0.50, 0.05), (0.46, 0.38, 0.26), (0.54, 0.38, 0.26), (0.54, 0.50, 0.05))], 0.05, "gilt", 5)
+    with m.baked():
+        for a in (0.08, 0.72):
+            d.plate(m, stern, (a, a + 0.20), (0.16, 0.36), 0.02, "caution")
     # The ram: two plates that meet in a brass edge.
     n0, s0, t0, u0 = np.array([0, 0.75, 6.98]), np.array([1.92, 0.80, 6.35]), np.array([0, 2.90, 7.42]), np.array([1.92, 2.90, 6.86])
     flip, back = lambda p: p * [-1, 1, 1], np.array([0, 0, -0.6])
@@ -915,7 +948,11 @@ def crawling_bastion():
     with m.only(0, 2):
         m.beam(n0 + [0, 0.05, 0], t0 + [0, -0.03, 0], 0.22, "gilt")
     for _ in m.both("ram"):
-        rivets(m, [n0, s0, u0, t0], np.cross(s0 - n0, t0 - n0), 0.32, 0.05, 0.18)
+        rivets(m, [n0, s0, u0, t0], np.cross(s0 - n0, t0 - n0), 0.32, 0.045, 0.09)
+        face = [d.on([n0, s0, u0, t0], *q) for q in ((0.09, 0.07), (0.95, 0.07), (0.95, 0.93), (0.09, 0.93))]
+        with m.only(0, 1):    # thick blocks take the blows
+            m.face([d.on(face, *q, 0.010) for q in ((0.01, 0.01), (0.99, 0.01), (0.99, 0.99), (0.01, 0.99))], "dark")
+            d.tiles(m, face, 2, 3, 0.055, 0.10, "team", 0, 0.0, slope=0.035)
     # The fort: brick with lit slits, a brass band, battlements and a stepped roof in the colour of the side.
     z = 3.62
     ring = lambda r0, r1, y0, y1, paint, cap=None, sides=16: m.lathe([0, 0, z], [(r0, y0), (r1, y1)], paint, sides, cap=cap)
@@ -970,6 +1007,20 @@ def crawling_bastion():
     # Behind: a boiler across a house of brick, and two chimneys with fire.
     m.box([0, 3.75, -5.45], [3.9, 0.96, 2.8], "brick", "lowsteel", bevel=0.05)
     m.tube([-1.86, 4.62, -4.85], [1.86, 4.62, -4.85], 0.84, "team", 18, bevel=0.06)
+    for x in (-0.65, 0.65):
+        with m.baked():
+            m.tube([x - 0.02, 4.62, -4.85], [x + 0.02, 4.62, -4.85], 0.852, "seam", 40)
+        for q in np.linspace(-1.5, 1.5, 15):
+            w = np.array([0, np.cos(q), np.sin(q)])
+            m.bolts([[x + e, 4.62, -4.85] + w * 0.84 for e in (-0.10, 0.10)], w, 0.032)
+    for _ in m.both("end of the boiler"):
+        for q in np.arange(12) * TURN / 12:
+            m.bolts([[1.86, 4.62 + 0.70 * np.sin(q), -4.85 + 0.70 * np.cos(q)]], [1, 0, 0], 0.036)
+        with m.baked():
+            m.tube([1.855, 4.62, -4.85], [1.885, 4.62, -4.85], 0.40, "iron", 32)
+        with m.only(0, 1):    # a gauge, and a pipe down to the house
+            m.tube([1.84, 4.62, -4.85], [1.94, 4.62, -4.85], 0.20, "gilt", 9)
+            m.disc([1.945, 4.62, -4.85], [1, 0, 0], 0.15, "lantern", 9)
     for x in (-1.30, 0, 1.30):
         with m.only(0, 2), m.same("hoop"):
             m.tube([x - 0.12, 4.62, -4.85], [x + 0.12, 4.62, -4.85], 0.885, "gilt", 18)
