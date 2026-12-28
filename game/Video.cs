@@ -203,7 +203,7 @@ public static class Video
     {
         _file = file ?? _file;
         using var saved = new ConfigFile();
-        bool found = saved.Load(_file) == Error.Ok;
+        bool found = saved.LoadWhole(_file);
         Read(saved, found, "video", Chosen);
         _lowered = null;
         _most = NoLimit;

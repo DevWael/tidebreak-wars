@@ -9,30 +9,50 @@ namespace TidebreakWars.Game;
 /// </summary>
 public static class KeptFile
 {
+    private static readonly HashSet<string> _unread = []; // files that are there and could be neither read nor copied
+
+    /// <summary>For the self-test: stands for a disk that is full.</summary>
+    internal static bool Fails { get; set; }
+
     /// <summary>Writes it. When that is not possible the old file stays as it was.</summary>
-    public static bool SaveWhole(this ConfigFile file, string path)
+    /// <param name="atOnce">It has to be on the disk also when the power fails in the next moment. That takes a while, so it is not for a slider.</param>
+    public static bool SaveWhole(this ConfigFile file, string path, bool atOnce = false)
     {
-        string whole = ProjectSettings.GlobalizePath(path), fresh = whole + ".new";
+        string whole = ProjectSettings.GlobalizePath(path), fresh = $"{whole}.{Guid.NewGuid():N}.new"; // two games may write at the same time
         try
         {
-            using (var stream = new FileStream(fresh, FileMode.Create, System.IO.FileAccess.Write))
+            if (_unread.Contains(whole)) { SetAside(whole); _unread.Remove(whole); }
+            using (var stream = new FileStream(fresh, FileMode.CreateNew, System.IO.FileAccess.Write))
             {
                 stream.Write(Encoding.UTF8.GetBytes(file.EncodeToText()));
-                stream.Flush(true);
+                stream.Flush(atOnce);
             }
+            if (Fails) throw new IOException();
             File.Move(fresh, whole, true);
             return true;
         }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { return false; }
+        catch (Exception problem) when (Expected(problem))
+        {
+            try { File.Delete(fresh); } catch (Exception other) when (Expected(other)) { }
+            return false;
+        }
     }
 
-    /// <summary>Reads it. One that is there and cannot be read is kept as .old, because the next thing written would take its place.</summary>
+    /// <summary>
+    /// Reads it. One that is there and cannot be read is kept as .old, because the next thing written takes its place. A virus scanner or another game may
+    /// hold it for a moment, so it asks more than once.
+    /// </summary>
     public static bool LoadWhole(this ConfigFile file, string path)
     {
-        if (file.Load(path) == Error.Ok) return true;
         string whole = ProjectSettings.GlobalizePath(path);
-        try { if (File.Exists(whole)) File.Copy(whole, whole + ".old", true); }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { }
+        string? text = null;
+        for (int n = 0; n < 5 && text == null && File.Exists(whole); n++)
+            try { text = File.ReadAllText(whole); } catch (Exception problem) when (Expected(problem)) { Thread.Sleep(50); }
+        if (text != null && file.Parse(text) == Error.Ok) return true;
+        try { if (File.Exists(whole)) SetAside(whole); } catch (Exception problem) when (Expected(problem)) { _unread.Add(whole); }
         return false;
     }
+
+    private static void SetAside(string whole) => File.Copy(whole, whole + ".old", true);
+    private static bool Expected(Exception problem) => problem is IOException or UnauthorizedAccessException;
 }

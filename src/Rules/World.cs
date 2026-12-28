@@ -251,7 +251,7 @@ public sealed partial class World
         _brick = Houses.Length > 0 ? Enumerable.Range(0, Types.Count).FirstOrDefault(t => Types[t].Role == Role.Command) : -1;
         (_risen, _sits, _mother, _hatch) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_load, _hook, _lifter, _liftFrom, _heldSince, _delivers) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
-        (_boards, _boardsSince, _letsOut, _doorAt) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
+        (_calledAt, _boards, _boardsSince, _letsOut, _doorAt) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
         _wall = Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command);
         (_breach, _siege) = (new int[capacity], new int[capacity]);
@@ -395,7 +395,7 @@ public sealed partial class World
             (_shelter[i], _ring[i], _charge[i], _chargeOn[i], _chargedAt[i], _holdsUntil[i], _hauled[i]) = (0, 0, 0, 0, 0, 0, false);
             (_risen[i], _sits[i], _mother[i], _hatch[i]) = (0, 0, 0, 0);
             (_load[i], _hook[i], _lifter[i], _liftFrom[i], _heldSince[i], _delivers[i]) = (0, 0, 0, 0, 0, false);
-            (_boards[i], _boardsSince[i], _letsOut[i], _doorAt[i]) = (0, 0, 0, 0);
+            (_calledAt[i], _boards[i], _boardsSince[i], _letsOut[i], _doorAt[i]) = (0, 0, 0, 0, 0);
             for (int other = 0; other < Count; other++)
             {
                 if (Aim[other] == i) Aim[other] = -1;
