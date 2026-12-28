@@ -169,7 +169,7 @@ public partial class SelfTest
         HideWorld(past);
         Check("a second earlier is another battle, and the match waits outside", past != battle && !battle.IsInsideTree() && Math.Abs(past.TickNow - (tick - 1 - 20)) < 3, $"{past.TickNow} {tick}");
         Check("nothing is seen that the player did not see", past.Now.Open == battle.Now.Open && Enumerable.Range(0, past.Now.Count).Where(i => past.Now.Alive[i] && past.Now.Team[i] != battle.Side).All(i => places.TryGetValue(past.Now.Tick, out Vector3[]? then) ? i < then.Length && then[i] != Vector3.Zero : true));
-        Check("everybody is where he was", places.TryGetValue(past.Now.Tick, out Vector3[]? was) && Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).All(i => past.Now.Place[i].DistanceTo(was[i]) < 0.01f), $"tick {past.Now.Tick}");
+        Check("everybody is where he was", places.TryGetValue(past.Now.Tick, out Vector3[]? was) && Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).All(i => past.Now.Place[i].DistanceTo(was[i]) < 0.01f), was == null ? $"tick {past.Now.Tick} was not noted: {string.Join(" ", places.Keys.Where(t => Math.Abs(t - past.Now.Tick) < 6))}" : $"tick {past.Now.Tick}: {string.Join(" ", Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).Where(i => past.Now.Place[i].DistanceTo(was[i]) >= 0.01f).Select(i => $"{i} {past.Now.Place[i]} {was[i]}"))}");
         Check("hour, weather and look are the same there", past.Night is { Dark: > 0.9f } && WeatherView.Forced?.Kind == WeatherKind.Rain && past.Camera.Current && past.Photo == photo.Eye);
         double since = past.TickNow;
         await Tap(Key.Period);
@@ -225,6 +225,7 @@ public partial class SelfTest
         photo = main.Photo!;
         from = photo.Eye.Place;
         yaw = photo.Eye.Yaw;
+        await PadTap(JoyButton.A); // the first press only takes it into the hands
         PadStick(false, new Vector2(0, -1)); await Frames(20); PadStick(false, Vector2.Zero);
         PadStick(true, new Vector2(1, 0)); await Frames(10); PadStick(true, Vector2.Zero);
         await Frames(4);

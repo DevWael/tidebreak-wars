@@ -84,7 +84,7 @@ public partial class Terrain
         (_photoSky, _skyBefore) = (now, _air.BackgroundEnergyMultiplier);
         var sky = (ProceduralSkyMaterial)_air.Sky.SkyMaterial;
         (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor, sky.GroundBottomColor) = (top, far, far, far); // beyond the edge of the world there is haze and nothing green
-        sky.SkyCoverModulate = Colors.White.Lerp(new Color("ffc79a"), warm) with { A = Mathf.Lerp(Mathf.Lerp(0.62f, 0.28f, night), 0.85f, grey) };
+        sky.SkyCoverModulate = Colors.White.Lerp(new Color("ffc79a"), warm).Lerp(new Color("a3acb3"), grey) with { A = Mathf.Lerp(Mathf.Lerp(0.62f, 0.28f, night), 0.85f, grey) };
         (_air.FogLightColor, _air.FogSunScatter, _air.FogAerialPerspective) = (far * _air.BackgroundEnergyMultiplier * Mathf.Lerp(1, 0.55f, night), 0.12f * (1 - night) * (1 - grey), 0.6f);
         _air.FogDensity = 0.0011f + 0.0016f * grey;
         ShowStars(night * (1 - grey));
