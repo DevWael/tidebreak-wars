@@ -14,6 +14,7 @@ public partial class Battle
     /// <summary>The last moment of the replay is on the screen.</summary>
     public bool AtEnd => Replay is { } show && (Now.Tick >= show.Ticks || _broken && Now.Tick == Match.World.Tick);
     private volatile bool _broken;
+    private double _settles; // s: after its last moment the match stands still, but what is falling just then still comes down
     private int _replayTaken = -1; // the tick at which it was kept last
 
     /// <summary>One tick of the rules, beside the drawing.</summary>
@@ -38,7 +39,7 @@ public partial class Battle
     private void KeepToTheReplay()
     {
         Now.Events.RemoveAll(e => IsPrivate(e.Kind));
-        if (AtEnd) Frozen = true;
+        if (AtEnd && !Frozen) (Frozen, _settles) = (true, 8);
     }
 
     /// <summary>The mouse only moves the view.</summary>
