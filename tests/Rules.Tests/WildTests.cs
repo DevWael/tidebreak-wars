@@ -189,7 +189,7 @@ public class WildTests
         World world = match.World;
         Upheaval one = match.Wild.All[0];
         int ship = Enumerable.Range(0, world.Types.Count).First(n => world.Types[n].Mover == Mover.Ship && !world.Types[n].IsBuilding), tank = Enumerable.Range(0, world.Types.Count).First(n => Fits(world.Types[n]));
-        int low = world.Add(ship, 0, Near(world.Map, one, 90, h => h < -1800)), high = world.Add(tank, 0, Near(world.Map, one, 130, h => h > 6000));
+        int low = world.Add(ship, 0, Near(world.Map, one, 90, c => world.Map.Ground[c] < -1800)), high = world.Add(tank, 0, Near(world.Map, one, 130, c => world.Map.Ground[c] > 4500 && world.Map.NeverCloses(Mover.Land, c)));
         (int before, int above) = (world.Health[low], world.Health[high]);
         while (world.Tick < one.From + 16 * Second) match.Step();
         Assert.InRange(world.Health[low], before / 2, before - 1);
@@ -198,10 +198,10 @@ public class WildTests
 
     private static int Near(Map map, Upheaval one, int metres, Func<int, bool> fits)
     {
-        for (int turn = 0; turn < 64; turn++)
+        for (int turn = 0; turn < 64 * 4; turn++)
         {
-            int cell = map.CellAt(one.X + (int)(Math.Cos(turn * 0.098) * metres * 1000), one.Y + (int)(Math.Sin(turn * 0.098) * metres * 1000));
-            if (fits(map.Ground[cell]) && !one.Cells.Contains(cell)) return cell;
+            int cell = map.CellAt(one.X + (int)(Math.Cos(turn * 0.098) * (metres - turn / 64 * 12) * 1000), one.Y + (int)(Math.Sin(turn * 0.098) * (metres - turn / 64 * 12) * 1000));
+            if (fits(cell) && !one.Cells.Contains(cell)) return cell;
         }
         throw new InvalidOperationException("no such place");
     }

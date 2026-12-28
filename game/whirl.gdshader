@@ -14,7 +14,7 @@ varying vec3 at;            // the same three
 varying float edge;
 
 vec3 where(float round_, float up, float veil) {
-	float wide = mix(3.4, 6.5, veil) + mix(25.0, 40.0, veil) * pow(up, 1.75) + 9.0 * exp(-up * 26.0) * (1.0 + veil);
+	float wide = mix(3.4, 6.5, veil) + mix(25.0, 40.0, veil) * pow(up, 1.75);
 	wide *= mix(0.25, 1.0, grown);
 	wide *= 1.0 + 0.10 * sin(up * 17.0 - now * 3.1) + 0.06 * sin(round_ * 12.566 + up * 23.0 - now * 6.0);
 	float a = round_ * 6.2831853;
@@ -38,10 +38,10 @@ void fragment() {
 	float fine_ropes = 0.5 + 0.5 * sin(6.2831853 * (at.x * 14.0 + at.y * 7.0 - turn * 8.0) + 9.0 * (big - 0.5) + 5.0 * (small - 0.5));
 	float body = 0.24 * ropes + 0.12 * fine_ropes + 0.40 * big + 0.24 * small;
 	float rim = smoothstep(0.05, 0.75, edge);
-	float cover = mix(smoothstep(0.36, 0.60, body) * 0.94, smoothstep(0.50, 0.74, body) * 0.50, at.z);
-	cover *= mix(0.55, 1.0, rim) * smoothstep(1.0, 0.45, at.y) * smoothstep(0.0, 0.25, grown);
+	float cover = mix(mix(0.42, 0.96, smoothstep(0.34, 0.58, body)), smoothstep(0.50, 0.74, body) * 0.50, at.z);
+	cover *= mix(0.55, 1.0, rim) * smoothstep(0.85, 0.30, at.y) * smoothstep(0.0, 0.25, grown);
 	float sun = 0.5 + 0.5 * dot(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), normalize(vec3(-0.5, 0.4, -0.55)));
-	vec3 colour = mix(vec3(0.050, 0.070, 0.080), vec3(0.66, 0.73, 0.75), clamp(-0.10 + 1.9 * smoothstep(0.36, 0.72, body) * (0.25 + 0.75 * sun) * 0.75 + 0.35 * smoothstep(0.25, 0.0, at.y), 0.0, 1.0));
+	vec3 colour = mix(vec3(0.035, 0.050, 0.060), vec3(0.42, 0.48, 0.51), clamp(-0.10 + 1.9 * smoothstep(0.36, 0.72, body) * (0.25 + 0.75 * sun) * 0.75 + 0.35 * smoothstep(0.25, 0.0, at.y), 0.0, 1.0));
 	if (night.x + night.y > 0.0) colour = dusked(colour);
 	ALBEDO = colour * cover;
 	ALPHA = cover;
