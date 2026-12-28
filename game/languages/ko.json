@@ -4068,7 +4068,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "이 컴퓨터에 가장 좋은 화면: {0}, {1}p. 지금은 {2}, {3}p입니다.",
   "What costs most here: {0}": "여기서 가장 무거운 것: {0}",
   "The whole report is copied. Paste it into a message.": "보고서 전체가 복사되었습니다. 메시지에 붙여 넣으세요.",
-  "Back to the menu": "메뉴로 돌아가기"
+  "Back to the menu": "메뉴로 돌아가기",
+  "Wild land": "자연의 분노",
+  "Rockfall": "산사태",
+  "Volcano": "화산",
+  "Whirlwind": "용오름",
+  "Not on this map": "이 지도에는 없음"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "컴퓨터가 대신 플레이",
@@ -4239,6 +4244,20 @@
   "9 gone in a minute": "1분에 9대 격파",
   "Radar gone by 2:00": "2:00 전에 레이더 파괴",
   "None past the tanks": "전차 뒤로 통과 없음",
-  "As good as new": "새것처럼"
+  "As good as new": "새것처럼",
+  "Armoury": "병기고",
+  "ARMOURY": "병기고",
+  "TRY IT": "써 보기",
+  "NATO": "NATO",
+  "Soviet Union": "소련",
+  "Numbers": "능력치",
+  "Health": "체력",
+  "Fly": "날기",
+  "Drive": "움직이기",
+  "Open": "열기",
+  "Shoot": "발사",
+  "Stars": "별",
+  "Next": "다음",
+  "Targets": "표적"
  }
 }

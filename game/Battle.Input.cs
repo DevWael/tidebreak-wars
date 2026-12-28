@@ -22,6 +22,7 @@ public partial class Battle
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (Match.Trial) return; // the armoury has hands of its own
         if (Paused || _done)
         {
             if (_done && input is InputEventKey { Pressed: true, Echo: false } last && IsRetry(last)) RetryWanted?.Invoke();
