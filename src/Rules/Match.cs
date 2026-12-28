@@ -134,7 +134,7 @@ public sealed partial class Match
         RunBoons();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
         else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
-        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); FindWinner(); RunHarbour(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) FindWinner(); RunHarbour(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 

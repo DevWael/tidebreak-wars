@@ -26,7 +26,7 @@ public class CoastLandTests
         // Root, floor and whole numbers are the same everywhere. Sines, powers and logarithms come from the system and differ in the last digit; Exact.cs has its own.
         var bad = new Regex(@"MathF?\.(Sin|Cos|Tan|Asin|Acos|Atan|Atan2|Exp|Log|Log2|Log10|Pow|Cbrt|Sinh|Cosh|Tanh|FusedMultiplyAdd|SinCos|Hypot)\b|new Random\b|Random\.Shared|DateTime|Stopwatch|Environment\.|HashCode|GetHashCode");
         string folder = Path.Combine(Path.GetDirectoryName(Here())!, "../../src/NewCoast");
-        string[] files = [.. Directory.GetFiles(folder, "*.cs")];
+        string[] files = [.. Directory.GetFiles(folder, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("/obj/") && !f.Contains("/bin/"))];
         Assert.True(files.Length > 8);
         Assert.Equal([], files.SelectMany(f => File.ReadLines(f).Where(l => !l.TrimStart().StartsWith("//") && bad.IsMatch(l)).Select(l => $"{Path.GetFileName(f)}: {l.Trim()}")));
     }
