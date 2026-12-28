@@ -92,11 +92,19 @@ public class NationalWeaponTests
 
     private static int Sea(Match match, int near) => Enumerable.Range(0, Grid.Cells).Where(c => match.World.Map.NeverCloses(Mover.Ship, c)).MinBy(c => Grid.Between(c, near));
 
+    // The lowland around the enemy, what is nearest to deep water first. It is the same land in every match here, and to look for the water from each cell took nine tenths of these tests.
+    private static readonly Lazy<int[]> _lowland = new(() =>
+    {
+        Map map = new Match(Today.Bases(3)).World.Map;
+        int[] coast = [.. Enumerable.Range(0, Grid.Cells).Where(c => IsDeep(c) && !(IsDeep(c - 1) && IsDeep(c + 1) && IsDeep(c - Grid.Width) && IsDeep(c + Grid.Width)))];
+        return [.. Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && Grid.Between(c, Theirs) < 200_000L * 200_000).OrderBy(c => coast.Min(sea => Grid.Between(c, sea)))];
+        bool IsDeep(int c) => c >= 0 && c < Grid.Cells && map.NeverCloses(Mover.Ship, c);
+    });
+
     /// <summary>A power plant on the lowland near deep water.</summary>
     private static (int Cell, int Plant) Shore(Match match)
     {
-        Map map = match.World.Map;
-        int cell = Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && Grid.Between(c, Theirs) < 200_000L * 200_000).OrderBy(c => Grid.Between(c, Sea(match, c))).ToArray().First(c => match.World.CanPlace(Plant, c, legs: true));
+        int cell = _lowland.Value.First(c => match.World.CanPlace(Plant, c, legs: true));
         return (cell, match.World.Add(Plant, 1, cell));
     }
 
@@ -253,8 +261,6 @@ public class NationalWeaponTests
         for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Grid.Width);
         world.Views[0].Light(-1, Grid.CentreX(Theirs), Grid.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);
         world.Views[0].Light(-1, Grid.CentreX(shore), Grid.CentreY(shore), TeamView.FromAbove, 20_000, int.MaxValue);
-        // PowerTests shows that it takes five minutes to load. Here four of them are over, or ten matches would do nothing else.
-        match.Players[0].Charge = Power.FirstCharge - 60 * Tide.TicksPerSecond;
         Strike? strike = null;
         for (int t = 0; t < Power.FirstCharge + 2 * Tide.Cycle && strike == null; t++)
         {
