@@ -43,7 +43,7 @@ internal static class Rivals
             Parallel.For(0, matches, parallel, n =>
             {
                 (double without, Meeting seen, double time) = Play(habit, begin + n, null);
-                Memory memory = Sure(brings ?? habit, sure);
+                Recall memory = Sure(brings ?? habit, sure);
                 played[n] = (without, both ? Play(habit, begin + n, memory).Won : 0, seen, time);
             });
             double before = played.Average(x => x.Without) * 100, after = played.Average(x => x.With) * 100, mean = after - before;
@@ -55,9 +55,9 @@ internal static class Rivals
         (Builder.CharacterFor, Builder.Studies) = (null, null);
         return 0;
 
-        static Memory Sure(string habit, int how) => habit switch { "air" => new(0, Air: how), "sea" => new(0, Sea: how), "rush" => new(0, Rush: how), "walls" => new(0, Walls: how), _ => new(0) };
+        static Recall Sure(string habit, int how) => habit switch { "air" => new(0, Air: how), "sea" => new(0, Sea: how), "rush" => new(0, Rush: how), "walls" => new(0, Walls: how), _ => new(0) };
 
-        (double Won, Meeting Seen, double Minutes) Play(string habit, int m, Memory? memory)
+        (double Won, Meeting Seen, double Minutes) Play(string habit, int m, Recall? memory)
         {
             Country rival = Country.Find(only[m % only.Length])!;
             Country[] others = [.. Country.All.Where(c => c.Union != rival.Union)];
@@ -80,7 +80,7 @@ internal static class Rivals
                 var past = new List<(Meeting, bool)>();
                 for (int k = 0; k < row; k++)
                 {
-                    Memory? memory = Memory.From(0, past);
+                    Recall? memory = Recall.From(0, past);
                     (won[n, k], Meeting seen, _) = Play(each[k % each.Length], begin + n + k * matches / only.Length * only.Length, memory);
                     sure[n, k] = memory?.Main is { } main ? memory.Of(main) : 0;
                     past.Insert(0, (seen, won[n, k] == 1));

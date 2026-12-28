@@ -55,7 +55,7 @@ public sealed record Meeting(int First = 0, Way By = Way.None, int Land = 0, int
 /// </summary>
 /// <param name="About">The player it is about, by his place in the set-up.</param>
 /// <param name="Air">How sure it is that he comes through the air, from 0 to 100. So too Sea, Rush and Walls.</param>
-public sealed record Memory(int About, int Air = 0, int Sea = 0, int Rush = 0, int Walls = 0)
+public sealed record Recall(int About, int Air = 0, int Sea = 0, int Rush = 0, int Walls = 0)
 {
     /// <summary>So many matches a rival looks back.</summary>
     public const int Back = 3;
@@ -72,7 +72,7 @@ public sealed record Memory(int About, int Air = 0, int Sea = 0, int Rush = 0, i
     /// after each win in a row he prepares less, after a defeat again with all he has. So neither side runs away over many matches.
     /// </summary>
     /// <param name="newest">The last matches, the newest first, and whether the rival won.</param>
-    public static Memory? From(int about, IReadOnlyList<(Meeting Seen, bool Won)> newest)
+    public static Recall? From(int about, IReadOnlyList<(Meeting Seen, bool Won)> newest)
     {
         (Meeting Seen, bool Won)[] known = [.. newest.Where(m => m.Seen.Teaches).Take(Back)];
         if (known.Length == 0) return null;
@@ -80,7 +80,7 @@ public sealed record Memory(int About, int Air = 0, int Sea = 0, int Rush = 0, i
         int sure = known.Length switch { 1 => 70, 2 => 85, _ => 100 }, all = weights.Take(known.Length).Sum(), row = newest.TakeWhile(m => m.Won).Count();
         int care = row switch { 0 => 100, 1 => 80, 2 => 60, _ => 40 };
         int Sure(Habit habit) => known.Select((m, n) => m.Seen.Shows(habit) * weights[n]).Sum() / all * sure / 100 * care / 100 is var s && s >= Least ? s : 0;
-        var memory = new Memory(about, Sure(Habit.Air), Sure(Habit.Sea), Sure(Habit.Rush), Sure(Habit.Walls));
+        var memory = new Recall(about, Sure(Habit.Air), Sure(Habit.Sea), Sure(Habit.Rush), Sure(Habit.Walls));
         return memory.Main == null ? null : memory;
     }
 

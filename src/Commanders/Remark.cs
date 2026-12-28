@@ -22,16 +22,16 @@ public static class Remark
     /// <param name="brings">What the rival expects now.</param>
     /// <param name="fooled">The last time it expected something and the player did something else.</param>
     /// <param name="won">Whether the rival won the last match, or null when there was none.</param>
-    public static string? Greets(string? country, Memory? brings, bool fooled, bool? won) =>
+    public static string? Greets(string? country, Recall? brings, bool fooled, bool? won) =>
         won == null ? null : Of(country, "before", fooled ? "fooled" : brings?.Main is { } habit ? NameOf(habit) : won == true ? "won" : "lost");
 
     /// <summary>At the end of a match, or null when there is nothing to say.</summary>
     /// <param name="brought">What the rival expected before it.</param>
     /// <param name="won">Whether the rival won.</param>
-    public static string? Parts(string? country, Memory? brought, Meeting seen, bool won)
+    public static string? Parts(string? country, Recall? brought, Meeting seen, bool won)
     {
         if (!seen.Teaches) return null;
-        if (brought?.Main is { } expected) return Of(country, "after", seen.Shows(expected) < Memory.Least ? "fooled" : won ? "held" : "beaten");
+        if (brought?.Main is { } expected) return Of(country, "after", seen.Shows(expected) < Recall.Least ? "fooled" : won ? "held" : "beaten");
         Habit habit = Enum.GetValues<Habit>().MaxBy(seen.Shows);
         return seen.Shows(habit) >= 50 ? Of(country, "after", NameOf(habit)) : null;
     }

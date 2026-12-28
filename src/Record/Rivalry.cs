@@ -5,12 +5,12 @@ namespace TidebreakWars.Record;
 /// <summary>What one computer of a finished match takes home about the player.</summary>
 /// <param name="Place">Its place in <see cref="PlayedMatch.Players"/>.</param>
 /// <param name="Brought">What it expected before this match, or null when it knew nothing.</param>
-public sealed record RivalNote(int Place, Meeting Seen, Memory? Brought = null)
+public sealed record RivalNote(int Place, Meeting Seen, Recall? Brought = null)
 {
     internal bool MakesSense(PlayedMatch match) => (object?)Seen is not null && Seen.MakesSense && Place >= 0 && Place < match.Players.Length && Place != match.Me && (Brought == null || Enum.GetValues<Habit>().All(h => Brought.Of(h) is >= 0 and <= 100));
 
     /// <summary>It was sure of something, and the player did something else.</summary>
-    public bool Fooled => Seen.Teaches && Brought?.Main is { } expected && Seen.Shows(expected) < Memory.Least;
+    public bool Fooled => Seen.Teaches && Brought?.Main is { } expected && Seen.Shows(expected) < Recall.Least;
 }
 
 /// <summary>How it stands between the player and one rival. Open: they have not met, or nobody leads.</summary>
@@ -49,7 +49,7 @@ public sealed class Rivalry
 
     /// <summary>What this rival brings to the next match against the player.</summary>
     /// <param name="about">The place of the player in that match.</param>
-    public Memory? Remembers(int about) => Memory.From(about, [.. Met.Where(m => m.Note != null).Select(m => (m.Note!.Seen, !m.Won))]);
+    public Recall? Remembers(int about) => Recall.From(about, [.. Met.Where(m => m.Note != null).Select(m => (m.Note!.Seen, !m.Won))]);
 
     /// <summary>All ten, in the order of the countries.</summary>
     public static IReadOnlyList<Rivalry> All(IReadOnlyList<PlayedMatch> matches) => [.. Rules.Country.All.Select(c => Of(matches, c.Id))];
@@ -76,7 +76,7 @@ public sealed class Rivalry
     /// <summary>The same match, in which every rival knows what he knows. A match without a memory stays as it is.</summary>
     public static MatchSetup Bring(MatchSetup setup, IReadOnlyList<PlayedMatch> matches)
     {
-        if (!Memory.IsFor(setup)) return setup;
+        if (!Recall.IsFor(setup)) return setup;
         int me = Array.FindIndex(setup.Players, p => p.Computer == null);
         return setup with { Players = [.. setup.Players.Select(p => p with { Memory = p.Side != setup.Players[me].Side && p is { Computer: not null, Country: { } country } ? Of(matches, country).Remembers(me) : null })] };
     }
