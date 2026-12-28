@@ -20,7 +20,7 @@ public sealed partial class LifePlan
             var at = new Vector2(boat.X, boat.Z);
             LifeWay? way = boat.X > 4 && boat.Z > 4 && boat.X < _land.MapWide - 4 && boat.Z < _land.MapHigh - 4 && Boats.Count(b => b.Way.Length > 5) < MostBoats ? ToSea(cell, at) : null;
             way ??= new LifeWay([Stand(at), Stand(at + new Vector2(0.4f, 0))], -5, 5);
-            Boats.Add(new Boat(boat.Name, LifeKind.Smack, LifeKind.SmackEmpty, NearVillage(at, 160), way, boat.Turn, _land.HeightAt(boat.X, boat.Z), boat.Name == "trawler" ? 1.4f : 0, boat.Size, Colors.White, _dice.NextSingle()));
+            Boats.Add(new Boat(boat.Name, LifeKind.Smack, LifeKind.SmackEmpty, NearVillage(at, 160), way, boat.Turn, _land.HeightAt(boat.X, boat.Z), boat.Name == "trawler" ? BridgeView.TrawlerDraft : 0, boat.Size, Colors.White, _dice.NextSingle()));
         }
         foreach (Village village in Villages.OrderByDescending(v => v.Homes.Count(h => Homes[h].Name == "fishing-hut")))
         {

@@ -72,6 +72,20 @@ public sealed partial class LifePlan
         line = LifeWay.Soft(line, 3);
         var heights = line.Select(p => _land.HeightAt(p.X, p.Y)).ToArray();
         for (int round = 0; round < 6; round++) for (int n = 1; n < heights.Length - 1; n++) heights[n] = Math.Max((heights[n - 1] + 2 * heights[n] + heights[n + 1]) / 4, _land.HeightAt(line[n].X, line[n].Y));
+        // No bump of the ground comes through between two points or under one of the rails.
+        for (int n = 0; n < heights.Length - 1; n++)
+        {
+            Vector2 along = (line[n + 1] - line[n]).Normalized(), side = new Vector2(along.Y, -along.X) * 1.1f;
+            float missing = 0;
+            for (float s = 0; s <= 1; s += 0.125f)
+                for (int across = -1; across <= 1; across++)
+                {
+                    Vector2 at = line[n].Lerp(line[n + 1], s) + side * across;
+                    missing = Math.Max(missing, _land.HeightAt(at.X, at.Y) - Mathf.Lerp(heights[n], heights[n + 1], s));
+                }
+            heights[n] += missing;
+            heights[n + 1] += missing;
+        }
         var way = new LifeWay([.. line.Select((p, n) => new Vector3(p.X, heights[n], p.Y))], 5, 5);
         foreach (Vector2 p in line) Take(p, 1);
         Rails = new Railway(way, wagons, One(Style.Cloth));
