@@ -20,7 +20,7 @@ public partial class SelfTest
         KeptFile.Fails = true;
         bool stays = !With(9).SaveWhole(path) && Number() == 8;
         KeptFile.Fails = false;
-        stays &= Directory.GetFiles(Path.GetDirectoryName(whole)!, "kept-test.cfg.*").Length == 0;
+        stays &= Directory.GetFiles(Path.GetDirectoryName(whole)!, "kept-test.cfg*").All(name => name == whole); // ".*" would find the file itself too
         const string torn = "[one\nnumber=";
         File.WriteAllText(whole, torn);
         int errors = _errors.Seen.Length;
@@ -259,6 +259,61 @@ public partial class SelfTest
         Check("the window does not close over a match that could not be saved without a question either", asks && stayed && gone, $"{asks} {stayed} {gone}");
         File.Delete(folder);
         Directory.Move(aside, folder);
+
+        // ---- When it takes too long ----
+
+        gone = false;
+        bool rests = battle.Paused;
+        Main.InsteadOfQuit = () => gone = true;
+        var disk = new TaskCompletionSource();
+        (Main.SlowDisk, Main.AsksAfter) = (disk.Task, 300);
+        main.Notification((int)NotificationWMCloseRequest);
+        await Done(() => FindButton(main, "Wait") != null);
+        await Frames(2);
+        Shoot("saves-slow");
+        bool asked = !gone && Fits() && Inside();
+        Main.AsksAfter = 60_000;
+        await Tap(Key.Enter); // whoever presses a key without looking waits
+        await Frames(3);
+        bool waits = !gone && FindButton(main, "Wait") == null && Find<WaitScreen>(main).Any();
+        main.Notification((int)NotificationWMCloseRequest); // he wishes it again
+        await Done(() => FindButton(main, "Wait") != null);
+        waits &= !gone && FindButton(main, "Wait") != null;
+        disk.SetResult(); // it is done while he reads
+        await Done(() => gone);
+        Check("a save that takes long is not given up without a question, and waiting is what happens by itself", asked && waits && gone, $"{asked} {waits} {gone}");
+        await Frames(2);
+        bool cleared = FindButton(main, "Wait") == null;
+        foreach (WaitScreen wait in Find<WaitScreen>(main)) wait.QueueFree();
+        gone = false;
+        disk = new TaskCompletionSource();
+        (Main.SlowDisk, Main.AsksAfter) = (disk.Task, 300);
+        main.Notification((int)NotificationWMCloseRequest);
+        await Done(() => FindButton(main, "Wait") != null);
+        await Press("Close");
+        await Done(() => gone);
+        Check("who does not want to wait closes it", cleared && gone, $"{cleared} {gone}");
+        disk.SetResult();
+        (Main.SlowDisk, Main.AsksAfter, Main.InsteadOfQuit) = (Task.CompletedTask, 20_000, null);
+        await Frames(2);
+        foreach (WaitScreen wait in Find<WaitScreen>(main)) wait.QueueFree();
+        battle.Paused = rests;
+
+        // ---- A small file that cannot be written ----
+
+        KeptFile.ForgetFailure();
+        said.Clear();
+        KeptFile.Fails = true;
+        bool Lost() => !new ConfigFile().SaveWhole("user://kept-test.cfg");
+        bool lost = Lost();
+        await Frames(3);
+        // Over the battle while it runs, over the menu otherwise.
+        int lines = said.Count(s => s.StartsWith("Saving failed. Settings")) + Find<Label>(main).Count(l => l.IsVisibleInTree() && l.Text.StartsWith("Saving failed. Settings"));
+        Shoot("saves-file-lost");
+        lost &= Lost() && Lost();
+        bool again = KeptFile.ToTell;
+        KeptFile.Fails = false;
+        Check("a small file that cannot be written is told once, and not again and again", lost && lines == 1 && !again, $"{lost} {lines} {again}");
 
         // ---- Leaving, going on, closing the window ----
 
