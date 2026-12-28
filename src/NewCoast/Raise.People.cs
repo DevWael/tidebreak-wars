@@ -71,7 +71,7 @@ internal sealed partial class Raise
     /// <summary>Fields of old times, each with its own shape. In a delta the low ones are rice: the Flood covers them, and the dykes between them stay dry.</summary>
     private void TillFields()
     {
-        if (!Climate.Fields) { Array.Fill(Border, 99); return; }
+        if (!Climate.Fields || Plan.Story is Story.Islands or Story.Volcano or Story.Fjords or Story.Lagoon) { Array.Fill(Border, 99); return; }
         const float size = 54;
         bool rice = Plan.Story == Story.Delta;
         G.Rows(row =>
@@ -274,7 +274,7 @@ internal sealed partial class Raise
                 if (h > 2.6f + 0.2f * Small[n]) kind = Climate.Land;
                 if (Climate.Snow > 0 && h > 3.1f && Snow(n) > 0.55f) kind = Soil.Snow;
                 if (dunes && h > 3.2f && Large[n] > 0.16f) kind = Soil.Dune;
-                if (Tilled[n]) kind = h < 2.2f ? Soil.Farm : Border[n] < 1.3f && Plan.Story != Story.Delta && Noise.Luck((int)(Parcel[n] * 9999), 3, _seed) < 0.75f && Middle[n] < 0.35f ? Soil.Hedge : Parcel[n] < 0.55f ? Soil.Field : kind;
+                if (Tilled[n]) kind = h < 2.2f ? Soil.Farm : Border[n] < 1.3f && Climate.Name == "storm" && Plan.Story != Story.Delta && Noise.Luck((int)(Parcel[n] * 9999), 3, _seed) < 0.75f && Middle[n] < 0.35f ? Soil.Hedge : Parcel[n] < 0.55f ? Soil.Field : kind;
                 if (lean[n] > 0.62f && h > 1) kind = Soil.Rock;
                 if (Base[n] > 3) kind = Soil.Packed;
                 if (Wood[n] > 0.5f) kind = Climate.Wood;
