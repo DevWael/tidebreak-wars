@@ -67,11 +67,17 @@ public sealed partial class LifeView
             if (he.Doing == Doing.Inside) continue;
             Outside++;
             if (he.Doing == Doing.RunsHome) Running++;
-            if (who.Task == LifeTask.Fire && he.Doing == Doing.There && _plan.Fires.FindIndex(f => f.Village == who.Village) is >= 0 and var fire) _atFire[fire]++;
+            if (who.Task == LifeTask.Fire && he.Doing == Doing.There && FireOf(who.Village) is >= 0 and var fire) _atFire[fire]++;
             Vector3 place = who.Way.At(he.Far, out float heading);
             if (!_crowd.Sees(place, 6)) continue;
             Draw(ref he, who, n, place, heading, delta);
         }
+    }
+
+    private int FireOf(int village)
+    {
+        for (int n = 0; n < _plan!.Fires.Count; n++) if (_plan.Fires[n].Village == village) return n;
+        return -1;
     }
 
     private void Live(ref PersonState he, in LifePlan.Person who, bool afraid, float delta)
