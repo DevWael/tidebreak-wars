@@ -16,11 +16,11 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, size);
             main.ShowMissions();
             await Frames(5);
-            Check($"one campaign is open and the two others stand beside it, size {size}", Open() == "open shut shut" && Fits() && Inside());
+            Check($"one campaign is open and the others stand beside it, size {size}", Open() == "open shut shut shut" && Fits() && Inside());
             Shoot($"eleven-page-{size}");
             await Click(Find<Button>(main).First(b => b.Name == "Campaign xi").GetGlobalRect().GetCenter(), MouseButton.Left);
             await Frames(4);
-            Check($"a press opens the third one, size {size}", Find<MissionScreen>(main).Single().Chosen is { Id: "xi1" } && Open() == "shut shut open" && Find<Button>(main).Any(b => b.Name == "xi1") && !Find<Button>(main).Any(b => b.Name == "Mission1") && Fits() && Inside());
+            Check($"a press opens the third one, size {size}", Find<MissionScreen>(main).Single().Chosen is { Id: "xi1" } && Open() == "shut shut open shut" && Find<Button>(main).Any(b => b.Name == "xi1") && !Find<Button>(main).Any(b => b.Name == "Mission1") && Fits() && Inside());
             Shoot($"eleven-open-{size}");
         }
         Video.Set(Setting.InterfaceSize, 2);

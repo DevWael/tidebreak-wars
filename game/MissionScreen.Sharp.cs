@@ -120,14 +120,15 @@ public sealed partial class MissionScreen
     }
 
     /// <summary>What a star is for: a sign and a word or two. The first one is for the aim, with its number.</summary>
+    /// <param name="large">On the result: the star stands large above the words.</param>
     /// <param name="order">A new star flies in, as the first (0), the second or the third. -1 for one that is just there.</param>
-    internal sealed partial class StarPlate(MissionPlan battle, int star, bool won, int order = -1) : Control
+    internal sealed partial class StarPlate(MissionPlan battle, int star, bool won, int order = -1, bool large = false) : Control
     {
         private double _time;
 
         public override void _Ready()
         {
-            (CustomMinimumSize, MouseFilter) = (new Vector2(0, 84), MouseFilterEnum.Ignore);
+            (CustomMinimumSize, MouseFilter) = (new Vector2(0, large ? 176 : 84), MouseFilterEnum.Ignore);
             SetProcess(order >= 0);
         }
 
@@ -141,12 +142,12 @@ public sealed partial class MissionScreen
         public override void _Draw()
         {
             float come = order < 0 ? 1 : Math.Clamp((float)(_time - 0.35 - order * 0.45) / 0.3f, 0, 1);
-            if (star > 0) SharpStars.Plate(this, battle.Stars![star - 1].Sign, "", T(battle.Stars[star - 1].Text), won, false, come, order >= 0);
+            if (star > 0) SharpStars.Plate(this, battle.Stars![star - 1].Sign, "", T(battle.Stars[star - 1].Text), won, false, come, order >= 0, large);
             else
             {
                 MissionAim aim = battle.Aim!;
                 string number = aim.Time ? Look.Minutes(aim.Number * Tide.TicksPerSecond) : aim.Number > 0 ? AsIs($"{aim.Number}") : "";
-                SharpStars.Plate(this, aim.Sign, number, T(aim.Text), won, true, come, order >= 0);
+                SharpStars.Plate(this, aim.Sign, number, T(aim.Text), won, true, come, order >= 0, large);
             }
         }
     }
