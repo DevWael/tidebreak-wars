@@ -27,6 +27,7 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 - **It stands still until your first order.** The goal and the stars are there after two ticks. So there is time to look, and none is lost.
 - **Three stars:** done; done with little loss; and one that is only reached with a trick: the one of the table, or a better one. It says what was reached and never how, so nothing on the screen gives the trick away. During the battle they stand below the goal with what they count now. A star that is won stays, also when the next ones come in another try.
 - **One key begins it anew:** `R`, in the battle and on the result. It is the key of the defences, which these battles do not have; whoever gave that another key uses that one.
+- **Two pictures.** The page shows the situation. Whoever has won the third star sees the moment of the trick there from then on.
 - **No level, no cards, no vents.** The same battle for everybody, with the same chance every time.
 
 ![At the beginning](../design/shots/sharp-battle.jpg)
@@ -82,7 +83,7 @@ A person needs some minutes more, because he tries things. Those with a sea of t
 | `game/Main.Missions.cs` (`Retry`), `Battle.AwaitFirstOrder` | One key begins anew, and the time waits |
 | `game/Campaign.cs` | Which stars are won: `user://missions.cfg` |
 | `tests/Rules.Tests/SharpTests.cs`, `game/SelfTest.Sharp.cs` | `PARTS=sharp tools/selftest.sh` |
-| `tools/menu_art.sh FOLDER sharp` | The twelve pictures |
+| `tools/menu_art.sh FOLDER sharp` | The pictures: twelve situations, twelve tricks |
 
 ## Not proven
 

@@ -100,24 +100,39 @@ eleven) # The third campaign: the light that walks, the stove before the crater,
         shoot "splinter,0,1012,815,1,100,0,-60" "0.5,1040,760,30,light-$lamp,0.75,2,40" 800x900 --mission=xi1 --nomines --tide=20 --day=Night --aim=43 --sun=24,-60,b8c8f0,1.5,0a1730,2c4468 $dark
     done
     save light-on light-off ;;
-sharp) # Each battle at the moment of its trick: the tests play it up to that second. SHARP="reef bridge" takes only these.
-    while IFS='|' read -r id second view aim more; do
+sharp) # Each battle twice: the situation, and the moment of its trick, which is only seen by those who have found it.
+    # The tests play it up to that second. SHARP="reef bridge" takes only these, WHEN=won or WHEN=before only one kind.
+    while IFS='|' read -r when id second view aim more; do
         case " ${SHARP:-$id} " in *" $id "*) ;; *) continue ;; esac
-        shoot "" "0.3,$view" 1328x914 --mission=$id --play --tide=$second --aim=$aim $more < /dev/null
-        save mission-$id
+        [ "${WHEN:-$when}" = $when ] || continue
+        play=; [ $when = before ] || play=--play
+        shoot "" "0.3,$view" 1328x914 --mission=$id $play --tide=$second --aim=$aim $more < /dev/null
+        save "$(echo "$view" | cut -d, -f4)"
     done <<X ;;
-bait|170|128,103,40,mission-bait,0.75,9,46|2|--sun=16,60,ffd2a0,3.6,1d4a74,e9b98c
-mortars|100|1213,751,29,mission-mortars,2.6,13,48|5|
-reef|164|1030,1190,60,mission-reef,1.3,10,48|3|
-bridge|52|425,342,75,mission-bridge,-1.2,16,48|3|
-wood|159|512,122,24,mission-wood,1.5,12,52|2|
-lift|14|1352,1187,30,mission-lift,-2.2,9,50|19|
-airships|188|412,216,88,mission-airships,2.2,9,50|24|
-ice|112|350,103,42,mission-ice,-1.9,12,48|3|
-soldiers|105|518,466,108,mission-soldiers,1.9,8,54|26|
-quiet|148|408,738,58,mission-quiet,0.5,22,48|3|
-wall|102|402,1192,32,mission-wall,1.3,18,50|5|
-twenty|122|1744,331,38,mission-twenty,0.9,12,48|3|
+before|bait|1|247,128,48,mission-bait,-0.5,14,48|2|
+before|mortars|20|1316,806,62,mission-mortars,0.5,18,48|6|
+before|reef|3|803,1308,95,mission-reef,-0.9,10,48|4|
+before|bridge|38|360,336,62,mission-bridge,-1.9,12,50|3|
+before|wood|140|600,118,34,mission-wood,1.2,12,52|2|
+before|lift|9|1338,1296,42,mission-lift,2.4,9,50|4|
+before|airships|2|216,330,70,mission-airships,2.6,6,54|22|
+before|ice|12|441,90,50,mission-ice,0.4,12,50|3|
+before|soldiers|42|628,500,150,mission-soldiers,-1.5,6,50|28|
+before|quiet|3|372,722,95,mission-quiet,0.9,16,50|5|
+before|wall|3|400,1196,80,mission-wall,-0.4,14,50|5|
+before|twenty|60|1790,398,46,mission-twenty,2.4,9,50|3|
+won|bait|170|128,103,40,mission-bait-won,0.75,9,46|2|--sun=16,60,ffd2a0,3.6,1d4a74,e9b98c
+won|mortars|100|1213,751,29,mission-mortars-won,2.6,13,48|5|
+won|reef|164|1030,1190,60,mission-reef-won,1.3,10,48|3|
+won|bridge|52|425,342,75,mission-bridge-won,-1.2,16,48|3|
+won|wood|159|512,122,24,mission-wood-won,1.5,12,52|2|
+won|lift|14|1352,1187,30,mission-lift-won,-2.2,9,50|19|
+won|airships|188|412,216,88,mission-airships-won,2.2,9,50|24|
+won|ice|112|350,103,42,mission-ice-won,-1.9,12,48|3|
+won|soldiers|105|518,466,108,mission-soldiers-won,1.9,8,54|26|
+won|quiet|148|408,738,58,mission-quiet-won,0.5,22,48|3|
+won|wall|102|402,1192,32,mission-wall-won,1.3,18,50|5|
+won|twenty|122|1744,331,38,mission-twenty-won,0.9,12,48|3|
 X
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
