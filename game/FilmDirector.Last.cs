@@ -1,0 +1,36 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+// The same eye that finds the shots of a film finds those of the last minute of a match. There nothing moves any more, so the take is one moment.
+public sealed partial class FilmDirector
+{
+    /// <summary>What has just fallen, from the side and not far away: it goes down while the time nearly stands still.</summary>
+    /// <param name="by">Where those stand who brought it down: past them is best.</param>
+    public FilmShot? Falls(Vector3 foot, float reach, float high, double seconds, Vector3? by)
+    {
+        Vector3 look = foot + Vector3.Up * high * 0.45f;
+        Try[] all = [.. Around(ShotKind.Orbit, look, reach, [5, 10, 17], [reach * 2.3f + 15, reach * 3 + 24], 1, 0.90f, (43, 39), 26, 1)];
+        // Whoever has won stands on the near side of the picture, and it falls away from him.
+        if (by is { } victor && victor.DistanceTo(foot) > 8)
+        {
+            Vector3 way = ((victor - foot) with { Y = 0 }).Normalized();
+            for (int n = 0; n < all.Length; n++) { float round = (all[n].Round.Item1 + all[n].Round.Item2) / 2; all[n] = all[n] with { Wish = 1 + 0.22f * (Mathf.Sin(round) * way.X + Mathf.Cos(round) * way.Z) }; }
+        }
+        return Take(all, seconds);
+    }
+
+    /// <summary>A flag goes up: from low, and up with it.</summary>
+    public FilmShot? Rises(Vector3 foot, float tall, double seconds)
+    {
+        Vector3 look = foot + Vector3.Up * tall * 0.52f;
+        return Take([.. Around(ShotKind.Crane, look, 11, [3, 6, 10], [44, 54, 66], 1, 1.06f, (44, 42), 24, 1)], seconds);
+    }
+
+    private FilmShot? Take(Try[] tries, double seconds)
+    {
+        int before = Shots.Count;
+        Add(tries, take.From, seconds, [(seconds, 1)]);
+        return Shots.Count > before && Shots[^1].Worth >= 0 ? Shots[^1] : null;
+    }
+}

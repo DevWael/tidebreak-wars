@@ -174,7 +174,7 @@ public sealed partial class OutScreen(Battle battle) : Control
     }
 }
 
-/// <summary>Who won, both sides next to each other, and one thing to do better.</summary>
+/// <summary>Who won, and how the match went. Most of it is in ResultScreen.Story.cs.</summary>
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
@@ -185,67 +185,18 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Snapshot now = battle.Now;
         bool won = now.Winner == Sides.Own, tight = Menu.Tight;
-        // The fleet at high water for the winner, a burning shore for the loser.
-        Control root = Menu.Ground(won ? "victory" : "defeat", false, won ? 0.10f : 0.16f);
+        Control root = Behind(won);
         AddChild(root);
-        var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        root.AddChild(centre);
-        VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
+        VBoxContainer all = Page(root, tight);
         if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders));
-        if (battle.Mission is { } mission) { BuildMission(mission, won, all, tight); return; }
-        const int wide = 1440;
-        all.AddChild(new Banner(won, battle.Nation, Sides.NationsOf(now.Winner).FirstOrDefault(), Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
-
-        if (medals.Length > 0) AddMedals(all, wide, tight);
+        all.AddChild(new Headline(won, Reason(battle)) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
+        Menu.Gap(all);
+        if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
+        if (medals.Length > 0) AddMedals(all, WideTable, tight);
         if (news.Length > 0) AddNews(all);
-
-        VBoxContainer panel = Menu.Panel(all, tight ? 8 : 14, wide, sides: 36, above: tight ? 16 : 26);
-        HBoxContainer both = Menu.Row(panel, 36);
-        VBoxContainer table = Menu.Column(both, tight ? 4 : 10, true);
-        both.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(1, 0) });
-        VBoxContainer course = Menu.Column(both, 8);
-        HBoxContainer head = Menu.Row(table, 18);
-        if (Sides.Many) Ranks(table, now, tight);
-        else if (battle.Match.Players.Length > 2)
-        {
-            // The numbers below are those of whole teams.
-            Menu.Heading(head, Sides.Name(Sides.Own), 24, Sides.Ink(Sides.Colour(Sides.Own)));
-            Flags(Sides.Own);
-            Menu.Gap(head);
-            Flags(1 - Sides.Own);
-            Menu.Heading(head, T("The enemy"), 24, Sides.Ink(Sides.Colour(1 - Sides.Own)));
-
-            void Flags(int side)
-            {
-                Nation[] nations = Sides.NationsOf(side);
-                foreach (Nation nation in nations) head.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 3 ? new Vector2(34, 22) : new Vector2(52, 34) });
-            }
-        }
-        else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
-        {
-            PauseScreen.Side(head, own, Sides.Ink(Sides.Colour(Sides.Own)));
-            Menu.Gap(head);
-            Menu.Heading(head, enemy.Name, 24, Sides.Ink(Sides.Colour(1 - Sides.Own)));
-            head.AddChild(new PauseScreen.FlagFrame(enemy) { CustomMinimumSize = new Vector2(68, 44) });
-        }
-        if (!Sides.Many)
-        {
-            int me = Sides.Own, other = 1 - me;
-            if (now.Wave != null) AddWaves(table, now.Wave);
-            if (now.Harbour is { } held) Line(T("Time in the harbour"), held.Held[me], held.Held[other], true, Look.Minutes);
-            if (now.Wave != null) Line(T("Money: you, enemy"), Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
-            else Line(battle.Base == null ? T("Points") : T("Money earned"), Course.WorthOf(battle.Match, me), Course.WorthOf(battle.Match, other), true);
-            if (now.Wave == null) Line(T("Vents captured"), now.VentsTaken[me], now.VentsTaken[other], true);
-            if (now.Wave == null) Line(T("Most vents held at once"), battle.Course.MostVents(me), battle.Course.MostVents(other), true);
-            Line(T("Units lost in battle"), now.LostInBattle[me], now.LostInBattle[other], false);
-            Line(T("Units lost to the sea"), now.LostToWater[me], now.LostToWater[other], false);
-        }
-
-        HBoxContainer over = Menu.Row(course, 12);
-        Menu.Tag(over, battle.Base == null ? T("Points over time") : T("Money over time"), Menu.Gold, 21).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(over, Menu.Facts(battle.Match.Setup.Map, Language.IsEnglish ? T($"{Look.Minutes(now.Tick)} minutes") : Look.Minutes(now.Tick), battle.Levels), 18, new Color("d3e2ea"));
-        course.AddChild(new Chart(battle.Course, battle.Tides) { CustomMinimumSize = new Vector2(Sides.Many ? 500 : tight ? 560 : 580, 170), SizeFlagsVertical = SizeFlags.ExpandFill });
+        VBoxContainer panel = Menu.Panel(all, tight ? 8 : 12, WideTable, sides: 30, above: tight ? 14 : 20);
+        ComeUp((Control)panel.GetParent(), 0);
+        AddStory(panel, now, tight);
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
 
@@ -255,6 +206,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, harder = won && battle.CanBeHarder && !daily, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
+        ComeUp(row, 0.25f);
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
         if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
@@ -276,28 +228,6 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         void Next(string name, Action press, float width, string icon, bool main = false)
         {
             Menu.Key(row, name, press, width, 60, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon);
-        }
-
-        // The better side is bright, and its bar is longer.
-        void Line(string name, int mine, int theirs, bool more, Func<int, string>? written = null)
-        {
-            HBoxContainer line = Menu.Row(table, 12);
-            bool first = more ? mine > theirs : mine < theirs, second = more ? theirs > mine : theirs < mine;
-            Number(line, written?.Invoke(mine) ?? $"{mine:N0}", first, HorizontalAlignment.Left);
-            float most = Math.Max(1, Math.Max(mine, theirs));
-            line.AddChild(new Share(mine / most, Sides.Colour(Sides.Own), true) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
-            HBoxContainer middle = Menu.Row(line, 8);
-            (middle.SizeFlagsHorizontal, middle.Alignment) = (SizeFlags.ExpandFill, BoxContainer.AlignmentMode.Center);
-            Menu.Tag(middle, name, Menu.Ink, 21);
-            line.AddChild(new Share(theirs / most, Sides.Colour(1 - Sides.Own), false) { CustomMinimumSize = new Vector2(tight ? 140 : 150, 30) });
-            Number(line, written?.Invoke(theirs) ?? $"{theirs:N0}", second, HorizontalAlignment.Right);
-        }
-
-        static void Number(HBoxContainer into, string value, bool better, HorizontalAlignment side)
-        {
-            Label label = Menu.Words(into, value, 30, better ? Menu.Ink : Menu.Quiet, Look.Title);
-            label.HorizontalAlignment = side;
-            label.CustomMinimumSize = new Vector2(84, 0);
         }
     }
 
@@ -408,143 +338,6 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         BestKind.Faster => T($"Fastest win on {LevelName} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})"),
         _ => P(best.Count, $"{best.Count:N0} wins in a row, your longest streak yet", $"{best.Count:N0} wins in a row, your longest streak yet"),
     };
-
-    // How it was decided, and what the sea had to do with it. Only what the figures say.
-    private string Reason(bool won, Snapshot now)
-    {
-        if (now.Wave is { } wave) return ReasonOf(wave);
-        if (now.Harbour is { } harbour && harbour.Held[now.Winner] >= Harbour.Goal) return ReasonOf(won);
-        string who = Sides.Many ? Sides.FullName(now.Winner) : T("The enemy");
-        int points = battle.Match.PointsToWin, others = Sides.Count - 1;
-        if (Sides.Many && !won)
-        {
-            string place = Place(Array.IndexOf(battle.Course.Ranking(battle.Match), Sides.Own));
-            return battle.Base != null ? T($"{who} is the last team that still stands. You came {place} of {Sides.Count}")
-                : P(points, $"{who} was the first to {points:N0} points. You came {place} of {Sides.Count}", $"{who} was the first to {points:N0} points. You came {place} of {Sides.Count}");
-        }
-        if (Sides.Many && battle.Base != null) return P(others, $"You outlived {others} other teams", $"You outlived {others} other teams");
-        return battle.Base != null
-            ? won ? T("You destroyed the enemy base") : T("The enemy destroyed your base")
-            : won ? P(points, $"You were the first to {points:N0} points", $"You were the first to {points:N0} points") : P(points, $"The enemy was the first to {points:N0} points", $"The enemy was the first to {points:N0} points");
-    }
-
-    /// <summary>The flag of the winner over a wave, the word, and how it came to that.</summary>
-    private sealed partial class Banner(bool won, Nation? own, Nation? victor, string reason) : Control
-    {
-        private double _clock;
-
-        public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
-        public override void _Process(double delta) { _clock += delta; QueueRedraw(); }
-
-        public override void _Draw()
-        {
-            float middle = Size.X / 2, top = Size.Y - 268;
-            Color light = won ? Menu.Gold : new Color("ff8a75"), dark = new(0.010f, 0.030f, 0.048f, 0.84f), clear = new(dark, 0);
-            // A dark band over the whole width, which fades out at both sides.
-            float left = -GlobalPosition.X, right = left + GetViewportRect().Size.X;
-            DrawPolygon([new(left, top + 62), new(middle, top + 62), new(middle, Size.Y), new(left, Size.Y)], [clear, dark, dark, clear]);
-            DrawPolygon([new(middle, top + 62), new(right, top + 62), new(right, Size.Y), new(middle, Size.Y)], [dark, clear, clear, dark]);
-            foreach (float y in (ReadOnlySpan<float>)[top + 62, Size.Y - 1])
-            {
-                DrawPolygon([new(middle - 700, y), new(middle, y), new(middle, y + 2), new(middle - 700, y + 2)], [new Color(light, 0), light, light, new Color(light, 0)]);
-                DrawPolygon([new(middle, y), new(middle + 700, y), new(middle + 700, y + 2), new(middle, y + 2)], [light, new Color(light, 0), new Color(light, 0), light]);
-            }
-            Wave(top + 74, 15, 2.2f, 0.55f);
-            Wave(top + 88, 9, 1.6f, 0.30f);
-            if ((won ? own : victor) is { } winner)
-            {
-                var room = new Rect2(middle - 98, top - 8, 196, 118);
-                Vector2 size = winner.Flag.GetSize();
-                size *= Math.Min(room.Size.X / size.X, room.Size.Y / size.Y);
-                var flag = new Rect2(room.GetCenter() - size / 2, size);
-                DrawRect(flag.Grow(9), new Color(0, 0, 0, 0.45f));
-                DrawRect(flag.Grow(6), Menu.Dark);
-                DrawTextureRect(winner.Flag, flag, false);
-                DrawRect(flag.Grow(5), light, false, 3);
-            }
-            string word = won ? T("YOU ARE VICTORIOUS!") : T("YOU ARE DEFEATED");
-            int tall = Math.Min(118, (int)(118 * Math.Min(Size.X, GetViewportRect().Size.X) * 0.9f / Look.Wide(word, 118, Look.Title)));
-            if (Language.Rtl) tall = Math.Min(tall, 88); // letters that go below the line need their place
-            int up = Language.Rtl ? 14 : 0;
-            Look.Plain(this, new Vector2(middle, top + 219 - up), word, tall, new Color(0, 0, 0, 0.8f), HorizontalAlignment.Center, Look.Title);
-            Look.Plain(this, new Vector2(middle, top + 215 - up), word, tall, light, HorizontalAlignment.Center, Look.Title);
-            Look.Plain(this, new Vector2(middle, top + 252), reason, Menu.Letters(reason, 24, Size.X - 40, Look.Strong), Menu.Ink, HorizontalAlignment.Center, Look.Strong);
-
-            // The tide runs in from both sides towards the flag.
-            void Wave(float y, float high, float wide, float strength)
-            {
-                foreach (int side in (ReadOnlySpan<int>)[-1, 1])
-                {
-                    var line = new Vector2[61];
-                    var colours = new Color[61];
-                    for (int n = 0; n <= 60; n++)
-                    {
-                        float away = n / 60f;
-                        line[n] = new Vector2(middle + side * (120 + away * 430), y + high * 0.5f * Mathf.Sin(away * 26 + (float)_clock * 2.4f) * (1 - away * 0.6f));
-                        colours[n] = new Color(Menu.Sea, strength * (1 - away));
-                    }
-                    DrawPolylineColors(line, colours, wide * 1.6f, true);
-                }
-            }
-        }
-    }
-
-    /// <summary>Points or brine-fire of all teams from the start to the end, and behind them the sea: it shows at which tide somebody got ahead.</summary>
-    private sealed partial class Chart(Course course, SeaClock tides) : Control
-    {
-        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
-
-        public override void _Draw()
-        {
-            Look.Turn(this);
-            if (course.Moments.Count < 2) return;
-            const float foot = 24;
-            var box = new Rect2(0, 0, Size.X, Size.Y - foot);
-            float end = course.Moments[^1].Tick, most = Math.Max(1, course.Moments.Max(m => m.Worth.Max())) * 1.12f;
-            DrawRect(box, new Color(0, 0, 0, 0.30f));
-            // The tide, one wave for every cycle. High water has its name.
-            var sea = new List<Vector2>();
-            for (int n = 0; n <= 160; n++) sea.Add(new Vector2(box.Size.X * n / 160, box.End.Y - 2 - (box.Size.Y - 30) * tides.Level((int)(end * n / 160)) / Tide.FloodLevel));
-            DrawColoredPolygon([.. sea, box.End, new Vector2(0, box.End.Y)], new Color("2e9be0", 0.17f));
-            DrawPolyline([.. sea], new Color(Menu.Sea, 0.35f), 1.5f, true);
-            for (int moved = Tide.FloodAt * tides.Slower, from; !tides.Still && (from = tides.TickOf(moved)) < end; moved += tides.Cycle)
-            {
-                float middle = (from + Math.Min(end, tides.TickOf(moved + (Tide.FallingAt - Tide.FloodAt) * tides.Slower))) / 2 / end * box.Size.X;
-                if (middle > 30 && middle < box.Size.X - 30) Look.Plain(this, new Vector2(middle, 21), T("HIGH WATER"), 17, new Color(Menu.Sea, 0.8f), HorizontalAlignment.Center, Look.Title);
-            }
-            // Minutes along the foot.
-            int step = end > 12 * 60 * Tide.TicksPerSecond ? 5 : 2;
-            for (int minute = step; minute * 60 * Tide.TicksPerSecond < end * 0.97f; minute += step)
-            {
-                float x = minute * 60 * Tide.TicksPerSecond / end * box.Size.X;
-                DrawRect(new Rect2(x, 0, 1, box.Size.Y), new Color(1, 1, 1, 0.09f));
-                Look.Plain(this, new Vector2(x, Size.Y - 5), T($"{minute} min"), 17, new Color("d3e2ea"), HorizontalAlignment.Center);
-            }
-            foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 1 : 0).ThenByDescending(s => s))
-            {
-                int until = course.FellAt[side] < 0 ? int.MaxValue : course.FellAt[side]; // who is out has no line any more
-                Vector2[] line = [.. course.Moments.Where((m, n) => n < 2 || m.Tick <= until).Select(m => new Vector2(m.Tick / end * (box.Size.X - 8), box.End.Y - 3 - (box.Size.Y - 6) * m.Worth[side] / most))];
-                DrawPolyline(line, new Color(Menu.Dark, 0.8f), Sides.Many ? 5 : 7, true);
-                DrawPolyline(line, Sides.Colour(side), Sides.Many ? 2.8f : 3.5f, true);
-                if (Sides.Many) { Sides.Draw(this, line[^1], 6.5f, side); continue; }
-                DrawCircle(line[^1], 6, Menu.Dark, true, -1, true);
-                DrawCircle(line[^1], 4.5f, Sides.Colour(side), true, -1, true);
-            }
-            DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.3f), false, 1);
-        }
-    }
-
-    private sealed partial class Share(float share, Color colour, bool fromRight) : Control
-    {
-        public override void _Draw()
-        {
-            Look.Turn(this);
-            var box = new Rect2(0, Size.Y / 2 - 5, Size.X, 10);
-            DrawRect(box, new Color(1, 1, 1, 0.08f));
-            float wide = box.Size.X * share;
-            DrawRect(new Rect2(fromRight ? box.End.X - wide : box.Position.X, box.Position.Y, wide, box.Size.Y), colour);
-        }
-    }
 }
 
 /// <summary>For the people who test the game: three questions, and everything about the match as a text to send.</summary>
