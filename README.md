@@ -43,6 +43,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Trees, bushes and grass](docs/nature.md) | What grows on which map, how it is drawn, and how to add a plant |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
+| [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |

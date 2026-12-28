@@ -38,7 +38,7 @@ public partial class SpeedTest : Node3D
     private Strain _strain = null!;
     private Vector2 _place;
     private const float Zoom = 205;
-    private bool _finished, _gone;
+    private bool _finished, _chosen, _gone;
     private readonly bool _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: a few pictures of everything, to see that it works
     private Task<(ulong Result, double Time)> _proof = null!;
     private (int VSync, int Limit) _own;
@@ -86,7 +86,7 @@ public partial class SpeedTest : Node3D
         _strain?.Stop();
         AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
         // Without a choice the player's own settings come back.
-        if (!(Chooses && _finished) && !OS.GetCmdlineUserArgs().Contains("--speedtest")) Video.Load();
+        if (!(_chosen) && !OS.GetCmdlineUserArgs().Contains("--speedtest")) Video.Load();
         Chooses = false;
     }
 
@@ -138,6 +138,7 @@ public partial class SpeedTest : Node3D
             Free(false);
             Video.SetPreset(level);
             Video.Set(Setting.Resolution, Array.IndexOf(Video.Lines, lines));
+            _chosen = true;
             _summary.Add(T($"The game now uses {Video.NameOf(Video.Presets[level])} with {lines}p on this computer."));
             Report($"The game now uses {Video.Presets[level]} at {lines}p."); // no text
             Finish();
