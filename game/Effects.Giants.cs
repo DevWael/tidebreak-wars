@@ -139,11 +139,34 @@ public partial class Effects
         {
             (Vector3 place, bool wet) = on(from + way * far);
             float size = 1.5f + 0.5f * far / length;
-            if (wet) { Splash(place, 5 * size); Splash(place + side * 5, 3 * size); Splash(place - side * 5, 3 * size); }
-            else Explode(place + Vector3.Up * 2, size);
+            if (wet) { Burst(place, side, way, size); continue; }
+            Explode(place + Vector3.Up * 2, size);
             for (int n = 0; n < 7; n++)
                 foreach (int to in (ReadOnlySpan<int>)[-1, 1])
-                    Add(wet ? Kind.Spray : Kind.Smoke, place + side * to * 6 + Vector3.Up * 0.8f, side * to * Any(17, 32) + Vector3.Up * (wet ? Any(8, 16) : Any(0.5f, 4)) + way * Any(-6, 6), Any(2.2f, 3.4f), 3.4f, wet ? Any(1.1f, 1.8f) : Any(2, 3.6f), wet ? Foam : Dust with { A = 0.75f });
+                    Add(Kind.Smoke, place + side * to * 6 + Vector3.Up * 0.8f, side * to * Any(17, 32) + Vector3.Up * Any(0.5f, 4) + way * Any(-6, 6), Any(2.2f, 3.4f), 3.4f, Any(2, 3.6f), Dust with { A = 0.75f });
         }
+    }
+
+    /// <summary>The sea where a giant falls into it. No two places throw the water equally high, or from near it would look like a wall.</summary>
+    private void Burst(Vector3 place, Vector3 side, Vector3 way, float size)
+    {
+        float high = Any(0.45f, 1.15f);
+        // Jets, that get thinner towards their top.
+        for (int jet = 0; jet < 3; jet++)
+        {
+            Vector3 foot = place + side * Any(-7, 7) + way * Any(-3, 3), lean = side * Any(-5, 5) + way * Any(-3, 3);
+            float strong = high * Any(0.7f, 1.1f);
+            for (int n = 0; n < 5; n++) Add(Kind.Spray, foot, (Vector3.Up * (20 + 17 * n) + lean * (0.4f + 0.3f * n)) * strong, (3.4f - 0.5f * n) * size, (3.2f - 0.3f * n) * size, Any(1.5f, 2.5f), Foam with { A = 0.8f });
+        }
+        // Water that is pushed to both sides, low and wide.
+        for (int n = 0; n < 8; n++)
+        {
+            int to = n % 2 * 2 - 1;
+            Add(Kind.Spray, place + side * to * 6 + Vector3.Up * 0.8f, side * to * Any(14, 30) + Vector3.Up * Any(5, 13) + way * Any(-6, 6), Any(1.4f, 2.6f), 3.2f, Any(1.1f, 1.9f), Foam);
+        }
+        // Single drops fly out further than all of it.
+        for (int n = 0; n < 22; n++) Add(Kind.Spray, place + side * Any(-5, 5) + way * Any(-4, 4), side * Any(-22, 22) + way * Any(-8, 8) + Vector3.Up * Any(30, 85) * high, Any(0.18f, 0.5f), 0.15f, Any(1.8f, 3.2f), Foam);
+        // And mist that hangs there for a while and thins out.
+        for (int n = 0; n < 4; n++) Add(Kind.Smoke, place + side * Any(-9, 9) + Vector3.Up * Any(3, 20) * high, side * Any(-4, 4) + Vector3.Up * Any(0.5f, 3), Any(3.5f, 5.5f), 3, Any(3.5f, 6), Foam with { A = 0.26f }, Any(0.3f, 1.1f));
     }
 }
