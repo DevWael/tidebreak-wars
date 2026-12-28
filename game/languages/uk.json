@@ -4366,5 +4366,30 @@
   "The host has left": "Господар пішов",
   "Ready#person": "Готово",
   "READY#person": "ГОТОВО"
+ },
+ "photo mode": {
+  "Photo mode": "Фоторежим",
+  "Natural": "Природні",
+  "Warm": "Теплі",
+  "Cool": "Холодні",
+  "Cinema": "Кіно",
+  "Faded": "Вицвілі",
+  "Black and white": "Чорно-білі",
+  "One second back": "На секунду назад",
+  "Slow motion": "Сповільнена зйомка",
+  "Stop#time": "Зупинити",
+  "A little on": "Трохи вперед",
+  "Lens": "Об’єктив",
+  "Blur": "Розмиття тла",
+  "Tilt": "Нахил",
+  "Hour": "Час доби",
+  "Colours": "Кольори",
+  "Dark edges": "Віньєтка",
+  "Cinema bars": "Чорні смуги, як у кіно",
+  "Picture size": "Розмір знімка",
+  "Take a photo": "Зробити знімок",
+  "As in the match": "Як у матчі",
+  "Clear#weather": "Ясно",
+  "The photo could not be saved": "Не вдалося зберегти знімок"
  }
 }

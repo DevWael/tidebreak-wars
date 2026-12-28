@@ -4108,5 +4108,30 @@
   "The host has left": "ホストが退出しました",
   "Ready#person": "準備OK",
   "READY#person": "準備OK"
+ },
+ "photo mode": {
+  "Photo mode": "フォトモード",
+  "Natural": "ナチュラル",
+  "Warm": "ウォーム",
+  "Cool": "クール",
+  "Cinema": "シネマ",
+  "Faded": "色あせ",
+  "Black and white": "モノクロ",
+  "One second back": "1秒戻す",
+  "Slow motion": "スローモーション",
+  "Stop#time": "止める",
+  "A little on": "少し進める",
+  "Lens": "レンズ",
+  "Blur": "背景ぼかし",
+  "Tilt": "傾き",
+  "Hour": "時間帯",
+  "Colours": "カラーフィルター",
+  "Dark edges": "ビネット",
+  "Cinema bars": "シネマスコープの黒帯",
+  "Picture size": "写真サイズ",
+  "Take a photo": "撮影",
+  "As in the match": "対戦中と同じ",
+  "Clear#weather": "晴れ",
+  "The photo could not be saved": "写真を保存できませんでした"
  }
 }

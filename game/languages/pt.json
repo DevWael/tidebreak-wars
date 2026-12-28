@@ -4194,5 +4194,30 @@
   "The host has left": "O anfitrião saiu",
   "Ready#person": "Pronto",
   "READY#person": "PRONTO"
+ },
+ "photo mode": {
+  "Photo mode": "Modo foto",
+  "Natural": "Natural",
+  "Warm": "Quente",
+  "Cool": "Frio",
+  "Cinema": "Cinema",
+  "Faded": "Desbotado",
+  "Black and white": "Preto e branco",
+  "One second back": "Um segundo atrás",
+  "Slow motion": "Câmera lenta",
+  "Stop#time": "Parar",
+  "A little on": "Um pouco adiante",
+  "Lens": "Lente",
+  "Blur": "Desfoque",
+  "Tilt": "Inclinação",
+  "Hour": "Hora do dia",
+  "Colours": "Filtro de cor",
+  "Dark edges": "Vinheta",
+  "Cinema bars": "Barras de cinema",
+  "Picture size": "Tamanho da foto",
+  "Take a photo": "Tirar foto",
+  "As in the match": "Como na partida",
+  "Clear#weather": "Limpo",
+  "The photo could not be saved": "Não foi possível salvar a foto"
  }
 }

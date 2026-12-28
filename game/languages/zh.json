@@ -4108,5 +4108,30 @@
   "The host has left": "房主离开了",
   "Ready#person": "已准备",
   "READY#person": "准备"
+ },
+ "photo mode": {
+  "Photo mode": "拍照模式",
+  "Natural": "自然",
+  "Warm": "暖色",
+  "Cool": "冷色",
+  "Cinema": "电影",
+  "Faded": "褪色",
+  "Black and white": "黑白",
+  "One second back": "后退一秒",
+  "Slow motion": "慢动作",
+  "Stop#time": "定格",
+  "A little on": "前进一点",
+  "Lens": "焦距",
+  "Blur": "背景虚化",
+  "Tilt": "倾斜",
+  "Hour": "时段",
+  "Colours": "滤镜",
+  "Dark edges": "暗角",
+  "Cinema bars": "电影黑边",
+  "Picture size": "照片尺寸",
+  "Take a photo": "拍照",
+  "As in the match": "与对局一致",
+  "Clear#weather": "晴朗",
+  "The photo could not be saved": "照片无法保存"
  }
 }
