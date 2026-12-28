@@ -8,7 +8,7 @@ public sealed partial class Match
     private const int LavaBurns = 12;               // percent of the whole health in a second
     private const int SlideHarms = 70;              // the same for a mountain that comes down
     private const int WaveAfter = 4 * Tide.TicksPerSecond, WaveSpeed = 1100; // mm a tick
-    private const int WhirlEvery = 4, WhirlReach = 32_000, WhirlCore = 12_000, WhirlHarm = 30, HullHarm = 60, HullWave = 28_000; // ticks, mm, and percent of the whole health in a second
+    private const int WhirlEvery = 4, WhirlReach = 32_000, WhirlCore = 12_000, WhirlHarm = 30, HullHarm = 60, HullWave = 28_000, FireEvery = 10; // ticks, mm, and percent of the whole health in a second
     private const int LeavesBefore = 40 * Tide.TicksPerSecond; // units go out of the danger so long before it begins
     private const int RockReach = 9000, RockCore = 3500, RockHarm = 260; // mm and hit points
     private const int WildMargin = 9000;            // mm between the danger and where they go
@@ -64,6 +64,7 @@ public sealed partial class Match
                 case WildKind.Slide: Flow(n, SlideHarms); Surge(one); break;
                 case WildKind.Whirl: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Whirl(one); break;
                 case WildKind.Ship: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Ram(n, one); break;
+                case WildKind.Fire: if (tick % FireEvery == 0) Blaze(n, one); break;
                 case WildKind.Sand: break; // World.Sky.cs
             }
         }
@@ -167,6 +168,23 @@ public sealed partial class Match
         if (lies) World.HurtWallsOn([.. one.Cells]);
     }
 
+    /// <summary>A wood burns. Whoever is between the trees burns with them, soldiers most, and nobody waits there for it.</summary>
+    private void Blaze(int number, Upheaval one)
+    {
+        const int second = Tide.TicksPerSecond;
+        int since = World.Tick - one.From, to = _poured[number];
+        while (to < one.Cells.Length && one.When[to] <= since) to++;
+        _poured[number] = to;
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] == Mover.Air || World.IsAboard(i) || World.IsLifted(i) || !one.Reached.TryGetValue(World.CellOf(i), out int when)) continue;
+            bool burns = since >= when && since < when + WildPlan.FireStays * second;
+            if (burns) World.Harm(i, World.TypeOf(i).Health * (World.Kind[i] switch { Mover.Foot => 14L, Mover.Fixed => 3L, _ => 7L }) * FireEvery / second);
+            if (World.Alive[i] && World.Kind[i] != Mover.Fixed && (burns || since < when && since >= when - LavaAhead) && World.Order[i] == OrderKind.None && !World.IsMoving(i) && WayOutOf(i, one, 2000) is >= 0 and var way)
+                World.Give(new Command(World.Player[i], OrderKind.Move, way, -1, [World.IdOf(i)]));
+        }
+    }
+
     /// <summary>One rock hits the ground.</summary>
     private void FallRock(int number, Hit rock)
     {
@@ -205,7 +223,8 @@ public sealed partial class Match
     private void Settle(int number)
     {
         Upheaval one = Wild.All[number];
-        if (one.Cells.Length > 0 && one.Kind != WildKind.Ship) Map.Harden(one.Cells, one.Tops);
+        if (one.Cells.Length > 0 && one.Kind is WildKind.Volcano or WildKind.Slide) Map.Harden(one.Cells, one.Tops);
+        if (one.Kind == WildKind.Fire) Map.Scorch(one.Cells);
         if (_gifts[number] is >= 0 and var gift)
         {
             GoldField field = Gold[gift];

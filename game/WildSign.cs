@@ -29,8 +29,8 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
     /// <summary>What it says now, for the self-test.</summary>
     public (WildKind Kind, bool Lasts, string Time)? Shown { get; private set; }
 
-    public static string NameOf(WildKind kind) => kind switch { WildKind.Slide => T("Rockfall"), WildKind.Whirl => T("Whirlwind"), WildKind.Sand => T("Sandstorm"), WildKind.Ship => T("Ghost ship"), _ => T("Volcano") };
-    public static string IconOf(WildKind kind) => kind switch { WildKind.Slide => "rockfall", WildKind.Whirl => "whirl", WildKind.Sand => "w-sand", WildKind.Ship => "ghost-ship", _ => "volcano" };
+    public static string NameOf(WildKind kind) => kind switch { WildKind.Slide => T("Rockfall"), WildKind.Whirl => T("Whirlwind"), WildKind.Sand => T("Sandstorm"), WildKind.Ship => T("Ghost ship"), WildKind.Fire => T("Forest fire"), _ => T("Volcano") };
+    public static string IconOf(WildKind kind) => kind switch { WildKind.Slide => "rockfall", WildKind.Whirl => "whirl", WildKind.Sand => "w-sand", WildKind.Ship => "ghost-ship", WildKind.Fire => "wood-fire", _ => "volcano" };
 
     protected override void Paint(Snapshot now)
     {

@@ -39,7 +39,7 @@ public sealed partial class Minimap
         for (int n = 0; n < one.Cells.Length && one.When[n] <= since; n++)
         {
             float age = (since - one.When[n]) / (float)Tide.TicksPerSecond;
-            Color colour = one.Kind == WildKind.Ship ? new Color("7a3a2a") : one.Kind == WildKind.Slide ? new Color("77716b").Lightened(one.Cells[n] % 3 == 0 ? 0.12f : 0) : cold ? new Color("3a3437").Lightened(one.Cells[n] % 3 == 0 ? 0.08f : 0) : new Color("ffb04a").Lerp(new Color("b0341a"), Mathf.Clamp(age / 60, 0, 1));
+            Color colour = one.Kind == WildKind.Ship ? new Color("7a3a2a") : one.Kind == WildKind.Fire && age > WildPlan.FireStays ? new Color("4a443c") : one.Kind == WildKind.Slide ? new Color("77716b").Lightened(one.Cells[n] % 3 == 0 ? 0.12f : 0) : cold ? new Color("3a3437").Lightened(one.Cells[n] % 3 == 0 ? 0.08f : 0) : new Color("ffb04a").Lerp(new Color("b0341a"), Mathf.Clamp(age / 60, 0, 1));
             field.Picture.SetPixel(one.Cells[n] % Map.Width - left, one.Cells[n] / Map.Width - top, colour);
         }
         if (field.Texture == null) field.Texture = Handed.Texture(field.Picture); else field.Texture.Update(field.Picture);
