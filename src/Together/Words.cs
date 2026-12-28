@@ -5,7 +5,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
-public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land }
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing }
 
 /// <summary>Why somebody is not let in.</summary>
 public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
@@ -160,16 +160,28 @@ public static class Post
     // What of a set-up can be chosen for a match together. A field that is missing here cannot be used there.
     public static Parcel Put(this Parcel to, MatchSetup setup)
     {
-        to.Long(setup.Seed).Text(setup.Map).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
+        to.Long(setup.Seed).Text(NewCoast.OwnCoast.Card(setup.Map)).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
             .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
         return to;
     }
 
-    public static MatchSetup Setup(ref Unpacking from, bool players)
+    /// <summary>The drawing of a player's own coast: it goes once, as a message of its own, before the first table or set-up on it. Those only name it (<see cref="NewCoast.OwnCoast.Card"/>).</summary>
+    public static Parcel Drawing(string title) => new Parcel(Word.Drawing).Text(NewCoast.OwnCoast.CodeOf(title));
+
+    /// <summary>The title of the drawing that comes. Nobody keeps one that he cannot draw.</summary>
+    public static string ReadDrawing(ref Unpacking from)
+    {
+        string title = NewCoast.OwnCoast.TitleOf(System.Text.Encoding.ASCII.GetString(from.Bytes(NewCoast.Code.Longest)));
+        return MapFile.Knows(title) ? title : throw new BadParcelException("Nobody can read this drawing");
+    }
+
+    /// <param name="drawing">The title of the last drawing that came, or null.</param>
+    public static MatchSetup Setup(ref Unpacking from, bool players, string? drawing = null)
     {
         ulong seed = from.Long();
-        string title = from.Text(NewCoast.OwnCoast.LongestTitle);
+        string title = from.Text(60);
+        if (NewCoast.OwnCoast.IsTitle(title)) title = NewCoast.OwnCoast.Behind(title, drawing) ?? throw new BadParcelException("The drawing of this coast did not come");
         int starts = MapFile.Knows(title) ? MapFile.PlacesOf(title) : throw new BadParcelException("There is no such map"); // nothing is drawn here
         var mode = from.One<MatchMode>();
         int points = from.Num(1, 1_000_000), money = from.Num(0, 10_000_000);
@@ -213,9 +225,9 @@ public static class Post
         return to;
     }
 
-    public static Table ReadTable(ref Unpacking from)
+    public static Table ReadTable(ref Unpacking from, string? drawing = null)
     {
-        MatchSetup frame = Setup(ref from, false);
+        MatchSetup frame = Setup(ref from, false, drawing);
         var chairs = new Chair[from.Num(2, World.MostPlayers)];
         for (int n = 0; n < chairs.Length; n++) chairs[n] = ReadChair(ref from);
         return new Table(frame, chairs);
