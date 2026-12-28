@@ -1,0 +1,29 @@
+using TidebreakWars.Record;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// The page RIVALS, and what the commanders bring to a match.
+public partial class Main
+{
+    /// <summary>Every enemy knows what he has seen of the player. When that is switched off nobody knows anything, also not in a match that is started again.</summary>
+    private static MatchSetup WithRivals(MatchSetup setup) => Rivalry.Bring(setup, Settings.RivalsRemember ? Records.Book.Matches : []);
+
+    public void ShowRivals()
+    {
+        EndBattle();
+        _music.Set(Music.Mood.Menu);
+        var page = new RivalsScreen();
+        page.Closed += ShowHome;
+        page.Start += match => LoadMatch(MatchChoice.Rival(match, NewSeed()));
+        Show(page, ShowHome);
+    }
+
+    private void PreviewRivals(string name)
+    {
+        SampleRecord.Use(name == "rivals-new" ? [] : SampleRecord.SomeRivals());
+        if (name == "home-rivals") { ShowHome(); return; }
+        ShowRivals();
+        if (name == "rivals-revenge") ((RivalsScreen)_screen!).Point("egypt"); // no text
+    }
+}
