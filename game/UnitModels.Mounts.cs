@@ -31,7 +31,7 @@ public partial class UnitModels
         if (Models[m].Bears < 99)
         {
             Vector2[] part = parts[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
-            corners = [.. corners.Where((_, n) => part[corners[n - n % 3]].X < Models[m].Bears + 0.5f)];
+            corners = [.. corners.Where((_, n) => PartOf(part[corners[n - n % 3]].X) <= Models[m].Bears)];
             points = [.. corners.Select(c => points[c])];
             corners = [.. Enumerable.Range(0, points.Length)];
         }

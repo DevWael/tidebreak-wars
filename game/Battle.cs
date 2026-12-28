@@ -14,7 +14,8 @@ public partial class Battle : Node3D
 {
     private const double TickLength = 1.0 / Tide.TicksPerSecond;
     private static readonly TimeSpan MostWork = TimeSpan.FromMilliseconds(14); // for the ticks of one frame
-    public const int Player = 0;
+    /// <summary>The number in the match of the person at this screen. It is 0, but in a match together everybody has his own. Main sets it before anything of the match is made.</summary>
+    public static byte Player { get; internal set; }
 
     public readonly Match Match;
     public Map Map => Match.World.Map;
@@ -55,7 +56,7 @@ public partial class Battle : Node3D
     public Nation? Nation => Nation.Find(Match.Setup.Players[Player].Country);
     public Nation? EnemyNation => Nation.Find(Match.Setup.Players.First(p => p.Side != Side).Country);
     /// <summary>The enemy in words: "France (Medium)".</summary>
-    public string EnemyName => EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : T(nation.Name))} ({T(Levels)})" : Match.Players.Length > 2 ? $"{Teams} ({T(Levels)})" : T(Levels);
+    public string EnemyName => Together != null ? string.Join(T(", ", "list"), Enumerable.Range(0, Match.Setup.Players.Length).Where(p => Match.Setup.Players[p].Side != Side).Select(Sides.PlayerName)) : EnemyNation is { } nation ? $"{(Sides.Many || Match.Players.Length > 2 ? Teams : T(nation.Name))} ({T(Levels)})" : Match.Players.Length > 2 ? $"{Teams} ({T(Levels)})" : T(Levels);
 
     /// <summary>How well the enemies play: "Hard", or "Easy to Admiral" when they differ. Level is that of the best one, as in the record.</summary>
     public string Levels { get; }
@@ -70,16 +71,18 @@ public partial class Battle : Node3D
     /// <param name="state">A match before its first tick, or a loaded one.</param>
     /// <param name="saved">What the screen remembers of a loaded match: see Battle.Saving.cs.</param>
     /// <param name="replay">This battle only shows a recorded match, and the projector gives it its orders: see Battle.Replay.cs.</param>
-    public Battle(MatchState state, bool open = false, SavedBattle? saved = null, Showing? replay = null, Projector? projector = null)
+    public Battle(MatchState state, bool open = false, SavedBattle? saved = null, Showing? replay = null, Projector? projector = null, Chronicle? chronicle = null)
     {
         MatchSetup setup = state.Match.Setup;
         (State, Match, Id, WentBack) = (state, state.Match, saved?.Head.Match ?? SaveShelf.NewMatch(), saved?.Head.WentBack ?? 0);
         BotLevel?[] levels = [.. setup.Players.Where(p => p.Side != setup.Players[Player].Side).Select(p => p.Computer).Where(l => l != null)];
         Level = levels.Max() ?? BotLevel.Easy;
         (Levels, CanBeHarder) = (levels.Length > 0 && levels.Min() != levels.Max() ? T($"{LevelNames[(int)levels.Min()!]} to {LevelNames[(int)Level]}", "levels") : $"{Level}", levels.Length == 0 || levels.Min() < BotLevel.Admiral);
+        if (levels.Length == 0 && Sides.Persons.Count > 0) Levels = ""; // only persons play
+
         Seed = setup.Seed;
         _demo = setup.Players[Player].Computer != null;
-        (Replay, _projector, Chronicle) = (replay, projector, saved?.Memory.Chronicle ?? new Chronicle());
+        (Replay, _projector, Chronicle) = (replay, projector, saved?.Memory.Chronicle ?? chronicle ?? new Chronicle());
         if (Replay == null) Chronicle.Print(Match);
         Course = saved?.Memory.Course ?? new Course(Match.World.Sides);
         Witness = saved?.Memory.Witness ?? new Record.Witness(Player);
@@ -97,6 +100,7 @@ public partial class Battle : Node3D
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land, cast));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land) { Ground = Map }, new MissileModels(land), new Pontoons(land)));
         _effects.Felt = _units.Feel;
+        _units.Ground = HeightAt;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
@@ -165,7 +169,7 @@ public partial class Battle : Node3D
         if (_memory != null) Recall(_memory);
     }
 
-    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); } // a step that has failed was told already
+    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); } // a step that has failed was told already
 
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
     public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
@@ -182,10 +186,12 @@ public partial class Battle : Node3D
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Rest);
+        if (Perform(delta) || Conclude(delta)) return;
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
+        FollowTogether();
         bool settles = !Paused && Frozen && _settles > 0;
-        double played = settles ? delta : Paused || Frozen ? 0 : delta * Speed;
+        double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed;
         if (settles) _settles -= delta;
         _clock += played;
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
@@ -237,7 +243,7 @@ public partial class Battle : Node3D
         Match.Step();
         // The clicks of a player who builds what this computer builds.
         for (; orders < Match.Log.Count; orders++)
-            if (Match.Log[orders].Command is { Player: Player } click)
+            if (Match.Log[orders].Command is var click && click.Player == Player)
                 switch (click.Kind)
                 {
                     case OrderKind.Sell: _sounds.Voices.Announce("sold"); break;
@@ -270,6 +276,7 @@ public partial class Battle : Node3D
                 TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
                 if (delta < TickLength || rest <= TimeSpan.Zero || !Strain.Wait(_step, rest)) break;
             }
+            if (!TurnIsThere()) { _sinceTick = TickLength; break; }
             NextTick();
             if (Stopwatch.GetElapsedTime(start) > MostWork) break;
         }
@@ -281,6 +288,7 @@ public partial class Battle : Node3D
     {
         if (!ShowTick()) return;
         GiveOrders();
+        BeginTurn();
         StartStep(true);
     }
 
@@ -289,6 +297,7 @@ public partial class Battle : Node3D
     {
         using Spent.Block _ = Spent.Of(Spent.Part.World);
         CheckStep();
+        EndTurn();
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
         Witness.Note(Match); // before the picture of the tick takes the events away
@@ -350,6 +359,7 @@ public partial class Battle : Node3D
             // A planned attack can be so old that another unit has the place of its target in the lists.
             if (order.Target >= 0 && step is { TargetId: >= 0 } && step.TargetId != Now.Id[order.Target]) { Book.Drop(step); continue; }
             if (order.Kind == OrderKind.Escort && !Now.Alive[order.Target]) { if (step != null) Book.Drop(step); continue; }
+            if (Together != null) { SendOrder(order, step); continue; }
             Match.Give(Now.WithIds(order));
             step?.SentAt = Now.Tick;
         }
@@ -368,14 +378,14 @@ public partial class Battle : Node3D
     private void Greet()
     {
         if (!_follows || Now.PlayerOut || Replay != null) return;
-        if (Base != null && Settings.AtOnce != _atOnce) Match.Give(new Command(Player, OrderKind.SetAtOnce, _atOnce = Settings.AtOnce, -1, []));
+        if (Base != null && Settings.AtOnce != _atOnce) Tell(new Command(Player, OrderKind.SetAtOnce, _atOnce = Settings.AtOnce, -1, []));
         int[] units = _greeted ? [.. Now.Events.Where(e => e.Kind == EventKind.Arrived && e.Other == Player).Select(e => e.Unit)] : [.. Enumerable.Range(0, Now.Count).Where(i => Now.Player[i] == Player)];
         _greeted = true;
         units = [.. units.Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Fixed)];
         int[] able = Settings.Has(Habit.AllAbilities) ? [.. units.Where(i => Match.World.Types[Now.Type[i]].Ability != Ability.None && !Now.Auto[i])] : [];
-        if (Settings.NewStance != Stance.Guard && units.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetStance, (int)Settings.NewStance, -1, units)));
-        if (Settings.Has(Habit.GoHome) && units.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetCare, 1, -1, units)));
-        if (able.Length > 0) Match.Give(Now.WithIds(new Command(Player, OrderKind.SetAuto, 1, -1, able)));
+        if (Settings.NewStance != Stance.Guard && units.Length > 0) Tell(Now.WithIds(new Command(Player, OrderKind.SetStance, (int)Settings.NewStance, -1, units)));
+        if (Settings.Has(Habit.GoHome) && units.Length > 0) Tell(Now.WithIds(new Command(Player, OrderKind.SetCare, 1, -1, units)));
+        if (able.Length > 0) Tell(Now.WithIds(new Command(Player, OrderKind.SetAuto, 1, -1, able)));
     }
 
     /// <summary>Stops the match so that the player can think and give orders, or lets it go on.</summary>
@@ -383,11 +393,13 @@ public partial class Battle : Node3D
     {
         if (_done) return;
         if (AtEnd) { Replay!.JumpTo(0); return; } // play it again
+        if (Together != null) { Together.SetPace(Together.Percent, Together.PausedBy < 0); return; }
         Frozen = !Frozen;
     }
 
     public void ChangeSpeed(int step)
     {
+        if (Together != null) { Together.SetPace((int)(Speeds[Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1)] * 100), Together.PausedBy >= 0); return; }
         int before = SpeedStep;
         SpeedStep = Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1);
         if (SpeedStep != before) Say(T($"Game speed {Speed:0.##}x"));

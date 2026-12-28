@@ -67,7 +67,8 @@ public partial class Main
     private void SaveOrLoadQuickly(Act act)
     {
         if (_battle is not { } battle || _loading) return;
-        if (act == Act.QuickLoad) LoadQuickly(battle);
+        if (act == Act.QuickLoad && battle.Together != null) battle.Tell(T("Not in a match together"), true);
+        else if (act == Act.QuickLoad) LoadQuickly(battle);
         else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, T("Saved"));
         else battle.Tell(T("This match cannot be saved"), true);
     }
@@ -106,7 +107,7 @@ public partial class Main
             await Saved();
             SaveShelf shelf = Saves.Shelf;
             (string? id, int reached) = (running?.Id, running?.Now.Tick ?? 0);
-            (wrong, state, saved) = await Task.Run(() => Saves.Open(shelf, file, id, reached));
+            (wrong, state, saved) = await Beside.Run(() => Saves.Open(shelf, file, id, reached));
         }
         catch (Exception problem) { GD.PushError($"A save could not be loaded: {problem}"); wrong = Saves.Shelf.Say(SaveTrouble.Damaged); }
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
@@ -203,7 +204,7 @@ public partial class Main
         {
             if (stays) _closing = false;
             else if (InsteadOfQuit is { } instead) { _closing = false; instead(); }
-            else if (IsInstanceValid(this) && IsInsideTree()) GetTree().Quit();
+            else if (IsInstanceValid(this) && IsInsideTree()) Beside.Quit(GetTree());
         }
     }
 

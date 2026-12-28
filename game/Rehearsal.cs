@@ -15,7 +15,7 @@ public static class Rehearsal
 {
     private static bool _begun;
     // Not for players, or only for menus that have time.
-    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest"]; // no text
+    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest"]; // no text
 
     /// <summary>How many pieces were translated and how long that took, in s. For the speed test and --times.</summary>
     public static (int Methods, double Seconds) Done { get; private set; }
@@ -24,7 +24,7 @@ public static class Rehearsal
     {
         if (_begun || OS.GetCmdlineUserArgs().Contains("--unrehearsed")) return;
         _begun = true;
-        new Thread(Work) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "rehearsal" }.Start(); // no text
+        Beside.Slowly("rehearsal", Work); // no text
     }
 
     private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly];
@@ -39,9 +39,10 @@ public static class Rehearsal
         foreach (Assembly part in Ours)
             foreach (Type type in part.GetTypes())
             {
+                if (Beside.Ends) return;
                 if (type.ContainsGenericParameters || type.IsInterface || Leaves.Any(l => (type.FullName ?? "").Contains("." + l))) continue;
                 foreach (MethodBase method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all))) Note(method);
-                while (_next.TryPop(out MethodBase? method))
+                while (!Beside.Ends && _next.TryPop(out MethodBase? method))
                     try
                     {
                         Translate(method);

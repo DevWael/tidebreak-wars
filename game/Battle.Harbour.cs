@@ -38,7 +38,7 @@ public partial class Battle
             int cell = Match.Harbour!.Places[n];
             bool counts = harbour.Cell == cell;
             _harbours[n].Show(harbour, counts, harbour.Next == cell, level, _clock);
-            if (counts && harbour.Holder >= 0) _flags.Draw(Sides.NationsOf(harbour.Holder).FirstOrDefault(), _harbours[n].FlagPole, 1.5f);
+            if (counts && harbour.Holder >= 0 && _finale is not { Raised: true }) _flags.Draw(Sides.NationsOf(harbour.Holder).FirstOrDefault(), _harbours[n].FlagPole, 1.5f);
         }
     }
 

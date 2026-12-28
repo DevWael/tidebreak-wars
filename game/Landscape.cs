@@ -87,7 +87,7 @@ public sealed class Landscape
     private Landscape(string id)
     {
         Id = id;
-        Swell = new(() => Task.Run(() => new SeaField(this)));
+        Swell = new(() => Beside.Run(() => new SeaField(this)));
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
         {
