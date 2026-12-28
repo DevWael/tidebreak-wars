@@ -14,7 +14,7 @@ global uniform float snow_cover;
 global uniform mat4 treads; // the last four steps of a giant: x, z, how strong, how wide
 varying vec3 tone;         // what the leaf is multiplied with
 varying flat vec2 state;   // in sight, burnt
-varying vec3 thing;        // 1 leaf 0 wood, mist, how much light comes through
+varying vec4 thing;         // 1 leaf 0 wood, mist, how much light comes through, how much snow it holds
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -30,7 +30,7 @@ void vertex() {
 	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
 	state = vec2(fog.y, burnt);
 	float up = max(VERTEX.y, 0.0) * big, gust = 0.0;
-	thing = vec3(leaf, mist_colour.a > 0.0 ? mist_over(root.xz, root.y, 0.42) * mix(0.85, 0.30, smoothstep(0.0, 9.0, up)) : 0.0, 0.0);
+	thing = vec4(leaf, mist_colour.a > 0.0 ? mist_over(root.xz, root.y, 0.42) * mix(0.85, 0.30, smoothstep(0.0, 9.0, up)) : 0.0, 0.0, 0.0);
 	float stands = smoothstep(0.3, 0.9, normalize(MODEL_MATRIX[1].xyz).y); // a fallen tree does not sway
 	if (stands > 0.0) {
 		vec2 way = wind_way();
@@ -61,6 +61,7 @@ void vertex() {
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
 	tone *= 1.0 + leaf * sky * (0.24 * gust - 0.08) * stands;
 	thing.z = leaf * sky * (1.0 - burnt);
+	thing.w = smoothstep(0.25, 0.95, sky) * mix(0.25, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
 }
 
 void fragment() {
@@ -70,7 +71,7 @@ void fragment() {
 	NORMAL = normal;
 	float up = (INV_VIEW_MATRIX * vec4(normal, 0.0)).y;
 	colour = mix(colour, vec3(0.018, 0.015, 0.013) + 0.06 * colour.r, min(1.0, burnt * 1.3));
-	float snow = snow_cover * smoothstep(0.15, 0.75, up);
+	float snow = snow_cover * thing.w * smoothstep(0.30, 0.85, up);
 	if (snow > 0.0) colour = mix(colour, vec3(0.74, 0.79, 0.84), snow);
 	if (weather.x + weather.z > 0.0) colour = mix(colour * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, up));
 	ALBEDO = remembered(colour, state.x) * (1.0 - thing.y);
