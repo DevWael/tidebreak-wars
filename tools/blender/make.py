@@ -18,9 +18,6 @@ import shapes  # noqa: E402
 from pack_models import OUT, write_import_settings  # noqa: E402
 
 
-WAITS = {"riflemen"}    # other soldiers take their bodies from that file: only made when it is named, and then UnitModels.Fine needs it too
-
-
 def main():
     words = [a for a in sys.argv[1:] if not a.startswith("--")]
     out = next((Path(a[6:]) for a in sys.argv if a.startswith("--out=")), OUT)
@@ -34,7 +31,7 @@ def main():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         for name, (make, folder, *larger) in module.MODELS.items():
-            if name in words or not words and not old and name not in WAITS:
+            if name in words or not words and not old:
                 how = (make(), out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger)
                 if "--paint" in sys.argv:
                     bake.repaint(*how)

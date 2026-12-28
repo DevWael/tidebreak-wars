@@ -40,7 +40,7 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 
 ## Decisions
 
-- **One of the six trial models waits:** the riflemen, because the scripts of other soldiers take their bodies from that file. `make.py` makes it only when it is named.
+- **Soldiers are made in their own way,** with bones: [soldiers.md](soldiers.md). The trial model of the riflemen is gone.
 - **The 25 weapons and defences of the big arsenal and the countries stay** as `tools/models` makes them. All were baked again with the new light and looked at side by side: nearly no difference, and each is known at once already.
 - **Soviet vehicles are dark at first sight:** warm steel that no country paints over, and the coat of the country on about a tenth of what is seen from above. With more of it, a Bulwark in the white of Russia looked like a tank of NATO.
 - **Shipyards:** only the trolley of the crane runs. Before, the whole crane did, and its legs walked over water.

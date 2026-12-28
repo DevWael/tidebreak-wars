@@ -110,6 +110,13 @@ class Man(kit.Forge):
             return faces
         self._keep(make, 0, crease)
 
+    def ribbon(self, rows, material, folds=0.0, inner=None, thick=0.016, **more):
+        """A strip of cloth on his back that is seen from both sides. rows: from the top down, from his right to his left."""
+        rows = np.asarray(rows, float)
+        with self.whole():
+            self.cloth(rows, material, folds, False, coarse=[0, rows.shape[1] - 1], **more)
+            self.cloth((rows + [0, 0, thick])[:, ::-1], inner or material, 0, False, coarse=[0, rows.shape[1] - 1], far=more.get("far"))
+
     def around(self, points, sizes, *a, **k):
         """The same, closed at both ends with a small cap."""
         self.skin(points, sizes, *a, ends=True, **k)
