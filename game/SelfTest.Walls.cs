@@ -156,7 +156,7 @@ public partial class SelfTest
         Battle old = battle;
         string before = string.Join(" ", Mine().Select(w => (w.Cell, w.Gate, w.Line)).Order());
         await Tap(Key.O, ctrl: true);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(n => n != old && !n.IsQueuedForDeletion() && !n.Paused) && !main.HasScreen, 1200);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(n => n != old && !n.IsQueuedForDeletion() && !n.Paused) && !main.HasScreen);
         battle = main.GetChildren().OfType<Battle>().Single(n => !n.IsQueuedForDeletion());
         (match, world, map, menu, view) = (battle.Match, battle.Match.World, battle.Match.World.Map, main.Hud!.Part<BuildMenu>(), main.Hud!.Part<PlacementView>());
         if (!OS.GetCmdlineUserArgs().Contains("--world")) HideWorld(battle);
