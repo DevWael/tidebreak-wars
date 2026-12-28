@@ -118,6 +118,7 @@ public sealed partial class ArmouryView
             for (int n = 0; n < targets.Count; n++) { Need(targets[n]); _tried.Add(new Tried(targets[n], 1, new Vector2(0, (n % 2 == 0 ? 1 : -1) * ((n + 1) / 2) * 24), false)); }
         }
         foreach (Tried one in _tried) Put(one);
+        if (foe == null && type.Damage > 0 && World.Types.Against(type.Index, World.Types.Find("barracks")) > 0) Fence(type);
         _began = Eye.Clock;
         Battle.ReadForShow();
         Battle.ShowRings(true);
@@ -128,6 +129,32 @@ public sealed partial class ArmouryView
         static Vector2 Beside(int n, int of, UnitType type) => new(0, (n - (of - 1) / 2f) * (type.IsBuilding ? type.Deep * 2 + 6 : 7 + UnitModels.LengthOf(type) * 0.75f));
     }
     private string _coat = "usa";
+
+    // ---- The wall ----
+
+    private (int From, int To)? _fence;
+    private double _broken = -1;
+
+    /// <summary>For whoever can break one: a wall beside the targets, towards the land. A click on it is an order to shoot at it.</summary>
+    private void Fence(UnitType type)
+    {
+        float along = Math.Clamp(ReachOf(type) * 0.6f, 16, 80);
+        int z = type.IsBuilding ? 212 : 204;
+        _fence = (World.Map.CellAt((int)((PostX + along) * 1000), z * 1000), World.Map.CellAt((int)((PostX + along) * 1000), (z + 18) * 1000));
+        _broken = -1;
+        Battle.Match.Fence(1, _fence.Value.From, _fence.Value.To);
+    }
+
+    /// <summary>A wall with a hole is whole again after a while.</summary>
+    private void MendFence()
+    {
+        if (_fence is not { } fence) return;
+        if (World.Walls.Any(w => w.Gone)) { if (_broken < 0) _broken = Eye.Clock; } else _broken = -1;
+        if (_broken < 0 || Eye.Clock - _broken < Rests * 3 || World.Shots.Count > 0) return;
+        _broken = -1;
+        Battle.Match.TakeWalls();
+        Battle.Match.Fence(1, fence.From, fence.To);
+    }
 
     public void SetCount(int count) { if (_type != null) Try(_type, _coat, _foe, count); }
 
@@ -145,6 +172,8 @@ public sealed partial class ArmouryView
     private void Clear()
     {
         for (int i = 0; i < World.Count; i++) Battle.Match.Take(i);
+        Battle.Match.TakeWalls();
+        _fence = null;
         World.Shots.Clear();
         _tried.Clear();
         Battle.Selected.Clear();
@@ -230,6 +259,7 @@ public sealed partial class ArmouryView
                     if (ready.Length > 0) Give(side, OrderKind.AttackMove, World.CellOf(foe), -1, ready);
                 }
         }
+        MendFence();
         DrawRing();
         // The view goes along with them, and whoever moves it himself keeps what he has.
         int[] all = [.. Everybody];
@@ -244,12 +274,13 @@ public sealed partial class ArmouryView
     /// <summary>A click on the range: whoever is there is attacked, and else it goes there.</summary>
     public void Order(Vector2 screen)
     {
-        if (_type == null || _type.IsBuilding && Battle.FoeAt(screen) < 0) return;
+        if (_type == null || _type.IsBuilding && Battle.FoeAt(screen) < 0 && Battle.WallUnder(screen) < 0) return;
         Battle.SkipTo(World.Tick);
         int[] own = [.. Own];
         if (own.Length == 0) return;
         _led = true;
         if (Battle.FoeAt(screen) is >= 0 and var foe) { Give(0, OrderKind.Attack, -1, foe, own); Battle.MarkForShow(Battle.PlaceOf(foe), true); return; }
+        if (_fence != null && Battle.WallUnder(screen) is >= 0 and var wall) { Give(0, OrderKind.ForceFire, wall, -1, own); Battle.MarkForShow(Battle.GroundUnder(screen) ?? Battle.PlaceOf(own[0]), true); return; }
         if (Battle.GroundUnder(screen) is not { } place) return;
         Give(0, OrderKind.Move, Battle.CellOf(place), -1, own);
         Battle.MarkForShow(place, false);

@@ -32,6 +32,18 @@ public class TrialTests
     }
 
     [Fact]
+    public void A_wall_stands_at_once_and_goes_again()
+    {
+        Match match = Match.ForTrial("usa", "russia");
+        Map map = match.World.Map;
+        match.Fence(1, map.CellAt(900_000, 204_000), map.CellAt(900_000, 222_000));
+        Wall[] wall = [.. match.World.Walls.Where(w => !w.Gone)];
+        Assert.True(wall.Length >= 4 && wall.All(w => w.Rises == 0 && w.Side == 1));
+        match.TakeWalls();
+        Assert.All(match.World.Walls, w => Assert.True(w.Gone));
+    }
+
+    [Fact]
     public void Nobody_is_taken_away_in_a_match()
     {
         var match = new Match(MatchSetup.Duel(1, null, null));

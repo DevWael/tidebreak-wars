@@ -15,6 +15,21 @@ public sealed partial class Match
         return match;
     }
 
+    /// <summary>A piece of wall stands there at once, from one cell to another.</summary>
+    public void Fence(byte player, int from, int to)
+    {
+        if (!Trial) return;
+        int line = World.NextLine();
+        foreach (int cell in Wall.Between(World.Map.Width, from, to)) if (World.Map.WallAt(cell) < 0) World.RaiseWall(cell, player, line, false, 0);
+        World.FinishWalls();
+    }
+
+    /// <summary>No wall stands any more.</summary>
+    public void TakeWalls()
+    {
+        if (Trial) for (int n = 0; n < World.Walls.Count; n++) World.RemoveWall(n, broken: false);
+    }
+
     /// <summary>Somebody is taken off the ground, without a wreck.</summary>
     public void Take(int unit)
     {
