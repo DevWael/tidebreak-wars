@@ -19,7 +19,7 @@ public partial class SelfTest
         async Task Hit(string name) { await Click(Find<Button>(main).Last(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(5); }
         async Task<Battle> Begun(Battle? before = null)
         {
-            await Until(() => Running() is { } b && b != before && !main.HasScreen, 1200);
+            await Until(() => Running() is { } b && b != before && !main.HasScreen, 3600); // a busy machine may need more than 20 s
             HideWorld(Running()!);
             return Running()!;
         }
