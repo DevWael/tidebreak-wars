@@ -26,7 +26,8 @@ public partial class GoldModels : Node3D
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.55f, Roughness = 0.34f, EmissionEnabled = true, Emission = new Color("6b3f00"), EmissionEnergyMultiplier = 0.55f };
         ArrayMesh nugget = Nugget(), crust = fields.Any(f => f.Asleep || f.Fresh) ? Crust() : nugget;
         var vein = (StandardMaterial3D)paint.Duplicate();
-        (vein.Metallic, vein.Roughness, vein.EmissionEnergyMultiplier) = (0.35f, 0.5f, 0.35f);
+        (vein.Metallic, vein.Roughness, vein.EmissionEnergyMultiplier) = (0.45f, 0.42f, 0.30f);
+        vein.VertexColorIsSrgb = true;
         _crust = [.. fields.Select(f => f.Asleep || f.Fresh)];
         // A list for each field, so that only those in view are drawn.
         _lumps = [.. _fields.Select((f, n) => new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _crust[n] ? crust : nugget, InstanceCount = f.Lumps })];
@@ -96,11 +97,11 @@ public partial class GoldModels : Node3D
                     var stand = new Basis(new Vector3(Mathf.Sin(n * 4.1f), 0, Mathf.Cos(n * 4.1f)).Normalized(), 0.32f) * new Basis(Vector3.Up, n * 2.1f);
                     if (_crust[f])
                     {
-                        float luck = n * 0.618034f % 1, other = n * 0.754878f % 1, wide = size * (0.8f + 1.1f * luck) * (0.55f + 0.45f * whole);
+                        float luck = n * 0.618034f % 1, other = n * 0.754878f % 1, wide = size * (0.95f + 1.25f * luck) * (0.55f + 0.45f * whole);
                         (x, z) = (x + 3.2f * (other - 0.5f), z + 3.2f * (luck - 0.5f));
                         var lies = new Basis(new Vector3(Mathf.Sin(n * 4.1f), 0, Mathf.Cos(n * 4.1f)).Normalized(), 0.12f) * new Basis(Vector3.Up, n * 2.1f);
-                        _lumps[f].SetInstanceTransform(n, new Transform3D(lies.Scaled(new Vector3(wide, wide * (0.55f + 0.5f * other), wide)), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.2f, z)));
-                        _lumps[f].SetInstanceColor(n, new Color("d9a03a").Lerp(new Color("8a5a1e"), n * 5 % 7 / 7f));
+                        _lumps[f].SetInstanceTransform(n, new Transform3D(lies.Scaled(new Vector3(wide, wide * (0.32f + 0.34f * other), wide)), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.2f, z)));
+                        _lumps[f].SetInstanceColor(n, new Color("e0a02c").Lerp(new Color("9a5f18"), n * 5 % 7 / 7f));
                         continue;
                     }
                     _lumps[f].SetInstanceTransform(n, new Transform3D(stand.Scaled(Vector3.One * Math.Max(0.001f, size * (0.55f + 0.45f * whole))), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.7f, z)));
