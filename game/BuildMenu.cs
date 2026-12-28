@@ -276,11 +276,21 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         var photo = new Rect2(box.Position + new Vector2(2, 2), narrow ? 56 : 48, box.Size.Y - 4);
         Photo(this, type, photo, Colors.White, 0.42f, 1.3f);
         string says = ShortState(job, stuck);
+        if (narrow && stuck)
+        {
+            // Beside the picture is room for a time and not for words: they stand over its lower part, as wide as the job.
+            var strip = new Rect2(box.Position.X + 2, box.End.Y - 21, box.Size.X - 4, 19);
+            Photo(this, type, new Rect2(box.Position + new Vector2(2, 2), box.Size - new Vector2(4, 4)), Colors.White, 0.42f, 1.3f);
+            DrawRect(strip, new Color(Dark, 0.88f));
+            Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 17, strip.Size.X - 6, Title), Gold, HorizontalAlignment.Center, Title);
+            WorkButton(box, job, type, ready, stuck);
+            return;
+        }
         if (narrow)
         {
             float left = photo.End.X + 6;
-            Plain(this, new Vector2((left + box.End.X - 4) / 2, box.Position.Y + 23), says, Shrunk(says, 19, box.End.X - left - 6, Title), ready ? Good : stuck ? Gold : Ink, HorizontalAlignment.Center, Title);
-            if (!ready) Bar(this, new Rect2(left, box.End.Y - 12, box.End.X - left - 6, 6), job.Share, stuck ? Gold : Sea);
+            Plain(this, new Vector2((left + box.End.X - 4) / 2, box.Position.Y + 23), says, Shrunk(says, 19, box.End.X - left - 6, Title), ready ? Good : Ink, HorizontalAlignment.Center, Title);
+            if (!ready) Bar(this, new Rect2(left, box.End.Y - 12, box.End.X - left - 6, 6), job.Share, Sea);
             if (count > 1) { Part(this, new Rect2(photo.End.X - 18, photo.Position.Y + 1, 17, 17), new Color("4fb4f0")); Plain(this, new Vector2(photo.End.X - 9.5f, photo.Position.Y + 15), $"{count}", 14, Dark, HorizontalAlignment.Center, Strong); }
             WorkButton(box, job, type, ready, stuck);
             return;

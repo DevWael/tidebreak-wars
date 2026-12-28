@@ -86,9 +86,10 @@ public partial class SelfTest
         voices.Announce("vent_taken");
         voices.Follow(Voices.BetweenCrews);
         voices.Answer(tank, "select");
-        ulong enough = Time.GetTicksMsec() + 1500; // on a busy computer forty frames can last longer than his words
-        await Watch(() => Time.GetTicksMsec() > enough, 40);
-        Check("news and units do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said && !voices.CrewSpeaks, Heard());
+        // Two seconds of the match, but no more than one and a half on the clock: his voice goes by the clock and his card by the match. A slow computer must not outlast the one, nor a quick one the other.
+        ulong enough = Time.GetTicksMsec() + 1500;
+        for (int n = 0; n < 40 && Time.GetTicksMsec() < enough; n++) { await Frames(1); both |= voices.IsSpeaking && battle.Commanders.Speaks != "" && !battle.Paused; }
+        Check("news and units do not disturb a commander", battle.Commanders.Speaks != "" && voices.Said.Count == said && !voices.CrewSpeaks, $"{battle.Commanders.Speaks}|{voices.Said.Count - said}|{voices.CrewSpeaks}|{Heard()}");
         voices.Announce("hacked");
         await Watch(() => voices.Said.Count > said, 200);
         Check("for grave news he stops, and his words stay on the card", voices.Said[^1].Name == "hacked" && battle.Commanders.Speaks == "" && battle.Spoken != null, Heard());
