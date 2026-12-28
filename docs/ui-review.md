@@ -141,6 +141,8 @@ What the last judges still name, and what was left:
 - The time label at the mouse can lie over the sign of a unit.
 - The judges do not agree about the row of work: some want names there, some want only pictures.
 
+The battle before and after: [interface-battle.jpg](../design/shots/interface-battle.jpg), left the old state and right the new one, after 15 minutes of the same start. The two matches went their own ways, because the game changed in between too.
+
 Pictures of the screens before and after are in [ui-review](ui-review).
 
 ## The models
