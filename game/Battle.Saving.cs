@@ -65,14 +65,14 @@ public partial class Battle
     private void StartStep(bool tick)
     {
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
-        if (wanted == null) { if (tick) _step = Task.Run(Play); return; }
+        if (wanted == null) { if (tick) _step = Beside.Run(Play); return; }
         _wanted = null;
         WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
         try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack }, Things.Write(Remember())); }
         catch (Exception problem) { wanted.SetException(problem); }
-        _step = Task.Run(() =>
+        _step = Beside.Run(() =>
         {
             // Whatever goes wrong with the save, the match goes on.
             if (head != null)

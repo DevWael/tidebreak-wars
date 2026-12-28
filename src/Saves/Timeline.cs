@@ -38,8 +38,16 @@ public sealed class Timeline : IDisposable
     public Timeline(Tape tape, long room = 200L << 20, Action<Match>? watch = null)
     {
         (_tape, _room, End, _watch) = (tape, room, tape.Ticks, watch);
+        Interlocked.Increment(ref _under);
         new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Replay" }.Start();
     }
+
+    private static int _under;
+    private static bool _stops;
+    /// <summary>How many second matches are being played now, all replays together.</summary>
+    public static int Busy => Volatile.Read(ref _under);
+    /// <summary>The program is about to end: every second match stops after its tick.</summary>
+    public static void StopAll() => Volatile.Write(ref _stops, true);
 
     private void Run()
     {
@@ -49,7 +57,7 @@ public sealed class Timeline : IDisposable
             (MatchState state, Projector projector) = Projector.Begin(_tape);
             Match match = state.Match;
             match.World.KeepEvents |= _watch != null;
-            while (!_end.IsCancellationRequested)
+            while (!_end.IsCancellationRequested && !Volatile.Read(ref _stops))
             {
                 int tick = match.World.Tick, minute = tick / Chronicle.Minute;
                 if (tick % Chronicle.Minute == 0 && minute < _tape.Chronicle.Prints.Count)
@@ -68,7 +76,7 @@ public sealed class Timeline : IDisposable
             }
         }
         catch (Exception problem) { Stop($"{problem.GetType().Name}: {problem.Message}"); } // wild orders in a file, or a fault in the rules
-        finally { _done = true; }
+        finally { _done = true; Interlocked.Decrement(ref _under); }
 
         void Stop(string why) => (End, Wrong) = (sound, why);
     }
