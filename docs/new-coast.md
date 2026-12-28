@@ -8,7 +8,7 @@
 
 ## What the player sees
 
-The card shows the coast as a small map with its start places. One button draws another one. The number can be typed in. Each coast has a made-up name, put together from letters alone, so that no language needs a translation for it. A coast has 4 or 8 start places: an even number gives 4, an odd one 8. The game picks a number with room for the players of the match. Whoever types a number in gets exactly that coast. Two players start on neighbouring places, allies on the same shore. Every fifth day from January 9, 2027 the daily challenge is on a coast.
+The card shows the coast as a small map with its start places. One button draws another one. The number can be typed in. Each coast has a made-up name, put together from letters alone, so that no language needs a translation for it. A coast has 4 or 8 start places: an even number gives 4, an odd one 8. The game picks a number with room for the players of the match. Five to eight who all play for themselves get a volcano or a lagoon, where everybody has two neighbours; the long coasts come by themselves only when there are teams. When players or teams change and the coast does not suit them any more, one that chance has drawn gives way to another. One whose number was typed stays, whoever plays. Whoever types a number in gets exactly that coast. Two players start on neighbouring places, allies on the same shore. Every fifth day from January 9, 2027 the daily challenge is on a coast.
 
 ## Eight stories
 
@@ -64,7 +64,6 @@ December 28, 2026, with the balance of that day. 32 coasts, numbers 32 to 63, Me
 | --- | --- | --- | --- | --- |
 | 16 coasts for four | 192, 187 | 26.5 | 54, 38, 48, 47 | 47 |
 | 16 coasts for eight | 96, 80 | 34.4 | 11, 8, 9, 15, 15, 3, 5, 14 | 10 |
-HAND
 
 - **Four places are even over all coasts, but not each coast for itself.** Before the ways slantwise were alike it was 54, 35, 63, 34. Coasts with one strong start are still among them: on 38, a chain of islands, start 1 won 9 of 10, on 60, a fjord, start 2 won 7 of 12. With the start places numbered another way the same land gave part of these wins to others, so it is partly the land and partly who attacks whom.
 - **Weak for eight: starts 2, 3, 6 and 7, in the middle of a long coast.** On the 12 long coasts they won 14 of 62 matches; 31 would be even. Two more fields of salvage gave them more money and hardly more wins (12 of 64 before). Between two teams each side has two ends and two middles; that was not measured.
