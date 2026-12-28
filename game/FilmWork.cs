@@ -19,6 +19,7 @@ public sealed class FilmStage
     public FilmShot[] Shots = [];
     /// <summary>The match at its beginning, packed as in a save, and the number of the next order.</summary>
     internal byte[]? State;
+    internal int StateSize => State?.Length ?? 0;
     internal int Next;
     /// <summary>The shot of a moment, counted from the beginning of the stage.</summary>
     public (FilmShot Shot, double At, int Number) ShotAt(double seconds)

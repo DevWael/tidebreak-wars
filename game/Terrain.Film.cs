@@ -20,6 +20,7 @@ public partial class Terrain
         {
             _sun.RotationDegrees = new Vector3(Math.Max(look.Sun?[0] ?? -44, -21), look.Sun?[1] ?? -92, 0);
             _hour = new HourLight(look.SunEnergy * 1.05f, new Color(look.SunColour).Lerp(Evening, 0.55f), 0.80f, 1.04f, true);
+            _sun.LightSpecular = 0.15f; // from low above the ground wet grass would shine like a mirror
             _air.AmbientLightSkyContribution = 0.75f;
             _air.AmbientLightColor = new Color("8f9fc4");
             far = far.Lerp(warm, 0.55f);

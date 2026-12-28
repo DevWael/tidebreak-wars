@@ -50,6 +50,12 @@ public sealed class FilmShot
     public required Func<double, (Vector3 Place, float Reach)> About { get; init; }
     public double Worth { get; set; }
 
+    /// <summary>The same way of the camera in more time.</summary>
+    internal FilmShot Longer(double seconds, double pace) => new()
+    {
+        Kind = Kind, Seconds = seconds, Pace = [(seconds, pace)], Tick = Tick, Anchor = Anchor, Target = Target, About = About, Round = Round, Up = Up, Far = Far, Fov = Fov, Hand = Hand, Rides = Rides,
+    };
+
     /// <summary>The tick at a moment of the shot.</summary>
     public double TickAt(double seconds)
     {

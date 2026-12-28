@@ -6,6 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: the film of a replay without the menus. --film=FILE shows it, for example with --write-movie. With --strip=FOLDER it saves
 /// pictures instead: --each=N of every shot (one is usual), the title and the end. --only=2,5 takes only these stages, --plan says only what it would be.
+/// --shot=... saves every picture of one shot, for the film behind the first screen: see Whole.
 /// Start it with --fixed-fps 20: then a film takes as long as its pictures need, and is the same each time. See tools/film.sh.
 /// </summary>
 public sealed partial class FilmStrip(Main main) : Node
@@ -33,11 +34,14 @@ public sealed partial class FilmStrip(Main main) : Node
         FilmWork work = main.FilmWork!;
         GD.Print($"ready to begin after {clock.Elapsed.TotalSeconds:F1} s");
         if (Option("strip") is not { } folder) { while (!_over) await Frame(); return; }
-        while (work.Ready < work.Stages.Length && !work.Failed) await Task.Delay(20);
+        main.Film.ProcessMode = ProcessModeEnum.Disabled; // it begins when everything is known
+        while (work.Ready < work.Stages.Length && !work.Failed) await Frame();
+        main.Film.ProcessMode = ProcessModeEnum.Inherit;
         if (work.Failed) throw new InvalidOperationException(work.Wrong);
         GD.Print($"all ready after {clock.Elapsed.TotalSeconds:F1} s");
         Say(work);
         if (OS.GetCmdlineUserArgs().Contains("--plan")) return;
+        if (Option("shot") is { } shot) { await Whole(work, folder, [.. shot.Split(',').Select(o => o.ToFloat())]); return; }
         int each = Option("each")?.ToInt() ?? 1;
         int[]? only = Option("only")?.Split(',').Select(o => o.ToInt()).ToArray();
         var wanted = new List<(double At, string Name)>();
@@ -72,13 +76,35 @@ public sealed partial class FilmStrip(Main main) : Node
             using Image picture = GetViewport().GetTexture().GetImage();
             picture.SaveWebp($"{folder}/{name}.webp", true, 0.9f);
             GetViewport().Disable3D = true;
-            GD.Print($"{name} after {clock.Elapsed.TotalSeconds:F1} s");
+            GD.Print($"{name} after {clock.Elapsed.TotalSeconds:F1} s, putting up a scene took at most {film.LongestBlack:F2} s");
+        }
+    }
+
+    /// <summary>Every picture of one shot. The numbers: stage, shot, seconds, speed of the match, how far aside, and optionally the seconds from its beginning at which it starts.</summary>
+    private async Task Whole(FilmWork work, string folder, float[] wanted)
+    {
+        FilmStage stage = work.Stages[(int)wanted[0]];
+        FilmShow film = main.Film!;
+        film.SkipTo(stage.Begins + stage.Shots[..(int)wanted[1]].Sum(s => s.Seconds) + 0.05);
+        do await Frame(); while (film.Stage != (int)wanted[0]);
+        for (int n = 0; n < 10; n++) await Frame();
+        film.Hold(stage.Shots[(int)wanted[1]].Longer(wanted[2], wanted[3]), wanted[4]);
+        for (int n = 0; n < 12; n++) await Frame();
+        RenderingServer.RenderLoopEnabled = true;
+        int every = Math.Max(1, Option("every")?.ToInt() ?? 1);
+        for (int n = 0; film.InShot < wanted[2]; n++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (n % every != 0) continue;
+            using Image picture = GetViewport().GetTexture().GetImage();
+            picture.SaveJpg($"{folder}/{n:D4}.jpg", 0.96f);
         }
     }
 
     private static void Say(FilmWork work)
     {
         GD.Print($"worked out after {string.Join(", ", work.Times.Select(t => $"{t:F1}"))} s, of which {work.Takes:F1} s for playing the scenes again");
+        GD.Print($"{GC.GetTotalMemory(true) / 1e6:F0} MB in use, of which {work.Stages.Sum(s => s.StateSize) / 1e6:F0} MB are the scenes and {work.Show.Timeline.Memory / 1e6:F0} MB the minutes of the replay");
         GD.Print($"{FilmPage.NameOf(work.Script!.Name)}: {work.Over:F1} s, music {work.Score!.Piece.File} from {work.Score.Entrance}, last blow at {work.LastBlow:F1}");
         for (int s = 0; s < work.Stages.Length; s++)
         {

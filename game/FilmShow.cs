@@ -22,6 +22,8 @@ public sealed partial class FilmShow(FilmWork work) : Node
     public int Stage { get; private set; } = -1;
     public FilmShot? Shot { get; private set; }
     public double InShot { get; private set; }
+    /// <summary>For measuring: how long the picture stood still when a scene was put up, in seconds.</summary>
+    public double LongestBlack { get; private set; }
     /// <summary>The clock of the pictures and not that of the music: for films that are written to a file, and for tests.</summary>
     public bool Steps { get; init; }
 
@@ -42,6 +44,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
         AddChild(layer);
         layer.AddChild(Page);
         Input.MouseMode = Input.MouseModeEnum.Hidden;
+        Graphics.Holds = true; // the pauses between two scenes are no slow computer
         _music.Stream = Sounds.Load(work.Score!.Piece.File);
         Greet();
         Load(0);
@@ -51,6 +54,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
     {
         Input.MouseMode = Input.MouseModeEnum.Visible;
         work.Show.Eye = null;
+        Graphics.Holds = false;
     }
 
     /// <summary>What the enemy said at the beginning, when there is one enemy with a voice.</summary>
@@ -76,6 +80,20 @@ public sealed partial class FilmShow(FilmWork work) : Node
 
     /// <summary>For pictures: another moment.</summary>
     internal void SkipTo(double seconds) => Now = seconds;
+    private (FilmShot Shot, float Aside)? _held;
+    /// <summary>For the film behind the first screen: only this shot from now on, without bars and words.</summary>
+    /// <param name="aside">How far what it looks at stands to the right of the middle, as a part of half the width.</param>
+    internal void Hold(FilmShot shot, float aside) { (_held, InShot, Page.Visible) = ((shot, aside), 0, false); }
+
+    private void Follow(FilmShot shot, float aside, double delta)
+    {
+        InShot += delta;
+        Eye eye = shot.At(InShot);
+        Vector3 ahead = eye.Target - eye.Place, left = Vector3.Up.Cross(ahead).Normalized() * (aside * ahead.Length() * Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)) * 16 / 9);
+        work.Show.Eye = eye with { Place = eye.Place + left, Target = eye.Target + left };
+        double pace = shot.PaceAt(InShot);
+        work.Show.Pace = Math.Clamp(pace + (delta > 0 ? (shot.TickAt(InShot) - _battle!.TickNow) / 20 / Math.Max(0.25, delta * 3) : 0), 0, pace * 2 + 1);
+    }
 
     /// <summary>Ends it, wherever it is.</summary>
     public void Leave() => _ending = true;
@@ -88,6 +106,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
 
     public override void _Process(double delta)
     {
+        if (_held is { } held) { Follow(held.Shot, held.Aside, delta); return; }
         if (Stage < 0) { if (!Take(0)) return; delta = 0; }
         Turn(delta);
         double leave = _ending ? 1 - (_left -= delta) / 0.35 : 0;
@@ -104,9 +123,11 @@ public sealed partial class FilmShow(FilmWork work) : Node
         bool title = Now >= work.MusicAt - 0.06 && Now < work.TitleUntil;
         float black = title || _shown < 0 ? 1 : Stage == 0 ? 1 - (float)Math.Clamp(Now / 1.8, 0, 1) : 1 - (float)Math.Clamp(_shown / 0.10, 0, 1);
         Page.Black = Math.Max(Math.Max(black, (float)Math.Clamp((Now - work.Over + 1.5) / 1.3, 0, 1)), (float)leave);
-        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2) * (1 - (float)leave) * (title ? 0 : 1)))); // no text
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2) * (1 - (float)leave) * (title ? 0 : Stage == 0 || IsSlow ? 1 : 0.7f)))); // no text
         Play(leave);
     }
+
+    private bool IsSlow => Shot is { } shot && shot.PaceAt(InShot) < 0.5;
 
     /// <summary>The clock. With music it is that of the music, softly, so that no picture jumps.</summary>
     private void Turn(double delta)
@@ -132,6 +153,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
         (Shot, InShot, _cut) = scene.ShotAt(at);
         work.Show.Eye = Shot.At(InShot);
         work.Show.Pace = 1;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         _battle = Staged!(state, projector);
         double wanted = Shot.TickAt(InShot);
         const int steps = 14;
@@ -139,6 +161,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
         double runs = Math.Max(0, (wanted - _battle.TickNow) / 20);
         if (runs > 0) _battle.RunIn(steps, Math.Min(runs, 4) / steps);
         _shown = 0;
+        LongestBlack = Math.Max(LongestBlack, clock.Elapsed.TotalSeconds);
         return true;
     }
 
@@ -169,7 +192,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
             _music.Play();
         }
         // While the time stands still one hears the blow, not the band.
-        float slow = Shot is { } shot && shot.PaceAt(InShot) < 0.5 ? 0.62f : 1;
+        float slow = IsSlow ? 0.62f : 1;
         _music.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(Mathf.DbToLinear(_music.VolumeDb), slow, 0.12f) * (float)(1 - leave)));
         _voice.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, (float)(1 - leave)));
     }
