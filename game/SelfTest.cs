@@ -162,6 +162,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=nature")) { await CheckNature(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }

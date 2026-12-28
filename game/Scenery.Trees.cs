@@ -146,6 +146,11 @@ public partial class Scenery
         }
     }
 
+    /// <summary>For the self-test: how many lie or burn, and how many only lost leaves.</summary>
+    public (int Fallen, int Torn) Harmed() => (_trees.Values.Sum(l => l.Count(t => t.Down)), _trees.Values.Sum(l => l.Count(t => !t.Down && t.Bare > 0)));
+    /// <summary>For the self-test: where some bush stands.</summary>
+    public Vector3 AnyBush() => _trees.Values.SelectMany(l => l).First(t => t.High <= 0).Where.Origin;
+
     /// <summary>The Scenery setting leaves some out.</summary>
     private static bool Seen(Tree tree) => tree.Drawn[0] is var group && (group.VisibleInstanceCount < 0 || tree.Number < group.VisibleInstanceCount);
 

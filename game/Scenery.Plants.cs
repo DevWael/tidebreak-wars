@@ -16,6 +16,7 @@ public partial class Scenery
         Planting planting = Planting.Of(_land);
         float[] turns = [0, FirstTurn, planting.LastTurn, 0];
         for (int level = 0; level < Levels - 1; level++) LeafPaint(level).SetShaderParameter("turns", new Vector2(turns[level + 1] * Turning, turns[level + 1]));
+        LeafPaint(1).SetShaderParameter("from", FirstTurn);
         foreach (Planting.Group piece in planting.Groups)
         {
             PlantShapes kind = PlantShapes.Of(piece.Kind);
@@ -30,12 +31,13 @@ public partial class Scenery
                 var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = kind.Mesh(piece.Shape, level), InstanceCount = piece.Plants.Length, Buffer = piece.List };
                 _thin.Add(group);
                 drawn[level - first] = group;
-                Draw(level > 0 && !piece.Small ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, level == first ? 0 : turns[level], piece.Small ? 0 : turns[level + 1]);
-                // For the shadow of the finest shape the next one is enough.
-                if (level == 1 && !piece.Small) Draw(GeometryInstance3D.ShadowCastingSetting.ShadowsOnly, 0, turns[level]);
-
-                void Draw(GeometryInstance3D.ShadowCastingSetting shadow, float from, float to) =>
-                    AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = LeafPaint(level), Position = piece.Middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = shadow });
+                // The middle level begins at once, because from near it throws the shadow for the finest: see plant.gdshader.
+                AddChild(new MultiMeshInstance3D
+                {
+                    Multimesh = group, MaterialOverride = piece.Small ? LonePaint() : LeafPaint(level), Position = piece.Middle, CustomAabb = box,
+                    VisibilityRangeBegin = level == Levels - 1 && !piece.Small ? turns[level] : 0, VisibilityRangeEnd = piece.Small ? 0 : turns[level + 1],
+                    CastShadow = level > 0 && !piece.Small ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+                });
             }
             for (int n = 0; n < piece.Plants.Length; n++)
             {
