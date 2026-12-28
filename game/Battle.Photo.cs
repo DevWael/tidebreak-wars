@@ -62,13 +62,14 @@ public partial class Battle
         PhotoHour(null);
         PhotoWeather(null);
         _terrain.EndPhoto();
+        _terrain.Scenery?.Reach(1);
         MoveCamera(0);
     }
 
     /// <summary>For the self-test: the view that comes back, how many squads pose, and waiting until no tick is on its way.</summary>
     internal (Transform3D, Vector3, float, float, float) BeforePhoto => (_cameraBefore, _beforePhoto!.Value.Focus, _beforePhoto.Value.Wanted, _beforePhoto.Value.Yaw, PhotoEye.Normal);
     private Transform3D _cameraBefore;
-    internal int Posing => _units.Poses.Count;
+    internal int Posing => _units.Poses.Values.Count(p => p.Pose != UnitModels.PhotoPose.None);
     internal Task Rest() => _step;
 
     private void Undress(bool on)
@@ -85,6 +86,7 @@ public partial class Battle
     {
         Camera.GlobalTransform = new Transform3D(eye.Basis, eye.Place);
         Camera.Fov = eye.Lens;
+        _terrain.Scenery?.Reach(Mathf.Clamp(Mathf.Tan(Mathf.DegToRad(PhotoEye.Normal / 2)) / Mathf.Tan(Mathf.DegToRad(eye.Lens / 2)), 1, 5));
         (_units.PhotoEye, _units.PhotoClock) = (eye.Place, eye.Clock);
         // The rest of the game asks for the place it looks at and how far away that is: how fine things are, where grass and rain are, how far shadows reach.
         Vector3 ahead = eye.Ahead, flat = ahead with { Y = 0 };

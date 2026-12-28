@@ -15,6 +15,7 @@ public partial class SelfTest
         string folder = ProjectSettings.GlobalizePath("user://photos-test");
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         PhotoFilm.Elsewhere = folder;
+        await CheckPosing();
         Battle battle = main.StartMatch(MatchSetup.Duel(Seed, null, BotLevel.Medium).With("egypt", "germany"));
         await Frames(4);
         HideWorld(battle);
@@ -88,26 +89,6 @@ public partial class SelfTest
         await Frames(10);
         Check("the wheel goes nearer", photo.Eye.Place.DistanceTo(from) > 2, $"{photo.Eye.Place.DistanceTo(from):F1} m");
 
-        // ---- Soldiers ----
-
-        int squad = Enumerable.Range(0, battle.Now.Count).FirstOrDefault(i => battle.Now.Alive[i] && battle.Now.Kind[i] == Mover.Foot && battle.Now.Player[i] == Battle.Player && !battle.Now.Swims[i], -1);
-        if (squad >= 0)
-        {
-            Vector3 who = battle.PhotoBox(squad).Middle;
-            if (battle.PhotoStand(squad, who, photo.Eye) is { } stand)
-            {
-                Vector3 way = (who - stand).Normalized();
-                photo.Pose(stand, Mathf.Atan2(-way.X, -way.Z), Mathf.Asin(way.Y));
-                await Frames(4);
-                await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
-                await Frames(20);
-                Check("a click makes it sharp", photo.Eye.Sharp.DistanceTo(who) < 6 && photo.Eye.Pace == 0, $"{photo.Eye.Sharp} {who}");
-                await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
-                await Frames(20);
-                Check("a second click lets soldiers look at the camera", battle.Posing == 1);
-                await ShootPhoto("photo-soldiers");
-            }
-        }
         photo.Pose(before.Camera.Origin, before.Yaw, -0.8f);
 
         // ---- The signs ----
@@ -313,5 +294,56 @@ public partial class SelfTest
             _rests = rests;
             HideWorld(main.Photo?.Battle ?? battle);
         }
+    }
+
+    // A match of its own, because a squad is put into it by hand and no tape knows of that.
+    private async Task CheckPosing()
+    {
+        Battle battle = main.StartMatch(MatchSetup.Duel(Seed, null, BotLevel.Easy).With("egypt", "germany"));
+        await Frames(4);
+        HideWorld(battle);
+        World world = battle.Match.World;
+        battle.Paused = true;
+        await Frames(3);
+        int squad = world.Add(world.Types.Find("conscripts"), Battle.Player, world.Map.Front(0));
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > squad && battle.Now.Alive[squad], 60);
+        await Tap(Key.F10);
+        PhotoMode photo = main.Photo!;
+        await Frames(4);
+        Vector3 who = battle.PhotoBox(squad).Middle;
+        Vector3? found = battle.PhotoStand(squad, who, photo.Eye);
+        Check("there is a place to stand before a squad", found != null);
+        if (found is not { } stand) return;
+        Vector3 way = (who - stand).Normalized();
+        photo.Pose(stand, Mathf.Atan2(-way.X, -way.Z), Mathf.Asin(way.Y));
+        await Frames(4);
+        await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
+        await Frames(20);
+        Check("a click makes it sharp", photo.Eye.Sharp.DistanceTo(who) < 6 && photo.Eye.Pace == 0, $"{photo.Eye.Sharp} {who}");
+        Check("it does not pose yet", battle.Posing == 0);
+        await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
+        await Frames(20);
+        Check("a second click lets soldiers look at the camera", battle.Posing == 1);
+        await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
+        await Frames(20);
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots=")))
+        {
+            foreach (Terrain terrain in battle.GetChildren().OfType<Terrain>()) terrain.Visible = true;
+            RenderingServer.RenderLoopEnabled = true;
+            await Frames(3);
+            Shoot("photo-soldiers");
+            HideWorld(battle);
+        }
+        // They salute, cheer, and go on.
+        await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
+        await Frames(20);
+        await Click(battle.Camera.UnprojectPosition(who), MouseButton.Left);
+        await Frames(20);
+        Check("after a salute and a cheer they go on", battle.Posing == 0 && main.Photo == photo, $"{battle.Posing}");
+        await Tap(Key.Escape);
+        await Frames(3);
+        await Tap(Key.Escape);
+        await Leave();
     }
 }

@@ -64,8 +64,9 @@ public partial class Terrain
         _sun.RotationDegrees = new Vector3(-high, yaw + (hour - 12.5f) * 11, 0);
         _sun.LightSpecular = Mathf.Lerp(0.5f, 0.2f, low); // from low above the ground wet grass would shine like a mirror
         HourLight now = Hour;
-        if (DarkAt(hour) > 0) return; // SetHour has its colour already
-        _hour = now with { Sun = Land.Air.SunEnergy * Mathf.Lerp(1.04f, 0.92f, low), Colour = new Color(Land.Air.SunColour).Lerp(Evening, 0.92f * low), Sky = Mathf.Lerp(1, 0.84f, low) };
+        Color gold = Evening.Lerp(new Color("ff8b4c"), Mathf.SmoothStep(16, 9, high)); // the last light before the sun goes
+        if (DarkAt(hour) > 0) { _hour = now with { Colour = now.Colour.Lerp(gold, 0.92f * low) }; return; } // how strong it is SetHour knows
+        _hour = now with { Sun = Land.Air.SunEnergy * Mathf.Lerp(1.04f, 0.92f, low), Colour = new Color(Land.Air.SunColour).Lerp(gold, 0.92f * low), Sky = Mathf.Lerp(1, 0.84f, low) };
         _air.AmbientLightSkyContribution = Mathf.Lerp(1, 0.6f, low);
     }
 
