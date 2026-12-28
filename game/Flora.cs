@@ -77,7 +77,7 @@ public static class Flora
         if (Row(map, thing.Name) is not { } parts) return null;
         float all = 0, size = thing.Size;
         foreach (Part part in parts) if (size >= part.From && size < part.To) all += part.Share;
-        float at = Quarter(thing.X, thing.Z, 48, 13, 0.7f) * all;
+        float at = Quarter(thing.X, thing.Z, 48, 13, 0.42f) * all;
         foreach (Part part in parts)
             if (size >= part.From && size < part.To && (at -= part.Share) < 0) return (part.Kind, size * SizeOf(part.Kind));
         return (parts[0].Kind, size * SizeOf(parts[0].Kind));
@@ -91,5 +91,5 @@ public static class Flora
     }
 
     /// <summary>Which of the shapes of its kind stands at a place. Neighbours are often alike, so a piece of a wood has few drawings.</summary>
-    public static int Shape(float x, float z, int shapes) => (int)(Quarter(x, z, 34, 5, 0.5f) * shapes);
+    public static int Shape(float x, float z, int shapes) => (int)(Quarter(x, z, 40, 5, 0.45f) * shapes);
 }

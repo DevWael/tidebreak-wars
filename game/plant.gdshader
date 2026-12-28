@@ -9,6 +9,7 @@ render_mode cull_disabled, specular_schlick_ggx;
 // this shader, so a wood is a few drawings. Only opaque triangles: leaves with holes in a picture cost far more.
 uniform sampler2DArray leaves : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 turns = vec2(1e6, 1e6); // from which distance on this level turns into the next one, and where that is done, in m
+uniform float from;        // nearer than this, in m, it only throws the shadow of the finer level, which is not worth a shadow of its own
 uniform float calm;        // how much softer the picture of the leaves is than it could be: from far away they are no noise
 global uniform vec2 sea_line; // the height of the sea, and up to where things are still wet from it
 global uniform float snow_cover;
@@ -26,7 +27,8 @@ void vertex() {
 	float size = mix(1.0, CUSTOM0.w, smoothstep(turns.x, turns.y, away));
 	if (burnt > 0.0) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - burnt) : 1.0;
 	if (INSTANCE_CUSTOM.x > 0.0 && INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off
-	if (size != 1.0) VERTEX = mix(CUSTOM0.xyz, VERTEX, size);
+	if (away < from && !IN_SHADOW_PASS) size = 0.0;
+	if (size != 1.0) VERTEX = size > 0.0 ? mix(CUSTOM0.xyz, VERTEX, size) : vec3(0.0);
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(root);
 	float grown = smoothstep(0.30, 0.65, fog.x);

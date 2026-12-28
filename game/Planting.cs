@@ -8,11 +8,11 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed class Planting
 {
-    public const int Piece = 96; // m; plants of one piece of the world are drawn together
-    private const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
+    public const int Piece = 128; // m; plants of one piece of the world are drawn together
+    public const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
     private const int Few = 12;
     private const int Numbers = 16; // of one plant in the list: its place, and its tone
-    private const int Crowded = 700; // trees in three by three pieces: from there on the coarsest shape comes sooner
+    private const int Crowded = 1000; // trees in three by three pieces: from there on the coarsest shape comes sooner
 
     /// <summary>Plants of one shape in one piece of the world.</summary>
     /// <param name="Small">Too small for more than its simplest level.</param>

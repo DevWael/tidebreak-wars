@@ -132,7 +132,8 @@ public partial class Scenery : Node3D
             kinds[name] = ([.. levels[1..4].Select(l => ((ArrayMesh)l).SurfaceGetArrayIndexLen(0) / 3)], ((ArrayMesh)levels[3]).SurfaceGetArrayIndexLen(0) / 3, middle, far);
         }
         // They are drawn in groups: see Put, AddGroup and BuildPlants.
-        var groups = things.GroupBy(t => (t.Name, t.Small, X: Mathf.FloorToInt(t.Thing.X / Piece), Z: Mathf.FloorToInt(t.Thing.Z / Piece)))
+        int Side(string name, bool small) => !name.Contains('/') ? Piece : small ? Planting.SmallPiece : Planting.Piece; // plants have their shape in the name
+        var groups = things.GroupBy(t => (t.Name, t.Small, X: Mathf.FloorToInt(t.Thing.X / Side(t.Name, t.Small)), Z: Mathf.FloorToInt(t.Thing.Z / Side(t.Name, t.Small))))
             .Select(g => (g.Key.Name, g.Key.Small, Things: g.Select(t => t.Thing).ToArray(), Middle: new Vector2(g.Average(t => t.Thing.X), g.Average(t => t.Thing.Z)))).ToArray();
         const float back = 252 * 0.585f, up = 252 * 0.811f; // where the camera of a battle stands at the normal height
         int most = 0;
