@@ -133,12 +133,17 @@ public sealed partial class TogetherScreen
 
     private protected override bool LeaveField() => _rows != null && _head?.LeaveField() == true;
 
+    private string OwnAddress()
+    {
+        string address = _address4 ?? HouseCall.Own()?.ToString() ?? "";
+        return address != "" && _session!.Port != UdpCarrier.UsualPort && _address4 == null ? $"{address}:{_session.Port}" : address; // no text
+    }
+
     /// <summary>What a friend has to type when he is not in the same house, or is not found by himself.</summary>
     private void AddAddress(HBoxContainer head)
     {
-        string address = _address4 ?? HouseCall.Own()?.ToString() ?? "";
+        string address = OwnAddress();
         if (address == "") return;
-        if (_session!.Port != UdpCarrier.UsualPort && _address4 == null) address += $":{_session.Port}"; // no text
         PanelContainer plate = Menu.Field(head, 18, 6);
         HBoxContainer row = Menu.Row(plate, 14);
         Menu.Tag(row, T("Address"), size: 20);

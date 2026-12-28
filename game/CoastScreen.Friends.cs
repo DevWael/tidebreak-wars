@@ -14,10 +14,14 @@ public sealed partial class CoastScreen
     private FriendMarks? _marks;
     private FriendPlates? _plates;
     private double _since;
+    private Control? _address;
+    /// <summary>What a friend has to type who does not find us: the page around the map knows it.</summary>
+    internal string Address { get; init; } = "";
+    private void ShowAddress() { if (_address != null) _address.Visible = _friends!.Here.Length < Alliance.Most; }
     private static ulong _readyWar; // the start of this war was seen
 
     /// <summary>The map of a war with friends.</summary>
-    internal static CoastScreen Of(Session session) => new(session.War!.War) { _friends = new CoastFriends(session, session.War) };
+    internal static CoastScreen Of(Session session, string address) => new(session.War!.War) { Address = address, _friends = new CoastFriends(session, session.War) };
 
     /// <summary>My plate was pressed: another country, or another colour.</summary>
     internal event Action<Control>? CountryWanted, ColourWanted;
@@ -41,7 +45,19 @@ public sealed partial class CoastScreen
         edges.OffsetTop = Menu.Tight ? -78 : -96;
         foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", 250), ("right", 60), ("bottom", Menu.Tight ? 12 : 22)]) edges.AddThemeConstantOverride("margin_" + (Language.Rtl && side != "bottom" ? side == "left" ? "right" : "left" : side), room);
         _panels.AddChild(edges);
-        edges.AddChild(_plates = new FriendPlates(_friends!) { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
+        HBoxContainer row = Menu.Row(edges, 16);
+        row.AddChild(_plates = new FriendPlates(_friends!));
+        // A friend who does not find the war in his list types this.
+        if (_friends!.IsHost && Address is { Length: > 0 } address)
+        {
+            PanelContainer plate = Menu.Field(row, 16, 4);
+            plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            HBoxContainer inside = Menu.Row(plate, 12);
+            Menu.Tag(inside, T("Address"), size: 18);
+            Menu.Words(inside, address, 22, Menu.Gold, Look.Strong).TextDirection = TextDirection.Ltr;
+            _address = plate;
+        }
+        ShowAddress();
         _plates.Country += under => CountryWanted?.Invoke(under);
         _plates.Colour += under => ColourWanted?.Invoke(under);
     }
@@ -86,6 +102,7 @@ public sealed partial class CoastScreen
     internal void FriendsChanged()
     {
         _plates?.Renew();
+        ShowAddress();
         // The gifts are dealt out to others now.
         if (_news == null && !_war.Over && _chosen is { } region && _side != null && _question == null && _war.FightFor(region) is { } fight) ShowRegion(region, fight);
         QueueRedraw();
@@ -119,6 +136,22 @@ public sealed partial class CoastScreen
             Label name = line.GetChild<Label>(0);
             (name.Text, name.ClipText, name.TextOverrunBehavior) = (who, true, TextServer.OverrunBehavior.TrimEllipsis);
             name.AddThemeFontOverride("font", Look.Strong);
+        }
+    }
+
+    /// <summary>What is won, two beside each other: up to four friends need the room above. How much a gift adds depends on who gets it.</summary>
+    private static void Prizes(Container into, int[] regions)
+    {
+        var grid = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
+        grid.AddThemeConstantOverride("h_separation", 14);
+        grid.AddThemeConstantOverride("v_separation", 4);
+        into.AddChild(grid);
+        foreach (int region in regions)
+        {
+            HBoxContainer line = Menu.Row(grid, 9);
+            line.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 26, Menu.Gold);
+            Menu.Words(line, Coast.Regions[region].Name, 22, font: Look.Strong);
         }
     }
 
@@ -188,13 +221,17 @@ public sealed partial class CoastScreen
     {
         if (_friends == null || round == _recalled) return;
         _recalled = round;
-        if (_friends.Alliance.Rounds.Find(r => r.Round == round) is { } played) _marks?.Recall(played.Region, [.. played.Deeds.OrderByDescending(d => d.Beaten).Select(d => _friends.Alliance.Friends[d.Friend])]);
+        if (_friends.Alliance.Rounds.Find(r => r.Round == round) is { } played) _marks?.Recall(played.Region, OfRound(played));
     }
+
+    // Whoever beat the most comes first.
+    private Friend[] OfRound(PlayedRound round) => [.. round.Deeds.OrderByDescending(d => d.Beaten).Select(d => _friends!.Alliance.Friends[d.Friend])];
 
     /// <summary>What each friend did in the whole war.</summary>
     private void EndTogether(VBoxContainer body)
     {
         Alliance all = _friends!.Alliance;
+        _marks!.Stay(Coast.Regions.Select(r => all.LastAt(r.Number)).OfType<PlayedRound>().Select(r => (r.Region, OfRound(r))));
         Menu.Line(body);
         var table = new GridContainer { Columns = 5, Name = "Deeds" }; // no text
         table.AddThemeConstantOverride("h_separation", 16);
@@ -252,12 +289,15 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         }
         if (flags > 0 && _heard >= 0) Main.Click();
         _heard = flags;
-        _recalls.RemoveAll(r => _clock - r.Since > RecallLasts);
+        if (!_stays) _recalls.RemoveAll(r => _clock - r.Since > RecallLasts);
         QueueRedraw();
     }
 
     private const double RecallLasts = 1.6;
     private readonly List<(int Region, Friend[] Who, double Since)> _recalls = [];
+    private bool _stays;
+    /// <summary>At the end: small flags stay on every region where we fought, of those who were there last.</summary>
+    internal void Stay(IEnumerable<(int Region, Friend[] Who)> all) { _stays = true; _recalls.Clear(); _recalls.AddRange(all.Select(r => (r.Region, r.Who, 0.0))); }
     internal void Recall(int region, Friend[] who) { _recalls.RemoveAll(r => r.Region == region || _clock - r.Since > RecallLasts); _recalls.Add((region, who, _clock)); }
 
     private Vector2? On(Vector3 place) => screen.View.Camera.IsPositionBehind(place) ? null : screen.View.Camera.UnprojectPosition(place);
@@ -267,7 +307,9 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         if (friends.Session.Table == null) return;
         foreach ((int region, Friend[] who, double since) in _recalls)
             if (On(screen.View.PlaceOf(region)) is { } foot)
-                for (int n = 0; n < who.Length; n++) Flag(foot + new Vector2(46 + n * 56, 10), Sides.Shade(who[n].Colour), who[n].Country, n, (float)Math.Min(1, (_clock - since) / 0.2), (float)Math.Clamp((since + RecallLasts - _clock) / 0.5, 0, 1));
+                for (int n = 0; n < who.Length; n++)
+                    if (_stays) Flag(foot + new Vector2(30 + n * 33, 4), Sides.Shade(who[n].Colour), who[n].Country, n, 1, 1, 0.58f);
+                    else Flag(foot + new Vector2(46 + n * 56, 10), Sides.Shade(who[n].Colour), who[n].Country, n, (float)Math.Min(1, (_clock - since) / 0.2), (float)Math.Clamp((since + RecallLasts - _clock) / 0.5, 0, 1));
         if (screen.Plays) return;
         CoastView view = screen.View;
         // Our regions wear the colour of the friend who gets their gift.
@@ -288,9 +330,11 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
     }
 
     /// <summary>A flag on a pole. It falls from above and stands.</summary>
-    private void Flag(Vector2 foot, Color colour, string country, int turn, float down, float strong = 1)
+    private void Flag(Vector2 foot, Color colour, string country, int turn, float down, float strong = 1, float size = 1)
     {
         colour.A = strong;
+        DrawSetTransform(foot, 0, new Vector2(size, size));
+        foot = Vector2.Zero;
         float drop = (1 - down) * (1 - down) * -60, wave = Mathf.Sin((float)_clock * 3 + turn) * 3;
         Vector2 at = foot + new Vector2(0, drop), top = at - new Vector2(0, 74);
         DrawCircle(foot, 7 * down, new Color(0, 0, 0, 0.45f * strong), true, -1, true);
@@ -300,6 +344,7 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         DrawColoredPolygon(cloth, colour);
         DrawPolyline([.. cloth, cloth[0]], new Color("0a141b", strong), 2.5f, true);
         if (Nation.Find(country) is { } nation) DrawTextureRect(nation.Flag, new Rect2(top + new Vector2(9, 5 + wave * 0.4f), new Vector2(32, 21)), false, new Color(1, 1, 1, strong));
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 
     private void Pointer(Vector2 at, int chair)
@@ -336,10 +381,12 @@ internal sealed partial class FriendPlates : HBoxContainer
         if (_friends.Session.Table is not { } table || table.Chairs.SequenceEqual(_shown)) return;
         _shown = [.. table.Chairs];
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
+        // Four of them end where the panel begins.
+        float wide = Math.Clamp((((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.X - 910) / Alliance.Most, 150, 214);
         for (int n = 0; n < _shown.Length; n++)
         {
             Chair chair = _shown[n];
-            var plate = new FriendPlate(chair, n == _friends.Me, n == 0) { Name = $"Plate{n}", CustomMinimumSize = new Vector2(chair.Kind == ChairKind.Person ? 214 : 66, Menu.Tight ? 58 : 66) }; // no text
+            var plate = new FriendPlate(chair, n == _friends.Me, n == 0) { Name = $"Plate{n}", CustomMinimumSize = new Vector2(chair.Kind == ChairKind.Person ? wide : 66, Menu.Tight ? 58 : 66) }; // no text
             AddChild(plate);
             if (n != _friends.Me) continue;
             plate.Country += () => Country?.Invoke(plate);

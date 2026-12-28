@@ -47,7 +47,7 @@ public sealed partial class TogetherScreen
     {
         _shown = _session!.Table;
         _onMap = _session.War;
-        AddChild(_coast = CoastScreen.Of(_session));
+        AddChild(_coast = CoastScreen.Of(_session, OwnAddress()));
         _coast.Closed += Leave;
         _coast.Triumph += () => Triumph?.Invoke();
         _coast.CountryWanted += _ => PickCountry(T("Your country"), false, Mine.Country, id => { Wish(Mine with { Country = id }); MatchChoice.SetCountry(id); Close(); });

@@ -81,7 +81,7 @@ public sealed partial class CoastScreen
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide); // Godot turns it to the left for Arabic, but not the margins
         edges.OffsetLeft = -wide - 60;
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", Menu.Tight ? 100 : 122), ("bottom", Menu.Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, room);
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", Menu.Tight ? 100 : 122), ("bottom", _friends != null ? Menu.Tight ? 82 : 100 : Menu.Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, room);
         _panels.AddChild(_side = edges);
         VBoxContainer body = Menu.Panel(edges, Menu.Tight ? 9 : 13, wide, sides: 26, above: 20);
         ((Control)body.GetParent()).SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -159,7 +159,8 @@ public sealed partial class CoastScreen
         int[] along = _war.FallAlong(region);
         Menu.Tag(body, T("If you win"), Menu.Gold, 20);
         List<Aid> have = [.. Coast.Regions.Where(r => _war.Posts[r.Number].Owner == War.Player).Select(r => r.Aid)];
-        foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
+        if (_friends != null) Prizes(body, fight.Attack ? [region, .. along] : along);
+        else foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
 
         HBoxContainer foot = Menu.Row(body, 12);
         foot.CustomMinimumSize = new Vector2(0, 72);
@@ -197,7 +198,6 @@ public sealed partial class CoastScreen
     /// <summary>What one more region of a kind adds: the second one gives less than the first. Match.Aids.cs has the amounts.</summary>
     private string MoreOf(Aid aid, List<Aid> have)
     {
-        if (_friends != null) return NameOf(aid); // how much more it is depends on who gets it
         int before = have.Count(a => a == aid);
         have.Add(aid);
         if (before >= Match.MostAids) return $"{T("Money")} +{Match.AidLeft:N0}"; // no text
