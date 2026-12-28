@@ -275,7 +275,13 @@ public partial class UnitModels : Node3D
         levels[4] ??= levels[3];
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
         // A man is 20 points high from the usual height, and there are hundreds of them.
-        if (_soldiers.Contains(file)) levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+        if (_soldiers.Contains(file))
+        {
+            Mesh?[] whole = [.. levels];
+            levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+            // Those that nobody needs any more go at once, for the same reason as in KeepOnly.
+            foreach (Mesh? mesh in whole.Distinct()) if (!levels.Contains(mesh)) mesh?.Dispose();
+        }
         return _levels[file] = levels!;
     }
 
