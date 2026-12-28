@@ -31,7 +31,19 @@ Point 40. All ships and aircraft are made with Blender now, and ships do more wi
 | Coxswain | A stout boat with a fat orange collar and a glowing ball that listens |
 | Lamplighter | As before, with a dark deck, a bow in the colour of the side, and lit windows |
 
-COUNTRIES
+| Ship of a country | What it shows |
+| --- | --- |
+| Beeline | An arrow: a rail gun as long as the ship, with coils that glow toward the bow |
+| Seawall | A rampart: thirteen leaning shields around a ball of light |
+| Black Ice | A crown of ice crystals on a black hull, with splinters that hover around it |
+| Ninelink | A dragon in links: scales, a head with horns, and two guns that are its breath |
+| Noonday | A barque of reed that carries a golden mirror to the sun |
+| Lenj | A dhow with two sails, turquoise tiles, and four boats on its deck |
+| Saltkeep | A fort of rose salt with flat roofs, one long gun and a lamp of salt that turns |
+| Hearthlight | An open fire between two hands, and two arms that help |
+| Night Net | A bat of the sea: wings of net between black bones |
+| Snare | A web with a green eye |
+| Ricochet | A dart on wings with one fan in a ring |
 
 ## On the water
 
@@ -45,3 +57,6 @@ COUNTRIES
 
 - Pike, Kestrel, Nightjar, Gull and Iron Zeppelin came from Blender before and are good enough beside the new ones, so they stay.
 - Ships of NATO have dark decks although their old ones were light: on dark water the white walls and the outline now do that work.
+- **Pictures are 1024 points wide, small ones 512.** Twice as many would cost the download 6 to 13 MB for each model and show nothing more from the normal height.
+- **Lamps and signs stay on level 1.** `bake.py` leaves small shapes out there, but never one whose paint is named after a lamp, a light or a sign.
+- **Letters have plates of their own.** Both sides of a hull share one picture, so letters on the hull itself would be mirrored on one side. `Hull.name` makes the plates.
