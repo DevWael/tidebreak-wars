@@ -1,0 +1,120 @@
+{
+  "of": "xi4", "id": "xi4two", "friend": 1,
+  "lasts": [17, 17, 18, 18],
+  "parts": ["Vehicles in the storm", "Soldiers at the switches"],
+  "briefing": [
+    {"who": "ten", "text": "Eleven came in a box! The label says what it is for!", "mood": "has read something, and is not lying this time"},
+    {"who": "north-korea", "text": "The box is at the Returns Office. The guns there see everything. They have switches.", "mood": "professional respect"},
+    {"who": "egypt", "text": "In a sandstorm nobody sees anything. Me neither. We go!", "mood": "ties a scarf round his head, delighted"}
+  ],
+  "places": {
+    "hide": [1345, 735, 26],
+    "east-1": [1330, 835, 20], "east-2": [1335, 1130, 22], "east-3": [1315, 1310, 22], "east-gate": [1290, 1515, 24],
+    "nest-2": [1354, 1010, 18], "nest-3": [1325, 1225, 18], "nest-4": [1326, 1398, 14],
+    "road": [1330, 1625, 28], "far-south": [1345, 1735, 20], "far-east": [1420, 1460, 20], "ahead": [1190, 1010, 26]
+  },
+  "units": [
+    {"type": "sun-chariot", "player": 0, "count": [6, 5, 5, 6], "at": "home"},
+    {"type": "mule", "player": 0, "count": [8, 7, 7, 8], "at": "home"},
+    {"type": "conscripts", "player": 1, "count": [5, 5, 6, 7], "at": "hide"},
+    {"type": "mole", "player": 1, "count": [4, 4, 5, 6], "at": "hide"},
+    {"type": "grenadiers", "player": 1, "count": [4, 3, 4, 5], "at": "hide"},
+
+    {"type": "lens-tower", "player": 2, "count": [1, 1, 2, 2], "at": "guns-1", "tag": "guns", "blind": true},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 2, 2, 3], "at": "guns-1", "tag": "guns", "blind": true},
+    {"type": "lens-tower", "player": 2, "count": [2, 2, 3, 3], "at": "guns-2", "tag": "big-2", "least": 30, "health": 40},
+    {"type": "sentinel-turret", "player": 2, "count": [2, 2, 3, 3], "at": "guns-2", "tag": "big-2", "least": 30, "health": 40},
+    {"type": "lens-tower", "player": 2, "count": [1, 2, 2, 2], "at": "guns-3", "tag": "guns", "blind": true},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 1, 2, 3], "at": "guns-3", "tag": "guns", "blind": true},
+    {"type": "lens-tower", "player": 2, "count": [2, 2, 3, 3], "at": "guns-4", "tag": "big-4", "least": 30, "health": 40},
+    {"type": "sentinel-turret", "player": 2, "count": [2, 2, 3, 3], "at": "guns-4", "tag": "big-4", "least": 30, "health": 40},
+    {"type": "pillbox", "player": 2, "count": [2, 2, 2, 3], "at": "nest-2", "tag": "nest-2", "least": 30, "health": 40},
+    {"type": "pillbox", "player": 2, "count": [1, 1, 1, 1], "at": "nest-3", "tag": "guns", "blind": true, "health": [25, 25, 20, 10]},
+    {"type": "pillbox", "player": 2, "count": [2, 3, 3, 4], "at": "nest-4", "tag": "nest-4", "least": 30, "health": 40},
+
+    {"type": "riflemen", "player": 2, "count": [1, 2, 3, 4], "at": "east-1"},
+    {"type": "halberd", "player": 2, "count": [0, 1, 1, 2], "at": "stop-1"},
+    {"type": "riflemen", "player": 2, "count": [1, 2, 2, 2], "at": "east-3"},
+    {"type": "halberd", "player": 2, "count": [1, 1, 1, 1], "at": "stop-3"},
+    {"type": "riflemen", "player": 2, "count": [2, 3, 4, 4], "at": "yard"},
+    {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "yard"}
+  ],
+  "goals": [
+    {"id": "load", "text": "Hold the yard", "at": "yard", "seconds": [240, 230, 200, 180]},
+    {"id": "two", "text": "Drive on", "at": "stop-2"},
+    {"id": "four", "text": "Drive on", "at": "stop-4"},
+    {"id": "wait-1", "text": "Hold the switch", "at": "stop-1"},
+    {"id": "wait-3", "text": "Hold the switch", "at": "stop-3"},
+    {"id": "e-one", "text": "Take the switch", "at": "east-1"},
+    {"id": "e-hold-1", "text": "Hold the switch", "at": "east-1"},
+    {"id": "e-two", "text": "Go on", "at": "east-2"},
+    {"id": "e-three", "text": "Go on in the storm", "at": "east-3", "storm": true},
+    {"id": "e-hold-3", "text": "Hold the switch", "at": "east-3"},
+    {"id": "e-four", "text": "Go to the gate", "at": "east-gate"},
+    {"id": "road-south", "text": "Hold the south road", "at": "road"},
+    {"id": "clear", "text": "Clear the road home", "at": "stop-1"}
+  ],
+  "events": [
+    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1620, 1320, 1320]}], "until": "home-again", "do": [{"end": "lost", "text": "The Returns Office has closed for today."}]},
+    {"id": "storm", "every": [84, 80, 78, 76], "times": 40, "until": "opened", "do": [{"weather": "Sand", "lasts": [44, 38, 34, 30]}]},
+    {"id": "start", "do": [{"goal": "one", "for": 0}, {"goal": "e-one", "for": 1}, {"look": "guns-1", "seconds": 12}]},
+    {"id": "switches", "when": [{"after": "start", "seconds": 14}], "do": [{"say": "north-korea", "text": "The second guns are never blind. But they have a switch. I walk.", "mood": "has walked the whole way in her head already"}]},
+
+    {"id": "at-1", "when": [{"near": "stop-1", "who": "first", "least": 3}], "wait": 2, "do": [{"done": "one"}, {"holds": "nest-2"}, {"frail": "nest-2"}]},
+    {"id": "east-at-1", "when": [{"near": "east-1", "who": "second", "least": 2}, {"near": "east-1", "who": "theirs", "most": 0}], "wait": 2, "do": [{"done": "e-one"}, {"holds": "big-2"}, {"frail": "big-2"}]},
+    {"id": "hold-1", "when": [{"after": "at-1", "seconds": 1}, {"not": "east-at-1"}], "do": [{"goal": "wait-1", "for": 0}]},
+    {"id": "east-hold-1", "when": [{"after": "east-at-1", "seconds": 1}, {"not": "at-1"}], "do": [{"goal": "e-hold-1", "for": 1}]},
+    {"id": "both-1", "when": [{"after": "at-1", "seconds": 1}, {"after": "east-at-1", "seconds": 1}], "do": [{"done": "wait-1"}, {"done": "e-hold-1"}, {"goal": "two", "for": 0}, {"goal": "e-two", "for": 1}]},
+    {"id": "quiet", "when": [{"after": "both-1", "seconds": 5}], "do": [{"say": "egypt", "text": "The next guns do not shoot! Ryu, was that you?", "mood": "looks at them from below, very politely"}]},
+    {"id": "touched", "when": [{"after": "both-1", "seconds": 12}], "do": [{"say": "north-korea", "text": "There was a switch. It said: do not touch.", "mood": "as if that explained it"}]},
+
+    {"id": "at-2", "when": [{"after": "both-1"}, {"near": "stop-2", "who": "first", "least": 3}], "wait": 2, "do": [{"done": "two"}, {"goal": "three", "for": 0}]},
+    {"id": "east-at-2", "when": [{"after": "both-1"}, {"near": "east-2", "who": "second", "least": 2}], "wait": 2, "do": [{"done": "e-two"}, {"goal": "e-three", "for": 1}]},
+    {"id": "at-3", "when": [{"after": "at-2"}, {"near": "stop-3", "who": "first", "least": 3}], "wait": 2, "do": [{"done": "three"}, {"holds": "nest-4"}, {"frail": "nest-4"}]},
+    {"id": "east-at-3", "when": [{"after": "east-at-2"}, {"near": "east-3", "who": "second", "least": 2}, {"near": "east-3", "who": "theirs", "most": 0}], "wait": 2, "do": [{"done": "e-three"}, {"holds": "big-4"}, {"frail": "big-4"}]},
+    {"id": "hold-3", "when": [{"after": "at-3", "seconds": 1}, {"not": "east-at-3"}], "do": [{"goal": "wait-3", "for": 0}]},
+    {"id": "east-hold-3", "when": [{"after": "east-at-3", "seconds": 1}, {"not": "at-3"}], "do": [{"goal": "e-hold-3", "for": 1}]},
+    {"id": "both-3", "when": [{"after": "at-3", "seconds": 1}, {"after": "east-at-3", "seconds": 1}], "do": [{"done": "wait-3"}, {"done": "e-hold-3"}, {"goal": "four", "for": 0}, {"goal": "e-four", "for": 1}]},
+    {"id": "at-4", "when": [{"after": "both-3"}, {"near": "stop-4", "who": "first", "least": 3}, {"not": "taken"}], "wait": 2, "do": [{"done": "four"}, {"goal": "in", "for": 0}]},
+
+    {"id": "patrol", "when": [{"after": "start", "seconds": 40}, {"alive": "riders", "most": 2}], "every": [62, 56, 50, 58], "times": 14, "until": "at-4", "do": [
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 1, 2], "at": "west", "tag": "riders", "order": "Attack", "to": "stop-3"}}]},
+    {"id": "patrol-east", "when": [{"after": "start", "seconds": 55}, {"alive": "walkers", "most": 2}], "every": [62, 56, 50, 52], "times": 14, "until": "taken", "do": [
+      {"send": {"type": "riflemen", "player": 2, "count": [1, 1, 1, 2], "at": "north-east", "tag": "walkers", "order": "Hunt"}}]},
+
+    {"id": "taken", "when": [{"after": "both-3"}, {"near": "yard", "who": "own", "least": 2}, {"near": "yard", "who": "theirs", "most": 0}], "wait": 2, "do": [
+      {"done": "four"}, {"done": "in"}, {"done": "e-four"}, {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 2, 3], "at": "stop-4"}}, {"goal": "road-south", "for": 0}, {"goal": "find", "for": 1}, {"say": "ten", "text": "So many boxes! Look for one that is too big!", "mood": "wants to open all of them"}]},
+    {"id": "hers", "when": [{"after": "opened", "seconds": 18}], "do": [
+      {"goal": "load", "for": 1}, {"join": "guns", "player": 1}, {"join": "big-2", "player": 1}, {"join": "big-4", "player": 1}, {"join": "nest-2", "player": 1}, {"join": "nest-4", "player": 1},
+      {"send": {"type": "mole", "player": 1, "count": [5, 4, 4, 5], "at": "yard"}}, {"send": {"type": "turtle", "player": 1, "count": [2, 2, 2, 3], "at": "yard"}}, {"send": {"type": "mule", "player": 0, "count": [3, 3, 3, 4], "at": "yard"}},
+      {"say": "north-korea", "text": "Load the box. My people have the guns. They were under them all day.", "mood": "brisk, to hide something"}]},
+    {"id": "chase", "when": [{"after": "taken", "seconds": 10}, {"alive": "south", "most": 4}], "every": [50, 44, 40, 36], "times": 30, "until": "home-again", "do": [
+      {"send": {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "far-south", "tag": "south", "order": "Attack", "to": "road"}},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 1, 2], "at": "far-south", "tag": "south", "order": "Attack", "to": "road"}}]},
+    {"id": "chase-east", "when": [{"after": "opened", "seconds": 2}, {"alive": "theirs", "most": 18}], "every": [40, 38, 40, 38], "times": 30, "until": "loaded", "do": [
+      {"send": {"type": "riflemen", "player": 2, "count": [1, 2, 3, 3], "at": "far-east", "order": "Attack", "to": "yard"}},
+      {"send": {"type": "mule", "player": 3, "count": [1, 1, 1, 2], "at": "west", "order": "Attack", "to": "yard"}}]},
+    {"id": "loaded", "when": [{"after": "hers", "seconds": [240, 230, 200, 180]}], "do": [{"done": "load"}, {"done": "road-south"}, {"goal": "back", "for": 0}, {"goal": "clear", "for": 1}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}}, {"send": {"type": "bulwark", "player": 0, "count": [3, 3, 4, 6], "at": "stop-4"}},
+      {"send": {"type": "mole", "player": 1, "count": [4, 4, 4, 5], "at": "ahead"}}, {"send": {"type": "grenadiers", "player": 1, "count": [5, 4, 4, 5], "at": "ahead"}}, {"weather": "Sand", "lasts": 45}]},
+    {"id": "front", "when": [{"after": "loaded", "seconds": 8}, {"alive": "front", "most": 2}], "every": [55, 48, 42, 38], "times": 8, "until": "home-again", "do": [
+      {"send": {"type": "bulwark", "player": 3, "count": [1, 1, 1, 2], "at": "north-east", "tag": "front", "order": "Attack", "to": "stop-1"}},
+      {"send": {"type": "conscripts", "player": 3, "count": [1, 1, 2, 2], "at": "north-east", "tag": "front", "order": "Attack", "to": "stop-1"}}]},
+
+    {"id": "help", "when": [{"after": "start", "seconds": 50}, {"alive": "first", "most": 7}, {"not": "at-2"}], "every": 30, "times": 40, "do": [
+      {"send": {"type": "mule", "player": 0, "count": 2, "at": "home"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "home"}}]},
+    {"id": "help-2", "when": [{"after": "at-2"}, {"alive": "first", "most": 8}, {"not": "hers"}], "every": [26, 26, 22, 18], "times": 40, "do": [
+      {"send": {"type": "mule", "player": 0, "count": [2, 2, 2, 3], "at": "stop-2"}}, {"send": {"type": "sun-chariot", "player": 0, "count": [1, 1, 1, 2], "at": "stop-2"}}]},
+    {"id": "help-3", "when": [{"after": "hers"}, {"alive": "first", "most": 9}], "every": [22, 20, 18, 14], "times": 40, "until": "home-again", "do": [
+      {"send": {"type": "mule", "player": 0, "count": 1, "at": "stop-4"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "stop-4"}}]},
+    {"id": "foot", "when": [{"after": "start", "seconds": 50}, {"alive": "second", "most": 7}, {"not": "east-at-1"}], "every": [30, 30, 28, 26], "times": 40, "do": [
+      {"send": {"type": "conscripts", "player": 1, "count": 2, "at": "hide"}}, {"send": {"type": "mole", "player": 1, "count": 1, "at": "hide"}}, {"send": {"type": "grenadiers", "player": 1, "count": 1, "at": "hide"}}]},
+    {"id": "foot-1", "when": [{"after": "east-at-1"}, {"alive": "second", "most": 9}, {"not": "east-at-2"}], "every": [30, 28, 24, 20], "times": 40, "do": [
+      {"send": {"type": "conscripts", "player": 1, "count": 2, "at": "east-1"}}, {"send": {"type": "mole", "player": 1, "count": [1, 1, 2, 2], "at": "east-1"}}, {"send": {"type": "grenadiers", "player": 1, "count": 1, "at": "east-1"}}]},
+    {"id": "foot-2", "when": [{"after": "east-at-2"}, {"alive": "second", "most": 10}, {"not": "taken"}], "every": [26, 26, 24, 20], "times": 40, "do": [
+      {"send": {"type": "conscripts", "player": 1, "count": 2, "at": "east-2"}}, {"send": {"type": "mole", "player": 1, "count": [1, 1, 2, 2], "at": "east-2"}}, {"send": {"type": "grenadiers", "player": 1, "count": 1, "at": "east-2"}}]},
+    {"id": "foot-yard", "when": [{"after": "taken"}, {"alive": "second", "most": 10}, {"not": "loaded"}], "every": [26, 26, 24, 20], "times": 40, "do": [
+      {"send": {"type": "conscripts", "player": 1, "count": 2, "at": "stop-4"}}, {"send": {"type": "mole", "player": 1, "count": [1, 1, 2, 2], "at": "stop-4"}}, {"send": {"type": "grenadiers", "player": 1, "count": 1, "at": "stop-4"}}]},
+    {"id": "foot-3", "when": [{"after": "loaded"}, {"near": "ahead", "who": "second", "most": 3}, {"near": "stop-1", "who": "second", "most": 3}], "every": [26, 26, 24, 20], "times": 40, "until": "home-again", "do": [
+      {"send": {"type": "mole", "player": 1, "count": 1, "at": "ahead"}}, {"send": {"type": "grenadiers", "player": 1, "count": 2, "at": "ahead"}}]}
+  ]
+}

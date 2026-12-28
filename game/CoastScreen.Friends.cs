@@ -90,6 +90,8 @@ public sealed partial class CoastScreen
         return at.X >= 0 && at.Z >= 0 && at.X <= Coast.Wide && at.Z <= Coast.High ? new Vector2(at.X, at.Z) : null;
     }
 
+    internal bool CoversName(Rect2 what) => _signs.Names.Any(n => n.Intersects(what));
+
     /// <summary>In every picture, from the page around the map.</summary>
     internal void FollowFriends(double delta)
     {
@@ -119,23 +121,29 @@ public sealed partial class CoastScreen
 
     // ---- The panel of a region ----
 
-    /// <summary>One row for each friend, and one for the enemy. Beside the enemy stands how many armies come.</summary>
+    /// <summary>A row for each friend, and one for each army of the enemy: everybody sees what each base begins with.</summary>
     private void BringTogether(VBoxContainer body, Fight fight, Aid[] kinds, Color enemy)
     {
         int[] here = _friends!.Here;
         if (here.Length == 0) return;
-        Aid[][] gifts = _friends.Alliance.Gifts(fight.Region, here.Length);
-        for (int n = 0; n < here.Length; n++) Row(_friends.ChairOf(here[n]).Name, gifts[n], Sides.Ink(_friends.ColourOf(here[n])));
         int armies = Alliance.ArmiesAgainst(here.Length);
-        Row(armies > 1 ? $"{T("Enemy")} ×{armies}" : T("Enemy"), _war.EnemyAids(fight), enemy); // no text
+        bool many = here.Length > 2;
+        var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        rows.AddThemeConstantOverride("separation", many ? 0 : 6);
+        body.AddChild(rows);
+        Aid[][] gifts = _friends.Alliance.Gifts(fight.Region, here.Length), theirs = _friends.Alliance.EnemyGifts(fight, armies);
+        for (int n = 0; n < here.Length; n++) Row(_friends.ChairOf(here[n]).Name, gifts[n], Sides.Ink(_friends.ColourOf(here[n])));
+        Menu.Line(rows);
+        for (int n = 0; n < armies; n++) Row(armies > 1 ? $"{T("Enemy")} {n + 1}" : T("Enemy"), theirs[n], enemy); // no text
 
         void Row(string who, Aid[] aids, Color colour)
         {
-            Brings(body, "", aids, kinds, colour);
-            var line = body.GetChild<HBoxContainer>(-1);
+            Brings(rows, "", aids, kinds, colour);
+            var line = rows.GetChild<HBoxContainer>(-1);
             Label name = line.GetChild<Label>(0);
             (name.Text, name.ClipText, name.TextOverrunBehavior) = (who, true, TextServer.OverrunBehavior.TrimEllipsis);
             name.AddThemeFontOverride("font", Look.Strong);
+            if (many) foreach (Label number in line.GetChildren().OfType<Label>()) number.AddThemeFontSizeOverride("font_size", number == name ? 19 : 21);
         }
     }
 
@@ -215,12 +223,15 @@ public sealed partial class CoastScreen
     // ---- How it ends ----
 
     private int _recalled;
+    /// <summary>For pictures: so many rounds have been played once more.</summary>
+    internal int Recalls { get; private set; }
 
     /// <summary>While the war is played once more: the flags of those who fought in a round, where they did.</summary>
     private void Recall(int round)
     {
         if (_friends == null || round == _recalled) return;
         _recalled = round;
+        Recalls++;
         if (_friends.Alliance.Rounds.Find(r => r.Round == round) is { } played) _marks?.Recall(played.Region, OfRound(played));
     }
 
@@ -355,7 +366,12 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         DrawPolyline([.. arrow, arrow[0]], new Color("05090c"), 2, true);
         string name = friends.ChairOf(chair).Name;
         float wide = Look.Wide(name, 19, Look.Strong) + 14;
-        var plate = new Rect2(at + new Vector2(16, 22), new Vector2(wide, 26));
+        // The name stands where it covers no name of a region: first below at the right, as an arrow points.
+        var size = new Vector2(wide, 26);
+        ReadOnlySpan<Vector2> places = [new(16, 22), new(-wide - 6, 26), new(16, -30), new(-wide - 6, -30), new(-wide / 2, 60), new(-wide / 2, -64)];
+        var plate = new Rect2(at + places[0], size);
+        foreach (Vector2 place in places)
+            if (!screen.CoversName(new Rect2(at + place, size))) { plate.Position = at + place; break; }
         DrawRect(plate, new Color(colour.Darkened(0.55f), 0.92f));
         DrawRect(new Rect2(plate.Position, new Vector2(4, plate.Size.Y)), colour);
         Look.Plain(this, plate.Position + new Vector2(9, 19), name, 19, Colors.White, font: Look.Strong);

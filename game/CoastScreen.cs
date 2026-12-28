@@ -166,6 +166,8 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
     public War War { get; set; } = null!;
     private double _clock;
     private readonly Vector2[] _at = new Vector2[Coast.Regions.Length];
+    /// <summary>Where the names of the regions stand, so that nothing else is written over them.</summary>
+    internal readonly Rect2[] Names = new Rect2[Coast.Regions.Length];
     private int _loud = -1;
 
     public static string IconOf(Aid aid) => aid switch { Aid.Ship => "ship", Aid.Money => "rig", Aid.Walls => "fortress", Aid.Sight => "eye", Aid.Aircraft => "plane", _ => "tank" };
@@ -264,6 +266,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             int letters = 21;
             float wide = Look.Wide(name, letters, Look.Strong);
             var text = new Vector2(at.X - wide / 2, at.Y + size + 28);
+            Names[n] = new Rect2(at.X - wide / 2 - 4, at.Y - size, wide + 8, 2 * size + 46);
             DrawStringOutline(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, 11, new Color(0.01f, 0.03f, 0.045f, 0.95f * strong));
             DrawString(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, new Color(open || chosen ? Menu.Ink : new Color("cfdde4"), strong));
             // Armies: one bar for each. None: whoever takes the region beside it gets this one too.

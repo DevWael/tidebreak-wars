@@ -18,10 +18,11 @@ internal static class CoastSample
     }
 
     /// <summary>One round of a war with friends as in a picture: two or three of them are there, and three of four are won.</summary>
-    public static void Round(Alliance all, int n)
+    /// <param name="most">So many friends at most.</param>
+    public static void Round(Alliance all, int n, int most = 3)
     {
         Friend[] friends = [new(1, "Nour", "egypt", 0), new(2, "Sami", "france", 5), new(3, "Lena", "germany", 6)]; // no text
-        all.Choose(Best(all.War), friends[..(n % 3 == 1 ? 3 : 2)]);
+        all.Choose(Best(all.War), friends[..(n % 3 == 1 ? most : 2)]);
         all.Finish(all.War.Mark, n % 4 != 2, [.. all.Here.Select((f, at) => new Conquest.Deed(f, 24 + (n * 17 + at * 31) % 60, 12 + (n * 13 + at * 7) % 40))]);
     }
 }

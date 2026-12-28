@@ -14,7 +14,7 @@ public readonly record struct Mark(int Chair, int Region, int X, int Y);
 public sealed partial record Table
 {
     /// <summary>A table with a war on it, and nobody at it yet.</summary>
-    public static Table OfWar(Alliance war, Chair host) => new(FrameOf(war), [host with { Kind = ChairKind.Open, Team = 0, Start = -1 }, .. Enumerable.Repeat(new Chair(ChairKind.Open, 0), Alliance.Most - 1)], null, war);
+    public static Table OfWar(Alliance war, Chair host) => new(FrameOf(war), [host with { Kind = ChairKind.Open, Team = 0, Start = -1 }, .. Enumerable.Repeat(new Chair(ChairKind.Open, 0), Alliance.Most - 1)], War: war);
 
     /// <summary>What everybody sees before a region is chosen. Only its form counts.</summary>
     internal static MatchSetup FrameOf(Alliance war) => new(0, [], Map: Coast.Regions[0].Map, Mode: MatchMode.Bases, Hour: war.War.Hour);

@@ -27,6 +27,7 @@ internal sealed partial class Referee
     public void SetWar(Alliance war)
     {
         if (Setup != null || Table.Chairs.Count(c => c.Kind == ChairKind.Person) > Alliance.Most) return; // nobody is sent away by it
+        _before = null;
         war.CallOff();
         WarNow = war;
         // Persons move up, and all other places are open.

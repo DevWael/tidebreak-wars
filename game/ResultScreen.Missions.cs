@@ -15,9 +15,15 @@ public sealed partial class ResultScreen
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0);
         Next(T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
-        Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
+        if (battle.Together == null) Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
         if (Film != null) Next(T("Film"), () => Film(), 210, "film", "Film"); // no text
         bool onward = won && mission.Next != null; // the last of a campaign has none
+        if (battle.Together != null)
+        {
+            // All go back to the table. After a victory the next mission lies there.
+            Next(onward ? T("Next mission") : won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 350, onward ? "play" : "again", "Again", true); // no text
+            return;
+        }
         if (battle.CanRetry) Next(AsIs($"{(won ? T("Play again") : T("Try again"))}  [{Keys.Short(Act.Support)}]"), () => Again?.Invoke(), 330, "again", "Again", !onward); // no text
         else Next(won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 290, "again", "Again", !onward); // no text
         if (onward) Next(mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true); // no text
