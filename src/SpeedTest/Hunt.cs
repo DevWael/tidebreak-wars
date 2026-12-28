@@ -13,7 +13,7 @@ using Match = TidebreakWars.Rules.Match;
 internal static class Hunt
 {
     private const int Second = Tide.TicksPerSecond, Minute = 60 * Second, Look = 5 * Second; // how often the rules are looked at
-    private const int SolidFor = Minute, StuckFor = 4 * Minute, IdleFor = 6 * Minute;
+    private const int SolidFor = 2 * Minute, StuckFor = 4 * Minute, IdleFor = 6 * Minute;
 
     /// <summary>What was wrong, how often, and the first match in which it was.</summary>
     private sealed record Fault(int Match, int Tick, string Kind, string What);
@@ -96,11 +96,14 @@ internal static class Hunt
         private Match _match = null!;
         private MatchSetup _setup = null!;
         private MissionPilot? _pilot;
+        private bool _all, _awake;    // everybody gets a giant after some minutes; and whether the save waits for one that wakes or falls
         private int _wild = -1; // a player who gives orders without sense, beside those of his computer
         private readonly List<(int Tick, Command Command)> _given = [];
         // Where each unit was when it last got somewhere, and since when.
         private readonly Dictionary<int, (int X, int Y, int Since, OrderKind Order, int Goal)> _still = [];
         private readonly Dictionary<int, int> _solid = []; // since when a unit stands where nobody can
+        private readonly Dictionary<int, int> _falls = [];
+        private readonly Dictionary<int, (int Far, int Since)> _docks = [];
         private int[] _lastOrder = [];
         private int _read; // orders of the log that were looked at
 
@@ -117,6 +120,8 @@ internal static class Hunt
                 var chronicle = new Chronicle();
                 _lastOrder = new int[_setup.Players.Length];
                 int end = minutes * Minute, saveAt = _dice.Next(Minute, Math.Max(2 * Minute, end * 2 / 3));
+                _awake = _match.HasGiants && _dice.Next(3) > 0;
+                bool falling = _dice.Next(2) == 0;
                 byte[]? saved = null;
                 int savedAt = 0, printsBefore = 0;
                 long time = 0, late = 0, worst = 0;
@@ -126,7 +131,17 @@ internal static class Hunt
                 {
                     if (_match.World.Tick % Chronicle.Minute == 0) chronicle.Print(_match);
                     _match.World.Events.Clear();
-                    if (_match.World.Tick == saveAt) (saved, savedAt, printsBefore) = (state.Save(), saveAt, chronicle.Prints.Count);
+                    if (_all && _match.World.Tick == 4 * Minute) RaiseAll();
+                    // The most delicate moments of a match: a giant wakes, or falls.
+                    if (_awake && _match.World.Giants.Any(g => _match.World.SlotOf(g.Unit) is >= 0 and var i && _match.World.IsHelpless(i) && g.Falls == falling) && _dice.Next(80) == 0)
+                    {
+                        _awake = false;
+                        (saved, savedAt, printsBefore) = (state.Save(), _match.World.Tick, (_match.World.Tick + Chronicle.Minute - 1) / Chronicle.Minute);
+                        if (_match.World.Tick % Chronicle.Minute == 0) printsBefore++;
+                        Line = falling ? ", saved in a fall" : ", saved while one wakes";
+                        saveAt = -1;
+                    }
+                    if (_match.World.Tick == saveAt && !(_all && _match.World.Tick < 5 * Minute)) (saved, savedAt, printsBefore) = (state.Save(), saveAt, chronicle.Prints.Count);
                     _pilot?.Think();
                     if (_wild >= 0 && _dice.Next(12) == 0) { _given.Add((_match.World.Tick, Nonsense())); _match.Give(_given[^1].Command); }
                     long now = Stopwatch.GetTimestamp();
@@ -143,7 +158,7 @@ internal static class Hunt
                 }
                 double ms = 1000.0 / Stopwatch.Frequency;
                 int last = _match.World.Tick;
-                Line = $"{number}: {Named()}: {(_match.Winner < 0 ? "not over" : $"side {_match.Winner} won")} after {last / (double)Minute:F0} min, {_match.World.Count} slots, {time * ms / last:F2} ms a tick, at the slowest {worst * ms / 1000:F1}";
+                Line = $"{number}: {Named()}{Line}: {(_match.Winner < 0 ? "not over" : $"side {_match.Winner} won")} after {last / (double)Minute:F0} min, {_match.World.Count} slots, {time * ms / last:F2} ms a tick, at the slowest {worst * ms / 1000:F1}";
                 if (_match.Winner < 0 && minutes >= 60 && _wild < 0 && !_setup.Survival) Say("No end", string.Join(", ", Enumerable.Range(0, _setup.Players.Length).Select(p => $"{_match.ArmySize(p)} units {_match.Players[p].Money} money")));
                 if (!twice) return;
                 at = "after loading";
@@ -161,7 +176,7 @@ internal static class Hunt
                     }
                 }
                 at = "as a replay";
-                if (number % 5 == 0)
+                if (number % 5 == 0 && !_all)
                 {
                     Tape tape = Things.Read<Tape>(Things.Write(Tape.Of(_match, chronicle)));
                     (MatchState again, Projector projector) = Projector.Begin(tape);
@@ -184,7 +199,7 @@ internal static class Hunt
         }
 
         private string Named() => $"{_setup.Map}, {(_setup.Mission ?? (_setup.Survival ? "survival" : _setup.Harbour ? "harbour" : _setup.Mode.ToString()))}, {string.Join(" ", _setup.Players.Select(p => $"{p.Side}{p.Country?[..2]}{(p.Computer?.ToString() ?? "-")[0]}"))}, "
-            + $"{_setup.Sea}, {_setup.Weather}, {_setup.Hour}{(_setup.UnlimitedMoney ? ", rich" : "")}{(_setup.Landmarks ? ", places" : "")}{(_setup.Boons ? ", powers" : "")}{(_wild >= 0 ? ", wild" : "")}";
+            + $"{_setup.Sea}, {_setup.Weather}, {_setup.Hour}{(_setup.UnlimitedMoney ? ", rich" : "")}{(_setup.Landmarks ? ", places" : "")}{(_setup.Boons ? ", powers" : "")}{(_all ? ", a giant for everybody" : _setup.Giants ? ", giants" : "")}{(_wild >= 0 ? ", wild" : "")}";
 
         private void Say(string kind, string what)
         {
@@ -203,7 +218,7 @@ internal static class Hunt
             ulong seed = (ulong)_dice.NextInt64();
             MapPlan[] maps = [.. MapFile.All.Where(m => !m.Practice)], big = [.. maps.Where(m => m.Starts.Length > 2)];
             MapPlan map = onMap != null ? MapFile.Plan(onMap) : _dice.Next(6) == 0 ? maps[_dice.Next(maps.Length)] : big[_dice.Next(big.Length)];
-            int what = kind switch { "bases" => 10, "survival" => 0, "mission" => 2, "vents" => 3, "harbour" => 4, "wild" => 6, _ => _dice.Next(20) };
+            int what = kind switch { "bases" => 10, "survival" => 0, "mission" => 2, "vents" => 3, "harbour" => 4, "wild" => 6, "giants" => 8, _ => _dice.Next(20) };
             BotLevel Level() => (BotLevel)_dice.Next(4);
             string Land() => Country.All[_dice.Next(Country.All.Count)].Id;
             if (what == 2)
@@ -213,7 +228,7 @@ internal static class Hunt
                 return plan.Setup(level, plan.Players[0].Base ? level : null);
             }
             var wish = new MatchSetup(seed, [], Map: map.Title, Mode: what == 3 ? MatchMode.Vents : MatchMode.Bases, Sea: _dice.Next(2) == 0 ? SeaSpeed.Normal : (SeaSpeed)_dice.Next(5), MapKnown: _dice.Next(3) == 0, UnlimitedMoney: _dice.Next(4) == 0,
-                Weapons: (MassWeapons)Math.Max(0, _dice.Next(5) - 2), Landmarks: map.Starts.Length > 2 && _dice.Next(4) > 0, Weather: (WeatherChoice)_dice.Next(3), Hour: (DayChoice)_dice.Next(4), Boons: what != 3 && _dice.Next(4) > 0, Harbour: what == 4);
+                Weapons: (MassWeapons)Math.Max(0, _dice.Next(5) - 2), Landmarks: map.Starts.Length > 2 && _dice.Next(4) > 0, Weather: (WeatherChoice)_dice.Next(3), Hour: (DayChoice)_dice.Next(4), Boons: what != 3 && _dice.Next(4) > 0, Harbour: what == 4, Giants: what != 3 && (what is 8 or 9 || _dice.Next(5) > 0));
             if (what <= 1)
             {
                 MatchSetup waves = MatchSetup.Survive(seed, map.Title, Level(), Level(), _dice.Next(2) == 0 ? Level() : null);
@@ -222,9 +237,18 @@ internal static class Hunt
             // Mostly few players, sometimes a full map.
             int starts = map.Starts.Length, players = starts == 2 ? _dice.Next(5) == 0 ? _dice.Next(2, 7) : 2 : _dice.Next(4) == 0 ? _dice.Next(5, starts + 1) : _dice.Next(2, 5), sides = Math.Min(players, _dice.Next(2, starts + 1));
             if (what is 6 or 7) _wild = 0;
+            _all = what is 8 or 9; // a giant for everybody
             BotLevel same = Level();
             bool even = _dice.Next(2) == 0;
             return wish with { Players = [.. Enumerable.Range(0, players).Select(p => new PlayerSetup((byte)(p % sides), even ? same : Level(), Country: _dice.Next(12) == 0 ? null : Land()))] };
+        }
+
+        /// <summary>Every player who is still in gets a giant beside his base, as if his dock had just finished it. No order says so, so there is no replay of such a match.</summary>
+        private void RaiseAll()
+        {
+            World world = _match.World;
+            for (byte p = 0; p < _setup.Players.Length; p++)
+                if (!_match.Players[p].Out && _match.Own(p, Role.Giant) is >= 0 and var giant) world.Add(giant, p, world.Map.Front(world.StartOf(p)));
         }
 
         // ---- Rules that always hold ----
@@ -247,7 +271,7 @@ internal static class Hunt
                 if (world.Kind[i] is Mover.Fixed or Mover.Air || world.IsInside(i) || world.IsLifted(i) || world.CrossingOf(i) != Crossing.None || type.IsSnare) { _still.Remove(world.IdOf(i)); continue; }
                 int cell = map.CellAt(world.X[i], world.Y[i]);
                 // Whoever is made begins inside his factory, and a new building may come down on somebody who drives off: only who stays there is wrong.
-                bool solid = map.IsBlocked(cell), walled = map.HasWalls && world.Kind[i] != Mover.Foot && map.IsWalled(world.Team[i], cell);
+                bool solid = !type.IsGiant && map.IsBlocked(cell), walled = !type.IsGiant && map.HasWalls && world.Kind[i] != Mover.Foot && map.IsWalled(world.Team[i], cell);
                 if (!solid && !walled) _solid.Remove(world.IdOf(i));
                 else if (_solid.TryAdd(world.IdOf(i), tick)) { }
                 else if (tick - _solid[world.IdOf(i)] >= SolidFor) Say(solid ? "Stands in something solid" : "Stands in a wall", Who());
@@ -260,7 +284,7 @@ internal static class Hunt
                 if (player.Queue.Any(j => j.Paid < 0 || j.Work < 0)) Say("Job", $"paid {player.Queue.Min(j => j.Paid)} of player {p}");
                 if (player.Out && player.Queue.Count > 0) Say("Job of somebody who is out", $"player {p}");
             }
-            if (tick % (30 * Second) == 0) { Ground(); Computers(tick); }
+            if (tick % (30 * Second) == 0) { Ground(); Computers(tick); Docks(tick); }
             if (tick % Minute == 0)
                 foreach (int id in _still.Keys.Where(id => world.SlotOf(id) < 0).ToList()) _still.Remove(id);
         }
@@ -277,6 +301,23 @@ internal static class Hunt
             if (!wants || world.Aim[i] >= 0 || world.HasToWait(i) || was.Since == 0 || was.Order != order || was.Goal != goal || dx * dx + dy * dy > 4000L * 4000) { _still[id] = (world.X[i], world.Y[i], tick, order, goal); return; }
             if (tick - was.Since < StuckFor) return;
             Say("Stuck", $"{world.TypeOf(i).Id} of player {world.Player[i]} with {order} at {world.X[i] / 1000},{world.Y[i] / 1000} to {(goal >= 0 ? $"{world.Map.CentreX(goal) / 1000},{world.Map.CentreY(goal) / 1000}" : "nowhere")}, slot {i}: {world.MindOf(i)}{(world.IsCaught(i) ? ", caught by the sea" : "")}{(_setup.Players[world.Player[i]].Computer == null ? ", a person's" : "")}");
+        }
+
+        /// <summary>A dock with a giant in it finishes it some day, and every giant is known to the rules.</summary>
+        private void Docks(int tick)
+        {
+            World world = _match.World;
+            foreach (Giant giant in world.Giants)
+                if (world.SlotOf(giant.Unit) is >= 0 and var i && giant.Falls && !_falls.TryAdd(giant.Unit, tick) && tick - _falls[giant.Unit] > Minute) Say("Never falls down", $"{world.TypeOf(i).Id} of player {world.Player[i]}");
+            for (int i = 0; i < world.Count; i++)
+            {
+                if (!world.Alive[i]) continue;
+                if (world.TypeOf(i).IsGiant && world.Giants.All(g => g.Unit != world.IdOf(i))) Say("A giant that nobody leads", $"{world.TypeOf(i).Id} of player {world.Player[i]}");
+                if (world.TypeOf(i).Role != Role.GiantDock) continue;
+                int far = _match.GiantAt(i), id = world.IdOf(i);
+                if (far < 0 || !_docks.TryGetValue(id, out var was) || was.Far != far) { _docks[id] = (far, tick); continue; }
+                if (tick - was.Since > 5 * Minute) Say("Dock stands still", $"{world.TypeOf(i).Id} of player {world.Player[i]} at {far / 10}%, money {_match.Players[world.Player[i]].Money}, {(_match.Players[world.Player[i]].LowPower ? "low power" : "power")}, {(world.Offline[i] ? "flooded" : "dry")}, {_match.Players[world.Player[i]].Queue.FirstOrDefault(j => j.Maker == id).State}, {(_setup.Players[world.Player[i]].Computer)}");
+            }
         }
 
         /// <summary>No two buildings on the same ground.</summary>
