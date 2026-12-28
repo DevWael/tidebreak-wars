@@ -10,29 +10,31 @@ What every weapon looks like from the barrel to where it lands. All of it is onl
 
 - **Each family has one look that one knows from far.** Before, tank guns, machine guns, lances of light, flak and even the frost cannon were the same thin white line.
 - **Each union has its manner.** NATO shoots clean, white and blue, with thin smoke. The Soviet Union shoots heavy and orange, with brown smoke, and empty brass cases fly out. A country adds its colour to what flies: China red, Egypt gold, Pakistan green, Germany pale, France violet.
-- **At the barrel:** a star, a tongue of fire, a light on the ground at night, smoke, and dust or a ring on the water under great guns. The barrel goes back, as before.
+- **The first light has a form of its own**, and is gone after a tenth of a second, so it never hides who shoots or who is hit: a long tongue at guns, splinters on steel, petals of fire on the ground, a cross of light at lances and rays, a crooked star at lightning, a crystal at frost.
+- **At the barrel:** a tongue of fire, a light on the ground at night, smoke, and dust or a ring on the water under great guns. The barrel goes back, as before.
 - **On the way:** a tracer is at its target in the tick in which the rules let it land. Missiles leave the tube itself, bombs fall out of the aircraft, and what is meant for an aircraft climbs up to it. Before, all of these flew over the ground. The rockets of a salvo fan out and meet again.
 - **Where it lands** it matters what is hit: steel gives sparks that fly back and a plate that glows, stone gives pale dust and chips, the ground a spout of earth in the colour of that ground, wet sand mud, water a column and a ring, an aircraft a burst up there. People: only dust. There is no blood in this game.
 - **Great is great:** from a blast of 7 m on there are a front of light, a ring of dust, clods and streaks of earth. Great guns and very strong hits shake the view a little, within the setting "Camera shake".
-- **Many small hits stay calm:** small dots and pops, and nothing that stays.
+- **Many small hits stay calm:** small dots and pops, and nothing that stays. From the usual height the lines of rifles and machine guns are wider and longer, so one sees who shoots at whom in a battle of 60 against 60.
+- **Fire or force:** what burns runs wide and low over the ground, what only bursts throws a short fire and then a spout of earth and black smoke.
 - **Upgraded vehicles** have a ring of light in the colour of the upgrade at the barrel, a line that stays a moment, and a second flash where they hit.
 
 ## All weapons
 
 Marks from 1 to 10 by a strict judge who compares with the best games of this kind, from pictures of the shooting range. The same thread that made the shots gave these marks.
 
-![Six rows of the shooting range](../design/shots/firepower-families.jpg)
+![Four sheets of the shooting range, each from the barrel to the hit](../design/shots/firepower-families.jpg)
 
 | Family | Weapons, and who has them | Before | Mark | Now | Mark |
 | --- | --- | --- | --- | --- | --- |
-| **Rifles** | Assault rifles (Riflemen), Assault rifles (Conscripts), Machine gun (Gold Crawler) | Three hair-thin white lines, the same on both sides | 4 | Thin blue or orange dots, a small star at the rifle, dust where they hit. Calm on purpose | 8 |
+| **Rifles** | Assault rifles (Riflemen), Assault rifles (Conscripts), Machine gun (Gold Crawler) | Three hair-thin white lines, the same on both sides | 4 | Quick blue or orange lines, a spark at the rifle, dust where they hit. Calm on purpose | 8 |
 | **Single rifles** | Long rifle (Longshot), Marking rifles (Summit Guard) | Like a rifle | 3 | One hair of light over the whole way and air that trembles after it; the marking rifle with a line in its colour | 8 |
 | **Machine guns and autocannons** | 30 mm autocannon (Mule), Field gun (Field Turret), Wagon guns (Wagon Fort), Riot gun (Shield Bearer), Twin autocannons (Strider), Skipping guns (Ricochet), Rail of guns (Seawall), 35 mm gun (Coxswain), Side guns (Cloudbreaker), Guns of the dragon (Dragon Kite), Sharp feathers (Simurgh), Gun of a drone | The white line of a tank gun | 3 | A row of three dots in the colour of the country, a rattling flash, small pops; brass falls out on the Soviet side | 8 |
-| **Tank guns** | 130 mm cannon (Panther), Twin 125 mm guns (Bulwark), 105 mm gun (Cuirassier), 125 mm cannon (Indus), Mirror lance (Mirror Tank), Hidden cannon (Chameleon), Boarding guns and charges (Sea Tigers), Shoulder cannon (Exo Ranger) | A small flash, a white line, a spark | 4 | A tongue of fire and two to the sides, smoke, dust under the barrel. Steel: a white star, sparks that fly back, a glowing plate | 8 |
+| **Tank guns** | 130 mm cannon (Panther), Twin 125 mm guns (Bulwark), 105 mm gun (Cuirassier), 125 mm cannon (Indus), Mirror lance (Mirror Tank), Hidden cannon (Chameleon), Boarding guns and charges (Sea Tigers), Shoulder cannon (Exo Ranger) | A small flash, a white line, a spark | 4 | A tongue of fire and two to the sides, smoke, dust under the barrel. Steel: white splinters, sparks that fly back, a glowing plate | 8 |
 | **Long guns** | 190 mm shells (Vanishing Gun), Three 180 mm guns (Colossus), 88 mm gun (Pillbox, Fort Gun), Four 57 mm guns (Iron Watch), 105 mm gun (Tunnel Gun), 76 mm deck gun (Lamplighter), Deck gun (Pike), Keep guns (Saltkeep), Chain of guns (Ninelink), Link gun (Link) | Like a tank gun | 4 | Twice the flash, a long slug one can follow, a line of hot air behind it, an empty case | 9 |
-| **Lances of light** | Lance cannon (Halberd), Twin lance guns (Skiff Lancer), Twin lance (Sentinel Turret), Lance carbines (Sky Trooper) | The white line of a tank gun | 3 | A blue star without smoke, a glowing slug, a ring of light and arcs where it lands | 8 |
+| **Lances of light** | Lance cannon (Halberd), Twin lance guns (Skiff Lancer), Twin lance (Sentinel Turret), Lance carbines (Sky Trooper) | The white line of a tank gun | 3 | A blue cross of light without smoke, a glowing slug, arcs where it lands | 8 |
 | **Mortars and long salvos** | 320 mm shells (Siege Mortar), 305 mm guns (Groundswell) | Good fire at the mortar, small hits | 6 | The pit blows a ring of dust, glowing shells that one can follow and avoid, a ball of fire with a front, clods and black smoke | 9 |
-| **Rockets** | Rocket battery (Thunderhead), Furnace rockets (Furnace), 155 mm guided shells (Gun Truck), Rocket grenades (Grenadiers), Rockets (Boar), Deck rockets (Lenj), Boat rockets (Lenj boat), Thrown charge (Wind Rider), Digging charge (Mole), Diving charge (Fledgling) | A few grey dots | 4 | A salvo fans out; each rocket draws a band of smoke that hangs in the wind for two seconds | 9 |
+| **Rockets** | Rocket battery (Thunderhead), Furnace rockets (Furnace), 155 mm guided shells (Gun Truck), Rocket grenades (Grenadiers), Rockets (Boar), Deck rockets (Lenj), Boat rockets (Lenj boat), Thrown charge (Wind Rider), Digging charge (Mole), Diving charge (Fledgling) | A few grey dots | 4 | A salvo fans out; each rocket draws a band of smoke that hangs in the wind, shorter and clearer in a great battle | 9 |
 | **Missiles** | Guided rockets (Missile Team), Guided missiles (Steppe Raider), Top-attack missile (Shrike), Hypersonic missile (Carrier Hunter), Ship missiles (Splinter), Cliff missiles (Hammerhead), Small missiles (Wren), Swallow missiles (Swallow) | A dot, nearly unseen | 3 | They leave the tube itself. A thin white trail and a blue flame, or a brown one and an orange flame | 9 |
 | **Missiles for aircraft** | Air missiles (Kestrel), Skyguard missiles (Skyguard Battery), Sea missiles (Lamplighter), Shield missiles (Markhor), Heavy air missiles (Comet), Vulture missiles (Lammergeier) | They flew and burst on the ground below the aircraft | 2 | They climb to the aircraft and burst at it | 9 |
 | **Flak** | Flak guns (Flak Tower), Six flak guns (Colossus), Forty barrels (Bristler), Deck guns (Sky Carrier) | One white line for the whole volley, puffs on the ground | 2 | Every shot is seen, and black flowers hang in the sky as high as the aircraft | 8 |
@@ -42,8 +44,8 @@ Marks from 1 to 10 by a strict judge who compares with the best games of this ki
 | **Frost bombs and lances of ice** | Frost bombs (Blizzard), Frost cannon (Icebreaker), Ice lance (Black Ice) | The white line of a tank gun; the ship had snow | 4 | A pale blue slug, snow falls out of its way, needles fly, cold mist stays on the ground | 8 |
 | **Streams of cold** | Stream of cold (Winter Tower), Gun of cold (Frost Walker) | Small white balls in a row | 5 | A closed stream of breath with needles in it, mist where it ends | 8 |
 | **Flame** | Flame thrower (Stoker), Jets of flame (Fire Gate), Flames on all sides (Turtle) | Small balls of fire in a row, a ring of single flames | 5 | A closed tongue that rolls over the ground, black smoke at its end; the ring is a wall | 8 |
-| **Lightning** | Lightning (Storm Coil), Lightning (Windmill Coil), Lightning (Volt Trooper), Lightning (Coil Crawler), Lightning (Storm Glider) | Good | 7 | Thicker, with stars at both ends, and it runs away over the ground | 9 |
-| **Rays** | Lens beam (Lens Tower), Breaking beam (Refractor), Defence laser (Lightkeeper), Burning mirror (Pharos), Noon mirror (Noonday), Beam of the sun (Sun Chariot), Lantern ray (Longlight) | Good, but plain | 6 | Light runs along them, stars at both ends, and what they burnt glows on. The small ones stay thin | 8 |
+| **Lightning** | Lightning (Storm Coil), Lightning (Windmill Coil), Lightning (Volt Trooper), Lightning (Coil Crawler), Lightning (Storm Glider) | Good | 7 | Thicker, with crooked stars at both ends, and it runs away over the ground | 9 |
+| **Rays** | Lens beam (Lens Tower), Breaking beam (Refractor), Defence laser (Lightkeeper), Burning mirror (Pharos), Noon mirror (Noonday), Beam of the sun (Sun Chariot), Lantern ray (Longlight) | Good, but plain | 6 | Light runs along them, a cross at the lens and splinters where they burn, and what they burnt glows on. The small ones stay thin | 8 |
 | **Rails** | Rail gun (Longhorn), Line gun (Beeline) | Strong, with white balls in a row | 7 | One line of torn air instead of the balls | 9 |
 | **Magnet and pulse** | Magnet (Magnet Crane), Pulse (Pulse Array) | A ray, and a ring of dots | 6 | A closed front of light that runs exactly as far as the pulse works | 8 |
 | **Fireworks** | Firework rockets (Firework Battery) | Two green dots | 5 | A star and a globe of sparks in one colour each, higher in the sky | 8 |
@@ -67,7 +69,7 @@ Marks from 1 to 10 by a strict judge who compares with the best games of this ki
 3. **`Effects.Engine`** writes each puff, streak and ring once, when it is born, into one of two lists. **`shots.gdshader`** moves it. Before, the game moved each puff in each picture.
 4. **`tools/range.py`** is the shooting range: every weapon fires in a lane, and a sheet shows the moments from the barrel to the hit. `tools/range.py FOLDER rifle,rocket-rack` or `all`.
 
-`PARTS=firepower tools/selftest.sh` fires every weapon, and compares the time of each flight with the rules.
+`PARTS=firepower tools/selftest.sh` fires every weapon, compares the time of each flight with the rules, looks whether every shot of a volley is found although the unit has moved on, and whether nothing is added while the match stands still.
 
 ## Limits
 
