@@ -46,7 +46,7 @@ public sealed partial class Match
             if (!World.Alive[i]) continue;
             PlayerState player = Players[World.Player[i]];
             if (!World.IsCopy(i)) player.Supply += World.TypeOf(i).Supply;
-            if (World.IsStopped(i)) continue;
+            if (World.IsStopped(i) || IsSupplied(i)) continue;
             int power = World.TypeOf(i).Power;
             if (World.TypeOf(i).Plugs > 0 && !World.IsPluggedIn(i)) continue;
             if (power > 0) player.PowerMade += power; else player.PowerUsed -= power;
@@ -61,7 +61,7 @@ public sealed partial class Match
             World.SetPower(p, !player.LowPower);
         }
         for (int i = 0; i < World.Count; i++)
-            if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Dome > 0) && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower && !World.IsFed(i);
+            if (World.Alive[i] && World.Kind[i] == Mover.Fixed) World.NoPower[i] = (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Dome > 0) && World.TypeOf(i).Power < 0 && Players[World.Player[i]].LowPower && !World.IsFed(i) && !IsSupplied(i);
     }
 
     private void RunEconomy()
