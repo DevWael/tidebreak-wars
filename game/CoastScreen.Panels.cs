@@ -32,7 +32,7 @@ public sealed partial class CoastScreen
         _panels.AddChild(edges);
         HBoxContainer row = Menu.Row(edges, 16);
         row.AddChild(new Emblem { CustomMinimumSize = new Vector2(50, 50) });
-        Menu.Heading(row, T("Conquest"), 40);
+        Label title = Menu.Heading(row, T("Conquest"), 40);
         Menu.Gap(row);
         if (!IsNew)
         {
@@ -40,9 +40,13 @@ public sealed partial class CoastScreen
             Menu.Gap(row);
             _hour = Menu.Sign(row, "sun", 34, Menu.Gold);
             _round = Menu.Heading(row, "", 28);
-            ShowRound(_war.News.Count > 0 ? _war.Round - 1 : _war.Round);
+            ShowRound(_war.Round);
         }
         Menu.Key(row, T("Back"), () => Closed?.Invoke(), 150, 50, size: 21, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        // Where the words are long the title gives way, or the way back would stand outside.
+        float over = row.GetCombinedMinimumSize().X + 80 - GetViewportRect().Size.X, room = title.GetCombinedMinimumSize().X - over;
+        if (over > 0) title.AddThemeFontSizeOverride("font_size", Menu.Letters(title.Text, 40, room, Look.Title));
+        if (!IsNew && _war.News.Count > 0) ShowRound(_war.Round - 1);
         if (IsNew || _war.Over) return;
         var corner = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         corner.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
