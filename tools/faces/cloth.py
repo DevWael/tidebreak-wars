@@ -71,11 +71,11 @@ def loop(points, radius, flat=0.62, ribs=0.0, many=8, pitch=1.0):
 
     def form(p):
         s, h, away, off = where(p, True)
-        d = (np.sqrt((away / flat) ** 2 + off ** 2) - radius) * (0.5 + 0.5 * flat)
+        d = (np.sqrt((away / flat) ** 2 + off ** 2) - radius) * flat
         if ribs:
             fold = np.sin(1.5 * h + 0.25 * s + 0.8)
             d = d + 0.30 * radius * flat * np.exp(-(fold / 0.30) ** 2) - ribs * np.abs(np.sin(off * 4.6)) ** 0.7
-        return d.astype(np.float32)
+        return np.minimum(d, tube(p, line, radius * flat * 0.80)).astype(np.float32)     # a core, so that no fold tears a hole
 
     def where(p, all=False):
         """How far along the line a place is, and how far around it."""
@@ -95,7 +95,7 @@ def loop(points, radius, flat=0.62, ribs=0.0, many=8, pitch=1.0):
         off = np.sqrt(np.maximum((o * o).sum(1) - away ** 2, 0)) * np.sign(o[:, 2] + 0.5 * o[:, 0] * (np.abs(o[:, 0]) > np.abs(o[:, 2])))
         turnby = np.arctan2(off, away)
         return (s, turnby, away, off) if all else (s, turnby)
-    form.where = where
+    form.where, form.core = where, lambda p: tube(p, line, radius * flat * 0.80)
     return form
 
 
