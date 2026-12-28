@@ -172,7 +172,7 @@ public sealed class Forecast(Match match, Roads roads)
     private const int Beat = 60;                // ticks for each step
     private readonly Map _map = match.World.Map;
     private readonly Group[] _now = new Group[Most * 2];
-    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
+    private readonly int[] _x = new int[Most * 2], _y = new int[Most * 2], _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
     private readonly bool[] _busy = new bool[Most * 2]; // has an enemy in range
 
     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
@@ -264,23 +264,25 @@ public sealed class Forecast(Match match, Roads roads)
     private void Shoot(int count, int split)
     {
         Array.Clear(_loss, 0, count);
+        for (int g = 0; g < count; g++) (_x[g], _y[g]) = (_now[g].X, _now[g].Y);
         for (int g = 0; g < count; g++)
         {
             _busy[g] = false;
             ref Group me = ref _now[g];
             if (me.Health <= 0) continue;
-            // Fire goes to the group that loses the most by it.
+            // Fire goes to the group that loses the most by it. Nearly all are out of range, so that is asked first.
             UnitType type = me.Type;
-            int target = -1, best = 0;
-            long range = type.Range + 6000;
-            for (int e = g < split ? split : 0, end = g < split ? count : split; e < end; e++)
+            int target = -1, best = 0, others = g < split ? split : 0;
+            long range = type.Range + 6000, x = me.X, y = me.Y;
+            ReadOnlySpan<int> theirX = _x.AsSpan(others, g < split ? count - split : split), theirY = _y.AsSpan(others, theirX.Length);
+            for (int n = 0; n < theirX.Length; n++)
             {
-                ref Group you = ref _now[e];
-                if (you.Health - _loss[e] <= 0) continue;
-                long dx = me.X - you.X, dy = me.Y - you.Y;
-                if (dx > range || dx < -range || dx * dx + dy * dy >= range * range) continue;
+                long dx = x - theirX[n], dy = y - theirY[n];
+                if (dx * dx + dy * dy >= range * range) continue;
+                ref Group you = ref _now[others + n];
+                if (you.Health - _loss[others + n] <= 0) continue;
                 int harm = _harm[type.Index, you.Type.Index];
-                if (harm > best) { best = harm; target = e; }
+                if (harm > best) { best = harm; target = others + n; }
             }
             if (target < 0) continue;
             _busy[g] = true;
