@@ -72,6 +72,8 @@ Marks from 1 to 10 by a strict judge who compares with the best games of this ki
 
 `PARTS=firepower tools/selftest.sh` fires every weapon, compares the time of each flight with the rules, looks whether every shot of a volley is found although the unit has moved on, and whether nothing is added while the match stands still.
 
+What bursts with a wide enough blast also tells the soldiers (`Effects.Felt`), so that whoever falls beside it is thrown aside.
+
 ## Limits
 
 | What | At most |
