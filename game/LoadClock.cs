@@ -60,7 +60,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
                 if (wait > 0) main.ChooseForTest(maps[n]);
                 if (wait > 0) await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
                 (double all, double longest) = await main.TimeLoading(maps[n]);
-                GD.Print($"LOAD {n + 1} {maps[n]}: {all:F0} ms, longest time without a picture {longest:F0} ms, memory {Memory()} MB");
+                GD.Print($"LOAD {n + 1} {maps[n]}: {all:F0} ms, longest time without a picture {longest:F0} ms, memory {Memory()} MB: C# {GC.GetTotalMemory(false) >> 20} used of {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20}, engine {OS.GetStaticMemoryUsage() >> 20}");
                 foreach (LoadClock.Part part in LoadClock.Parts) GD.Print($"     {(part.Beside ? "beside " : "drawing")} {part.Took,7:F0} ms, done at {part.Done,6:F0}: {part.Name}");
                 await Frames(5);
                 long from = Stopwatch.GetTimestamp();

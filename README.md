@@ -46,6 +46,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
+| [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |

@@ -121,7 +121,7 @@ public sealed partial class WeatherView : Node3D
     {
         Thunders = false;
         if (!Any) { if (_shown) (_shown, _pieces.Visible) = (false, false); return; }
-        if (!_shown) _shown = true;
+        if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
         const float second = Tide.TicksPerSecond;
         float now = tick / second;
         // The spell that comes or lasts, and the one before, of which something may still lie on the ground.

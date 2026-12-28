@@ -123,10 +123,10 @@ public sealed partial class DayCard(Daily day, DayResult? result) : HomeCard(T("
     protected override void Paint(float near)
     {
         PlayerSetup[] players = [.. day.Setup.Players.GroupBy(p => p.Side).Select(s => s.First())];
-        // Two stand beside the name. More of them stand above it, or they would cover it.
+        // Two stand beside the name and above the line below it. More of them stand above it, or they would cover it.
         bool two = players.Length <= 2;
         for (int n = 0; n < players.Length; n++)
-            SetupScreen.DrawFlag(this, Nation.Find(players[n].Country)!.Flag, two ? new Rect2(Size.X - 20 - 68 * (players.Length - n) + 8, Size.Y - 68, 60, 40) : new Rect2(20 + 56 * n, 18, 48, 32));
+            SetupScreen.DrawFlag(this, Nation.Find(players[n].Country)!.Flag, two ? new Rect2(Size.X - 20 - 62 * (players.Length - n) + 8, Size.Y - 78, 54, 36) : new Rect2(20 + 56 * n, 18, 48, 32));
         if (result == null) return;
         // Played today: a tick with the time, or that it is still to be won.
         string says = result is { Won: true, Seconds: { } seconds } ? Records.Time(seconds) : "";
