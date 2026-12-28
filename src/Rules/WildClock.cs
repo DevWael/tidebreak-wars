@@ -57,7 +57,7 @@ public sealed class Upheaval
         return (fx - x) * dx + (fy - y) * dy + Math.Max(0, run) * SandSpeed;
     }
     /// <summary>How deep the wall of sand is, in mm, and how fast it goes, in mm a tick.</summary>
-    public const int SandDeep = 1_450_000, SandSpeed = 1275;
+    public const int SandDeep = 900_000, SandSpeed = 1275;
 }
 
 /// <summary>

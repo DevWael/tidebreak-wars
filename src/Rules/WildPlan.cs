@@ -25,7 +25,7 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     /// <summary>How long everybody knows it before it begins, in seconds.</summary>
     public const int Told = 75;
     /// <summary>How long it is dangerous after it has begun, and when all is over, in seconds.</summary>
-    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (130, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), _ => (0, 145) };
+    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (130, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), _ => (0, 118) };
     /// <summary>How far beside a stream or a way it is dangerous, in m.</summary>
     public int Beside => Kind == WildKind.Whirl ? 46 : 58;
 

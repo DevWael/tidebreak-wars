@@ -239,7 +239,7 @@ public class WildTests
             blind++;
             Assert.Equal(sees * World.SandSight / 100, world.InWeather(unit, 100_000));
         }
-        Assert.True(was && blind is > 40 * Second and < 80 * Second, $"{blind / Second} s");
+        Assert.True(was && blind is > 25 * Second and < 50 * Second, $"{blind / Second} s");
         Assert.False(world.IsInSand(unit));
         Assert.Equal(match.Gold[^1].Full, match.Gold[^1].Left);
     }

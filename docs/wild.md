@@ -7,7 +7,7 @@ Once or twice in a match the land itself does something great. Everybody is told
 | **Ember Island** | **A volcano wakes.** A thread of smoke, trembling ground, then fire, a tower of ash with lightning in it, glowing rocks, and a stream of lava that runs down a ridge and into the boiling sea | Black ground that no tide covers: a way around the ridge between two neighbours, with gold on it |
 | **Northern Fjords** | **The side of a mountain falls.** Snow and pebbles run down again and again, then rock fills the sound in ten seconds, and a round wave runs away from it | A way over the sound that stays when the ice breaks, with gold on it. What was a way for ships is closed |
 | **Coral Isles** | **A whirlwind.** The sea begins to turn. Then it stands there, 90 m high, and goes its way between the islands for a minute and a half | Gold from the bottom, on the reef between two neighbours |
-| **Salt Coast** | **A wall of sand** goes over the whole land. It harms nobody. Who is in it sees 45% as far, and aircraft do 35% of their damage | Old gold that the wind has dug out between two neighbours |
+| **Salt Coast** | **A wall of sand** goes over the whole land. It harms nobody. For half a minute who is in it sees 45% as far, and aircraft do 35% of their damage | Old gold that the wind has dug out between two neighbours |
 
 ![The volcano wakes](../design/shots/wild-volcano-2-wakes.jpg) ![Lava runs into the sea](../design/shots/wild-volcano-3-sea.jpg) ![The new ground](../design/shots/wild-volcano-4-new-ground.jpg) ![A mountain falls](../design/shots/wild-rockfall.jpg) ![The new way](../design/shots/wild-rockfall-after.jpg) ![A whirlwind](../design/shots/wild-whirlwind.jpg) ![A wall of sand](../design/shots/wild-sand.jpg)
 
@@ -21,7 +21,7 @@ Amber Estuary, Great Delta and Storm Coast have none yet: four great ones are be
 - **Units step aside.** 40 seconds before, idle units of a person drive out of the danger and come back afterwards, as before a big weapon. Whoever has an order keeps it. Computers take everybody out who is not on his way out already, and gold trucks stay away.
 - **What it does to those who stay.** Lava takes 12% of the health in a second, falling rock 70%. A glowing rock is 260 hit points in 9 m. The wave takes up to 60% from vehicles on low ground and 30% from ships, and nothing from who stands high or behind a hill. The whirlwind takes 30% a second at its foot. All of it hits everybody in the same way and counts for nobody.
 - **New ground** is ground like any other when it is over: one can drive and build on it. Until then nobody can enter it.
-- **New gold lies loose.** A truck is full in a third of the time. It is a large field between two neighbours, so it is worth a fight.
+- **New gold lies loose.** A truck is full in a third of the time. It is a large field between two neighbours, so it is worth a fight. Only the sand leaves a small one.
 - **The switch** is "Wild land" in the rules of the match, on for a new player. It is there on the four maps in a match with bases. Matches against waves, the daily challenge, missions and the war for the coast have none. With the switch off nothing at all is different: the fingerprint is the same as before.
 
 ## How it is made
