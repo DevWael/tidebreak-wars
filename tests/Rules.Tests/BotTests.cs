@@ -78,19 +78,20 @@ public class BotTests
     [Fact]
     public void Only_a_commander_that_forgets_the_tide_loses_tanks_to_it()
     {
-        // One match says little, so this adds up a few of them.
-        int Drowned(BotLevel level)
+        // One match says little, so this adds up a few of them. The sum only grows, so when it is above what is asked the rest needs no playing.
+        int Drowned(BotLevel level, int enough = int.MaxValue)
         {
             int lost = 0;
             Parallel.For(1, 17, seed =>
             {
+                if (Volatile.Read(ref lost) > enough) return;
                 var match = new Match(Today.Duel((ulong)seed, level));
                 for (int t = 0; t < Tide.Cycle; t++) match.Step();
                 Interlocked.Add(ref lost, match.World.LostToWater[0]);
             });
             return lost;
         }
-        int easy = Drowned(BotLevel.Easy), medium = Drowned(BotLevel.Medium), hard = Drowned(BotLevel.Hard);
+        int medium = Drowned(BotLevel.Medium), hard = Drowned(BotLevel.Hard), easy = Drowned(BotLevel.Easy, 2 * Math.Max(medium, hard));
         Assert.True(easy > 2 * medium && easy > 2 * hard, $"lost to the sea: Easy {easy}, Medium {medium}, Hard {hard}");
     }
 
