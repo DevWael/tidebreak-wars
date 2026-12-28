@@ -7,6 +7,12 @@ public sealed partial class SharpPilot
         switch (id)
         {
             case "bait": Bait(); break;
+            case "airships": Airships(); break;
+            case "wall": Wall(); break;
+            case "quiet": Quiet(); break;
+            case "soldiers": Soldiers(); break;
+            case "ice": Ice(); break;
+            case "twenty": Twenty(); break;
             case "mortars": Mortars(); break;
             case "reef": Reef(); break;
             case "bridge": Bridge(); break;

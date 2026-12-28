@@ -1,0 +1,28 @@
+{
+  "id": "soldiers", "campaign": "sharp", "number": 9,
+  "title": "Twelve Soldiers",
+  "map": "Northern Fjords",
+  "minutes": 5, "sea": "Normal", "seaFrom": 230, "hour": "Night", "seed": 109, "look": [448, 456, 200],
+  "briefing": [{"who": "france", "text": "It is as tall as the lighthouse, and it burns. We are twelve.", "mood": "dry"}],
+  "aim": {"sign": "fortress", "text": "Save the town", "number": 215, "time": true},
+  "stars": [
+    {"sign": "shield", "text": "Lose 4 at most", "count": "Fell", "of": "teams", "most": 2},
+    {"sign": "skull", "text": "The giant falls", "count": "Fell", "of": "giant", "least": 1}
+  ],
+  "players": [{"side": 0, "country": "france", "colour": 0}, {"side": 1, "country": "russia", "colour": 1}, {"side": 0, "country": "usa", "colour": 2}],
+  "places": {"teams": [440, 470, 12], "light": [430, 380, 26], "giant": [745, 510, 10], "town": [242, 470, 30], "water": [605, 499, 45]},
+  "units": [
+    {"type": "missile-team", "player": 0, "count": 6, "at": "teams", "tag": "teams"},
+    {"type": "barracks", "player": 0, "at": "town", "tag": "town"},
+    {"type": "longlight", "player": 2, "at": "light", "tag": "light", "asleep": true},
+    {"type": "domna", "player": 1, "at": "giant", "tag": "giant", "health": 72, "order": "Move", "to": "town"}
+  ],
+  "goals": [{"id": "hold", "text": "Keep the giant out", "at": "town", "seconds": 215}],
+  "events": [
+    {"id": "start", "do": [{"goal": "hold"}, {"look": "water", "seconds": 120}]},
+    {"id": "wakes", "when": [{"near": "light", "who": "teams", "least": 1}], "wait": 4, "do": [{"wake": "light"}, {"join": "light"}]},
+    {"id": "falls", "when": [{"alive": "giant", "most": 0}], "wait": 3, "do": [{"done": "hold"}, {"end": "won"}]},
+    {"id": "in", "when": [{"near": "town", "who": "giant", "least": 1}], "do": [{"end": "lost", "text": "The giant is in the town."}]},
+    {"id": "help", "wait": 215, "do": [{"done": "hold"}, {"end": "won"}]}
+  ]
+}
