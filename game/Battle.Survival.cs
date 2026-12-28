@@ -7,12 +7,13 @@ namespace TidebreakWars.Game;
 /// <param name="Left">Units of the waves that are there or on their way.</param>
 /// <param name="Ticks">Until the break ends, or the wave at the latest.</param>
 /// <param name="Reward">For calling the next wave now: brine-fire, or percent of repairs with unlimited money.</param>
-public sealed record WaveView(int Wave, bool Fights, int Survived, bool Won, int Left, int Ticks, int Reward, WaveGroup[] Groups)
+/// <param name="Shared">What several persons plan together, or null for one alone.</param>
+public sealed record WaveView(int Wave, bool Fights, int Survived, bool Won, int Left, int Ticks, int Reward, WaveGroup[] Groups, SharedView? Shared)
 {
     public bool Great => Match.IsGreat(Wave);
 
     public static WaveView? Of(Match match) => match.Survival is not { } waves ? null
-        : new(waves.Wave, waves.Fights, waves.Survived, waves.Won, waves.Left + waves.Waiting, Math.Max(0, waves.Until - match.World.Tick), match.RewardForCalling, [.. waves.Groups]);
+        : new(waves.Wave, waves.Fights, waves.Survived, waves.Won, waves.Left + waves.Waiting, Math.Max(0, waves.Until - match.World.Tick), match.RewardForCalling, [.. waves.Groups], SharedView.Of(match));
 
     private static readonly string[] _sides = [N("north"), N("north-east"), N("east"), N("south-east"), N("south"), N("south-west"), N("west"), N("north-west")];
     public static string SideOf(WaveGroup group) => T(_sides[group.Side]);
@@ -31,6 +32,7 @@ public partial class Battle
     /// <summary>The player does not want to wait for the next wave.</summary>
     public void CallWave()
     {
+        if (Now.Wave?.Shared != null) { SayReady(); return; }
         if (Now.Wave is not { Fights: false } || Watching) return;
         if (_orders.Any(o => o.Kind == OrderKind.CallWave)) return;
         _orders.Add(new Command(Player, OrderKind.CallWave, -1, -1, []));
@@ -40,7 +42,7 @@ public partial class Battle
     /// <summary>He has won and stops here.</summary>
     public void EndSurvival()
     {
-        _orders.Add(new Command(Player, OrderKind.EndSurvival, -1, -1, []));
+        _orders.Add(new Command(Player, OrderKind.EndSurvival, 1, -1, []));
         if (Frozen) Freeze(); // a loaded match stands still at first, and an order waits for the next moment
     }
 

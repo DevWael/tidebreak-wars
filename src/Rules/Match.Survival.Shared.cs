@@ -149,7 +149,7 @@ public sealed partial class Match
     {
         if (!IsShared || Survival is not { } waves || order.Player >= Raider || order.Type != waves.Wave || (uint)order.Cell >= (uint)waves.Groups.Count || order.Cell >= waves.Taken.Length) return;
         int me = 1 << order.Player;
-        waves.Taken[order.Cell] = order.Target == 0 ? waves.Taken[order.Cell] & ~me : waves.Taken[order.Cell] | me;
+        waves.Taken[order.Cell] = order.CellEnd == 0 ? waves.Taken[order.Cell] & ~me : waves.Taken[order.Cell] | me;
     }
 
     /// <summary>The wave comes at once when all persons want that. Each may change his mind.</summary>
@@ -247,7 +247,19 @@ public sealed partial class Match
             Tell(waves.Down[p] ? EventKind.PlayerDown : EventKind.PlayerUp, p, -1);
         }
         HandOver(); // only computers: a person keeps what he has
-        if (Defenders < before && !waves.Fights) PlanWave(waves);
+        if (Defenders < before && !waves.Fights) DropParts(waves);
+    }
+
+    /// <summary>Somebody has fallen in a break: what was meant for him does not come. What the others have planned for the rest stays.</summary>
+    private void DropParts(Survival waves)
+    {
+        for (int g = waves.Groups.Count - 1; g >= 0; g--)
+        {
+            if (Stands(waves.Groups[g].Against)) continue;
+            waves.Groups.RemoveAt(g);
+            for (int n = g; n < waves.Taken.Length; n++) waves.Taken[n] = n + 1 < waves.Taken.Length ? waves.Taken[n + 1] : 0;
+        }
+        if (waves.Groups.Count == 0) PlanWave(waves);
     }
 
     private void AddShared(ref Hash hash)
