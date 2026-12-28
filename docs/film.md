@@ -59,9 +59,9 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 6. A fleet fires before a fortress (Coral Isles).
 
 - **It is a video and not a battle,** so it costs no loading time and hardly any work: the computer stays cool while a menu is open. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
-- **It is 1280x720, at a fixed rate of data,** so that it stays below 15 MB.
+- **It is 1280x720, at a fixed rate of data,** so that it stays below 15 MB (13.7 MB now).
 - **A still picture (`home.webp`, its first one) stands there** until the video runs, and always at the quality Low. Without the two files the old picture is there.
-- **One command makes it anew:** `tools/home_film.sh FOLDER`, two to three hours without a graphics card. `PREVIEW=1` before it gives four pictures of each part on one sheet.
+- **One command makes it anew:** `tools/home_film.sh FOLDER`, three hours without a graphics card. `PREVIEW=1` before it gives four pictures of each part on one sheet.
 - **The first two parts are places, so they stay the same.** The other four are moments of matches, given by a seed. When rules, prices or computers change, the same seed is another match, and a saved tape does not help either: it only holds the orders. Then new moments are needed. `dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk sights` lists villages, giants that walk, ships that fire together and soldiers on ropes, each with its tick and place.
 
 ## Making pictures of it
