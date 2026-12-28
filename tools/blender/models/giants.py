@@ -36,7 +36,7 @@ def flat(s, colour):
     return np.broadcast_to(np.array(colour, float), s.P.shape).copy()
 
 
-def cast_of(s, base, step=(2.7, 3.3), streaks=0.16):
+def cast_of(s, base, step=(2.7, 3.3), streaks=0.11):
     """Smooth walls cast in large pieces, with thin joints, and streaks where the rain runs down."""
     r = Real(s)
     big = min(r.wide, r.high) > 1.6
@@ -48,16 +48,16 @@ def cast_of(s, base, step=(2.7, 3.3), streaks=0.16):
 
 
 def cast(s):
-    return cast_of(s, (0.92, 0.92, 0.905))
+    return cast_of(s, (1.10, 1.10, 1.08))
 
 
 def castteam(s):
-    return cast_of(s, (0.88, 0.88, 0.88), streaks=0.08)
+    return cast_of(s, (0.94, 0.94, 0.94), streaks=0.06)
 
 
 def slate(s):
     """The underside of the hull, a darker grey."""
-    return cast_of(s, (0.60, 0.625, 0.65))
+    return cast_of(s, (0.76, 0.785, 0.81))
 
 
 def deckgrey(s):
@@ -69,7 +69,7 @@ def deckgrey(s):
 def tidal(s):
     """The lower legs, z from the knee down: white above, then salt, the line of the tide, and weed near the foot."""
     r = Real(s)
-    colour, rough, metal, glow, lift = cast_of(s, (0.92, 0.92, 0.905), (1e6, 3.1))
+    colour, rough, metal, glow, lift = cast_of(s, (1.10, 1.10, 1.08), (1e6, 3.1))
     down = r.P[..., 2] if s.P[..., 2].max() > 1 or s.P[..., 2].min() > -0.2 else 19
     return tide_over(colour, r, down + 1.5 * (noise(r.P * [1, 1, 0.12], 0.9, 306) - 0.5) + 1.2 * (noise(r.P, 2.2, 307) - 0.5)), rough, metal, glow, lift
 
@@ -78,7 +78,7 @@ def tide_over(colour, r, down):
     salt = smooth(8.0, 10.5, down) * smooth(0.42, 0.62, noise(r.P * [1, 1, 0.10], 0.45, 308))
     colour = over(colour, (0.70, 0.71, 0.68), 0.55 * salt)
     colour = over(colour, (0.50, 0.49, 0.38), 0.80 * smooth(11.6, 13.6, down))
-    colour = over(colour, (0.25, 0.29, 0.17), 0.85 * smooth(14.4, 16.6, down))
+    colour = over(colour, (0.36, 0.40, 0.24), 0.85 * smooth(14.4, 16.6, down))
     shells = smooth(0.70, 0.76, noise(r.P, 0.35, 309, 1)) * smooth(13.0, 15.0, down)
     return over(colour, (0.72, 0.70, 0.62), 0.8 * shells)
 
@@ -86,8 +86,8 @@ def tide_over(colour, r, down):
 def weedy(s):
     """The feet: always wet, with weed in the corners and scoured edges."""
     r = Real(s)
-    colour = flat(s, (0.66, 0.67, 0.63))
-    colour = over(colour, (0.30, 0.33, 0.20), 0.85 * smooth(0.38, 0.62, noise(r.P, 1.3, 310)))
+    colour = flat(s, (0.92, 0.92, 0.87))
+    colour = over(colour, (0.42, 0.45, 0.28), 0.70 * smooth(0.38, 0.62, noise(r.P, 1.3, 310)))
     colour = over(colour, (0.42, 0.36, 0.25), smooth(-1.2, -1.9, r.P[..., 1]) * 0.8)
     return colour, 0.55, 0.0, 0, 0
 
@@ -104,7 +104,7 @@ def chrome(s):
 
 
 def darkline(s):
-    return flat(s, (0.085, 0.090, 0.10)), 0.6, 0.2, 0, 0
+    return flat(s, (0.17, 0.175, 0.185)), 0.6, 0.2, 0, 0
 
 
 def seaglass(s):
@@ -125,7 +125,7 @@ def cabins(s):
     bar = np.maximum(lines(r.a + 0.425, 0.85, 0.16), 1 - smooth(0.05, 0.10, r.edge))
     warm, cool, off = np.array([1.0, 0.80, 0.46]), np.array([0.80, 0.93, 0.97]), np.array([0.13, 0.27, 0.32])
     colour = np.where((luck > 0.62)[..., None], warm, np.where((luck > 0.30)[..., None], cool, off))
-    return over(colour, (0.10, 0.11, 0.12), bar), 0.25, 0.1, np.where(luck > 0.30, 0.42, 0.0) * (1 - bar), 0
+    return over(colour, (0.74, 0.75, 0.76), bar), 0.25, 0.1, np.where(luck > 0.30, 0.42, 0.0) * (1 - bar), 0
 
 
 def lensglass(s):
@@ -136,7 +136,7 @@ def lensglass(s):
     ring = np.abs((far / 0.27) % 1 - 0.5) * 2
     heart = smooth(1.5, 0.2, far)
     rays = 0.5 + 0.5 * np.cos(16 * np.arctan2(y, x))
-    colour = np.array([0.46, 0.78, 0.93]) * (0.55 + 0.45 * ring + 0.10 * rays)[..., None]
+    colour = (np.array([0.46, 0.80, 0.95]) - smooth(1.6, 3.4, far)[..., None] * np.array([0.22, 0.16, 0.06])) * (0.55 + 0.45 * ring + 0.10 * rays)[..., None]
     return np.minimum(over(colour, (0.95, 1.0, 1.0), heart * 0.9), 1), 0.12, 0.0, 0.42 + 0.20 * ring + 0.38 * heart, 0.03 * ring
 
 
@@ -169,7 +169,7 @@ def cellfloor(s):
     r = Real(s)
     far = np.hypot(r.a, r.b - r.high / 2)
     ring = np.maximum(smooth(0.14, 0.08, np.abs(far - 0.85)), smooth(0.30, 0.20, far))
-    return over(flat(s, (0.18, 0.36, 0.42)), (0.80, 0.97, 1.0), ring), 0.5, 0.0, 0.10 + 0.7 * ring, 0
+    return over(flat(s, (0.18, 0.36, 0.42)), (0.80, 0.97, 1.0), ring), 0.5, 0.0, 0.10 + 0.32 * ring, 0
 
 
 def boat(s):
@@ -190,22 +190,22 @@ def plate_of(s, base, rust=0.6, rivets=True, step=(2.5, 1.9)):
     piece = lattice(np.stack([np.floor(a / step[0] + 0.5), s.b * 0 + round(r.wide * 7), np.floor(b / step[1] + 0.5)], -1), 321) if big else 0.5
     colour = np.array(base) * (0.80 + 0.30 * np.asarray(piece) + 0.22 * (noise(r.P, 2.6, 322) - 0.5))[..., None]
     old = smooth(0.50, 0.74, noise(r.P * [1, 0.30, 1], 1.5, 323)) * rust
-    colour = over(colour, (0.44, 0.315, 0.165), old)
-    colour = over(colour, (0.10, 0.092, 0.08), smooth(0.56, 0.80, noise(r.P * [1, 0.12, 1], 0.9, 324)) * r.wall * 0.45)
-    return colour * (1 + 0.45 * rivet - 0.50 * seam)[..., None], 0.62, 0.3, 0, 0.035 * rivet - 0.02 * seam
+    colour = over(colour, (0.70, 0.555, 0.285), old)
+    colour = over(colour, (0.13, 0.112, 0.09), smooth(0.52, 0.80, noise(r.P * [1, 0.16, 1], 2.2, 324)) * 0.55)
+    return colour * (1 + 0.35 * rivet - 0.40 * seam)[..., None], 0.62, 0.3, 0, 0.035 * rivet - 0.02 * seam
 
 
 def plated(s):
-    return plate_of(s, (0.440, 0.385, 0.260))
+    return plate_of(s, (0.640, 0.518, 0.380))
 
 
 def darkplate(s):
-    return plate_of(s, (0.265, 0.238, 0.180), 0.45)
+    return plate_of(s, (0.385, 0.312, 0.232), 0.45)
 
 
 def castiron(s):
     r = Real(s)
-    return flat(s, (0.150, 0.142, 0.128)) * (0.75 + 0.5 * noise(r.P, 1.1, 325))[..., None], 0.6, 0.45, 0, 0
+    return flat(s, (0.255, 0.238, 0.200)) * (0.75 + 0.5 * noise(r.P, 1.1, 325))[..., None], 0.6, 0.45, 0, 0
 
 
 def rivetteam(s):
@@ -230,9 +230,9 @@ def brickwork(s):
     a = r.a + (row % 2) * long / 2
     joint = np.maximum(np.abs(a / long % 1 - 0.5) > 0.455, np.abs(r.b / high % 1 - 0.5) > 0.40)
     tone = lattice(np.stack([np.floor(a / long), row, row * 0 + round(r.wide * 7)], -1), 327)
-    colour = np.array([0.600, 0.445, 0.265]) * (0.66 + 0.55 * tone)[..., None] * (0.82 + 0.36 * noise(r.P, 2.6, 328))[..., None]
-    colour = over(colour, (0.35, 0.31, 0.225), joint * 0.9)
-    return over(colour, (0.12, 0.11, 0.095), smooth(0.52, 0.78, noise(r.P * [1, 0.25, 1], 1.7, 329)) * 0.7), 0.93, 0.0, 0, -0.03 * joint
+    colour = np.array([0.800, 0.640, 0.445]) * (0.66 + 0.50 * tone)[..., None] * (0.82 + 0.36 * noise(r.P, 2.6, 328))[..., None]
+    colour = over(colour, (0.38, 0.325, 0.235), joint * 0.7)
+    return over(colour, (0.12, 0.11, 0.095), smooth(0.52, 0.78, noise(r.P * [1, 0.25, 1], 1.7, 329)) * 0.45), 0.93, 0.0, 0, -0.03 * joint
 
 
 def sooty(s):
@@ -240,7 +240,7 @@ def sooty(s):
     return flat(s, (0.085, 0.080, 0.072)) * (0.6 + 0.8 * noise(r.P, 0.9, 330))[..., None], 0.96, 0.05, 0, 0
 
 
-FIRE = np.array([[0.22, 0.060, 0.022], [0.85, 0.20, 0.03], [1.0, 0.42, 0.06], [1.0, 0.74, 0.26]])
+FIRE = np.array([[0.22, 0.060, 0.022], [0.85, 0.20, 0.03], [1.0, 0.41, 0.05], [1.0, 0.66, 0.17]])
 
 
 def fire_of(heat):
@@ -257,7 +257,8 @@ def slag(s):
     r = Real(s)
     crack = np.abs(noise(r.P, 2.0, 331) - 0.5) * 2
     fine_ = np.abs(noise(r.P, 0.8, 332) - 0.5) * 2
-    return fire_of(1.05 * smooth(0.30, 0.02, crack) + 0.45 * smooth(0.25, 0.0, fine_) + 0.38)
+    colour, rough, metal, glow, lift = fire_of(0.95 * smooth(0.34, 0.04, crack) + 0.35 * smooth(0.25, 0.0, fine_) + 0.20)
+    return colour, rough, metal, glow * 0.62, lift
 
 
 def blaze(s):
@@ -268,6 +269,12 @@ def blaze(s):
     return fire_of(1.12 - 0.85 * rise + 0.75 * (tongue - 0.5))
 
 
+def eyefire(s):
+    """Fire seen through a slit."""
+    r = Real(s)
+    return fire_of(0.75 + 0.30 * noise(r.P, 0.6, 345))
+
+
 def embers(s):
     r = Real(s)
     return fire_of(smooth(0.30, 0.78, noise(r.P, 1.1, 334)) * 0.95)
@@ -276,7 +283,7 @@ def embers(s):
 def hotseam(s):
     """A gap through which the fire shows."""
     r = Real(s)
-    return fire_of(0.55 + 0.5 * noise(r.P, 1.1, 335))
+    return fire_of(0.10 + 1.15 * smooth(0.30, 0.72, noise(r.P, 1.7, 335)))
 
 
 def scale(s):
@@ -290,7 +297,7 @@ def wornsteel(s):
     r = Real(s)
     dent = smooth(0.62, 0.78, noise(r.P, 0.9, 337))
     scratch = smooth(0.70, 0.80, noise(r.P * [1, 0.12, 1], 0.25, 338)) + smooth(0.70, 0.80, noise(r.P * [0.12, 1, 1], 0.25, 339))
-    colour = flat(s, (0.76, 0.69, 0.47)) * (0.80 + 0.25 * noise(r.P, 1.6, 340) - 0.30 * dent + 0.18 * scratch)[..., None]
+    colour = flat(s, (0.80, 0.70, 0.51)) * (0.80 + 0.25 * noise(r.P, 1.6, 340) - 0.30 * dent + 0.18 * scratch)[..., None]
     return colour, 0.32 + 0.2 * dent, 0.55, 0, -0.04 * dent
 
 
@@ -303,7 +310,7 @@ def oiled(s):
 
 def gildwork(s):
     r = Real(s)
-    return flat(s, (0.76, 0.62, 0.22)) * (0.72 + 0.4 * noise(r.P, 0.8, 342))[..., None], 0.4, 0.45, 0, 0
+    return flat(s, (0.60, 0.485, 0.19)) * (0.72 + 0.4 * noise(r.P, 0.8, 342))[..., None], 0.4, 0.45, 0, 0
 
 
 def portholes(s):
@@ -336,7 +343,7 @@ def warning(s):
     """Yellow and black."""
     r = Real(s)
     bar = smooth(0.46, 0.54, np.abs(((r.P[..., 0] + r.P[..., 1] + r.P[..., 2]) / 1.5) % 1 - 0.5) * 2)
-    return over(flat(s, (0.075, 0.07, 0.06)), (0.78, 0.60, 0.12), bar), 0.7, 0.0, 0, 0
+    return over(flat(s, (0.075, 0.07, 0.06)), (0.76, 0.64, 0.14), bar), 0.7, 0.0, 0, 0
 
 
 # ---- Paint of the docks ----
@@ -370,8 +377,8 @@ def ashfloor(s):
     joint = np.maximum(lines(r.P[..., 0] + 1.25, step, 0.10), lines(r.P[..., 2] + 1.25, step, 0.10))
     slab = lattice(np.stack([np.floor(r.P[..., 0] / step), s.b * 0, np.floor(r.P[..., 2] / step)], -1), 355)
     far = np.hypot(r.P[..., 0], r.P[..., 2])
-    burnt = np.clip(smooth(14.5, 9.5, far) * 0.55 + smooth(0.50, 0.72, noise(r.P, 2.5, 356)) * 0.35, 0, 0.8)
-    colour = flat(s, (0.50, 0.475, 0.43)) * (0.85 + 0.25 * slab - 0.45 * joint)[..., None]
+    burnt = np.clip(smooth(13.0, 9.5, far) * 0.45 + smooth(0.50, 0.72, noise(r.P, 2.5, 356)) * 0.35, 0, 0.8)
+    colour = flat(s, (0.62, 0.585, 0.52)) * (0.85 + 0.25 * slab - 0.45 * joint)[..., None]
     return over(colour, (0.12, 0.11, 0.095), burnt), 0.95, 0.0, 0, -0.02 * joint
 
 
@@ -384,11 +391,11 @@ def coals(s):
 
 
 NATO = (cast, castteam, slate, deckgrey, tidal, weedy, brassy, chrome, darkline, seaglass, cabins, lensglass, prism_, crystal, beamline, cell, cellfloor, boat, basin, pavement)
-SOVIET = (plated, darkplate, castiron, rivetteam, bonework, brickwork, sooty, slag, blaze, embers, hotseam, scale, wornsteel, oiled, gildwork, portholes, furnaceglass, walkway, warning, ashfloor, coals)
+SOVIET = (plated, darkplate, castiron, rivetteam, bonework, brickwork, sooty, slag, blaze, eyefire, embers, hotseam, scale, wornsteel, oiled, gildwork, portholes, furnaceglass, walkway, warning, ashfloor, coals)
 for _paint in NATO + SOVIET:
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"cast", "castteam", "slate", "rivetteam", "bonework", "pavement"}
-paints.SOFT |= {"seaglass", "cabins", "lensglass", "prism_", "crystal", "beamline", "cell", "cellfloor", "slag", "blaze", "embers", "hotseam", "portholes", "furnaceglass", "basin", "coals", "darkline", "sooty"}
+paints.SOFT |= {"seaglass", "cabins", "lensglass", "prism_", "crystal", "beamline", "cell", "cellfloor", "slag", "blaze", "eyefire", "embers", "hotseam", "portholes", "furnaceglass", "basin", "coals", "darkline", "sooty"}
 paints.BARE |= dict(plated=0.5, darkplate=0.7, castiron=0.9, brassy=0.3, scale=0.6, wornsteel=0.25, gildwork=0.3)
 
 
@@ -400,6 +407,16 @@ def frame(m, at=(0, 0, 0), x=X, y=Y, z=Z):
     way, old = m.way.copy(), m.at.copy()
     m.at = way @ np.asarray(at, float) + old
     m.way = way @ np.stack([unit(x), unit(y), unit(z)], 1)
+    yield m
+    m.way, m.at = way, old
+
+
+@contextmanager
+def leaning(m, by, y):
+    """What is made inside leans back by so many m for each m above the height y."""
+    way, old = m.way.copy(), m.at.copy()
+    m.way = way @ np.array([[1, 0, 0], [0, 1, 0], [0, -by, 1.0]])
+    m.at = old + way @ np.array([0, 0, by * y])
     yield m
     m.way, m.at = way, old
 
@@ -425,6 +442,14 @@ def bar(m, a, b, first, last, material, top=None, up=Y, bevel=0.0, ends=True, bo
     p, q = ring(a, *first), ring(b, *last)
     faces = [[p[k], q[k], q[(k + 1) % 4], p[(k + 1) % 4]][::-1] for k in range(4)]
     m.solid(faces + ([p[::-1], q] if ends else []), [bottom or material, material, top or material, material] + ([material] * 2 if ends else []), bevel)
+
+
+def hull(m, faces, material, bevel=0.0):
+    """A closed shape out of flat faces. The order of their corners does not matter: every face looks away from the middle."""
+    faces = [np.asarray(f, float) for f in faces]
+    middle = np.concatenate(faces).mean(0)
+    way = lambda f: sum(np.cross(f[k] - f[0], f[k + 1] - f[0]) for k in range(1, len(f) - 1))
+    m.solid([f if way(f) @ (f.mean(0) - middle) > 0 else f[::-1] for f in faces], material, bevel)
 
 
 def round_(m, base, profile, material, sides, cap=None, keep=None, last=None, smooth_=True, half=1.0):
@@ -471,10 +496,10 @@ def ladder(m, a, b, out, wide=0.7, material="castiron"):
     side = unit(np.cross(b - a, out)) * wide / 2
     with m.only(0, 1), m.thin():
         for s in (-1, 1):
-            m.tube(a + side * s + out * 0.22, b + side * s + out * 0.22, 0.06, material, 3, ends=False)
+            m.tube(a + side * s + out * 0.11, b + side * s + out * 0.11, 0.06, material, 3, ends=False)
     with m.baked():
         for t in np.linspace(0, 1, int(np.linalg.norm(b - a) / 0.42)):
-            m.tube(a + (b - a) * t - side + out * 0.20, a + (b - a) * t + side + out * 0.20, 0.05, material, 5, ends=False)
+            m.tube(a + (b - a) * t - side + out * 0.10, a + (b - a) * t + side + out * 0.10, 0.05, material, 5, ends=False)
 
 
 def prism(m, outline, z0, z1, material, front=None, bevel=0.0):
@@ -583,21 +608,20 @@ def longlight_body():
                         m.bolts([[0, 1.6, 2.86]], Z, 0.12, "brassy")
                         m.gap([[0, 2.2, 2.64], [0, 2.78, 2.36], [0, 3.48, 1.56]], [0, 0.6, 0.8], 0.07, "seam")
     # The walls.
-    low, high = (6.75, 1.3), (5.75, 11.3)
+    low, high = (6.75, 1.3), (5.35, 11.3)
     eight(m, [low, high], "cast")
-    eight(m, [(5.75, 11.2), (6.35, 11.95), (6.75, 12.15), (6.75, 13.95), (6.40, 13.95), (6.40, 13.25)], ["cast", "cast", "cast", "cast", "slate"], bevel=0.08)
-    eight(m, [(6.42, 13.27), (3.6, 13.30)], "castteam")
+    eight(m, [(5.35, 11.1), (6.15, 12.05), (6.55, 12.25), (6.55, 13.95), (6.20, 13.95), (6.20, 13.25)], ["cast", "cast", "cast", "cast", "slate"], bevel=0.08)
+    eight(m, [(6.22, 13.27), (3.6, 13.30)], "castteam")
     with m.only(0, 2):
-        eight(m, [(5.78, 11.02), (5.95, 11.24)], "beamline")
+        eight(m, [(5.42, 10.95), (5.62, 11.25)], "beamline")
     for k in range(8):
         # A buttress on each corner, with a lantern on its top.
         t = (k + 0.5) * TURN / 8
         s = 1 / np.cos(np.pi / 8)
         out = np.array([np.sin(t), np.cos(t)])
-        if k % 2 == 0 or True:
-            buttress(m, out * 5.95 * s, out, 0.95, 1.3, 12.0, 1.65, 0.62, "cast", "buttress", 0.07)
+        buttress(m, out * 5.65 * s, out, 0.85, 1.3, 12.1, 1.95, 0.50, "cast", "buttress", 0.07)
         with turned(m, t), m.same("pinnacle"):
-            c = 6.62 * s
+            c = 6.42 * s
             m.box([0, 13.1, c], [1.05, 2.3, 1.05], "cast", taper=(0.86, 0.86), bevel=0.07)
             m.lathe([0, 14.2, c], [(0.62, 0), (0.55, 0.16), (0.42, 0.22), (0.42, 0.75), (0.56, 0.80), (0.02, 1.75)], ["brassy", "brassy", "beamline", "brassy", "cast"], 8)
             with m.only(0, 2):
@@ -614,13 +638,20 @@ def longlight_body():
                     with m.only(0, 1):
                         m.box([0, 0.72, 0.25], [5.0, 0.26, 0.7], "cast", bevel=0.05)
                         m.hose([[-1.05, 9.0, 0.12], [0, 9.55, 0.12], [1.05, 9.0, 0.12]], 0.08, "brassy", 4)
-            elif k != 4:
+            if k in (1, 3, 5, 7):
                 with m.same("rooms"):
                     for n, h in enumerate((4.6, 6.4, 8.2)):
-                        small(m, 0, h, 3.4 - n * 0.2, 0.75, "cabins")
+                        w = 3.4 - n * 0.2
+                        small(m, 0, h, w, 0.75, "cabins")
+                        with m.only(0, 2):
+                            m.box([0, h - 0.62, 0.42], [w + 0.5, 0.16, 0.95], "cast", bottom=True, bevel=0.03)
+                        railing(m, [[-w / 2 - 0.15, h - 0.54, 0.82], [w / 2 + 0.15, h - 0.54, 0.82]], 0.55, 1.2, "brassy", wires=1, thick=0.06)
                     with m.baked():
                         for h in (3.7, 5.5, 7.3, 9.1):
                             m.gap([[-2.2, h, 0.0], [2.2, h, 0.0]], Z, 0.09, "seam")
+    for k in range(8):    # small windows along the skirt
+        with turned(m, k * TURN / 8), frame(m, (0, 0, 7.75)), m.same("skirt windows"):
+            small(m, 0, 0.25, 4.6, 0.42, "cabins", out=0.03)
     # Boats hang on the sides, orange, to show how large it is.
     for _ in m.both():
         for z in (-1.35, 1.35):
@@ -658,10 +689,10 @@ def longlight_body():
     with m.only(0, 1):
         for k in range(8):
             with turned(m, k * TURN / 8), m.same("parapet rail"):
-                m.tube([-2.3, 14.35, 6.58], [2.3, 14.35, 6.58], 0.09, "brassy", 3, ends=False)
+                m.tube([-2.2, 14.35, 6.38], [2.2, 14.35, 6.38], 0.09, "brassy", 3, ends=False)
                 with m.baked():
                     for x in np.linspace(-2.1, 2.1, 7):
-                        m.box([x, 13.2, 6.78], [0.34, 1.2, 0.08], "seam")
+                        m.box([x, 13.15, 6.56], [0.30, 1.1, 0.06], "slate")
     # On the terrace: vents, hatches, a boiler for the brass whistle.
     for t in (0.55, 2.2, 3.7, 5.3):
         with turned(m, t), m.only(0, 2), m.same("vent"):
@@ -671,15 +702,15 @@ def longlight_body():
             m.box([0, 13.95, 5.1], [1.7, 1.4, 1.2], "cast", bevel=0.05)
             m.box([0, 14.72, 5.1], [2.0, 0.16, 1.5], "slate", bevel=0.03)
     # The tower.
-    tower = [(4.55, 13.2), (4.35, 13.9), (3.85, 15.0), (3.45, 16.1), (3.62, 16.15), (3.62, 17.85), (3.12, 17.9), (2.98, 18.9), (2.72, 21.6), (2.62, 23.2), (2.66, 23.9), (2.95, 24.6), (3.55, 25.2), (4.25, 25.6), (4.35, 25.98)]
+    tower = [(4.55, 13.2), (4.35, 13.9), (3.85, 15.0), (3.45, 16.1), (3.62, 16.15), (3.62, 17.85), (2.86, 17.9), (2.62, 18.9), (2.22, 21.6), (2.12, 23.2), (2.20, 23.9), (2.55, 24.6), (3.30, 25.2), (4.22, 25.6), (4.35, 25.98)]
     round_(m, [0, 0, 0], tower, ["cast", "cast", "cast", "brassy", "brassy", "brassy", "cast", "castteam", "cast", "cast", "cast", "cast", "cast", "cast"], 28, "deckgrey", (0, 2, 3, 6, 7, 8, 10, 12, 14), (0, 3, 7, 8, 10, 14))
     radius = lambda y: np.interp(y, [p[1] for p in tower], [p[0] for p in tower])
     for y in (18.9, 21.6, 23.3):
         with m.only(0, 1):
             m.lathe([0, y, 0], [(radius(y) - 0.05, -0.16), (radius(y) + 0.14, -0.10), (radius(y) + 0.14, 0.10), (radius(y) - 0.05, 0.16)], "brassy" if y < 23 else "beamline", 24)
-    for n in range(11):
-        y, t = 14.3 + n * 0.92 + (1.0 if n > 1 else 0) , 0.35 + n * 0.62
-        if 15.7 < y < 18.3 or y > 24:
+    for n in range(16):
+        y, t = 14.3 + n * 0.62, 0.35 + n * 0.62
+        if 15.3 < y < 18.5 or y > 23.4:
             continue
         with turned(m, t, (0, y, 0)):
             with frame(m, (0, 0, radius(y) - 0.02)), m.same("window of the stairs"):
@@ -687,8 +718,8 @@ def longlight_body():
     with m.only(0, 1):
         for k in range(8):
             with turned(m, (k + 0.5) * TURN / 8), m.same("bracket"):
-                m.solid([[[-0.12, 24.2, 2.6], [0.12, 24.2, 2.6], [0.12, 25.55, 4.15], [-0.12, 25.55, 4.15]], [[0.12, 24.2, 2.6], [0.12, 25.55, 2.9], [0.12, 25.55, 4.15]], [[-0.12, 24.2, 2.6], [-0.12, 25.55, 4.15], [-0.12, 25.55, 2.9]]], "cast")
-    ladder(m, [0, 18.2, -3.12], [0, 25.6, -2.95], -Z, material="brassy")
+                m.solid([[[-0.12, 23.8, 2.15], [0.12, 23.8, 2.15], [0.12, 25.55, 4.15], [-0.12, 25.55, 4.15]], [[0.12, 23.8, 2.15], [0.12, 25.55, 2.5], [0.12, 25.55, 4.15]], [[-0.12, 23.8, 2.15], [-0.12, 25.55, 4.15], [-0.12, 25.55, 2.5]]], "cast")
+    ladder(m, [0, 18.2, -2.80], [0, 24.4, -2.45], -Z, material="brassy")
     # Brass lines from the keel to the lens: the nerves of the giant.
     for k in range(4):
         with turned(m, (k + 0.5) * TURN / 4 + 0.33), m.only(0, 1), m.same("nerve"):
@@ -752,15 +783,19 @@ def longlight_ring():
     m = Forge(1024, 403)
     m.lighter = True
     round_(m, [0, 0, 0], [(3.72, -0.62), (4.25, -0.62), (4.45, -0.35), (4.45, 0.35), (4.25, 0.62), (3.72, 0.62)], ["slate", "cast", "brassy", "cast", "castteam"], 28, None, (1, 3, 4, 5), (1, 4, 5))
-    section = [(8.95, -0.30), (9.45, -0.52), (9.95, -0.30), (10.0, 0.05), (9.90, 0.34), (9.62, 0.46), (9.40, 0.46), (9.10, 0.40), (8.95, 0.20), (8.95, -0.30)]
+    section = [(8.95, -0.30), (9.45, -0.52), (9.95, -0.30), (10.0, 0.05), (9.90, 0.34), (9.72, 0.46), (9.32, 0.46), (9.10, 0.40), (8.95, 0.20), (8.95, -0.30)]
     names = ["slate", "slate", "cast", "cast", "cast", "beamline", "cast", "cast", "cast"]
     round_(m, [0, 0, 0], section, names, 56, None, (0, 1, 3, 5, 6, 8, 9), (0, 2, 5, 6, 8))
     for k in range(8):
         with turned(m, (k + 0.5) * TURN / 8), m.same("spoke"):
-            bar(m, [0, 0, 4.3], [0, 0.05, 9.1], (0.62, 0.78), (0.26, 0.36), "cast", bevel=0.05)
-            with m.only(0, 1):
-                for s in (-1, 1):
-                    m.tube([s * 0.55, -0.35, 4.3], [s * 2.6, -0.1, 8.75], 0.07, "brassy", 4, ends=False)
+            # Bent arms, like the blades of an iris.
+            bow = [(4.2 + 5.0 * u, 1.05 * u ** 1.5, 0.42 - 0.22 * u, 0.50 - 0.24 * u) for u in np.linspace(0, 1, 6)]
+            rows = []
+            for r, t, w, h in bow:
+                c, q = np.array([r * np.sin(t), 0.02, r * np.cos(t)]), t + 0.75 * min(1, (r - 4.2) / 2.5)
+                side = np.array([np.cos(q), 0, -np.sin(q)])
+                rows.append([c - side * w - Y * h * 0.4, c + side * w - Y * h * 0.4, c + side * w * 0.8 + Y * h * 0.6, c - side * w * 0.8 + Y * h * 0.6])
+            m.loft(rows, "cast", ends=False, crease=35, coarse=((0, 2, 4, 5), range(4)))
         with turned(m, k * TURN / 8), m.same("emitter"):
             c = 9.55
             m.box([0, 0, c], [1.5, 1.15, 1.35], "cast", bottom=True, bevel=0.14, taper=(0.86, 0.86))
@@ -786,14 +821,9 @@ def longlight_bay():
     out = out if out[1] > 0 else -out
     end = start + down * 7.2
     side = [(0.0, -2.6), (-6.3, -2.2), (-8.3, -1.0), (end[2] - 0.15, end[1] - 0.1), (start[2], start[1]), (0.0, 4.75)]    # z, y
-    for s in (-1, 1):
-        face_ = [[s * 5.0, y, z] for z, y in side]
-        m.face(face_ if s < 0 else face_[::-1], "cast")
-    n = len(side)
-    paint = ["slate", "slate", "cast", "cast", "castteam"]
-    for k in range(n - 1):
-        (za, ya), (zb, yb) = side[k], side[k + 1]
-        m.face([[5.0, ya, za], [-5.0, ya, za], [-5.0, yb, zb], [5.0, yb, zb]], paint[k])
+    walls = [[[s * 5.0, y, z] for z, y in side] for s in (-1, 1)]
+    walls += [[[-5.0, ya, za], [5.0, ya, za], [5.0, yb, zb], [-5.0, yb, zb]] for (za, ya), (zb, yb) in zip(side[:-1], side[1:])]
+    hull(m, walls, ["cast", "cast", "slate", "slate", "cast", "slate", "castteam"])
     # Its frame: ribs on the edges, brass at the ends.
     for _ in m.both():
         line = [np.array([4.95, y, z]) for z, y in side[1:]]
@@ -809,12 +839,12 @@ def longlight_bay():
         c = start + down * u + X * x
         with frame(m, c, X, out, np.cross(X, out)), m.same("cell"):
             r = 1.42
-            m.lathe([0, 0, 0], [(r + 0.24, -0.05), (r + 0.16, 0.50), (r - 0.06, 0.50), (r - 0.10, -1.7)], ["cast", "castteam", "cell"], 6, cap="cellfloor", smooth=False)
+            m.lathe([0, 0, 0], [(r + 0.26, -0.05), (r + 0.16, 1.15), (r - 0.06, 1.15), (r - 0.10, 0.08)], ["cast", "castteam", "cell"], 6, cap="cellfloor", smooth=False)
             with m.only(0, 1):
-                m.lathe([0, 0.50, 0], [(r - 0.02, -0.12), (r - 0.05, 0.02)], "beamline", 6, smooth=False)
+                m.lathe([0, 1.13, 0], [(r + 0.06, 0.04), (r - 0.10, 0.04)], "beamline", 6, smooth=False)
                 for t in (0, TURN / 3, 2 * TURN / 3):
                     with turned(m, t + np.pi / 6):
-                        m.box([0, 0.35, r + 0.18], [0.5, 0.5, 0.34], "brassy", bevel=0.04)
+                        m.box([0, 0.55, r + 0.12], [0.5, 0.9, 0.34], "brassy", bevel=0.04)
     # A walk below the lowest cells, struts to the keep, and masts for the wind.
     m.box([0, end[1] - 0.35, end[2] - 0.25], [9.6, 0.30, 1.0], "slate", bottom=True, bevel=0.06)
     railing(m, [[-4.7, end[1] - 0.2, end[2] - 0.7], [4.7, end[1] - 0.2, end[2] - 0.7]], step=1.9, material="brassy")
@@ -835,7 +865,7 @@ def longlight_thigh():
     with along(m, (-1.55, 0, 0), "x"):
         round_(m, [0, 0, 0], [(0.02, 0), (1.15, 0.0), (1.25, 0.12), (1.72, 0.30), (1.92, 0.75), (1.92, 2.35), (1.72, 2.80), (1.25, 2.98), (1.15, 3.10), (0.02, 3.10)], ["brassy", "brassy", "cast", "cast", "cast", "cast", "cast", "brassy", "brassy"], 18, None, (0, 1, 4, 5, 8, 9), (0, 4, 5, 9))
     limb(m, [(1.2, 0.95, 1.35, -0.05), (2.8, 1.10, 1.45, 0.10), (9.0, 0.86, 1.12, 0.38), (14.4, 0.66, 0.86, 0.22), (16.0, 0.56, 0.82, 0.02)], "cast", 30)
-    top = [(2.4, 1.45, 1.50), (6.0, 1.58, 1.28), (10.5, 1.52, 1.10), (14.6, 1.05, 0.92)]
+    top = [(2.4, 1.45, 1.16), (6.0, 1.58, 1.00), (10.5, 1.52, 0.84), (14.6, 1.05, 0.66)]
     for (z0, y0, w0), (z1, y1, w1) in zip(top[:-1], top[1:]):
         bar(m, [0, y0 + 0.06, z0 + 0.06], [0, y1 + 0.06, z1 - 0.06], (w0, 0.34), (w1, 0.34), "castteam", bevel=0.06)
     # The pistons.
@@ -868,11 +898,11 @@ def longlight_shin():
     with along(m, (-0.78, 0, 0), "x"):
         round_(m, [0, 0, 0], [(1.18, 0), (1.18, 1.56)], "cast", 16, None)
     with along(m, (-0.5, 0, 0), "x"):
-        m.lathe([0, 0, 0], [(1.24, 0), (1.24, 1.0)], "beamline", 16)
+        for y in (0.12, 0.72):
+            m.lathe([0, y, 0], [(1.18, 0), (1.23, 0.02), (1.23, 0.14), (1.18, 0.16)], "beamline", 16)
     limb(m, [(0.5, 0.62, 0.95, 0.0), (2.2, 0.78, 1.05, 0.02), (4.5, 0.74, 0.96, 0.0), (10.0, 0.56, 0.72, 0.0), (15.5, 0.44, 0.56, 0.0), (18.4, 0.42, 0.52, 0.0)], "tidal", 30)
     # A guard over the knee.
-    m.solid([[[-0.62, 1.05, 0.9], [0.62, 1.05, 0.9], [0.44, 1.02, 4.6], [-0.44, 1.02, 4.6]][::-1], [[-0.62, 0.8, 0.9], [-0.62, 1.05, 0.9], [-0.44, 1.02, 4.6], [-0.44, 0.8, 4.6]][::-1], [[0.62, 1.05, 0.9], [0.62, 0.8, 0.9], [0.44, 0.8, 4.6], [0.44, 1.02, 4.6]][::-1],
-             [[-0.44, 0.8, 4.6], [-0.44, 1.02, 4.6], [0.44, 1.02, 4.6], [0.44, 0.8, 4.6]][::-1]], "castteam", 0.05)
+    bar(m, [0, 1.13, 0.9], [0, 0.99, 4.6], (1.24, 0.34), (0.88, 0.30), "castteam", bevel=0.05)
     m.tube([0, -1.45, 1.2], [0, -1.22, 8.6], 0.33, "cast", 10)
     m.tube([0, -1.22, 8.4], [0, -0.75, 14.6], 0.18, "chrome", 7, ends=False)
     with m.only(0, 1):
@@ -885,7 +915,7 @@ def longlight_shin():
     for _ in m.both("cable"):
         with m.only(0, 1):
             m.hose([[0.85, -0.2, 0.7], [0.92, -0.25, 3.0], [0.74, -0.15, 7.0], [0.62, -0.25, 11.0], [0.53, -0.12, 15.0], [0.55, 0, 18.0]], 0.10, "darkline", 4)
-    ladder(m, [0, 0.93, 5.0], [0, 0.55, 17.0], Y, 0.55, "darkline")
+    ladder(m, [0, 0.97, 5.0], [0, 0.55, 17.0], Y, 0.55, "darkline")
     with along(m, (-0.72, 0, 19.0), "x"):
         round_(m, [0, 0, 0], [(0.02, 0), (0.62, 0), (0.80, 0.16), (0.80, 1.28), (0.62, 1.44), (0.02, 1.44)], ["brassy", "tidal", "tidal", "tidal", "brassy"], 12, None, (0, 2, 3, 5), (0, 2, 3, 5))
     return m
@@ -959,9 +989,10 @@ def domna_body():
     m.slab(cut(4.4, 11.4, 1.5), -3.0, -1.4, "darkplate", high=cut(6.2, 12.8, 1.8), bottom=True, bevel=0.10)
     m.slab(cut(6.2, 12.8, 1.8), -1.4, 4.6, "plated", bevel=0.12)
     m.slab(cut(6.6, 13.1, 1.9), 4.6, 5.4, "darkplate", "walkway", bevel=0.10)
-    with m.only(0, 2):
-        m.slab(cut(6.32, 12.92, 1.85), -0.35, 0.0, "hotseam")
     for _ in m.both():
+        with m.only(0, 2):    # only on the flanks: with the gutter in front it would look like a sign
+            for z in (-5, 5):
+                m.box([6.2, -0.2, z], [0.24, 0.36, 4.0], "hotseam", bottom=True)
         # Six hoods over the hips, in the colour of the side.
         for z in (-10, 0, 10):
             with m.same("hood"):
@@ -994,13 +1025,13 @@ def domna_body():
             m.box([x, -4.9, z], [0.5, 0.4, 0.3], "castiron", bottom=True)
     # The vessel.
     cz = 1.5
-    vessel = [(5.1, 5.2), (5.2, 6.3), (6.9, 9.3), (7.05, 9.6), (7.05, 11.2), (6.75, 11.5), (6.35, 13.3), (6.2, 13.6), (5.55, 16.9), (5.65, 17.0), (5.65, 17.5), (5.35, 17.6), (4.9, 19.4), (5.35, 19.6), (5.35, 20.5), (4.4, 20.9), (3.5, 21.5), (3.5, 22.0), (2.9, 22.0), (2.7, 21.2)]
-    names = ["castiron", "scale", "castiron", "plated", "castiron", "brickwork", "castiron", "rivetteam", "castiron", "castiron", "castiron", "darkplate", "castiron", "castiron", "darkplate", "darkplate", "castiron", "castiron", "sooty"]
-    round_(m, [0, 0, cz], vessel, names, 28, None, (0, 1, 3, 4, 5, 7, 8, 10, 12, 14, 16, 17, 18, 19), (0, 1, 3, 4, 7, 8, 12, 14, 16, 17, 19))
-    m.lathe([0, 21.2, cz], [(2.75, 0), (1.2, 0.35), (0.02, 0.5)], "slag", 14)
+    vessel = [(5.1, 5.2), (5.2, 6.3), (6.9, 9.3), (7.05, 9.6), (7.05, 11.2), (6.75, 11.5), (6.35, 13.3), (6.2, 13.6), (5.55, 16.9), (5.65, 17.0), (5.65, 17.5), (5.35, 17.6), (4.9, 19.4), (5.35, 19.6), (5.35, 20.5), (4.4, 20.9), (3.5, 21.5), (3.5, 22.0), (2.7, 22.0), (2.5, 21.2)]
+    names = ["castiron", "scale", "castiron", "plated", "castiron", "plated", "castiron", "brickwork", "castiron", "castiron", "castiron", "darkplate", "castiron", "rivetteam", "rivetteam", "darkplate", "castiron", "castiron", "sooty"]
+    round_(m, [0, 0, cz], vessel, names, 28, None, (0, 1, 3, 4, 5, 7, 8, 10, 12, 14, 16, 17, 18, 19), (0, 1, 3, 4, 7, 8, 12, 13, 15, 16, 17, 19))
+    m.lathe([0, 21.2, cz], [(2.55, 0), (1.2, 0.35), (0.02, 0.5)], "slag", 14)
     radius = lambda y: np.interp(y, [p[1] for p in vessel[:18]], [p[0] for p in vessel[:18]])
     with m.only(0, 1):
-        for t in np.arange(16) * TURN / 16:    # staves that hold the vessel together
+        for t in (np.arange(16) + 0.5) * TURN / 16:    # staves that hold the vessel together
             with turned(m, t, (0, 0, cz)), m.same("stave"):
                 bar(m, [0, 13.65, 6.25], [0, 16.85, 5.62], (0.34, 0.30), (0.30, 0.26), "castiron", up=Z, ends=False)
         for t in np.arange(12) * TURN / 12 + 0.26:
@@ -1029,6 +1060,15 @@ def domna_body():
         railing(m, circle(r1 - 0.1, y, 20, start, end, (0, cz)), step=3, closed=True)
     railing(m, circle(5.2, 20.5, 14, at=(0, cz)), step=3, closed=True, high=1.1)
     ladder(m, [1.6, 13.1, cz + 6.2], [1.45, 18.0, cz + 5.25], [0.2, 0.2, 1])
+    with m.only(0, 1):
+        steps = [(8.0 - 0.115 * k, 13.1 + 0.51 * k, 2.35 + 0.075 * k) for k in range(11)]
+        for (r0, y0, t0), (r1, y1, t1) in zip(steps[:-1:2], steps[2::2]):
+            a, b = ([r * np.sin(t), y, cz + r * np.cos(t)] for r, y, t in ((r0, y0, t0), (r1, y1, t1)))
+            bar(m, a, b, (1.1, 0.16), (1.1, 0.16), "walkway", ends=False)
+            railing(m, [np.array(a) * [1.05, 1, 1], np.array(b) * [1.05, 1, 1]], step=3, wires=1)
+        for t in (0.62, -0.62, 2.7, -2.7, 1.45, -1.45):
+            with turned(m, t, (0, 0, cz)), m.same("line"):
+                m.hose([[0, y, radius(y) + 0.32] for y in (9.8, 11.3, 13.0, 15.2, 17.3, 19.4)], 0.17, "gildwork", 5)
     # The chest and the mouth in it. Two sight holes above look like eyes.
     outer, mouth = arched(0, 1.0, 9.4, 10.0, 7), arched(0, 2.6, 6.2, 6.9, 7)
     n = len(outer)
@@ -1038,47 +1078,54 @@ def domna_body():
         a, b, p, q = outer[k], outer[(k + 1) % n], mouth[k], mouth[(k + 1) % n]
         faces += [[at(a, 5.0), at(b, 5.0), at(b, 11.3), at(a, 11.3)], [at(a, 11.3), at(b, 11.3), at(q, 11.75), at(p, 11.75)], [at(q, 9.6), at(p, 9.6), at(p, 11.75), at(q, 11.75)]]
         names += ["plated", "castiron", "hotseam"]
-    m.solid(faces, names, 0.0)
-    m.face([at(p, 9.7) for p in mouth], "blaze")
-    with m.only(0, 2):
-        for x in (-2.2, -1.1, 0, 1.1, 2.2):
-            top = 2.6 + 6.9 - 3.1 + np.sqrt(max(0, 3.1 ** 2 - x * x))
-            m.tube([x, 2.5, 11.75], [x, top + 0.1, 11.75], 0.24, "castiron", 6, ends=False)
-        for y in (4.4, 6.9):
-            m.box([0, y, 11.9], [6.4 if y < 6.5 else 6.0, 0.42, 0.34], "castiron", bottom=True, bevel=0.05)
-    with m.only(3):
-        for x in (-1.6, 0, 1.6):
-            m.box([x, 5.8, 11.75], [0.5, 6.4, 0.2], "castiron")
-    for k in range(n - 1):    # the stones of the arch
-        if k:
-            a, b = np.array(outer[k]), np.array(mouth[k])
-            with m.only(0, 1):
-                bar(m, [*a, 11.45], [*b, 11.95], (0.5, 0.6), (0.4, 0.5), "gildwork", up=Z, bevel=0.05)
-    hood = lambda r, z: [[r * np.cos(t) * 1.0, 6.4 + r * np.sin(t), z] for t in np.linspace(0.55, np.pi - 0.55, 7)]
-    m.sheet([hood(5.1, 10.4), hood(5.35, 12.9)], "rivetteam", crease=40, coarse=(range(2), range(0, 7, 2)))
-    m.sheet([hood(5.35, 12.9), hood(4.95, 12.9)], "castiron", crease=40, coarse=(range(2), range(0, 7, 2)))
-    m.sheet([hood(4.95, 12.9), hood(4.7, 11.4)], "scale", crease=40, coarse=(range(2), range(0, 7, 2)))
+    with leaning(m, 0.30, 6.0):
+        m.solid(faces, names, 0.0)
+        m.face([at(p, 9.7) for p in mouth], "blaze")
+        with m.only(0, 2):
+            for x in (-2.2, -1.1, 0, 1.1, 2.2):
+                top = 2.6 + 6.9 - 3.1 + np.sqrt(max(0, 3.1 ** 2 - x * x))
+                m.tube([x, 2.5, 11.75], [x, top + 0.1, 11.75], 0.24, "castiron", 6, ends=False)
+            for y in (4.4, 6.9):
+                m.box([0, y, 11.9], [6.4 if y < 6.5 else 6.0, 0.42, 0.34], "castiron", bottom=True, bevel=0.05)
+        with m.only(3):
+            for x in (-1.6, 0, 1.6):
+                m.box([x, 5.8, 11.75], [0.5, 6.4, 0.2], "castiron")
+        for k in range(n - 1):    # the stones of the arch
+            if k:
+                a, b = np.array(outer[k]), np.array(mouth[k])
+                with m.only(0, 1):
+                    bar(m, [*a, 11.45], [*b, 11.95], (0.62, 0.6), (0.5, 0.5), "darkplate", up=Z, bevel=0.05)
+        hood = lambda r, z: [[r * np.cos(t) * 1.0, 6.4 + r * np.sin(t), z] for t in np.linspace(0.55, np.pi - 0.55, 7)]
+        m.sheet([hood(5.1, 10.4), hood(5.35, 12.5)], "rivetteam", crease=40, coarse=(range(2), range(0, 7, 2)))
+        m.sheet([hood(5.35, 12.5), hood(4.95, 12.5)], "castiron", crease=40, coarse=(range(2), range(0, 7, 2)))
+        m.sheet([hood(4.95, 12.5), hood(4.7, 11.4)], "scale", crease=40, coarse=(range(2), range(0, 7, 2)))
     # A lip and a gutter, from which slag drips.
-    m.box([0, 2.0, 12.3], [6.8, 1.1, 1.5], "castiron", bottom=True, bevel=0.12)
-    m.box([0, 2.58, 12.35], [5.6, 0.10, 0.9], "slag")
-    m.box([0, 0.2, 12.7], [1.7, 2.6, 0.7], "castiron", bottom=True, bevel=0.08)
-    m.face([[-0.5, -1.0, 13.08], [0.5, -1.0, 13.08], [0.5, 2.6, 13.08], [-0.5, 2.6, 13.08]], "hotseam")
+    m.box([0, 2.0, 12.7], [6.8, 1.1, 1.7], "castiron", bottom=True, bevel=0.12)
+    m.box([0, 2.58, 12.85], [5.6, 0.10, 1.0], "slag")
+    for _ in m.both("spout"):
+        m.box([2.1, 0.9, 13.2], [1.2, 1.7, 0.9], "castiron", bottom=True, taper=(1.25, 1), bevel=0.08)
+        m.face([[1.80, 0.10, 13.68], [2.40, 0.10, 13.68], [2.50, 2.0, 13.68], [1.70, 2.0, 13.68]], "hotseam")
+        with m.only(0, 2):
+            m.lathe([2.1, -1.5, 13.35], [(0.02, 0), (0.20, 0.35), (0.12, 1.6)], "slag", 6)
     for _ in m.both("eye"):
-        with turned(m, 0.40, (0, 12.3, cz)), frame(m, (0, 0, radius(12.3) - 0.1)):
-            with along(m, (0, 0, 0), "z"):
-                round_(m, [0, 0, 0], [(1.02, 0), (1.02, 0.65), (0.72, 0.65), (0.66, 0.35)], ["castiron", "castiron", "castiron"], 12, "blaze", None, (0, 1, 3))
-            m.solid([[[-1.25, 0.55, 0], [1.25, 0.15, 0], [1.25, 0.65, 1.15], [-1.25, 1.05, 1.15]][::-1], [[-1.25, 0.95, 0], [1.25, 0.55, 0], [1.25, 0.90, 1.15], [-1.25, 1.30, 1.15]], [[-1.25, 1.05, 1.15], [1.25, 0.65, 1.15], [1.25, 0.90, 1.15], [-1.25, 1.30, 1.15]]], "castiron")
+        with turned(m, 0.42, (0, 15.2, cz)), frame(m, (0, 0, radius(15.2) - 0.25)):
+            # A slit under a heavy brow that leans to the middle.
+            hull(m, [[[-1.15, -0.62, 0.55], [1.05, -0.75, 0.55], [1.05, 0.30, 0.55], [-1.15, 0.62, 0.55]], [[-1.45, -0.95, 0], [1.35, -1.05, 0], [1.05, -0.75, 0.55], [-1.15, -0.62, 0.55]],
+                     [[1.35, -1.05, 0], [1.35, 0.5, 0], [1.05, 0.30, 0.55], [1.05, -0.75, 0.55]], [[-1.45, 0.9, 0], [-1.45, -0.95, 0], [-1.15, -0.62, 0.55], [-1.15, 0.62, 0.55]]], ["castiron", "castiron", "castiron", "castiron"])
+            m.face([[-0.98, -0.42, 0.60], [0.86, -0.52, 0.60], [0.86, 0.12, 0.60], [-0.98, 0.42, 0.60]], "eyefire")
+            hull(m, [[[-1.55, 0.58, 0], [1.45, 0.14, 0], [1.40, 0.10, 1.20], [-1.50, 0.50, 1.20]], [[-1.55, 1.10, 0], [1.45, 0.66, 0], [1.40, 0.44, 1.20], [-1.50, 0.84, 1.20]], [[-1.50, 0.50, 1.20], [1.40, 0.10, 1.20], [1.40, 0.44, 1.20], [-1.50, 0.84, 1.20]],
+                     [[1.45, 0.14, 0], [1.45, 0.66, 0], [1.40, 0.44, 1.20], [1.40, 0.10, 1.20]], [[-1.55, 0.58, 0], [-1.55, 1.10, 0], [-1.50, 0.84, 1.20], [-1.50, 0.50, 1.20]]], "darkplate", 0.05)
     # The shoulders: a beam to each side, a guard over the joint in the colour of the side, and a strut to the hull.
     for _ in m.both("shoulder"):
-        bar(m, [5.0, 14.0, 5.0], [11.2, 14.0, 5.0], (3.6, 3.6), (3.2, 3.0), "plated", "rivetteam", bevel=0.12)
+        bar(m, [5.0, 14.0, 5.0], [11.2, 14.0, 5.0], (3.6, 3.6), (3.2, 3.0), "bonework", bevel=0.12)
         bar(m, [10.2, 12.7, 5.0], [6.3, 5.4, 6.4], (1.4, 1.4), (1.8, 1.8), "darkplate", up=Z, bevel=0.10)
         with along(m, (10.7, 14, 5), "x"):
             round_(m, [0, 0, 0], [(2.75, 0), (2.75, 0.55), (2.35, 0.75)], "castiron", 18, "sooty", None, (0, 1))
         guard = lambda r, x: [[x, 14 + r * np.sin(t), 5 + r * np.cos(t)] for t in np.linspace(1.15, 3.3, 7)]
-        m.sheet([guard(3.05, 11.0), guard(3.05, 14.9)], "rivetteam", crease=50, coarse=(range(2), (0, 2, 4, 6)))
-        m.sheet([guard(3.05, 14.9), guard(2.72, 14.9)], "castiron", crease=50, coarse=(range(2), (0, 2, 4, 6)))
-        m.sheet([guard(2.72, 14.9), guard(2.72, 11.0)], "sooty", crease=50, coarse=(range(2), (0, 2, 4, 6)))
-        m.sheet([guard(3.05, 14.9)[:1] + guard(3.05, 11.0)[:1], guard(2.72, 14.9)[:1] + guard(2.72, 11.0)[:1]], "castiron")
+        m.sheet([guard(3.05, 14.9), guard(3.05, 11.0)], "rivetteam", crease=50, coarse=(range(2), (0, 2, 4, 6)))
+        m.sheet([guard(2.72, 14.9), guard(3.05, 14.9)], "castiron", crease=50, coarse=(range(2), (0, 2, 4, 6)))
+        m.sheet([guard(2.72, 11.0), guard(2.72, 14.9)], "sooty", crease=50, coarse=(range(2), (0, 2, 4, 6)))
+        m.face([guard(3.05, 14.9)[0], guard(3.05, 11.0)[0], guard(2.72, 11.0)[0], guard(2.72, 14.9)[0]], "castiron")
     # The boiler house: brick between iron ribs, tall windows with fire behind them.
     x0, z0, z1 = 4.5, -12.4, -4.2
     middle = (z0 + z1) / 2
@@ -1115,11 +1162,20 @@ def domna_body():
             side = unit(np.cross(high - low, Y)) * 0.95
             bar(m, p - side, p + side, (0.26, 0.26), (0.26, 0.26), "castiron", ends=False)
     p = low + (high - low) * 0.60
-    with frame(m, p, unit(np.cross(high - low, Y)), unit(np.cross(np.cross(high - low, Y), high - low)), unit(high - low) * -1):
-        m.box([0, 0.95, 0], [1.6, 1.3, 2.2], "bonework", "embers", bottom=True, taper=(1.15, 1.1), bevel=0.06)
+    across = unit(np.cross(high - low, Y))
+    with frame(m, p, across, np.cross(across, unit(high - low)), unit(low - high)):
+        m.box([0, 0.95, 0], [1.6, 1.3, 2.2], "bonework", "sooty", bottom=True, taper=(1.15, 1.1), bevel=0.06)
     m.box([7.4, 6.6, -11.2], [2.6, 2.6, 2.4], "bonework", "rivetteam", bevel=0.10)
     for a, b in (((5.9, 11.4, -7.5), (4.6, 9.0, -7.5)), ((4.5, 16.3, -4.2), (4.3, 14.6, -5.0))):
         bar(m, a, b, (0.5, 0.5), (0.5, 0.5), "darkplate", ends=False)
+    # A flywheel on the side of the hoist, with a belt cover.
+    with along(m, (5.35, 9.6, middle - 0.6), "x"):
+        round_(m, [0, 0, 0], [(2.05, 0), (2.55, 0), (2.55, 0.62), (2.05, 0.62), (2.05, 0)], ["castiron", "gildwork", "castiron", "castiron"], 22)
+        m.lathe([0, -0.6, 0], [(0.55, 0), (0.55, 1.35)], "castiron", 10, cap="gildwork")
+        with m.only(0, 2):
+            for t in np.arange(7) * TURN / 7:
+                with turned(m, t), m.same("spoke of the flywheel"):
+                    m.box([0, 0.31, 1.3], [0.34, 0.34, 1.7], "castiron", bottom=True)
     # The back of the hull: fire doors and pipes.
     with frame(m, (0, 0, -12.8), -X, Y, -Z):
         for x in (-2.4, 0, 2.4):
@@ -1188,7 +1244,7 @@ def domna_hammer():
     m = Forge(1024, 414)
     m.lighter = True
     drum(m, -0.98, 0.98, 1.62)
-    m.box([0, 0, 2.3], [2.6, 2.6, 2.4], "plated", "rivetteam", bottom=True, bevel=0.16)
+    m.box([0, 0, 2.3], [2.6, 2.6, 2.4], "plated", "darkplate", bottom=True, bevel=0.16)
     with along(m, (0, 0, 0), "z"):
         round_(m, [0, 0, 0], [(1.15, 3.4), (1.45, 3.6), (1.45, 4.9), (1.15, 5.1)], ["castiron", "darkplate", "castiron"], 14, "castiron", None, (1, 2))
         m.lathe([0, 0, 0], [(0.78, 5.0), (0.78, 7.2)], "oiled", 12)
@@ -1229,7 +1285,7 @@ def domna_ladle():
     m = Forge(1024, 415)
     m.lighter = True
     drum(m, -0.98, 0.98, 1.62)
-    m.box([0, 0, 2.2], [2.8, 2.4, 2.4], "plated", "rivetteam", bottom=True, bevel=0.16)
+    m.box([0, 0, 2.2], [2.8, 2.4, 2.4], "plated", "darkplate", bottom=True, bevel=0.16)
     c = 8.85
     for _ in m.both("fork of the ladle"):
         path = [[0.9, 0, 3.0], [2.6, 0.1, 4.2], [3.55, 0.2, 6.0], [3.62, 0.3, c]]
@@ -1263,7 +1319,7 @@ def domna_thigh():
     drum(m, -1.75, 1.75, 2.0, sides=16)
     bar(m, [0, -0.1, 1.0], [0, -0.05, 7.6], (3.0, 3.1), (2.3, 2.5), "plated", bevel=0.14)
     bar(m, [0, 1.70, 0.9], [0, 1.62, 4.4], (3.7, 0.42), (3.5, 0.42), "rivetteam", bevel=0.08)
-    bar(m, [0, 1.60, 4.6], [0, 1.30, 8.0], (3.3, 0.40), (2.6, 0.40), "rivetteam", bevel=0.08)
+    bar(m, [0, 1.55, 4.6], [0, 1.25, 8.0], (2.9, 0.40), (2.3, 0.40), "plated", bevel=0.08)
     for _ in m.both("side of the thigh"):
         m.tube([1.72, -0.55, 1.6], [1.55, -0.55, 5.4], 0.52, "darkplate", 10)
         m.tube([1.55, -0.55, 5.2], [1.42, -0.35, 8.2], 0.28, "oiled", 7, ends=False)
@@ -1292,7 +1348,7 @@ def domna_shin():
     # The shield.
     p = lambda x, y, z: [x, y, z]
     m.solid([[p(-1.35, 1.75, 0.9), p(-1.15, 1.95, 5.9), p(1.15, 1.95, 5.9), p(1.35, 1.75, 0.9)], [p(1.35, 1.75, 0.9), p(1.15, 1.95, 5.9), p(1.75, 1.15, 5.7), p(1.95, 0.95, 1.1)], [p(-1.95, 0.95, 1.1), p(-1.75, 1.15, 5.7), p(-1.15, 1.95, 5.9), p(-1.35, 1.75, 0.9)],
-             [p(-1.15, 1.95, 5.9), p(-1.75, 1.15, 5.7), p(1.75, 1.15, 5.7), p(1.15, 1.95, 5.9)], [p(-1.95, 0.95, 1.1), p(-1.35, 1.75, 0.9), p(1.35, 1.75, 0.9), p(1.95, 0.95, 1.1)]], ["rivetteam", "plated", "plated", "castiron", "castiron"], 0.08)
+             [p(-1.15, 1.95, 5.9), p(-1.75, 1.15, 5.7), p(1.75, 1.15, 5.7), p(1.15, 1.95, 5.9)], [p(-1.95, 0.95, 1.1), p(-1.35, 1.75, 0.9), p(1.35, 1.75, 0.9), p(1.95, 0.95, 1.1)]], ["bonework", "plated", "plated", "castiron", "castiron"], 0.08)
     for _ in m.both("guide"):
         m.tube([1.62, -0.75, 4.2], [1.32, -0.70, 9.2], 0.22, "oiled", 6, ends=False)
         with m.only(0, 1):
@@ -1325,7 +1381,7 @@ def domna_foot():
 # ---- The docks ----
 
 def deep_cradle():
-    """The dock of Longlight: a round basin of lit water in a white rim, and four thin gantries that bend over it like the ribs of a whale. A crane turns on one of them."""
+    """The dock of Longlight: a round basin of lit water in a white rim, and four thin gantries that bend over it like the ribs of a whale. A crane turns on a mast beside them."""
     m = Forge(2048, 421)
     m.lighter = True
     out = [(15, 10.5), (15, -10.5), (10.5, -15), (-10.5, -15), (-15, -10.5), (-15, 10.5), (-10.5, 15), (10.5, 15)]
@@ -1335,12 +1391,11 @@ def deep_cradle():
     # Blocks on the rim that hold the hull while it grows.
     for k in range(8):
         with turned(m, (k + 0.5) * TURN / 8), m.same("keel block"):
-            m.solid([[[-0.7, 0.6, 9.9], [-0.55, 2.0, 8.6], [-0.55, 2.3, 9.4], [-0.7, 1.2, 10.9]][::-1], [[0.7, 0.6, 9.9], [0.55, 2.0, 8.6], [0.55, 2.3, 9.4], [0.7, 1.2, 10.9]], [[-0.55, 2.0, 8.6], [0.55, 2.0, 8.6], [0.55, 2.3, 9.4], [-0.55, 2.3, 9.4]][::-1], [[-0.7, 1.2, 10.9], [-0.55, 2.3, 9.4], [0.55, 2.3, 9.4], [0.7, 1.2, 10.9]][::-1], [[-0.7, 0.6, 9.9], [0.7, 0.6, 9.9], [0.55, 2.0, 8.6], [-0.55, 2.0, 8.6]][::-1]], ["cast", "cast", "brassy", "castteam", "slate"], 0.05)
+            m.solid([[[-0.7, 0.6, 9.9], [-0.55, 1.2, 8.7], [-0.55, 1.5, 9.4], [-0.7, 1.2, 10.9]][::-1], [[0.7, 0.6, 9.9], [0.55, 1.2, 8.7], [0.55, 1.5, 9.4], [0.7, 1.2, 10.9]], [[-0.55, 1.2, 8.7], [0.55, 1.2, 8.7], [0.55, 1.5, 9.4], [-0.55, 1.5, 9.4]][::-1], [[-0.7, 1.2, 10.9], [-0.55, 1.5, 9.4], [0.55, 1.5, 9.4], [0.7, 1.2, 10.9]][::-1], [[-0.7, 0.6, 9.9], [0.7, 0.6, 9.9], [0.55, 1.2, 8.7], [-0.55, 1.2, 8.7]][::-1]], ["cast", "cast", "brassy", "castteam", "slate"], 0.05)
     # The gantries.
-    spine = [(12.9, 0.4), (13.35, 4.0), (13.3, 8.5), (12.7, 12.5), (11.5, 15.8), (9.7, 18.4), (7.9, 19.8)]
-    spine = [(r * np.sqrt(2) * 0.985 - (r - 12.9) * 0.2, y) for r, y in spine]
-    for k in range(4):
-        with turned(m, (k + 0.5) * TURN / 4), m.same("gantry"):
+    spine = [(13.45, 0.4), (14.1, 4.0), (14.25, 8.5), (13.9, 12.5), (12.9, 15.8), (11.4, 18.4), (9.9, 19.8)]
+    for side, z in ((1, 8.6), (1, -8.6), (-1, 8.6), (-1, -8.6)):    # the corners stay free for the feet
+        with turned(m, side * TURN / 4, (0, 0, z)), m.same("gantry"):
             half = (1.05, 0.85, 0.72, 0.62, 0.54, 0.44, 0.26)
             deep = (2.0, 1.6, 1.35, 1.15, 1.0, 0.8, 0.45)
             rows = []
@@ -1351,7 +1406,7 @@ def deep_cradle():
                 at = lambda x, d: [x, y + o[1] * d, r + o[0] * d]
                 w, d_ = half[n], deep[n]
                 rows.append([at(-w, -d_ / 2), at(-w * 0.55, d_ / 2), at(w * 0.55, d_ / 2), at(w, -d_ / 2)])
-            m.loft(np.array(rows)[:, ::-1], "cast", crease=30, coarse=((0, 1, 2, 3, 4, 5, 6), range(4)))
+            m.loft(np.array(rows), "cast", crease=30, coarse=((0, 1, 2, 3, 4, 5, 6), range(4)))
             back = [[[-half[n] * 0.5, y + 0.05, r + deep[n] * 0.62 * (1 if y < 9 else 0.75)] for n, (r, y) in enumerate(spine)]]
             with m.only(0, 2):
                 for n in range(1, 6):    # a line of light inside, plates in the colour of the side outside
@@ -1361,7 +1416,7 @@ def deep_cradle():
                     nrm = nrm if nrm[2] < 0 or nrm[1] < 0 else -nrm
                     mid = lambda a, b, t: a * (1 - t) + b * t
                     quad = [mid(low0, low1, 0.36), mid(low0, low1, 0.64), mid(high0, high1, 0.64), mid(high0, high1, 0.36)]
-                    quad = [v + nrm * 0.05 for v in quad]
+                    quad = [v + nrm * 0.10 for v in quad]
                     c = np.cross(quad[1] - quad[0], quad[3] - quad[0])
                     m.face(quad if c @ nrm > 0 else quad[::-1], "beamline")
             for n in (2, 3, 4):
@@ -1369,17 +1424,17 @@ def deep_cradle():
                 quad = [p[1], p[2], q[2], q[1]]
                 nrm = unit(np.cross(quad[1] - quad[0], quad[3] - quad[0]))
                 nrm = nrm if nrm[2] > 0 else -nrm
-                quad = [np.mean(quad, 0) + (v - np.mean(quad, 0)) * [1.35, 0.92, 0.92] + nrm * 0.12 for v in quad]
-                low = [v - nrm * 0.2 for v in quad]
+                quad = [np.mean(quad, 0) + (v - np.mean(quad, 0)) * [1.35, 0.92, 0.92] + nrm * 0.20 for v in quad]
+                low = [v - nrm * 0.3 for v in quad]
                 c = np.cross(quad[1] - quad[0], quad[3] - quad[0])
                 if c @ nrm < 0:
                     quad, low = quad[::-1], low[::-1]
                 m.solid([quad] + [[low[j], low[(j + 1) % 4], quad[(j + 1) % 4], quad[j]] for j in range(4)], "castteam", 0.04)
             # Its foot, with a door, and its lamp.
             r = spine[0][0]
-            m.box([0, 1.1, r - 0.1], [3.0, 1.6, 3.0], "cast", taper=(0.78, 0.82), bevel=0.12)
+            m.box([0, 1.1, r + 0.05], [3.0, 1.6, 2.7], "cast", taper=(0.78, 0.82), bevel=0.12)
             with m.only(0, 1):
-                m.face([[0.4, 0.5, r - 1.62], [-0.4, 0.5, r - 1.62], [-0.4, 1.6, r - 1.40], [0.4, 1.6, r - 1.40]], "cabins")
+                m.face([[0.4, 0.5, r - 1.34], [-0.4, 0.5, r - 1.34], [-0.4, 1.6, r - 1.14], [0.4, 1.6, r - 1.14]], "cabins")
             r, y = spine[-1]
             m.lathe([0, y - 1.35, r - 0.1], [(0.02, 0), (0.55, 0.45), (0.62, 0.95), (0.40, 1.35)], ["beamline", "beamline", "brassy"], 10)
             ladder(m, [0.75, 1.8, spine[1][0] - 0.2], [0.62, 12.0, spine[3][0] - 0.1], X)
@@ -1391,28 +1446,27 @@ def deep_cradle():
         with turned(m, k * TURN / 4):
             if k in (1, 3):
                 with m.same("pump house"):
-                    m.box([0, 1.45, 13.0], [6.4, 2.2, 2.6], "cast", bevel=0.10)
-                    m.box([0, 2.7, 13.0], [6.9, 0.35, 3.1], "cast", "castteam", bevel=0.06)
-                    with frame(m, (0, 0.4, 14.3)):
+                    m.box([0, 1.45, 13.4], [6.4, 2.2, 2.3], "cast", bevel=0.10)
+                    m.box([0, 2.7, 13.4], [6.9, 0.35, 2.7], "cast", "castteam", bevel=0.06)
+                    with frame(m, (0, 0.4, 14.55)):
                         small(m, 0, 1.35, 5.2, 0.65, "cabins")
-                    with frame(m, (0, 0.4, 11.7), -X, Y, -Z):
+                    with frame(m, (0, 0.4, 12.25), -X, Y, -Z):
                         small(m, 0, 1.35, 5.2, 0.65, "cabins")
                     for x in (-4.6, 4.6):
-                        round_(m, [x, 0.4, 13.1], [(1.0, 0), (1.0, 1.9), (0.75, 2.4), (0.02, 2.6)], ["cast", "castteam", "castteam"], 12, None, (0, 1, 3), (0, 1, 3))
+                        round_(m, [x, 0.4, 13.4], [(0.95, 0), (0.95, 1.9), (0.7, 2.4), (0.02, 2.6)], ["cast", "castteam", "castteam"], 12, None, (0, 1, 3), (0, 1, 3))
                     with m.only(0, 1):
                         m.hose([[-3.2, 0.9, 12.0], [-3.2, 0.9, 11.4], [-2.6, 1.3, 10.8], [-2.6, 1.0, 9.8]], 0.26, "brassy", 7), m.hose([[3.2, 0.9, 12.0], [3.2, 0.9, 11.4], [2.6, 1.3, 10.8], [2.6, 1.0, 9.8]], 0.26, "brassy", 7)
             else:
                 with m.same("quay"):
-                    m.box([0, 0.75, 13.1], [9.6, 0.65, 2.9], "cast", "deckgrey", bevel=0.06)
-                    railing(m, [[-4.6, 1.05, 11.8], [4.6, 1.05, 11.8]], material="brassy")
+                    m.box([0, 0.75, 13.45], [9.6, 0.65, 2.7], "cast", "deckgrey", bevel=0.06)
+                    railing(m, [[-4.6, 1.05, 12.25], [4.6, 1.05, 12.25]], material="brassy")
                     for x in (-3.4, 3.4):
                         m.lathe([x, 1.0, 13.4], [(0.9, 0), (0.9, 0.55), (0.55, 0.75)], ["cast", "castteam"], 10, cap="brassy")
     m.box([0, 2.3, -13.2], [4.4, 2.6, 2.4], "cast", bevel=0.10)
     m.box([0, 3.75, -13.2], [4.9, 0.35, 2.9], "cast", "castteam", bevel=0.06)
     with frame(m, (0, 1.0, -12.0)):
         small(m, 0, 1.6, 3.8, 1.0, "seaglass")
-    # The crane. It turns on the gantry behind on the left.
-    r = 12.9 * np.sqrt(2) * 0.985
+    # The crane. It turns on a mast over the pump house on the left.
     cx, cz = CRANE_NATO[0], CRANE_NATO[2]
     m.lathe([cx, 0.4, cz], [(1.0, 0), (0.75, 1.2), (0.55, 15.4), (0.95, 16.2), (0.95, 16.7)], ["cast", "cast", "cast", "brassy"], 12, cap="darkline")
     m.part = 3
@@ -1433,14 +1487,16 @@ def deep_cradle():
     return m
 
 
-CRANE_NATO, CRANE_SOVIET = (-13.6, 0, 0.0), (-12.4, 0, -12.4)    # where the cranes turn
+CRANE_NATO, CRANE_SOVIET = (-13.6, 0, 0.0), (-11.2, 0, -13.2)    # where the cranes turn
 
 
 def casting_pit():
     """The dock of Domna: a pit of glowing coals with rails across it, brick kilns on two sides and four heavy gantries. A crane turns on one of them."""
     m = Forge(2048, 422)
     m.lighter = True
-    out = [(15, 12), (15, -12), (12, -15), (-12, -15), (-15, -12), (-15, 12), (-12, 15), (12, 15)]
+    # The floor steps back where the six feet stand.
+    right = [(12.6, 15), (13.3, 14.3), (13.3, 11.3), (15, 10.7), (15, 4.4), (13.3, 3.8), (13.3, -3.8), (15, -4.4), (15, -10.7), (13.3, -11.3), (13.3, -14.3), (12.6, -15)]
+    out = right + [(-x, z) for x, z in right[::-1]]
     m.slab(out, -1.0, 0.5, "brickwork", "ashfloor", inset=0.012, bevel=0.10)
     # The pit: a rim of iron with eight sides.
     eight(m, [(10.2, 0.4), (10.0, 1.15), (9.1, 1.25), (8.9, 0.55)], ["darkplate", "rivetteam", "hotseam"], bevel=0.06)
@@ -1458,30 +1514,29 @@ def casting_pit():
             m.box([0, 1.9, z], [8.0, 1.3, 0.9], "warning", bottom=True, bevel=0.06)
     # Kilns: low vaults of brick with fire in their mouths.
     for _ in m.both():
-        for z in (-6.4, 0, 6.4):
+        for z in (-7.1, 7.1):
             with m.same("kiln"):
-                w, high = 2.6, 4.3
+                w, high = 2.6, 4.5
                 bow = [(z + w * np.cos(t), 1.7 + (high - 1.7) * np.sin(t)) for t in np.linspace(0, np.pi, 8)]
                 bow = [(z + w, 0.5)] + bow + [(z - w, 0.5)]
-                m.sheet([[[10.7, y, q] for q, y in bow], [[14.4, y, q] for q, y in bow]][::-1], "brickwork", crease=35, coarse=(range(2), (0, 1, 3, 5, 6, 8, 9)))
-                m.face([[10.7, y, q] for q, y in bow], "brickwork"), m.face([[14.4, y, q] for q, y in bow][::-1], "brickwork")
-                with frame(m, (10.7, 0, z), Z, Y, -X):
+                m.sheet([[[12.15, y, q] for q, y in bow], [[14.8, y, q] for q, y in bow]][::-1], "brickwork", crease=35, coarse=(range(2), (0, 1, 3, 5, 6, 8, 9)))
+                m.face([[12.15, y, q] for q, y in bow], "brickwork"), m.face([[14.8, y, q] for q, y in bow][::-1], "brickwork")
+                with frame(m, (12.15, 0, z), Z, Y, -X):
                     pane(m, arched(0, 0.7, 2.6, 2.5, 4), "blaze", "castiron", 0.40, 0.35, last=3)
                 with m.only(0, 2):
-                    for x in (11.2, 12.55, 13.9):
+                    for x in (12.55, 13.5, 14.45):
                         rib = [(z + (q - z) * 1.05, 0.5 + (y - 0.5) * 1.05) for q, y in bow]
                         m.sheet([[[x - 0.22, y, q] for q, y in rib], [[x + 0.22, y, q] for q, y in rib]][::-1], "castiron", crease=35, coarse=(range(2), (0, 1, 3, 5, 6, 8, 9)))
-                m.box([12.6, high + 0.05, z], [2.6, 0.5, 1.7], "castiron", "rivetteam", bevel=0.06)
-        for z in (-3.2, 3.2):
+                m.box([13.5, high + 0.10, z], [2.3, 0.5, 2.3], "castiron", "rivetteam", bevel=0.06)
+        for z in (-3.75, 3.75):
             with m.same("chimney of the kilns"):
-                round_(m, [13.2, 0.4, z], [(0.95, 0), (0.62, 5.8), (0.85, 6.1), (0.85, 6.8), (0.60, 6.8), (0.5, 5.8)], ["brickwork", "castiron", "castiron", "sooty", "sooty"], 10, "embers", None, (0, 1, 3, 5))
+                round_(m, [12.55, 0.4, z], [(0.80, 0), (0.60, 7.3), (0.82, 7.6), (0.82, 8.4), (0.58, 8.4), (0.48, 7.4)], ["brickwork", "castiron", "castiron", "sooty", "sooty"], 10, "embers", None, (0, 1, 3, 5))
     # Four gantries: legs of plates, crossed bars, and heavy heads with hooks over the pit.
-    for k in range(4):
-        with turned(m, (k + 0.5) * TURN / 4), m.same("gantry"):
-            c = 12.35 * np.sqrt(2)
-            foot = 1.55
-            m.box([0, 1.4, c], [4.0, 2.0, 4.0], "brickwork", "castiron", taper=(0.9, 0.9), bevel=0.12)
-            corner = lambda a, b, y: np.array([a * np.interp(y, (2, 17), (foot, 1.05)), y, c + b * np.interp(y, (2, 17), (foot, 1.05)) - np.interp(y, (2, 17), (0, 1.3))])
+    for x, end in ((11.2, 1), (-11.2, 1), (11.2, -1), (-11.2, -1)):    # beside the places of the feet
+        with turned(m, 0 if end > 0 else np.pi, (x, 0, 0)), m.same("gantry"):
+            c, foot = 13.45, 1.2
+            m.box([0, 1.4, c], [3.3, 2.0, 3.0], "brickwork", "castiron", taper=(0.9, 0.9), bevel=0.12)
+            corner = lambda a, b, y: np.array([a * np.interp(y, (2, 17), (foot, 1.0)), y, c + b * np.interp(y, (2, 17), (foot, 1.0)) - np.interp(y, (2, 17), (0, 0.3))])
             for a in (-1, 1):
                 for b in (-1, 1):
                     bar(m, corner(a, b, 2.2), corner(a, b, 17.0), (0.55, 0.55), (0.48, 0.48), "plated", up=Z, ends=False)
@@ -1490,23 +1545,26 @@ def casting_pit():
                     for u, v in (((-1, 1), (1, 1)), ((1, -1), (-1, -1)), ((1, 1), (1, -1)), ((-1, -1), (-1, 1))):
                         bar(m, corner(*u, y0), corner(*v, y1), (0.26, 0.26), (0.26, 0.26), "darkplate", up=Z if u[1] == v[1] else X, ends=False)
             for y in (7.5, 12.3):
-                m.box([0, y, c - np.interp(y, (2, 17), (0, 1.3))], [2.75 if y < 10 else 2.5, 0.7, 2.75 if y < 10 else 2.5], "rivetteam", bottom=True, bevel=0.06)
-            m.box([0, 17.7, c - 1.5], [3.5, 1.5, 4.2], "plated", "rivetteam", bottom=True, bevel=0.12)
-            bar(m, [0, 17.9, c - 3.2], [0, 18.6, c - 6.6], (1.7, 1.5), (1.0, 0.9), "plated", "rivetteam", bevel=0.10)
+                m.box([0, y, c - np.interp(y, (2, 17), (0, 0.3))], [2.6 if y < 10 else 2.4, 0.7, 2.6 if y < 10 else 2.4], "rivetteam", bottom=True, bevel=0.06)
+            m.box([0, 17.7, c - 0.5], [3.2, 1.5, 3.9], "plated", "rivetteam", bottom=True, bevel=0.12)
+            bar(m, [0, 17.9, c - 2.2], [0, 18.6, c - 5.2], (1.7, 1.5), (1.0, 0.9), "plated", "rivetteam", bevel=0.10)
             with m.only(0, 2):
-                m.tube([0, 18.2, c - 6.2], [0, 14.6, c - 6.2], 0.10, "castiron", 4, ends=False)
-                m.box([0, 14.3, c - 6.2], [0.8, 0.9, 0.5], "castiron", bottom=True, bevel=0.05)
-                m.hose([[0, 14.0, c - 6.2], [0, 13.3, c - 6.6], [0, 12.9, c - 6.2], [0, 13.2, c - 5.75]], 0.16, "gildwork", 5)
-                m.box([0, 19.0, c - 0.4], [1.6, 1.3, 1.6], "bonework", bevel=0.08)
-            with frame(m, (0, 17.0, c - 3.62), -X, Y, -Z):
+                m.tube([0, 18.2, c - 4.8], [0, 14.6, c - 4.8], 0.10, "castiron", 4, ends=False)
+                m.box([0, 14.3, c - 4.8], [0.8, 0.9, 0.5], "castiron", bottom=True, bevel=0.05)
+                m.hose([[0, 14.0, c - 4.8], [0, 13.3, c - 5.2], [0, 12.9, c - 4.8], [0, 13.2, c - 4.35]], 0.16, "gildwork", 5)
+                m.box([0, 19.0, c + 0.55], [1.5, 1.2, 1.2], "bonework", bevel=0.08)
+            with frame(m, (0, 17.0, c - 2.47), -X, Y, -Z):
                 small(m, 0, 0.75, 2.6, 0.6, "portholes", "castiron", out=0.06)
             ladder(m, corner(1, 0, 2.4) + [0.2, 0, 0], corner(1, 0, 16.8) + [0.2, 0, 0], X)
-            railing(m, [[-1.65, 18.45, c - 3.4], [-1.65, 18.45, c + 0.4], [1.65, 18.45, c + 0.4], [1.65, 18.45, c - 3.4]], step=1.9)
-    # Heaps of ore, moulds, and a small house for the foreman.
-    for x, z, r, paint in ((6.4, 12.9, 1.6, "slag"), (8.4, 12.6, 1.2, "castiron"), (-7.2, 12.8, 1.7, "castiron")):
-        m.lathe([x, 0.45, z], [(r, 0), (r * 0.55, r * 0.55), (0.02, r * 0.8)], paint, 9)
-    m.box([-6.8, 1.9, -13.0], [3.8, 2.8, 2.6], "brickwork", bevel=0.08), m.box([-6.8, 3.45, -13.0], [4.3, 0.4, 3.1], "castiron", "rivetteam", bevel=0.06)
-    with frame(m, (-6.8, 0.5, -11.7)):
+            railing(m, [[-1.5, 18.45, c - 2.3], [-1.5, 18.45, c + 1.35], [1.5, 18.45, c + 1.35], [1.5, 18.45, c - 2.3]], step=1.9)
+    # Moulds, and a small house for the foreman.
+    for x in (6.7, -6.7):    # moulds with bars that cool
+        with m.same("moulds"):
+            m.box([x, 0.85, 13.4], [4.4, 0.8, 2.4], "castiron", bevel=0.08)
+            for k in (-1.5, -0.5, 0.5, 1.5):
+                m.box([x + k, 1.27, 13.4], [0.62, 0.14, 1.9], "hotseam")
+    m.box([-6.7, 1.9, -13.5], [3.8, 2.8, 2.4], "brickwork", bevel=0.08), m.box([-6.7, 3.45, -13.5], [4.3, 0.4, 2.9], "castiron", "rivetteam", bevel=0.06)
+    with frame(m, (-6.7, 0.5, -12.3)):
         small(m, 0, 1.6, 2.9, 0.7, "portholes", "castiron")
     # The crane on the gantry behind on the left.
     m.part = 3

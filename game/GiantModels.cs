@@ -191,6 +191,15 @@ public partial class GiantModels : Node3D
         }
     }
 
+    /// <summary>For the pictures of the cards: one that stands there, awake.</summary>
+    public void DrawStanding(UnitType type, float heading)
+    {
+        GiantPlan plan = GiantPlan.Of(type);
+        var turn = new Basis(Vector3.Up, heading);
+        (Vector3, Vector3, int)[] feet = [.. plan.Feet.Select(f => turn * new Vector3(f.Side, 0, f.Ahead) / 1000f).Select(f => (f, f, 0))];
+        Draw(new GiantView(0, type.Index, -1000, 0, Vector3.Zero, feet, [1, 1, 1, 1], -1, 1, -1000, -1000, Vector3.Zero, false), type, 0, 0, Vector3.Zero, heading, -100, 0, heading - 0.35f, (_, _) => 0);
+    }
+
     // ---- One that lies there ----
 
     public void DrawWreck(WreckView wreck, UnitType type, int team, int player, Func<float, float, float> ground)

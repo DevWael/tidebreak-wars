@@ -147,6 +147,25 @@ public partial class Portraits(string folder) : Node3D
             picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
             picture.Size = Size;
         }
+        var giants = new GiantModels();
+        picture.AddChild(giants);
+        foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsGiant && Wants(t.Model)))
+        {
+            // From low down, so that one feels how high it is.
+            float high = GiantModels.HeightOf(type.Model), far = high * 2.35f;
+            camera.LookAtFromPosition(new Vector3(0, high * 0.16f, far), new Vector3(0, high * 0.47f, 0));
+            Clear(far, type.Mover);
+            Paint.Wear(type.Army == "nato" ? "usa" : type.Army);
+            for (int n = 0; n < 4; n++)
+            {
+                giants.Begin(camera, 0.05f);
+                giants.DrawStanding(type, 0.62f);
+                giants.End();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
+        }
+        giants.Visible = false;
         await Upgrades(picture, camera, units, Clear);
         units.Visible = false;
         var buildings = new BuildingModels(4);

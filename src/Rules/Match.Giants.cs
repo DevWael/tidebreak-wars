@@ -14,6 +14,9 @@ public sealed partial class Match
     /// <summary>Whether a player has had his giant. There is no second one.</summary>
     public bool HasRaised(int player) => _raised[player];
 
+    /// <summary>Whether everybody has heard that a player builds one.</summary>
+    public bool GiantBegun(int player) => _heard[player] != 0;
+
     /// <summary>How far the giant of a dock is, from 0 to 1000, or -1 when none is built there.</summary>
     public int GiantAt(int dock)
     {

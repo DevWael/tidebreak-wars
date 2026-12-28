@@ -11,7 +11,6 @@ public partial class Battle
     private readonly Vector4[] _treads = new Vector4[4];    // the last steps: where, how strong and how wide. The trees bend away from them
     private int _tread;
     private readonly HashSet<int> _boomed = [];             // of a falling one: which of its bursts have been
-    private double _hum;
 
     private static bool IsGiant(UnitType type) => GiantModels.Has(type.Model);
     private GiantModels Giants
