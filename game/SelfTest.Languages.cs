@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -56,6 +57,7 @@ public partial class SelfTest
             await CheckLanguageOfPad(tongue);
             await CheckLanguageOfMaps(tongue);
             await CheckLanguageOfFilm(tongue);
+            await CheckLanguageOfCommanders(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -507,6 +509,32 @@ public partial class SelfTest
         MatchChoice.SetMap(before);
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every map fits the page of the set-up", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The commanders on the loading screen, a woman and a man: what stands above the name fits both.</summary>
+    private async Task CheckLanguageOfCommanders(Language.Tongue tongue)
+    {
+        string country = MatchChoice.Country, enemy = MatchChoice.Enemy;
+        var wrong = new List<string>();
+        foreach ((string own, string other) in ((string, string)[])[("egypt", "france"), ("france", "egypt")])
+        {
+            MatchChoice.SetCountry(own);
+            MatchChoice.SetEnemy(other);
+            main.Preview("loading");
+            await Frames(30);
+            Commander leads = Commander.Of(other)!;
+            string title = leads.Woman ? T("Enemy commander", "woman") : T("Enemy commander");
+            if (!Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown == T(leads.Name) && p.Titled == title.Caps())) wrong.Add($"no '{title}' above {leads.Name}");
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: {leads.Name}");
+            Shoot($"{tongue.Id}-commander-{other}");
+        }
+        MatchChoice.SetCountry(country);
+        MatchChoice.SetEnemy(enemy);
+        bool two = T("Enemy commander", "woman") != T("Enemy commander");
+        if (tongue.Id is "ar" or "es" or "pt" or "de" or "fr" or "ru" or "uk" && !two) wrong.Add("a woman and a man have the same title");
+        Check($"{tongue.English}: the loading screen calls a woman and a man by the right word", wrong.Count == 0, string.Join("; ", wrong));
         main.ShowHome();
         await Frames(2);
     }
