@@ -1,6 +1,7 @@
 using Godot;
 using TidebreakWars.Film.Music;
 using TidebreakWars.Rules;
+using Tune = TidebreakWars.Film.Music.Piece;
 
 namespace TidebreakWars.Game;
 
@@ -22,6 +23,7 @@ public partial class SoundTest
         (Cue Cue, double Seconds)[] course = [(Cue.Scout, 7), (Cue.Comes, 6), (Cue.Fight, 6), (Cue.Fight, 7), (Cue.Giant, 6), (Cue.After, 11), (Cue.Comes, 5), (Cue.Ahead, 6), (Cue.Last, 5)];
         var ear = _out;
         float both = 0;
+        double longest = 0; // a picture, in seconds: a join is only noticed with the next one, although the bars are in step
         int told = 0, pictures = 0;
         var before = new float[5];
         var loud = new List<(Cue, double)>();
@@ -33,6 +35,7 @@ public partial class SoundTest
             for (bool half = false; Time.GetTicksMsec() < until; pictures++)
             {
                 await Frames(1);
+                longest = Math.Max(longest, GetProcessDeltaTime());
                 if (!half && Time.GetTicksMsec() + 3000 > until) { ear.Clear(); half = true; }
                 ear.Listen();
                 both = Math.Max(both, (float)Math.Min(band.Voices[0].Gain, band.Voices[1].Gain));
@@ -58,7 +61,7 @@ public partial class SoundTest
         double Of(Cue cue) => loud.First(l => l.Item1 == cue).Item2;
         GD.Print($"     music alone: {string.Join(", ", loud.Select(l => $"{l.Item1} {l.Item2:F1}"))} LUFS"); // no text
         foreach (Bar one in line) GD.Print($"       {one.Time,5:F2} {one.Cue,-6} {one.What,-12} {one.Piece} {one.At:F2}"); // no text
-        Check("the music turns with the match, each time on a bar line", course.Skip(1).Where(c => c.Cue != Cue.After).All(c => line.Any(l => l.Cue == c.Cue && Math.Abs(l.At - Math.Round(l.At)) < 0.12)), $"{line.Count} changes");
+        Check("the music turns with the match, each time on a bar line", course.Skip(1).Where(c => c.Cue != Cue.After).All(c => line.Any(l => l.Cue == c.Cue && Math.Abs(l.At - Math.Round(l.At)) * Tune.Find(l.Piece).Bar < 0.05 + longest)), $"{line.Count} changes, longest picture {longest * 1000:F0} ms");
         Check("bars that are joined are not more than 12 ms apart", play.Apart < 0.012, $"{play.Apart * 1000:F1} ms, of the joins that could be measured; {play.Unsure} came too fast for that");
         Check("no two pieces are loud together", both < 0.8f, $"{both:P0}");
         Check("what comes is quieter than the fight, and the great battle is the loudest", Of(Cue.Comes) < Of(Cue.Fight) - 2 && loud[3].Item2 > Of(Cue.Fight), $"{Of(Cue.Comes):F1}, {Of(Cue.Fight):F1}, {loud[3].Item2:F1}");
