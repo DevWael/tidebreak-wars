@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What somebody of the land does when he goes out.</summary>
-public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road }
+public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road, Kite, Paint, Fire }
 
 /// <summary>
 /// Who lives on a map and where: villages, their people, boats, animals, cars and small things. It follows from the map alone, so it is
@@ -73,6 +73,7 @@ public sealed partial class LifePlan
         lock (_door)
         {
             if (_last is { } last && last.Title == map.Title) return last.Plan;
+            _last = null; // it holds the whole land of its map
             var plan = new LifePlan(map, land);
             _last = (map.Title, plan);
             return plan;
@@ -101,6 +102,7 @@ public sealed partial class LifePlan
         LetGraze();
         PutThings();
         FindBirds();
+        SetScenes();
     }
 
     // ---- The ground ----
@@ -384,7 +386,7 @@ public sealed partial class LifePlan
         way = new LifeWay([inside.Lerp(way.Start, 0.35f), .. way.Points], way.Lowest, way.Highest, way.Bridges);
         LifeKind kind = task switch
         {
-            LifeTask.Farm => LifeKind.Farmer, LifeTask.Fish or LifeTask.Pick => Chance(0.6f) ? LifeKind.Fisher : One(Style.People), LifeTask.Play => LifeKind.Child, _ => One(Style.People),
+            LifeTask.Farm => LifeKind.Farmer, LifeTask.Fish or LifeTask.Pick => Chance(0.6f) ? LifeKind.Fisher : One(Style.People), LifeTask.Play or LifeTask.Kite => LifeKind.Child, _ => One(Style.People),
         };
         LifeKind? with = (task is LifeTask.Market or LifeTask.Visit or LifeTask.Road) && Chance(0.4f) ? Chance(0.4f) ? LifeKind.Child : One(Style.People) : task == LifeTask.Fish && Chance(0.2f) ? LifeKind.Child : null;
         People.Add(new Person(kind, with, task, home, Homes[home].Village, way, One(Style.Cloth), task == LifeTask.Play ? Any(0.88f, 1.08f) : Any(0.95f, 1.07f), _dice.NextSingle()));

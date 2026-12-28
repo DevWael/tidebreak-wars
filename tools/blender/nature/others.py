@@ -165,18 +165,25 @@ def dead(seed, level, bark, high, thick, boughs, lean=0.1, broken=True):
 
 
 def drift(seed, level, bark, long_, thick):
-    """A trunk that the sea has thrown ashore, with the stump of its root."""
+    """A crooked trunk that the sea has thrown ashore: the plate of its root at one end, broken boughs along it."""
     plant = Plant(seed)
     dice = np.random.default_rng(seed)
-    t = np.linspace(-.5, .5, (6, 4, 2)[level])
-    path = np.stack([t * long_, thick * .45 + .10 * thick * np.sin(t * 5), .06 * long_ * np.sin(t * 4 + 1)], 1)
-    plant.tube(path, thick * np.interp(t, [-.5, -.40, .5], [1.35, .95, .50]), (7, 5, 3)[level], bark, sky=.9, rough=.10, repeat=.4)
-    for n in range((6, 3, 0)[level]):
-        a = n * 1.05 + dice.uniform(-.2, .2)
-        plant.tube([path[0], path[0] + np.array([-.55 * thick * 2, np.sin(a) * thick * 1.9 + .1, np.cos(a) * thick * 1.9])], [thick * .40, thick * .10], 4 if level == 0 else 3, bark, sky=.85)
-    if level < 2:
-        p = path[len(t) // 2]
-        plant.tube([p, p + np.array([.3, .8, .5]) * long_ * .16], [thick * .35, thick * .12], 4, bark, sky=.9)
+    t = np.linspace(-.5, .5, (9, 7, 2)[level])
+    crook = np.interp(t, np.linspace(-.5, .5, 7), np.concatenate([[0], dice.normal(0, .045, 5), [.05]])) * long_
+    path = np.stack([t * long_, thick * .40 + .25 * thick * np.sin(t * 7), .05 * long_ * np.sin(t * 4 + 1) + crook], 1)
+    knots = 1 + (0.13 * np.sin(np.arange(len(t)) * 2.6) if level < 2 else 0)
+    plant.tube(path, thick * np.interp(t, [-.5, -.42, -.30, .5], [1.45, 1.05, .82, .34]) * knots, (8, 6, 3)[level], bark, sky=np.linspace(.52, .80, len(t)), rough=.14, repeat=.55)
+    if level == 2:
+        return plant
+    count = 9 if level == 0 else 7
+    for n in range(count):
+        a, far = n / count * 2 * np.pi + dice.uniform(-.25, .25), thick * dice.uniform(1.8, 3.1)
+        end = path[0] + np.array([-thick * dice.uniform(.3, 1.4), max(-thick * .3, np.sin(a) * far), np.cos(a) * far])
+        plant.tube([path[0] + [.1, 0, 0], end], [thick * .46, thick * .07], 4 if level == 0 else 3, bark, sky=.60)
+    for at, side in ((.42, 1), (.60, -1), (.74, 1)):
+        p = np.array([np.interp(at, t + .5, path[:, i]) for i in range(3)])
+        way = np.array([.75, dice.uniform(.25, .75), side * dice.uniform(.6, 1.0)]) * long_ * dice.uniform(.13, .22)
+        plant.tube([p, p + way * .55 + [0, .03 * long_, 0], p + way], [thick * .36, thick * .22, thick * .06], 4 if level == 0 else 3, bark, sky=.78)
     return plant
 
 
@@ -191,22 +198,32 @@ def flowers(seed, level, green, petals, colour, count=5, high=0.50, spread=0.42)
         plant.add([foot - [.03, 0, 0], foot + [.03, 0, 0], top], [UP] * 3, [(green + .4, .9), (green + .6, .9), (green + .5, .1)], [(.5, .5, 0, 1), (.5, .5, 0, 1), (1, .5, 1, 1)], [*foot, 1], [(0, 1, 2)])
         s = .13 * dice.uniform(.8, 1.2)
         turn = dice.uniform(0, 6)
-        ring = [top + s * np.array([np.cos(turn + k * 1.5708), .15, np.sin(turn + k * 1.5708)]) for k in range(4)]
-        plant.add(ring, [UP] * 4, [(petals + (colour + .5) / 4 + .04 * (k % 2), .2 + .3 * (k > 1)) for k in range(4)], [(1, dice.random(), 1, 1)] * 4, [*foot, 1], [(0, 1, 2), (0, 2, 3)])
+        # Five petals around a middle.
+        ring = [top] + [top + s * np.array([np.cos(turn + k * .6283) * r, .10 + .10 * (k % 2), np.sin(turn + k * .6283) * r]) for k in range(10) for r in [(1.15 if k % 2 else .55)]]
+        plant.add(ring, [UP] * 11, [(petals + (colour + .5) / 4 + .04 * (k % 2), .2 + .3 * (k > 0)) for k in range(11)], [(.78 if k == 0 else 1, dice.random(), 1, 1) for k in range(11)], [*foot, 1], [(0, 1 + k, 1 + (k + 1) % 10) for k in range(10)] if level == 0 else [(1 + (k - 1) % 10, 1 + k, 1 + (k + 1) % 10) for k in (1, 3, 5, 7, 9)] + [(1, 3, 5), (1, 5, 7), (1, 7, 9)])
     return plant
 
 
 def weed(seed, level, tile, count, long_):
-    """Seaweed as the sea leaves it: flat ribbons in a heap."""
+    """Seaweed as the sea leaves it: a long heap of ribbons that lie over each other along the shore, and some that hang out."""
     plant = Plant(seed)
     dice = np.random.default_rng(seed)
-    for n in range((count, count // 2, max(3, count // 4))[level]):
-        a, b, r = dice.uniform(0, 6.28), dice.uniform(-.6, .6), dice.uniform(0, long_ * .35)
-        foot = np.array([np.cos(n * 2.4) * r * 1.6, .05 + .02 * (n % 4), np.sin(n * 2.4) * r])
-        way = np.array([np.cos(a), 0, np.sin(a)])
-        turn = np.array([np.cos(a + b), 0, np.sin(a + b)])
-        l, w = long_ * dice.uniform(.6, 1.1), .10 * (1, 1.5, 2.4)[level] * dice.uniform(.8, 1.4)
-        side = np.array([-way[2], 0, way[0]]) * w
-        mid, end = foot + way * l * .5 + UP * .07, foot + way * l * .5 + turn * l * .5 - UP * .03
-        plant.add([foot - side, foot + side, mid - side, mid + side, end], [UP] * 5, [(tile + .3, .9), (tile + .7, .9), (tile + .3, .5), (tile + .7, .5), (tile + .5, .1)], [(.8 + .2 * dice.random(), .5, 0, 0)] * 5, [0, 0, 0, 1], [(0, 1, 3), (0, 3, 2), (2, 3, 4)])
+    for n in range((count, int(count * .8), max(3, count // 5))[level]):
+        a = dice.normal(0, .75) + np.pi * (n % 2)
+        foot = np.array([dice.normal(0, .42) * long_, .05 + .05 * (n % 5) * np.exp(-n / count), dice.normal(0, .13) * long_])
+        l, w = long_ * dice.uniform(.35, .85), .085 * (1, 1.25, 2.6)[level] * dice.uniform(.7, 1.5)
+        steps = (4, 3, 2)[level]
+        p, place, uv, colour, faces = foot.copy(), [], [], [], []
+        shade = dice.uniform(.45, 1.0)
+        for k in range(steps + 1):
+            side = np.array([-np.sin(a), 0, np.cos(a)]) * w * (1 - .75 * (k / steps) ** 2)
+            place += [p - side, p + side + [0, .05 * (k % 2), 0]]
+            uv += [(tile + .3, .95 - .9 * k / steps), (tile + .7, .95 - .9 * k / steps)]
+            colour += [(shade * (.75 + .25 * (k % 2)), .5, 0, 0)] * 2
+            a += dice.normal(0, .55)
+            p = p + np.array([np.cos(a), 0, np.sin(a)]) * l / steps
+            p[1] = max(.03, foot[1] * (1 - k / steps) + .05 * ((k + n) % 2))
+        for k in range(steps):
+            faces += [(2 * k, 2 * k + 1, 2 * k + 3), (2 * k, 2 * k + 3, 2 * k + 2)]
+        plant.add(place, [UP] * len(place), uv, colour, [0, 0, 0, 1], faces)
     return plant

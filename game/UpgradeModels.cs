@@ -10,8 +10,7 @@ namespace TidebreakWars.Game;
 public partial class UpgradeModels : Node3D
 {
     private enum Shape { Box, Tube, Coil, Dish, Tuft, Pad, Ball }
-    private readonly MultiMesh[] _groups;
-    private readonly int[] _next;
+    private readonly Throng[] _groups;
 
     private static readonly Color Steel = new("8d979d"), Dark = new("2b3136"), Copper = new("d0793a"), Violet = new("b58cff"), Blue = new("59b8ff"), Orange = new("ff7a1c"), Red = new("d8301f"), White = new("eef3f5"),
         Yellow = new("f2b52a"), Golden = new("ffcf45"), Leaf = new("6f9440"), Straw = new("a49a4e"), Lime = new("c8f03c");
@@ -23,14 +22,11 @@ public partial class UpgradeModels : Node3D
             Block(), new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 10, Rings = 1 }, new TorusMesh { InnerRadius = 0.32f, OuterRadius = 0.5f, Rings = 12, RingSegments = 5 },
             new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.12f, Height = 0.22f, RadialSegments = 14, Rings = 1, CapTop = false }, Leaves(), new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 9, Rings = 5 }, new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 10, Rings = 6 },
         ];
-        (_groups, _next) = (new MultiMesh[shapes.Length], new int[shapes.Length]);
+        _groups = new Throng[shapes.Length];
         for (int n = 0; n < shapes.Length; n++)
         {
             Material paint = n == (int)Shape.Ball ? new ShaderMaterial { Shader = new Shader { Code = Glow } } : new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = n == (int)Shape.Tuft ? 0.95f : 0.45f, Metallic = n is (int)Shape.Coil or (int)Shape.Dish ? 0.35f : 0, CullMode = n is (int)Shape.Dish or (int)Shape.Tuft ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back };
-            _groups[n] = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shapes[n], InstanceCount = 32 };
-            var draw = new MultiMeshInstance3D { Multimesh = _groups[n], MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-            if (land != null) draw.CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)); else draw.CustomAabb = new Aabb(Vector3.One * -60, Vector3.One * 120);
-            AddChild(draw);
+            _groups[n] = Throng.Under(this, shapes[n], paint, land != null ? Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) : new Aabb(Vector3.One * -60, Vector3.One * 120), GeometryInstance3D.ShadowCastingSetting.Off, more: false);
         }
     }
 
@@ -96,24 +92,16 @@ public partial class UpgradeModels : Node3D
         return shape.Commit();
     }
 
-    public void Begin() => Array.Clear(_next);
+    public void Begin() { foreach (Throng group in _groups) group.Begin(); }
 
     public void End()
     {
-        for (int n = 0; n < _groups.Length; n++)
-        {
-            // Always one of each, or the first would hold up a frame. With nothing to show it is too small to see.
-            if (_next[n] == 0) { _groups[n].SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Down * 50)); _groups[n].SetInstanceColor(0, Colors.Black); }
-            _groups[n].VisibleInstanceCount = Math.Max(1, _next[n]);
-        }
+        foreach (Throng group in _groups) group.End();
     }
 
     private void Put(Shape shape, Transform3D on, Vector3 at, Vector3 size, Color colour, Basis? turn = null)
     {
-        int n = (int)shape;
-        Crowds.MakeRoom(_groups[n], _next[n]);
-        _groups[n].SetInstanceTransform(_next[n], on * new Transform3D((turn ?? Basis.Identity) * Basis.FromScale(size), at));
-        _groups[n].SetInstanceColor(_next[n]++, colour);
+        _groups[(int)shape].Put(on * new Transform3D((turn ?? Basis.Identity) * Basis.FromScale(size), at), colour);
     }
 
     /// <summary>What a unit does just now, as far as its parts show it.</summary>

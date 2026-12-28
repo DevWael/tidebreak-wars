@@ -31,7 +31,7 @@ internal static class DailyFace
     public static Texture2D MapOf(Daily day)
     {
         MapPlan plan = MapFile.Plan(day.Setup.Map);
-        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.5f));
+        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = Handed.Texture(MapCard.Paint(plan.Id, 1.5f));
         return picture;
     }
 

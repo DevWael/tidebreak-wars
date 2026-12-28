@@ -33,7 +33,7 @@ public partial class Battle
         foreach (ShotView shot in Now.Shots)
         {
             if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
-            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = from, Last = from, Target = target, Dress = dress, Seed = GD.Randf() }); }
+            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = from, Last = from, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
             // On the target itself, unless it goes past.
             Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
             rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick + 1) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength));
@@ -55,7 +55,7 @@ public partial class Battle
             int shooter = -1;
             for (int n = 0; n < Now.Count && shooter < 0; n++) if (Now.Alive[n] && Now.Id[n] == shot.Shooter) shooter = n;
             float high = shooter >= 0 && Now.Kind[shooter] == Mover.Air ? Math.Max(2, Now.Place[shooter].Y - shot.From.Y) : 2;
-            flying = new Flying { Muzzle = shot.From + Vector3.Up * high, Dress = DressOf(shooter >= 0 ? Match.World.Types[Now.Type[shooter]].Army : ArmyOf(gun)), Seed = GD.Randf() };
+            flying = new Flying { Muzzle = shot.From + Vector3.Up * high, Dress = DressOf(shooter >= 0 ? Match.World.Types[Now.Type[shooter]].Army : ArmyOf(gun)), Seed = Random.Shared.NextSingle() };
             flying.Last = MissileModels.Between(gun, flying.Muzzle, shot.To, part, flying.Seed);
             _flying[(shot.Gun, shot.Start, shot.From.X, shot.From.Z)] = flying;
         }

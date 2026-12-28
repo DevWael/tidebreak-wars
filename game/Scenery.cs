@@ -22,6 +22,7 @@ public partial class Scenery : Node3D
         _land = land;
         foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Flora.IsPlant(thing.Name) && !(lives && thing.Name == "sheep")) Put(thing); // boats float: see BridgeView
         Build();
+        PrepareToFall();
     }
 
     public override void _EnterTree()
@@ -80,8 +81,8 @@ public partial class Scenery : Node3D
             {
                 Mesh stone = Stone();
                 ShaderMaterial grey = Paint("boulder");
-                grey.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
-                grey.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
+                grey.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
+                grey.SetShaderParameter("detail_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
                 foreach (var group in _placed.GroupBy(p => (p.Key.X, p.Key.Z)))
                 {
                     var stones = group.Where(p => p.Key.Name == name).SelectMany(p => p.Value).ToList();

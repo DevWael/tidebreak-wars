@@ -11,7 +11,7 @@ public static class Shards
         int[] corners = data[(int)Mesh.ArrayType.Index].AsInt32Array();
         var own = new Godot.Collections.Array(data) { [(int)Mesh.ArrayType.Index] = corners.Chunk(3).Where(c => wanted((points[c[0]] + points[c[1]] + points[c[2]]) / 3)).SelectMany(c => c).ToArray() };
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, own);
+        Handed.Surface(mesh, own);
         return mesh;
     }
 }

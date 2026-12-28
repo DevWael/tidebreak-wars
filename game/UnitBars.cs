@@ -20,8 +20,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     /// <summary>A plate over a place: a sign, a few words, and a bar that says how far something has come.</summary>
     private void Banner(Vector3 place, string icon, string text, Color colour, bool steady, float part)
     {
-        if (Battle.Camera.IsPositionBehind(place)) return;
-        Vector2 at = Battle.Camera.UnprojectPosition(place);
+        if (!Hud.Sight.See(place, out Vector2 at)) return;
         if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
         float wide = Wide(text, 16, Strong) + 34;
         var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
@@ -70,8 +69,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         var rows = new List<(float Y, int Type, float Health, int Count)>();
         foreach (int i in Battle.Selected)
         {
-            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || Battle.Camera.IsPositionBehind(Battle.PlaceOf(i))) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(Battle.PlaceOf(i));
+            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || !Hud.Sight.See(Battle.PlaceOf(i), out Vector2 at)) continue;
             if (at.X < edge - 16 || at.X > Size.X || at.Y < 0 || at.Y > Size.Y || !Hud.IsUnderPanel(new Rect2(at - Vector2.One * 6, Vector2.One * 12))) continue;
             int near = rows.FindIndex(r => r.Type == now.Type[i] && Math.Abs(r.Y - at.Y) < 80);
             if (near < 0) { rows.Add((at.Y, now.Type[i], now.Health[i], 1)); continue; }
@@ -114,8 +112,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
-            if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place);
+            if (!Hud.Sight.See(place, out Vector2 at)) continue;
             if (at.X < -60 || at.Y < -20 || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
@@ -169,8 +166,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         void NoteSquad(int i, int player)
         {
             Vector3 over = Battle.PlaceOf(i) + Vector3.Up * 5.5f;
-            if (Battle.Camera.IsPositionBehind(over)) return;
-            Vector2 at = Battle.Camera.UnprojectPosition(over);
+            if (!Hud.Sight.See(over, out Vector2 at)) return;
             if (!new Rect2(Vector2.Zero, Size).HasPoint(at)) return;
             string sign = SignOf(Battle.Match.World.Types[now.Type[i]]);
             int near = _squads.FindIndex(s => s.Player == player && s.Sign == sign && s.At.DistanceTo(at) < 52);
@@ -186,9 +182,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             Color side = Sides.ColourOf(player);
             if (team == Sides.Own)
             {
-                DrawCircle(at, 14, new Color(Dark, 0.88f), true, -1, true);
-                DrawCircle(at, 10.5f, side.Darkened(0.15f), true, -1, true);
-                DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
+                Disc(this, at, 14, new Color(Dark, 0.88f));
+                // A whole ring is a disc under another one. Only one with a gap has to be drawn as a line.
+                if (health > 0.995f) { Disc(this, at, 13.4f, OfHealth(1)); Disc(this, at, 11.2f, new Color(Dark, 1)); }
+                Disc(this, at, 10.5f, side.Darkened(0.15f));
+                if (health <= 0.995f) DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
             }
             else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(16, new Color(Dark, 0.88f)), (13.5f, side.Darkened(0.12f))])
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);

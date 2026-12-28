@@ -79,7 +79,7 @@ public sealed partial class WeatherView : Node3D
     public override void _EnterTree()
     {
         // The mist is made of the clouds of the unknown ground, also where nothing is unknown.
-        if (Any) RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
+        if (Any) RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
         Clear();
     }
 
@@ -90,7 +90,7 @@ public sealed partial class WeatherView : Node3D
     private static void Clear()
     {
         foreach (string name in (ReadOnlySpan<string>)["weather", "weather_falls", "mist_colour", "mist_front"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
-        RenderingServer.GlobalShaderParameterSet("weather_drift", Vector2.Zero);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("weather_drift"), Vector2.Zero);
     }
 
     /// <summary>The side of the map with the most sea: fog and rain come from there. Always more from the left or the right than from above: rain and sand that fly towards the player look as if they only fell.</summary>
@@ -121,7 +121,7 @@ public sealed partial class WeatherView : Node3D
     {
         Thunders = false;
         if (!Any) { if (_shown) (_shown, _pieces.Visible) = (false, false); return; }
-        if (!_shown) _shown = true;
+        if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
         const float second = Tide.TicksPerSecond;
         float now = tick / second;
         // The spell that comes or lasts, and the one before, of which something may still lie on the ground.
@@ -159,8 +159,8 @@ public sealed partial class WeatherView : Node3D
         Color mist = look.Mist * Night;
         Set("mist_colour", new Vector4(mist.R, mist.G, mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.5f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
-        RenderingServer.GlobalShaderParameterSet("weather_drift", new Vector2((float)_driftX, (float)_driftY));
-        RenderingServer.GlobalShaderParameterSet("snow_cover", Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("weather_drift"), new Vector2((float)_driftX, (float)_driftY));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("snow_cover"), Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
         Now = (spell.Kind, here);
         Storm(spell, now, rain * (calm ? 0 : 1));
         _terrain.Darken(dark, look.Sun, Mathf.Lerp(1, look.Colour, here), Flash);
@@ -209,15 +209,15 @@ public sealed partial class WeatherView : Node3D
         var box = new Vector3(_shownBox, zoom * (kind == WeatherKind.Sand ? 0.3f : 0.75f), _shownBox);
         _moved += speed * delta;
         _air.VisibleInstanceCount = (int)(Pieces * part * strength * (Video.Get(Setting.Effects) == 0 ? 0.6f : 1));
-        _paint.SetShaderParameter("middle", new Vector3(focus.X, Math.Max(level, focus.Y) - 2, focus.Z));
-        _paint.SetShaderParameter("box", box);
-        _paint.SetShaderParameter("moved", _moved);
-        _paint.SetShaderParameter("way", speed.Normalized());
-        _paint.SetShaderParameter("uneven", kind == WeatherKind.Sand ? 0.30f : 0.06f);
-        _paint.SetShaderParameter("wide", wide);
-        _paint.SetShaderParameter("tall", tall);
-        _paint.SetShaderParameter("points", points);
-        _paint.SetShaderParameter("flutter", flutter);
-        _paint.SetShaderParameter("colour", colour with { A = colour.A * Math.Min(1, 0.4f + strength) });
+        _paint.Tell("middle", new Vector3(focus.X, Math.Max(level, focus.Y) - 2, focus.Z));
+        _paint.Tell("box", box);
+        _paint.Tell("moved", _moved);
+        _paint.Tell("way", speed.Normalized());
+        _paint.Tell("uneven", kind == WeatherKind.Sand ? 0.30f : 0.06f);
+        _paint.Tell("wide", wide);
+        _paint.Tell("tall", tall);
+        _paint.Tell("points", points);
+        _paint.Tell("flutter", flutter);
+        _paint.Tell("colour", colour with { A = colour.A * Math.Min(1, 0.4f + strength) });
     }
 }

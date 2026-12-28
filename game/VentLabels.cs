@@ -22,8 +22,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
         {
             if (!now.Found[v]) continue;
             Vector3 foot = Battle.VentPlace(v), place = foot + Vector3.Up * (now.Contested[v] || now.Capture[v] is > 0 and < 1 ? 46 : 34); // room for the units that fight for it
-            if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place), ground = Battle.Camera.UnprojectPosition(foot + Vector3.Up * 6);
+            if (!Hud.Sight.See(place, out Vector2 at) || !Hud.Sight.See(foot + Vector3.Up * 6, out Vector2 ground)) continue;
             if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) continue; // a vent out of sight needs no name
             int owner = now.Owner[v];
             Color colour = owner < 0 ? Ink : Sides.Colour(owner);
@@ -53,6 +52,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             // The bar fills towards the side that is taking the vent.
             var bar = new Rect2(box.Position.X + 6, box.End.Y - 9, wide - 12, 5);
             DrawRect(bar, new Color(1, 1, 1, 0.14f));
+            if (taker < 0) continue; // two armies came in the same moment, and nobody has begun to take it
             if (Sides.Many) { DrawRect(bar with { Size = new Vector2(bar.Size.X * capture, 5) }, Sides.Colour(taker)); continue; }
             if (taker == Sides.Own) capture = -capture;
             float middle = bar.GetCenter().X, half = bar.Size.X / 2;

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes the pictures of the menus from the game itself: game/assets/menu/*.webp. See game/Stage.cs for the numbers.
-#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units missions settings; without a part, all of them
+#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units missions eleven settings; without a part, all of them
 # FOLDER gets the raw pictures. It needs the same programs as tools/look.sh, and python3 with opencv.
 [ $# -ge 1 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,7 +10,7 @@ shoot() { "$here/stage.sh" "$folder" "$@" --calm > "$folder/log.txt" 2>&1; }
 save() { python3 "$here/menu_art_save.py" "$folder" "$here/../game/assets/menu" "$@"; }
 mkdir -p "$folder"
 
-for part in ${*:-home victory defeat ebb loading flood tides units missions settings}; do case $part in
+for part in ${*:-home victory defeat ebb loading flood tides units missions eleven settings}; do case $part in
 home) # The sea comes in: a tank on the last wet sand, and the warship that takes over.
     shoot "halberd,0,250,240,1,100,0,50;halberd,0,252,225,1,100,0,35;lamplighter,0,220,235,1,100,0,24;lamplighter,0,176,214,1,100,0,10;skiff-lancer,0,229,208,1,100,0,20" \
         "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
@@ -79,6 +79,27 @@ missions) # Before the Mount, three commanders in a queue at the toll gate, the 
     shoot "bulwark,0,322,274,1,100,0,90;halberd,2,332,271,1,100,0,70;halberd,3,341,264,1,100,0,50;bulwark,1,312,271,1,100,0,110;bulwark,4,303,264,1,100,0,130" \
         "0.3,322,263,38,mission-ten5,0.05,9,50" 1328x914 --mission=ten5 --nomines --tide=20 --level=0 --aim=15 --sun=20,30,ffdcb0,3.8,2d5a94,f0c8b0 --parcel=329,261,0,0.3
     save mission-ten1 mission-ten2 mission-ten3 mission-ten4 mission-ten5 ;;
+eleven) # The third campaign: the light that walks, the stove before the crater, a lamp in the snow, trucks in the storm, both giants at the harbour, and the light alone for the campaign.
+    night=--sun=24,-60,9fb8e8,1.1,0a1730,2c4468
+    shoot "splinter,0,1010,728,1,100,0,50;splinter,0,993,750,1,100,0,40;splinter,0,1030,706,1,100,0,55" \
+        "0.5,1026,744,108,mission-xi1,-2.4,7,44" 1328x914 --mission=xi1 --nomines --tide=20 --day=Night --aim=19 $night
+    shoot "domna,2,1180,965,1,100,0,-53;sun-chariot,0,1202,926,1,100,0,130;sun-chariot,0,1215,936,1,100,0,130;sun-chariot,0,1192,917,1,100,0,120;grenadiers,0,1208,932,1,100,0,130" \
+        "0.5,1187,955,78,mission-xi2,2.5,4,50" 1328x914 --mission=xi2 --nomines --tide=20 --level=0 --aim=16 --sun=12,-140,ffc090,5.0,3a4a80,f0a078
+    shoot "conscripts,0,752,840,1,100,0,-120;mule,0,726,846,1,100,0,-30;grenadiers,0,760,833,1,100,0,-150" \
+        "0.5,742,822,56,mission-xi3,0.3,4,58" 1328x914 --mission=xi3 --moved=longlight,690,775,30 --nomines --tide=20 --day=Night --weather=Snow:60 --aim=18 $night
+    shoot "mule,0,1240,716,1,100,0,95;mule,0,1246,700,1,100,0,95;mule,0,1238,732,1,100,0,90;sun-chariot,0,1252,722,1,100,0,90" \
+        "0.5,1247,716,34,mission-xi4,2.6,7,50" 1328x914 --mission=xi4 --nomines --tide=20 --level=0 --aim=6 --weather=Sand:60 --sun=16,-150,ffb468,3.0,6a4a30,d09858
+    shoot "domna,2,183,280,1,100,0,-100;sea-tigers,2,140,205,1,100,0,-90;crossing-rig,0,165,215,1,100,0,90" \
+        "0.5,158,262,120,mission-xi5,3.1,5,50" 1328x914 --mission=xi5 --nomines --tide=300 --aim=30 --day=0.6 --moved=longlight,132,262,-90 --sun=10,150,ffb890,3.2,26407a,f0a488
+    shoot "splinter,0,1012,815,1,100,0,-60" \
+        "0.5,1040,765,82,campaign-xi,-0.5,-1,56" 1328x914 --mission=xi1 --nomines --tide=20 --day=Night --aim=26 --sun=10,-60,b8a8e0,1.6,101a40,7a5a80
+    save mission-xi1 mission-xi2 mission-xi3 mission-xi4 mission-xi5 campaign-xi
+    # The face of Station Eleven: its lamp, lit and out.
+    for lamp in on off; do
+        [ $lamp = off ] && dark=--dark || dark=
+        shoot "splinter,0,1012,815,1,100,0,-60" "0.5,1040,760,30,light-$lamp,0.75,2,40" 800x900 --mission=xi1 --nomines --tide=20 --day=Night --aim=43 --sun=24,-60,b8c8f0,1.5,0a1730,2c4468 $dark
+    done
+    save light-on light-off ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
     scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"
