@@ -147,8 +147,16 @@ public partial class SelfTest
         string[] Keys() => [.. Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Text != "" ? b.Text : string.Join(" ", Find<Label>(b).Select(l => l.Text)))];
         async Task<FilmShow> Runs()
         {
-            await Until(() => main.Film is { Stage: >= 0 } || main.HasScreen && main.FilmWork is { Failed: true }, 20_000);
-            if (main.Film == null) throw new InvalidOperationException($"There is no film: {main.FilmWork?.Wrong}");
+            // A slow computer may take its time, but not without any progress.
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            float done = -1;
+            while (main.Film is not { Stage: >= 0 } && main.FilmWork is not { Failed: true } && clock.Elapsed.TotalSeconds < 60)
+            {
+                if (main.FilmWork is { } so && so.Done + so.Ready != done) { done = so.Done + so.Ready; clock.Restart(); }
+                await Frames(1);
+            }
+            if (main.Film is not { Stage: >= 0 })
+                throw new InvalidOperationException($"There is no film. Work: {(main.FilmWork is { } left ? $"{left.Ready} of {left.Stages.Length} scenes, {left.Wrong ?? "nothing wrong"}" : "none")}; loading: {Find<LoadingScreen>(main).Any()}; mouse at {GetViewport().GetMousePosition()} over {GetViewport().GuiGetHoveredControl()?.Name ?? "nothing"}; key at {Find<Button>(main).FirstOrDefault(b => b.Name == "Film" && b.IsVisibleInTree())?.GetGlobalRect()}; controller: {Pad.InUse}");
             if (Running() is { } first) HideWorld(first);
             await Frames(3);
             return main.Film;
