@@ -79,22 +79,26 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** 200 matches for each country and each choice of weapons on December 24, 2026: Medium against Medium on Wadden Sea with the eight-minute tide, each against its own union without a country. One result can be 4 points off. The Sea Tigers went from 700 to 650 then, because North Korea won only 44% before. The first column was measured again on December 25 with the Comet and the Moray in the game and armies without a limit; the other two are still from before them.
+**Where they stand.** Measured on December 28, 2026, Medium against Medium, no giants. On Wadden Sea each country played 200 matches against its own union without a country, without weapons of mass destruction: one result can be 4 points off. On Storm Coast, Great Delta, Salt Coast and Northern Fjords two armies with drawn countries and commander powers met: 441 finished matches, one against one, two against two and four against four, so a country is there 109 to 157 times and one result can be 5 points off. There a country also shares the luck of its friends and of its union.
 
-| Country | No such weapons | National weapons only | All weapons |
-| --- | --- | --- | --- |
-| United States | 58% | 52% | 54% |
-| France | 60% | 58% | 60% |
-| Germany | 58% | 52% | 56% |
-| Pakistan | 54% | 52% | 54% |
-| Ukraine | 50% | 51% | 52% |
-| Russia | 55% | 56% | 56% |
-| China | 59% | 56% | 56% |
-| Egypt | 56% | 51% | 50% |
-| North Korea | 54% | 56% | 55% |
-| Iran | 49% | 61% | 58% |
+| Country | Wadden Sea, own union | Big maps, other union |
+| --- | --- | --- |
+| United States | 56% | 59% |
+| France | 63% | 47% |
+| Germany | 52% | 54% |
+| Pakistan | 58% | 58% |
+| Ukraine | 47% | 45% |
+| Russia | 65% | 39% |
+| China | 52% | 54% |
+| Egypt | 59% | 39% |
+| North Korea | 51% | 54% |
+| Iran | 56% | 53% |
 
-The computer strikes about once in every two matches, so these numbers say more about the countries than about the weapons; the weapons are compared by `powers` (see below). Not measured yet: the other maps, and players instead of computers. These numbers are from before the big arsenal; [arsenal.md](arsenal.md) has the ones with the new defences.
+**The unions.** On Wadden Sea the Soviet Union won 413 of 770 (54%), before 58%. On the big maps NATO won 214 of 441 (49%), before about 61%: Storm Coast 60 of 117, Great Delta 45 of 107, Salt Coast 46 of 106, Northern Fjords 63 of 111. One against one NATO won 111 of 257, two against two 82 of 153, four against four 21 of 31.
+
+**Not as wished.** The wish is 47% to 57% for each country. Russia and Egypt are strong on Wadden Sea and weak on the big maps, so one number cannot repair both: it needs units that count only on one of them. Four against four has too few matches to say more than that NATO may be ahead there.
+
+**What decides where.** Wadden Sea is decided in the opening: the price of the extractor, the Mule, the Skiff and the Hammerhead move it by 4 to 5 points each, and late units not at all. On the big maps both unions are equal for twelve minutes, and then the army that lasts longer grows. Upgrades come late, so they move only the big maps. `armies` of the match tool plays there, and `trace` shows where the two part.
 
 Where the ideas come from: Egypt's engineers opened the sand wall at the Suez Canal in 1973 with water pumps and laid 25 bridges, and the High Dam at Aswan was begun in 1960. Pakistan has one of the oldest salt mines in the world, at Khewra, so its engineers know brine, and its summer brings the monsoon; the markhor is its national animal. Ukraine's steppe was always a land of fast riders, and the sunflower is its flower. North Korea guards two long coasts with many small, fast boats; the Siberian tiger is a symbol of all Korea, and Paektu, the volcano on its northern border, threw out one of the largest ash clouds of the last two thousand years around the year 946. Iran's navy relies on swarms of small boats. Russia tested the largest bomb ever in October 1961.
 
