@@ -6,47 +6,45 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Measures how fast this computer draws a real battle with 300 units, and what the time goes into. First it looks for the
-/// best picture that is fast enough. Then a battle runs on every map. On two maps the battle also stands still while one
-/// thing after another is switched off: what the graphics card saves then is what that thing costs. Everything ends in one
-/// report. docs/speed.md tells how to read it.
+/// Measures how fast this computer draws a real battle with 300 units, and what the time goes into. It has one minute, so each
+/// part has a share of the seconds, and what is least important is left out on a slow computer. First it looks for the best
+/// picture that is fast enough. Then the battle runs. Then it stands still while one thing after another is switched off.
+/// Everything ends in one report. docs/speed.md tells how to read it.
 /// </summary>
 public partial class SpeedTest : Node3D
 {
     /// <summary>The player asked for the best preset: find it and keep it, and nothing more.</summary>
     public static bool Chooses { get; set; }
 
-    private const int Army = 150, Mild = (int)Quality.High; // units on each side; the preset at which single things are switched off
+    private const int Army = 150;                           // units on each side
     private const double Goal = 60, Slowest = 45;           // frames a second
     private const double Spare = 14;                        // ms for a picture that stands still, so that a battle stays under 16.7
-    private const string Second = "Bay of the Mount";       // the newest map, with the most kinds of ground in one view
-    // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0x8DAA17A3BF8EFACCUL;
+    private const string Heavy = "Storm Coast", Known = Map.WaddenSea; // villages, forts and life; and the map of the first reports
 
-    /// <summary>What was measured of one picture, in ms. Steps: how long each part of the work took.</summary>
-    private sealed record Reading(double Frame, double Slow, double Card, double Processor, double[] Steps, double Triangles, double Calls)
-    {
-        public double Rate => 1000 / Math.Max(Frame, 0.001);
-    }
+    // The seconds after which a part has to be over, or may not begin any more.
+    private const double Whole = 58, Tries = 20, Parts = 45, Again = 34, WholeChoice = 40;
 
     private readonly StringBuilder _report = new();
-    private readonly List<string> _summary = [];
+    private readonly List<string> _summary = [], _left = [];
     private readonly Stopwatch _all = Stopwatch.StartNew();
     private CanvasLayer? _panels;
-    private Label _label = null!, _leave = null!;
+    private Label _label = null!, _leave = null!, _time = null!;
     private VBoxContainer _sheet = null!;
     private Spinner _turns = null!;
     private Battle? _battle;
     private Terrain _terrain = null!;
+    private Strain _strain = null!;
     private Vector2 _place;
-    private float _zoom = 205;
-    private bool _finished, _gone, _quick, _short;
+    private const float Zoom = 205;
+    private bool _finished, _chosen, _gone;
+    private readonly Dictionary<int, double> _still = []; // frames a second of a battle that stands still, for each picture that was tried
+    private readonly bool _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: a few pictures of everything, to see that it works
     private Task<(ulong Result, double Time)> _proof = null!;
-    private int _part;
-    private Shader _ground = null!, _sea = null!;
+    private (int VSync, int Limit) _own;
 
     public override void _Ready()
     {
+        Chooses |= OS.GetCmdlineUserArgs().Contains("--choose"); // development only
         var layer = new CanvasLayer { Layer = 5 };
         AddChild(layer);
         _sheet = new VBoxContainer { Theme = Menu.Theme, Position = new Vector2(28, 330) };
@@ -54,15 +52,12 @@ public partial class SpeedTest : Node3D
         VBoxContainer panel = Menu.Panel(_sheet, 10, sides: 26, above: 18);
         HBoxContainer head = Menu.Row(panel, 16);
         head.AddChild(_turns = new Spinner { CustomMinimumSize = new Vector2(44, 44) });
-        Menu.Heading(head, Chooses ? "Finding your best settings" : "Speed test", 30);
-        _label = Menu.Words(panel, "Building the shore ...", 20, wrap: 460);
+        Menu.Heading(head, Chooses ? T("Find the best for me") : T("Speed test"), 30);
+        _label = Menu.Words(panel, T("Loading the battle ..."), 20, wrap: 460);
+        _time = Menu.Words(panel, "", 20, Menu.Gold);
         HBoxContainer foot = Menu.Row(panel, 10);
         Menu.Cap(foot, "Esc", 15);
-        _leave = Menu.Words(foot, "Stop and go back", 17, Menu.Quiet);
-        // How long the game works before the drawing begins. The rest of the work of the processor is measured by Godot.
-        RenderingServer.FramePreDraw += Began;
-        _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: two pictures of everything, to see that it works
-        _short = OS.GetCmdlineUserArgs().Contains("--short"); // and only the end of each table, on two maps
+        _leave = Menu.Words(foot, T("Stop and go back"), 17, Menu.Quiet);
         AudioServer.SetBusMute(0, true);
         Start();
     }
@@ -71,7 +66,7 @@ public partial class SpeedTest : Node3D
     {
         try { await Run(); }
         catch (OperationCanceledException) { } // Esc was faster
-        catch (Exception problem) { GD.PrintErr(problem); if (!_gone) { Note($"The test stopped: {problem.Message}"); Finish(); } }
+        catch (Exception problem) { GD.PrintErr(problem); if (!_gone) { Report($"The test stopped: {problem.Message}"); _summary.Add(T($"The test stopped: {problem.Message}")); Finish(); } }
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -82,74 +77,103 @@ public partial class SpeedTest : Node3D
         if (OS.GetCmdlineUserArgs().Contains("--speedtest")) Beside.Quit(GetTree()); else GetTree().ChangeSceneToFile("res://Main.tscn");
     }
 
-    private double _scripts, _frameBegan;
-    private void Began() => _scripts = (Time.GetTicksUsec() - _frameBegan) / 1000;
-
     public override void _ExitTree()
     {
         _gone = true;
-        RenderingServer.FramePreDraw -= Began;
-        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), false);
-        GetViewport().Disable3D = false;
+        StopRecording();
+        Spent.Switch(false);
+        _strain?.Stop();
         AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
         // Without a choice the player's own settings come back.
-        if (!(Chooses && _finished) && !OS.GetCmdlineUserArgs().Contains("--speedtest")) Video.Load();
+        if (!(_chosen) && !OS.GetCmdlineUserArgs().Contains("--speedtest")) Video.Load();
         Chooses = false;
     }
 
     // The mouse and the edge of the screen must not move the view.
-    public override void _Process(double delta) { if (_battle != null && IsInstanceValid(_battle)) _battle.LookFrom(_place, _zoom, 0); }
+    public override void _Process(double delta)
+    {
+        if (_battle != null && IsInstanceValid(_battle)) _battle.LookFrom(_place, Zoom, 0);
+        int left = (int)Math.Ceiling(Math.Max(1, (Chooses ? WholeChoice : Whole) - Now));
+        if (!_finished) _time.Text = T($"{left} s left");
+    }
+
+    private double Now => _all.Elapsed.TotalSeconds;
 
     private async Task Run()
     {
         await Frames(2); // building the world takes a moment: show the first label before that
         Graphics.Adapts = false;
         AddChild(new Graphics());
-        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
-        int level = Video.Preset, resolution = Video.Get(Setting.Resolution);
-        string own = $"{Named(level)} at {Video.DrawnLines:F0}p";
-        Vector2I window = GetWindow().Size;
-        float rate = DisplayServer.ScreenGetRefreshRate();
-        Report($"Tidebreak Wars {Main.Version}, speed test 2 · {RenderingServer.GetVideoAdapterName()} · {OS.GetProcessorName()} · {OS.GetName()} · {RenderingServer.GetCurrentRenderingMethod()} with {RenderingServer.GetCurrentRenderingDriverName()}");
-        Report($"Window {window.X} x {window.Y} real pixels · screen {(rate > 0 ? $"{rate:F0}" : "?")} Hz, scale {DisplayServer.ScreenGetScale():0.##} · set to {own}");
-        FreeRate();
-        if (DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled) Report("This computer cannot switch off waiting for the screen, so no frame rate can be above its rate.");
+        _strain = new Strain(GetTree(), GetViewport());
+        int before = Video.Preset;
+        float beforeLines = Video.DrawnLines;
+        string own = $"{Named(before)} at {beforeLines:F0}p", details = Details(); // no text
+        // The screen and the frame limit would hide every frame rate above their own.
+        _own = (Video.Get(Setting.VSync), Video.Get(Setting.FrameLimit));
+        Video.Set(Setting.VSync, 0, save: false);
+        Video.Set(Setting.FrameLimit, 0, save: false);
+        Heading(own, details);
         _proof = Beside.Run(Prove);
 
-        await Load(Map.WaddenSea);
-        await Fight(_quick ? 0.1 : 2.5);
-        _battle!.Paused = true;
-        // Fast enough while it stands still, then proved in a battle that goes on.
-        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await Heavy(); Beside.Quit(GetTree()); return; }
-        int choice = await Choose(Usual, true);
-        while (true)
+        await Load(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Heavy);
+        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await HeavyBattle(); Beside.Quit(GetTree()); return; }
+        int choice = await Choose();
+        Say(T("A battle with 300 units ..."));
+        Battle first = _battle!;
+        Reading live = await Live(choice, Chooses ? 4 : 9, longest: 5);
+        // Not fast enough while it goes on: fewer points, as long as there is time.
+        while (TooSlow(live) && choice < Choices.Length - 1 && (Chooses ? Now < WholeChoice - 6 : Now < Again))
         {
+            int next = Lower(choice, live.Card, live.Processor, Math.Min(0.97, live.Rate / Goal) * live.Card * 0.95);
+            if (next == choice) break;
+            choice = next;
+            Muster();
+            live = await Live(choice, 4, longest: 0);
+        }
+        (int level, int lines) = Choices[choice];
+        if (Chooses)
+        {
+            Free(false);
+            Video.SetPreset(level);
+            Video.Set(Setting.Resolution, Array.IndexOf(Video.Lines, lines));
+            _chosen = true;
+            _summary.Add(T($"The game now uses {Video.NameOf(Video.Presets[level])} with {lines}p on this computer."));
+            Report($"The game now uses {Video.Presets[level]} at {lines}p."); // no text
+            Finish();
+            return;
+        }
+        Use(choice);
+        Say(T("Measuring what costs most ..."));
+        // The battle was too slow for the picture that was chosen first: this one was not seen standing still yet.
+        if (!_still.ContainsKey(choice))
+        {
+            _battle!.Paused = true;
+            await Quiet(2);
+            _still[choice] = (await Look(_quick ? 1 : 14, 0.35)).Rate;
+            _battle.Paused = false;
+        }
+        Muster();
+        await Fight(1);
+        await Shoot("battle");
+        await Dissect(live);
+        if (Now + _loading + 8 < (_quick ? 90 : Whole))
+        {
+            Say(T("A battle with 300 units ..."));
+            await Load(Known);
             Use(choice);
-            Reading r = await Live(Map.WaddenSea);
-            if (choice == Choices.Length - 1 || r.Rate >= 0.97 * Goal && 1000 / r.Slow >= Slowest) break;
-            choice = await Choose(Next(choice), false);
+            await Live(choice, 5, longest: 1);
         }
-        (level, resolution) = (Choices[choice].Level, Array.IndexOf(Video.Lines, Choices[choice].Lines));
-        if (!Chooses)
-        {
-            await Dissect(Map.WaddenSea, true);
-            foreach (string map in MapFile.All.Where(m => !m.Practice && m.Title != Map.WaddenSea && (!_short || m.Title == Second)).Select(m => m.Title).OrderBy(m => m == Second))
-            {
-                Use(level, resolution);
-                await Load(map);
-                await Live(map);
-                if (map == Second) await Dissect(map, false);
-            }
-            Tell("one last check of the rules");
-            while (!_proof.IsCompleted) await Frames(1);
-            (ulong result, double time) = await _proof;
-            Report($"{(result == Expected ? "PASS · same match result as the development computer" : $"FAIL · different match result: {result:X16}")} · rules use {100 * time / Tide.Cycle / (1000.0 / Tide.TicksPerSecond):F1}% of their time limit with 300 units");
-            Report($"Video memory {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed) / 1e6:F0} MB · the test took {_all.Elapsed.TotalSeconds:F0} s");
-        }
-        else Video.SetPreset(level);
-        if (Chooses) Video.Set(Setting.Resolution, resolution);
-        string found = $"{Named(level)} at {Video.Lines[resolution]}p";
-        Note(Chooses ? $"The game now uses {found} on this computer." : $"Best for this computer: {found}. It is set to {own}.");
+        else _left.Add($"the battle on {Known}"); // no text
+        await TellProof();
+        Report($"Best for this computer: {Named(level)} at {lines}p. It is set to {own}."); // no text
+        if (_left.Count > 0) Report($"Left out for lack of time: {string.Join(", ", _left)}."); // no text
+        Report($"The test took {Now:F0} s."); // no text
+        Report(_dearest);
+        _summary.Insert(0, Good(live) ? T("The game runs smoothly on this computer.") : live.Rate >= 0.9 * Goal ? T("The game is nearly smooth on this computer.") : T("The game stutters on this computer."));
+        _summary.Add(T($"Frames a second: {_still[choice]:F0} when nothing moves, {live.Rate:F0} in battle, {1000 / live.Slow:F0} in the slowest moments."));
+        _summary.Add(T($"Best picture for this computer: {Video.NameOf(Video.Presets[level])} with {lines}p. Now it is {(before < 0 ? T("Own mix") : Video.NameOf(Video.Presets[before]))} with {beforeLines:F0}p."));
+        _summary.Add(T($"What costs most here: {T(_dearestThing)}"));
+        _summary.Add("\n" + T("The whole report is copied. Paste it into a message."));
         Finish();
     }
 
@@ -160,53 +184,74 @@ public partial class SpeedTest : Node3D
         using (var file = Godot.FileAccess.Open("user://speed-test.txt", Godot.FileAccess.ModeFlags.Write)) file?.StoreString(text);
         DisplayServer.ClipboardSet(text);
         if (_battle != null) _battle.Paused = true;
-        FreeRate(false);
+        Free(false);
         if (_panels != null && IsInstanceValid(_panels)) _panels.Visible = false;
-        _turns.Visible = false;
+        _turns.Visible = _time.Visible = false;
         _sheet.Position = new Vector2(60, 60);
-        _label.CustomMinimumSize = new Vector2(1400, 0);
-        _label.Text = string.Join("\n", _summary) + (Chooses ? "" : "\n\nThe whole report is copied.");
-        _leave.Text = "Back to the menu";
-        if (OS.GetCmdlineUserArgs().Contains("--quit")) Beside.Quit(GetTree());
+        _label.CustomMinimumSize = new Vector2(1000, 0);
+        _label.Text = string.Join("\n", _summary);
+        _leave.Text = T("Back to the menu");
+        if (OS.GetCmdlineUserArgs().Contains("--quit")) Leave();
     }
 
-    private static string Named(int level) => level < 0 ? "your own mix" : Video.Presets[level];
+    private async void Leave()
+    {
+        await Shoot("end");
+        Beside.Quit(GetTree());
+    }
 
-    /// <summary>For the report and for the end of the test on the screen.</summary>
-    private void Note(string line) { Report(line); _summary.Add(line); }
+    /// <summary>Development only: --shot=FOLDER keeps a picture of the battle and one of the end.</summary>
+    private async Task Shoot(string name)
+    {
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shot="))?[7..] is not { } folder) return;
+        await Frames(3);
+        GetViewport().GetTexture().GetImage().SavePng($"{folder}/speed-test-{name}.png"); // no text
+    }
+
+    /// <summary>The screen and the frame limit of the player count again, or not.</summary>
+    private void Free(bool free)
+    {
+        Video.Set(Setting.VSync, free ? 0 : _own.VSync, save: false);
+        Video.Set(Setting.FrameLimit, free ? 0 : _own.Limit, save: false);
+    }
+
+    private static string Named(int level) => level < 0 ? "an own mix" : Video.Presets[level]; // no text
 
     // Printed at once, in case the run is stopped.
     private void Report(string line) { _report.AppendLine(line); GD.Print(line); }
 
-    private void Tell(string what) => _label.Text = $"{what[..1].ToUpper()}{what[1..]} ...";
+    private void Say(string what) => _label.Text = what;
 
-    /// <summary>The screen and the frame limit would hide every frame rate above their own.</summary>
-    private static void FreeRate(bool free = true)
-    {
-        DisplayServer.VSyncMode wanted = free || !Video.Has(Setting.VSync) ? DisplayServer.VSyncMode.Disabled : DisplayServer.VSyncMode.Enabled;
-        if (DisplayServer.WindowGetVsyncMode() != wanted) DisplayServer.WindowSetVsyncMode(wanted); // it stops the graphics card for a moment
-        Engine.MaxFps = free ? 0 : 60;
-    }
-
-    // The rules must give the same on every computer. That takes a while, so it runs beside the drawing.
+    // The rules must give the same on every computer: see Crowd.Expected. That takes a while, so it runs beside the drawing.
     private (ulong, double) Prove()
     {
-        var crowd = new Crowd(2 * Army, 1961);
+        var crowd = new Crowd(Crowd.ProofUnits, Crowd.ProofSeed);
         var watch = Stopwatch.StartNew();
         for (int tick = 0; tick < Tide.Cycle && !_gone; tick++) crowd.Step();
         return (crowd.World.Fingerprint(), watch.Elapsed.TotalMilliseconds);
+    }
+
+    private async Task TellProof()
+    {
+        while (!_proof.IsCompleted && (_quick || Now < Whole + 4)) await Frames(1);
+        if (!_proof.IsCompleted) { Report("The check of the rules was not finished in time."); return; } // no text
+        (ulong result, double time) = await _proof;
+        Report($"{(result == Crowd.Expected ? "The match ends as on every computer" : $"The match ends with {result:X16}, and {Crowd.Expected:X16} was expected")} · a tick of the rules with 300 units takes {time / Tide.Cycle:F2} ms alone"); // no text
     }
 
     // ---- The battle ----
 
     // More tanks and soldiers than ships, all in view, around the vent in the middle of the map.
     private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
+    private const int Houses = 12; // buildings on each side
 
     private readonly int[] _giants = [-1, -1];
+    private int _houses;
+    private double _loading; // seconds of the last map
+    private string _map = "";
 
     private async Task Load(string map)
     {
-        Tell($"loading {map}");
         if (_battle != null)
         {
             _panels!.QueueFree();
@@ -214,349 +259,175 @@ public partial class SpeedTest : Node3D
             _battle = null;
         }
         await Frames(2);
+        double began = Now;
         // The water is half high, so both the ground and the sea are in the picture.
         const int tick = Tide.RisingAt + 22 * Tide.TicksPerSecond;
-        var battle = new Battle(MatchSetup.Duel(3, null, BotLevel.Medium).With("france", "russia") with { Map = map, PointsToWin = 1_000_000 });
+        var battle = new Battle(MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia") with { Map = map, PointsToWin = 1_000_000 });
         AddChild(battle);
         AddChild(_panels = new CanvasLayer { Layer = 1 });
         _panels.AddChild(new Hud(battle));
+        double stands = Now - began;
         battle.SkipTo(tick);
         World world = battle.Match.World;
         Vector2 middle = new Vector2(world.Map.Wide, world.Map.High) / 2, vent = world.Map.Vents.Select(v => battle.VentPlace(Array.IndexOf(world.Map.Vents, v))).Select(v => new Vector2(v.X, v.Z)).MinBy(v => v.DistanceTo(middle));
+        _houses = 0;
+        Build(world, vent);
+        (_battle, _map, _place) = (battle, map, vent);
+        Array.Fill(_army, -1);
+        // --giants, with --heavy: one for each side. The second is nearly dead after 12 seconds, so that its fall is measured too.
+        if (OS.GetCmdlineUserArgs().Contains("--giants"))
+            for (byte player = 0; player < 2; player++) _giants[player] = world.Add(world.Types.Find(player == 0 ? "longlight" : "domna"), player, world.Map.CellAt((int)((vent.X + (player == 0 ? -34 : 34)) * 1000), (int)((vent.Y + (player == 0 ? -14 : 14)) * 1000)));
+        Muster();
+        _terrain = battle.GetChildren().OfType<Terrain>().Single();
+        double plays = Now - began;
+        await Frames(2);
+        _loading = Now - began;
+        Report($"Loading {map}: {_loading:F1} s, of that {stands:F1} until the world stands, {plays - stands:F1} to play to the battle, {_loading - plays:F1} for the first pictures"); // no text
+    }
+
+    private readonly int[] _army = new int[2 * Army]; // who they are now
+
+    /// <summary>Both armies are whole again and attack: whoever was lost is replaced. So every battle of the test has as many units.</summary>
+    private void Muster()
+    {
+        Battle battle = _battle!;
+        World world = battle.Match.World;
+        battle.SkipTo(world.Tick); // a tick may still run beside
+        int tick = world.Tick;
         var places = new Dictionary<(Mover, byte), int>();
-        for (int n = 0; n < 2 * Army; n++)
+        for (int n = 0; n < _army.Length; n++)
         {
+            if (Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.IdOf(i) == _army[n])) continue;
             byte player = (byte)(n % 2);
             int type = world.Types.Find(Kinds[n / 2 % Kinds.Length]);
             Mover mover = world.Types[type].Mover;
             if (!places.TryGetValue((mover, player), out int cell))
             {
                 // Where this one can stand now: ships in deep water, tanks on dry ground. The next ones find a place around it.
-                Vector2 wanted = vent + new Vector2(player == 0 ? -38 : 38, player == 0 ? 26 : -26);
-                places[(mover, player)] = cell = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.CanPark(mover, c) && !world.Map.IsClosed(mover, c, tick)).MinBy(c => new Vector2(world.Map.CentreX(c) / 1000f, world.Map.CentreY(c) / 1000f).DistanceSquaredTo(wanted));
+                Vector2 wanted = _place + new Vector2(player == 0 ? -38 : 38, player == 0 ? 26 : -26);
+                places[(mover, player)] = cell = Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.CanPark(mover, c) && !world.Map.IsClosed(mover, c, tick)).MinBy(c => Middle(world.Map, c).DistanceSquaredTo(wanted));
             }
-            world.Add(type, player, cell, quietly: true);
+            _army[n] = world.IdOf(world.Add(type, player, cell, quietly: true));
         }
-        // --giants, with --heavy: one for each side. The second is nearly dead after 12 seconds, so that its fall is measured too.
-        if (OS.GetCmdlineUserArgs().Contains("--giants"))
-            for (byte player = 0; player < 2; player++) _giants[player] = world.Add(world.Types.Find(player == 0 ? "longlight" : "domna"), player, world.Map.CellAt((int)((vent.X + (player == 0 ? -34 : 34)) * 1000), (int)((vent.Y + (player == 0 ? -14 : 14)) * 1000)));
-        int there = world.Map.CellAt((int)(vent.X * 1000), (int)(vent.Y * 1000));
+        int there = world.Map.CellAt((int)(_place.X * 1000), (int)(_place.Y * 1000));
         for (byte player = 0; player < 2; player++)
-            battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player).Select(world.IdOf)]));
+            battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] != Mover.Fixed).Select(world.IdOf)]));
         battle.SkipTo(tick + 1);
-        _battle = battle;
-        _terrain = battle.GetChildren().OfType<Terrain>().Single();
-        (_ground, _sea) = (_terrain.GroundPaint.Shader, _terrain.SeaPaint.Shader);
-        _place = vent;
-        _zoom = 205;
-        if (RenderingServer.GetRenderingDevice() != null)
-            battle.Camera.Compositor = new Compositor { CompositorEffects = [.. StopWatch.Places.Select((_, n) => new StopWatch(n))] };
     }
 
-    private async Task Fight(double seconds)
-    {
-        _battle!.Paused = false;
-        var watch = Stopwatch.StartNew();
-        do await Frames(1); while (watch.Elapsed.TotalSeconds < seconds);
-    }
+    private static Vector2 Middle(Map map, int cell) => new Vector2(map.CentreX(cell), map.CentreY(cell)) / 1000;
 
-    /// <summary>A battle that goes on, as in a match. One line as in the first speed test.</summary>
-    private async Task<Reading> Live(string map)
+    /// <summary>Some buildings behind each army, so that they are in the picture and cost what they cost in a match.</summary>
+    private void Build(World world, Vector2 vent)
     {
-        Tell($"a battle on {map}, {Named(Video.Preset)} at {Video.DrawnLines:F0}p");
-        await Fight(_quick ? 0.1 : 1.5);
-        Reading r = await Measure(_quick ? 0.1 : 4.5);
-        _battle!.Paused = true;
-        double slowest = 1000 / r.Slow;
-        Note($"{(r.Rate >= Goal && slowest >= Slowest ? "PASS" : r.Rate >= 0.9 * Goal ? "CLOSE" : "FAIL")} · {map} · {Named(Video.Preset)} · {_battle.Match.World.Alive.Count(a => a)} units · average {r.Rate:F0} fps · slowest 1% {slowest:F0} fps · 3D at {Size()} · " +
-            $"{r.Triangles / 1e6:F2} million triangles in {r.Calls:F0} calls · graphics card {r.Card:F1} ms, processor {r.Processor:F1} ms");
-        return r;
-    }
-
-    private string Size()
-    {
-        float scale = GetViewport().Scaling3DScale;
-        Vector2 drawn = (Vector2)GetWindow().Size * scale;
-        return $"{100 * scale:F0}% ({drawn.X:F0} x {drawn.Y:F0})";
+        int[] kinds = [.. world.Types.All.Where(t => t.IsBuilding && t.Army == "nato" && !t.OnWater && t.Wide <= 8 && t.Deep <= 8 && !t.Id.Contains("wall") && !t.Id.Contains("gate")).Select(t => t.Index)]; // no text
+        for (byte player = 0; player < 2; player++)
+        {
+            Vector2 wanted = vent + new Vector2(player == 0 ? -58 : 58, player == 0 ? 20 : -30);
+            int put = 0;
+            foreach (int cell in Enumerable.Range(0, world.Map.Cells).Where(c => Middle(world.Map, c) is var at && Math.Abs(at.X - vent.X) < 90 && Math.Abs(at.Y - vent.Y) < 55).OrderBy(c => Middle(world.Map, c).DistanceSquaredTo(wanted)))
+            {
+                if (put == Houses) break;
+                // On legs where the sea comes, as in a match.
+                bool Legs(int k) => world.Map.FootingOf(world.Types[k], cell) is Footing.Floods or Footing.Deep;
+                int kind = Enumerable.Range(put, kinds.Length).Select(n => kinds[n % kinds.Length]).FirstOrDefault(k => world.CanPlace(k, cell, Legs(k)), -1);
+                if (kind < 0) continue;
+                world.Add(kind, player, cell, Legs(kind), quietly: true);
+                put++;
+            }
+            _houses += put;
+        }
     }
 
     // ---- The best picture ----
 
-    private static void Use(int level, int resolution)
-    {
-        Video.SetPreset(Math.Max(level, 0), save: false);
-        Video.Set(Setting.Resolution, resolution, save: false);
-        FreeRate();
-    }
-
     private static readonly (int Level, int Lines)[] Choices = [(3, 2160), (3, 1800), (2, 1440), (2, 1260), (1, 1260), (1, 1080), (0, 1080), (0, 900), (0, 720), (0, 540)];
     private const int Usual = 2;
 
-    private static void Use(int choice) => Use(Choices[choice].Level, Array.IndexOf(Video.Lines, Choices[choice].Lines));
-
-    /// <summary>The next lower choice. In a small window two of them can be the same picture.</summary>
-    private static int Next(int choice)
+    private static void Use(int choice)
     {
-        int next = choice + 1;
-        while (next < Choices.Length - 1 && Choices[next].Level == Choices[choice].Level && Math.Min(Choices[next].Lines, Video.Room) == Math.Min(Choices[choice].Lines, Video.Room)) next++;
-        return Math.Min(next, Choices.Length - 1);
+        Video.SetPreset(Choices[choice].Level, save: false);
+        Video.Set(Setting.Resolution, Array.IndexOf(Video.Lines, Choices[choice].Lines), save: false);
     }
 
-    /// <summary>From one of the choices down to the first one that is fast enough. Ultra is only worth a try when High has time to spare.</summary>
-    private async Task<int> Choose(int from, bool tryUltra)
+    private static double Work(int choice) => Easing.OfCard(new Easing.Look(Video.ValuesOf(Choices[choice].Level), Math.Min(Choices[choice].Lines, Video.Room)));
+
+    /// <summary>The next one down that should be fast enough, by what this one took. The same one: nothing below it would help.</summary>
+    /// <param name="card">ms of the graphics card with this choice. A processor that is the slower one gets a lower preset, not fewer points.</param>
+    internal static int Lower(int at, double card, double processor, double spare)
     {
-        for (int at = from; ; at = Next(at))
-        {
-            double time = await Try(at);
-            if (tryUltra && time <= 0.5 * Spare)
-                for (int finer = 0; finer < from; finer = Next(finer)) if (await Try(finer) <= Spare) return finer;
-            tryUltra = false;
-            if (time <= Spare || at == Choices.Length - 1) return at;
-        }
+        if (processor > card) return Array.FindIndex(Choices, c => c.Level < Choices[at].Level) is >= 0 and var plainer ? plainer : at;
+        for (int next = at + 1; next < Choices.Length; next++) if (card * Work(next) / Work(at) <= spare) return next;
+        return Choices.Length - 1;
     }
 
-    private async Task<double> Try(int choice)
+    /// <summary>The best choice that is fast enough while the battle stands still. What one took says what the others will take, so a few tries are enough.</summary>
+    private async Task<int> Choose()
     {
-        Use(choice);
-        string name = $"{Named(Choices[choice].Level)} at {Video.DrawnLines:F0}p";
-        Tell($"looking for the best picture: {name}");
-        Reading r = await Settled();
-        Report($"Tried {name}: {r.Frame:F1} ms, graphics card {r.Card:F1}");
-        return Math.Max(r.Frame, r.Card);
-    }
-
-    // ---- What the time goes into ----
-
-    private readonly Dictionary<string, Shader> _changed = []; // kept, so that the graphics card needs each of them only once
-    private readonly record struct Switch(string Name, Action Off, Action? On = null);
-
-    /// <summary>The battle stands still, and one thing after another is switched off.</summary>
-    /// <param name="full">Everything, or only what differs from map to map.</param>
-    private async Task Dissect(string map, bool full)
-    {
-        Battle battle = _battle!;
-        battle.Paused = true;
-        GeometryInstance3D sea = _terrain.Sea;
-        Scenery[] plants = [.. _terrain.GetChildren().OfType<Scenery>()];
-        Node3D[] units = [.. battle.GetChildren().OfType<UnitModels>(), .. battle.GetChildren().OfType<BuildingModels>()];
-        Effects effects = battle.GetChildren().OfType<Effects>().Single();
-        Shader plain = _changed.TryGetValue("plain", out Shader? made) ? made : _changed["plain"] = new Shader { Code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(0.24, 0.20, 0.13); ROUGHNESS = 1.0; }" };
-        var plainSea = new Shader { Code = "shader_type spatial;\nrender_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;\nvoid fragment() { ALBEDO = vec3(0.01, 0.10, 0.12); ALPHA = 0.8; }" };
-        Shader Changed(string add) => _changed.TryGetValue(add, out Shader? ready) ? ready : _changed[add] = new() { Code = _ground.Code.Replace("shader_type spatial;", "shader_type spatial;\n" + add) };
-        Action Set(Setting setting, int value) => () => Video.Set(setting, value, save: false);
-        void Clear() => WeatherView.Forced = (WeatherKind.Clear, 0, false);
-        void Preset() { Video.SetPreset(Mild, save: false); FreeRate(); }
-        void Fog(bool on) => RenderingServer.GlobalShaderParameterSet("fog_on", on ? 1f : 0f);
-        void Units(bool on) { foreach (Node3D part in units) part.Visible = on; }
-        void Plants(bool on) { foreach (Scenery part in plants) part.Visible = on; }
-        void Ground(Shader shader) => _terrain.GroundPaint.Shader = shader;
-        void Lines(int lines) => Video.Set(Setting.Resolution, Array.IndexOf(Video.Lines, lines), save: false);
-
-        Switch
-            soil = new("ground without its materials", () => Ground(Changed("#define WITHOUT_MATERIALS")), () => Ground(_ground)),
-            bare = new("ground in one colour", () => Ground(plain), () => Ground(_ground)),
-            water = new("no water", () => sea.Visible = false, () => sea.Visible = true),
-            shade = new("with contact shading, as in 0.13", Set(Setting.Shade, 1), Preset),
-            smooth = new("no edge smoothing", Set(Setting.Smoothing, 0), Preset);
-        List<Switch> list = full ?
-        [
-            new("at 2160p", () => Lines(2160), Preset), new("at 1080p", () => Lines(1080), Preset),
-            soil, new("materials without blended patches", () => Ground(Changed("#define WITHOUT_BLENDING")), () => Ground(_ground)),
-            new("ground without light", () => Ground(Changed("render_mode unshaded;")), () => Ground(_ground)), bare,
-            water, new("water in one colour", () => _terrain.SeaPaint.Shader = plainSea, () => _terrain.SeaPaint.Shader = _sea), new("simple water", Set(Setting.Water, 0), Preset),
-            new("no shadows", Set(Setting.Shadows, 0), Preset), new("shadows as in version 0.13", () => { _terrain.Sun.LightAngularDistance = 0.4f; RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftMedium); }, () => { _terrain.Sun.LightAngularDistance = 0; RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow); }), new("small shadows", Set(Setting.Shadows, 1), Preset),
-            smooth, new("edge smoothing 2x", Set(Setting.Smoothing, 2), Preset), new("edge smoothing fast", Set(Setting.Smoothing, 1), Preset),
-            shade, new("contact shading, no smoothing", () => { Video.Set(Setting.Shade, 1, false); Video.Set(Setting.Smoothing, 0, false); }, Preset),
-            new("no glow", Set(Setting.Glow, 0), Preset), new("texture sharpness 2x", Set(Setting.Filtering, 0), Preset), new("enlarged softly", Set(Setting.Upscaling, 0), Preset),
-            new("no units", () => Units(false), () => Units(true)), new("no plants and rocks", () => Plants(false), () => Plants(true)), new("no smoke and fire", () => effects.Visible = false, () => effects.Visible = true),
-            new("in fog", () => WeatherView.Forced = (WeatherKind.Fog, 60, false), Clear), new("in rain", () => WeatherView.Forced = (WeatherKind.Rain, 60, false), Clear), new("in a snowstorm", () => WeatherView.Forced = (WeatherKind.Snow, 70, false), Clear),
-            new("at night", () => battle.ForceNight(true), () => battle.ForceNight(false)),
-            new("no fog of war", () => Fog(false), () => Fog(true)), new("no panels", () => _panels!.Visible = false, () => _panels!.Visible = true),
-            new("without this stopwatch", () => Watch(false), () => Watch(true)),
-            new("sea at its lowest", () => _terrain.HeldLevel = 0, () => _terrain.HeldLevel = null), new("sea at its highest", () => _terrain.HeldLevel = Tide.FloodLevel / 1000f, () => _terrain.HeldLevel = null),
-            new("seen from near", () => _zoom = 80, () => _zoom = 205), new("seen from far", () => _zoom = 330, () => _zoom = 205),
-            new("all of it off", AllOff, AllOn), new("no 3D at all", () => GetViewport().Disable3D = true, () => GetViewport().Disable3D = false),
-            new("everything again", () => { }),
-        ] :
-        [
-            new("at 1080p", () => Lines(1080), Preset), soil, bare, water, shade, smooth, new("no plants and rocks", () => Plants(false), () => Plants(true)),
-            new("sea at its lowest", () => _terrain.HeldLevel = 0, () => _terrain.HeldLevel = null), new("seen from far", () => _zoom = 330, () => _zoom = 205),
-        ];
-        void AllOff()
-        {
-            foreach (Setting setting in (ReadOnlySpan<Setting>)[Setting.Shade, Setting.Smoothing, Setting.Shadows, Setting.Glow]) Video.Set(setting, 0, save: false);
-            (sea.Visible, effects.Visible, _panels!.Visible) = (false, false, false);
-            Ground(plain); Units(false); Plants(false); Fog(false);
-        }
-        void AllOn()
-        {
-            (sea.Visible, effects.Visible, _panels!.Visible) = (true, true, true);
-            Ground(_ground); Units(true); Plants(true); Fog(true);
-            Preset();
-        }
-        void Watch(bool on) { foreach (CompositorEffect part in battle.Camera.Compositor?.CompositorEffects ?? []) part.Enabled = on; }
-
-        Preset();
-        await Table($"{map}, {Named(Mild)}", list);
-        if (!full) return;
-        // The picture for slow computers has other weak spots.
-        Video.SetPreset((int)Quality.Low, save: false);
-        FreeRate();
-        await Table($"{map}, Low", [soil, bare, water, new("no shadows", Set(Setting.Shadows, 0), Set(Setting.Shadows, 1)), new("no edge smoothing", Set(Setting.Smoothing, 0), Set(Setting.Smoothing, 1)), new("at 720p", () => Lines(720), () => Lines(1080))]);
-    }
-
-    private async Task Table(string title, List<Switch> list)
-    {
-        if (_short) list = [.. list.TakeLast(2)];
-        Report($"--- {title} at {Size()}, standing still. In ms: each frame, graphics card, what it saves | {string.Join(", ", StopWatch.Parts)}");
-        Tell($"{title}: everything on");
-        Reading all = await Settled();
-        Line("everything on", all);
-        for (int n = 0; n < list.Count; n++)
-        {
-            Tell($"{title}, {n + 1} of {list.Count}: {list[n].Name}");
-            list[n].Off();
-            Line(list[n].Name, await Settled());
-            list[n].On?.Invoke();
-        }
-        void Line(string name, Reading r)
-        {
-            double was = all.Card > 0 && r.Card > 0 ? all.Card - r.Card : all.Frame - r.Frame;
-            Report($"{name,-34}{r.Frame,6:F1}{r.Card,6:F1}{(r == all ? "" : was.ToString("F1")),6} | {string.Join(' ', r.Steps.Select(s => $"{s,5:F1}"))}");
-        }
-    }
-
-    // ---- The stopwatch ----
-
-    /// <summary>
-    /// Writes down when the graphics card reaches a place in its work, so that the time falls into parts. The parts before the
-    /// first and after the last place are measured by Godot: see ViewportSetMeasureRenderTime.
-    /// </summary>
-    private sealed partial class StopWatch : CompositorEffect
-    {
-        public static readonly EffectCallbackTypeEnum[] Places = [EffectCallbackTypeEnum.PreOpaque, EffectCallbackTypeEnum.PostOpaque, EffectCallbackTypeEnum.PreTransparent, EffectCallbackTypeEnum.PostTransparent];
-        public static readonly string[] Parts = ["depth and normals", "shadows, contact shading, ground and units", "sky", "water and effects", "glow, enlarging and panels"];
-        private readonly string _name;
-
-        public StopWatch() : this(0) { }
-        public StopWatch(int place)
-        {
-            EffectCallbackType = Places[place];
-            _name = $"place_{place}";
-        }
-
-        public override void _RenderCallback(int type, RenderData data) => RenderingServer.GetRenderingDevice().CaptureTimestamp(_name);
-
-        /// <summary>The parts of the last picture that is finished, in ms, or nothing.</summary>
-        public static double[]? Read(double[] into)
-        {
-            if (RenderingServer.GetRenderingDevice() is not { } card) return null;
-            Array.Clear(into);
-            int part = -1;
-            ulong before = 0;
-            uint count = card.GetCapturedTimestampsCount();
-            for (uint n = 0; n < count; n++)
-            {
-                string name = card.GetCapturedTimestampName(n);
-                bool begins = name.StartsWith("vp_begin_"), ends = name.StartsWith("vp_end_"), place = name.StartsWith("place_");
-                if (!begins && !ends && !place) continue;
-                ulong now = card.GetCapturedTimestampGpuTime(n);
-                if (begins) part = 0;
-                else if (part >= 0 && now >= before) into[ends ? into.Length - 1 : name[^1] - '0'] += (now - before) / 1e6;
-                before = now;
-                if (ends) return into;
-            }
-            return null;
-        }
-    }
-
-    /// <summary>Measures as soon as a change has settled: the graphics card may get new programs first, and it is some pictures behind.</summary>
-    private async Task<Reading> Settled()
-    {
-        FreeRate();
-        if (_quick) { await Frames(3); return await Measure(0, true); }
-        var watch = Stopwatch.StartNew();
-        double since = 0, quiet = 0.5;
-        ulong compiled = Graphics.Compiled();
-        for (int n = 0; watch.Elapsed.TotalSeconds < 8 && (n < 6 || watch.Elapsed.TotalSeconds - since < quiet); n++)
-        {
-            await Frames(1);
-            // It counts when a program is ordered, not when it is ready.
-            if (Graphics.Compiled() != compiled) (compiled, since, quiet) = (Graphics.Compiled(), watch.Elapsed.TotalSeconds, 1.5);
-        }
-        // Two measurements that agree.
-        Reading before = await Measure(0.4, true);
-        for (int n = 0; ; n++)
-        {
-            Reading now = await Measure(0.5, true);
-            if (n == 4 || Math.Abs(now.Frame - before.Frame) < 0.06 * now.Frame + 0.2) return now;
-            before = now;
-        }
-    }
-
-    private readonly List<double> _frames = [], _card = [], _processor = [];
-    private readonly List<double[]> _steps = [];
-
-    /// <param name="still">Every picture is the same: a slow one among them comes from something else.</param>
-    private async Task<Reading> Measure(double seconds, bool still = false)
-    {
-        FreeRate(); // every changed setting brings the limits of the player back
-        _frames.Clear(); _card.Clear(); _processor.Clear(); _steps.Clear();
-        Rid view = GetViewport().GetViewportRid();
-        double triangles = 0, calls = 0, last = Time.GetTicksUsec(), start = last;
-        int least = _quick ? 1 : 8;
-        while (_frames.Count < least || last - start < seconds * 1e6)
-        {
-            await Frames(1);
-            double now = Time.GetTicksUsec();
-            _frames.Add((now - last) / 1000);
-            last = now;
-            _card.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(view));
-            _processor.Add(_scripts + RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu());
-            if (StopWatch.Read(new double[StopWatch.Parts.Length]) is { } steps) _steps.Add(steps);
-            triangles += RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
-            calls += RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
-        }
-        int count = _frames.Count;
-        double average = still ? Middle(_frames) : _frames.Average(), slow = _frames.Order().ElementAt((int)(count * 0.99));
-        double[] parts = [.. Enumerable.Range(0, StopWatch.Parts.Length).Select(p => _steps.Count == 0 ? 0 : Middle(_steps.Select(s => s[p])))];
-        return new Reading(average, slow, Middle(_card), Middle(_processor), parts, triangles / count, calls / count);
-    }
-
-    /// <summary>Development only, --heavy: the battle goes on for 24 seconds of the game, two by two, with --giants with two of them. Use it with --fixed-fps 30.</summary>
-    private async Task Heavy()
-    {
-        Video.SetPreset(Mild, save: false);
-        FreeRate();
-        Rid view = GetViewport().GetViewportRid();
+        Say(T("Looking for the best picture ..."));
         _battle!.Paused = false;
-        for (int part = 0; part < 12; part++)
+        await Fight(1); // so that there is smoke
+        _battle.Paused = true;
+        var fits = new Dictionary<int, bool>();
+        var told = new List<string>();
+        int at = Usual;
+        while (true)
         {
-            if (part == 6 && _giants[1] is >= 0 and var fallen && _battle.Match.World.Alive[fallen]) _battle.Match.World.Health[fallen] = 1;
-            List<double> whole = [], scripts = [], drawing = [], calls = [], triangles = [];
-            for (int n = 0; n < 60; n++)
-            {
-                ulong began = Time.GetTicksUsec();
-                await Frames(1);
-                whole.Add((Time.GetTicksUsec() - began) / 1000.0);
-                scripts.Add(_scripts);
-                drawing.Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu());
-                calls.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame));
-                triangles.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame));
-            }
-            GD.Print($"HEAVY {part * 2,2} s: {_battle.Match.World.Alive.Count(a => a)} units, {_battle.Now.Giants.Count} giants, frame {Middle(whole):F2} ms, scripts {Middle(scripts):F2} ms (most {scripts.Max():F1}), drawing {Middle(drawing):F2} ms, {calls.Average():F0} calls (most {calls.Max():F0}), {triangles.Average() / 1e6:F2} million triangles (most {triangles.Max() / 1e6:F2}), {_battle.WorkOfShots}");
+            Use(at);
+            await Quiet(at == Usual ? 4 : 2);
+            Reading r = await Look(_quick ? 1 : 14, 0.35);
+            double time = Math.Max(r.Frame, r.Card);
+            told.Add($"{Named(Choices[at].Level)} {Video.DrawnLines:F0}p {time:F1} ms (graphics card {r.Card:F1}, processor {r.Processor:F1})"); // no text
+            fits[at] = time <= Spare;
+            _still[at] = r.Rate;
+            int next = at;
+            if (!fits[at]) next = Lower(at, r.Card > 0 ? r.Card : r.Frame, r.Processor, Spare);
+            else if (at > 0 && !fits.ContainsKey(at - 1) && time * Work(at - 1) / Work(at) <= Spare) next = at - 1; // it may do better
+            if (next == at) break;
+            if (fits.TryGetValue(next, out bool known)) { if (known) at = next; break; }
+            if (Now > Tries && !_quick) { at = Math.Max(at, next); break; } // no time to try it: by the numbers it fits
+            at = next;
         }
+        // The last one was a try at something better that did not come true.
+        if (fits.TryGetValue(at, out bool good) && !good && fits.Where(f => f.Value).Select(f => f.Key).DefaultIfEmpty(-1).Min() is >= 0 and var best) at = best;
+        Report($"Standing still: {string.Join("; ", told)}"); // no text
+        return at;
     }
 
-    private static double Middle(IEnumerable<double> values) { double[] all = [.. values.Order()]; return all[all.Length / 2]; }
+    private static bool Good(Reading r) => r.Rate >= 0.97 * Goal && 1000 / r.Slow >= Slowest;
+
+    /// <summary>Another picture would help. When only single moments are too long and the graphics card has time to spare, it would not.</summary>
+    private static bool TooSlow(Reading r) => r.Rate < 0.97 * Goal || !Good(r) && r.Card > 800 / Goal;
 
     private async Task Frames(int count)
     {
         for (int n = 0; n < count; n++)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            _frameBegan = Time.GetTicksUsec();
             if (_gone || !IsInstanceValid(this) || !IsInsideTree()) throw new OperationCanceledException();
         }
     }
+
+    private async Task Fight(double seconds)
+    {
+        _battle!.Paused = false;
+        double until = Now + (_quick ? 0.1 : seconds);
+        do await Frames(1); while (Now < until);
+    }
+
+    /// <summary>Waits until the graphics card has all its programs: the first pictures with a change are not like the others.</summary>
+    private async Task Quiet(double most)
+    {
+        if (_quick) { await Frames(1); return; }
+        double until = Now + most, since = Now;
+        ulong compiled = Graphics.Compiled();
+        // It counts when a program is ordered, not when it is ready.
+        for (int n = 0; Now < until && (n < Behind + 3 || Now - since < 0.4); n++)
+        {
+            await Frames(1);
+            if (Graphics.Compiled() != compiled) (compiled, since) = (Graphics.Compiled(), Now + 0.4);
+        }
+    }
+
+    private static double Middle(IEnumerable<double> values) { double[] all = [.. values.Order()]; return all.Length == 0 ? 0 : all[all.Length / 2]; }
 }
