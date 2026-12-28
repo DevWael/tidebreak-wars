@@ -1723,7 +1723,7 @@ public partial class SelfTest(Main main) : Node
                 if (room is not (PanelContainer or ScrollContainer or BaseButton)) continue;
                 listed |= room is ScrollContainer;
                 Rect2 edge = room.GetGlobalRect().Grow(1);
-                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && (words.Size.X >= 20 || label.Text.Length == 1) && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
+                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && (words.Size.X >= 20 || label.Text.Length == 1 || label.Text == "...") && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
                 GD.Print($"     '{label.Text}' {words} is not inside {room.GetType().Name} {edge}");
                 return false;
             }

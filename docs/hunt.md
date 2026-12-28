@@ -56,6 +56,7 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 7 | A warship drives against a rock for minutes instead of around it | It cut the corner of its way over ground that is dry at low water. A ship that got nowhere for two seconds now looks at the sea of this moment before it cuts | 452 with `kind=giants` |
 | 8 | **After a bridge has fallen, new units stay inside their factory and follow no order, to the end of the match** | The map was measured anew with the buildings on it, so the inside of each factory was an island. It is measured without buildings now, as at the start | 454 with `kind=giants` |
 | 9 | A truck stands in its own wall and stays there | As nr. 1, with a wall: the free cell beside it was near enough to call itself there | 452 with `kind=giants` |
+| 10 | After a match of teams (2v2, 1v2) the result has the name and flag of one country above the numbers of the whole team | The table was made for two players | the pictures of a 1v2 |
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
@@ -64,6 +65,9 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 - **Tanks wait for minutes** at the water with a slow sea: they wait for low water.
 - **Ships lie on the sand** for a whole low water. The computers' fleets are pushed there by their own ships in narrow harbours.
 - **Two Easy computers** against each other can take longer than an hour: an Easy army stays small, however much money it has.
+
+- **A computer's short wall with a gate in the middle of its base** is meant: it stands before a gun, on the side from which enemies come.
+- **The tip "The sea comes back" at high water** in the pictures of `--diary`: the tip stays for some real seconds, and the diary jumps ahead in the match.
 
 ## Open
 
