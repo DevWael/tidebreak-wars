@@ -181,6 +181,7 @@ public partial class Battle : Node3D
 
     public override void _Process(double delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Rest);
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         bool settles = !Paused && Frozen && _settles > 0;
@@ -286,6 +287,7 @@ public partial class Battle : Node3D
     /// <summary>Shows what the last tick has brought. The same one again does no harm. Tells whether the match goes on.</summary>
     private bool ShowTick()
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.World);
         CheckStep();
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();
