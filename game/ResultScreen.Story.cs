@@ -98,14 +98,14 @@ public sealed partial class ResultScreen
         int me = Sides.Own, other = 1 - me;
         bool teams = battle.Match.Players.Length > 2;
         Named(me, teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You"), false);
-        Number(of(me), me);
+        if (now.Wave == null) Number(of(me));
         Menu.Gap(row);
         if (now.Wave is { } wave) AddWaves(row, wave); else Menu.Tag(row, tag, Menu.Quiet, 19);
         Menu.Gap(row);
-        if (now.Wave == null || battle.Base != null) Number(of(other), other);
+        if (now.Wave == null) Number(of(other));
         Named(other, teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy"), true);
 
-        void Number(string text, int side) => Menu.Words(row, text, 32, Menu.Ink, Look.Title);
+        void Number(string text) => Menu.Words(row, text, 32, Menu.Ink, Look.Title);
 
         void Named(int side, string name, bool last)
         {
@@ -276,8 +276,8 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         {
             double at = p / (double)points * (count - 1);
             long[] now = Mean(at, Math.Max(1, count / 90));
-            double all = Math.Max(1, now.Sum()), so = 0;
-            for (int e = 0; e < sides; e++) edges[e + 1][p] = (float)((so += now[order[e]]) / all);
+            double all = now.Sum(), so = 0;
+            for (int e = 0; e < sides; e++) edges[e + 1][p] = (float)(all <= 0 ? (e + 1.0) / sides : (so += now[order[e]]) / all); // nobody has anything yet: all are equal
         }
         float right = box.Position.X + box.Size.X * Math.Min(shown, known);
         for (int e = 0; e < sides; e++)
@@ -329,6 +329,6 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
 
     private static string SignOf(TurnKind kind) => kind switch
     {
-        TurnKind.FirstFight or TurnKind.Battle => "fight", TurnKind.Landing => "ship", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", _ => "flag",
+        TurnKind.FirstFight or TurnKind.Battle => "fight", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", _ => "flag",
     };
 }
