@@ -51,10 +51,14 @@ public sealed class BaseView(Match match)
     public bool LacksCommand { get; private set; }
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
+    private UnitType[] AllOf(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index))];
+    /// <summary>How many a page has with all its upgrades: its columns go by that, also when the upgrades are gone.</summary>
+    public int Breadth(Tab tab) => AllOf(tab).Length;
+
     /// <summary>What a page has. Its upgrades leave it together, when the last one is there: so nothing changes its place before.</summary>
     public int[] Offers(Tab tab)
     {
-        UnitType[] all = [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index))];
+        UnitType[] all = AllOf(tab);
         bool done = all.All(t => t.Upgrade == null || Has(t.Index));
         return [.. all.Where(t => t.Upgrade == null || !done).Select(t => t.Index)];
     }

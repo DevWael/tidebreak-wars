@@ -67,15 +67,16 @@ public partial class SelfTest
         await Click(at, MouseButton.Right);
         await Goes(() => Jobs(arc) == 0, 2);
         Check("a right-click takes it back", Jobs(arc) == 0 && !own.Has(arc.Type.Index));
+        Dictionary<int, Rect2> stood = new(menu.Pictures);
         await Click(at, MouseButton.Left);
         await Goes(() => own.Has(arc.Type.Index), 60);
         Check("then it is there", own.Has(arc.Type.Index) && world.HasUpgrade(0, arc) && Jobs(arc) == 0);
         await Frames(3);
-        Check("it stays in its place, and nothing else has moved", own.Offers(Tab.Vehicles).SequenceEqual(offers) && menu.Pictures[arc.Type.Index].HasPoint(at));
+        Check("the last upgrade of a page leaves it, and nothing else has moved", own.Offers(Tab.Vehicles).SequenceEqual(offers[..^1]) && menu.Pictures.Count == offers.Length - 1 && menu.Pictures.All(p => p.Value.IsEqualApprox(stood[p.Key])));
         int given = battle.OrdersGiven;
         await Click(at, MouseButton.Left);
         await Click(at, MouseButton.Right);
-        Check("a click on one with a tick does nothing", battle.OrdersGiven == given && Jobs(arc) == 0);
+        Check("a click where it stood orders nothing", battle.OrdersGiven == given && Jobs(arc) == 0);
         Shoot("upgrade-bought");
 
         // The same with keys.
