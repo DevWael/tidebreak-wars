@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using Godot;
 using TidebreakWars.Film;
 using Script = TidebreakWars.Film.Script;
@@ -18,8 +19,22 @@ public sealed class FilmStage
     public bool Leaves { get; init; }
     public FilmShot[] Shots = [];
     /// <summary>The match at its beginning, packed as in a save, and the number of the next order.</summary>
-    internal byte[]? State;
-    internal int StateSize => State?.Length ?? 0;
+    private byte[]? _packed;
+    private int _length;
+    internal void Keep(byte[] state)
+    {
+        using var small = new MemoryStream();
+        using (var zip = new DeflateStream(small, CompressionLevel.Fastest, true)) zip.Write(state);
+        (_packed, _length) = (small.ToArray(), state.Length);
+    }
+    internal byte[] Whole()
+    {
+        var state = new byte[_length];
+        using var zip = new DeflateStream(new MemoryStream(_packed!, false), CompressionMode.Decompress);
+        zip.ReadExactly(state);
+        return state;
+    }
+    internal int StateSize => _packed?.Length ?? 0;
     internal int Next;
     /// <summary>The shot of a moment, counted from the beginning of the stage.</summary>
     public (FilmShot Shot, double At, int Number) ShotAt(double seconds)
@@ -141,7 +156,7 @@ public sealed class FilmWork : IDisposable
         (MatchState state, Projector projector) = Show.Timeline.Reach(from, _end.Token).GetAwaiter().GetResult();
         Match match = state.Match;
         stage.Next = state.OrdersBefore + match.Log.Count;
-        stage.State = state.Save(orders: false);
+        stage.Keep(state.Save(orders: false));
         Map map = match.World.Map;
         int home = map.Home(match.World.StartOf(Battle.Player), Mover.Land);
         (int x, int y) = leaves ? (scene.From.X, scene.From.Y) : scene.X >= 0 ? (scene.X, scene.Y) : (map.CentreX(home), map.CentreY(home));
@@ -184,7 +199,7 @@ public sealed class FilmWork : IDisposable
 
     /// <summary>The match at the beginning of a stage, ready to be drawn. It takes a moment, so it is asked for one stage ahead.</summary>
     public Task<(MatchState State, Projector Projector)> Load(FilmStage stage) => Task.Run(() =>
-        (MatchState.Load(stage.State!, fresh: MatchState.Begin(new Match(Show.Tape.Setup, replay: true), replay: true)), new Projector(Show.Tape, stage.Next)));
+        (MatchState.Load(stage.Whole(), fresh: MatchState.Begin(new Match(Show.Tape.Setup, replay: true), replay: true)), new Projector(Show.Tape, stage.Next)));
 
     public void Dispose()
     {

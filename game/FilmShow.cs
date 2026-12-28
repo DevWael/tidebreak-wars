@@ -24,6 +24,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
     public double InShot { get; private set; }
     /// <summary>For measuring: how long the picture stood still when a scene was put up, in seconds.</summary>
     public double LongestBlack { get; private set; }
+    public readonly List<(double Battle, double All)> Times = [];
     /// <summary>The clock of the pictures and not that of the music: for films that are written to a file, and for tests.</summary>
     public bool Steps { get; init; }
 
@@ -155,13 +156,15 @@ public sealed partial class FilmShow(FilmWork work) : Node
         work.Show.Pace = 1;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         _battle = Staged!(state, projector);
+        TimeSpan begun = clock.Elapsed;
         double wanted = Shot.TickAt(InShot);
         const int steps = 14;
         work.Show.Pace = 1;
         double runs = Math.Max(0, (wanted - _battle.TickNow) / 20);
         if (runs > 0) _battle.RunIn(steps, Math.Min(runs, 4) / steps);
         _shown = 0;
-        LongestBlack = Math.Max(LongestBlack, clock.Elapsed.TotalSeconds);
+        if (stage > 0) LongestBlack = Math.Max(LongestBlack, clock.Elapsed.TotalSeconds); // before the first one is only the loading screen
+        Times.Add((begun.TotalSeconds, clock.Elapsed.TotalSeconds));
         return true;
     }
 

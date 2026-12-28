@@ -286,7 +286,8 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
 
     // ---- The choice ----
 
-    private void Add(IEnumerable<Try> tries, double tick, double seconds, (double, double)[] pace)
+    /// <param name="wide">The smoke itself belongs to the picture.</param>
+    private void Add(IEnumerable<Try> tries, double tick, double seconds, (double, double)[] pace, bool wide = false)
     {
         Try[] all = [.. tries];
         if (all.Length == 0) return;
@@ -296,6 +297,13 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         Parallel.For(0, all.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, System.Environment.ProcessorCount - 2) }, n => shots[n] = Shoot(all[n]));
         int best = 0;
         for (int n = 1; n < all.Length; n++) if (shots[n].Worth > shots[best].Worth) best = n;
+        // Something stands before every place, mostly smoke. Then one steps back and sees the whole of it.
+        if (shots[best].Worth < 0 && !wide)
+        {
+            Vector3 there = all[best].About(tick).Item1;
+            Add(Around(ShotKind.Crane, there + Vector3.Up * 6, 45, [9, 14, 21], [120, 160, 200], 1, 0.94f, (40, 37), 16, 1), tick, seconds, pace, wide: true);
+            return;
+        }
         Eye middle = shots[best].At(seconds / 2);
         (_last, _lastWay, _lastActor) = (all[best].Kind, (middle.Target - middle.Place).Normalized(), all[best].Who);
         Shots.Add(shots[best]);
@@ -311,7 +319,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
                 (own, begins) = ([(seconds, speed)], flight.Start + 1);
             }
             var shot = new FilmShot { Kind = one.Kind, Seconds = seconds, Pace = own, Tick = begins, Anchor = one.Anchor, Target = one.Target, About = one.About, Round = one.Round, Up = one.Up, Far = one.Far, Fov = one.Fov, Hand = one.Hand, Rides = one.Rides };
-            shot.Worth = Judge(shot, one);
+            shot.Worth = Judge(shot, one, wide);
             return shot;
         }
     }
@@ -325,7 +333,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     }
 
     /// <summary>From 0, never, upwards. Below 0 something is in the way.</summary>
-    private double Judge(FilmShot shot, in Try from)
+    private double Judge(FilmShot shot, in Try from, bool wide)
     {
         double worth = 0;
         int blocked = 0;
@@ -337,7 +345,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             float top = set.TopAt(eye.Place.X, eye.Place.Z);
             if (eye.Place.Y < top + 0.9f) return -100 - blocked; // in the ground, a tree, a building or the sea
             (Vector3 place, float reach) = shot.About(tick);
-            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && !take.IsVeiled(eye.Place, place, tick);
+            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && (wide || !take.IsVeiled(eye.Place, place, tick));
             if (!clear) blocked++;
             float far = eye.Place.DistanceTo(place), tall = reach / (far * Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)));
             // It should fill from a sixth to a half of the height.
