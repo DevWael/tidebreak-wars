@@ -20,6 +20,7 @@ public sealed class Timeline : IDisposable
     private volatile int _reached = -1;
     private volatile bool _done;
     private Task<MatchState>? _spare;
+    private readonly Action<Match>? _watch;
 
     /// <summary>The tick up to which every moment can be reached at once.</summary>
     public int Reached => _reached;
@@ -27,13 +28,16 @@ public sealed class Timeline : IDisposable
     public int End { get; private set; }
     /// <summary>What went wrong, for builders, or null.</summary>
     public string? Wrong { get; private set; }
+    /// <summary>The second match has come to its end, or stopped.</summary>
+    public bool Done => _done;
     public int States { get { lock (_lock) return _states.Count; } }
     public long Memory { get { lock (_lock) return _used; } }
 
     /// <param name="room">For all states together, in bytes. When it is full every second state goes, and from then on they are twice as far apart.</param>
-    public Timeline(Tape tape, long room = 200L << 20)
+    /// <param name="watch">Looks at the second match after every tick, on its thread, with all events of that tick. It may only read.</param>
+    public Timeline(Tape tape, long room = 200L << 20, Action<Match>? watch = null)
     {
-        (_tape, _room, End) = (tape, room, tape.Ticks);
+        (_tape, _room, End, _watch) = (tape, room, tape.Ticks, watch);
         new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Replay" }.Start();
     }
 
@@ -44,6 +48,7 @@ public sealed class Timeline : IDisposable
         {
             (MatchState state, Projector projector) = Projector.Begin(_tape);
             Match match = state.Match;
+            match.World.KeepEvents |= _watch != null;
             while (!_end.IsCancellationRequested)
             {
                 int tick = match.World.Tick, minute = tick / Chronicle.Minute;
@@ -57,6 +62,9 @@ public sealed class Timeline : IDisposable
                 if (tick >= _tape.Ticks) { if (match.Fingerprint() != _tape.Last) Stop("The replay ends as another match"); return; }
                 projector.Step(match);
                 if (match.World.Tick == tick) { Stop($"The match is over at tick {tick} already"); return; }
+                if (_watch == null) continue;
+                _watch(match);
+                match.World.Events.Clear();
             }
         }
         catch (Exception problem) { Stop($"{problem.GetType().Name}: {problem.Message}"); } // wild orders in a file, or a fault in the rules

@@ -1,0 +1,102 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// How ships lie in the water: a bow wave and arms of foam that fit each hull, and how it rocks. A small boat dances and lifts its bow
+/// when it hurries, a battery of guns rolls slowly, leans out of its turns and heels over when it fires.
+/// All of it is for the eye: the rules know nothing of it. What stays behind on the water is in Trails.cs.
+/// </summary>
+public sealed partial class Sailing : Node3D
+{
+    /// <summary>A hull at the water: half its width, where it begins and ends from the middle, and how long the model is.</summary>
+    public readonly record struct Hull(float Wide, float Stem, float Stern, float Long);
+
+    private readonly MultiMesh _waves;
+    private readonly Dictionary<string, Hull> _hulls = [];
+    private readonly float[] _pace = new float[Snapshot.Capacity], _turn = new float[Snapshot.Capacity];
+    private readonly Vector2[] _tilt = new Vector2[Snapshot.Capacity], _push = new Vector2[Snapshot.Capacity]; // over the bow and to the side: how far, and how fast
+    private int _next;
+    private float _delta;
+    private double _clock;
+
+    public Sailing(Landscape land)
+    {
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://hull_wave.gdshader"), RenderPriority = 1 };
+        paint.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        _waves = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = Vector2.One }, InstanceCount = 16, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D { Multimesh = _waves, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+    }
+
+    /// <summary>For the self-test: how many ships draw a wave now.</summary>
+    internal int Waves => _next;
+    internal float PaceOf(int unit) => _pace[unit];
+
+    public void Begin(float delta) => (_next, _delta, _clock) = (0, delta, _clock + delta);
+    public void End() => _waves.VisibleInstanceCount = _next;
+
+    /// <summary>Read from the model itself, so a new hull has its wave at once.</summary>
+    public Hull HullOf(UnitType type)
+    {
+        if (_hulls.TryGetValue(type.Model, out Hull known)) return known;
+        float reach = Math.Max(1, type.Reach / 1000f);
+        var hull = new Hull(reach * 0.28f, reach * 0.95f, -reach * 0.95f, UnitModels.LengthOf(type));
+        string file = $"res://assets/units/{type.Model}.glb";
+        if (ResourceLoader.Exists(file) && UnitModels.LoadLevels(file)[2] is ArrayMesh shape)
+        {
+            // Everything between 0.8 and 1.8 m above the keel: the sea stands at 1.2 m.
+            float wide = 0, stem = float.MinValue, stern = float.MaxValue;
+            Godot.Collections.Array lists = shape.SurfaceGetArrays(0);
+            foreach (Vector3 point in lists[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                if (point.Y is > 0.8f and < 1.8f) (wide, stem, stern) = (Math.Max(wide, Math.Abs(point.X)), Math.Max(stem, point.Z), Math.Min(stern, point.Z));
+            if (wide > 0.3f && stem - stern > 2) hull = hull with { Wide = Math.Min(wide, (stem - stern) * 0.24f), Stem = stem, Stern = stern };
+        }
+        return _hulls[type.Model] = hull;
+    }
+
+    /// <summary>It fired: the whole hull gives way, a large gun in a small hull most.</summary>
+    /// <param name="away">Where the shot goes, from the bow, in radians.</param>
+    public void Shot(int unit, UnitType type, float away, float strong) =>
+        _push[unit] = (_push[unit] + new Vector2(-Mathf.Cos(away), Mathf.Sin(away)) * strong / Math.Clamp(HullOf(type).Long / 20, 0.5f, 1.6f)).LimitLength(0.6f);
+
+    /// <summary>How a ship that floats leans now. Call it once for each in every frame.</summary>
+    /// <param name="went">How far it came over the water in the last tick, in m. The tide that lifts it does not count.</param>
+    /// <param name="turned">How far it turned in the last tick, in radians.</param>
+    public Basis Rock(int unit, UnitType type, float went, float turned, bool isNew)
+    {
+        float size = Math.Clamp(HullOf(type).Long / 22, 0.4f, 1.5f), now = (float)_clock, own = unit * 1.7f;
+        if (isNew) (_pace[unit], _turn[unit], _tilt[unit], _push[unit]) = (0, 0, Vector2.Zero, Vector2.Zero);
+        float slow = 1 - Mathf.Exp(-2.2f * _delta / size);
+        _pace[unit] = Mathf.Lerp(_pace[unit], Math.Clamp(went * 1000 / Math.Max(1, type.Speed), 0, 1), slow);
+        _turn[unit] = Mathf.Lerp(_turn[unit], turned, slow);
+        // A spring brings it back upright, and it swings a little too far.
+        (Vector2 tilt, Vector2 push) = (_tilt[unit], _push[unit]);
+        for (float left = Math.Min(_delta, 0.2f); left > 0; left -= 0.02f)
+        {
+            float step = Math.Min(left, 0.02f);
+            push -= (tilt * (9 / size) + push * 1.6f) * step;
+            tilt += push * step;
+        }
+        (_tilt[unit], _push[unit]) = (tilt, push);
+        float pitch = 0.017f / size * Mathf.Sin(now * 1.15f / Mathf.Sqrt(size) + own) - 0.045f * _pace[unit] * Math.Max(0, 1.05f - size) + tilt.X;
+        float roll = 0.030f / Mathf.Sqrt(size) * Mathf.Sin(now * 0.92f / Mathf.Sqrt(size) + own * 1.3f) + Math.Clamp(_turn[unit] * 1.5f, -0.10f, 0.10f) + tilt.Y;
+        return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -0.16f, 0.16f), 0, Math.Clamp(roll, -0.24f, 0.24f)));
+    }
+
+    /// <summary>The water that it moves. Nothing when it lies still.</summary>
+    /// <param name="light">1 for a hull in the water, less for one that flies on wings.</param>
+    public void Wave(int unit, UnitType type, Vector3 place, float heading, float level, float light = 1)
+    {
+        float pace = _pace[unit] * light;
+        if (pace < 0.06f) return;
+        Hull hull = HullOf(type);
+        float all = hull.Stem - hull.Stern, across = 2 * (hull.Wide + 0.40f * all * 1.75f), along = 1.95f * all;
+        // Its middle lies behind the ship: the arms are longer than the hull.
+        float back = (hull.Stem + hull.Stern) / 2 - 0.425f * all;
+        var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+        Transform3D where = new(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(across, 1, along)), new Vector3(place.X, level + 0.07f, place.Z) + way * back);
+        float bend = Math.Clamp(_turn[unit] / Math.Max(0.05f, _pace[unit] * type.Speed / 1000f) * 0.5f, -0.02f, 0.02f);
+        Crowds.Put(_waves, _next++, where, new Color(0.5f + bend / 0.04f, unit * 0.618f % 1, 0), new Color(pace, hull.Wide, hull.Stem, hull.Stern));
+    }
+}

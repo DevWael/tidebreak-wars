@@ -95,10 +95,15 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         var map = new MissionMap(mission) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         pictures.AddChild(map);
 
-        VBoxContainer said = Menu.Column(_briefing, tight ? 6 : 8);
+        int between = tight ? 6 : 8;
+        VBoxContainer said = Menu.Column(_briefing, between);
+        // Who says several sentences has a face as high as all of them.
+        int[] runs = [.. mission.Briefing.Select((l, n) => mission.Briefing.Skip(n).TakeWhile(o => o.Who == l.Who).Count())];
+        float face = Speaks.WideOf(runs.Max(), between);
         for (int n = 0; n < mission.Briefing.Length; n++)
         {
-            var line = new Speaks(mission.Briefing[n], $"m_{mission.Id}_briefing{n}", n == 0 || mission.Briefing[n - 1].Who != mission.Briefing[n].Who);
+            var line = new Speaks(mission.Briefing[n], $"m_{mission.Id}_briefing{n}", n > 0 && mission.Briefing[n - 1].Who == mission.Briefing[n].Who ? 0 : runs[n], between, face);
+            if (n > 0 && mission.Briefing[n - 1].Who == mission.Briefing[n].Who) line.Before = _lines[^1].Before ?? _lines[^1];
             _lines.Add(line);
             said.AddChild(line);
         }
@@ -135,19 +140,40 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     }
 
     /// <summary>One sentence of the briefing, with the face of who says it.</summary>
-    private sealed partial class Speaks(MissionLine line, string voice, bool first) : Control
+    private sealed partial class Speaks(MissionLine line, string voice, int run, int between, float face) : Control
     {
         public string Voice => voice;
-        public bool Heard { get; set { field = value; QueueRedraw(); } }
-        private const float High = 46, Indent = 62;
+        public bool Heard { get; set { field = value; if (value) (Before ?? this)._now = line; QueueRedraw(); } }
+        /// <summary>Whose face speaks these words: the first sentence of the same person, or null when it is this one.</summary>
+        public Speaks? Before { get; set; }
+        private MissionLine _now = line;    // what the face says now or has said last
+        private FaceMood _mood = FaceArt.MoodOf(line.Mood);
+        private float _much = 1;
+        private const float High = 46;
+        private float Indent => face + 18;
+        private static float HighOf(int run, int between) => run * High + (run - 1) * between;
+        /// <summary>How wide the face is of somebody who says so many sentences.</summary>
+        public static float WideOf(int run, int between) => Math.Min(118, HighOf(run, between) * 0.95f);
+
+        public override void _Process(double delta)
+        {
+            if (run == 0) return;
+            // From one mood to another a face goes through the calm one.
+            FaceMood wanted = FaceArt.MoodOf(_now.Mood);
+            _much = Mathf.MoveToward(_much, _mood == wanted ? 1 : 0, (float)delta * 3.5f);
+            if (_much == 0) _mood = wanted;
+            QueueRedraw();
+        }
+
+        private bool Speaking => Heard || GetParent().GetChildren().OfType<Speaks>().Any(s => s.Before == this && s.Heard);
 
         public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(0, High));
 
         public override void _Draw()
         {
             Look.Turn(this);
-            if (first) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, 44, High), young: line.Who == "ten"); // no text
-            string text = Language.Said(voice) ?? T(line.Text), name = first ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking)); // no text
+            string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             float right = name == "" ? 0 : Look.Wide(name, 18, Look.Strong) + 20;
             Look.Plain(this, new Vector2(Indent, 31), text, Menu.Letters(text, 24, Size.X - Indent - right, Look.Strong), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
             if (name != "") Look.Plain(this, new Vector2(Size.X, 30), name, 18, Menu.Quiet, HorizontalAlignment.Right, Look.Strong);

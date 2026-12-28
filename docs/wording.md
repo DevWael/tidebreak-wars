@@ -59,7 +59,8 @@ An event is told **once**: by the voice, or by a text, or by a sound. The ring o
 | the announcer | Harbour Control (he says it himself, once), the narrator | `Narrator` |
 | your record | statistics, career | |
 | controller, button, stick, cross | gamepad, joystick, D-pad, bumper | `Pad`, `PadKey` |
-| replay | recording, playback, film | `Tape`, `Showing` |
+| replay | recording, playback | `Tape`, `Showing` |
+| film (one or two minutes of a match, cut by the game) | movie, trailer, highlights | `FilmWork`, `FilmShow` |
 | Easy, Medium, Hard, Admiral | level 1 to 4 | `BotLevel` |
 
 Documents for people who work on the code may say Ebb and Flood where they name the constants, and "narrator" for the announcer. Names of buildings and units are names: "Brine Extractor" stays.
