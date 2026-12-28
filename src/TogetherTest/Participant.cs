@@ -56,7 +56,7 @@ internal sealed class Participant : IDisposable
         session.Lands = PrintOf;
     }
 
-    public static ulong? PrintOf(string map) => NewCoast.Coast.NumberOf(map) is { } number ? NewCoast.Coast.Of(number).Print() : null;
+    public static ulong? PrintOf(string map) => NewCoast.Coast.NumberOf(map) is { } number ? NewCoast.Coast.Of(number).Print() : NewCoast.OwnCoast.Of(map) is { } drawing ? new NewCoast.Coast(drawing).Print() : null;
 
     public void Look(long now, int until) { Listen(now); Go(now, until); }
 

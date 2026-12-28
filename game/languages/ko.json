@@ -4102,7 +4102,9 @@
   "Rockfall": "산사태",
   "Volcano": "화산",
   "Whirlwind": "용오름",
-  "Not on this map": "이 지도에는 없음"
+  "Not on this map": "이 지도에는 없음",
+  "Ghost ship": "유령선",
+  "Forest fire": "산불"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "컴퓨터가 대신 플레이",
@@ -4319,6 +4321,8 @@
   "Draw": "그리기",
   "Your own coasts": "나만의 해안",
   "Delete {0}?": "{0}: 삭제할까요?",
-  "Keep": "남겨 두기"
+  "Keep": "남겨 두기",
+  "Move this start": "이 시작 위치를 옮기십시오",
+  "Draw this another way": "이곳을 다르게 그리십시오"
  }
 }

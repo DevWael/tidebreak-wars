@@ -4357,7 +4357,9 @@
   "Not on this map": "На этой карте нет",
   "Volcano": "Вулкан",
   "Whirlwind": "Смерч",
-  "Wild land": "Буйство природы"
+  "Wild land": "Буйство природы",
+  "Ghost ship": "Корабль-призрак",
+  "Forest fire": "Лесной пожар"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "КОМПЬЮТЕР ИГРАЕТ ЗА",
@@ -4577,6 +4579,8 @@
   "Draw": "Рисовать",
   "Your own coasts": "Ваши берега",
   "Delete {0}?": "Удалить {0}?",
-  "Keep": "Оставить"
+  "Keep": "Оставить",
+  "Move this start": "Передвиньте этот старт",
+  "Draw this another way": "Нарисуйте это иначе"
  }
 }

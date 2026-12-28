@@ -85,6 +85,7 @@ public partial class SelfTest
         Session host = Page().Session!;
         Check("alone nobody can start, and it says why", Seen("Go")!.Disabled && Says("Nobody else is here"));
         friend = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "france"), version: Main.Version);
+        friend.Breathe(); // as in the game: on a busy machine a page takes longer than the ten seconds after which somebody silent loses his place
         var lives = new Friend(friend);
         AddChild(lives);
         Check("a friend comes and is seen", await Soon(() => friend.Stage == Phase.Table && host.Table!.Chairs[1].Name == "Sami" && Seen("Country1") != null));
