@@ -36,7 +36,12 @@ public sealed class Bridge(BridgePlan plan, int[] cells)
     internal static Bridge Lay(BridgePlan plan, Map map)
     {
         var bridge = new Bridge(plan, []);
-        return new Bridge(plan, [.. Enumerable.Range(0, map.Cells).Where(cell => bridge.FarFrom(map.CentreX(cell), map.CentreY(cell)) == 0)]);
+        // Row by row, but only as far as the bridge can reach whatever its direction is.
+        int reach = plan.Wide / 2 + Map.CellSize, x0 = Math.Min(plan.From[0], plan.To[0]) - reach, x1 = Math.Max(plan.From[0], plan.To[0]) + reach, y0 = Math.Min(plan.From[1], plan.To[1]) - reach, y1 = Math.Max(plan.From[1], plan.To[1]) + reach;
+        var cells = new List<int>();
+        for (int row = map.CellAt(x0, y0) / map.Width; row <= map.CellAt(x0, y1) / map.Width; row++)
+            for (int cell = row * map.Width + map.CellAt(x0, 0); cell <= row * map.Width + map.CellAt(x1, 0); cell++) if (bridge.FarFrom(map.CentreX(cell), map.CentreY(cell)) == 0) cells.Add(cell);
+        return new Bridge(plan, [.. cells]);
     }
 }
 

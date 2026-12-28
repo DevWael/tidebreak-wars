@@ -1,7 +1,7 @@
 """Everything heavy on wheels: the trucks of the countries, the pickup, the jammer and the laser. They share chassis and small parts, never a cab."""
 import numpy as np
 
-import parts
+import model_parts as parts
 
 
 # ---- What they share. Sides are written for x > 0, inside "with m.both(...)" ----

@@ -42,8 +42,9 @@ public partial class SelfTest
 
     private async Task Seconds(double seconds)
     {
+        // By the clock on the wall and by the time of the game: on a busy computer few pictures come in half a second, and a button is held by the time of the game.
         ulong until = Time.GetTicksMsec() + (ulong)(seconds * 1000);
-        while (Time.GetTicksMsec() < until) await Frames(1);
+        for (double played = 0; Time.GetTicksMsec() < until || played < seconds; played += GetProcessDeltaTime()) await Frames(1);
     }
 
     private async Task PadHold(JoyButton button, double seconds)
@@ -107,7 +108,7 @@ public partial class SelfTest
         Check("one press opens the set-up, and the ring stands on START", Find<SetupScreen>(main).Any() && PadPlace() is Button { Text: "START" }, $"{(PadPlace() as Button)?.Text}");
         await PadShoot("pad-setup");
         await PadTap(JoyButton.A);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         if (!OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots"))) HideWorld(battle);
         await Frames(6);
@@ -427,7 +428,7 @@ public partial class SelfTest
         await PadTap(JoyButton.A, 10);
         found &= await PadToButton(b => b.Text.Equals("Watch", StringComparison.OrdinalIgnoreCase));
         await PadTap(JoyButton.A, 4);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b.Replay != null && !b.Paused) && !main.HasScreen, 1500);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b.Replay != null && !b.Paused) && !main.HasScreen);
         battle = main.GetChildren().OfType<Battle>().Last(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(6);
@@ -452,7 +453,7 @@ public partial class SelfTest
         float moved = battle.Focus.DistanceTo(focus);
         await PadTap(JoyButton.A, 4);
         // A jump makes the battle anew.
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => b != old && !b.IsQueuedForDeletion()) && show.Target < 0, 1500);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => b != old && !b.IsQueuedForDeletion()) && show.Target < 0);
         battle = main.GetChildren().OfType<Battle>().Last(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);
@@ -478,7 +479,7 @@ public partial class SelfTest
     private async Task CheckPadPowers()
     {
         Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("france", "china") with { Boons = true });
-        await Until(() => !battle.Paused, 900);
+        await Done(() => !battle.Paused);
         HideWorld(battle);
         await Frames(4);
         Match match = battle.Match;
@@ -581,7 +582,7 @@ public partial class SelfTest
         bool easy = Campaign.Level == BotLevel.Easy, back = await PadToButton(b => b.Name == "Start");
         await PadShoot("pad-missions");
         await PadTap(JoyButton.A, 4);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b.Mission != null && !b.Paused) && !main.HasScreen, 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.IsQueuedForDeletion() && b.Mission != null && !b.Paused) && !main.HasScreen);
         if (main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion()) is not { } battle) { Check("the mission begins", false, $"{level} {easy} {back} {main.ScreenName} {PadPlace()?.Name}"); return; }
         HideWorld(battle);
         await Frames(4);

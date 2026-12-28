@@ -232,4 +232,146 @@ public class BigMapTests(ITestOutputHelper output)
             if (sees) seen.Add((cy + Sightlines.Around[n].Y) * land.Wide + cx + Sightlines.Around[n].X);
         }
     }
+
+    /// <summary>Found by the hunt: match 2004. On a map with more than two start places there was no way out for him, and he stood in the sea for good.</summary>
+    [Theory]
+    [InlineData(SeaSpeed.HighWater)]
+    [InlineData(SeaSpeed.Normal)]
+    public void A_soldier_with_nothing_to_do_swims_ashore_from_water_where_no_tank_ever_gets(SeaSpeed sea)
+    {
+        var map = new Map(Map.PracticeEight, sea: sea);
+        var world = new World(3, 20, WorldSettings.WithBases, map: map);
+        int land = Enumerable.Range(0, map.Cells).First(c => map.IsSafe(0, Mover.Foot, c) && Water(c) >= 0), soldier = world.Add(world.Types.Find("riflemen"), 0, Water(land));
+        Assert.False(map.EverOpen(Mover.Land, world.CellOf(soldier)));
+        for (int t = 0; t < 90 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(map.NeverCloses(Mover.Land, world.CellOf(soldier)), $"still {world.Order[soldier]} in the water");
+
+        // Water that never leaves, 40 m away from there.
+        int Water(int from) => new[] { from + 20, from - 20, from + 20 * map.Width, from - 20 * map.Width }.Where(c => map.InGrid(c) && map.Has(c) && !map.EverOpen(Mover.Land, c) && map.CanPark(Mover.Foot, c) && map.Region(Mover.Foot, c) == map.Region(Mover.Foot, from)).FirstOrDefault(-1);
+    }
+
+    /// <summary>Found by the hunt: match 1000. The wings of a mother reach over the edge of the map, and her small jets stood out there, where the rules keep no lists.</summary>
+    [Fact]
+    public void Small_jets_on_their_mother_stay_on_the_map()
+    {
+        foreach (string title in MapFile.All.Where(m => !m.Practice && m.Starts.Length > 2).Select(m => m.Title).Append(Map.PracticeEight))
+        {
+            var map = new Map(title);
+            var world = new World(3, 60, WorldSettings.WithBases, map: map);
+            int right = map.Wide * Map.CellSize - 1, bottom = map.High * Map.CellSize - 1;
+            foreach ((int x, int y, int faceX, int faceY) in new[] { (right, bottom, 1000, 0), (right, bottom, 0, 1000), (0, 0, 1000, 0), (0, 0, 0, 1000), (right, bottom, -707, 707) })
+            {
+                int mother = world.Add(world.Types.Find("simurgh"), 0, map.CellAt(x, y));
+                (world.X[mother], world.Y[mother], world.FaceX[mother], world.FaceY[mother]) = (x, y, faceX, faceY);
+            }
+            for (int t = 0; t < 40; t++)
+            {
+                world.Step();
+                for (int i = 0; i < world.Count; i++) Assert.True(world.X[i] >= 0 && world.Y[i] >= 0 && world.X[i] <= right && world.Y[i] <= bottom, $"{title}: {world.TypeOf(i).Id} at {world.X[i]}, {world.Y[i]} of {right}, {bottom}");
+            }
+        }
+    }
+
+    /// <summary>Found by the hunt: match 1000. A tank in a jam was pushed over a corner between two cliffs, onto a ledge without a way, and stood there for good.</summary>
+    [Fact]
+    public void Nobody_is_pushed_to_where_no_way_leads()
+    {
+        var map = new Map("Salt Coast");
+        var world = new World(3, 200, WorldSettings.WithBases, map: map);
+        int tank = world.Types.Find("halberd"), tried = 0;
+        List<(int Unit, int Cell)> all = [];
+        for (int cell = 0; cell < map.Cells && tried < 60; cell++)
+        {
+            int x = cell % map.Width, ground = map.Region(Mover.Land, cell);
+            if (x < 20 || x > map.Wide - 20 || cell < 20 * map.Width || cell >= map.Cells - 20 * map.Width || ground == 0 || !map.NeverCloses(Mover.Land, cell) || map.StepsFrom(Mover.Land, cell) == 0) continue;
+            foreach ((int dx, int dy) in new[] { (1, 1), (-1, 1), (1, -1), (-1, -1) })
+            {
+                int ledge = cell + dy * map.Width + dx;
+                if (!map.LeadsNowhere(Mover.Land, cell, ledge) || !map.EverOpen(Mover.Land, ledge) || !map.CanStep(Mover.Land, cell, ledge)) continue;
+                // One stands right at the corner, and the other one pushes.
+                int one = world.Add(tank, 0, cell), other = world.Add(tank, 0, cell);
+                (world.X[one], world.Y[one]) = (map.CentreX(cell) + dx * 950, map.CentreY(cell) + dy * 950);
+                (world.X[other], world.Y[other]) = (map.CentreX(cell) - dx * 900, map.CentreY(cell) - dy * 900);
+                all.Add((one, cell));
+                tried++;
+                cell += 40;
+                break;
+            }
+        }
+        Assert.True(tried > 20, $"only {tried} such corners");
+        for (int t = 0; t < 40; t++)
+        {
+            world.Step();
+            foreach ((int unit, int from) in all) Assert.False(map.LeadsNowhere(Mover.Land, from, map.CellAt(world.X[unit], world.Y[unit])), $"{from}"); // off a ledge he may go
+        }
+    }
+
+    /// <summary>
+    /// Found by the hunt: match 105 of kind=giants. A new unit stood in its factory and looked for the way to the place it was sent to. On a large map
+    /// that takes some ticks. When somebody finished any building meanwhile, it stepped out of the factory and had forgotten where to go.
+    /// </summary>
+    [Fact]
+    public void A_new_unit_keeps_its_order_when_something_is_built_while_it_looks_for_its_way()
+    {
+        var map = new Map("Great Delta");
+        int stood = 0, lost = 0;
+        for (int wait = 1; wait <= 6; wait++)
+        {
+            var world = new World(3, 60, WorldSettings.WithBases, map: map);
+            int hangar = world.Types.Find("war-hangar"), plant = world.Types.Find("fusion-plant"), home = map.Home(0, Mover.Land);
+            int[] free = [.. Enumerable.Range(0, map.Cells).Where(c => c % 3 == 0 && map.Between(c, home) < 150_000L * 150_000 && world.CanPlace(hangar, c)).OrderBy(c => map.Between(c, home))];
+            int factory = world.Add(hangar, 0, free[0]), unit = world.AddInside(world.Types.Find("longhorn"), factory);
+            int goal = Enumerable.Range(0, map.Cells).Where(c => c % 11 == 0 && map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, free[0])).MaxBy(c => map.Between(c, home));
+            world.Give(new Command(0, OrderKind.Move, goal, -1, [world.IdOf(unit)]));
+            for (int t = 0; t < wait; t++) world.Step();
+            if (!world.IsMoving(unit)) stood++; // it still looks
+            world.Add(plant, 0, free.First(c => map.Between(c, free[0]) > 60_000L * 60_000 && world.CanPlace(plant, c)));
+            for (int t = 0; t < 15 * Tide.TicksPerSecond; t++) world.Step();
+            if (world.Order[unit] != OrderKind.Move || world.GoalOf(unit) < 0) lost++;
+            foreach (int i in Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).IsBuilding)) world.Remove(i); // the next one has the same map
+        }
+        Assert.True(stood > 0, "it found its way at once, so this tests nothing");
+        Assert.Equal(0, lost);
+    }
+
+    /// <summary>
+    /// Two friends in each other's way get past each other. In match 10505 of the hunt they pushed each other with the same force for good. That needs their
+    /// exact places in a grown base, so this lane went well before the repair too: it only guards that it stays so. docs/hunt.md says how the match was tried.
+    /// </summary>
+    [Theory]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    public void Two_friends_who_meet_in_a_narrow_lane_get_past_each_other(int wide)
+    {
+        var map = new Map(Map.PracticeEight);
+        var world = new World(3, 40, WorldSettings.WithBases, map: map);
+        int plant = world.Types.Find("fusion-plant"), deep = world.Types[plant].Deep, along = world.Types[plant].Wide, apart = deep + wide;
+        // Level ground for a lane of eight buildings on each side.
+        int start = Enumerable.Range(0, map.Cells).First(c => c % map.Width < map.Wide - 140 && Enumerable.Range(0, 8).All(n => world.CanPlace(plant, c + n * along) && world.CanPlace(plant, c + n * along + apart * map.Width))
+            && map.CanPark(Mover.Land, c - 12 + apart / 2 * map.Width) && map.CanPark(Mover.Land, c + 8 * along + 6 + apart / 2 * map.Width));
+        for (int n = 0; n < 8; n++) { world.Add(plant, 0, start + n * along); world.Add(plant, 0, start + n * along + apart * map.Width); }
+        int middle = start + apart / 2 * map.Width, west = middle - 12, east = middle + 8 * along + 6, crawler = world.Types.Find("coil-crawler");
+        int one = world.Add(crawler, 0, middle + 2 * along), other = world.Add(crawler, 0, middle + 5 * along);
+        world.Give(new Command(0, OrderKind.Move, east, -1, [world.IdOf(one)]));
+        world.Give(new Command(0, OrderKind.Move, west, -1, [world.IdOf(other)]));
+        for (int t = 0; t < 90 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(world.X[one] > map.CentreX(east) - 8000 && world.X[other] < map.CentreX(west) + 8000, $"{world.X[one]} and {world.X[other]}, from {map.CentreX(west)} to {map.CentreX(east)}");
+    }
+
+    /// <summary>
+    /// Found by the hunt: match 452 of kind=giants. The way leads around the tip of a rock that low water lays bare. The ship cut the corner, drove against the rock,
+    /// asked for a way, got the same one, and so on until high water.
+    /// </summary>
+    [Fact]
+    public void A_ship_does_not_cut_the_corner_over_a_rock_that_is_dry_now()
+    {
+        var map = new Map("Northern Fjords", sea: SeaSpeed.VerySlow);
+        var world = new World(3, 20, WorldSettings.WithBases, map: map);
+        while (world.Tick < 42_560) world.Step();
+        int ship = world.Add(world.Types.Find("noonday"), 0, map.CellAt(1_475_900, 51_900));
+        world.Give(new Command(0, OrderKind.Move, map.CellAt(217_000, 1_015_000), -1, [world.IdOf(ship)]));
+        for (int t = 0; t < 60 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(Math.Abs(world.X[ship] - 1_475_900) + Math.Abs(world.Y[ship] - 51_900) > 60_000, $"only to {world.X[ship]}, {world.Y[ship]}");
+    }
 }

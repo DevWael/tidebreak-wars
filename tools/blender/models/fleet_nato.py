@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import details as d  # noqa: E402
 import naval as n  # noqa: E402
 import paints  # noqa: E402
-import parts  # noqa: E402
+import model_parts as parts  # noqa: E402
 from fleet_soviet import ship  # noqa: E402
 from make_models import UP, noise, smooth, unit  # noqa: E402
 from soviet_units import drum  # noqa: E402
