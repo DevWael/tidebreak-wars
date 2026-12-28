@@ -293,6 +293,15 @@ public sealed partial class Map
     /// <summary>Cells with the same number can reach each other at some point in the cycle.</summary>
     public int Region(Mover mover, int cell) => _region[Lane(mover)][cell];
 
+    private readonly List<int>[] _regionSize = [[], [], [], []]; // for each lane and region: how many cells it has
+
+    /// <summary>Whether a step leads to a smaller piece of ground from which no way leads back, such as a ledge between two cliffs.</summary>
+    public bool LeadsNowhere(Mover mover, int from, int to)
+    {
+        int here = Region(mover, from), there = Region(mover, to);
+        return here != there && here != 0 && there != 0 && _regionSize[Lane(mover)][there] < _regionSize[Lane(mover)][here];
+    }
+
     /// <summary>Level ground where units may stop. Ramps stay clear, so nobody blocks the way up.</summary>
     public bool CanPark(Mover mover, int cell)
     {
@@ -460,13 +469,18 @@ public sealed partial class Map
         Array.Clear(region);
         var queue = new Queue<int>();
         int next = 0;
+        List<int> sizes = _regionSize[Lane(mover)];
+        sizes.Clear();
+        sizes.Add(0); // no region
         for (int start = 0; start < Cells; start++)
         {
             if (region[start] != 0 || !EverOpen(mover, start) || IsBarred(mover, start)) continue;
             region[start] = ++next;
+            sizes.Add(0);
             queue.Enqueue(start);
             while (queue.TryDequeue(out int cell))
             {
+                sizes[next]++;
                 int x = cell % Width, y = cell / Width;
                 if (x > 0) Visit(cell, cell - 1);
                 if (x < Width - 1) Visit(cell, cell + 1);

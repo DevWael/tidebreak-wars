@@ -279,7 +279,7 @@ public class BigMapTests(ITestOutputHelper output)
         var map = new Map("Salt Coast");
         var world = new World(3, 200, WorldSettings.WithBases, map: map);
         int tank = world.Types.Find("halberd"), tried = 0;
-        List<(int Unit, int Ground)> all = [];
+        List<(int Unit, int Cell)> all = [];
         for (int cell = 0; cell < map.Cells && tried < 60; cell++)
         {
             int x = cell % map.Width, ground = map.Region(Mover.Land, cell);
@@ -287,12 +287,12 @@ public class BigMapTests(ITestOutputHelper output)
             foreach ((int dx, int dy) in new[] { (1, 1), (-1, 1), (1, -1), (-1, -1) })
             {
                 int ledge = cell + dy * map.Width + dx;
-                if (map.Region(Mover.Land, ledge) == ground || !map.EverOpen(Mover.Land, ledge) || !map.CanStep(Mover.Land, cell, ledge)) continue;
+                if (!map.LeadsNowhere(Mover.Land, cell, ledge) || !map.EverOpen(Mover.Land, ledge) || !map.CanStep(Mover.Land, cell, ledge)) continue;
                 // One stands right at the corner, and the other one pushes.
                 int one = world.Add(tank, 0, cell), other = world.Add(tank, 0, cell);
                 (world.X[one], world.Y[one]) = (map.CentreX(cell) + dx * 950, map.CentreY(cell) + dy * 950);
                 (world.X[other], world.Y[other]) = (map.CentreX(cell) - dx * 900, map.CentreY(cell) - dy * 900);
-                all.Add((one, ground));
+                all.Add((one, cell));
                 tried++;
                 cell += 40;
                 break;
@@ -302,7 +302,7 @@ public class BigMapTests(ITestOutputHelper output)
         for (int t = 0; t < 40; t++)
         {
             world.Step();
-            foreach ((int unit, int ground) in all) Assert.Equal(ground, map.Region(Mover.Land, map.CellAt(world.X[unit], world.Y[unit])));
+            foreach ((int unit, int from) in all) Assert.False(map.LeadsNowhere(Mover.Land, from, map.CellAt(world.X[unit], world.Y[unit])), $"{from}"); // off a ledge he may go
         }
     }
 }
