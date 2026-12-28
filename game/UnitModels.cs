@@ -167,10 +167,10 @@ public partial class UnitModels : Node3D
         Flyer("stork", 9.2f, 3, 5.2f) with { Joints = [new(0, 1.95f, 0)], Spin = 24, Muzzle = new(0, 0, 3), Smoke = new(0, 1.2f, -1) },
         Flyer("blizzard", 14.8f, 3.2f, 7.8f, 1) with { Muzzle = new(2.9f, -1, 0.2f), Smoke = new(1.7f, 1.2f, -1.6f), Jets = [new(1.7f, 0.95f, -1.9f), new(-1.7f, 0.95f, -1.9f), new(4.4f, 0.95f, -1.9f), new(-4.4f, 0.95f, -1.9f)] },
         Flyer("dragon-kite", 6.4f, 3, 6.4f, 2) with { Follower = "dragon-link", Muzzle = new(0, 0, 3), Smoke = new(0, 0.6f, -1.6f) }, Flyer("dragon-link", 5.2f, 1.6f, 3, 2),
-        Flyer("solar-ibis", 22.8f, 1.8f, 11) with { Muzzle = new(0, -1, 0.2f), Smoke = new(0, 0.4f, -2) },
+        Flyer("solar-ibis", 22.8f, 1.8f, 11, 1) with { SpinForward = true, Joints = [new(3, 0.62f, 1.98f), new(-3, 0.62f, 1.98f), new(6.6f, 0.764f, 1.98f), new(-6.6f, 0.764f, 1.98f)], Muzzle = new(0, -1, 0.2f), Smoke = new(0, 0.4f, -2) },
         Flyer("night-crane", 10, 2.8f, 5, 2) with { SpinForward = true, Axle = new(0, 0, 2.95f), Muzzle = new(1.2f, -0.7f, 0.5f), Smoke = new(0, 0.6f, 1.6f) },
-        Flyer("simurgh", 16.4f, 4, 9, 2) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
-        Flyer("fledgling", 3.1f * 1.3f, 1, 2, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
+        Flyer("simurgh", 16.4f, 4, 9) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
+        Flyer("fledgling", 3.1f * 1.3f, 1, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
         // The transport helicopters, from tools/models/transports.py.
         Flyer("haversack", 14, 3.8f, 7.6f) with { Joints = [new(0, 2.12f, 4.55f), new(0, 3.32f, -5.4f)], Spin = 24, Smoke = new(0.9f, 1.6f, -6.4f) },
         Flyer("humpback", 17, 4, 9, 1) with { Joints = [new(0, 3.5f, -0.2f)], Spin = 17, Smoke = new(0.95f, 2.3f, -1.6f) },
@@ -179,7 +179,7 @@ public partial class UnitModels : Node3D
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
     private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit"];
     /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
-    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "beeline", "black-ice"];
+    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush"];
     public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
