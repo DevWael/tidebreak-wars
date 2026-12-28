@@ -33,6 +33,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
         _list = Menu.Panel(both, 10, 400, sides: 18, above: 18);
         List();
+        both.GetChild<Control>(0).Visible = !Chosen.IsSharp;
+        _tiles = SharpList(both);
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
         Menu.Key(Menu.Row(body, 14), T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").Name = "Back"; // no text
@@ -43,6 +45,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     private void List()
     {
         foreach (Node old in _list.GetChildren()) { _list.RemoveChild(old); old.QueueFree(); }
+        if (Chosen.IsSharp) return;
         var group = new ButtonGroup();
         foreach (MissionPlan mission in MissionPlan.All.Where(m => m.Campaign == Chosen.Campaign)) Entry(_list, mission, group);
     }
@@ -52,10 +55,11 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         var group = new ButtonGroup();
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
-            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 220, 56, size: 24, option: true);
+            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 208, 56, size: 23, option: true);
             (key.Name, key.ButtonGroup) = ($"Campaign {campaign.Key}", group); // no text
             key.SetPressedNoSignal(campaign.Key == Chosen.Campaign);
         }
+        SharpKey(head, group);
     }
 
     private void Entry(VBoxContainer into, MissionPlan mission, ButtonGroup group)
@@ -115,6 +119,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         _lines.Clear();
         _voice.Stop();
         (_line, _rest) = (-1, 0.6);
+        Turn(mission.IsSharp);
+        if (mission.IsSharp) { ShowSharp(mission); return; }
         bool tight = Menu.Tight;
 
         HBoxContainer head = Menu.Row(_briefing, 16);
@@ -156,7 +162,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     }
 
     /// <summary>The name of its picture in assets/menu. tools/menu_art.sh makes them.</summary>
-    internal static string PictureOf(MissionPlan mission) => ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}.webp") ? $"mission-{mission.Id}" : "loading";
+    /// <summary>A sharp battle shows only the situation. Who has found out how it goes sees that from then on.</summary>
+    internal static string PictureOf(MissionPlan mission) => mission.IsSharp && (Campaign.StarsOf(mission) & 4) != 0 && ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}-won.webp") ? $"mission-{mission.Id}-won" : ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}.webp") ? $"mission-{mission.Id}" : "loading";
 
     private static void Edge(Control picture)
     {
@@ -177,12 +184,14 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     }
 
     /// <summary>One sentence of the briefing, with the face of who says it.</summary>
-    private sealed partial class Speaks(MissionLine line, string voice, int run, int between, float face) : Control
+    internal sealed partial class Speaks(MissionLine line, string voice, int run, int between, float face) : Control
     {
         public string Voice => voice;
         public bool Heard { get; set { field = value; if (value) (Before ?? this)._now = line; QueueRedraw(); } }
         /// <summary>Whose face speaks these words: the first sentence of the same person, or null when it is this one.</summary>
         public Speaks? Before { get; set; }
+        /// <summary>The name stands above the words, and these have the whole width.</summary>
+        public bool Above { get; init; }
         private MissionLine _now = line;    // what the face says now or has said last
         private FaceMood _mood = FaceArt.MoodOf(line.Mood);
         private float _much = 1;
@@ -204,13 +213,19 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
         private bool Speaking => Heard || GetParent().GetChildren().OfType<Speaks>().Any(s => s.Before == this && s.Heard);
 
-        public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(0, High));
+        public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(0, Above ? 62 : High));
 
         public override void _Draw()
         {
             Look.Turn(this);
-            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
+            if (Above)
+            {
+                Look.Plain(this, new Vector2(Indent, 19), name, 19, Menu.Gold, font: Look.Strong);
+                Look.Plain(this, new Vector2(Indent, 51), text, Menu.Letters(text, 26, Size.X - Indent, Look.Strong, true), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
+                return;
+            }
             float right = name == "" ? 0 : Look.Wide(name, 21, Look.Strong) + 20; // the name follows the first sentence, near the face
             int letters = Menu.Letters(text, 26, Size.X - Indent - right, Look.Strong);
             Look.Plain(this, new Vector2(Indent, 31), text, letters, Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);

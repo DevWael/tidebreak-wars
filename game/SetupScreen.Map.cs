@@ -35,6 +35,7 @@ public sealed partial class SetupScreen
         /// <summary>Everything as it was chosen.</summary>
         public new void Show()
         {
+            Visible = CoastWork.IsReady(MatchChoice.Map); // before that nobody knows where they lie
             int places = MatchChoice.CanPlace ? MatchChoice.Plan.Starts.Length : 0;
             while (_keys.Count > places) { Button last = _keys[^1]; _keys.RemoveAt(_keys.Count - 1); RemoveChild(last); last.QueueFree(); }
             while (_keys.Count < places)
@@ -75,7 +76,7 @@ public sealed partial class SetupScreen
         public void Arrange()
         {
             QueueRedraw();
-            if (picture.GetSize().X <= 0) return;
+            if (picture.GetSize().X <= 0 || !Visible) return;
             for (int n = 0; n < _keys.Count; n++) (_keys[n].Size, _keys[n].Position) = (Vector2.One * Reach * 2, On(MatchChoice.Plan.Starts[n].Land) - Vector2.One * Reach);
         }
 

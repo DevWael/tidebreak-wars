@@ -28,6 +28,7 @@ public static class Beside
     public static Task Run(Action work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => Known(Task.Run(work), file, member);
     public static Task Run(Func<Task> work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => Known(Task.Run(work), file, member);
     public static Task<T> Run<T>(Func<T> work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => Known(Task.Run(work), file, member);
+    public static Task<T> Run<T>(Func<Task<T>> work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => Known(Task.Run(work), file, member);
 
     /// <summary>For work that goes on for a long time: a thread of its own, behind everything else.</summary>
     public static void Slowly(string name, Action work)
@@ -51,6 +52,7 @@ public static class Beside
         if (OS.GetCmdlineUserArgs().Contains("--hasty")) { tree.Quit(code); return; } // as it was before, for tools/goodbye.sh
         Volatile.Write(ref _ends, true);
         Timeline.StopAll();
+        NewCoast.Coast.StopAll();
         tree.Paused = true; // no new tick of a match
         ulong began = Time.GetTicksMsec();
         bool gone = SelfTest.Started;

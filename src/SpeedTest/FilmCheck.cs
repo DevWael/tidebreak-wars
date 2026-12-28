@@ -29,11 +29,12 @@ internal static class FilmCheck
             chronicle.Print(match);
             match.World.Events.Clear();
             pilot?.Think();
+            if (match.Survival is { Won: true }) match.Give(new Command(0, OrderKind.EndSurvival, -1, -1, [])); // as a player who has seen enough
             match.Step();
             chronicle.Note(match);
         }
         Tape tape = Tape.Of(match, chronicle);
-        Console.WriteLine($"{teams} on {map}, seed {seed}: {tape.Ticks / 1200.0:F1} min, winner {match.Winner}, played in {Stopwatch.GetElapsedTime(start).TotalSeconds:F0} s");
+        Console.WriteLine($"{teams} on {map}, seed {seed}: {tape.Ticks / 1200.0:F1} min, winner {match.Winner}, played in {Stopwatch.GetElapsedTime(start).TotalSeconds:F0} s{(match.Strikes.Any(s => s.Power.Nuclear && match.World.Tick >= s.Start + s.Power.Warning) ? ", with a nuclear strike in the end" : "")}");
         if (Option("out") is { } file)
         {
             ReplayHead head = ReplayHead.Of(match, 0, match.Winner < 0 ? ReplayResult.Left : match.Winner == match.World.SideOf(0) ? ReplayResult.Won : ReplayResult.Lost) with { Match = $"film-{seed}", Played = DateTime.UtcNow, Game = "0", Build = Option("build") ?? ReplayFile.Build };
