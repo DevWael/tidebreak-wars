@@ -77,10 +77,10 @@ public sealed partial class Match
     }
 
     /// <summary>The player leads it from now on, and it fights for him.</summary>
-    private void Release(MissionUnit unit, int i)
+    private void Release(MissionUnit unit, int i, bool now)
     {
         unit.Task = MissionTask.Guard;
-        SetStance(i, Stance.Guard);
+        if (now) SetStance(i, Stance.Guard); // whoever was his before keeps what he has told them
     }
 
     private void DoLight(Mission mission, MissionDeed deed)

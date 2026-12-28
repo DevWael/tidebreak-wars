@@ -57,7 +57,16 @@ Each level was also played with 88 to 98% of the army, because one shell more or
 
 The pilot of the tests goes to the mark of the goal and uses no trick except the one that the mission is about. Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
-TABLE
+| Used of the army | The Wrong Light | The Stove | This Way, Please | Return to Sender | The Last One Home |
+| --- | --- | --- | --- | --- | --- |
+| 100% | 12:16, 12:19, 12:29, 14:42 | 16:30, 16:30, 16:30, 16:30 | 13:52, 14:18, 14:19, 22:39 | 12:23, 12:50, 12:58, 19:41 | 15:36, 13:56, 14:19, 17:15 |
+| 70% | 11:42, 11:50, 14:17, lost 16:00 | 16:30, 16:30, 16:30, 16:30 | 13:26, 16:23, 14:44, 26:42 | 12:01, 14:33, 15:13, 24:33 | 14:27, 14:47, 15:18, 15:00 |
+| 40% | 11:05, 12:25, 19:29, lost 16:00 | lost 11:49, 16:30, 16:30, 16:30 | 13:30, 14:19, 15:31, 23:53 | 12:07, 12:52, lost 26:00, lost 25:00 | 14:36, 14:45, 15:02, 15:00 |
+| nothing | lost 25:00, lost 20:00, lost 18:00, lost 16:00 | lost 11:26, lost 11:06, lost 9:45, lost 5:22 | lost 30:00, lost 27:00, lost 26:00, lost 25:00 | lost 30:00, lost 27:00, lost 26:00, lost 25:00 | lost 10:17, lost 9:42, lost 7:38, lost 7:15 |
+
+Doing nothing loses every mission on every level. On Easy the pilot with 40% of its army loses The Stove, because the small army that it has there comes too late.
+
+**Nothing else changes.** All ten missions of the other campaigns (nine minutes on Hard) and six matches between two computers with giants, weather and all four hours of the day ended with the same fingerprint as on main.
 
 ## Tests
 

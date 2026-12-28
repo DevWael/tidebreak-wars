@@ -290,8 +290,13 @@ public sealed partial class Match
             foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && who.Contains(slot)) { (unit.Task, unit.Cell, unit.Since) = (deed.Task, cell, World.Tick); Tell(unit, slot); }
         }
         if (deed.Gone != null) foreach (int i in Those(deed.Gone).ToArray()) World.TakeAway(i);
-        if (deed.Join != null) foreach (int i in Those(deed.Join).ToArray()) World.Join(i, (byte)deed.Player);
-        if (deed.Join != null) foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && World.Player[slot] == 0) Release(unit, slot); // from now on the player leads them
+        if (deed.Join != null)
+        {
+            int[] joined = [.. Those(deed.Join)];
+            foreach (int i in joined) World.Join(i, (byte)deed.Player);
+            // From now on the player leads them.
+            foreach (MissionUnit unit in mission.Units) if (World.SlotOf(unit.Id) is >= 0 and var slot && World.Player[slot] == 0) Release(unit, slot, joined.Contains(slot));
+        }
         if (deed.Pay is { } price) { int sum = Math.Min(price.At(MissionLevel), Players[0].Money); Players[0].Money -= sum; mission.Paid += sum; }
         if (deed.Give is { } gift) Players[deed.Player].Money += gift.At(MissionLevel);
         if (deed.Look != null) World.Views[0].Light(World.X.Length + 700_000 + n * 100 + d, Map.CentreX(PlaceOf(deed.Look)), Map.CentreY(PlaceOf(deed.Look)), TeamView.FromAbove, plan.Places[deed.Look][2] * 1000, World.Tick + deed.Seconds * Tide.TicksPerSecond);
@@ -384,7 +389,7 @@ public sealed partial class Match
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since, mission.Opened]) foreach (int number in numbers) hash.Add(number);
         foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
         if (mission.Dark) hash.Add(1);
-        foreach (Spell spell in World.Sky.Spells) { hash.Add((int)spell.Kind); hash.Add(spell.From); hash.Add(spell.Until); }
+        if (Setup.Weather == WeatherChoice.None) foreach (Spell spell in World.Sky.Spells) { hash.Add((int)spell.Kind); hash.Add(spell.From); hash.Add(spell.Until); }
         foreach (MissionUnit unit in mission.Units) { hash.Add(unit.Id); hash.Add((int)unit.Task); hash.Add(unit.Cell); hash.Add(unit.Target); hash.Add(unit.Since); }
     }
 }

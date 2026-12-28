@@ -171,6 +171,8 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 | 40% | 13:40, 13:40, 18:50, 20:09 | lost 56:24, 18:46, 18:10, 15:19 | 13:05, 12:54, 13:10, 13:32 | 17:59, 18:15, 20:47, 23:17 | 13:49, 13:46, 13:46, 13:46 |
 | nothing | lost 15:00, 13:00, 12:00, 12:00 | lost 42:44, 14:00, 6:47, 6:43 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
 
+The numbers of the third campaign stand in [station-eleven.md](station-eleven.md).
+
 In Half a Handbook on Easy a slow pilot loses, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
 
 In Hide and Seek the pilot looks for nothing: it waits until the mark comes. Many of these missions follow the sea, so they take the same time on every level.
