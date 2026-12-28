@@ -68,6 +68,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         BattleName.Harbour => T("The battle for the harbour"),
         BattleName.Alliance => T("The great battle"),
         BattleName.Skirmish => T("The first shots"),
+        BattleName.Quiet => T("Before the storm"),
         _ => T("The battle"),
     };
 
@@ -101,6 +102,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         {
             if (n > 0 && Sides.SideOf(players[n]) != Sides.SideOf(players[n - 1])) x += between;
             Flag(Sides.NationOf(players[n])!, new Rect2(x, at.Y - high / 2, wide, high), strength);
+            DrawRect(new Rect2(x, at.Y + high / 2 + 7, wide, 5), new Color(Sides.Colour(Sides.SideOf(players[n])), strength)); // so that one knows them in the pictures
             x += wide + gap;
         }
     }
@@ -129,6 +131,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         {
             string name = Names.Name.Caps();
             Put(new Vector2(middle, at + 22), name, Menu.Letters(name, 64, Size.X * 0.8f, Wide), new Color(Menu.Ink, strength), Wide, true);
+            Put(new Vector2(middle, at + (Language.Rtl ? 104 : 82)), Shown(Menu.Facts(T("Not finished"), Look.Minutes(_show.Tape.Ticks))), 32, new Color(Menu.Ink, strength), Look.Strong, true);
             return;
         }
         bool won = result == ReplayResult.Won;

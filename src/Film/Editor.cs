@@ -210,6 +210,7 @@ public static class Editor
         if (setup.Harbour) return BattleName.Harbour;
         if (scenes.Any(s => s.Kind == SceneKind.Strike && Power.Of(Catalogue.Standard[s.Weapon]) is { Nuclear: true } && s.Worth > 9000)) return BattleName.Fire;
         if (lost > 0 && sea * 4 > lost && sea > 4000) return BattleName.Tide;
+        if (lost == 0) return BattleName.Quiet;
         if (setup.Hour == DayChoice.Night) return BattleName.Night;
         if (setup.Hour == DayChoice.Dusk) return BattleName.Dusk;
         if (minutes < 4 && lost < 6000) return BattleName.Skirmish;

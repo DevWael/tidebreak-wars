@@ -29,7 +29,7 @@ public sealed record Scene(SceneKind Kind, int Tick, int X, int Y, long Worth)
 }
 
 /// <summary>Which name a battle gets. The game puts the name of the map into it.</summary>
-public enum BattleName : byte { Battle, Night, Dusk, Fire, Tide, Fleet, Siege, Storm, Turn, LastStand, Harbour, Alliance, Skirmish }
+public enum BattleName : byte { Battle, Night, Dusk, Fire, Tide, Fleet, Siege, Storm, Turn, LastStand, Harbour, Alliance, Skirmish, Quiet }
 
 /// <summary>The plan of a film: its scenes in the order of the match, the first one the opening and the last one the end.</summary>
 public sealed record Script(Scene[] Scenes, BattleName Name, int Ticks, int Winner)

@@ -17,6 +17,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private ShotKind? _last;
     private Vector3 _lastWay;
     private Actor? _lastActor;
+    private readonly HashSet<Actor> _seen = []; // who had a shot of his own in this scene
     public readonly List<FilmShot> Shots = [];
 
     private readonly record struct Try(ShotKind Kind, Func<double, Vector3> Anchor, Func<double, Vector3> Target, Func<double, (Vector3, float)> About, (float, float) Round, (float, float) Up, (float, float) Far, (float, float) Fov, float Hand, Actor? Who, float Wish, Func<double, Vector3>? Rides = null, Flying? Flight = null);
@@ -69,7 +70,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         {
             bool final = n == lengths.Length - 1;
             double until = starts[n] + lengths[n] * 20 * (final ? 1 : speeds[n]);
-            List<Try> tries = above && !final && n == lengths.Length - 2 ? [.. Around(ShotKind.Fly, Ground(scene) + Vector3.Up * 4, 60, [24, 32, 40], [140, 175, 210], 1, 0.92f, (44, 41), 18, 1)] : final ? Blow(scene, starts[n], until, last) : n == 0 && lengths.Length > 1 ? Gather(scene, starts[n], until) : Fight(scene, starts[n], until);
+            List<Try> tries = above && !final && n == lengths.Length - 2 ? [.. Around(ShotKind.Fly, Ground(scene) + Vector3.Up * 4, 60, [24, 32, 40], [110, 140, 170], 1, 0.92f, (44, 41), 18, 1)] : final ? Blow(scene, starts[n], until, last) : n == 0 && lengths.Length > 1 ? Gather(scene, starts[n], until) : Fight(scene, starts[n], until);
             Add(tries, starts[n], final ? lengths[n] + after : lengths[n], final ? [.. pace] : [(lengths[n], speeds[n])]);
         }
     }
@@ -99,7 +100,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     {
         Vector3 foot = Ground(scene);
         float reach = Math.Clamp(power.Reach / 1000f, 25, 90);
-        Vector3 look = foot + Vector3.Up * reach * 0.35f;
+        Vector3 look = foot + Vector3.Up * reach * 0.6f;
         (double, double)[] pace = slow ? [(unit - 0.2, 1), (1.8, 0.35), (seconds, 1)] : [(seconds, 1)];
         List<Try> tries = [.. Around(ShotKind.Blast, look, reach * 0.8f, [5, 9, 14], [reach * 2.6f + 70, reach * 3.4f + 90], 1, 1.12f, (34, 38), 10, 1), .. Around(ShotKind.Long, look, reach * 0.8f, [4, 7], [230, 290], 1, 1, (20, 22), 5, 0.9f)];
         // The blow and its cloud, and then what is left.
@@ -143,7 +144,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             Vector3 passes = one.At(take.StepOf((from + until) / 2)) + Vector3.Up;
             Func<double, Vector3> follow = t => one.At(take.StepOf(t)) + Vector3.Up * 1.2f;
             tries.AddRange(Around(ShotKind.Still, follow, _ => passes, Size(one), t => (follow(t), Size(one)), [3, 6], [Size(one) * 2 + 12, Size(one) * 2 + 20], 1, 1, (38, 34), 0, 1.05f, one));
-            tries.AddRange(Around(ShotKind.Long, follow, follow, Size(one) * 2.2f, t => (follow(t), Size(one) * 2.2f), [4, 7], [130, 180], 1, 0.96f, (13, 12), 4, 1.05f, one));
+            tries.AddRange(Around(ShotKind.Long, follow, follow, Size(one) * 1.6f, t => (follow(t), Size(one) * 1.6f), [4, 7], [120, 165], 1, 0.94f, (10.5f, 9.5f), 4, 1.05f, one));
         }
         Vector3 middle = Ground(scene) + Vector3.Up * 3;
         tries.AddRange(Around(ShotKind.Crane, middle, 20, [7, 14], [55, 80], 1, 0.9f, (42, 40), 16, 0.7f));
@@ -317,6 +318,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         }
         Eye middle = shots[best].At(seconds / 2);
         (_last, _lastWay, _lastActor) = (all[best].Kind, (middle.Target - middle.Place).Normalized(), all[best].Who);
+        if (all[best].Who is { } own) _seen.Add(own);
         Shots.Add(shots[best]);
 
         FilmShot Shoot(Try one)
@@ -362,6 +364,8 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             // It should fill from a sixth to a half of the height.
             worth += clear ? 12 * Math.Clamp(1.2 - Math.Abs(Math.Log2(Math.Max(0.01, tall) / 0.38)) * 0.55, 0, 1) : 0;
             if (!eye.Shows(place)) worth -= 8;
+            // All of it, and not a half at the edge.
+            else if (from.Kind != ShotKind.Shoulder && Math.Abs(eye.On(place).X) + tall * 9 / 16 > 1.02f) worth -= 5;
             foreach (Actor other in take.Actors)
             {
                 if (other.IsBuilding || tick > other.Falls || take.StepOf(tick) < other.Since) continue;
@@ -396,6 +400,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         if (from.Kind == ShotKind.Long && set.TopAt(middle.Place.X + look.X * 60, middle.Place.Z + look.Z * 60) <= set.Level + 0.05f) worth += 14;
         // Two shots in a row are never the same picture.
         if (_last == from.Kind) worth *= 0.6;
+        if (from.Who != null && _seen.Contains(from.Who)) worth *= 0.55;
         if (from.Who is { IsBuilding: true } && shot.About(shot.Tick).Place is var spot && Shots.Exists(s => s.About(s.Tick).Place.DistanceTo(spot) < 8)) worth *= 0.5;
         if (_last != null && _lastActor == from.Who && look.Dot((_lastWay with { Y = 0 }).Normalized()) > 0.82f) worth *= 0.6;
         return Math.Max(0, worth) * from.Wish;
