@@ -346,9 +346,11 @@ internal sealed class Find
 
         // Those that belong to nobody: between each two neighbours, and in the forts.
         string[] names = ["Valley Vent", "Headland Vent", "Quarry Vent", "Marsh Vent", "Old Shore Vent", "Fell Vent", "Farm Vent", "Narrow Sound Vent"];
-        for (int q = 0; q < _count; q++)
+        // Who is asked first gets the best ground, so it is somebody else on each coast.
+        int turn = Land.Plan.Number % _count;
+        for (int go = 0; go < _count; go++)
         {
-            int a = q, b = (q + 1) % _count, best = -1;
+            int q = (go + turn) % _count, a = q, b = (q + 1) % _count, best = -1;
             float good = 1e9f;
             // Where hills and water leave no place that both reach at once, the next best one.
             for (int loose = 0; loose < 3 && best < 0; loose++)
@@ -385,26 +387,23 @@ internal sealed class Find
         }
         if (Salvage.Count < 2) Bad($"{Salvage.Count} own fields of salvage", 8);
         // And what is worth going out for: fields far out on the flats that two neighbours reach equally soon.
-        for (int q = 0; q < _count; q++)
+        var found = Enumerable.Range(0, _count).Select(_ => new List<int[]>()).ToArray();
+        for (int go = 0; go < 2 * _count; go++)
         {
-            int a = q, b = (q + 1) % _count;
-            var found = new List<int[]>();
-            for (int k = 0; k < 2; k++)
+            // First one for each two neighbours, then the second ones the other way round.
+            int q = ((go < _count ? go : 2 * _count - 1 - go) + turn) % _count, a = q, b = (q + 1) % _count, best = -1;
+            float good = 1e9f;
+            for (int n = 0; n < M.Count; n++)
             {
-                int best = -1;
-                float good = 1e9f;
-                for (int n = 0; n < M.Count; n++)
-                {
-                    if (!_smallFits[n] || _far[n] <= 28) continue;
-                    float late = Math.Max(_tank[a][n], _tank[b][n]), early = Math.Min(_tank[a][n], _tank[b][n]), cost = Math.Abs(late - 66) + (late - early) + 30 * Luck(n);
-                    if (cost < good) (good, best) = (cost, n);
-                }
-                if (best < 0) continue;
-                Take([best]);
-                found.Add([best]);
+                if (!_smallFits[n] || _far[n] <= 28) continue;
+                float late = Math.Max(_tank[a][n], _tank[b][n]), early = Math.Min(_tank[a][n], _tank[b][n]), cost = Math.Abs(late - 66) + (late - early) + 30 * Luck(n);
+                if (cost < good) (good, best) = (cost, n);
             }
-            if (found.Count > 0) Salvage.Add(new([], [.. found]));
+            if (best < 0) continue;
+            Take([best]);
+            found[q].Add([best]);
         }
+        foreach (var fields in found) if (fields.Count > 0) Salvage.Add(new([], [.. fields]));
     }
 
     /// <summary>What each start can hope for of the vents that belong to nobody.</summary>

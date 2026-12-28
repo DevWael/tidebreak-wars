@@ -19,6 +19,8 @@ internal sealed partial class Raise
         Sketch o = Open;
         Dice d = _dice.Part(9);
         float lean = d.One(-1, 1), wander = d.Between(0, Turn);
+        // Where the deep water runs that the ships take, in metres from the axis.
+        float Lane(float u) => o.Side(u) * o.Around(u) * (1 + Sketch.Shift / 180) + 24 * Sin(u / 72 + wander);
         P up = new(0, 1);
         for (int s = 0; s < Plan.Places; s++)
         {
@@ -29,8 +31,8 @@ internal sealed partial class Raise
                 _ramps.Add(Laid(8, b + back * 38 + side * 24, b + back * 82 + side * 62, b + back * Math.Min(120, o.Back - 8) + side * 118, b + back * (o.Back + 1) + side * 186));
             }
             // A crooked cove from the harbour to deep water.
-            float crook = o.Crook[s], slant = o.Band ? o.Face[s] * lean * d.Between(20, 44) : crook;
-            P sea = o.Sea(s), mouth = o.Band ? new(b.X + slant, 0) : new(b.X, sea.Z);
+            float crook = o.Crook[s], slant = o.Band ? o.Face[s] * lean * d.Between(52, 84) : crook;
+            P sea = o.Sea(s), mouth = o.Band ? new(b.X + slant, Lane(b.X + slant)) : new(b.X, sea.Z);
             float way = Math.Abs(mouth.Z - b.Z) - 101;
             _channels.Add(Laid(8, b + face * 101, b + face * (o.Band ? 148 : 101 + 0.35f * way) + new P(crook, 0), b + face * (101 + 0.7f * way) + new P(0.7f * slant - 0.4f * crook, 0), mouth));
         }
@@ -58,7 +60,6 @@ internal sealed partial class Raise
                     if (o.West != Sketch.End.Land) _down.Add(Laid(8, On(u0, o.Shore(u0) + 30), On(u0, 0)));
                 }
                 // The way of the ships.
-                float Lane(float u) => axis + o.Side(u) * o.Around(u) * (1 + Sketch.Shift / 180) + 24 * Sin(u / 72 + wander + axis);
                 float from = o.West == Sketch.End.Sea ? -last - 700 : -last - (o.Around(-last - 190) > 0 ? 440 : 84), to = last + 760;
                 {
                     int count = (int)((to - from) / 14);
@@ -124,7 +125,7 @@ internal sealed partial class Raise
         Array.Fill(lane, -99);
         foreach (var (line, half, deep) in _deep)
             G.Along(line, half + 70, (n, far, _, _) => { float inside = Math.Max(half, half + 6 + 26 * Large[n] + 7 * Middle[n]) - far; if (inside > lane[n]) (lane[n], bed[n]) = (inside, deep); });
-        foreach (var (from, to, wide) in _fords) G.Along([from, to], wide + 50, (n, far, _, _) => ford[n] = Math.Max(ford[n], Step(wide + 14, wide - 4, far + 20 * Middle[n] + 7 * Small[n])));
+        foreach (var (from, to, wide) in _fords) G.Along([from, to], wide + 84, (n, far, _, _) => ford[n] = Math.Max(ford[n], Step(wide + 46, wide - 8, far + 26 * Middle[n] + 9 * Small[n])));
         var isles = new List<(P At, float Reach)>();
         void Isle(float u, float v, float reach) => isles.Add((Laid(new P(u, v)), reach));
         foreach (var (at, _) in o.Greats) if (o.Story != Story.Peninsula) Isle(at.X, at.Z, o.Isle);
@@ -240,10 +241,17 @@ internal sealed partial class Raise
                 {
                     P On(float u, float v) => new(u, side * v);
                         // Behind the bases the land climbs into mountains, with room between them for second bases.
-                        for (float u = -last - 330; u < last + 330; u += d.Between(92, 128))
+                        for (float u = -last - 330; u < last + 330; u += d.Between(84, 190))
                         {
                             float v = road + d.Between(96, 160) + (o.InRow && Math.Abs(u) < 150 ? 90 : 0), w = u + Sway(60);
-                            Flat(d.Between(9, 15), d.Between(20, 28), 34, 78, On(u, v), On(w, v + d.Between(60, 100)), On(w + Sway(70), v + d.Between(150, 230)), On(w + Sway(90), v + 360));
+                            // No two stand alike: some run back from the coast and lean far to one side, some lie along it, some are lone tops.
+                            float lie = d.Between(-1, 1);
+                            int kind = d.Of(5);
+                            if (kind < 3) Flat(d.Between(8, 15), d.Between(18, 28), d.Between(26, 42), d.Between(50, 86), On(u, v), On(w + 60 * lie, v + d.Between(50, 90)), On(w + 170 * lie, v + d.Between(120, 200)), On(w + 300 * lie, v + d.Between(220, 360)));
+                            else if (kind == 3) Flat(d.Between(9, 16), d.Between(12, 22), 30, d.Between(40, 62), On(u - 90, v + d.Between(30, 70)), On(u, v + d.Between(60, 120)), On(u + 110, v + d.Between(40, 150)));
+                            else Flat(d.Between(14, 24), 9, d.Between(50, 72), 26, On(u, v + d.Between(50, 90)), On(u + 60 * lie, v + d.Between(110, 170)));
+                            // Behind them the high mountains.
+                            Flat(d.Between(14, 22), d.Between(20, 29), 60, 90, On(w - 80, v + d.Between(280, 340)), On(w + 90, v + d.Between(320, 420)));
                         }
                     if (o.InRow)
                     {
