@@ -20,7 +20,7 @@ internal static class Teams
         {
             World world = match.World;
             double[] sorted = [.. times.Order()];
-            Console.WriteLine($"seed {match.Setup.Seed}: {(match.Winner < 0 ? "open" : $"side {match.Winner} wins")} after {world.Tick / 1200.0:F1} min; ms a tick: average {times.Average():F2}, 99% {sorted[(int)(times.Length * 0.99)]:F2}, worst {sorted[^1]:F1}; starts {string.Join(" ", match.Players.Select((_, p) => world.StartOf(p)))}; out after {string.Join(" ", fell.Where(t => t < int.MaxValue).Order().Select(t => $"{t / 1200.0:F0}"))}; fingerprint {match.Fingerprint():X16}");
+            Console.WriteLine($"seed {match.Setup.Seed}: {(match.Winner < 0 ? "open" : $"side {match.Winner} wins")} after {world.Tick / 1200.0:F1} min; ms a tick: average {times.Average():F2}, 99% {sorted[(int)(times.Length * 0.99)]:F2}, worst {sorted[^1]:F1}; units stuck {100.0 * world.Stuck / Math.Max(1, world.UnitTicks):F1}% of the time; starts {string.Join(" ", match.Players.Select((_, p) => world.StartOf(p)))}; out after {string.Join(" ", fell.Where(t => t < int.MaxValue).Order().Select(t => $"{t / 1200.0:F0}"))}; fingerprint {match.Fingerprint():X16}");
             if (match.Winner >= 0) { sideWon[match.Winner]++; lengths.Add(world.Tick / 1200.0); }
             for (int p = 0; p < suffered.Length; p++) { suffered[p] += attacks.On[p]; lived[p] += attacks.Lived[p]; waves[p] += attacks.Waves[p]; }
             for (int p = 0; p < suffered.Length; p++) for (int q = 0; q < suffered.Length; q++) between[world.StartOf(p), world.StartOf(q)] += attacks.Between[p, q];
