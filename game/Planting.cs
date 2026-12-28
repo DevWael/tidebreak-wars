@@ -9,6 +9,7 @@ namespace TidebreakWars.Game;
 public sealed class Planting
 {
     public const int Piece = 128; // m; plants of one piece of the world are drawn together
+    public const float MiddleHigh = 10; // m, of every piece. The shader finds the middle by itself from where a plant stands, so no drawing needs a value of its own
     public const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
     private const int Few = 12;
     private const int Numbers = 20; // of one plant in the list: its place, a colour that is always white, and its tone. The simple renderer mixes them up without the colour
@@ -16,7 +17,7 @@ public sealed class Planting
 
     /// <summary>Plants of one shape in one piece of the world.</summary>
     /// <param name="Small">Too small for more than its simplest level.</param>
-    /// <param name="Middle">The middle of its box, from which the distance to the camera is measured.</param>
+    /// <param name="Middle">The middle of its piece and of its box, from which the distance to the camera is measured.</param>
     /// <param name="Reach">Half of the box.</param>
     /// <param name="List">What the graphics card gets.</param>
     public sealed record Group(string Kind, int Shape, bool Small, Vector3 Middle, Vector3 Reach, Plant[] Plants, float[] List);
@@ -63,7 +64,7 @@ public sealed class Planting
         Join();
         LastTurn = Fullest() > Crowded ? 212 : 300;
         var dice = new Random(1961);
-        Groups = [.. _found.OrderBy(g => g.Key).Select(g => Gather(g.Key.Kind, g.Key.Shape, g.Key.Small, g.Value, dice))];
+        Groups = [.. _found.OrderBy(g => g.Key).Select(g => Gather(g.Key.Kind, g.Key.Shape, g.Key.Small, g.Value, new Vector3(g.Key.X + 0.5f, 0, g.Key.Z + 0.5f) * (g.Key.Small ? SmallPiece : Piece) + Vector3.Up * MiddleHigh, dice))];
         _found.Clear();
         _all = null!;
         if (OS.GetCmdlineUserArgs().Contains("--times")) foreach (var kind in Groups.GroupBy(g => (g.Kind, g.Small))) GD.Print($"{kind.Key.Kind}{(kind.Key.Small ? ", small" : "")}: {kind.Sum(g => g.Plants.Length)} in {kind.Count()} drawings");
@@ -143,13 +144,13 @@ public sealed class Planting
         return all.Count == 0 ? 0 : all.Keys.Max(k => Enumerable.Range(0, 9).Sum(n => all.GetValueOrDefault((k.X + n % 3 - 1, k.Z + n / 3 - 1))));
     }
 
-    private Group Gather(string kind, int shape, bool small, List<int> plants, Random dice)
+    private Group Gather(string kind, int shape, bool small, List<int> plants, Vector3 middle, Random dice)
     {
         // In any order, so that leaving out the last ones thins the whole piece evenly.
         var all = new Plant[plants.Count];
         for (int n = 0; n < all.Length; n++) all[n] = _all[plants[n]];
         dice.Shuffle(all);
-        Vector3 middle = all.Aggregate(Vector3.Zero, (sum, p) => sum + p.Where.Origin) / all.Length, reach = Vector3.Zero;
+        Vector3 reach = Vector3.Zero;
         float high = PlantShapes.Of(kind).High;
         var list = new float[all.Length * Numbers];
         for (int n = 0; n < all.Length; n++)

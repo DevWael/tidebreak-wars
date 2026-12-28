@@ -202,7 +202,7 @@ def crop(n):
 
 
 def kelp(n):
-    return [others.weed(251, n, T("kelp"), 16, 1.5), others.weed(252, n, T("kelp"), 12, 1.2)]
+    return [others.weed(251, n, T("kelp"), 30, 1.7), others.weed(252, n, T("kelp"), 22, 1.3)]
 
 
 KINDS = {

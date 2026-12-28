@@ -94,6 +94,9 @@ void vertex() {
 
 void fragment() {
 	vec3 colour = min(texture(leaves, vec3(fract(UV.x), UV.y, floor(UV.x))).rgb * tone, vec3(0.85));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
+#endif
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	ALBEDO = remembered(colour, sight) * (1.0 - mist);
 	BACKLIGHT = colour * vec3(0.8, 0.8, 0.3) * 0.5 * mix(0.3, 1.0, sight);

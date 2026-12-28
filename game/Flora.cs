@@ -50,6 +50,9 @@ public static class Flora
         "shrub" or "bloom" or "heath" or "gorse" or "saltbush" or "shrub-red" => 0.76f, "marram" => 0.74f, "acacia" => 0.90f, "banana" => 1.12f, "snag" => 1.2f, _ => 1,
     };
 
+    /// <summary>What a plant of a map file is where nothing more is known, and its size.</summary>
+    public static (string Kind, float Size) Usual(string name) => (_maps[""][name][0].Kind, SizeOf(_maps[""][name][0].Kind));
+
     /// <summary>Whether a thing of the map file is a plant that this list knows.</summary>
     public static bool IsPlant(string name) => _maps[""].ContainsKey(name);
 
