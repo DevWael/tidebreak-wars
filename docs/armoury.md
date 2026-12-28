@@ -31,6 +31,7 @@ What one learns there needs no reading:
 - **The pieces are no units.** They are drawn by the models of the battle (`Battle.DrawsMore`), and the rules do not know them. On the range real units stand: they are put there with `World.Add` and aim, hit, drown and die by the rules of every match.
 - **Nobody wins there** (`Match.Trial`), and there is always power. Nobody has a bonus of a commander or a level. A match that is no trial does not notice any of this.
 - **Targets hold still and do not shoot.** Up to three stand there whom the weapon can hurt, the best first. They come again after three seconds, and so does whoever was lost. Who shoots further than it sees gets nearer targets, because nobody looks for it.
+- **A wall stands beside them** for whoever can break one. A click on it is the order to shoot at it. It is whole again some seconds after the last shot.
 - **The sea needs three seconds** on the range and not ninety, and then it stays (`SeaClock.Shift`). Nothing else may call that.
 - **The Soviet Union is red, also when it is ours.** The bars above say who is who.
 - **The giants stand in the middle**, NATO goes to the left and the Soviet Union to the right. What both unions build stands in both halves.
@@ -67,3 +68,8 @@ Measured without a graphics card on the computer of the tests, with the build th
 | `ArmouryScreen.cs` | keys on the screen, mouse and keyboard |
 | `PadHand.Armoury.cs` | the controller |
 | `Battle.Armoury.cs`, `Main.Armoury.cs`, `UnitModels.Armoury.cs`, `Voices.Armoury.cs` | small doors into the rest of the game |
+
+## What it does not do
+
+- **No tank opens its hatch.** Hatches are no parts of their own in the models ([weight.md](weight.md#not-reached)). Buildings open their doors and work.
+- **Stars** stand beside the name, as in a match over the unit. The model does not change.

@@ -162,6 +162,15 @@ public partial class SelfTest
         await Click(new Vector2(1050, 760), MouseButton.Left);
         await Frames(60);
         Check("a click sends it somewhere", view.Battle.PlaceOf(own).DistanceTo(stood) > 3, $"{view.Battle.PlaceOf(own).DistanceTo(stood):F1} m");
+        Wall[] wall = [.. world.Walls.Where(w => !w.Gone)];
+        int firm = wall.Sum(w => w.Health);
+        view.WantedAt = view.Battle.PlaceOf(own).Lerp(new Vector3(world.MiddleOf(wall[2]).X, 0, world.MiddleOf(wall[2]).Y) / 1000f, 0.8f);
+        view.Jump();
+        await Frames(3);
+        Vector3 there = new Vector3(world.MiddleOf(wall[2]).X, 0, world.MiddleOf(wall[2]).Y) / 1000f;
+        await Click(view.Battle.Camera.UnprojectPosition(there with { Y = view.Battle.GroundBelow(there) + 1.5f }), MouseButton.Left);
+        await Frames(140);
+        Check("a click on the wall breaks it", wall.Length >= 4 && wall.Sum(w => w.Gone ? 0 : w.Health) < firm, $"{wall.Length} {firm} {wall.Sum(w => w.Health)}");
         await Click(Named(screen, "High water").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(90);
         Check("the sea comes in some seconds", world.Map.Clock.Phase(world.Tick) == TidePhase.Flood && !view.SeaMoves, $"{world.Map.Clock.Phase(world.Tick)}");

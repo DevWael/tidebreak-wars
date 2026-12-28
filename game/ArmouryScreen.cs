@@ -156,13 +156,14 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
 
     private void AddShow(Container foot, ArmouryPiece piece)
     {
-        Sign(foot, "left", T("Back"), () => Choose(view.Next(-1)));
+        int way = IsLayoutRtl() ? -1 : 1; // the hall is not mirrored: a key that points right goes right
+        Sign(foot, "left", way > 0 ? T("Back") : T("Next"), () => Choose(view.Next(-way)));
         if (view.CanMove) Sign(foot, piece.Kind switch { ArmouryKind.Aircraft => "plane", ArmouryKind.Ships => "ship", ArmouryKind.Soldiers => "person", _ => "tank" }, piece.Kind == ArmouryKind.Aircraft ? T("Fly") : T("Drive"), view.Move);
         if (view.CanOpen) Sign(foot, "door", T("Open"), view.Open);
         if (view.CanShoot) Sign(foot, "attack", T("Shoot"), view.Shoot);
         if (!piece.Type.IsBuilding && !piece.Type.IsGiant) Sign(foot, "star", T("Stars"), () => { piece.Rank = (piece.Rank + 1) % (World.Ranks + 1); Build(); }, piece.Rank > 0);
         Sign(foot, "repair", T("Damage"), () => { view.Hurt(); Build(); }, piece.Hurt > 0);
-        Sign(foot, "right", T("Next"), () => Choose(view.Next(1)));
+        Sign(foot, "right", way > 0 ? T("Next") : T("Back"), () => Choose(view.Next(way)));
     }
 
     private void AddRange(Container foot)
@@ -320,7 +321,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     /// <summary>Where the controller sends somebody.</summary>
     private void Aim()
     {
-        Color colour = view.Battle.FoeAt(Middle) >= 0 ? Bad : Look.Ink;
+        Color colour = view.Battle.FoeAt(Middle) >= 0 || view.Battle.WallUnder(Middle) >= 0 ? Bad : Look.Ink;
         for (int n = 0; n < 4; n++) { Vector2 way = Vector2.Up.Rotated(n * Mathf.Pi / 2); DrawLine(Middle + way * 9, Middle + way * 21, Colors.Black with { A = 0.6f }, 5); DrawLine(Middle + way * 9, Middle + way * 21, colour, 2.5f, true); }
     }
 
