@@ -22,9 +22,9 @@ conifer, blades = others.conifer, others.blades
 def jungle(n):
     """The tall wood of the tropics: even crowns, crowns like umbrellas, and leaning ones with two heads."""
     return [
-        tree(3, n, T("jungle"), T("bark"), 4.6, 6.3, 2.7, 0.72, 8, 330, 1.45, 0.42, top=0.56, spread=0.66),
-        tree(12, n, T("jungle-dark"), T("bark-grey"), 5.2, 7.4, 1.5, 0.50, 9, 340, 1.50, 0.46, top=0.50, spread=0.74, ragged=0.35),
-        tree(21, n, T("jungle"), T("bark"), 4.3, 5.8, 3.0, 0.80, 7, 310, 1.40, 0.38, lean=(0.10, 0.05), top=0.52, spread=0.78, ragged=0.6),
+        tree(3, n, T("jungle"), T("bark"), 4.6, 6.3, 2.7, 0.72, 9, 600, 0.90, 0.42, outline="small", top=0.54, spread=0.70, heap=(0.36, 0.50)),
+        tree(12, n, T("jungle-dark"), T("bark-grey"), 5.2, 7.4, 1.5, 0.50, 10, 620, 0.92, 0.46, outline="small", top=0.48, spread=0.76, ragged=0.35, heap=(0.34, 0.48)),
+        tree(21, n, T("jungle"), T("bark"), 4.3, 5.8, 3.0, 0.80, 8, 560, 0.88, 0.38, outline="small", lean=(0.10, 0.05), top=0.50, spread=0.78, ragged=0.6, heap=(0.36, 0.50)),
     ]
 
 
@@ -39,8 +39,8 @@ def oak(n):
 
 def plane(n):
     return [
-        tree(8, n, T("poplar"), T("bark-white"), 5.0, 5.6, 3.6, 0.80, 9, 350, 1.35, 0.52, top=0.58, spread=0.68, fork=0.45),
-        tree(9, n, T("oak"), T("bark-white"), 4.6, 5.2, 3.2, 0.84, 8, 330, 1.35, 0.48, top=0.62, spread=0.64, fork=0.45),
+        tree(8, n, T("poplar"), T("bark-white"), 5.0, 5.6, 3.6, 0.80, 9, 480, 1.02, 0.52, outline="small", top=0.58, spread=0.68, fork=0.45),
+        tree(9, n, T("oak"), T("bark-white"), 4.6, 5.2, 3.2, 0.84, 8, 460, 1.02, 0.48, outline="small", top=0.62, spread=0.64, fork=0.45),
     ]
 
 
@@ -67,40 +67,40 @@ def pine(n):
 
 def spruce(n):
     return [
-        conifer(51, n, T("spruce"), T("bark"), 11.4, 2.9, 15, 10, 1.0),
-        conifer(52, n, T("spruce"), T("bark"), 9.6, 2.7, 13, 10, 1.0, hang=0.6, ragged=0.2),
-        conifer(53, n, T("spruce"), T("bark"), 12.4, 2.4, 16, 9, 0.9, hang=0.7, ragged=0.22, start=0.16),
+        conifer(51, n, T("spruce"), T("bark"), 11.4, 2.7, 19, 10, 0.9, hang=0.62),
+        conifer(52, n, T("spruce"), T("bark"), 9.6, 2.5, 17, 10, 0.9, hang=0.72, ragged=0.2),
+        conifer(53, n, T("spruce"), T("bark"), 12.4, 2.3, 21, 9, 0.85, hang=0.80, ragged=0.22, start=0.16),
     ]
 
 
 def larch(n):
     return [
-        conifer(61, n, T("larch"), T("bark-red"), 11.4, 2.6, 13, 8, 0.9, hang=0.28, ragged=0.28, start=0.18, core=0.55, teeth=9, gaps=0.10),
-        conifer(62, n, T("larch"), T("bark-red"), 9.8, 2.8, 11, 8, 1.0, hang=0.18, ragged=0.35, start=0.20, core=0.55, teeth=9, gaps=0.12),
+        conifer(61, n, T("larch"), T("bark-red"), 11.4, 2.3, 19, 9, 0.8, hang=0.50, ragged=0.24, start=0.16, core=0.62, teeth=8, gaps=0.08),
+        conifer(62, n, T("larch"), T("bark-red"), 9.8, 2.4, 17, 9, 0.8, hang=0.44, ragged=0.30, start=0.18, core=0.62, teeth=8, gaps=0.10),
     ]
 
 
 def coconut(n):
-    more = dict(dry=T("frond-dry"), dry_count=3, fruit=(T("jungle-dark"), 0.7, 0.17, 1.1), teeth=13, belly=0.42)
+    more = dict(dry=T("frond-dry"), dry_count=3, fruit=(T("jungle-dark"), 0.7, 0.17, 1.1), rise=(1.25, -0.10), droop=(1.75, 1.95), teeth=15, belly=0.42)
     return [
-        palm(71, n, T("coconut"), T("bark-ring"), 7.4, 0.20, 19, 3.5, 1.45, lean=0.16, **more),
-        palm(72, n, T("coconut"), T("bark-ring"), 6.2, 0.19, 17, 3.4, 1.45, lean=0.34, bow=1.6, **more),
-        palm(73, n, T("coconut"), T("bark-ring"), 8.2, 0.19, 18, 3.3, 1.35, lean=0.06, **more),
+        palm(71, n, T("coconut"), T("bark-ring"), 7.4, 0.20, 18, 3.6, 1.05, lean=0.16, **more),
+        palm(72, n, T("coconut"), T("bark-ring"), 6.2, 0.19, 16, 3.5, 1.05, lean=0.34, bow=1.6, **more),
+        palm(73, n, T("coconut"), T("bark-ring"), 8.2, 0.19, 17, 3.4, 1.00, lean=0.06, **more),
     ]
 
 
 def date(n):
     more = dict(rise=(1.35, -0.75), droop=(0.75, 1.25), dry=T("frond-dry"), dry_count=5, fruit=(T("larch"), 0.9, 0.20, 1.9), teeth=13, belly=0.40, lift=0.12)
     return [
-        palm(81, n, T("date"), T("bark-ring"), 6.9, 0.29, 27, 3.1, 1.00, lean=0.05, **more),
-        palm(82, n, T("date"), T("bark-ring"), 5.4, 0.31, 25, 3.2, 1.05, lean=0.12, **more),
-        palm(83, n, T("date"), T("bark-ring"), 8.0, 0.27, 25, 2.9, 0.95, lean=0.09, bow=1.8, **more),
+        palm(81, n, T("date"), T("bark-ring"), 6.9, 0.29, 27, 3.1, 0.80, lean=0.05, **more),
+        palm(82, n, T("date"), T("bark-ring"), 5.4, 0.31, 25, 3.2, 0.84, lean=0.12, **more),
+        palm(83, n, T("date"), T("bark-ring"), 8.0, 0.27, 25, 2.9, 0.78, lean=0.09, bow=1.8, **more),
     ]
 
 
 def oil_palm(n):
     more = dict(rise=(1.30, -0.25), droop=(1.0, 1.5), fruit=(T("tundra-red"), 0.8, 0.26, 1.0), teeth=13, belly=0.45)
-    return [palm(91, n, T("coconut"), T("bark"), 4.6, 0.36, 24, 4.1, 1.5, lean=0.02, **more), palm(92, n, T("coconut"), T("bark"), 5.4, 0.34, 22, 3.9, 1.5, lean=0.04, **more)]
+    return [palm(91, n, T("coconut"), T("bark"), 4.6, 0.36, 24, 4.1, 1.10, lean=0.02, **more), palm(92, n, T("coconut"), T("bark"), 5.4, 0.34, 22, 3.9, 1.10, lean=0.04, **more)]
 
 
 def banana(n):
@@ -134,8 +134,8 @@ def olive(n):
 def fruit(n):
     """Small round trees in rows and gardens."""
     return [
-        tree(141, n, T("jungle-dark"), T("bark"), 4.0, 3.0, 3.2, 0.86, 6, 260, 1.25, 0.34, top=0.66, spread=0.56, fork=0.4),
-        tree(142, n, T("bloom"), T("bark"), 3.8, 2.8, 3.0, 0.86, 6, 250, 1.25, 0.32, top=0.66, spread=0.58, fork=0.4),
+        tree(141, n, T("jungle-dark"), T("bark"), 4.0, 3.0, 3.2, 0.86, 7, 440, 0.82, 0.34, outline="small", top=0.66, spread=0.56, fork=0.4),
+        tree(142, n, T("bloom"), T("bark"), 3.8, 2.8, 3.0, 0.86, 7, 430, 0.82, 0.32, outline="small", top=0.66, spread=0.58, fork=0.4),
     ]
 
 
