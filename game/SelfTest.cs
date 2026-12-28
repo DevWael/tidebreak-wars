@@ -13,7 +13,7 @@ public partial class SelfTest(Main main) : Node
     /// <summary>A match with the vents in the north, the middle and the south.</summary>
     public const ulong Seed = 2;
 
-    // Without a graphics card nearly all of the time would go into pictures that nobody looks at. So only every 30th is drawn, which
+    // Without a graphics card nearly all of the time would go into pictures that nobody looks at. So only every 100th is drawn, which
     // is enough to find a broken shader, and each one that is kept. tools/selftest.sh gives every picture
     // 1/20 s, drawn or not: one tick, about as long as such a computer needs to draw one.
     // Nothing else is different: the game does the same in a picture that is not drawn. --every-picture draws all of them.
@@ -125,7 +125,8 @@ public partial class SelfTest(Main main) : Node
         int[] enemies = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Team[i] != Battle.Player)];
         Check("the enemy is hidden and leaves no trace", enemies.Length == 21 && enemies.All(i => !battle.Now.Alive[i] && battle.Now.Place[i] == Vector3.Zero && battle.Now.Health[i] == 0 && battle.HoverUnit != i) && battle.Now.Army[1] == 0 && Fog.IsOn);
         Check("only the own shore is known", !battle.Now.Found[1] && battle.Now.Knows(battle.Match.World.Map.Home(0, Mover.Land)) && !battle.Now.Knows(battle.Match.World.Map.Home(1, Mover.Land)));
-        // The world was drawn a few times, so a broken shader has shown itself. Without it the rest goes ten times faster.
+        // The world is drawn once for certain, so a broken shader has shown itself. Without it the rest goes ten times faster.
+        if (_rests) RenderingServer.ForceDraw();
         HideWorld(battle);
         // --only=orders, news, menus or settings checks one part. tools/selftest.sh runs all of them side by side.
         if (Wants("orders")) await CheckOrders(battle);
@@ -158,6 +159,11 @@ public partial class SelfTest(Main main) : Node
     {
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
@@ -1401,11 +1407,13 @@ public partial class SelfTest(Main main) : Node
         await Choose("TurnMore");
         await Choose("AllAbilitiesSwitch");
         await Choose("PauseAwaySwitch");
+        first &= Settings.Has(Habit.CameraShake);
+        Settings.Set(Habit.CameraShake, false); // its switch is further down the page
         await Frames(2);
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool() && !kept.GetValue("controls", "camera_shake").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1447,7 +1455,7 @@ public partial class SelfTest(Main main) : Node
         Settings.SetPace(0, 1.5f);
         await Press("Reset Gameplay");
         Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.Has(Habit.CameraShake) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
@@ -1748,7 +1756,7 @@ public partial class SelfTest(Main main) : Node
                 if (room is not (PanelContainer or ScrollContainer or BaseButton)) continue;
                 listed |= room is ScrollContainer;
                 Rect2 edge = room.GetGlobalRect().Grow(1);
-                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && words.Size.X >= 20 && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
+                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && (words.Size.X >= 20 || label.Text.Length == 1) && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
                 GD.Print($"     '{label.Text}' {words} is not inside {room.GetType().Name} {edge}");
                 return false;
             }
@@ -2012,6 +2020,7 @@ public partial class SelfTest(Main main) : Node
         public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify, int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
         {
             if (errorType == (int)ErrorType.Warning || Meant is { } meant && (rationale + code).Contains(meant)) return;
+            Console.Error.WriteLine($"ERROR {rationale} {code}"); // with all lines that say where it came from
             lock (_seen) _seen.Add($"{(rationale.Length > 0 ? rationale : code)} ({file}:{line})");
         }
     }

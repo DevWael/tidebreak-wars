@@ -1,0 +1,296 @@
+using System.Text.RegularExpressions;
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Draws everything that is breaking or lies in pieces. The way of all pieces is worked out once: see Collapse. It goes into
+/// a stack of pictures, a layer for each broken thing, and the graphics card reads from it where every piece is. So a
+/// building that falls costs one drawing and no work in each picture. There is room for a fixed number of them; when it is
+/// used up, the oldest small one makes place.
+/// </summary>
+public sealed partial class Breakage : Node3D
+{
+    public const int Slots = 64;
+    private static readonly int[] Room = [28, 48, Slots]; // for each step of the setting Effects
+
+    /// <summary>A model that can break: its pieces, and the list that draws them.</summary>
+    public sealed class Look
+    {
+        internal CutModel.Manner Manner;
+        internal ShaderMaterial Paint = null!;
+        internal Task<CutModel>? Cutting;
+        internal MultiMesh? Group;
+        internal int Next;
+        /// <summary>The pieces, or nothing as long as somebody still cuts.</summary>
+        public CutModel? Cut { get; internal set; }
+    }
+
+    /// <summary>One thing that breaks or has broken.</summary>
+    public sealed class Broken
+    {
+        public Look Look { get; internal set; } = null!;
+        public Transform3D Where { get; set; }
+        public Color Colour { get; set; }
+        /// <summary>For one that still stands: turret and door, how burnt it is, and 1 when its lights are out, 2 when only the lamps are.</summary>
+        public Color Pose { get; set; }
+        public bool Lives { get; internal init; }
+        public double Born { get; internal set; }
+        /// <summary>When it begins to sink into the ground, in s after its birth.</summary>
+        public float Stays { get; set; }
+        /// <summary>The more, the longer it keeps its place when there are too many.</summary>
+        public int Weight { get; internal init; }
+        /// <summary>Its way, or nothing as long as it is worked out.</summary>
+        public Collapse? Way { get; internal set; }
+        public bool Gone { get => _gone; internal set => _gone = value; }
+        private volatile bool _gone; // its worker looks at it
+        /// <summary>What it is, for whoever made it.</summary>
+        public object? Tag { get; init; }
+        internal bool Old; // it happened long ago: nobody sees how
+        internal int Slot = -1, Landed;
+        internal Task<(Collapse Way, byte[] Picture)>? Work;
+        public float Sinks = 5;
+    }
+
+    private readonly Dictionary<string, Look> _looks = [];
+    // Kept from match to match, because a jump in a replay makes everything new.
+    private static readonly Dictionary<string, Task<CutModel>> Cuts = [];
+    private static readonly Dictionary<Shader, Shader> Torn = [];
+    // Two at a time, so that hundreds of losses at once do not stand before the next step of the rules.
+    private static readonly TaskFactory Workers = new(new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler);
+    private readonly List<Broken> _all = [];
+    private readonly bool[] _taken = new bool[Slots];
+    private readonly Texture2DArray _poses = new();
+    private readonly Landscape _land;
+    private double _clock;
+
+    /// <summary>All that is broken now, for smoke, light and tests.</summary>
+    public IReadOnlyList<Broken> All => _all;
+    /// <summary>A piece has hit the ground or the sea since the last picture.</summary>
+    public event Action<Broken, Collapse.Landing>? Lands;
+
+    public Breakage(Landscape land)
+    {
+        _land = land;
+        Image empty = Image.CreateEmpty(Collapse.Keys, Collapse.Rows, false, Image.Format.Rgbah);
+        _poses.CreateFromImages([.. Enumerable.Repeat(empty, Slots)]);
+    }
+
+    /// <summary>Makes a model ready to break. The cutting goes on beside the game.</summary>
+    public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most)
+    {
+        if (_looks.TryGetValue(name, out Look? known)) return known;
+        (Mesh[] levels, ShaderMaterial paint) = skin();
+        if (!Cuts.TryGetValue(name, out Task<CutModel>? cutting))
+        {
+            CutModel.Raw raw = CutModel.Read(levels, most);
+            Cuts[name] = cutting = Workers.StartNew(() => new CutModel(raw, manner));
+        }
+        return _looks[name] = new Look { Manner = manner, Paint = Broke(paint, manner), Cutting = cutting };
+    }
+
+    // ---- The paint ----
+
+    private const string Above = """
+
+        uniform sampler2DArray broken_poses : filter_nearest, repeat_disable;
+        uniform vec3 broken_inside = vec3(0.17, 0.155, 0.14);
+        varying float broken_torn;
+        varying flat float broken_heat;
+        varying vec3 broken_body;
+        vec3 broken_turned(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+        """;
+    private const string First = """
+
+        	int broken_layer = int(INSTANCE_CUSTOM.w + 0.5);
+        	vec4 broken_was = texelFetch(broken_poses, ivec3(0, ROWS, broken_layer), 0);
+        	bool broken_lives = texelFetch(broken_poses, ivec3(1, ROWS, broken_layer), 0).y > 0.5;
+        	float broken_burnt = INSTANCE_CUSTOM.x;
+        	if (broken_lives) {
+        		float code = floor(COLOR.a / 32.0 + 0.001);
+        		broken_burnt = fract(code / 32.0);
+        		broken_was = vec4(INSTANCE_CUSTOM.xy, broken_was.z, broken_burnt);
+        		if (broken_was.y > 15.0) broken_was += vec4(0.0, -20.0, 0.0, 2.0);
+        		if (broken_was.y > 5.0) broken_was += vec4(0.0, -10.0, 0.0, 1.0);
+        	}
+        	broken_body = VERTEX;
+
+        """;
+    private const string Last = """
+
+        	float broken_key = clamp(INSTANCE_CUSTOM.z, 0.0, 1.0) * KEYS;
+        	int broken_piece = int(CUSTOM0.x + 0.5), broken_one = int(broken_key), broken_two = min(broken_one + 1, int(KEYS));
+        	vec4 broken_a = texelFetch(broken_poses, ivec3(broken_one, broken_piece * 2, broken_layer), 0), broken_b = texelFetch(broken_poses, ivec3(broken_two, broken_piece * 2, broken_layer), 0);
+        	vec4 broken_q = normalize(mix(texelFetch(broken_poses, ivec3(broken_one, broken_piece * 2 + 1, broken_layer), 0), texelFetch(broken_poses, ivec3(broken_two, broken_piece * 2 + 1, broken_layer), 0), fract(broken_key)));
+        	VERTEX = broken_turned(broken_q, VERTEX - texelFetch(broken_poses, ivec3(broken_piece + 2, ROWS, broken_layer), 0).xyz) * broken_a.w + mix(broken_a.xyz, broken_b.xyz, fract(broken_key));
+        	NORMAL = broken_turned(broken_q, NORMAL);
+        	TANGENT = broken_turned(broken_q, TANGENT);
+        	BINORMAL = broken_turned(broken_q, BINORMAL);
+        	broken_torn = CUSTOM0.y;
+        	broken_heat = broken_lives ? 0.35 * smoothstep(0.1, 0.4, broken_burnt) : INSTANCE_CUSTOM.y;
+
+        """;
+    // Where it is torn one sees brick, concrete and steel, and what still glows.
+    private const string Seen = """
+
+        	float broken_grain = textureLod(paper_map, broken_body.xz * 0.21 + broken_body.y * vec2(0.17, 0.13), 0.0).r;
+        	float broken_open = max(broken_torn, FRONT_FACING ? 0.0 : 1.0);
+        	if (broken_open > 0.5) {
+        		vec3 inner = mix(broken_inside, vec3(0.018, 0.015, 0.013), BURNT) * (0.35 + 1.3 * broken_grain);
+        		ALBEDO = remembered(inner, max(sight, 0.25)) * (1.0 - mist);
+        		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+        		METALLIC = 0.0;
+        		ROUGHNESS = 1.0;
+        		SPECULAR = 0.1;
+        		EMISSION = mist_colour.rgb * mist;
+        		if (night.x > 0.0) EMISSION += inner * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+        	}
+        	EMISSION += vec3(1.5, 0.27, 0.025) * broken_heat * (broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * max(sight, 0.2);
+
+        """;
+
+    /// <summary>
+    /// The same paint for a model in pieces. It is the shader of the whole model with a few lines more at its beginning and
+    /// at its end, so whatever somebody changes in the paint of units and buildings also holds for their ruins.
+    /// </summary>
+    private ShaderMaterial Broke(ShaderMaterial whole, CutModel.Manner manner)
+    {
+        if (!Torn.TryGetValue(whole.Shader, out Shader? torn))
+        {
+            string code = whole.Shader.Code;
+            code = Regex.Replace(code, @"render_mode[^;]*;", "");
+            code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
+            (int from, int to) = Body(code, "void vertex()"); // no text
+            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("COLOR.a", "mod(COLOR.a, 32.0)"); // no text
+            string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
+            code = code[..from] + First + vertex + end + code[to..];
+            (_, to) = Body(code, "void fragment()"); // no text
+            code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3") + code[to..]; // no text
+            code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
+            Torn[whole.Shader] = torn = new Shader { Code = code };
+        }
+        var paint = new ShaderMaterial { Shader = torn };
+        foreach (Godot.Collections.Dictionary one in whole.Shader.GetShaderUniformList())
+            if (one["name"].AsStringName() is var name && whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
+        paint.SetShaderParameter("broken_poses", _poses);
+        if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
+        return paint;
+
+        // From the first letter inside of a function to its last bracket.
+        static (int From, int To) Body(string code, string head)
+        {
+            int from = code.IndexOf('{', code.IndexOf(head, StringComparison.Ordinal)) + 1, to = from;
+            for (int deep = 1; deep > 0; to++) deep += code[to] == '{' ? 1 : code[to] == '}' ? -1 : 0;
+            return (from, to - 1);
+        }
+    }
+
+    // ---- Breaking ----
+
+    /// <summary>Lets something break. Nothing comes back when its model is not cut yet, or when there is no room for one so light.</summary>
+    /// <param name="lives">It still stands and is drawn instead of the whole one: see Broken.Pose.</param>
+    /// <param name="old">It broke long ago: it lies there at once.</param>
+    public Broken? Break(Look look, Collapse.Scene scene, Color colour, float stays, int weight, bool lives = false, object? tag = null, bool old = false)
+    {
+        if (Ready(look) is not { } cut) return null;
+        int slot = Array.IndexOf(_taken, false, 0, Room[Video.Get(Setting.Effects)]);
+        if (slot < 0)
+        {
+            // The oldest of the lightest ones goes at once.
+            Broken? least = _all.Where(b => !b.Lives && b.Weight <= weight && b.Slot < Room[Video.Get(Setting.Effects)]).MinBy(b => b.Weight * 1000 + b.Born);
+            if (least == null) return null;
+            slot = least.Slot;
+            Free(least);
+        }
+        _taken[slot] = true;
+        var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag, Old = old };
+        broken.Work = Workers.StartNew(() => { if (broken.Gone) return default; // somebody else has its place already
+            var way = new Collapse(cut, scene); return (way, way.ToPicture()); });
+        _all.Add(broken);
+        return broken;
+    }
+
+    public void Free(Broken broken)
+    {
+        if (broken.Gone) return;
+        broken.Gone = true;
+        _taken[broken.Slot] = false;
+        _all.Remove(broken);
+    }
+
+    /// <summary>Whether a model is cut. The first time it also makes the list that draws it.</summary>
+    private CutModel? Ready(Look look)
+    {
+        if (look.Cut != null) return look.Cut;
+        if (look.Cutting is not { IsCompleted: true } cutting) return null;
+        if (cutting.IsFaulted) { GD.PushError($"a model cannot be cut: {cutting.Exception}"); look.Cutting = null; return null; }
+        look.Group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = cutting.Result.ToMesh(), InstanceCount = Slots, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D { Multimesh = look.Group, MaterialOverride = look.Paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        return look.Cut = cutting.Result;
+    }
+
+    /// <summary>Whether something is drawn from its pieces already. Until then the whole one still has to be.</summary>
+    public bool Shows(Broken broken) => !broken.Gone && broken.Way != null;
+
+    /// <summary>Call it in every picture.</summary>
+    public void Draw(double clock, Camera3D camera, float delta)
+    {
+        _clock = clock;
+        // One model in each picture, so that no picture has to wait for many.
+        if (_looks.Values.FirstOrDefault(l => l.Cut == null && l.Cutting is { IsCompleted: true }) is { } next) Ready(next);
+        foreach (Look look in _looks.Values) look.Next = 0;
+        Godot.Collections.Array<Plane> edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
+        for (int n = _all.Count - 1; n >= 0; n--)
+        {
+            Broken broken = _all[n];
+            if (broken.Way == null)
+            {
+                if (broken.Work is not { IsCompleted: true } work) continue;
+                if (work.IsFaulted) { GD.PushError($"cannot break: {work.Exception}"); Free(broken); continue; }
+                (broken.Way, byte[] picture) = work.Result;
+                if (broken.Lives) System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(picture.AsSpan())[((Collapse.Rows - 1) * Collapse.Keys + 1) * 4 + 1] = (Half)1;
+                using Image image = Image.CreateFromData(Collapse.Keys, Collapse.Rows, false, Image.Format.Rgbah, picture);
+                _poses.UpdateLayer(image, broken.Slot);
+                broken.Work = null;
+                broken.Born = clock; // it begins now
+                if (broken.Old) (broken.Born, broken.Landed) = (clock - 99, broken.Way.Landings.Count);
+            }
+            float age = (float)(clock - broken.Born), gone = broken.Lives ? 0 : Mathf.Clamp((age - broken.Stays) / broken.Sinks, 0, 1);
+            if (gone >= 1) { Free(broken); continue; }
+            for (; broken.Landed < broken.Way.Landings.Count && broken.Way.Landings[broken.Landed].When <= age; broken.Landed++) Lands?.Invoke(broken, broken.Way.Landings[broken.Landed]);
+            Vector3 middle = broken.Where.Origin;
+            float reach = broken.Look.Cut!.Box.Size.Length() + (broken.Way.Bang > 0 && age < broken.Way.Bang + 4 ? 80 : 14);
+            bool out_ = false;
+            foreach (Plane edge in edges) out_ |= edge.DistanceTo(middle) > reach;
+            if (out_) continue;
+            Transform3D where = broken.Where;
+            if (gone > 0) where.Origin += Vector3.Down * gone * gone * (1 + broken.Look.Cut.Box.Size.Y * where.Basis.Scale.Y * (broken.Way.Lies ? 0.45f : 1));
+            float part = Mathf.Clamp(age / broken.Way.Lasts, 0, 1);
+            Color colour = broken.Colour, pose;
+            if (broken.Lives)
+            {
+                colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
+                pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
+            }
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.42f }, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
+            broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
+            broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
+        }
+        foreach (Look look in _looks.Values) if (look.Group != null) look.Group.VisibleInstanceCount = look.Next;
+    }
+
+    /// <summary>For tests and pictures: waits for everything that is worked out beside the game.</summary>
+    public void Settle()
+    {
+        foreach (Look look in _looks.Values) look.Cutting?.Wait();
+        foreach (Broken broken in _all) broken.Work?.Wait();
+    }
+
+    public override void _ExitTree()
+    {
+        try { Settle(); } catch (AggregateException) { } // told already
+        if (Cuts.Count > 80) Cuts.Clear(); // about 1 MB each
+    }
+}

@@ -184,6 +184,10 @@ public static class Look
     /// <summary>Where a box is seen that is drawn now.</summary>
     public static Rect2 Seen(Rect2 box) => _turned is { } turned ? box with { Position = new Vector2(turned.Axis - box.End.X, box.Position.Y) } : box;
 
+    /// <summary>For whoever draws something in parts that is never mirrored: whether a box is turned now, and how it goes on afterwards.</summary>
+    public static bool Turned(CanvasItem on) => IsTurned(on);
+    public static void Again(CanvasItem on) => TurnedAgain(on);
+
     private static void TurnedAgain(CanvasItem on) { if (IsTurned(on)) on.DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, _turned!.Value.Axis, 0)); }
 
     private static Vector2 Upright(CanvasItem on, Vector2 place, string text, int size, Font font)
@@ -304,11 +308,14 @@ public static class Look
         return _greyed[type.Model] = ImageTexture.CreateFromImage(image);
     }
 
+    /// <summary>In this match the gold trucks of NATO carry the post: see <see cref="MissionPlan.HasPost"/>.</summary>
+    internal static bool Post { get; set; }
+
     /// <summary>The picture of a type of unit, or nothing when there is none yet.</summary>
     /// <param name="wide">With more shore on both sides, where there is such a picture.</param>
     public static Texture2D? Portrait(UnitType type, bool wide = false)
     {
-        string name = wide ? "wide-" + type.Model : type.Model;
+        string name = wide ? "wide-" + type.Model : Post && type.Model == "gold-runner" ? "post-truck" : type.Model; // no text
         if (_portraits.TryGetValue(name, out Texture2D? ready)) return ready;
         string file = $"res://assets/portraits/{name}.webp";
         if (wide && !ResourceLoader.Exists(file)) return Portrait(type);

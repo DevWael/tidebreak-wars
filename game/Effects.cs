@@ -32,9 +32,13 @@ public partial class Effects : Node3D
     public static ShaderMaterial PuffPaint()
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://effect.gdshader"), RenderPriority = 3 };
-        paint.SetShaderParameter("lumps_map", Lumps());
+        paint.SetShaderParameter("lumps_map", LumpsMap);
         return paint;
     }
+
+    private static ImageTexture? _lumps;
+    /// <summary>Also for what lies on ground and water.</summary>
+    public static ImageTexture LumpsMap => _lumps ??= Lumps();
 
     /// <summary>One small texture gives every puff its shape: round lumps in red, fine noise in green.</summary>
     private static ImageTexture Lumps()
@@ -246,6 +250,14 @@ public partial class Effects : Node3D
             float angle = n * Mathf.Tau / 10 + Any(-0.2f, 0.2f);
             Add(Kind.Smoke, place + Vector3.Up * 0.6f, new Vector3(Mathf.Cos(angle), 0.08f, Mathf.Sin(angle)) * Any(10, 14) * size, 1.1f * size, 2.2f, Any(0.7f, 1.2f), Dust);
         }
+    }
+
+    /// <summary>Thin smoke out of a chimney, more of it while the building makes something.</summary>
+    public void Chimney(Vector3 place, bool busy, float delta)
+    {
+        if (_puffs.Count > Capacity / 3) return; // in a battle the puffs belong to the weapons
+        if (_random.NextSingle() < delta * (busy ? 3 : 1.4f))
+            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 2.6f), busy ? 1.0f : 0.8f, busy ? 1.3f : 1.0f, Any(2.6f, 3.8f), Haze with { A = busy ? 0.55f : 0.38f });
     }
 
     /// <summary>Smoke from a damaged unit: the worse it is, the darker. A wreck (1) also burns. Call it every frame.</summary>

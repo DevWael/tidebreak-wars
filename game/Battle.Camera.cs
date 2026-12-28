@@ -47,6 +47,7 @@ public partial class Battle
 
     private void MoveCamera(float delta)
     {
+        if (Filmed) { FollowDirector(); return; }
         Vector2 way = Vector2.Zero;
         if (!Paused)
         {
@@ -55,7 +56,8 @@ public partial class Battle
             if (Keys.Holds(Act.ScrollUp)) way.Y--;
             if (Keys.Holds(Act.ScrollDown)) way.Y++;
             Vector2 mouse = GetViewport().GetMousePosition(), size = GetViewport().GetVisibleRect().Size;
-            if (Settings.Has(Habit.EdgeScroll) && way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && (GetWindow().Mode == Window.ModeEnum.Fullscreen || new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse)))
+            way += Pad.View;
+            if (Settings.Has(Habit.EdgeScroll) && (!Pad.InUse || Pad.Pushes) && way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && (GetWindow().Mode == Window.ModeEnum.Fullscreen || new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse)))
             {
                 if (mouse.X < 6) way.X--;
                 if (mouse.X > size.X - 6) way.X++;

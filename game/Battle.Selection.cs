@@ -76,6 +76,12 @@ public partial class Battle
             Vector3 place = PlaceOf(i) + Vector3.Up * 1.5f;
             if (Camera.IsPositionBehind(place)) continue;
             float distance = (Camera.UnprojectPosition(place) - screen).Length(), reach = 1500f / _zoom * (Now.Kind[i] == Mover.Ship ? 4.6f : 2.8f);
+            // A giant is as high as a tower: any place on it will do.
+            if (IsGiant(Match.World.Types[Now.Type[i]]))
+            {
+                Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
+                (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
+            }
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
             nearest = distance;
             best = i;
@@ -132,9 +138,10 @@ public partial class Battle
     }
 
     /// <summary>A box takes units. Buildings only come along when there is nothing else in it.</summary>
-    private void SelectBox(Rect2 box, bool add)
+    private void SelectBox(Rect2 box, bool add) => SelectWithin(i => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i))), add);
+
+    private void SelectWithin(Func<int, bool> Inside, bool add)
     {
-        bool Inside(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
         bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && Inside(i));
         // Trucks go on with their work when soldiers are in the box too.
         bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && Inside(i));

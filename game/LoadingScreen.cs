@@ -23,6 +23,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         () => T("Right-click a friendly unit to protect it."),
         () => T("Stand beside a wreck to get money."),
     ];
+    private static readonly int[] AboutTheMouse = [5, 8]; // of no use with a controller
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
     /// <summary>In the order of <see cref="Game.Sign"/>.</summary>
@@ -66,7 +67,8 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, T("Tip"), 22, Menu.Gold);
-        Menu.Words(tip, Tips[_tip](), 19);
+        while (Pad.InUse && AboutTheMouse.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
+        Menu.Words(tip, Tips[_tip](), 19, font: Look.Letters);
         Menu.Gap(tip);
         _step = Menu.Words(tip, "", 18, Menu.Sea);
         low.AddChild(_bar);
@@ -94,7 +96,9 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             foreach (int p in players)
             {
                 HBoxContainer line = Menu.Row(list, 10);
-                if (Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
+                if (side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off && Sides.NationOf(p) is { } from && CommanderFace.Portrait(from) != null) line.AddChild(new CommanderFace(from) { CustomMinimumSize = new Vector2(58, 58), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+                bool narrow = Menu.Tight && Sides.Count > 4 && line.GetChildCount() > 0; // with the largest text a face takes the room of the flag, and the country is written
+                if (!narrow && Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
                 line.AddChild(new ColorRect { Color = Sides.ColourOf(p), CustomMinimumSize = new Vector2(6, 31), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
                 VBoxContainer words = Menu.Column(line, -4, true);
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), 21, Menu.Ink, Look.Strong);
@@ -110,10 +114,16 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     {
         VBoxContainer panel = Menu.Panel(row, 10, fills: true, sides: 22, above: 18);
         panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkEnd; // the lines of both sides stay level, also when a commander stands above them
-        if (enemy && Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
+        if (enemy && Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } face && CommanderFace.Portrait(nation) != null)
+        {
+            // His picture stands on the corner of the card, as large as there is room.
+            Control card = panel.GetParent<Control>();
+            card.AddChild(new CommanderPoster(nation, face, colour) { Name = "Poster" });
+        }
+        else if (enemy && Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
         {
             HBoxContainer leads = Menu.Row(panel, 20);
-            leads.AddChild(new CommanderFace(nation) { WithFlag = false, CustomMinimumSize = new Vector2(168, CommanderFace.Portrait(nation) == null ? 96 : 126) });
+            leads.AddChild(new CommanderFace(nation) { WithFlag = false, CustomMinimumSize = new Vector2(168, 96) });
             VBoxContainer about = Menu.Column(leads, 0, true);
             about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Tag(about, T("Enemy commander"), colour, 19);

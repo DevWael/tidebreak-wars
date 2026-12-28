@@ -81,6 +81,8 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 
 Coral Isles loads like the others. On December 27, 2026, on another cloud machine and with everything that came in since, four of the maps were measured with bases, each in a new program: Coral Isles 6.1 to 6.4 s (4 times), Salt Coast 6.1 to 6.2 s (3 times, and 6.9 s in the very first program of the row), Northern Fjords 6.1 s and Great Delta 7.3 s (once each). Of that the rules take 2.0 to 2.1 s, on Great Delta 3.2 s. All are slower than in the table; whether that is the machine or the game was not looked at. With the first pictures it is 19 to 20 s for each, because there is no graphics card.
 
+**What a day of new things cost** (December 27, 2026, without a picture, both versions on one machine, in turns, three times each): Salt Coast took 5.9 s with the version of December 26 and 7.3 s with that of the evening after, Great Delta 7.0 to 7.6 s and 8.6 to 8.9 s. The rest of the difference to the table is the machine. The 1.4 s are spread over the rules, the battle and what is drawn; no single part stands out.
+
 ### From START to the first picture
 
 December 28, 2026, in the cloud: four processors, no graphics card, an optimised build, both versions in turn on the same machine. "World" is from START to the moment when the world of the match stands, before the first picture. How it works and how to measure it: [quick.md](quick.md).
@@ -175,6 +177,8 @@ The time before is the sum of two runs on the same machine: the first ended afte
 **A night** costs the ground, the sea, units and houses one look more, into the picture of all lights (384 to 896 points a side, one drawing with up to 1,500 lights). By day neither the picture nor the look is there. "At night" in the speed test shows what it costs on a real graphics card; nobody has measured it on one yet.
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
+
+Smoke of chimneys only comes while fewer than a third of the 1,400 puffs are in use, so it takes nothing away from a battle.
 
 ## Large armies
 

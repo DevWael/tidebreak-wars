@@ -19,6 +19,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     }
 
     private readonly List<Seen> _all = [];
+    /// <summary>In a film nobody is warned: no red areas.</summary>
+    public bool Plain { get; set; }
 
     /// <summary>The flash on the screen, 0 to 1, how much the camera shakes, and how quiet everything else is after a blast.</summary>
     public float Flash { get; private set; }
@@ -30,6 +32,9 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     /// <summary>What a building at work turns to, and whether it has just fired, by slot.</summary>
     public Dictionary<int, (Vector3 Target, bool Fired)> Turned { get; } = [];
 
+    public override void _EnterTree() => Shock.Clear();
+    public override void _ExitTree() => Shock.Clear();
+
     /// <summary>Places where something was shot down since the last picture.</summary>
     public List<Vector3> Bangs { get; } = [];
 
@@ -38,13 +43,14 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     public void Draw(Snapshot now, float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
         Flash = Shake = Hush = 0;
+        float dazzle = 0;
         Open.Clear();
         Turned.Clear();
         Bangs.Clear();
         foreach (StrikeState strike in now.Strikes)
         {
             if (_all.Find(s => s.Last.Number == strike.Number) is { } known) { known.Last = strike; continue; }
-            var seen = new Seen(strike, StrikeLook.For(strike.Power, terrain, effects), new TargetArea(terrain, Danger));
+            var seen = new Seen(strike, Marked(StrikeLook.For(strike.Power, terrain, effects)), new TargetArea(terrain, Danger));
             AddChild(seen.Look);
             AddChild(seen.Target);
             _all.Add(seen);
@@ -55,9 +61,10 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             Seen seen = _all[n];
             StrikeState strike = seen.Last;
             bool over = now.Strikes.All(s => s.Number != strike.Number), left = seen.Look.Draw(strike, over, moment);
-            if (over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level);
+            if (Plain || over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level);
             Flash = Math.Max(Flash, seen.Look.Flash);
             Shake = Math.Max(Shake, seen.Look.Shake);
+            dazzle = Math.Max(dazzle, seen.Look.Dazzle);
             Hush = Math.Max(Hush, seen.Look.Hush);
             if (seen.Look.Opens && strike.From >= 0) Open.Add(strike.From);
             if (seen.Look.Target is { } target && strike.From >= 0) Turned[strike.From] = (target, seen.Look is GunStrike { Fired: true });
@@ -68,6 +75,18 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             seen.Target.QueueFree();
             _all.RemoveAt(n);
         }
+        terrain.Dazzle(dazzle * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.2f));
+        _marks?.Show(moment.Now);
+    }
+
+    private StrikeMarks? _marks;
+
+    private StrikeLook Marked(StrikeLook look)
+    {
+        // Beside this node, not in it: what the strikes leave on the ground outlasts them.
+        if (_marks == null) AddSibling(_marks = new StrikeMarks(terrain));
+        look.Marks = _marks;
+        return look;
     }
 
     /// <summary>It beats faster and faster until the first hit, and then stays, faint, as long as more is to come.</summary>

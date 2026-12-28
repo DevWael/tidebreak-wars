@@ -18,14 +18,14 @@ public partial class VehicleModels : Node3D
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600));
         _floes = Group(Floe(), new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.30f, Metallic = 0.05f }, false);
         _lines = Group(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 5, Rings = 1, CapTop = false, CapBottom = false }, new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorIsSrgb = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = 3 }, false);
-        int pines = land.Things.Count(t => t.Name.StartsWith("pine")), palms = land.Things.Count(t => t.Name == "palm"), shrubs = land.Things.Count(t => t.Name == "shrub");
-        string tree = pines > palms ? "pine" : palms > 0 ? "palm" : shrubs > 0 ? "shrub" : "pine";
+        int pines = land.Things.Count(t => t.Name.StartsWith("pine") || t.Name == "larch"), palms = land.Things.Count(t => t.Name == "palm"), shrubs = land.Things.Count(t => t.Name == "shrub");
+        string tree = pines > palms ? land.Things.Any(t => t.Name == "larch") ? "larch" : "pine" : palms > 0 ? "palm" : shrubs > 0 ? "shrub" : "pine";
         string[] names = [tree, "boulder", "tank-wreck"];
         float[] wanted = [tree == "shrub" ? 5 : 8.5f, 6.5f, 8.5f];
         (_props, _sizes, _nextProp) = (new MultiMesh[names.Length], new float[names.Length], new int[names.Length]);
         for (int n = 0; n < names.Length; n++)
         {
-            Mesh mesh = UnitModels.LoadLevels($"res://assets/scenery/{names[n]}.glb")[n == 0 ? 3 : 2];
+            Mesh mesh = UnitModels.LoadLevels($"res://assets/scenery/{Scenery.Shape(names[n])}.glb")[n == 0 ? 3 : 2];
             _sizes[n] = wanted[n] / mesh.GetAabb().GetLongestAxisSize();
             _props[n] = Group(mesh, Scenery.Paint(names[n]), true);
         }
@@ -79,9 +79,13 @@ public partial class VehicleModels : Node3D
         _floes.SetInstanceColor(_nextFloe++, new Color(light * (0.45f + 0.25f * thin), light * (0.68f + 0.16f * thin), light * 0.95f));
     }
 
+    /// <summary>In a film the camera is near, and a line that is made to be seen from above would be a beam.</summary>
+    public bool Fine { get; set; }
+
     /// <summary>A straight line of light.</summary>
     public void Line(Vector3 from, Vector3 to, float thick, Color colour)
     {
+        if (Fine) thick *= 0.3f;
         Vector3 way = to - from;
         float length = way.Length();
         if (length < 0.2f) return;

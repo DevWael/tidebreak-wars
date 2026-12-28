@@ -146,6 +146,24 @@ public class MissionTests
         }
     }
 
+    /// <summary>The post: mines that nobody has seen yet, trucks that look for no gold, names of their own, and a sea that waits until the letter is there.</summary>
+    [Fact]
+    public void The_sea_waits_for_the_post()
+    {
+        var match = new Match(MissionPlan.Find("nine3")!.Setup(BotLevel.Medium));
+        var pilot = new MissionPilot(match);
+        Go(match, pilot, 210 * Tide.TicksPerSecond);
+        World world = match.World;
+        Assert.Empty(match.Trucks);
+        Assert.NotEmpty(world.Mines);
+        Assert.Contains(match.NamedUnits(), u => u.Name == "Post Truck" && world.TypeOf(u.Slot).Id == "gold-runner");
+        Assert.True(world.Map.Clock.HoldLeft(world.Tick) > 0);
+        int refused = Array.FindIndex(match.MissionPlan!.Events, e => e.Id == "refused");
+        while (match.Mission!.Happened[refused] < 0 && world.Tick < 12 * 1200) { pilot.Think(); match.Step(); }
+        Assert.Equal(0, world.Map.Clock.HoldLeft(world.Tick));
+        Assert.Equal(TidePhase.Ebb, world.Map.Clock.Phase(world.Tick)); // it goes on from where it stood, and does not jump
+    }
+
     /// <summary>When the mast falls long before its time the mission is won, and nobody attacks or speaks out of turn.</summary>
     [Fact]
     public void After_the_peace_nothing_begins()

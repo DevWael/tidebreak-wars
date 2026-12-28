@@ -20,9 +20,19 @@ public partial class SelfTest
         Loaded other = await Load(second), again = await Load(second);
         Check("a match on another map asks for less than 1,050 MB on the way", other.Asked < 1050, $"{other.Asked:F0} MB");
         Check("the land and the ground of a map are worked out once", other is { Lands: <= 1, Grounds: <= 1 } && again is { Lands: 0, Grounds: 0 }, $"{other.Lands} and {other.Grounds}, the second time {again.Lands} and {again.Grounds}");
-        Check("another map brings only its own trees and houses from the disk, and the same one nothing", again.Files == 0 && other.Files < 100, $"{other.Files} files for another map, {again.Files} for the same one");
+        Check("another map brings no other models from the disk than its own trees and houses, and the same one none", again.Files == 0 && other.Files < 100, $"{other.Files} files for another map, {again.Files} for the same one");
         Check("the same map again asks for less than 280 MB", again.Asked < 280, $"{again.Asked:F0} MB");
         Check("a match makes less than 9,000 objects of the engine", again.Objects < 9000, $"{again.Objects:N0}");
+
+        // A race for vents looks at the normal tide too. Both lands stay.
+        SeaSpeed usual = MatchChoice.Sea;
+        MatchChoice.SetBases(false);
+        MatchChoice.SetSea(SeaSpeed.Slow);
+        await Load(second);
+        Loaded race = await Load(second);
+        Check("a race for vents works out no land twice", race.Lands == 0, $"{race.Lands} the second time");
+        MatchChoice.SetBases(true);
+        MatchChoice.SetSea(usual);
 
         // Chosen in the menu, the land is there before START.
         main.ShowHome();

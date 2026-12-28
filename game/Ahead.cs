@@ -12,16 +12,17 @@ namespace TidebreakWars.Game;
 public static class Ahead
 {
     private static readonly System.Threading.Lock _door = new();
-    private static (string Map, SeaSpeed Sea)? _wanted;
+    private static (string Map, SeaSpeed Sea, bool Race)? _wanted;
     private static bool _works;
     private static readonly System.Threading.Lock _work = new(); // held while a map is prepared
 
     /// <summary>The next match will probably be on this map. While the player goes through the maps only the last one counts, so there is never more than one under way.</summary>
-    public static void Want(string map, SeaSpeed sea)
+    /// <param name="race">For a race for vents, which needs the land of the normal tide too.</param>
+    public static void Want(string map, SeaSpeed sea, bool race = false)
     {
         lock (_door)
         {
-            _wanted = (map, sea);
+            _wanted = (map, sea, race);
             if (_works) return;
             _works = true;
         }
@@ -34,7 +35,7 @@ public static class Ahead
     /// </summary>
     public static void Finish(string map, SeaSpeed sea)
     {
-        lock (_door) if (_wanted != (map, sea)) _wanted = null;
+        lock (_door) if (_wanted is not { } one || (one.Map, one.Sea) != (map, sea)) _wanted = null;
         lock (_work) { }
         lock (_door) _wanted = null;
     }
@@ -49,7 +50,7 @@ public static class Ahead
             await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
             lock (_work)
             {
-                (string map, SeaSpeed sea) next;
+                (string map, SeaSpeed sea, bool race) next;
                 lock (_door)
                 {
                     if (_wanted is not { } wanted) { _works = false; return; }
@@ -57,7 +58,7 @@ public static class Ahead
                 }
                 try
                 {
-                    Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea));
+                    Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
                     if (Counts()) Saves.WarmUp();
                 }
                 catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong

@@ -28,6 +28,7 @@ public static class Settings
         (N("Automatic save every 3 minutes"), "auto_save", N("The newest five are kept."), true),
         (N("Me blue, allies green, enemies red"), "plain_sides", N("Instead of the chosen colours."), false),
         (N("Automatic repairs"), "go_home", N("Hurt units drive home. For new units."), false),
+        (N("Camera shake"), "camera_shake", "", true),
     ];
     /// <summary>What can be faster or slower, from half to double.</summary>
     public static readonly (string Name, string Key)[] Paces = [(N("Scroll speed"), "scroll_speed"), (N("Zoom speed"), "zoom_speed")];
@@ -98,6 +99,7 @@ public static class Settings
     {
         for (int i = 0; i < (int)FirstOfPlay; i++) _habit[i] = Habits[i].First;
         Array.Fill(_pace, 1);
+        Pad.Reset();
         Keys.Reset();
     }
 
@@ -147,6 +149,7 @@ public static class Settings
             (Zoom, Tilt, Turn) = (Named("zoom", Zooms, Zoom), Named("tilt", Tilts, Tilt), Named("turn", Turns, Turn));
             float Named(string key, (string Name, float Value)[] choices, float first) => Array.FindIndex(choices, c => c.Name == file.GetValue("gameplay", key, "").AsString()) is >= 0 and var n ? choices[n].Value : first;
             Keys.Read(file);
+            Pad.Read(file);
             for (int i = 0; i < _on.Length; i++) _on[i] = file.GetValue("sound", Switches[i].Key, _on[i]).AsBool();
             AnnouncerSaysAll = file.GetValue("sound", "announcer_words", AnnouncerWords[0]).AsString() != AnnouncerWords[1];
         }
@@ -203,6 +206,7 @@ public static class Settings
         file.SetValue("language", "texts", Language.Now.Id);
         file.SetValue("language", "voices", VoiceLanguage);
         Keys.Write(file);
+        Pad.Write(file);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The settings could not be saved.");
     }
 }
@@ -213,4 +217,4 @@ public enum Recording { On, Quiet, Off }
 /// <summary>How the enemy commanders speak. Text: the card comes without a voice.</summary>
 public enum CommanderTalk { Voice, Text, Off }
 
-public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave, PlainSides, GoHome }
+public enum Habit { EdgeScroll, ZoomToMouse, LowView, HealthBars, Hints, BrightFlashes, PauseAway, AllAbilities, AutoSave, PlainSides, GoHome, CameraShake }

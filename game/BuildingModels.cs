@@ -18,17 +18,19 @@ public partial class BuildingModels : Node3D
         public bool Light; // made with tools/shapes.py: its coarsest level keeps the outline, so it is enough from the normal height and for the shadow
         public Vector3 Shift; // moves a model whose middle is not the middle of its ground
         public bool Mill; // what spins (part 3) turns like the sails of a windmill, and not like a dish
+        public bool Swings; // what spins (part 3) is a crane: it goes to and fro while something is built, and else it stands aside
+        public Vector3[] Chimneys = []; // the tops of its chimneys, which smoke while it works; a power plant always does
         public string? Beside; // another model that always stands around this one
     }
 
     // The joints of the models, in m. They come from the scripts in tools/models or the files of the asset pack.
     private static readonly Model[] Models =
     [
-        new("concord-hq", 26, 1), new("concord-power", 12), new("concord-extractor", 10), new("concord-hangar", 24, 1), new("concord-navalyard", 30, 2),
-        new("concord-barracks", 16, 1), new("concord-airfield", 40) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
+        new("concord-hq", 26, 1, default, new(8.35f, 0, -8.35f)), new("concord-power", 12, 0, default, new(0, 0, 2.4f)), new("concord-extractor", 10), new("concord-hangar", 24, 1, default, new(7, 0, 4.55f)), new("concord-navalyard", 30, 2),
+        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
-        new("ironward-bastion", 27), new("ironward-furnace", 16), new("ironward-extractor", 12) { Light = true }, new("ironward-hall", 20, 1), new("ironward-foundry", 28), new("ironward-drydock", 30, 2),
-        new("ironward-techworks", 18), new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
+        new("ironward-bastion", 27) { Chimneys = [new(-8.5f, 18.8f, -8.5f), new(8.5f, 18.8f, -8.5f)] }, new("ironward-furnace", 16, 0, default, new(0, 0, -0.55f)) { Chimneys = [new(-4.7f, 15, -3.45f), new(0, 15, -3.45f), new(4.7f, 15, -3.45f)] }, new("ironward-extractor", 12) { Light = true, Chimneys = [new(2.05f, 9.6f, -4.75f)] }, new("ironward-hall", 20, 1) { Chimneys = [new(-7.85f, 10.4f, -4), new(7.85f, 10.4f, -4)] }, new("ironward-foundry", 28, 0, default, new(12.75f, 0, -8.2f)) { Chimneys = [new(-12.1f, 17, -8.1f), new(-7.3f, 17, -8.1f), new(-9.6f, 13.6f, -1.6f)] }, new("ironward-drydock", 30, 2, default, new(-11.2f, 0, -7.4f)) { Chimneys = [new(-2.1f, 14.5f, -9.9f), new(0.6f, 14.5f, -9.9f)] },
+        new("ironward-techworks", 18, 0, default, new(0, 0, -0.9f)) { Chimneys = [new(6, 15.8f, -4.6f)] }, new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
         new("missile-silo", 16, 3) { Light = true },
         new("high-dam", 24, 1) { Light = true }, new("orbital-uplink", 18) { Light = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f }, new("bomber-base", 28) { Light = true },
         new("submarine-pen", 30) { Light = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true }, new("dragon-battery", 18) { Light = true }, new("ash-mast", 18) { Light = true }, new("drone-hive", 18, 1) { Light = true },
@@ -43,12 +45,14 @@ public partial class BuildingModels : Node3D
         new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
-        // Gold and oil: tools/models/refineries.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
-        new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Light = true, Mill = true }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true },
-        new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)) { Light = true }, new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true },
+        // Gold and oil: tools/blender/models/nato.py and soviet.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
+        new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Mill = true, Chimneys = [new(-9.7f, 13.8f, -7.7f)] }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true, Chimneys = [new(10, 17.6f, -6.9f)] },
+        new("concord-oilworks", 18, 0, default, new(-5.9f, 0, 3.8f)), new("ironward-oilworks", 20, 0, default, new(-0.7f, 2.55f, 0)) { Light = true, Mill = true, Chimneys = [new(-8.55f, 14.1f, -5.5f)] },
+        // The docks of the giants: tools/blender/models/giants.py. The crane swings over the work and stands aside when there is none.
+        new("deep-cradle", 32, 0, default, new(-13.6f, 0, 0)) { Swings = true }, new("casting-pit", 32, 0, default, new(-11.2f, 0, -13.2f)) { Swings = true },
         new("mast-apron", 34), // the places for jets beside the Airship Mast
     ];
-    private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate"]; // brick with the red paint of the Soviet Union, that takes the colour of the side
+    private static readonly string[] RedPaint = ["storm-coil", "siege-mortar", "fire-gate", "casting-pit"]; // brick with the red paint of the Soviet Union, that takes the colour of the side
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/buildings/{m.File}.glb");
     private static readonly float[] FinerAbove = [520, 230, 70]; // points on the screen
@@ -65,6 +69,10 @@ public partial class BuildingModels : Node3D
     private readonly MeshInstance3D _ghost, _ghostBeside, _ghostDeck;
     private readonly ShaderMaterial _ghostPaint = new() { Shader = GD.Load<Shader>("res://ghost.gdshader"), RenderPriority = 2 };
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
+    private readonly Color[] _moves = new Color[Snapshot.Capacity]; // what the shader was told last
+    private readonly ShaderMaterial[] _paints = new ShaderMaterial[Models.Length];
+    /// <summary>Buildings that Breakage draws in pieces while they still stand, by slot. Here they only get their legs and decks.</summary>
+    public HashSet<int> InPieces { get; } = [];
     private readonly float[] _turret = new float[Snapshot.Capacity], _door = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private Vector3 _eye;
@@ -86,10 +94,12 @@ public partial class BuildingModels : Node3D
             paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
             paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
+            paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
             paint.SetShaderParameter("ring", model.Ring);
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
             paint.SetShaderParameter("recoil", model.Recoil);
+            _paints[m] = paint;
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
             _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }
@@ -114,6 +124,9 @@ public partial class BuildingModels : Node3D
 
     /// <summary>Whether a type of building has a model here.</summary>
     public bool Has(UnitType type) => _models.ContainsKey(type.Model);
+
+    /// <summary>Where smoke comes out of it, in m from the middle of its floor.</summary>
+    public Vector3[] ChimneysOf(UnitType type) => Models[_models[type.Model]].Chimneys;
 
     /// <summary>
     /// How high a building stands. Without legs on the ground, under water at Flood. On legs above the highest water. On
@@ -161,6 +174,7 @@ public partial class BuildingModels : Node3D
         Basis shape = unfolded >= 1 ? turn : turn * Basis.FromScale(new Vector3(Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded)), Mathf.Lerp(0.18f, 1, Mathf.SmoothStep(0.25f, 1, unfolded)), Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded))));
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
+        _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
         float size = model.Long * _points / (place - _eye).Length();
         int level = 0;
@@ -168,10 +182,14 @@ public partial class BuildingModels : Node3D
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        var pose = new Color(part, kick, model.Swings ? (works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) + Mathf.Tau : Mathf.Pi) : asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        _moves[slot] = pose;
         Color colour = Paint.Of(team, player);
-        Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
-        Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        if (!InPieces.Contains(slot))
+        {
+            Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
+            Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+        }
         if (model.Beside is { } beside && _models[beside] is var b)
         {
             Crowds.Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
@@ -206,6 +224,29 @@ public partial class BuildingModels : Node3D
         for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
         (_legs.VisibleInstanceCount, _decks.VisibleInstanceCount, _floats.VisibleInstanceCount) = (_nextLeg, _nextDeck, _nextFloat);
     }
+
+    // ---- For Breakage ----
+
+    /// <summary>The model of a type, for whoever cuts it into pieces.</summary>
+    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type) => (_meshes[_models[type.Model]], _paints[_models[type.Model]]);
+
+    /// <summary>Where a building stood when it was drawn last, and what its moving parts did.</summary>
+    public (Transform3D Where, Color Moves) LastOf(int slot) => (_pose[slot], _moves[slot]);
+
+    /// <summary>Where a point of a moving part is, as building.gdshader puts it.</summary>
+    public static Vector3 Moved(UnitType type, Color moves, int part, Vector3 at)
+    {
+        if (part == 0 || Models.FirstOrDefault(m => m.File == type.Model) is not { } model) return at;
+        if (part == 3) return model.Axle + new Basis(model.Mill ? Vector3.Forward : Vector3.Up, moves.B) * (at - model.Axle);
+        return model.Moves switch
+        {
+            1 => at + Vector3.Up * moves.R, 2 => at + Vector3.Right * moves.R, 3 => at + Vector3.Right * Math.Sign(at.X) * moves.R,
+            _ => model.Ring + new Basis(Vector3.Up, moves.R) * (at - Vector3.Up * (model.Moves == 4 ? 3.4f * (1 - moves.G) : 0) - model.Ring),
+        };
+    }
+
+    /// <summary>How high its searchlight stands, in m: on the turret, just above the gun, or else on a mast. And how far from the middle, as a part of its size.</summary>
+    public (float High, float Out) LampOf(UnitType type) => Has(type) && Models[_models[type.Model]] is { Moves: 0, Ring.Y: > 0 } model ? (model.Ring.Y + model.Muzzle.Y + 0.7f, 0.15f) : (9, 0.6f);
 
     /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>
     public Vector3 Fire(int slot, UnitType type, Vector3 target, bool other)

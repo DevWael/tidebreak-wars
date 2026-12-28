@@ -14,3 +14,4 @@ python3 "$here/tools/check.py" > "$out/check.txt" 2>&1; say $? documents
 # The rules, each part of the self-test, the sound of a large battle and the graphics budget, side by side.
 "$here/tools/parts.py" "$out" || exit 1
 [ $failed = 0 ] || { echo "NOT READY: reports in $out"; exit 1; }
+echo "ALL PASS"
