@@ -44,7 +44,7 @@
     {"id": "go", "wait": 5, "do": [{"say": "usa", "text": "Be up there before the water is, Commander.", "mood": "cheerful send-off"}]},
     {"id": "hello", "wait": 20, "when": [{"not": "taken"}], "do": [{"say": "egypt", "text": "Good morning, neighbours! The kettle is on. For us.", "mood": "big, friendly, teasing"}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 7}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [
-      {"send": {"type": "halberd", "player": 0, "count": [3, 2, 2, 3], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
+      {"send": {"type": "halberd", "player": 0, "count": [3, 2, 2, 4], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}]},
 
     {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
       {"done": "take"}, {"goal": "hold"}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},

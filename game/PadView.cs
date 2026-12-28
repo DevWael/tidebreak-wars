@@ -41,7 +41,7 @@ public sealed partial class PadView(PadHand hand) : Control
         const float side = 44;
         int points = Math.Clamp((int)(side * GetViewport().GetScreenTransform().Scale.X) / 4 * 4, 24, 128);
         (Cursors.Shape, bool, int) wanted = (Cursors.Now, Cursors.Later, points);
-        if (!_pointers.TryGetValue(wanted, out ImageTexture? picture)) picture = _pointers[wanted] = ImageTexture.CreateFromImage(Icons.Drawn(Cursors.Drawing(wanted.Item1, wanted.Item2), points));
+        if (!_pointers.TryGetValue(wanted, out ImageTexture? picture)) picture = _pointers[wanted] = Handed.Texture(Icons.Drawn(Cursors.Drawing(wanted.Item1, wanted.Item2), points));
         Vector2 at = hand.At - (Cursors.Now == Cursors.Shape.Arrow ? new Vector2(2.5f, 2) * side / 24 : Vector2.One * side / 2);
         DrawTextureRect(picture, new Rect2(at, side, side), false);
     }

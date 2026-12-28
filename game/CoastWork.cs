@@ -159,7 +159,7 @@ public sealed partial class MapPicture : TextureRect
         {
             if (!CoastWork.Want(_title, _page)) return false;
             if (_made.Count > 12) _made.Clear(); // those of coasts would become more and more
-            _made[key] = picture = ImageTexture.CreateFromImage(MapCard.Paint(MapFile.Plan(_title).Id, _level));
+            _made[key] = picture = Handed.Texture(MapCard.Paint(MapFile.Plan(_title).Id, _level));
         }
         Texture = picture;
         SetProcess(false);

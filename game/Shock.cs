@@ -4,7 +4,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// The shock waves of large blasts. The two strongest of the moment are known to all shaders: trees and reeds bend away as
-/// the front runs past them and swing back (scenery.gdshader), and a ridge with foam runs over the sea (water.gdshader).
+/// the front runs past them and swing back (plant.gdshader), and a ridge with foam runs over the sea (water.gdshader).
 /// It follows the clock of the match.
 /// </summary>
 public static class Shock

@@ -80,5 +80,16 @@ public partial class SelfTest
         Check("an ally who asks has a ring in his colour", battle.Now.Marks.Any(m => m is { Kind: MarkKind.Asks, Player: 1 }) && marks.Shown >= 1);
         Check("and there is no alert with it", battle.Alerts.Newest.All(a => a.Born < asked || a.Place.DistanceTo(battle.GroundOf(place)) > 60));
         Shoot("allies-asks");
+
+        // The numbers of the result are those of all three. It says so, and not only the name of the first.
+        battle.Paused = true;
+        await Frames(3);
+        for (int i = 0; i < world.Count; i++) if (world.Player[i] >= 3) world.Alive[i] = false;
+        battle.Paused = false;
+        await Until(() => Find<ResultScreen>(main).Any(), 1500);
+        await Frames(6);
+        string[] said = [.. Find<ResultScreen>(main).SelectMany(r => Find<Label>(r)).Where(l => l.IsVisibleInTree()).Select(l => l.Text)];
+        Check("the result speaks of two teams", said.Contains(T("Your team").Caps()) && said.Contains(T("The enemy").Caps()) && !said.Contains("RUSSIA"), string.Join(" | ", said));
+        Shoot("allies-result");
     }
 }

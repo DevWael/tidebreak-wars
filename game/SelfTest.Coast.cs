@@ -53,7 +53,7 @@ public partial class SelfTest
         await Frames(4);
         Check("a map made by hand has no number", !Number().IsVisibleInTree() && !MatchChoice.OnCoast);
         await Hit(Named("NewCoast"));
-        Check("one press takes a new coast, and at once its name, its number and its size are there", MatchChoice.OnCoast && Number().Text == $"{MatchChoice.CoastNumber}" && Says(CoastName.Of(MatchChoice.CoastNumber)) && Says($"{MatchChoice.Teams} teams") && Fits() && Inside());
+        Check("one press takes a new coast, and at once its name and its number are there", MatchChoice.OnCoast && Number().Text == $"{MatchChoice.CoastNumber}" && Says(CoastName.Of(MatchChoice.CoastNumber)) && Fits() && Inside());
         Check("while it is drawn its sign moves, and no start place is shown", Find<CoastSign>(main).Any(s => s.IsVisibleInTree()) && !Find<Button>(main).Any(b => b.Name == "Start1" && b.IsVisibleInTree()));
         Shoot("coast-drawing");
         for (int n = 0; n < 4; n++) await Hit(Named("AnotherCoast"));
@@ -63,10 +63,10 @@ public partial class SelfTest
         await Write("24");
         await Tap(Key.Enter);
         await Drawn();
-        Check("a number that is typed in brings its coast", MatchChoice.Map == "New Coast 1.24" && Says(CoastName.Of(24)) && Says("4 teams"), MatchChoice.Map);
+        Check("a number that is typed in brings its coast", MatchChoice.Map == "New Coast 1.24" && Says(CoastName.Of(24)) && MatchChoice.Teams == 4, MatchChoice.Map);
         Check("its places can be chosen", !Find<CoastSign>(main).Any(s => s.IsVisibleInTree()) && Find<Button>(main).Count(b => b.Name.ToString().StartsWith("Start") && b.IsVisibleInTree()) == 4 && Fits() && Inside());
         await Hit(Named("Start3"));
-        Check("one press chooses one", MatchChoice.Start == 2 && Says("You start at 3"));
+        Check("one press chooses one", MatchChoice.Start == 2);
         Shoot("coast-setup");
         await Write("12x0");
         await Tap(Key.Escape);
@@ -211,7 +211,7 @@ public partial class SelfTest
         Daily.Pretended = Daily.FirstCoast;
         main.ShowHome();
         await Frames(4);
-        Check("the first screen does not wait for the picture of the day", Find<DailyCard>(main).Any() && Fits() && Inside());
+        Check("the first screen does not wait for the picture of the day", Find<DayCard>(main).Any() && Fits() && Inside());
         await Done(() => Find<MapPicture>(main).All(p => p.Texture != null));
         await Frames(2);
         Shoot("coast-daily");

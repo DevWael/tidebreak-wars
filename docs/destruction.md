@@ -11,7 +11,7 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 | Ships | Of three ships one lists and breaks in two, one rolls over, keel up, and one fills at one end and stands upright for a moment before it slides down. In shallow water the wreck lies on the bottom and looks out, and the ebb shows more of it. Foam, rings, and burning oil that drifts and lights the waves at night |
 | Vehicles | A part of them loses the turret at once, others burn first until the ammunition goes, the rest only burns. Hatches and wheels fly and are soon gone, so that nobody has to look for his units between them |
 | Aircraft | A wing or the rotor comes off, the rest goes down in a spiral and ploughs into the ground or the sea |
-| Houses, bridges, trees | Houses fall to pieces like buildings. The spans of a bridge sag, break and drop one after another. Trees bend in a shock wave, fall away from a blast, and some burn as they stand |
+| Houses, bridges, trees | Houses fall to pieces like buildings. The spans of a bridge sag, break and drop one after another. Trees bend in a shock wave, fall away from a blast and lose leaves, and some burn as they stand and stay black: [nature.md](nature.md) |
 | The ground | Craters that fill with the sea and stay as puddles, burnt earth that glows for some seconds, melted snow |
 | The great weapons | Each has a light, a shape and a trace of its own. The nuclear blast throws hard shadows, bends every tree, pushes the sea, opens a ring in the clouds and leaves a mushroom that spreads for half a minute |
 

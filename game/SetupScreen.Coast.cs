@@ -7,21 +7,24 @@ namespace TidebreakWars.Game;
 public sealed partial class SetupScreen
 {
     private CoastSign _drawing = null!;
-    private CoastSign? _seatsDrawing; // in the window of the players
     private Container _coast = null!;
-    private Label _teams = null!;
     private LineEdit _number = null!;
     private Button _another = null!;
     private double _typed; // so many seconds until a number that was typed counts, or 0
 
-    private void AddCoast(VBoxContainer into)
+    /// <summary>The name above the map. On a coast its number stands at the end of the same line, with the button for another one.</summary>
+    private void AddMapHead(VBoxContainer into)
     {
-        _coast = Menu.Column(into, _tight ? 4 : 10);
-        _coast.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _teams = Menu.Words(_coast, "", _tight ? 18 : 19, Menu.Gold, Look.Strong);
-        HBoxContainer row = Menu.Row(_coast, 10);
-        Menu.Tag(row, T("Number", "coast"));
-        _number = new LineEdit { Name = "CoastNumber", MaxLength = 5, CustomMinimumSize = new Vector2(_tight ? 78 : 92, _tight ? 38 : 44), CaretBlink = true, SelectAllOnFocus = true, ContextMenuEnabled = false, TextDirection = TextDirection.Ltr }; // no text
+        int high = _tight ? 38 : 42;
+        HBoxContainer line = Menu.Row(into, 14);
+        line.CustomMinimumSize = new Vector2(0, high); // the picture keeps its size from map to map
+        _mapName = Menu.Heading(line, "", 28);
+        (_mapName.SizeFlagsHorizontal, _mapName.SizeFlagsVertical, _mapName.ClipText, _mapName.TextOverrunBehavior) = (SizeFlags.ExpandFill, SizeFlags.ShrinkCenter, true, TextServer.OverrunBehavior.TrimEllipsis);
+        _mapName.Resized += FitName;
+        HBoxContainer row = Menu.Row(line, 10);
+        _coast = row;
+        Menu.Tag(row, T("Number", "coast")).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _number = new LineEdit { Name = "CoastNumber", MaxLength = 5, CustomMinimumSize = new Vector2(_tight ? 78 : 88, high), CaretBlink = true, SelectAllOnFocus = true, ContextMenuEnabled = false, TextDirection = TextDirection.Ltr }; // no text
         SavesScreen.Dress(_number, _tight ? 19 : 21);
         _number.TextChanged += text =>
         {
@@ -32,21 +35,29 @@ public sealed partial class SetupScreen
         _number.TextSubmitted += _ => TakeNumber();
         _number.FocusExited += TakeNumber;
         row.AddChild(_number);
-        _another = Menu.Key(row, T("Another coast"), () => { _typed = 0; MatchChoice.DrawCoast(); WriteNumber(); Refresh(); }, 0, _tight ? 38 : 44, size: _tight ? 17 : 20, icon: "chance");
-        (_another.Name, _another.SizeFlagsHorizontal) = ("AnotherCoast", SizeFlags.ExpandFill); // no text
+        _another = Menu.Key(row, T("Another coast"), () => { _typed = 0; MatchChoice.DrawCoast(); WriteNumber(); ShowMap(); }, 0, high, size: _tight ? 17 : 19, icon: "chance");
+        _another.Name = "AnotherCoast"; // no text
         WriteNumber();
     }
 
-    /// <summary>Only on a coast. Other maps have a line about themselves in its place.</summary>
+    /// <summary>Only on a coast.</summary>
     private void ShowCoast()
     {
-        (_coast.Visible, _mapAbout.Visible) = (MatchChoice.OnCoast, !MatchChoice.OnCoast);
-        _teams.Text = P(MatchChoice.Teams, $"{MatchChoice.Teams} teams", $"{MatchChoice.Teams} teams");
+        _coast.Visible = MatchChoice.OnCoast;
+        FitName();
         // The arrows would jump over them: from the maps up to a flag far at the left.
         foreach (ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast ? key.GetPathTo(_another) : "";
         _number.FocusNeighborBottom = _number.GetPathTo(_shores[0]);
         _another.FocusNeighborBottom = _another.GetPathTo(_shores[0]);
         if (_typed == 0 && !_number.HasFocus()) WriteNumber();
+    }
+
+    // A long name beside a long word for the key gets smaller letters, and is not cut off.
+    private void FitName()
+    {
+        int size = 28;
+        while (size > Look.Least && Look.Wide(_mapName.Text, size, Look.Title) > _mapName.Size.X && _mapName.Size.X > 0) size--;
+        _mapName.AddThemeFontSizeOverride("font_size", size); // no text
     }
 
     private void WriteNumber() => _number.Text = MatchChoice.CoastNumber.ToString(CultureInfo.InvariantCulture);
@@ -72,7 +83,7 @@ public sealed partial class SetupScreen
     {
         if (!MatchChoice.OnCoast || !int.TryParse(_number.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number < 1 || number == MatchChoice.CoastNumber) return;
         MatchChoice.SetCoast(number);
-        Refresh();
+        ShowMap();
     }
 
     private string _painted = "";
@@ -87,18 +98,8 @@ public sealed partial class SetupScreen
             Refresh();
         }
         if (ready != _drawing.Visible) return ready;
-        (_drawing.Visible, _tide.Visible, _sea) = (!ready, ready, -1);
+        (_drawing.Visible, _sea) = (!ready, -1);
         Refresh();
-        if (!IsInstanceValid(_seats)) return ready;
-        _seatsDrawing!.Visible = !ready;
-        _seats!.Show();
-        if (_list == null) Reach(_window!);
         return ready;
-    }
-
-    private void ArrangeMarks()
-    {
-        _marks.Arrange();
-        if (IsInstanceValid(_seats)) _seats!.Arrange();
     }
 }

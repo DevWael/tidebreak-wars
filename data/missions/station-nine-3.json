@@ -27,7 +27,7 @@
     {"type": "gold-runner", "player": 0, "count": 4, "at": "yard", "tag": "post-truck", "name": "Post Truck"},
     {"type": "halberd", "player": 0, "count": [6, 5, 5, 5], "at": "village"},
     {"type": "riflemen", "player": 0, "count": 3, "at": "village"},
-    {"type": "missile-team", "player": 0, "count": 3, "at": "village"},
+    {"type": "missile-team", "player": 0, "count": [3, 3, 3, 4], "at": "village"},
     {"type": "engineers", "player": 0, "count": 3, "at": "shore"},
     {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "skerry", "tag": "watch"},
     {"type": "coil-crawler", "player": 3, "count": [1, 1, 1, 1], "at": "skerry", "tag": "watch"},

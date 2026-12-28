@@ -301,9 +301,9 @@ public sealed class SeaField
                 int n = row * wide + column;
                 if (height[n] is < 0 or >= bins) continue;
                 float here = Strong(water[n]), around = Strong(water[n - 1]) + Strong(water[n + 1]) + Strong(water[n - wide]) + Strong(water[n + wide]), corner = Strong(water[n - wide - 1]) + Strong(water[n - wide + 1]) + Strong(water[n + wide - 1]) + Strong(water[n + wide + 1]);
-                // A field behind a dyke is no pool: only what is as shallow as a puddle keeps its water.
+                // A low field is no pool, or it would look like a lake while tanks can drive there: only what is as shallow as a puddle keeps its water.
                 float rill = Math.Min(1, 0.55f * here + 0.20f * around + 0.09f * corner), deep = from[n] == -1 ? 0 : (filled[n] - height[n]) / 100f;
-                (picture[n * 2], picture[n * 2 + 1]) = ((byte)(255 * rill), (byte)(255 * Math.Clamp(deep / 0.25f, 0, 1) * Mathf.SmoothStep(0.65f, 0.40f, deep)));
+                (picture[n * 2], picture[n * 2 + 1]) = ((byte)(255 * rill), (byte)(255 * Math.Clamp(deep / 0.25f, 0, 1) * Mathf.SmoothStep(0.40f, 0.24f, deep)));
             }
         });
         return picture;
@@ -322,12 +322,12 @@ public sealed class SeaField
     /// <summary>When a crest comes and how strong it is, for the sea between a height and one metre above it.</summary>
     public Texture2D Waves(int height)
     {
-        _wavePictures ??= [.. _waves.Select(w => ImageTexture.CreateFromImage(Image.CreateFromData(_wide, _high, false, Image.Format.Rgba16, System.Runtime.InteropServices.MemoryMarshal.AsBytes(w.AsSpan()))))];
+        _wavePictures ??= [.. _waves.Select(w => Handed.Texture(Image.CreateFromData(_wide, _high, false, Image.Format.Rgba16, System.Runtime.InteropServices.MemoryMarshal.AsBytes(w.AsSpan()))))];
         return _wavePictures[Math.Clamp(height, 0, Heights - 2)];
     }
 
     /// <summary>Rills and pools of the low ground.</summary>
-    public Texture2D Low => _lowPicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
+    public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
 
     /// <summary>How strong the swell is at a place, and when its crest comes there, in s.</summary>
     public (float Strong, float Late) At(float x, float z, float level)
