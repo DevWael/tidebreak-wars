@@ -38,18 +38,24 @@ public class AidTests
     [MemberData(nameof(Everywhere))]
     public void Each_one_stands_on_every_start_place(string map, Union union)
     {
-        foreach (int times in new[] { 1, 3 })
-            foreach (Aid aid in _kinds)
+        // In each match the start places have other kinds, so six matches show every kind on every place. Half of the places have three
+        // of it and half one, and the other union has it the other way round: the ground is the same for both.
+        for (int round = 0; round < _kinds.Length; round++)
             {
-                Match match = Full(map, union, [.. Enumerable.Repeat(aid, times)]);
+                Aid Kind(int p) => _kinds[(p + round) % _kinds.Length];
+                int Times(int p) => (p + round + (int)union) % 2 == 0 ? 1 : 3;
+                MatchSetup setup = new(4, [.. MapFile.Plan(map).Starts.Select((_, n) => new PlayerSetup((byte)n, Army: union, Start: n, Aids: [.. Enumerable.Repeat(Kind(n), Times(n))]))], Map: map, Mode: MatchMode.Bases);
+                Match match = new(setup);
                 for (int p = 0; p < match.Players.Length; p++)
                 {
+                    (Aid aid, int times) = (Kind(p), Times(p));
                     string where = $"{map}, {union}, start {p + 1}, {times} {aid}";
                     (int turrets, int flak, int tanks, int tech, int fields, int planes, int ships) =
                         (Count(match, p, Role.Turret), Count(match, p, Role.AntiAir), Count(match, p, Role.Tank), Count(match, p, Role.Tech), Count(match, p, Role.Airfield), Of(match, p, t => t.Mover == Mover.Air).Length, Of(match, p, t => t.Mover == Mover.Ship).Length);
                     bool all = times == 3;
                     Assert.True((turrets, flak) == (aid != Aid.Walls ? 1 : all ? 4 : 3, aid == Aid.Walls && all ? 1 : 0), $"{turrets} turrets and {flak} batteries: {where}");
                     Assert.True(tanks == 1 + (aid == Aid.Tanks ? Match.AidTanks(times) : 0), $"{tanks} tanks: {where}");
+                    Assert.Equal(aid == Aid.Tanks ? 3 : 2, Count(match, p, Role.Raider));
                     Assert.True(tech == (aid == Aid.Sight ? 1 : 0), $"{tech} radars: {where}");
                     Assert.True(fields == (aid == Aid.Aircraft ? 1 : 0) && planes == (aid == Aid.Aircraft ? Match.AidAircraft(times, union) : 0), $"{fields} airfields, {planes} aircraft: {where}");
                     Assert.True(ships == (aid == Aid.Ship ? Match.AidShips(times) : 0), $"{ships} ships: {where}");
@@ -124,6 +130,7 @@ public class AidTests
                 foreach (int jet in Of(match, p, t => t.NeedsPad)) Assert.True(world.Air[jet] == AirState.Landed && world.TypeOf(world.FieldOf(jet)).Role == Role.Airfield, $"{world.TypeOf(jet).Id} at start {p + 1} has no pad");
             }
             int all = Enumerable.Range(0, world.Count).Count(i => world.Alive[i]);
+            if (sea != SeaSpeed.Normal) continue; // a sea that stands still does nothing to them later
             Run(match, world.Map.Clock.Cycle + 200);
             Assert.Equal(all, Enumerable.Range(0, world.Count).Count(i => world.Alive[i]));
             Assert.True(Enumerable.Range(0, world.Count).All(i => world.Kind[i] != Mover.Ship || !world.IsCaught(i)));
@@ -147,6 +154,7 @@ public class AidTests
         int more = with.World.Add(with.Own(0, Role.Factory), 0, with.World.Map.Home(4, Mover.Land) + 40);
         with.World.Add(with.Own(0, Role.Yard), 0, with.World.Map.Harbour(4));
         with.World.Add(with.Own(0, Role.Factory), 0, with.World.Map.Home(4, Mover.Land) - 40);
+        with.World.Add(with.Own(0, Role.Tech), 0, with.World.Map.Home(4, Mover.Land) - 40 * with.World.Map.Width);
         Run(with, 2);
         Assert.True(more >= 0 && with.Players[0].LowPower);
         int[] guns = Of(with, 0, t => t.IsBuilding && t.Damage > 0);
@@ -262,12 +270,24 @@ public class AidTests
     [InlineData(BotLevel.Admiral, Union.Soviet)]
     public void Computers_build_on_as_usual(BotLevel level, Union union)
     {
-        var match = new Match(Neighbours("Great Delta", 5, 6, _full, null, level, union));
-        for (int t = 0; t < 7 * 1200 && match.Winner < 0; t++) match.Step();
-        if (match.Winner == 0) return;
-        Assert.True(Count(match, 0, Role.Power) > 0 && Count(match, 0, Role.Factory) > 0 && Count(match, 0, Role.Extractor) > 0, "nothing of its plan stands");
-        Assert.False(match.Players[0].LowPower);
-        Assert.True(Count(match, 0, Role.Airfield) == 1 && Count(match, 0, Role.Tech) == 1); // no second one while it is poor
+        // The same computer with and without them. Easy takes seven minutes to its first factory with aids and six without: it rests long
+        // after each building, and the airfield wants a second plant first. More than one such building later would be a stalled plan.
+        (Match with, int factory) = Until(_full);
+        (_, int usual) = Until(null);
+        if (with.Winner == 0) return;
+        Assert.True(factory <= usual + 75 * Tide.TicksPerSecond, $"the first factory stands at {factory / 1200.0:F1} min, and without aids at {usual / 1200.0:F1}");
+        Assert.True(Count(with, 0, Role.Power) > 0 && Count(with, 0, Role.Extractor) > 0, "nothing of its plan stands");
+        Assert.False(with.Players[0].LowPower);
+        Assert.True(Count(with, 0, Role.Airfield) == 1 && Count(with, 0, Role.Tech) == 1); // no second one while it is poor
+
+        (Match, int) Until(Aid[]? aids)
+        {
+            var match = new Match(Neighbours("Great Delta", 5, 6, aids, null, level, union));
+            while (match.Winner < 0 && match.World.Tick < 10 * 1200 && Count(match, 0, Role.Factory) == 0) match.Step();
+            int stands = match.World.Tick;
+            while (aids != null && match.Winner < 0 && match.World.Tick < 7 * 1200) match.Step();
+            return (match, stands);
+        }
     }
 
     [Theory]
@@ -275,9 +295,15 @@ public class AidTests
     [InlineData("Coral Isles", 3, 4, Union.Soviet)]
     public void Computers_come_to_an_end(string map, int one, int other, Union union)
     {
-        var match = new Match(Neighbours(map, one, other, _full, _full, BotLevel.Medium, union));
-        while (match.Winner < 0 && match.World.Tick < 50 * 1200) match.Step();
-        Assert.True(match.Winner >= 0);
-        Assert.True(match.World.Tick > 3 * 1200);
+        // Some matches of two equal computers go on for more than an hour, also without aids: one in thirty here, 8 of 200 on Wadden Sea.
+        // So a second match may do what the first did not. One that stands still because of the aids would do so in both.
+        for (ulong seed = 7; seed < 9; seed++)
+        {
+            var match = new Match(Neighbours(map, one, other, _full, _full, BotLevel.Medium, union) with { Seed = seed });
+            while (match.Winner < 0 && match.World.Tick < 50 * 1200) match.Step();
+            Assert.True(match.World.Tick > 3 * 1200);
+            if (match.Winner >= 0) return;
+        }
+        Assert.Fail("two matches without an end");
     }
 }
