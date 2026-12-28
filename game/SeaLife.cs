@@ -138,7 +138,7 @@ public sealed partial class SeaLife : Node3D
     private void Fly(Vector3 focus, float zoom, float level, bool calm)
     {
         int shown = Aloft = 0;
-        float seen = zoom * 1.7f + 50, size = 0.95f * Math.Clamp(zoom / 130, 0.85f, 1.75f); // from far above a gull of the right size is a speck
+        float seen = zoom * 1.7f + 50, size = 1.45f * Math.Clamp(zoom / 110, 0.8f, 2); // from far above a gull of the right size is a speck
         for (int f = 0; f < _flocks.Count; f++)
         {
             Flock flock = _flocks[f];
