@@ -1,0 +1,139 @@
+shader_type spatial;
+#include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
+#include "res://paint.gdshaderinc"
+
+// Soldiers. Every point follows two bones, whose turns and places stand in a picture: one row for each moment of each movement
+// (tools/soldiers/moves.py). UV2.x: the first bone + 32 x the second. UV2.y: what the face is made of (0 as painted, 1 the side,
+// 2 the coat of the country, 3 skin) + 8 x which man of a squad has it + 0.9 x how much the second bone counts.
+// INSTANCE_CUSTOM: x how far the body turns to its target, + 4 x who he is (0 to 15); y the row of what he does; z the row of what he
+// did before; w how far he has changed from that to this, + 2 when he is burnt, + 4 x which man of the squad he is.
+uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
+uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
+uniform sampler2D moves : filter_linear, repeat_disable;
+uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
+uniform float warm; // how much of that is left under the coat of a country
+
+varying flat vec3 team;
+varying flat float enemy;
+varying flat float country; // whose coat he wears; 10 is nobody
+varying flat float burnt;
+varying flat float far;
+varying flat float stuff;
+varying flat float who;
+varying flat float sight;
+varying flat float mist;
+varying vec3 body;   // the place on the model, before anything moves
+varying vec3 facing; // and the direction it faces
+
+vec3 rotated(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+// How much of the turn to a target each bone takes part in: belly, chest, head, arms and what is in the hands.
+float turns_with(float bone) {
+	if (bone < 0.5 || (bone > 9.5 && bone < 15.5) || (bone > 18.5 && bone < 20.5)) return 0.0;
+	return bone < 1.5 ? 0.5 : 1.0;
+}
+
+void follow(float bone, float row, float twist, vec2 cell, vec3 p, vec3 n, vec3 t, out vec3 at, out vec3 normal, out vec3 along) {
+	vec4 q = normalize(textureLod(moves, vec2((bone * 2.0 + 0.5) * cell.x, (row + 0.5) * cell.y), 0.0));
+	vec3 moved = textureLod(moves, vec2((bone * 2.0 + 1.5) * cell.x, (row + 0.5) * cell.y), 0.0).xyz;
+	at = rotated(p, q) + moved;
+	normal = rotated(n, q);
+	along = rotated(t, q);
+	float a = twist * turns_with(bone), s = sin(a), c = cos(a);
+	mat2 around = mat2(vec2(c, -s), vec2(s, c));
+	at.xz = around * at.xz;
+	normal.xz = around * normal.xz;
+	along.xz = around * along.xz;
+}
+
+void vertex() {
+	float first = mod(floor(UV2.x + 0.5), 32.0), second = floor(floor(UV2.x + 0.5) / 32.0);
+	float code = floor(UV2.y + 0.02), weight = clamp((UV2.y - code) / 0.9, 0.0, 1.0);
+	float has = floor(code / 8.0);
+	stuff = code - 8.0 * has;
+	body = VERTEX;
+	facing = NORMAL;
+	team = COLOR.rgb;
+	enemy = enemy_of(COLOR.a);
+	country = country_of(COLOR.a);
+	who = floor(INSTANCE_CUSTOM.x / 4.0 + 0.5);
+	float twist = INSTANCE_CUSTOM.x - 4.0 * who;
+	float man = floor(INSTANCE_CUSTOM.w / 4.0), rest = INSTANCE_CUSTOM.w - 4.0 * man;
+	burnt = step(2.0, rest);
+	float changed = rest - 2.0 * burnt;
+	sight = fog_of(MODEL_MATRIX[3].xyz).y;
+	mist = mist_worn(MODEL_MATRIX[3].xyz);
+	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
+	vec2 cell = 1.0 / vec2(textureSize(moves, 0));
+	float hand = dot(cross(NORMAL, TANGENT), BINORMAL) < 0.0 ? -1.0 : 1.0;
+	vec3 at, normal, along, at2, normal2, along2;
+	follow(first, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
+	if (weight > 0.01) {
+		follow(second, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
+		at = mix(at, at2, weight);
+		normal = mix(normal, normal2, weight);
+	}
+	if (changed < 0.99) {
+		vec3 was, normal_was;
+		follow(first, INSTANCE_CUSTOM.z, twist, cell, VERTEX, NORMAL, TANGENT, was, normal_was, along2);
+		if (weight > 0.01) {
+			follow(second, INSTANCE_CUSTOM.z, twist, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
+			was = mix(was, at2, weight);
+			normal_was = mix(normal_was, normal2, weight);
+		}
+		at = mix(was, at, changed);
+		normal = mix(normal_was, normal, changed);
+	}
+	// What another man of the squad carries shrinks to nothing: 4 is for all but the first, 5 for all but the second.
+	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : abs(man - 2.0) > 0.5)) at = vec3(0.0, -4.0, 0.0);
+	NORMAL = normalize(normal);
+	VERTEX = at + NORMAL * 0.045 * far; // from the normal height he is a little stouter, or he would be a thin line
+	TANGENT = normalize(along);
+	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
+}
+
+// People of all kinds serve everywhere; the first number is what is most common in a country, the second how much they differ.
+const vec2 TONES[11] = { vec2(0.42, 0.42), vec2(0.36, 0.38), vec2(0.18, 0.24), vec2(0.52, 0.18), vec2(0.14, 0.12), vec2(0.16, 0.14), vec2(0.28, 0.14), vec2(0.58, 0.20), vec2(0.30, 0.12), vec2(0.38, 0.18), vec2(0.34, 0.34) };
+
+vec3 skin_of(float land, float man) {
+	vec2 tone = TONES[int(land + 0.5)];
+	float dark = clamp(tone.x + tone.y * (fract(man * 0.618 + 0.13) * 2.0 - 1.0), 0.0, 1.0);
+	return dark < 0.5 ? mix(vec3(0.86, 0.56, 0.42), vec3(0.58, 0.32, 0.19), dark * 2.0) : mix(vec3(0.58, 0.32, 0.19), vec3(0.17, 0.080, 0.045), dark * 2.0 - 1.0);
+}
+
+void fragment() {
+	// An enemy who leaves sight dissolves, grain by grain. Own units are always in sight.
+	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (enemy > 0.5 && sight < 0.55 && grain > sight * 1.8) discard;
+	vec4 colour = texture(colour_map, UV);
+	vec4 detail = texture(detail_map, UV);
+	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
+	vec3 painted = colour.rgb * 1.55;
+	float mark = 0.0;
+	if (stuff > 2.5) painted = skin_of(country, who) * bright * 2.1;
+	else if (stuff > 1.5) {
+		vec3 coat = country < 9.5 ? mix(coat_of(country, body * 3.1, facing, 1.0, far), plain, warm) : plain;
+		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
+		coat = mix(coat, vec3(dot(coat, vec3(0.3, 0.6, 0.1))), 0.05) * 1.25 + 0.018;
+		painted = coat * bright * 2.35;
+	} else if (stuff > 0.5) {
+		mark = 1.0;
+		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
+	}
+	// And his colours are stronger there: each is only a few points on the screen.
+	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
+	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.10, 0.07, 0.05) * colour.rgb, burnt * 0.72);
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * mark) * (1.0 - burnt) * 0.22);
+	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
+	NORMAL_MAP = vec3(detail.rg, 1.0);
+	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt) * (1.0 - 0.45 * weather.x);
+	METALLIC = detail.a * 0.7 * (1.0 - burnt);
+	SPECULAR = 0.45 - 0.35 * burnt;
+	EMISSION = colour.rgb * colour.a * 2.6 * (1.0 - burnt) + mist_colour.rgb * mist;
+	if (night.x > 0.0) {
+		// In the dark a man keeps a little light of his own, and his marks more, so that nobody has to look for him.
+		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), mark)) * (1.0 - 0.7 * burnt);
+	}
+}
