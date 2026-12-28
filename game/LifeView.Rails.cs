@@ -22,10 +22,10 @@ public sealed partial class LifeView
                 var shape = new LifeShape(4);
                 float to = Math.Min(rails.Way.Length, from + 48);
                 shape.Paint("8b8272");
-                for (float s = from; s < to; s += 4) // gravel
+                for (float s = from; s < to; s += 2) // gravel
                 {
                     (Vector3 a, Vector3 sideA) = Rail(s, 1.15f);
-                    (Vector3 b, Vector3 sideB) = Rail(Math.Min(s + 4, to), 1.15f);
+                    (Vector3 b, Vector3 sideB) = Rail(Math.Min(s + 2, to), 1.15f);
                     Vector3 up = Vector3.Up * 0.10f;
                     shape.Quad(a - sideA + up, b - sideB + up, b + sideB + up, a + sideA + up);
                 }
