@@ -324,6 +324,8 @@ public sealed partial class World
             Mover kind = Kind[i];
             if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
             if (!Map.CanStep(kind, from, to) || Map.HasWalls && kind != Mover.Foot && Map.IsWalled(Team[i], to) && !Map.IsWalled(Team[i], from)) return false;
+            // Between two cliffs, corner to corner, friends could push it onto a ledge from which no way leads.
+            if (Map.Region(kind, from) is not 0 and var ground && Map.Region(kind, to) != ground) return false;
             // A unit never steps from safe ground onto a closed cell.
             if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
         }
