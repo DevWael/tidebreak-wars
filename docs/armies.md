@@ -412,7 +412,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Soldiers with rifles, lasers, jammers.
 - **Iron Zeppelin.** Big, slow airship with a lot of health. It drops big bombs on everything near it, by itself. When it falls, it burns what is below.
-  - Bomb bay: 320 x 3 he every 6 s, 14 m, 12 m blast. Damage a second: 160 to infantry, 120 to light vehicles, 80 to tanks, 120 to ships.
+  - Bomb bay: 320 x 3 he every 6 s, 18 m, 12 m blast. Damage a second: 160 to infantry, 120 to light vehicles, 80 to tanks, 120 to ships.
   - F, Full Steam: Twice as fast for 6 seconds.
   - Strong against: Buildings, groups of soldiers.
   - Weak against: Anti-air, fighters.

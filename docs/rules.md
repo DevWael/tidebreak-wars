@@ -368,6 +368,8 @@ Something that a player buys once and that all his units of some kinds have from
 
 **No must, measured on December 27, 2026, on Wadden Sea.** Whole matches of two equal computers of one country, of which only one may buy: with upgrades 245 won and 223 lost of 480 (Easy 58:55, Medium 60:60, Hard 62:56, Admiral 65:52), 52% ± 2. That was with 28% for spare parts; with 20% China won 38 and lost 40.
 
+These numbers and the table are from before December 28, 2026, when Arc Rounds went from 40 to 30%, Water Jets from 22 to 14% and Fire Shells from 4 to 6 seconds.
+
 An army for 8,000 with an upgrade against the same army with more units for that money, 40 places both ways round. Points are what is left of one less what is left of the other, in percent; each is ± 3 to 5. Below 8,000 more units are better, above it the upgrade.
 
 | | Against its own union | Against the other, better by |
@@ -390,7 +392,7 @@ An army for 8,000 with an upgrade against the same army with more units for that
 
 Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are for who waits, and here both attack. Swim Vests do nothing on land, so only the matches say something about them.
 
-**The countries** (`countries 200 Medium plain`): United States 54%, France 48%, Germany 46%, Pakistan 58%, Ukraine 52%, Russia 58%, China 53%, Egypt 65%, North Korea 53%, Iran 61%. Before upgrades Germany had 46%, Egypt 61% and Iran 62%, so these three were outside of 47 to 60% already. The Soviet Union won 109 of 200 matches (107 before). **A tick** with eight computers takes 1.7 ms on average, as before.
+**The countries** on that day (`countries 200 Medium plain`; [countries.md](countries.md) has the newest): United States 54%, France 48%, Germany 46%, Pakistan 58%, Ukraine 52%, Russia 58%, China 53%, Egypt 65%, North Korea 53%, Iran 61%. Before upgrades Germany had 46%, Egypt 61% and Iran 62%, so these three were outside of 47 to 60% already. The Soviet Union won 109 of 200 matches (107 before). **A tick** with eight computers takes 1.7 ms on average, as before.
 
 ## Matches with bases
 

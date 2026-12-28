@@ -439,7 +439,7 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 
 ## All of it, weighed again
 
-On December 28, 2026, after all parts were in, the unions stood at 58% for the Soviet Union on Wadden Sea and at about 61% for NATO on the big maps. [countries.md](countries.md) says where they stand now. The numbers of 54 units and buildings, 24 weapons and three upgrades changed; [armies.md](armies.md) has them all.
+On December 28, 2026, after all parts were in, the unions stood at 58% for the Soviet Union on Wadden Sea and at about 61% for NATO on the big maps. [countries.md](countries.md) says where they stand now. The numbers of 54 units and buildings, 25 weapons and three upgrades changed; [armies.md](armies.md) has them all.
 
 | What | Why |
 | --- | --- |
@@ -449,6 +449,7 @@ On December 28, 2026, after all parts were in, the unions stood at 58% for the S
 | Groundswell, Black Ice, Noonday, Icebreaker and Pike cost less or last longer | They lost more than they destroyed |
 | Colossus 5,600 with 5,400 health, before 4,400 with 6,500 | It was the best that money could buy |
 | On Hard and Admiral the computer wants far less of what is quick | Only NATO has quick units that are also good, so the Soviet Union hardly won there |
+| The bomb bay of the Zeppelin reaches 18 m, before 14 | Airships keep a distance from each other now. With 14 m only the one in the middle hit |
 | In large matches a computer takes one more kind of defence after 14 minutes, before never | The special turrets were hardly ever built there |
 | Each commander likes some types a little more for a whole match, and a gun without reach counts for less | It bought the same two or three units again and again |
 
