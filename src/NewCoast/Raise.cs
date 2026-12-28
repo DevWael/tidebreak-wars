@@ -9,6 +9,8 @@ internal sealed record Span(P From, P To, float Wide, float Deck);
 internal sealed record Fortress(Stamp Stamp, P Middle, int Quarters, float Floor, bool Great, int Gap)
 {
     public P Place(float x, float z) => Middle + Stamp.Turned(x, z, Quarters);
+    /// <summary>The gap in the wall that only the tide opens: the one that looks away from the gate. A ruin has more, and they are as good as gates.</summary>
+    public (bool Gap, P At, P Out) Weak { get { var gate = Holes.First(h => !h.Gap); return Holes.Where(h => h.Gap).MinBy(h => h.Out.X * gate.Out.X + h.Out.Z * gate.Out.Z); } }
     public IEnumerable<(bool Gap, P At, P Out)> Holes => Stamp.Holes.Select(h => (h.Gap, Place(h.X, h.Z), Stamp.Turned(Sin(h.Turn), Cos(h.Turn), Quarters)));
 }
 
@@ -46,8 +48,6 @@ internal sealed partial class Raise
     private readonly float[] _bx, _bz;
     private readonly List<(List<P> Line, float[] High, float[] Half)> _hills = [];
     private readonly List<P> _villages = [];
-    /// <summary>How far the ring of deep water in a bay lies outside or inside its circle, in m.</summary>
-    private readonly Ring _ring;
 
     public Raise(Plan plan)
     {
@@ -65,7 +65,6 @@ internal sealed partial class Raise
         (Large, Middle, Small) = (G.Noise(130, _seed + 1, 3), G.Noise(42, _seed + 2, 3), G.Noise(11, _seed + 3, 3));
         (_bx, _bz) = Bent(_seed + 10, (150, 24), (54, 18), (22, 8), (9, 3));
         _keep = new float[count];
-        _ring = Ring.Wave(_dice.Part(20), 0, Plan.Places == 4 ? 12 : 26, 2, 6);
         LayRoads();
         FindKeep();
         BaseLand();
@@ -121,7 +120,7 @@ internal sealed partial class Raise
             float a = Plan.Start[n], r = Plan.StartR[n];
             for (int k = -1; k <= 1; k += 2)
                 _ramps.Add(Line(8, (r + side * 34, a + k * 30 / r), (r + side * 78, a + k * 76 / r), (r + side * 118, a + k * 132 / r), (Plan.Road + side * 2, a + k * 186 / r)));
-            _channels.Add(Plan.Inward ? Line(8, (r - 101, a), ((r - 101 + Plan.Inner) / 2, a + Sway(34) / Plan.Inner), (Plan.Inner + _ring[a], a)) : Line(8, (r + 101, a), (r + 170, a + Sway(14) / r), (r + 250, a + Sway(20) / r)));
+            _channels.Add(Plan.Inward ? Line(8, (r - 101, a), ((r - 101 + Plan.Inner) / 2, a + Sway(34) / Plan.Inner), (Plan.Inner + Plan.Arms[a], a)) : Line(8, (r + 101, a), (r + 170, a + Sway(14) / r), (r + 250, a + Sway(20) / r)));
             // The ring road, from this base to the next. Where a gap is closed by a hill or by water it ends there.
             float b = n + 1 < count ? Plan.Start[n + 1] : Plan.Start[0] + Turn, half = (b - a) / 2, g = a + half, road = Plan.Road;
             bool through = Plan.HasFort(n) || !Plan.Inward && Plan.Story == Story.Delta || Plan.Inward && n != Plan.Mouth;
@@ -167,7 +166,7 @@ internal sealed partial class Raise
         foreach (var river in _rivers) Free(river.Line, Math.Max(river.Half, river.HalfEnd) + 12);
         for (int s = 0; s < Plan.Places; s++) G.Around(Plan.Base(s), 280, (n, far) => _keep[n] = Math.Min(_keep[n], far - 136));
         for (int q = 0; q < Plan.Places; q += 2) G.Around(Plan.Fort(q), 230, (n, far) => _keep[n] = Math.Min(_keep[n], far - 92));
-        G.Around(Plan.At(0, 0), 330, (n, far) => _keep[n] = Math.Min(_keep[n], far - Plan.Inner * 0.62f));
+        G.Around(Plan.Citadel, 330, (n, far) => _keep[n] = Math.Min(_keep[n], far - Plan.Inner * 0.62f));
     }
 
     // ---- The land that the story gives ----
@@ -210,7 +209,7 @@ internal sealed partial class Raise
         float sway = story is Story.Fjords ? 52 : story is Story.Cliffs ? 40 : 0;
         P mouthWay = new(Cos(mouth), Sin(mouth));
         // A mainland beyond the sea, on one side or on two: the ring lies before a coast and not in an empty ocean.
-        var shores = Enumerable.Range(0, Plan.Inward ? 0 : d.One(0, 1, 1, 2)).Select(k => (Way: Plan.Gap[d.Of(count)] + d.Between(-0.2f, 0.2f), Far: R + d.Between(262, 300))).Select(m => (X: Cos(m.Way), Z: Sin(m.Way), m.Far)).ToArray();
+        var shores = Enumerable.Range(0, Plan.Inward ? 0 : d.One(0, 1, 1, 2)).Select(k => (Way: Plan.Gap[d.Of(count)] + d.Between(-0.2f, 0.2f), Far: R + d.Between(290, 325))).Select(m => (X: Cos(m.Way), Z: Sin(m.Way), m.Far)).ToArray();
         _shoreWays = [.. shores.Select(m => Atan2(m.Z, m.X))];
         // Small islands: where, how large, and whether they are only there to be looked at.
         var isles = new List<(P At, float Reach)>();
@@ -251,12 +250,12 @@ internal sealed partial class Raise
                 foreach (var (at, reach) in isles) { float k = reach * (1 + 0.22f * middle) - Hypot(_bx[n] - at.X, _bz[n] - at.Z); if (k > isle) isle = k; }
                 float bump(float wide) { float t = dg / wide; return Math.Max(0, 1 - t * t); }
                 // dry: metres inside the land that stays dry. tidal: whether the sea leaves the ground beside it at Ebb. cliff: how steep the shore is.
-                float dry, tidal, cliff = Clamp(0.35f + 0.9f * large, 0, 1) * mild, lift = 0, floor = 1.0f;
+                float dry, tidal, cliff = Clamp(0.35f + 0.9f * large, 0, 1) * mild, lift = 0, floor = 1.0f, sound = 0;
                 switch (story)
                 {
                     case Story.Volcano:
                         dry = Math.Min(R + 132 + outer[a] + (odd ? 26 * bump(90) : -26 * bump(70)) - r, r - inner - rim[a]);
-                        tidal = r < R ? 1 : odd ? Step(150, 110, Math.Abs(dg)) * Step(R + 215, R + 170, r) : Step(70, 40, Math.Abs(dg)) * Step(R + 150, R + 120, r);
+                        tidal = r < R ? 1 : odd ? Step(150, 110, Math.Abs(dg)) * Step(R + 200, R + 160, r) : Step(70, 40, Math.Abs(dg)) * Step(R + 150, R + 120, r);
                         if (odd && r > R) dry = Math.Min(dry, Math.Max(R + 58 - r, (Math.Abs(dg) - 128) * 0.8f)); // the black beach at the foot of each ridge
                         lift = 2.4f * Step(R + 40, Plan.Road - 20, r);
                         floor = 1.02f;
@@ -268,9 +267,10 @@ internal sealed partial class Raise
                         cliff *= 0.5f;
                         break;
                     case Story.Fjords:
-                        dry = Math.Min(R + 138 + outer[a] - r, r - inner - 34 - rim[a]);
+                        dry = Math.Min(R + 138 + outer[a] - r, r - inner - 50 - rim[a]);
                         if (odd) dry = Math.Min(dry, Math.Abs(dg) - 34 - 9 * large);
-                        tidal = r < R - 60 ? Step(inner - 6, inner + 14, r - rim[a]) : 0;
+                        tidal = r < R - 60 ? Step(-10, 6, r - inner - rim[a]) : 0;
+                        sound = inner + rim[a] - r;
                         cliff = r > R - 40 ? mild : 0;
                         floor = 1.1f;
                         break;
@@ -302,24 +302,26 @@ internal sealed partial class Raise
                 foreach (var (sx, sz, out_) in shores)
                 {
                     float k = (_bx[n] - Plan.Middle.X) * sx + (_bz[n] - Plan.Middle.Z) * sz - out_ - 1.5f * far[a];
-                    k = Math.Min(k, r - R - 232);
+                    k = Math.Min(k, r - R - 268);
                     if (k > dry) (dry, lift) = (k, 5 * Step(60, 240, k));
                 }
                 // Islets keep clear of the harbours, where ships have to pass.
                 if (isle > dry) (dry, cliff, lift) = (isle, 0.7f * cliff + 0.3f, 0);
                 Dry[n] = dry;
-                float land = dry <= 0 ? 0 : Mix(Table([0, 14, 30, 70, 150], [1.6f, 3.15f, 3.8f, 4.3f, 4.9f], dry * (1 + 0.35f * middle)), Table([0, 4, 11, 24, 70], [1.6f, 2.2f, 5.6f, 6.6f, 7.2f], dry * (1 + 0.3f * middle)), cliff) + lift + 0.5f * large * Step(14, 50, dry);
+                float land = dry <= 0 ? 0 : Mix(Table([0, 14, 30, 70, 150], [1.6f, 3.15f, 3.8f, 4.3f, 4.9f], dry * (1 + 0.35f * middle)), Table([0, 4, 11, 24, 70], [1.6f, 2.2f, 5.6f, 6.6f, 7.2f], dry * (1 + 0.3f * middle)), cliff) + lift * Step(0, 46, dry) + 0.5f * large * Step(14, 50, dry);
                 float sand = floor + 0.26f * large + 0.20f * middle + 0.05f * small, away = -dry;
                 float flat = Table([0, 9, 26], [1.6f, 1.35f, 1], away) * (away < 26 ? Mix(1, sand, away / 26) : sand);
                 float deep = Table([0, 7, 14, 30, 60, 100, 180, 320], [1.6f, 0.7f, -0.3f, -1.7f, -3.4f, -5.4f, -7.4f, -9.5f], away * (1 + 0.25f * middle)) - 0.7f * large * Step(20, 60, away);
                 Height[n] = dry > 0 ? land : Mix(deep, flat, tidal);
-                if (dry <= 0) Pools(n, r, a, ds, dg, odd, tidal, middle, large);
+                if (dry <= 0) Pools(n, r, a, ds, dg, odd, tidal, middle, large, sound);
+                // The way of the ships around the ring stays deep, whatever the coast does.
+                if (!Plan.Inward && Math.Abs(r - R - 236) is var lane && lane < 60) Height[n] = Math.Min(Height[n], Table([24, 60], [-2.8f, 1], lane + 8 * middle));
             }
         });
     }
 
     /// <summary>What is deep among the flats: lagoons between the reefs, the frozen sound, the ring of deep water in a bay. Each leaves the ways of the Ebb open.</summary>
-    private void Pools(int n, float r, float a, float ds, float dg, bool odd, float tidal, float middle, float large)
+    private void Pools(int n, float r, float a, float ds, float dg, bool odd, float tidal, float middle, float large, float sound)
     {
         float R = Plan.R, inner = Plan.Inner, most = Height[n];
         switch (Plan.Story)
@@ -334,7 +336,7 @@ internal sealed partial class Raise
             }
             case Story.Fjords:
             {
-                float sound = Math.Min(inner - 2 - r, 60), strait = odd && r > inner - 40 && r < R + 130 ? 34 - Math.Abs(dg) : -99;
+                float strait = odd && r > inner - 40 && r < R + 130 ? 34 - Math.Abs(dg) : -99;
                 float k = Math.Max(sound, strait);
                 if (k > -8 && Dry[n] < 0) Down(Table([-8, 0, 10, 26], [1.1f, 0.4f, -1.8f, -3.6f], k + 4 * middle));
                 break;
@@ -350,7 +352,7 @@ internal sealed partial class Raise
             case Story.Estuary or Story.Lagoon or Story.Bay:
             {
                 // Two arms of deep water hold the sands in the middle between them. Where the river comes in they end.
-                float end = Math.Abs(Plan.Off(Plan.Gap[Plan.River], a)) * inner, off = 26 + 19 * large + 6 * middle - Math.Abs(r - inner - _ring[a]) - 60 * Step(0.30f, 0.12f, end / (Turn / Plan.Places * inner)), ford = Step(50, 36, Math.Abs(dg) + 6 * middle);
+                float end = Math.Abs(Plan.Off(Plan.Gap[Plan.River], a)) * inner, off = Math.Max(29, 33 + 17 * large + 6 * middle) - Math.Abs(r - inner - Plan.Arms[a]) - 60 * Step(0.30f, 0.12f, end / (Turn / Plan.Places * inner)), ford = Step(50, 36, Math.Abs(dg) + 6 * middle);
                 float bed = Table([-9, 0, 8, 20], [1.0f, 0.2f, -1.8f, -4.2f], off);
                 if (off > -9)
                 {
@@ -431,7 +433,7 @@ internal sealed partial class Raise
         foreach (float way in _shoreWays)
             for (int n = 0; n < 9; n++)
             {
-                float a = way + (n - 4) * 0.13f + d.Between(-0.04f, 0.04f), r = R + d.Between(300, 350);
+                float a = way + (n - 4) * 0.13f + d.Between(-0.04f, 0.04f), r = R + d.Between(330, 370);
                 AddHill(Line(14, (r, a), (r + 90, a + Sway(0.05f)), (r + 240, a + Sway(0.09f))), d.Between(9, 14), d.Between(18, 26), 30, 66);
             }
         // Lone hills wherever there is room for them.
