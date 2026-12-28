@@ -20,6 +20,8 @@ public partial class BuildingModels : Node3D
         public bool Mill; // what spins (part 3) turns like the sails of a windmill, and not like a dish
         public bool Swings; // what spins (part 3) is a crane: it goes to and fro while something is built, and else it stands aside
         public Vector3[] Chimneys = []; // the tops of its chimneys, which smoke while it works; a power plant always does
+        public float Slides = 3.6f; // how far each half slides apart, in m
+        public bool Surge; // a great weapon: its light is low while it charges, bright when it is ready, and beats while it strikes
         public string? Beside; // another model that always stands around this one
     }
 
@@ -32,18 +34,18 @@ public partial class BuildingModels : Node3D
         new("ironward-bastion", 27) { Chimneys = [new(-8.5f, 18.8f, -8.5f), new(8.5f, 18.8f, -8.5f)] }, new("ironward-furnace", 16, 0, default, new(0, 0, -0.55f)) { Chimneys = [new(-4.7f, 15, -3.45f), new(0, 15, -3.45f), new(4.7f, 15, -3.45f)] }, new("ironward-extractor", 12) { Light = true, Chimneys = [new(2.05f, 9.6f, -4.75f)] }, new("ironward-hall", 20, 1) { Chimneys = [new(-7.85f, 10.4f, -4), new(7.85f, 10.4f, -4)] }, new("ironward-foundry", 28, 0, default, new(12.75f, 0, -8.2f)) { Chimneys = [new(-12.1f, 17, -8.1f), new(-7.3f, 17, -8.1f), new(-9.6f, 13.6f, -1.6f)] }, new("ironward-drydock", 30, 2, default, new(-11.2f, 0, -7.4f)) { Chimneys = [new(-2.1f, 14.5f, -9.9f), new(0.6f, 14.5f, -9.9f)] },
         new("ironward-techworks", 18, 0, default, new(0, 0, -0.9f)) { Chimneys = [new(6, 15.8f, -4.6f)] }, new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
         new("missile-silo", 16, 3) { Light = true },
-        new("high-dam", 24, 1) { Light = true }, new("orbital-uplink", 18) { Light = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f }, new("bomber-base", 28) { Light = true },
-        new("submarine-pen", 30) { Light = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true }, new("dragon-battery", 18) { Light = true }, new("ash-mast", 18) { Light = true }, new("drone-hive", 18, 1) { Light = true },
-        // The big arsenal: tools/models/arsenal_nato.py and arsenal_soviet.py.
-        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.4f, 0.7f)) { Light = true }, new("shield-dome", 10, 0, default, new(0, 5.35f, 0)) { Light = true }, new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f) { Light = true },
-        new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)) { Light = true }, new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f) { Light = true }, new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f) { Light = true },
-        new("crystal-spire", 11) { Light = true }, new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Light = true, Mill = true },
+        new("high-dam", 24, 1) { Surge = true }, new("orbital-uplink", 18, 1) { Light = true, Surge = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f, Surge = true }, new("bomber-base", 28, 1, default, new(9.9f, 0, 9.6f)) { Surge = true },
+        new("submarine-pen", 30, 3) { Light = true, Slides = 2.5f, Surge = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true, Surge = true }, new("dragon-battery", 18, 1) { Surge = true }, new("ash-mast", 18, 1) { Surge = true, Chimneys = [new(0, 16.2f, 4), new(3.5f, 16.2f, -2), new(-3.5f, 16.2f, -2)] }, new("drone-hive", 18, 1) { Surge = true },
+        // The big arsenal: tools/blender/models/nato_defences.py and soviet_defences.py.
+        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.4f, 0.7f)), new("shield-dome", 10, 0, default, new(0, 5.35f, 0)), new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f),
+        new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)), new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f), new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f),
+        new("crystal-spire", 11), new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Mill = true },
         new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
-        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.75f), default, new(0.5f, 2.2f, 0.9f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 14.6f, 0), default, new(0, 1.45f, 1.0f)) { Light = true },
-        new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 11, 0)) { Light = true },
-        new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f) { Light = true }, // what a Workshop Walker puts up
-        new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
-        new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
+        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.45f), default, new(0.5f, 2.3f, -1.5f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 13.5f, 0), default, new(0, 3.5f, 1.1f)) { Light = true },
+        new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 12.2f, 0)) { Light = true },
+        new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f), // what a Workshop Walker puts up
+        new("oil-rig", 18, 0, default, new(-0.85f, 0, -0.75f)) { Light = true }, new("lighthouse", 20) { Light = true }, new("field-hospital", 18) { Light = true },
+        new("radio-mast", 18) { Light = true },
         new("fort-gun", 8, 0, new(0, 1, 0), default, new(0, 1.95f, 4.8f), 0.45f) { Light = true },
         // Gold and oil: tools/blender/models/nato.py and soviet.py. The drum and the wheels turn like the sails of a mill, the fan of the cooler lies level.
         new("concord-goldworks", 22, 0, default, new(-6.4f, 2.75f, 0)) { Mill = true, Chimneys = [new(-9.7f, 13.8f, -7.7f)] }, new("ironward-goldworks", 24, 0, default, new(-7.6f, 4.7f, 0)) { Light = true, Mill = true, Chimneys = [new(10, 17.6f, -6.9f)] },
@@ -92,8 +94,8 @@ public partial class BuildingModels : Node3D
             if (only?.Contains(model.File) == false) continue;
             _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
+            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
+            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
             paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
             paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
@@ -113,6 +115,9 @@ public partial class BuildingModels : Node3D
         AddChild(_ghostBeside = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostDeck = new MeshInstance3D { MaterialOverride = _ghostPaint, Mesh = new BoxMesh { Size = Vector3.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
+
+    /// <summary>All files that it needs.</summary>
+    public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/buildings/{m.File}.glb", $"res://assets/buildings/{m.File}_colour.webp", $"res://assets/buildings/{m.File}_detail.webp"]);
 
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
     {
@@ -153,9 +158,10 @@ public partial class BuildingModels : Node3D
     /// <param name="aim">Direction its turret should point, in the world.</param>
     /// <param name="asleep">The sea or a lack of power has stopped it: the lights go out.</param>
     /// <param name="works">It is making something.</param>
+    /// <param name="ready">A great weapon that can strike now.</param>
     /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
     /// <param name="age">Seconds since it was placed.</param>
-    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1, bool dark = false)
+    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1, bool dark = false, bool ready = false)
     {
         int m = _models[type.Model];
         Model model = Models[m];
@@ -164,7 +170,7 @@ public partial class BuildingModels : Node3D
         if (model.Moves is 0 or 4 && !asleep)
             _turret[slot] = Mathf.Wrap(Mathf.RotateToward(_turret[slot], aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, (aim == null ? 0.6f : 3) * _delta), -Mathf.Pi, Mathf.Pi);
         if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], works && !asleep ? 1 : 0, _delta * 0.7f);
-        float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.6f, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
+        float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * model.Slides, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
         // It comes down on ropes, slowly at the end.
         float left = Math.Clamp(1 - age / Landing, 0, 1);
         place.Y += 22 * left * left;
@@ -181,7 +187,7 @@ public partial class BuildingModels : Node3D
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, model.Swings ? (works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) + Mathf.Tau : Mathf.Pi) : asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        var pose = new Color(part, kick, model.Swings ? (works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) + Mathf.Tau : Mathf.Pi) : asleep ? 0.6f : (float)(_clock * 0.9 % Mathf.Tau), (asleep ? 1 : dark ? 2 : !model.Surge ? 0 : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player);
         if (!InPieces.Contains(slot))

@@ -86,7 +86,7 @@ public partial class SelfTest
 
         Battle ended = battle;
         await Click(hud.Part<ReplayBar>().PauseBox.GetCenter(), MouseButton.Left);
-        await Until(() => Running() != ended && show.Target < 0, 3000);
+        await Done(() => Running() != ended && show.Target < 0);
         (battle, hud) = (Running()!, main.Hud!);
         HideWorld(battle);
         bool plays = !battle.Frozen;
@@ -118,7 +118,7 @@ public partial class SelfTest
             Rect2 line = hud.Part<ReplayBar>().Line;
             clock.Restart();
             await Click(new Vector2(line.Position.X + line.Size.X * part, line.GetCenter().Y), MouseButton.Left);
-            await Until(() => Running() != old && show.Target < 0, 3000);
+            await Done(() => Running() != old && show.Target < 0);
             (battle, hud) = (Running()!, main.Hud!);
             longest = Math.Max(longest, clock.Elapsed.TotalMilliseconds);
             goesOn &= battle.Frozen == (old != atEnd); // only the end had stopped it
@@ -165,7 +165,7 @@ public partial class SelfTest
         bool mirrored = turned.PauseBox.Position.X > turned.EyeBoxes[-1].Position.X;
         Battle straight = battle;
         await Click(new Vector2(turned.Line.Position.X + turned.Line.Size.X * 0.7f, turned.Line.GetCenter().Y), MouseButton.Left);
-        await Until(() => Running() != straight && show.Target < 0, 3000);
+        await Done(() => Running() != straight && show.Target < 0);
         (battle, hud) = (Running()!, main.Hud!);
         HideWorld(battle);
         Check("in Arabic the match begins at the right end of the line", mirrored && Math.Abs(battle.Now.Tick - 0.3f * show.Ticks) < show.Ticks * 0.005 + 25, $"{mirrored} {battle.Now.Tick} of {show.Ticks}");
@@ -179,7 +179,7 @@ public partial class SelfTest
         Highlight fight = show.Tape.Chronicle.Highlights.First(h => h.Kind == HighlightKind.FirstFight);
         Battle before = battle;
         await Click(bar.Shown[0].Box.GetCenter(), MouseButton.Left);
-        await Until(() => Running() != before && show.Target < 0, 3000);
+        await Done(() => Running() != before && show.Target < 0);
         battle = Running()!;
         HideWorld(battle);
         Check("a click on it shows that moment and its place", battle.Now.Tick <= fight.Tick && battle.Now.Tick > fight.Tick - 200 && battle.Focus.DistanceTo(new Vector3(fight.X / 1000f, 0, fight.Y / 1000f)) < 5, $"{battle.Now.Tick} for {fight.Tick}, {battle.Focus} for {fight.X / 1000}, {fight.Y / 1000}");
@@ -286,7 +286,7 @@ public partial class SelfTest
 
         async Task<Battle> Begun()
         {
-            await Until(() => Running() is { Paused: false } && !main.HasScreen, 1500);
+            await Done(() => Running() is { Paused: false } && !main.HasScreen);
             Battle begun = Running()!;
             HideWorld(begun);
             await Frames(4);

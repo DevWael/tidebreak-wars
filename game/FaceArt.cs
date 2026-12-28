@@ -38,8 +38,8 @@ public sealed class FaceArt
     }
 
     public Texture2D Whole => _calm;
-    /// <summary>All moods, the open mouth and the closed eyes of the calm face are there. For the self-test.</summary>
-    public bool Complete => _parts.Take(4).All(p => p != null);
+    /// <summary>All moods, the open mouth and the closed eyes of each are there. For the self-test.</summary>
+    public bool Complete => _parts.All(p => p != null);
 
     private static string FileOf(string name) => $"res://assets/commanders/{name}.webp";
     private Rect2 PartOf(int n) => n < _spots.Parts.Length ? _spots.Parts[n] : default;

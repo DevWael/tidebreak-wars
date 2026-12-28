@@ -17,7 +17,7 @@ public partial class Main
     /// <summary>For the self-test: what happens in place of closing the game.</summary>
     internal static Action? InsteadOfQuit { get; set; }
     /// <summary>How long the last save held up the main thread in all, in ms.</summary>
-    public double SaveCost { get; private set; }
+    public (double Work, double Took) SaveCost { get; private set; }
 
     /// <summary>Saves the running match while it goes on.</summary>
     /// <param name="spare">A file that may not make room for it.</param>
@@ -33,9 +33,9 @@ public partial class Main
             Task<byte[]> drawing = battle.TakePicture();
             if (await capture is not { } moment) return kind == SaveKind.Auto ? null : T("The match is over, so it was not saved.");
             byte[] picture = await drawing;
-            long start = Stopwatch.GetTimestamp();
+            WorkClock clock = WorkClock.Start();
             Task<string?> writing = Saves.Write(moment.Head with { Kind = kind, Name = name }, picture, moment.Match, moment.Screen, () => battle.IsOver, spare);
-            SaveCost = battle.SaveCost + battle.PictureCost + Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            SaveCost = (battle.SaveCost.Work + battle.PictureCost.Work + clock.Work, battle.SaveCost.Took + battle.PictureCost.Took + clock.Took);
             return await writing;
         }
         catch (Exception problem) { GD.PushError($"A save failed: {problem}"); return Broken; }

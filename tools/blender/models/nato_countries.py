@@ -3,7 +3,7 @@ import numpy as np
 
 import details as d
 import paints
-import parts
+import model_parts as parts
 from kit import Forge
 from make_models import UP
 from tanks import running_gear
