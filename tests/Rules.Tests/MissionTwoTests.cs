@@ -36,6 +36,7 @@ public class MissionTwoTests
             Assert.Equal((one.Campaign, one.Number, one.Title, one.Map, $"{one.Id}two"), (two.Campaign, two.Number, two.Title, two.Map, two.Id));
             Assert.Same(two, MissionPlan.TwoOf(one));
             Assert.False(one.IsTwo);
+            Assert.Contains(two.Id, $"{new StorySide(two.Id)}"); // it can be written down, though each knows the next one and the one before
         });
         Assert.DoesNotContain(MissionPlan.All, m => m.IsTwo);
     }
