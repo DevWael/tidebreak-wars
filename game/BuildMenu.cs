@@ -38,7 +38,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
         int[] offers = Stuffed ?? own.Offers(Battle.OpenTab);
         // In a first match, while the hints lead to the first tank, only what can be built is there: each new building brings the next ones.
-        if (Stuffed == null && Settings.Has(Habit.Hints) && Newcomer.IsEased(Battle.Match.Setup)) offers = [.. offers.Where(t => own.Lack[t] is not (Lack.NeedsBuilding or Lack.NoMaker or Lack.OnlyOne) || own.Jobs.Any(j => j.Type == t))];
+        if (Stuffed == null && Settings.Has(Habit.Hints) && Newcomer.IsEased(Battle.Match.Setup)) offers = [.. offers.Where(t => Battle.Match.World.Types[t].Upgrade == null && own.Lack[t] is not (Lack.NeedsBuilding or Lack.NoMaker or Lack.OnlyOne) || own.Jobs.Any(j => j.Type == t))];
         // Up to fifteen pictures stand in three columns, where the screen is high enough: wide ones have large names. More of them get four, and more than twelve are a little lower, so that
         // the page never grows, unless the screen has room for it. Only as high as it needs. What every page has stands above the pictures, so that no button ever moves.
         (int columns, float high, bool many) = LayOut(Stuffed?.Length ?? own.Breadth(Battle.OpenTab), Size.Y - above.End.Y - 6 - Head - 8 - 12);

@@ -38,13 +38,14 @@ public sealed partial class HomeScreen : Control
         Menu.Heading(words, T("W A R S"), 40, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
         LanguageWindow.Key(top, this, () => Changed?.Invoke());
-        Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
+        bool isNew = Newcomer.IsNew && !_more;
+        if (!isNew) Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());
         foreach (Button key in top.GetChildren().OfType<Button>()) key.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, 46, size: 20, icon: icon);
 
-        if (Newcomer.IsNew) { Welcome(all, tight); return; }
+        if (isNew) { Welcome(all, tight); return; }
 
         // ---- Into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
@@ -87,7 +88,11 @@ public sealed partial class HomeScreen : Control
         Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 17);
     }
 
-    /// <summary>Who has never played has two lines: a first match that begins at once, and one with a base. All the rest is there too, small and at the foot.</summary>
+    private static bool _more;
+    internal static void Forget() => _more = false; // for the self-test
+
+    /// <summary>Who has never played has two lines: a first match that begins at once, and one with a base. One press on MORE brings the usual screen with all the rest.</summary>
+    /// <remarks>He sees it until the program ends, wherever he comes back from.</remarks>
     private void Welcome(VBoxContainer all, bool tight)
     {
         VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
@@ -96,8 +101,7 @@ public sealed partial class HomeScreen : Control
         Entry(left, T("PLAY"), "", () => First?.Invoke(), Menu.Kind.Main, 44, 104);
         Entry(left, T("QUICK MATCH"), "", () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
         HBoxContainer foot = Menu.Row(all, 4);
-        foreach ((string name, Action press) in (ReadOnlySpan<(string, Action)>)[(T("Match set-up").Caps(), () => Play?.Invoke()), (T("MISSIONS"), () => Missions?.Invoke()), (T("CONQUEST"), () => Conquest?.Invoke()),
-            (T("Daily challenge").Caps(), () => Calendar?.Invoke()), (T("PLAY TOGETHER"), () => Together?.Invoke()), (T("CREDITS"), () => Credits?.Invoke())]) Menu.Link(foot, name, press, 18);
+        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, 22);
         Menu.Gap(foot);
         Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
     }
