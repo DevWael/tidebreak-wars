@@ -45,7 +45,7 @@ public sealed partial class LifeView : Node3D
     internal float Shown => _time;
     internal double Cost { get; private set; }
     /// <summary>For --times: where the train is, and which villages hide.</summary>
-    internal string Told => _plan == null ? "" : (_plan.Rails is { } rails ? $", train at {rails.Way.At(_train, out _).X:F0}, {rails.Way.At(_train, out _).Z:F0}" : "") + string.Concat(_plan.Villages.Where(v => IsDark(v.Number) && v.Homes.Length > 3).Take(6).Select(v => $", fear at {v.Middle.X:F0}, {v.Middle.Z:F0}"));
+    internal string Told => _plan == null ? "" : (_plan.Rails is { } rails ? $", train at {rails.Way.At(_train, out _).X:F0}, {rails.Way.At(_train, out _).Z:F0}" : "") + string.Concat(_plan.Villages.Where(v => IsDark(v.Number) && v.Homes.Length > 3).Take(6).Select(v => $", fear at {v.Middle.X:F0}, {v.Middle.Z:F0}")); // no text
     /// <summary>Somewhere people run now: the place of a village whose bell rings.</summary>
     public event Action<Vector3>? Alarmed;
     /// <summary>For the light: the village at a place went dark or lit its lamps again.</summary>
