@@ -106,7 +106,7 @@ Pictures of the screens before and after are in [ui-review](ui-review).
 
 ## The models
 
-In December 2026 three judges ranked all 64 units and buildings from four pictures of each, without knowing each other's opinion. They agreed on the weak ones: what had been put together from a few plain boxes. 31 were built again (`tools/shapes.py`, `tools/parts.py`, `tools/models`). Then two new judges saw each old and new version side by side, in mixed order and without being told which was which, and gave points by the scale above.
+In December 2026 three judges ranked all 64 units and buildings from four pictures of each, without knowing each other's opinion. They agreed on the weak ones: what had been put together from a few plain boxes. 31 were built again (`tools/shapes.py`, `tools/model_parts.py`, `tools/models`). Then two new judges saw each old and new version side by side, in mixed order and without being told which was which, and gave points by the scale above.
 
 | | First judge | Second judge |
 | --- | --- | --- |

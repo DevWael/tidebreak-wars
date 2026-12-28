@@ -533,16 +533,18 @@ public partial class SpeedTest : Node3D
         for (int part = 0; part < 12; part++)
         {
             if (part == 6 && _giants[1] is >= 0 and var fallen && _battle.Match.World.Alive[fallen]) _battle.Match.World.Health[fallen] = 1;
-            List<double> scripts = [], drawing = [], calls = [], triangles = [];
+            List<double> whole = [], scripts = [], drawing = [], calls = [], triangles = [];
             for (int n = 0; n < 60; n++)
             {
+                ulong began = Time.GetTicksUsec();
                 await Frames(1);
+                whole.Add((Time.GetTicksUsec() - began) / 1000.0);
                 scripts.Add(_scripts);
                 drawing.Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu());
                 calls.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame));
                 triangles.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame));
             }
-            GD.Print($"HEAVY {part * 2,2} s: {_battle.Match.World.Alive.Count(a => a)} units, {_battle.Now.Giants.Count} giants, scripts {Middle(scripts):F2} ms (most {scripts.Max():F1}), drawing {Middle(drawing):F2} ms, {calls.Average():F0} calls (most {calls.Max():F0}), {triangles.Average() / 1e6:F2} million triangles (most {triangles.Max() / 1e6:F2})");
+            GD.Print($"HEAVY {part * 2,2} s: {_battle.Match.World.Alive.Count(a => a)} units, {_battle.Now.Giants.Count} giants, frame {Middle(whole):F2} ms, scripts {Middle(scripts):F2} ms (most {scripts.Max():F1}), drawing {Middle(drawing):F2} ms, {calls.Average():F0} calls (most {calls.Max():F0}), {triangles.Average() / 1e6:F2} million triangles (most {triangles.Max() / 1e6:F2}), {_battle.WorkOfShots}");
         }
     }
 

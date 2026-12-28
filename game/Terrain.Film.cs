@@ -13,6 +13,7 @@ public partial class Terrain
     /// <param name="day">The match has no dusk and no night. Those bring their own light: see SetHour.</param>
     public void LightForFilm(bool day)
     {
+        OwnLight = true;
         Air look = Land.Air;
         var sky = (ProceduralSkyMaterial)_air.Sky.SkyMaterial;
         Color top = new(look.SkyTop), far = new(look.SkyHorizon), warm = new("f3c9a0");
@@ -25,7 +26,6 @@ public partial class Terrain
             _air.AmbientLightColor = new Color("8f9fc4");
             far = far.Lerp(warm, 0.55f);
             (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (top.Lerp(new Color("4b7fbe"), 0.45f), far, far);
-            _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
             Darken(0, Colors.White, 1, 0);
         }
         sky.SkyCurve = 0.055f;

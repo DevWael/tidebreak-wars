@@ -238,7 +238,7 @@ public sealed partial class Builder
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
         foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
         MendHurt();
-        if (_rival < 0) return;
+        if (_rival < 0 || GuardsWithGifts) return;
         if (_presses) Storm(away);
 
         // A sea that stands still gives no sign to go. Then the usual tide is the rhythm, and land and sea still take turns.

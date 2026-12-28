@@ -112,7 +112,7 @@ public partial class Showcase(Main main, string folder) : Node
 
     /// <summary>
     /// One strike from the order to the last trace of it, some seconds after the order. --only=strike, with --weapon=ID for
-    /// another one than the missile, --ages=2.6,16 for other moments, --zoom=N and --tick=N for the tick of the order.
+    /// another one than the missile, --ages=2.6,16 for other moments, --zoom=N, --source to look at the weapon all the time, and --tick=N for the tick of the order.
     /// </summary>
     private async Task Strike()
     {
@@ -125,6 +125,7 @@ public partial class Showcase(Main main, string folder) : Node
         if (!power.Nuclear) views = [(3, 80, true), (warning - 4, 260, false), (warning - 0.5f, 200, false), .. new[] { 0.12f, 0.3f, 0.5f, 0.75f, 1f }.Select(part => (warning + lasts * part, 200f, false)), (warning + lasts + 4, 220, false)];
         if (Option("ages") is { } ages) views = [.. ages.Split(',').Select(a => a.ToFloat()).Select(a => (a, a < 4 ? 80f : 200f, a < 4))];
         if (Option("zoom") is { } zoomed) views = [.. views.Select(v => (v.Age, zoomed.ToFloat(), v.AtSource))];
+        if (OS.GetCmdlineUserArgs().Contains("--source")) views = [.. views.Select(v => (v.Age, v.Zoom, true))];
         await Scene("strike", 20, Vector2.Zero, 200, async () =>
         {
             Match match = _battle.Match;
@@ -151,7 +152,7 @@ public partial class Showcase(Main main, string folder) : Node
                 if (atSource) place = Spot3Of(from);
                 _battle.LookFrom(new Vector2(place.X, place.Z), zoom, 0);
                 GetViewport().Disable3D = true;
-                await Frames(3);
+                await Frames(OS.GetCmdlineUserArgs().Contains("--source") ? 25 : 3); // doors take their time
                 GetViewport().Disable3D = false;
                 await Frames(2);
                 GetViewport().GetTexture().GetImage().SavePng($"{folder}/strike-{age:00.0}.png");
