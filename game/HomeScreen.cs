@@ -23,6 +23,7 @@ public sealed partial class HomeScreen : Control
         if (HomeFilm.IsThere) AddChild(new HomeFilm());
         AddChild(new Backdrop(HomeFilm.IsThere ? null : "home", 0, 470)); // no text
         bool tight = Menu.Tight;
+        Resized += () => { if (tight != Menu.Tight) Callable.From(() => { if (IsInstanceValid(this) && !IsQueuedForDeletion()) Changed?.Invoke(); }).CallDeferred(); }; // everything has to move closer together, or may stand further apart again
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

@@ -49,6 +49,16 @@ public partial class SelfTest
         Check("the switch is kept", !Settings.RivalsRemember);
         Settings.SetRivalsRemember(true);
 
+        // The same page from right to left: nothing may stand beside its card.
+        Settings.SetLanguage(Language.Find("ar")!);
+        main.ShowRivals();
+        await Frames(8);
+        Check("from right to left every portrait stands in its card", Find<RivalCard>(main).Where(c => !c.IsQueuedForDeletion()).All(c => Find<CommanderFace>(c).Single().GetGlobalRect() is var face && face.GetCenter().DistanceTo(c.GetGlobalRect().GetCenter()) < 12) && Fits() && Inside());
+        Shoot("rivals-page-ar");
+        Settings.SetLanguage(Language.All[0]);
+        main.ShowRivals();
+        await Frames(4);
+
         // ---- One press ----
 
         await Click(Card("iran").GetGlobalRect().GetCenter(), MouseButton.Left);
