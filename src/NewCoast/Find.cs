@@ -306,9 +306,16 @@ internal sealed class Find
 
     private int[] _low = [];
 
+    /// <summary>How badly a place suits a start as the crow flies, for that is how computers and people judge: it lies on his side, and for everybody about equally far.</summary>
+    private float Crow(int s, int n, float wanted)
+    {
+        int own = M.Apart(n, Homes[s]);
+        for (int o = 0; o < _count; o++) if (o != s && own * 1.06f > M.Apart(n, Homes[o])) return 99;
+        return Math.Abs(own - wanted) / 400;
+    }
+
     private void LayVents()
     {
-        OwnVents("Home", _homeFits, _tank, 9.5f, 38, 1, 0.85f, (s, n) => Math.Max(Math.Abs(n % M.Wide - Homes[s] % M.Wide), Math.Abs(n / M.Wide - Homes[s] / M.Wide)) * 2 < 34 ? 99 : 0);
         // Where two harbours look at each other across one water nobody has a sea of his own: then each has one that both reach at once.
         if (Land.Plan.Open is { Band: true }) OwnVents("Sea", _seaFits, _ship, 21, 44, 1, 1.7f, (s, n) => 0.3f * _ship[s][n] / Enumerable.Range(0, _count).Where(o => o != s).Min(o => _ship[o][n]), 0.12f);
         else OwnVents("Sea", _seaFits, _ship, Land.Plan.Inward ? 13 : 16, 44, 2, 0.8f);
@@ -318,7 +325,7 @@ internal sealed class Find
         OwnVents("Field", _fieldFits, _tank, 27, 40, 2, 0.90f);
         if (Wrong.Count > had) { Wrong.RemoveAt(had); Miss = missed; OwnVents("Field", _flatFits, _tank, 27, 40, 2, 0.90f); }
         // The low ones count in a race: tanks have to be there equally soon also while the sea rises, and ships at Flood.
-        float ships(int s, int n) => float.IsInfinity(_ship[s][n]) || _rising[s][n] > 1.12f * _tank[s][n] + 1 ? 99 : 0.002f * _ship[s][n];
+        float ships(int s, int n) => float.IsInfinity(_ship[s][n]) || _rising[s][n] > 1.12f * _tank[s][n] + 1 ? 99 : 0.002f * _ship[s][n] + Crow(s, n, 185);
         int before = Vents.Count;
         (had, missed) = (Wrong.Count, Miss);
         // Where the shore is far for everybody they lie further out, and between many arms of water ships may be a little less even.
@@ -329,6 +336,13 @@ internal sealed class Find
             if (lead < 1) { Wrong.RemoveAt(had); Miss = missed; }
         }
         if (Vents.Count > before) _low = Vents[^1].Places[0];
+
+        // The first field of salvage lies in sight of the low vent, and the home vent on that side of the base: what the first hovercraft sees on its way decides who is rich after three minutes.
+        if (_low.Length > 0 && Own(_smallFits, _tank, 38, 24, 0.94f, 0.12f, (s, n) => M.Apart(n, _low[s]) is > 76 or < 34 ? 99 : Crow(s, n, 170)) is { } first) Salvage.Add(new([], [first]));
+        else if (_low.Length > 0) Bad("no salvage in sight of the low vents", 6);
+        OwnVents("Home", _homeFits, _tank, 9.5f, 38, 1, 0.85f, (s, n) => Math.Max(Math.Abs(n % M.Wide - Homes[s] % M.Wide), Math.Abs(n / M.Wide - Homes[s] / M.Wide)) * 2 < 34 ? 99 : _low.Length == 0 ? 0 : M.Apart(n, _low[s]) / 300f);
+        // The order of the list is that of the maps made by hand.
+        if (Vents.Count > 0 && Vents[^1].Names[0] == "Home Vent 1") { Vents.Insert(0, Vents[^1]); Vents.RemoveAt(Vents.Count - 1); }
 
         // Those that belong to nobody: between each two neighbours, and in the forts.
         string[] names = ["Valley Vent", "Headland Vent", "Quarry Vent", "Marsh Vent", "Old Shore Vent", "Fell Vent", "Farm Vent", "Narrow Sound Vent"];
@@ -362,13 +376,12 @@ internal sealed class Find
             Vents.Add(new([other ? "Fortress Vent" : fort.Great ? "Citadel Vent" : fort.Stamp.Name.Contains("-tower-") ? "Tower Vent" : fort.Stamp.Name.Contains("-battery-") ? "Battery Vent" : fort.Stamp.Name.Contains("-ruin-") ? "Ruin Vent" : "Fort Vent"], [[best]]));
         }
 
-        // Salvage: the first field in sight of the low vent, the others on the same beach.
-        float[] wanted = [38, 46, 54, 62, 32];
+        // Then two more fields on the same beach, and in the second round wherever there is room for them.
+        float[] wanted = [46, 54, 62, 38];
         for (int go = 0; go < 2 * wanted.Length && Salvage.Count < (go < wanted.Length ? 3 : 2); go++)
         {
-            // In the second round wherever there is room for them.
-            int k = go % wanted.Length, most = go >= wanted.Length ? 420 : k == 0 ? 90 : k < 3 ? 190 : 280;
-            if (Own(_smallFits, _tank, wanted[k], 24, go < wanted.Length ? 0.92f : 0.96f, 0.07f, (s, n) => _low.Length == 0 ? 0 : M.Apart(n, _low[s]) is var off && off > most ? 99 : off < 34 ? 99 : 0) is { } picks) Salvage.Add(new([], [picks]));
+            int k = go % wanted.Length, most = go >= wanted.Length ? 420 : k < 2 ? 175 : 260;
+            if (Own(_smallFits, _tank, wanted[k], 24, go < wanted.Length ? 0.92f : 0.96f, 0.07f, (s, n) => _low.Length > 0 && M.Apart(n, _low[s]) is var off && (off > most || off < 34) ? 99 : Crow(s, n, 200)) is { } picks) Salvage.Add(new([], [picks]));
         }
         if (Salvage.Count < 2) Bad($"{Salvage.Count} own fields of salvage", 8);
         // And what is worth going out for: fields far out on the flats that two neighbours reach equally soon.
