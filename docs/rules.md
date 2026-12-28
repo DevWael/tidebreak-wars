@@ -407,7 +407,7 @@ Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are f
 | `Map.Placement.cs` | Where a building may stand |
 | `Builder.cs` | The first opponent: a fixed list of buildings, honest sight and money |
 | `Builder.Fleet.cs`, `Match.Seaways.cs` | Its ships: what the sea of a map is worth, how early it builds a yard, where a fleet stands to reach a target, who goes along to protect it, and what it does against ships |
-| `Builder.Press.cs` | How it ends a match of more than two players: how large an attack must be, where it gathers, when it goes for the last buildings. `match.Road(start, to)` gives the dry way between two start places in m, or -1 |
+| `Builder.Press.cs` | How it ends a match of more than two players: how large an attack must be, where it gathers, when it goes for the last buildings. After minute 18, with three or four players left, all go for the weakest together and stay with him (`Decides`); a person is not chosen because others attack him. Against the last enemy, when it is clearly stronger, it gathers twice his strength before it attacks (`Finishes`). `match.Road(start, to)` gives the dry way between two start places in m, or -1 |
 
 | Order | Units | Type | Cell | What it does |
 | --- | --- | --- | --- | --- |

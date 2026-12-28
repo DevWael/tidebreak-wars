@@ -32,8 +32,7 @@ public partial class Main
 
     private void ShowMissionResult(Battle battle)
     {
-        Campaign.Keep(battle);
-        var result = new ResultScreen(battle, [], []);
+        var result = new ResultScreen(battle, [], []) { Still = _still };
         if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
         result.Again += () => LoadMatch(battle.Match.Setup);
         result.Home += ShowHome;

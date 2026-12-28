@@ -27,6 +27,10 @@ public static class Sides
     private static readonly int[] _colour = new int[World.MostPlayers]; // of each player, its place in the lists above
     private static readonly int[] _sign = new int[World.MostPlayers], _lead = new int[World.MostPlayers]; // of each side: its sign, and the player whose colour it has
 
+    /// <summary>In a match together: the names of the persons by their numbers. Otherwise it is empty.</summary>
+    public static IReadOnlyDictionary<int, string> Persons { get; set; } = new Dictionary<int, string>();
+    public static string? PersonOf(int player) => Persons.GetValueOrDefault(player);
+
     /// <summary>How many teams there are, and which one is that of the player.</summary>
     public static int Count { get; private set; } = 2;
     public static int Own { get; private set; }
@@ -97,6 +101,7 @@ public static class Sides
     public static string FullName(int side)
     {
         if (_setup.Mission != null && side != Own) return T("The enemy");
+        if (PlayersOf(side) is [var one] && PersonOf(one) is { } person) return person;
         if (PlayersOf(side) is not [var only] || NationOf(only) is not { } nation) return T($"Team {SignName(side)}");
         return _setup.Players.Count(p => p.Country == nation.Id) > 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T(nation.Name);
     }
@@ -105,6 +110,7 @@ public static class Sides
     public static string PlayerName(int player)
     {
         int side = SideOf(player);
+        if (PersonOf(player) is { } person) return person;
         if (NationOf(player) is not { } nation) return _setup.Mission != null ? T("Station Nine") : T($"Player {player + 1}");
         int[] same = [.. Enumerable.Range(0, _setup.Players.Length).Where(p => _setup.Players[p].Country == nation.Id)];
         return same.Length == 1 ? T(nation.Name) : same.Count(p => SideOf(p) == side) == 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T($"{nation.Name} (player {player + 1})");

@@ -86,6 +86,7 @@ public partial class Main
     private void LeaveReplay()
     {
         _jump?.Cancel();
+        if (_afterMoment is { } table) { LeaveMoment(table); return; }
         ShowHome();
         ShowReplays(_watched);
     }

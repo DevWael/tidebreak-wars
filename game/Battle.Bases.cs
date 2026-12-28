@@ -26,7 +26,7 @@ public partial class Battle
     private bool _checkedLegs;
 
     /// <summary>Orders that wait for the next tick, or for the match to go on: they count as ordered on the screen.</summary>
-    public int Waiting(int type) => _orders.Count(o => o.Kind == OrderKind.Build && o.Type == type);
+    public int Waiting(int type) => Unheard.Count(o => o.Kind == OrderKind.Build && o.Type == type);
 
     /// <summary>Opens a page of the build menu. The key again takes up a building that is ready.</summary>
     public void OpenPage(Tab tab)
