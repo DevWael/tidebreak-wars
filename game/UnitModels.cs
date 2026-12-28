@@ -180,9 +180,9 @@ public partial class UnitModels : Node3D
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
     /// <summary>The pictures for the build menu are made of these.</summary>
     public static bool Has(string model) => _models.ContainsKey(model);
-    public static float LengthOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : 9;
+    public static float LengthOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : GiantModels.Has(type.Model) ? GiantModels.LongOf(type.Model) : 9;
     /// <summary>How high something is: health bars float above it.</summary>
-    public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : 9;
+    public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : GiantModels.Has(type.Model) ? GiantModels.HeightOf(type.Model) : 9;
     public static float CircleOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Circle : 5;
     public static Vector3[] JetsOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Jets : [];
     public static Vector3 SmokeOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Smoke : Vector3.Up * 2;

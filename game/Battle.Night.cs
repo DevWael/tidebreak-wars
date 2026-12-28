@@ -49,6 +49,7 @@ public partial class Battle
                 Vector3 place = PlaceOf(i);
                 UnitType type = Match.World.Types[Now.Type[i]];
                 if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }
+                else if (IsGiant(type)) LightGiant(night, i, type, place, level);
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)

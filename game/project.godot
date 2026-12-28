@@ -29,6 +29,10 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+treads={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
 cloud_map={
 "type": "sampler2D",
 "value": ""
