@@ -18,7 +18,7 @@ def sky_carrier():
     """A runway that flies: a long dark deck with lit edges and a ramp, six great fans in white rings on short wings, a tower of glass, and the colour of the side along both edges."""
     m = craft(1024, 451)
     half = [(3.5, -9.6), (4.2, -8.5), (4.2, 5.4), (3.15, 9.3), (2.0, 10.6)]
-    deck = half + [(-x, z) for x, z in half[::-1]]
+    deck = (half + [(-x, z) for x, z in half[::-1]])[::-1]
     out = lambda k: [(x * (1 + k / 4.4), z * (1 + k / 10)) for x, z in deck]
     # The deck: a thick plate with a gallery of windows under its edge.
     m.slab(out(0.0), 0.62, 1.0, "enamel", "flightdeck", bevel=0.05)
@@ -71,7 +71,7 @@ def sky_carrier():
     # The ramp that throws them into the air, with arrows on it.
     ramp = [(z, 1.0 + 0.80 * ((z - 7.4) / 3.2) ** 2) for z in (7.4, 8.2, 9.0, 9.8, 10.6)]
     wide = lambda z: 1.95 - 0.03 * (z - 7.4)
-    m.sheet([[(-wide(z), y + 0.015, z), (0, y + 0.015, z), (wide(z), y + 0.015, z)][::-1] for z, y in ramp][::-1], "flightdeck", crease=60, coarse=(range(5), (0, 2)))
+    m.sheet([[(-wide(z), y + 0.015, z), (0, y + 0.015, z), (wide(z), y + 0.015, z)] for z, y in ramp][::-1], "flightdeck", crease=60, coarse=(range(5), (0, 2)))
     for s in (1, -1):
         m.face([(s * wide(z), y + 0.015, z) for z, y in ramp][::s] + [(s * wide(10.6), 0.9, 10.6)] if s > 0 else [(s * wide(10.6), 0.9, 10.6)] + [(s * wide(z), y + 0.015, z) for z, y in ramp][::-1], "enamel")
     m.face([(-1.85, 0.7, 10.61), (1.85, 0.7, 10.61), (1.85, 1.815, 10.61), (-1.85, 1.815, 10.61)], "warnline")
@@ -378,13 +378,13 @@ def ghost():
         high = top(2.35, 0.4) + 0.24
         q = {k: v for k, v in zip("abcdefgh", ([1.62, high - 0.62, 1.05], [3.08, high - 0.70, 0.75], [2.86, high, 0.98], [1.84, high, 1.28], [1.70, top(1.70, -1.5) - 0.03, -1.5], [3.00, top(3.00, -1.5) - 0.03, -1.5], [2.35, high + 0.02, 1.62], [2.35, top(2.35, -1.5) + 0.03, -1.5]))}
         with m.only(0, 3):
-            m.solid([[q[k] for k in face] for face in ("abcgd", "dgh", "gch", "dhe", "chf", "ead", "bfc")], ["black", "stealth", "stealth", "stealthdark", "stealthdark", "stealthdark", "stealthdark"])
+            m.solid([[q[k] for k in face] for face in ("abcgd", "dgh", "gch", "dhe", "cfh", "ead", "bfc")], ["black", "stealth", "stealth", "stealthdark", "stealthdark", "stealthdark", "stealthdark"])
         with m.baked():
             for u, v in ("dg", "gc"):
                 m.tube(q[u], q[v], 0.05, "pale", 6)
         with m.only(0, 3):
             m.face([over(1.72, -1.72, 0.05), over(2.98, -1.72, 0.05), over(3.06, -1.98, 0.05), over(1.64, -1.98, 0.05)], "flameglow")
-            m.sheet([[over(x, z, 0.035) for x in (1.60, 2.35, 3.10)] for z in (-3.0, -2.5, -2.0)], "heated", crease=60, coarse=((0, 2), range(3)))
+            m.sheet([[over(x, z, 0.035) for x in (1.60, 2.35, 3.10)] for z in (-2.0, -2.5, -3.0)], "heated", crease=60, coarse=((0, 2), range(3)))
         # Doors with teeth, painted joints.
         line = lambda points, wide=0.05: seams(m, top, [points], wide)
         line([(0.62, 1.2), (0.85, 0.9), (1.08, 1.2), (1.30, 0.9)], 0.05)
@@ -394,7 +394,7 @@ def ghost():
         line([(5.5, 0.4), (5.5, -1.9)], 0.05)
         line([(3.4, -0.9), (4.0, -0.7), (4.6, -1.1), (5.5, -0.9)], 0.04)
         with m.only(0, 2):
-            m.sheet([[over(x, z, 0.04) for x in (w0, w1)] for z, w0, w1 in ((-0.9, 0.44, 0.52), (0.3, 0.60, 0.68), (1.25, 0.66, 0.74))], "coilglow", crease=60, coarse=(range(3), range(2)))
+            m.sheet([[over(x, z, 0.04) for x in (w0, w1)] for z, w0, w1 in ((1.25, 0.66, 0.74), (0.3, 0.60, 0.68), (-0.9, 0.44, 0.52))], "coilglow", crease=60, coarse=(range(3), range(2)))
     # The cockpit: four flat panes that grow out of the ridge.
     y0, y1 = top(0, 2.6), top(0, 2.3) + 0.34
     p = dict(nose=(0, top(0, 4.1) + 0.0, 4.15), a=(0.62, top(0.62, 2.85) - 0.02, 2.95), b=(0.66, top(0.66, 1.7) - 0.02, 1.7), roof=(0.22, y1, 2.75), back=(0.24, y1 - 0.02, 1.9), tail=(0, top(0, 0.7) + 0.02, 0.6))
@@ -426,9 +426,10 @@ def ghost():
             m.face(turned(nose, belly, shoulder), "stealthdark")
             m.face(turned(shoulder, belly, notch), "stealthdark")
             m.face(turned(notch, belly, tail), "flameglow")
-            m.face(turned(shoulder, notch, end, wing), "stealthdark")
+            m.face([q - np.array([0, 0.06, 0]) for q in map(np.array, turned(shoulder, notch, end, wing))], "stealthdark")
         for lean in (0.36, -0.36):
-            w = Wing(m, [([away + lean, 0.12, -4.70], [away + lean, 0.12, -5.62], 0.035), ([away + lean * 2.2, 0.92, -5.50], [away + lean * 2.2, 0.92, -5.98], 0.015)])
+            way = 1 if lean > 0 else -1    # or the fin that leans the other way would be inside out
+            w = Wing(m, [(*([away + lean, 0.12, -4.70], [away + lean, 0.12, -5.62])[::way], 0.035), (*([away + lean * 2.2, 0.92, -5.50], [away + lean * 2.2, 0.92, -5.98])[::way], 0.015)])
             w.skin("team", few=True, tip=False)
         with m.only(0, 3):
             m.face([[away + 0.15, 0.24, -2.62], [away, 0.18, -2.02], [away - 0.15, 0.24, -2.62], [away, 0.385, -2.98]][::-1], "coilglow")
