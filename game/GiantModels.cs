@@ -64,6 +64,7 @@ public partial class GiantModels : Node3D
     private static readonly float[] FinerAbove = [900, 420, 150]; // points on the screen that the whole giant is high
     private readonly Dictionary<string, int> _files = Files.Select((f, n) => (f, n)).ToDictionary(f => f.f, f => f.n);
     private readonly Throng[] _groups = new Throng[Files.Length * Levels], _shadows = new Throng[Files.Length];
+    private readonly ShaderMaterial[] _paintOf = new ShaderMaterial[Files.Length];
     private readonly Pose[] _poses = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new Pose())];
     private readonly List<Piece> _pieces = [];
     private readonly Landscape? _land;
@@ -79,10 +80,11 @@ public partial class GiantModels : Node3D
         for (int m = 0; m < Files.Length; m++)
         {
             string file = Files[m];
-            Mesh[] meshes = UnitModels.LoadLevels($"res://assets/units/{file}.glb");
+            Mesh[] meshes = Standins.Levels($"res://assets/units/{file}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://giant.gdshader") };
-            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{file}_colour.webp"));
-            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{file}_detail.webp"));
+            paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{file}_colour.webp"));
+            paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{file}_detail.webp"));
+            _paintOf[m] = paint;
             Kit kit = Kits.First(k => file.StartsWith(k.Name));
             paint.SetShaderParameter("house", kit.House);
             paint.SetShaderParameter("heat", new Vector3(kit.Heat.R, kit.Heat.G, kit.Heat.B));

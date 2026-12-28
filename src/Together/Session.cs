@@ -118,7 +118,7 @@ public sealed class Session : IDisposable
 
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
     public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
-    public void SetFrame(MatchSetup frame) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame); }
+    public void SetFrame(MatchSetup frame, WaveSide? waves = null) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame, waves); }
     public void SetChair(int n, Chair chair) { lock (_door) if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
     public bool Start(ulong seed) { lock (_door) return Stage == Stage.Table && _referee?.Start(seed, _clock()) == true; }
 

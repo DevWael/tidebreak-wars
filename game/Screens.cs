@@ -33,6 +33,7 @@ public partial class Screens(Main main, string folder) : Node
         await LateMatch();
         await Colours();
         await Allies();
+        await SharedWaves();
         await Replay();
         await Army();
         await Fleet();
