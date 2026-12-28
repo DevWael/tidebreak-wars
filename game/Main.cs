@@ -628,7 +628,7 @@ public partial class Main : Node
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Conquests.Finish(battle);
-        if (battle.Together != null) { BeginFilm(battle); ShowResultTogether(battle, facts); return; }
+        if (battle.Together != null) { SharedBest.Keep(battle.Match); BeginFilm(battle); ShowResultTogether(battle, facts); return; }
         BeginFilm(battle);
         if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes

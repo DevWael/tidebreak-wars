@@ -8,6 +8,8 @@ public sealed partial class World
 
     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
     public readonly int[] LostInBattle;
+    /// <summary>For each player: units of others that he has destroyed, and his own that were destroyed or drowned. Nothing depends on it.</summary>
+    public readonly int[] Beaten = new int[MostPlayers], Losses = new int[MostPlayers];
     public readonly int[] LostToWater;
     /// <summary>For missions: how many volleys each player has fired, and how many units each side has lost to mines, and ships on dry ground.</summary>
     public readonly int[] Fired = new int[MostPlayers];
@@ -252,6 +254,11 @@ public sealed partial class World
         if (IsCopy(i)) (how, other) = (EventKind.CopyGone, -1); // nothing is lost and nothing is left
         else if (how == EventKind.Destroyed && FallsHard(TypeOf(i)) && IsUp(i)) Crash(i);
         if (Fallen != null) CountFallen(i, how, other);
+        if (how is EventKind.Destroyed or EventKind.Drowned && Kind[i] != Mover.Fixed && !IsYoung(i) && !TypeOf(i).IsFree)
+        {
+            Losses[NativeOf(i)]++;
+            if ((uint)other < MostPlayers && SideOf(other) != SideOf(NativeOf(i))) Beaten[other]++;
+        }
         Vanish(i, how, other);
         Note(how, i, other);
     }
