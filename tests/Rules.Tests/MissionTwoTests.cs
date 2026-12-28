@@ -58,6 +58,7 @@ public class MissionTwoTests
     public void Each_has_work_of_his_own(string id)
     {
         MissionPlan plan = MissionPlan.Find(id)!;
+        Assert.NotEqual(plan.Players[0].Country, plan.Players[plan.Friend].Country); // their faces stand beside each other at the table
         MissionDeed[] goals = [.. plan.Events.SelectMany(e => e.Do).Where(d => d.Goal != null)];
         Assert.All((int[])[0, 1], n => Assert.True(goals.Count(d => d.For == n) >= 2, $"person {n + 1} has fewer than two goals of his own"));
         Assert.True(plan.Goals.All(g => goals.Any(d => d.Goal == g.Id)), $"nobody ever gets: {string.Join(", ", plan.Goals.Where(g => goals.All(d => d.Goal != g.Id)).Select(g => g.Id))}");
