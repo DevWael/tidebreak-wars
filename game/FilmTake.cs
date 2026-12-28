@@ -17,11 +17,13 @@ public sealed class Actor
     /// <summary>The tick in which he is lost, or int.MaxValue.</summary>
     public int Falls { get; set; } = int.MaxValue;
     public readonly List<int> Fires = [];
+    /// <summary>Of a giant that falls: the way it falls, one long, and the tick in which it hits the ground.</summary>
+    public (Vector3 Way, int Down)? Topples { get; set; }
     private Vector3[]? _calm;
 
     public bool IsBuilding => Type.IsBuilding;
     /// <summary>From the middle to the bow, or half of a building, in m.</summary>
-    public float Reach => IsBuilding ? Math.Max(Type.Wide, Type.Deep) : Math.Max(2, Type.Reach / 1000f);
+    public float Reach => Type.IsGiant ? 20 : IsBuilding ? Math.Max(Type.Wide, Type.Deep) : Math.Max(2, Type.Reach / 1000f);
     public int Shots(int from, int to) => Fires.Count(t => t >= from && t <= to);
 
     /// <summary>The way without its jolts: what a camera that drives beside him does.</summary>
@@ -151,6 +153,9 @@ public sealed class Take
                     shooter.Fires.Add(world.Tick);
                     Vector3 to = happened.Kind != EventKind.GroundShot && happened.Other >= 0 && known.TryGetValue(world.IdOf(happened.Other), out Actor? target) ? target.Places[^1] : On(happened.X, happened.Y, 0);
                     Fire.Add((world.Tick, shooter.Places[^1], to));
+                    break;
+                case EventKind.GiantFalls when known.TryGetValue(world.IdOf(happened.Unit), out Actor? giant) && world.Giants.Find(g => g.Unit == giant.Id) is { } fell:
+                    giant.Topples = (new Vector3(fell.FallX, 0, fell.FallY).Normalized(), world.Tick + World.HitsGround);
                     break;
                 case EventKind.Destroyed or EventKind.Drowned when known.TryGetValue(world.IdOf(happened.Unit), out Actor? lost):
                     lost.Falls = world.Tick;

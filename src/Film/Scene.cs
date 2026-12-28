@@ -6,9 +6,10 @@ namespace TidebreakWars.Film;
 /// <remarks>
 /// Opening: a base or a fleet before the fighting. Landing: a side stands before the enemy's door for the first time. FirstFight. Clash: much is
 /// lost in a small place. BaseFalls: a building goes down. Strike: a big weapon hits. Tide: the sea takes many. Escape: many get out of its way at the last
-/// moment. Hero: one unit beats many. Bridge: a bridge falls. Wave: a great wave of survival. End: the last blow, or the last picture of a match that nobody won.
+/// moment. Hero: one unit beats many. Bridge: a bridge falls. Wave: a great wave of survival.
+/// GiantWakes: one stands up in its dock. GiantFalls: one hits the ground. End: the last blow, or the last picture of a match that nobody won.
 /// </remarks>
-public enum SceneKind : byte { Opening, Landing, FirstFight, Clash, BaseFalls, Strike, Tide, Escape, Hero, Bridge, Wave, End }
+public enum SceneKind : byte { Opening, Landing, FirstFight, Clash, BaseFalls, Strike, Tide, Escape, Hero, Bridge, Wave, GiantWakes, GiantFalls, End }
 
 /// <summary>A moment that is worth a place in the film.</summary>
 /// <param name="Tick">When it is at its height: the shot that hits, the tower that falls.</param>
@@ -29,7 +30,7 @@ public sealed record Scene(SceneKind Kind, int Tick, int X, int Y, long Worth)
 }
 
 /// <summary>Which name a battle gets. The game puts the name of the map into it.</summary>
-public enum BattleName : byte { Battle, Night, Dusk, Fire, Tide, Fleet, Siege, Storm, Turn, LastStand, Harbour, Alliance, Skirmish, Quiet }
+public enum BattleName : byte { Battle, Night, Dusk, Fire, Tide, Fleet, Siege, Storm, Turn, LastStand, Harbour, Alliance, Skirmish, Quiet, Giant }
 
 /// <summary>The plan of a film: its scenes in the order of the match, the first one the opening and the last one the end.</summary>
 public sealed record Script(Scene[] Scenes, BattleName Name, int Ticks, int Winner)

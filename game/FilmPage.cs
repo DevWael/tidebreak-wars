@@ -68,6 +68,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         BattleName.Harbour => T("The battle for the harbour"),
         BattleName.Alliance => T("The great battle"),
         BattleName.Skirmish => T("The first shots"),
+        BattleName.Giant => T("The fall of the giant"),
         BattleName.Quiet => T("Before the storm"),
         _ => T("The battle"),
     };

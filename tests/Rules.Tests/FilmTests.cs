@@ -95,6 +95,36 @@ public sealed class FilmTests
     }
 
     [Fact]
+    public void A_giant_that_falls_is_the_great_moment_and_gives_the_battle_its_name()
+    {
+        // A battle as large as many are, and later the giant.
+        Scout seen = Seen(20 * Minute, 0, [.. Enumerable.Range(0, 14).Select(n => Lost(12 * Minute + n * 15, 300, 900, n % 2)), Lost(20 * Minute - 10, 400, 2000, building: true)]);
+        seen.Found.Add(new Scene(SceneKind.GiantFalls, 15 * Minute, 200_000, 200_000, 40_000) { Unit = 77, Side = 0 });
+        Script script = Editor.Cut(seen);
+        HasAnArc(script, 20 * Minute);
+        Assert.Equal((SceneKind.GiantFalls, 77), (script.Scenes[script.Climax].Kind, script.Scenes[script.Climax].Unit));
+        Assert.Equal(BattleName.Giant, script.Name);
+    }
+
+    [Fact]
+    public void A_giant_that_falls_at_the_very_end_is_the_end()
+    {
+        Scout seen = Seen(20 * Minute, 0, Lost(5 * Minute, 300, 900), Lost(20 * Minute - 10, 400, 2000, building: true, id: 5));
+        seen.Found.Add(new Scene(SceneKind.GiantFalls, 20 * Minute - 8 * Second, 200_000, 200_000, 40_000) { Unit = 77, Side = 0 });
+        Script script = Editor.Cut(seen);
+        HasAnArc(script, 20 * Minute);
+        Assert.Equal((SceneKind.End, 77, 0), (script.Scenes[^1].Kind, script.Scenes[^1].Unit, script.Scenes[^1].Side));
+    }
+
+    [Fact]
+    public void A_base_that_falls_apart_is_worth_more_than_one_house_of_the_same_price()
+    {
+        Script script = Editor.Cut(Seen(6 * Minute, 0, [Lost(2 * Minute, 100, 4000, building: true, id: 1), .. Enumerable.Range(0, 4).Select(n => Lost(4 * Minute + n * 20, 400, 1000, building: true, id: 10 + n)), Lost(6 * Minute - 5, 420, 900, building: true, id: 20)]));
+        Scene one = script.Scenes.First(s => s.Kind == SceneKind.BaseFalls && s.Tick < 3 * Minute), many = script.Scenes.First(s => s.Kind == SceneKind.BaseFalls && s.Tick > 3 * Minute);
+        Assert.True(many.Worth > one.Worth, $"{many.Worth} is not more than {one.Worth}");
+    }
+
+    [Fact]
     public void Every_scene_has_its_bars_and_the_music_ends_with_the_last_blow()
     {
         for (int minutes = 1; minutes <= 90; minutes += minutes < 12 ? 1 : 7)
