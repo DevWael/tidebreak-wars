@@ -70,6 +70,9 @@ public partial class Terrain
         _air.AmbientLightSkyContribution = Mathf.Lerp(1, 0.6f, low);
     }
 
+    /// <summary>A photographer turns a little light from the sky into the shadows, except at night.</summary>
+    private float PhotoFill => _undoPhoto == null ? 1 : Mathf.Lerp(1.4f, 1, Mathf.SmoothStep(0.62f, 0.40f, _air.BackgroundEnergyMultiplier));
+
     /// <summary>The sky over the hour and the weather of now.</summary>
     private void DressSky()
     {

@@ -55,6 +55,7 @@ public sealed partial class Match
         for (int p = 0; p < Players.Length; p++)
         {
             PlayerState player = Players[p];
+            if (Trial) player.PowerMade += player.PowerUsed;
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
@@ -288,7 +289,7 @@ public sealed partial class Match
     {
         for (byte p = 0; p < Players.Length; p++)
         {
-            if (Players[p].Out || HasCore(p) || IsBaseless(p)) continue;
+            if (Players[p].Out || HasCore(p) || IsBaseless(p) || IsShared && (IsPerson(p) || p == Raider)) continue;
             int ally = -1;
             for (int a = 0; a < Players.Length && ally < 0; a++) if (Setup.Players[a].Side == Setup.Players[p].Side && !Players[a].Out && HasCore(a)) ally = a;
             if (ally < 0) continue; // then the side has lost

@@ -43,7 +43,7 @@ public sealed partial class PhotoMode : Control
     private int _sharpUnit = -1;
     private bool _picked;       // the player has said what is sharp. Until then it is what stands in the middle
     private Vector3 _sharpWish;
-    private (Vector3 From, float Yaw, float Pitch, Vector3 To, float ToYaw, float ToPitch, double Since)? _flight;
+    private (Vector3 From, float Yaw, float Pitch, Vector3 To, float ToYaw, float ToPitch, double Since, float Hump)? _flight;
 
     internal PhotoMode(Battle battle)
     {
@@ -84,6 +84,7 @@ public sealed partial class PhotoMode : Control
     public override void _Process(double delta)
     {
         float step = (float)Math.Min(delta, 0.1);
+        if (_leaves && !_film.Busy) { Closed?.Invoke(); return; }
         _clock += delta;
         Eye.Clock = _clock;
         Fly(step);
@@ -112,7 +113,7 @@ public sealed partial class PhotoMode : Control
         {
             float part = Mathf.SmoothStep(0, 1, (float)((_clock - flight.Since) / Glide));
             Vector3 at = flight.From.Lerp(flight.To, part);
-            at.Y += Mathf.Sin(part * Mathf.Pi) * flight.From.DistanceTo(flight.To) * 0.10f;
+            at.Y += Mathf.Sin(part * Mathf.Pi) * flight.From.DistanceTo(flight.To) * flight.Hump;
             (Eye.Place, Eye.Yaw, Eye.Pitch) = (at, Mathf.LerpAngle(flight.Yaw, flight.ToYaw, part), Mathf.Lerp(flight.Pitch, flight.ToPitch, part));
             if (part >= 1) (_flight, Eye.Place) = (null, flight.To);
             return;
@@ -195,7 +196,7 @@ public sealed partial class PhotoMode : Control
     {
         if (Battle.PhotoHit(screen) is not { } hit || Battle.PhotoStand(hit.Unit, hit.Place, Eye) is not { } stand) return;
         Vector3 to = (hit.Unit >= 0 ? Battle.PhotoBox(hit.Unit).Middle : hit.Place + Vector3.Up * 1.5f) - stand;
-        _flight = (Eye.Place, Eye.Yaw, Eye.Pitch, stand, Mathf.Atan2(-to.X, -to.Z), Mathf.Asin(Mathf.Clamp(to.Normalized().Y, -1, 1)), _clock);
+        _flight = (Eye.Place, Eye.Yaw, Eye.Pitch, stand, Mathf.Atan2(-to.X, -to.Z), Mathf.Asin(Mathf.Clamp(to.Normalized().Y, -1, 1)), _clock, Battle.PhotoHump(Eye.Place, stand));
         (_speed, _wheel) = (Vector3.Zero, 0);
         (_picked, _sharpUnit, _sharpWish) = (true, hit.Unit, hit.Place);
         Moved();
@@ -278,11 +279,11 @@ public sealed partial class PhotoMode : Control
 
     private void Type(InputEventKey key)
     {
-        if (key.PhysicalKeycode == Key.Escape && !key.Echo) { Closed?.Invoke(); return; }
+        if (key.PhysicalKeycode == Key.Escape && !key.Echo) { Leave(); return; }
         if (Keys.Find(Combo.Of(key)) is { } act)
             switch (act)
             {
-                case Act.Photo when !key.Echo: Closed?.Invoke(); return;
+                case Act.Photo when !key.Echo: Leave(); return;
                 case Act.Picture when !key.Echo: Shoot(); return;
                 case Act.HideScreen when !key.Echo: _hides = !_hides; Touch(); return;
                 case Act.Slower: Do(Sign.Back); return;
@@ -306,14 +307,14 @@ public sealed partial class PhotoMode : Control
     {
         switch (key)
         {
-            case PadKey.Back: if (_open != null) { _open = null; Touch(); } else Closed?.Invoke(); break;
+            case PadKey.Back: if (_open != null) { _open = null; Touch(); } else Leave(); break;
             case PadKey.Choose: Shoot(); break;
             case PadKey.Order: if (_picked && _clock - _mark < 0.6) Approach(Size / 2); else Pick(Size / 2); break;
             case PadKey.Ability: _hides = !_hides; Touch(); break;
             case PadKey.Orders: Do(Sign.Back); break;
             case PadKey.Build: Do(Sign.Slow); break;
             case PadKey.Group1 or PadKey.Group2 or PadKey.Group3 or PadKey.Group4: Cross(key); break;
-            case PadKey.Menu: Closed?.Invoke(); break;
+            case PadKey.Menu: Leave(); break;
         }
     }
 
@@ -341,7 +342,7 @@ public sealed partial class PhotoMode : Control
         if (Busy) return;
         // At the end of all moments there is nothing to come: then the last seconds once more.
         if (Battle.TickNow >= Moments.Last - 1) { _runs = true; Want(Moments.Last - 4 * Tide.TicksPerSecond); return; }
-        if (Battle.Paused) { _runs = true; Want(Battle.TickNow); return; }
+        if (Battle.Paused) { _runs = true; Want(Battle.TickNow - 0.6); return; } // the match itself stays as it is: another battle runs on from here
         Eye.Pace = Slowly;
     }
 
@@ -368,14 +369,21 @@ public sealed partial class PhotoMode : Control
     /// <summary>The last file, for tests.</summary>
     internal string? LastFile { get; private set; }
     internal int Taken { get; private set; }
-    private bool _shoots;
+    private bool _shoots, _leaves;
+    private int _writes; // so many are on their way to the disk
+
+    /// <summary>Back to the match. A photo that is just being taken is taken to its end.</summary>
+    private void Leave() { if (_film.Busy) _leaves = true; else Closed?.Invoke(); }
+
 
     private async void Shoot()
     {
-        if (_shoots || _flight != null) return;
+        if (_shoots || _flight != null || _writes > 2) return; // more would fill the memory
         (_shoots, _failed) = (true, false);
         try
         {
+            // The small pictures of the looks may be under way.
+            while (_film.Busy) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); if (!IsInstanceValid(this) || !IsInsideTree()) return; }
             Image? image = await _film.Take(Battle.Camera, _paint, GetWindow().Size * (Large ? 2 : 1));
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
             if (image == null) { _failed = true; return; }
@@ -386,11 +394,20 @@ public sealed partial class PhotoMode : Control
             _small = Handed.Texture(small);
             (_file, Taken) = (null, Taken + 1);
             (string folder, string map) = (PhotoFilm.Folder, Shown(Battle.Match.Setup.Map));
-            string? file = await Beside.Run(() => PhotoFilm.Write(image, folder, map, DateTime.Now));
-            if (!IsInstanceValid(this) || !IsInsideTree()) return;
-            (_file, LastFile, _failed) = (file, file, file == null);
+            Keep(image, folder, map, Taken);
         }
         finally { _shoots = false; }
+    }
+
+    private async void Keep(Image image, string folder, string map, int number)
+    {
+        _writes++;
+        string? file = await PhotoFilm.Keep(image, folder, map);
+        _writes--;
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        LastFile = file;
+        if (number == Taken) (_file, _failed) = (file, file == null); // the copy in the corner is that of the newest
+        else _failed |= file == null;
     }
 
     private float _flash;

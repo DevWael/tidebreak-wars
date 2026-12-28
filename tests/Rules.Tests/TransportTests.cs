@@ -233,4 +233,104 @@ public class TransportTests
         Assert.DoesNotContain(men, _world.IsAboard);
         Assert.All(men, i => Assert.Equal(OrderKind.None, _world.Order[i]));
     }
+
+    /// <summary>
+    /// Found by "ferries" of the match tool: a sixth of all who were called never came in. They lost patience after a minute, while the ship was still
+    /// on its way to them or while they climbed down a bank, or stood a hand's breadth too far from its door.
+    /// </summary>
+    [Theory]
+    [InlineData("Amber Estuary", SeaSpeed.Normal, 40, "mule", 5, 265, 407, "oxcart", 133, 383)]        // a long way for the ship
+    [InlineData("Coral Isles", SeaSpeed.VerySlow, 14, "riflemen", 4, 341, 761, "drawbridge", 389, 820)] // the last one stood 6 cm too far away
+    public void Whoever_is_called_waits_while_the_ship_comes_and_gets_in(string map, SeaSpeed sea, int seed, string kind, int count, int x, int y, string ship, int shipX, int shipY)
+    {
+        var world = new World((ulong)seed, 200, WorldSettings.WithBases, map: new Map(map, (ulong)seed, MatchMode.Bases, sea));
+        int At(int cx, int cy) => cy * world.Map.Width + cx;
+        int carrier = world.Add(Types.Find(ship), 0, At(shipX, shipY));
+        int[] crew = [.. Enumerable.Range(0, count).Select(n => world.Add(Types.Find(kind), 0, At(x + 2 * n, y)))];
+        for (int t = 0; t < Second; t++) world.Step();
+        world.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(carrier), [.. crew.Select(world.IdOf)]));
+        for (int t = 0; t < 240 * Second && !crew.All(world.IsAboard); t++) world.Step();
+        Assert.True(crew.All(world.IsAboard), string.Join("; ", crew.Where(i => !world.IsAboard(i)).Select(world.MindOf)));
+    }
+
+    /// <summary>A tank on the flats was called by a helicopter and ran from the sea. It forgot the call, and the helicopter came for nothing.</summary>
+    [Theory]
+    [InlineData("Salt Coast", SeaSpeed.Normal, 21, 15063, 1, 290, 190, "haversack", 230, 215)]
+    [InlineData("Strait of Malacca", SeaSpeed.Normal, 19, 12741, 3, 125, 208, "humpback", 68, 165)]
+    public void Who_has_to_run_from_the_sea_goes_on_to_the_transport_when_he_is_safe(string map, SeaSpeed sea, int seed, int tick, int count, int x, int y, string transport, int toX, int toY)
+    {
+        var world = new World((ulong)seed, 200, WorldSettings.WithBases, map: new Map(map, (ulong)seed, MatchMode.Bases, sea));
+        while (world.Tick < tick) world.Step();
+        int At(int cx, int cy) => cy * world.Map.Width + cx;
+        int carrier = world.Add(Types.Find(transport), 0, At(toX, toY));
+        int[] crew = [.. Enumerable.Range(0, count).Select(n => world.Add(Types.Find("halberd"), 0, At(x + 2 * n, y)))];
+        for (int t = 0; t < Second; t++) world.Step();
+        world.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(carrier), [.. crew.Select(world.IdOf)]));
+        bool ran = false;
+        for (int t = 0; t < 240 * Second && !crew.All(world.IsAboard); t++) { world.Step(); ran |= crew.Any(i => world.Order[i] == OrderKind.Retreat); }
+        Assert.True(ran, "nobody had to run, so this proves nothing");
+        Assert.True(crew.All(world.IsAboard), string.Join("; ", crew.Where(i => !world.IsAboard(i)).Select(world.MindOf)));
+    }
+
+    /// <summary>A tank was called by a helicopter with a squad inside, and runs from the sea now.</summary>
+    private static (World World, int Tank, int Carrier, int Squad) Fleeing()
+    {
+        var world = new World(21, 200, WorldSettings.WithBases, map: new Map("Salt Coast", 21, MatchMode.Bases, SeaSpeed.Normal));
+        while (world.Tick < 14600) world.Step();
+        int At(int x, int y) => y * world.Map.Width + x;
+        int carrier = world.Add(Types.Find("haversack"), 0, At(230, 215)), squad = world.Add(Types.Find("riflemen"), 0, At(236, 215));
+        void Call(int who) => world.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(carrier), [world.IdOf(who)]));
+        world.Step();
+        Call(squad);
+        while (world.Tick < 15063) world.Step();
+        Assert.True(world.IsAboard(squad), world.MindOf(squad));
+        int tank = world.Add(Types.Find("halberd"), 0, At(290, 190));
+        for (int t = 0; t < 5; t++) world.Step();
+        Call(tank);
+        for (int t = 0; t < 60 * Second && world.Order[tank] != OrderKind.Retreat; t++) world.Step();
+        Assert.True(world.WasCalled(tank), world.MindOf(tank));
+        return (world, tank, carrier, squad);
+    }
+
+    [Fact]
+    public void Who_ran_from_the_sea_does_not_stop_the_others_from_getting_out()
+    {
+        (World world, int tank, int carrier, int squad) = Fleeing();
+        world.Give(new Command(0, OrderKind.Leave, -1, -1, [world.IdOf(carrier)]));
+        for (int t = 0; t < 120 * Second; t++) world.Step();
+        Assert.False(world.IsAboard(squad), world.MindOf(carrier));
+        Assert.False(world.IsAboard(tank), world.MindOf(tank));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Who_ran_from_the_sea_and_has_a_newer_order_follows_that(bool locks)
+    {
+        (World world, int tank, _, _) = Fleeing();
+        int home = world.Map.Home(0, Mover.Land);
+        if (!locks) world.Give(new Command(0, OrderKind.Move, home, -1, [world.IdOf(tank)], Queue: true));
+        for (int t = 0; t < 120 * Second && locks && !world.Map.IsSafe(world.Team[tank], Mover.Land, world.CellOf(tank)); t++) world.Step();
+        if (locks) world.Give(new Command(0, OrderKind.Ability, -1, -1, [world.IdOf(tank)]));
+        for (int t = 0; t < 120 * Second; t++) { world.Step(); Assert.False(world.IsAboard(tank) || world.BoardsOf(tank) >= 0, $"{t}: {world.MindOf(tank)}"); }
+    }
+
+    /// <summary>What is planned for a ship after a call waits for those who come, but not for ever: a tank on a very long way is left behind.</summary>
+    [Fact]
+    public void The_plan_of_a_ship_does_not_wait_for_ever_for_somebody_on_his_way()
+    {
+        int ship = Put("drawbridge", 0, Map.Harbour(0)), start = Map.CellAt(_world.X[ship], _world.Y[ship]);
+        int[] squads = Many("riflemen", 1);
+        Order(OrderKind.Enter, squads, target: ship);
+        int away = Map.Harbour(1), left = -1;
+        Order(OrderKind.Move, [ship], away, queue: true);
+        for (int t = 0; t < 400 * Second && left < 0; t++)
+        {
+            Run(1);
+            // Something holds him up again and again: he is always on his way.
+            if (!_world.IsAboard(squads[0]) && _world.BoardsOf(squads[0]) >= 0) { _world.X[squads[0]] = Map.CentreX(Home(0)); _world.Y[squads[0]] = Map.CentreY(Home(0)); }
+            if (_world.Destination(ship) is >= 0 and var goal && Map.Between(goal, away) < 60_000L * 60_000) left = t;
+        }
+        Assert.InRange(left, 1, 300 * Second);
+    }
 }

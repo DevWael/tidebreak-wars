@@ -20,10 +20,19 @@ How a match begins and how it ends. Both are for the eye only: rules, fingerprin
 1. **The last blow, 5 seconds.** The last building falls while the time nearly stands still. The camera stands where a film would put it (`FilmDirector.Falls`), and those who did it are in the picture.
 2. **The flag, 7 seconds.**
    - *Won:* the own flag goes up over the place, on dry ground beside the ruin. The camera stands among the soldiers who raise it: they salute, turn round and raise their arms, with the army behind them. Meanwhile guns fire three volleys, ships sound their horns, birds go up, and the light goes over to that of the evening.
+   - *A team has won:* the flags of up to two allies go up beside it, whole and not over the ruin.
    - *Lost:* quiet. The flag of the winner, rain or snow, smoke, and the tide takes the flats. No shouting.
 3. **The table** comes over the same field, which stays behind it with its real wrecks and burnt woods and turns slowly.
 
-Where no building falls (vents, the harbour, a mission) the first part is left out. The flag goes up where most of the winner's army is. The king of the harbour has it on the quay, and whoever held out against all waves beside his own base. Missions and the war for the coast have the same end as other matches, with their own word below and their own way on. A picture of its own for each of them is not made.
+Where no building falls (vents, the harbour, a mission) the first part is left out. The flag goes up where most of the winner's army is.
+
+Two kinds of match have an end of their own when they are won (`game/Battle.Endings.cs`), and so does a region of the coast:
+
+- **King of the harbour.** The flag is on the quay. Up to eight ships sail slowly in a ring around it and sound their horns one after the other, and the camera lies low over the water inside the ring, so they pass behind the flag and never before it. Only ships that float at that moment: one that lies on the flats stays there. Where the water is no whole ring they sail in line along as much of it as there is. When no ship floats, the vehicles near the quay sound their own horns.
+- **Survival.** The flag is beside the own base, with the soldiers. It was a long night, whatever the hour of the match was, and now it gets light. What is left of the last wave turns round and leaves.
+- **The war for the coast.** When the player takes a region his flag goes up on the map, and a ship before that coast greets it with one horn.
+
+Missions have the same end as other matches, with their own word below and their own way on.
 
 When one of several teams is out, its last building falls in its own way and its flag comes down with it. Only who looks there sees it. All others have the message as before.
 
@@ -43,6 +52,7 @@ What turned a match (`src/Film/Story.cs`): the first shots, the largest battles,
 | `game/Overture.cs`, `Skyline.cs` | Plans the way in: tries some hundred ways and takes the best. Knows how high everything is |
 | `game/Battle.Overture.cs`, `OverturePage.cs` | Flies it, and what lies over it |
 | `game/Battle.Finale.cs`, `FinalePage.cs`, `FilmDirector.Last.cs` | The last minute, the word over it, and its places for the camera |
+| `game/Battle.Endings.cs` | The ends of the harbour and of survival |
 | `game/Terrain.Curtain.cs` | The light of both |
 | `game/Main.Curtain.cs` | When they are shown, and the ways to a moment and back |
 | `game/ResultScreen.Story.cs`, `src/Film/Story.cs` | The table and what it tells |
@@ -52,6 +62,8 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 
 ## Decisions
 
+- **No match begins later because of its start.** To find the way takes less than 0.1 s, beside the drawing and beside the first pictures. Only the villages take about a second, so the menu works them out for the map that is chosen, after the land (`Ahead`). Who presses START before that waits for nothing: the way then passes a fort or only the sea.
+- **The ships of the harbour are put into their ring by the cut.** The match ends with them somewhere near, and to sail there would take a minute. Nobody sees them jump, and no rule knows of it.
 - **Haze and what shines on the water.** Godot mixes its haze into a drawing with `blend_premul_alpha` even where that is clear, so foam on the water had a pale square around it, here and in the film. Such a shader needs `fog_disabled`. Without haze, as in the usual view, nothing was seen of it.
 - **Slow motion is no rule.** After the last tick nothing is reckoned any more: vehicles roll out, jets fly a circle, and the pieces fall on the clock of the pictures.
 - **A key in the first second of the end does nothing.** It was meant for the battle.
@@ -60,3 +72,10 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 - **The word stands in the scene where it stands over the table,** so nothing jumps.
 - **After a film or a moment the field is a still picture.** Its battle is gone by then.
 - **Matches together over the network** do not wait for a start. The short one is flown while others still load, and is cut in the moment in which all are there. When they are there within half a second, there is none. Under the face of a friend stands his own name. The end is seen by everybody, each with his own flag; when somebody wants one more match meanwhile, the table comes after the scene.
+
+## Open
+
+- **Not heard and not seen on a real screen.** Nobody has listened to the horns of ships and vehicles yet, and nothing here has run on a real graphics card.
+- **Seen only with help, or not at all.** The ring of ships was looked at in a match to which ships were added and whose harbour was set as won. A nuclear end was seen only as a defeat. What is left of a last wave is checked by the self-test, but no picture shows it leaving.
+- **The end of a team shows at most three flags.** With four allies of four countries one is left out.
+- **Pressing START at once** may pass by the villages, as said above. With the same number a match then has another way in than after a wait in the menu. Nothing but the picture depends on it.

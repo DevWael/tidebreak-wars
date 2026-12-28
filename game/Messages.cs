@@ -56,6 +56,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         {
             Color colour = defeat.Ally ? Bad : Good;
             string over = defeat.Ally ? T("YOUR ALLY IS DEFEATED") : defeat.Nation == null ? T("ENEMY TEAM DEFEATED") : T("ENEMY DEFEATED"), name = T(defeat.Name).Caps();
+            if (defeat.Down) over = T("NO BASE");
             if (Battle.Watching) over = T("DEFEATED");
             float strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(DefeatStays - age) / 0.8f), 0, 1), slide = (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 24;
             const float flagWide = 92, high = 104;

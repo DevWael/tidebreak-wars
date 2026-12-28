@@ -35,6 +35,10 @@ public static partial class MatchChoice
     public static bool Boons { get; private set; } = true;
     /// <summary>One walking fortress for each player who can pay it. Only a match with bases has them.</summary>
     public static bool Giants { get; private set; } = true;
+    /// <summary>Wild land: once or twice in a match the land does something great. See docs/wild.md.</summary>
+    public static bool Wild { get; private set; } = true;
+    /// <summary>Whether the land of the map of the moment can do something great: it needs bases, and a match against others, not against waves.</summary>
+    public static bool HasWild => Bases && !Survival && Open.FirstOrDefault(m => m.Title == Map) is { } map && WildPlan.Of(map.Id) != null;
     public static bool HasPlaces => Bases && Plan is { Practice: false, Starts.Length: > 2 };
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
@@ -88,6 +92,7 @@ public static partial class MatchChoice
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
     public static void SetBoons(bool on) { Boons = on; Save(); }
     public static void SetGiants(bool on) { Giants = on; Save(); }
+    public static void SetWild(bool on) { Wild = on; Save(); }
     public static void SetPlaces(bool on) { Places = on; Save(); }
     public static void SetUnlimitedMoney(bool unlimited) { UnlimitedMoney = unlimited; Save(); }
 
@@ -103,6 +108,7 @@ public static partial class MatchChoice
     {
         Map = title;
         if (NewCoast.Coast.NumberOf(title) is { } number) CoastNumber = number;
+        else if (OnOwn) _own = title;
         Save();
     }
     /// <summary>For development: any map, and only until the game ends.</summary>
@@ -113,7 +119,7 @@ public static partial class MatchChoice
     {
         if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Harbour = Harbour }));
+        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour }));
     }
 
     private static string Someone(ulong seed)
@@ -132,7 +138,7 @@ public static partial class MatchChoice
         _loaded = true;
         CoastNumber = SomeNumber();
         var file = new ConfigFile();
-        if (file.Load(Path) != Error.Ok) return;
+        if (!file.LoadWhole(Path)) return;
         if (Rules.Country.Find(file.GetValue("match", "country", "").AsString()) is { } own) Country = own.Id;
         string enemy = file.GetValue("match", "enemy", Any).AsString();
         _enemy = Rules.Country.Find(enemy)?.Id ?? Any;
@@ -142,9 +148,11 @@ public static partial class MatchChoice
         Places = file.GetValue("match", "places", true).AsBool();
         Boons = file.GetValue("match", "powers", true).AsBool();
         Giants = file.GetValue("match", "giants", true).AsBool();
+        Wild = file.GetValue("match", "wild", true).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
         if (file.GetValue("match", "coast", 0).AsInt32() is > 0 and <= NewCoast.Coast.MostNumber and var number) (CoastNumber, _typedCoast) = (number, file.GetValue("match", "coast_typed", false).AsBool());
-        Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
+        Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : NewCoast.OwnCoast.Of(map) != null || Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
+        _own = file.GetValue("match", "own_coast", "").AsString();
         _level = Read("level", _level);
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
@@ -164,8 +172,8 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
-        if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
+        if (!file.SaveWhole(Path)) GD.PushWarning("The choice of match could not be saved.");
     }
 }

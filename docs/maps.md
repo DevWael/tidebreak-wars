@@ -155,16 +155,36 @@ On December 28, 2026 the start places of the four big maps were made fairer. No 
 
 ![Northern Fjords start 2, at low and at high water](../design/shots/fair-starts-fjords.jpg)
 
-**All these numbers are from before the giants and the new prices of the units** (commit b17a4e32). With them (commit d1365606) 40 matches a map were played again, seeds 3001 to 3040, 20 for each start. **Many did not end within 60 minutes:** on Storm Coast 25 of 40, on Great Delta 15, on Northern Fjords 12, on Salt Coast 5. Before, it was 3 to 8 of 60. The maps are the same in both, so it is not the maps. The reason was not found here.
+**All these numbers are from before the giants, the new prices of the units and the repair of matches that did not end.** With them (the rules of commit b0f8a7f3) 80 matches a map were played again on December 28, 2026, seeds 3001 to 3080, 40 for each start:
 
-| Wins of 20 with giants and new prices | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| Wins of 40 | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Salt Coast (35 of 40 ended) | 6 | 2 | 5 | 5 | 5 | 3 | 2 | 7 |
-| Great Delta (25) | 6 | 5 | 2 | 3 | 2 | 1 | 4 | 2 |
-| Northern Fjords (28) | 7 | 7 | 5 | 2 | 2 | 2 | 2 | 1 |
-| Storm Coast (15) | 0 | 2 | 2 | 3 | 3 | 1 | 2 | 2 |
+| Salt Coast (69 of 80 ended) | 12 | 10 | 8 | **4** | 9 | 8 | 5 | 13 |
+| Great Delta (64) | 18 | 11 | **3** | 8 | 5 | 9 | 5 | 5 |
+| Northern Fjords (59) | 10 | 15 | 8 | **4** | 7 | 10 | **4** | **1** |
+| Storm Coast (49) | 8 | 7 | **4** | 10 | **2** | **4** | 9 | 5 |
 
-So few wins prove nothing about a single start. **Measure again when matches end as they did before.**
+5 to 20 wins of 40 are good enough. **Eight starts are below that, none is above.** 40 matches are fewer than the 60 that are wanted, and a match that nobody won counts against all four, so read them with care:
+
+- **Northern Fjords 8 was too weak with these rules.** It won 1 of 40, and 30 of these matches ended. That is not chance. Before the giants it won 17%. See the second round below.
+- **Storm Coast 5 is weak in both counts,** 2 of 40 here and 11 of 90 before.
+- The other six (3 or 4 wins) can be chance: each won 17% or more in the 90 matches before.
+- **Great Delta 1 is the strongest:** 18 of the 31 matches that ended.
+
+**Many matches still do not end within 60 minutes:** 31 of 80 on Storm Coast, 21 on Northern Fjords, 16 on Great Delta and 11 on Salt Coast. Before the giants it was 7 to 15 of 100.
+
+**Second round, for Northern Fjords 8 and Storm Coast 5** (December 28, 2026, Hard, slow sea, places, 60 minutes). While it ran, the computers learned to build a factory before the next vent (commit 24f4a6e7), so the maps as they are were played again with that: seeds 6001 to 6080 with all starts, and seeds 5001 to 5040 with starts 2, 4, 6, 8 of Northern Fjords and 1, 3, 5, 7 of Storm Coast.
+
+| Wins, newest rules | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Northern Fjords (87 of 120 ended) | 12 of 40 | 15 of 80 | 6 of 40 | 13 of 80 | 10 of 40 | 18 of 80 | **4 of 40** | **9 of 80** |
+| Storm Coast (74 of 120) | 12 of 80 | 8 of 40 | 24 of 80 | **3 of 40** | **9 of 80** | 8 of 40 | **7 of 80** | **3 of 40** |
+
+- **No map was changed.** Northern Fjords 8 and Storm Coast 5 each win 11% now, where 12.5% is wanted: not reached, but near. Of the matches that ended they won 16% and 17%.
+- **More salvage did not help them.** On Northern Fjords three and four more fields on the island of start 8 gave 3 and 3 wins of 40, and the map as it is 5. On Storm Coast the two fields beside the base of start 5 went further out than its first vents, with two and three more fields: 6 and 4 wins, and 5 as it is. The army of start 8 at minute 10 grew from 43 to 47, but it did not win more.
+- **What is known of the reason:** start 8 was attacked first by start 2 in 24 of the 40 matches with seeds 5001 to 5040, and start 2 has the salvage that this chapter gave it. Start 5 is attacked by start 7 and start 3 from two sides, and more by ships than the others. Nobody has proved that this is the whole reason.
+- **Storm Coast 7 is as weak** (9% of all, 13% of those that ended). Storm Coast 4 and 8 and Northern Fjords 7 have too few matches to say so.
+- **Every change of the computers moves these numbers by more than a field of salvage does.** So change the maps again only when the matches on Storm Coast end: 46 of 120 did not.
 
 **Not measured yet:** eight teams and matches of four without places on the changed maps, and king of the harbour.
 

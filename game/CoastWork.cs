@@ -1,5 +1,4 @@
 using Godot;
-using TidebreakWars.NewCoast;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -17,11 +16,12 @@ public static class CoastWork
     private const int AtOnce = 2;
     private static readonly System.Threading.Lock _door = new();
     private static readonly Dictionary<Page, int> _wanted = [];
-    private static readonly HashSet<int> _drawn = [], _failed = [];
+    private static readonly HashSet<int> _drawn = [], _failed = [], _measured = [];
+    private static readonly Dictionary<int, ulong> _prints = [];
     private static int _workers;
 
     /// <summary>Whether everything that the menu shows of this map is there. Only a coast has to be drawn first.</summary>
-    public static bool IsReady(string title) => Coast.NumberOf(title) is null || MapFile.PlanIfReady(title) != null && MapCard.HasCoast(title);
+    public static bool IsReady(string title) => CoastKey.Of(title) is null || MapFile.PlanIfReady(title) != null && MapCard.HasCoast(title);
 
     /// <summary>Asks for a coast. Whatever this page wanted before is of no use any more. Other maps need nothing.</summary>
     /// <returns>Whether it is ready.</returns>
@@ -29,7 +29,7 @@ public static class CoastWork
     {
         lock (_door)
         {
-            if (Coast.NumberOf(title) is not { } number || IsReady(title)) { _wanted.Remove(page); return true; }
+            if (CoastKey.Of(title) is not { } number || IsReady(title)) { _wanted.Remove(page); return true; }
             _wanted[page] = number;
             if (_drawn.Contains(number) || _failed.Contains(number) || _workers >= AtOnce) return false;
             _workers++;
@@ -42,7 +42,32 @@ public static class CoastWork
     public static void Stop() { lock (_door) { _wanted.Clear(); _failed.Clear(); } }
 
     /// <summary>A page closes: nobody waits for its coast any more.</summary>
-    public static void Leave(string title, Page page) { lock (_door) if (_wanted.TryGetValue(page, out int number) && number == Coast.NumberOf(title)) _wanted.Remove(page); }
+    public static void Leave(string title, Page page) { lock (_door) if (_wanted.TryGetValue(page, out int number) && number == CoastKey.Of(title)) _wanted.Remove(page); }
+
+    /// <summary>What tells the land of this coast from any other land, for a match together: see <see cref="Coast.Print"/>. Nothing while it is not drawn yet.</summary>
+    public static ulong? PrintOf(string title)
+    {
+        if (CoastKey.Of(title) is not { } number) return null;
+        lock (_door)
+        {
+            if (_prints.TryGetValue(number, out ulong print)) return print;
+            if (MapFile.PlanIfReady(title) == null || !_measured.Add(number)) return null;
+        }
+        // It was drawn for another page, or for a match.
+        Beside.Run(() =>
+        {
+            try { KeepPrint(number); }
+            catch (Exception problem) { if (!Beside.Ends) GD.PushWarning($"{title} could not be measured: {problem.Message}"); }
+            finally { lock (_door) _measured.Remove(number); }
+        });
+        return null;
+    }
+
+    private static void KeepPrint(int number)
+    {
+        ulong print = NewCoast.Coast.Of(CoastKey.TitleOf(number)).Print();
+        lock (_door) _prints[number] = print;
+    }
 
     private static async Task Work()
     {
@@ -53,25 +78,26 @@ public static class CoastWork
             int number;
             lock (_door)
             {
-                number = Beside.Ends ? 0 : _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(Coast.TitleOf(n)));
+                number = Beside.Ends ? 0 : _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(CoastKey.TitleOf(n)));
                 if (number == 0)
                 {
                     // Drawing leaves some hundred MB behind that nobody needs any more.
-                    if (--_workers == 0 && drew) GC.Collect(2, GCCollectionMode.Forced, blocking: false);
+                    if (--_workers == 0 && drew && !Beside.Ends) GC.Collect(2, GCCollectionMode.Forced, blocking: false);
                     return;
                 }
                 _drawn.Add(number);
             }
             drew = true;
-            string title = Coast.TitleOf(number);
+            string title = CoastKey.TitleOf(number);
             try
             {
                 MapFile.Plan(title);
+                KeepPrint(number);
                 if (IsWanted()) MapCard.PrepareCoast(title);
             }
             catch (Exception problem)
             {
-                GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
+                if (!Beside.Ends) GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
                 lock (_door) _failed.Add(number);
             }
             lock (_door)
@@ -106,6 +132,7 @@ public sealed partial class CoastSign : Control
     public static void Chart(CanvasItem on, Rect2 box, double? clock)
     {
         on.DrawRect(box, new Color("0b2a40"));
+        if (Math.Min(box.Size.X, box.Size.Y) < 6) return; // a tile that has no size yet: the lines would never end
         float room = Math.Min(box.Size.X, box.Size.Y), side = room / 6;
         Vector2 middle = box.GetCenter();
         var thin = new Color(0.55f, 0.78f, 0.90f, 0.10f);

@@ -223,7 +223,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
             if (Above)
             {
                 Look.Plain(this, new Vector2(Indent, 19), name, 19, Menu.Gold, font: Look.Strong);
-                Look.Plain(this, new Vector2(Indent, 51), text, Menu.Letters(text, 26, Size.X - Indent, Look.Strong), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
+                Look.Plain(this, new Vector2(Indent, 51), text, Menu.Letters(text, 26, Size.X - Indent, Look.Strong, true), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
                 return;
             }
             float right = name == "" ? 0 : Look.Wide(name, 21, Look.Strong) + 20; // the name follows the first sentence, near the face

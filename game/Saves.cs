@@ -51,7 +51,7 @@ public static class Saves
     {
         lock (_door)
         {
-            Task<string?> next = _last.ContinueWith(_ => work(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            Task<string?> next = Beside.Knows(_last.ContinueWith(_ => work(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default));
             _last = next;
             return next;
         }
@@ -92,6 +92,7 @@ public static class Saves
     {
         if (Interlocked.Exchange(ref _warm, 1) == 1) return;
         MatchState state = MatchState.Begin(new Match(MatchSetup.Bases(1, BotLevel.Medium, BotLevel.Medium) with { Map = Map.PracticeBases }));
+        if (Beside.Ends) return;
         state.Save();
         Things.Read<BattleMemory>(Things.Write(new BattleMemory()));
     }

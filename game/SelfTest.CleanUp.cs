@@ -29,6 +29,16 @@ public partial class SelfTest
             main.ShowHome();
             await Frames(3);
         }
+        // The same soldiers go and come again, as when one match follows another. Nothing of them may be left to the clean-up: the engine stumbles over it.
+        string[] men = [.. UnitModels.AllFiles.Where(f => f.EndsWith(".glb") && Cast.ModelIn(f) != null).Take(60)];
+        int came = 0;
+        for (ulong until = Time.GetTicksMsec() + (ulong)Math.Min(20, seconds / 3) * 1000; Time.GetTicksMsec() < until; came++)
+        {
+            UnitModels.LoadLevels(men[came % men.Length]);
+            if (came % 3 == 2) Ahead.KeepOnly([]);
+            if (came % 20 == 0) await Frames(1);
+        }
+        Check($"{came} times the shapes of a unit came and went", came > 20);
         Volatile.Write(ref ends, true);
         await Task.WhenAll(sweepers);
         RenderingServer.RenderLoopEnabled = true;

@@ -56,6 +56,7 @@ public sealed class PhotoTests : IDisposable
         byte[] other = Play(4, 200, 100).Saved;
         foreach (byte[] wrong in (byte[][])[other, [], [1, 2, 3], other[..(other.Length / 2)]])
         {
+            Assert.False(Timeline.Fits(Tape.Of(match, chronicle), wrong));
             using var timeline = new Timeline(Tape.Of(match, chronicle), from: wrong);
             (MatchState there, _) = await timeline.Reach(50);
             Assert.Equal((50, prints[50]), (there.Match.World.Tick, there.Match.Fingerprint()));
@@ -73,6 +74,8 @@ public sealed class PhotoTests : IDisposable
         string[] before = [.. Directory.GetFiles(_folder).Order().Select(f => f + File.GetLastWriteTimeUtc(f).Ticks)];
         Assert.Equal([2], shelf.Before("one", 299)!);
         Assert.Equal([3], shelf.Before("one", 300)!);
+        Assert.Equal([2], shelf.Before("one", 300, state => state[0] != 3)!); // the newest is of another way
+        Assert.Null(shelf.Before("one", 300, _ => false));
         Assert.Null(shelf.Before("one", 99));
         Assert.Null(shelf.Before("three", 999));
         Assert.Equal(before, Directory.GetFiles(_folder).Order().Select(f => f + File.GetLastWriteTimeUtc(f).Ticks));

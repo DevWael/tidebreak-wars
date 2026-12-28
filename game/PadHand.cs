@@ -289,10 +289,10 @@ public sealed partial class PadHand : Node
         {
             // One button can close a menu or open one, and then the rest is meant for what comes.
             if (InBattle != fights) { if (news.Down) continue; fights = InBattle; }
-            if (fights) Fight(news.Button, news.Down); else Browse(news.Button, news.Down);
+            if (fights) Fight(news.Button, news.Down); else if (!Stroll(news.Button, news.Down)) Browse(news.Button, news.Down);
         }
         if (InBattle != _wasIn) return;
-        if (fights) Fight((float)delta); else Browse((float)delta);
+        if (fights) Fight((float)delta); else { Stroll((float)delta); Browse((float)delta); }
         Tremble();
         if (_leaves) Leave();
     }

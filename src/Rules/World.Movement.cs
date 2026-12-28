@@ -11,6 +11,13 @@ public sealed partial class World
         int cell = CellOf(i);
         Mover kind = Kind[i];
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
+        // A building came down on it, and a friend beside it pushes back with the same force: then it slips past, as on any other way.
+        if (_step[i] >= 0 && fighting && Map.IsBlocked(cell) && Has(i, Wit.Slips))
+        {
+            bool stands = Square(X[i] - _checkX[i]) + Square(Y[i] - _checkY[i]) < 1000L * 1000;
+            (_checkX[i], _checkY[i]) = (X[i], Y[i]);
+            if (stands && ++_idle[i] >= 2) _slip[i] = Tick + SlipsFor;
+        }
         if (!IsMoving(i) || fighting)
         {
             if (!fighting) Reserve(i, cell, 60);
@@ -43,6 +50,7 @@ public sealed partial class World
                 return;
             }
             Unlock(i);
+            if (Order[i] == OrderKind.Enter && _boards[i] > 0) _boards[i] = -_boards[i]; // it was called into a transport, and goes on with that when it is safe
             if (Order[i] == OrderKind.AwaitTide) _plan[i].Insert(0, (OrderKind.AwaitTide, _until[i], -1, 0)); // it waits on safe ground instead
             GoToSafety(i, OrderKind.Retreat);
             return;

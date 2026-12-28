@@ -1,3 +1,4 @@
+using System.Reflection;
 using Godot;
 using TidebreakWars.Commanders;
 using TidebreakWars.Conquest;
@@ -61,6 +62,9 @@ public partial class SelfTest
             await CheckLanguageOfCommanders(tongue);
             await CheckLanguageOfCoast(tongue);
             await CheckLanguageOfTogether(tongue);
+            await CheckLanguageOfSharp(tongue);
+            await CheckLanguageOfOwn(tongue);
+            await CheckLanguageOfShared(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -600,7 +604,7 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["together", "together-host", "together-guest", "together-list"])
+            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list"])
             {
                 main.Preview(page);
                 await Frames(6);
@@ -610,6 +614,7 @@ public partial class SelfTest
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
                 Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
+                MatchChoice.SetMap(map); // the first screen shows it, and the made-up name of a coast is no word
                 main.ShowHome();
                 foreach (SampleTable table in Find<SampleTable>(main)) table.QueueFree();
                 await Frames(2);
@@ -621,6 +626,185 @@ public partial class SelfTest
         MatchChoice.SetCountry(country);
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text of matches together fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+    }
+
+    /// <summary>The page of the sharp battles, each of the twelve: its name in the list, what is said, and what the stars are for.</summary>
+    private async Task CheckLanguageOfSharp(Language.Tongue tongue)
+    {
+        const int readable = 16;
+        var wrong = new List<string>();
+        void Small(string text, int size, float room, Font font, string where)
+        {
+            int letters = Menu.Letters(text, size, room, font);
+            if (letters < readable) wrong.Add($"{where}: '{text}' has letters of {letters}: needs {Look.Wide(text, readable, font):F0} and has {room:F0}");
+        }
+        float beside = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14; // as for the goals of the missions
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            string large = size == 4 ? "-large" : "";
+            foreach (MissionPlan battle in MissionPlan.Sharp)
+            {
+                main.ShowMissions(battle.Id);
+                await Frames(5);
+                Look.Written.Clear();
+                await Frames(1);
+                string where = battle.Id + large;
+                wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+                if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+                MissionScreen.StarPlate[] plates = [.. Find<MissionScreen.StarPlate>(main).Where(p => p.IsVisibleInTree())];
+                string number = battle.Aim!.Time ? Look.Minutes(battle.Aim.Number * Tide.TicksPerSecond) : battle.Aim.Number > 0 ? $"{battle.Aim.Number}" : "";
+                Small(T(battle.Aim.Text), 23, SharpStars.RoomOf(plates[0], number), Look.Strong, where);
+                for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, SharpStars.RoomOf(plates[n], ""), Look.Strong, where);
+                foreach (MissionScreen.Tile tile in Find<MissionScreen.Tile>(main).Where(t => t.IsVisibleInTree() && t.Battle == battle)) Small($"{battle.Number}   {T(battle.Title)}", 21, tile.Size.X - 20, Look.Strong, where);
+                foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
+                foreach (MissionScreen.Speaks line in Find<MissionScreen.Speaks>(main).Where(l => l.IsVisibleInTree() && l.Above)) Small(T(battle.Briefing[0].Text), 26, line.Size.X - 77, Look.Strong, where);
+                if (battle.Number is 1 or 3 or 6 or 9) Shoot($"{tongue.Id}-sharp-{battle.Id}{large}");
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of the sharp battles fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The page on which one draws a coast, with every key and every message on it, and the coasts in the set-up.</summary>
+    private async Task CheckLanguageOfOwn(Language.Tongue tongue)
+    {
+        string map = MatchChoice.Plan.Title;
+        GetViewport().Disable3D = true;
+        var wrong = new List<string>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            foreach (string page in (string[])["own", "own-new", "own-start", "own-all", "own-delete"])
+            {
+                main.Preview(page == "own-delete" ? "own-all" : page);
+                await Frames(4);
+                if (page == "own")
+                {
+                    var screen = Find<OwnScreen>(main).Last(s => !s.IsQueuedForDeletion());
+                    Find<Button>(screen).First(b => b.Name == "RepairCoast").Visible = true;
+                    Find<Button>(screen).First(b => b.Name == "CopyCode").Text = T($"Copied: {4085:N0} letters").Caps();
+                    typeof(OwnScreen).GetMethod("Say", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(screen, [size == 2 ? T("The paper is full") : T("No code of a coast")]);
+                }
+                if (page == "own-delete") await Click(Find<Button>(main).First(b => $"{b.Name}".StartsWith("Delete-") && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Frames(3);
+                Look.Written.Clear();
+                await Frames(1);
+                string where = $"{page}, size {size}";
+                wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+                if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+                Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
+                MatchChoice.SetMap(map);
+                main.ShowHome();
+                await Frames(2);
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        GetViewport().Disable3D = false;
+        foreach (string name in (string[])[OwnSample.Ten.Name, OwnSample.Torn.Name]) if (name != "") Language.Around.RemoveWhere(text => text.Contains(name, StringComparison.OrdinalIgnoreCase)); // the player gives it, so it is no word of ours
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of the drawn coasts fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+    }
+
+    /// <summary>Survival with friends: the table, the panel of the waves with every trial, a friend without a base, and the result.</summary>
+    private async Task CheckLanguageOfShared(Language.Tongue tongue)
+    {
+        const int readable = 14;
+        string country = MatchChoice.Country, map = MatchChoice.Plan.Title;
+        BotLevel level = MatchChoice.Level;
+        bool bases = MatchChoice.Bases;
+        var wrong = new List<string>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            foreach (string page in (string[])["together-survival", "together-guest-survival"])
+            {
+                main.Preview(page);
+                await Frames(6);
+                await Judge($"{page}, size {size}");
+                Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
+                main.ShowHome();
+                foreach (SampleTable table in Find<SampleTable>(main)) table.QueueFree();
+                await Frames(2);
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        MatchChoice.SetSurvival(false);
+        MatchChoice.SetBases(bases);
+        MatchChoice.SetMap(map);
+        MatchChoice.SetLevel(level);
+        MatchChoice.SetCountry(country);
+
+        var names = new Dictionary<int, string> { [0] = "Nour", [1] = "Sami", [2] = "Lena" };
+        Sides.Persons = names;
+        MatchSetup setup = MatchSetup.SurviveTogether(8, "Storm Coast", BotLevel.Medium, null, null, null).With("egypt", "france", "germany", "russia") with { Giants = true, Sea = SeaSpeed.Slow };
+        Battle battle = main.StartMatch(setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n, Start = n < 3 ? n + 3 : null })] });
+        Sides.Persons = names;
+        HideWorld(battle);
+        await Until(() => battle.Now.Wave is { Shared: not null, Groups.Length: > 0 }, 200);
+        await Frames(6);
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(6);
+            await Judge($"the plan, size {size}");
+            Shoot($"{tongue.Id}-shared{(size == 4 ? "-large" : "")}");
+        }
+        // The panel is as wide in every size. Its second line is beside the clock, and its key has the dots of all and the money.
+        foreach (WaveTrial trial in Enum.GetValues<WaveTrial>().Where(t => t != WaveTrial.None))
+            foreach (int focus in (int[])[-1, 0, 2]) Small(SharedView.NameOf(trial, focus), 17, 430 - 38 - 110, Look.Strong);
+        float key = 430 - 38 - 10 - 34 - 66 - Look.Wide(T($"+{1351:N0} money"), 17, Look.Strong) - 58;
+        Small(T("AT HIGH WATER"), 19, key, Look.Title);
+        Small(T("START NOW"), 19, key, Look.Title);
+        Match match = battle.Match;
+        MethodInfo remove = typeof(World).GetMethod("Remove", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await Raze(2);
+        await Frames(30);
+        await Judge("a friend without a base");
+        Shoot($"{tongue.Id}-shared-down");
+        await Raze(0);
+        await Raze(1);
+        for (int n = 0; n < 60 && !Find<ResultScreen>(main).Any(); n++) { await Tap(Key.Escape); await Frames(10); }
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(8);
+            await Judge($"the result, size {size}");
+            if (!Find<GridContainer>(main).Any(g => g.Name == "Shares" && g.IsVisibleInTree())) wrong.Add("no table of what each one did");
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: the result, size {size}");
+            Shoot($"{tongue.Id}-shared-end{(size == 4 ? "-large" : "")}");
+        }
+        Sides.Persons = new Dictionary<int, string>();
+        foreach (string name in names.Values) { Language.Around.RemoveWhere(text => text.Contains(name, StringComparison.OrdinalIgnoreCase)); Texts.Missing.Remove(name); } // nobody translates a person
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of survival with friends fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
+
+        async Task Judge(string where)
+        {
+            Look.Written.Clear();
+            await Frames(1);
+            wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+        }
+        void Small(string text, int size, float room, Font font)
+        {
+            while (size > 10 && Look.Wide(text, size, font) > room) size--;
+            if (size < readable) wrong.Add($"'{text}' has letters of {size}: needs {Look.Wide(text, readable, font):F0} and has {room:F0}");
+        }
+        async Task Raze(int player)
+        {
+            battle.Paused = true;
+            await Frames(3);
+            for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Player[i] == player && match.World.TypeOf(i).KeepsAlive) remove.Invoke(match.World, [i, EventKind.Destroyed, -1]);
+            battle.Paused = false;
+            int tick = battle.Now.Tick;
+            await Until(() => battle.Now.Tick > tick + 2 || main.HasScreen, 60);
+            await Frames(3);
+        }
     }
 
     /// <summary>The words of a film in its own wide letters, without a film: measured, and all of them on one picture.</summary>
