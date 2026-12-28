@@ -41,7 +41,7 @@ public sealed partial class LifeView
         }
     }
 
-    private static float Cruise(in LifePlan.Boat boat) => boat.Kind == LifeKind.Longboat ? 5 : boat.Kind is LifeKind.Sailboat ? 3.6f : 4.2f;
+    private static float Cruise(in LifePlan.Boat boat) => boat.Kind == LifeKind.Longboat ? 5 : boat.Kind == LifeKind.WeddingBoat ? 2.3f : boat.Kind is LifeKind.Sailboat ? 3.6f : 4.2f;
 
     /// <summary>The water that it needs on its way, in m.</summary>
     private static float Needs(in LifePlan.Boat boat)
@@ -62,9 +62,10 @@ public sealed partial class LifeView
     {
         if (boat.Way.Length < 5 || _moment.Wet) return false;
         float needs = Needs(boat);
+        if (boat.Kind == LifeKind.WeddingBoat && !IsTime(boat.Luck, 700, 0.45f)) return false; // not every day
         if (_moment.Level < needs) return false;
         if (_battle.Tides.Still) return (_time / 150 + boat.Luck) % 1 > 0.4f;
-        if (needs < 0.1f) return (_time / 210 + boat.Luck) % 1 > 0.35f; // from deep water one can always go
+        if (needs < 0.1f) return boat.Kind == LifeKind.WeddingBoat || (_time / 210 + boat.Luck) % 1 > 0.35f; // from deep water one can always go
         int later = (int)((boat.Way.Length / Cruise(boat) * 1.15f + 12) * Tide.TicksPerSecond);
         return _battle.Tides.Level(_tick + later) / 1000f > needs && SinceAfloat(boat) > 0;
     }

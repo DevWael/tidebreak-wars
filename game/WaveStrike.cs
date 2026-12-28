@@ -38,7 +38,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         data[(int)Mesh.ArrayType.Normal] = points.Select(_ => Vector3.Up).ToArray();
         data[(int)Mesh.ArrayType.Index] = corners.ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        Handed.Surface(mesh, data);
         return mesh;
     }
 
@@ -92,7 +92,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         }
         _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://wave.gdshader"), RenderPriority = 1 };
         Terrain.Teach(_water);
-        _water.SetShaderParameter("stops", ImageTexture.CreateFromImage(picture));
+        _water.SetShaderParameter("stops", Handed.Texture(picture));
         _water.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         _water.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
         _water.SetShaderParameter("start", from);

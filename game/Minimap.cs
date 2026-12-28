@@ -124,7 +124,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         else foreach (float depth in Depths) Colour(First(Math.Min(level, _painted) - depth - 0.001f), First(Math.Max(level, _painted) - depth + 0.001f), foam, sail, deep);
         _painted = level;
         using Image image = Image.CreateFromData(_wide, _high, false, Image.Format.Rgb8, _pixels);
-        if (_map == null) _map = ImageTexture.CreateFromImage(image); else _map.Update(image);
+        if (_map == null) _map = Handed.Texture(image); else _map.Update(image);
 
         int First(float height) { int at = Array.BinarySearch(_height, height); return at < 0 ? ~at : at; }
 

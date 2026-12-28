@@ -206,7 +206,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     {
         if (title == null || Rules.MapFile.All.FirstOrDefault(m => m.Title == title) is not { } plan) return null;
         if (_maps.TryGetValue(title, out Texture2D? ready)) return ready;
-        return _maps[title] = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.5f));
+        return _maps[title] = Handed.Texture(MapCard.Paint(plan.Id, 1.5f));
     }
 
     private void WatchChosen() { if (_question == null && Chosen is { } one && WrongWith(one) == "") Watch?.Invoke(one.File); }

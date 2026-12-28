@@ -75,6 +75,6 @@ internal sealed partial class SavePicture : SubViewport
     {
         if (packed.Length < 30 || !packed.AsSpan(8, 8).SequenceEqual("WEBPVP8 "u8) || (BitConverter.ToUInt16(packed, 26), BitConverter.ToUInt16(packed, 28)) != (Wide, High)) return null;
         using var image = new Image();
-        return image.LoadWebpFromBuffer(packed) == Error.Ok ? ImageTexture.CreateFromImage(image) : null;
+        return image.LoadWebpFromBuffer(packed) == Error.Ok ? Handed.Texture(image) : null;
     }
 }

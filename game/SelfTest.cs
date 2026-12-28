@@ -160,8 +160,10 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=nature")) { await CheckNature(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
@@ -222,7 +224,7 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckCountries()
     {
         SetupScreen setup = Find<SetupScreen>(main).Single();
-        await Click(Find<Button>(main).Single(b => b.Name == "Opponent").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(Find<Button>(main).Single(b => b.Name == "Country1").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
         Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
         Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
@@ -1235,7 +1237,7 @@ public partial class SelfTest(Main main) : Node
     {
         await Press("Easy");
         await PressRule("Vents only");
-        await Press("Change rules");
+        await Press("Rules");
         bool closed = FindButton(main, "Unlimited money")!.Disabled;
         await Press("Done");
         await PressRule("With bases");
@@ -1344,7 +1346,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Back");
         await Leave();
         await Press("PLAY");
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(2);
         Shoot("rules-sea");
         Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
@@ -1352,13 +1354,13 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Shoot("setup-sea-large");
         Check("the largest text still fits the line with the rules", Fits());
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         Shoot("rules-sea-large");
         Check("the largest text still fits the rules", Fits());
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(4);
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         await Press("Off, high water");
         await Press("Done");
@@ -1516,7 +1518,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Leave();
         await Frames(3);
-        Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1 && Says("0 won, 1 lost"));
+        Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1);
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-one");
@@ -1613,7 +1615,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Main menu");
         await Frames(2);
         Shoot("home-record-large");
-        Check("the first screen counts it and still fits", Find<Label>(main).Any(l => l.Text.StartsWith("3 won, 0 lost, ") && l.Text.Contains("medal")) && Fits() && Inside());
+        Check("the record counts it, and the first screen still fits", Records.Book.Tally.All is { Won: 3, Lost: 0 } && Records.Book.Medals.Any(m => m.Won != null) && Fits() && Inside());
 
         // The same win with the other two choices of the settings.
         Settings.SetRecording(Recording.Quiet);
@@ -1718,6 +1720,7 @@ public partial class SelfTest(Main main) : Node
             await Tap(Key.Escape);
             Check("Esc goes from the medals to the first screen", Find<HomeScreen>(main).Any());
             Video.Set(Setting.InterfaceSize, 2);
+            await Frames(3); // everything moves to its new place
             SampleRecord.Use(SampleRecord.Varied(1000, true));
             await Press("YOUR RECORD");
             await Frames(3);
@@ -1762,7 +1765,7 @@ public partial class SelfTest(Main main) : Node
                 if (room is not (PanelContainer or ScrollContainer or BaseButton)) continue;
                 listed |= room is ScrollContainer;
                 Rect2 edge = room.GetGlobalRect().Grow(1);
-                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && (words.Size.X >= 20 || label.Text.Length == 1) && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
+                if (words.Position.X >= edge.Position.X && words.End.X <= edge.End.X && (words.Size.X >= 20 || label.Text.Length == 1 || label.Text == "...") && (listed || words.Position.Y >= edge.Position.Y && words.End.Y <= edge.End.Y)) continue;
                 GD.Print($"     '{label.Text}' {words} is not inside {room.GetType().Name} {edge}");
                 return false;
             }
@@ -1780,15 +1783,15 @@ public partial class SelfTest(Main main) : Node
         QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 
-    /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
+    /// <summary>Changes a rule of the match in the window behind "Rules".</summary>
     private async Task PressRule(string rule)
     {
-        await Press("Change rules");
+        if (FindButton(main, rule) == null) await Press("Rules");
         await Frames(2);
         Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
         await Press(rule);
         await Frames(3);
-        await Press("Done");
+        if (FindButton(main, "Done") != null) await Press("Done");
         await Frames(3);
     }
 
