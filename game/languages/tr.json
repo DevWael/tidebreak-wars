@@ -164,7 +164,11 @@
   "Night Net": "Gece Ağı",
   "Snare": "Tuzak",
   "Lenj": "Lenç",
-  "Lenj boat": "Lenç Botu"
+  "Lenj boat": "Lenç Botu",
+  "Deep Cradle": "Derin Beşik",
+  "Casting Pit": "Döküm Çukuru",
+  "Longlight": "Uzak Işık",
+  "Domna": "Domna"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "Ana tankınız. Çoğu çarpışmada güçlüdür, askerleri de ezip geçer.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "Gemi, araç, kule",
   "Submarines, bombers, Bristler": "Denizaltı, bombardıman uçağı, Oklu Kirpi",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "Lenç'in küçük roket botu. Yanından ayrılmaz, yaklaşana ateş eder.",
-  "Coxswain, soldiers, drones": "Serdümen, asker, İHA"
+  "Coxswain, soldiers, drones": "Serdümen, asker, İHA",
+  "Builds the Longlight in the open. Everybody hears it.": "Uzak Işık'ı açıkta kurar. Bunu herkes duyar.",
+  "Builds the Domna in the open. Everybody hears it.": "Domna'yı açıkta kurar. Bunu herkes duyar.",
+  "Bombers, artillery, tanks": "Bombardıman uçakları, topçu, tanklar",
+  "Needs dry ground or sea legs.": "Kuru zemin ya da deniz ayağı ister.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "Yürüyen deniz feneri. Işını bir hat üstündeki her şeyi yakar, dronları uzağı vurur. Maçta bir tane.",
+  "Many units at once": "Aynı anda çok birlik",
+  "Walks everywhere. Only in the sea does its shield come back.": "Her yerde yürür. Kalkanı yalnızca denizde dolar.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "Yürüyen yüksek fırın. Çekici binaları kırar, cürufu yeri yakar. Maçta bir tane.",
+  "Buildings, tanks, soldiers": "Binalar, tanklar, askerler",
+  "Walks everywhere. In deep water its fire goes out.": "Her yerde yürür. Derin suda ateşi söner."
  },
  "abilities and effects": {
   "Lock Down": "Sabitlen",
@@ -604,7 +618,11 @@
   "In a snare": "Tuzakta",
   "A snare holds it: shoot or wait": "Tuzak tutuyor: vurun ya da bekleyin",
   "Hit a mine": "Mayına Bastı",
-  "Slow for a moment": "Kısa süre yavaş"
+  "Slow for a moment": "Kısa süre yavaş",
+  "Great Light": "Büyük Işık",
+  "Blinds all enemies nearby for 8 seconds": "Yakındaki düşmanları 8 saniye kör eder",
+  "Eruption": "Patlama",
+  "Burning rocks fall on the enemy for 5 seconds": "Düşmana 5 saniye boyunca yanan kayalar yağar"
  },
  "countries": {
   "United States": "Amerika",
@@ -2509,7 +2527,9 @@
   "{0} lost#matches": {
    "one": "{0} yenilgi",
    "other": "{0} yenilgi"
-  }
+  },
+  "{0} is being built": "{0} inşa ediliyor",
+  "{0} builds {1}": "{0} inşa ediyor: {1}"
  },
  "powers of a commander": {
   "Smoke": "Duman",
@@ -2551,7 +2571,8 @@
   "Held for#the sea": "Duruyor",
   "Drives and shoots faster": "Daha hızlı gider ve ateş eder",
   "No power": "Elektrik yok",
-  "Does nothing until the power is back": "Elektrik gelene kadar çalışmaz"
+  "Does nothing until the power is back": "Elektrik gelene kadar çalışmaz",
+  "Giants": "Devler"
  },
  "hints": {
   "No more hints": "İpucu istemiyorum",
@@ -2705,6 +2726,7 @@
   "Hints in the match": "Maçta ipuçları",
   "Only until your first tank.": "Yalnızca ilk tankınıza kadar.",
   "Bright flashes": "Parlak flaşlar",
+  "Camera shake": "Kamera sarsıntısı",
   "White screen at a nuclear blast.": "Nükleer patlamada beyaz ekran.",
   "Pause in the background": "Arka planda duraklat",
   "The match waits until you come back.": "Maç siz dönene kadar bekler.",

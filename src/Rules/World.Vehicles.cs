@@ -29,7 +29,7 @@ public sealed partial class World
     public readonly List<Hold> Holdings = [];
     public readonly List<Ember> Embers = [];
 
-    private void MeetVehicle(UnitType type) => _hasVehicles |= HasTask(type) || type.Mirrors > 0 || type.Swims > 0 || type.Guns.Any(g => g.Pulls || g.Embers > 0);
+    private void MeetVehicle(UnitType type) => _hasVehicles |= HasTask(type) || type.Mirrors > 0 || type.Swims > 0 || type.IsGiant || type.Guns.Any(g => g.Pulls || g.Embers > 0);
 
     private static bool HasTask(UnitType type) => type.Joins > 0 || type.Tends > 0 || type.Paves;
 

@@ -1,0 +1,15 @@
+namespace TidebreakWars.Game;
+
+public partial class Terrain
+{
+    private float _dazzle;
+
+    /// <summary>Beside the light of a great blast everything else looks dark, as to an eye that gets smaller.</summary>
+    /// <param name="amount">0 to 1.</param>
+    public void Dazzle(float amount)
+    {
+        if (amount == _dazzle) return;
+        _dazzle = amount;
+        _air.TonemapExposure = Land.Air.Exposure * (1 - 0.50f * amount);
+    }
+}

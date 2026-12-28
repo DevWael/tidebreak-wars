@@ -164,7 +164,11 @@
   "Night Net": "夜网鱼雷舰",
   "Snare": "捕舰网",
   "Lenj": "伦吉母船",
-  "Lenj boat": "伦吉快艇"
+  "Lenj boat": "伦吉快艇",
+  "Deep Cradle": "深海船坞",
+  "Casting Pit": "铸造坑",
+  "Longlight": "长明灯塔",
+  "Domna": "多姆娜"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "主力坦克，大多数战斗都能胜任，还能碾压步兵。",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "舰船、车辆、炮塔",
   "Submarines, bombers, Bristler": "潜艇、轰炸机、刺猬防空舰",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "伦吉母船放出的小型火箭艇，守在母船旁，攻击靠近的敌人。",
-  "Coxswain, soldiers, drones": "舵手巡逻艇、步兵、无人机"
+  "Coxswain, soldiers, drones": "舵手巡逻艇、步兵、无人机",
+  "Builds the Longlight in the open. Everybody hears it.": "在露天建造长明灯塔。所有人都听得见。",
+  "Builds the Domna in the open. Everybody hears it.": "在露天建造多姆娜。所有人都听得见。",
+  "Bombers, artillery, tanks": "轰炸机、火炮、坦克",
+  "Needs dry ground or sea legs.": "需要干燥地面或支架。",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "会走路的灯塔。光束烧毁一条线上的一切，无人机打击远处。每局一座。",
+  "Many units at once": "密集的部队",
+  "Walks everywhere. Only in the sea does its shield come back.": "哪里都能走。护盾只在海中恢复。",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "会走路的高炉。铁锤砸毁建筑，炉渣灼烧地面。每局一座。",
+  "Buildings, tanks, soldiers": "建筑、坦克、士兵",
+  "Walks everywhere. In deep water its fire goes out.": "哪里都能走。到了深水里炉火会熄灭。"
  },
  "abilities and effects": {
   "Lock Down": "固定炮位",
@@ -604,7 +618,11 @@
   "In a snare": "落网",
   "A snare holds it: shoot or wait": "被捕舰网困住：开火或等待",
   "Hit a mine": "触雷",
-  "Slow for a moment": "短暂减速"
+  "Slow for a moment": "短暂减速",
+  "Great Light": "强光",
+  "Blinds all enemies nearby for 8 seconds": "致盲附近所有敌人8秒",
+  "Eruption": "喷发",
+  "Burning rocks fall on the enemy for 5 seconds": "燃烧的岩石砸向敌人，持续5秒"
  },
  "countries": {
   "United States": "美国",
@@ -2456,7 +2474,9 @@
   "{0} to {1}#levels": "{0}到{1}",
   "{0} lost#matches": {
    "other": "负{0}场"
-  }
+  },
+  "{0} is being built": "{0}正在建造",
+  "{0} builds {1}": "{0}正在建造{1}"
  },
  "powers of a commander": {
   "Smoke": "烟雾",
@@ -2498,7 +2518,8 @@
   "Held for#the sea": "停住",
   "Drives and shoots faster": "移动和射击更快",
   "No power": "断电中",
-  "Does nothing until the power is back": "恢复供电前无法工作"
+  "Does nothing until the power is back": "恢复供电前无法工作",
+  "Giants": "巨兽"
  },
  "hints": {
   "No more hints": "不再提示",
@@ -2652,6 +2673,7 @@
   "Hints in the match": "对局提示",
   "Only until your first tank.": "只到第一辆坦克出厂为止。",
   "Bright flashes": "强光闪烁",
+  "Camera shake": "镜头震动",
   "White screen at a nuclear blast.": "核爆时全屏泛白。",
   "Pause in the background": "后台暂停",
   "The match waits until you come back.": "切出游戏时，对局等你回来。",
