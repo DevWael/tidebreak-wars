@@ -80,7 +80,7 @@ public sealed partial class Builder
         bool old = Plainly?.Invoke(match, player) == true;
         _shelters = !old && Homeless?.Invoke(match, player) != true;
         // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money every level spends, each as well as it can.
-        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many && level >= BotLevel.Medium);
+        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many);
         _settles = !match.UnlimitedMoney ? 150 * Second : Mind.Settles;
         if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
         _plan = [.. _order.Select(role => match.Own(player, role))];
