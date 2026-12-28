@@ -86,7 +86,8 @@ public sealed class PlantShapes
         arrays[(int)Godot.Mesh.ArrayType.Custom0] = raw.Feet;
         arrays[(int)Godot.Mesh.ArrayType.Index] = raw.Corners;
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays, null, null, (Godot.Mesh.ArrayFormat)((long)Godot.Mesh.ArrayCustomFormat.RgbaHalf << (int)Godot.Mesh.ArrayFormat.FormatCustom0Shift) | Godot.Mesh.ArrayFormat.FlagCompressAttributes);
+        Handed.Surface(mesh, arrays, (Godot.Mesh.ArrayFormat)((long)Godot.Mesh.ArrayCustomFormat.RgbaHalf << (int)Godot.Mesh.ArrayFormat.FormatCustom0Shift) | Godot.Mesh.ArrayFormat.FlagCompressAttributes);
+        GC.KeepAlive(arrays); // see Handed
         _raw[shape][level] = null; // the graphics card has it now
         return _made[shape][level] = mesh;
     }

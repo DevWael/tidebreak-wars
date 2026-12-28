@@ -17,8 +17,8 @@ public partial class Scenery
         _at = Task.Run(() => _solid.ToLookup(o => new Vector2I((int)o.Where.Origin.X, (int)o.Where.Origin.Z)));
         _rubble = Stone();
         _dust = Paint("boulder");
-        _dust.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));
-        _dust.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
+        _dust.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));
+        _dust.SetShaderParameter("detail_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
     }
 
     /// <summary>Puts out the lamps behind the windows of the house at a place, or lights them again.</summary>

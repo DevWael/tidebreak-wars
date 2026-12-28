@@ -60,6 +60,21 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
+## Lost in the middle of a call
+
+"Handle is not initialized", `FATAL: Condition "gchandle.is_released()"`, or the program just ends: C# gives the engine only the address of a picture or a mesh. When no line after the call uses it, the clean-up of C# may take it while the engine is still at work. It needs a clean-up in exactly that moment, so it is rare, and it can happen to a player.
+
+`-- --selftest --only=cleanup --seconds=120` lets the clean-up run all the time while pages and matches come and go. The build with `-p:Optimize=true` is the hard one, and it is what players get.
+
+**The remedy is a step of the build.** After the compiler, `src/Holder` goes through the finished `TidebreakWars.dll` and puts a hold behind every call of the engine, about 21,800 of them. It holds objects, lists, `Variant` and `Callable` until the call has ended. Nobody has to think of it while writing.
+
+| The part `cleanup`, optimised build | Before | Now |
+| --- | --- | --- |
+| The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
+| Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
+
+The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step, but no exported game was tried.
+
 ## What is not a fault
 
 - **Tanks wait for minutes** at the water with a slow sea: they wait for low water.
@@ -74,5 +89,4 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 - **Cold Post is easier on Admiral** since the hunt: 8 of 11 pilots with skills from 81 to 100 win, and 4 of 11 before. The ice patrol is the one of Hard, and there is one hornet squad less in each of the last waves. Its test asks three pilots there, and two have to win. On Hard 6 of 11 win.
 - **The Mount and Nine Arms on Admiral** are won by the best pilot and lost by those with skill 90 and 80.
 - **Matches with unlimited money** often have no winner after an hour: computers of the same level keep each other in balance.
-- **The parts `languages` of the self-test** sometimes end with an error of the engine, "Handle is not initialized", about a picture: 3 times in 6 runs beside other parts, never in 3 runs with room. It always comes while the test goes through the maps of the set-up. Nothing is missing on the page. Going through the maps alone, also with a constant clean-up of memory, did not bring it back.
 - **Six computers with unlimited money** make 2,600 to 3,300 units and things in half an hour. The half minute with the most work then took 44 to 60 ms a tick beside other work on four processors; a tick has 50. It was not measured alone yet.

@@ -49,7 +49,7 @@ public sealed class SoldierMoves
             _moves[move.Name] = new Move(move.Value.GetProperty("first").GetInt32(), move.Value.GetProperty("rows").GetInt32(), move.Value.GetProperty("seconds").GetSingle(), move.Value.GetProperty("loops").GetBoolean(),
                 move.Value.TryGetProperty("stride", out JsonElement stride) ? stride.GetSingle() : 0);
         byte[] rows = file[(8 + head)..];
-        Picture = ImageTexture.CreateFromImage(Image.CreateFromData(_wide, _rows, false, Image.Format.Rgbah, rows));
+        Picture = Handed.Texture(Image.CreateFromData(_wide, _rows, false, Image.Format.Rgbah, rows));
         _points = new Vector4[_wide * _rows];
         for (int n = 0; n < _points.Length; n++) _points[n] = new Vector4(Number(n * 8), Number(n * 8 + 2), Number(n * 8 + 4), Number(n * 8 + 6));
         float Number(int at) => (float)BitConverter.ToHalf(rows, at);

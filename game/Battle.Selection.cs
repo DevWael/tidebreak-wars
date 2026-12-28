@@ -62,6 +62,7 @@ public partial class Battle
         int building = -1;
         float nearest = float.MaxValue;
         Vector3? ground = GroundUnder(screen);
+        _sight.Refresh(Camera, again: true);
         for (int i = 0; i < Now.Count; i++)
         {
             if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || wanted != null && !wanted(Now.Team[i])) continue;
@@ -74,8 +75,8 @@ public partial class Battle
                 continue;
             }
             Vector3 place = PlaceOf(i) + Vector3.Up * 1.5f;
-            if (Camera.IsPositionBehind(place)) continue;
-            float distance = (Camera.UnprojectPosition(place) - screen).Length(), reach = 1500f / _zoom * (Now.Kind[i] == Mover.Ship ? 4.6f : 2.8f);
+            if (!_sight.See(place, out Vector2 seen)) continue;
+            float distance = (seen - screen).Length(), reach = 1500f / _zoom * (Now.Kind[i] == Mover.Ship ? 4.6f : 2.8f);
             // A giant is as high as a tower: any place on it will do.
             if (IsGiant(Match.World.Types[Now.Type[i]]))
             {
@@ -88,6 +89,8 @@ public partial class Battle
         }
         return best >= 0 ? best : building >= 0 ? building : InsideAt(screen, wanted);
     }
+
+    private readonly Sight _sight = new();
 
     private void Choose(Func<int, bool> wanted, bool add = false)
     {

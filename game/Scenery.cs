@@ -28,14 +28,15 @@ public partial class Scenery : Node3D
     public override void _EnterTree()
     {
         Video.Changed += Thin;
+        Easing.Thinned += Thin;
         Thin();
     }
 
-    public override void _ExitTree() => Video.Changed -= Thin;
+    public override void _ExitTree() { Video.Changed -= Thin; Easing.Thinned -= Thin; }
 
     private void Thin()
     {
-        foreach (MultiMesh group in _thin) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Share[Video.Get(Setting.Scenery)]);
+        foreach (MultiMesh group in _thin) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share));
     }
 
     /// <summary>Rock of this coast: in the colour of its land, with weed up to where the tide reaches.</summary>
@@ -81,8 +82,8 @@ public partial class Scenery : Node3D
             {
                 Mesh stone = Stone();
                 ShaderMaterial grey = Paint("boulder");
-                grey.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
-                grey.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
+                grey.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
+                grey.SetShaderParameter("detail_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
                 foreach (var group in _placed.GroupBy(p => (p.Key.X, p.Key.Z)))
                 {
                     var stones = group.Where(p => p.Key.Name == name).SelectMany(p => p.Value).ToList();
