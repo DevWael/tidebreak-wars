@@ -9,7 +9,7 @@ public partial class SelfTest
     private async Task CheckNight()
     {
         Check("a new player plays by day", MatchChoice.Day == DayChoice.Day && MatchChoice.Setup(1).Hour == DayChoice.Day);
-        await Press("Change rules");
+        await Press("Rules");
         await Press("Day and night");
         await Frames(2);
         Shoot("night-rules");

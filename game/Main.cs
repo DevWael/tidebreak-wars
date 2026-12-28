@@ -79,6 +79,7 @@ public partial class Main : Node
             sea.Save(field[12..]);
             GetTree().Quit();
         }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--weigh=")) is { } weigh) AddChild(new Weigh(this, weigh[8..]));
         else if (arguments.Contains("--budget"))
         {
             List<string> wrong;
@@ -373,7 +374,6 @@ public partial class Main : Node
         home.Saves += () => ShowSaves();
         home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
-        home.Today += PlayDaily;
         home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
@@ -392,7 +392,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-drawing", "start-coast", "players-coast"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -404,10 +404,9 @@ public partial class Main : Node
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "start": ShowStart(); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
-            case "start-drawing" or "start-coast" or "players-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); if (name == "players-coast") ((SetupScreen)_screen!).OpenPlayers(); break; // last in the list, because the choice stays
+            case "start-drawing" or "start-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
-            case "players": ShowStart(); ((SetupScreen)_screen!).OpenPlayers(); break;
-            case "players-eight" or "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name != "start-eight") ((SetupScreen)_screen!).OpenPlayers(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
+            case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;

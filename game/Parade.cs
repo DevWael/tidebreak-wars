@@ -24,8 +24,8 @@ public partial class Parade(string folder) : Node3D
         Catalogue types = Catalogue.Standard;
         UnitType[] row = [.. new[] { "halberd", "skiff-lancer", "lamplighter" }.Select(id => types[types.Find(id)])];
         UnitType[] houses = [.. types.All.Where(t => t.Model is "concord-hq" or "concord-sentinel" or "missile-silo")];
-        var units = new UnitModels(100);
-        var buildings = new BuildingModels(30);
+        var units = new UnitModels();
+        var buildings = new BuildingModels();
         var flags = new Flags();
         AddChild(units);
         AddChild(buildings);

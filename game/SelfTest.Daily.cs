@@ -35,7 +35,7 @@ public partial class SelfTest
         Check("every day has dice of its own", year.Select(d => d.Setup.Seed).Distinct().Count() == year.Length);
         Check("a number leads back to its day", year.All(d => Daily.DateOf(d.Setup.Day) == d.Date) && Daily.DateOf(0) == null && Daily.DateOf(20270230) == null);
 
-        // ---- One click ----
+        // ---- Two clicks ----
 
         // A Tuesday, one against one, so that the test is quick.
         Daily.Pretended = Enumerable.Range(20, 60).Select(n => Daily.First.AddDays(n)).First(d => d.DayOfWeek == DayOfWeek.Tuesday && Daily.Of(d) is { Setup: { Players.Length: 2, Mode: MatchMode.Bases } });
@@ -47,17 +47,19 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, size);
             main.ShowHome();
             await Frames(4);
-            Check($"the first screen has room for the day, size {size}", FindButton(main, "Play today") != null && Fits() && Inside());
+            Check($"the first screen has room for the day, size {size}", FindButton(main, "Daily challenge") != null && Fits() && Inside());
             Shoot($"daily-home-{size}");
         }
         MatchSetup kept = MatchChoice.Setup(5);
-        await Press("Play today");
+        await Press("Daily challenge");
+        await Frames(3);
+        await Press("Play");
         await Frames(2);
         Shoot("daily-loading");
         await Done(() => Running() is { Paused: false } && !main.HasScreen);
         Battle battle = Running()!;
         MatchSetup setup = battle.Match.Setup;
-        Check("one click plays the match of the day", setup.Day == Daily.NumberOf(today) && setup.Seed == Daily.Of(today).Setup.Seed && setup.Players[0] is { Computer: null, Colour: { } own } && own == MatchChoice.Colour, $"{setup.Day}");
+        Check("two clicks play the match of the day", setup.Day == Daily.NumberOf(today) && setup.Seed == Daily.Of(today).Setup.Seed && setup.Players[0] is { Computer: null, Colour: { } own } && own == MatchChoice.Colour, $"{setup.Day}");
         await Tap(Key.Escape);
         await Frames(4);
         string special = DailyFace.TwistsOf(setup);

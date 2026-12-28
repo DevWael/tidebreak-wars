@@ -139,8 +139,7 @@ public partial class UnitModels
         for (; _figures[unit] > figures; _figures[unit]--) Die(unit, _figures[unit] - 1, m, type, place, heading, colour, ground, deed);
         _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place);
         Vector3 middle = type.Figures > 1 ? OffWalls(place) : place;
-        bool seen = true;
-        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) seen = false;
+        bool seen = _edges.See(place, model.Long + 6);
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             ref Man man = ref _men[unit * MostFigures + n];
@@ -250,7 +249,7 @@ public partial class UnitModels
             // Now and then he looks around, or puts his helmet right.
             if (man.Does is "idle" or "look" or "fiddle")
             {
-                float chance = GD.Randf();
+                float chance = Random.Shared.NextSingle();
                 string next = chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
                 if (next != man.Does) (man.Before, man.Changed, man.Does) = (all[man.Does].At(0.999f), 0, next);
             }
@@ -279,10 +278,10 @@ public partial class UnitModels
             nearest = far;
             how = "blast";
             burnt = size > 0.9f && Own(unit, n, 8) < 0.5f;
-            faces = far < 0.3f ? GD.Randf() * Mathf.Tau : Mathf.Atan2(from.X - at.X, from.Z - at.Z) + (GD.Randf() - 0.5f) * 0.9f; // he looks at it, and flies back
+            faces = far < 0.3f ? Random.Shared.NextSingle() * Mathf.Tau : Mathf.Atan2(from.X - at.X, from.Z - at.Z) + (Random.Shared.NextSingle() - 0.5f) * 0.9f; // he looks at it, and flies back
         }
         if (water) how = "drown";
-        else if (how == "") how = GD.Randf() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
+        else if (how == "") how = Random.Shared.NextSingle() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
         var body = new Basis(Vector3.Up, faces) * Basis.FromScale(Vector3.One * Models[m].Scale);
         _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 3 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water));
     }

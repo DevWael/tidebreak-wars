@@ -50,7 +50,9 @@ public partial class Sounds : Node3D
     {
         SetUpChannels();
         Read();
-        foreach (AudioStream clip in _sounds.Values.SelectMany(c => c.Clips)) Mixer.HeardFor(clip); // now, and not in the first battle
+        // Now, and not in the first battle; beside the drawing, because it goes through 58 MB the first time. Who is asked for before that is heard at once.
+        AudioStream[] all = [.. _sounds.Values.SelectMany(c => c.Clips).Distinct()];
+        Task.Run(() => { foreach (AudioStream clip in all) Mixer.HeardFor(clip); });
         AddChild(Voices);
         AddChild(_ear);
         AddChild(_siren);
@@ -144,8 +146,11 @@ public partial class Sounds : Node3D
     {
         if (name.StartsWith("a_") || name.StartsWith("v_")) return Language.LoadVoice(name);
         string path = $"res://sounds/{name}.wav";
-        return GD.Load<AudioStream>(ResourceLoader.Exists(path) ? path : $"res://sounds/{name}.ogg");
+        return ResourceLoader.Exists(path) ? Ahead.Load<AudioStream>(path) : GD.Load<AudioStream>($"res://sounds/{name}.ogg");
     }
+
+    /// <summary>The short sounds, which every match needs from its beginning: the menu loads them beside the drawing.</summary>
+    public static IEnumerable<string> ShortOnes => ResourceLoader.ListDirectory("res://sounds").Where(f => f.EndsWith(".wav")).Select(f => $"res://sounds/{f}"); // no text
 
     public static void SetUpChannels()
     {

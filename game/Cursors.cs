@@ -25,7 +25,7 @@ public static class Cursors
         int points = OS.GetName() == "macOS" ? 32 : Math.Clamp((int)(32 * DisplayServer.WindowGetSize().Y / 1080f) / 4 * 4, 24, 96);
         if (_set == (shape, later, points)) return;
         _set = (shape, later, points);
-        if (!_made.TryGetValue(_set, out ImageTexture? picture)) picture = _made[_set] = ImageTexture.CreateFromImage(Icons.Drawn(Drawing(shape, later), points));
+        if (!_made.TryGetValue(_set, out ImageTexture? picture)) picture = _made[_set] = Handed.Texture(Icons.Drawn(Drawing(shape, later), points));
         Input.SetCustomMouseCursor(picture, Input.CursorShape.Arrow, shape == Shape.Arrow ? new Vector2(2, 2) * points / 24 : Vector2.One * points / 2);
     }
 
