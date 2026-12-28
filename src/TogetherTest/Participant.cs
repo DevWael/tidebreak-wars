@@ -1,0 +1,97 @@
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using TidebreakWars.Together;
+
+namespace TidebreakWars.TogetherTest;
+
+/// <summary>A person of the test: the part of the game that plays a match together, without a window. A robot gives his orders, and they take the same way over the network as those of a person.</summary>
+internal sealed class Participant : IDisposable
+{
+    private static Participant? _thinks;
+    static Participant() => Match.Diverted = (match, order) =>
+    {
+        if (_thinks is not { } one || match != one.Match) return false;
+        if (order.Player == one.Session.Player && one.Session.PersonOf(order.Player)?.Presence != Presence.Led) one.Session.Give(order);
+        return true;
+    };
+
+    public readonly string Name;
+    public readonly Session Session;
+    public Match? Match;
+    private MatchState? _state;
+    private Dictionary<int, Robot> _robots = [];
+    public readonly SortedDictionary<int, ulong> Prints = [];
+    public Chronicle Chronicle = new();
+    private readonly BotLevel _level;
+    private double _since;
+    private long _last = -1;
+    private byte[]? _kept;
+    private int _keptAt;
+    public int Loads, Repairs;
+    public string? Differed;
+    public long Stood;          // ms in which it wanted to go on and could not
+    /// <summary>Does something wrong on purpose at this tick.</summary>
+    public int CheatsAt = -1;
+    /// <summary>A slow computer: so many ticks in a look at most.</summary>
+    public int MostTicks = 400;
+    /// <summary>Milliseconds that it needs to build its world.</summary>
+    public int BuildsFor;
+    private long _builtAt = -1;
+    private Arrival? _builds;
+    public bool Over => Match is { Winner: >= 0 };
+
+    public Participant(string name, Session session, BotLevel level) => (Name, Session, _level) = (name, session, level);
+
+    public void Look(long now, int until)
+    {
+        Session.Look();
+        if (Session.TakeArrival() is { } arrival) (_builds, _builtAt) = (arrival, now + BuildsFor);
+        if (_builds != null && now >= _builtAt) { Build(_builds); _builds = null; }
+        double delta = _last < 0 ? 0 : now - _last;
+        _last = now;
+        if (Match == null || Session.Stage != Stage.Playing) return;
+        _since = Math.Min(_since + delta * Session.Rate, 50 * MostTicks);
+        for (int n = 0; n < MostTicks && _since >= 50 && !Over && Match.World.Tick < until; n++)
+        {
+            if (Session.TurnFor(Match.World.Tick) is not { } turn) { Stood += (long)(_since - 50); _since = 50; break; }
+            _since -= 50;
+            Play(turn);
+        }
+    }
+
+    private void Build(Arrival arrival)
+    {
+        Loads++;
+        if (arrival.State == null) _state = MatchState.Begin(new Match(arrival.Setup));
+        else
+        {
+            _state = MatchState.Load(arrival.State);
+            if (arrival.Repairs && _kept != null && _keptAt == arrival.Tick) { Repairs++; Differed = MatchState.Difference(MatchState.Load(_kept).Match, _state.Match); }
+        }
+        (Match, _since, Chronicle) = (_state.Match, 0, arrival.Chronicle);
+        // Everybody has the robots of all, so that whatever they measure is measured everywhere.
+        _robots = Session.Persons.ToDictionary(p => p.Player, p => new Robot(Match, (byte)p.Player, _level));
+        if (arrival.State == null) Chronicle.Print(Match);
+        Session.Loaded();
+    }
+
+    private void Play(Turn turn)
+    {
+        Match match = Match!;
+        int tick = match.World.Tick;
+        if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle); }
+        turn.Into(match);
+        _thinks = this;
+        foreach (Robot robot in _robots.Values) robot.Think();
+        _thinks = null;
+        if (tick == CheatsAt) match.Players[^1].Money += 7;
+        match.Step();
+        match.World.Events.Clear();
+        Chronicle.Print(match);
+        Session.Took(tick);
+        Session.Did(match.World.Tick, match.Fingerprint);
+        if (match.World.Tick % 100 == 0 || Over) Prints[match.World.Tick] = match.Fingerprint();
+    }
+
+    public void Dispose() => Session.Dispose();
+}

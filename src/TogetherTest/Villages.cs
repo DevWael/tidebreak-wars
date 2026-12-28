@@ -1,0 +1,121 @@
+using System.Net;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using TidebreakWars.Together;
+
+namespace TidebreakWars.TogetherTest;
+
+/// <summary>All persons of a match in one program, with a clock of its own: so a match with bad letters takes seconds, and the same number brings the same match again.</summary>
+internal static class Villages
+{
+    public static Table Table(int people, int computers, string map)
+    {
+        var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: WeatherChoice.Sometimes, Boons: true, Giants: true);
+        Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, n % 2, Level: BotLevel.Hard))];
+        return new Table(frame, chairs);
+    }
+
+    public static int Run(int people, int computers, int matches, int until, int seed, string map, Weather weather, int speed, string story)
+    {
+        int failed = 0;
+        for (int n = 0; n < matches; n++)
+        {
+            string told = Play(people, computers, until, seed + n, map, weather, speed, story);
+            Console.WriteLine($"match {seed + n}: {told}");
+            if (told.StartsWith("FAIL")) failed++;
+        }
+        Console.WriteLine(failed == 0 ? $"TOGETHER PASS {matches} of {matches}" : $"TOGETHER FAIL {failed} of {matches}");
+        return failed;
+    }
+
+    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story)
+    {
+        long now = 0;
+        long Clock() => now;
+        var village = new Village();
+        var carriers = new List<BadCarrier>();
+        var all = new List<Participant>();
+        ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
+        ICarrier first = House();
+        var passports = Enumerable.Range(0, people).Select(n => Passport.New($"P{n}")).ToArray();
+        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map), clock: Clock), BotLevel.Hard));
+        var at = new IPEndPoint(IPAddress.Loopback, first.Port);
+        for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], clock: Clock), BotLevel.Hard));
+        var gone = new HashSet<Participant>();
+        bool paced = false;
+        var events = new List<string>();
+        long began = 0;
+        var plan = new Story(story, all, carriers, gone, events, n => Session.Join(House(), new IPEndPoint(IPAddress.Loopback, all.First(p => !gone.Contains(p) && p.Session.IsHost).Session.Port), passports[n], clock: Clock));
+        for (; ; now += 5)
+        {
+            foreach (Participant one in all.ToArray())
+            {
+                if (gone.Contains(one)) continue;
+                one.Look(now, until);
+                Session session = one.Session;
+                if (session.Stage == Stage.Refused) return $"FAIL {one.Name} refused: {session.Refusal}\n{string.Join("\n", session.Log)}";
+                if (session.Stage == Stage.Table && !session.IsHost && now % 500 == 0 && !session.Table!.Chairs[session.Chair].Ready) session.Wish(session.Table.Chairs[session.Chair] with { Ready = true });
+            }
+            Session host = all[0].Session;
+            if (host.Stage == Stage.Table && host.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) host.Start((ulong)seed);
+            if (host.Stage == Stage.Playing && !paced) { host.SetPace(speed * 100, false); paced = true; began = now; }
+            plan.Look(now);
+            Participant[] here = [.. all.Where(p => !gone.Contains(p))];
+            if (here.All(p => p.Match != null && p.Session.Stage == Stage.Playing && (p.Over || p.Match.World.Tick >= until))) break;
+            if (now > 3_600_000) return $"FAIL it stands still at {string.Join(", ", here.Select(p => $"{p.Name} {p.Match?.World.Tick} {p.Session.Stage} {p.Session.Waiting}"))}\n{string.Join("\n", here.SelectMany(p => p.Session.Log.TakeLast(12).Select(l => p.Name + " " + l)))}";
+        }
+        Participant[] end = [.. all.Where(p => !gone.Contains(p))];
+        // Every fingerprint that anybody has made, also before he had to take the state of another.
+        var bad = new List<string>();
+        foreach (Participant other in end.Skip(1))
+        {
+            foreach ((int tick, ulong print) in other.Prints) if (end[0].Prints.TryGetValue(tick, out ulong own) && own != print && !(other.Repairs > 0 || end[0].Repairs > 0)) { bad.Add($"{other.Name} at {tick}"); break; }
+            if (MatchState.Difference(end[0].Match!, other.Match!) is { } way) bad.Add($"{other.Name} at the end: {way}");
+        }
+        string? wrong = plan.Wrong();
+        if (wrong != null) bad.Add(wrong);
+        Match match = end[0].Match!;
+        // The replay of it comes out the same.
+        var tape = Tape.Of(match, end[^1].Chronicle);
+        (MatchState state, Projector projector) = Projector.Begin(tape);
+        while (state.Match.World.Tick < match.World.Tick) { projector.Step(state.Match); state.Match.World.Events.Clear(); }
+        if (state.Match.Fingerprint() != match.Fingerprint()) bad.Add("the replay is another match");
+        double seconds = match.World.Tick / 20.0;
+        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
+        foreach (Participant one in all) one.Dispose();
+        return bad.Count == 0 ? "ok, " + facts : $"FAIL {string.Join("; ", bad)}, {facts}\n{string.Join("\n", all.SelectMany(p => p.Session.Log.TakeLast(15).Select(l => p.Name + " " + l)))}";
+    }
+}
+
+/// <summary>What goes wrong in a match, written like "3000:cut=1;4000:mend=1;5000:leave=0;6000:back=0;7000:cheat=1". The number before it is the tick, the one behind it the person.</summary>
+internal sealed class Story(string text, List<Participant> all, List<BadCarrier> carriers, HashSet<Participant> gone, List<string> events, Func<int, Session> join)
+{
+    private readonly List<(int Tick, string What, int Who)> _steps = [.. text.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':', '=')).Select(p => (int.Parse(p[0]), p[1], int.Parse(p[2])))];
+    private int _repairs;
+
+    public void Look(long now)
+    {
+        int tick = all.Where(p => !gone.Contains(p)).Max(p => p.Match?.World.Tick ?? 0);
+        while (_steps.Count > 0 && (tick >= _steps[0].Tick || _steps[0].Tick < 0))
+        {
+            (_, string what, int who) = _steps[0];
+            _steps.RemoveAt(0);
+            events.Add($"{tick} {what} {who} at {now / 1000.0:F1} s");
+            Participant one = all.Last(p => p.Name == $"P{who}");
+            switch (what)
+            {
+                case "cut": carriers[all.IndexOf(one)].Cut = true; break;
+                case "mend": carriers[all.IndexOf(one)].Cut = false; break;
+                case "leave": one.Dispose(); gone.Add(one); break;
+                case "crash": carriers[all.IndexOf(one)].Cut = true; gone.Add(one); break;
+                case "back": all.Add(new Participant(one.Name, join(who), BotLevel.Hard) { BuildsFor = 4000 }); break;
+                case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
+                case "pause": one.Session.SetPace(one.Session.Percent, true); break;
+                case "slow": one.MostTicks = 1; break;
+                default: throw new ArgumentException(what);
+            }
+        }
+    }
+
+    public string? Wrong() => _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
+}
