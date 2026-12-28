@@ -203,6 +203,7 @@ public partial class Main : Node
         {
             if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] is not { } name) return null;
             if (MapFile.All.FirstOrDefault(m => m.Id == name || m.Title == name) is { } plan) return plan.Title;
+            if (MapFile.Knows(name)) return name; // --map="New Coast 1.48213"
             GD.PrintErr($"There is no map '{name}'. There are: {string.Join(", ", MapFile.All.Select(m => m.Title))}");
             return null;
         }
@@ -273,8 +274,15 @@ public partial class Main : Node
     {
         if (_loading) return;
         _loading = true;
-        if (await SaveBeforeTheEnd()) await Build(setup, () => MatchState.Begin(new Match(setup)));
-        else _loading = false;
+        if (!await SaveBeforeTheEnd()) { _loading = false; return; }
+        try { await Build(setup, () => MatchState.Begin(new Match(setup))); }
+        catch (Exception problem)
+        {
+            // Without this the loading screen would stay for ever.
+            GD.PushError($"The match could not begin: {problem}");
+            _loading = false;
+            if (IsInstanceValid(this) && IsInsideTree()) ShowHome();
+        }
     }
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
@@ -426,7 +434,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -439,6 +447,7 @@ public partial class Main : Node
             case "together" or "together-host" or "together-guest" or "together-list": PreviewTogether(name); break;
             case "start": ShowStart(); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
+            case "start-drawing" or "start-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
@@ -587,7 +596,7 @@ public partial class Main : Node
         bool won = now.Winner == battle.Side;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
-        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = battle.Match.Setup.Map;
+        string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = MapName.Full(battle.Match.Setup.Map);
         int waited = (int)Math.Round(battle.LongestWait), leads = now.LeadChanges;
         string facts =
             (battle.Base == null

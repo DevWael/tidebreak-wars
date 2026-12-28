@@ -84,6 +84,7 @@ public static partial class MatchChoice
     /// <summary>Two start places close to each other: whoever sits on one has the other at his door.</summary>
     public static bool AreNear(MapPlan plan, int one, int other)
     {
+        if (NewCoast.Coast.NumberOf(plan.Title) != null) return CoastStarts.AreNear(plan.Starts.Length, one, other);
         long x = plan.Starts[one].Land[0] - plan.Starts[other].Land[0], y = plan.Starts[one].Land[1] - plan.Starts[other].Land[1];
         return x * x + y * y <= (long)NearReach * NearReach;
     }

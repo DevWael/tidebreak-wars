@@ -107,6 +107,7 @@ How replays use this: [replays.md](replays.md).
 | The disk is full | It says so. Older saves are whole |
 | A byte is wrong, or the end is missing | "This save is damaged and cannot be loaded" |
 | Another version of the game or of the file | It says which version the save is from, and which this is |
+| A new coast that this version would draw otherwise | The same. The number of a coast is saved and not its land, so `Coast.Version` is a part of its title (`MapFile.IsGone`). Replays too |
 | A save of another person or computer | "This save was made on another computer or by another player" |
 | Wild numbers | Nothing is read before the sums and the seal are right. Behind them every length and every link is checked, then the fingerprint, and whether what the screen remembers fits the match (`BattleMemory.Fits`) |
 | The clock was set back | The number says which save is the newest, not the date |

@@ -19,7 +19,8 @@ public static partial class MatchChoice
     };
 
     /// <summary>The pairs that one against one can get now.</summary>
-    public static (int One, int Other)[] PairsOf(string map, bool bases) => (bases ? Neighbours : Races).GetValueOrDefault(map) ?? [];
+    public static (int One, int Other)[] PairsOf(string map, bool bases) =>
+        NewCoast.Coast.NumberOf(map) != null ? CoastStarts.Pairs(MapFile.PlacesOf(map)) : (bases ? Neighbours : Races).GetValueOrDefault(map) ?? [];
 
     /// <summary>The same for a race for vents. Other land decides there: the low vents in the sea, and not the bases. On Salt Coast no neighbours are even, so there is one start place between the two.</summary>
     public static readonly Dictionary<string, (int One, int Other)[]> Races = new()
@@ -45,18 +46,20 @@ public static partial class MatchChoice
         ["Ember Island"] = [1, 2, 4, 6, 7, 8], // no text
     };
 
+    private static int[] RowsOf(string map) => NewCoast.Coast.NumberOf(map) != null ? CoastStarts.Rows(MapFile.PlacesOf(map)) : Rows.GetValueOrDefault(map) ?? [];
+
     /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>
     internal static MatchSetup Near(MatchSetup match)
     {
-        int count = match.Players.Length, places = MapFile.Plan(match.Map).Starts.Length;
+        int count = match.Players.Length, places = MapFile.PlacesOf(match.Map);
         if (places == 2 || count is not (2 or 4) || match.Players.Count(p => p.Side == 0) != count / 2 || match.Players.Any(p => p.Side > 1)) return match;
         // Not the dice of the rules: they have their own.
         ulong dice = (match.Seed * 0x9E3779B97F4A7C15UL + 2612) * 0xD6E8FEB86659FD93UL;
         int Throw(int sides) { dice ^= dice >> 32; int thrown = (int)(dice % (ulong)sides); dice = dice * 0xD6E8FEB86659FD93UL + 1; return thrown; }
         int[] row;
-        bool old = match.Day is > 0 and < NewLists;
+        bool old = match.Day is > 0 and < NewLists && NewCoast.Coast.NumberOf(match.Map) == null;
         (int One, int Other)[] pairs = old ? OldPairsOf(match.Map, match.Mode == MatchMode.Bases, match.Landmarks) : PairsOf(match.Map, match.Mode == MatchMode.Bases);
-        int[] rows = (old ? OldRows.GetValueOrDefault(match.Map) : null) ?? Rows.GetValueOrDefault(match.Map) ?? [];
+        int[] rows = (old ? OldRows.GetValueOrDefault(match.Map) : null) ?? RowsOf(match.Map);
         int[] Four(int first) => [.. Enumerable.Range(0, 4).Select(n => (first - 1 + n) % places + 1)];
         if (match.Players.Any(p => p.Start != null))
             return Around(match, count == 2 ? [.. pairs.Select(p => new[] { p.One - 1, p.Other - 1 })] : [.. rows.Select(first => Four(first).Select(n => n - 1).ToArray())]);
