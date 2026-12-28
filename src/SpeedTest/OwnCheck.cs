@@ -9,6 +9,15 @@ internal static class OwnCheck
     /// <summary>own [FOLDER] [only=3,4] [repair] [below]: below makes data/coast/below.bin from the maps made by hand.</summary>
     public static int Run(string[] args)
     {
+        // own memory: what stays when a coast is gone.
+        if (args.Contains("memory"))
+        {
+            static void Make(Drawing d) { var coast = new Coast(d); Console.WriteLine($"with a coast {GC.GetTotalMemory(true) >> 20} MB"); GC.KeepAlive(coast.View); Console.WriteLine($"with its picture {GC.GetTotalMemory(true) >> 20} MB"); GC.KeepAlive(coast); }
+            Console.WriteLine($"at first {GC.GetTotalMemory(true) >> 20} MB");
+            foreach (int n in (int[])[0, 4, 0]) { Make(OwnSamples.All[n]); Console.WriteLine($"without it {GC.GetTotalMemory(true) >> 20} MB"); }
+            return 0;
+        }
+
         if (args.Contains("below")) return MakeBelow(args.First(a => a.EndsWith(".bin")));
         string? folder = args.FirstOrDefault(a => !a.Contains('=') && a is not ("repair" or "all"));
         int[] only = args.FirstOrDefault(a => a.StartsWith("only="))?[5..].Split(',').Select(int.Parse).ToArray() ?? [.. Enumerable.Range(0, OwnSamples.All.Length)];

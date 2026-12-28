@@ -377,15 +377,25 @@ internal sealed class Layout
         float size = Sqrt((float)Drawing.WideM * Drawing.HighM);
         // The great one where everybody is equally soon.
         int Best(Func<int, float> cost) { int best = -1; float least = 1e8f; for (int n = 0; n < Kind.Length; n++) if (cost(n) is var c && c < least) (least, best) = (c, n); return best; }
-        bool Clear(P p, float far) => On(p, 130) && Bases.All(b => b.To(p) > far) && Forts.All(f => f.At.To(p) > 260) && Enumerable.Range(0, Bases.Length).All(s => Channels[s].All(c => c.To(p) > 130) && Ramps[2 * s].Concat(Ramps[2 * s + 1]).All(r => r.To(p) > 110));
+        // On narrow land they come a little nearer to everything, before there is none.
+        bool Clear(P p, float far, int tight) => On(p, 130 - 12 * tight) && Bases.All(b => b.To(p) > far - 11 * tight) && Forts.All(f => f.At.To(p) > 260 - 20 * tight) && Enumerable.Range(0, Bases.Length).All(s => Channels[s].All(c => c.To(p) > 130 - 12 * tight) && Ramps[2 * s].Concat(Ramps[2 * s + 1]).All(r => r.To(p) > 110 - 14 * tight));
         if (size > 1100)
         {
-            int great = Best(n =>
+            int great = -1;
+            for (int tight = 0; tight < 3 && great < 0; tight++) great = Best(n =>
             {
-                if (room[n] < 40 || !Clear(Place(n), 262)) return Shut;
+                if (room[n] < 40 - 6 * tight || !Clear(Place(n), 262, tight)) return Shut;
                 float near = 1e9f, far = 0;
                 foreach (float[] drive in Drives) { near = Math.Min(near, drive[n]); far = Math.Max(far, drive[n]); }
                 return far >= Shut ? Shut : far - near + 0.35f * far + 8 * Step(100, 50, room[n]);
+            });
+            // Where not everybody can drive, the crow says what is the middle.
+            if (great < 0) great = Best(n =>
+            {
+                if (room[n] < 34 || !Clear(Place(n), 262, 1)) return Shut;
+                float near = 1e9f, far = 0;
+                foreach (P b in Bases) { float way = b.To(Place(n)); (near, far) = (Math.Min(near, way), Math.Max(far, way)); }
+                return far > 1.4f * near ? Shut : far - near + 0.2f * far;
             });
             if (great >= 0) Forts.Add((Place(great), true));
         }
@@ -393,9 +403,10 @@ internal sealed class Layout
         for (int q = 0; q < Bases.Length && Forts.Count < 1 + (Bases.Length + 1) / 2; q += 2)
         {
             int a = q, b = (q + 1) % Bases.Length;
-            int small = a == b ? -1 : Best(n =>
+            int small = -1;
+            for (int tight = 0; tight < 3 && small < 0 && a != b; tight++) small = Best(n =>
             {
-                if (room[n] < 34 || !Clear(Place(n), 216)) return Shut;
+                if (room[n] < 34 - 4 * tight || !Clear(Place(n), 216, Math.Min(tight, 1))) return Shut;
                 float one = Drives[a][n], two = Drives[b][n];
                 return Math.Max(one, two) >= Shut ? Shut : 1.4f * Math.Abs(one - two) + 0.5f * Math.Max(one, two);
             });
