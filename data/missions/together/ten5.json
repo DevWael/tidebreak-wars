@@ -40,7 +40,7 @@
     {"id": "swim", "when": [{"after": "siren", "seconds": 22}], "every": 28, "times": 3, "do": [
       {"send": {"type": "mule", "player": 5, "count": [1, 1, 2, 2], "at": "north-east", "order": "Attack", "to": "north-water"}}]},
     {"id": "scouts", "when": [{"after": "there", "seconds": 8}], "every": [36, 34, 32, 30], "times": 7, "until": "high", "do": [
-      {"send": {"type": "strider", "player": 6, "count": 1, "at": "north-west", "order": "Attack", "to": "square"}}]},
+      {"send": {"type": "strider", "player": 6, "count": [1, 1, 2, 2], "at": "north-west", "order": "Attack", "to": "square"}}]},
     {"id": "colleague", "when": [{"after": "there", "seconds": 60}, {"tide": "Rising"}], "wait": 60, "do": [{"say": "egypt", "text": "Ah, the sea! My favourite colleague! Now they need boats!", "mood": "claps"}]},
 
     {"id": "tanks", "when": [{"after": "there", "seconds": 25}], "every": [36, 38, 40, 40], "times": 5, "until": "high", "do": [
@@ -66,7 +66,7 @@
     {"id": "sits", "when": [{"after": "inspector", "seconds": 5}, {"near": "chair", "who": "inspector", "least": 1}], "until": "alone", "do": [{"end": "lost", "text": "The Inspector has sat down on the lever."}]},
     {"id": "staff", "when": [{"after": "inspector", "seconds": 25}], "every": [55, 48, 48, 46], "times": 5, "until": "watch", "do": [
       {"send": {"type": "coil-crawler", "player": 5, "count": [0, 1, 1, 1], "at": "far", "order": "Attack", "to": "gate"}},
-      {"send": {"type": "grenadiers", "player": 5, "count": [1, 1, 2, 2], "at": "far-south", "order": "Attack", "to": "gate"}}]},
+      {"send": {"type": "grenadiers", "player": 5, "count": [1, 1, 3, 3], "at": "far-south", "order": "Attack", "to": "gate"}}]},
     {"id": "alone", "when": [{"after": "inspector"}, {"tide": "Rising"}], "do": [{"done": "again"}, {"done": "guest"}, {"frail": "inspector"}, {"goal": "off", "for": 1}, {"order": "inspector", "task": "Stand"}, {"say": "ten", "text": "Let go of the lever! I know it again! I can do it alone!", "mood": "suddenly sure, and it is true"}]},
     {"id": "let", "when": [{"after": "alone", "seconds": 7}], "do": [{"goal": "trust", "for": 0}, {"say": "russia", "text": "Let it go, Commander.", "mood": "quiet, he means more than the lever"}]},
     {"id": "last-boats", "when": [{"after": "alone", "seconds": 15}, {"near": "mount", "who": "second", "least": 2}, {"not": "watch"}], "do": [{"done": "off"}, {"goal": "last-ships", "for": 1}, {"send": {"type": "mule", "player": 1, "count": 3, "at": "yard-south"}}]},

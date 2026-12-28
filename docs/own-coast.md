@@ -44,7 +44,7 @@ How the drawing travels:
 
 - **A red line:** tanks never get from here to there. One can still play: hovercraft and ships do.
 - **A red start:** it has no sea, an enemy much nearer than others have, or much less land.
-- **Repair** draws the missing ways and channels as strokes and moves start places. When moving a start a little does not help, the places that the player has chosen go and the game looks for others. A start that has little land everywhere gets land around it. It is one step and can be taken back. When it can do no more its button goes, the place sends out red rings, and a line below says what to do: move that start, or draw it another way.
+- **Repair** draws the missing ways and channels as strokes and moves start places. When moving a start a little does not help, the places that the player has chosen go and the game looks for others. A start that has little land everywhere gets land around it. It is one step and can be taken back. When it can do no more its button goes, the place sends out red rings, and a small sign beside it says what to do: move this start, or draw this another way.
 - **What is drawn can always be played.** Starts, harbours, ramps, vents and salvage are found on any land; in the open sea each base gets its own hill. Only one thing is changed without a question: where hills shut somebody in completely, the game opens a pass, because such a match would never end.
 
 ## How it is made
@@ -92,7 +92,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 - **Twenty drawings** (`src/SpeedTest/OwnSamples.cs`), among them nothing but sea, one lake, only islands, a snake, nothing but hills, a wall, a scribble. Two matches of computers on Medium on each, everybody for himself, at most 60 minutes: both ended on 17 of them. On the other three four matches each ran up to two hours: all ended on the snake (55 minutes on average) and on the scribble (48), and three of four on six starts in a row (34, 66 and 104 minutes).
 - **The land** takes 1 to 5 seconds, its picture 1 to 2 more.
 - **The code** of ten strokes has 125 letters, those of the twenty drawings 21 to 125, a big map without strokes about 55. After Repair they had up to 183. Drawn long it grows: made-up strokes of 100 to 600 m gave 555 letters for 50, 1067 for 100, 2078 for 200 and 4085 for 400 (`own long`). Some messages take no more than 2000. The length is shown when the code is copied, and it is golden above that.
-- **Repair** puts all 7 drawings with faults right, in 3 to 17 seconds, and 73 of 74 scribbles made by chance, in 3 to 11 seconds.
+- **Repair** puts all 7 drawings with faults right, in 3 to 17 seconds, and 73 of 74 scribbles made by chance, in 3 to 11 seconds. Medium computers played two matches on each of ten repaired coasts, all against all: all 20 ended, after 20 to 73 minutes, and units were stuck for 0.3 to 0.7% of the time.
 - **The page** needs 1.4 ms for a picture, and 1.8 while the land is made; one in a hundred then takes 50 ms, the longest 110. This is the work of the processor alone, without a graphics card. While the hand draws, the maker rests. The longest picture during six strokes was 6 ms.
 - **The paper** asks at most 50 times for a point of a picture, and the budget test keeps it there. It was over 100 at first.
 - **To leave processors free for the page** was tried and is gone: the land took nearly twice as long, and the longest pictures were as long as before.
@@ -107,7 +107,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 ## Not reached, not proven
 
 - Repair leaves one of 80 made-up scribbles red (a start in a corner). It says so there.
-- Computers do not always end a match on six starts in a row as they are drawn there, with two harbours that have no way to the sea: one of four was still open after two hours. The game marks both starts red, and Repair gives them a sea. Whether the matches end sooner then was not tried.
+- Computers do not always end a match on six starts in a row as they are drawn there, with two harbours that have no way to the sea: one of four was still open after two hours. The game marks both starts red, and Repair gives them a sea. Both matches tried after that ended, after 33 and 73 minutes.
 - No bridges, and no brush for rivers: a thin stroke of deep sea is one.
 - The pictures in a second were not measured with a real graphics card, and nobody has judged the feel of the brush by hand.
 - While the land is made a few pictures take up to a tenth of a second. The likely reason is the memory that the maker asks for, but that is not proven.
