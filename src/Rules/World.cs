@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies, Wall, SellWall, MendWall, Gate, ChooseBoon, UseBoon }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies, Wall, SellWall, MendWall, Gate, ChooseBoon, UseBoon, TakeSide, GiveMoney, GiveUnits }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -17,6 +17,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <remarks>LayMines: mines from Cell to CellEnd, on a line or, with Target 1, in the rectangle between them. See MineField.</remarks>
 /// <remarks>AskAllies: Type is the ally who is asked, or -1 for all of them. See Match.Allies.cs.</remarks>
+/// <remarks>Survival of several persons, see Match.Survival.Shared.cs. TakeSide: the part Cell of the wave Type is his, or with Target 0 not any more. CallWave, EndSurvival: with Cell 0 he takes it back. GiveMoney: Cell brine-fire for the friend Type. GiveUnits: Units for the friend Type.</remarks>
 /// <remarks>ChooseBoon, UseBoon: Type is the number of the power, Cell the place for it. See Match.Boons.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
@@ -69,11 +70,12 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// BoonOpen: the player Unit can choose a power. BoonUsed, BoonWorks: the player Unit has used the power Other at X, Y, and it begins to work. See Match.Boons.cs.
 /// GiantBegun: the player Unit builds a giant of the type Other at X, Y. GiantWakes: one of the type Other stands there and wakes. GiantStep: its foot Other comes down. GiantStrikes: its hammer
 /// falls on Other. GiantPart: it has lost the part Other. GiantFalls: it has had its last hit, by the player Other. GiantDown: it hits the ground.
+/// PlayerDown: the person Unit has no base any more, but plays on. PlayerUp: he has one again. Gift: Unit has given X brine-fire or Y units to Other.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, Boarded, WentOut, BoonOpen, BoonUsed, BoonWorks, Upgraded, GiftWorks, HarbourTaken, HarbourMoves, HarbourMoved, MissionSaid, GoalGiven, GoalDone, GiantBegun, GiantWakes, GiantStep, GiantStrikes, GiantPart, GiantFalls, GiantDown }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, Boarded, WentOut, BoonOpen, BoonUsed, BoonWorks, Upgraded, GiftWorks, HarbourTaken, HarbourMoves, HarbourMoved, MissionSaid, GoalGiven, GoalDone, GiantBegun, GiantWakes, GiantStep, GiantStrikes, GiantPart, GiantFalls, GiantDown, PlayerDown, PlayerUp, Gift }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
