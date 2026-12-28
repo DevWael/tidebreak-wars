@@ -160,6 +160,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }

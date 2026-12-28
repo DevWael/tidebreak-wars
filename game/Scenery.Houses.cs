@@ -36,8 +36,8 @@ public partial class Scenery
         if (_dust == null)
         {
             _dust = Paint("boulder");
-            _dust.SetShaderParameter("colour_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));
-            _dust.SetShaderParameter("detail_map", ImageTexture.CreateFromImage(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
+            _dust.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));
+            _dust.SetShaderParameter("detail_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
         }
         int count = Math.Min(70, house.Cells.Length * 2);
         var stones = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _rubble, InstanceCount = count };

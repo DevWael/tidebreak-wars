@@ -656,7 +656,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             (MouseFilter, TextureFilter, SizeFlagsVertical) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, SizeFlags.ShrinkCenter);
             if (group == 0) _picture = Nation.Find(key)?.Flag;
-            if (group == 2 && MatchChoice.Maps.FirstOrDefault(m => m.Title == key) is { } plan) _picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
+            if (group == 2 && MatchChoice.Maps.FirstOrDefault(m => m.Title == key) is { } plan) _picture = Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
         }
 
         public override void _Draw()

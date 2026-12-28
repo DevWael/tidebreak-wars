@@ -347,5 +347,5 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
 internal static class CoastMaps
 {
     private static readonly Dictionary<string, Texture2D> _pictures = [];
-    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = ImageTexture.CreateFromImage(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
+    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = Handed.Texture(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
 }

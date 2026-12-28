@@ -379,7 +379,7 @@ public static partial class Menu
             var image = new Image();
             image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{wide}' height='{high}' viewBox='0 0 {wide} {high}'>{shapes}</svg>", 3);
             image.GenerateMipmaps();
-            var picture = ImageTexture.CreateFromImage(image);
+            var picture = Handed.Texture(image);
             picture.SetSizeOverride(new Vector2I(wide, high));
             return picture;
         }
