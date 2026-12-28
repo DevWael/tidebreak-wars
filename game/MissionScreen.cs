@@ -173,9 +173,10 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
             Look.Turn(this);
             if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking)); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
-            float right = name == "" ? 0 : Look.Wide(name, 18, Look.Strong) + 20;
-            Look.Plain(this, new Vector2(Indent, 31), text, Menu.Letters(text, 24, Size.X - Indent - right, Look.Strong), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
-            if (name != "") Look.Plain(this, new Vector2(Size.X, 30), name, 18, Menu.Quiet, HorizontalAlignment.Right, Look.Strong);
+            float right = name == "" ? 0 : Look.Wide(name, 18, Look.Strong) + 20; // the name follows the first sentence, near the face
+            int letters = Menu.Letters(text, 24, Size.X - Indent - right, Look.Strong);
+            Look.Plain(this, new Vector2(Indent, 31), text, letters, Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
+            if (name != "") Look.Plain(this, new Vector2(Indent + Look.Wide(text, letters, Look.Strong) + 20, 30), name, 18, Menu.Gold, font: Look.Strong);
         }
     }
 }
