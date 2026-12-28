@@ -56,6 +56,17 @@ public sealed partial class World
         _field[i] = -1;
     }
 
+    /// <summary>An aircraft with which a match starts stands on its pad, instead of circling first.</summary>
+    internal void ParkAtHome(int i)
+    {
+        if (!TypeOf(i).NeedsPad) return;
+        FindField(i);
+        if (SlotOf(_field[i]) is not (>= 0 and var field)) return;
+        (X[i], Y[i]) = PadOf(i, field);
+        (_checkX[i], _checkY[i]) = (X[i], Y[i]);
+        Become(i, AirState.Landed);
+    }
+
     private (int X, int Y) PadOf(int i, int field)
     {
         if (_mother[i] != 0) return DeckPlace(i, field);

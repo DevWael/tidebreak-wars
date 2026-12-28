@@ -11,5 +11,5 @@ public static partial class MatchChoice
     public static void SetHarbour() { (_bases, Survival, Harbour) = (true, false, true); Save(); }
 
     /// <summary>What kind of match a set-up is, for the screens.</summary>
-    public static string KindOf(MatchSetup setup) => setup.Day != 0 ? T("Daily challenge") : setup.Survival ? T("Survival") : setup.Harbour ? T("King of the harbour") : setup.Mode == MatchMode.Bases ? T("With bases") : T("Vents only");
+    public static string KindOf(MatchSetup setup) => setup.War != 0 ? T("Conquest") : setup.Day != 0 ? T("Daily challenge") : setup.Survival ? T("Survival") : setup.Harbour ? T("King of the harbour") : setup.Mode == MatchMode.Bases ? T("With bases") : T("Vents only");
 }
