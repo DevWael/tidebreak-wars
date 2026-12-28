@@ -252,8 +252,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             for (int n = 0; n < 3; n++)
             {
                 Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
-                DrawCircle(spot, grain + 1.1f, new Color(Edge, 0.75f), true, -1, true);
-                DrawCircle(spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"), true, -1, true);
+                Disc(this, spot, grain + 1.1f, new Color(Edge, 0.75f));
+                Disc(this, spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"));
             }
         }
         for (int v = 0; v < now.Owner.Length; v++)
