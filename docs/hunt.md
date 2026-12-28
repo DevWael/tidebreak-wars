@@ -89,6 +89,15 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 **Lists that are left out.** When a call can take a list and gets none, the library of the engine makes an empty one inside the call and does not hold it. The step puts in an empty list that is held, at all such places (14 when this was written). `ResourceLoader.LoadThreadedGetStatus` was one: the armoury asks it many times in each picture, and version 0.18 can die there. `cleanup` asks it again and again: before, 3 of 3 runs died within seconds, with it 0 of 3 after at least 125,000 questions each. The library was searched for everything else that it makes inside a call and hands to the engine: nothing more that the game uses. `--sweep` lets the clean-up run without a pause in the part `armoury`.
 
+**The library of the engine is shipped with a repair.** GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. With another version of the engine the build stops when the methods are not as they were: then look whether the fault is still there.
+
+| Lists, tables and names made and dropped for 50 s under a clean-up without a pause | Died |
+| --- | --- |
+| Library as it comes | 4 of 6 |
+| With the repair, and two to three times as many of them | 0 of 9 |
+
+**The engine on the disk of a developer does not have it,** so a part of a test can still die of it now and then. To try it: copy the folder of the engine, run `dotnet TidebreakWars.Holder.dll --library FROM TO` for `GodotSharp/Api/Debug/GodotSharp.dll` and the one in `Release`, set `GODOT` to the copy, and start `-- --selftest --only=cleanup --seconds=50 --lists`. No exported game was started.
+
 **"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.
 
 Surfaces go in through `Handed.Surface`, which holds its lists by hand. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
