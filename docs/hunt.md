@@ -94,7 +94,9 @@ The step cannot see what the library of the engine makes inside one of its own c
 
 The part `eleven` died twice in three full tests of December 28, 2026, before `Beside.Quit`, with "Leaked unsafe reference" above it. It could not be made to die again: 96 endings beside other work, 60 of them with `--hasty`, and 0 deaths. So nobody knows whether `Beside.Quit` is the remedy for that one. As a precaution it collects once at the end and lets the clean-up of C# rest, and the self-test takes out its logger.
 
-Not tried: a Mac, a window, the end after a long match.
+**How long the wait is** (a2399ce3, four processors with two other busy processes): 200 quick endings, usual 11 ms, nine of ten under 3.1 s, worst 5.2 s, 0 deaths; 24 runs of the part `cleanup`, usual 1.7 s, worst 2.8 s, 0 deaths. The first patience of four seconds was too short for the worst one.
+
+Not tried: a Mac, the end after a long match.
 
 ## What is not a fault
 
