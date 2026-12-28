@@ -152,6 +152,7 @@ public sealed class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
+        _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         lock (_work)
         {
             if (_meshes == null && _parts == null)

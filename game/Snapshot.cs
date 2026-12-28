@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>A shot in the air as the screen shows it.</summary>
 /// <param name="Gun">The number of the weapon in the catalogue.</param>
 /// <param name="Start">The tick in which it left, and the one in which it lands.</param>
-public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 To, int Start, int Land);
+public readonly record struct ShotView(int Gun, int Team, Vector3 From, Vector3 To, int Start, int Land, int Shooter);
 
 /// <summary>A hacker at work on a building.</summary>
 /// <param name="Hacker">His slot, or -1 when the player does not know where he is.</param>
@@ -376,7 +376,7 @@ public sealed partial class Snapshot
         {
             (int x, int y) = shot.At(Tick);
             if (!all && shot.Team != _own && !view.Vision.Sees(x, y) && !(shot.Target >= 0 && world.Team[shot.Target] == _own)) continue;
-            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water) + (shot.TargetId <= -2 ? Vector3.Up * WallModels.Middle : Vector3.Zero), shot.Start, shot.Land));
+            Shots.Add(new ShotView(shot.Gun, shot.Team, OnGroundAt(world.Map, shot.FromX, shot.FromY, water), OnGroundAt(world.Map, shot.ToX, shot.ToY, water) + (shot.TargetId <= -2 ? Vector3.Up * WallModels.Middle : Vector3.Zero), shot.Start, shot.Land, shot.Shooter));
         }
         Powers.Clear();
         for (int p = 0; p < match.Players.Length; p++)

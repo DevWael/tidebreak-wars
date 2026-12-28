@@ -18,7 +18,7 @@ public partial class SelfTest
         await Frames(3);
         await Load(first); // whatever a program does once is done now
         Loaded other = await Load(second), again = await Load(second);
-        Check("a match on another map asks for less than 1,065 MB on the way", other.Asked < 1065, $"{other.Asked:F0} MB");
+        Check("a match on another map asks for less than 1,250 MB on the way", other.Asked < 1250, $"{other.Asked:F0} MB");
         Check("the land and the ground of a map are worked out once", other is { Lands: <= 1, Grounds: <= 1 } && again is { Lands: 0, Grounds: 0 }, $"{other.Lands} and {other.Grounds}, the second time {again.Lands} and {again.Grounds}");
         Check("another map brings no other models from the disk than its own trees and houses, and the same one none", again.Files == 0 && other.Files < 100, $"{other.Files} files for another map, {again.Files} for the same one");
         Check("the same map again asks for less than 280 MB", again.Asked < 280, $"{again.Asked:F0} MB");
