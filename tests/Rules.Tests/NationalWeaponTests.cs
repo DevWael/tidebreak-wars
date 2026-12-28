@@ -21,7 +21,7 @@ public class NationalWeaponTests
         Power power = The(id);
         var match = new Match(Today.Bases(seed).With(power.Country, power.Country == "usa" ? "france" : "usa"));
         for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
-        int type = Types.Find(id), at = Today.Nearest(Grid, Home, 40_000, c => match.World.CanPlace(type, c));
+        int type = Types.Find(id), at = Today.Nearest(match.World.Map, Home, 40_000, c => match.World.CanPlace(type, c));
         match.World.Add(type, 0, at);
         // Waiting for the countdown is tested in PowerTests. Here it is full from the start, which saves most of the time.
         Run(match, 30);
@@ -248,7 +248,7 @@ public class NationalWeaponTests
         World world = match.World;
         for (int n = 0; n < 2; n++) world.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
         int type = Types.Find(id);
-        world.Add(type, 0, Today.Nearest(Grid, Home, 40_000, c => world.CanPlace(type, c)));
+        world.Add(type, 0, Today.Nearest(world.Map, Home, 40_000, c => world.CanPlace(type, c)));
         (int shore, _) = Shore(match);
         for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Grid.Width);
         world.Views[0].Light(-1, Grid.CentreX(Theirs), Grid.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);
