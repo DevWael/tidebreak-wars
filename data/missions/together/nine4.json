@@ -1,0 +1,115 @@
+{
+  "of": "nine4", "id": "nine4two", "friend": 1,
+  "parts": ["Boats and the west gate", "Helicopters and the east gate"],
+  "places": {
+    "wing-camp": [1010, 520, 20], "hill": [930, 692, 20], "meadow": [958, 676, 14], "flak-1": [1120, 775, 10], "flak-2": [1125, 830, 10],
+    "south-post": [1015, 905, 34], "shore": [1172, 905, 14], "harpoons": [1174, 925, 10], "sky": [1500, 700, 20]
+  },
+  "units": [
+    {"type": "drawbridge", "player": 0, "count": 2, "at": "pier", "tag": "boat"},
+    {"type": "riflemen", "player": 0, "count": [5, 4, 4, 4], "at": "camp"},
+    {"type": "missile-team", "player": 0, "count": 4, "at": "camp"},
+    {"type": "halberd", "player": 0, "count": [3, 2, 2, 4], "at": "camp"},
+    {"type": "haversack", "player": 1, "count": [3, 3, 3, 4], "at": "wing-camp", "tag": "bird"},
+    {"type": "gull", "player": 1, "count": 1, "at": "wing-camp"},
+    {"type": "riflemen", "player": 1, "count": [5, 5, 5, 6], "at": "wing-camp"},
+    {"type": "missile-team", "player": 1, "count": [5, 4, 4, 5], "at": "wing-camp"},
+    {"type": "siege-mortar", "player": 3, "count": 2, "at": "hill", "tag": "mortar", "name": "Big Gun", "least": 30},
+    {"type": "conscripts", "player": 3, "count": [2, 3, 4, 5], "at": "hill", "tag": "hill-guard"},
+    {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "bank", "tag": "west-guard"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 3], "at": "west-gate", "tag": "west-guard"},
+    {"type": "conscripts", "player": 3, "count": [2, 3, 3, 4], "at": "west-gate", "tag": "west-guard"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 2], "at": "east-gate", "tag": "east-guard"},
+    {"type": "conscripts", "player": 3, "count": [2, 3, 3, 3], "at": "east-gate", "tag": "east-guard"},
+    {"type": "flak-tower", "player": 3, "count": 1, "at": "flak-1", "tag": "flak", "least": 30},
+    {"type": "flak-tower", "player": 3, "count": 1, "at": "flak-2", "tag": "flak", "least": 30},
+    {"type": "strider", "player": 3, "count": 2, "at": "market", "tag": "east-guard"}
+  ],
+  "goals": [
+    {"id": "guns", "text": "Take the big guns", "at": "hill", "by": "bird", "dock": "meadow"},
+    {"id": "cover", "text": "Shell the west gate", "at": "hill"},
+    {"id": "east", "text": "Fly to the east gate", "at": "east-gate", "by": "bird", "dock": "east-bank"},
+    {"id": "keep", "text": "Hold the west gate", "at": "west-gate"},
+    {"id": "south", "text": "Be the night shift", "at": "south-post", "seconds": 380},
+    {"id": "shift", "text": "Be the night shift", "at": "east-street", "seconds": 380},
+    {"id": "pier", "text": "Destroy the harpoons", "at": "harpoon"},
+    {"id": "quay", "text": "Hold the quay", "at": "shore"}
+  ],
+  "without": ["both"],
+  "events": [
+    {"id": "start", "do": [{"goal": "land", "for": 0}, {"goal": "guns", "for": 1}]},
+    {"id": "loretta", "when": [{"after": "loud", "seconds": 7}, {"not": "hill-taken"}], "do": [{"say": "egypt", "for": 1, "text": "Loretta, the guns on the hill first. They hear every boat.", "mood": "whispers now, too late"}]},
+    {"id": "hill-taken", "when": [{"near": "hill", "who": "own", "least": 2}, {"near": "hill", "who": "theirs", "most": 0}], "wait": 2, "do": [
+      {"done": "guns"}, {"join": "mortar", "player": 1}, {"say": "nine", "text": "Please do not touch the night guns. Oh. You have touched them.", "mood": "polite, one step behind"}]},
+    {"id": "aims", "when": [{"after": "hill-taken", "seconds": 3}, {"not": "inside"}], "do": [{"goal": "cover", "for": 1}]},
+    {"id": "sees", "when": [{"after": "hill-taken", "seconds": 8}, {"not": "inside"}], "do": [{"say": "egypt", "for": 1, "text": "Big guns, small eyes. They only hit what our friend sees.", "mood": "an expert, he read the label"}]},
+    {"id": "ashore", "when": [{"near": "bank", "who": "first", "least": 3}, {"not": "inside"}], "do": [{"done": "land"}, {"goal": "west", "for": 0}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "first", "most": 12}, {"not": "hired"}], "every": [35, 32, 30, 28], "times": 25, "do": [
+      {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 3, 3], "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": [3, 3, 4, 4], "at": "camp"}}]},
+    {"id": "help-wings", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 12}, {"not": "hired"}], "every": [35, 32, 30, 28], "times": 25, "do": [
+      {"send": {"type": "riflemen", "player": 1, "count": [2, 2, 2, 3], "at": "wing-camp"}}, {"send": {"type": "missile-team", "player": 1, "count": [2, 2, 3, 3], "at": "wing-camp"}}]},
+    {"id": "birds", "when": [{"after": "start", "seconds": 5}, {"alive": "bird", "most": 1}, {"not": "hired"}], "wait": 10, "every": 40, "times": 12, "do": [{"send": {"type": "haversack", "player": 1, "at": "wing-camp", "tag": "bird"}}]},
+
+    {"id": "inside", "when": [{"near": "west-gate", "who": "own", "least": 3}, {"near": "west-gate", "who": "theirs", "most": 0}], "wait": 3, "do": [
+      {"done": "land"}, {"done": "west"}, {"holds": "flak"}, {"goal": "keep", "for": 0},
+      {"send": {"type": "missile-team", "player": 0, "count": [2, 2, 3, 4], "at": "bank"}},
+      {"send": {"type": "missile-team", "player": 1, "count": [2, 2, 3, 5], "at": "wing-camp"}}, {"send": {"type": "riflemen", "player": 1, "count": [2, 2, 3, 4], "at": "wing-camp"}},
+      {"say": "usa", "text": "The door has two locks: two gates, one moment. I have wings.", "mood": "reads it from an old plan"}]},
+    {"id": "fly", "when": [{"after": "inside", "seconds": 5}, {"after": "hill-taken", "seconds": 5}, {"not": "hired"}], "do": [{"done": "cover"}, {"goal": "east", "for": 1}, {"say": "egypt", "for": 1, "text": "The switch for the flak was in the west gate. Fly, Loretta!", "mood": "proud, as if he had found it"}]},
+    {"id": "watch", "when": [{"after": "inside", "seconds": 25}], "every": [90, 80, 80, 80], "times": 8, "until": "hired", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 1, 1], "at": "south-west", "tag": "west-guard", "order": "Attack", "to": "west-gate"}},
+      {"send": {"type": "conscripts", "player": 3, "count": [1, 2, 2, 2], "at": "tower", "tag": "west-guard", "order": "Attack", "to": "west-gate"}}]},
+    {"id": "watch-east", "when": [{"after": "fly", "seconds": 60}], "every": [90, 80, 80, 80], "times": 8, "until": "hired", "do": [
+      {"send": {"type": "strider", "player": 3, "count": 1, "at": "ford", "tag": "east-guard", "order": "Attack", "to": "east-gate"}}]},
+
+    {"id": "hired", "when": [{"after": "fly"}, {"near": "west-gate", "who": "own", "least": 2}, {"near": "east-gate", "who": "own", "least": 2}, {"near": "east-gate", "who": "theirs", "most": 0}], "wait": 5, "do": [
+      {"done": "keep"}, {"done": "east"}, {"join": "west-guard", "player": 0}, {"join": "hill-guard", "player": 0}, {"join": "east-guard", "player": 1}, {"join": "flak", "player": 1}, {"join": "mortar", "player": 1}, {"fights": "flak"},
+      {"say": "nine", "text": "You are the night shift. You are 65 years late.", "mood": "strict, then relieved"}]},
+    {"id": "yes", "when": [{"after": "hired", "seconds": 7}], "do": [{"say": "usa", "text": "Say yes, Commander. Just say yes.", "mood": "quick whisper"}]},
+    {"id": "duty", "when": [{"after": "hired", "seconds": 13}], "do": [
+      {"goal": "south", "for": 0}, {"goal": "shift", "for": 1}, {"say": "nine", "text": "My guards are yours now. The day shift must not come in early.", "mood": "hands over the keys"}]},
+    {"id": "day", "when": [{"after": "duty", "seconds": 18}], "every": [56, 48, 46, 44], "times": 30, "until": "ends", "do": [
+      {"send": {"type": "halberd", "player": 4, "count": [1, 2, 2, 3], "at": "south-road", "order": "Attack", "to": "square"}},
+      {"send": {"type": "riflemen", "player": 4, "count": [2, 3, 3, 3], "at": "south-road", "order": "Attack", "to": "square"}}]},
+    {"id": "day-east", "when": [{"after": "duty", "seconds": 30}], "every": [56, 48, 46, 44], "times": 30, "until": "ends", "do": [
+      {"send": {"type": "skiff-lancer", "player": 4, "count": [2, 2, 3, 3], "at": "ford", "order": "Attack", "to": "east-street"}},
+      {"send": {"type": "strider", "player": 4, "count": [0, 1, 1, 1], "at": "ford", "order": "Attack", "to": "east-street"}}]},
+    {"id": "day-air", "when": [{"after": "duty", "seconds": 90}], "every": [80, 70, 60, 52], "times": 30, "until": "ends", "do": [
+      {"send": {"type": "shrike", "player": 4, "count": [1, 2, 2, 3], "at": "sky", "order": "Attack", "to": "square"}}]},
+    {"id": "early", "when": [{"after": "day", "seconds": 5}], "do": [{"say": "usa", "text": "The day shift! From the south, and over the ford. They look eager.", "mood": "alarmed, a little impressed"}]},
+    {"id": "manager", "when": [{"after": "duty", "seconds": 225}], "do": [
+      {"send": {"type": "colossus", "player": 4, "at": "south-road", "tag": "boss", "order": "Attack", "to": "square", "health": [50, 70, 85, 100], "name": "Day Manager"}},
+      {"say": "nine", "text": "Oh. The day manager. Please look busy.", "mood": "for the first time a little nervous"}]},
+    {"id": "rockets", "when": [{"after": "manager", "seconds": 12}], "do": [
+      {"send": {"type": "grenadiers", "player": 0, "count": [3, 4, 5, 7], "at": "square"}}, {"send": {"type": "gun-truck", "player": 1, "count": [2, 2, 3, 3], "at": "square"}},
+      {"say": "egypt", "text": "That is a big manager. Rockets for you, long guns for Loretta!", "mood": "impressed, helpful"}]},
+    {"id": "more", "when": [{"after": "duty"}, {"near": "square", "who": "first", "most": 13}], "every": [36, 34, 32, 28], "times": 40, "until": "enter", "do": [
+      {"send": {"type": "coil-crawler", "player": 0, "count": [2, 2, 2, 3], "at": "square"}}, {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "square"}}]},
+    {"id": "more-east", "when": [{"after": "duty"}, {"near": "east-street", "who": "second", "most": 9}], "every": [36, 34, 32, 28], "times": 40, "until": "ends", "do": [
+      {"send": {"type": "cuirassier", "player": 1, "count": [2, 2, 2, 3], "at": "east-street"}}, {"send": {"type": "missile-team", "player": 1, "count": [2, 2, 2, 3], "at": "east-street"}}]},
+
+    {"id": "ends", "when": [{"after": "duty", "seconds": 380}], "do": [
+      {"done": "south"}, {"done": "shift"},
+      {"say": "nine", "text": "Your shift is over. The door opens for both commanders.", "mood": "satisfied"},
+      {"send": {"type": "harpoon-pier", "player": 4, "at": "harpoons", "tag": "harpoon", "name": "Harpoons"}},
+      {"send": {"type": "halberd", "player": 4, "count": [1, 1, 2, 3], "at": "shore", "tag": "shore-guard"}}, {"send": {"type": "riflemen", "player": 4, "count": [2, 3, 3, 4], "at": "shore", "tag": "shore-guard"}},
+      {"goal": "pier", "for": 0}, {"goal": "sail", "for": 1}, {"look": "harpoons", "seconds": 10},
+      {"send": {"type": "moray", "player": 1, "at": "south-river", "tag": "shirt", "name": "Clean Shirt"}},
+      {"send": {"type": "coxswain", "player": 1, "count": [3, 3, 3, 4], "at": "south-river"}},
+      {"send": {"type": "lamplighter", "player": 1, "count": [1, 1, 1, 2], "at": "south-river"}},
+      {"send": {"type": "coxswain", "player": 4, "count": [2, 3, 4, 5], "at": "river", "tag": "day-boats"}}]},
+    {"id": "ship", "when": [{"after": "ends", "seconds": 8}], "do": [{"say": "usa", "text": "That is us, in the submarine. Hatem named it.", "mood": "a little tired of him, still smiling"}]},
+    {"id": "small", "when": [{"after": "ship", "seconds": 8}], "do": [{"say": "egypt", "text": "It is clean. It is very small. And there are harpoons at the quay!", "mood": "squeezed in, looks through the periscope"}]},
+    {"id": "clear", "when": [{"after": "ends", "seconds": 2}, {"alive": "harpoon", "most": 0}], "do": [{"done": "pier"}, {"goal": "quay", "for": 0}]},
+    {"id": "hunters", "when": [{"after": "ends", "seconds": 40}], "every": [55, 48, 42, 38], "times": 8, "until": "enter", "do": [
+      {"send": {"type": "coxswain", "player": 4, "count": [1, 1, 2, 2], "at": "river", "order": "Hunt"}}]},
+    {"id": "last-shift", "when": [{"after": "ends", "seconds": 50}], "every": [70, 60, 52, 46], "times": 8, "until": "enter", "do": [
+      {"send": {"type": "halberd", "player": 4, "count": [1, 1, 1, 2], "at": "south-road", "order": "Attack", "to": "shore"}}]},
+    {"id": "sunk", "when": [{"after": "ends", "seconds": 1}, {"alive": "shirt", "most": 0}], "wait": 5, "every": 12, "times": 2, "until": "enter", "do": [
+      {"send": {"type": "moray", "player": 1, "at": "south-river", "tag": "shirt", "name": "Clean Shirt"}},
+      {"send": {"type": "coxswain", "player": 1, "count": 2, "at": "south-river"}},
+      {"say": "egypt", "text": "We can swim. The shirt cannot. We take the next boat!", "mood": "out of breath, cheerful"}]},
+    {"id": "enter", "when": [{"near": "quay", "who": "shirt", "least": 1}], "do": [
+      {"peace": true}, {"done": "sail"}, {"done": "pier"}, {"done": "quay"}, {"say": "nine", "text": "Two commanders. One shirt. Please come in.", "mood": "checks a list"}]}
+  ]
+}
