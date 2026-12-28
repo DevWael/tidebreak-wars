@@ -159,7 +159,7 @@ def sky_carrier():
 
 def simurgh():
     """The great bird of the old tales, made by a goldsmith: a golden body with a breast of turquoise scales, a crown of jewels, wings of long blades that beat, and a tail that opens like a fan with a light in each feather."""
-    m = craft(1024, 611)
+    m = craft(1024, 611, False)
     b = Body(m, [(-3.9, 0.12, 0.34, 0.14, 0.18), (-2.6, 0.08, 0.92, 0.62, 0.66), (-0.8, 0.02, 1.30, 0.90, 0.98, 2.3), (0.9, 0.0, 1.32, 0.94, 1.02, 2.3), (2.3, 0.10, 1.02, 0.86, 0.88, 2.1), (3.3, 0.40, 0.66, 0.62, 0.60)], 24)
     b.skin("polished", whole=True)
     b.skin("turquoise", 0.6, 3.3, 190, 350, 0.02)
@@ -271,7 +271,7 @@ def simurgh():
 
 def solar_ibis():
     """An ibis that lives on light: very long wings of dark glass in golden frames, cut like feathers at the back, a black head with a bent beak, legs that trail behind, and below it the round mirror that lights the ground."""
-    m = craft(1024, 591)
+    m = craft(1024, 591, False)
     b = Body(m, [(-5.7, 0.34, 0.05, 0.05, 0.05), (-4.2, 0.28, 0.14, 0.14, 0.14), (-2.2, 0.18, 0.34, 0.32, 0.32), (-0.2, 0.10, 0.54, 0.50, 0.46), (1.3, 0.12, 0.50, 0.46, 0.42), (2.3, 0.26, 0.28, 0.28, 0.27)], 18)
     b.skin("enamel", whole=True)
     b.skin("team", -4.0, -1.25, 20, 160, 0.015)
@@ -374,9 +374,14 @@ def ghost():
         skin.piece([5.5, 7.0, tip], [0.90, 1], "stealthdark", far=([0, 2], [0, 1]))
         skin.piece([0, 1.0, 1.75, 3.7, 5.5, tip], [0, 0.32, 0.60, 1], "stealthdark", 0)
         over = lambda x, z, h=0.03: [x, top(x, z) + h, z]
-        # The intake: a slit with teeth, and the hot slot behind.
+        # The intake: a wedge that stands on the wing, its mouth black, its lip a saw. The hot slot is behind it.
+        high = top(2.35, 0.4) + 0.24
+        q = {k: v for k, v in zip("abcdefgh", ([1.62, high - 0.62, 1.05], [3.08, high - 0.70, 0.75], [2.86, high, 0.98], [1.84, high, 1.28], [1.70, top(1.70, -1.5) - 0.03, -1.5], [3.00, top(3.00, -1.5) - 0.03, -1.5], [2.35, high + 0.02, 1.62], [2.35, top(2.35, -1.5) + 0.03, -1.5]))}
         with m.only(0, 3):
-            m.solid([[over(1.62, 1.55, 0.02), over(3.05, 1.05, 0.02), over(2.95, 0.55, 0.26), over(1.75, 0.80, 0.26)], [over(1.75, 0.80, 0.26), over(2.95, 0.55, 0.26), over(2.9, -0.5, 0.02), over(1.8, -0.4, 0.02)]], ["black", "stealthdark"])
+            m.solid([[q[k] for k in face] for face in ("abcgd", "dgh", "gch", "dhe", "chf", "ead", "bfc")], ["black", "stealth", "stealth", "stealthdark", "stealthdark", "stealthdark", "stealthdark"])
+        with m.baked():
+            for u, v in ("dg", "gc"):
+                m.tube(q[u], q[v], 0.05, "pale", 6)
         with m.only(0, 3):
             m.face([over(1.72, -1.72, 0.05), over(2.98, -1.72, 0.05), over(3.06, -1.98, 0.05), over(1.64, -1.98, 0.05)], "flameglow")
             m.sheet([[over(x, z, 0.035) for x in (1.60, 2.35, 3.10)] for z in (-3.0, -2.5, -2.0)], "heated", crease=60, coarse=((0, 2), range(3)))
@@ -397,15 +402,15 @@ def ghost():
     for s in (1, -1):
         turned = lambda *q: [list(q), list(q)[::-1]][s < 0]
         for q in (turned(f("nose", s), f("a", s), f("roof", s)), turned(f("a", s), f("b", s), f("back", s), f("roof", s)), turned(f("b", s), f("tail", s), f("back", s))):
-            m.face(q, "canopy")
+            m.face(q, "amberglass")
             with m.baked():
                 for u, v in zip(q, q[1:] + q[:1]):
                     m.tube(u, v, 0.035, "stealthdark", 5)
-    m.face([f("nose", 1), f("roof", 1), f("roof", -1)], "canopy")
-    m.face([f("roof", 1), f("back", 1), f("back", -1), f("roof", -1)], "canopy")
+    m.face([f("nose", 1), f("roof", 1), f("roof", -1)], "amberglass")
+    m.face([f("roof", 1), f("back", 1), f("back", -1), f("roof", -1)], "amberglass")
     m.face([f("back", 1), f("tail", 1), f("back", -1)], "stealthdark")
     # The spine in the colour of the side.
-    m.sheet([[[x, top(abs(x), z) + 0.03, z] for x in (w, 0, -w)] for z, w in ((-4.4, 0.06), (-3.6, 0.36), (-2.4, 0.62), (-1.2, 0.62), (0.0, 0.40), (0.55, 0.08))], "team", crease=60, coarse=(range(6), range(3)))
+    m.sheet([[[x * w, top(abs(x * w), z) + 0.055, z] for x in (1, 0.72, 0.36, 0, -0.36, -0.72, -1)] for z, w in ((-4.4, 0.06), (-4.0, 0.21), (-3.6, 0.36), (-3.0, 0.49), (-2.4, 0.62), (-1.8, 0.62), (-1.2, 0.62), (-0.6, 0.51), (0.0, 0.40), (0.55, 0.08))], "team", crease=60, coarse=(range(0, 10), range(7)))
     # The escorts: arrows with two fins and one eye.
     away = 10.3
     for _ in m.both("escort"):
@@ -504,7 +509,7 @@ def blizzard():
 
 def night_owl():
     """An owl of the size of a house: a round face of feathers with two huge lit eyes, ears, wings as broad as a barn door with soft fingers, and no engine to be heard."""
-    m = craft(1024, 531)
+    m = craft(1024, 531, False)
     b = Body(m, [(-3.1, 0.14, 0.30, 0.10, 0.12), (-2.3, 0.20, 0.95, 0.40, 0.42), (-0.6, 0.26, 1.42, 0.74, 0.76, 2.2), (0.9, 0.28, 1.50, 0.86, 0.84, 2.2), (2.1, 0.28, 1.40, 0.90, 0.80), (2.75, 0.24, 1.10, 0.72, 0.66)], 26)
     b.skin("stealth", whole=True)
     b.skin("team", -2.4, 0.4, 50, 130, 0.02)
@@ -573,7 +578,7 @@ def night_owl():
 
 def lammergeier():
     """The bearded vulture: a bare head with a red ring around its eye and a black beard, a breast the colour of rust, wings that hang on two great rotors and tilt, and claws that close around whatever it wants."""
-    m = craft(1024, 541)
+    m = craft(1024, 541, False)
     b = Body(m, [(-4.6, 0.62, 0.10, 0.10, 0.10), (-3.4, 0.55, 0.34, 0.30, 0.32), (-1.6, 0.42, 0.78, 0.68, 0.74), (0.4, 0.34, 0.98, 0.88, 0.92, 2.2), (1.7, 0.32, 0.84, 0.80, 0.80, 2.1), (2.7, 0.40, 0.50, 0.50, 0.48)], 22)
     b.skin("enamel", whole=True)
     b.skin("russet", -1.8, 2.7, 175, 365, 0.025)
@@ -646,7 +651,7 @@ def lammergeier():
 
 def swallow():
     """A swallow: wings bent like a bow, a dark shining back, a red throat, a white breast, and a tail like a fork as long as its body."""
-    m = craft(1024, 521)
+    m = craft(1024, 521, False)
     b = Body(m, [(-3.8, 0.12, 0.16, 0.14, 0.14), (-2.4, 0.13, 0.46, 0.40, 0.40), (-0.4, 0.12, 0.66, 0.56, 0.56, 2.2), (1.6, 0.08, 0.60, 0.52, 0.52, 2.2), (3.0, 0.02, 0.42, 0.38, 0.38), (4.1, -0.05, 0.22, 0.20, 0.20), (4.75, -0.09, 0.05, 0.05, 0.05)], 22)
     b.skin("stealthdark", a0=-10, a1=190, whole=True)
     b.skin("enamel", a0=190, a1=350)
@@ -685,7 +690,7 @@ def swallow():
 
 def stork():
     """A stork that brings what everybody waits for: a bundle of cloth hangs from its long red beak, white wings end in black fingers, and tall legs stand in floats."""
-    m = craft(1024, 551)
+    m = craft(1024, 551, False)
     b = Body(m, [(-3.4, 0.86, 0.10, 0.10, 0.10), (-2.5, 0.76, 0.36, 0.32, 0.34), (-1.0, 0.50, 0.82, 0.76, 0.80, 2.3), (0.7, 0.42, 0.90, 0.84, 0.86, 2.4), (1.7, 0.52, 0.72, 0.70, 0.66, 2.2), (2.5, 0.72, 0.40, 0.40, 0.38)], 24)
     b.skin("enamel", whole=True)
     b.skin("team", -3.0, -0.9, 20, 160, 0.02)
@@ -749,7 +754,7 @@ def stork():
 
 def arrow():
     """An arrow, nothing else: a head of dark metal that glows from the speed, a long shaft, and at its end feathers in the colour of the side between two engines."""
-    m = craft(1024, 511)
+    m = craft(1024, 511, False)
     b = Body(m, [(-7.3, 0.04, 0.55, 0.22, 0.22, 2.4), (-5.0, 0.08, 0.92, 0.42, 0.34, 2.3), (-1.0, 0.08, 0.72, 0.44, 0.36, 2.2), (3.0, 0.04, 0.46, 0.34, 0.28), (5.2, 0.0, 0.34, 0.24, 0.22)], 20)
     b.skin("stealth", whole=True)
     # The head: four edges, hot at the tip.
@@ -800,7 +805,7 @@ def scales(m, b, z0, z1, step, a0=20, a1=160, wide=14, paint="gilt", radius=0.02
 
 def dragon_kite():
     """The head of the dragon: lacquer and gold, horns like antlers, brows that burn, whiskers in the wind, a mane in the colour of the side, and a fire in its throat behind the guns."""
-    m = craft(1024, 571)
+    m = craft(1024, 571, False)
     b = Body(m, [(-1.95, 0.05, 0.60, 0.58, 0.58), (-0.7, 0.14, 0.92, 0.84, 0.80, 2.2), (0.5, 0.18, 0.96, 0.80, 0.70, 2.4), (1.2, 0.12, 0.72, 0.60, 0.46, 2.4), (2.2, 0.08, 0.60, 0.42, 0.26, 2.6), (2.85, 0.14, 0.56, 0.38, 0.22, 2.4), (3.08, 0.14, 0.40, 0.26, 0.16), (3.18, 0.14, 0.12, 0.08, 0.05)], 22)
     b.skin("lacquer", ends="iron", whole=True)
     scales(m, b, -1.7, 0.6, 0.34, 0, 180, 15)
@@ -962,7 +967,7 @@ def night_crane():
 
 def wren():
     """The small one that lives on the flying deck: plump, quick, wings that point forward and a tail that stands up as that of a wren does."""
-    m = craft(512, 461)
+    m = craft(512, 461, False)
     b = Body(m, [(-1.85, 0.05, 0.17, 0.15, 0.15), (-1.1, 0.06, 0.32, 0.28, 0.26), (-0.1, 0.06, 0.36, 0.32, 0.30, 2.2), (0.9, 0.02, 0.27, 0.24, 0.24), (1.7, -0.02, 0.13, 0.12, 0.12), (2.1, -0.03, 0.02, 0.02, 0.02)], 16)
     b.skin("enamel", sub=0, whole=True)
     b.skin("team", 0.95, 1.7, out=0.012, sub=0)
@@ -989,7 +994,7 @@ def wren():
 
 def fledgling():
     """One of the young of the great bird: gold and turquoise, all wing and beak, with one jewel on its breast."""
-    m = craft(512, 621)
+    m = craft(512, 621, False)
     b = Body(m, [(-0.72, 0.05, 0.05, 0.05, 0.05), (-0.30, 0.03, 0.20, 0.17, 0.17), (0.15, 0.03, 0.22, 0.20, 0.20), (0.45, 0.08, 0.16, 0.16, 0.16), (0.66, 0.12, 0.17, 0.16, 0.15), (0.80, 0.11, 0.09, 0.08, 0.08)], 14)
     b.skin("polished", sub=0, whole=True)
     b.skin("turquoise", 0.40, 0.76, 0, 180, 0.012, sub=0)
