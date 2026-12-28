@@ -18,11 +18,11 @@ public partial class SelfTest
             foreach (bool bases in new[] { false, true })
             {
                 MatchChoice.SetBases(bases);
-                (int One, int Other)[] near = MatchChoice.PairsOf(plan.Title, bases, MatchChoice.Places);
+                (int One, int Other)[] near = MatchChoice.PairsOf(plan.Title, bases);
                 string what = $"{plan.Title}, {(bases ? "bases" : "vents")}";
                 int[][] seats = [.. Enumerable.Range(1, 60).Select(seed => MatchChoice.Setup((ulong)seed).Players.Select(p => p.Start ?? -1).ToArray())];
                 int[] seconds = [.. near.Select(n => ways.TimeTo(n.One - 1, false, map.Home(n.Other - 1, Mover.Land)) / 16 / Tide.TicksPerSecond)];
-                Check($"{what}: one against one starts one to two minutes apart, or a little more", seconds.Length > 0 && seconds.All(s => s is >= 60 and <= 140), string.Join(" ", seconds));
+                Check($"{what}: one against one starts one to two minutes apart, or a little more; up to four in a race for vents", seconds.Length > 0 && seconds.All(s => s >= 60 && s <= (bases ? 140 : 240)), string.Join(" ", seconds));
                 Check($"{what}: the seed chooses among all these places, on both sides", near.All(n => seats.Any(s => s[0] == n.One - 1 && s[1] == n.Other - 1) && seats.Any(s => s[1] == n.One - 1 && s[0] == n.Other - 1))
                     && seats.All(s => near.Any(n => s.Order().SequenceEqual(new[] { n.One - 1, n.Other - 1 }.Order()))));
             }

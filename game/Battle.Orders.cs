@@ -54,9 +54,9 @@ public partial class Battle
     }
 
     // While the match stands still its answer to a switch is not back yet, so the last order counts.
-    public bool AutoOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetAuto && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Auto[unit];
-    public bool CaresOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetCare && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Cares[unit];
-    public Stance StanceOf(int unit) => _orders.FindLast(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
+    public bool AutoOf(int unit) => Unheard.LastOrDefault(o => o.Kind == OrderKind.SetAuto && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Auto[unit];
+    public bool CaresOf(int unit) => Unheard.LastOrDefault(o => o.Kind == OrderKind.SetCare && o.Units.Contains(unit)) is { } order ? order.Cell > 0 : Now.Cares[unit];
+    public Stance StanceOf(int unit) => Unheard.LastOrDefault(o => o.Kind == OrderKind.SetStance && o.Units.Contains(unit)) is { } order ? (Stance)order.Cell : Now.Stances[unit];
 
     private static readonly string[] StanceText =
         [N("Guard"), N("Aggressive"), N("Hold ground"), N("Hold fire")];

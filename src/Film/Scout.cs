@@ -66,8 +66,8 @@ public sealed class Scout(int eyes = -1)
                     Kills.Add(new Kill(world.Tick, hit.Killer, world.X[killer], world.Y[killer], value, world.Team[killer]));
                 break;
             case EventKind.CommandLost:
-                // The slot of what is lost is not used again for ten seconds.
-                if (Losses.FindLastIndex(l => l.Tick == world.Tick && l.Building && world.TypeOf(l.Id & 0xffff).Role == Role.Command) is >= 0 and var main)
+                // The rules tell it at the beginning of the tick after the blow. The slot of what is lost is not used again for ten seconds.
+                if (Losses.FindLastIndex(l => l.Tick >= world.Tick - 1 && l.Building && world.Player[l.Id & 0xffff] == unit && world.TypeOf(l.Id & 0xffff).Role == Role.Command) is >= 0 and var main)
                     Losses[main] = Losses[main] with { Value = Losses[main].Value + 4000 };
                 break;
             case EventKind.Launched when Power.Of(world.Types[happened.Other]) is { } power && match.Strikes.LastOrDefault(s => s.Player == unit && s.Start >= world.Tick - 1) is { } strike:

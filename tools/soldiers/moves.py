@@ -385,6 +385,21 @@ def cheers(s, u, t):
     return p
 
 
+def salutes(s, u, t):
+    """Before the flag: straight, the flat right hand at the rim of the helmet, what he carries on his back."""
+    p = Pose(s.bones)
+    breath = np.sin(TAU * u)
+    p.body([0, 0.004 * breath, 0], hips=np.eye(3), chest=pitch(-0.055 - 0.010 * breath), head=pitch(-0.07), shrug=(0.0, 0.012))
+    stands(p, s, out=0.38)
+    s.slung(p)
+    h = p.r[HEAD]
+    p.arm(-1, p.p[HEAD] + h @ np.array([-0.135, 0.150, 0.110]), h @ [0.80, 0.50, 0.12], h @ [0.10, -0.25, 1.0], (-1, -0.12, 0.30))
+    p.arm(1, p.p[ARM_L] + [0.075, -0.60, 0.02], [0.02, -1, 0.04], [0, 0, 1], (0.5, -0.1, -1))
+    tails(p, 0.01 * breath)
+    s.extra(p, u, t)
+    return p
+
+
 def self_high(s, p, up):
     return p.p[ARM_R] + np.array([-0.17, 0.36 + up, 0.10])
 
@@ -1243,6 +1258,8 @@ def moves_of(s):
     if s.crawls:
         out |= dict(lie=(3.0, 5, True, lambda u, t: shoots(s, u, t, "lie", False)), fire_lie=(0.55, 24, False, lambda u, t: shoots(s, u, t, "lie", True)))
     out |= s.more()
+    if isinstance(s, (Rifle, Old, Long, Launcher, Rocket, Tool, Lance)):
+        out |= dict(salute=(3.4, 5, True, lambda u, t: salutes(s, u, t)))    # the last one, so that all others keep their rows
     return out
 
 

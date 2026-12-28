@@ -74,6 +74,7 @@ public sealed partial class Bot
     private readonly int[,] _habit;             // for each part of the tide: the enemy's strength at each vent, and elsewhere
     private (int Tick, int Before, int After) _expected = (-1, 0, 0); // what its army should be worth after the fight it is in
 
+    internal byte Who => _player;
     public Bot(Match match, byte player, BotLevel level, ulong seed)
     {
         _match = match;
