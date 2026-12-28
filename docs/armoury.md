@@ -5,7 +5,7 @@ Everything that can be built stands in one dock hall by the sea, and all of it c
 | | |
 | --- | --- |
 | ![](../design/shots/ARMOURY-hall.jpg) | ![](../design/shots/ARMOURY-near.jpg) |
-| ![](../design/shots/ARMOURY-range.jpg) | ![](../design/shots/ARMOURY-giants.jpg) |
+| ![](../design/shots/ARMOURY-range.jpg) | |
 
 ## What one does there
 
