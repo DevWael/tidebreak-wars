@@ -77,23 +77,22 @@ def pupil(s):
     return np.broadcast_to(np.array([0.010, 0.014, 0.018]), s.P.shape), 0.95, 0.0, 0, 0
 
 
-def salt(s, light=(1.0, 0.50, 0.17), dark=(0.86, 0.20, 0.05)):
-    """Rock salt: orange and red in uneven bands, with a warm light inside that is strongest near its root. Its blue stays low, so that no country paints over it."""
-    along = s.b / max(s.high, 0.1)
+CROOKED = (1.30, 0.20)    # the way the great crystal leans, and how far
+
+
+def hotsalt(s):
+    """The great crystal: red like the salt of the mountains, with a heart as bright as a lamp where the claws hold it. Each face has a light of its own,
+    and there are no bright lines on the edges: where they met they looked like a star.
+    Its blue stays below 0.23, so that no country paints over it."""
+    cloud = noise(s.P, 0.9, 24, 4)
     band = noise(np.stack([s.b * 0.8 + 0.25 * s.a, s.b * 0 + 7, s.b * 0], -1) + s.P * 0.12, 0.8, 23)
-    cloud = noise(s.P, 0.55, 24, 4)
-    deep = smooth(0.32, 0.68, 0.6 * band + 0.4 * cloud)[..., None]
-    colour = np.array(light) * (1 - deep) + np.array(dark) * deep
-    edge = smooth(0.11, 0.0, s.edge)
+    colour = np.array([1.0, 0.22, 0.225]) * (1 - band)[..., None] + np.array([1.0, 0.40, 0.225]) * band[..., None]
     way = np.array([float(np.mean(s.N[n])) for n in range(3)])
-    side = 0.62 + 0.42 * max(0.0, float(way @ np.array([-0.45, 0.45, 0.77]))) + 0.14 * (way[0] > 0.3)    # each face catches the light in its own way
-    colour = colour * ((0.76 + 0.34 * cloud) * side * (1.12 - 0.26 * along))[..., None]
-    white = (0.62 * edge)[..., None]
-    return colour * (1 - white) + np.array([1.0, 0.70, 0.24]) * white, 0.20, 0.0, 0.15 + 0.24 * np.clip(1 - along, 0, 1) * (0.5 + cloud) + 0.14 * edge, 0.01 * cloud
-
-
-def coral(s):
-    return salt(s, (1.0, 0.36, 0.20), (0.80, 0.13, 0.10))
+    face = 0.50 + 0.50 * max(0.0, float(way @ np.array([-0.45, 0.45, 0.77]))) + 0.30 * (np.sin(way[0] * 7 + way[2] * 11) > 0)
+    hot = smooth(6.1, 3.6, s.P[..., 1] + 0.8 * (cloud - 0.5))
+    colour = np.clip(colour * (0.84 + 0.30 * cloud)[..., None] * face, 0, 1)
+    colour = colour * (1 - hot[..., None]) + np.array([1.0, 0.74, 0.22]) * hot[..., None] * (0.50 + 0.50 * face)
+    return colour, 0.2, 0.0, np.clip(0.13 + 0.10 * face + 0.32 * hot, 0, 0.6), 0
 
 
 def crust(s):
@@ -174,10 +173,10 @@ def key(s):
     return np.array([0.94, 0.64, 0.05]) * (0.88 + 0.20 * noise(s.P, 0.4, 210))[..., None], 0.35, 0.35, 0.06, 0
 
 
-for _paint in (optic, veil, glow_under, volt, copper, bright_copper, iris, pupil, salt, coral, crust, sandstone, jali, tile_team, spark, signal, planks, timber, shingle_team, sunny, plaster, key):
+for _paint in (optic, veil, glow_under, volt, copper, bright_copper, iris, pupil, hotsalt, crust, sandstone, jali, tile_team, spark, signal, planks, timber, shingle_team, sunny, plaster, key):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"tile_team", "shingle_team", "plaster"}
-paints.SOFT |= {"optic", "veil", "glow_under", "volt", "iris", "pupil", "spark", "signal", "salt", "coral", "crust", "jali", "sunny"}
+paints.SOFT |= {"optic", "veil", "glow_under", "volt", "iris", "pupil", "spark", "signal", "hotsalt", "crust", "jali", "sunny"}
 
 
 # ---- Shapes that come again ----
@@ -440,29 +439,24 @@ def pulse_array():
 # ---- Vanishing Gun ----
 
 def vanishing_gun():
-    """France: a gun under a lid. A round roof of armour closes the pit in the middle of a small star fort; when somebody comes near it rises like a mushroom, with a long gun below it."""
+    """France: a gun under a lid. A round roof of armour closes the pit in the middle of a square fort with blunt corners; when somebody comes near it rises like a mushroom, with a long gun below it."""
     m = Forge(1024, 205)
-    corner = [(1.55, 3.42), (1.95, 4.05), (4.92, 4.92), (4.05, 1.95), (3.42, 1.55)]
-    star = []
-    for n in range(4):
-        star += corner
-        corner = [(z, -x) for x, z in corner]
-    wall, top = star, inset(star, 0.34)
-    m.slab(wall, 0.0, 0.92, "enamel", "team", high=top, bevel=0.05)
+    wall = cut(-4.9, 4.9, -4.9, 4.9, 1.75)
+    top = inset(wall, 0.42)
+    m.slab(wall, 0.0, 0.92, "enamel", "shadow", high=top, bevel=0.05)
     rim(m, top, 0.36, 0.86, 1.18, 0.92, "enamel", "enamel", "enamel", 0.04)
     big(m, [0, 0.90, 0], [(3.24, 0), (3.20, 0.36), (3.02, 0.42), (2.78, 0.42), (2.74, 0.04)], ["enamel", "enamel", "stripes", "dark"], 32, None, (0, 1, 3, 4), (0, 1, 3, 4))
     big(m, [0, 0.94, 0], [(2.76, 0), (1.80, 0.005)], "black", 24, "black", None, None)
-    for n in around(m, 4, np.pi / 4):
-        with m.same("lamp of the bastion"), m.only(0, 2):
-            m.lathe([0, 0.92, 5.35], [(0.34, 0), (0.34, 0.34), (0.26, 0.38), (0.26, 0.60), (0.10, 0.74)], ["enamel", "enamel", "beam", "gun"], 10)
-        if n == 1:
-            with m.only(0, 2):
-                for x in (-0.54, -0.18, 0.18, 0.54):
-                    with m.same("shell"):
-                        m.lathe([x, 0.92, 4.25], [(0.15, 0), (0.15, 0.72), (0.02, 1.18)], ["brass", "orange"], 8)
-        else:
-            with m.only(0, 2), m.same("hatch of the bastion"):
-                m.box([0, 1.02, 4.28], [1.15, 0.22, 0.80], "pale", bevel=0.05)
+    # The corners: magazines under lids in the colour of the side on both sides of the front, shells and a lamp behind. They differ, so that they make no star.
+    for s in (-1, 1):
+        q = [(s * 3.30, 3.98), (s * 3.98, 3.30), (s * 3.98, 1.70), (s * 1.70, 3.98)]
+        with m.same(f"lid of the magazine {s}"):
+            m.slab(q if s > 0 else q[::-1], 0.92, 1.30, "enamel", "team", inset=0.02, bevel=0.05)
+    m.slab([(3.98, -1.70), (3.98, -3.30), (3.30, -3.98), (1.70, -3.98)], 0.92, 1.30, "enamel", "team", inset=0.02, bevel=0.05)
+    with m.only(0, 2):
+        for k in (-0.60, -0.20, 0.20, 0.60):
+            with m.same("shell"):
+                m.lathe([-3.10 + k * 0.72, 0.92, -3.10 - k * 0.72], [(0.17, 0), (0.17, 0.78), (0.02, 1.26)], ["brass", "orange"], 8)
     m.part = 1
     # What comes up: a drum with the gun in it, and its roof.
     big(m, [0, 0.55, 0], [(2.02, 0), (1.92, 2.0), (1.92, 3.25)], "enamel", 24, None, (0, 1, 2), (0, 2))
@@ -560,54 +554,47 @@ def field_turret():
                 m.lathe([0, 0, 1.42], [(0.42, 0), (0.34, 0.18)], "enamel", 8, cap="enamel")
         m.lathe([0, 0.80, 0], [(0.72, 0), (0.62, 0.30)], "enamel", 12, cap="gun")
     m.part = 1
-    m.box([0, 1.55, -0.30], [1.15, 0.98, 1.10], "enamel", bottom=True, bevel=0.08)
-    m.box([0, 2.06, -0.33], [1.24, 0.16, 1.20], "team", bevel=0.03)
-    # The shield: a bow of armour with wings that lean back.
+    # The body: a round tin with a lid in the colour of the side.
+    m.lathe([0, 1.04, -0.05], [(0.74, 0), (0.80, 0.10), (0.80, 0.86)], "enamel", 14, cap="enamel")
+    m.lathe([0, 1.88, -0.05], [(0.90, 0), (0.90, 0.16), (0.72, 0.26)], "team", 14, cap="team")
+    # Two great shields, like an open book. Their pale edge parts them from everything behind them.
     for s in (-1, 1):
-        front = [[s * 0.20, 1.06, 0.92], [s * 1.36, 1.12, 0.36], [s * 1.18, 2.12, -0.02], [s * 0.20, 2.30, 0.52]]
-        back = [np.array(p) - [0, 0, 0.16] for p in front]
-        faces = [front, back[::-1]] + [[back[k], back[(k + 1) % 4], front[(k + 1) % 4], front[k]] for k in range(4)]
-        m.solid([f if s > 0 else f[::-1] for f in faces], "team", 0.03)
-        with m.only(0, 2):
-            m.box([s * 0.74, 1.42, -0.42], [0.42, 0.56, 0.62], "enamel", bottom=True, bevel=0.05)
-    m.box([0, 1.68, 0.55], [0.62, 0.62, 0.90], "gun", bottom=True, bevel=0.05)
+        def plate(grow, front, deep):
+            a, b = np.array([s * (0.38 - grow), 0, 0.98]), np.array([s * (1.62 + grow), 0, 0.02])
+            way = unit(b - a)
+            out = np.array([-way[2], 0, way[0]]) * s
+            lean = lambda p, y: p + out * (front - 0.16 * (y - 0.8)) + [0, y, 0]
+            f = [lean(a, 0.78 - grow), lean(b, 0.92 - grow), lean(b, 2.22 + grow), lean(a, 2.50 + grow)]
+            g = [p - out * deep for p in f]
+            faces = [f, g[::-1]] + [[g[k], g[(k + 1) % 4], f[(k + 1) % 4], f[k]] for k in range(4)]
+            return [q if s > 0 else q[::-1] for q in faces]
+        m.solid(plate(0.0, 0.05, 0.12), "team", 0.03)
+        with m.whole():
+            m.solid(plate(0.10, -0.02, 0.12), "enamel")
+    m.box([0, 1.68, 0.72], [0.66, 0.70, 0.80], "gun", bottom=True, bevel=0.05)
     m.part = 2
-    m.tube([0, 1.68, 0.8], [0, 1.68, 1.55], 0.23, "enamel", 10)
-    m.tube([0, 1.68, 1.5], [0, 1.68, 2.35], 0.145, "gun", 10, ends=False)
-    m.tube([0, 1.68, 1.62], [0, 1.68, 1.80], 0.20, "amber", 10)
-    m.tube([0, 1.68, 2.28], [0, 1.68, 2.74], 0.23, "enamel", 10)
-    m.disc([0, 1.68, 2.745], [0, 0, 1], 0.13, "black", 8)
-    # The key: it turns on the middle of the turret.
+    m.tube([0, 1.68, 0.9], [0, 1.68, 1.65], 0.33, "enamel", 12)
+    m.tube([0, 1.68, 1.6], [0, 1.68, 2.35], 0.22, "gun", 10, ends=False)
+    m.tube([0, 1.68, 2.25], [0, 1.68, 2.78], 0.34, "enamel", 12)
+    m.disc([0, 1.68, 2.785], [0, 0, 1], 0.22, "black", 8)
+    # The key: it turns on the middle of the turret, and it is as wide as the shields.
     m.part = 3
-    m.lathe([0, 2.12, 0], [(0.20, 0), (0.20, 0.10), (0.10, 0.12), (0.10, 0.42)], "key", 8)
+    m.lathe([0, 2.08, 0], [(0.30, 0), (0.30, 0.14), (0.15, 0.16), (0.15, 0.80)], "key", 8)
+    m.box([0, 2.94, 0], [0.56, 0.34, 0.26], "key", bottom=True)
     for s in (-1, 1):
-        for one, sides in ((0, 12), (2, 8), (3, 6)):
+        for one, sides in ((0, 14), (2, 9), (3, 8)):
             with m.only(one, 1 if one == 0 else one), m.whole():
                 turns = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-                out = lambda r, z: [[s * 0.44 + r * np.cos(t) * 1.08, 2.80 + r * np.sin(t), z] for t in turns]
-                m.sheet([out(0.18, 0.09), out(0.42, 0.09), out(0.42, -0.09), out(0.18, -0.09), out(0.18, 0.09)][::-1], "key", True, 30, coarse=(range(5), range(sides)))
+                out = lambda r, z: [[s * 0.86 + r * np.cos(t) * 1.45, 2.96 + r * np.sin(t), z] for t in turns]
+                m.sheet([out(0.20, 0.14), out(0.52, 0.14), out(0.52, -0.14), out(0.20, -0.14), out(0.20, 0.14)][::-1], "key", True, 30, coarse=(range(5), range(sides)))
     m.part = 0
     return m
 
 
 # ---- Crystal Spire ----
 
-def spike(m, radius, high, tip, material, sides=6, foot=0.8, seed=0, lean=0.0):
-    """A crystal that stands on y = 0: uneven sides, a point that is cut on a slant."""
-    r = np.random.default_rng(seed)
-    angles = np.linspace(0, 2 * np.pi, sides, endpoint=False) + r.uniform(-0.16, 0.16, sides)
-    far = r.uniform(0.88, 1.10, sides)
-    ring_ = lambda k, y, slant: [[np.sin(a) * radius * f * k, y + slant * np.cos(a - 0.7) * radius, np.cos(a) * radius * f * k] for a, f in zip(angles, far)]
-    low, belly = ring_(foot, 0, 0), ring_(1.0, high - tip, 0.40)
-    top = [lean * radius, high, 0.25 * radius]
-    for n in range(sides):
-        k = (n + 1) % sides
-        m.face([low[n], low[k], belly[k], belly[n]], material)
-        m.face([belly[n], belly[k], top], material)
-
-
 def crystal_spire():
-    """Pakistan: a mountain of rock salt. One great crystal glows over a burst of others, in a basin of sandstone with a roof of tile_team tiles, and its light shines through screens of cut stone."""
+    """Pakistan: one huge crystal of rock salt with a glowing heart. It leans, held by three claws of copper and a ring in the colour of the side, over a basin of sandstone and tiles."""
     m = Forge(1024, 208)
     eight = lambda r: ring(8, r, np.pi / 8)
     m.slab(eight(3.24), 0, 0.34, "sandstone", "sandstone", inset=0.015, bevel=0.05)
@@ -626,20 +613,28 @@ def crystal_spire():
     for n in range(8):
         a, b = n, (n + 1) % 8
         with m.same("tiles"), m.whole():
-            m.face([[outer[a][0], 1.53, outer[a][1]], [outer[b][0], 1.53, outer[b][1]], [inner[b][0], 2.02, inner[b][1]], [inner[a][0], 2.02, inner[a][1]]], "tile_team")
-    big(m, [0, 1.90, 0], [(1.98, 0.10), (1.86, 0.20), (1.70, 0.02)], "bright_copper", 16, None, (0, 1, 2), (0, 1))
-    m.lathe([0, 1.90, 0], [(1.90, 0.02), (1.10, 0.42), (0.6, 0.5)], "crust", 12)
-    # The crystals. (x, z, way, lean, radius, length, point)
-    grown = [(0.0, -0.10, 0.6, 0.04, 1.30, 7.02, 2.7), (0.62, 0.72, 0.72, 0.42, 0.72, 4.3, 1.5), (-0.85, 0.42, -1.10, 0.50, 0.66, 3.9, 1.4), (0.10, -0.95, 3.05, 0.40, 0.74, 4.6, 1.6),
-             (-0.25, 1.10, -0.28, 0.62, 0.52, 2.9, 1.1), (1.05, -0.25, 1.85, 0.62, 0.55, 3.0, 1.1), (-0.95, -0.55, -2.05, 0.60, 0.58, 3.2, 1.2),
-             (0.85, -1.15, 2.5, 0.72, 0.38, 2.1, 0.8), (1.15, 1.0, 0.95, 0.80, 0.34, 1.8, 0.7), (-1.05, 1.15, -0.75, 0.80, 0.36, 1.9, 0.7), (-0.6, -1.35, -2.7, 0.78, 0.34, 1.8, 0.7)]
-    for n, (x, z, way, lean, radius, high, tip) in enumerate(grown):
-        with at(m, x, 2.0, z, way, lean), m.only(0, 3 if n < 7 else 2):
-            spike(m, radius, high, tip, "salt" if n in (0, 4, 5, 6, 8, 10) else "coral", 6 if n < 4 else 5, 0.86, n + 3, 0.15)
-    # Smaller ones have grown on the sides of the great one.
-    for y, t, size in ((1.9, 2.2, 0.40), (3.0, 5.0, 0.34), (3.6, 0.9, 0.28)):
-        with at(m, np.sin(t) * 0.85, 2.0 + y, np.cos(t) * 0.85, t, 0.62), m.only(0, 2):
-            spike(m, size, size * 4.6, size * 2, "salt", 5, 0.9, int(y * 10), 0.1)
+            m.face([[outer[a][0], 1.53, outer[a][1]], [outer[b][0], 1.53, outer[b][1]], [inner[b][0], 1.92, inner[b][1]], [inner[a][0], 1.92, inner[a][1]]], "tile_team")
+    m.lathe([0, 1.80, 0], [(1.98, 0.10), (1.30, 0.32), (0.6, 0.40)], "crust", 12, cap="crust")
+    # The great crystal: six faces, pointed at both ends. It leans, and nothing but three claws and a ring holds it.
+    with at(m, -0.62, 1.75, -0.18, CROOKED[0], CROOKED[1]):
+        r = np.random.default_rng(5)
+        turns = np.linspace(0, 2 * np.pi, 6, endpoint=False) + r.uniform(-0.12, 0.12, 6)
+        row = lambda radius, y, slant: [[np.sin(t) * radius, y + slant * np.cos(t - 1.0), np.cos(t) * radius] for t in turns]
+        rows = [row(0.80, 0.0, 0.0), row(1.72, 2.2, 0.0), row(2.08, 4.85, 0.75)]
+        for n in range(6):
+            k = (n + 1) % 6
+            with m.whole():
+                for low, high in zip(rows, rows[1:]):
+                    m.face([low[n], low[k], high[k], high[n]], "hotsalt")
+                m.face([rows[2][n], rows[2][k], [0.18, 7.72, 0.10]], "hotsalt")
+        for one, sides in ((0, 24), (2, 14), (3, 10)):
+            with m.only(one, 1 if one == 0 else one), m.whole():
+                band = [(1.25, 1.28), (2.22, 1.20), (2.42, 1.42), (2.42, 1.86), (2.22, 2.10), (1.55, 2.02)]
+                m.lathe([0, 0, 0], band, ["dark", "team", "team", "team", "team"], sides)
+        for n in around(m, 3, 0.55):
+            path = [[0, -0.15, 2.05], [0, 1.0, 2.50], [0, 2.1, 2.62], [0, 3.05, 2.42], [0, 3.70, 1.86]]
+            with m.same("claw"):
+                bar(m, path, [1, 0, 0], [0.90, 0.94, 0.90, 0.66, 0.14], [0.50, 0.46, 0.44, 0.36, 0.12], "bright_copper", coarse=(0, 1, 2, 3, 4))
     return m
 
 

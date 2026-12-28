@@ -457,17 +457,19 @@ def ash_mast():
 # ---- Iran ----
 
 def small_wing(m, x, y, z, angle, size):
-    """A drone: a black arrow with a light in its tail."""
+    """A drone: a broad arrow with wings in the colour of the side, a pale edge in front and a black back."""
     m.place(x, y, z, angle)
     p = lambda a, b, c: [a * size, b * size, c * size]
-    nose, left, right, top, back = p(0, 0, 1.15), p(-1.05, 0.02, -0.75), p(1.05, 0.02, -0.75), p(0, 0.36, -0.25), p(0, 0.10, -0.45)
+    nose, back = p(0, 0.10, 1.15), p(0, 0.10, -0.40)
     with m.whole(), m.same("drone"):
-        m.solid([[nose, top, left], [nose, right, top], [left, top, back], [right, back, top], [nose, left, back], [nose, back, right]], "wingblack")
-        with m.only(0, 2):
-            for s in (-1, 1):
-                q = [p(s * 0.98, 0.03, -0.25), p(s * 1.0, 0.03, -0.85), p(s * 1.05, 0.48, -0.95), p(s * 1.05, 0.48, -0.70)]
-                m.face(q[::s], "cornice")
-                m.face(q[::-s], "cornice")
+        for s in (-1, 1):
+            tip, end, near, far = p(s * 1.18, 0.10, -0.62), p(s * 1.18, 0.10, -0.98), p(0, 0.16, 0.72), p(s * 0.98, 0.16, -0.66)
+            for q, paint in (([nose, tip, far, near], "cornice"), ([near, far, end, back], "team"), ([tip, end, far], "cornice")):
+                m.face(q if s > 0 else q[::-1], paint)
+            under = [nose, back, end, tip]
+            m.face(under if s > 0 else under[::-1], "wingblack")
+        a, b, c, d, e = p(0, 0.13, 1.02), p(-0.20, 0.13, 0.05), p(0.20, 0.13, 0.05), p(0, 0.44, -0.10), p(0, 0.20, -0.62)
+        m.solid([[a, c, d], [a, d, b], [d, c, e], [b, d, e]], "wingblack")
     m.place()
 
 
@@ -495,7 +497,7 @@ def drone_hive():
                 m.lathe([0, 0, 0], [(R * 0.67, h - 1.05), (0.02, h - 3.1)], "honey", 6, smooth=False)     # a funnel: the paint of the country lies on all that is level
             m.place()
             m.part = 1
-            small_wing(m, x, h - 0.2, z, 0, 0.80)
+            small_wing(m, x, h - 0.2, z, 0, 1.0)
             m.part = 0
     # In the corners of the pad: the gate, and lamps.
     for x, z in ((-7.6, 7.6), (7.6, 7.6), (-7.6, -7.6), (7.6, -7.6)):
