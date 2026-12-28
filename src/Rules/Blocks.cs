@@ -56,6 +56,15 @@ internal sealed class Blocks
         }
     }
 
+    /// <summary>The same for another match on the same land. A block is only replaced and never changed, so both can use it.</summary>
+    public Blocks(Map map, Blocks like)
+    {
+        (_map, Wide, High, Count, Best) = (map, like.Wide, like.High, like.Count, [.. like.Best]);
+        for (int lane = 0; lane < 4; lane++) _blocks[lane] = [.. like._blocks[lane]];
+        // What the last block has left in the lists for working means nothing. It comes along so that two maps are the same in every field.
+        (_band, _cells, _kinds, _links) = ([.. like._band], [.. like._cells], [.. like._kinds], [.. like._links]);
+    }
+
     public static int Lane(Mover mover) => mover switch { Mover.Land => 0, Mover.Hover => 1, Mover.Ship => 2, _ => 3 };
     private static Mover MoverOf(int lane) => lane switch { 0 => Mover.Land, 1 => Mover.Hover, 2 => Mover.Ship, _ => Mover.Foot };
 

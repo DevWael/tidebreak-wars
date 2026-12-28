@@ -67,8 +67,25 @@ public sealed partial class Map
     /// <param name="seed">Decides where vents and salvage lie. Without it they are always in the same places, for tests.</param>
     /// <param name="mode">In a race for vents all vents lie on the seabed. With bases each side has some at home.</param>
     /// <param name="sea">How fast the sea moves.</param>
-    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal)
+    public Map(string name = Practice, ulong? seed = null, MatchMode mode = MatchMode.Bases, SeaSpeed sea = SeaSpeed.Normal) : this(Land(name, sea))
     {
+        bool race = seed != null && mode == MatchMode.Vents;
+        // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
+        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
+        if (Plan.Starts.Length > 2)
+        {
+            Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
+            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
+            return;
+        }
+        Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
+        Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
+    }
+
+    /// <summary>The land without anything that a match puts on it: see Map.Land.cs.</summary>
+    private Map(string name, SeaSpeed sea)
+    {
+        (Vents, Salvage) = ([], []);
         Clock = new SeaClock(sea); // of its own: somebody can hold the sea of one match
         Plan = MapFile.Plan(name);
         (Wide, High, short[] ground, byte[] kind) = MapFile.Read(Plan.Id);
@@ -112,17 +129,6 @@ public sealed partial class Map
         _sideAt = [.. Enumerable.Range(0, Plan.Starts.Length)];
         FindRetreatTimes();
         if (Cells > LeastWidth * LeastHeight) Blocks = new Blocks(this);
-        bool race = seed != null && mode == MatchMode.Vents;
-        // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
-        Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
-        if (Plan.Starts.Length > 2)
-        {
-            Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
-            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
-            return;
-        }
-        Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
-        Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
     }
 
     /// <summary>The map in blocks, for ways over a long distance. Only for maps larger than the first ones: there every way is looked for cell by cell.</summary>

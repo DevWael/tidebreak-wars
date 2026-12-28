@@ -18,6 +18,7 @@ internal static class LeftOut
         ["Builder.Unimproved"] = "the same, for a computer that buys no upgrades", ["Builder.WithoutMines"] = "the same, for a computer that lays no mines", ["Builder.Homeless"] = "the same: who leaves the houses alone", ["Builder.Landless"] = "the same: who lands nowhere",
         ["Builder.Skyless"] = "the same, for a computer that does not look at the weather and the hour",
         ["BoonMind.Only"] = "the same, for a computer that may choose only some powers or none",
+        ["Map._kept"] = "the land of a map before any match, which nobody changes: every match gets a copy, see Map.Land.cs", ["Map._lands"] = "the same", ["Map._door"] = "the lock before them", ["Map._made"] = "only counts how often a land was worked out",
         ["Builder.Alone"] = "the same, for a computer that neither helps its allies nor asks them" };
 
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()
