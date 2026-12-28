@@ -333,4 +333,29 @@ public class BigMapTests(ITestOutputHelper output)
         Assert.True(stood > 0, "it found its way at once, so this tests nothing");
         Assert.Equal(0, lost);
     }
+
+    /// <summary>
+    /// Two friends in each other's way get past each other. In match 10505 of the hunt they pushed each other with the same force for good. That needs their
+    /// exact places in a grown base, so this lane went well before the repair too: it only guards that it stays so. docs/hunt.md says how the match was tried.
+    /// </summary>
+    [Theory]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    public void Two_friends_who_meet_in_a_narrow_lane_get_past_each_other(int wide)
+    {
+        var map = new Map(Map.PracticeEight);
+        var world = new World(3, 40, WorldSettings.WithBases, map: map);
+        int plant = world.Types.Find("fusion-plant"), deep = world.Types[plant].Deep, along = world.Types[plant].Wide, apart = deep + wide;
+        // Level ground for a lane of eight buildings on each side.
+        int start = Enumerable.Range(0, map.Cells).First(c => c % map.Width < map.Wide - 140 && Enumerable.Range(0, 8).All(n => world.CanPlace(plant, c + n * along) && world.CanPlace(plant, c + n * along + apart * map.Width))
+            && map.CanPark(Mover.Land, c - 12 + apart / 2 * map.Width) && map.CanPark(Mover.Land, c + 8 * along + 6 + apart / 2 * map.Width));
+        for (int n = 0; n < 8; n++) { world.Add(plant, 0, start + n * along); world.Add(plant, 0, start + n * along + apart * map.Width); }
+        int middle = start + apart / 2 * map.Width, west = middle - 12, east = middle + 8 * along + 6, crawler = world.Types.Find("coil-crawler");
+        int one = world.Add(crawler, 0, middle + 2 * along), other = world.Add(crawler, 0, middle + 5 * along);
+        world.Give(new Command(0, OrderKind.Move, east, -1, [world.IdOf(one)]));
+        world.Give(new Command(0, OrderKind.Move, west, -1, [world.IdOf(other)]));
+        for (int t = 0; t < 90 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(world.X[one] > map.CentreX(east) - 8000 && world.X[other] < map.CentreX(west) + 8000, $"{world.X[one]} and {world.X[other]}, from {map.CentreX(west)} to {map.CentreX(east)}");
+    }
 }

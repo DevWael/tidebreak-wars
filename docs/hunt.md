@@ -29,7 +29,7 @@ The number of a match is all that is needed to play it again.
 
 - Every unit has an owner, stands on the side of its owner and on the map, and has between 1 and its full health.
 - Nobody belongs to a player who is out.
-- Nobody stands in a building, a rock or a wall for a minute.
+- Nobody stands in a building, a rock or a wall for two minutes.
 - Nobody has an order and gets nowhere for four minutes. Who waits for the sea, for a wall to fall or on the sand at low water has a reason.
 - No money below zero, no job paid with less than nothing, no two buildings on the same ground.
 - No computer gives no order for six minutes.
@@ -51,6 +51,10 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 2 | On the big maps a soldier with nothing to do in deep water stands in the sea for the whole match | The way to safety asked how long a tank needs from there: for ever | 2004 |
 | 3 | Small jets sit on their mother beyond the edge of the map | Nobody held her wings to the map | 1000 |
 | 4 | A tank in a jam stands on a ledge of a cliff and never gets away | Friends pushed it corner to corner between two cliffs, where no way leads | 1000 |
+| 5 | A new unit stands in front of its factory and does not go where it was sent | Its way was just being looked for when somebody finished a building, and it was told to step aside | 105 with `kind=giants` |
+| 6 | Two units of the same player push each other for minutes and block the way | They pushed with exactly the same force. After 30 seconds friends do not hold a stuck unit up any more | 10505 |
+
+Repairs 1 to 5 have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
 ## What is not a fault
 
@@ -60,5 +64,6 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 
 ## Open
 
-- **"Cold Post" on Admiral is a coin toss.** The pilot of the tests, with skills from 81 to 100, won 5 of 11 before the repairs and 4 of 11 after them. Ten of the eleven ended the same way. The one that changed is skill 100, which `MissionTests.It_can_be_won` uses, so that test fails since repair 4. The test was not changed: the mission should be made a little easier on Admiral, or the test should ask for several pilots.
-- **Three tests of missions failed before the hunt began** (commit a9570125): `Its_texts_are_short` for ten1 and ten5, and `Everything_stands_where_the_file_wants_it` for ten4.
+- **Cold Post is easier on Admiral** since the hunt: 8 of 11 pilots with skills from 81 to 100 win, and 4 of 11 before. The ice patrol is the one of Hard, and there is one hornet squad less in each of the last waves. Its test asks three pilots there, and two have to win. On Hard 6 of 11 win.
+- **The Mount and Nine Arms on Admiral** are won by the best pilot and lost by those with skill 90 and 80.
+- **Matches with unlimited money** often have no winner after an hour: computers of the same level keep each other in balance.

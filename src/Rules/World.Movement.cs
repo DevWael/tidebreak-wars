@@ -253,6 +253,7 @@ public sealed partial class World
     }
 
     private const int SlipsFor = 6 * Tide.TicksPerSecond;
+    private const int Wedged = 15;                  // looks, one every two seconds: two that push each other with the same force would stand there for good
     private readonly int[] _slip;                   // until this tick friends hardly hold it up, because it got nowhere for a while
 
     /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>
@@ -298,7 +299,7 @@ public sealed partial class World
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
                             int share = moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
-                            if (slips && Team[other] == Team[i]) share /= 6;
+                            if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
                             // Step to the right of a unit coming the other way, so two columns can pass.
