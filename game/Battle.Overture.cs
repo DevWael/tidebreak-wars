@@ -29,11 +29,14 @@ public partial class Battle
     /// <summary>The flight is over, or somebody has ended it. Tells whether it was seen to its end.</summary>
     public event Action<bool>? Landed;
 
-    /// <summary>Finds the way. It takes a moment, so it is done behind the loading screen.</summary>
+    /// <summary>Finds the way at once, for pictures and tests.</summary>
+    internal bool PrepareOverture(bool brief) => PlanOverture(brief).GetAwaiter().GetResult();
+
+    /// <summary>Finds the way. It takes a moment, so it is done beside the drawing, behind the loading screen. The battle must rest meanwhile.</summary>
     /// <param name="brief">The player has seen this coast today.</param>
-    internal bool PrepareOverture(bool brief)
+    internal Task<bool> PlanOverture(bool brief)
     {
-        if (Replay != null || _memory != null || Now.Tick > 0 || _started) return false;
+        if (Replay != null || _memory != null || Now.Tick > 0 || _started) return Task.FromResult(false);
         Vector3 home = StartView;
         bool settles = Match.HasBases && !Baseless && Mission == null;
         for (int i = 0; i < Now.Count; i++)
@@ -44,14 +47,20 @@ public partial class Battle
         }
         if (_mainAt < 0) home = GroundOf(CellOf(StartView));
         var buildings = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed && i != _towerAt).Select(i => (Now.Place[i], Now.Kind[i] == Mover.Fixed ? (float)Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep) : 0, Now.Place[i].Y + 12)).ToArray();
-        var sky = new Skyline(_terrain.Land, WaterLevel, buildings);
         float down = Mathf.DegToRad(ChosenTilt), far = ChosenZoom * 1.232f;
         // A low view tips up: see MoveCamera.
         if (Settings.Has(Habit.LowView)) down = Mathf.DegToRad(Mathf.Lerp(ChosenTilt, 38, Mathf.SmoothStep(125, 55, ChosenZoom)));
         Vector3[] rivals = [.. Enumerable.Range(0, Match.Players.Length).Where(p => Match.World.SideOf(p) != Side).Select(p => GroundOf(Map.Home(Match.World.StartOf(p), Mover.Land)))];
-        _overture = new Overture(sky, new Vector2(_terrain.Land.MapWide, _terrain.Land.MapHigh), home, StartView, far, down, ChosenTurn, SightsNear(home), rivals, brief);
-        if (settles && _mainAt >= 0) SendConvoy(home);
-        return true;
+        (Landscape land, float level, float turn) = (_terrain.Land, WaterLevel, ChosenTurn);
+        Vector3 view = StartView;
+        Overture.Sight[] sights = [.. SightsNear(home)];
+        return Task.Run(() =>
+        {
+            var way = new Overture(new Skyline(land, level, buildings), new Vector2(land.MapWide, land.MapHigh), home, view, far, down, turn, sights, rivals, brief);
+            if (settles && _mainAt >= 0) SendConvoy(home, way.From);
+            _overture = way;
+            return true;
+        });
     }
 
     /// <summary>What is worth flying past: forts and villages.</summary>
@@ -79,7 +88,7 @@ public partial class Battle
     // ---- The convoy ----
 
     /// <summary>Everything that stands there in the first tick comes by the road from the sea: the command vehicle, and the first vehicles around it.</summary>
-    private void SendConvoy(Vector3 home)
+    private void SendConvoy(Vector3 home, float round)
     {
         var search = new LifeSearch(Map);
         var price = new byte[Map.Cells];
@@ -89,7 +98,7 @@ public partial class Battle
         for (int row = -under; row <= under; row++) for (int column = -under; column <= under; column++) if (Map.InGrid(middle + row * Map.Width + column)) price[middle + row * Map.Width + column] = Math.Max((byte)10, price[middle + row * Map.Width + column]); // the main building itself stands there
         search.Spread(middle, price, 700, 190);
         // From where the camera comes from, or it would overtake nobody. And a way that is not much longer than it is far.
-        var comes = new Vector3(Mathf.Sin(_overture!.From), 0, Mathf.Cos(_overture.From));
+        var comes = new Vector3(Mathf.Sin(round), 0, Mathf.Cos(round));
         int from = -1;
         float best = float.MinValue;
         foreach (int cell in search.Reached)
