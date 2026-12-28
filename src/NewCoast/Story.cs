@@ -34,8 +34,6 @@ internal sealed class Plan
     private readonly Ring _wide;
     /// <summary>In a bay: how far the arms of deep water lie outside or inside their circle, in m.</summary>
     public readonly Ring Arms;
-    /// <summary>The middle of the great fortress: where all bases are about equally far away.</summary>
-    public readonly P Citadel;
     /// <summary>All great fortresses: where, how many corners, and by how many quarters they are turned.</summary>
     public readonly (P At, int Corners, int Quarters)[] Greats;
     /// <summary>Level ground where a second base can stand.</summary>
@@ -57,7 +55,7 @@ internal sealed class Plan
     {
         (Number, Places) = (number, places);
         var first = new Dice((ulong)number * 16 + (ulong)places);
-        // The story and the climate belong to the number. Another attempt only draws the same story anew.
+        // The story and the climate belong to the number. Another attempt draws the same story anew.
         (Story, string[] climates) = Stories[easy ? (int)Story.Strait : number % Stories.Length];
         Climate = Climate.Of(climates[first.Of(climates.Length)]);
         Dice = first.Part(100 + attempt);
@@ -74,15 +72,14 @@ internal sealed class Plan
             Middle = new(-w - Math.Max(0, e - w - 2000) / 2, -n0 - Math.Max(0, s0 - n0 - 2000) / 2);
             Greats = [.. Open.Greats.Select(g => (Middle + Open.Bend(g.At), g.Corners, 0))];
             for (int n = 0; n < Greats.Length; n++) Greats[n].Quarters = Turned(n);
-            Citadel = Greats[0].At;
             Sites = Open.Band ? [.. Enumerable.Range(0, places / 2).Select(k => Middle + Open.Bend(Open.Fort(2 * k) + new P(0, -Open.Face[2 * k] * (Open.Back + 34))))] : [];
             return;
         }
         Inward = Story is Story.Lagoon;
         Land = Inward ? 1 : -1;
-        R = (places, Inward) switch { (8, false) => 632, (6, false) => 500, (_, false) => 380, (8, true) => 640, (6, true) => 510, _ => 322 };
+        R = (places, Inward) switch { (8, false) => 632, (_, false) => 380, (8, true) => 640, _ => 322 };
         Road = R + Land * (places == 4 && !Inward ? 122 : 132);
-        Inner = Inward ? R - (places == 8 ? 232 : places == 6 ? 216 : 182) : (places == 8 ? 268 : places == 6 ? 212 : 158) + (Story == Story.Fjord ? places * 3 : 0);
+        Inner = Inward ? R - (places == 8 ? 232 : 182) : (places == 8 ? 268 : 158);
         float step = Turn / places;
         Quarters = d.Of(4);
         float begin = Quarters * Pi / 2 - step / 2;
@@ -110,7 +107,7 @@ internal sealed class Plan
             if (River % 2 == 0) River = (River + 1) % places == Mouth ? (River + places - 1) % places : (River + 1) % places;
         }
         (_sx, _sz) = (1 + d.Between(-0.05f, 0.05f), 1 + d.Between(-0.05f, 0.05f));
-        float bend = places == 8 ? 1 : places == 6 ? 0.8f : 0.62f;
+        float bend = places == 8 ? 1 : 0.62f;
         (_a1, _l1, _f1, _a2, _l2, _f2) = (bend * d.Between(40, 66), bend * d.Between(380, 480), d.Between(0, Turn), bend * d.Between(40, 66), bend * d.Between(380, 480), d.Between(0, Turn));
         (_a3, _l3, _f3, _a4, _l4, _f4) = (bend * d.Between(16, 27), bend * d.Between(170, 230), d.Between(0, Turn), bend * d.Between(16, 27), bend * d.Between(170, 230), d.Between(0, Turn));
         // The map is as large as this land: all around the ring there is room for the ships, or for the mountains behind the bases.
@@ -135,8 +132,7 @@ internal sealed class Plan
             float bad = far / near + 0.0004f * at.To(begun);
             if (bad < least) (least, best) = (bad, at);
         }
-        Citadel = best;
-        Greats = [(Citadel, places / 2, Quarters)];
+        Greats = [(best, places / 2, Quarters)];
         Sites = [.. Enumerable.Range(0, places / 2).Select(k => At(Road + Land * (Inward ? 62 : 46), Gap[2 * k]))];
     }
 

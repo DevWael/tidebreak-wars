@@ -83,9 +83,9 @@ public static class SaveFile
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
-    /// <summary>The build of the rules and of the saves, and of whoever else keeps something in a save.</summary>
+    /// <summary>The build of the rules, of the coasts and of the saves, and of whoever else keeps something in a save.</summary>
     public static string BuildOf(params Type[] others) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(string.Join(" ", others.Prepend(typeof(SaveFile)).Prepend(typeof(Match)).Select(t => t.Module.ModuleVersionId)))))[..16];
+        Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(string.Join(" ", others.Prepend(typeof(NewCoast.Coast)).Prepend(typeof(SaveFile)).Prepend(typeof(Match)).Select(t => t.Module.ModuleVersionId)))))[..16];
 
     /// <param name="key">32 bytes that only this installation has.</param>
     public static byte[] Pack(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, byte[] key)

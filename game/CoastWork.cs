@@ -39,7 +39,10 @@ public static class CoastWork
     }
 
     /// <summary>A match begins: what is not begun yet is not drawn any more.</summary>
-    public static void Stop() { lock (_door) _wanted.Clear(); }
+    public static void Stop() { lock (_door) { _wanted.Clear(); _failed.Clear(); } }
+
+    /// <summary>A page closes: nobody waits for its coast any more.</summary>
+    public static void Leave(string title, Page page) { lock (_door) if (_wanted.TryGetValue(page, out int number) && number == Coast.NumberOf(title)) _wanted.Remove(page); }
 
     private static async Task Work()
     {
@@ -71,7 +74,11 @@ public static class CoastWork
                 GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
                 lock (_door) _failed.Add(number);
             }
-            lock (_door) _drawn.Remove(number);
+            lock (_door)
+            {
+                _drawn.Remove(number);
+                foreach (Page page in _wanted.Where(w => w.Value == number).Select(w => w.Key).ToArray()) _wanted.Remove(page); // it is there, and must not be drawn again when others have pushed it out
+            }
 
             bool IsWanted() { lock (_door) return _wanted.ContainsValue(number); }
         }
@@ -151,6 +158,8 @@ public sealed partial class MapPicture : TextureRect
         if (!Take()) return;
         foreach (Node sign in GetChildren().Where(c => c is CoastSign)) sign.QueueFree();
     }
+
+    public override void _ExitTree() => CoastWork.Leave(_title, _page);
 
     private bool Take()
     {

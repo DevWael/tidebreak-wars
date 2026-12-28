@@ -56,12 +56,10 @@ internal sealed class Measure
     }
 
     public static int Mm(float metres) => Exact.Floor(metres * 1000 + 0.5);
-    public static int CentreX(int n, int wide) => n % wide * 2000 + 1000;
     private int CentreX(int n) => n % Wide * 2000 + 1000;
     private int CentreZ(int n) => n / Wide * 2000 + 1000;
     public static int Root(long v) { long r = (long)Math.Sqrt(v); while (r * r > v) r--; while ((r + 1) * (r + 1) <= v) r++; return (int)r; }
     public int Cell(P p) => Math.Clamp(Exact.Floor(p.Z / 2), 0, High_ - 1) * Wide + Math.Clamp(Exact.Floor(p.X / 2), 0, Wide - 1);
-    public P Place(int n) => new(n % Wide * 2 + 1, n / Wide * 2 + 1);
     /// <summary>The distance between two cells in m, rounded down.</summary>
     public int Apart(int a, int b) { int x = a % Wide - b % Wide, z = a / Wide - b / Wide; return Root(4L * (x * x + z * z)); }
 

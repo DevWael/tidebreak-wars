@@ -134,7 +134,6 @@ internal sealed class Sketch
     public P Harbour(int start) => Bases[start] + new P(0, Face[start] * 101);
     /// <summary>Between a base and the next one on the same shore, a little back from the water. Only for even gaps.</summary>
     public P Fort(int gap) => (Bases[gap] + Bases[gap + 1]) * 0.5f + new P(0, -Face[gap] * 34);
-    public float Behind(int start, float far) => Bases[start].Z - Face[start] * far;
 
     /// <summary>How far from the axis the ships pass an island in the middle of the water. 0: there is none here.</summary>
     public float Around(float u)

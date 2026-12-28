@@ -9,7 +9,6 @@ internal sealed partial class Raise
     private readonly List<(P[] Line, float Half, float Bed)> _deep = [];
     /// <summary>Where tanks wade through it at Ebb, and how wide.</summary>
     private readonly List<(P From, P To, float Wide)> _fords = [];
-    /// <summary>Hills from end to end, drawn flat.</summary>
     private Sketch Open => Plan.Open!;
     private P Laid(P flat) => Plan.Middle + Open.Bend(flat);
     private List<P> Laid(float gap, params P[] line) => Grid.Curve([.. line.Select(Laid)], gap);
@@ -39,12 +38,11 @@ internal sealed partial class Raise
         float last = o.Last;
         if (o.Band)
         {
-            const float axis = 0;
             {
                 float road = o.B + o.Back, u0 = o.West == Sketch.End.Sea ? -last - 142 : -last - 60, u1 = last + 142;
                 foreach (float side in (float[])[-1, 1])
                 {
-                    P On(float u, float v) => new(u, axis + side * v);
+                    P On(float u, float v) => new(u, side * v);
                     var line = new List<P>();
                     // Out to the bar at an open end, and at a closed one around the head of the water.
                     if (o.West == Sketch.End.Sea) line.AddRange([On(u0 + 4, o.Shore(u0) + 26), On(-last - 104, o.B + 60)]);
@@ -74,11 +72,11 @@ internal sealed partial class Raise
                     Ford(at.X, Lane(at.X), 52);
                     _down.Add(Laid(8, at - new P(0, o.Shore(at.X) + 40), at + new P(0, o.Shore(at.X) + 40)));
                 }
-                if (o.Story == Story.River && !o.InRow) { Ford(0, Lane(0), 50); _down.Add(Laid(8, new P(0, axis - o.Half - 40), new P(0, axis + o.Half + 40))); }
+                if (o.Story == Story.River && !o.InRow) { Ford(0, Lane(0), 50); _down.Add(Laid(8, new P(0, -o.Half - 40), new P(0, o.Half + 40))); }
                 if (o.West == Sketch.End.River && o.Around(-last - 190) == 0)
                 {
-                    _rivers.Add((Laid(6, new P(-last - 760, axis - 40), new P(-last - 600, axis + 46), new P(-last - 470, axis - 40), new P(-last - 340, axis + 26), new P(-last - 206, axis), new P(-last - 110, axis - 8), new P(-last - 10, axis)), 13, 34, -0.5f, -1.0f));
-                    _crossings.Add((new P(-last - 206, axis), new P(0, 1), 33));
+                    _rivers.Add((Laid(6, new P(-last - 760, -40), new P(-last - 600, 46), new P(-last - 470, -40), new P(-last - 340, 26), new P(-last - 206, 0), new P(-last - 110, -8), new P(-last - 10, 0)), 13, 34, -0.5f, -1.0f));
+                    _crossings.Add((new P(-last - 206, 0), new P(0, 1), 33));
                 }
             }
         }
@@ -132,7 +130,7 @@ internal sealed partial class Raise
         if (o.Band)
             {
                 // Islets of many sizes in the flats and before the mouth.
-                for (int k = 0; k < (o.InRow ? 9 : 5); k++) { float u = d.Between(-last - 60, last + 80), side = d.One(-1, 1), reach = d.Between(10, 24), v = o.Around(u) > 0 ? o.Around(u) - side * 0 : 0; if (o.Bases.All(b => Math.Abs(b.X - u) > 84) && o.Around(u) == 0) Isle(u, side * (v + 36 + 40 + reach), reach); }
+                for (int k = 0; k < (o.InRow ? 9 : 5); k++) { float u = d.Between(-last - 60, last + 80), side = d.One(-1, 1), reach = d.Between(10, 24), v = o.Around(u); if (o.Bases.All(b => Math.Abs(b.X - u) > 84) && o.Around(u) == 0) Isle(u, side * (v + 36 + 40 + reach), reach); }
                 foreach (float end in o.West == Sketch.End.Sea ? (float[])[-1, 1] : [1]) for (int k = 0; k < 4; k++) Isle(end * (last + d.Between(330, 480)), d.One(-1, 1) * d.Between(110, 300), d.Between(16, 56));
             }
         else
