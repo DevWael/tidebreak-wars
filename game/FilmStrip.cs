@@ -25,7 +25,7 @@ public sealed partial class FilmStrip(Main main) : Node
 
     private async Task Run()
     {
-        (ReplayHead head, Tape tape) = Read(Option("film")!);
+        (ReplayHead head, Tape tape) = Read(Option("match-film")!);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         // Nothing of the way there is worth a drawing.
         if (Option("strip") != null) RenderingServer.RenderLoopEnabled = false;
