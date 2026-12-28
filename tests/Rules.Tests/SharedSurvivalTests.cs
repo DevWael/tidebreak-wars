@@ -13,7 +13,7 @@ public class SharedSurvivalTests
     internal static Match Start(int persons = 2, ulong seed = 3, bool giants = false, bool rich = false, SeaSpeed sea = SeaSpeed.Slow, params BotLevel[] computers) =>
         new(MatchSetup.SurviveTogether(seed, "Storm Coast", BotLevel.Medium, [.. new BotLevel?[persons], .. computers.Select(c => (BotLevel?)c)]) with { Giants = giants, UnlimitedMoney = rich, Sea = sea });
 
-    internal static void Give(Match match, int player, OrderKind kind, int cell = 1, int target = -1, int type = -1, params int[] units) => match.Give(new Command((byte)player, kind, cell, target, units, Type: type));
+    internal static void Give(Match match, int player, OrderKind kind, int cell = 1, int end = -1, int type = -1, params int[] units) => match.Give(new Command((byte)player, kind, cell, -1, units, CellEnd: end, Type: type));
     private static void Wait(Match match, int ticks) { for (int n = 0; n < ticks; n++) match.Step(); }
     internal static IEnumerable<int> Of(Match match, int player) => Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == player);
     internal static void Raze(Match match, int player) { foreach (int i in Of(match, player).Where(i => match.World.TypeOf(i).KeepsAlive).ToArray()) match.World.Remove(i, EventKind.Destroyed); }
@@ -111,8 +111,12 @@ public class SharedSurvivalTests
         world.KeepEvents = true;
         Wait(match, 40);
         int alone = match.WorthOfWave(5), units = Of(match, 0).Count(i => world.Kind[i] != Mover.Fixed);
+        int kept = match.Survival!.Groups.FindIndex(g => g.Against == 1);
+        Give(match, 1, OrderKind.TakeSide, kept, type: 1);
+        Wait(match, 1);
         Raze(match, 0);
         match.Step();
+        Assert.Equal((1, 2), (match.Survival.Groups[0].Against, match.Survival.Taken[0])); // the plan of the other one stays
         Assert.True(match.IsDown(0));
         Assert.Equal(-1, match.Winner);
         Assert.False(match.Players[0].Out);

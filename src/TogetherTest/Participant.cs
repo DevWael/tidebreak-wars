@@ -119,7 +119,7 @@ internal sealed class Participant : IDisposable
     {
         if (!match.IsShared || match.Survival is not { Fights: false } waves || (match.World.Tick + me * 7) % 100 != 0) return;
         int turn = (match.World.Tick / 100 + me) % 5;
-        if (turn == 0 && waves.Groups.Count > 0) match.Give(new Command(me, OrderKind.TakeSide, waves.Groups.Count - 1, waves.Taken[waves.Groups.Count - 1] >> me & 1 ^ 1, [], Type: waves.Wave));
+        if (turn == 0 && waves.Groups.Count > 0) match.Give(new Command(me, OrderKind.TakeSide, waves.Groups.Count - 1, -1, [], CellEnd: waves.Taken[waves.Groups.Count - 1] >> me & 1 ^ 1, Type: waves.Wave));
         if (turn == 1 && match.Players[me].Money > 3000) match.Give(new Command(me, OrderKind.GiveMoney, 500, -1, [], Type: (me + 1) % (match.Players.Length - 1)));
         if (turn == 2 && waves.Until - match.World.Tick < 600) match.Give(new Command(me, OrderKind.CallWave, 1, -1, []));
         if (turn == 3 && match.World.Tick % 3000 < 500 && Enumerable.Range(0, match.World.Count).FirstOrDefault(i => match.World.Player[i] == me && match.CanBeGiven(i), -1) is >= 0 and var gift) match.Give(new Command(me, OrderKind.GiveUnits, -1, -1, [match.World.IdOf(gift)], Type: (me + 1) % (match.Players.Length - 1)));

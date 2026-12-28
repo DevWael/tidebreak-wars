@@ -18,7 +18,7 @@ public sealed partial class Builder
         if (waves.Wave != _plannedFor) (_plannedFor, _plannedAt) = (waves.Wave, _world.Tick);
         if (waves.Fights || _world.Tick < _plannedAt + LooksFirst) return;
         for (int g = 0; g < waves.Groups.Count && g < waves.Taken.Length; g++)
-            if (waves.Groups[g].Against == _player && waves.Taken[g] == 0) _match.Give(new Command(_player, OrderKind.TakeSide, g, 1, [], Type: waves.Wave));
+            if (waves.Groups[g].Against == _player && waves.Taken[g] == 0) _match.Give(new Command(_player, OrderKind.TakeSide, g, -1, [], Type: waves.Wave));
     }
 
     /// <summary>A friend has no base any more: the first computer that can sends him a vehicle for a new one.</summary>

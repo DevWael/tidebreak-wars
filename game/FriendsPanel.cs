@@ -21,10 +21,12 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         (Shown, Bottom) = (null, 0);
-        if (Battle.Together is not { } session || now.Winner >= 0) return;
+        if (now.Winner >= 0) return;
+        if (now.Wave?.Shared is { } shared) Friends(shared);
+        if (Battle.Together is not { } session) return;
         _news.RemoveAll(n => n.Until < Clock);
         // With several teams the panel above has the names already, as long as each plays for himself.
-        if (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1)) List(session);
+        if (now.Wave?.Shared == null && (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1))) List(session);
         Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
         if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
         if (awaited != null && (Clock - _waitsSince > (awaited.Presence == Presence.Slow ? 1.5 : 0.4) || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
@@ -101,5 +103,56 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             y += 27;
         }
         Straight(this);
+    }
+
+    /// <summary>The keys in the rows of friends, for the self-test.</summary>
+    public IReadOnlyDictionary<(int Player, string What), Rect2> Gives => _gives;
+    private readonly Dictionary<(int Player, string What), Rect2> _gives = [];
+
+    /// <summary>Survival of several persons: all who hold the shore. In the row of a friend are two keys: one gives him money, one the chosen units. Who has no base has a red sign.</summary>
+    private void Friends(SharedView shared)
+    {
+        _gives.Clear();
+        int[] all = [.. Enumerable.Range(0, Battle.Match.Players.Length - 1)];
+        const float row = 36, keyWide = 34;
+        bool gives = all.Any(p => Battle.CanGiveTo(p));
+        float names = all.Max(p => Wide(Sides.PlayerName(p), 18, Strong)), keys = gives ? 2 * (keyWide + 4) + 6 : 0;
+        var box = new Rect2(16, Hud.LeftBottom + 12, Math.Clamp(names, 60, 200) + 88 + keys, all.Length * row + 10);
+        Box(this, box);
+        Turn(this, box);
+        Area(box);
+        float y = box.Position.Y + 5 + row / 2;
+        int[] chosen = gives ? Battle.Gifts : [];
+        foreach (int p in all)
+        {
+            Presence presence = Battle.Together?.PersonOf(p)?.Presence ?? Presence.Here;
+            bool here = presence is Presence.Here or Presence.Slow, down = shared.Down[p];
+            float strength = here ? 1 : 0.55f;
+            var flag = new Rect2(box.Position.X + 12, y - 9, 28, 18);
+            if (Sides.NationOf(p) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
+            DrawRect(flag, Sides.ColourOf(p), false, 2);
+            string name = Sides.PlayerName(p);
+            Plain(this, new Vector2(flag.End.X + 10, y + 6), name, Shrunk(name, 18, 200, Strong), new Color(p == Battle.Player ? Ink : Sides.Ink(Sides.ColourOf(p)), strength), font: Strong);
+            string sign = down ? "base" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            var at = new Vector2(box.End.X - keys - 18, y);
+            if (sign != "") Icon(this, sign, at, 18, down ? new Color(Danger, 0.65f + 0.35f * Mathf.Sin((float)Clock * 5)) : Gold);
+            if (down) DrawLine(at + new Vector2(-9, 9), at + new Vector2(9, -9), Danger, 2.4f, true);
+            if (Battle.CanGiveTo(p))
+            {
+                Give(p, "money", "vent", new Rect2(box.End.X - keys, y - 15, keyWide, 30), Battle.Base is { Unlimited: false, Money: > 0 }, () => Battle.GiveMoney(p), T("Give 500 money"));
+                Give(p, "units", "person", new Rect2(box.End.X - keys + keyWide + 4, y - 15, keyWide, 30), chosen.Length > 0, () => Battle.GiveUnits(p), T("Give the chosen units"));
+            }
+            y += row;
+        }
+        Straight(this);
+
+        void Give(int friend, string what, string icon, Rect2 key, bool works, Action give, string says)
+        {
+            KeyBox(this, key, works && Hovers(key), works: works);
+            Icon(this, icon, key.GetCenter() - new Vector2(4, 0), 18, works ? Ink : Quiet);
+            Icon(this, "right", key.End - new Vector2(8, 9), 11, works ? Gold : Quiet);
+            _gives[(friend, what)] = key;
+            Button(key, _ => give(), new Tip(says, ""));
+        }
     }
 }

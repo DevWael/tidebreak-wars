@@ -17,7 +17,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <remarks>LayMines: mines from Cell to CellEnd, on a line or, with Target 1, in the rectangle between them. See MineField.</remarks>
 /// <remarks>AskAllies: Type is the ally who is asked, or -1 for all of them. See Match.Allies.cs.</remarks>
-/// <remarks>Survival of several persons, see Match.Survival.Shared.cs. TakeSide: the part Cell of the wave Type is his, or with Target 0 not any more. CallWave, EndSurvival: with Cell 0 he takes it back. GiveMoney: Cell brine-fire for the friend Type. GiveUnits: Units for the friend Type.</remarks>
+/// <remarks>Survival of several persons, see Match.Survival.Shared.cs. TakeSide: the part Cell of the wave Type is his, or with CellEnd 0 not any more. CallWave, EndSurvival: with Cell 0 he takes it back. GiveMoney: Cell brine-fire for the friend Type. GiveUnits: Units for the friend Type.</remarks>
 /// <remarks>ChooseBoon, UseBoon: Type is the number of the power, Cell the place for it. See Match.Boons.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
 /// <param name="Type">What to build, cancel or place, as a number in the catalogue.</param>
