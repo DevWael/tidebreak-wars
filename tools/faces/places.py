@@ -212,7 +212,7 @@ def ukraine(w, h):
 
 @place
 def china(w, h):
-    """A shipyard in the mist of the morning, seen through the twigs of a plum tree."""
+    """Her shipyard in the mist of the morning."""
     im = sky(w, h, (0, "#7f9c9c"), (0.3, "#b9cbc0"), (0.52, "#f3e0c2"), (0.62, "#d8c8b0"), (1, "#5f7a7c"))
     im = im + (shape(w, h, lambda p: p.ball(760, 420, 74), 5) * 0.35)[..., None] * rgb("#ff9a6a")
     im = over(im, 0.55 * ridge(w, h, 0.50, 0.045, 6, 10, 0, 1.4), "#8fa8a6")
@@ -225,13 +225,7 @@ def china(w, h):
         p.area([(-20, 720), (380, 700), (420, 660), (440, 700), (400, 800), (-20, 800)])
     im = over(im, 0.85 * shape(w, h, cranes, 5), "#54706f")
     im = over(im, np.exp(-((np.arange(h)[:, None] / h - 0.63) / 0.07) ** 2) * np.ones((1, w)) * 0.7, "#e8ddc8")
-    twigs = shape(w, h, lambda p: (p.line([(1044, 40), (900, 110), (780, 120), (690, 180)], 15), p.line([(900, 110), (840, 200), (800, 235)], 9), p.line([(1044, 230), (960, 250), (900, 310)], 11)), 5)
-    im = over(im, twigs, "#3a2a26")
-    rng = np.random.default_rng(5)
-    spots = [(rng.uniform(690, 1030), 0) for _ in range(34)]
-    spots = [(x, np.interp(x, [690, 780, 900, 1044], [180, 120, 110, 40]) + rng.normal() * 34) for x, _ in spots] + [(rng.uniform(890, 1030), rng.uniform(215, 320)) for _ in range(12)]
-    im = over(im, shape(w, h, lambda p: [p.ball(x, y, 15) for x, y in spots], 6), "#f3a9b6")
-    return over(im, 0.8 * shape(w, h, lambda p: [p.ball(x, y, 5) for x, y in spots], 3), "#c03a5c")
+    return lights(im, w, h, 9, 12, 520, 800, ["#ffdf9a", "#ff9a60"], (5, 10), 0.7)
 
 
 @place

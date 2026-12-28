@@ -184,7 +184,7 @@ def eyes(head, iris, move, pupil=0.40, dark=0.0):
     p, f = ballmesh(160)
     ang = np.arccos(np.clip(p[:, 1], -1, 1))
     turnby = np.arctan2(p[:, 2], p[:, 0])
-    ri = 0.47        # the size of the iris as an angle
+    ri = 0.405        # the size of the iris as an angle
     rng = np.random.default_rng(3)
     c = np.ones((len(p), 3)) * linear("#f1ebe4")
     c *= (1 - 0.25 * step(0.9, 1.5, ang))[:, None]
@@ -221,7 +221,11 @@ def eyes(head, iris, move, pupil=0.40, dark=0.0):
             y, z = pts[:, 1] * math.cos(b) - pts[:, 2] * math.sin(b), pts[:, 1] * math.sin(b) + pts[:, 2] * math.cos(b)
             pts = np.stack([pts[:, 0] * math.cos(a) + y * math.sin(a), -pts[:, 0] * math.sin(a) + y * math.cos(a), z], -1)
             w = head.k["wide"]
-            o = solid(name, move(pts + np.array([side * head.eye[0] * w, head.eye[1], head.eye[2]])), f[:, ::-1], None, mat, tone=c)
+            shade = c
+            if name == "eye":       # the upper lid throws a shadow
+                up, _ = head.lids(np.abs(pts[:, 0]) * 0 + side * pts[:, 0], side)
+                shade = c * (1 - 0.72 * step(0.42, -0.02, up - pts[:, 2]))[:, None]
+            o = solid(name, move(pts + np.array([side * head.eye[0] * w, head.eye[1], head.eye[2]])), f[:, ::-1], None, mat, tone=shade)
             if name == "clear":
                 o.visible_shadow = False
 

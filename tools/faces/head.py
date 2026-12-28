@@ -4,7 +4,7 @@ from sculpt import ball, curve, cut, join, meet, rod, slope, soft, step, stroke,
 
 BASE = dict(
     wide=1.0, long=1.0, skull=1.0, jaw=1.0, jawdrop=0.0, chin=1.0, chinout=0.0, chinlong=0.0, cheek=1.0, hollow=0.0, fat=0.0, neck=1.0,
-    brow=1.0, browlow=0.0, socket=1.0, eyewide=1.0, eyehigh=1.0, eyetilt=0.0, eyeout=0.0, fold=0.35, hood=0.0, apart=0.0,
+    brow=1.0, browlow=0.0, arch=1.0, socket=1.0, eyewide=1.0, eyehigh=1.0, eyetilt=0.0, eyeout=0.0, fold=0.35, hood=0.0, apart=0.0,
     nose=1.0, noselong=0.0, nosewide=1.0, nosebend=0.0, nosetip=1.0, noseup=0.0, bridge=1.0, mouth=1.0, lips=1.0, lipout=0.0, ears=1.0, age=0.0, adam=0.0,
     # what the face does: 0 is calm
     smile=0.0, smirk=0.0, open=0.0, teeth=0.0, frown=0.0, lift=0.0, liftone=0.0, squint=0.0, shut=0.0, press=0.0, sad=0.0, look=(0.0, 0.0))
@@ -23,8 +23,8 @@ class Head:
         k = self.k
         w = 1.56 * k["eyewide"]
         t = np.clip(x / w, -1, 1)
-        up = 0.71 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
-        down = 0.56 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
+        up = 0.60 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
+        down = 0.54 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
         up, down = up * (1 - k["shut"]) - 0.30 * k["shut"], down * (1 - 0.32 * k["shut"])
         arch = lambda t, m: np.where(t < m, 1 - ((t - m) / (-1 - m)) ** 2, 1 - ((t - m) / (1 - m)) ** 2)
         tilt = (k["eyetilt"] + 0.05 - 0.14 * k["sad"]) * t
@@ -59,7 +59,7 @@ class Head:
         d = join(d, ball(q, (3.6, 4.7, -2.8), (2.75, 2.5 * k["cheek"], 2.1)), 3.2)
         if fat > 0:
             d = join(d, ball(q, (3.9, 5.0, -6.0), (2.7 * fat ** 0.3, 3.0, 2.8)), 2.4)
-            d = join(d, ball(q, (0, 3.6, -11.2), (4.6, 4.4, 2.3 * fat)), 2.6)
+            d = join(d, ball(q, (0, 3.4, -10.4), (4.2, 4.6, 1.5 + 0.8 * fat)), 3.0)
         # forehead and brow
         by = 1.75 - k["browlow"] - 0.42 * k["frown"] + 0.40 * k["lift"]
         inner = by - 0.30 * k["frown"] + 0.55 * k["sad"]
@@ -190,4 +190,4 @@ class Head:
         k = self.k
         by = 1.95 - k["browlow"] - 0.50 * k["frown"] + 0.46 * k["lift"] + (0.55 * k["liftone"] if side > 0 else 0)
         x = 0.95 + 4.15 * t
-        return x, by + 0.62 * np.sin(np.clip(t * 1.25, 0, 1.25) * np.pi * 0.62) - 0.45 * np.clip(t - 0.66, 0, 1) * 1.6 + 0.22 * t + (0.95 * k["sad"] - 0.42 * k["frown"] - 0.16) * (1 - t) ** 2
+        return x, by + 0.62 * k["arch"] * np.sin(np.clip(t * 1.25, 0, 1.25) * np.pi * 0.62) - 0.45 * np.clip(t - 0.66, 0, 1) * 1.6 + (0.22 + 0.30 * (1 - k["arch"])) * t + (0.95 * k["sad"] - 0.42 * k["frown"] - 0.16) * (1 - t) ** 2

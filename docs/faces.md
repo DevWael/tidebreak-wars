@@ -14,7 +14,7 @@ The ten commanders of the enemy and the two machines of the missions have a port
 | Pakistan | Sarmad Tanoli | Patient, the oldest | A piece of salt from the mine of his grandfather | Salt mountains under the monsoon |
 | Ukraine | Nazar Stepovenko | Under 30, wind in his hair | A radio that he repaired himself | Sunflowers and a windmill |
 | Russia | Gleb Zalivnov | Heavy, says little | The scarf from his sister | Firs, ice and snow |
-| China | Qiao Ruolan | Calm, three moves ahead | A twig of her plum trees in her hair | A shipyard in the mist |
+| China | Qiao Ruolan | Calm, three moves ahead | The shears for her plum trees, and a pin of jade | Her shipyard in the mist |
 | Egypt | Hatem Elgisrawy | Round, loud, glad about everybody | A hard hat with wet paint, and paint on his cheek | A bridge over the river |
 | North Korea | Ryu Hae-sol | Young, awake, sees everything | The whistle for her boats | The sea at four in the morning |
 | Iran | Golnar Karvandi | Clever, has a riddle ready | A feather of a white pigeon | Mountains, and birds that come home |
@@ -61,6 +61,7 @@ The calm picture is whole (640 x 800). Of the moods, the open mouth and the clos
 | Question | Answer | Why |
 | --- | --- | --- |
 | Which style? | Sculpted busts, a little larger than life, with a painted finish | Half real faces look dead. Paint takes away what is false in a render and fits the box of a strategy game |
+| How do ten in a row not look like passports? | Each holds shoulders and head in an own way, and the skulls, brows and noses differ, not only the hair | The first version had four women who were nearly one |
 | Whom do they look at? | The player, always | That made more of a difference than anything else |
 | Do they wear medals? | No. Three plain stars on each shoulder, for all ten | No real medals and no party signs |
 | Does Golnar cover her hair? | A loose shawl in her own way, with hair to be seen | Many women in Iran wear it like that. It is also the scarf of somebody who stands in the wind with her birds |
