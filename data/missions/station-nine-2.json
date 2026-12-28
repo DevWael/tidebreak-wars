@@ -11,18 +11,18 @@
   ],
   "players": [
     {"side": 0, "country": "france", "colour": 0, "base": true, "start": 4},
-    {"side": 0, "country": "usa", "colour": 4, "base": true, "start": 0, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
-    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 6, "level": [1, 1, 2, 2], "most": [16, 18, 20, 22]},
+    {"side": 0, "country": "usa", "colour": 4, "base": true, "start": 0, "level": [1, 1, 2, 2], "most": [16, 18, 12, 9]},
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 6, "level": [1, 1, 2, 2], "most": [16, 18, 12, 9]},
     {"side": 1, "army": "Soviet", "colour": 2, "start": 1}
   ],
   "places": {
     "fort": [959, 971, 60], "flag": [927, 981, 16], "yard": [950, 1000, 25], "gate": [1005, 919, 20], "breach": [883, 1031, 20], "west-tower": [905, 1012, 10], "east-tower": [988, 945, 10], "beach": [770, 1290, 25], "north": [1080, 540, 25], "south": [560, 850, 25], "bay": [1070, 880, 25]
   },
   "units": [
-    {"type": "storm-coil", "player": 3, "at": "yard", "tag": "mast-itself"},
-    {"type": "coil-crawler", "player": 3, "count": [2, 4, 6, 8], "at": "fort", "tag": "guard"},
-    {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "breach", "tag": "guard"},
-    {"type": "strider", "player": 3, "count": [2, 3, 4, 5], "at": "gate", "tag": "guard"},
+    {"type": "storm-coil", "player": 3, "at": "yard", "tag": "mast-itself", "name": "Mast"},
+    {"type": "coil-crawler", "player": 3, "count": [2, 4, 8, 12], "at": "fort", "tag": "guard"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 5, 7], "at": "breach", "tag": "guard"},
+    {"type": "strider", "player": 3, "count": [2, 3, 6, 8], "at": "gate", "tag": "guard"},
     {"type": "lens-tower", "player": 3, "at": "west-tower", "tag": "guard"},
     {"type": "lens-tower", "player": 3, "at": "east-tower", "tag": "guard"}
   ],
@@ -64,8 +64,8 @@
     {"id": "together", "when": [{"after": "open", "seconds": 240}, {"near": "fort", "who": "own", "least": 1}], "every": 270, "times": 50, "until": "taken", "do": [
       {"ask": true, "player": 1, "at": "gate"}, {"ask": true, "player": 2, "at": "breach"}]},
     {"id": "answer", "when": [{"after": "storm", "seconds": 30}], "every": [120, 105, 95, 85], "times": 60, "until": "taken", "do": [
-      {"send": {"type": "strider", "player": 3, "count": [1, 2, 3, 4], "at": "bay", "order": "Hunt"}},
-      {"send": {"type": "hornets", "player": 3, "count": [1, 2, 4, 5], "at": "fort", "order": "Hunt"}}]},
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 4, 6], "at": "bay", "order": "Hunt"}},
+      {"send": {"type": "hornets", "player": 3, "count": [1, 2, 5, 8], "at": "fort", "order": "Hunt"}}]},
 
     {"id": "patience", "when": [{"after": "start", "seconds": [2700, 2400, 2100, 1800]}], "every": 90, "times": 200, "until": "taken", "do": [
       {"send": {"type": "coil-crawler", "player": 3, "count": [3, 4, 5, 6], "at": "beach", "order": "Hunt"}},

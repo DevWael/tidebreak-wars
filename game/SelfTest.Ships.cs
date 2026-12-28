@@ -149,7 +149,8 @@ public partial class SelfTest
         int chain = await put("ninelink", 0, sea - 7 * map.Width, Stance.HoldFire);
         await Frames(4);
         world.Health[chain] = 1;
-        int hunter = await put("coxswain", enemy, sea - 7 * map.Width + 16, Stance.HoldGround);
+        // Beside the place that it really got: a ship this long does not fit everywhere, and near the dome the hunter would shoot at that first.
+        int hunter = await put("coxswain", enemy, world.CellOf(chain) + 16, Stance.HoldGround);
         await Until(() => All("ninelink-part").Count() == 3, 900);
         Check("a long ship breaks into three that sail on", All("ninelink-part").Count() == 3, $"{All("ninelink-part").Count()}");
         await Frames(10);
