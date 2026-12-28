@@ -18,7 +18,7 @@ public sealed partial class Builder
     /// <remarks>Strength is counted in units of 550 brine-fire: a Halberd is 2, three squads of riflemen are 1.</remarks>
     /// <param name="Idle">Ticks a factory stands still after each unit.</param>
     /// <param name="Thrifty">Whether it collects salvage, repairs its buildings and builds a fleet.</param>
-    /// <param name="Quick">How much it cares for the speed of units, in percent. Good players know that whoever is quick is where he is needed, and that hovercraft and drones fight at every tide.</param>
+    /// <param name="Quick">How much it cares for the speed of units, in percent. A little on the higher levels: it only decides between units that are about equally good.</param>
     private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty, int Quick);
 
     private const int Second = Tide.TicksPerSecond, Runners = 2;
@@ -458,7 +458,7 @@ public sealed partial class Builder
             int score = Worth(unit) * AtSea(unit) / 100;
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (Strikes(unit) || Rounds(unit)) score = score * 1000 / (1000 + flak * Daring(unit) / 100);
-            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * (Spreads ? Math.Min(35, _habits.Quick) : _habits.Quick) / 100) / 100;
+            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
             if (Spreads) score = score * Dear(unit) / 100;
             if (_presses && unit.Mover != Mover.Ship) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
