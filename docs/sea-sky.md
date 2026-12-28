@@ -33,7 +33,7 @@ Everything here is for the eye. The rules, the fingerprint and the saves know no
 
 - The waves do not lift the surface. From the height of the camera nobody sees 30 cm, and it would cost many triangles. Light, colour and foam show them.
 - No bolts of lightning far away: they would look like the lightning strike, which is a weapon. One sees their light in the sea.
-- Ground behind a dyke that lies low is no pool: only hollows of less than about 60 cm keep water.
+- A low field is no pool, or it would look like a lake while tanks can drive on it again: only hollows of less than about 40 cm keep water.
 - With the setting Water on Simple there are no rills, no lace, no clouds in the mirror and no shadows of clouds. The swell, the breakers and the tongues stay, because they need only two looks.
 
 - When the sea falls, a crest needs longer to the beach. Taken as it is, the waves would stand still or run backwards on wide reefs. So the time between two heights of the sea differs only by the shape of the crests: `SeaField.KeepTime`.
