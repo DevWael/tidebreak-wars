@@ -9,7 +9,7 @@ public enum RivalRule : byte { None, Money, Harbour }
 /// </summary>
 public sealed record RivalMatch(string Country, string Map, SeaSpeed Sea, WeatherChoice Weather, DayChoice Hour, RivalRule Also)
 {
-    public static readonly IReadOnlyList<RivalMatch> All = [.. Row.Read(Catalogue.BuiltIn("rivals.csv")).Select(row => new RivalMatch(row.Text("country"), row.Text("map"),
+    public static readonly IReadOnlyList<RivalMatch> All = (RivalMatch[])[.. Row.Read(Catalogue.BuiltIn("rivals.csv")).Select(row => new RivalMatch(row.Text("country"), row.Text("map"),
         row.Choice<SeaSpeed>("tide"), row.Choice<WeatherChoice>("weather"), row.Choice<DayChoice>("hour"), row.Text("also") == "" ? RivalRule.None : row.Choice<RivalRule>("also")))];
 
     public static RivalMatch? Of(string? country) => All.FirstOrDefault(m => m.Country == country);
