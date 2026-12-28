@@ -73,6 +73,14 @@ vec3 grains(Soil s, int kind, float close) {
 	}
 
 void fragment() {
+	vec2 at = (place.xz - world.xy) / world.zw;
+	vec4 form = texture(form_map, at);
+	if (level - form.x > 3.3) {
+		// The sea lies over it and lets nothing through. Half of what the camera sees at high water is this, so nothing is worked out for it.
+		ALBEDO = vec3(0.004, 0.026, 0.055);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+	} else {
 	// Nobody has been here yet: it lies under clouds, and nothing else of it is worked out.
 	vec2 fog = fog_at(place.xz);
 	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
@@ -83,13 +91,11 @@ void fragment() {
 		ROUGHNESS = 1.0;
 		SPECULAR = 0.0;
 	} else {
-	vec2 at = (place.xz - world.xy) / world.zw;
 	vec3 land = texture(land_colour, at).rgb;
 	vec4 some = texture(share_0, at), more = texture(share_1, at);
-	vec4 form = texture(form_map, at);
 	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
-	bool hidden = level - height > 4.3; // the sea is opaque here, so nobody sees this ground
+	bool hidden = false;
 #ifdef WITHOUT_MATERIALS // for the speed test: see SpeedTest.cs
 	hidden = true;
 #endif
@@ -238,5 +244,6 @@ void fragment() {
 	ROUGHNESS = clamp(rough, 0.3, 1.0);
 	SPECULAR = mix(0.2, 0.4, wet) * (1.0 - covered);
 	AO = mix(1.0, min(shade, 1.0), 0.6);
+	}
 	}
 }
