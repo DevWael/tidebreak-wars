@@ -122,6 +122,18 @@ public sealed partial class SeaLife : Node3D
         }
     }
 
+    /// <summary>The end of a match: the nearest gulls come and circle over a place.</summary>
+    public void Gather(Vector3 place, int flocks)
+    {
+        foreach (Flock flock in _flocks.OrderBy(f => f.Home.DistanceSquaredTo(place)).Take(flocks))
+        {
+            if (flock.Home.DistanceTo(place) > 320) break;
+            if (flock.Rise <= 0) (flock.Up, flock.Wild) = (_clock, 0.4f);
+            flock.Middle = place + new Vector3(flock.Birds[0].Place.X, 0, flock.Birds[0].Place.Z) * 5;
+            flock.Down = _clock + 600;
+        }
+    }
+
     /// <summary>A gun fired, or something blew up: gulls near it fly up, and stay in the air for a while.</summary>
     public void Scare(Vector3 place, float reach = 75)
     {

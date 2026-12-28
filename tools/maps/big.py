@@ -12,6 +12,7 @@ Each big map is a module with NAME, SEED, LOOK and these steps, like the small o
     things(w, r)        plants, stones and houses
     CORNER              the north-west corner of the map in the numbers of the module, (0, 0) without it. plan() always gives metres from that corner
     ice(w, r)           only where the sea freezes: 1 on ice, 0 on water that stays open
+    FAIRER              what plan() has laid and matches have shown to be unfair, without a new search that would move everything else: see fairer()
 
     python3 tools/maps/NAME.py FOLDER                a sketch with a point for each 2 m: pictures, rules and plan in FOLDER
     python3 tools/maps/NAME.py FOLDER full           the real map with a point for each metre, also in FOLDER
@@ -535,6 +536,26 @@ def fair_flats(plan, height, kind, apart=0.035, wish={}, room=9):
         v["places"] = [c[3][v["start"]] for c in choices]
 
 
+def fairer(plan, wish):
+    """
+    Moves single vents and fields of salvage of a finished plan. All places in metres from the north-west corner. A start place that is
+    pressed by both of its neighbours needs more around it than one in a corner, and only matches tell who that is ("starts" of the match tool).
+
+        "vents": {name: place, or (new name, place)}     only vents that belong to nobody
+        "moved": [(old place, new place), ...]           fields of salvage, also those of a start
+        "salvage": [place, ...]                          new ones that belong to nobody
+    """
+    free = {v["name"]: v for v in plan["vents"] if v.get("start") is None}       # by the old names, because two vents may swap theirs
+    for name, to in wish.get("vents", {}).items():
+        vent = free[name]
+        vent["name"], place = to if isinstance(to[0], str) else (name, to)
+        vent["places"] = [tuple(place)]
+    for old, new in wish.get("moved", ()):
+        field, n = next((f, n) for f in plan["salvage"] for n, p in enumerate(f["places"]) if math.dist(p[:2], old) < 3)
+        field["places"][n] = tuple(new)
+    plan["salvage"] += [{"start": None, "places": [tuple(p)]} for p in wish.get("salvage", ())]
+
+
 def for_the_game(plan):
     """
     The plan in the form of docs/maps.md, chapter "The map file": places in mm in the middle of a cell, starts in order around the map,
@@ -597,6 +618,7 @@ def main(m):
     colour, more = m.paint(w, r)
     rules, kind = m.ground(w, r)
     plan = m.plan(w, r, rules, kind)
+    fairer(plan, getattr(m, "FAIRER", {}))
     plan["size"], plan["players"] = [w.wide, w.high], len(plan["starts"])
     ice = m.ice(w, r) if hasattr(m, "ice") else None
     things = m.things(w, r)

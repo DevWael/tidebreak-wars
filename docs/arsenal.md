@@ -453,6 +453,8 @@ On December 28, 2026, after all parts were in, the unions stood at 58% for the S
 | In large matches a computer takes one more kind of defence after 14 minutes, before never | The special turrets were hardly ever built there |
 | Each commander likes some types a little more for a whole match, and a gun without reach counts for less | It bought the same two or three units again and again |
 
+**Matches of four ended less often with these numbers.** On Hard with a slow sea, 60 minutes, seeds 3001 to 3020, on Storm Coast 9 of 20 ended, before 18, and on Great Delta 14. One look inside such a match showed three old faults of the computers, which the new numbers only brought to light: everybody avoided an enemy whom others attacked, so three equal ones stayed for ever; a strong army that had never seen the factories of its rival took one lonely vent after the other instead of going to his base; and it attacked the last enemy with as many as he had, not with more. With these repaired 15 of 20 end on Storm Coast and 17 of 20 on Great Delta. One such count can be 2 off. Tried and taken out again: a larger army to set out with (9 and 11 of 20: it misses the Ebb), and going for the factories past the defenders of every weaker rival (7). Not the cause: turrets, upgrades and giants.
+
 **Seldom built on the big maps,** in 441 matches one against one to four against four, counted for each player who could:
 
 | Unit | How often | Why it stays for now |

@@ -8,15 +8,12 @@ public sealed partial class ResultScreen
 {
     public event Action? Onward, Missions;
 
-    private void BuildMission(MissionPlan mission, bool won, VBoxContainer into, bool tight)
+    private void BuildMission(MissionPlan mission, bool won, VBoxContainer into)
     {
-        const int wide = 1440;
-        string about = won ? Menu.Facts(T(mission.Title), mission.IsSharp ? "" : MatchChoice.NameOf(battle.Match.MissionLevel), Look.Minutes(battle.Now.Tick)) : battle.WhyLost;
-        into.AddChild(new Banner(won, battle.Nation, won ? battle.Nation : Sides.NationsOf(1).FirstOrDefault(), about) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
-        into.AddChild(new Control { CustomMinimumSize = new Vector2(0, 30) });
-        if (mission.IsSharp) AddStars(mission, into, wide);
+        if (mission.IsSharp) AddStars(mission, into, 1200);
         HBoxContainer row = Menu.Row(into, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
+        ComeUp(row, 0);
         Next(T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
         Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
         if (Film != null) Next(T("Film"), () => Film(), 210, "film", "Film"); // no text
