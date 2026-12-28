@@ -34,6 +34,11 @@ public partial class Battle
         return false;
     }
 
+    private static readonly Color RedBands = new(0.80f, 0.15f, 0.10f); // the lighthouse of the story has red bands like every other one, whoever leads it
+    private bool Sleeps(GiantView giant) => giant.WakesAt - Now.Tick > World.Wakes;
+    /// <summary>How bright the lamp of a lighthouse is: out, or on and off while it speaks.</summary>
+    private float ShineOf(UnitType type) => type.Army != "nato" || Mission == null ? 1 : Now.IsDark ? 0 : Spoken is { } speech && Machines.IsLight(speech.Commander) && speech.Line.Text.Contains('•') ? Machines.Blinks(_time - speech.From) ? 1.25f : 0.05f : 1;
+
     private GiantView? GiantOf(int slot) => Now.Giants.Find(g => g.Slot == slot);
 
     private void DrawGiants(float tick, float level, float delta)
@@ -51,7 +56,7 @@ public partial class Battle
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], tick - Mathf.Floor(tick)) : Now.Heading[i];
             int target = Now.Aim[i];
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
-            Giants.Draw(giant, type, Now.Team[i], Now.Player[i], place, heading, level, tick, aim, BedAt);
+            Giants.Draw(giant, type, Now.Team[i], Now.Player[i], place, heading, level, tick, aim, BedAt, Sleeps(giant), ShineOf(type), Mission != null && Now.Called.ContainsKey(i) && type.Army == "nato" ? RedBands : null);
             Breathe(giant, type, place, level, tick, delta);
             if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 1, place.Z), Vector3.Up, 24, 0.4f, new Color(0.62f, 1f, 0.58f, 0.95f));
         }
@@ -290,7 +295,7 @@ public partial class Battle
     private void LightGiant(NightView night, int i, UnitType type, Vector3 place, float level)
     {
         if (GiantOf(i) is not { } giant) return;
-        float wakes = Math.Clamp(1 - (giant.WakesAt - Now.Tick) / (float)World.Wakes, 0, 1), bright = giant.FellAt > 0 ? 0.3f : wakes < 0.4f ? 0 : wakes;
+        float wakes = Math.Clamp(1 - (giant.WakesAt - Now.Tick) / (float)World.Wakes, 0, 1), bright = giant.FellAt > 0 ? 0.3f : Sleeps(giant) ? ShineOf(type) : (wakes < 0.4f ? 0 : wakes) * ShineOf(type);
         if (type.Army == "nato")
         {
             night.Glow(place, 48, Cool * 0.3f * bright);

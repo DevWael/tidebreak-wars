@@ -59,6 +59,8 @@ public partial class Battle
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
             }
+            foreach (LampModel lamp in _lampPosts.Values)
+                if (lamp.Bright > 0 && night.Shows(lamp.Position, 90)) { night.Glow(lamp.Position, 62, lamp.Colour * (0.75f * lamp.Bright)); night.Glow(lamp.Position, 18, lamp.Colour * (0.9f * lamp.Bright)); }
             for (int n = 0; n < Places.Length; n++)
             {
                 if (!Now.Places[n].Found) continue;
