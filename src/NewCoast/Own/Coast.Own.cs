@@ -55,14 +55,16 @@ public sealed partial class Coast
     {
         Drawing best = drawing;
         float least = float.MaxValue;
-        for (int go = 0; go < 4; go++)
+        for (int go = 0, round = 0; go < 10 && round < 7; go++, round++)
         {
             var coast = new Coast(drawing, pause, mend: true);
             float wrong = coast.Marks.Sum(m => m.Fault is Fault.NoWay ? 100 : m.Fault is Fault.NoSea ? 60 : 5);
             // From the best one on, and from the newest when it is as good: then something else may be left over.
+            // What has helped may be tried again.
+            if (wrong < least && round > 3) round = 0;
             if (wrong <= least) (best, least) = (drawing, wrong); else drawing = best;
             if (wrong == 0) break;
-            Drawing next = coast.Repair(go);
+            Drawing next = coast.Repair(round);
             if (!Code.Fits(next)) next = next.Tidy();
             if (!Code.Fits(next)) break; // no room for more strokes
             if (wrong > least && Code.Write(next) == Code.Write(best)) break;
