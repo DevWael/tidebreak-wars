@@ -577,16 +577,16 @@ def field_turret():
     m.tube([0, 1.68, 1.6], [0, 1.68, 2.35], 0.22, "gun", 10, ends=False)
     m.tube([0, 1.68, 2.25], [0, 1.68, 2.78], 0.34, "enamel", 12)
     m.disc([0, 1.68, 2.785], [0, 0, 1], 0.22, "black", 8)
-    # The key: it turns on the middle of the turret, and it is as wide as the shields.
+    # The key lies flat, so that it is seen from the height of play. (Upright, its two rings looked like the reels of a film camera.)
     m.part = 3
-    m.lathe([0, 2.08, 0], [(0.30, 0), (0.30, 0.14), (0.15, 0.16), (0.15, 0.80)], "key", 8)
-    m.box([0, 2.94, 0], [0.56, 0.34, 0.26], "key", bottom=True)
+    m.lathe([0, 2.08, 0], [(0.30, 0), (0.30, 0.14), (0.15, 0.16), (0.15, 0.62)], "key", 8)
+    m.box([0, 2.72, 0], [0.62, 0.28, 0.40], "key", bottom=True)
     for s in (-1, 1):
         for one, sides in ((0, 14), (2, 9), (3, 8)):
             with m.only(one, 1 if one == 0 else one), m.whole():
                 turns = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-                out = lambda r, z: [[s * 0.86 + r * np.cos(t) * 1.45, 2.96 + r * np.sin(t), z] for t in turns]
-                m.sheet([out(0.20, 0.14), out(0.52, 0.14), out(0.52, -0.14), out(0.20, -0.14), out(0.20, 0.14)][::-1], "key", True, 30, coarse=(range(5), range(sides)))
+                out = lambda r, z: [[s * 0.94 + r * np.cos(t) * 1.35, 2.72 + z, r * np.sin(t)] for t in turns]
+                m.sheet([out(0.22, 0.14), out(0.64, 0.14), out(0.64, -0.14), out(0.22, -0.14), out(0.22, 0.14)], "key", True, 30, coarse=(range(5), range(sides)))
     m.part = 0
     return m
 

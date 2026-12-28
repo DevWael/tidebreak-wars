@@ -44,7 +44,9 @@ The words for shapes are in `tools/blender/kit.py`, details in `details.py`, pai
 ## Decisions
 
 - **One of the six trial models waits:** the riflemen, because the scripts of other soldiers take their bodies from that file. `make.py` makes it only when it is named.
-- **The 26 weapons and defences of the big arsenal and the countries are new too**, and so are the five places on the maps. First they stayed, because a new light alone changed nearly nothing. New shapes do: each is built round one strong idea that is known from the height of play. They lie in `{nato,soviet}_defences.py`, `{nato,soviet}_weapons.py` and `places.py`.
+- **The 26 weapons and defences of the big arsenal and the countries are new too**, and so are the five places on the maps. First they stayed, because a new light alone changed nearly nothing. New shapes do: each is built round one strong idea that is known from the height of play. They lie in `{nato,soviet}_defences.py`, `{nato,soviet}_weapons.py` and `places.py`. [All 31 before and after](../design/shots/POINT-27-weapons.jpg).
+- **The light of a great weapon shows its state** (`Surge` in `BuildingModels.cs`): low while it charges, bright when it is ready, beating while it strikes.
+- **Before a model is finished**, run `inside_out.py NAME`: a face the wrong way round is not drawn. Fourteen tanks had such a wall behind their wheels, seen only in the level of a match.
 - **Soviet vehicles are dark at first sight:** warm steel that no country paints over, and the coat of the country on about a tenth of what is seen from above. With more of it, a Bulwark in the white of Russia looked like a tank of NATO.
 - **All 35 vehicles are new.** The 28 of the second round lie in `{nato,soviet}_vehicles.py` and `{nato,soviet}_countries.py`. Each has one strong outline and one to three large fields in the colour of the side.
 - **As many tubes as shots:** the Furnace shows eight tubes and the Drone Truck four drones, which is what they fire. Before, there were 24 and six.
