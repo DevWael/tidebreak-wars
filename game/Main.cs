@@ -77,6 +77,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
         else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
@@ -252,6 +253,7 @@ public partial class Main : Node
     /// <param name="replay">The match is only shown.</param>
     private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null)
     {
+        LoadClock.Start();
         var screen = new LoadingScreen(setup);
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
@@ -259,17 +261,17 @@ public partial class Main : Node
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task<MatchState> land = Task.Run(() =>
         {
-            Landscape.Of(setup.Map);
-            MatchState state = begin();
-            Saves.WarmUp(state);
+            LoadClock.Of("the land", () => Landscape.Of(setup.Map));
+            MatchState state = LoadClock.Of("the match", begin);
+            LoadClock.Of("the first save, for nothing", () => Saves.WarmUp(state));
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(T("Loading"), 0.55f)) return;
-        Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape)));
+        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape))));
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
-        Enter();
+        LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
@@ -292,6 +294,21 @@ public partial class Main : Node
             screen.Show(text, share);
             return await Frame() && await Frame();
         }
+    }
+
+    /// <summary>For --loads: starts a match as the button START does, and waits for its first picture. Tells the ms, and the longest time in which nothing moved.</summary>
+    internal async Task<(double All, double Longest)> TimeLoading(string map)
+    {
+        MatchChoice.UseMap(map);
+        LoadMatch(MatchChoice.Setup(1));
+        double last = LoadClock.Now, longest = 0;
+        do
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            (longest, last) = (Math.Max(longest, LoadClock.Now - last), LoadClock.Now);
+        }
+        while (_loading);
+        return (LoadClock.Now, longest);
     }
 
     private void EndBattle()
