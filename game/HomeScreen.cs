@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar;
+    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 520;
@@ -43,6 +43,8 @@ public sealed partial class HomeScreen : Control
         Small(T("QUIT"), "door", () => Quit?.Invoke());
         foreach (Button key in top.GetChildren().OfType<Button>()) key.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, 46, size: 20, icon: icon);
+
+        if (Newcomer.IsNew) { Welcome(all, tight); return; }
 
         // ---- Into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
@@ -83,6 +85,21 @@ public sealed partial class HomeScreen : Control
         HBoxContainer foot = Menu.Row(all, 4);
         Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
         Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 17);
+    }
+
+    /// <summary>Who has never played has two lines: a first match that begins at once, and one with a base. All the rest is there too, small and at the foot.</summary>
+    private void Welcome(VBoxContainer all, bool tight)
+    {
+        VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
+        (left.CustomMinimumSize, left.SizeFlagsHorizontal, left.SizeFlagsVertical) = (new Vector2(Wide, 0), SizeFlags.ShrinkBegin, SizeFlags.ExpandFill);
+        left.Alignment = BoxContainer.AlignmentMode.Center;
+        Entry(left, T("PLAY"), "", () => First?.Invoke(), Menu.Kind.Main, 44, 104);
+        Entry(left, T("QUICK MATCH"), "", () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
+        HBoxContainer foot = Menu.Row(all, 4);
+        foreach ((string name, Action press) in (ReadOnlySpan<(string, Action)>)[(T("Match set-up").Caps(), () => Play?.Invoke()), (T("MISSIONS"), () => Missions?.Invoke()), (T("CONQUEST"), () => Conquest?.Invoke()),
+            (T("Daily challenge").Caps(), () => Calendar?.Invoke()), (T("PLAY TOGETHER"), () => Together?.Invoke()), (T("CREDITS"), () => Credits?.Invoke())]) Menu.Link(foot, name, press, 18);
+        Menu.Gap(foot);
+        Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
     }
 
     /// <summary>A line of the menu: its name, and in small letters a fact about it: the match that waits, the choice of last time.</summary>

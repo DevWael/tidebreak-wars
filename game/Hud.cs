@@ -55,7 +55,10 @@ public sealed partial class Hud : Control
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
         else if (_stirred > 0) _stirred--;
         (MouseMoves, Mouse) = (mouse != Mouse, mouse);
-        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        // It still lies where START was, and there the build menu is now: no card before it is moved.
+        _rested ??= mouse;
+        if (mouse != _rested) _touched = true;
+        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden || !_touched ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
@@ -68,6 +71,8 @@ public sealed partial class Hud : Control
     public bool Stirs => _stirred > 0;
     /// <summary>The mouse was somewhere else in the last picture.</summary>
     public bool MouseMoves { get; private set; }
+    private Vector2? _rested;
+    private bool _touched;
     private int _stirred = 3;
     private bool _wasHidden;
 

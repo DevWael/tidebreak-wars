@@ -38,7 +38,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         (Bottom, Rebuild) = (0, null);
         if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
         if (Battle.Mission != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
-        if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
+        if (Clock - _asked > 0.25) { _asked = Clock; LookOut(now); _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Tall(hint.Text, WideCard - 44, 18) + 54;
         var box = new Rect2(16, Above, WideCard, high);
@@ -53,7 +53,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
         Button(end, _ => Settings.Set(Habit.Hints, false), new Tip(T("No more hints"), T("Turn on again in Settings.")));
-        if (Clock < _byeUntil || Clock < _tideUntil) return;
+        if (Clock < _byeUntil && hint.Place == null || Clock < _tideUntil) return;
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
     }
@@ -107,7 +107,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     private Hint? Think(Snapshot now, BaseView own)
     {
-        if (Clock < _byeUntil) return _hint;
+        if (Clock < _byeUntil) { if (_hint?.Place != null && _met) _byeUntil = Clock; else return _hint; }
         Catalogue types = Battle.Match.World.Types;
         // The first water is worth more than the next building.
         if (!Battle.TideSaid && Battle.Tides.Phase(now.Tick) == TidePhase.Rising && Hud.Part<TideClock>().Endangered > 0) { Battle.TideSaid = true; _tideUntil = Clock + TideStays; }
@@ -120,9 +120,12 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !Battle.FirstUnits.Contains(now.Id[i])))
         {
             Settings.Set(Habit.Hints, false);
-            _byeUntil = Clock + ByeStays;
-            return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."));
+            _byeUntil = Clock + (Newcomer.IsEased(Battle.Match.Setup) && !_met ? LongBye : ByeStays);
+            return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."), Place: Newcomer.IsEased(Battle.Match.Setup) && !_met ? EnemyBase : null);
         }
+        // A first match has an army from the start. It goes to war before the first building is ordered.
+        if (Newcomer.IsEased(Battle.Match.Setup) && Marches(now) && !own.Jobs.Any(j => j.State == JobState.Ready) && Battle.Placing < 0)
+            return new Hint(T("The enemy base"), Pad.InUse ? T($"Press {Pad.Sign(PadKey.Orders)}, then hold {Pad.Sign(PadKey.Order)} there.") : T($"Press {Keys.Name(Act.Army)}, then {Keys.Name(Act.AttackMove)} and click there."), Place: EnemyBase);
         int refinery = Battle.Match.HasGold ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
             return Get(own, types, refinery, "") with { Text = Battle.Placing == refinery ? T("Click close to the gold.") : T("Click its picture, then close to the gold."), Place = NearestGold() };
@@ -137,6 +140,24 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (!power && !own.Unlimited && extractor >= 0 && !Has(now, t => t == extractor) && own.Lack[extractor] == Lack.None) return Earn(now, own, types, extractor);
         return Get(own, types, next, power ? T("You need power.") : next == tank ? T($"Press {Keys.Name(Act.Vehicles)}.") : types[next].Makes.Any(t => !types[t].IsBuilding) ? T("It makes your units.") : T("You need it for tanks."));
     }
+
+    private const double LongBye = 90, MarchStays = 40;
+    private double _marchSince = -1;
+    private bool _met;
+
+    private Vector3 EnemyBase => Battle.GroundOf(Battle.EnemyHome);
+
+    /// <summary>Whether the army still stands at home and may be sent to the enemy. Who does not want to is not asked for long.</summary>
+    private bool Marches(Snapshot now)
+    {
+        if (_met) return false;
+        if (_marchSince < 0) _marchSince = Clock;
+        bool sent = Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Kind[i] == Mover.Tank && now.Place[i].DistanceTo(Battle.HomePlace) > 60);
+        return !sent && Clock - _marchSince < MarchStays;
+    }
+
+    /// <summary>Whether a building of the enemy was ever seen.</summary>
+    private void LookOut(Snapshot now) => _met = _met || Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Team[i] != Sides.Own && now.Kind[i] == Mover.Fixed && now.Place[i].DistanceTo(EnemyBase) < 90);
 
     private static bool Has(Snapshot now, Func<int, bool> wanted) => Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && wanted(now.Type[i]));
 
@@ -226,7 +247,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private void Signpost(Vector3 place, Vector2 at, bool behind)
     {
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
-        string name = T(VentAt(place)).Caps();
+        bool enemy = place == EnemyBase;
+        string called = enemy ? T("The enemy base") : T(VentAt(place)), name = called.Caps();
         var half = new Vector2(Wide(name, 20, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
         while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - half, half * 2).Grow(30))) reach -= 12;
@@ -237,8 +259,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Vector2 foot = edge + way * (to + 10) + (half.X / Math.Max(0.001f, Math.Abs(way.X)) < half.Y / Math.Max(0.001f, Math.Abs(way.Y)) ? new Vector2(Math.Sign(way.X), 0) : new Vector2(0, Math.Sign(way.Y))) * 12;
         DrawColoredPolygon([foot + way * 24, foot + side * 16, foot + way * 6, foot - side * 16], Gold);
         Part(this, box, new Color(Dark, 0.92f), Gold, 2);
-        Icon(this, "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
+        Icon(this, enemy ? "attack" : "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
         Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, 20, Ink, font: Title);
-        Button(box, _ => Battle.LookAt(new Vector2(place.X, place.Z)), new Tip(VentAt(place), T("Click to look there.")));
+        Button(box, _ => Battle.LookAt(new Vector2(place.X, place.Z)), new Tip(called, T("Click to look there.")));
     }
 }
