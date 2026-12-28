@@ -265,6 +265,7 @@ public partial class Battle
         float warning = !Filmed && Photo == null && Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide && !Tides.Still ? 1 : 0, warning, _zoom);
         if (_night != null) { _night.Begin(tick, Camera, level); _weather.Night = _night.Mist; }
+        if (_wild != null) _weather.Wall = _wild.WallAt(tick);
         _weather.Show(tick, _focus, _zoom, level, delta);
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
@@ -407,6 +408,7 @@ public partial class Battle
         _effects.Level = WaterLevel;
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
+        DrawWild(tick, level, delta);
         DrawGround(level, delta);
         Spent.To(Spent.Part.Life);
         DrawLife(tick, level);

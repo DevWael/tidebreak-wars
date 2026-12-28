@@ -20,7 +20,7 @@ public partial class Goodbye(Main main, string when) : Node
         }
         ulong at = Time.GetTicksMsec() + (ulong)(parts[1].ToFloat() * 1000);
         while (Time.GetTicksMsec() < at) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        GD.Print($"GOODBYE with {Beside.Busy} under way");
+        GD.Print($"GOODBYE with {Beside.Busy} under way ({Beside.Names})");
         main.Notification((int)NotificationWMCloseRequest);
     }
 

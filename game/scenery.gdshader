@@ -70,6 +70,7 @@ void fragment() {
 	// Snow lies on whatever looks up.
 	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
 	if (weather.x + weather.z > 0.0) skin = mix(skin * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
+	if (ash_fall.w > 0.0) skin = mix(skin, ASH, 0.85 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.25, 0.8, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
 	ALBEDO = under_cloud * remembered(skin, sight) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
