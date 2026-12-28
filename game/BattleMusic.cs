@@ -37,6 +37,7 @@ public partial class BattleMusic : Node
     internal static long Spent, Most;
     internal static int Pictures;
     internal double Apart { get; private set; }
+    internal int Unsure { get; private set; }
     internal IReadOnlyList<AudioStreamPlayer> Players => _players;
 
     public override void _Ready()
@@ -177,7 +178,7 @@ public partial class BattleMusic : Node
     private void Approach(int main, bool sure)
     {
         for (int n = 0; n < 2; n++) if (_players[n].PitchScale != 1 && (_band.Coming == null || _band.Voices[n] != _band.Coming)) _players[n].PitchScale = 1;
-        if (_band.Coming is not { } coming || !sure) { if (_off is { } last) (Apart, _off) = (Math.Max(Apart, Math.Abs(last)), null); return; }
+        if (_band.Coming is not { } coming || !sure) { if (_off is { } last) { if (_answers >= 3) Apart = Math.Max(Apart, Math.Abs(last)); else Unsure++; } (_off, _answers) = (null, 0); return; }
         AudioStreamPlayer player = _players[Array.IndexOf(_band.Voices, coming)];
         double before = _players[main].GetPlaybackPosition(), there = player.GetPlaybackPosition();
         if (before != _players[main].GetPlaybackPosition()) return; // the engine mixed between the questions
@@ -185,6 +186,7 @@ public partial class BattleMusic : Node
         // It may be in the middle of its work, with one piece already further and the other not: the middle one of three answers is right.
         double told = there - _band.ComingAt;
         if (_off == null) (_told[0], _told[1]) = (told, told);
+        _answers++;
         double off = Math.Max(Math.Min(_told[0], _told[1]), Math.Min(Math.Max(_told[0], _told[1]), told));
         (_told[0], _told[1], _off) = (_told[1], told, off);
         float pitch = Math.Abs(off) < 0.0015 ? 1 : 1 - (float)Math.Clamp(off / 0.06, -0.4, 0.4);
@@ -192,5 +194,6 @@ public partial class BattleMusic : Node
     }
 
     private readonly double[] _told = new double[2];
+    private int _answers;
     private double? _off; // how far the coming bars were from their place when they were asked last
 }

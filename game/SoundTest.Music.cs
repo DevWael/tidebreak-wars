@@ -41,9 +41,17 @@ public partial class SoundTest
             loud.Add((cue, ear.Loudness()));
             if (great)
             {
-                double bars = band.Piece!.Bar * Band.Drummed, off = play.Players[2].GetPlaybackPosition() - band.DrumsAt - (play.Players[Array.IndexOf(band.Voices, band.Main)].GetPlaybackPosition() - band.Main.At);
-                off -= Math.Round(off / bars) * bars;
-                Check("the drums stand on the bars", Math.Abs(off) < 0.015, $"{off * 1000:F1} ms");
+                // One answer can come while the engine is half way through a step, and is a whole step wrong. So nine, and the middle one.
+                var off = new List<double>();
+                for (int n = 0; n < 9; n++)
+                {
+                    await Frames(1);
+                    double at = band.Main.At;
+                    band.Main.At = play.Players[Array.IndexOf(band.Voices, band.Main)].GetPlaybackPosition();
+                    off.Add(band.DrumsOff(play.Players[2].GetPlaybackPosition()) * 1000);
+                    band.Main.At = at;
+                }
+                Check("the drums stand on the bars", Math.Abs(off.Order().ElementAt(4)) < 6, string.Join(" ", off.Select(o => $"{o:F1}")) + " ms"); // no text
             }
             if (great) Check("a great battle brings the drums, and a big weapon a low tone", band.Voices[2].Volume > 0.2 && band.Voices[3].Volume > 0.1 && play.Players[2].Playing && play.Players[3].Playing);
         }
@@ -51,7 +59,7 @@ public partial class SoundTest
         GD.Print($"     music alone: {string.Join(", ", loud.Select(l => $"{l.Item1} {l.Item2:F1}"))} LUFS"); // no text
         foreach (Bar one in line) GD.Print($"       {one.Time,5:F2} {one.Cue,-6} {one.What,-12} {one.Piece} {one.At:F2}"); // no text
         Check("the music turns with the match, each time on a bar line", course.Skip(1).Where(c => c.Cue != Cue.After).All(c => line.Any(l => l.Cue == c.Cue && Math.Abs(l.At - Math.Round(l.At)) < 0.12)), $"{line.Count} changes");
-        Check("bars that are joined are not more than 12 ms apart", play.Apart < 0.012, $"{play.Apart * 1000:F1} ms");
+        Check("bars that are joined are not more than 12 ms apart", play.Apart < 0.012, $"{play.Apart * 1000:F1} ms, of the joins that could be measured; {play.Unsure} came too fast for that");
         Check("no two pieces are loud together", both < 0.8f, $"{both:P0}");
         Check("what comes is quieter than the fight, and the great battle is the loudest", Of(Cue.Comes) < Of(Cue.Fight) - 2 && loud[3].Item2 > Of(Cue.Fight), $"{Of(Cue.Comes):F1}, {Of(Cue.Fight):F1}, {loud[3].Item2:F1}");
         Check("after a great battle there is no music at all", Of(Cue.After) < -55, $"{Of(Cue.After):F0} LUFS");
