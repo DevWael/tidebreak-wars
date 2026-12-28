@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar;
+    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 520;
@@ -39,6 +39,7 @@ public sealed partial class HomeScreen : Control
         Menu.Gap(top);
         LanguageWindow.Key(top, this, () => Changed?.Invoke());
         bool isNew = Newcomer.IsNew && !_more;
+        if (!isNew) Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
         if (!isNew) Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());

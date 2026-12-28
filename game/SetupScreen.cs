@@ -178,6 +178,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     internal static void FillRules(VBoxContainer body)
     {
         bool bases = MatchChoice.Bases;
+        HashSet<Node> narrow = []; // rows with three or four rules
         Rule(body, T("Speed of the sea"), "",
             [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
@@ -185,6 +186,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
         (string, string, bool, Action) all = Weapon(national ? T("All", "weapons") : T("Allowed"), "", MassWeapons.All), none = Weapon(T("None", "weapons"), "", MassWeapons.None);
         HBoxContainer means = Menu.Row(body, 28), brief = Menu.Row(body, 28), sky = Menu.Row(body, 28);
+        narrow.UnionWith([brief, sky]);
         Rule(Half(means), T("Money"), bases ? "" : T("Not in this match"),
             [(T("Earned", "rule"), "", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
              (T("Unlimited money"), "", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
@@ -216,6 +218,14 @@ public sealed partial class SetupScreen : ChoiceScreen
         void Rule(VBoxContainer into, string name, string about, (string Name, string About, bool Chosen, Action Choose)[] options, bool on = true)
         {
             VBoxContainer part = Menu.Column(into, 6);
+            if (!on && about != "" && narrow.Contains(into.GetParent()))
+            {
+                // Three or four share the row, and there is no room beside the name. Nobody can press the keys now, so the reason stands in their place.
+                Menu.Named(part, name);
+                Label why = Menu.Words(part, about, 20, Menu.Quiet);
+                (why.AutowrapMode, why.CustomMinimumSize, why.SizeFlagsHorizontal) = (TextServer.AutowrapMode.WordSmart, new Vector2(190, 50), SizeFlags.ExpandFill);
+                return;
+            }
             Menu.Named(part, name, about);
             HBoxContainer row = Menu.Row(part, 10);
             var group = new ButtonGroup();
@@ -248,12 +258,13 @@ public sealed partial class SetupScreen : ChoiceScreen
         _map.AddChild(_drawing = new CoastSign { Visible = false });
         _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
         // Large letters, or more than seven maps, need two rows, or the names would not fit below their pictures.
-        int maps = MatchChoice.Open.Length + 1;
+        int maps = MatchChoice.Open.Length + 2;
         bool twice = _tight || maps > 7;
         var shores = new GridContainer { Columns = twice ? (maps + 1) / 2 : maps };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
         panel.AddChild(shores);
         Shore(null, () => { if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); }).Name = "NewCoast"; // no text
+        AddOwn(shores, twice ? 78 : 100);
         foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
 
         ShoreKey Shore(MapPlan? plan, Action choose)
@@ -295,6 +306,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     {
         foreach ((string id, FlagKey key) in _own) key.Mark(id == MatchChoice.Country);
         foreach (ShoreKey key in _shores) key.Mark();
+        MarkOwn();
         foreach (ColourKey key in _colours) key.Mark();
         Nation own = Nation.Find(MatchChoice.Country)!;
         _picture.Show(own, MatchChoice.Bases);
