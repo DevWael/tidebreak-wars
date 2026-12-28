@@ -68,7 +68,9 @@ void fragment() {
 			// Drops: fine grains that fly apart.
 			float grain = texture(lumps_map, at * 4.0).g;
 			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
-			ALBEDO = (paint.rgb + lit_by * 2.0) * cover;
+			// White where the sun meets it, and the colour of the sea in its own shade below.
+			float lit = clamp(0.50 + 0.72 * dot(p, light_way) + 1.8 * (lumps.r - 0.5), 0.0, 1.0);
+			ALBEDO = (paint.rgb * mix(vec3(0.26, 0.45, 0.55), vec3(1.06), lit) + lit_by * 2.0) * cover;
 			ALPHA = cover;
 		}
 	} else if (puff.x < 4.5) {
