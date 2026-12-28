@@ -38,7 +38,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
             _battle = main.StartMatch(Setup(), open: !OS.GetCmdlineUserArgs().Contains("--fog"));
             // --wake=PLACE,SECOND: the land wakes at one of its places, from 0 on, at this moment of the match. Use it with --teams=...
             if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--wake=")) is { } wake) _battle.WakeLand(wake[7..].Split(',')[0].ToInt(), wake[7..].Split(',')[1].ToInt() * Tide.TicksPerSecond);
-            if (_battle.Mission != null) _battle.Pilot = new MissionPilot(_battle.Match);
+            if (_battle.Mission != null) _battle.Pilot = _battle.Mission.IsSharp ? new SharpPilot(_battle.Match, SharpWay.Trick).Think : new MissionPilot(_battle.Match).Think;
         }
         else
         {

@@ -116,6 +116,15 @@ public sealed partial class WeatherView : Node3D
         return best;
     }
 
+    /// <summary>The photo mode gives the weather back to the match: nothing of its own stays behind.</summary>
+    public void Forget()
+    {
+        Clear();
+        (_shown, _pieces.Visible, Now, Flash) = (false, false, default, 0);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("snow_cover"), _terrain.Land.Air.Snow);
+        _terrain.Darken(0, Colors.White, 1, 0);
+    }
+
     private static float Smooth(float from, float to, float at) => Mathf.SmoothStep(from, to, at);
 
     /// <summary>Call it in every picture.</summary>

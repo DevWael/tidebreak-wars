@@ -67,6 +67,57 @@ public class TogetherTests
     }
 
     [Fact]
+    public void Nobody_starts_on_a_coast_before_all_have_drawn_the_same()
+    {
+        const string Coast = "New Coast 1.38";
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using Session host = Session.Host(house, Passport.New("Host"), Villages.Table(2, 0, Coast), clock: () => now, rules: 1);
+        using Session guest = Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("Guest"), clock: () => now, rules: 1);
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; host.Look(); guest.Look(); } }
+        LandState[] All() => [.. guest.Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Land)];
+        Wait(1000);
+        guest.Wish(guest.Table!.Chairs[1] with { Ready = true, Land = LandState.Same }); // what he says about it himself does not count
+        Wait(500);
+        Assert.Equal(4, host.Table!.Chairs.Length);
+        Assert.Equal([LandState.Waits, LandState.Waits], All());
+        guest.Lands = _ => 7;
+        Wait(500);
+        Assert.Equal([LandState.Waits, LandState.Same], All());
+        Assert.Equal("land", host.Table.Missing);
+        Assert.False(host.Start(1));
+        host.Lands = _ => 8;
+        Wait(500);
+        Assert.Equal([LandState.Same, LandState.Other], All());
+        Assert.False(host.Start(1));
+
+        // Another one, and now both have the same.
+        host.SetFrame(host.Table.Frame with { Map = "New Coast 1.39" });
+        host.Lands = guest.Lands;
+        Wait(500);
+        Assert.Equal((8, "New Coast 1.39"), (guest.Table!.Chairs.Length, guest.Table.Frame.Map));
+        Assert.Equal([LandState.Same, LandState.Same], All());
+        guest.Wish(guest.Table.Chairs[1] with { Ready = true });
+        Wait(500);
+        Assert.True(host.Start(1));
+        Wait(500);
+        Assert.Equal((Stage.Loading, "New Coast 1.39"), (guest.Stage, guest.Setup!.Map));
+    }
+
+    [Fact]
+    public void A_coast_of_another_version_does_not_travel()
+    {
+        foreach ((string title, bool goes) in (ReadOnlySpan<(string, bool)>)[("New Coast 1.7", true), ("New Coast 1.0", false), ("New Coast 2.7", false), ("New Coast 1.100000", false)])
+        {
+            var letter = new Unpacking(new Parcel().Put(Villages.Table(2, 0, "Storm Coast").Frame with { Map = title }).Written);
+            string? read = null;
+            try { read = Post.Setup(ref letter, false).Map; } catch (BadParcelException) { }
+            Assert.Equal(goes ? title : null, read);
+        }
+    }
+
+    [Fact]
     public void A_field_of_the_set_up_that_does_not_travel_is_known()
     {
         // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.

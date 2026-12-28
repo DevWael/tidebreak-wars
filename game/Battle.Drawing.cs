@@ -262,7 +262,7 @@ public partial class Battle
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend + (float)_after;
         float level = Mathf.Lerp(Tides.Level(Math.Max(0, Now.Tick - 1)), Tides.Level(Now.Tick), blend) / 1000f + _lift;
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
-        float warning = !Filmed && Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
+        float warning = !Filmed && Photo == null && Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide && !Tides.Still ? 1 : 0, warning, _zoom);
         if (_night != null) { _night.Begin(tick, Camera, level); _weather.Night = _night.Mist; }
         if (_wild != null) _weather.Wall = _wild.WallAt(tick);
@@ -294,7 +294,7 @@ public partial class Battle
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
-            if (Filmed && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
+            if ((Filmed || Photo != null) && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
             int target = Now.Aim[i];
             DrawWading(i, Match.World.Types[Now.Type[i]], place, heading, level, delta);
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;

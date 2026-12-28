@@ -57,7 +57,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         _changed.AddThemeConstantOverride("separation", _tight ? 14 : 22);
         _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         room.Resized += ShortenChanged;
-        Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
+        Menu.Key(foot, T("START"), () => { _head.TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         FillPlayers();
         FocusOn(focused);
@@ -235,7 +235,6 @@ public sealed partial class SetupScreen : ChoiceScreen
     private readonly List<ShoreKey> _shores = [];
     /// <summary>For the self-test: every map can be read in the row of maps.</summary>
     public bool MapNamesFit => _shores.Count > 0 && _shores.All(k => k.Fits);
-    private Label _mapName = null!;
     private float _sea = -1;
     private double _tideClock;
 
@@ -243,26 +242,42 @@ public sealed partial class SetupScreen : ChoiceScreen
     private void AddShore(HBoxContainer into)
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 11, 0, true, PanelEdge, PanelEdge);
-        _mapName = Menu.Heading(panel, "", 28);
+        AddMapHead(panel);
         _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
         panel.AddChild(_map);
+        _map.AddChild(_drawing = new CoastSign { Visible = false });
         _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
         // Large letters, or more than seven maps, need two rows, or the names would not fit below their pictures.
-        bool twice = _tight || MatchChoice.Open.Length > 7;
-        var shores = new GridContainer { Columns = twice ? (MatchChoice.Open.Length + 1) / 2 : MatchChoice.Open.Length };
+        int maps = MatchChoice.Open.Length + 1;
+        bool twice = _tight || maps > 7;
+        var shores = new GridContainer { Columns = twice ? (maps + 1) / 2 : maps };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
         panel.AddChild(shores);
-        foreach (MapPlan plan in MatchChoice.Open)
+        Shore(null, () => { if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); }).Name = "NewCoast"; // no text
+        foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
+
+        ShoreKey Shore(MapPlan? plan, Action choose)
         {
             var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, twice ? 78 : 100), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); (_sea, _note) = (-1, ""); Refresh(); Callable.From(FillPlayers).CallDeferred(); };
+            key.Pressed += () => { Main.Click(); choose(); ShowMap(); };
             shores.AddChild(key);
             _shores.Add(key);
+            return key;
         }
+    }
+
+    /// <summary>Another map was chosen. It can have more places, or fewer, so the computers are shown anew too.</summary>
+    private void ShowMap()
+    {
+        (_sea, _note) = (-1, "");
+        Refresh();
+        Callable.From(FillPlayers).CallDeferred();
     }
 
     public override void _Process(double delta)
     {
+        // A coast that is not drawn yet: its sign moves until the picture is there.
+        if (!ReadyToShow()) return;
         // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
         int moment = MatchChoice.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
@@ -284,7 +299,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         Nation own = Nation.Find(MatchChoice.Country)!;
         _picture.Show(own, MatchChoice.Bases);
         ShowFacts(own);
-        _mapName.Text = Shown(MatchChoice.Map).Caps();
+        ShowCoast();
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _marks.Show();
         ShowChanged();
@@ -419,13 +434,21 @@ public sealed partial class SetupScreen : ChoiceScreen
     }
 
     /// <summary>A shore, small and at half tide, with its name.</summary>
-    internal sealed partial class ShoreKey(MapPlan plan) : Tile
+    /// <param name="plan">Nothing for the coast that the game draws.</param>
+    internal sealed partial class ShoreKey(MapPlan? plan) : Tile
     {
-        private readonly Texture2D _picture = Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
+        private Texture2D? _picture = plan == null ? null : Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
+        private string _of = "";
 
-        public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
+        public void Mark()
+        {
+            Chosen = plan == null ? MatchChoice.OnCoast : plan.Title == MatchChoice.Map;
+            string coast = NewCoast.Coast.TitleOf(MatchChoice.CoastNumber);
+            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) ? (coast, Handed.Texture(MapCard.Paint(coast, 1.2f))) : ("", null);
+            QueueRedraw();
+        }
 
-        private string Called => plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
+        private string Called => plan == null ? T("New coast") : plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
         private bool Narrow => Size.X < 100 || Look.Wide(Called, Look.Least, Look.Strong) > Size.X - 6;
         private string[] Lines => Narrow ? InTwo(Called, Size.X - 6) : [Called];
@@ -435,9 +458,17 @@ public sealed partial class SetupScreen : ChoiceScreen
         protected override void Paint()
         {
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - (Narrow ? 42 : 37));
-            Vector2 size = _picture.GetSize();
-            Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-            Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
+            if (_picture != null)
+            {
+                Vector2 size = _picture.GetSize();
+                Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
+                Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
+            }
+            else
+            {
+                CoastSign.Chart(this, room, null);
+                Look.Icon(this, "chance", room.GetCenter(), Math.Min(room.Size.Y * 0.6f, 34), Colors.White);
+            }
             if (!Narrow) Title(Called);
             else
             {

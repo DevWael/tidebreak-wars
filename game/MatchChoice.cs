@@ -39,7 +39,7 @@ public static partial class MatchChoice
     public static bool Wild { get; private set; } = true;
     /// <summary>Whether the land of the map of the moment can do something great: it needs bases, and a match against others, not against waves.</summary>
     public static bool HasWild => Bases && !Survival && Open.FirstOrDefault(m => m.Title == Map) is { } map && WildPlan.Of(map.Id) != null;
-    public static bool HasPlaces => Bases && Open.FirstOrDefault(m => m.Title == Map)?.Starts.Length > 2;
+    public static bool HasPlaces => Bases && Plan is { Practice: false, Starts.Length: > 2 };
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
     public const SeaSpeed UsualSea = SeaSpeed.Slow;
@@ -98,13 +98,18 @@ public static partial class MatchChoice
 
     /// <summary>All maps, also those that nobody can choose any more: the record, saved matches and tests know them. Every one works for both kinds of match.</summary>
     public static readonly MapPlan[] Maps = [.. MapFile.All.Where(m => !m.Practice)];
-    /// <summary>The maps to choose from: the big ones, with room for more than two bases.</summary>
+    /// <summary>The maps made by hand to choose from: the big ones, with room for more than two bases. A new coast comes on top: see OnCoast.</summary>
     public static readonly MapPlan[] Open = [.. Maps.Where(m => m.Starts.Length > 2)];
     /// <summary>The map of a new player, and of one whose map cannot be chosen any more. It is the smallest of the big ones.</summary>
     public static readonly string FirstMap = "Storm Coast"; // no text
     /// <summary>The title of the map.</summary>
     public static string Map { get; private set; } = FirstMap;
-    public static void SetMap(string title) { Map = title; Save(); }
+    public static void SetMap(string title)
+    {
+        Map = title;
+        if (NewCoast.Coast.NumberOf(title) is { } number) CoastNumber = number;
+        Save();
+    }
     /// <summary>For development: any map, and only until the game ends.</summary>
     public static void UseMap(string title) => Map = title;
 
@@ -130,6 +135,7 @@ public static partial class MatchChoice
     {
         if (_loaded) return;
         _loaded = true;
+        CoastNumber = SomeNumber();
         var file = new ConfigFile();
         if (file.Load(Path) != Error.Ok) return;
         if (Rules.Country.Find(file.GetValue("match", "country", "").AsString()) is { } own) Country = own.Id;
@@ -143,7 +149,8 @@ public static partial class MatchChoice
         Giants = file.GetValue("match", "giants", true).AsBool();
         Wild = file.GetValue("match", "wild", true).AsBool();
         string map = file.GetValue("match", "map", Map).AsString();
-        Map = Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
+        if (file.GetValue("match", "coast", 0).AsInt32() is > 0 and <= NewCoast.Coast.MostNumber and var number) (CoastNumber, _typedCoast) = (number, file.GetValue("match", "coast_typed", false).AsBool());
+        Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
         _level = Read("level", _level);
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
@@ -163,7 +170,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }

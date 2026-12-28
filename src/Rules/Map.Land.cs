@@ -14,7 +14,8 @@ public sealed partial class Map
     public static int LandsMade => _made;
 
     /// <summary>Works out the land of a map, if that is not done yet, so that a match on it starts sooner.</summary>
-    public static void GetReady(string name, SeaSpeed sea) => Land(name, sea);
+    /// <returns>The land that every match gets a copy of: only to read.</returns>
+    public static Map GetReady(string name, SeaSpeed sea) => Land(name, sea);
 
     /// <summary>How many maps stay. One is enough for a player, and one of a large map takes 90 MB. Tests play on many maps side by side and set it higher.</summary>
     internal static int Keep { private get; set; } = 1;
