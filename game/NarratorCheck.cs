@@ -20,7 +20,7 @@ public partial class NarratorCheck(Main main, string what) : Node
         int failed = 0;
         try { Play(what.Split(',')); }
         catch (Exception problem) { failed = 1; GD.Print("FAIL " + problem); }
-        GetTree().Quit(failed);
+        Beside.Quit(GetTree(), failed);
     }
 
     private void Play(string[] words)

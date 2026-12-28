@@ -65,14 +65,14 @@ public partial class Battle
     private void StartStep(bool tick)
     {
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
-        if (wanted == null) { if (tick) _step = Task.Run(Play); return; }
+        if (wanted == null) { if (tick) _step = Beside.Run(Play); return; }
         _wanted = null;
         WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
         try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack }, Things.Write(Remember())); }
         catch (Exception problem) { wanted.SetException(problem); }
-        _step = Task.Run(() =>
+        _step = Beside.Run(() =>
         {
             // Whatever goes wrong with the save, the match goes on.
             if (head != null)
@@ -218,7 +218,7 @@ public partial class Battle
         [(typeof(Battle), "GroupMade")] = Short, [(typeof(Battle), "_markTime")] = Short, [(typeof(Battle), "_mark")] = Short, [(typeof(Battle), "_markColour")] = Short, [(typeof(Battle), "_orderTime")] = Short, [(typeof(Battle), "Floats")] = Short,
         [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_flares")] = Short, [(typeof(Battle), "_wings")] = Short, [(typeof(Battle), "_wasSettled")] = Short, [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_oilFires")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
         [(typeof(Battle), "_flashAt")] = Short, [(typeof(Battle), "_links")] = Again,
-        [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_roll")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
+        [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_soaring")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
         [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_upgrades")] = Again, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_sailing")] = Again, [(typeof(Battle), "_seaLife")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "_parcels")] = Again, [(typeof(Battle), "_levers")] = Again, [(typeof(Battle), "_lampPosts")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
         [(typeof(Battle), "_breakage")] = "ruins are seen for a minute", [(typeof(Battle), "_plumes")] = Short, [(typeof(Battle), "_known")] = Again, [(typeof(Battle), "_wounds")] = Again, [(typeof(Battle), "_ofHouses")] = Again, [(typeof(Battle), "_costs")] = Again, [(typeof(Battle), "BreakingCost")] = Again, [(typeof(Battle), "_cleared")] = Again, [(typeof(Battle), "_threatened")] = Again,
         [(typeof(Battle), "_mines")] = Again, [(typeof(Battle), "_mineFrom")] = Hand, [(typeof(Battle), "_minePlan")] = Hand, [(typeof(Battle), "MineBlasts")] = Short,

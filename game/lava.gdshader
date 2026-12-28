@@ -24,14 +24,14 @@ vec2 luck2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, ve
 vec2 plates(vec2 at) {
 	vec2 cell = floor(at), part = fract(at), best = vec2(0.0), found = vec2(0.0);
 	float least = 8.0;
-	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-		vec2 g = vec2(float(x), float(y)), o = g + 0.12 + 0.76 * luck2(cell + g) - part;
+	for (int n = 0; n < 9; n++) {
+		vec2 g = vec2(float(n % 3 - 1), float(n / 3 - 1)), o = g + 0.12 + 0.76 * luck2(cell + g) - part;
 		float far = dot(o, o);
 		if (far < least) { least = far; best = o; found = cell + g; }
 	}
 	float edge = 8.0;
-	for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
-		vec2 g = vec2(float(x), float(y)) + found - cell, o = g + 0.12 + 0.76 * luck2(cell + g) - part;
+	for (int n = 0; n < 25; n++) {
+		vec2 g = vec2(float(n % 5 - 2), float(n / 5 - 2)) + found - cell, o = g + 0.12 + 0.76 * luck2(cell + g) - part;
 		if (dot(best - o, best - o) > 0.0001) edge = min(edge, dot(0.5 * (best + o), normalize(o - best)));
 	}
 	return vec2(edge, luck(found));
@@ -56,9 +56,9 @@ vec3 glowing(float heat) {
 }
 
 // One look at the stream when it has drifted by so many metres: x glow, y height of the crust, z number of the plate.
-vec3 stream(vec2 way, float drift, float molten) {
+vec3 stream(vec2 way, float drift, float molten, vec2 bent) {
 	vec2 at = place.xz - way * drift;
-	at += 4.5 * (vec2(textureLod(paper_map, at / 61.0, 0.0).r, textureLod(paper_map, at.yx / 53.0 + 0.4, 0.0).r) - 0.5) * 2.0;
+	at += bent;
 	vec2 large = plates(at / 7.0), small = plates(at / 2.7 + 7.3);
 	// The hotter it is, the wider the plates part, and the more of them are gone.
 	float gap = mix(0.010, 0.30, molten * molten) * (0.45 + 1.1 * large.y), gone = smoothstep(0.52, 1.0, molten + 0.42 * (large.y - 0.5));
@@ -72,11 +72,13 @@ void fragment() {
 	vec2 fog = fog_at(place.xz);
 	if (since < 0.0 || fog.x < 0.5) discard;
 	float run = COLOR.b * 600.0, core = UV2.y, cone = smoothstep(0.43, 0.33, COLOR.g), broad = textureLod(paper_map, place.xz / 47.0, 0.0).r;
+	// Four looks at the paper serve for everything: the graphics card is asked for no more (docs/speed.md).
+	vec2 lumps = texture(paper_map, place.xz / 23.0).rg, small = texture(paper_map, place.xz / 7.0).rg, bent = 9.0 * (textureLod(paper_map, place.xz / 61.0, 0.0).rg - 0.5);
 	float supply = smoothstep(ends - 25.0, ends - 75.0, now + 26.0 * (1.0 - core));
 	// One channel stays open in the middle, narrower and cooler the further it has run.
 	float river = supply * smoothstep(0.12, 0.72, core * mix(1.15, 0.80, smoothstep(250.0, 480.0, run)) + 0.45 * (broad - 0.5)) * mix(1.0, 0.70, smoothstep(180.0, 480.0, run));
 	float inside = 1.0 - smoothstep(0.065, 0.095, COLOR.g);                 // the pit of the vent
-	river = max(river * (1.0 - cone), max(inside * supply, river * smoothstep(0.50, 0.62, core + 0.55 * (texture(paper_map, place.xz / 19.0).r - 0.5))));
+	river = max(river * (1.0 - cone), max(inside * supply, river * smoothstep(0.50, 0.62, core + 0.55 * (lumps.r - 0.5))));
 	float young = exp(-max(since - 4.0, 0.0) / 20.0);
 	// New lava is dark at its sides from the beginning, and its front is broken.
 	young *= mix(0.42, 1.0, smoothstep(0.10, 0.62, core + 0.7 * (broad - 0.5)));
@@ -87,10 +89,10 @@ void fragment() {
 	float speed = mix(0.7, 4.2, core) * mix(1.0, 0.45, smoothstep(280.0, 420.0, run)) * max(river, 0.4 * young), turn = now / 5.0;
 	vec2 way = normalize(UV + vec2(0.0001));
 	float a = fract(turn), b = fract(turn + 0.5), share = smoothstep(0.25, 0.75, abs(2.0 * a - 1.0));
-	vec3 one = stream(way, speed * 5.0 * (a - 0.5), molten);
-	if (speed > 0.12) one = mix(one, stream(way, speed * 5.0 * (b - 0.5), molten), share);
+	vec3 one = stream(way, speed * 5.0 * (a - 0.5), molten, bent);
+	if (speed > 0.12) one = mix(one, stream(way, speed * 5.0 * (b - 0.5), molten, bent), share);
 
-	float grain = textureLod(paper_map, place.xz / 9.0, 0.0).g, lump = texture(paper_map, place.xz / 23.0).r;
+	float grain = small.g, lump = lumps.r;
 	float ropes = 0.5 + 0.5 * sin(dot(place.xz, way) * 2.3 + 9.0 * lump + 1.7 * sin(dot(place.xz, vec2(-way.y, way.x)) * 0.35));
 	vec3 rock = mix(vec3(0.016, 0.015, 0.016), vec3(0.070, 0.064, 0.066), 0.45 * lump + 0.35 * one.z + 0.2 * grain);
 	rock = mix(rock, vec3(0.090, 0.036, 0.022), 0.60 * cone * (0.4 + lump));           // red cinders on the cone
@@ -103,7 +105,7 @@ void fragment() {
 	float heat = one.x * mix(0.52, 1.0, molten) * smoothstep(0.03, 0.35, molten) + 0.10 * molten;
 	heat = max(heat, one.x * embers * 0.58 * (0.8 + 0.2 * sin(now * 0.9 + one.z * 40.0)));
 	// Clots that fell on the cone glow for a moment, always others.
-	vec2 thrown = place.xz / 2.7 + 2.2 * vec2(lump, texture(paper_map, place.zx / 31.0).r);
+	vec2 thrown = place.xz / 2.7 + 2.2 * lumps;
 	thrown.x += 7.0 * luck(vec2(floor(thrown.y), 4.0));
 	vec2 clot = floor(thrown);
 	float beat = fract(now * 0.21 + luck(clot) * 9.0), dot_ = smoothstep(0.62, 0.15, length(fract(thrown) - 0.5 + 0.5 * (luck2(clot) - 0.5)) * (1.0 + 1.6 * luck(clot + 5.0)) + 0.4 * (grain - 0.5));
@@ -115,10 +117,9 @@ void fragment() {
 	ALBEDO = under_cloud * remembered(cover, fog.y);
 	EMISSION = light * mix(0.35, 1.0, fog.y) + (night.x > 0.0 ? cover * lamps(place.xz) : vec3(0.0));
 	// Every plate leans its own way, and has lumps and ropes on it.
-	const float e = 0.006;
 	vec2 tilt = (vec2(luck(vec2(one.z, 3.1)), luck(vec2(one.z, 7.7))) - 0.5) * 0.55 * (1.0 - 0.6 * cone);
-	tilt += (vec2(texture(paper_map, place.xz / 23.0 + vec2(e, 0.0)).r, texture(paper_map, place.xz / 23.0 + vec2(0.0, e)).r) - lump) * 7.0;
-	tilt += (vec2(texture(paper_map, place.xz / 7.0 + vec2(e * 2.0, 0.0)).r, texture(paper_map, place.xz / 7.0 + vec2(0.0, e * 2.0)).r) - texture(paper_map, place.xz / 7.0).r) * 2.6;
+	tilt += (lumps - 0.5) * 1.1;
+	tilt += (small - 0.5) * 1.0;
 	NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(tilt.x, 0.0, tilt.y, 0.0)).xyz * (1.0 - 0.7 * smoothstep(0.3, 0.8, heat)));
 	ROUGHNESS = mix(0.60, 0.35, wet);
 	SPECULAR = 0.45;

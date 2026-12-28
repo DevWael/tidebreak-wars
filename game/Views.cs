@@ -46,7 +46,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
             if (WeatherView.Shows + 1 < WeatherView.Wanted.Length) { (WeatherView.Shows, _wait) = (WeatherView.Shows + 1, 2); return; }
             WeatherView.Shows = 0;
         }
-        if (++_next == _views.Length) { GetTree().Quit(); return; }
+        if (++_next == _views.Length) { Beside.Quit(GetTree()); return; }
         string[] view = _views[_next];
         if (!OS.GetCmdlineUserArgs().Contains("--hud")) _battle.HideHud();
         _battle.SkipTo(int.Parse(view[0]));

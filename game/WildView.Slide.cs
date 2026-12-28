@@ -40,6 +40,22 @@ public sealed partial class WildView
         look.Water = new ShaderMaterial { Shader = GD.Load<Shader>("res://surge.gdshader"), RenderPriority = 1 };
         _terrain.Teach(look.Water);
         look.Water.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        // High ground stops it, as in the rules: worked out once for each way around.
+        const int ways = 180;
+        float sea = _terrain.Tides.Level(seen.One.From) / 1000f, reach = seen.One.Reach / 1000f;
+        var stops = Image.CreateEmpty(ways, 1, false, Image.Format.Rf);
+        for (int n = 0; n < ways; n++)
+        {
+            float angle = (n + 0.5f) / ways * Mathf.Tau, stop = reach + 200;
+            for (float far = 34; far < reach + 60; far += 2)
+            {
+                if (_terrain.Land.HeightAt(seen.One.X / 1000f + Mathf.Cos(angle) * far, seen.One.Y / 1000f + Mathf.Sin(angle) * far) <= sea + Match.WaveHigh(seen.One, (int)(Math.Min(far, reach - 1) * 1000)) / 1000f + 0.4f) continue;
+                stop = far + 3;
+                break;
+            }
+            stops.SetPixel(n, 0, new Color(stop, 0, 0));
+        }
+        look.Water.SetShaderParameter("stops", Handed.Texture(stops));
         look.Water.SetShaderParameter("middle", new Vector3(seen.One.X / 1000f, 0, seen.One.Y / 1000f));
         AddChild(look.Wave = new MeshInstance3D { Mesh = RingSheet(), MaterialOverride = look.Water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-3000, -50, -3000), new Vector3(9000, 200, 9000)), Visible = false });
         return look;
