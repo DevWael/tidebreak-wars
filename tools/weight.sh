@@ -1,6 +1,6 @@
 #!/bin/sh
 # Development only: how one unit moves, moment by moment. See game/Stage.Weight.cs.
-#   tools/weight.sh FOLDER TYPE[,TYPE] [--moments=PART:SECONDS,...] [--far=15] [--turn=DEGREES] [--steep=DEGREES] [--map=NAME]
+#   tools/weight.sh FOLDER TYPE[,TYPE] [--moments=PART:SECONDS,...] [--far=15] [--turn=DEGREES] [--steep=DEGREES] [--fov=DEGREES] [--map=NAME]
 # PART: go, bend, brake, shot, hit, fall. Writes FOLDER/TYPE.png, all moments side by side. SIZE=400x300 is one picture, ACROSS=4 how many lie in a row.
 [ $# -ge 2 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
 folder=$1 who=$2 here=$(cd "$(dirname "$0")" && pwd); shift 2

@@ -78,12 +78,19 @@ public partial class UnitModels
             return;
         }
         float most = aims ? 3.5f : 1.2f, push = (aims ? 11f : 3) * Math.Clamp(9 / model.Long, 0.5f, 1.4f);
-        float left = Mathf.AngleDifference(_turret[unit], wanted), pace = Mathf.Sign(left) * Math.Min(most, Mathf.Sqrt(2 * push * 0.8f * Math.Abs(left)));
-        pace = Mathf.MoveToward(_turretPace[unit], pace, push * _delta);
-        float step = pace * _delta;
+        Swing(ref _turret[unit], ref _turretPace[unit], wanted, most, push, _delta);
+    }
+
+    /// <summary>Something heavy turns to an angle: it begins slowly, and brakes in time.</summary>
+    /// <param name="most">Radians in a second.</param>
+    /// <param name="push">How fast it gets faster.</param>
+    public static void Swing(ref float at, ref float pace, float wanted, float most, float push, float delta)
+    {
+        float left = Mathf.AngleDifference(at, wanted), goes = Mathf.Sign(left) * Math.Min(most, Mathf.Sqrt(1.6f * push * Math.Abs(left)));
+        pace = Mathf.MoveToward(pace, goes, push * delta);
+        float step = pace * delta;
         if (Math.Abs(left) < 0.004f && Math.Abs(pace) < 0.3f || Math.Abs(step) > Math.Abs(left) && step * left > 0 && Math.Abs(pace) < push * 0.06f) (step, pace) = (left, 0);
-        _turretPace[unit] = pace;
-        _turret[unit] = Mathf.Wrap(_turret[unit] + step, -Mathf.Pi, Mathf.Pi);
+        at = Mathf.Wrap(at + step, -Mathf.Pi, Mathf.Pi);
     }
 
     /// <summary>What a shot or a hit does to a body: it goes into its springs, and the whole unit gives way a little.</summary>
