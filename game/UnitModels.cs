@@ -132,10 +132,10 @@ public partial class UnitModels : Node3D
         new("gold-crawler", 3, 9.4f, 3.4f) { House = 1, Ring = new(0, 2.7f, 1.42f), Muzzle = new(0.09f, 0.25f, 1.55f), Recoil = 0.08f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(-1.52f, 3.2f, 0.9f), Circle = 6 },
         // The ships of the arsenal, from tools/models/ships.py.
         new("splinter", 3, 15, 5) { House = 1, Ring = new(0, 0, -3.3f), Muzzle = new(0.7f, 4.4f, 2.2f), Recoil = 0.1f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 3, -6), Circle = 8.6f },
-        new("bristler", 3, 21, 8) { House = 1, Ring = new(0, 0, 1.2f), Muzzle = new(0, 5.4f, 3.2f), Recoil = 0.1f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -5), Circle = 11.6f },
+        new("bristler", 3, 21, 8) { House = 1, Axle = new(0, 7.35f, -5.6f), Spin = 1.2f, Ring = new(0, 0, 1.2f), Muzzle = new(0, 5.4f, 3.2f), Recoil = 0.1f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -5), Circle = 11.6f },
         new("groundswell", 3, 31, 12) { House = 1, Axle = new(0, 11.5f, -6.1f), Spin = 1.1f, Ring = new(0, 0, 3.6f), Muzzle = new(0, 5.4f, 10.6f), Recoil = 0.9f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 7, -10), Circle = 16.6f },
         new("coxswain", 3, 14.4f, 6.4f) { Ring = new(0, 0, 3.7f), Muzzle = new(0, 3.4f, 2.6f), Recoil = 0.25f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4, -2), Circle = 8.4f },
-        new("dovecote", 3, 26.4f, 9) { Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
+        new("dovecote", 3, 26.4f, 9) { Axle = new(0, 8, 5.35f), Spin = 1.1f, Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
         // The ships of the countries, from tools/models/ships_countries.py.
         new("beeline", 3, 29.2f, 8) { Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
         new("ricochet", 3, 18, 6) { Ring = new(0, 0, 4.3f), Muzzle = new(0, 3.3f, 2.8f), Recoil = 0.12f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4.6f, -7), Circle = 10 },
@@ -151,8 +151,8 @@ public partial class UnitModels : Node3D
         new("lenj", 3, 24, 12) { Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
         new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.6f, 0.5f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
         // The landing ships, from tools/models/transports.py.
-        new("drawbridge", 3, 20.4f, 7.8f) { Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
-        new("oxcart", 3, 23.2f, 7.4f) { House = 1, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(2.9f, 7, -9.2f), Circle = 13 },
+        new("drawbridge", 3, 20.4f, 7.8f) { Axle = new(1.55f, 6.62f, -6.75f), Spin = 1.3f, Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
+        new("oxcart", 3, 23.2f, 7.4f) { House = 1, Axle = new(0, 7.62f, -8.75f), Spin = 1.2f, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(2.9f, 7, -9.2f), Circle = 13 },
         // The aircraft of the big arsenal, from tools/models/flyers.py and flyers_countries.py.
         Flyer("hammerhead", 10.5f, 2.6f, 5.4f) with { Joints = [new(0, 1.78f, -0.2f)], Spin = 30, Muzzle = new(2.95f, 0, 5), Smoke = new(0.7f, 1, -1.5f) },
         Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(2.6f, -0.6f, -0.6f), Smoke = new(3, 1.4f, -0.5f) },
@@ -179,7 +179,7 @@ public partial class UnitModels : Node3D
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
     private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule"];
     /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
-    private static readonly HashSet<string> _fleet = ["groundswell"];
+    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter"];
     public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");

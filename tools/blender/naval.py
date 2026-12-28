@@ -35,7 +35,7 @@ def teak(s):
 def slate(s):
     """Rough dark paint on a steel deck."""
     seam = np.maximum(lines(s.P[..., 0], 1.6, 0.04), lines(s.P[..., 2], 2.4, 0.04))
-    return np.array([0.245, 0.262, 0.258]) * (0.88 + 0.30 * noise(s.P, 1.3, 303) - 0.28 * seam)[..., None] * np.array([1, 1, 0.86]), 0.95, 0.05, 0, -0.01 * seam
+    return np.array([0.218, 0.250, 0.262]) * (0.88 + 0.30 * noise(s.P, 1.3, 303) - 0.28 * seam)[..., None] * np.array([1, 1, 0.88]), 0.95, 0.05, 0, -0.01 * seam
 
 
 def coppered(s):
@@ -462,7 +462,8 @@ def navlamps(m, x, y, z, size=0.22):
 
 def field(m, hull, z0, z1, paint="team", inside=0.30, up=0.075, columns=5, edge=None):
     """A field of paint across the deck from z0 to z1: what tells friend from enemy from above."""
-    zs = np.linspace(z0, z1, columns)
+    own = getattr(hull, "z", [])
+    zs = np.array(sorted({z0, z1, *[z for z in own if min(z0, z1) + 0.2 < z < max(z0, z1) - 0.2]})) if len(own) else np.linspace(z0, z1, columns)    # it bends where the deck bends
     wide = [max(0.03, hull.wide(z) - inside) for z in zs]
     m.sheet([[[s * w, hull.deck(z) + up, z] for z, w in zip(zs, wide)] for s in (-1, 0, 1)], paint, crease=60)
     if edge:

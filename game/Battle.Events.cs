@@ -78,6 +78,7 @@ public partial class Battle
     private Vector3 FireOf(int unit, Vector3 to)
     {
         UnitType type = Match.World.Types[Now.Type[unit]];
+        Recoils(unit, type, to);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
