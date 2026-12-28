@@ -16,7 +16,8 @@ public partial class SoundTest
         Check("the sum is not clipped", _out.Peak < Mathf.DbToLinear(-0.4f), $"{Mathf.LinearToDb(_out.Peak):F1} dB");
         Check("the battle is as loud as a battle, and not louder", _out.Loudness() is > -20 and < -13, $"{_out.Loudness():F1} LUFS");
         Check("the alarm sounds exactly as long as a strike is on its way", _alarmWrong <= 3 && _alarmed > 300, $"{_alarmWrong} of {_alarmed} pictures wrong");
-        Check("the sounds cost less than a tenth of a millisecond in a picture", Sounds.Spent / System.Diagnostics.Stopwatch.Frequency * 1000 / Math.Max(1, _pictures) < 0.1);
+        double each = (double)Sounds.Spent / System.Diagnostics.Stopwatch.Frequency * 1000 / Math.Max(1, _pictures);
+        Check("the sounds cost less than a tenth of a millisecond in a picture", each < 0.1, $"{each:F3} ms");
     }
 
     private int _alarmWrong, _alarmed, _pictures;
