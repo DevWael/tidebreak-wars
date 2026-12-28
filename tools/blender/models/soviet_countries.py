@@ -239,6 +239,21 @@ def carrier_hunter():
         cast(m, 4.42, [(0.62, 0.52, 0.86, 0.80), (1.30, 0.58, 0.95, 0.84)], "lowsteel", 14, square=3.4)
         cast(m, 4.42, [(1.30, 0.58, 0.95, 0.84), (1.44, 0.58, 0.95, 0.84), (1.92, 0.50, 0.72, 0.76), (2.02, 0.40, 0.60, 0.66)], "team", 14, cap="team", square=3.4)
         m.face([[-0.36, 1.50, 5.375], [0.36, 1.50, 5.375], [0.32, 1.80, 5.235], [-0.32, 1.80, 5.235]], "lantern")
+        # A door with its window, handle and step, a hatch, a mirror, wipers.
+        x = 0.585
+        m.face([[x - 0.02, 1.47, 4.80], [x - 0.02, 1.47, 4.18], [x - 0.075, 1.82, 4.22], [x - 0.075, 1.82, 4.74]], "glass")
+        m.gap([[x + 0.004, 0.72, 4.92], [x + 0.004, 1.42, 4.92], [x - 0.06, 1.88, 4.82], [x - 0.06, 1.88, 4.12], [x + 0.004, 1.42, 4.06], [x + 0.004, 0.72, 4.06]], [1, 0.1, 0], 0.03, closed=True)
+        with m.only(0, 1):
+            m.box([x + 0.015, 1.34, 4.20], [0.04, 0.045, 0.16], "gun", bevel=0.01)
+            m.box([x + 0.02, 0.60, 4.48], [0.20, 0.05, 0.46], "iron", bottom=True, bevel=0.012)
+            m.hose([[0.50, 1.74, 5.02], [0.74, 1.72, 5.16], [0.74, 1.62, 5.16]], 0.018, "gun", 4)
+            m.box([0.75, 1.52, 5.16], [0.05, 0.28, 0.17], "gun", bottom=True, bevel=0.012)
+            m.lathe([0.02, 2.02, 4.36], [(0.24, 0), (0.24, 0.05), (0.19, 0.08)], "lowsteel", 12, cap="lowsteel")
+            m.box([0.02, 1.93, 5.05], [0.62, 0.05, 0.14], "iron", bevel=0.012)
+        with m.baked():
+            for q in (-0.16, 0.16):
+                m.tube([q, 1.50, 5.39], [q + 0.10, 1.74, 5.285], 0.012, "gun", 6)
+        m.row([-0.40, 1.42, 5.36], [0.40, 1.42, 5.36], [0, 0, 1], 0.13, 0.018)
         d.lamp(m, 0.12, 0.98, 5.36, 0.30, 0.18)
         m.place()
         m.box([1.28, 1.26, -2.45], [0.60, 0.10, 3.9], "lowsteel", bottom=True, bevel=0.02)
@@ -255,6 +270,18 @@ def carrier_hunter():
     m.box([0, 1.20, 4.35], [0.74, 0.80, 1.20], "iron", bottom=True, bevel=0.04)
     m.box([0, 0.62, 5.26], [2.84, 0.26, 0.20], "caution", bottom=True, bevel=0.04)
     m.box([0, 1.62, 2.75], [2.30, 0.60, 1.40], "lowsteel", bottom=True, bevel=0.05)
+    # The grille between the cabs, crates and a ladder on the bed.
+    d.louvres(m, [[-0.30, 0.90, 4.955], [0.30, 0.90, 4.955], [0.30, 1.50, 4.955], [-0.30, 1.50, 4.955]], count=6, deep=0.05, frame=0.05, material="lowsteel")
+    d.louvres(m, [[-0.80, 1.925, 3.30], [0.80, 1.925, 3.30], [0.80, 1.925, 2.86], [-0.80, 1.925, 2.86]], count=6, deep=0.05, frame=0.04, material="iron")
+    for side in (-1, 1):
+        for z in (-3.1, -1.75):
+            d.crate(m, side * 1.30, 1.31, z, (0.42, 0.34, 1.05), "lowsteel", name="bed crate", far=1)
+        m.row([side * 1.585, 1.26, -4.3], [side * 1.585, 1.26, 3.4], [side, 0, 0], 0.24, 0.022)
+    with m.only(0, 1):
+        for y in (0.72, 1.02, 1.32):
+            m.tube([-0.26, y, -5.20], [0.26, y, -5.20], 0.026, "gun", 5)
+        for q in (-0.26, 0.26):
+            m.tube([q, 0.55, -5.20], [q, 1.45, -5.16], 0.03, "gun", 5)
     # The tubes lie on saddles of iron. Each has two fields in the colour of the side, a collar of brass, and the missile looks out of it.
     r, x = 0.68, 0.755
     m.place(0, 2.24, -4.62, 0, -0.118)
@@ -272,6 +299,22 @@ def carrier_hunter():
                 with m.only(0, 3 if stuff == "gilt" else 2):
                     drum(m, side, 0, [(z - wide, r), (z - wide * 0.8, r + 0.07), (z + wide * 0.8, r + 0.07), (z + wide, r)], stuff, 16)
             drum(m, side, 0, [(7.18, r), (7.22, r + 0.10), (7.66, r + 0.10), (7.70, r - 0.02), (7.68, r - 0.10), (7.2, r - 0.12)], ["iron", "gilt", "gilt", "iron", "black"], 16)
+            # Seams, bolts, a lid with hinges and a number on the skin of the tube.
+            with m.baked():
+                for z0, z1 in ((0.10, 3.05), (4.40, 7.20)):
+                    for t in np.linspace(0, TURN, 9)[:-1]:
+                        c, k = np.cos(t + 0.39), np.sin(t + 0.39)
+                        m.gap([[side + c * r, k * r, z0 + 0.2], [side + c * r, k * r, z1 - 0.2]], [c, k, 0], 0.022)
+                    for z in (z0 + 0.26, (z0 + z1) / 2 - 0.16, (z0 + z1) / 2 + 0.16, z1 - 0.26):
+                        for t in np.linspace(0, TURN, 25)[:-1]:
+                            m.bolts([[side + np.cos(t) * r, np.sin(t) * r, z]], [np.cos(t), np.sin(t), 0], 0.020)
+                for t in np.linspace(0, TURN, 13)[:-1]:
+                    m.bolts([[side + np.cos(t) * (r + 0.10), np.sin(t) * (r + 0.10), 7.44]], [np.cos(t), np.sin(t), 0], 0.030)
+            with m.only(0, 1):
+                for z in (0.95, 6.45):    # eyes for the crane
+                    m.hose([[side, r - 0.02, z - 0.13], [side, r + 0.13, z - 0.07], [side, r + 0.13, z + 0.07], [side, r - 0.02, z + 0.13]], 0.026, "gun", 5)
+                out = 1 if side > 0 else -1
+                m.hose([[side + out * (r + 0.03), -0.08, 0.2], [side + out * (r + 0.05), -0.08, 2.9], [side + out * (r + 0.13), -0.08, 3.05], [side + out * (r + 0.05), -0.08, 3.3], [side + out * (r + 0.05), -0.08, 6.9]], 0.040, "gilt", 6)
             # The missile: a long thin nose.
             drum(m, side, 0, [(7.10, 0.50), (7.95, 0.47), (8.60, 0.36)], "bone", 12)
             drum(m, side, 0, [(8.60, 0.36), (8.72, 0.335)], "gilt", 12)

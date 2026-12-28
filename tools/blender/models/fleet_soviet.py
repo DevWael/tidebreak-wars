@@ -269,6 +269,79 @@ def bristler():
     return m
 
 
+def knives(m, x, rows):
+    """What sits on the outer sides of the two hulls of the Splinter: plates, a strake to rub against the quay, lit portholes, vents, fenders, an anchor, a number and a scale for its depth."""
+    at = lambda z: [float(np.interp(z, [r[0] for r in rows], [r[k] for r in rows])) for k in (1, 2, 3)]
+
+    def side(z, share, out=0.0, inner=False):
+        """A place on the side: share 0 at the dark belt, 1 at the deck."""
+        w, h, c = at(z)
+        e = 0.05
+        low, high = np.array([c * 0.8 + w * 0.2, 1.42, z]), np.array([w, h, z])
+        (w2, h2, c2) = at(min(z + e, 7.3))
+        way = unit(np.cross(high - low, np.array([c2 * 0.8 + w2 * 0.2, 1.42, z + e]) - low))
+        p = low + (high - low) * share + way * out
+        return p * ([-1, 1, 1] if inner else [1, 1, 1]) + [x, 0, 0], way * ([-1, 1, 1] if inner else [1, 1, 1])
+    for _ in m.both("sides"):
+        for inner in (False, True):
+            for z in (-5.85, -4.55, -3.25, -1.95, -0.65, 0.65, 1.95, 3.25, 4.45, 5.55):    # the joints of the plates, with rivets on both sides
+                (a, way), (b, _w) = side(z, 0.03, 0.004, inner), side(z, 0.93, 0.004, inner)
+                m.gap([a, b], way, 0.035, "gap" if inner else "seam")
+                for e in (-0.085, 0.085):
+                    m.row(side(z + e, 0.08, 0, inner)[0], side(z + e, 0.88, 0, inner)[0], way, 0.15, 0.026)
+            for a, b in zip(np.arange(-6.9, 5.6, 0.6), np.arange(-6.3, 6.2, 0.6)):
+                m.gap([side(a, 0.40, 0.004, inner)[0], side(b, 0.40, 0.004, inner)[0]], side(a, 0.4, 0, inner)[1], 0.03, "gap" if inner else "seam")
+        # The strake.
+        with m.only(0, 1):
+            zs = (6.0, 4.0, 1.0, -2.0, -5.0, -6.9)
+            m.sheet([[side(z, 0.40 + e / 0.8, o)[0] for z in zs] for e, o in ((-0.075, -0.01), (-0.045, 0.085), (0.045, 0.085), (0.075, -0.01))], "iron", crease=30)
+            for z in (-3.9, -2.6, -1.3):    # portholes
+                p, way = side(z, 0.72)
+                with m.same("porthole"):
+                    m.tube(p - way * 0.04, p + way * 0.055, 0.155, "iron", 8)
+                    m.disc(p + way * 0.072, way, 0.110, "warmlamp", 8)
+        with m.only(0):
+            for z in (0.15, 2.5):    # fenders on their ropes
+                (p, way), (q, _w) = side(z, 0.86, 0.12), side(z, 0.20, 0.17)
+                with m.same("fender"):
+                    m.tube(p, q, 0.10, "rubber", 7)
+                m.tube(side(z, 1.02, 0.02)[0], p, 0.022, "rope", 4, ends=False)
+            # The anchor in its pocket.
+            p, way = side(5.0, 0.72)
+            up = unit(UP - way * way[1])
+            along = np.cross(up, way)
+            m.tube(p - way * 0.05, p + way * 0.03, 0.30, "iron", 8)
+            m.tube(p + up * 0.26 + way * 0.09, p - up * 0.24 + way * 0.10, 0.038, "gilt", 5)
+            m.hose([p + along * a * 0.26 + up * b + way * 0.10 for a, b in ((-1, -0.04), (-0.55, -0.22), (0, -0.28), (0.55, -0.22), (1, -0.04))], 0.040, "gilt", 5)
+        with m.only(0, 1):
+            d.louvres(m, [side(z, s)[0] for z, s in ((-5.05, 0.52), (-5.72, 0.52), (-5.72, 0.88), (-5.05, 0.88))], count=4, deep=0.05, material="iron", frame=0.04)
+        with m.baked():    # the scale at bow and stern, dark: on the paint of a side a light one would take its colour
+            for z, wide in ((5.95, 0.16), (-6.45, 0.18)):
+                for k, share in enumerate(np.linspace(0.05, 0.92, 9)):
+                    if abs(share - 0.40) > 0.10:
+                        (a, way), (b, _w) = side(z, share, 0.012), side(z - wide * (1 if k % 2 == 0 else 0.55), share, 0.012)
+                        e = np.array([0, 0.028, 0])
+                        m.solid([[p + way * 0.008 for p in (a - e, b - e, b + e, a + e)]], "black")
+        # On its deck: a hatch, a rough path, and two posts for ropes.
+        m.outline([(x - 0.26, 2.165, -0.2), (x + 0.26, 2.165, -0.2), (x + 0.30, 2.13, -1.1), (x - 0.30, 2.13, -1.1)], 0.04, 0.2, 0.035)
+        for z in np.arange(-6.4, 4.0, 1.3):
+            w, h, c = at(z)
+            m.gap([(x - w * 0.9, h + 0.006, z), (x + w * 0.9, h + 0.006, z)], UP, 0.03)
+        with m.only(0):
+            for z in (3.05, 2.72):
+                with m.same("post"):
+                    m.tube([x + 0.12, 2.36, z], [x + 0.12, 2.66, z], 0.085, "gilt", 7)
+        m.bolts([(x + 0.165, 2.74 + h, z) for h in (-0.2, 0.2) for z in (6.55, 7.3)], [1, 0, 0], 0.04, "iron")
+    # The number on both bows, on plates of their own, because both sides share a picture.
+    for s in (-1, 1):
+        places = np.linspace(3.95, 3.15, 3)[::s]
+        grid = [[side(z, share, 0.045)[0] * [s, 1, 1] for z in places] for share in (0.55, 0.97)]
+        with m.only(0, 1):
+            m.sheet(grid, "signteam", crease=60, coarse=(range(2), range(3)))
+        m.write("15", np.mean(np.array(grid).reshape(-1, 3), 0), side(3.55, 0.75)[1] * [s, 1, 1], [0, 1, 0], 0.34, (0.05, 0.05, 0.055), 1.0, depth=0.3)
+        m.marks[-1]["on"] = "sign"
+
+
 def splinter():
     """A splinter of steel on two knives: a burning slit for eyes, two sharp fins, and four missiles that show their noses in two slanted boxes."""
     m = ship(1024, 291)
@@ -294,6 +367,7 @@ def splinter():
         for z in np.arange(-6.2, 4.4, 0.75):
             w, c = (float(np.interp(z, [r[0] for r in rows], [r[k] for r in rows])) for k in (1, 3))
             m.bolts([(x + w * 0.9 + c * 0.1, 2.02, z)], [1, 0.1, 0], 0.045)
+    knives(m, x, rows)
     # The wedge between them, all slanted plates.
     low = [(0.10, 5.6), (1.70, 1.6), (2.05, -6.8), (-2.05, -6.8), (-1.70, 1.6), (-0.10, 5.6)]
     deck = [(0.08, 4.9), (1.52, 1.2), (1.80, -6.7), (-1.80, -6.7), (-1.52, 1.2), (-0.08, 4.9)]
@@ -312,8 +386,14 @@ def splinter():
     parts_aerials(m)
     # Two fins that lean outwards, joined by a bar.
     for _ in m.both("fin"):
-        inner, outer = ([(foot, 2.50, -4.3), (foot, 2.50, -6.8), (head, 4.95, -7.55), (head, 4.95, -6.75)] for foot, head in ((1.52, 2.12), (1.74, 2.22)))
+        inner, outer = (np.array([(foot, 2.50, -4.3), (foot, 2.50, -6.8), (head, 4.95, -7.55), (head, 4.95, -6.75)]) for foot, head in ((1.52, 2.12), (1.74, 2.22)))
         m.solid([outer, inner[::-1], [inner[3], inner[2], outer[2], outer[3]][::-1], [inner[0], inner[3], outer[3], outer[0]][::-1], [inner[2], inner[1], outer[1], outer[2]][::-1]], "team", 0.02)
+        for a in (0.30, 0.62):    # plates of the fin
+            m.gap([outer[0] * (1 - a) + outer[3] * a + [0.004, 0, 0], outer[1] * (1 - a) + outer[2] * a + [0.004, 0, 0]], [1, -0.2, 0], 0.035, "seam")
+        for a, b in ((0.06, 0.26), (0.34, 0.58), (0.66, 0.92)):
+            for q, (u, v) in enumerate(((0, 3), (1, 2))):
+                shift = np.array([0, 0, -0.12 if q == 0 else 0.12])
+                m.row(outer[u] * (1 - a) + outer[v] * a + shift, outer[u] * (1 - b) + outer[v] * b + shift, [1, -0.2, 0], 0.15, 0.028)
         with m.only(0, 2):
             m.box([2.17, 4.98, -7.15], [0.20, 0.14, 0.9], "polished", bottom=True, bevel=0.02)
     for s, paint in ((1, "portlamp"), (-1, "starlamp")):
@@ -321,8 +401,9 @@ def splinter():
             m.box([s * 2.17, 5.12, -7.1], [0.20, 0.18, 0.34], paint, bottom=True)
     with m.only(0, 2):
         m.box([0, 4.55, -6.98], [4.1, 0.12, 0.44], "iron", bottom=True)
+    with m.only(0, 1), m.thin():
         for _ in m.both("grates"):
-            d.louvres(m, [[1.62, 2.65, -5.0], [0.72, 2.65, -5.0], [0.72, 2.65, -6.5], [1.62, 2.65, -6.5]], count=6, deep=0.06, frame=0.05, material="lowsteel")
+            d.louvres(m, [[0.66, 2.63, -5.0], [1.36, 2.63, -5.0], [1.36, 2.63, -6.4], [0.66, 2.63, -6.4]], count=6, deep=0.06, frame=0.05, material="lowsteel")
     # The launcher: a turntable, and two boxes with two tubes each.
     n.barbette(m, 0, 2.60, -3.3, 1.12, 0.24, "iron", 16)
     m.part = 1
@@ -331,6 +412,18 @@ def splinter():
     for _ in m.both("missile box"):
         m.place(0.80, 3.66, -3.30, 0, -rise)
         m.box([0, 0, 0], [1.18, 0.92, 3.9], "forged", "team", bottom=True, bevel=0.06)
+        with m.baked():    # ribs, clamps and a stripe that warns, on both of its walls and on its back
+            for s in (-1, 1):
+                for z in (-0.95, -0.42, 0.62, 1.10):
+                    m.box([s * 0.60, 0, z], [0.05, 0.78, 0.07], "lowsteel", bottom=True)
+                m.box([s * 0.598, -0.02, -0.16], [0.03, 0.34, 0.26], "caution", bottom=True)
+                for z in (-1.35, 0.1, 1.55):
+                    m.box([s * 0.66, 0.02, z], [0.04, 0.26, 0.10], "gilt", bottom=True)
+            for tx in (-0.28, 0.28):
+                n.lathe_z(m, tx, 0, -1.95, [(0.0, 0.20), (-0.03, 0.19), (-0.03, 0.0)], "iron", 20, 3)
+        for z in (-0.62, 0.82):
+            m.gap([[-0.54, 0.463, z], [0.54, 0.463, z]], UP, 0.035, "seam")
+        m.outline([[-0.52, 0.463, 1.36], [0.52, 0.463, 1.36], [0.52, 0.463, 0.90], [-0.52, 0.463, 0.90]], 0.04, 0.2, 0.03)
         with m.only(0, 3):
             for z in (-1.35, 0.1, 1.55):
                 m.box([0, 0, z], [1.30, 1.04, 0.22], "iron", bottom=True, bevel=0.03)
