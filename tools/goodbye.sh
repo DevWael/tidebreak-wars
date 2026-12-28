@@ -17,4 +17,5 @@ for lane in $(seq 1 "$at_once"); do (n=$lane; while [ "$n" -le "$all" ]; do one 
 wait
 died=$(grep -vc "^[a-z]* 0 " "$work/all")
 echo "$all endings, $died bad; $(grep -vc "with 0 under" "$work/all") with work under way, $(grep -c " 1$" "$work/all") waited in vain"
+sed -n 's/^closed after \([0-9]*\) ms$/\1/p' "$work"/*.txt | sort -n | awk '{ t[NR] = $1 } END { if (NR) print "the wait: usual " t[int((NR + 1) / 2)] " ms, nine of ten " t[int(NR * 0.9 + 0.5)] " ms, worst " t[NR] " ms" }'
 [ "$died" = 0 ]
