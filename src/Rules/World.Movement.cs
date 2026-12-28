@@ -153,7 +153,7 @@ public sealed partial class World
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
-                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
+                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0 && !Map.IsBlocked(cell)) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
                 else if (_drag[i] < 100 && TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (path[_next[i]].NotBefore > Tick)
                 {
