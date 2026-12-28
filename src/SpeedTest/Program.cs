@@ -71,7 +71,10 @@ WeatherChoice weather = Enum.Parse<WeatherChoice>(args.FirstOrDefault(a => a.Sta
 // Half of the computers do not look at the sky: skyless=half, and skyless=other for the same matches with the sides changed.
 string? skyless = args.FirstOrDefault(a => a.StartsWith("skyless="))?[8..];
 if (skyless != null) Builder.Skyless = (match, player) => skyless == "all" || IsSkyless(match.Setup, match.Setup.Players[player].Side);
-args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea=") && !a.StartsWith("weather=") && !a.StartsWith("day=") && !a.StartsWith("skyless="))];
+// characters=none: every computer fights as before there were characters. characters=FILE: another table than that of the game. In all modes but "characters", which has table=.
+string? characters = args.FirstOrDefault(a => a.StartsWith("characters="))?[11..];
+if (characters != null && (characters == "none" ? [] : Character.Read(File.ReadAllText(characters))) is var others) Builder.CharacterFor = (match, player) => others.FirstOrDefault(c => c.Country == match.Setup.Players[player].Country) ?? Character.None;
+args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("characters=") && !a.StartsWith("sea=") && !a.StartsWith("weather=") && !a.StartsWith("day=") && !a.StartsWith("skyless="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? $"{Math.Max(1, Environment.ProcessorCount - 1)}") };

@@ -31,6 +31,9 @@ public sealed partial class Builder
         return [.. list];
     }
 
+    /// <summary>For tests: who is out on an attack or a raid, and where he was sent.</summary>
+    internal IEnumerable<(int Unit, bool Raids, int Way)> Out => _mine.Where(i => _role[i] is Post.Attacker or Post.Raider).Select(i => (i, _role[i] == Post.Raider, _way[i]));
+
     // ---- When ----
 
     /// <summary>Whether tanks set off now, for who does not go when everybody goes. In a sea that stands still, and with money without end, nobody waits for the water.</summary>
