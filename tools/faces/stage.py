@@ -213,6 +213,12 @@ def eyes(head, iris, move, pupil=0.40, dark=0.0):
     l = clear.node_tree.links
     l.new(fr.outputs[0], mix.inputs[0]); l.new(tr.outputs[0], mix.inputs[1]); l.new(gl.outputs[0], mix.inputs[2]); l.new(mix.outputs[0], n["Material Output"].inputs[0])
     lx, lz = head.k["look"]
+    from sculpt import ball, mesh
+    flesh = material("flesh", "#a85a4e", rough=0.35, sss=0.3)
+    for side in (-1, 1):        # behind the ball, or the sky shines through in the corners
+        at = np.array([side * head.eye[0], head.eye[1] - 0.35, 0.0])
+        v, f_, n_ = mesh(lambda q: ball(q, at, (1.66, 1.2, 0.95)), at - 2.6, at + 2.6, 0.12)
+        solid("flesh", move(v * np.array([head.k["wide"], 1, 1])), f_, None, flesh)
     for side in (-1, 1):
         a, b = math.radians(lx - side * 1.0), math.radians(lz)
         q = p * r[:, None]
