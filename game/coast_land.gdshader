@@ -40,10 +40,12 @@ void fragment() {
 		float dry = smoothstep(level - 0.3, level + 0.3, h), edge = marks.b * 25.0;
 		float bright = dot(colour, vec3(0.3, 0.55, 0.15));
 		float strong = 1.0 - min(colour.r, min(colour.g, colour.b)) / max(0.02, max(colour.r, max(colour.g, colour.b)));
+		float sandy = smoothstep(0.22, 0.45, strong) * smoothstep(0.12, 0.35, bright);
+		colour = mix(colour, vec3(bright), 0.6 * sandy * dry); // a little blue on orange sand would be grey, so the sand steps back first
 		float stays = mix(1.0, 0.45, dim * (1.0 - clamp(lit[region], 0.0, 1.0)));
 		// The ground keeps its own look. The colour of the power lies over it like glass, and thick along the border.
-		colour = mix(colour, (power.rgb * 1.35 + 0.02) * (0.02 + 0.85 * bright), min(0.86, mix(0.42, 0.62, smoothstep(0.12, 0.42, bright)) + 0.55 * smoothstep(0.10, 0.45, bright) * strong) * dry); // bright and coloured ground takes more: a little blue on sand is grey
-		float coastal = smoothstep(4.0, 1.0, h - level) * 0.55, rim = max(smoothstep(8.0, 1.0, edge), coastal) * dry, line = smoothstep(1.5, 0.7, edge) * smoothstep(0.15, 0.45, edge) * dry;
+		colour = mix(colour, (power.rgb * 1.35 + 0.02) * (0.02 + 0.85 * bright), min(0.72, mix(0.30, 0.55, max(night.x, night.y * 0.6)) + 0.42 * sandy) * dry);
+		float coastal = smoothstep(6.0, 1.0, h - level) * 0.75, rim = max(0.45 * smoothstep(22.0, 5.0, edge) + 0.55 * smoothstep(8.0, 1.0, edge), coastal) * dry, line = smoothstep(1.5, 0.7, edge) * smoothstep(0.15, 0.45, edge) * dry;
 		colour = mix(colour, power.rgb * 0.55, 0.72 * rim);
 		float breath = 0.5 + 0.5 * sin(TIME * 3.0 - edge * 0.9);
 		float shadow = 1.0 - cloud_shade * smoothstep(0.34, 0.60, texture(cloud_map2, (at + TIME * vec2(2.6, 1.0)) / 520.0).r);

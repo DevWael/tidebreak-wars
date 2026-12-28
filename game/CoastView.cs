@@ -95,6 +95,7 @@ public sealed partial class CoastView : Node3D
     public override void _EnterTree()
     {
         Video.Changed += SetQuality;
+        Paint.Calm = true;
         SetQuality();
         RenderingServer.GlobalShaderParameterSet("night_map", _land.Lamps);
         RenderingServer.GlobalShaderParameterSet("night_area", new Vector4(0, 0, 1f / Coast.Wide, 0));
@@ -104,6 +105,7 @@ public sealed partial class CoastView : Node3D
     public override void _ExitTree()
     {
         Video.Changed -= SetQuality;
+        Paint.Calm = false;
         foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
         RenderingServer.GlobalShaderParameterSet("night_map", default);
     }

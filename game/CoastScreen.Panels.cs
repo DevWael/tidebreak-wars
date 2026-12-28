@@ -196,8 +196,8 @@ public sealed partial class CoastScreen
         foreach (IGrouping<Aid, Aid> kind in aids.GroupBy(a => a))
         {
             HBoxContainer one = Menu.Row(line, 3);
-            TextureRect sign = Menu.Sign(one, CoastSigns.IconOf(kind.Key), 28, Menu.Ink);
-            (sign.TooltipText, sign.MouseFilter) = (NameOf(kind.Key), MouseFilterEnum.Stop);
+            (one.TooltipText, one.MouseFilter, one.CustomMinimumSize) = (NameOf(kind.Key), MouseFilterEnum.Stop, new Vector2(0, 40)); // the number belongs to it too
+            Menu.Sign(one, CoastSigns.IconOf(kind.Key), 30, Menu.Ink);
             if (kind.Count() > 1) Menu.Heading(one, $"{kind.Count()}", 22, Menu.Gold).CustomMinimumSize = new Vector2(20, 0); // no text
         }
     }

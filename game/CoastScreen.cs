@@ -259,7 +259,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             int letters = chosen || open ? 18 : 16;
             float wide = Look.Wide(name, letters, Look.Strong);
             var text = new Vector2(at.X - wide / 2, at.Y + size + 25);
-            DrawStringOutline(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, 7, new Color(0.01f, 0.03f, 0.045f, 0.85f * strong));
+            DrawStringOutline(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, 11, new Color(0.01f, 0.03f, 0.045f, 0.95f * strong));
             DrawString(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, new Color(open || chosen ? Menu.Ink : new Color("cfdde4"), strong));
             // Armies: one bar for each. None: whoever takes the region beside it gets this one too.
             int army = view.ArmyOf(n);
