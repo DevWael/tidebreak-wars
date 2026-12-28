@@ -22,7 +22,8 @@ def area(spots, part):
         return *((l + r) / 2), abs(r - l)[0] * 1.05, abs(r - l)[0] * 0.36
     if part == "mouth":
         return *((m + c) / 2 + np.array([0, -0.004])), abs(r - l)[0] * 0.98, (c - m)[1] * 1.45
-    return *((l + r + m) / 3), 0.44, 0.44
+    low = (l + r + m)[1] / 3 + 0.44     # up to above the edge of the picture, or the calm hat shows over the one that hangs
+    return (l + r + m)[0] / 3, (low - 0.2) / 2, 0.44, (low + 0.2) / 2
 
 
 def mix(a, b, t):
@@ -44,7 +45,7 @@ class Bust:
         self.seen = np.array(CAMERA[0], float) @ self.body
         self.rng = np.random.default_rng(seed)
         # glad people lift their head, beaten ones let it hang
-        more = {"content": (0, -5, 4 if pose[2] >= 0 else -4), "beaten": (4 if pose[0] < 0 else -4, 10, 2)}.get(mood, (0, 0, 0))
+        more = {"content": (0, -5, 4 if pose[2] >= 0 else -4), "beaten": (4 if pose[0] < 0 else -4, 10, 2)}.get(mood.split("-")[0], (0, 0, 0))
         yaw, pitch, roll = (a + nod * b for a, b in zip(pose, more))
         self.turned = turn("z", -yaw) @ turn("x", -pitch) @ turn("f", roll)
         self.pivot = np.array([0, -2.6, -11.5], np.float32)
@@ -180,7 +181,7 @@ class Bust:
         z0 = float(line[0]) - 0.35 * 0.62 * h.k["open"] + 0.60
 
         def row(p):
-            x, f, z = p[:, 0], p[:, 1], p[:, 2] / long
+            x, f, z = p[:, 0], p[:, 1], p[:, 2] / long - 0.5 * h.k["smile"] * (p[:, 0] / w) ** 2
             arc = f - (8.35 + h.k["lipout"] - 0.155 * x ** 2)
             t = np.abs(x)
             gaps = np.abs((t / 0.62) % 1.0 - 0.5)
@@ -189,7 +190,7 @@ class Bust:
         self.piece(row, (-3.4, 4, z0 * long - 1.4), (3.4, 10, z0 * long + 1.4), stage.material("tooth", colour, rough=0.25, sss=0.3, scale=0.2), None, 0.06, True)
         self.piece(lambda p: ball(p, (0, 6.0, -7.4 * long), (2.6, 1.5, 1.6)), (-3, 3, -11), (3, 9, -5), stage.material("dark", "#2a0d0c", rough=0.6), None, 0.2, True)
 
-    def boards(self, body, colour, many=3, edge="#c9a24a", at=(9.6, 16.8), wide=3.0, over=0.35, middle=-1.0):
+    def boards(self, body, colour, many=3, edge="#c9a24a", at=(9.6, 16.8), wide=3.0, over=0.35, middle=-1.0, size=1.3):
         """The boards on the shoulders, with the three stars of a general."""
         cloth = stage.material("board", colour, rough=0.7, sheen=0.3, bump=[("noise", 18.0, 0.04)])
         brass = stage.material("brass", "#d8a840", rough=0.28, metal=1.0)
@@ -208,7 +209,7 @@ class Bust:
                 d = body(np.stack([np.full(400, x), np.full(400, middle), zz], -1).astype(np.float32)) - over - 0.36
                 z = zz[np.argmax(d > 0)] if (d > 0).any() else -20
                 g = slope(body, np.array([[x, middle, z]], np.float32))[0]
-                self.star((x, middle + 0.25, z + 0.25), 1.3, 0.55 * g + np.array([0, 0.85, 0]) @ self.body, brass)
+                self.star((x, middle + 0.25, z + 0.25), size, 0.55 * g + np.array([0, 0.85, 0]) @ self.body, brass)
 
     def star(self, at, size, way, mat=None, moves=False, thick=0.32):
         """A star of brass on a surface that looks along way."""

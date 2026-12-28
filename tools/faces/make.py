@@ -22,7 +22,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 OUT = here.parent.parent / "game/assets/commanders"
-PART = {"calm": None, "content": "head", "beaten": "head", "talk": "mouth", "blink": "eyes"}
+PART = {"calm": None, "content": "head", "beaten": "head", "talk": "mouth", "blink": "eyes", "content-talk": "mouth", "content-blink": "eyes", "beaten-talk": "mouth", "beaten-blink": "eyes"}
 MOODS = tuple(PART)
 LIGHTER = {"usa": 1.14, "iran": 1.06, "north-korea": 1.08}     # so that all are as bright on a small card
 
@@ -68,10 +68,10 @@ def pack(work):
         if not spots:
             continue
         boxes = []
-        for mood in ("content", "beaten", "talk", "blink"):
+        for mood in MOODS[1:]:
             file = work / f"{name}-{mood}.png"
             if "screen" in spots:       # a machine: the game draws its face
-                boxes = ["default"] * 4 + [f"{spots['screen']:.4f}f"]
+                boxes = ["[]"] + [f"{spots['screen']:.4f}f"]
                 break
             if not file.exists():
                 boxes.append("default")
@@ -84,7 +84,7 @@ def pack(work):
             keep(Image.fromarray(np.dstack([rgb, (m * 255).astype(np.uint8)])[y0:y1, x0:x1]), OUT / f"{name}-{mood}.webp")
             boxes.append(f"new({x0 / wide:.4f}f, {y0 / high:.4f}f, {(x1 - x0) / wide:.4f}f, {(y1 - y0) / high:.4f}f)")
         eye = (np.array(spots["left"]) + spots["right"]) / 2
-        rows.append(f'        "{name}" => new(new({eye[0]:.4f}f, {eye[1]:.4f}f), {spots["top"][1]:.4f}f, {spots["chin"][1]:.4f}f, {", ".join(boxes)}),')
+        rows.append(f'        "{name}" => new(new({eye[0]:.4f}f, {eye[1]:.4f}f), {spots["top"][1]:.4f}f, {spots["chin"][1]:.4f}f, {", ".join(boxes) if "screen" in spots else "[" + ", ".join(boxes) + "]"}),')
     (here.parent.parent / "game/FaceMap.cs").write_text("""using Godot;
 
 namespace TidebreakWars.Game;
@@ -121,9 +121,11 @@ def finish(name, mood, work):
     spots = json.loads(raw.with_suffix(".json").read_text())
     y, x = np.mgrid[0:high, 0:wide].astype(np.float32)
     if PART[mood]:
-        calm = np.asarray(Image.open(work / f"{name}-calm-raw.png")).astype(np.float32) / 255
+        calm = np.asarray(Image.open(work / f"{name}-{mood.split('-')[0] if '-' in mood else 'calm'}-whole.png")).astype(np.float32) / 255
         t = mask(spots, PART[mood], wide, high)[..., None]
         im = im * t + calm * (1 - t)
+    if mood in ("calm", "content", "beaten"):      # what the smaller changes lie on
+        Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(work / f"{name}-{mood}-whole.png")
     back = places.ALL[name](wide, high)
     back = paint(np.clip(back, 0, 1), 9.0 * scale, seed=3, stretch=1.4, texture=0.010, lie=0.06)
     a = im[..., 3:]
