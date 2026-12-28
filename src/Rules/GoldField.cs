@@ -15,6 +15,9 @@ public sealed class GoldField(GoldSize size, int cell, int x, int y, int sides)
     /// <summary>The land has not brought it up yet: see Match.Wild.cs. Until then it is not there for anybody.</summary>
     public bool Asleep;
 
+    /// <summary>The land has brought it up in this match. It lies loose, and a truck is full in a third of the time.</summary>
+    public bool Fresh;
+
     public int Full => Holds(Size);
     public int Radius => Reach(Size);
     /// <summary>What grows in a minute.</summary>

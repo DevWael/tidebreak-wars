@@ -32,6 +32,7 @@ public sealed partial class DaySign(Hud hud) : HudPart(hud)
         Shown = (light, time);
         Rect2 box = Box;
         if (!Hud.Part<WeatherSign>().HasRoom && Battle.Match.World.Sky.Known(now.Tick).Kind != WeatherKind.Clear) return;
+        if (Hud.Part<WildSign>().NeedsAll) return;
         Look.Box(this, box);
         Icon(this, IconOf(light), new Vector2(box.GetCenter().X, stays ? box.GetCenter().Y : box.Position.Y + 28), stays ? 46 : 36, ColourOf(light));
         if (!stays) Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 70), time, 25, left < 30 * Tide.TicksPerSecond ? Gold : Ink, HorizontalAlignment.Center, Title);

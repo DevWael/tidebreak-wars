@@ -26,10 +26,12 @@ public sealed class Upheaval
     public required Hit[] Rocks { get; init; }
 
     /// <summary>How far a place is from the danger, in mm. 0 or less: in it.</summary>
-    public int FromDanger(int x, int y)
+    public int FromDanger(int x, int y) => FromDanger(x, y, X, Y, Reach, Line);
+
+    internal static int FromDanger(int x, int y, int middleX, int middleY, int reach, int[] line)
     {
-        long least = Numbers.Sqrt((long)(x - X) * (x - X) + (long)(y - Y) * (y - Y)) - Reach;
-        for (int n = 0; n + 3 < Line.Length; n += 2) least = Math.Min(least, WildClock.FromLine(x, y, Line[n], Line[n + 1], Line[n + 2], Line[n + 3]).Far - WildPlan.Beside * 1000L);
+        long least = Numbers.Sqrt((long)(x - middleX) * (x - middleX) + (long)(y - middleY) * (y - middleY)) - reach;
+        for (int n = 0; n + 3 < line.Length; n += 2) least = Math.Min(least, WildClock.FromLine(x, y, line[n], line[n + 1], line[n + 2], line[n + 3]).Far - WildPlan.Beside * 1000L);
         return (int)least;
     }
 }
@@ -185,7 +187,7 @@ public sealed class WildClock
             int cell = map.CellAt(x, y);
             bool home = false;
             for (int start = 0; start < map.Plan.Starts.Length; start++) home |= map.IsAtStart(start, cell, 4);
-            if (!home) rocks.Add(new Hit(tick, x, y));
+            if (!home && Upheaval.FromDanger(x, y, place.Peak[0] * 1000, place.Peak[1] * 1000, place.Reach * 1000, line) < 0) rocks.Add(new Hit(tick, x, y));
         }
         return [.. rocks];
     }
