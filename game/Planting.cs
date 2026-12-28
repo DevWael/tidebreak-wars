@@ -11,7 +11,7 @@ public sealed class Planting
     public const int Piece = 128; // m; plants of one piece of the world are drawn together
     public const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
     private const int Few = 12;
-    private const int Numbers = 16; // of one plant in the list: its place, and its tone
+    private const int Numbers = 20; // of one plant in the list: its place, a colour that is always white, and its tone. The simple renderer mixes them up without the colour
     private const int Crowded = 1000; // trees in three by three pieces: from there on the coarsest shape comes sooner
 
     /// <summary>Plants of one shape in one piece of the world.</summary>
@@ -153,7 +153,7 @@ public sealed class Planting
             Vector3 at = where.Origin - middle;
             reach = reach.Max(at.Abs() + Vector3.One * high * where.Basis.Y.Length() * 1.6f);
             Basis b = where.Basis;
-            ReadOnlySpan<float> row = [b.X.X, b.Y.X, b.Z.X, at.X, b.X.Y, b.Y.Y, b.Z.Y, at.Y, b.X.Z, b.Y.Z, b.Z.Z, at.Z, shade, 0, warm, 0];
+            ReadOnlySpan<float> row = [b.X.X, b.Y.X, b.Z.X, at.X, b.X.Y, b.Y.Y, b.Z.Y, at.Y, b.X.Z, b.Y.Z, b.Z.Z, at.Z, 1, 1, 1, 1, shade, 0, warm, 0];
             row.CopyTo(list.AsSpan(n * Numbers));
         }
         return new Group(kind, shape, small, middle, reach, all, list);

@@ -10,7 +10,7 @@ public partial class Undergrowth : Node3D
 {
     private const float Square = 124; // m
     private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
-    private const int Most = 24;
+    private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
     // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
     private static readonly float[] Grass = [0.05f, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
     private static readonly float[] Fern = [0, 0.05f, 0, 0, 0, 0, 0, 0.04f, 0, 0, 0.60f, 0, 0, 0, 0, 0.60f];
@@ -52,7 +52,7 @@ public partial class Undergrowth : Node3D
             paint.SetShaderParameter("patches", patches);
             paint.SetShaderParameter("blend", blend);
             if (kind == "crop") paint.SetShaderParameter("broad", 8f);
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
             group.Buffer = ListOf(across, along, loose);
             _layers.Add((group, paint));
             AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
@@ -68,19 +68,19 @@ public partial class Undergrowth : Node3D
             if (_lists.TryGetValue((across, along, loose), out float[]? known)) return known;
             var dice = new Random(across * 1000 + along);
             float wide = Square / across, deep = Square / along;
-            var data = new float[across * along * 16];
+            var data = new float[across * along * Numbers];
             for (int n = 0; n < across * along; n++)
             {
                 float turn = dice.NextSingle() * Mathf.Tau, size = 0.75f + 0.6f * dice.NextSingle();
                 float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + Math.Max(loose, 0.4f) * (dice.NextSingle() - 0.5f)) * deep;
                 (float sin, float cos) = (Mathf.Sin(turn) * size, Mathf.Cos(turn) * size);
-                ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, dice.NextSingle() * 0.82f, 0, 0, 0];
-                row.CopyTo(data.AsSpan(n * 16));
+                ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, 1, 1, 1, 1, dice.NextSingle() * 0.82f, 0, 0, 0];
+                row.CopyTo(data.AsSpan(n * Numbers));
             }
             for (int n = across * along - 1; n > 0; n--) // in any order, so that leaving out the last ones thins it evenly
             {
                 int other = dice.Next(n + 1);
-                for (int k = 0; k < 16; k++) (data[n * 16 + k], data[other * 16 + k]) = (data[other * 16 + k], data[n * 16 + k]);
+                for (int k = 0; k < Numbers; k++) (data[n * Numbers + k], data[other * Numbers + k]) = (data[other * Numbers + k], data[n * Numbers + k]);
             }
             return _lists[(across, along, loose)] = data;
         }

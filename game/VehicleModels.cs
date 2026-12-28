@@ -28,12 +28,12 @@ public partial class VehicleModels : Node3D
         {
             Mesh mesh = n == 0 ? PlantShapes.Of(tree).Mesh(0, 1) : UnitModels.LoadLevels($"res://assets/scenery/{names[n]}.glb")[2];
             _sizes[n] = wanted[n] / mesh.GetAabb().GetLongestAxisSize();
-            _props[n] = Group(mesh, n == 0 ? Scenery.LonePaint() : Scenery.Paint(names[n]), true);
+            _props[n] = Group(mesh, n == 0 ? Scenery.LonePaint() : Scenery.Paint(names[n]), true, n == 0);
         }
 
-        MultiMesh Group(Mesh mesh, Material paint, bool shadow)
+        MultiMesh Group(Mesh mesh, Material paint, bool shadow, bool plant = false)
         {
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = 8 };
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = plant, Mesh = mesh, InstanceCount = 8 };
             AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = field });
             return group;
         }
@@ -104,7 +104,8 @@ public partial class VehicleModels : Node3D
         int which = wet ? look % 2 + 1 : look % 3 == 0 ? 1 : 0;
         Crowds.MakeRoom(_props[which], _nextProp[which]);
         _props[which].SetInstanceTransform(_nextProp[which], new Transform3D(new Basis(Vector3.Up, heading) * Basis.FromScale(Vector3.One * _sizes[which]), place + Vector3.Down * 0.15f));
-        _props[which].SetInstanceColor(_nextProp[which]++, new Color(1, 0, 0));
+        if (which == 0) _props[0].SetInstanceCustomData(_nextProp[0], new Color(1, 0, 0.5f, 0)); // the tone of a plant: see plant.gdshader
+        _props[which].SetInstanceColor(_nextProp[which]++, which == 0 ? Colors.White : new Color(1, 0, 0));
     }
 
     public void End()

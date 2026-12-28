@@ -4,7 +4,7 @@ import numpy as np
 from shape import UP, Plant, unit
 
 # How many sprays are left at each level, as a share of the first, and how much larger they are then.
-LEFT, LARGER = (1, 0.58, 0.25), (1, 1.30, 2.15)
+LEFT, LARGER = (1, 0.80, 0.25), (1, 1.12, 2.15)
 
 
 class Heap:
@@ -27,7 +27,7 @@ def heaps(dice, count, radius, base, tall, flat, size=(0.40, 0.54), top=0.58, sp
     return found
 
 
-def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.79, hull_tile=None, droop=0.35, luck=(0, 1), core=True, bend=0.25, light=0.55, sway=1.0):
+def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.76, hull_tile=None, droop=0.35, luck=(0, 1), core=True, bend=0.25, light=0.55, sway=1.0):
     """Leaves on heaps. The same luck for every level, so that they show the same tree."""
     dice = np.random.default_rng(plant.dice.integers(1 << 30))
     middle = np.mean([h.middle for h in all_], 0)
@@ -47,7 +47,7 @@ def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.79, hul
         up = np.clip((p[:, 1] - low) / (high - low), 0, 1)
         return np.clip(shade * (0.50 + 0.50 * up ** 0.8) * (0.85 + 0.15 * out[:, 1]), 0.12, 1)
 
-    if core and level == 2:
+    if core and level > 0:
         def reach(way):
             """How far the outermost heap goes, seen from the middle."""
             far = np.full(len(way), 0.3 * wide)
@@ -56,17 +56,17 @@ def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.79, hul
                 a, b, c = (d * d).sum(1), 2 * (d @ o), o @ o - 1
                 root = b * b - 4 * a * c
                 far = np.where(root > 0, np.maximum(far, (-b + np.sqrt(np.maximum(root, 0))) / 2 / a), far)
-            return far * 0.95
+            return far * (0.95 if level == 2 else 0.80)
 
         def near(p):
             """The heap whose skin this is."""
             return min(all_, key=lambda h: h.depth(p))
-        plant.skin(middle, reach, tile if hull_tile is None else hull_tile, lambda p: np.array([0.80 * sky(q[None], near(q), unit(q - near(q).middle)[None])[0] for q in p]),
+        plant.skin(middle, reach, tile if hull_tile is None else hull_tile, lambda p: np.array([(0.80 if level == 2 else 0.36) * sky(q[None], near(q), unit(q - near(q).middle)[None])[0] for q in p]),
                    lambda p: np.array([unit(0.65 * unit((q - near(q).middle) / near(q).radii) + light * lit(q)) for q in p]))
     elif core:
         for h in all_:
             times = 1 if level == 0 else 0
-            plant.blob(h.middle, h.radii * hull * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.46 * sky(p, h, unit(p - h.middle)), luck=0.25 + 0.3 * dice.random(),
+            plant.blob(h.middle, h.radii * hull * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.32 * sky(p, h, unit(p - h.middle)), luck=0.15 + 0.25 * dice.random(),
                        soft=lambda p, h=h: unit(0.65 * unit((p - h.middle) / h.radii) + light * lit(p)))
     # Even points all over each heap, larger heaps get more of them.
     area = np.array([h.radii[0] * h.radii[2] + 2 * h.radii[0] * h.radii[1] for h in all_])
