@@ -25,7 +25,7 @@ public partial class UnitModels
     }
 
     private readonly Man[] _men = new Man[Snapshot.Capacity * MostFigures];
-    private readonly (Deed Deed, float Rise)[] _deeds = new (Deed, float)[Snapshot.Capacity];
+    private readonly (Deed Deed, float Rise, Vector3? Work)[] _deeds = new (Deed, float, Vector3?)[Snapshot.Capacity];
     private readonly List<(Vector3 Place, float Size, double When)> _blasts = [];
     private readonly List<Dead> _dead = [];
     private const int MostDead = 220;
@@ -33,8 +33,8 @@ public partial class UnitModels
 
     private readonly record struct Dead(int Model, Color Colour, Transform3D Place, string How, double Born, int Man, int Who, bool Burnt, bool Water);
 
-    /// <summary>What a squad does now, and how steeply it aims. It holds until it is said again.</summary>
-    public void Say(int unit, Deed deed, float rise = 0) => _deeds[unit] = (deed, rise);
+    /// <summary>What a squad does now, how steeply it aims, and where the thing is that it works on. It holds until it is said again.</summary>
+    public void Say(int unit, Deed deed, float rise = 0, Vector3? work = null) => _deeds[unit] = (deed, rise, work);
 
     /// <summary>Something went up here: whoever falls beside it in the same moment is thrown away from it.</summary>
     public void Feel(Vector3 place, float size)
@@ -75,7 +75,7 @@ public partial class UnitModels
     {
         Model model = Models[m];
         SoldierMoves all = SoldierMoves.Of(model.Style);
-        (Deed deed, float rise) = _deeds[unit];
+        (Deed deed, float rise, _) = _deeds[unit];
         bool other = _squad[unit] != type.Index || _pose[unit].Origin.DistanceTo(place) > 25; // somebody else has this slot now
         if (other) (_squad[unit], _figures[unit]) = (type.Index, figures);
         if (_figures[unit] < figures) { for (int n = _figures[unit]; n < figures; n++) _men[unit * MostFigures + n].There = false; _figures[unit] = figures; }
@@ -136,6 +136,7 @@ public partial class UnitModels
             backwards = goes && Math.Abs(off) > 1.9f;
             ahead = goes ? backwards ? ahead + Mathf.Pi : ahead + Math.Sign(off) * Math.Max(0, Math.Abs(off) - 0.9f) : target;
         }
+        else if (!goes && _deeds[unit].Work is { } work) ahead = Mathf.Atan2(work.X - man.At.X, work.Z - man.At.Z);
         else if (!goes && deed == Deed.None && type.Figures > 1 && _clock - man.Since > 1 + 2 * own) ahead = heading + (Own(unit, n, 5) - 0.5f) * 2.3f;
         float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? 9 : aim != null ? 7 : 2.6f) * _delta;
         man.Faces = Mathf.Wrap(man.Faces + Mathf.Clamp(turn, -can, can), -Mathf.Pi, Mathf.Pi);
@@ -242,7 +243,7 @@ public partial class UnitModels
         ref Man man = ref _men[unit * MostFigures + who];
         man.Fired = _clock;
         Vector3 at = man.There ? man.At : Post(unit, who, type.Figures, model.Apart, place, heading);
-        (Deed deed, float rise) = _deeds[unit];
+        (Deed deed, float rise, _) = _deeds[unit];
         string does = man.Does is "press" ? "press" : deed == Deed.LiesLow && all.Knows("lie") ? "lie" : man.Does is "kneel" or "fire_kneel" ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
         Transform3D weapon = all.Bone(all.MuzzleOn, all[does].At(0));
         return at + new Basis(Vector3.Up, way) * (weapon * all.Muzzle) * model.Scale;

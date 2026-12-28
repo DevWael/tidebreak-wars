@@ -23,6 +23,20 @@ public partial class Battle
             Vector3 to = Now.Place[target];
             rise = Mathf.Atan2(to.Y - place.Y, Math.Max(1, new Vector2(to.X - place.X, to.Z - place.Z).Length()));
         }
-        _units.Say(i, deed, rise);
+        _units.Say(i, deed, rise, deed == Deed.Works ? WorkOf(i, place) : null);
+    }
+
+    /// <summary>Where the hands of a crew are: what it was sent to, or the nearest thing of its side that is damaged.</summary>
+    private Vector3? WorkOf(int crew, Vector3 place)
+    {
+        float nearest = 30;
+        Vector3? work = null;
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (i == crew || !Now.Alive[i] || Now.Kind[i] == Mover.Foot || Now.Team[i] == Now.Team[crew] && Now.Health[i] >= 1) continue;
+            float far = new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).Length();
+            if (far < nearest) (nearest, work) = (far, Now.Place[i]);
+        }
+        return work;
     }
 }

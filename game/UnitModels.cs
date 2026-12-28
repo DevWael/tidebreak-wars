@@ -49,7 +49,7 @@ public partial class UnitModels : Node3D
 
     /// <param name="style">How he holds what he has: see tools/soldiers/moves.py, which also knows where his shots leave.</param>
     private static Model Soldier(string file, string style, int house = 0) =>
-        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [330, 330, 66], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 66], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
 
     /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
@@ -122,7 +122,7 @@ public partial class UnitModels : Node3D
         new("indus", 3, 10.4f, 4.4f) { Ring = new(0, 0, -0.5f), Muzzle = new(0, 2.52f, 6.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(1.1f, 4.4f, -3), Circle = 6.8f },
         new("wagon-fort", 3, 8.4f, 4.8f) { Ring = new(0, 0, 0.4f), Muzzle = new(0.22f, 4.25f, 2.7f), Recoil = 0.2f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 3.6f, -2), Circle = 5.8f },
         new("icebreaker", 3, 11.6f, 5.4f) { Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
-        new("clay-guard", 3, 5.0f, 5.7f) { Walks = true, Style = "clay", Scale = 2.6f, Apart = 2.1f, FinerAbove = [420, 420, 90], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5.2f },
+        new("clay-guard", 3, 5.0f, 5.7f) { Walks = true, Style = "clay", Scale = 2.6f, Apart = 2.1f, FinerAbove = [160, 160, 90], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5.2f },
         new("sun-chariot", 3, 6.4f, 5) { Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
         new("turtle", 3, 9.4f, 4) { Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
         new("mirror-tank", 3, 10, 4) { Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
