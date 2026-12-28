@@ -302,13 +302,14 @@ public partial class Main : Node
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        bool opens = saved == null && replay == null && PrepareStart(battle);
+        Task<bool> start = saved == null && replay == null ? PrepareStart(battle) : Task.FromResult(false);
+        while (!start.IsCompleted) if (!await Frame()) return;
         _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
-        if (opens) OpenStart(battle);
+        if (start.IsFaulted) GD.PushWarning($"There is no way in: {start.Exception}"); else if (start.Result) OpenStart(battle);
         if (_away && Settings.Has(Habit.PauseAway) && replay == null) ShowPause();
 
         async Task<bool> Frame()
