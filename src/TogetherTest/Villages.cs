@@ -48,10 +48,12 @@ internal static class Villages
         var plan = new Story(story, all, carriers, gone, events, n => Session.Join(House(), new IPEndPoint(IPAddress.Loopback, all.First(p => !gone.Contains(p) && p.Session.IsHost).Session.Port), passports[n], clock: Clock));
         for (; ; now += 5)
         {
-            foreach (Participant one in all.ToArray())
+            // The letters one after the other, so that a number brings the same match again; the rules beside each other.
+            Participant[] awake = [.. all.Where(p => !gone.Contains(p))];
+            foreach (Participant one in awake) one.Listen(now);
+            if (awake.Count(p => p.Works) > 1) Parallel.ForEach(awake, one => one.Go(now, until)); else foreach (Participant one in awake) one.Go(now, until);
+            foreach (Participant one in awake)
             {
-                if (gone.Contains(one)) continue;
-                one.Look(now, until);
                 Session session = one.Session;
                 if (session.Stage == Stage.Refused) return $"FAIL {one.Name} refused: {session.Refusal}\n{string.Join("\n", session.Log)}";
                 if (session.Stage == Stage.Table && !session.IsHost && now % 500 == 0 && !session.Table!.Chairs[session.Chair].Ready) session.Wish(session.Table.Chairs[session.Chair] with { Ready = true });

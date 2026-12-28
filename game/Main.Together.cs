@@ -90,6 +90,7 @@ public partial class Main
     // It counts in no record and wins no medal: only the replay and the film stay.
     private void ShowResultTogether(Battle battle, string facts)
     {
+        battle.Together!.IsOver();
         ShowIt();
 
         void ShowIt()

@@ -44,6 +44,9 @@ internal sealed class Referee
     private double _due;                                    // milliseconds of the match that are not issued yet
     private long _last = -1, _told = -1, _began = -1, _gathers = -1;
     private int _percent = 100, _paused = -1;
+    /// <summary>The host sees the result. Before that nobody can end the match for the others.</summary>
+    public bool Over { get; set; }
+    private bool _again;
     private bool _paceChanged, _folkChanged = true, _peersChanged = true;
 
     public Table Table { get; private set; }
@@ -180,6 +183,7 @@ internal sealed class Referee
         else if (!Playing) WaitForLoading(now);
         else Play(now);
         TellNews(now);
+        if (_again) { _again = false; Again(); }
         _last = now;
     }
 
@@ -246,11 +250,12 @@ internal sealed class Referee
                 int first = from.Num(0);
                 for (int count = from.Num(0, Post.MostTurns), n = 0; n < count; n++) { Turn turn = Post.ReadTurn(ref from); if (first + n == _next) Issue(turn with { Keep = false }); }
                 break;
+            case Word.Again when Playing: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
             case Word.Bye:
                 if (Setup == null) Stand(member);
                 else { member.Left = true; Lose(member, now); }
                 return;
-            case Word.Me or Word.Wish or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns: return; // a little too late
+            case Word.Me or Word.Wish or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again: return; // a little too late
             default: throw new BadParcelException("That is for the referee to say");
         }
         from.End();
@@ -480,10 +485,10 @@ internal sealed class Referee
     private void ToAll(Parcel parcel) { foreach (Member member in _members) member.Pipe?.Send(parcel); }
 
     /// <summary>One more match: everybody who is still there sits at the table again, with what he had chosen.</summary>
-    public void Again(Pipe? host)
+    private void Again()
     {
         if (Setup == null) return;
-        Member[] here = [.. _members.Where(m => m.Pipe != null && !m.Left).OrderBy(m => m.Pipe == host || m.Pipe is not Link ? 0 : 1).ThenBy(m => m.Player)];
+        Member[] here = [.. _members.Where(m => m.Pipe != null && !m.Left).OrderBy(m => m.Pipe is not Link ? 0 : 1).ThenBy(m => m.Player)];
         Chair[] chairs = Table.Chairs;
         if (chairs.Length == 0)
         {
@@ -507,7 +512,7 @@ internal sealed class Referee
         }
         _turns.Clear();
         _changes.Clear();
-        (Setup, Playing, _firstTurn, _next, _keep, _keptAt, _packing, _percent, _paused, _gathers, _due) = (null, false, 0, 0, false, -1, null, 100, -1, -1, 0);
+        (Over, Setup, Playing, _firstTurn, _next, _keep, _keptAt, _packing, _percent, _paused, _gathers, _due) = (false, null, false, 0, 0, false, -1, null, 100, -1, -1, 0);
         TellTable();
     }
 

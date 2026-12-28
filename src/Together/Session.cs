@@ -199,7 +199,7 @@ public sealed class Session : IDisposable
         get
         {
             // The host hears himself at once. He waits as long as the others do, so that nobody has quicker hands than they.
-            double target = IsHost && Persons.Count > 1 ? Math.Max(_target, Math.Min(4, 1 + Persons.Max(p => p.Trip) / (Referee.TickLength * 100.0 / Percent))) : _target;
+            double target = IsHost && Persons.Count > 1 ? Math.Max(_target, Math.Min(6, 2 + Persons.Max(p => p.Trip) / (Referee.TickLength * 100.0 / Percent))) : _target;
             double more = Waiting - target;
             double correction = more > 40 ? 8 : more > 12 ? 2 + (more - 12) / 5 : more > 1 ? 1 + Math.Min(0.6, (more - 1) * 0.07) : more < -1 ? 0.93 : 1;
             return Percent / 100.0 * correction;
@@ -460,6 +460,7 @@ public sealed class Session : IDisposable
     {
         Note("I am the host now");
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
+        _referee.Over = _over;
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;
@@ -493,12 +494,15 @@ public sealed class Session : IDisposable
         _mine.Clear();
         _asked.Clear();
         _news.Clear();
-        (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0);
+        (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false);
         _gone.Clear();
     }
 
-    /// <summary>One more match with the same people. Only the host can say so.</summary>
-    public void Again() { lock (_door) if (Stage == Stage.Playing) _referee?.Again(_up); }
+    /// <summary>One more match with the same people: all go back to the table. Everybody can ask for it, as soon as the match is over for the host.</summary>
+    public void Again() { lock (_door) if (Stage == Stage.Playing) _up?.Send(new Parcel(Word.Again)); }
+    /// <summary>This computer shows the result.</summary>
+    public void IsOver() { lock (_door) { _over = true; _referee?.Over = true; } }
+    private bool _over;
 
     /// <summary>Leaves the match or the table. The others know it at once.</summary>
     public void Dispose()
