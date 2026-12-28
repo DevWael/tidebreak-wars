@@ -124,7 +124,7 @@ public partial class Terrain : Node3D
     /// <param name="flash">Lightning, 0 to 1.</param>
     public void Darken(float share, Color sun, float colour, float flash)
     {
-        _overcast = share;
+        (_overcast, _flash) = (share, flash);
         bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
         if (!Hour.IsDay) share *= 0.6f; // it is dark enough
         _sun.LightEnergy = (simple ? 1.6f / Land.Air.SunEnergy : 1) * Hour.Sun * (1 - share) + (simple ? 1.6f : Land.Air.SunEnergy) * 1.3f * flash;

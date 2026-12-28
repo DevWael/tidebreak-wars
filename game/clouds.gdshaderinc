@@ -1,6 +1,6 @@
 // The clouds that lie over everything nobody has seen yet. Ground and sea both draw them, on one flat sheet in the air, so
 // that no hill, cliff or shore shows through. They drift, and they never show anything real.
-global uniform sampler2D cloud_map : filter_linear_mipmap, repeat_enable; // how high, how much light: tools/make_clouds.py
+#include "res://cloud_shade.gdshaderinc"
 
 #include "res://weather.gdshaderinc"
 

@@ -23,6 +23,11 @@ public sealed class SeaField
     private readonly int _wide, _high, _landWide, _landHigh, _fine;
     private readonly ushort[][] _waves = new ushort[Heights - 1][];
     private readonly byte[] _low;
+    /// <summary>A place on a steep shore where spray flies up.</summary>
+    /// <param name="Hit">How squarely the swell runs against it, 0 to 1.</param>
+    /// <param name="Away">From the land to the sea.</param>
+    public readonly record struct Shore(float X, float Z, float Height, Vector2 Away, float Hit, float Luck);
+    public readonly Shore[] Steep;
     private Texture2D[]? _wavePictures;
     private Texture2D? _lowPicture;
     /// <summary>How strong the swell is, for each height of the sea, one point for each 4 m.</summary>
@@ -65,6 +70,7 @@ public sealed class SeaField
                 (picture[n * 4], picture[n * 4 + 1], picture[n * 4 + 2], picture[n * 4 + 3]) = (Pack(_late[height][n] / Longest), Pack(_strong[height][n]), Pack(_late[height + 1][n] / Longest), Pack(_strong[height + 1][n]));
         });
         _low = Drain(land);
+        Steep = FindSteep(land);
 
         static ushort Pack(float part) => (ushort)(Math.Clamp(part, 0, 1) * 65535);
     }
@@ -164,6 +170,37 @@ public sealed class SeaField
             from = to;
         }
         return from;
+    }
+
+    /// <summary>Every place on steep ground that the edge of the sea can touch and that the swell runs against.</summary>
+    private Shore[] FindSteep(Landscape land)
+    {
+        const int step = 2, most = 12000;
+        var found = new List<Shore>();
+        for (int row = 8; row < land.High - 8; row += step)
+            for (int column = 8; column < land.Wide - 8; column += step)
+            {
+                int n = row * land.Wide + column;
+                float height = (float)land.Shape[n * 2];
+                if (height is < -0.6f or > 3.7f || (float)land.Shape[n * 2 + 1] < 0.45f) continue;
+                float x = (float)land.Shape[(n + 3) * 2] - (float)land.Shape[(n - 3) * 2], z = (float)land.Shape[(n + 3 * land.Wide) * 2] - (float)land.Shape[(n - 3 * land.Wide) * 2];
+                var up = new Vector2(x, z);
+                if (up.Length() < 1.6f) continue;
+                up = up.Normalized();
+                int cell = row / Cell * _wide + column / Cell, level = Math.Clamp((int)MathF.Round(height), 0, Heights - 1);
+                float strong = Math.Max(_strong[level][cell], _strong[level][Math.Clamp(cell - (int)MathF.Round(up.X * 2) - (int)MathF.Round(up.Y * 2) * _wide, 0, _wide * _high - 1)]);
+                if (strong < 0.12f) continue;
+                int west = Math.Max(cell - 2, 0), north = Math.Max(cell - 2 * _wide, 0), east = Math.Min(cell + 2, _wide * _high - 1), south = Math.Min(cell + 2 * _wide, _wide * _high - 1);
+                var runs = new Vector2(_late[level][east] - _late[level][west], _late[level][south] - _late[level][north]);
+                float hit = runs.Length() < 0.01f ? 0 : Mathf.SmoothStep(-0.1f, 0.7f, runs.Normalized().Dot(up));
+                if (hit <= 0.1f) continue;
+                for (int k = 0; k < 2; k++) found.Add(new Shore(column + 0.5f + k - Landscape.Beyond, row + 0.5f + k - Landscape.Beyond, height, -up, hit, (column * 0.618f + row * 0.377f + k * 0.29f) % 1));
+            }
+        // In an order without a pattern, so that a part of them is still everywhere.
+        var dice = new Random(7);
+        Shore[] all = [.. found];
+        dice.Shuffle(all);
+        return all.Length > most ? all[..most] : all;
     }
 
     /// <summary>
@@ -272,6 +309,7 @@ public sealed class SeaField
             for (int n = 0; n < _wide * _high; n++) picture.SetPixel(n % _wide, n / _wide, new Color(_strong[height][n], _strong[height][n] * (0.5f + 0.5f * MathF.Sin(_late[height][n] * Mathf.Tau / 6)), _late[height][n] / 400));
             picture.SavePng($"{folder}/waves{height}.png");
         }
+        GD.Print($"steep places: {Steep.Length}, hit hard {Steep.Count(s => s.Hit > 0.6f)}, for each height {string.Join(" ", Steep.GroupBy(s => (int)MathF.Round(s.Height)).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
         using Image low = Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low);
         low.Convert(Image.Format.Rgb8);
         low.SavePng($"{folder}/low.png");

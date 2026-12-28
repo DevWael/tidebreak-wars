@@ -163,6 +163,7 @@ void fragment() {
 		float rill = smoothstep(0.18, 0.70, stays.r) * smoothstep(1.3, 0.2, gone), pool = smoothstep(0.10, 0.34, stays.g - 0.45 * max(gone, 0.0)) * smoothstep(1.4, 0.6, gone) * even;
 		film = max(max(rill * 0.8, pool), wet * even * (0.30 + 0.55 * smoothstep(-0.12, 0.16, uneven + specks)));
 		damp = max(damp, max(rill, pool));
+		film *= smoothstep(level - 0.06, level + 0.03, height); // under the sea it is no mirror
 		colour = mix(colour, colour * vec3(0.72, 0.90, 0.92), pool); // water stands on it
 		// The highest place that the sea reached: weed, wood and shells, in a line that breaks off and begins again.
 		float off = (height - high_water - 0.07) / max(0.03, sqrt(1.0 - up.y * up.y)) + 2.4 * uneven + 1.6 * specks;
