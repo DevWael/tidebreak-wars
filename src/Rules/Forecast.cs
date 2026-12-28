@@ -214,7 +214,7 @@ public sealed class Forecast(Match match, Roads roads)
         if (me.Kind == Mover.Fixed) return;
         int cell = _map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
         if (me.Health < full && _map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
-        if (tide && me.Kind != Mover.Hover)
+        if (tide && me.Kind != Mover.Hover && !(_map.NeverCloses(me.Kind, cell) && _map.NeverCloses(Map.Shore(me.Kind), cell))) // most stand where no sea ever comes
         {
             // Home and to an enemy a group moves in a straight line, and the real one goes round what lies in between. So only
             // water that comes and goes counts. Otherwise tanks drowned in every river, and the side with the river stayed at home.
@@ -314,16 +314,22 @@ public sealed class Forecast(Match match, Roads roads)
         Vent[] vents = _map.Vents;
         Span<int> stands = _stands;
         stands.Fill(-1);
-        for (int g = 0; g < count; g++)
+        // Where they are stands in the two lists since they shot. Eight at a time, as there.
+        Vector256<int> wide = Vector256.Create(Match.VentRadius);
+        for (int v = 0; v < stands.Length; v++)
         {
-            ref readonly Group group = ref _now[g];
-            if (group.Health <= 0 || group.Kind == Mover.Fixed) continue;
-            (int x, int y, int team) = (group.X, group.Y, group.Team);
-            for (int v = 0; v < stands.Length; v++)
+            Vector256<int> ventX = Vector256.Create(vents[v].X), ventY = Vector256.Create(vents[v].Y);
+            ulong near = 0;
+            for (int n = 0; n < count; n += 8)
+                near |= (ulong)Vector256.LessThanOrEqual(Vector256.Max(Vector256.Abs(ventX - Vector256.Create<int>(_x.AsSpan(n, 8))), Vector256.Abs(ventY - Vector256.Create<int>(_y.AsSpan(n, 8)))), wide).ExtractMostSignificantBits() << n;
+            for (near &= (1UL << count) - 1; near != 0; near &= near - 1)
             {
-                long dx = x - vents[v].X, dy = y - vents[v].Y;
-                if (dx is > Match.VentRadius or < -Match.VentRadius || dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
-                stands[v] = stands[v] == -1 || stands[v] == team ? team : -2;
+                int g = BitOperations.TrailingZeroCount(near);
+                ref readonly Group group = ref _now[g];
+                if (group.Health <= 0 || group.Kind == Mover.Fixed) continue;
+                long dx = _x[g] - vents[v].X, dy = _y[g] - vents[v].Y;
+                if (dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
+                stands[v] = stands[v] == -1 || stands[v] == group.Team ? group.Team : -2;
             }
         }
         for (int v = 0; v < stands.Length; v++)
