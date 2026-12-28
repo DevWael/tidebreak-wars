@@ -46,16 +46,37 @@ public partial class MissileModels : Node3D
         return at + Vector3.Up * (start + arc * 4 * part * (1 - part));
     }
 
+    /// <param name="seed">A number of its own, 0 to 1.</param>
+    /// <summary>The same from the barrel itself, which can stand high or fly, to the height of what it is aimed at.</summary>
+    public static Vector3 Between(Weapon gun, Vector3 muzzle, Vector3 to, float part, float seed)
+    {
+        float far = new Vector2(to.X - muzzle.X, to.Z - muzzle.Z).Length();
+        if (gun.Flight == Flight.Bomb) return muzzle.Lerp(to, part) with { Y = Mathf.Lerp(muzzle.Y, to.Y, part * part) }; // it falls faster and faster
+        float dive = gun.Flight == Flight.Torpedo ? 1 - Mathf.Min(1, part * 7) : 1;
+        if (gun.Flight == Flight.Torpedo) return muzzle.Lerp(to, part) with { Y = Mathf.Lerp(to.Y - 0.2f, muzzle.Y, dive * dive) }; // out of the tube, and then just under the surface
+        float arc = gun.Flight switch { Flight.Rocket => far * 0.34f, Flight.Missile => 2 + far * 0.13f, Flight.Lob => far * 0.75f, Flight.Drone => 1.5f + far * 0.05f, _ => 0 };
+        // The shots of a salvo fan out and come together again at the target.
+        float wide = gun.Volley < 2 ? 0 : (seed - 0.5f) * far * (gun.Volley > 5 ? 0.30f : 0.16f), high = 1 + (gun.Volley < 2 ? 0 : (seed * 7.3f % 1 - 0.5f) * 0.36f), bend = 4 * part * (1 - part);
+        Vector3 side = new Vector3(to.Z - muzzle.Z, 0, muzzle.X - to.X) / Math.Max(1, far);
+        return muzzle.Lerp(to + Vector3.Up * 1.4f, part) + (Vector3.Up * arc * high + side * wide) * bend;
+    }
+
     public void Begin() => _next = 0;
 
     public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own)
     {
         if (way.LengthSquared() < 0.0001f) return;
-        float size = Math.Clamp(gun.Damage / 70f, 1.1f, 3.2f);
+        float size = Math.Clamp(gun.Damage / 60f, gun.Flight == Flight.Drone ? 3.4f : 1.4f, 3.8f);
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
         Crowds.MakeRoom(_bodies, _next);
         _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));
-        _bodies.SetInstanceColor(_next++, (own ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear());
+        Color paint = (own ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear();
+        _bodies.SetInstanceColor(_next++, paint);
+        if (gun.Flight != Flight.Drone) return;
+        // A drone has wings.
+        Crowds.MakeRoom(_bodies, _next);
+        _bodies.SetInstanceTransform(_next, new Transform3D(turn * new Basis(Vector3.Up, Mathf.Pi / 2) * Basis.FromScale(new Vector3(size * 1.3f, size * 0.25f, size * 1.1f)), place));
+        _bodies.SetInstanceColor(_next++, paint);
     }
 
     public void End() => _bodies.VisibleInstanceCount = _next;

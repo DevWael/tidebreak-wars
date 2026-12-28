@@ -208,6 +208,24 @@ Counted and measured on December 28, 2026, before and after the work of [sea-sky
 - **The setting Water on Simple** leaves out the rills, the lace, the clouds in the water and all their shadows. The setting Effects thins out the spray.
 - The rules did not change, so the time of a tick is the same.
 
+## Shots and hits
+
+December 28, 2026: the battle of the speed test, 300 units on Wadden Sea, 24 seconds long, without a picture (`--headless`), both versions in turns, two times each, with the final look. "Layers" is how often all that is transparent would cover the whole picture if it were all in view.
+
+| | Before | After |
+| --- | --- | --- |
+| Lists for the graphics card | 1 | 2, one drawing each |
+| Puffs, streaks and rings alive | 602 to 883 | 597 to 1,052 |
+| Most of them | 1,400; what came later was left out | 4,800; the oldest makes place |
+| Layers over the picture | 0.10 to 0.15, 0.12 to 0.13 on average | 0.11 to 0.20, 0.14 to 0.15 on average |
+| A whole picture of the game, without the graphics card | 3.9 to 4.1 ms on average | 3.7 ms on average |
+| Who moves them | the game, each one in each picture | the graphics card. The game writes each one once |
+| Looks of the shader into pictures | 2 for one point | 1 for one point in each way through it; the budget counts 5 of 12 with all ways |
+
+400 hits of heavy rockets in one moment cost 6 to 8 ms, once. What nobody sees is not drawn, so battles elsewhere cost nothing here. **Not measured:** the time of a real graphics card.
+
+`--speedtest --heavy --headless` with `--fixed-fps 30` measures it again in 15 seconds.
+
 ## Large armies
 
 An army has no limit. A match with bases has room for 4,000 units and buildings of all players together (`Match.MostThings`); there the factories wait and say so, and nothing is paid. The lists for the graphics card grow by themselves: see `game/Crowds.cs`. Time of the rules for one tick on the computer of the development, of 50 ms that it may take (December 2026):
