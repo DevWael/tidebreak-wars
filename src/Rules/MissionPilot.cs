@@ -48,8 +48,8 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
         // Until the sea comes the soldiers hold the walls.
         if (goal.Until != null && goal.Carry == null)
         {
-            // Two squads stay at the mark, or an enemy could walk in between them.
-            foreach (int i in army.Where(i => World.FitsInside(World.TypeOf(i))).Skip(2).Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter && World.Map.Between(World.CellOf(i), cell) < 60_000L * 60_000))
+            // Two squads stay at the mark, or an enemy could walk in between them. For two persons these are never the ones who are in the walls already.
+            foreach (int i in army.Where(i => World.FitsInside(World.TypeOf(i)) && !(match.IsForTwo && World.IsInside(i))).Skip(2).Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter && World.Map.Between(World.CellOf(i), cell) < 60_000L * 60_000))
                 if (World.Map.Houses.Where(h => World.RoomFor(0, h.Index) > 0 && h.Cells.Min(c => World.Map.Between(c, cell)) < 60_000L * 60_000).OrderBy(h => h.Cells.Min(c => World.Map.Between(c, World.CellOf(i)))).FirstOrDefault() is { } house)
                     match.Give(new Command(Who, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
