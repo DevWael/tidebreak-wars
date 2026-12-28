@@ -187,6 +187,8 @@ public sealed partial class OutScreen(Battle battle) : Control
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
     public event Action? Again, Harder, Home, Change, Calendar, Notes, Film;
+    /// <summary>For pictures.</summary>
+    internal void PressAgain() => Again?.Invoke();
 
     public override void _Ready()
     {

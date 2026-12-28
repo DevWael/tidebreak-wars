@@ -116,7 +116,7 @@ internal sealed partial class Referee
         if (story == null) _before = null;
         // The host is always ready: else he could not start any more after a change.
         for (int n = 0; n < chairs.Length; n++)
-            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = waves != null || story != null ? 0 : Table.Waves != null || ends ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
+            chairs[n] = chairs[n] with { Ready = chairs[n].Kind == ChairKind.Person && (n == 0 || StaysReady(n)), Team = waves != null || story != null ? 0 : Table.Waves != null || ends ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
         Table = new Table(frame with { Players = [], Shared = false }, chairs, waves, story);
         TellTable();
     }
@@ -177,6 +177,7 @@ internal sealed partial class Referee
     {
         Draw(member, Table.Frame.Map);
         TellWar(member);
+        TellEvening(member);
         member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
     }
 
@@ -244,7 +245,7 @@ internal sealed partial class Referee
                 catch (BadParcelException problem) { _note($"{member.Name}: {problem.Message}"); Lose(member, now); break; }
         }
         TellMarks(now);
-        if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); }
+        if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); TellPeersAtTable(); }
         else if (!Playing) WaitForLoading(now);
         else Play(now);
         TellNews(now);
@@ -275,13 +276,14 @@ internal sealed partial class Referee
         if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; ShowTable(known); return; }
         int chair = Array.FindIndex(Table.Chairs, c => c.Kind == ChairKind.Open);
         if (_members.Count > 0 && chair < 0 || Closed) { Refuse(Refusal.Full); return; }
-        if (_members.Count == 0) chair = 0;
+        chair = _members.Count == 0 ? 0 : FindPlace(print, chair);
         name = Apart(name);
         _members.Add(new Member { Name = name, Print = print, Pipe = pipe, Chair = chair });
         Table.Chairs[chair] = new Chair(ChairKind.Person, Table.Chairs[chair].Team, chair == 0 ? Table.Chairs[0].Country : Country.Find(country)?.Id ?? Together.Table.Any, chair == 0 ? Table.Chairs[0].Colour : -1, chair == 0 ? Table.Chairs[0].Start : -1, Name: name, Ready: chair == 0);
         if (_before != null && chair < _before.Length) _before[chair] = Table.Chairs[chair]; // his own country comes back when the host leaves the mission
         if (Table.Story is { } story) Table.Chairs[chair] = story.Dress(chair, Table.Chairs[chair]);
         if (Table.War is { } war) Table.Chairs[chair] = Dress(war, Table.Chairs[chair], null, print);
+        TakePlace(_members[^1]);
         TellTable();
 
         void Refuse(Refusal why) => pipe.Send(new Parcel(Word.No).Byte((byte)why));
@@ -298,6 +300,7 @@ internal sealed partial class Referee
     private void Stand(Member member)
     {
         _members.Remove(member);
+        _peersChanged = true;
         Table.Chairs[member.Chair] = Table.Story is { } story ? story.Dress(member.Chair, new Chair(ChairKind.Open, 0)) : new Chair(ChairKind.Open, Table.Chairs[member.Chair].Team);
         TellTable();
     }
@@ -598,7 +601,7 @@ internal sealed partial class Referee
     {
         if (now - _told < 1000) return;
         _told = now;
-        ToAll(new Parcel(Word.Folk).Put(Persons().Select((p, n) => p with { Player = Math.Max(0, _members[n].Chair) }).ToArray()));
+        ToAll(new Parcel(Word.Folk).Put(PersonsAtTable()));
     }
 
     private void TellNews(long now)
@@ -607,11 +610,16 @@ internal sealed partial class Referee
         if (_folkChanged || now - _told > 1000) { ToAll(new Parcel(Word.Folk).Put(Persons())); (_told, _folkChanged) = (now, false); }
         if (_paceChanged) { ToAll(new Parcel(Word.Pace).Num(_percent).Num(_paused).Num(Math.Clamp(_realTold, 1, _percent))); _paceChanged = false; }
         if (!_peersChanged) return;
-        // Where the others are, for the day when the host is gone.
+        TellPeers(m => m.Player);
+    }
+
+    // Where the others are, for the day when the host is gone.
+    private void TellPeers(Func<Member, int> number)
+    {
         _peersChanged = false;
         var at = _members.Where(m => m.Pipe is Link).ToArray();
         var parcel = new Parcel(Word.Peers).Num(at.Length);
-        foreach (Member member in at) parcel.Byte((byte)member.Player).Put(((Link)member.Pipe!).There);
+        foreach (Member member in at) parcel.Byte((byte)number(member)).Put(((Link)member.Pipe!).There);
         ToAll(parcel);
     }
 
@@ -648,6 +656,7 @@ internal sealed partial class Referee
         WaveSide? waves = !Setup.Survival ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
         Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves, story);
         ForgetMatch(here);
+        Rest();
         TellTable();
     }
 
@@ -664,7 +673,7 @@ internal sealed partial class Referee
         _turns.Clear();
         _issuedAt.Clear();
         _changes.Clear();
-        _realTold = 100;
+        (_realTold, _peersChanged) = (100, true);
         (Over, Setup, Playing, _firstTurn, _next, _keep, _keptAt, _packing, _percent, _paused, _gathers, _due) = (false, null, false, 0, 0, false, -1, null, 100, -1, -1, 0);
     }
 

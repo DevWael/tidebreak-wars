@@ -295,7 +295,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); }
+        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Build).CallDeferred();
     }
@@ -356,6 +356,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             if (_changed && !Input.IsMouseButtonPressed(MouseButton.Left)) { _changed = false; ShowHouses(_search.Found); }
         }
         _warMap?.FollowFriends(delta);
+        FollowEvening();
         MoveSea(delta);
     }
 }
