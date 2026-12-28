@@ -153,7 +153,7 @@ PAINT = {
     # Needles
     "spruce": lambda: needles(11, "21402a", "557c4c"),
     "pine": lambda: needles(12, "2c4526", "62823f", brown="7a6636"),
-    "larch": lambda: needles(13, "7c4a18", "cd8a30", brown="a04f1e"),
+    "larch": lambda: needles(13, "7c4a18", "b97a2b", brown="a04f1e"),
     # Long leaves
     "coconut": lambda: frond(14, "3f5e24", "9ab452"),
     "date": lambda: frond(15, "4c603a", "98a878", 24, .8, rib="a9a27a", tilt=.80),

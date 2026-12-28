@@ -63,13 +63,13 @@ def palm(seed, level, tile, bark, high, stem, fronds, long_, wide, lean=0.0, bow
     keep = level < 2
     for n in range(fronds):
         old = n / max(1, fronds - 1)
-        goes = n % 5 in (1, 3) and old < 0.95  # two of five are not there from far away
+        goes = n % 6 == 3 and old < 0.95  # one of six is not there from far away
         if goes and not keep:
             continue
-        w = (0.0 if goes else 1.12) if level == 1 else 1.0
+        w = (0.0 if goes else 1.05) if level == 1 else 1.0
         up = rise[0] + (rise[1] - rise[0]) * old ** 0.85
-        frond(plant, level, top + [0, 0.25 * (1 - old), 0], n * 2.39996 + turns[n], up, long_ * lengths[n] * (0.80 + 0.20 * np.sin(np.pi * min(1, old * 1.3 + .1))) * (1.12 if level == 2 else 1), wide * (1.3 if level == 2 else 1), droop[0] + (droop[1] - droop[0]) * (1 - old), tile,
-              0.98 - 0.42 * old ** 1.3, luck[n], w, teeth, lift=lift, belly=belly, twist=twist[n])
+        frond(plant, 0, top + [0, 0.25 * (1 - old), 0], n * 2.39996 + turns[n], up, long_ * lengths[n] * (0.80 + 0.20 * np.sin(np.pi * min(1, old * 1.3 + .1))) * (1.05 if level == 2 else 1), wide * (1, 1.1, 1.2)[level], droop[0] + (droop[1] - droop[0]) * (1 - old), tile,
+              0.98 - 0.42 * old ** 1.3, luck[n], w, (teeth, 7, 5)[level], lift=lift, belly=belly, twist=twist[n])
     if dry is not None and level < 2:
         for n in range(dry_count):
             k = fronds + n

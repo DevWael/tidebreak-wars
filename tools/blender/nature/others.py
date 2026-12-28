@@ -41,7 +41,7 @@ def conifer(seed, level, tile, bark, high, wide, tiers, boughs, size, start=0.12
     for n in range(count):
         t = start + (0.985 - start) * (n / count) ** 0.92
         around = max(3, int(round(boughs * (0.35 + 0.65 * (1 - n / count)) * (1 if level == 0 else 0.85))))
-        long_ = reach(t) * 1.12 + 0.10 * size
+        long_ = reach(t) * 1.05 + 0.10 * size
         for i in range(around):
             if gaps and dice.random() < gaps:
                 continue
@@ -49,10 +49,10 @@ def conifer(seed, level, tile, bark, high, wide, tiers, boughs, size, start=0.12
             out = np.array([np.cos(turn), 0, np.sin(turn)])
             mine = long_ * (1 + dice.uniform(-ragged, ragged) * 1.6)
             slope = -hang * (1.15 - 0.9 * t) + dice.uniform(-.12, .12) + (0.9 if n == count - 1 else 0)
-            sky, luck = 0.62 + 0.36 * t + 0.04 * dice.random(), dice.random()
+            sky, luck = 0.48 + 0.34 * t + 0.10 * dice.random(), dice.random()
             # A bough is a comb of twigs that hangs over at its tip. Farther away it has fewer and broader twigs.
             broad = 1 if level == 0 else 1.12
-            frond(plant, 0, axis(t) + out * mine * 0.06, turn, slope + 0.30, mine, broad * max(mine * 0.62, size * 0.55), 0.55, tile, sky, luck, 1.0, teeth if level == 0 else 5, lift=0.30, sway=0.45, tip=0.0, belly=0.36, light=0.45)
+            frond(plant, 0, axis(t) + out * mine * 0.06, turn, slope + 0.26, mine, broad * max(mine * 0.52, size * 0.5), 0.80, tile, sky, luck, 1.0, teeth if level == 0 else 5, lift=0.30, sway=0.45, tip=0.0, belly=0.36, light=0.45)
     return plant
 
 
