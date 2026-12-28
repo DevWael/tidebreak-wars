@@ -36,7 +36,7 @@
     {"id": "places", "text": "Take your places on the Mount", "at": "lever"},
     {"id": "come", "text": "Hold the lever until high water", "at": "lever", "until": "Flood"},
     {"id": "go", "text": "Hold the lever until low water", "at": "lever", "until": "Ebb"},
-    {"id": "again", "text": "Hold the lever until the sea comes", "at": "lever", "until": "Rising"},
+    {"id": "again", "text": "Hold on until the sea comes", "at": "lever", "until": "Rising"},
     {"id": "trust", "text": "Hold the Mount until high water", "at": "lever", "until": "Flood"}
   ],
   "events": [
