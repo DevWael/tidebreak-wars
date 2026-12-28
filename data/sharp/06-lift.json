@@ -6,7 +6,7 @@
   "briefing": [{"who": "pakistan", "text": "Ten guns, and my vultures have no bombs. But they can carry.", "mood": "a small smile at the last word"}],
   "aim": {"sign": "gun", "text": "Silence the guns", "number": 10},
   "stars": [
-    {"sign": "house", "text": "Save 2 houses", "count": "Left", "of": "camp", "least": 2},
+    {"sign": "shield", "text": "Lose 2 at most", "count": "Lost", "most": 2},
     {"sign": "wave", "text": "5 guns in the water", "count": "Drowned", "least": 5}
   ],
   "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "north-korea", "colour": 1}],
