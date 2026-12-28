@@ -99,7 +99,7 @@ dragon-guns,Guns of the dragon,he,22,7,50,700,44,0,84,0,bolt,340000,0,0,120,120,
 crane-bombs,Hand bombs,he,190,2,300,1400,24,0,88,0,bomb,34000,6000,2000,120,110,100,100,0,0,,
 sharp-feathers,Sharp feathers,ap,34,2,150,1200,44,0,86,0,bolt,320000,0,0,60,100,80,60,140,100,,
 talon-charge,Diving charge,he,90,1,0,1000,28,0,92,0,rocket,60000,3000,800,110,120,110,90,60,40,,
-line-gun,Line gun,ap,400,1,0,8000,124,0,96,100,beam,0,4000,0,40,90,130,150,0,0,,pierces charge_ms=2500
+line-gun,Line gun,ap,370,1,0,8000,124,0,96,100,beam,0,4000,0,40,90,130,150,0,0,,pierces charge_ms=2500
 skipping-guns,Skipping guns,he,63,3,150,2200,60,0,88,20,bolt,340000,0,0,110,130,70,130,60,12,,
 wall-gun,Rail of guns,he,52,1,0,900,52,0,84,0,bolt,360000,0,0,120,120,60,90,60,12,,
 keep-guns,Keep guns,he,130,2,300,4000,78,0,84,0,shell,300000,3000,0,80,100,110,140,0,0,,
