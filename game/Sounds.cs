@@ -328,10 +328,10 @@ public partial class Sounds : Node3D
     /// <summary>A shot or a loss near the view makes the music stronger for a while.</summary>
     public void Excite(float amount) => Heat = Math.Clamp(Heat + amount, 0, 1);
 
-    private float _mountain;
+    private float _mountain, _howl;
     /// <summary>A volcano at work: a low roll that one feels more than hears.</summary>
     /// <param name="loud">0 to 1, as near as the view is.</param>
-    public void Mountain(float loud) => _mountain = loud;
+    public void Mountain(float loud, float howl) => (_mountain, _howl) = (loud, howl);
 
     /// <summary>Called every frame: moves the ear with the view and sets how loud each loop should be.</summary>
     public void Follow(SeaClock sea, Vector3 focus, float yaw, float zoom, Snapshot now, bool over, bool paused, float delta)
@@ -356,6 +356,7 @@ public partial class Sounds : Node3D
         _wanted["mountain"] = _mountain;
         _wanted["sandstorm"] = kind == WeatherKind.Sand ? 0.7f * strength : 0;
         _wanted["wind"] += strength * kind switch { WeatherKind.Snow => 0.9f, WeatherKind.Sand => 0.4f, WeatherKind.Rain => 0.25f, WeatherKind.Fog => -0.15f, _ => 0 };
+        _wanted["sandstorm"] = Math.Max(_wanted["sandstorm"], _howl);
         _wanted["gulls"] *= (1 - strength) * (1 - Dark); // they sleep
         _wanted["rush"] = phase switch { TidePhase.Rising => 0.8f, TidePhase.Falling => 0.5f, _ => 0 };
         _wanted["tanks"] = Math.Min(1, engines[0] / 6) * near * 0.8f;

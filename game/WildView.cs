@@ -18,7 +18,9 @@ public sealed partial class WildView : Node3D
         public readonly WildPlace Plan = plan;
         public LavaModel? Lava;
         public OmniLight3D[] Lights = [];
-        public Vector3 Peak, Wind;
+        public SlideLook? Slide;
+        public WhirlLook? Whirl;
+        public Vector3 Peak, Wind, Heart;            // Heart: where it is worst now
         public int Felled;
         public float Told = one.Told / (float)Tide.TicksPerSecond, From = one.From / (float)Tide.TicksPerSecond, Rocks = one.DangerUntil / (float)Tide.TicksPerSecond, Until = one.Until / (float)Tide.TicksPerSecond;
     }
@@ -44,12 +46,13 @@ public sealed partial class WildView : Node3D
         terrain.Land.Restore();
         WildPlace[] places = WildPlan.Of(map.Plan.Id)?.Places ?? [];
         _all = [.. clock.All.Select(one => new Seen(one, places[one.Place]))];
-        AddChild(_ash = new WildPuffs(700, terrain.Land, true));
+        AddChild(_ash = new WildPuffs(900, terrain.Land, true));
         AddChild(_puffs = new WildPuffs(700, terrain.Land, false));
         foreach (Seen seen in _all)
         {
             int peak = Array.FindIndex(seen.One.Cells, c => c == map.CellAt(seen.One.X, seen.One.Y));
             Bend up = seen.Plan.Streams[0][0];
+            seen.Heart = new Vector3(seen.One.X / 1000f, 0, seen.One.Y / 1000f);
             seen.Peak = new Vector3(seen.One.X / 1000f, peak >= 0 ? seen.One.Tops[peak] / 1000f : up.Top / 100f, seen.One.Y / 1000f);
             seen.Wind = new Vector3(seen.Plan.Wind[0], 0, seen.Plan.Wind[1]).Normalized();
         }
@@ -65,15 +68,23 @@ public sealed partial class WildView : Node3D
     public void Draw(float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
         float now = tick / Tide.TicksPerSecond;
-        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled) = (null, 0); } } // a replay went back
+        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled) = (null, 0); if (seen.Slide is { } slide) slide.Fell = false; } } // a replay went back
         _last = now;
-        (Shake, Loud, Gloom) = (0, 0, 0);
+        (Shake, Loud, Gloom, Howl) = (0, 0, 0, 0);
         _puffs.Begin(camera.GlobalPosition);
         _ash.Begin(camera.GlobalPosition);
         Vector4 ash = default;
         foreach (Seen seen in _all)
         {
             if (now < seen.Told) continue;
+            if (seen.One.Kind != WildKind.Volcano)
+            {
+                if (seen.One.Kind == WildKind.Slide) { if (seen.Lava == null) AddChild(seen.Lava = new LavaModel(seen.One, seen.Plan, _map, _terrain.Land, "slide", 1.4f)); seen.Lava.Show(now, level); DrawSlide(seen, now, level); }
+                else if (seen.One.Kind == WildKind.Whirl) DrawWhirl(seen, now, level);
+                else DrawSand(seen, now, focus);
+                Feel(seen, now, focus);
+                continue;
+            }
             if (seen.Lava == null) Prepare(seen);
             seen.Lava!.Show(now, level);
             Smoke(seen, now);
@@ -96,6 +107,31 @@ public sealed partial class WildView : Node3D
         _ash.End();
         RenderingServer.GlobalShaderParameterSet("ash_fall", ash);
         _terrain.Overcast(Gloom);
+    }
+
+    /// <summary>How loud the wind of it is where the player looks, from 0 to 1.</summary>
+    public float Howl { get; private set; }
+
+    /// <summary>What one feels and hears of the others, by how near they are.</summary>
+    private void Feel(Seen seen, float now, Vector3 focus)
+    {
+        float since = now - seen.From, over = Mathf.SmoothStep(seen.Until + 3, seen.Until - 8, now), before = Mathf.SmoothStep(seen.Told, seen.From, now), near = Mathf.Clamp(1.25f - new Vector2(focus.X - seen.Heart.X, focus.Z - seen.Heart.Z).Length() / 330, 0, 1);
+        switch (seen.One.Kind)
+        {
+            case WildKind.Slide:
+                float shiver = since < 0 ? 0.12f * before * Mathf.SmoothStep(0.6f, 0.95f, 0.5f + 0.5f * Mathf.Sin(now * (0.5f + 0.5f * before))) : 0.75f * Mathf.SmoothStep(15, 6, since) * Mathf.SmoothStep(0, 1, since);
+                Shake = Math.Max(Shake, shiver * near);
+                Loud = Math.Max(Loud, near * (since < 0 ? 0.35f * before : Mathf.SmoothStep(20, 8, since)));
+                break;
+            case WildKind.Whirl:
+                Shake = Math.Max(Shake, since > 0 ? 0.10f * near * near * over : 0);
+                Howl = Math.Max(Howl, near * over * (since < 0 ? 0.45f * before : 1));
+                Gloom = Math.Max(Gloom, 0.55f * near * over * Mathf.SmoothStep(-25, 4, since));
+                break;
+            default:
+                Howl = Math.Max(Howl, over * (since < 0 ? 0.25f * before : Mathf.Clamp(near * 1.2f, 0, 1)));
+                break;
+        }
     }
 
     private void Prepare(Seen seen)

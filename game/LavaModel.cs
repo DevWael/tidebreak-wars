@@ -9,8 +9,8 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class LavaModel : Node3D
 {
-    private const float Thickens = 7;               // seconds from the first lava at a place to its whole height
-    private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://lava.gdshader") };
+    private readonly float _thickens;               // seconds from the first lava at a place to its whole height
+    private readonly ShaderMaterial _paint;
     private readonly Landscape _land;
     private readonly (int Point, float Old, float Top, float When)[] _points;
     private readonly float _from, _until;
@@ -19,8 +19,9 @@ public sealed partial class LavaModel : Node3D
     /// <summary>All of it in a loose order, with the second in which it comes: for smoke, fire and trees.</summary>
     public readonly (Vector3 Place, float When)[] Field;
 
-    public LavaModel(Upheaval one, WildPlace plan, Map map, Landscape land)
+    public LavaModel(Upheaval one, WildPlace plan, Map map, Landscape land, string shader = "lava", float thickens = 7)
     {
+        (_paint, _thickens) = (new ShaderMaterial { Shader = GD.Load<Shader>($"res://{shader}.gdshader") }, thickens);
         (_land, _from, _until) = (land, one.From / (float)Tide.TicksPerSecond, one.Until / (float)Tide.TicksPerSecond);
         var cells = new Dictionary<(int, int), (float Top, float When)>();
         for (int n = 0; n < one.Cells.Length; n++) cells[(one.Cells[n] % map.Width, one.Cells[n] / map.Width)] = (one.Tops[n] / 1000f, one.When[n] / (float)Tide.TicksPerSecond);
@@ -59,7 +60,7 @@ public sealed partial class LavaModel : Node3D
         Handed.Surface(mesh, data);
         _paint.SetShaderParameter("begins", _from);
         _paint.SetShaderParameter("ends", _until);
-        _paint.SetShaderParameter("thickens", Thickens);
+        _paint.SetShaderParameter("thickens", _thickens);
         AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = _paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
 
         // The same surface for every metre, for whoever stands on it.
@@ -104,7 +105,7 @@ public sealed partial class LavaModel : Node3D
     }
 
     /// <summary>How high the lava stands at a point, from 0 to 1, so many seconds after it came. The same as in lava.gdshader.</summary>
-    private static float Risen(float since) => since <= 0 ? 0 : Mathf.SmoothStep(-1.5f, Thickens, since);
+    private float Risen(float since) => since <= 0 ? 0 : Mathf.SmoothStep(-1.5f, _thickens, since);
 
     private float _raisedAt = float.NegativeInfinity, _shownAt = float.NegativeInfinity;
 

@@ -85,7 +85,10 @@ public sealed partial class WeatherView : Node3D
 
     public override void _ExitTree() => Clear();
 
-    private bool Any => Held != null || _clock.Spells.Length > 0;
+    /// <summary>A wall of sand of the wild land: where it goes, and where its front and its back are along that way, in m.</summary>
+    public (Vector2 Way, float Front, float Back)? Wall { get; set; }
+
+    private bool Any => Held != null || Wall != null || _clock.Spells.Length > 0;
 
     private static void Clear()
     {
@@ -131,6 +134,7 @@ public sealed partial class WeatherView : Node3D
         if (Held is { } held)
             (spell, old) = (held.Seconds >= 0 ? new Spell(held.Kind, (int)tick - held.Seconds * (held.Before ? -1 : 1) * (int)second, int.MaxValue / 2) : new Spell(held.Kind, (int)tick + (held.Seconds - 150) * (int)second, (int)tick + held.Seconds * (int)second), default);
         else if (spell.Kind == WeatherKind.Clear || spell.From - tick > (Comes + 5) * second) (spell, old) = (old, default);
+        if (Wall != null) (spell, old) = (new Spell(WeatherKind.Sand, (int)(tick - 60 * second), int.MaxValue / 2), default);
         float wet = 0, snow = 0, sand = 0;
         foreach (Spell one in (ReadOnlySpan<Spell>)[spell, old])
         {
@@ -146,7 +150,9 @@ public sealed partial class WeatherView : Node3D
         // Its face goes over the map before it counts, and its back when it is over.
         float front = Mathf.Lerp(from, to, Mathf.Clamp((since + Comes) / (Comes + 4), 0, 1)), back = Mathf.Lerp(from, to, Mathf.Clamp((gone + 4) / Goes, 0, 1));
         if (since < -Comes || spell.Kind == WeatherKind.Clear) front = from - 1000;
+        if (Wall is { } wall) (way, front, back) = (wall.Way, wall.Front + 70, wall.Back); // the haze reaches up to the clouds of its face
         float along = new Vector2(focus.X, focus.Z).Dot(way), here = Smooth(front, front - 1.6f * Edge, along) * Smooth(back - 1.6f * Edge, back, along);
+        if (Wall != null) sand = 0.75f * Smooth(front - 40, front - 260, along) * Smooth(back - 700, back - 200, along);
         bool calm = Video.Get(Setting.Weather) == 0;
         float amount = calm ? 0.35f : 1, dark = look.Dark * here * (calm ? 0.55f : 1);
 
@@ -157,7 +163,7 @@ public sealed partial class WeatherView : Node3D
         Set("weather", new Vector4(wet, snow, sand, look.Wind * here));
         Set("weather_falls", new Vector4(rain, look.Banks, dark, look.Worn));
         Color mist = look.Mist * Night;
-        Set("mist_colour", new Vector4(mist.R, mist.G, mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? look.Thick * (calm ? 0.5f : 1) : 0));
+        Set("mist_colour", new Vector4(mist.R, mist.G, mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? (Wall != null ? 0.90f : look.Thick) * (calm ? 0.5f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
         RenderingServer.GlobalShaderParameterSet(Telling.Name("weather_drift"), new Vector2((float)_driftX, (float)_driftY));
         RenderingServer.GlobalShaderParameterSet(Telling.Name("snow_cover"), Math.Max(_terrain.Land.Air.Snow, 0.55f * snow));
