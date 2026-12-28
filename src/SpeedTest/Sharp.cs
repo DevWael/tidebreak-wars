@@ -7,7 +7,8 @@ internal static class Sharp
     {
         SharpWay[] ways = [.. words.Where(w => Enum.TryParse(w, true, out SharpWay _)).Select(w => Enum.Parse<SharpWay>(w, true))];
         if (ways.Length == 0) ways = Enum.GetValues<SharpWay>();
-        SeaSpeed? sea = words.FirstOrDefault(w => w.StartsWith("sea=")) is { } said ? Enum.Parse<SeaSpeed>(said[4..], true) : null;
+        // Program takes this word away from all modes, so it is read from the command line.
+        SeaSpeed? sea = Environment.GetCommandLineArgs().FirstOrDefault(w => w.StartsWith("sea=")) is { } said ? Enum.Parse<SeaSpeed>(said[4..], true) : null;
         int trace = words.FirstOrDefault(w => w.StartsWith("trace=")) is { } each ? int.Parse(each[6..]) : 0;
         MissionPlan[] plans = [.. MissionPlan.Sharp.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))];
         string[] told = new string[plans.Length * ways.Length];
@@ -39,7 +40,7 @@ internal static class Sharp
                     .GroupBy(i => (Player: world.Player[i], world.TypeOf(i).Id)).Select(g => $"{g.Key.Player} {g.Key.Id} " + string.Join(" ", g.Select(i => $"{world.X[i] / 1000},{world.Y[i] / 1000}:{world.Health[i] / world.TypeOf(i).Health}")))));
         }
         string stars = string.Concat(Enumerable.Range(0, 3).Select(n => (match.Stars >> n & 1) != 0 ? '*' : '-'));
-        return $"{plan.Id,-10} {way,-8} {stars}  {(match.Winner == 0 ? "won" : match.Winner < 0 ? "NOT OVER" : $"lost: {(match.Mission!.LostBy >= 0 ? plan.Events[match.Mission.LostBy].Id : "nobody left")}")} after {Now()}  "
+        return $"{plan.Id,-10} {match.Setup.Sea,-8} {way,-8} {stars}  {(match.Winner == 0 ? "won" : match.Winner < 0 ? "NOT OVER" : $"lost: {(match.Mission!.LostBy >= 0 ? plan.Events[match.Mission.LostBy].Id : "nobody left")}")} after {Now()}  "
             + string.Join(", ", plan.Stars!.Select(s => $"{s.Text}: {match.CountOf(s.Count, s.Of)}")) + $"  lost {match.CountOf(MissionCount.Lost, null)}, they {world.LostInBattle[1]} + sea {world.LostToWater[1]}, shots {world.Fired[0]}";
     }
 }

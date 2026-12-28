@@ -67,8 +67,8 @@ public sealed partial class SharpPilot
     private void Wood()
     {
         int[] tanks = Own("chameleon"), trucks = All("trucks");
-        if (!Trick) { if (Once("open")) Hold(Stance.Aggressive, tanks); return; }
-        if (trucks.Length > 0 && trucks.Min(t => Far(t, Place("wood"))) < 22 && Once("now")) Hold(Stance.Guard, tanks);
+        if (!Trick && Once("open")) Hold(Stance.Guard, tanks); // shoots at the first that comes
+        if (trucks.Length > 0 && trucks.Min(t => Far(t, Place("wood"))) < (Trick ? 22 : 45) && Once("now")) Hold(Stance.Guard, tanks);
         if (!_once.ContainsKey("now")) return;
         for (int n = 0; n < tanks.Length; n++)
             if (trucks.Length > 0 && World.Order[tanks[n]] != OrderKind.Attack) At(trucks.MinBy(t => Apart(tanks[n], t)), tanks[n]);
