@@ -33,7 +33,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         _said.Clear();
         _sides.Clear();
         if (now.Wave is not { } wave) return;
-        _best ??= Record.Best.WavesOf(Records.Book.Matches, Battle.Match.Setup.Map, $"{Battle.Level}", Battle.Match.Players.Length > 2, Battle.Match.UnlimitedMoney);
+        _best ??= Battle.Match.IsShared ? SharedBest.Of(Battle.Match) : Record.Best.WavesOf(Records.Book.Matches, Battle.Match.Setup.Map, $"{Battle.Level}", Battle.Match.Players.Length > 2, Battle.Match.UnlimitedMoney);
         var box = new Rect2(16, Top, WideBox, Bottom - Top);
         Box(this, box);
         Turn(this, box);

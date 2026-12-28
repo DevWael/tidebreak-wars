@@ -133,7 +133,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             DrawRect(flag, Sides.ColourOf(p), false, 2);
             string name = Sides.PlayerName(p);
             Plain(this, new Vector2(flag.End.X + 10, y + 6), name, Shrunk(name, 18, 200, Strong), new Color(p == Battle.Player ? Ink : Sides.Ink(Sides.ColourOf(p)), strength), font: Strong);
-            string sign = down ? "base" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            string sign = down ? "base" : (shared.Stops >> p & 1) != 0 ? "best" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
             var at = new Vector2(box.End.X - keys - 18, y);
             if (sign != "") Icon(this, sign, at, 18, down ? new Color(Danger, 0.65f + 0.35f * Mathf.Sin((float)Clock * 5)) : Gold);
             if (down) DrawLine(at + new Vector2(-9, 9), at + new Vector2(9, -9), Danger, 2.4f, true);
