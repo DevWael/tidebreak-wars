@@ -356,6 +356,7 @@ public partial class Battle
         _domes.End();
         _sailing.End();
         EndSea(level);
+        DrawsMore?.Invoke(level, delta);
         _units.End();
         _buildings.End();
         _pontoons.Begin();
