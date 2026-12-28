@@ -135,7 +135,7 @@ public partial class SelfTest
         await Done(() => Saves.Shelf.QuickSave() != null);
         await Saves.Written;
         SaveEntry quick = Saves.Shelf.QuickSave()!;
-        int later = quick.Head!.Tick + 600;
+        int later = quick.Head!.Tick + 1500;
         battle.SkipTo(later);
         ulong print = battle.Match.Fingerprint();
         string file = Path.Combine(SampleSaves.Folder, quick.File);
