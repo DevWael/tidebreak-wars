@@ -312,7 +312,7 @@ public partial class SelfTest
     {
         Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Easy, person: true).With("egypt", "germany") with { Boons = true, Harbour = true, Hour = DayChoice.Night });
         HideWorld(battle);
-        await Until(() => !battle.Paused && battle.Now.Harbour != null, 900);
+        await Done(() => !battle.Paused && battle.Now.Harbour != null);
         Match match = battle.Match;
         BoonBar bar = main.Hud!.Part<BoonBar>();
         var wrong = new List<string>();
@@ -428,7 +428,7 @@ public partial class SelfTest
         Campaign.Pretend();
         Battle battle = main.StartMatch(MissionPlan.Find("nine1")!.Setup(BotLevel.Easy));
         HideWorld(battle);
-        await Until(() => !battle.Paused, 900);
+        await Done(() => !battle.Paused);
         battle.SkipTo(6 * Tide.TicksPerSecond);
         await Until(() => battle.Spoken != null, 200);
         await Read("the start of a mission");

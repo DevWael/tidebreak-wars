@@ -45,7 +45,7 @@ Without a graphics card a picture of a battle takes the processor longer than ev
 **Write a test that does not depend on the clock:**
 
 - Wait for what should happen, with `Until(() => ..., pictures)` or `Done(() => ...)`. `Until` also waits as long as so many pictures take on a screen, because a picture that is not drawn is over at once, and loading beside it is not.
-- Never wait a number of pictures for something that another thread does.
+- Never wait a number of pictures for something that another thread does. The start of a match is such a thing: `Done`, not `Until`.
 - For the cost of something, count what it does (`WorkClock` for the time of the processor in one thread, the memory that was asked for, files, objects). `CheckCost` and `SelfTest.Loading.cs` show how.
 
 ## Decided on the way
