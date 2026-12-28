@@ -30,7 +30,7 @@ Six walks through the real program with an empty user folder, from outside, with
 | Clicks from the program to the first order | 2 by PLAY, 1 by QUICK MATCH |
 | Seconds until then, without loading | 22 by PLAY with 8 s for the set-up, 2 by QUICK MATCH when the way in is skipped, 17 when it is seen |
 | **First own shot, who follows the hints** | **11:34 of the match, 716 s after the start of the program, 28 clicks** |
-| First own shot, a good player (computer on Hard in his place) | 7:58 |
+| First own shot, a good player (a computer on Hard in his place, 6 matches) | 1:29 to 4:31, and he wins after 8 to 17 minutes |
 | First own shot, who ignores the hints and sends his three vehicles away at once | 1:24. They are lost to the last by 5:00, and then nothing happens |
 | First own shot, mission The Mount | About 25 s after the army is sent to the castle |
 | Longest time in which nothing happens | 1:37 to 11:15: buildings and tanks come, but no enemy, no shot, no sea on the screen |
@@ -39,13 +39,13 @@ Six walks through the real program with an empty user folder, from outside, with
 | Words in the mission, first 3 minutes | 27 to 35 |
 | Buttons: first screen, set-up | 14, 55 |
 | Times one does not know what to do next | After the first tank (3:44), for as long as it takes to find the enemy |
-| End of the walk that follows the hints | Lost to Easy at 19:34, with 12,079 money not spent |
+| End of the walk that follows the hints | The main building fell before 18:21, with 12,079 money not spent. Lost at 19:34; the last minute was played by a computer that did not build |
 
 ## The ten worst points
 
 In order of weight. The seconds are those of the match, where nothing else is said.
 
-1. **Nothing happens for eleven minutes (1:37 to 11:15).** No shot, no enemy, no surprise. Even a good player needs 8 minutes: in that walk the enemy sat 640 m away. Only who sends the first three vehicles into the dark at once meets somebody (1:24), and loses them. ![](../design/shots/first-hour-was-1.jpg)
+1. **Nothing happens for eleven minutes (1:37 to 11:15).** No shot, no enemy, no surprise. A good player fires after two to four minutes. Only who does what the hints say waits, and who sends the first three vehicles into the dark at once loses them (1:24). ![](../design/shots/first-hour-was-1.jpg)
 2. **"Now find the enemy base and destroy it", and the map is black (3:44).** The hints end at the moment in which one needs one. No direction, no mark. The army drives into grey clouds. ![](../design/shots/first-hour-was-2.jpg)
 3. **The sea comes and one does not see it (5:00 to 8:00).** The idea of the whole game is a word and a line in the clock. The base stands on high grass, and the water stays out of the picture. ![](../design/shots/first-hour-was-3.jpg)
 4. **PLAY opens a page with 55 buttons (2 s).** Ten countries, eight maps, eight colours, eight start places, four levels, seven kinds of teams, four kinds of match, before one has seen one tank. ![](../design/shots/first-hour-was-4.jpg)

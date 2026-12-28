@@ -60,6 +60,9 @@ public partial class Visitor(Main main, string folder) : Node
                 if (Buttons().FirstOrDefault(b => b.Text.Equals(rest, StringComparison.OrdinalIgnoreCase) || b.Name == rest) is not { } button) { Tell($"NOT THERE: {rest}"); break; }
                 await Click(button.GetGlobalRect().GetCenter(), MouseButton.Left, false, false, false);
                 break;
+            case "sign": // what the guide points at, at the edge of the screen
+                if (main.Hud?.Part<Guide>().Sign is { } sign) await Click(sign.GetCenter(), MouseButton.Right, false, false, false); else Tell("NOT THERE: the sign");
+                break;
             case "picture": // of the build menu, by the id of the type
                 if (main.Hud?.Part<BuildMenu>().Pictures.GetValueOrDefault(main.Hud.Battle.Match.World.Types.Find(part[1])) is { } box && box.Size != Vector2.Zero) await Click(box.GetCenter(), MouseButton.Left, false, false, false);
                 else Tell($"NOT THERE: {part[1]}");
@@ -87,7 +90,7 @@ public partial class Visitor(Main main, string folder) : Node
             case "skip": _battle?.SkipTo((int)(F(1) * Tide.TicksPerSecond)); await Frames(3); break; // the minutes that nobody looks at
             case "over": for (int n = 0; n < 90_000 && _battle is { Match.Winner: < 0 }; n++) await Frames(1); break;
             case "helper": // a computer goes on in the place of the player
-                if (_battle is { } battle) { var bot = new Bot(battle.Match, Battle.Player, Enum.Parse<BotLevel>(part[1]), 7); battle.Pilot = bot.Think; }
+                _battle?.Match.StandIn(Battle.Player, Enum.Parse<BotLevel>(part[1]));
                 break;
             case "look": await See(part[1], true); break;
             case "count": await See(part[1], false); break;
@@ -142,6 +145,7 @@ public partial class Visitor(Main main, string folder) : Node
         foreach (int i in Enumerable.Range(0, now.Count).Where(i => now.Alive[i]))
             Tell($"  {(now.Player[i] == Battle.Player ? "own" : "other")} {battle.Match.World.Types[now.Type[i]].Id} at {now.Place[i].X:F0},{now.Place[i].Z:F0} screen {battle.Camera.UnprojectPosition(now.Place[i] + Vector3.Up * 1.5f).Round()} health {now.Health[i]:F1}");
         for (int v = 0; v < now.Owner.Length; v++) if (now.Found[v]) Tell($"  vent {v} owner {now.Owner[v]} screen {battle.Camera.UnprojectPosition(battle.VentPlace(v)).Round()}");
+        Tell($"  starts {string.Join(", ", battle.Match.Setup.Players.Select(p => $"{p.Country} {p.Start}"))} seed {battle.Match.Setup.Seed}");
         Tell($"  money {battle.Base?.Money} guide '{main.Hud?.Part<Guide>().Said}'");
     }
 

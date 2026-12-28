@@ -24,13 +24,27 @@ public static class Newcomer
     private static bool HasNoSkirmish => Records.IsOwn && !Godot.FileAccess.FileExists("user://match.cfg") && !Records.Book.Matches.Any(m => m.Won);
 
     /// <summary>
-    /// The first match with a base, until one is won: three tanks more at the start, the ground is known, and no big weapons. It is on the
-    /// south of Storm Coast, where the sea comes up to the base.
+    /// The first match with a base, until one is won: two tanks more at the start, the ground is known, and no big weapons. It is on the
+    /// south of Storm Coast, where the sea comes up to the base. The enemy has one tank more, and it comes at once: see Visit.
     /// </summary>
     internal static MatchSetup Ease(MatchSetup match)
     {
-        if (!(Pretends ?? HasNoSkirmish) || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap) return match;
-        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks, Aid.Tanks] }, match.Players[1]] };
+        if (!(Pretends ?? HasNoSkirmish) || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap || match.Players[1].Computer != BotLevel.Easy) return match;
+        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Aids = [Aid.Tanks] }] };
+    }
+
+    private const int Leaves = 5 * Tide.TicksPerSecond;
+
+    /// <summary>
+    /// One tank of the enemy drives to the base of a beginner as the match begins, and is there after a minute and a half. Easy would send nobody before
+    /// minute ten. It is an order like every other, so a replay has it too, and the rules know nothing of it.
+    /// </summary>
+    internal static Command? Visit(Battle battle)
+    {
+        if (battle.Now.Tick != Leaves || battle.Replay != null || !IsEased(battle.Match.Setup)) return null;
+        World world = battle.Match.World;
+        int tank = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == 1 && world.Kind[i] == Mover.Tank, -1);
+        return tank < 0 ? null : new Command(1, OrderKind.AttackMove, world.Map.Home(world.StartOf(0), Mover.Land), -1, [world.IdOf(tank)]);
     }
 
     /// <summary>Whether a match is such a first one. It can be read from the match itself, so a saved one still knows it.</summary>
