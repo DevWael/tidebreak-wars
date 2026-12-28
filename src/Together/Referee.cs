@@ -295,7 +295,7 @@ internal sealed class Referee
             if (member.Presence != Presence.Led) member.Presence = Presence.Loading;
             Begin(member, false);
         }
-        else if (has >= _firstTurn - 1 && (has < _next || _gathers >= 0))
+        else if (has >= _firstTurn - 1 && (has >= 0 || _next < 10 * Tide.TicksPerSecond) && (has < _next || _gathers >= 0))
         {
             // He has the match and only misses some turns. After the host was lost he may even have more than I.
             Begin(member, false);
