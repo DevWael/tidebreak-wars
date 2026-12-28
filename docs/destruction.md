@@ -7,7 +7,7 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 | What | How it breaks |
 | --- | --- |
 | A building that is hit | Below 75% health it gets cracks and soot, below 46% pieces of the roof and the walls fall off and it burns, below 24% more of them, and chimneys and masts lean. A repaired one is whole again |
-| A building that is lost | Walls tip outwards and the roof sinks in, from the side of the last blow to the other. High ones topple. Domes burst. Chimneys fall together with the roof and break where they hit. The crane of a dock falls into the harbour. A power plant ends in arcs of light, everything with fuel in balls of fire. Dust rolls away over land and sea, and for half a minute it burns in the rubble |
+| A building that is lost | Walls tip outwards and the roof sinks in, from the side of the last blow to the other. High ones topple. Domes burst. Chimneys fall together with the roof and break where they hit. The crane of a dock falls into the harbour. The dock of a giant takes the unfinished giant with it. A power plant ends in arcs of light, everything with fuel in balls of fire. Dust rolls away over land and sea, and for half a minute it burns in the rubble |
 | Ships | Of three ships one lists and breaks in two, one rolls over, keel up, and one fills at one end and stands upright for a moment before it slides down. In shallow water the wreck lies on the bottom and looks out, and the ebb shows more of it. Foam, rings, and burning oil that drifts and lights the waves at night |
 | Vehicles | A part of them loses the turret at once, others burn first until the ammunition goes, the rest only burns. Hatches and wheels fly and are soon gone, so that nobody has to look for his units between them |
 | Aircraft | A wing or the rotor comes off, the rest goes down in a spiral and ploughs into the ground or the sea |
@@ -53,6 +53,10 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 
 ![The wall of water](../design/shots/destruction-wave.jpg)
 
+**The docks of the giants, with an unfinished one in them:**
+
+![The docks of the giants, with an unfinished one in them](../design/shots/destruction-docks.jpg)
+
 **A battle from the normal height:**
 
 ![A battle from the normal height](../design/shots/destruction-battle.jpg)
@@ -63,6 +67,7 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 - Ruins stay 48 s, those of houses 75 s, wrecks of ships 55 s, those of vehicles 26 s. Then they go into the ground. Where somebody builds again they go at once, and nobody is stopped by them: they are not in the rules.
 - A loaded match shows no ruins, craters or oil: they are gone within minutes anyway, and a save stays small. Badly hit buildings have their holes at once, and so do those that a scout finds in that state.
 - Fog: something breaks only for who saw it happen. Dust and small pieces show only where somebody sees now.
+- Three things shake the view: strikes, giants and ordinary explosions. They are not added up, the strongest one is felt.
 - No strobes. Flashes fade, fires breathe slowly. Without "Bright flashes" the light of the nuclear blast is a quarter as strong, and the rest of the picture hardly gets darker.
 
 ## How it works
@@ -98,7 +103,9 @@ December 28, 2026: the battle of the speed test, 300 units on Wadden Sea at High
 | Work of the game in a picture | 14.2 to 16.2 ms | 12.5 to 16.7 ms: no difference that can be told from chance |
 | Preparing the drawing | 1.8 to 2.1 ms | 1.8 to 2.1 ms |
 
-240 tanks lost in one moment cost at most 3 to 5 ms of one picture. **Not measured:** the time of a real graphics card, above all for thick smoke that fills the screen and for the shadows of the nuclear light. `--speedtest --heavy` with `--fixed-fps 30` measures the battle again.
+The same battle with two giants, one of which falls: 2,165 to 2,235 drawings instead of 2,016 to 2,145, 2.09 to 2.24 million triangles instead of 1.80 to 2.09, and 14.1 to 16.3 ms of work instead of 12.7 to 15.9.
+
+240 tanks lost in one moment cost at most 3 to 5 ms of one picture. **Not measured:** the time of a real graphics card, above all for thick smoke that fills the screen and for the shadows of the nuclear light. `--speedtest --heavy` with `--fixed-fps 30` measures the battle again, with `--giants` the one with giants.
 
 `PARTS=breaking tools/selftest.sh` breaks all models in all ways and loses 240 tanks in one moment.
 

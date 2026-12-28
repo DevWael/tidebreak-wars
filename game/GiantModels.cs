@@ -40,7 +40,7 @@ public partial class GiantModels : Node3D
     private const float PieceStays = 45;
 
     /// <summary>How a giant stood when it was drawn last.</summary>
-    private sealed class Pose
+    internal sealed class Pose
     {
         public int Id = -1;
         public float Lantern, Ring, High, Wet, Tilt, Lean;
@@ -246,6 +246,81 @@ public partial class GiantModels : Node3D
         float tall = kit.Plane * 0.58f + (kit.Slender ? 26 : 22) + 1, edge = carries + tall * Math.Clamp(part / 0.72f, 0, 1);
         Assemble(kit, new Pose(), new Transform3D(turn, new Vector3(place.X, carries + kit.Plane * 0.58f, place.Z)), feet, 15, -1, Paint.Of(team, player), new Color(0.04f, part >= 0.72f ? 1000 : edge, 0, 0), -100, null, part);
         return new Vector3(place.X, Math.Min(edge, carries + tall), place.Z);
+    }
+
+    // ---- One whose dock was broken ----
+
+    /// <summary>A giant that was never finished. It lies in the ruin of its dock as long as that is seen.</summary>
+    public sealed class Half
+    {
+        internal UnitType Type = null!;
+        internal Color Colour;
+        internal float Heading, Part, Side;      // how far it was, and to which side it leans
+        internal double Born;
+        internal readonly Pose Pose = new();
+        public Vector3 Place { get; internal set; }
+        /// <summary>Seconds since its dock was broken, and until it goes into the ground.</summary>
+        public float Age { get; internal set; }
+        public float Stays { get; set; } = 48;
+        /// <summary>The middle of what is left of it.</summary>
+        public Vector3 Heart { get; internal set; }
+        /// <summary>From 0 to 1: how much of it was there.</summary>
+        public float Whole => Part;
+        internal bool Began, Lay;
+    }
+
+    /// <summary>When its belly hits the ground, in seconds.</summary>
+    private const float HalfFalls = 1.9f, HalfSinks = 7;
+    private readonly List<Half> _halves = [];
+    public IReadOnlyList<Half> Halves => _halves;
+
+    public void Abandon(UnitType type, int team, int player, Vector3 place, float heading, float part) =>
+        _halves.Add(new Half { Type = type, Colour = Paint.Of(team, player), Place = place, Heading = heading, Part = part, Side = place.X * 0.7f + place.Z, Born = _clock, Heart = place });
+
+    /// <summary>Its legs give way, it comes down between them and leans over, and what the cranes had set on it falls off.</summary>
+    /// <param name="lands">Called once for each, when it hits the ground.</param>
+    public void DrawHalves(Func<float, float, float> ground, Action<Half> lands)
+    {
+        _halves.RemoveAll(h => _clock - h.Born > h.Stays + HalfSinks);
+        foreach (Half half in _halves)
+        {
+            if (Find(half.Type.Model) is not { } kit) continue;
+            GiantPlan plan = GiantPlan.Of(half.Type);
+            float age = half.Age = (float)(_clock - half.Born), fell = Math.Min(1, age / HalfFalls), down = fell * fell;
+            var turn = new Basis(Vector3.Up, half.Heading);
+            var way = new Vector3(Mathf.Sin(half.Side), 0, Mathf.Cos(half.Side));
+            // Down between its legs, a little bounce, and over to the side where the first leg broke.
+            float tilt = (kit.Slender ? 0.24f : 0.17f) * (down + 0.10f * Mathf.Exp(-(age - HalfFalls) * 4) * (age > HalfFalls ? Mathf.Sin((age - HalfFalls) * 11) : 0)), gone = 36 * Mathf.SmoothStep(half.Stays, half.Stays + HalfSinks, age);
+            int feet = kit.Hips.Length, broken = -1;
+            float carries = 0, most = -1;
+            for (int n = 0; n < feet; n++)
+            {
+                Vector3 foot = turn * new Vector3(plan.Feet[n].Side, 0, plan.Feet[n].Ahead) / 1000f;
+                if (foot.Normalized().Dot(way) is var towards && towards > most) (most, broken) = (towards, n);
+                foot = half.Place + foot * (1 + 0.28f * down);
+                foot.Y = ground(foot.X, foot.Z);
+                carries += foot.Y / feet;
+                half.Pose.Feet[n] = foot with { Y = foot.Y - gone };
+            }
+            float stood = kit.Plane * 0.58f, sinks = (stood - (kit.Slender ? 3.2f : 2.2f)) * down, tall = stood + (kit.Slender ? 26 : 22) + 1;
+            var over = new Basis(Vector3.Up.Cross(way).Normalized(), tilt);
+            var body = new Transform3D(over * turn, new Vector3(half.Place.X, carries + stood - sinks - gone, half.Place.Z) + way * 2.5f * down);
+            float edge = half.Part >= 0.72f ? 1000 : carries + tall * half.Part / 0.72f - sinks - gone;
+            half.Heart = body.Origin + Vector3.Up * Math.Min(5, half.Part * 8);
+            if (half.Part < 0.35f) broken = -1; // nothing but feet yet
+            bool first = !half.Began;
+            half.Began = true;
+            Assemble(kit, half.Pose, body, half.Pose.Feet, 0, first ? -1 : broken, half.Colour, new Color(0.04f * (1 - down), edge, 0, 0.6f * Mathf.SmoothStep(0, 3, age)), -100, null, half.Part);
+            if (first && half.Pose.Seen)
+            {
+                if (broken >= 0) Drop(kit, half.Pose, (int)GiantPart.Leg, broken, half.Colour);
+                foreach ((GiantPart part, float from) in kit.Slender ? [(GiantPart.Side, 0.74f), (GiantPart.Back, 0.82f), (GiantPart.Main, 0.90f)] : ((GiantPart, float)[])[(GiantPart.Back, 0.74f), (GiantPart.Side, 0.82f), (GiantPart.Main, 0.90f)])
+                    if (half.Part >= from) Drop(kit, half.Pose, (int)part, -1, half.Colour);
+            }
+            if (half.Lay || age < HalfFalls) continue;
+            half.Lay = true;
+            lands(half);
+        }
     }
 
     // ---- To put it together ----
