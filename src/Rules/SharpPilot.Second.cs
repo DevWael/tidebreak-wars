@@ -12,7 +12,7 @@ public sealed partial class SharpPilot
         // Without the sea: around the field, to where only the last guns reach.
         if (!Trick && Once("go"))
         {
-            foreach ((int x, int y) in new[] { (790, 1040), (880, 1000), (1010, 1000), (1110, 1040), (1165, 1110) }) Queue(OrderKind.Move, Cell(x, y), ships);
+            foreach ((int x, int y) in new[] { (205, 220), (250, 110), (370, 65), (490, 100), (530, 205) }) Queue(OrderKind.Move, Cell(x, y), ships);
             return;
         }
         _once.TryAdd("go", Now);
