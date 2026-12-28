@@ -21,7 +21,7 @@ public sealed class Roads
         {
             var steps = new Lazy<Steps>(() => StepsOf(map, kind));
             var all = new int[map.Vents.Length][];
-            Parallel.For(0, all.Length, v => all[v] = map.Once(("the roads to a vent", kind, map.VentCell(0, v), map.VentCell(1, v)), () => Measure(map, steps.Value, map.VentCell(0, v), map.VentCell(1, v))));
+            Parallel.For(0, all.Length, v => all[v] = map.Once(("the roads to a vent", kind, map.VentCell(0, v), map.VentCell(1, v)), () => Measure(map, steps.Value, map.VentCell(0, v), map.VentCell(1, v)), atEverySpeed: kind != Mover.Land));
             return all;
         }
         // Hovercraft cross a river, and tanks go round by the ford or the bridge.

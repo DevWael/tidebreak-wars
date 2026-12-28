@@ -85,7 +85,7 @@ public sealed partial class Map
     /// <summary>The land without anything that a match puts on it: see Map.Land.cs.</summary>
     private Map(string name, SeaSpeed sea)
     {
-        _known = new Known();
+        _known = _knownAtEverySpeed = new Known();
         (Vents, Salvage) = ([], []);
         Clock = new SeaClock(sea); // of its own: somebody can hold the sea of one match
         Plan = MapFile.Plan(name);

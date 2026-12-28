@@ -63,6 +63,7 @@ public sealed class Places(Map map, ulong seed)
             {
                 if ((steps >> bit & 1) == 0) continue;
                 int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * map.Width + turn % 3 - 1, from = far.So, now = waits ? tick + from / 16 : tick;
+                if (time[next] <= from) continue; // half of them are nearer already, and need no asking
                 if (map.IsClosed(mover, next, now))
                 {
                     if (!waits) continue;
