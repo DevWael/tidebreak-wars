@@ -117,6 +117,7 @@ void fragment() {
 		glows = hole <= 0.0 ? 0.0 : hole * smoothstep(0.30, 0.55, hurt) * smoothstep(0.52, 0.72, textureLod(paper_map, wall_at * 0.23, 0.0).r) * mix(1.0, 0.25, smoothstep(0.02, 0.09, deep)); // embers, most at the edge
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
+	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);

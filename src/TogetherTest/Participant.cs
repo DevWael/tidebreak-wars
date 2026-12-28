@@ -36,6 +36,14 @@ internal sealed class Participant : IDisposable
     public int CheatsAt = -1;
     /// <summary>A slow computer: so many ticks in a look at most.</summary>
     public int MostTicks = 400;
+    /// <summary>Says only with the next turn that a tick is over, as the game once did.</summary>
+    public bool TellsLate;
+    private (int Tick, ulong Print)? _untold;
+    /// <summary>Milliseconds that one tick costs it at least.</summary>
+    public int TickTakes;
+    private long _busyUntil;
+    /// <summary>Nothing goes on here for so many milliseconds, but the program answers.</summary>
+    public void Jam(int length) => _busyUntil = _last + length;
     /// <summary>Milliseconds that it needs to build its world.</summary>
     public int BuildsFor;
     private long _builtAt = -1;
@@ -71,6 +79,8 @@ internal sealed class Participant : IDisposable
         for (int n = 0; n < MostTicks && _since >= 50 && !Over && Match.World.Tick < until; n++)
         {
             if (Session.TurnFor(Match.World.Tick) is not { } turn) { Stood += (long)(_since - 50); _since = 50; break; }
+            if (now < _busyUntil) break;
+            _busyUntil = now + TickTakes;
             _since -= 50;
             Play(turn);
         }
@@ -97,9 +107,10 @@ internal sealed class Participant : IDisposable
     {
         Match match = Match!;
         int tick = match.World.Tick;
+        if (_untold is { } last) { Session.Took(last.Tick); Session.Did(last.Tick + 1, () => last.Print); _untold = null; }
         if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle); }
         turn.Into(match);
-        Heard += turn.Orders.Count(o => o.Player == Session.Player);
+        Heard += turn.Orders.Count(o => Session.IsMine(o, tick));
         WasLed |= Session.PersonOf(Session.Player)?.Presence == Presence.Led;
         _thinks = this;
         foreach (Robot robot in _robots.Values) robot.Think();
@@ -108,8 +119,8 @@ internal sealed class Participant : IDisposable
         match.Step();
         match.World.Events.Clear();
         Chronicle.Print(match);
-        Session.Took(tick);
-        Session.Did(match.World.Tick, match.Fingerprint);
+        if (TellsLate) _untold = (tick, Session.WantsPrint(tick + 1) ? match.Fingerprint() : 0);
+        else { Session.Took(tick); Session.Did(match.World.Tick, match.Fingerprint); }
         if (match.World.Tick % 100 == 0 || Over) Prints[match.World.Tick] = match.Fingerprint();
     }
 

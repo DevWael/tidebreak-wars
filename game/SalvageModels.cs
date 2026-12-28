@@ -32,6 +32,12 @@ public partial class SalvageModels : Node3D
 
     public Vector3 PlaceOf(int field) => _places[field];
 
+    /// <summary>Lava lies over these fields now.</summary>
+    public Func<Vector3, bool>? Buried { get; set; }
+
+    /// <summary>The land has changed.</summary>
+    public void Reground(Map map) { for (int f = 0; f < _places.Length; f++) _places[f] = Snapshot.OnGround(map, map.Salvage[f]); }
+
     /// <param name="left">What is left in each field, from 0 to 1.</param>
     /// <param name="wrecks">Where wrecks lie that can be collected.</param>
     public void Show(Camera3D camera, ReadOnlySpan<float> left, List<Vector3> wrecks)
@@ -40,7 +46,7 @@ public partial class SalvageModels : Node3D
         foreach (Throng group in (ReadOnlySpan<Throng>)[_near, _far, _shadows]) group.Begin();
         for (int f = 0; f < _places.Length; f++)
         {
-            if (left[f] <= 0 || !_edges.See(_places[f], 9 + Slack)) continue;
+            if (left[f] <= 0 || Buried?.Invoke(_places[f]) == true || !_edges.See(_places[f], 9 + Slack)) continue;
             for (int n = 0; n < Heaps; n++)
             {
                 // Each heap is worth a part of the field and sinks into the sand while that part is taken.

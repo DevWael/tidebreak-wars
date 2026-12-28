@@ -65,6 +65,7 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 12 | A computer's wall stands alone in the middle of its base | The gun behind it had fallen, or stood on the far side of the base. In 4 of 30 matches | 10 and 15 with `kind=coast` |
 | 13 | Soldiers and vehicles called into a ship stay on the shore: 291 of 1,935 | They lost patience after a minute, while the ship was still on its way or they climbed down a bank; or they stood a hand's breadth too far from its door. Now 75 of 1,915, most of them because the ship waits for the sea | `ferries matches=42` |
 | 14 | Engineers on whom a building came down stay inside it for minutes | A tank beside them pushed them back with exactly the force with which they walked out. As nr. 6, but on a step aside, where nobody counted how long they stood | 110 with `kind=coast` |
+| 15 | On a busy computer the window closes without a word, although the match could not be saved | Closing waited four seconds for the save and then went on without its answer; the save needed five. It waits up to 20 now, with "Saving the match" on the screen, and a second wish to close still ends it at once | the part `saves` with eight busy processes beside it |
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
@@ -83,7 +84,7 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
-**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work goes through `game/Beside.cs` now, and so does the end: `Beside.Quit` stops the match and waits up to four seconds until nothing is under way. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
+**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work goes through `game/Beside.cs` now, and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. After 0.3 seconds the sound is off, the picture black and the window down, so that nobody looks at a frozen game. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
 
 `tools/goodbye.sh 300 4` closes the game 300 times from the menu, from a match and while one is loading; with `--hasty` it ends as before.
 
@@ -94,7 +95,9 @@ The step cannot see what the library of the engine makes inside one of its own c
 
 The part `eleven` died twice in three full tests of December 28, 2026, before `Beside.Quit`, with "Leaked unsafe reference" above it. It could not be made to die again: 96 endings beside other work, 60 of them with `--hasty`, and 0 deaths. So nobody knows whether `Beside.Quit` is the remedy for that one. As a precaution it collects once at the end and lets the clean-up of C# rest, and the self-test takes out its logger.
 
-Not tried: a Mac, a window, the end after a long match.
+**How long the wait is** (a2399ce3, four processors with two other busy processes): 200 quick endings, usual 11 ms, nine of ten under 3.1 s, worst 5.2 s, 0 deaths; 24 runs of the part `cleanup`, usual 1.7 s, worst 2.8 s, 0 deaths. The first patience of four seconds was too short for the worst one.
+
+Not tried: a Mac, the end after a long match.
 
 ## What is not a fault
 

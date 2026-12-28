@@ -73,7 +73,7 @@ public static class Ahead
                     if (Counts()) Saves.WarmUp();
                     if (Counts()) done = (Map.GetReady(next.map, next.sea), Landscape.Of(next.map));
                 }
-                catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
+                catch (Exception problem) { if (!Beside.Ends) GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
                 lock (_door) if (_wanted == next) _wanted = null;
 
                 bool Counts() { lock (_door) return _wanted == next; }
