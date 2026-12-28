@@ -3688,8 +3688,6 @@
   "It is addressed to my family. I have the receipt.": "Está dirigido a mi familia. Tengo el recibo.",
   "I also have a receipt. Open the crates, Commander.": "Yo también tengo recibo. Abra las cajas, Comandante.",
   "Open the three crates": "Abre las tres cajas",
-  "Bring the parcel up into the fortress": "Sube el paquete a la fortaleza",
-  "Hold the fortress until the sea leaves": "Defiende la fortaleza hasta que baje el mar",
   "Good morning! My name is on the parcel. In block letters.": "¡Buenos días! Mi apellido está en el paquete. En letra de molde.",
   "Three crates. One is ours. We open all three.": "Tres cajas. Una es nuestra. Abrimos las tres.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "Tornillos. Los pidió mi padre. Ahora puedo terminar dos tanques.",
@@ -3840,7 +3838,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "Hoy la Estación Diez maneja el mar sola. Es su primer turno.",
   "I am not nervous! What is nervous?": "¡No estoy nerviosa! ¿Qué es nerviosa?",
   "Take your places on the Mount": "Tomen posiciones en el Monte",
-  "Hold the lever until the sea comes": "Cuida la palanca hasta que suba el mar",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "¡Buenos días, Comandante! Traje sándwiches. ¡Y dos tanques!",
   "That is Hatem, Commander. One gets used to him.": "Ese es Hatem, Comandante. Una se acostumbra.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "Todos me miran. ¿Cómo iba el mar? ¡Se me olvidó!",
@@ -3866,6 +3863,9 @@
   "There is no page for this. I think I am happy.": "Para esto no hay página. Creo que soy feliz.",
   "Then we write one.": "Entonces escribimos una.",
   "The inspection has taken the Mount.": "La inspección tomó el Monte.",
-  "The sea did not come, and the guests have gone home.": "El mar no llegó, y los invitados se fueron a casa."
+  "The sea did not come, and the guests have gone home.": "El mar no llegó, y los invitados se fueron a casa.",
+  "Bring the parcel into the fortress": "Lleva el paquete a la fortaleza",
+  "Hold it until the sea leaves": "Defiéndela hasta que baje el mar",
+  "Hold on until the sea comes": "Resiste hasta que suba el mar"
  }
 }

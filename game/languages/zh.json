@@ -3601,8 +3601,6 @@
   "It is addressed to my family. I have the receipt.": "收件人是我家。我有收据。",
   "I also have a receipt. Open the crates, Commander.": "我也有收据。开箱，指挥官。",
   "Open the three crates": "打开三个箱子",
-  "Bring the parcel up into the fortress": "把包裹送上要塞",
-  "Hold the fortress until the sea leaves": "守住要塞，直到退潮",
   "Good morning! My name is on the parcel. In block letters.": "早上好！包裹上写着我的名字。工工整整的正楷。",
   "Three crates. One is ours. We open all three.": "三个箱子。一个是我们的。三个全开。",
   "Bolts. My father ordered these. Now I can finish two tanks.": "螺栓。我父亲订的。现在能装完两辆坦克了。",
@@ -3753,7 +3751,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "今天十号站独自管海。这是它的第一班。",
   "I am not nervous! What is nervous?": "我不紧张！紧张是什么？",
   "Take your places on the Mount": "在孤山上就位",
-  "Hold the lever until the sea comes": "守住拉杆，直到涨潮",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "早上好，指挥官！我带了三明治。还有两辆坦克！",
   "That is Hatem, Commander. One gets used to him.": "这就是哈特姆，指挥官。慢慢就习惯了。",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "大家都在看我。大海是怎么弄的来着？我忘了！",
@@ -3779,6 +3776,9 @@
   "There is no page for this. I think I am happy.": "手册里没有这一页。我想，我很开心。",
   "Then we write one.": "那我们写一页。",
   "The inspection has taken the Mount.": "检查组占领了孤山。",
-  "The sea did not come, and the guests have gone home.": "海水没有来，客人都回家了。"
+  "The sea did not come, and the guests have gone home.": "海水没有来，客人都回家了。",
+  "Bring the parcel into the fortress": "把包裹送进要塞",
+  "Hold it until the sea leaves": "守住它，直到退潮",
+  "Hold on until the sea comes": "坚守到涨潮"
  }
 }

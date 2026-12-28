@@ -3688,8 +3688,6 @@
   "It is addressed to my family. I have the receipt.": "Benim aileme gönderilmiş. Makbuzu bende.",
   "I also have a receipt. Open the crates, Commander.": "Bende de makbuz var. Sandıkları açın, Komutan.",
   "Open the three crates": "Üç sandığı açın",
-  "Bring the parcel up into the fortress": "Paketi hisara çıkarın",
-  "Hold the fortress until the sea leaves": "Deniz çekilene kadar hisarı tutun",
   "Good morning! My name is on the parcel. In block letters.": "Günaydın! Paketin üstünde benim adım yazıyor. Büyük harflerle.",
   "Three crates. One is ours. We open all three.": "Üç sandık. Biri bizim. Üçünü de açarız.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "Cıvata. Bunları babam ısmarlamıştı. Artık iki tankı bitirebilirim.",
@@ -3840,7 +3838,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "Bugün denizi Onuncu İstasyon tek başına çalıştırıyor. İlk vardiyası.",
   "I am not nervous! What is nervous?": "Heyecanlı değilim! Heyecanlı ne demek?",
   "Take your places on the Mount": "Kaya'da yerlerinizi alın",
-  "Hold the lever until the sea comes": "Deniz gelene kadar kolu tutun",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "Günaydın, Komutan! Sandviç getirdim. Bir de iki tank!",
   "That is Hatem, Commander. One gets used to him.": "Bu Hatem, Komutan. İnsan zamanla alışıyor.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "Herkes bana bakıyor. Deniz nasıl yapılıyordu? Unuttum!",
@@ -3866,6 +3863,9 @@
   "There is no page for this. I think I am happy.": "Bunun için sayfa yok. Galiba mutluyum.",
   "Then we write one.": "O zaman bir sayfa yazarız.",
   "The inspection has taken the Mount.": "Denetim ekibi Kaya'yı aldı.",
-  "The sea did not come, and the guests have gone home.": "Deniz gelmedi, misafirler evlerine gitti."
+  "The sea did not come, and the guests have gone home.": "Deniz gelmedi, misafirler evlerine gitti.",
+  "Bring the parcel into the fortress": "Paketi hisara götürün",
+  "Hold it until the sea leaves": "Deniz çekilene kadar tutun",
+  "Hold on until the sea comes": "Deniz gelene kadar dayanın"
  }
 }

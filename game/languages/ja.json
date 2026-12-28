@@ -3601,8 +3601,6 @@
   "It is addressed to my family. I have the receipt.": "宛先は私の一族です。控えもあります。",
   "I also have a receipt. Open the crates, Commander.": "控えなら俺にもある。箱を開けろ、司令官。",
   "Open the three crates": "三つの箱を開ける",
-  "Bring the parcel up into the fortress": "小包を要塞へ運び上げる",
-  "Hold the fortress until the sea leaves": "潮が引くまで要塞を守る",
   "Good morning! My name is on the parcel. In block letters.": "おはようございます！小包に私の名前があります。はっきり活字体で。",
   "Three crates. One is ours. We open all three.": "箱は三つ。一つはこっちのだ。三つとも開ける。",
   "Bolts. My father ordered these. Now I can finish two tanks.": "ボルトだ。親父が頼んだやつだ。これで戦車が二両仕上がる。",
@@ -3753,7 +3751,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "今日は第十ステーションが一人で海を動かす。初めての勤務だ。",
   "I am not nervous! What is nervous?": "緊張なんてしてないよ！緊張って何？",
   "Take your places on the Mount": "僧院島で配置につく",
-  "Hold the lever until the sea comes": "潮が満ちてくるまでレバーを守る",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "おはよう、司令官！サンドイッチを持ってきたぞ。戦車も二両！",
   "That is Hatem, Commander. One gets used to him.": "あれがハテムよ、司令官。そのうち慣れるわ。",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "みんなが見てる。海って、どうやるんだっけ？忘れちゃった！",
@@ -3779,6 +3776,9 @@
   "There is no page for this. I think I am happy.": "これ、どのページにも載ってない。わたし、うれしいんだと思う。",
   "Then we write one.": "なら、書けばいい。",
   "The inspection has taken the Mount.": "僧院島は査察団の手に落ちました。",
-  "The sea did not come, and the guests have gone home.": "海は来ず、お客さんは帰ってしまいました。"
+  "The sea did not come, and the guests have gone home.": "海は来ず、お客さんは帰ってしまいました。",
+  "Bring the parcel into the fortress": "小包を要塞に運ぶ",
+  "Hold it until the sea leaves": "潮が引くまで守る",
+  "Hold on until the sea comes": "潮が満ちるまで守る"
  }
 }

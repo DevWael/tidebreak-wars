@@ -3688,8 +3688,6 @@
   "It is addressed to my family. I have the receipt.": "به نشانی خانواده‌ی من است. رسیدش را دارم.",
   "I also have a receipt. Open the crates, Commander.": "رسید من هم دارم. صندوق‌ها را باز کنید، فرمانده.",
   "Open the three crates": "سه صندوق را باز کنید",
-  "Bring the parcel up into the fortress": "بسته را به قلعه ببرید",
-  "Hold the fortress until the sea leaves": "قلعه را تا رفتن آب نگه دارید",
   "Good morning! My name is on the parcel. In block letters.": "صبح به‌خیر! اسم من روی بسته است. با حروف درشت.",
   "Three crates. One is ours. We open all three.": "سه صندوق. یکی مال ماست. هر سه را باز می‌کنیم.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "پیچ و مهره. پدرم سفارش داده بود. حالا می‌توانم دو تانک را تمام کنم.",
@@ -3840,7 +3838,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "امروز ایستگاه دهم تنهایی دریا را می‌گرداند. شیفت اولش است.",
   "I am not nervous! What is nervous?": "من نگران نیستم! نگران یعنی چه؟",
   "Take your places on the Mount": "روی کوه جا بگیرید",
-  "Hold the lever until the sea comes": "اهرم را تا آمدن آب نگه دارید",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "صبح به‌خیر، فرمانده! ساندویچ آورده‌ام. دو تا تانک هم!",
   "That is Hatem, Commander. One gets used to him.": "این حاتم است، فرمانده. آدم به او عادت می‌کند.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "همه نگاهم می‌کنند. دریا چطوری بود؟ یادم رفته!",
@@ -3866,6 +3863,9 @@
   "There is no page for this. I think I am happy.": "برای این صفحه‌ای نیست. فکر کنم خوشحالم.",
   "Then we write one.": "پس یکی می‌نویسیم.",
   "The inspection has taken the Mount.": "بازرس‌ها کوه را گرفتند.",
-  "The sea did not come, and the guests have gone home.": "دریا نیامد و مهمان‌ها رفتند خانه."
+  "The sea did not come, and the guests have gone home.": "دریا نیامد و مهمان‌ها رفتند خانه.",
+  "Bring the parcel into the fortress": "بسته را به قلعه ببرید",
+  "Hold it until the sea leaves": "تا رفتن آب نگهش دارید",
+  "Hold on until the sea comes": "تا آمدن آب دوام بیاورید"
  }
 }

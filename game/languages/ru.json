@@ -3862,8 +3862,6 @@
   "It is addressed to my family. I have the receipt.": "Она адресована моей семье. У меня есть квитанция.",
   "I also have a receipt. Open the crates, Commander.": "У меня тоже есть квитанция. Вскрывайте ящики, командир.",
   "Open the three crates": "Откройте три ящика",
-  "Bring the parcel up into the fortress": "Поднимите посылку в крепость",
-  "Hold the fortress until the sea leaves": "Удержите крепость, пока вода не уйдёт",
   "Good morning! My name is on the parcel. In block letters.": "Доброе утро! На посылке моя фамилия. Печатными буквами.",
   "Three crates. One is ours. We open all three.": "Три ящика. Один наш. Вскрываем все три.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "Болты. Отец заказывал. Теперь дособеру два танка.",
@@ -4014,7 +4012,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "Сегодня Десятая станция управляет морем одна. Её первая смена.",
   "I am not nervous! What is nervous?": "Я не волнуюсь! А что такое волноваться?",
   "Take your places on the Mount": "Займите места на Горе",
-  "Hold the lever until the sea comes": "Держите рычаг, пока не придёт вода",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "Доброе утро, командир! Я принёс бутерброды. И два танка!",
   "That is Hatem, Commander. One gets used to him.": "Это Хатем, командир. К нему привыкаешь.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "Все на меня смотрят. Как там море делается? Я забыла!",
@@ -4040,6 +4037,9 @@
   "There is no page for this. I think I am happy.": "Для этого нет страницы. Кажется, я счастлива.",
   "Then we write one.": "Значит, напишем.",
   "The inspection has taken the Mount.": "Проверка заняла Гору.",
-  "The sea did not come, and the guests have gone home.": "Море не пришло, и гости разошлись по домам."
+  "The sea did not come, and the guests have gone home.": "Море не пришло, и гости разошлись по домам.",
+  "Bring the parcel into the fortress": "Доставьте посылку в крепость",
+  "Hold it until the sea leaves": "Удержите её, пока вода не уйдёт",
+  "Hold on until the sea comes": "Продержитесь, пока не придёт вода"
  }
 }

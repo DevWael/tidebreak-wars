@@ -3688,8 +3688,6 @@
   "It is addressed to my family. I have the receipt.": "Il est adressé à ma famille. J'ai le reçu.",
   "I also have a receipt. Open the crates, Commander.": "Moi aussi, j'ai un reçu. Ouvrez les caisses, Commandant.",
   "Open the three crates": "Ouvrez les trois caisses",
-  "Bring the parcel up into the fortress": "Montez le colis à la forteresse",
-  "Hold the fortress until the sea leaves": "Tenez la forteresse jusqu'à la descente",
   "Good morning! My name is on the parcel. In block letters.": "Bonjour ! Mon nom est sur le colis. En majuscules.",
   "Three crates. One is ours. We open all three.": "Trois caisses. Une est à nous. On ouvre les trois.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "Des boulons. C'est mon père qui les a commandés. Je peux enfin finir deux chars.",
@@ -3840,7 +3838,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "Aujourd'hui, la Station Dix gère la mer seule. C'est son premier service.",
   "I am not nervous! What is nervous?": "Je ne suis pas nerveuse ! C'est quoi, nerveuse ?",
   "Take your places on the Mount": "Prenez position sur le Mont",
-  "Hold the lever until the sea comes": "Tenez le levier jusqu'à ce que la mer monte",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "Bonjour, Commandant ! J'ai apporté des sandwichs. Et deux chars !",
   "That is Hatem, Commander. One gets used to him.": "C'est Hatem, Commandant. On s'y habitue.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "Tout le monde me regarde. Comment ça marche, la mer ? J'ai oublié !",
@@ -3866,6 +3863,9 @@
   "There is no page for this. I think I am happy.": "Il n'y a pas de page pour ça. Je crois que je suis heureuse.",
   "Then we write one.": "Alors on en écrit une.",
   "The inspection has taken the Mount.": "L'inspection a pris le Mont.",
-  "The sea did not come, and the guests have gone home.": "La mer n'est pas venue, et les invités sont rentrés chez eux."
+  "The sea did not come, and the guests have gone home.": "La mer n'est pas venue, et les invités sont rentrés chez eux.",
+  "Bring the parcel into the fortress": "Portez le colis à la forteresse",
+  "Hold it until the sea leaves": "Tenez-la jusqu'à la descente",
+  "Hold on until the sea comes": "Tenez jusqu'à la montée de la mer"
  }
 }

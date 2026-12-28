@@ -3862,8 +3862,6 @@
   "It is addressed to my family. I have the receipt.": "Її адресовано моїй родині. Я маю квитанцію.",
   "I also have a receipt. Open the crates, Commander.": "Я теж маю квитанцію. Відкривайте ящики, командире.",
   "Open the three crates": "Відкрийте три ящики",
-  "Bring the parcel up into the fortress": "Підніміть посилку до фортеці",
-  "Hold the fortress until the sea leaves": "Утримайте фортецю, доки відійде море",
   "Good morning! My name is on the parcel. In block letters.": "Доброго ранку! На посилці моє прізвище. Друкованими літерами.",
   "Three crates. One is ours. We open all three.": "Три ящики. Один наш. Відкриваємо всі три.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "Болти. Батько замовляв. Тепер докладу два танки.",
@@ -4014,7 +4012,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "Сьогодні Десята станція керує морем сама. Її перша зміна.",
   "I am not nervous! What is nervous?": "Я не хвилююся! А що таке хвилюватися?",
   "Take your places on the Mount": "Займіть місця на Горі",
-  "Hold the lever until the sea comes": "Тримайте важіль, доки прийде море",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "Доброго ранку, командире! Я приніс бутерброди. І два танки!",
   "That is Hatem, Commander. One gets used to him.": "Це Хатем, командире. До нього звикаєш.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "Усі на мене дивляться. Як там море робиться? Я забула!",
@@ -4040,6 +4037,9 @@
   "There is no page for this. I think I am happy.": "Для цього немає сторінки. Здається, я щаслива.",
   "Then we write one.": "То напишемо.",
   "The inspection has taken the Mount.": "Перевірка захопила Гору.",
-  "The sea did not come, and the guests have gone home.": "Море не прийшло, і гості розійшлися по домівках."
+  "The sea did not come, and the guests have gone home.": "Море не прийшло, і гості розійшлися по домівках.",
+  "Bring the parcel into the fortress": "Доставте посилку до фортеці",
+  "Hold it until the sea leaves": "Утримайте її, доки відійде море",
+  "Hold on until the sea comes": "Протримайтеся, доки прийде море"
  }
 }
