@@ -6,7 +6,7 @@
   "briefing": [{"who": "russia", "text": "My tanks are on a rock. Ships are coming. At least it is snowing.", "mood": "warm"}],
   "aim": {"sign": "tank", "text": "Tanks home", "number": 2},
   "stars": [
-    {"sign": "shield", "text": "Bring all four", "count": "Left", "of": "tanks", "least": 4},
+    {"sign": "shield", "text": "Bring all four", "count": "Happened", "of": "all", "least": 1},
     {"sign": "clock", "text": "Before low water", "count": "Happened", "of": "early", "least": 1}
   ],
   "players": [{"side": 0, "country": "russia", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
@@ -21,6 +21,7 @@
     {"id": "ships", "wait": 100, "do": [{"send": {"type": "coxswain", "player": 1, "count": 3, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}, {"send": {"type": "lamplighter", "player": 1, "count": 1, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}]},
     {"id": "leave", "when": [{"after": "ships", "seconds": 80}], "do": [{"order": "ships", "task": "Move", "to": "sea"}]},
     {"id": "early", "when": [{"near": "home", "who": "tanks", "least": 2}, {"not": "ebb"}], "do": []},
+    {"id": "all", "when": [{"near": "home", "who": "tanks", "least": 4}], "do": []},
     {"id": "in", "when": [{"near": "home", "who": "tanks", "least": 2}], "wait": 12, "do": [{"done": "go"}, {"end": "won"}]},
     {"id": "few", "when": [{"alive": "tanks", "most": 1}], "do": [{"end": "lost", "text": "Too few tanks are left."}]},
     {"id": "ebb", "when": [{"tide": "Ebb"}], "do": []},

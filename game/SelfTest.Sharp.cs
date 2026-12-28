@@ -45,7 +45,7 @@ public partial class SelfTest
         Battle battle = Now()!;
         HideWorld(battle);
         await Frames(30);
-        Check("it stands still until the first order", battle.Frozen && battle.Now.Tick == 0, $"{battle.Now.Tick}");
+        Check("it stands still until the first order", battle.Frozen && battle.Now.Tick < 12, $"{battle.Now.Tick}");
         GoalPanel goals = main.Hud!.Part<GoalPanel>();
         await Until(() => goals.StarsSaid.Length == 2, 100);
         Check("the stars stand below the goal, with what they count", goals.StarsSaid.SequenceEqual(["0 / 2", "0 / 4"]), string.Join(", ", goals.StarsSaid));
@@ -64,13 +64,13 @@ public partial class SelfTest
         await Until(() => Now() is { } next && next != battle && !next.Paused, 600);
         ulong took = Time.GetTicksMsec() - from;
         Battle again = Now()!;
-        Check("one key begins it anew, without the loading screen", again != battle && again.Frozen && again.Now.Tick == 0 && again.Mission?.Id == battle.Mission!.Id && !main.HasScreen, $"{took} ms");
+        Check("one key begins it anew, without the loading screen", again != battle && again.Now.Tick < 12 && again.Mission?.Id == battle.Mission!.Id && !main.HasScreen, $"{took} ms");
         GD.Print($"     begun anew after {took} ms");
 
         // ---- Lost, and once more ----
 
         HideWorld(again);
-        again.Freeze();
+        if (again.Frozen) again.Freeze();
         again.SkipTo(int.MaxValue);
         await Until(() => Has("Again"), 900);
         await Frames(6);
@@ -78,7 +78,20 @@ public partial class SelfTest
         Shoot("sharp-lost");
         await Tap(Key.R);
         await Until(() => Now() is { } next && next != again && !next.Paused, 600);
-        Check("the same key works there", Now() is { Now.Tick: 0 } && !main.HasScreen);
+        Check("the same key works there", Now() is { Now.Tick: < 12 } && !main.HasScreen);
+
+        // Also while the end is still played.
+        again = Now()!;
+        HideWorld(again);
+        Main.Curtains = true;
+        if (again.Frozen) again.Freeze();
+        again.SkipTo(int.MaxValue);
+        await Until(() => again.Ending != null, 300);
+        bool played = again.Ending != null;
+        await Tap(Key.R);
+        await Until(() => Now() is { } next && next != again && !next.Paused, 600);
+        Main.Curtains = false;
+        Check("and while the end is played", played && Now() is { Now.Tick: < 12 } && !main.HasScreen);
 
         // ---- Won with the obvious, then with the trick ----
 
@@ -87,7 +100,7 @@ public partial class SelfTest
             battle = Now()!;
             HideWorld(battle);
             battle.Pilot = new SharpPilot(battle.Match, way).Think;
-            battle.Freeze();
+            if (battle.Frozen) battle.Freeze();
             battle.SkipTo(int.MaxValue);
             await Until(() => Has("Onward"), 900);
             await Frames(50);

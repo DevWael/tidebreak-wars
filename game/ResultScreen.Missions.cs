@@ -25,16 +25,16 @@ public sealed partial class ResultScreen
         void Next(string name, Action press, float width, string icon, string node, bool main = false) => Menu.Key(row, name, press, width, 64, main ? Menu.Kind.Main : Menu.Kind.Plain, 25, icon).Name = node;
     }
 
-    /// <summary>The three stars, with what each is for. The new ones come one after the other.</summary>
+    /// <summary>The three stars, with what each is for. Those of this try are gold and the new ones come one after the other; one from an earlier try is only an edge.</summary>
     private void AddStars(MissionPlan mission, VBoxContainer into, float wide)
     {
         HBoxContainer row = Menu.Row(into, 14);
         row.CustomMinimumSize = new Vector2(wide, 0);
-        int had = Campaign.StarsOf(mission), news = Campaign.NewStars;
+        int had = Campaign.StarsOf(mission), news = Campaign.NewStars, now = battle.Match.Stars;
         for (int n = 0, late = 0; n < 3; n++)
         {
             bool isNew = (news >> n & 1) != 0;
-            row.AddChild(new MissionScreen.StarPlate(mission, n, (had >> n & 1) != 0, isNew ? late++ : -1, true) { SizeFlagsHorizontal = SizeFlags.ExpandFill, Name = $"Star{n}" }); // no text
+            row.AddChild(new MissionScreen.StarPlate(mission, n, (had >> n & 1) != 0, isNew ? late++ : -1, true, (had & ~now) >> n & 1) { SizeFlagsHorizontal = SizeFlags.ExpandFill, Name = $"Star{n}" }); // no text
         }
         into.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
     }

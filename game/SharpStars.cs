@@ -9,11 +9,11 @@ internal static class SharpStars
 {
     private static readonly Color Empty = new(0.42f, 0.52f, 0.58f, 0.9f);
 
-    public static void Star(CanvasItem on, Vector2 middle, float size, bool won, float strength = 1)
+    public static void Star(CanvasItem on, Vector2 middle, float size, bool won, float strength = 1, bool old = false)
     {
         Look.Icon(on, "star", middle + new Vector2(0, size * 0.05f), size * 1.18f, new Color(Menu.Dark, 0.9f * strength)); // no text
         Look.Icon(on, "star", middle, size, new Color(won ? Menu.Gold : Empty, strength)); // no text
-        if (!won) Look.Icon(on, "star", middle, size * 0.62f, new Color(0.03f, 0.08f, 0.11f, strength)); // no text
+        if (!won || old) Look.Icon(on, "star", middle, size * (old ? 0.74f : 0.62f), new Color(0.03f, 0.08f, 0.11f, strength)); // no text
     }
 
     /// <summary>Three small ones that end at a place.</summary>
@@ -24,11 +24,11 @@ internal static class SharpStars
 
     /// <summary>What a star is for: the star, the sign, a number and a few words.</summary>
     /// <param name="come">0 to 1: how far a new star has come. It starts large.</param>
-    public static void Plate(Control on, string sign, string number, string text, bool won, bool aim, float come = 1, bool isNew = false, bool large = false)
+    public static void Plate(Control on, string sign, string number, string text, bool won, bool aim, float come = 1, bool isNew = false, bool large = false, bool old = false)
     {
         var box = new Rect2(Vector2.Zero, on.Size);
         on.DrawRect(box, new Color(0.03f, 0.09f, 0.125f, 0.9f));
-        on.DrawRect(box.Grow(-1), won && come >= 1 ? Menu.Gold : new Color("3c5563"), false, 2); // no text
+        on.DrawRect(box.Grow(-1), won && !old && come >= 1 ? Menu.Gold : new Color("3c5563"), false, 2); // no text
         Look.Turn(on);
         float middle = box.Size.Y / 2;
         float size = large ? 92 : 36, far = size / 36;
@@ -40,7 +40,7 @@ internal static class SharpStars
                 Vector2 ray = Vector2.FromAngle(n * Mathf.Tau / 12);
                 on.DrawLine(place + ray * 22 * far, place + ray * (n % 2 == 0 ? 30 : 26) * far * come, new Color(Menu.Gold, 0.75f), 2.5f, true);
             }
-        if (come > 0) Star(on, place, size + 60 * far * (1 - come), won, come);
+        if (come > 0) Star(on, place, size + 60 * far * (1 - come), won, come, old);
         if (large)
         {
             // The sign, the number and the words stand in one line below it, in the middle.

@@ -7,7 +7,7 @@
   "aim": {"sign": "gun", "text": "Silence the guns", "number": 8},
   "stars": [
     {"sign": "shield", "text": "Lose 2 at most", "count": "Lost", "most": 2},
-    {"sign": "wave", "text": "5 guns in the water", "count": "Drowned", "least": 5}
+    {"sign": "wave", "text": "5 in the water", "count": "Drowned", "least": 5}
   ],
   "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "north-korea", "colour": 1}],
   "places": {"camp": [1265, 1175, 30], "house-1": [1262, 1160, 6], "house-2": [1270, 1196, 6], "house-3": [1235, 1190, 6], "tanks": [1190, 1130, 16], "nest": [1255, 1140, 12],
@@ -27,6 +27,7 @@
     {"id": "more", "when": [{"after": "start", "seconds": 60}], "do": [{"send": {"type": "thunderhead", "player": 1, "count": 2, "at": "guns-2", "tag": "guns", "order": "Attack", "to": "camp"}}]},
     {"id": "last", "when": [{"after": "start", "seconds": 138}], "do": [{"send": {"type": "thunderhead", "player": 1, "count": 3, "at": "guns-1", "tag": "guns", "order": "Attack", "to": "camp"}}]},
     {"id": "quiet", "when": [{"after": "last", "seconds": 2}, {"alive": "guns", "most": 0}], "wait": 2, "do": [{"done": "guns"}, {"end": "won"}]},
+    {"id": "late", "when": [{"after": "start", "seconds": 480}], "do": [{"end": "lost", "text": "It took too long."}]},
     {"id": "gone", "when": [{"alive": "camp", "most": 0}], "wait": 2, "do": [{"end": "lost", "text": "The camp is lost."}]}
   ]
 }
