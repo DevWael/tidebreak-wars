@@ -15,6 +15,7 @@ public partial class Scenery
         public required Transform3D Where;
         public required float Shade;
         public required float High;       // m, 0 for a bush
+        public float Warm = -1;           // the tone of a plant of Scenery.Plants.cs; below 0 for the others
         public readonly List<(MultiMesh Group, int Number, Vector3 Middle)> Drawn = new(3);
         public bool Down;
         // From here on only while it falls.
@@ -42,12 +43,23 @@ public partial class Scenery
             {
                 var tree = new Tree { Where = where, Shade = shade, High = name == "shrub" ? 0 : 6.6f * where.Basis.Y.Length() };
                 _planted.Add(tree);
-                var key = (Mathf.FloorToInt(where.Origin.X / Grove), Mathf.FloorToInt(where.Origin.Z / Grove));
-                if (!_trees.TryGetValue(key, out var list)) _trees[key] = list = [];
-                list.Add(tree);
+                Root(tree);
             }
         }
         for (int n = 0; n < objects.Count; n++) _planted[n].Drawn.Add((group, n, middle));
+    }
+
+    private void Root(Tree tree)
+    {
+        var key = (Mathf.FloorToInt(tree.Where.Origin.X / Grove), Mathf.FloorToInt(tree.Where.Origin.Z / Grove));
+        if (!_trees.TryGetValue(key, out var list)) _trees[key] = list = [];
+        list.Add(tree);
+    }
+
+    private static void Tone(Tree tree, MultiMesh group, int n, float shade, float burnt)
+    {
+        if (tree.Warm < 0) group.SetInstanceColor(n, new Color(shade, burnt, 0));
+        else group.SetInstanceCustomData(n, new Color(shade, burnt, tree.Warm));
     }
 
     /// <summary>
@@ -118,7 +130,7 @@ public partial class Scenery
             foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
             {
                 group.SetInstanceTransform(n, tree.Where with { Origin = tree.Where.Origin - middle });
-                group.SetInstanceColor(n, new Color(tree.Shade, 0, 0));
+                Tone(tree, group, n, tree.Shade, 0);
             }
         }
     }
@@ -186,7 +198,7 @@ public partial class Scenery
         foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
         {
             if (tree.Turned > 0) group.SetInstanceTransform(n, where with { Origin = where.Origin - middle });
-            group.SetInstanceColor(n, new Color(tree.Shade, burnt, 0));
+            Tone(tree, group, n, tree.Shade, burnt);
         }
     }
 
@@ -196,7 +208,7 @@ public partial class Scenery
         foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
         {
             group.SetInstanceTransform(n, new Transform3D(Basis.FromScale(new Vector3(1.1f, 0.45f, 1.1f)) * tree.Where.Basis, tree.Where.Origin - middle));
-            group.SetInstanceColor(n, new Color(tree.Shade * 0.8f, tree.Char, 0));
+            Tone(tree, group, n, tree.Shade * 0.8f, tree.Char);
         }
     }
 }
