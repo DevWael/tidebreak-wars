@@ -24,7 +24,7 @@ public sealed partial class WeatherSign(Hud hud) : HudPart(hud)
     {
         Spell spell = Battle.Match.World.Sky.Known(now.Tick);
         Shown = default;
-        if (spell.Kind == WeatherKind.Clear) return;
+        if (spell.Kind == WeatherKind.Clear || Hud.Part<WildSign>().NeedsAll) return;
         bool lasts = now.Tick >= spell.From;
         int left = (lasts ? spell.Until : spell.From) - now.Tick + Tide.TicksPerSecond - 1;
         string time = Minutes(left);

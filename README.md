@@ -284,6 +284,8 @@ A player's order always wins. Ctrl + F lets selected tanks use Lock Down by them
 
 **The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at high water ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
 
+**Wild land:** once or twice in a match the land of four maps does something great: a volcano wakes, a mountain falls into the sound, a whirlwind crosses the reef, a wall of sand goes over the desert. A sign beside the tide clock says so 75 seconds before, and each leaves gold behind ([docs/wild.md](docs/wild.md)).
+
 **Weather:** fog, rain, snow and sand come over the map now and then, the same for everybody, and a sign beside the tide clock says so a minute before. The mouse on it shows what it takes. "Weather" in the match set-up: none, sometimes or often.
 
 **Day and night:** "Time of day" in the match set-up: day, dusk, night, or day and night in turn. In the dark units see less far, submarines and spies are found later, and aircraft need light on their target. A base with power lights itself. The mouse on the sign beside the tide clock shows the numbers. For the rules in code see [docs/rules.md](docs/rules.md#day-and-night).

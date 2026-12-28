@@ -125,7 +125,7 @@ public sealed partial class Match
             if (IsWithin(Map.CentreX(place.Cell), Map.CentreY(place.Cell), LandmarkRadius)) return Site.NearPlace;
             foreach (int post in place.Posts) if (IsWithin(Map.CentreX(post), Map.CentreY(post), 4000)) return Site.NearPlace;
         }
-        foreach (GoldField field in Gold) if (IsWithin(field.X, field.Y, field.Radius + 4000)) return Site.OnGold;
+        foreach (GoldField field in Gold) if (!field.Asleep && IsWithin(field.X, field.Y, field.Radius + 4000)) return Site.OnGold;
         // Factories and refineries keep room in front of their doors.
         for (int i = 0; i < World.Count; i++)
         {

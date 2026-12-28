@@ -35,6 +35,8 @@ public sealed partial class Match
     /// <summary>Whether anything of gold and oil is in this match.</summary>
     public bool HasGold => HasBases && !Setup.UnlimitedMoney && Map.Plan.Starts.Length > 2;
 
+    private static int DigRateOf(GoldField field) => field.Fresh ? DigRate * 3 : DigRate;
+
     private static bool IsOfGold(UnitType type) => type.Role is Role.GoldRefinery or Role.GoldTruck or Role.OilRefinery;
 
     private void LayGold()
@@ -53,7 +55,7 @@ public sealed partial class Match
     /// <summary>The number of the field at a cell, or -1.</summary>
     public int GoldAt(int cell)
     {
-        for (int f = 0; f < Gold.Length; f++) if (Map.Between(Gold[f].Cell, cell) <= (long)Gold[f].Radius * Gold[f].Radius) return f;
+        for (int f = 0; f < Gold.Length; f++) if (!Gold[f].Asleep && Map.Between(Gold[f].Cell, cell) <= (long)Gold[f].Radius * Gold[f].Radius) return f;
         return -1;
     }
 
@@ -62,6 +64,7 @@ public sealed partial class Match
     {
         foreach (GoldField field in Gold)
         {
+            if (field.Asleep) continue;
             long dx = Math.Max(0, Math.Abs(field.X - Map.MiddleX(building, cell)) - building.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs(field.Y - Map.MiddleY(building, cell)) - building.Deep * Map.CellSize / 2);
             if (dx * dx + dy * dy < (long)field.Radius * field.Radius) return true;
         }
@@ -72,7 +75,7 @@ public sealed partial class Match
     private bool IsBesideGold(UnitType building, int cell)
     {
         if (building.Role != Role.GoldRefinery) return false;
-        foreach (GoldField field in Gold) if (Map.Between(field.Cell, cell) < (long)(field.Radius + GoldReach) * (field.Radius + GoldReach)) return true;
+        foreach (GoldField field in Gold) if (!field.Asleep && Map.Between(field.Cell, cell) < (long)(field.Radius + GoldReach) * (field.Radius + GoldReach)) return true;
         return false;
     }
 
@@ -84,6 +87,7 @@ public sealed partial class Match
         int tick = World.Tick;
         if (tick > 0 && tick % GoldGrowsEvery == 0) foreach (GoldField field in Gold)
         {
+            if (field.Asleep) continue;
             int more = field.Grows * GoldGrowsEvery / (60 * Tide.TicksPerSecond);
             field.Left = Math.Min(field.Full, field.Left + more);
             // Everybody knows that it grows, so nobody takes a field that he once saw empty for empty for ever.
@@ -133,13 +137,15 @@ public sealed partial class Match
             case TruckJob.ToGold:
                 if (truck.Field < 0) return truck with { Job = TruckJob.Idle, Asked = 0 };
                 GoldField goal = Gold[truck.Field];
+                if (IsInDanger(goal.X, goal.Y)) return truck with { Job = TruckJob.Home, Field = -1, Since = tick, Asked = 0 };
                 if (Within(slot, goal.X, goal.Y, goal.Radius)) { World.Give(new Command((byte)player, OrderKind.None, -1, -1, [truck.Unit])); return truck with { Job = TruckJob.Digging, Since = tick }; }
                 if (goal.Seen[World.Team[slot]] < WorthATrip && World.Views[World.Team[slot]].Sees(goal.Cell) || !IsOpenFor(slot, goal, tick)) return truck with { Job = TruckJob.Idle, Field = -1, Asked = 0 };
                 if (stands && tick - truck.Since > 60 * Tide.TicksPerSecond) { _shunned[player * Gold.Length + truck.Field] = tick + FieldShunned; return truck with { Job = TruckJob.Idle, Field = -1, Asked = 0 }; }
                 return stands && tick - truck.Asked > AskAgain ? Send(truck, slot, goal.Cell) : truck;
             case TruckJob.Digging:
                 GoldField here = Gold[truck.Field];
-                int room = CapacityOf(World.TypeOf(slot)) - truck.Load, part = Math.Min(Math.Min(room, here.Left), DigRate * TruckEvery / Tide.TicksPerSecond);
+                if (IsInDanger(here.X, here.Y)) return truck with { Job = TruckJob.Home, Field = -1, Since = tick, Asked = 0 };
+                int room = CapacityOf(World.TypeOf(slot)) - truck.Load, part = Math.Min(Math.Min(room, here.Left), DigRateOf(here) * TruckEvery / Tide.TicksPerSecond);
                 if (!Within(slot, here.X, here.Y, here.Radius + 4000)) return truck with { Job = TruckJob.ToGold, Asked = 0 }; // somebody has pushed it away
                 if (World.IsTrap(World.Team[slot], World.Type[slot], cell, tick + 5 * Tide.TicksPerSecond)) return truck with { Job = TruckJob.Home, Since = tick, Asked = 0 }; // the sea comes
                 here.Left -= part;
@@ -226,9 +232,10 @@ public sealed partial class Match
             if (Map.Region(Mover.Land, field.Cell) != Map.Region(Mover.Land, World.CellOf(slot))) continue;
             long there = Numbers.Sqrt(Square(World.X[slot] - field.X, World.Y[slot] - field.Y)), back = Numbers.Sqrt(Square(World.X[refinery] - field.X, World.Y[refinery] - field.Y));
             // The real way is about a third longer than the straight line.
-            long time = (there + back) * 4 / 3 / speed + amount * Tide.TicksPerSecond / DigRate + UnloadTicks;
-            if (!IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) continue;
+            long time = (there + back) * 4 / 3 / speed + amount * Tide.TicksPerSecond / DigRateOf(field) + UnloadTicks;
+            if (IsInDanger(field.X, field.Y) || !IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) continue;
             long worth = amount * 100_000L / time * (f == truck.Wanted ? 20 : 1);
+            if (field.Fresh && Setup.Players[player].Computer != null) worth = worth * 3 / 2; // it is for whoever comes first
             if (worth > most) (most, best) = (worth, f);
         }
         return best;
