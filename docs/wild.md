@@ -93,12 +93,19 @@ Matches of Medium computers, the same seeds with the switch on and off. "Longer"
 | Northern Fjords, 1v1 | 14 | 29.8, 33.6 | -3.8 ± 3.0 | 0.2 | 6,000 |
 | Coral Isles, 1v1 | 14 | 30.1, 34.7 | -4.6 ± 3.0 | 0.1 | 1,300 |
 | Salt Coast, 2v2 | 20 | 27.8, 29.5 | -1.9 ± 1.7 | 0 | 8,600 |
+| Storm Coast, 1v1 | 14 | 32.7, 33.5 | -0.8 ± 3.2 | 0.6 | 4,600 |
+| Amber Estuary, 1v1 | 14 | 31.2, 28.0 | +3.3 ± 2.7, median +0.5 | 0 | 1,500 |
+| Great Delta, 1v1 | 14 | 26.2, 30.0 | -4.0 ± 3.5 | 0.4 | 800 |
+| New coast 49, a volcano, 1v1 | 14 | 26.6, 26.8 | -0.2 ± 2.7 | 0.1 | 1,100 |
+| New coast 42, a ghost ship, 1v1 | 14 | 24.0, 24.0 | -0.1 ± 1.3 | 0.5 | 6,700 |
+| New coast 52, a whirlwind, 1v1 | 14 | 20.5, 22.3 | -2.0 ± 1.6 | 2.1, at most 7 | 300 |
 
 - **Length.** The first 14 pairs on Ember Island said that matches get longer, so 42 more with new seeds were played, and they did not repeat it. All 56 together: about +1.7 ± 0.9. A small effect there is possible. Matches that were not over after 45 minutes count as 45.
 - **Losses.** Of about 180 to 440 units lost in a match the land takes one or two, and no building in any of these matches.
 - **Sides** win about as often as without: 17 to 24 against 16 to 23 on Ember Island. For the eight start places there are far too few matches to say anything.
 - **Coral Isles:** the gold lies on the reef, where only low water lets trucks go. In 4 of 14 matches nobody took any.
 - **Time.** One tick takes up to 0.22 s, once in each event, when the ground hardens and all ways are made anew.
-- **Not measured:** other levels than Medium, 2v2 and larger on the first three maps with the rules of now, other speeds of the sea, and people.
+- **The six last rows** are few matches: they would show a large effect, not one of two or three minutes. In seven or eight of 14 matches nobody took the new gold, except on new coast 42, where it was two. Both sides know of it, but it often lies far from two computers that do not press.
+- **Not measured:** other levels than Medium, 2v2 and larger on any map but Salt Coast with the rules of now, all other new coasts, other speeds of the sea, and people.
 
 In `wild`, take no more than about 20 matches at once: the tool keeps all of them in memory.
