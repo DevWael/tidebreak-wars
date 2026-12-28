@@ -29,8 +29,8 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
     /// <summary>What it says now, for the self-test.</summary>
     public (WildKind Kind, bool Lasts, string Time)? Shown { get; private set; }
 
-    public static string NameOf(WildKind kind) => kind switch { WildKind.Slide => T("Rockfall"), WildKind.Whirl => T("Whirlwind"), WildKind.Sand => T("Sandstorm"), _ => T("Volcano") };
-    public static string IconOf(WildKind kind) => kind switch { WildKind.Slide => "rockfall", WildKind.Whirl => "whirl", WildKind.Sand => "w-sand", _ => "volcano" };
+    public static string NameOf(WildKind kind) => kind switch { WildKind.Slide => T("Rockfall"), WildKind.Whirl => T("Whirlwind"), WildKind.Sand => T("Sandstorm"), WildKind.Ship => T("Ghost ship"), _ => T("Volcano") };
+    public static string IconOf(WildKind kind) => kind switch { WildKind.Slide => "rockfall", WildKind.Whirl => "whirl", WildKind.Sand => "w-sand", WildKind.Ship => "ghost-ship", _ => "volcano" };
 
     protected override void Paint(Snapshot now)
     {
@@ -58,5 +58,5 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Where to look: the middle of what is in danger, between the peak and the end of the stream.</summary>
-    private static Vector2 PlaceOf(Upheaval one) => one.Line.Length == 0 ? new Vector2(one.X, one.Y) / 1000 : (new Vector2(one.X, one.Y) + new Vector2(one.Line[0], one.Line[1])) / 2000;
+    private static Vector2 PlaceOf(Upheaval one) => one.Kind == WildKind.Ship ? new Vector2(one.Line[^2], one.Line[^1]) / 1000 : one.Line.Length == 0 ? new Vector2(one.X, one.Y) / 1000 : (new Vector2(one.X, one.Y) + new Vector2(one.Line[0], one.Line[1])) / 2000;
 }

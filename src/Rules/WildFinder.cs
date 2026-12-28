@@ -274,7 +274,7 @@ internal sealed class WildFinder
         for (int z = 40; z < _high * 2 - 40; z += 24)
             for (int x = 40; x < _wide * 2 - 40; x += 24)
             {
-                if (!_open[Cell(x, z)] || Uneven((x, z), out var pair) is var uneven && uneven > Even + 6 || !IsClear((x, z), 50) || IsVentNear((x, z), 24)) continue;
+                if (!_open[Cell(x, z)] || Uneven((x, z), out var pair) is var uneven && uneven > Even + 6 || !IsClear((x, z), 50) || IsVentNear((x, z), 24) || ship && At(x, z) < 300) continue;
                 int near = -1, least = 90 * 90;             // the water that it comes from
                 for (int bz = Math.Max(0, z / Block - 11); bz <= Math.Min(h - 1, z / Block + 11); bz++)
                     for (int bx = Math.Max(0, x / Block - 11); bx <= Math.Min(w - 1, x / Block + 11); bx++)
@@ -342,7 +342,7 @@ internal sealed class WildFinder
             // She comes over deep water and ploughs up the last part of the shore with her bow.
             bool fits = true;
             for (int from = 26; from < far && fits; from += 4) fits = Point(from) is var at && At(at.X, at.Z) < (from < 80 ? 2200 : -900) && !IsVentNear(at, 30);
-            if (!fits) continue;
+            if (!fits || Point(30) is var bow && At(bow.X, bow.Z) < -2000) continue; // it strikes the ground
             var bends = new List<(int X, int Z)>();
             for (int k = 0; k <= n - 8; k += 11) bends.Add(way[k]);
             bends.Add(way[n]);
