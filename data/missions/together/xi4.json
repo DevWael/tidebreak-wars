@@ -78,9 +78,9 @@
     {"id": "at-4", "when": [{"after": "both-3"}, {"near": "stop-4", "who": "first", "least": 3}, {"not": "taken"}], "wait": 2, "do": [{"done": "four"}, {"goal": "in", "for": 0}]},
 
     {"id": "patrol", "when": [{"after": "start", "seconds": 40}, {"alive": "riders", "most": 2}], "every": [62, 56, 50, 58], "times": 14, "until": "at-4", "do": [
-      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 1, 2], "at": "west", "tag": "riders", "order": "Attack", "to": "stop-3"}}]},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 3], "at": "west", "tag": "riders", "order": "Attack", "to": "stop-3"}}]},
     {"id": "patrol-east", "when": [{"after": "start", "seconds": 55}, {"alive": "walkers", "most": 2}], "every": [62, 56, 50, 52], "times": 14, "until": "taken", "do": [
-      {"send": {"type": "riflemen", "player": 2, "count": [1, 1, 1, 2], "at": "north-east", "tag": "walkers", "order": "Hunt"}}]},
+      {"send": {"type": "riflemen", "player": 2, "count": [1, 1, 2, 3], "at": "north-east", "tag": "walkers", "order": "Hunt"}}]},
 
     {"id": "taken", "when": [{"after": "both-3"}, {"near": "yard", "who": "own", "least": 2}, {"near": "yard", "who": "theirs", "most": 0}], "wait": 2, "do": [
       {"done": "four"}, {"done": "in"}, {"done": "e-four"}, {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 2, 3], "at": "stop-4"}}, {"goal": "road-south", "for": 0}, {"goal": "find", "for": 1}, {"say": "ten", "text": "So many boxes! Look for one that is too big!", "mood": "wants to open all of them"}]},
@@ -89,16 +89,16 @@
       {"send": {"type": "mole", "player": 1, "count": [5, 4, 4, 5], "at": "yard"}}, {"send": {"type": "turtle", "player": 1, "count": [2, 2, 2, 3], "at": "yard"}}, {"send": {"type": "mule", "player": 0, "count": [3, 3, 3, 4], "at": "yard"}},
       {"say": "north-korea", "text": "Load the box. My people have the guns. They were under them all day.", "mood": "brisk, to hide something"}]},
     {"id": "chase", "when": [{"after": "taken", "seconds": 10}, {"alive": "south", "most": 4}], "every": [50, 44, 40, 36], "times": 30, "until": "home-again", "do": [
-      {"send": {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "far-south", "tag": "south", "order": "Attack", "to": "road"}},
+      {"send": {"type": "halberd", "player": 2, "count": [1, 1, 3, 3], "at": "far-south", "tag": "south", "order": "Attack", "to": "road"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 1, 2], "at": "far-south", "tag": "south", "order": "Attack", "to": "road"}}]},
     {"id": "chase-east", "when": [{"after": "opened", "seconds": 2}, {"alive": "theirs", "most": 18}], "every": [40, 38, 40, 38], "times": 30, "until": "loaded", "do": [
-      {"send": {"type": "riflemen", "player": 2, "count": [1, 2, 3, 3], "at": "far-east", "order": "Attack", "to": "yard"}},
+      {"send": {"type": "riflemen", "player": 2, "count": [1, 2, 4, 5], "at": "far-east", "order": "Attack", "to": "yard"}},
       {"send": {"type": "mule", "player": 3, "count": [1, 1, 1, 2], "at": "west", "order": "Attack", "to": "yard"}}]},
     {"id": "loaded", "when": [{"after": "hers", "seconds": [240, 230, 200, 180]}], "do": [{"done": "load"}, {"done": "road-south"}, {"goal": "back", "for": 0}, {"goal": "clear", "for": 1}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}}, {"send": {"type": "bulwark", "player": 0, "count": [3, 3, 4, 6], "at": "stop-4"}},
       {"send": {"type": "mole", "player": 1, "count": [4, 4, 4, 5], "at": "ahead"}}, {"send": {"type": "grenadiers", "player": 1, "count": [5, 4, 4, 5], "at": "ahead"}}, {"weather": "Sand", "lasts": 45}]},
     {"id": "front", "when": [{"after": "loaded", "seconds": 8}, {"alive": "front", "most": 2}], "every": [55, 48, 42, 38], "times": 8, "until": "home-again", "do": [
       {"send": {"type": "bulwark", "player": 3, "count": [1, 1, 1, 2], "at": "north-east", "tag": "front", "order": "Attack", "to": "stop-1"}},
-      {"send": {"type": "conscripts", "player": 3, "count": [1, 1, 2, 2], "at": "north-east", "tag": "front", "order": "Attack", "to": "stop-1"}}]},
+      {"send": {"type": "conscripts", "player": 3, "count": [1, 1, 3, 2], "at": "north-east", "tag": "front", "order": "Attack", "to": "stop-1"}}]},
 
     {"id": "help", "when": [{"after": "start", "seconds": 50}, {"alive": "first", "most": 7}, {"not": "at-2"}], "every": 30, "times": 40, "do": [
       {"send": {"type": "mule", "player": 0, "count": 2, "at": "home"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "home"}}]},
