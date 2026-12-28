@@ -33,12 +33,12 @@ public partial class Main
     }
 
     /// <summary>
-    /// The same mission from its first second, without the loading screen: the ground, the models and the sounds are still there. The last
+    /// The same sharp battle from its first second, without the loading screen: the ground, the models and the sounds are still there. The last
     /// picture stays until the new match can be drawn. Nothing is saved before, because who presses this wants to be rid of it.
     /// </summary>
     internal async void Retry()
     {
-        if (_loading || _battle is not { Mission: not null, Replay: null } old) return;
+        if (_loading || _battle is not { CanRetry: true } old) return;
         _loading = true;
         LoadClock.Start();
         MatchSetup setup = old.Match.Setup;
@@ -59,7 +59,7 @@ public partial class Main
             Close();
             for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             LoadClock.Of("what the last match left", TidyUp); // no text; else each new try would keep 130 MB more
-            if (IsInstanceValid(this) && _battle == battle) battle.Paused = false;
+            if (IsInstanceValid(this) && _battle == battle && _screen == null) battle.Paused = false; // somebody may have pressed Esc by now
         }
         finally { _loading = false; }
     }
@@ -76,7 +76,7 @@ public partial class Main
     {
         var result = new ResultScreen(battle, [], []) { Still = _still };
         if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
-        result.Again += () => { if (_battle == battle) Retry(); else LoadMatch(battle.Match.Setup); }; // after the film the battle is gone
+        result.Again += () => { if (_battle == battle && battle.CanRetry) Retry(); else LoadMatch(battle.Match.Setup); }; // after the film the battle is gone
         result.Home += ShowHome;
         result.Missions += () => ShowMissions(battle.Mission!.Id);
         result.Onward += () => { if (battle.Mission!.IsSharp) LoadMatch(battle.Mission.Next!.Setup(BotLevel.Medium)); else ShowMissions(battle.Mission.Next!.Id); };
