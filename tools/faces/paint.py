@@ -87,19 +87,21 @@ def bristles(phi, seed, long=22, sharp=0.8):
     return total / total.std()
 
 
-def paint(im, radius, seed=0, stretch=1.7, texture=0.028):
+def paint(im, radius, seed=0, stretch=1.7, texture=0.028, lie=0.0):
     """im: 0 to 1, as it is seen. radius: of the strokes, one number or one for each pixel."""
     im = im.astype(np.float64)
     phi, clear = ways(im)
-    wob = grain(phi.shape, seed + 9, (24,)) * 0.5
-    phi = phi + wob * (1 - clear) * 1.2
+    # where the form gives no direction the hand goes on across the picture
+    even = np.clip((clear - 0.25) / 0.45, 0, 1)
+    c, s = np.cos(2 * phi) * even + np.cos(2 * lie) * (1 - even), np.sin(2 * phi) * even + np.sin(2 * lie) * (1 - even)
+    phi = 0.5 * np.arctan2(gaussian_filter(s, 3), gaussian_filter(c, 3)) + 0.10 * grain(phi.shape, seed + 9, (40,))
     r = np.broadcast_to(np.asarray(radius, float), phi.shape).copy()
     st = 1 + (stretch - 1) * clear
     out = _strokes(im, np.cos(phi), np.sin(phi), st, r)
     out = _strokes(out, np.cos(phi), np.sin(phi), st, r * 0.6)
     b = bristles(phi, seed)
     l = out @ np.array([0.3, 0.55, 0.15])
-    much = texture * np.clip(r / 4, 0.25, 1.4) * (0.35 + 1.3 * np.sqrt(np.clip(l, 0, 1)) * (1 - 0.5 * l))
+    much = np.asarray(texture) * np.clip(r / 4, 0.25, 1.4) * (0.35 + 1.3 * np.sqrt(np.clip(l, 0, 1)) * (1 - 0.5 * l))
     out = out * (1 + (much * b / np.maximum(l, 0.12))[..., None] * 0.55)
     # wet edges: a little darker where one colour ends
     fine = out - gaussian_filter(out, (2.2, 2.2, 0))

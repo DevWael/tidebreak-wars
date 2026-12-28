@@ -111,7 +111,7 @@ def settle(form, x, z, low=1.0, high=14.0):
 
 def lashes(head, side, rng, many=90, length=0.55, lower=False):
     k, e = head.k, head.eye
-    w = 1.44 * k["eyewide"]
+    w = 1.56 * k["eyewide"]
     t = np.linspace(-0.92, 0.99, many) + rng.normal(size=many) * 0.008
     up, low = head.lids(t * w, side)
     z = low if lower else up
