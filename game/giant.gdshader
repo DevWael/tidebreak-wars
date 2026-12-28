@@ -41,6 +41,7 @@ void fragment() {
 	float wet = state.z * (0.65 + 0.35 * sin(at.x * 3.1 + at.z * 2.3) * sin(at.y * 0.9 + TIME * 5.0));
 	painted *= 1.0 - 0.45 * clamp(wet, 0.0, 1.0);
 	painted = mix(painted, vec3(0.020, 0.017, 0.015) + 0.16 * colour.rgb, state.a);
+	if (house == 0) painted *= 1.0 - 0.5 * night.x; // at night its own light is the star, not its white coat
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.42 * (1.0 - state.a));
 	ALBEDO = remembered(painted, max(sight, 0.25));
 	NORMAL_MAP = vec3(detail.rg, 1.0);
