@@ -54,7 +54,7 @@ public partial class SelfTest
         await Press("Play today");
         await Frames(2);
         Shoot("daily-loading");
-        await Until(() => Running() is { Paused: false } && !main.HasScreen, 1200);
+        await Done(() => Running() is { Paused: false } && !main.HasScreen);
         Battle battle = Running()!;
         MatchSetup setup = battle.Match.Setup;
         Check("one click plays the match of the day", setup.Day == Daily.NumberOf(today) && setup.Seed == Daily.Of(today).Setup.Seed && setup.Players[0] is { Computer: null, Colour: { } own } && own == MatchChoice.Colour, $"{setup.Day}");
@@ -99,7 +99,7 @@ public partial class SelfTest
         await Hit("Day2");
         Check("an older day can be chosen", Page().Chosen == new DateOnly(2026, 12, 2));
         await Press("Play");
-        await Until(() => Running() is { Paused: false } b && b != battle && !main.HasScreen, 1200);
+        await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         Check("and played", Running()!.Match.Setup.Day == 20261202);
         Check("the player's own choice is untouched", MatchChoice.Setup(5) with { Players = kept.Players } == kept);
         Daily.Pretended = null;

@@ -45,6 +45,9 @@ public sealed class Landscape
     /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough. Only the last one is kept.</summary>
     public static Landscape Of(Map map) => Of(map.Title);
 
+    /// <summary>How many were made since the program began: see SelfTest.Loading.cs.</summary>
+    public static int Made { get; private set; }
+
     /// <summary>The same without the map of the rules, which takes a while to work out. For getting ready early.</summary>
     /// <param name="title">See MapFile.All.</param>
     public static Landscape Of(string title)
@@ -53,6 +56,7 @@ public sealed class Landscape
         {
             if (_made.TryGetValue(title, out Landscape? land)) return land;
             _made.Clear();
+            Made++;
             return _made[title] = new Landscape(MapFile.Plan(title).Id);
         }
     }
@@ -70,9 +74,12 @@ public sealed class Landscape
     /// <summary>How much of the sea freezes at each point, or null on a map without ice.</summary>
     public readonly byte[]? Ice;
     public readonly Air Air;
+    /// <summary>The swell over this ground. The work begins when somebody asks for the first time.</summary>
+    public readonly Lazy<Task<SeaField>> Swell;
 
     private Landscape(string id)
     {
+        Swell = new(() => Task.Run(() => new SeaField(this)));
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
         {
@@ -119,7 +126,7 @@ public sealed class Landscape
     }
 
     /// <summary>The colour of the ground from above.</summary>
-    public Image Picture()
+    private Image Picture()
     {
         if (!_packed) return Image.CreateFromData(Wide, High, false, Image.Format.Rgb8, _colour);
         var picture = new Image();
@@ -127,8 +134,69 @@ public sealed class Landscape
         return picture;
     }
 
-    private Texture2D? _formPicture;
+    // ---- What the first match on this ground makes, and every other one uses again ----
+
+    /// <summary>The ground in pieces: what is seen, and a coarser one that throws the shadows.</summary>
+    /// <param name="Coarser">How much less exact than wished they had to be: see GroundShape.Fit.</param>
+    public sealed record GroundMeshes(ArrayMesh[] Seen, ArrayMesh[] Dark, float Coarser, float CoarserShadow);
+
+    private readonly record struct Ready(GroundShape.Part[] Seen, GroundShape.Part[] Dark, float Coarser, float CoarserShadow);
+    private readonly System.Threading.Lock _work = new();
+    private Ready? _parts;
+    private Image? _picture; // with its smaller sizes
+    private MiniGround? _mini;
+    private GroundMeshes? _meshes;
+    private Texture2D? _formPicture, _shapePicture, _colourPicture;
     private Texture2D[]? _sharePictures;
+
+    /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
+    public void Prepare()
+    {
+        _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
+        lock (_work)
+        {
+            if (_meshes == null && _parts == null)
+            {
+                var shape = new GroundShape(this);
+                // For the shadows of the cliffs a much coarser ground, a little lower, is enough.
+                float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(GroundShape.ForShadows);
+                float more = shape.Fit(fine, Budget.Ground), moreShadow = shape.Fit(coarse, Budget.GroundShadow);
+                _parts = new Ready(shape.Parts(fine, h => GroundShape.Sink(h) * more, more), shape.Parts(coarse, h => GroundShape.ForShadows(h) * moreShadow, moreShadow), more, moreShadow);
+            }
+            if (_mini != null && (_picture != null || _colourPicture != null)) return;
+            Image picture = Picture();
+            _mini ??= new MiniGround(this, picture);
+            if (_colourPicture != null) { picture.Dispose(); return; }
+            picture.GenerateMipmaps();
+            _picture = picture;
+        }
+    }
+
+    public GroundMeshes Meshes()
+    {
+        if (_meshes != null) return _meshes;
+        Prepare();
+        Ready ready = _parts!.Value;
+        _parts = null;
+        return _meshes = new GroundMeshes([.. ready.Seen.Select(GroundShape.Mesh)], [.. ready.Dark.Select(GroundShape.Mesh)], ready.Coarser, ready.CoarserShadow);
+    }
+
+    /// <summary>For the minimap.</summary>
+    public MiniGround Mini { get { if (_mini == null) Prepare(); return _mini!; } }
+
+    /// <summary>The colour of the ground for the shader.</summary>
+    public Texture2D ColourPicture()
+    {
+        if (_colourPicture != null) return _colourPicture;
+        Prepare();
+        _colourPicture = ImageTexture.CreateFromImage(_picture!);
+        _picture!.Dispose();
+        _picture = null;
+        return _colourPicture;
+    }
+
+    /// <summary>The heights and slopes for the shader.</summary>
+    public Texture2D ShapePicture() => _shapePicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
 
     /// <summary>The form of the ground for the shader. Made once: after that only the graphics card has it, because a map of 2 km has 58 MB of it.</summary>
     public Texture2D FormPicture()

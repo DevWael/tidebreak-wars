@@ -108,5 +108,5 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
 
     public override void _Process(double delta) { _age += delta; QueueRedraw(); }
 
-    public override void _Draw() { if (_age > 0) CommanderCard.ShowLast(this, Size, speech, (float)_age, voice.Speaks != "" ? (float)_age : null); }
+    public override void _Draw() { if (_age > 0) CommanderCard.ShowLast(this, Size, speech, (float)_age, IsInstanceValid(voice) && voice.Speaks != "" ? (float)_age : null); } // after a film the battle of the result is gone, and its voice with it
 }

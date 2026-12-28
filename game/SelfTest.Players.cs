@@ -119,7 +119,7 @@ public partial class SelfTest
         await Press("START");
         await Frames(2);
         Shoot("players-loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 3000);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         await Frames(4);
         World world = battle.Match.World;

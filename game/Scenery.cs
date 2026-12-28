@@ -21,10 +21,11 @@ public partial class Scenery : Node3D
     /// <summary>The same shape in other colours needs only another picture: the larch is a pine in autumn.</summary>
     public static string Shape(string name) => name switch { "larch" => "pine", "shrub-red" => "shrub", _ => name }; // no text
 
-    public Scenery(Landscape land)
+    /// <param name="lives">The people of the land are there, and with them the sheep walk: see LifeView.</param>
+    public Scenery(Landscape land, bool lives)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing)) Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !(lives && thing.Name == "sheep")) Put(thing); // boats float: see BridgeView
         Build();
     }
 
@@ -210,8 +211,8 @@ public partial class Scenery : Node3D
     public static ShaderMaterial Paint(string name)
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scenery.gdshader") };
-        paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
-        paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/scenery/{Shape(name)}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/scenery/{Shape(name)}_detail.webp"));
         paint.SetShaderParameter("sway", Shape(name) switch { "palm" => 0.35f, "pine" => 0.14f, "shrub" => 0.10f, "reeds" => 0.5f, _ => 0f });
         if (HasWindows(name)) paint.SetShaderParameter("windows", 1f);
         if (name is "pine") paint.SetShaderParameter("tint", new Vector3(1.05f, 1.1f, 0.85f));

@@ -75,6 +75,7 @@ public partial class UnitModels
     public IEnumerable<Transform3D> PosesOf(int unit, UnitType type, int figures, Func<float, float, float>? ground)
     {
         if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        if (Models[m].Style != "") { foreach (Transform3D chest in ChestsOf(unit, type, m, figures)) yield return chest; yield break; }
         Transform3D pose = _pose[unit];
         if (type.Figures == 1 && !Models[m].Walks) { yield return pose; yield break; }
         float heading = Mathf.Atan2(pose.Basis.Z.X, pose.Basis.Z.Z);
