@@ -34,7 +34,7 @@ def main():
             t = time.time()
             raw = work / f"{name}-{mood}-raw.png"
             if "paint" not in options:
-                size, samples = ((480, 600), 20) if "look" in options and not options["look"] else ((800, 1000), 24) if "look" in options else ((1024, 1280), 72)
+                size, samples = ((480, 600), 20) if "look" in options and not options["look"] else ((800, 1000), 24) if "look" in options else ((1024, 1280), 48)
                 people.ALL[name](mood, size, samples, raw, PART[mood])
             finish(name, mood, work)
             print(name, mood, round(time.time() - t), "s", flush=True)
