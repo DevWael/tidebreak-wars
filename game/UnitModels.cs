@@ -227,10 +227,10 @@ public partial class UnitModels : Node3D
         {
             Model model = Models[m];
             Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
-            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://unit.gdshader") };
+            var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>("res://unit.gdshader") };
             string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
+            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
             paint.SetShaderParameter("kind", model.Paint);
             paint.SetShaderParameter("house", model.House);
             paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
@@ -250,17 +250,23 @@ public partial class UnitModels : Node3D
         }
     }
 
-    /// <summary>The levels of detail in a model file, finest first. A missing fine level is filled with the next one.</summary>
+    /// <summary>All files that <see cref="UnitModels"/> needs.</summary>
+    public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/units/{m.File}.glb", $"res://assets/units/{m.File}_colour.webp", $"res://assets/units/{m.File}_detail.webp"]);
+
+    private static readonly Dictionary<string, Mesh[]> _levels = [];
+
+    /// <summary>The levels of detail in a model file, finest first. A missing fine level is filled with the next one. Everybody gets the same meshes, so nobody may change them.</summary>
     public static Mesh[] LoadLevels(string file)
     {
+        if (_levels.TryGetValue(file, out Mesh[]? known)) return known;
         var levels = new Mesh?[5];
-        Node scene = GD.Load<PackedScene>(file).Instantiate();
+        Node scene = Ahead.Load<PackedScene>(file).Instantiate();
         foreach (Node part in scene.GetChildren())
             if (part is MeshInstance3D shape) levels[part.Name.ToString()[^1] - '0'] = shape.Mesh;
         scene.Free();
         levels[4] ??= levels[3]; // only plants have a fifth level
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
-        return levels!;
+        return _levels[file] = levels!;
     }
 
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)

@@ -6,7 +6,7 @@ import numpy as np
 
 import details as d
 import paints
-import parts
+import model_parts as parts
 from kit import Forge
 from make_models import lattice, noise, smooth
 from models.economy import letters, parcel    # what the gold truck carries in the missions

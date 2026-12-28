@@ -10,7 +10,7 @@ from kit import Forge
 from make_models import lattice, lines, noise, smooth, turn, unit
 from nato import big, buttress, cut, inset, level, rim    # brings the paints apron, lead and beam with it
 from nato_countries import cog
-from parts import ring
+from model_parts import ring
 
 UP = [0, 1, 0]
 LENS = np.array([0, 9.30, 0.15])    # the middle of the great lens, and how far it looks up

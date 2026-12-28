@@ -11,7 +11,7 @@ The files are the same as those of tools/pack_models.py: levels of detail as mes
 that moves, 3 what spins), team paint in UV2.y, and two textures.
 
 Newer models are finer: they are a Fine from tools/shapes.py, with rounded edges and real levels of detail, and share the
-wheels, tracks and hatches of tools/parts.py. tools/model_views.sh shows what came out.
+wheels, tracks and hatches of tools/model_parts.py. tools/model_views.sh shows what came out.
 """
 import importlib.util
 import sys

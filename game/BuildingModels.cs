@@ -92,8 +92,8 @@ public partial class BuildingModels : Node3D
             Model model = Models[m];
             _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
+            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
+            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
             paint.SetShaderParameter("moves", model.Moves);
             paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
             paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
@@ -113,6 +113,9 @@ public partial class BuildingModels : Node3D
         AddChild(_ghostBeside = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostDeck = new MeshInstance3D { MaterialOverride = _ghostPaint, Mesh = new BoxMesh { Size = Vector3.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
+
+    /// <summary>All files that it needs.</summary>
+    public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/buildings/{m.File}.glb", $"res://assets/buildings/{m.File}_colour.webp", $"res://assets/buildings/{m.File}_detail.webp"]);
 
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
     {
