@@ -4,7 +4,7 @@
 #   PREVIEW=1 tools/home_film.sh FOLDER     only four pictures of each part, on one sheet: FOLDER/preview.webp. Look at it first
 # FOLDER gets the raw pictures and the tapes. It takes two to three hours without a graphics card, the preview 15 minutes. It needs GODOT, dotnet,
 # xvfb and ffmpeg with libtheora. When rules or computers change, the same seed is another match: then look for new moments with
-#   dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=4007 map="Coral Isles" minutes=26 hour=Dusk sights
+#   dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5012 map="Storm Coast" minutes=26 hour=Dusk sights
 # which lists villages, giants that walk, ships that fire together and soldiers on ropes, with the tick and the place in m.
 set -e
 [ $# -ge 1 ] || { sed -n '2,9s/^# *//p' "$0"; exit 2; }
@@ -21,9 +21,9 @@ part() { # NUMBER KIND,TICK,X,Z SPEED ASIDE and the match, as the speed test nee
 for one in ${*:-$parts join}; do case $one in
 1) part 1 Opening,5120,1388,475 1 0.35   2v2 Hard from=2006 map="Great Delta" minutes=25 hour=Dusk countries=egypt,usa,russia,china ;;    # a fortress in the river
 2) part 2 Opening,5120,478,1114 1 0.2    1v1 Admiral from=2004 map="Coral Isles" minutes=35 hour=Dusk countries=germany,iran ;;           # a village before the first shot
-3) part 3 Hero,16200,540,660 0.85 0.3    1v1 Hard from=2001 map="Storm Coast" minutes=35 hour=Dusk weather=Often countries=usa,russia ;;  # a giant walks through the sea
-4) part 4 Opening,22200,1284,462 0.9 0.2 1v1 Admiral from=4007 map="Coral Isles" minutes=26 hour=Dusk weather=Often countries=germany,usa ;; # soldiers slide down ropes
-5) part 5 Opening,24200,1150,1450 0.9 0.2 1v1 Hard from=2001 map="Storm Coast" minutes=35 hour=Dusk weather=Often countries=usa,russia ;;  # a fleet
+3) part 3 Hero,15300,1460,1180 0.85 0.3   1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk countries=germany,usa ;;              # a giant wades through the sea between two ships
+4) part 4 Opening,30370,1140,1700 0.9 0.2 1v1 Hard from=5012 map="Storm Coast" minutes=26 hour=Dusk countries=usa,russia ;;                  # soldiers slide down ropes
+5) part 5 Opening,7300,950,750 0.9 0.2    1v1 Admiral from=5013 map="Coral Isles" minutes=26 hour=Dusk countries=germany,usa ;;              # a fleet fires before a fortress
 join)
     if [ -n "$PREVIEW" ]; then
         set --; for n in $parts; do set -- "$@" $(ls "$folder/$n"/*.jpg | head -4); done
