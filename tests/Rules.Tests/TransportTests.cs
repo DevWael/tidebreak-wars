@@ -252,4 +252,23 @@ public class TransportTests
         for (int t = 0; t < 240 * Second && !crew.All(world.IsAboard); t++) world.Step();
         Assert.True(crew.All(world.IsAboard), string.Join("; ", crew.Where(i => !world.IsAboard(i)).Select(world.MindOf)));
     }
+
+    /// <summary>A tank on the flats was called by a helicopter and ran from the sea. It forgot the call, and the helicopter came for nothing.</summary>
+    [Theory]
+    [InlineData("Salt Coast", SeaSpeed.Normal, 21, 15063, 1, 290, 190, "haversack", 230, 215)]
+    [InlineData("Strait of Malacca", SeaSpeed.Normal, 19, 12741, 3, 125, 208, "humpback", 68, 165)]
+    public void Who_has_to_run_from_the_sea_goes_on_to_the_transport_when_he_is_safe(string map, SeaSpeed sea, int seed, int tick, int count, int x, int y, string transport, int toX, int toY)
+    {
+        var world = new World((ulong)seed, 200, WorldSettings.WithBases, map: new Map(map, (ulong)seed, MatchMode.Bases, sea));
+        while (world.Tick < tick) world.Step();
+        int At(int cx, int cy) => cy * world.Map.Width + cx;
+        int carrier = world.Add(Types.Find(transport), 0, At(toX, toY));
+        int[] crew = [.. Enumerable.Range(0, count).Select(n => world.Add(Types.Find("halberd"), 0, At(x + 2 * n, y)))];
+        for (int t = 0; t < Second; t++) world.Step();
+        world.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(carrier), [.. crew.Select(world.IdOf)]));
+        bool ran = false;
+        for (int t = 0; t < 240 * Second && !crew.All(world.IsAboard); t++) { world.Step(); ran |= crew.Any(i => world.Order[i] == OrderKind.Retreat); }
+        Assert.True(ran, "nobody had to run, so this proves nothing");
+        Assert.True(crew.All(world.IsAboard), string.Join("; ", crew.Where(i => !world.IsAboard(i)).Select(world.MindOf)));
+    }
 }

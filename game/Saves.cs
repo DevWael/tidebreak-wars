@@ -51,7 +51,7 @@ public static class Saves
     {
         lock (_door)
         {
-            Task<string?> next = _last.ContinueWith(_ => work(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            Task<string?> next = Beside.Knows(_last.ContinueWith(_ => work(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default));
             _last = next;
             return next;
         }
