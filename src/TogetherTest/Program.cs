@@ -6,13 +6,15 @@ using TidebreakWars.Together;
 using TidebreakWars.TogetherTest;
 
 // Matches of several programs without a window: docs/together.md.
-//   host --port=47816 --people=2 --computers=2 [--minutes=30] [--speed=16] [--seed=1] [--map="Storm Coast"] [--weather=DELAY,WOBBLE,LOST,TWICE] [--out=FILE]
+//   host --port=47816 --people=2 --computers=2 [--minutes=30] [--speed=16] [--seed=1] [--map="Storm Coast"] [--weather=DELAY,WOBBLE,LOST,TWICE] [--hour=night] [--sky=often] [--out=FILE]
 //   join --at=127.0.0.1:47816 [...]
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 string Text(string name, string usual) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
 int Number(string name, int usual) => int.Parse(Text(name, $"{usual}"));
 int people = Number("people", 2), computers = Number("computers", 2), minutes = Number("minutes", 30), speed = Number("speed", 16);
 int[] sky = [.. Text("weather", "0,0,0,0").Split(',').Select(int.Parse)];
+Villages.Hour = Enum.Parse<DayChoice>(Text("hour", "Day"), true);
+Villages.Sky = Enum.Parse<WeatherChoice>(Text("sky", "Sometimes"), true); // the weather of the match, not of the network
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);
 int until = minutes * 60 * Tide.TicksPerSecond;
 
