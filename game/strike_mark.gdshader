@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 a deep hole), age in seconds, age from 0 to 1, a number of its own.
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole), age in seconds, age from 0 to 1, a number of its own.
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -49,20 +49,18 @@ void fragment() {
 		float angle = atan(at.y, at.x), wave = 0.9 * sin(far * 7.0 + mark.w * 30.0) + 0.5 * sin(far * 17.0 + mark.w * 70.0);
 		float arms = abs(fract((angle + wave * 0.20) / TAU * 7.0) - 0.5) * 2.0, twigs = abs(fract((angle - wave * 0.28) / TAU * 17.0 + 0.3) - 0.5) * 2.0;
 		float reach = 0.72 + 0.28 * sin(floor((angle + wave * 0.20) / TAU * 7.0) * 2.7 + mark.w * 9.0);
-		float line = smoothstep(0.30 * (1.1 - far), 0.0, (1.0 - arms) * far * 1.4) * smoothstep(reach, reach - 0.25, far);
-		line = max(line, 0.8 * smoothstep(0.20 * (1.0 - far), 0.0, (1.0 - twigs) * far * 1.1) * smoothstep(0.75, 0.35, far));
-		float heart = smoothstep(0.26, 0.10, far + 0.12 * (fine.x - 0.5)), burnt = smoothstep(0.80, 0.10, far + 0.4 * (lumps.x - 0.5));
+		float line = smoothstep(0.17 * (1.1 - far), 0.0, (1.0 - arms) * far * 1.4) * smoothstep(reach, reach - 0.25, far);
+		line = max(line, 0.8 * smoothstep(0.11 * (1.0 - far), 0.0, (1.0 - twigs) * far * 1.1) * smoothstep(0.75, 0.35, far));
+		float heart = smoothstep(0.26, 0.10, far + 0.12 * (fine.x - 0.5));
 		float body = clamp(line + heart, 0.0, 1.0);
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
-		cover = clamp(max(body * 0.95, burnt * 0.60), 0.0, 1.0);
+		cover = body * 0.95;
 	} else {
-		// A black hole with a glowing throat, and earth thrown out in rays around it.
-		float hole = smoothstep(0.42, 0.30, far + 0.10 * (fine.x - 0.5)), angle = atan(at.y, at.x);
-		float rays = smoothstep(0.25, 0.8, 0.5 + 0.5 * sin(angle * 11.0 + mark.w * 40.0 + 3.0 * lumps.x) + 0.5 * (fine.x - 0.5)) * smoothstep(1.0, 0.45, far);
-		float rim = smoothstep(0.10, 0.0, abs(far - 0.44 - 0.06 * (lumps.x - 0.5))), throat = smoothstep(0.34, 0.05, far);
-		colour = mix(vec3(0.050, 0.037, 0.026), vec3(0.17, 0.125, 0.080), rim * 0.8) * (1.0 - 0.8 * hole) + hot(clamp((throat * 0.9 + 0.55 * cracks * hole) * exp(-age / 6.0), 0.0, 1.0));
-		cover = clamp(max(max(hole, rim * 0.9), rays * 0.75), 0.0, 1.0) * 0.96;
+		// Only light: the hole itself is one of Scars.cs.
+		float throat = smoothstep(0.85, 0.10, far + 0.25 * (fine.x - 0.5)), heat = clamp((throat * 0.95 + 0.55 * cracks * smoothstep(1.0, 0.6, far)) * exp(-age / 6.0), 0.0, 1.0);
+		colour = hot(heat);
+		cover = smoothstep(0.03, 0.30, heat);
 	}
 	cover *= leaves * seen;
 	ALBEDO = colour * mix(1.0, 0.75, night.x) * cover;

@@ -3,12 +3,12 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Marks of great heat on the ground: the track of a burning beam that glows and cools to glass, the star that lightning burns,
-/// and the hot edge of a deep hole. All of them are one drawing: see strike_mark.gdshader. They follow the clock of the match.
+/// Marks of great heat on the ground: the track of a burning beam that glows and cools to glass, the star that lightning
+/// burns, and the heat that is left in a deep hole. The holes and burnt earth are in Scars.cs. All of them are one drawing: see strike_mark.gdshader. They follow the clock of the match.
 /// </summary>
 public sealed partial class StrikeMarks : MultiMeshInstance3D
 {
-    public enum Kind { Glass, Star, Hole }
+    public enum Kind { Glass, Star, Heat }
     private const int Most = 160;
     private record struct Mark(Kind Kind, Vector3 Place, float Size, float Born, float Lasts, float Turn);
     private readonly Mark[] _marks = new Mark[Most];

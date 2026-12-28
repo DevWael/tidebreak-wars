@@ -27,6 +27,7 @@ public sealed partial class WaveDrift : MultiMeshInstance3D
         {
             float luck = dice.NextSingle();
             Vector3 size = luck < 0.45f ? new Vector3(0.55f, 0.55f, 4 + 4 * dice.NextSingle()) : luck < 0.8f ? new Vector3(1.1f, 0.18f, 3 + 2 * dice.NextSingle()) : Vector3.One * (1.2f + 0.8f * dice.NextSingle());
+            size *= 1.45f;
             _things[n] = new Thing((dice.NextSingle() * 2 - 1) * (half - 8), dice.NextSingle() * 9, length * (0.12f + 0.95f * Mathf.Sqrt(dice.NextSingle())), dice.NextSingle() * Mathf.Tau, size, 0.8f + 1.6f * dice.NextSingle());
             _lies[n] = Vector3.Inf;
             Multimesh.SetInstanceColor(n, colours[dice.Next(colours.Length)] * (0.8f + 0.4f * dice.NextSingle()));
@@ -79,7 +80,7 @@ public sealed partial class WaveDrift : MultiMeshInstance3D
             {
                 if (_wetted > stop(across) - 2) continue;
                 Vector3 place = from + way * _wetted + side * (across + 2 * Mathf.Sin(_wetted));
-                if (_terrain.Land.HeightAt(place.X, place.Z) > level) _terrain.Trails.Stain(place, 5.5f, false, 95);
+                if (_terrain.Land.HeightAt(place.X, place.Z) > level) _terrain.Trails.Stain(place, 5.5f, false, 190);
             }
             _terrain.Scenery?.Sweep(from + way * _wetted, way, half - 4, 5, level + high);
         }
