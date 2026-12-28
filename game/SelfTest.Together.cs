@@ -1,0 +1,148 @@
+using System.Net;
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Together;
+using Phase = TidebreakWars.Together.Stage; // the game has a stage of its own
+
+namespace TidebreakWars.Game;
+
+// --only=together: the door to a match with others, the table, and a friend who sits down at it. The friend is a second session in this program.
+public partial class SelfTest
+{
+    private async Task CheckTogether()
+    {
+        Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
+        async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(4); }
+        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words));
+        TogetherScreen Page() => Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion());
+        Session? friend = null;
+        async Task<bool> Soon(Func<bool> done)
+        {
+            for (int n = 0; n < 600; n++) { friend?.Look(); if (done()) return true; await Frames(1); OS.DelayMsec(3); }
+            return false;
+        }
+        async Task Resize(int size) { Video.Set(Setting.InterfaceSize, size); await Frames(8); }
+
+        // What was chosen for a match alone comes back afterwards.
+        MatchChoice.SetSurvival(true);
+        MatchChoice.SetMap("Great Delta");
+        main.ShowHome();
+        await Frames(4);
+        await Press("PLAY TOGETHER");
+        await Frames(6);
+        Check("the first screen leads to the matches of the house", Find<TogetherScreen>(main).Any() && Seen("OpenMatch") != null);
+        Check("without an address there is nowhere to go", Seen("JoinTyped")!.Disabled);
+        LineEdit Field(string name) => Find<LineEdit>(main).Single(f => f.Name == name && !f.IsQueuedForDeletion());
+        Field("NameField").Text = "Nour";
+        Field("NameField").EmitSignal(LineEdit.SignalName.TextChanged, "Nour");
+        Check("the name is kept, and the number behind it stays the same", Identity.Name == "Nour" && Identity.Passport.Key != 0 && Identity.Passport.Key == Identity.Passport.Key);
+        Field("AddressField").Text = "300.1.1.1:x";
+        Field("AddressField").EmitSignal(LineEdit.SignalName.TextChanged, "300.1.1.1:x");
+        await Hit("JoinTyped");
+        Check("a wrong address is told", await Soon(() => Says("No such address")));
+        Shoot("together-door");
+
+        // Another match in the house is found, and is full of life.
+        using (Session other = Session.Host(new UdpCarrier(), Passport.New("Lena"), TogetherScreen.FirstTable(), version: Main.Version))
+        {
+            using var door = new HouseDoor(other);
+            // Others in the house may have a match open too, such as the test beside this one.
+            Button? Lenas() => Page().Houses.FirstOrDefault(h => h.Host == "Lena") is { } lena ? Seen($"House{lena.Id}") : null;
+            Check("a match in the house stands in the list by itself", await Soon(() => { other.Look(); door.Look(); return Lenas() != null; }));
+            Shoot("together-found");
+            await Hit(Lenas()!.Name);
+            Check("a click sits down at its table", await Soon(() => { other.Look(); return Page().Session is { Stage: Phase.Table, IsHost: false } && Seen("Go") is { Text: "READY" }; }));
+            await Soon(() => { other.Look(); return Page().Session!.Table!.Chairs[1].Colour >= 0; });
+            Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules") == null && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled && Find<Button>(main).All(b => !$"{b.Name}".StartsWith("Map")));
+            await Hit("Go");
+            Check("READY arrives at the host, and the key says the way back", await Soon(() => { other.Look(); return other.Table!.Chairs[1].Ready && Seen("Go")!.Text == "NOT READY"; }));
+            Shoot("together-guest");
+            other.Dispose();
+            Check("when the host leaves it is told, and the list is there again", await Soon(() => Says("The host has left") && Seen("OpenMatch") != null));
+        }
+
+        // An own match.
+        await Hit("OpenMatch");
+        Check("OPEN A MATCH leads to the table, with bases", await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Go") != null) && MatchChoice.Bases && !MatchChoice.Survival);
+        Session host = Page().Session!;
+        Check("alone nobody can start, and it says why", Seen("Go")!.Disabled && Says("Nobody else is here"));
+        friend = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "france"), version: Main.Version);
+        var lives = new Friend(friend);
+        AddChild(lives);
+        Check("a friend comes and is seen", await Soon(() => friend.Stage == Phase.Table && host.Table!.Chairs[1].Name == "Sami" && Seen("Country1") != null));
+        await Frames(4);
+        Check("while he is not ready START rests, and says why", Seen("Go")!.Disabled && Says("Sami is not ready"));
+        friend.Wish(friend.Table!.Chairs[friend.Chair] with { Country = "germany", Colour = 3, Start = 4, Ready = true });
+        Check("his wishes are seen, and START can be pressed", await Soon(() => host.Table!.Chairs[1] is { Country: "germany", Colour: 3, Start: 4, Ready: true } && !Seen("Go")!.Disabled));
+        await Hit("Start5");
+        Check("nobody takes the place of a person", host.Table!.Chairs[0].Start != 4 && host.Table.Chairs[1].Start == 4);
+        await Hit("Start2");
+        Check("a click on the map takes a free place", await Soon(() => host.Table!.Chairs[0].Start == 1 && friend.Table!.Chairs[0].Start == 1));
+        await Hit("AddComputer");
+        Check("a computer comes to the table", await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1));
+        await Hit("Who2");
+        await Hit("PickAdmiral");
+        Check("its level is chosen in its row", await Soon(() => friend.Table!.Chairs[2] is { Kind: ChairKind.Computer, Level: BotLevel.Admiral }));
+        await Hit("Colour2");
+        Check("a colour that a person has cannot be taken", Seen("Pick3")!.Disabled && !Seen("Pick5")!.Disabled && Fits());
+        await Hit("Pick5");
+        await Hit("TeamOf2");
+        await Hit("Team1");
+        Check("colour and team are chosen in its row", await Soon(() => friend.Table!.Chairs[2] is { Colour: 5, Team: 0 }));
+        await Hit("UsualSide");
+        Check("side by side against computers with one press", await Soon(() => friend.Table!.Chairs is var c && c[0].Team == c[1].Team && c.Count(x => x.Kind == ChairKind.Computer) == 2 && c.Where(x => x.Kind == ChairKind.Computer).All(x => x.Team != c[0].Team)));
+        Shoot("together-table");
+        await Hit("UsualApart");
+        Check("and against each other with another one", await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer)));
+        await Hit("Mapsalt-coast");
+        Check("another map comes to everybody, and nobody is ready any more", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && !friend.Table.Chairs[1].Ready && Seen("Go")!.Disabled), host.Table!.Frame.Map);
+        await Hit("Rules");
+        MatchChoice.SetUnlimitedMoney(true);
+        await Press("Done");
+        Check("so do the rules", await Soon(() => friend.Table!.Frame.UnlimitedMoney && Says("Unlimited money")));
+        MatchChoice.SetUnlimitedMoney(false);
+
+        // With the keys.
+        await Tap(Key.Down);
+        await Frames(2);
+        Check("an arrow finds a button to begin with", GetViewport().GuiGetFocusOwner() is Button);
+        Seen("TeamOf0")!.GrabFocus();
+        await Tap(Key.Enter);
+        await Frames(3);
+        await Tap(Key.Escape);
+        await Frames(3);
+        Check("Esc closes the list and not the table", Page().Session == host && GetViewport().GuiGetFocusOwner()?.Name == "TeamOf0", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+
+        foreach (int size in (int[])[4, 0]) await SizeOf(size);
+        async Task SizeOf(int size)
+        {
+            await Resize(size);
+            while (host.Table!.Chairs.Any(c => c.Kind == ChairKind.Closed)) await Hit("AddComputer");
+            await Frames(4);
+            Check($"eight at the table fit, size {size}", Fits() && Inside());
+            Shoot($"together-size-{size}");
+        }
+        await Resize(2);
+
+        await Hit("Close1");
+        Check("before somebody is sent away the game asks", Says("SEND SAMI AWAY?") && host.Table!.Chairs[1].Kind == ChairKind.Person);
+        await Hit("SendAway");
+        Check("then he has to go, and his place is free", await Soon(() => friend.Stage == Phase.Refused && friend.Refusal == Refusal.SentAway) && host.Table!.Chairs[1].Kind == ChairKind.Open);
+        await Tap(Key.Escape);
+        await Frames(6);
+        Check("Esc leaves the table and closes the match", host.Stage == Phase.Ended && Seen("OpenMatch") != null && Page().Session == null);
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("and then goes to the first screen", Find<HomeScreen>(main).Any());
+        Check("the choice for a match alone is as it was", MatchChoice.Survival);
+        main.ShowTogether(Refusal.Running);
+        await Frames(4);
+        Check("why a match came to nothing is told", Says("The match has begun without you"));
+        MatchChoice.SetSurvival(false);
+        lives.QueueFree();
+        friend.Dispose();
+    }
+
+    /// <summary>He answers in every picture, or the host would think after ten seconds that he is gone.</summary>
+    private sealed partial class Friend(Session session) : Node { public override void _Process(double delta) => session.Look(); }
+}

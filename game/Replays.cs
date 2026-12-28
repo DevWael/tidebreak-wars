@@ -77,8 +77,12 @@ public sealed class Showing : IDisposable
     public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null)
     {
         (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: watch));
-        if (onlyOwn) Eyes = tape.Setup.Players[Battle.Player].Side;
+        if (onlyOwn) Eyes = tape.Setup.Players[head.Me].Side;
     }
+
+    /// <summary>The same match once more, with what another showing of it has already played.</summary>
+    public Showing(Showing other) => (Head, Tape, OnlyOwn, Timeline, Eyes, _lent) = (other.Head, other.Tape, other.OnlyOwn, other.Timeline, other.Eyes, true);
+    private readonly bool _lent;
 
     /// <summary>The player wants to see another moment.</summary>
     public void JumpTo(int tick) => Wanted?.Invoke(Math.Clamp(tick, 0, Ticks));
@@ -90,5 +94,5 @@ public sealed class Showing : IDisposable
     public event Action? Closed;
     /// <summary>He has seen enough.</summary>
     public void Leave() => Closed?.Invoke();
-    public void Dispose() => Timeline.Dispose();
+    public void Dispose() { if (!_lent) Timeline.Dispose(); }
 }

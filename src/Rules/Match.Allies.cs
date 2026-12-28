@@ -53,8 +53,8 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>Whether somebody can be asked by a player: a computer on his side that is not out.</summary>
-    public bool IsHelper(int player, int ally) => IsAlly(player, ally) && Setup.Players[ally].Computer != null;
+    /// <summary>Whether somebody can be asked by a player: a computer on his side that is not out, and in a match together also another person.</summary>
+    public bool IsHelper(int player, int ally) => IsAlly(player, ally) && (Setup.Players[ally].Computer != null || Setup.Players[player].Computer == null);
 
     private bool IsAlly(int player, int ally) => (uint)ally < (uint)Players.Length && ally != player && Setup.Players[ally].Side == Setup.Players[player].Side && !Players[ally].Out && !IsRaider(ally);
 
@@ -86,8 +86,10 @@ public sealed partial class Match
     private void Add(int from, int to, CallKind kind, int cell, int target)
     {
         var call = new Call(++_callsMade, (byte)from, (byte)to, kind, cell, target, World.Tick);
-        if (Setup.Players[to].Computer != null) BuilderOf(to)?.Hear(from: call);
-        else if (World.Tick >= _ringRest[to]) (call.Shown, _ringRest[to]) = (World.Tick, World.Tick + RingLasts + (kind == CallKind.Defend ? RestAfterDefence : RestAfterAttack));
+        BuilderOf(to)?.Hear(from: call); // a computer, or one that plays for somebody who is away
+        // What a person asks of another is always seen.
+        if (Setup.Players[to].Computer == null && Setup.Players[from].Computer == null && kind != CallKind.Defend) call.Shown = World.Tick;
+        else if (Setup.Players[to].Computer == null && World.Tick >= _ringRest[to]) (call.Shown, _ringRest[to]) = (World.Tick, World.Tick + RingLasts + (kind == CallKind.Defend ? RestAfterDefence : RestAfterAttack));
         _calls.Add(call);
     }
 
