@@ -4194,5 +4194,30 @@
   "The host has left": "Ev sahibi ayrıldı",
   "Ready#person": "Hazır",
   "READY#person": "HAZIRIM"
+ },
+ "photo mode": {
+  "Photo mode": "Fotoğraf modu",
+  "Natural": "Doğal",
+  "Warm": "Sıcak",
+  "Cool": "Soğuk",
+  "Cinema": "Sinema",
+  "Faded": "Soluk",
+  "Black and white": "Siyah beyaz",
+  "One second back": "Bir saniye geri",
+  "Slow motion": "Ağır çekim",
+  "Stop#time": "Durdur",
+  "A little on": "Biraz ileri",
+  "Lens": "Odak uzaklığı",
+  "Blur": "Arka plan bulanıklığı",
+  "Tilt": "Eğim",
+  "Hour": "Günün saati",
+  "Colours": "Renk filtresi",
+  "Dark edges": "Vinyet",
+  "Cinema bars": "Sinema bantları",
+  "Picture size": "Fotoğraf boyutu",
+  "Take a photo": "Fotoğraf çek",
+  "As in the match": "Maçtaki gibi",
+  "Clear#weather": "Açık",
+  "The photo could not be saved": "Fotoğraf kaydedilemedi"
  }
 }

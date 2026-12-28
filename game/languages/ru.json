@@ -4366,5 +4366,30 @@
   "The host has left": "Хозяин ушёл",
   "Ready#person": "Готово",
   "READY#person": "ГОТОВО"
+ },
+ "photo mode": {
+  "Photo mode": "Фоторежим",
+  "Natural": "Естественные",
+  "Warm": "Тёплые",
+  "Cool": "Холодные",
+  "Cinema": "Кино",
+  "Faded": "Выцветшие",
+  "Black and white": "Чёрно-белые",
+  "One second back": "На секунду назад",
+  "Slow motion": "Замедленная съёмка",
+  "Stop#time": "Остановить",
+  "A little on": "Чуть вперёд",
+  "Lens": "Объектив",
+  "Blur": "Размытие фона",
+  "Tilt": "Наклон",
+  "Hour": "Время суток",
+  "Colours": "Цвета",
+  "Dark edges": "Виньетка",
+  "Cinema bars": "Чёрные полосы, как в кино",
+  "Picture size": "Размер снимка",
+  "Take a photo": "Сделать снимок",
+  "As in the match": "Как в матче",
+  "Clear#weather": "Ясно",
+  "The photo could not be saved": "Не удалось сохранить снимок"
  }
 }
