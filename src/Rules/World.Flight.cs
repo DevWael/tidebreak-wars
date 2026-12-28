@@ -144,8 +144,9 @@ public sealed partial class World
         // A point of the circle a little further on. From far away that leads it to the edge, and never over the middle.
         long goalX = middleX + (cx * 800 - cy * 600) * wide / (far * 1000), goalY = middleY + (cy * 800 + cx * 600) * wide / (far * 1000);
         Bank(i, (int)(goalX - X[i]), (int)(goalY - Y[i]), TypeOf(i).Turn);
-        X[i] = Math.Clamp(X[i] + FaceX[i] * speed / 1000, 0, Map.Wide * Map.CellSize - 1);
-        Y[i] = Math.Clamp(Y[i] + FaceY[i] * speed / 1000, 0, Map.High * Map.CellSize - 1);
+        (int driftX, int driftY) = Berths(i, speed);
+        X[i] = Math.Clamp(X[i] + FaceX[i] * speed / 1000 + driftX, 0, Map.Wide * Map.CellSize - 1);
+        Y[i] = Math.Clamp(Y[i] + FaceY[i] * speed / 1000 + driftY, 0, Map.High * Map.CellSize - 1);
         (_wayX[i], _wayY[i], _moved[i]) = (X[i] - oldX, Y[i] - oldY, true);
     }
 
