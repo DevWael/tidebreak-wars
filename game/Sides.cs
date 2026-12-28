@@ -55,8 +55,8 @@ public static class Sides
             if (_colour[p] < 0) _colour[p] = Enumerable.Range(0, Colours).First(c => !_colour.Contains(c));
     }
 
-    /// <summary>Which of the colours a player has on the screen now. The switch in the settings works at once, also in the middle of a match.</summary>
-    private static int Look(int player) => !Settings.Has(Habit.PlainSides) ? _colour[player] : player == Battle.Player ? Me : SideOf(player) == Own ? Friend : Foe;
+    /// <summary>Which of the colours a player has on the screen now. The switch in the settings works at once, also in the middle of a match. On the map of the conquest everybody keeps his own: there several enemies stand beside each other.</summary>
+    private static int Look(int player) => !Settings.Has(Habit.PlainSides) || Paint.Calm ? _colour[player] : player == Battle.Player ? Me : SideOf(player) == Own ? Friend : Foe;
     private static int LookOf(int side) => _lead[side] < 0 ? Math.Min(side, Colours - 1) : Look(_lead[side]);
 
     /// <summary>The colour of a team is that of its first player, and of your own team it is yours.</summary>
