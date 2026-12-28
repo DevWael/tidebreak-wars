@@ -118,7 +118,7 @@ public partial class Weigh(Main main, string parts) : Node
             await Frames(1);
             (long[] without, double less) = await Count(1);
             foreach (Node3D one in shown) foreach (VisualInstance3D part in Within(one)) RenderingServer.InstanceSetVisible(part.GetInstance(), part.IsVisibleInTree());
-            if (all[0] != without[0] || all[2] != without[2]) found.Add((all[1] + all[3] - without[1] - without[3], $"    {group.Key,-34} {all[0] - without[0],6} calls {all[1] - without[1],10:N0} triangles, shadows {all[2] - without[2],6} {all[3] - without[3],10:N0}, {time - less,6:F0} ms"));
+            if (all[0] != without[0] || all[2] != without[2]) found.Add((all[1] + all[3] - without[1] - without[3], $"    {group.Key,-34} {all[0] - without[0],6} calls {all[1] - without[1],10:N0} triangles, shadows {all[2] - without[2],6} {all[3] - without[3],10:N0}, {time - less,6:F0} ms")); // no text
         }
         foreach ((_, string line) in found.OrderByDescending(f => f.Item1)) GD.Print(line);
     }
