@@ -31,7 +31,7 @@ public partial class Weigh(Main main, string parts) : Node
         if (!OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"loops at once: {AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJitForLoops", out bool quick) && !quick}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
         try { foreach (string part in parts.Split(',')) await Scene(part); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); _began = Time.GetTicksUsec(); } }

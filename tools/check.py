@@ -143,6 +143,8 @@ def handed_checks():
     """What the engine's library makes inside a call nobody holds, so it can be lost in the middle: docs/hunt.md. src/Holder holds all the rest."""
     for file in sorted((ROOT / "game").glob("*.cs")):
         check(file.name == "Handed.cs" or "AddSurfaceFromArrays(" not in file.read_text(encoding="utf8"), f"game/{file.name}: use Handed.Surface in the place of AddSurfaceFromArrays")
+        if file.name != "Beside.cs" and not file.name.startswith("SelfTest"):
+            check(not re.search(r"(?<![\w.])Task\.Run\(|new Thread\(|GetTree\(\)\.Quit\(", file.read_text(encoding="utf8")), f"game/{file.name}: work beside the drawing goes through Beside.Run, and the end through Beside.Quit")
 
 
 def language_checks():

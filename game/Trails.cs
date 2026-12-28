@@ -53,7 +53,7 @@ public sealed class Trails
     {
         if (_marks[square] is { } known) return known;
         // How deep it is there decides only how fast a mark fades: that can come a moment later, and the picture does not wait.
-        Task.Run(() =>
+        Beside.Run(() =>
         {
             var depth = new byte[Side * Side];
             int left = square % Across * Inner - 1, top = square / Across * Inner - 1;
@@ -175,7 +175,7 @@ public sealed class Trails
         Finish();
         int water = (int)((level + 10) * 10), band = _band;
         _band = (_band + 1) % Bands;
-        _fading = Task.Run(() => { for (int square = band; square < _marks.Length; square += Bands) FadeSquare(square); });
+        _fading = Beside.Run(() => { for (int square = band; square < _marks.Length; square += Bands) FadeSquare(square); });
 
         void FadeSquare(int square)
         {
