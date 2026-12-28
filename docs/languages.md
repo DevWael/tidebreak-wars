@@ -124,6 +124,21 @@ They are a story, so they are written anew in each language and not translated. 
 - **The mast** is a mast where the word fits a tower of steel. In Chinese, Japanese and Korean it is 铁塔, 鉄塔, 철탑.
 - A line is at most three lines on the card, about 100 Latin letters. A goal has room for about 40 letters beside its clock.
 - **Nine Arms** are the arms of a river, so the word is that of rivers where the language has one: 九河, рукава, 九つの川, 아홉 물길, شاخه.
+- **Station Ten** is a child: short sentences, very proud, never rude. In Japanese it says わたし and ～だよ, in Korean 저 and ～요. It calls the player and the others "you" as a child does.
+- **Gleb** says as little as possible, never "please" before the end. In Korean he speaks as older men do (～소, ～오), in Japanese he says 俺 and ～だ. **Henning** is formal and correct also when he is angry: usted, vous, вы, です. To Station Ten both say "du", "tú", "tu", "ты".
+- **"Did I do well?"** comes in every mission of Station Ten, and at the end somebody says "Well done". Both must be the same words, or the end does not work:
+
+| | The question | The answer |
+| --- | --- | --- |
+| Arabic | هل أحسنت؟ | أحسنتِ |
+| Spanish, Portuguese | ¿Lo hice bien? Mandei bem? | Lo hiciste bien. Mandou bem |
+| Turkish, Chinese | Başardım mı? 我做得好吗？ | Başardın. 你做得好 |
+| German, French | Hab ich das gut gemacht? C'était bien ? | Gut gemacht. C'était bien |
+| Russian, Ukrainian | Я молодец? Я молодець? | Молодец. Молодець |
+| Japanese, Korean, Persian | よくできた？ 저 잘했어요? کارم خوب بود؟ | よくできた. 잘했다. کارت خوب بود |
+
+- **"Go away"** (Trial Day) is said again in Hide and Seek, word for word. **"It begins with an S"** names the first letter of the word for "sorry" of that language, which Gleb says right after it: change both together.
+- **"Exact change, please"** is what the old machine says in The Toll, and once more in its sleep.
 
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
 
