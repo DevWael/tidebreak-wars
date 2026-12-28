@@ -536,7 +536,7 @@ def main():
         spec = importlib.util.spec_from_file_location(file.stem, file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        for name, (make, folder, *larger) in module.MODELS.items():
+        for name, (make, folder, *larger) in getattr(module, "MODELS", {}).items():  # some files only have paints
             if not wanted or name in wanted:
                 model = make()
                 if hasattr(model, "build"):
