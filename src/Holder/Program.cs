@@ -64,7 +64,6 @@ foreach (MethodDefinition method in module.GetTypes().SelectMany(t => t.Methods)
         foreach (Instruction line in lines.Skip(1)) { il.InsertAfter(at, line); at = line; }
         calls++;
     }
-    body.InitLocals = true;
     body.OptimizeMacros();
 }
 var written = new MemoryStream();
