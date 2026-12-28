@@ -73,7 +73,7 @@ public partial class ArmouryLook(Main main, string folder) : Node
     }
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-    private static string Memory() => $"{System.Environment.WorkingSet / 1_000_000} MB, engine {OS.GetStaticMemoryUsage() / 1_000_000}, C# {GC.GetTotalMemory(false) / 1_000_000}, objects {Performance.GetMonitor(Performance.Monitor.ObjectCount)}, nodes {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)}, card {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1e6:F0} MB";
+    private static string Memory() => $"{System.Environment.WorkingSet / 1_000_000} MB, engine {OS.GetStaticMemoryUsage() / 1_000_000}, C# {GC.GetTotalMemory(false) / 1_000_000}, objects {Performance.GetMonitor(Performance.Monitor.ObjectCount)}, nodes {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)}, card {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1e6:F0} MB"; // no text
 
     /// <summary>So many seconds of the armoury go by without a picture. It needs --fixed-fps.</summary>
     private async Task Wait(float seconds)

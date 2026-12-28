@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// The armoury has 190 models, and all of them together would fill half a GB of the graphics card and take seconds to come from the disk. So there is one
 /// small file with a coarse shape of each and one picture with the paint of all, a tile for each. Every model begins with these, and whoever is near
-/// gets its own: see ArmouryView.Refine. tools/armoury.sh pack makes both files anew after a change to a model.
+/// gets its own: see ArmouryView.Refine. `godot --headless --path game -- --armoury-pack` makes them anew after a change to a model: docs/armoury.md.
 /// </summary>
 public static class Standins
 {
@@ -85,7 +85,7 @@ public static class Standins
             parts[(int)Mesh.ArrayType.TexUV] = places;
             corners += places.Length;
             var shape = new ArrayMesh();
-            shape.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, parts);
+            Handed.Surface(shape, parts);
             all.CreateItem(n);
             all.SetItemName(n, NameOf(files[n]));
             all.SetItemMesh(n, shape);
