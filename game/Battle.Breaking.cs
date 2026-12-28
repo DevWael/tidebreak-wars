@@ -352,6 +352,6 @@ public partial class Battle
     internal void Wreck(int unit)
     {
         _step.Wait();
-        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]);
+        typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]); // no text
     }
 }
