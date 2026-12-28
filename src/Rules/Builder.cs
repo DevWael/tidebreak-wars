@@ -932,7 +932,7 @@ public sealed partial class Builder
         TidePhase phase = clock.Phase(tick);
         bool land = phase == TidePhase.Ebb && clock.TicksToNextPhase(tick) > Slowed(65 * Second) || phase == TidePhase.Falling && clock.TicksToNextPhase(tick) < Ahead;
         bool sea = phase == TidePhase.Flood && clock.TicksToNextPhase(tick) > 60 * Second || RidesIn(phase, clock);
-        land = IsMoment(phase, clock, land);
+        land = IsMoment(phase, clock, land) && !IsEarly(tide);
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             // The Ebb is over and it did not dare. Waiting for ever wins nothing, so next time fewer will do.
