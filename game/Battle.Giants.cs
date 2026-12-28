@@ -175,6 +175,7 @@ public partial class Battle
                 _sounds.PlayAt(wet ? "giant_wade" : "giant_step", foot, softer: heavy ? 0 : 3);
                 Tread(foot, 1, heavy ? 34 : 26);
                 Quake(foot, heavy ? 0.42f : 0.24f);
+                _units.Feel(foot, 0.8f); // who stands under it is thrown aside
                 if (!wet) _terrain.Scenery?.Fell(foot, heavy ? 4.5f : 3.5f, heavy, 0.3f); // what stands where it steps lies down
                 break;
             case EventKind.GiantStrikes:
