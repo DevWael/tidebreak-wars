@@ -4240,5 +4240,12 @@
   "Radar gone by 2:00": "2:00 전에 레이더 파괴",
   "None past the tanks": "전차 뒤로 통과 없음",
   "As good as new": "새것처럼"
+ },
+ "wild land": {
+  "Volcano": "화산",
+  "Rockfall": "낙석",
+  "Whirlwind": "용오름",
+  "Wild land": "거친 자연",
+  "Not on this map": "이 지도에는 없음"
  }
 }

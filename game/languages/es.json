@@ -4326,5 +4326,12 @@
   "Radar gone by 2:00": "Sin radar antes de 2:00",
   "None past the tanks": "Nadie pasa los tanques",
   "As good as new": "Como nuevos"
+ },
+ "wild land": {
+  "Volcano": "Volcán",
+  "Rockfall": "Desprendimiento",
+  "Whirlwind": "Tromba marina",
+  "Wild land": "Naturaleza salvaje",
+  "Not on this map": "No en este mapa"
  }
 }

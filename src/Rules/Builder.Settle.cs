@@ -160,7 +160,7 @@ public sealed partial class Builder
             points += _match.Owner[v] == _side ? 45 : _match.Owner[v] < 0 ? 60 : 25;
         }
         foreach (Landmark place in _match.Landmarks) if (Far(place.Cell, cell) < 170_000L * 170_000) points += 30;
-        foreach (GoldField field in _match.Gold) if (View.Knows(field.Cell) && Far(field.Cell, cell) < 170_000L * 170_000) points += Math.Min(70, field.Seen[_side] / 300);
+        foreach (GoldField field in _match.Gold) if (View.Knows(field.Cell) && Far(field.Cell, cell) < (field.Fresh ? 330_000L * 330_000 : 170_000L * 170_000)) points += Math.Min(70, field.Seen[_side] / 300);
         return points;
     }
 

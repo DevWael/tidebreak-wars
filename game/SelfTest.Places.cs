@@ -15,7 +15,7 @@ public partial class SelfTest
         await Frames(3);
         Shoot("places-rules");
         Check("the rules with the places fit the screen", Fits() && Says("PLACES TO CAPTURE") && Says("MAP"));
-        Button off = Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text == "Off").DefaultIfEmpty(FindButton(main, "Off")!).Last();
+        Button off = Find<Button>(main).Where(b => b.IsVisibleInTree() && !b.Disabled && b.Text == "Off").DefaultIfEmpty(FindButton(main, "Off")!).Last();
         await Click(off.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
         var kept = new ConfigFile();
