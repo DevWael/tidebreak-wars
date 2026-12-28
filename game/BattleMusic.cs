@@ -24,7 +24,7 @@ public partial class BattleMusic : Node
     private Conductor _conductor = new();
     private Band _band = null!;
     private Battle? _battle;
-    private int _heard, _first, _late;
+    private int _heard, _first;
     private double _since;      // seconds since the last reading
     private float _in;          // 0 when no match plays
 
@@ -156,16 +156,31 @@ public partial class BattleMusic : Node
             player.VolumeDb = -60;
             if (n == 3) player.PitchScale = (float)voice.Pitch;
             player.Play((float)voice.At);
-            _late = 0;
         }
-        // The engine may have mixed between two of our questions: then the coming bars are a few milliseconds off. Nobody hears them yet.
-        if (_band.Coming is not { } coming || !sure) return;
-        int other = Array.IndexOf(_band.Voices, coming);
-        if (++_late is not (3 or 6)) return;
-        _band.Main.At = _players[main].GetPlaybackPosition();
-        double off = _players[other].GetPlaybackPosition() - _band.ComingAt;
-        if (Math.Abs(off) < 0.004) { Apart = Math.Max(Apart, Math.Abs(off)); return; }
-        if (_late == 6) { Apart = Math.Max(Apart, Math.Abs(off)); return; }
-        _players[other].Play((float)_band.ComingAt);
+        Approach(main, sure);
     }
+
+    /// <summary>
+    /// Finding the place in a file takes some milliseconds, and the engine goes on meanwhile: so the coming bars can be off by one step of the
+    /// mixer. Nobody hears them yet. They run a little faster or slower until they fit, and then as they are.
+    /// </summary>
+    private void Approach(int main, bool sure)
+    {
+        for (int n = 0; n < 2; n++) if (_players[n].PitchScale != 1 && (_band.Coming == null || _band.Voices[n] != _band.Coming)) _players[n].PitchScale = 1;
+        if (_band.Coming is not { } coming || !sure) { if (_off is { } last) (Apart, _off) = (Math.Max(Apart, Math.Abs(last)), null); return; }
+        AudioStreamPlayer player = _players[Array.IndexOf(_band.Voices, coming)];
+        double before = _players[main].GetPlaybackPosition(), there = player.GetPlaybackPosition();
+        if (before != _players[main].GetPlaybackPosition()) return; // the engine mixed between the questions
+        _band.Main.At = before;
+        // It may be in the middle of its work, with one piece already further and the other not: the middle one of three answers is right.
+        double told = there - _band.ComingAt;
+        if (_off == null) (_told[0], _told[1]) = (told, told);
+        double off = Math.Max(Math.Min(_told[0], _told[1]), Math.Min(Math.Max(_told[0], _told[1]), told));
+        (_told[0], _told[1], _off) = (_told[1], told, off);
+        float pitch = Math.Abs(off) < 0.0015 ? 1 : 1 - (float)Math.Clamp(off / 0.06, -0.4, 0.4);
+        if (player.PitchScale != pitch) player.PitchScale = pitch;
+    }
+
+    private readonly double[] _told = new double[2];
+    private double? _off; // how far the coming bars were from their place when they were asked last
 }
