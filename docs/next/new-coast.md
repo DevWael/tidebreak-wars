@@ -1,0 +1,29 @@
+You make **a new coast for every match** for the game Tidebreak Wars (Godot 4.8 .NET, C#). Your branch: `new-coast`.
+
+**Why.** There are seven large maps. After some weeks one knows them. A match on land that nobody has ever seen is a new match: where is the enemy, which way falls dry, where is gold. "New coast" in the set-up draws one, by a number, and it is as beautiful and as fair as those made by hand.
+
+**To do** (look first at docs/maps.md, tools/maps/big.py, land.py, forts.py, check_big.py, data/maps/*.json and *.land, src/Rules/Map*.cs, game/Landscape.cs, game/Ahead.cs):
+- **The land** is worked out in C# in the game from one number, beside the menu, in a few seconds: coast, islands, rivers with valleys, hills with ramps, flats that fall dry, straits, fords, bridges, woods, villages and roads, one great fortress and small forts, gold, oil, vents, salvage, harbours. By the same rules as the big maps, not a sum of noise: a story first (an estuary, a ring of islands, a broken cliff coast, a volcano, a lagoon behind a bar, fjords), then the land that follows from it. Six kinds of land or more, in the climates that exist.
+- **The tide matters on every one of them:** at least two ways that open and close, and something worth having out on the flats.
+- **For 2 to 8 players**, on the size that fits, and **fair:** the limits of check_big.py hold in the game too. A land that fails is thrown away and the next is drawn; the player never notices. Measure with matches (`teams`, `pairs`) that start places on 30 drawn coasts win about equally often.
+- **In the set-up:** "New coast" among the maps, with its picture, the start places, and one button that draws another. The number can be typed in to get the same coast again. Its name is made too (short, good to say, in every language: an invented name that needs no translation, or a pattern that has one).
+- **Everything works on it:** saves (the number is saved, not the land; and an old number gives the same land for ever, or the save says so), replays, films, daily challenge, bases, race, survival, harbour, weather, night, computers at every level, life in the villages, the small map.
+- **The same on every computer:** only whole numbers or a way of counting that is the same on Mac and Linux, because the rules stand on it.
+
+Show me early: first six coasts as pictures from above at Ebb and at Flood, before the rest.
+
+**Start** from origin/claude/wonderful-faraday-rx0das: it is main with what comes next. Take newer states of it whenever it suits you, without asking; your pull request goes to main. Read docs/threads.md (rules for all threads; your work is new and has no point there yet, so describe it in a document of your own and leave docs/threads.md to me), docs/wording.md, docs/rules.md, docs/saves.md, docs/teams.md, docs/economy.md, docs/countries.md (Respect), docs/arsenal.md. Set up with tools/cloud_setup.sh.
+
+**Taste:** Red Alert 3 is the taste, never the source: no names, looks or sounds from it. The owner plays alone against computers. He wants: easy to understand at once, no annoying clicks, hits that feel strong, few messages (no cards, no news that makes noise, lost units are silent), short simple words.
+
+**The owner's words tonight: "I need you to impress me. Go wild."** So this must be something one wants to show to a friend. Do not stop at the first version that works: make it, look at pictures of it as a strict judge who knows the best strategy games, repair the weakest thing, and again, until you are proud of it. But the game must stay easy to understand, quick and fair.
+
+**Texts.** Few words on the screen. No helper lines (docs/wording.md, rule 8): the owner dislikes every line that explains the screen. Every new text goes through T(), N() or P() and gets an Arabic line in game/languages/ar.json (docs/languages.md; `python3 tools/languages.py` and `tools/check.py` say what is missing). The other eleven languages come from the languages thread after the join; missing texts there are no fault of yours. Arabic is read from right to left: look at it too.
+
+**The owner is busy and may be asleep.** Decide everything by yourself, write the decision down in your document, never wait for an answer. If the test only fails at "at a higher speed of the game everything is faster" or in the part `saves` by a time limit, run that part alone: they measure by the clock.
+
+**Others at work at the same time:** trees and plants (branch nature), sea and sky, life in the world, balance, fair starts, characters of the commanders, a hunt for faults, languages, the film for the home screen, and four new ones: smooth, new-coast, station-eleven, interface. Talk to nobody but me. Keep your code in files of your own and changes in shared files small. The machine: 4 processors, 15 GB. One full test at a time.
+
+**Rules.** Work only on your own branch, commit and push often. Author's name and email from `git log -1 --format='%an%n%ae' origin/main`. No Claude attribution, no session links, no model names in commits, code or the text you write for the pull request (a footer that GitHub adds by itself is known; keep it out of commit messages). Simple English. GitHub only through `gh api` (REST). Save quota: two or three sub-agents in all, one of them as the fresh reader at the end. Keep your rules in files of your own and changes in shared files small. Split long measurements and run them side by side, but not beside a test. A test that waits for a match must also stop when `match.Winner >= 0`. You need not wait for the owner's approval for normal steps; if the permission system blocks something, do not work around it, tell me. Merge main when I tell you.
+
+**At the end:** newest main merged, tools/test_all.sh ALL PASS, docs, one pull request with two or three pictures. Report its number, the tested commit and tree, and what is not reached or not proven to me (your parent session). I merge.

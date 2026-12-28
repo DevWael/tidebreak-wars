@@ -510,7 +510,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             Cut(Menu.Words(words, enemy == null ? Side(match.Own, friends) : Language.IsEnglish ? T($"{Side(match.Own, friends)} vs {Side(enemy, others)}") : T($"Against {Side(enemy, others)}"), 19, Menu.Ink, Look.Strong));
             string kind = Menu.Facts(match.Kind == PlayedMatch.Survival ? P(match.Waves ?? 0, $"{match.Waves} wave", $"{match.Waves} waves") : match.Players.Length > 2 ? match.Sides : "", NameOf(2, match.Map)), all = Menu.Facts(kind, NameOf(1, match.Level));
             // With the largest letters there is no room for the level beside a long name.
-            Cut(Menu.Words(words, _tight && Look.Wide(all, 18) > 138 ? kind : all, 18, Soft));
+            Cut(Menu.Words(words, _tight && Look.Wide(all, 18) > 138 ? kind : all, !_tight && Look.Wide(all, 18) > 188 ? 17 : 18, Soft));
             VBoxContainer when = Menu.Column(row, 0);
             when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Right(Menu.Words(when, Records.Time(match.Seconds), 19, Menu.Ink, Look.Strong), 104);

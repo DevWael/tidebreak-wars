@@ -76,6 +76,17 @@ public sealed partial class PadHand
         Move(place.On.GetGlobalRect().GetCenter().Clamp(Vector2.Zero, Edge));
     }
 
+    /// <summary>The ring goes to a button because the player has opened or closed something that lies beside what he pressed.</summary>
+    public static void Show(Control? on)
+    {
+        if (_one is not { _byCross: true } hand || !IsInstanceValid(hand) || on == null || !Pad.InUse || !on.IsVisibleInTree()) return;
+        hand._goal = on;
+        hand._look = 6;
+    }
+
+    /// <summary>Where the ring is on its way to.</summary>
+    public static Control? Goal => _one is { } hand && IsInstanceValid(hand) ? hand._goal : null;
+
     private void Renew() { _places = PadMenus.Find(GetViewport()); _lookAt = _clock + 0.12; }
 
     private void Browse(float delta)
