@@ -26,7 +26,7 @@ public partial class Battle
     {
         if (_wild == null) return;
         _wild.Draw(tick, level, Camera, _focus, delta);
-        _sounds.Mountain(_wild.Loud);
+        _sounds.Mountain(_wild.Loud, _wild.Howl);
         // Birds fly up and people run home, first near the mountain and then further away.
         float now = tick / Tide.TicksPerSecond;
         if (Upheaval is not { } one || now - _stirred < 4 || tick < one.Told + 6 * Tide.TicksPerSecond || tick > one.DangerUntil) return;
@@ -41,8 +41,8 @@ public partial class Battle
         switch (happened.Kind)
         {
             case EventKind.LandWakes:
-                Shock.Send(place, 0.8f);
-                _sounds.PlayAt("eruption", place);
+                if (Match.Wild.All[happened.Unit].Kind == WildKind.Volcano) Shock.Send(place, 0.8f);
+                if (Match.Wild.All[happened.Unit].Kind is WildKind.Volcano or WildKind.Slide) _sounds.PlayAt("eruption", place);
                 break;
             case EventKind.RockFell:
                 bool wet = _terrain.Land.HeightAt(place.X, place.Z) < WaterLevel - 0.3f;

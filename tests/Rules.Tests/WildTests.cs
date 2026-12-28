@@ -14,30 +14,32 @@ public class WildTests
 
     private static bool Fits(UnitType type) => type.Mover == Mover.Land && type.Role == Role.Tank;
 
-    private static Match Waking(int place, int from)
+    private static Match Waking(int place, int from, string map = Island)
     {
-        var match = new Match(MatchSetup.Bases(5) with { Map = Island });
+        var match = new Match(MatchSetup.Bases(5) with { Map = map });
         match.WakeAt(place, from);
         return match;
     }
 
     [Theory]
-    [InlineData("1v1")]
-    [InlineData("2v2")]
-    [InlineData("4v4")]
-    public void It_wakes_once_or_twice_between_minute_8_and_20_and_never_two_at_a_time(string teams)
+    [InlineData(Island, "1v1")]
+    [InlineData(Island, "4v4")]
+    [InlineData("Northern Fjords", "2v2")]
+    [InlineData("Coral Isles", "1v1")]
+    [InlineData("Salt Coast", "2v2")]
+    public void It_wakes_once_or_twice_between_minute_8_and_20_and_never_two_at_a_time(string map, string teams)
     {
         var many = new HashSet<int>();
         for (ulong seed = 1; seed <= 12; seed++)
         {
-            Upheaval[] all = new Match(Setup(seed, teams)).Wild.All;
+            Upheaval[] all = new Match(Setup(seed, teams) with { Map = map }).Wild.All;
             many.Add(all.Length);
             Assert.InRange(all.Length, 1, 2);
             foreach (Upheaval one in all)
             {
                 Assert.InRange(one.From, 8 * 60 * Second, 20 * 60 * Second);
                 Assert.Equal(one.From - WildPlan.Told * Second, one.Told);
-                Assert.True(one.DangerUntil < one.Until);
+                Assert.True(one.DangerUntil <= one.Until);
             }
             if (all.Length < 2) continue;
             Assert.True(all[0].Until < all[1].Told);
@@ -46,14 +48,17 @@ public class WildTests
         Assert.Contains(1, many);
     }
 
-    [Fact]
-    public void Nothing_dangerous_comes_near_a_start_place()
+    [Theory]
+    [InlineData(Island)]
+    [InlineData("Northern Fjords")]
+    [InlineData("Coral Isles")]
+    [InlineData("Salt Coast")]
+    public void Nothing_dangerous_comes_near_a_start_place(string map)
     {
-        MapPlan plan = MapFile.Plan(Island);
-        var match = new Match(Setup(1));
+        MapPlan plan = MapFile.Plan(map);
         for (int place = 0; place < WildPlan.Of(plan.Id)!.Places.Length; place++)
         {
-            match = Waking(place, 100);
+            Match match = Waking(place, 100, map);
             Upheaval one = match.Wild.All[0];
             foreach (var start in plan.Starts) Assert.True(one.FromDanger(start.Land[0], start.Land[1]) > 90_000, $"place {place}: {one.FromDanger(start.Land[0], start.Land[1])} mm");
             Assert.All(one.Rocks, r => Assert.True(one.FromDanger(r.X, r.Y) <= 0, "a rock outside of what the small map shows"));
@@ -153,5 +158,89 @@ public class WildTests
         two.WakeAt(1, 60 * Second);
         for (int n = 0; n < 150 * Second; n++) { one.Step(); two.Step(); }
         Assert.Equal(one.Fingerprint(), two.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void A_fallen_mountain_opens_a_way_that_no_tide_closes(int place)
+    {
+        Match match = Waking(place, 60, "Northern Fjords");
+        Upheaval one = match.Wild.All[0];
+        GoldField field = match.Gold[^1];
+        while (match.World.Tick <= one.Until) match.Step();
+        Assert.Equal(field.Full, field.Left);
+        Bend[] stream = WildPlan.Of("fjords")!.Places[place].Streams[0];
+        Map map = match.World.Map;
+        // From its shore to the other end tanks drive on it at high water.
+        for (int n = 3; n + 1 < stream.Length; n++)
+            for (int part = 0; part < 10; part++)
+            {
+                int cell = map.CellAt((stream[n].X * (10 - part) + stream[n + 1].X * part) * 100, (stream[n].Z * (10 - part) + stream[n + 1].Z * part) * 100);
+                Assert.True(map.NeverCloses(Mover.Land, cell), $"{cell % map.Width * 2},{cell / map.Width * 2}: {map.Ground[cell]} mm");
+            }
+    }
+
+    [Fact]
+    public void The_wave_takes_who_stands_low_and_spares_who_stands_high()
+    {
+        Match match = Waking(0, 60, "Northern Fjords");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        int ship = Enumerable.Range(0, world.Types.Count).First(n => world.Types[n].Mover == Mover.Ship && !world.Types[n].IsBuilding), tank = Enumerable.Range(0, world.Types.Count).First(n => Fits(world.Types[n]));
+        int low = world.Add(ship, 0, Near(world.Map, one, 90, h => h < -1800)), high = world.Add(tank, 0, Near(world.Map, one, 130, h => h > 6000));
+        (int before, int above) = (world.Health[low], world.Health[high]);
+        while (world.Tick < one.From + 16 * Second) match.Step();
+        Assert.InRange(world.Health[low], before / 2, before - 1);
+        Assert.Equal(above, world.Health[high]);
+    }
+
+    private static int Near(Map map, Upheaval one, int metres, Func<int, bool> fits)
+    {
+        for (int turn = 0; turn < 64; turn++)
+        {
+            int cell = map.CellAt(one.X + (int)(Math.Cos(turn * 0.098) * metres * 1000), one.Y + (int)(Math.Sin(turn * 0.098) * metres * 1000));
+            if (fits(map.Ground[cell]) && !one.Cells.Contains(cell)) return cell;
+        }
+        throw new InvalidOperationException("no such place");
+    }
+
+    [Fact]
+    public void A_whirlwind_tears_at_what_is_near_its_foot_and_goes_its_way()
+    {
+        Match match = Waking(0, 60, "Coral Isles");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        int ship = Enumerable.Range(0, world.Types.Count).First(n => world.Types[n].Mover == Mover.Ship && !world.Types[n].IsBuilding);
+        (int x, int y) = one.At(one.From + 10 * Second);
+        int unit = world.Add(ship, 0, world.Map.CellAt(x, y)), health = world.Health[unit], id = world.IdOf(unit);
+        while (world.Tick < one.From + 14 * Second) match.Step();
+        Assert.True(world.SlotOf(id) < 0 || world.Health[unit] < health || one.FromDanger(world.X[unit], world.Y[unit]) >= 0);
+        (int ax, int ay) = one.At(one.From);
+        (int bx, int by) = one.At(one.DangerUntil);
+        Assert.True(Math.Abs(ax - bx) + Math.Abs(ay - by) > 200_000);
+    }
+
+    [Fact]
+    public void In_a_wall_of_sand_nobody_sees_far_and_before_and_after_it_all_is_as_before()
+    {
+        Match match = Waking(0, 60, "Salt Coast");
+        World world = match.World;
+        Upheaval one = match.Wild.All[0];
+        int unit = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Kind[i] != Mover.Fixed);
+        int sees = world.InWeather(unit, 100_000), blind = 0;
+        bool was = false;
+        while (world.Tick <= one.Until)
+        {
+            match.Step();
+            if (!world.IsInSand(unit)) { Assert.Equal(sees, world.InWeather(unit, 100_000)); continue; }
+            was = true;
+            blind++;
+            Assert.Equal(sees * World.SandSight / 100, world.InWeather(unit, 100_000));
+        }
+        Assert.True(was && blind is > 40 * Second and < 80 * Second, $"{blind / Second} s");
+        Assert.False(world.IsInSand(unit));
+        Assert.Equal(match.Gold[^1].Full, match.Gold[^1].Left);
     }
 }

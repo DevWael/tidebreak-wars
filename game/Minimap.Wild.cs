@@ -39,7 +39,7 @@ public sealed partial class Minimap
         for (int n = 0; n < one.Cells.Length && one.When[n] <= since; n++)
         {
             float age = (since - one.When[n]) / (float)Tide.TicksPerSecond;
-            Color colour = cold ? new Color("3a3437").Lightened(one.Cells[n] % 3 == 0 ? 0.08f : 0) : new Color("ffb04a").Lerp(new Color("b0341a"), Mathf.Clamp(age / 60, 0, 1));
+            Color colour = one.Kind == WildKind.Slide ? new Color("77716b").Lightened(one.Cells[n] % 3 == 0 ? 0.12f : 0) : cold ? new Color("3a3437").Lightened(one.Cells[n] % 3 == 0 ? 0.08f : 0) : new Color("ffb04a").Lerp(new Color("b0341a"), Mathf.Clamp(age / 60, 0, 1));
             field.Picture.SetPixel(one.Cells[n] % Map.Width - left, one.Cells[n] / Map.Width - top, colour);
         }
         if (field.Texture == null) field.Texture = Handed.Texture(field.Picture); else field.Texture.Update(field.Picture);
@@ -48,6 +48,7 @@ public sealed partial class Minimap
     /// <summary>Until the rocks have stopped: everything inside this line is in danger.</summary>
     private void PaintWild(Snapshot now, Vector2 corner, Vector2 scale)
     {
+        if (Battle.Upheaval is { Kind: WildKind.Sand } wall) PaintSand(now, wall, corner, scale);
         if (Battle.Upheaval is not { } one || now.Tick >= one.DangerUntil || one.Line.Length == 0) return;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 5);
         Color line = Danger with { A = 0.75f + 0.25f * beat };
@@ -57,7 +58,24 @@ public sealed partial class Minimap
             DrawColoredPolygon(drawn, new Color(Danger, 0.10f + 0.14f * beat));
             DrawPolyline([.. drawn, drawn[0]], line, 2, true);
         }
-        Icon(this, WildSign.IconOf(one.Kind), corner + new Vector2(one.X, one.Y) / 1000 * scale, 17, Colors.White);
+        (int x, int y) = one.Kind == WildKind.Whirl ? one.At(now.Tick) : (one.X, one.Y);
+        Icon(this, WildSign.IconOf(one.Kind), corner + new Vector2(x, y) / 1000 * scale, 17, Colors.White);
+    }
+
+    /// <summary>Where the air is full of sand, with a bright line at its front.</summary>
+    private void PaintSand(Snapshot now, Upheaval wall, Vector2 corner, Vector2 scale)
+    {
+        if (now.Tick < wall.From) return;
+        Vector2 size = _size, goes = new(Math.Sign(wall.Way[^1].X - wall.Way[0].X), Math.Sign(wall.Way[^1].Y - wall.Way[0].Y));
+        // How deep the first corner is says where the front stands along its way.
+        float front = wall.InSand(0, 0, now.Tick) / 1000f, back = front - Upheaval.SandDeep / 1000f;
+        bool level = goes.X != 0;
+        float a = level ? goes.X > 0 ? back : -front : goes.Y > 0 ? back : -front, b = level ? goes.X > 0 ? front : -back : goes.Y > 0 ? front : -back, most = level ? size.X : size.Y;
+        (float from, float to) = (Mathf.Clamp(a, 0, most), Mathf.Clamp(b, 0, most));
+        if (to <= from) return;
+        DrawRect(level ? new Rect2(corner + new Vector2(from, 0) * scale, new Vector2(to - from, size.Y) * scale) : new Rect2(corner + new Vector2(0, from) * scale, new Vector2(size.X, to - from) * scale), new Color(0.86f, 0.62f, 0.32f, 0.34f));
+        float at = goes.X + goes.Y > 0 ? b : a;
+        if (at > 0 && at < most) DrawLine(corner + (level ? new Vector2(at, 0) : new Vector2(0, at)) * scale, corner + (level ? new Vector2(at, size.Y) : new Vector2(size.X, at)) * scale, new Color("ffd08a"), 2.5f);
     }
 
     private Upheaval? _bordered;
