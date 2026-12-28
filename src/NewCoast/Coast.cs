@@ -1,0 +1,131 @@
+using System.Runtime.InteropServices;
+
+namespace TidebreakWars.NewCoast;
+
+/// <summary>
+/// A coast that the game draws itself. One number says everything about it: whoever types it in gets the same land, on every computer. docs/new-coast.md tells how it is made.
+/// </summary>
+public sealed class Coast
+{
+    /// <summary>
+    /// Goes up with every change that gives a number another land. It is a part of the name under which saves, replays and the record know a coast, so an old save says that it
+    /// belongs to another version instead of putting its tanks on land that is not there any more. A test compares some coasts with what they were.
+    /// </summary>
+    public const int Version = 1;
+    public const int MostNumber = 99_999;
+    private const string Name = "New Coast"; // no text
+
+    public int Number { get; }
+    public int Places { get; }
+    public Story Story => _land.Plan.Story;
+    public string Climate => _land.Climate.Name;
+    /// <summary>The size in cells of 2 m, and for each cell its height in mm and its kind of ground, row by row.</summary>
+    public int Wide => _find.M.Wide;
+    public int High => _find.M.High_;
+    public short[] Ground { get; }
+    public byte[] Kind { get; }
+    /// <summary>How many were drawn until this one was good, and what is still wrong with it: nothing, unless no try was good.</summary>
+    public int Tries { get; }
+    public IReadOnlyList<string> Wrong => _find.Wrong;
+
+    private readonly Raise _land;
+    private readonly Find _find;
+    private readonly Lazy<View> _view;
+    /// <summary>What the player sees. The work begins when somebody asks for the first time.</summary>
+    public View View => _view.Value;
+
+    /// <summary>Every number has a size: 4, 6 or 8 start places.</summary>
+    public static int PlacesOf(int number) => 4 + 2 * (number % 3);
+    /// <summary>The number next to another one with room for so many players, or itself.</summary>
+    public static int WithRoom(int number, int players)
+    {
+        int wanted = players <= 4 ? 0 : players <= 6 ? 1 : 2, to = number / 3 * 3 + wanted;
+        return to > MostNumber ? to - 3 : Math.Max(1, to);
+    }
+
+    public static string TitleOf(int number) => $"{Name} {Version}.{number}";
+    /// <summary>The number of a coast, or nothing when the title is of another map or of a coast from another version.</summary>
+    public static int? NumberOf(string? title) => title != null && title.StartsWith($"{Name} {Version}.", StringComparison.Ordinal) && int.TryParse(title.AsSpan(Name.Length + Version.ToString().Length + 2), System.Globalization.NumberStyles.None, null, out int number) && number is >= 1 and <= MostNumber && title == TitleOf(number) ? number : null;
+    /// <summary>Whether the title is of any coast, also one that this version cannot draw any more.</summary>
+    public static bool IsTitle(string? title) => title?.StartsWith(Name + " ", StringComparison.Ordinal) == true;
+
+    private const int Most = 24, MostPlans = 60;
+
+    public Coast(int number)
+    {
+        (Number, Places) = (number, PlacesOf(number));
+        Raise? land = null;
+        Find? find = null;
+        for (int plan = 0, tries = 0; tries < Most; plan++)
+        {
+            var next = new Plan(number / 3, Places, plan);
+            if (plan % MostPlans != MostPlans - 1 && next.Uneven() > 1.12f) continue;
+            tries++;
+            var raised = new Raise(next);
+            var found = new Find(raised);
+            if (find == null || found.Miss < find.Miss) (land, find, Tries) = (raised, found, tries);
+            if (find.Miss == 0) break;
+        }
+        (_land, _find) = (land!, find!);
+        (Ground, Kind) = ([.. _find.M.Ground.Select(g => (short)g)], [.. _find.M.Kind.Select(k => (byte)k)]);
+        _view = new(() => new View(_land));
+    }
+
+    private static readonly Lock _door = new();
+    private static readonly List<Lazy<Coast>> _kept = [];
+    private static readonly List<int> _numbers = [];
+
+    /// <summary>The coast with this number. The last three stay in memory, so that going back and forth in the menu costs nothing.</summary>
+    public static Coast Of(int number)
+    {
+        Lazy<Coast> coast;
+        lock (_door)
+        {
+            int at = _numbers.IndexOf(number);
+            coast = at >= 0 ? _kept[at] : new Lazy<Coast>(() => new Coast(number));
+            if (at >= 0) { _kept.RemoveAt(at); _numbers.RemoveAt(at); }
+            _kept.Add(coast);
+            _numbers.Add(number);
+            if (_kept.Count > 3) { _kept.RemoveAt(0); _numbers.RemoveAt(0); }
+        }
+        return coast.Value;
+    }
+
+    // ---- The plan, for the rules: places in mm ----
+
+    private int[] Mm(int cell) => [cell % Wide * 2000 + 1000, cell / Wide * 2000 + 1000];
+    private static int[] Exactly(P p) => [Measure.Mm(p.X), Measure.Mm(p.Z)];
+    private int[] Middle(P p) => Mm(_find.M.Cell(p));
+
+    public IEnumerable<(int[] Land, int[] Sea, int[] Harbour, int[] Front)> Starts => Enumerable.Range(0, Places).Select(s => (Mm(_find.Homes[s]), Mm(_find.Seas[s]), Mm(_find.Harbours[s]), Mm(_find.Fronts[s])));
+    public IEnumerable<(string[] Names, int[][][] Places)> Vents => _find.Vents.Select(v => (v.Names, v.Places.Select(p => p.Select(Mm).ToArray()).ToArray()));
+    public IEnumerable<int[][][]> Salvage => _find.Salvage.Select(v => v.Places.Select(p => p.Select(Mm).ToArray()).ToArray());
+    public IEnumerable<(string Name, int[] From, int[] To, int Wide, int Deck)> Bridges => _land.Bridges.Select((b, n) => ("Bridge", Exactly(b.From), Exactly(b.To), Measure.Mm(b.Wide), Measure.Mm(b.Deck)));
+    public IEnumerable<(string Name, int[] Place, int Reach, bool Great, int[][] Gates, int[] Weak)> Forts => _land.Forts.Select(f => (NameOf(f), Middle(f.Middle), Exact.Floor(f.Stamp.Reach / 2 + 0.5f), f.Great, f.Holes.Where(h => !h.Gap || h.At != f.Weak.At).Select(h => Middle(h.At)).ToArray(), Middle(f.Weak.At)));
+
+    // The names are those of the maps made by hand: they are good, and there are words for them in every language.
+    private static readonly Dictionary<string, string[]> _forts = new()
+    {
+        ["storm"] = ["Tempest Fort", "Tin Fort", "Gull Tower", "North Battery", "Moor Redoubt"], ["desert"] = ["Fortress of the Salt", "Fort of the Wells", "Cistern Tower", "Customs Rock", "Canyon Watch"],
+        ["delta"] = ["City of the Nine Arms", "Fork Fort", "Lotus Tower", "Heron Rock", "Mouth Fort"], ["north"] = ["Sound Fortress", "Pass Fort", "Narrows Tower", "Frozen Sound Battery", "Kelp Ruin"],
+        ["coral"] = ["Pearl Fortress", "Clove Fort", "Lantern Tower", "Heron Battery", "Old Spice Fort"], ["yard"] = ["Old Shipyard", "Ropewalk Fort", "Raft Tower", "Pilot Battery", "Tar Kiln Ruin"],
+        ["ash"] = ["Crater Fortress", "Cinder Fort", "Obsidian Tower", "Sulphur Battery", "Bathhouse Ruin"],
+    };
+
+    private static string NameOf(Fortress fort)
+    {
+        string[] parts = fort.Stamp.Name.Split('-');
+        return _forts[parts[0]][Array.IndexOf(["great", "walls", "tower", "battery", "ruin"], parts[1])];
+    }
+
+    /// <summary>A number for the whole land and for all that lies on it, for tests: two coasts with the same one are the same.</summary>
+    public ulong Print()
+    {
+        ulong print = 14695981039346656037;
+        void Add(ReadOnlySpan<byte> bytes) { foreach (byte b in bytes) print = (print ^ b) * 1099511628211; }
+        Add(MemoryMarshal.AsBytes(Ground.AsSpan()));
+        Add(Kind);
+        foreach (int cell in (int[])[.. _find.Homes, .. _find.Seas, .. _find.Harbours, .. _find.Fronts, .. _find.Vents.Concat(_find.Salvage).SelectMany(v => v.Places).SelectMany(p => p)]) Add(BitConverter.GetBytes(cell));
+        return print;
+    }
+}

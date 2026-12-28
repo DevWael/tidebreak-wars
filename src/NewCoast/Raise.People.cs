@@ -104,7 +104,7 @@ internal sealed partial class Raise
         Dice d = _dice.Part(6);
         string style = Climate.Fort;
         float[] wave = G.Noise(15, _seed + 220, 3);
-        Lay(new Fortress(Stamp.Of($"{style}-great-{Plan.Places / 2}"), Snap(Plan.At(0, 0)), Plan.Quarters, Plan.Story is Story.Delta or Story.Lagoon ? 5.4f : 6.6f, true, -1), 15);
+        Lay(new Fortress(Stamp.Of($"{style}-great-{Plan.Places / 2}"), Snap(Plan.Citadel), Plan.Quarters, Plan.Story is Story.Delta or Story.Lagoon ? 5.4f : 6.6f, true, -1), 15);
         string[] kinds = ["walls", "tower", "battery", "ruin"];
         int begin = d.Of(4);
         for (int q = 0; q < Plan.Places; q += 2)
@@ -118,9 +118,8 @@ internal sealed partial class Raise
             float floor = Clamp(Height[G.At(middle)] + 1.6f, 5.2f, 7.4f);
             Fortress fort = new(stamp, middle, turn / 3, floor, false, q);
             // Before the gap the ground lies low, down to the flats, so that only the Ebb opens it.
-            foreach (var (gap, at, way) in fort.Holes)
             {
-                if (!gap) continue;
+                var (_, at, way) = fort.Weak;
                 var line = new List<P> { at, at + way * 30, Plan.At(Plan.R - Plan.Land * 66, Plan.Gap[q]), Plan.At(Plan.R - Plan.Land * 122, Plan.Gap[q]) };
                 G.Along(line, 110, (n, far, t, _) =>
                 {

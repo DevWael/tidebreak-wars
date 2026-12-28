@@ -32,6 +32,10 @@ internal sealed class Plan
 
     /// <summary>The ring is no circle: how far out it lies in each direction, as a part of its mean.</summary>
     private readonly Ring _wide;
+    /// <summary>In a bay: how far the arms of deep water lie outside or inside their circle, in m.</summary>
+    public readonly Ring Arms;
+    /// <summary>The middle of the great fortress: where all bases are about equally far away.</summary>
+    public readonly P Citadel;
     private readonly float _sx, _sz, _a1, _l1, _f1, _a2, _l2, _f2, _a3, _l3, _f3, _a4, _l4, _f4;
 
     /// <summary>Which stories there are, each with the climates that suit it.</summary>
@@ -63,7 +67,8 @@ internal sealed class Plan
         StartR = new float[places];
         for (int n = 0; n < places; n++) (Start[n], StartR[n]) = (begin + step * n, R + d.Between(-16, 16));
         // A bean, an egg, a blunt triangle. The bases move along it until all have the same way to their neighbours.
-        float w2 = d.Between(0.055f, 0.10f), w3 = d.Between(0.03f, 0.065f), w5 = d.Between(0.012f, 0.03f), p2 = d.Between(0, Turn), p3 = d.Between(0, Turn), p5 = d.Between(0, Turn);
+        float w2 = d.Between(0.04f, 0.085f), w3 = d.Between(0.02f, 0.05f), w5 = d.Between(0.012f, 0.03f), p2 = d.Between(0, Turn), p3 = d.Between(0, Turn), p5 = d.Between(0, Turn);
+        Arms = Ring.Wave(Dice.Part(20), 0, places == 4 ? 12 : 24, 2, 6);
         _wide = new Ring(a => 1 + w2 * Sin(2 * a + p2) + w3 * Sin(3 * a + p3) + w5 * Sin(5 * a + p5));
         for (int go = 0; go < 60; go++)
             for (int n = 0; n < places; n++)
@@ -80,15 +85,40 @@ internal sealed class Plan
             River = (Mouth + places / 2) % places;
             if (River % 2 == 0) River = (River + 1) % places == Mouth ? (River + places - 1) % places : (River + 1) % places;
         }
-        int size = 2 * (int)(R + (Inward ? 280 : 320));
-        int wide = Math.Min(2000, size + 2 * d.Of(24)), high = Math.Min(2000, size + 2 * d.Of(24));
-        (wide, high) = (wide / 4 * 4, high / 4 * 4);
-        G = new Grid(wide, high);
-        Middle = new(wide / 2f + d.Between(-10, 10), high / 2f + d.Between(-10, 10));
         (_sx, _sz) = (1 + d.Between(-0.05f, 0.05f), 1 + d.Between(-0.05f, 0.05f));
         float bend = places == 8 ? 1 : places == 6 ? 0.8f : 0.62f;
         (_a1, _l1, _f1, _a2, _l2, _f2) = (bend * d.Between(40, 66), bend * d.Between(380, 480), d.Between(0, Turn), bend * d.Between(40, 66), bend * d.Between(380, 480), d.Between(0, Turn));
         (_a3, _l3, _f3, _a4, _l4, _f4) = (bend * d.Between(16, 27), bend * d.Between(170, 230), d.Between(0, Turn), bend * d.Between(16, 27), bend * d.Between(170, 230), d.Between(0, Turn));
+        // The map is as large as this land: all around the ring there is room for the ships, or for the mountains behind the bases.
+        float west = 0, east = 0, north = 0, south = 0, reach = R + (Inward ? 214 : 276);
+        for (int go = 0; go < 3; go++)
+        {
+            (west, east, north, south) = (0, 0, 0, 0);
+            for (int k = 0; k < 128; k++) { P p = At(reach, k * Turn / 128); (west, east, north, south) = (Math.Min(west, p.X), Math.Max(east, p.X), Math.Min(north, p.Z), Math.Max(south, p.Z)); }
+            (_sx, _sz) = (_sx * Math.Max(1, (east - west + 24) / 2000), _sz * Math.Max(1, (south - north + 24) / 2000));
+        }
+        int wide = Math.Min(2000, (int)(east - west + 24)) / 4 * 4, high = Math.Min(2000, (int)(south - north + 24)) / 4 * 4;
+        G = new Grid(wide, high);
+        Middle = new(12 - west, 12 - north);
+        P best = At(0, 0), begun = best;
+        float least = float.MaxValue;
+        int most = (int)(Inner * 0.24f) / 6;
+        for (int k = 0; k < (2 * most + 1) * (2 * most + 1); k++)
+        {
+            P at = begun + new P(6 * (k % (2 * most + 1) - most), 6 * (k / (2 * most + 1) - most));
+            float near = float.MaxValue, far = 0;
+            for (int s = 0; s < places; s++) { float way = at.To(Base(s)); (near, far) = (Math.Min(near, way), Math.Max(far, way)); }
+            float bad = far / near + 0.0004f * at.To(begun);
+            if (bad < least) (least, best) = (bad, at);
+        }
+        Citadel = best;
+    }
+
+    /// <summary>How uneven the ring is before any land is made: the longest way from a base to its neighbours, its fort and the great fortress, as a part of the shortest. A plan that is far off is not worth drawing.</summary>
+    public float Uneven()
+    {
+        float Most(Func<int, float> way) { var all = Enumerable.Range(0, Places).Select(way).ToArray(); return all.Max() / all.Min(); }
+        return Math.Max(Most(s => Base(s).To(Citadel)), Math.Max(Most(s => Math.Min(Base(s).To(Base((s + 1) % Places)), Base(s).To(Base((s + Places - 1) % Places)))), Most(s => Base(s).To(Fort(s % 2 == 0 ? s : (s + Places - 1) % Places)))));
     }
 
     public bool HasFort(int gap) => gap % 2 == 0;
@@ -134,7 +164,7 @@ internal sealed class Plan
 
     public P Base(int start) => At(StartR[start], Start[start]);
     public P Harbour(int start) => At(StartR[start] - Land * 101, Start[start]);
-    public P Sea(int start) => Inward ? At(Inner, Start[start]) : At(StartR[start] + 236, Start[start]);
+    public P Sea(int start) => Inward ? At(Inner + Arms[Start[start]], Start[start]) : At(StartR[start] + 236, Start[start]);
     public P Fort(int gap) => At(R + Land * 34, Gap[gap]);
 }
 
