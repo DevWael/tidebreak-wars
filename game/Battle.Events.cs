@@ -337,7 +337,7 @@ public partial class Battle
             case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;
             case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
-            case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); break;
+            case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); if (happened.Kind == EventKind.WentOut) GetOut(happened); break;
             case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;

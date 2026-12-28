@@ -16,7 +16,17 @@ public sealed partial class Snapshot
     /// <summary>Somebody gets in or out now, so an aircraft is low.</summary>
     public readonly bool[] Loads = new bool[Capacity], LetsOut = new bool[Capacity];
 
-    private const float LoadsAt = 2.4f; // m over the ground
+    private const float LoadsAt = 2.4f, RopesAt = 8; // m over the ground: soldiers slide down ropes, so that it is over their heads
+
+    private readonly int[] _ropesTill = new int[Capacity];
+
+    /// <summary>Soldiers slide down from it now, or have not reached the ground yet.</summary>
+    private bool IsOnRopes(World world, int i, Snapshot? before)
+    {
+        bool lets = world.LetsOut(i) && world.PassengersOf(i).All(p => world.TypeOf(p).Mover == Mover.Foot);
+        _ropesTill[i] = lets ? world.Tick + 24 : before != null && i < before.Count && before.Id[i] == Id[i] ? before._ropesTill[i] : 0;
+        return world.Tick < _ropesTill[i];
+    }
 
     private void ReadTransports(World world)
     {
