@@ -185,7 +185,10 @@ def repaint(model, out, ground=True, larger=1.0):
     finish(model, out, pickle.loads((KEPT / f"{out.name}.pickle").read_bytes()), ground, larger, 0)
 
 
-def lighter(near, share=0.785, most=0.006):
+LIT = ("lamp", "glow", "ember", "lantern", "pane", "light")    # parts of the names of paints that shine: a lamp is small, and it is missed at once
+
+
+def lighter(near, share=0.785, most=0.006, paints_=()):
     """Which shapes level 1 leaves out: those with the least surface for their triangles, until it has this share of the triangles of
     level 0. Never one that level 2 shows, or it would come and go twice, and none with more than this part of the whole
     surface: the skin of a wing can be a shape of the near levels too.
@@ -194,7 +197,7 @@ def lighter(near, share=0.785, most=0.006):
     count = lambda level: sum(int(s.shown.sum()) for (first, last), _, s in near if first <= level <= last)
     much, enough, whole, out = count(1), count(0) * share, sum(area.values()), set()
     for (first, last), _, s in sorted(near, key=lambda n: area[id(n[2])] / n[2].shown.sum()):
-        if much > enough and first <= 1 == last and area[id(s)] < most * whole:
+        if much > enough and first <= 1 == last and area[id(s)] < most * whole and not any(word in paints_[p] for p in set(s.patch) for word in LIT):
             out.add(id(s))
             much -= int(s.shown.sum())
     print(f"  level 1 leaves out {len(out)} shapes with {sum(area[n] for n in out) / whole:.1%} of the surface")
@@ -214,7 +217,7 @@ def finish(model, out, kept, ground, larger, took):
         colour, detail = (fold(p * known[..., None]) / np.maximum(share, 1e-9)[..., None] for p in (colour, detail))
         known = share > 0
     colour, detail = grown(colour, known)[::-1], grown(detail, known)[::-1]    # pictures begin at the top, Blender at the bottom
-    levels, left_out = [], lighter(kept["meshes"][0]) if model.lighter else set()
+    levels, left_out = [], lighter(kept["meshes"][0], paints_=model.paints) if model.lighter else set()
     for level in range(4):
         rows = []
         for (first, last), part, s in kept["meshes"][level // 2]:
