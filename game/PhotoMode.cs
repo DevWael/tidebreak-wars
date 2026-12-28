@@ -105,7 +105,7 @@ public sealed partial class PhotoMode : Control
     private const float Glide = 1.0f; // s to fly to something
 
     /// <summary>High up it is quick, near the ground it is as slow as somebody who walks.</summary>
-    private float Pace => Mathf.Clamp(5 + 0.62f * Math.Max(0, Eye.Place.Y - Battle.GroundBelow(Eye.Place)), 5, 130) * (Input.IsKeyPressed(Key.Shift) ? 2.6f : Input.IsKeyPressed(Key.Alt) ? 0.3f : 1);
+    private float Pace => Mathf.Clamp(5 + 0.62f * Math.Max(0, Eye.Place.Y - Battle.FloorBelow(Eye.Place)), 5, 130) * (Input.IsKeyPressed(Key.Shift) ? 2.6f : Input.IsKeyPressed(Key.Alt) ? 0.3f : 1);
 
     private void Fly(float delta)
     {

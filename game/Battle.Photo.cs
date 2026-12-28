@@ -132,7 +132,7 @@ public partial class Battle
         {
             Vector3 point = from + way * t;
             if (point.Y > 90 && way.Y >= 0) break;
-            if (point.Y > Math.Max(level, StandsAt(point.X, point.Z))) continue;
+            if (point.Y > (from.Y < level ? StandsAt(point.X, point.Z) : Math.Max(level, StandsAt(point.X, point.Z)))) continue;
             ground = t;
             break;
         }
@@ -266,7 +266,8 @@ public partial class Battle
     {
         at.X = Mathf.Clamp(at.X, 4, Map.Wide * 2 - 4);
         at.Z = Mathf.Clamp(at.Z, 4, Map.High * 2 - 4);
-        float ground = Math.Max(_terrain.Land.HeightAt(at.X, at.Z) + EyeHigh, PhotoLevel + 1.1f);
+        // Where the sea is deep enough the camera goes down into it, to just over the floor.
+        float land = _terrain.Land.HeightAt(at.X, at.Z), ground = PhotoLevel - land > 1.8f ? land + 0.75f : Math.Max(land + EyeHigh, PhotoLevel + 1.1f);
         at.Y = Mathf.Clamp(at.Y, ground, 330);
         return at;
     }
@@ -314,6 +315,8 @@ public partial class Battle
 
     internal void PhotoLook(Texture? cube) => _terrain.SetLook(cube);
     internal float GroundBelow(Vector3 place) => Math.Max(PhotoLevel, _terrain.Land.HeightAt(place.X, place.Z));
+    /// <summary>The same for a camera: under water it is the floor of the sea.</summary>
+    internal float FloorBelow(Vector3 eye) => eye.Y < PhotoLevel ? _terrain.Land.HeightAt(eye.X, eye.Z) : GroundBelow(eye);
     internal bool SeesUnit(int unit) => unit < Now.Count && (Now.Alive[unit] || Now.Remembered[unit]);
 
     /// <summary>A free place before a thing, near and low, on the side from which the camera comes. Null when there is no room.</summary>
