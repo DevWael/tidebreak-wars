@@ -57,6 +57,8 @@ public sealed partial class NightView : Node3D
 
     // After a jump in a replay the new battle comes before the old one goes.
     private static NightView? _shown;
+    /// <summary>A match has the lamps now: whoever else had them leaves them alone.</summary>
+    public static bool Any => _shown != null;
 
     public override void _EnterTree()
     {
