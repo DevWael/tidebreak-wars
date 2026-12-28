@@ -186,9 +186,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             Color side = Sides.ColourOf(player);
             if (team == Sides.Own)
             {
-                DrawCircle(at, 14, new Color(Dark, 0.88f), true, -1, true);
-                DrawCircle(at, 10.5f, side.Darkened(0.15f), true, -1, true);
-                DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
+                Disc(this, at, 14, new Color(Dark, 0.88f));
+                // A whole ring is a disc under another one. Only one with a gap has to be drawn as a line.
+                if (health > 0.995f) { Disc(this, at, 13.4f, OfHealth(1)); Disc(this, at, 11.2f, new Color(Dark, 1)); }
+                Disc(this, at, 10.5f, side.Darkened(0.15f));
+                if (health <= 0.995f) DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
             }
             else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(16, new Color(Dark, 0.88f)), (13.5f, side.Darkened(0.12f))])
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);

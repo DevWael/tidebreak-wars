@@ -13,7 +13,7 @@ public readonly record struct JobView(int Type, int Maker, JobState State, float
 /// </summary>
 public sealed class BaseView(Match match)
 {
-    private const int AskEvery = 5; // ticks between two rounds of questions about every type
+    private const int AskEvery = 5; // ticks until every type was asked again
 
     private readonly Catalogue _types = match.World.Types;
     public int Money { get; private set; }
@@ -73,11 +73,12 @@ public sealed class BaseView(Match match)
             if (world.TypeOf(i).Role == Role.Command) FoldState[i] = match.CheckFoldUp(i);
             (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
         }
-        // A new or lost building changes at once what can be made.
-        if (world.Tick - _asked < AskEvery && world.Tick >= _asked && buildings == _buildings) return;
+        // A new or lost building changes at once what can be made. Otherwise a fifth of all types is asked in each tick: together they would hold up a picture.
+        bool all = buildings != _buildings || world.Tick < _asked || world.Tick - _asked >= AskEvery;
+        if (!all && world.Tick == _asked) return;
         (_asked, _buildings) = (world.Tick, buildings);
         LacksCommand = match.LacksCommand(Battle.Player);
-        for (int type = 0; type < _types.Kinds.Count; type++)
+        for (int type = all ? 0 : world.Tick % AskEvery; type < _types.Kinds.Count; type += all ? 1 : AskEvery)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
             Lack[type] = match.WhyNot(Battle.Player, type);

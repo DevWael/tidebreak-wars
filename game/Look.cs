@@ -82,6 +82,31 @@ public static class Look
     /// <summary>Where the names of keys were drawn last, and on what, for the self-test.</summary>
     public static readonly Dictionary<string, (Rect2 On, Rect2 Text, string Says)> KeyNames = [];
 
+    /// <summary>A filled circle with a soft edge, from a picture that was made once. Many of them in a row are one drawing; with DrawCircle each is a shape of its own that the engine works out anew.</summary>
+    public static void Disc(CanvasItem on, Vector2 middle, float radius, Color colour)
+    {
+        // The picture has two points of room around the circle, so that its smaller sizes do not touch the edge.
+        float half = radius * DiscSide / (DiscSide - 4);
+        on.DrawTextureRect(_disc ??= MakeDisc(), new Rect2(middle - Vector2.One * half, Vector2.One * half * 2), false, colour);
+    }
+
+    private const int DiscSide = 128;
+    private static Texture2D? _disc;
+
+    private static ImageTexture MakeDisc()
+    {
+        var points = new byte[DiscSide * DiscSide * 2];
+        for (int y = 0, at = 0; y < DiscSide; y++)
+            for (int x = 0; x < DiscSide; x++, at += 2)
+            {
+                float far = new Vector2(x + 0.5f - DiscSide / 2f, y + 0.5f - DiscSide / 2f).Length();
+                (points[at], points[at + 1]) = (255, (byte)(255 * Math.Clamp(DiscSide / 2f - 2 - far + 0.5f, 0, 1)));
+            }
+        Image picture = Image.CreateFromData(DiscSide, DiscSide, false, Image.Format.La8, points);
+        picture.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(picture);
+    }
+
     /// <summary>The short name of a key on a button, never wider than its room there.</summary>
     public static void KeyName(CanvasItem on, Act act, Rect2 button, Vector2 place, float room, Color colour, HorizontalAlignment align, int size = 16)
     {
