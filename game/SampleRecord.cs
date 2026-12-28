@@ -82,10 +82,25 @@ internal static class SampleRecord
         {
             RivalMatch match = RivalMatch.Of(rival)!;
             var seen = new Meeting(First: 420, By: Way.Air, Land: 1500, Air: 9000, Met: 16000, Flew: 9500, Last: Way.Air, Length: 1500);
-            matches.Add(Match(day, seed++, "usa", rival, match.Map, level, PlayedMatch.KindOf(match.Setup(1, "usa", BotLevel.Easy)), won, 1500) with { Rivals = [new RivalNote(1, seen)] }); // no text
+            matches.Add(Match(day, seed++, "usa", rival, match.Map, level, PlayedMatch.KindOf(match.Setup(1, "usa", BotLevel.Easy)), won, 1500) with
+            {
+                Rivals = [new RivalNote(1, seen)], Deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 2, EbbKills = 22, FloodKills = 19, HeldFlood = 5, FloodRaid = 5, AtSea = 6, Wrecks = 14, TopRank = World.Ranks, Captured = 1 },
+            }); // no text
             day = day.AddHours(23.5);
         }
         return [.. matches];
+    }
+
+    /// <summary>As if this computer had seen a whole match in which nearly everything came through the air, or on the ground.</summary>
+    public static void Remember(Match match, int player, bool won)
+    {
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        object builder = typeof(Match).GetMethod("BuilderOf", hidden | System.Reflection.BindingFlags.Public)!.Invoke(match, [player])!;
+        void Set(string field, object value) => builder.GetType().GetField(field, hidden)!.SetValue(builder, value);
+        Set("_about", 1 - player);
+        Set("_met", 16000);
+        Set("_flew", won ? 9500 : 0);
+        Set("_atDoor", won ? new[] { 0, 1500, 0, 9000 } : [0, 9000, 0, 0]);
     }
 
     /// <summary>What a witness could have seen in such a match. A generator of its own, so that the matches stay the same.</summary>
