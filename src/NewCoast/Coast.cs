@@ -5,7 +5,7 @@ namespace TidebreakWars.NewCoast;
 /// <summary>
 /// A coast that the game draws itself. One number says everything about it: whoever types it in gets the same land, on every computer. docs/new-coast.md tells how it is made.
 /// </summary>
-public sealed class Coast
+public sealed partial class Coast
 {
     /// <summary>
     /// Goes up with every change that gives a number another land. It is a part of the name under which saves, replays and the record know a coast, so an old save says that it
@@ -123,6 +123,7 @@ public sealed class Coast
     /// <param name="title">Any map. On one made by hand no coast stays.</param>
     public static void KeepOnly(string title)
     {
+        KeepOwn(title);
         int number = NumberOf(title) ?? 0;
         lock (_door)
             for (int n = _numbers.Count - 1; n >= 0; n--)
