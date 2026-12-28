@@ -145,11 +145,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
-            // What is lost of an own unit that is almost gone is dark red: a thin rest of the bar on black looks like nothing at all.
-            bool dying = now.Team[i] == Sides.Own && health < 0.2f && now.Kind[i] != Mover.Fixed;
-            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.85f));
-            if (dying) DrawRect(bar, new Color("7a1410"));
-            if (now.Team[i] != Sides.Own) DrawRect(bar, new Color("47535a")); // what an enemy has lost stays visible
+            // One dark ground for all, friend and enemy: only what is left has a colour.
+            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.9f));
             float full = Math.Max(wide * health, 5);
             DrawRect(bar with { Size = new Vector2(full, high) }, colour);
             DrawRect(bar with { Size = new Vector2(full, 1.5f) }, new Color(1, 1, 1, 0.35f));
@@ -163,7 +160,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
             }
             if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
-            if (pointed) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
+            if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
             if (now.Caught[i] && now.Team[i] == Sides.Own && Clock % 0.8 < 0.55)
