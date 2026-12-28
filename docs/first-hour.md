@@ -62,14 +62,16 @@ In order of weight. The seconds are those of the match, where nothing else is sa
 
 | Point | Before, own | Before, fresh eyes |
 | --- | --- | --- |
-| 1 One way in | 4 | |
-| 2 Quick to the first order | 7 | |
-| 3 One knows what to do | 3 | |
-| 4 The first shot | 0 | |
-| 5 Something wonderful | 0 | |
-| 6 Nobody waits | 0 | |
-| 7 Few words | 2 | |
-| 8 The sea is a pleasure | 1 | |
-| 9 The end leads on | 3 | |
-| 10 For everybody | 5 | |
-| **Together** | **25** | |
+| 1 One way in | 4 | 5 |
+| 2 Quick to the first order | 7 | 7 |
+| 3 One knows what to do | 3 | 3 |
+| 4 The first shot | 0 | 3 |
+| 5 Something wonderful | 0 | 2 |
+| 6 Nobody waits | 0 | 3 |
+| 7 Few words | 2 | 4 |
+| 8 The sea is a pleasure | 1 | 4 |
+| 9 The end leads on | 3 | 4 |
+| 10 For everybody | 5 | 4 |
+| **Together** | **25** | **39** |
+
+The fresh judge saw 23 pictures and the measure, and nothing else. What holds it down, in that judge's order: the hints lead to no fight, they stop at the first tank, nothing memorable happens early, the sea is hidden, and there is too much on the screen.
