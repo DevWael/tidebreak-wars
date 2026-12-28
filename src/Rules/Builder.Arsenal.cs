@@ -45,7 +45,7 @@ public sealed partial class Builder
         if (ShoreGun() is >= 0 and var shore) return shore;
         if (ground < WantedGuards) return BestDefence(air: false);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
-        return _level != BotLevel.Easy && (!_many || _match.IsSiege) && Guarding && _world.Tick > 8 * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
+        return _level != BotLevel.Easy && Guarding && _world.Tick > (_many && !_match.IsSiege ? 14 : 8) * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
     }
 
     private enum Sort { Near, Far, Water, Helps, Stops }

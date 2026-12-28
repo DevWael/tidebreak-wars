@@ -437,6 +437,33 @@ First yard: Splinter and Coxswain. After the Drill Hall: Bristler. After the Tec
 - **Not as wished:** North Korea is under the 47% that we want, with the ships and without them, and France is now at the edge. Black Ice, Ninelink and Lenj destroy less than half of their price themselves. What the ice, the parts and the boats do is not counted there.
 - **Not measured:** other levels and tides, the other large maps, and matches with weapons of mass destruction. Nobody has listened to the new sounds yet.
 
+## All of it, weighed again
+
+On December 28, 2026, after all parts were in, the unions stood at 58% for the Soviet Union on Wadden Sea and at about 61% for NATO on the big maps. [countries.md](countries.md) says where they stand now. The numbers of 54 units and buildings, 25 weapons and three upgrades changed; [armies.md](armies.md) has them all.
+
+| What | Why |
+| --- | --- |
+| Skiff, Hammerhead and Mule cost a little more. Both extractors last longer, and the one of the Soviet Union costs 1,450, before 1,250 | They decide the opening on Wadden Sea |
+| Arc Rounds 30% of the damage, before 40%. Water Jets 14% faster, before 22%. Fire Shells burn 6 seconds, before 4 | Upgrades move only the big maps, where NATO was ahead |
+| Soldiers of the countries last longer or cost less: Blade Dancer, Frost Walker, Wind Rider, Mole, Volt Trooper, Stoker | They destroyed the least for their price |
+| Groundswell, Black Ice, Noonday, Icebreaker and Pike cost less or last longer | They lost more than they destroyed |
+| Colossus 5,600 with 5,400 health, before 4,400 with 6,500 | It was the best that money could buy |
+| On Hard and Admiral the computer wants far less of what is quick | Only NATO has quick units that are also good, so the Soviet Union hardly won there |
+| The bomb bay of the Zeppelin reaches 18 m, before 14 | Airships keep a distance from each other now. With 14 m only the one in the middle hit |
+| In large matches a computer takes one more kind of defence after 14 minutes, before never | The special turrets were hardly ever built there |
+| Each commander likes some types a little more for a whole match, and a gun without reach counts for less | It bought the same two or three units again and again |
+
+**Seldom built on the big maps,** in 441 matches one against one to four against four, counted for each player who could:
+
+| Unit | How often | Why it stays for now |
+| --- | --- | --- |
+| Iron Watch, Storm Coil, Lens Tower | 0 to 3% | On Wadden Sea they stand in 30 to 84% of the matches. On a big map a turret waits where nobody comes |
+| Furnace | 3% | Where it was built it destroyed 271% of its price |
+| Hornets | 3% | 221% of its price, but it comes late |
+| Pharos, Vanishing Gun, Falcon Loft, Tunnel Gun | 5 to 10% | As with the other turrets |
+
+**Loses more than it destroys:** Pulse Array 12% of its price, Windmill Coil 15%, Storm Coil 20%, Shield Bearer 23%, Riflemen 23%, Mole 29%, Volt Trooper 31%, Blade Dancer 40%, Frost Walker 44%, Wind Rider 44%. Some of that is their work: a shield and a trap are not there to destroy. The rest is open.
+
 ## Order
 
 29a comes first, because it also lays the ground for the others: room in the build menu for more pictures, own types that come on top for each country, the shared effects (lightning that jumps, freezing, switching off, taking over, a shield with a store) and a computer that chooses by what a type is good for, without a line of code for each. Then 29b, then 29c, then 29d. Two may run at the same time when the first is in. Survival waits for the first parts, because waves are better with more kinds of enemies.

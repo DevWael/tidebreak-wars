@@ -26,7 +26,7 @@
     {"type": "drawbridge", "player": 0, "count": 2, "at": "pier", "tag": "boat"},
     {"type": "riflemen", "player": 0, "count": [5, 4, 4, 4], "at": "camp"},
     {"type": "missile-team", "player": 0, "count": 4, "at": "camp"},
-    {"type": "halberd", "player": 0, "count": [3, 2, 2, 2], "at": "camp"},
+    {"type": "halberd", "player": 0, "count": [3, 2, 2, 4], "at": "camp"},
     {"type": "strider", "player": 3, "count": 1, "at": "bank", "tag": "guard"},
     {"type": "coil-crawler", "player": 3, "count": [1, 1, 1, 2], "at": "west-gate", "tag": "guard"},
     {"type": "conscripts", "player": 3, "count": [1, 2, 2, 2], "at": "west-gate", "tag": "guard"},
@@ -97,7 +97,7 @@
     {"id": "ship", "when": [{"after": "ends", "seconds": 8}], "do": [{"say": "usa", "text": "That is us, in the submarine. Hatem named it.", "mood": "a little tired of him, still smiling"}]},
     {"id": "small", "when": [{"after": "ship", "seconds": 8}], "do": [{"say": "egypt", "text": "It is clean. It is also very small. Please hurry, Commander.", "mood": "squeezed in, speaks of the shirt or the boat"}]},
     {"id": "hunters", "when": [{"after": "ends", "seconds": 40}], "every": [60, 55, 50, 45], "times": 6, "until": "enter", "do": [
-      {"send": {"type": "coxswain", "player": 4, "count": [1, 1, 1, 2], "at": "river", "order": "Hunt"}}]},
+      {"send": {"type": "coxswain", "player": 4, "count": 1, "at": "river", "order": "Hunt"}}]},
     {"id": "sunk", "when": [{"after": "ends", "seconds": 1}, {"alive": "shirt", "most": 0}], "wait": 5, "every": 12, "times": 2, "until": "enter", "do": [
       {"send": {"type": "moray", "player": 0, "at": "south-river", "tag": "shirt", "name": "Clean Shirt"}},
       {"send": {"type": "coxswain", "player": 0, "count": 2, "at": "south-river"}},
