@@ -33,7 +33,7 @@ public sealed partial class Match
         foreach (Upheaval one in wild.All)
         {
             int[] gift = WildPlan.Of(Map.Plan.Id)!.Places[one.Place].Gift;
-            var field = new GoldField(GoldSize.Large, Map.CellAt(gift[0] * 1000, gift[1] * 1000), gift[0] * 1000, gift[1] * 1000, World.Sides) { Left = 0, Asleep = true };
+            var field = new GoldField(one.Kind == WildKind.Sand ? GoldSize.Small : GoldSize.Large, Map.CellAt(gift[0] * 1000, gift[1] * 1000), gift[0] * 1000, gift[1] * 1000, World.Sides) { Left = 0, Asleep = true };
             Array.Clear(field.Seen);
             _gifts[Array.IndexOf(wild.All, one)] = Gold.Length;
             Gold = [.. Gold, field];
