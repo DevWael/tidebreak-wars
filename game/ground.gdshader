@@ -2,6 +2,7 @@ shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://clouds.gdshaderinc"
 #include "res://trails.gdshaderinc"
+#include "res://sea.gdshaderinc"
 
 // The map says which colour every metre of ground has, as from an aeroplane, and which materials lie there. The
 // materials add what the eye sees from near: grains, blades, bumps. The water level makes the ground dark and shiny.
@@ -17,6 +18,8 @@ uniform vec4 world;      // corner and size of the painted world
 uniform vec2 map_size;
 uniform float level;     // height of the water in m
 uniform float wet_line;  // the sand is still wet up to here
+uniform float damp_line; // up to here it is not dry yet, and in rills and pools there is still water
+uniform float high_water = 3.0; // where the last high water left its line of weed and shells
 uniform float preview;   // 1 while the player looks at the tide preview
 uniform float warning;   // 0 to 1, breathes before the flats flood
 uniform bool full = true; // the Water setting: light on the seabed
@@ -151,9 +154,23 @@ void fragment() {
 	float track = trail_at(on_map).r * inside;
 	colour *= 1.0 - 0.55 * track * (0.75 + 0.25 * step(0.4, fract(dot(place.xz, vec2(1.1, 0.9)))));
 
-	float wet = smoothstep(wet_line + 0.18, wet_line - 0.12, height + 0.10 * uneven);
-	colour *= mix(1.0, 0.68, wet) * mix(1.0, 0.72, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
-	float rough = mix(detail.b, 0.45, wet);
+	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
+	float wet = smoothstep(wet_line + 0.18, wet_line - 0.12, height + 0.10 * uneven), damp = wet, film = 0.0;
+	if (height < 3.7 && height > level - 0.4) {
+		vec2 stays = full ? texture(low_map, at).rg : vec2(0.0);
+		float gone = height - damp_line, even = smoothstep(0.88, 0.99, up.y);
+		damp = max(wet, 0.62 * smoothstep(0.35, -0.35, gone + 0.9 * uneven + 0.7 * specks - 0.5 * stays.r));
+		float rill = smoothstep(0.18, 0.70, stays.r) * smoothstep(1.3, 0.2, gone), pool = smoothstep(0.10, 0.34, stays.g - 0.45 * max(gone, 0.0)) * smoothstep(1.4, 0.6, gone) * even;
+		film = max(max(rill * 0.8, pool), wet * even * (0.30 + 0.55 * smoothstep(-0.12, 0.16, uneven + specks)));
+		damp = max(damp, max(rill, pool));
+		colour = mix(colour, colour * vec3(0.72, 0.90, 0.92), pool); // water stands on it
+		// The highest place that the sea reached: weed, wood and shells, in a line that breaks off and begins again.
+		float off = (height - high_water - 0.07) / max(0.03, sqrt(1.0 - up.y * up.y)) + 2.4 * uneven + 1.6 * specks;
+		float weed = smoothstep(0.75, 0.15, abs(off)) * smoothstep(-0.16, 0.10, specks + 0.5 * uneven) * even * (kinds.x == 11 ? 0.0 : 1.0);
+		colour = mix(colour, mix(vec3(0.045, 0.036, 0.018), vec3(0.55, 0.50, 0.43), step(0.80, night_luck(floor(place.xz * 3.5))) * 0.7), weed * 0.72);
+	}
+	colour *= mix(1.0, 0.60, damp) * mix(1.0, 0.76, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
+	float rough = mix(detail.b, 0.40, damp);
 
 	// Weather: puddles where it is flat, and snow or sand that lies until it melts or blows away. Tracks go through both, and roads are swept.
 	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y);
@@ -192,6 +209,9 @@ void fragment() {
 	// Outside the map it is a little darker, so the border is clear.
 	float outside = max(max(-place.x, place.x - map_size.x), max(-place.z, place.z - map_size.y));
 	colour *= mix(1.0, 0.72, smoothstep(0.0, 6.0, outside));
+	float sun = cloud_shadow(place.xz);
+	colour *= sun;
+	if (dawn > 0.0) colour = mix(colour, sky_far * 0.75, 0.7 * dawn * smoothstep(2.6, 0.4, height) * smoothstep(-0.25, 0.35, uneven + specks));
 	float mist = 0.0;
 	if (mist_colour.a > 0.0) mist = mist_over(place.xz, max(height, level), sheet.a);
 	colour = under_clouds(colour, fog.x);
@@ -199,13 +219,20 @@ void fragment() {
 
 	ALBEDO = colour * (1.0 - covered);
 	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	if (film > 0.0) {
+		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
+		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
+		vec3 light = sky_in(way, lean) * (0.30 + 0.80 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
+		if (night.x > 0.0) light += 0.30 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
+		EMISSION += light * film * mix(0.35, 1.0, fog.y) * (1.0 - mist) * (1.0 - covered);
+	}
 	if (night.x > 0.0) {
 		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
 		vec3 lit = lamps(place.xz);
 		EMISSION += (colour * lit + lit * (0.05 * shine + 0.16 * mist)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
 		EMISSION += colour * night.x * (0.30 * floods * preview + 0.45 * (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning) * (1.0 - covered);
 	}
-	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), 0.5 * wet), 1.0);
+	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), max(0.5 * damp, film)), 1.0);
 	NORMAL_MAP_DEPTH = 1.1 * bumps;
 	ROUGHNESS = clamp(rough, 0.3, 1.0);
 	SPECULAR = mix(0.2, 0.4, wet) * (1.0 - covered);
