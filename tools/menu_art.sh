@@ -109,18 +109,18 @@ sharp) # Each battle twice: the situation, and the moment of its trick, which is
         shoot "" "0.3,$view" 1328x914 --mission=$id $play --tide=$second --aim=$aim $more < /dev/null
         save "$(echo "$view" | cut -d, -f4)"
     done <<X ;;
-before|bait|1|247,128,48,mission-bait,-0.5,14,48|2|
-before|mortars|20|1316,806,62,mission-mortars,0.5,18,48|6|
+before|bait|1|250,121,36,mission-bait,-0.9,12,48|2|
+before|mortars|20|1316,802,40,mission-mortars,0.5,16,48|5|
 before|reef|3|803,1308,95,mission-reef,-0.9,10,48|4|
 before|bridge|38|360,336,62,mission-bridge,-1.9,12,50|3|
-before|wood|140|600,118,34,mission-wood,1.2,12,52|2|
-before|lift|9|1338,1296,42,mission-lift,2.4,9,50|4|
-before|airships|2|216,330,70,mission-airships,2.6,6,54|22|
-before|ice|12|441,90,50,mission-ice,0.4,12,50|3|
-before|soldiers|42|628,500,150,mission-soldiers,-1.5,6,50|28|
+before|wood|148|574,114,27,mission-wood,-1.5,11,52|2|
+before|lift|9|1340,1297,34,mission-lift,0.8,10,50|4|
+before|airships|2|214,330,66,mission-airships,-0.6,5,54|22|
+before|ice|12|441,90,44,mission-ice,0.4,12,50|4|
+before|soldiers|42|628,500,112,mission-soldiers,-1.5,6,50|30|
 before|quiet|3|372,722,95,mission-quiet,0.9,16,50|5|
 before|wall|3|400,1196,80,mission-wall,-0.4,14,50|5|
-before|twenty|60|1790,398,46,mission-twenty,2.4,9,50|3|
+before|twenty|60|1797,407,33,mission-twenty,2.4,10,50|3|
 won|bait|170|128,103,40,mission-bait-won,0.75,9,46|2|--sun=16,60,ffd2a0,3.6,1d4a74,e9b98c
 won|mortars|100|1213,751,29,mission-mortars-won,2.6,13,48|5|
 won|reef|164|1030,1190,60,mission-reef-won,1.3,10,48|3|
