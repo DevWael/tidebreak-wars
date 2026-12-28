@@ -8,7 +8,7 @@ public static class MapCard
     private static readonly Dictionary<string, (Image Colour, Image Height, Image Ice)> _loaded = [];
 
     /// <summary>The same three pictures of a coast that the game has drawn itself, a point for each cell of 2 m.</summary>
-    private static (Image Colour, Image Height, Image Ice) OfCoast(NewCoast.Coast coast)
+    internal static (Image Colour, Image Height, Image Ice) OfCoast(NewCoast.Coast coast)
     {
         NewCoast.View view = coast.View;
         const int edge = Landscape.Beyond;
@@ -47,7 +47,7 @@ public static class MapCard
                 _coasts.Add(known);
                 return known.Card;
             }
-        var card = OfCoast(NewCoast.Coast.Of(NewCoast.Coast.NumberOf(id)!.Value));
+        var card = OfCoast(NewCoast.Coast.Of(id));
         lock (_door)
         {
             _coasts.Add((id, card));
@@ -60,7 +60,7 @@ public static class MapCard
     /// <param name="level">Height of the sea in m: 0 at Ebb, 3 at Flood.</param>
     public static Image Paint(string id, float level)
     {
-        if (!_loaded.TryGetValue(id, out var card) && NewCoast.Coast.NumberOf(id) != null) card = PrepareCoast(id);
+        if (!_loaded.TryGetValue(id, out var card) && NewCoast.Coast.Knows(id)) card = PrepareCoast(id);
         else if (card.Colour == null && !Godot.FileAccess.FileExists($"res://maps/{id}.card")) card = _loaded[id] = PlainLand.Card(id);
         if (card.Colour == null)
         {
@@ -71,6 +71,11 @@ public static class MapCard
             int high = both.GetHeight() / 3; // the land above, then its heights, then where the sea freezes
             card = _loaded[id] = (both.GetRegion(new Rect2I(0, 0, both.GetWidth(), high)), both.GetRegion(new Rect2I(0, high, both.GetWidth(), high)), both.GetRegion(new Rect2I(0, 2 * high, both.GetWidth(), high)));
         }
+        return Paint(card, level);
+    }
+
+    internal static Image Paint((Image Colour, Image Height, Image Ice) card, float level)
+    {
         byte[] pixels = card.Colour.GetData(), heights = card.Height.GetData(), frost = card.Ice.GetData();
         Color foam = new("d5ebe6"), wade = new("6fb3ae"), sail = new("1f6f8a"), deep = new("0c2f4c");
         for (int at = 0; at < pixels.Length; at += 3)

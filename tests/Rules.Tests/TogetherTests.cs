@@ -105,6 +105,36 @@ public class TogetherTests
         Assert.Equal((Stage.Loading, "New Coast 1.39"), (guest.Stage, guest.Setup!.Map));
     }
 
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void After_survival_all_sit_at_the_table_again(bool hostLeaves)
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        Table table = Villages.Table(3, 1, "Storm Coast");
+        table = new Table(table.Frame with { Survival = true }, [.. table.Chairs.Take(4).Select(c => c with { Team = 0 })], new WaveSide(BotLevel.Hard, "russia"));
+        Session host = Session.Host(house, Passport.New("P0"), table, clock: () => now, rules: 1);
+        Session[] guests = [.. Enumerable.Range(1, 2).Select(n => Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New($"P{n}"), clock: () => now, rules: 1))];
+        List<Session> all = [host, .. guests];
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; foreach (Session one in all) { one.Look(); if (one.TakeArrival() != null) one.Loaded(); } } }
+        Wait(1000);
+        foreach (Session guest in guests) guest.Wish(guest.Table!.Chairs[guest.Chair] with { Ready = true });
+        Wait(500);
+        Assert.True(host.Start(1));
+        Wait(1500);
+        Assert.True(guests[0].Setup is { Survival: true, Shared: true, Players.Length: 5 });
+        Assert.All(all, s => Assert.Equal(Stage.Playing, s.Stage));
+        if (hostLeaves) { host.Dispose(); all.Remove(host); Wait(6000); }
+        foreach (Session one in all) one.IsOver();
+        all[0].Again();
+        Wait(1500);
+        Assert.All(all, s => Assert.Equal(Stage.Table, s.Stage));
+        Assert.All(all, s => Assert.True(s.Table is { Waves: { Level: BotLevel.Hard, Country: "russia" }, Frame: { Survival: true, Shared: false }, Chairs.Length: 4 }));
+        Assert.Equal(all.Count, all[0].Table!.Chairs.Count(c => c.Kind == ChairKind.Person));
+        foreach (Session one in all) one.Dispose();
+    }
+
     [Fact]
     public void A_coast_of_another_version_does_not_travel()
     {
@@ -121,8 +151,8 @@ public class TogetherTests
     public void A_field_of_the_set_up_that_does_not_travel_is_known()
     {
         // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.
-        string[] never = ["Forbidden", "First", "Survival", "Day", "Mission", "War"];
-        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild"];
+        string[] never = ["Forbidden", "First", "Day", "Mission", "War"];
+        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild", "Survival", "Shared"];
         Assert.Equal([.. never.Concat(sent).Order()], typeof(MatchSetup).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order());
     }
 
@@ -219,11 +249,47 @@ public class TogetherTests
     [InlineData("-1:loads=1;-2:leave=0")]
     [InlineData("300:crash=1;700:back=1;800:leave=0")]
     [InlineData("300:cheat=2;405:leave=0")]
+    [InlineData("-1:loads=2;-1:loads=1;-2:leave=2")]
+    [InlineData("1:leave=2;120:back=2")]
+    [InlineData("60:crash=1;150:back=1")]
     [InlineData("300:freeze=2;700:thaw=2;1100:cut=1;1110:mend=1")]
     public void Three_persons_agree_to_the_end(string story)
     {
         string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
         Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
+    public void Two_of_the_same_name_are_told_apart()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using Session host = Session.Host(house, Passport.New("Player"), Villages.Table(3, 0, "Storm Coast"), clock: () => now, rules: 1);
+        Session[] guests = [.. Enumerable.Range(0, 2).Select(_ => Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("Player"), clock: () => now, rules: 1))];
+        for (int n = 0; n < 200; n++) { now += 5; host.Look(); foreach (Session guest in guests) guest.Look(); }
+        Assert.Equal(["Player", "Player 2", "Player 3"], guests[1].Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
+        foreach (Session guest in guests) guest.Dispose();
+    }
+
+    [Fact]
+    public void One_slow_computer_makes_the_match_slower_and_loses_nobody()
+    {
+        string told = Villages.Play(3, 0, 1800, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, "100:crawl=1");
+        Assert.StartsWith("ok", told);
+        int lasts = int.Parse(System.Text.RegularExpressions.Regex.Match(told, @", (\d+) s, bytes").Groups[1].Value);
+        Assert.InRange(lasts, 110, 150); // 90 at normal speed, and 124 is all that he can do
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Nobody_waits_for_a_word_that_waits_for_him(int who)
+    {
+        // He stands still for a moment and is far behind. When he has played all he got, the match has to go on, also when he tells it late.
+        string told = Villages.Play(2, 0, 1000, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, $"100:late={who};200:jam={who}");
+        Assert.StartsWith("ok", told);
+        Assert.InRange(int.Parse(System.Text.RegularExpressions.Regex.Match(told, @", (\d+) s, bytes").Groups[1].Value), 50, 70);
     }
 
     [Fact]
