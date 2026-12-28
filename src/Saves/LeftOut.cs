@@ -28,6 +28,8 @@ internal static class LeftOut
     {
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
         [(typeof(Map), "_known")] = "what follows from the untouched land, for all matches on it: worked out again when it is not there",
+        [(typeof(PathFinder), "_measured")] = "only says which rows of _field have to be wiped. Without it all of them are",
+        [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_joined")] = "follows from the blocks, and is found again when somebody asks",
         [(typeof(PathFinder), "_paces")] = "filled anew whenever a search begins or goes on",
         [(typeof(PathFinder), "_near")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
         [(typeof(PathFinder), "_field")] = "every search that needs it fills it anew. SearchPart saves it while such a search is under way",
@@ -61,6 +63,7 @@ internal sealed class SearchPart : Part
     private static readonly At<PathFinder, int> _heapSize = Fields.At<PathFinder, int>("_heapSize"), _search = Fields.At<PathFinder, int>("_search");
 
     private static readonly At<PathFinder, (int, int, int)[]> _field = Fields.At<PathFinder, (int, int, int)[]>("_field");
+    private static readonly At<PathFinder, List<int>?> _measured = Fields.At<PathFinder, List<int>?>("_measured");
     private static readonly FieldInfo _look = Fields.Of(typeof(PathFinder)).First(f => f.Name == "_look");
 
     /// <summary>The distances of each part of a large map to the goal: only one kind of search asks for them, and nobody does when it is over.</summary>
@@ -96,6 +99,7 @@ internal sealed class SearchPart : Part
         if (far < 0 || far > from.Left || far % one != 0) throw new BrokenSaveException("A search for a way has a wrong size");
         _field(ref finder) = new (int, int, int)[far / one];
         from.Bytes(far).CopyTo(Plain.Bytes(_field(ref finder).AsSpan()));
+        _measured(ref finder) = null;
         int length = from.Int(), cells = _map(ref finder)?.Cells ?? 0;
         if (cells == 0 || length < 0 || length > 8L * cells || length % cells != 0) throw new BrokenSaveException("A search for a way has no map");
         // A side that begins to search in the middle of a match gets its finder then.
