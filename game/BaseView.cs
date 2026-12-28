@@ -87,20 +87,19 @@ public sealed class BaseView(Match match)
         }
     }
 
-    /// <summary>The building that is missing, by its name alone: beside a lock that says enough.</summary>
-    public string? Wanted(int type) => Lack[type] switch
+    /// <summary>The building that is missing before this can be ordered, or -1.</summary>
+    public int Wanted(int type) => Lack[type] switch
     {
-        Rules.Lack.NoMaker => _types[LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name,
-        Rules.Lack.NeedsBuilding => _types[Missing[type]].Name,
-        _ => null,
+        Rules.Lack.NoMaker when _types[type].MadeBy.Length > 0 => LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0]),
+        Rules.Lack.NeedsBuilding => Missing[type],
+        _ => -1,
     };
 
     /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
-    /// <param name="brief">For the narrow strip on the picture.</param>
-    public string Why(int type, bool brief = false) => Lack[type] switch
+    public string Why(int type) => Lack[type] switch
     {
         Rules.Lack.OnlyOne when _types[type].Upgrade != null => "", // the tick says it, or the clock
-        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? T($"{(Language.IsEnglish ? _types[Command].Name.Split(' ')[^1] : _types[Command].Name)} first") : T($"Needs {_types[Command].Name}"),
+        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => T($"Needs {_types[Command].Name}"),
         Rules.Lack.Forbidden => T("Not in this match"),
         Rules.Lack.NoMaker => T($"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}"),
         Rules.Lack.NeedsBuilding => T($"Needs {_types[Missing[type]].Name}"),
