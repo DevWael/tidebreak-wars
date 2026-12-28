@@ -5,7 +5,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// The public countdowns of all weapons of mass destruction, under the tide clock, and the time until a strike hits. A click
+/// The public countdowns of all weapons of mass destruction, beside the tide clock or under it, and the time until a strike hits. A click
 /// on the own one starts to aim. At the mouse it says what a strike would do there.
 /// </summary>
 public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
@@ -34,7 +34,14 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         float y = Hud.Part<HarbourPanel>().Bottom + 8, all = plates.Sum(p => WideOf(p.Type) + Gap) - Gap, x = Size.X / 2 - all / 2;
         // Many players have many plates: then they are short ones, in as many rows as it takes between the panels at both sides.
         float room = Math.Max(Short, 2 * Math.Min(Size.X / 2 - 462, Hud.MapFrame.Position.X - 16 - Size.X / 2));
-        if (Battle.Match.Players.Length > 2 && all > room)
+        // Up to two stand beside the tide clock, one over the other, as long as nothing else needs that place: what is below the clock lies on the battle.
+        Rect2 clock = Hud.Part<TideClock>().Box;
+        float free = clock.End.X + 8;
+        if (Hud.Part<DaySign>() is { Stands: true } day) free = day.Box.End.X + 8;
+        if (Hud.Part<WeatherSign>() is { Shown.Kind: not WeatherKind.Clear } weather) free = weather.Box.End.X + 8;
+        bool beside = plates.Count is > 0 and < 3 && free + Short + 8 <= Hud.MapFrame.Position.X;
+        if (beside) for (int n = 0; n < plates.Count; n++) PaintPlate(now, plates[n].Power, plates[n].Type, new Rect2(free, clock.Position.Y + n * 45, Short, 43), true);
+        else if (Battle.Match.Players.Length > 2 && all > room)
         {
             int across = Math.Max(1, (int)((room + Gap) / (Short + Gap)));
             for (int n = 0; n < plates.Count; n++)
@@ -50,7 +57,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             PaintPlate(now, power, type, new Rect2(x, y, wide, High));
             x += wide + Gap;
         }
-        if (plates.Count > 0) y += High + 8;
+        if (plates.Count > 0 && !beside) y += High + 8;
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
         Bottom = y - 6;
         if (Battle.Aiming >= 0) PaintAdvice(now);
@@ -69,7 +76,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Turn(this, box);
         if (ready || aiming) Part(this, box.Grow(-4), new Color(light, aiming ? 0.35f : 0.10f + 0.16f * beat), light, 1.5f);
         // How far it is, as a line along the bottom.
-        Bar(this, new Rect2(box.Position.X + 8, box.End.Y - 9, box.Size.X - 16, 3), 1 - power.Left / (float)power.Needed, power.Held ? Quiet : side);
+        Bar(this, new Rect2(box.Position.X + 8, box.End.Y - 8, box.Size.X - 16, 3), 1 - power.Left / (float)power.Needed, power.Held ? Quiet : side);
         if (Nation.Find(Battle.Match.Setup.Players[power.Player].Country) is { } nation) SetupScreen.DrawFlag(this, nation.Flag, new Rect2(box.Position + new Vector2(9, 8), 40, 26));
         else Icon(this, "flag", box.Position + new Vector2(28, 21), 22, side);
         Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
