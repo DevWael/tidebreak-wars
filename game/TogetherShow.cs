@@ -1,0 +1,76 @@
+using System.Net;
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Together;
+using Now = TidebreakWars.Together.Stage;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: two or more programs of the game play a match together without a hand on the mouse.
+///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
+///   --together=join:127.0.0.1:PORT [...]
+/// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
+/// </summary>
+public sealed partial class TogetherShow(Main main, string how) : Node
+{
+    private Session _session = null!;
+    private int[] _ticks = [];
+    private bool _wished, _paced;
+    private int _done;
+
+    private static string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+
+    public override void _Ready()
+    {
+        MatchChoice.Load();
+        Main.Robots = OS.GetCmdlineUserArgs().Contains("--robots");
+        _ticks = [.. (Option("at") ?? "200").Split(',').Select(int.Parse)];
+        string[] parts = how.Split(':');
+        Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest"));
+        if (parts[0] == "host")
+        {
+            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7);
+            int people = int.Parse(Option("people") ?? "2");
+            // The persons sit on different sides as long as there are any.
+            int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
+            Chair[] chairs = [.. order.Select((n, at) => new Chair(at < people ? ChairKind.Open : ChairKind.Computer, setup.Players[n].Side, setup.Players[n].Country!, setup.Players[n].Colour ?? -1, Level: setup.Players[n].Computer ?? BotLevel.Hard))];
+            int room = MapFile.All.First(m => m.Title == setup.Map).Starts.Length is var starts && starts == 2 ? 4 : starts;
+            chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
+            _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [] }, chairs), version: Main.Version);
+        }
+        else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
+        main.RunForPictures(_session);
+        // Without a graphics card drawing takes nearly all the time, so only the frames before a picture are drawn. The waits here go by ticks of the match, never by frames.
+        RenderingServer.RenderLoopEnabled = false;
+        SetProcess(true);
+    }
+
+    public override async void _Process(double delta)
+    {
+        if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); GetTree().Quit(1); return; }
+        if (_session.Stage == Now.Knocking) _session.Look();
+        if (_session.Stage == Now.Table)
+        {
+            if (_session.IsHost) { if (_session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) _session.Start(7); }
+            else if (!_wished) { _session.Wish(_session.Table!.Chairs[_session.Chair] with { Ready = true }); _wished = true; }
+            _session.Look();
+        }
+        if (main.BattleTogether is not { } battle || battle.Together == null) return;
+        if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(int.Parse(Option("pace") ?? "100"), false); }
+        if (_done >= _ticks.Length || battle.Now.Tick < _ticks[_done]) return;
+        int at = _ticks[_done++];
+        if (Option("shots") is { } folder)
+        {
+            RenderingServer.RenderLoopEnabled = true;
+            for (int n = 0; n < 5; n++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{how.Split(':')[0]}-{at}.png");
+            RenderingServer.RenderLoopEnabled = false;
+        }
+        GD.Print($"TOGETHER {how.Split(':')[0]} tick {battle.Now.Tick} player {Battle.Player} delay {_session.Delay:F0} ms loaded, {_session.Persons.Count} persons, orders {battle.Match.Log.Count}");
+        if (_done < _ticks.Length) return;
+        await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
+        GD.Print($"TOGETHER END {string.Join(" | ", _session.Log.TakeLast(6))}");
+        GetTree().Quit();
+    }
+}

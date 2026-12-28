@@ -9,4 +9,5 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../Together/TidebreakWars.Together.csproj" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="TidebreakWars.Rules.Tests" /></ItemGroup>
 </Project>

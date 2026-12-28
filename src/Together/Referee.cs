@@ -36,7 +36,7 @@ internal sealed class Referee
     private readonly Action<string> _note;
     private readonly Random _dice = new();
     private readonly List<Turn> _turns = [];                // from _firstTurn on
-    private int _firstTurn, _next;
+    private int _firstTurn, _next, _owed;                   // _owed: so many turns somebody has whom the old host had told more than me
     private readonly List<Change> _changes = [];
     private bool _keep;
     private int _keptAt = -1;
@@ -234,8 +234,8 @@ internal sealed class Referee
                 // Whatever he writes there: he can only give orders of his own. A computer that plays for him has the word until he is back.
                 if (member.Orders.Count < 2000 && member.Presence != Presence.Led) member.Orders.Enqueue(order with { Player = (byte)member.Player });
                 break;
-            case Word.Did when Playing: member.Did = Math.Max(member.Did, from.Num(0, _next)); break;
-            case Word.Print when Playing: member.Prints[from.Num(0, _next)] = from.Long(); if (member.Prints.Count > 60) member.Prints.Remove(member.Prints.Keys.Min()); break;
+            case Word.Did when Playing: member.Did = Math.Max(member.Did, Math.Min(from.Num(0), _next)); break; // with a new host he can be ahead for a moment
+            case Word.Print when Playing: member.Prints[from.Num(0)] = from.Long(); if (member.Prints.Count > 60) member.Prints.Remove(member.Prints.Keys.Min()); break;
             case Word.SetPace when Setup != null:
                 int percent = from.Num(50, 1600);
                 bool pause = from.Yes();
@@ -266,7 +266,7 @@ internal sealed class Referee
     private void WaitForLoading(long now)
     {
         // A slow computer may take its time, but somebody who is not heard any more does not hold up the others.
-        foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.Gone || now - _began > _settings.Loading)) { if (member.Presence != Presence.Led) CallComputer(member); }
+        foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.Loading / 3 || now - _began > _settings.Loading)) { if (member.Presence != Presence.Led) CallComputer(member); }
         if (_members.Any(m => !m.Loaded && m.Presence != Presence.Led)) return;
         foreach (Member member in _members) if (member.Loaded) member.Presence = Presence.Here; else member.NeedsState = false;
         (Playing, _folkChanged, _due) = (true, true, 0);
@@ -295,13 +295,14 @@ internal sealed class Referee
             if (member.Presence != Presence.Led) member.Presence = Presence.Loading;
             Begin(member, false);
         }
-        else if (has >= _firstTurn - 1)
+        else if (has >= _firstTurn - 1 && (has < _next || _gathers >= 0))
         {
             // He has the match and only misses some turns. After the host was lost he may even have more than I.
             Begin(member, false);
             (member.Sent, member.Did, member.NeedsState, member.Loaded) = (Math.Min(has + 1, _next), Math.Min(has + 1, _next), false, true);
             if (!led) (member.Presence, _folkChanged) = (Presence.Here, true);
-            if (has >= _next && _gathers >= 0) pipe.Send(new Parcel(Word.Give).Num(_next));
+            // Nothing may be given out before I have what he has: else one tick would have two turns.
+            if (has >= _next) { _owed = Math.Max(_owed, has + 1); pipe.Send(new Parcel(Word.Give).Num(_next)); }
         }
         else
         {
@@ -318,8 +319,8 @@ internal sealed class Referee
         {
             // Everybody who was there finds the new host, or his time is up.
             bool all = _members.All(m => m.Left || m.Presence is Presence.Led or Presence.Here);
-            if (now - _gathers < 700 || !all && now - _gathers < _settings.Gather) return;
-            _gathers = -1;
+            if (now - _gathers < 700 || (!all || _next < _owed) && now - _gathers < _settings.Gather) return;
+            (_gathers, _owed) = (-1, 0);
             foreach (Member member in _members) if (member.Left || member.Presence == Presence.Away) if (member.Presence != Presence.Led) CallComputer(member);
             _note("the match goes on with a new host");
             _last = now;
@@ -346,7 +347,7 @@ internal sealed class Referee
                     break;
                 case Presence.Loading:
                     // His world is built anew because it did not agree. The others wait, for it is no fault of his.
-                    if (member.Pipe == null || silent > _settings.Gone || now - member.AwaySince > _settings.Loading) { CallComputer(member); break; }
+                    if (member.Pipe == null || silent > _settings.Loading / 3 || now - member.AwaySince > _settings.Loading) { CallComputer(member); break; }
                     if (member.Loaded && member.Did >= _next - 10) (member.Presence, _folkChanged) = (Presence.Here, true);
                     else waits = true;
                     break;
@@ -477,6 +478,38 @@ internal sealed class Referee
     }
 
     private void ToAll(Parcel parcel) { foreach (Member member in _members) member.Pipe?.Send(parcel); }
+
+    /// <summary>One more match: everybody who is still there sits at the table again, with what he had chosen.</summary>
+    public void Again(Pipe? host)
+    {
+        if (Setup == null) return;
+        Member[] here = [.. _members.Where(m => m.Pipe != null && !m.Left).OrderBy(m => m.Pipe == host || m.Pipe is not Link ? 0 : 1).ThenBy(m => m.Player)];
+        Chair[] chairs = Table.Chairs;
+        if (chairs.Length == 0)
+        {
+            // I became the host in the middle of the match and have never seen the table.
+            chairs = [.. Setup.Players.Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
+            foreach (Member member in _members) member.Chair = member.Player;
+            chairs = [.. chairs, .. Enumerable.Range(chairs.Length, RoomOf(Setup) - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
+        }
+        // The first chair is that of the host.
+        if (here[0].Chair is > 0 and var at) { (chairs[0], chairs[at]) = (chairs[at], chairs[0]); foreach (Member other in _members) if (other.Chair == 0) other.Chair = at; here[0].Chair = 0; }
+        for (int n = 0; n < chairs.Length; n++)
+            if (here.FirstOrDefault(m => m.Chair == n) is { } member) chairs[n] = chairs[n] with { Kind = ChairKind.Person, Name = member.Name, Ready = n == 0 };
+            else if (chairs[n].Kind == ChairKind.Person) chairs[n] = new Chair(ChairKind.Open, chairs[n].Team);
+        Table = new Table(Setup with { Players = [] }, chairs);
+        _members.RemoveAll(m => !here.Contains(m));
+        foreach (Member member in _members)
+        {
+            (member.Player, member.Did, member.Sent, member.Loaded, member.NeedsState, member.Differs, member.Presence) = (-1, 0, 0, false, false, false, Presence.Here);
+            member.Orders.Clear();
+            member.Prints.Clear();
+        }
+        _turns.Clear();
+        _changes.Clear();
+        (Setup, Playing, _firstTurn, _next, _keep, _keptAt, _packing, _percent, _paused, _gathers, _due) = (null, false, 0, 0, false, -1, null, 100, -1, -1, 0);
+        TellTable();
+    }
 
     public void SayBye() => ToAll(new Parcel(Word.Bye));
 }

@@ -70,7 +70,9 @@ internal static class Villages
         foreach (Participant other in end.Skip(1))
         {
             foreach ((int tick, ulong print) in other.Prints) if (end[0].Prints.TryGetValue(tick, out ulong own) && own != print && !(other.Repairs > 0 || end[0].Repairs > 0)) { bad.Add($"{other.Name} at {tick}"); break; }
-            if (MatchState.Difference(end[0].Match!, other.Match!) is { } way) bad.Add($"{other.Name} at the end: {way}");
+            // Who came in with a state has made his robots anew, and they leave notes in the map that count for nothing.
+            if (end[0].Loads > 1 || other.Loads > 1) { if (end[0].Match!.Fingerprint() != other.Match!.Fingerprint()) bad.Add($"{other.Name} at the end"); }
+            else if (MatchState.Difference(end[0].Match!, other.Match!) is { } way) bad.Add($"{other.Name} at the end: {way}");
         }
         string? wrong = plan.Wrong();
         if (wrong != null) bad.Add(wrong);

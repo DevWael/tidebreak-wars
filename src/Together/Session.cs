@@ -19,11 +19,13 @@ public readonly record struct News(NewsKind Kind, int Player);
 /// <summary>
 /// The part of one computer in a match together. The game asks it for each turn, gives it the orders of its person, and
 /// shows what it says about the others. On the computer of the host the referee sits inside, and the host talks with him in
-/// the same way as all others do. To be used from one thread, and <see cref="Look"/> has to be called often.
+/// the same way as all others do. The game uses it from one thread and calls <see cref="Look"/> in every picture. See <see cref="Breathe"/> for the rest.
 /// </summary>
 public sealed class Session : IDisposable
 {
     private readonly ICarrier _carrier;
+    private readonly Lock _door = new();
+    private Timer? _breath;
     private readonly Func<long> _clock;
     private readonly Passport _me;
     private readonly Settings _settings;
@@ -111,22 +113,25 @@ public sealed class Session : IDisposable
     // --- What the person does ---
 
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
-    public void Wish(Chair wish) { if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
-    public void SetFrame(MatchSetup frame) { if (Stage == Stage.Table) _referee?.SetFrame(frame); }
-    public void SetChair(int n, Chair chair) { if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
-    public bool Start(ulong seed) => Stage == Stage.Table && _referee?.Start(seed, _clock()) == true;
+    public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
+    public void SetFrame(MatchSetup frame) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame); }
+    public void SetChair(int n, Chair chair) { lock (_door) if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
+    public bool Start(ulong seed) { lock (_door) return Stage == Stage.Table && _referee?.Start(seed, _clock()) == true; }
 
     /// <summary>An order of my person. It comes back in one of the next turns, and only then it is done.</summary>
     public void Give(Command order)
     {
-        if (Stage != Stage.Playing) return;
+        if (Stage != Stage.Playing || PersonOf(Player)?.Presence == Presence.Led) return;
         order = order with { Player = (byte)Player };
-        _mine.Enqueue(order);
-        _asked.Enqueue((order, _clock()));
-        _up?.Send(new Parcel(Word.Order).Put(order));
+        lock (_door)
+        {
+            _mine.Enqueue(order);
+            _asked.Enqueue((order, _clock()));
+            _up?.Send(new Parcel(Word.Order).Put(order));
+        }
     }
 
-    public void SetPace(int percent, bool paused) => _up?.Send(new Parcel(Word.SetPace).Num(Math.Clamp(percent, 50, 1600)).Yes(paused));
+    public void SetPace(int percent, bool paused) { lock (_door) _up?.Send(new Parcel(Word.SetPace).Num(Math.Clamp(percent, 50, 1600)).Yes(paused)); }
 
     // --- What the game asks for ---
 
@@ -134,7 +139,7 @@ public sealed class Session : IDisposable
     public Arrival? TakeArrival() => Interlocked.Exchange(ref _arrival, null);
 
     /// <summary>The world of the match stands.</summary>
-    public void Loaded() { Stage = Stage.Playing; _up?.Send(new Parcel(Word.Loaded)); }
+    public void Loaded() { lock (_door) { Stage = Stage.Playing; _up?.Send(new Parcel(Word.Loaded)); } }
 
     public bool Has(int tick) => tick < _first + _turns.Count;
     /// <summary>How many turns wait to be played.</summary>
@@ -155,14 +160,16 @@ public sealed class Session : IDisposable
     /// <summary>Milliseconds from an order to the tick in which it is done, on average.</summary>
     public double Delay { get; private set; }
 
+    public static bool WantsPrint(int tick) => tick % Referee.PrintEvery == 0;
+
     /// <summary>A tick is over. Every few seconds the computers compare their fingerprints.</summary>
     public void Did(int tick, Func<ulong> print)
     {
-        if (tick % Referee.PrintEvery == 0) _up?.Send(new Parcel(Word.Print).Num(tick).Long(print()));
+        if (WantsPrint(tick)) lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(print()));
     }
 
     /// <summary>The state before a turn that says Keep. Only the one of the host is sent around.</summary>
-    public void Offer(int tick, byte[] state, Chronicle chronicle) => _referee?.Offer(tick, state, chronicle);
+    public void Offer(int tick, byte[] state, Chronicle chronicle) { lock (_door) _referee?.Offer(tick, state, chronicle); }
 
     public News? NextNews() => _news.TryDequeue(out News next) ? next : null;
 
@@ -206,21 +213,44 @@ public sealed class Session : IDisposable
     /// <summary>Nothing is heard of the host, and a new one is looked for.</summary>
     public bool LooksForHost => _lost >= 0;
 
+    /// <summary>
+    /// From now on letters are answered and turns are given out beside the drawing too. Without it everybody would wait for a
+    /// computer that needs two seconds for one picture, and take its person for gone while it builds the world.
+    /// </summary>
+    public void Breathe() => _breath ??= new Timer(_ =>
+    {
+        if (!_door.TryEnter()) return; // the game is at it itself
+        try { if (Stage != Stage.Ended) { long now = _clock(); Carry(now); Flush(now); } }
+        finally { _door.Exit(); }
+    }, null, 10, 10);
+
     public void Look()
     {
-        if (Stage == Stage.Ended) return;
-        long now = _clock();
+        lock (_door) LookInside();
+    }
+
+    private void Flush(long now) { foreach (Link link in _links.Values) link.Flush(now); }
+
+    private void Carry(long now)
+    {
         for (int n = 0; n < 4000 && _carrier.Receive(_letter, out IPEndPoint from) is >= 0 and var length; n++)
             try { Hear(_letter.AsSpan(0, length), from, now); }
             catch (BadParcelException problem) { Note($"a bad letter: {problem.Message}"); }
         _referee?.Look(now);
+    }
+
+    private void LookInside()
+    {
+        if (Stage == Stage.Ended) return;
+        long now = _clock();
+        Carry(now);
         for (int n = 0; n < 2000 && _up?.Read() is { } message; n++)
             try { Hear(message, now); }
             catch (BadParcelException problem) { Note($"the host says something wrong: {problem.Message}"); }
         if (Stage == Stage.Playing && _done != _didTold && now - _toldDid >= 100) { (_toldDid, _didTold) = (now, _done); _up?.Send(new Parcel(Word.Did).Num(_done)); }
         _referee?.Look(now);
         LookForHost(now);
-        foreach (Link link in _links.Values) link.Flush(now);
+        Flush(now);
         if (_links.Count > 0 && _referee != null) foreach (ulong old in _links.Where(l => l.Value.Silence(now) > 600_000).Select(l => l.Key).ToArray()) _links.Remove(old);
     }
 
@@ -275,7 +305,8 @@ public sealed class Session : IDisposable
         var from = new Unpacking(message);
         switch ((Word)from.Byte())
         {
-            case Word.Table when Setup == null:
+            case Word.Table:
+                if (Setup != null) ForgetMatch(); // the host wants one more
                 int chair = from.Num(0, World.MostPlayers - 1);
                 Table table = Post.ReadTable(ref from);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
@@ -338,7 +369,7 @@ public sealed class Session : IDisposable
                 if (Stage is Stage.Playing or Stage.Loading) { Note("the host has left"); _news.Enqueue(new News(NewsKind.HostLeft, HostNumber)); _gone.Add(HostNumber); LoseHost(now); }
                 else (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer);
                 return;
-            case Word.Table or Word.State: return; // a little too late
+            case Word.State: return; // a little too late
             default: throw new BadParcelException("That is not for the host to say");
         }
         from.End();
@@ -394,6 +425,7 @@ public sealed class Session : IDisposable
             if (before == Presence.Led && person.Presence == Presence.Here) _news.Enqueue(new News(NewsKind.Back, person.Player));
         }
         Persons = persons;
+        if (PersonOf(Player)?.Presence == Presence.Led) { _mine.Clear(); _asked.Clear(); }
     }
 
     // --- When the host is gone ---
@@ -416,7 +448,9 @@ public sealed class Session : IDisposable
         if (_heir >= 0) _tried.Add(_heir);
         (_up, _knock, _heirSince) = (null, 0, now);
         _links.Clear();
-        Person? next = Persons.OrderBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && (p.Player == Player || p.Presence is not Presence.Led && _peers.ContainsKey(p.Player)));
+        // Who is just coming back has no match to go on with, and all others know that too.
+        Person? next = Persons.OrderBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && p.Presence != Presence.Led && (p.Player == Player || _peers.ContainsKey(p.Player)));
+        if (next == null && Stage == Stage.Loading && _turns.Count == 0) { (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; } // nothing is there to go on with
         if (next == null || next.Player == Player) { BecomeHost(now, next == null || Persons.All(p => p.Player == Player || _tried.Contains(p.Player) || !_peers.ContainsKey(p.Player))); return; }
         _heir = next.Player;
         Note($"looks for {next.Name} as the new host");
@@ -453,8 +487,27 @@ public sealed class Session : IDisposable
         if (now - _heirSince > _settings.Gather || now - _lost > _settings.Alone) NextHeir(now);
     }
 
+    private void ForgetMatch()
+    {
+        _turns.Clear();
+        _mine.Clear();
+        _asked.Clear();
+        _news.Clear();
+        (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0);
+        _gone.Clear();
+    }
+
+    /// <summary>One more match with the same people. Only the host can say so.</summary>
+    public void Again() { lock (_door) if (Stage == Stage.Playing) _referee?.Again(_up); }
+
     /// <summary>Leaves the match or the table. The others know it at once.</summary>
     public void Dispose()
+    {
+        lock (_door) SayBye();
+        _breath?.Dispose();
+    }
+
+    private void SayBye()
     {
         if (Stage == Stage.Ended) return;
         long now = _clock();

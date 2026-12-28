@@ -3,6 +3,7 @@ using TidebreakWars.Record;
 using TidebreakWars.Commanders;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
+using TidebreakWars.Together;
 
 namespace TidebreakWars.Game;
 
@@ -96,6 +97,7 @@ public partial class Main : Node
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
@@ -111,6 +113,7 @@ public partial class Main : Node
     public override void _ExitTree()
     {
         Graphics.Lowered -= Tell;
+        LeaveTogether();
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 
@@ -148,6 +151,7 @@ public partial class Main : Node
     {
         ShowRate(delta);
         CountToSave(delta);
+        LookTogether();
         if (_battle == null && !_loading) Ahead.LoadMore(2);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
@@ -256,7 +260,7 @@ public partial class Main : Node
         _battle.SaveWanted += SaveOrLoadQuickly;
         _battle.FellOut += ShowOut;
         Battle battle = _battle;
-        battle.SideFell += () => { battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
+        battle.SideFell += () => { if (battle.Together == null) battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };
         if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
@@ -274,12 +278,16 @@ public partial class Main : Node
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null)
     {
         LoadClock.Start();
+        Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? 0);
+        byte me = Battle.Player;
         var screen = new LoadingScreen(setup);
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
+        Battle.Player = me;
+        if (persons != null) Sides.Persons = persons;
         if (!await Step(T("Loading"), 0.35f)) return;
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task<MatchState> land = Task.Run(() =>
@@ -293,7 +301,7 @@ public partial class Main : Node
         });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(T("Loading"), 0.55f)) return;
-        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape))));
+        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together }));
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
@@ -306,7 +314,7 @@ public partial class Main : Node
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
-        if (_away && Settings.Has(Habit.PauseAway) && replay == null) ShowPause();
+        if (_away && Settings.Has(Habit.PauseAway) && replay == null && together == null) ShowPause();
 
         async Task<bool> Frame()
         {
@@ -352,6 +360,8 @@ public partial class Main : Node
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
+        if (!_jumping) (Battle.Player, Sides.Persons) = (0, new Dictionary<int, string>());
+        if (!_staysTogether) LeaveTogether();
     }
 
     /// <summary>The first screen.</summary>
@@ -519,7 +529,7 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
-        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false, Replay: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
+        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false, Replay: null, Together: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }
@@ -568,6 +578,7 @@ public partial class Main : Node
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Conquests.Finish(battle);
+        if (battle.Together != null) { BeginFilm(battle); ShowResultTogether(battle, facts); return; }
         BeginFilm(battle);
         if (battle.Mission != null) { ShowMissionResult(battle); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
