@@ -20,7 +20,10 @@ public sealed partial class Breakage : Node3D
         internal CutModel.Manner Manner;
         internal ShaderMaterial Paint = null!;
         internal Task<CutModel>? Cutting;
+        internal bool Failed;
         internal MultiMesh? Group;
+        internal Node3D? Draw;
+        internal int Drawn = Warm.Pictures; // it is there for some pictures although nothing has broken yet: then its shader is ready
         internal int Next;
         /// <summary>The pieces, or nothing as long as somebody still cuts.</summary>
         public CutModel? Cut { get; internal set; }
@@ -55,6 +58,7 @@ public sealed partial class Breakage : Node3D
     private readonly Dictionary<string, Look> _looks = [];
     // Kept from match to match, because a jump in a replay makes everything new.
     private static readonly Dictionary<string, Task<CutModel>> Cuts = [];
+    private static readonly Dictionary<string, CutModel.Raw> Raws = []; // read, but not cut yet
     private static readonly Dictionary<Shader, Shader> Torn = [];
     private static readonly Dictionary<Shader, StringName[]> Knobs = []; // what can be set in the paint of the whole model
     // Two at a time, so that hundreds of losses at once do not stand before the next step of the rules.
@@ -78,16 +82,24 @@ public sealed partial class Breakage : Node3D
     }
 
     /// <summary>Makes a model ready to break. The cutting goes on beside the game.</summary>
-    public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most)
+    /// <param name="read">Only what has to be asked of the graphics card: the cutting begins when it is asked for again.</param>
+    public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most, bool read = false)
     {
-        if (_looks.TryGetValue(name, out Look? known)) return known;
-        (Mesh[] levels, ShaderMaterial paint) = skin();
+        if (!_looks.TryGetValue(name, out Look? look))
+        {
+            (Mesh[] levels, ShaderMaterial paint) = skin();
+            if (!Cuts.ContainsKey(name) && !Raws.ContainsKey(name)) Raws[name] = CutModel.Read(levels, most);
+            _looks[name] = look = new Look { Manner = manner, Paint = Broke(paint, manner) };
+        }
+        if (read || look.Cutting != null || look.Failed) return look;
         if (!Cuts.TryGetValue(name, out Task<CutModel>? cutting))
         {
-            CutModel.Raw raw = CutModel.Read(levels, most);
+            Raws.Remove(name, out CutModel.Raw? raw);
+            raw ??= CutModel.Read(skin().Levels, most);
             Cuts[name] = cutting = Workers.StartNew(() => new CutModel(raw, manner));
         }
-        return _looks[name] = new Look { Manner = manner, Paint = Broke(paint, manner), Cutting = cutting };
+        look.Cutting = cutting;
+        return look;
     }
 
     // ---- The paint ----
@@ -221,22 +233,14 @@ public sealed partial class Breakage : Node3D
         _all.Remove(broken);
     }
 
-    /// <summary>Its pieces go to the graphics card as soon as they are cut, for a model that somebody has seen. Tells whether there was work for this picture.</summary>
-    public bool MakeReady(Look look, out bool done)
-    {
-        bool had = look.Cut != null;
-        done = Ready(look) != null || look.Cutting == null;
-        return done && !had;
-    }
-
     /// <summary>Whether a model is cut. The first time it also makes the list that draws it.</summary>
     private CutModel? Ready(Look look)
     {
         if (look.Cut != null) return look.Cut;
         if (look.Cutting is not { IsCompleted: true } cutting) return null;
-        if (cutting.IsFaulted) { GD.PushError($"a model cannot be cut: {cutting.Exception}"); look.Cutting = null; return null; }
+        if (cutting.IsFaulted) { GD.PushError($"a model cannot be cut: {cutting.Exception}"); (look.Cutting, look.Failed) = (null, true); return null; }
         look.Group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = cutting.Result.ToMesh(), InstanceCount = Slots, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = look.Group, MaterialOverride = look.Paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(look.Draw = new MultiMeshInstance3D { Multimesh = look.Group, MaterialOverride = look.Paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         return look.Cut = cutting.Result;
     }
 
@@ -288,7 +292,13 @@ public sealed partial class Breakage : Node3D
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
         }
-        foreach (Look look in _looks.Values) if (look.Group != null) look.Group.VisibleInstanceCount = look.Next;
+        foreach (Look look in _looks.Values)
+        {
+            if (look.Group == null) continue;
+            look.Group.VisibleInstanceCount = look.Next;
+            if (look.Drawn > 0) look.Drawn--;
+            look.Draw!.Visible = look.Next > 0 || look.Drawn > 0;
+        }
     }
 
     /// <summary>For tests and pictures: waits for everything that is worked out beside the game.</summary>

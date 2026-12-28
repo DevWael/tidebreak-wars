@@ -52,8 +52,8 @@ public partial class HarbourMark : Node3D
         Put(new CylinderMesh { TopRadius = 0.85f, BottomRadius = 0.85f, Height = 1.9f, RadialSegments = 10, Rings = 0 }, _lamp, _top + 10.1f);
         Put(new CylinderMesh { TopRadius = 0.1f, BottomRadius = 1.4f, Height = 1.1f, RadialSegments = 10, Rings = 0 }, _iron, _top + 11.6f);
         AddChild(_glow = new OmniLight3D { Position = Vector3.Up * (_top + 10), OmniRange = 34, LightEnergy = 3 });
-        AddChild(_light = new MeshInstance3D { Position = Vector3.Up * (_top + Tall / 2), Mesh = new CylinderMesh { TopRadius = 5, BottomRadius = 3.4f, Height = Tall, RadialSegments = 20, Rings = 1, CapTop = false, CapBottom = false, Material = _beam }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000 });
-        AddChild(_band = new MeshInstance3D { Mesh = Band(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000, CustomAabb = new Aabb(new Vector3(-Radius, -8, -Radius), new Vector3(2 * Radius, 20, 2 * Radius)) });
+        AddChild(Warm.Up(_light = new MeshInstance3D { Position = Vector3.Up * (_top + Tall / 2), Mesh = new CylinderMesh { TopRadius = 5, BottomRadius = 3.4f, Height = Tall, RadialSegments = 20, Rings = 1, CapTop = false, CapBottom = false, Material = _beam }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }));
+        AddChild(Warm.Up(_band = new MeshInstance3D { Mesh = Band(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-Radius, -8, -Radius), new Vector3(2 * Radius, 20, 2 * Radius)) }));
         Mesh buoy = UnitModels.LoadLevels("res://assets/scenery/buoy.glb")[0];
         for (int n = 0; n < Buoys; n++)
         {

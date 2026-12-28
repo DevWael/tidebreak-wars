@@ -13,7 +13,7 @@ public partial class PlaceMark : Node3D
     {
         Position = place;
         const float reach = Match.LandmarkRadius / 1000f;
-        AddChild(new MeshInstance3D { Mesh = VentModel.Border(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 2000, CustomAabb = new Aabb(new Vector3(-reach, -5, -reach), new Vector3(2 * reach, 15, 2 * reach)) });
+        AddChild(Warm.Up(new MeshInstance3D { Mesh = VentModel.Border(place, land), MaterialOverride = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-reach, -5, -reach), new Vector3(2 * reach, 15, 2 * reach)) }));
     }
 
     public void Show(PlaceView place, float level, double clock)

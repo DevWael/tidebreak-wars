@@ -19,6 +19,21 @@ public partial class Battle
         get { if (_giants == null) AddChild(_giants = new GiantModels(_terrain.Land)); return _giants; }
     }
 
+    private bool _asksForGiants;
+
+    /// <summary>Their models are 50 MB, and most matches never see one. They come from the disk beside the drawing as soon as a dock for one stands, which is long before it grows.</summary>
+    private bool NeedsGiants()
+    {
+        if (Now.Giants.Count > 0 || Now.Lying.Count > 0) return true;
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Match.World.Types[Now.Type[i]].Role != Role.GiantDock) continue;
+            if (Now.Grows[i] > 0) return true;
+            if (!_asksForGiants) { _asksForGiants = true; Ahead.Ask(GiantModels.Needs); }
+        }
+        return false;
+    }
+
     private GiantView? GiantOf(int slot) => Now.Giants.Find(g => g.Slot == slot);
 
     private void DrawGiants(float tick, float level, float delta)
@@ -26,6 +41,7 @@ public partial class Battle
         _shock = Mathf.MoveToward(_shock * Mathf.Exp(-3.2f * delta), 0, 0.02f * delta);
         ShakeTrees(delta);
         if (!Match.HasGiants && Now.Giants.Count == 0 && Now.Lying.Count == 0) return;
+        if (_giants == null && !NeedsGiants()) return;
         Giants.Begin(Camera, delta);
         foreach (GiantView giant in Now.Giants)
         {

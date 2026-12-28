@@ -260,7 +260,7 @@ public partial class Battle
             float ground = _terrain.Land.HeightAt(wreck.X, wreck.Z);
             if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.2f, Gold with { A = 0.5f });
         }
-        _salvage.Show(_fieldSeen, Now.Wrecks);
+        _salvage.Show(Camera, _fieldSeen, Now.Wrecks);
     }
 
     private static float Stays(Mover kind, bool drowned) => kind == Mover.Air ? 6 : drowned ? 14 : kind == Mover.Ship ? 9 : 13;

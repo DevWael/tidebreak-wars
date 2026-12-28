@@ -51,7 +51,7 @@ public partial class UnitModels : Node3D
 
     /// <param name="style">How he holds what he has: see tools/soldiers/moves.py, which also knows where his shots leave.</param>
     private static Model Soldier(string file, string style, int house = 0) =>
-        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 66], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
 
     /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
@@ -258,6 +258,7 @@ public partial class UnitModels : Node3D
     /// <summary>All files that <see cref="UnitModels"/> needs.</summary>
     public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/units/{m.File}.glb", $"res://assets/units/{m.File}_colour.webp", $"res://assets/units/{m.File}_detail.webp"]);
 
+    private static readonly HashSet<string> _soldiers = [.. Models.Where(m => m.Style != "").Select(m => $"res://assets/units/{m.File}.glb")];
     private static readonly Dictionary<string, Mesh[]> _levels = [];
 
     /// <summary>The levels of detail in a model file, finest first. A missing fine level is filled with the next one. Everybody gets the same meshes, so nobody may change them.</summary>
@@ -271,21 +272,24 @@ public partial class UnitModels : Node3D
         scene.Free();
         levels[4] ??= levels[3]; // only plants have a fifth level
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
+        // A man is 20 points high from the usual height, and there are hundreds of them.
+        if (_soldiers.Contains(file)) levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
         return _levels[file] = levels!;
     }
 
     /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
     public static void KeepOnly(HashSet<string> models)
     {
-        foreach (string file in _levels.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray()) _levels.Remove(file);
+        foreach (string file in _levels.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray())
+        {
+            // At once, and not when the collector finds them: the engine stumbles when the same file comes back in that moment.
+            _levels.Remove(file, out Mesh[]? old);
+            foreach (Mesh mesh in old!.Distinct()) mesh.Dispose();
+        }
     }
 
-    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow)
-    {
-        MultiMesh group = Throng.Empty(mesh);
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)) });
-        return new Throng(group);
-    }
+    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
+        Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow);
 
     /// <summary>Starts a new picture.</summary>
     /// <param name="seen">Below 1 the models are as coarse as if they were so much smaller on the screen.</param>

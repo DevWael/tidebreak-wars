@@ -89,9 +89,15 @@ public static class Ahead
     /// <summary>A match begins with these models: what the last one had besides goes, or the memory would fill with every country that ever played.</summary>
     public static void KeepOnly(HashSet<string> models)
     {
-        foreach (string file in _kept.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray()) { _kept.Remove(file); _asked.Remove(file); }
+        foreach (string file in _kept.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray()) { _kept.Remove(file, out Resource? old); _asked.Remove(file); old?.Dispose(); }
         UnitModels.KeepOnly(models);
         _next = null;
+    }
+
+    /// <summary>These files will be needed soon: they come from the disk beside the drawing.</summary>
+    public static void Ask(IEnumerable<string> files)
+    {
+        foreach (string file in files) if (!_kept.ContainsKey(file) && _asked.Add(file) && ResourceLoader.LoadThreadedRequest(file) != Error.Ok) _asked.Remove(file);
     }
 
     /// <summary>Begins to load them beside the menu, a few with each picture so that the menu does not stop.</summary>

@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// Development only: says what a picture of the game consists of. --weigh=PART,PART,... on --map=NAME puts up the same scenes in every
 /// version of the game: base, town (40 buildings), fight (300 units), war (800), late (eight players, --minutes=20), night, storm, giant.
 /// It counts drawings, triangles and memory, and times the work of the processor. --pieces hides one thing after the other and says what
-/// each is worth. --headless times only, without the noise of a renderer that works on the same processors. --shot=FOLDER keeps a picture of each. See docs/smooth.md.
+/// each is worth, --textures lists the largest pictures. --headless times only, without the noise of a renderer that works on the same processors. --shot=FOLDER keeps a picture of each. See docs/smooth.md.
 /// </summary>
 public partial class Weigh(Main main, string parts) : Node
 {
@@ -74,6 +74,7 @@ public partial class Weigh(Main main, string parts) : Node
             GD.Print($"  picture: {all[0]:N0} calls and {all[1]:N0} triangles, shadows {all[2]:N0} calls and {all[3]:N0}, panels {all[4]:N0} calls; {time:F0} ms");
             if (Option("shot", "") is { Length: > 0 } folder) view.GetTexture().GetImage().SavePng($"{folder}/{_map.Replace(' ', '-')}-{part}.png"); // no text
             if (OS.GetCmdlineUserArgs().Contains("--pieces")) await Pieces(all, time);
+            if (OS.GetCmdlineUserArgs().Contains("--textures")) Textures();
         }
         GD.Print($"  memory: program {Resident()} MB, C# {GC.GetTotalMemory(false) >> 20} MB, engine {OS.GetStaticMemoryUsage() >> 20} MB, pictures {Used(RenderingServer.RenderingInfo.TextureMemUsed)} MB, buffers {Used(RenderingServer.RenderingInfo.BufferMemUsed)} MB");
         if (drawn) return;
@@ -81,14 +82,22 @@ public partial class Weigh(Main main, string parts) : Node
         GD.Print($"  tick: average {ticks.Average():F2} ms, 99% {ticks[594]:F1}, most {ticks[^1]:F1}");
     }
 
+    /// <summary>The largest pictures in the memory of the graphics card, and all of a folder together.</summary>
+    private static void Textures()
+    {
+        var all = RenderingServer.Singleton.Call("texture_debug_usage").AsGodotArray<Godot.Collections.Dictionary>().Select(t => (Path: t["path"].AsString(), Size: $"{t["width"]} x {t["height"]} x {t["depth"]}, format {t["format"]}", Bytes: t["bytes"].AsInt64())).ToArray(); // no text
+        foreach (var group in all.GroupBy(t => t.Path == "" ? "made by the program" : t.Path[..(t.Path.LastIndexOf('/') + 1)]).OrderByDescending(g => g.Sum(t => t.Bytes)).Take(12)) GD.Print($"    {group.Sum(t => t.Bytes) / 1048576.0,7:F1} MB in {group.Count(),4} pictures: {group.Key}"); // no text
+        foreach (var one in all.OrderByDescending(t => t.Bytes).Take(24)) GD.Print($"    {one.Bytes / 1048576.0,7:F1} MB {one.Size} {one.Path}"); // no text
+    }
+
     private static ulong Used(RenderingServer.RenderingInfo what) => RenderingServer.GetRenderingInfo(what) >> 20;
     private static long Resident() => System.IO.File.Exists("/proc/self/status") ? long.Parse(System.IO.File.ReadLines("/proc/self/status").First(l => l.StartsWith("VmRSS")).Split(' ', StringSplitOptions.RemoveEmptyEntries)[1]) >> 10 : 0; // no text
 
     /// <summary>Calls and triangles of the picture, of the shadows, and calls of the panels.</summary>
-    private async Task<(long[], double)> Count()
+    private async Task<(long[], double)> Count(int pictures = 3)
     {
         List<double> times = [];
-        for (int n = 0; n < 3; n++) { long from = Stopwatch.GetTimestamp(); await Frames(1); times.Add(Stopwatch.GetElapsedTime(from).TotalMilliseconds); }
+        for (int n = 0; n < pictures; n++) { long from = Stopwatch.GetTimestamp(); await Frames(1); times.Add(Stopwatch.GetElapsedTime(from).TotalMilliseconds); }
         Rid view = GetViewport().GetViewportRid();
         long Of(RenderingServer.ViewportRenderInfoType type, RenderingServer.ViewportRenderInfo info) => RenderingServer.ViewportGetRenderInfo(view, type, info);
         return ([Of(RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), Of(RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.PrimitivesInFrame),
@@ -99,7 +108,7 @@ public partial class Weigh(Main main, string parts) : Node
     /// <summary>Without each of the things that are drawn: what is less then is what it costs.</summary>
     private async Task Pieces(long[] all, double time)
     {
-        var groups = _battle.GetChildren().OfType<Node3D>().SelectMany(c => c is Terrain ? c.GetChildren().OfType<Node3D>().Select(g => (g, "Terrain/")) : [(c, "")]).Where(g => g.Item1 is not (Camera3D or Light3D)).GroupBy(g => g.Item2 + g.Item1.GetType().Name + (g.Item1 is MeshInstance3D m ? $" {m.Mesh?.GetFaces().Length / 3}" : "")); // no text
+        var groups = _battle.GetChildren().OfType<Node3D>().SelectMany(c => c is Terrain ? c.GetChildren().OfType<Node3D>().Select(g => (g, "Terrain/")) : [(c, "")]).Where(g => g.Item1 is not (Camera3D or Light3D)).GroupBy(g => g.Item2 + g.Item1.GetType().Name); // no text
         var found = new List<(long, string)>();
         foreach (var group in groups)
         {
@@ -107,7 +116,7 @@ public partial class Weigh(Main main, string parts) : Node
             if (shown.Length == 0) continue;
             foreach (Node3D one in shown) foreach (VisualInstance3D part in Within(one)) RenderingServer.InstanceSetVisible(part.GetInstance(), false);
             await Frames(1);
-            (long[] without, double less) = await Count();
+            (long[] without, double less) = await Count(1);
             foreach (Node3D one in shown) foreach (VisualInstance3D part in Within(one)) RenderingServer.InstanceSetVisible(part.GetInstance(), part.IsVisibleInTree());
             if (all[0] != without[0] || all[2] != without[2]) found.Add((all[1] + all[3] - without[1] - without[3], $"    {group.Key,-34} {all[0] - without[0],6} calls {all[1] - without[1],10:N0} triangles, shadows {all[2] - without[2],6} {all[3] - without[3],10:N0}, {time - less,6:F0} ms"));
         }
