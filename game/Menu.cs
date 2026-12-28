@@ -80,6 +80,7 @@ public static partial class Menu
         }
         button.Pressed += Main.Click;
         button.Pressed += press;
+        if (kind == Kind.Main) button.SetMeta(PadMenus.Main, true);
         into.AddChild(button);
         return button;
     }

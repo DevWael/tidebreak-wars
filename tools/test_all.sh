@@ -14,7 +14,7 @@ python3 "$here/tools/check.py" > "$out/check.txt" 2>&1; say $? documents
 "$here/tools/rules_test.sh" > "$out/rules.txt" 2>&1; grep -q "^Passed!" "$out/rules.txt"; say $? rules; grep "^Passed!\|^Failed" "$out/rules.txt" | head -20
 n=0
 known=
-for group in "orders fast gameplay menus,settings" "bases rebuild news units arsenal" "vehicle gold allies upgrades" "saves replays missions film" "guide powers record size flyers" "forts places wishes vehicles" "weapons-nato weapons-soviet" "teams players commanders patrol weather" "narrator survival warriors ships" "languages languages2" "languages3 mines" "houses walls transports boons" "harbour daily night" ${MORE:+"$MORE"}; do
+for group in "orders fast gameplay menus,settings" "bases rebuild news units arsenal" "vehicle gold allies upgrades" "saves replays missions" "guide powers record size flyers" "forts places wishes vehicles" "weapons-nato weapons-soviet" "teams players commanders" "patrol weather" "narrator survival warriors ships" "languages languages2" "languages3 mines" "houses walls transports boons" "harbour daily night" "pad padmenus film" ${MORE:+"$MORE"}; do
     n=$((n + 1)); known="$known $group"
     mkdir -p "$out/shots-$n"
     PARTS="$group" LIMIT="${LIMIT:-900}" "$here/tools/selftest.sh" 1600x900 "--shots=$out/shots-$n" > "$out/selftest-$n.txt" 2>&1; say $? "self-test: $group"

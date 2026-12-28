@@ -115,7 +115,8 @@ public partial class Portraits(string folder) : Node3D
         picture.AddChild(camera);
         // The haze begins behind the model, however far away it stands. Ships and docks stand in the sea, all others on the flats.
         void Clear(float far, Mover mover, bool sea = false) { floor.Position = Vector3.Down * (mover == Mover.Air ? far * 0.10f : 0); ground.SetShaderParameter("far", far); ground.SetShaderParameter("sea", sea || mover == Mover.Ship ? 1f : 0f); }
-        var units = new UnitModels(80);
+        bool post = OS.GetCmdlineUserArgs().Contains("--post");
+        var units = new UnitModels(80, post: post);
         picture.AddChild(units);
         if (OS.GetCmdlineUserArgs().Contains("--views"))
         {
@@ -139,7 +140,7 @@ public partial class Portraits(string folder) : Node3D
                 units.End();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
-            picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
+            picture.GetTexture().GetImage().SavePng($"{folder}/{(post ? "post-truck" : type.Model)}.png");
             if (!Broad.Contains(type.Model)) continue;
             // The same with more shore on both sides.
             picture.Size = new Vector2I(840, 420);

@@ -151,10 +151,13 @@ public static class Keys
 
     public static Info Of(Act act) => _info[act];
     public static Combo Get(Act act, int which = 0) => _set[act][which];
-    /// <summary>The first key that an action has, in full: for sentences, tooltips and menus.</summary>
-    public static string Name(Act act) => Main(act).ToString();
+    /// <summary>The first key that an action has, in full: for sentences, tooltips and menus. While a controller is in use, the sign of its button.</summary>
+    public static string Name(Act act) => Pad.SignOf(act) ?? Typed(act);
+    /// <summary>The key itself, whatever the player has in his hands.</summary>
+    public static string Typed(Act act) => Main(act).ToString();
     /// <summary>The first key that an action has, in few letters: for buttons and strips. <see cref="Look.Fit"/> makes it as small as its place.</summary>
-    public static string Short(Act act) => Main(act).Short;
+    public static string Short(Act act) => Pad.ShortOf(act) ?? TypedShort(act);
+    public static string TypedShort(Act act) => Main(act).Short;
     private static Combo Main(Act act) => _set[act][0].Code == Key.None ? _set[act][1] : _set[act][0];
     public static bool AllStandard => _info.Keys.All(IsStandard);
     private static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
