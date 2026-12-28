@@ -79,9 +79,13 @@ public partial class VehicleModels : Node3D
         _floes.SetInstanceColor(_nextFloe++, new Color(light * (0.45f + 0.25f * thin), light * (0.68f + 0.16f * thin), light * 0.95f));
     }
 
+    /// <summary>In a film the camera is near, and a line that is made to be seen from above would be a beam.</summary>
+    public bool Fine { get; set; }
+
     /// <summary>A straight line of light.</summary>
     public void Line(Vector3 from, Vector3 to, float thick, Color colour)
     {
+        if (Fine) thick *= 0.3f;
         Vector3 way = to - from;
         float length = way.Length();
         if (length < 0.2f) return;

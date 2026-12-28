@@ -59,7 +59,7 @@ public sealed partial class FilmStrip(Main main) : Node
             }
         }
         if (only == null || only.Contains(0)) wanted.Add((work.MusicAt + 1.8, "00-9-0-Title")); // no text
-        if (only == null || only.Contains(work.Stages.Length - 1)) wanted.Add((work.LastBlow + 4, "99-0-0-Result")); // no text
+        if (only == null || only.Contains(work.Stages.Length - 1)) wanted.Add((Math.Min(work.LastBlow + 4, work.Over - 1.1), "99-0-0-Result")); // no text
         FilmShow film = main.Film!;
         RenderingServer.RenderLoopEnabled = true;
         GetViewport().Disable3D = true;

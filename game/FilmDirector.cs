@@ -143,6 +143,13 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         }
         Vector3 middle = Ground(scene) + Vector3.Up * 3;
         tries.AddRange(Around(ShotKind.Crane, middle, 20, [7, 14], [55, 80], 1, 0.9f, (42, 40), 16, 0.7f));
+        // Where nobody drives, whoever stands there is worth a look, and what has been built.
+        if (tries.Count > 200) return tries;
+        foreach (Actor one in Best(take.Actors.Where(a => Lives(a, from, until) && a.At(take.StepOf(from)).DistanceTo(middle) < 170), 5, a => a.Type.Cost - a.At(take.StepOf(from)).DistanceTo(middle) * 8))
+        {
+            Vector3 look = one.At(take.StepOf(from)) + Vector3.Up * (one.IsBuilding ? FilmSet.HeightOf(one.Type) * 0.45f : 1.6f);
+            tries.AddRange(Around(ShotKind.Orbit, look, one.Reach, [5, 10], [one.Reach * 2.3f + 9, one.Reach * 3 + 16], 1, 0.9f, (40, 37), 20, 0.75f, one));
+        }
         return tries;
     }
 
@@ -384,7 +391,8 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         if (from.Kind == ShotKind.Long && set.TopAt(middle.Place.X + look.X * 60, middle.Place.Z + look.Z * 60) <= set.Level + 0.05f) worth += 14;
         // Two shots in a row are never the same picture.
         if (_last == from.Kind) worth *= 0.6;
-        if (_last != null && _lastActor == from.Who && from.Who != null && look.Dot((_lastWay with { Y = 0 }).Normalized()) > 0.82f) worth *= 0.6;
+        if (from.Who is { IsBuilding: true } && shot.About(shot.Tick).Place is var spot && Shots.Exists(s => s.About(s.Tick).Place.DistanceTo(spot) < 8)) worth *= 0.5;
+        if (_last != null && _lastActor == from.Who && look.Dot((_lastWay with { Y = 0 }).Normalized()) > 0.82f) worth *= 0.6;
         return Math.Max(0, worth) * from.Wish;
     }
 }
