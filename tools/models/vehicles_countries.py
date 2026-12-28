@@ -1,10 +1,9 @@
-"""The small gun that the Workshop Walker puts up, and paints that others use. The Clay Guard is in tools/soldiers. The vehicles of the countries are in tools/blender/models/{nato,soviet}_countries.py."""
+"""Paints that others use. The Clay Guard is in tools/soldiers. The vehicles and buildings of the countries are in tools/blender/models."""
 import numpy as np
 
 import shapes
 from make_models import noise
 from shapes import Finish, Fine
-from vehicles import barrel
 
 
 def gold(s):
@@ -30,26 +29,3 @@ def frostwork(s):
 
 for _paint in (gold, facets, frostwork):
     setattr(Finish, _paint.__name__, staticmethod(_paint))
-
-
-def field_turret():
-    """A small gun on three legs with a shield, a box of shells and a lamp: a machine has put it up in a hurry."""
-    m = Fine(512, 121)
-    for t in (0, 2 * np.pi / 3, 4 * np.pi / 3):
-        with m.same("leg"):
-            m.tube([0, 0.95, 0], [1.55 * np.sin(t), 0.08, 1.55 * np.cos(t)], 0.13, "enamel", 7, thin=0.09)
-            m.lathe([1.55 * np.sin(t), 0, 1.55 * np.cos(t)], [(0.32, 0), (0.24, 0.12)], "gun", 8, cap="gun")
-    m.box([0.95, 0.30, -0.9], [0.8, 0.6, 0.55], "hazard", bevel=0.03)
-    m.lathe([0, 0.85, 0], [(0.42, 0), (0.42, 0.32), (0.3, 0.4)], "gun", 12, cap="gun")
-    m.part = 1
-    m.box([0, 1.62, -0.1], [0.85, 0.75, 1.1], "enamel", bottom=True, bevel=0.05)
-    for _ in m.both("shield"):
-        m.solid([[[0.18, 1.15, 0.72], [1.10, 1.2, 0.45], [1.05, 2.15, 0.38], [0.18, 2.3, 0.62]], [[0.18, 2.3, 0.56], [1.05, 2.15, 0.32], [1.10, 1.2, 0.39], [0.18, 1.15, 0.66]]], "team")
-    m.lathe([0.25, 2.0, -0.35], [(0.12, 0), (0.12, 0.2)], "hot", 8, cap="hot")
-    m.part = 2
-    barrel(m, 1.68, 0.4, 2.7, 0.075)
-    m.part = 0
-    return m
-
-
-MODELS = {"field-turret": (field_turret, "buildings")}
