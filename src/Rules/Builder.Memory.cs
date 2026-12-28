@@ -11,7 +11,9 @@ public sealed partial class Builder
     private const int DoorReach = 110_000;             // mm: who is this near to a building of its own has come to it
     private const int RealAttack = 1500;            // money: less is somebody who looks round
     private const int Forgets = 14 * Minute;        // after so long what it sees counts, and no longer what it expected
-    private const int Expected = 5000;              // money: so much of a kind it expects when it is certain
+    internal static readonly Dictionary<string, int> Tune = (Environment.GetEnvironmentVariable("TUNE") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split('=')).ToDictionary(x => x[0], x => int.Parse(x[1])); // TEMP
+    internal static int T(string n, int d) => Tune.GetValueOrDefault(n, d); // TEMP
+    private static int Expected => T("exp", 5000);              // money: so much of a kind it expects when it is certain
 
     private int _about = -1;                        // the player it studies
     private int _noteAt, _doorAt;                   // when it notes again, and when the door was counted last for what comes at once
@@ -105,29 +107,53 @@ public sealed partial class Builder
         void Expect(Habit habit, Func<UnitType, bool> kind)
         {
             int worth = Expected * Lean(habit) / 100;
+            if (habit == Habit.Air && worth < 100) _aloft += T("aloft", 0) * Lean(habit) / 100;
             if (worth < 100) return;
             UnitType[] types = [.. _world.Types.All.Where(t => t.Tab != Tab.None && t.Damage > 0 && !t.IsGiant && kind(t) && CouldMeet(t))];
             foreach (UnitType type in types) _expects[type.Index] += worth / types.Length;
-            if (habit == Habit.Air) _aloft += worth;
+            if (habit == Habit.Air) _aloft += worth + T("aloft", 0) * Lean(habit) / 100;
         }
     }
 
     /// <summary>What it knows of aircraft for its guns: somebody who always comes by air needs none to be believed.</summary>
-    private int Foreseen(int flyers) => !Counts(Habit.Air) || _world.Tick < 2 * Minute ? flyers : Math.Max(flyers, Counts(Habit.Air, 75) && _world.Tick > 5 * Minute ? 2500 : 1);
+    private int Foreseen(int flyers) => !Counts(Habit.Air) || T("flak", 1) == 0 || _world.Tick < T("flakat", 120) * Second ? flyers : Math.Max(flyers, Counts(Habit.Air, 75) && _world.Tick > T("flak2", 300) * Second ? 2500 : 1);
 
     /// <summary>Guns that it wants at the door before a rush.</summary>
-    private int GunsAhead => Counts(Habit.Rush) && _world.Tick < 9 * Minute ? Counts(Habit.Rush, 75) ? 2 : 1 : 0;
+    private int GunsAhead => T("swap", 0) > 0 && _firstBy != Way.Land && (Counts(Habit.Air) || Counts(Habit.Sea) || Counts(Habit.Walls)) ? -T("swap", 0) :  Counts(Habit.Rush) && _world.Tick < 9 * Minute ? Counts(Habit.Rush, 75) ? T("guns", 2) : 1 : 0;
 
     /// <summary>What it plans before the match begins: a yard early against a fleet.</summary>
     private void PlanAhead()
     {
-        if (!Counts(Habit.Sea) || _level == BotLevel.Easy || Sea == SeaWorth.None) return;
+        if (T("greed", 0) > 0 && _lean.Length > 0) { int[] more = Prefer(_plan, [(_extractor, 2)]); if (T("greed", 0) > 1) more = Prefer(more, [(_extractor, 4)]); more.CopyTo(_plan, 0); }
+        if (!Counts(Habit.Sea) || T("yard", 1) == 0 || _level == BotLevel.Easy || Sea == SeaWorth.None) return;
         int yard = Array.IndexOf(_plan, _yard), to = Array.IndexOf(_plan, _hangar) + 2;
         if (yard <= to) return;
         for (int n = yard; n > to; n--) _plan[n] = _plan[n - 1];
         _plan[to] = _yard;
     }
 
-    /// <summary>What it likes more than usual now, in percent: long guns against somebody who sits behind walls.</summary>
-    private int LikesNow(UnitType type) => type.Range >= 74_000 && type.Mover != Mover.Air && !type.IsBuilding ? 100 + Lean(Habit.Walls) / 2 : 100;
+    /// <summary>What it likes more than usual now, in percent.</summary>
+    private int LikesNow(UnitType type)
+    {
+        if (_lean.Length == 0 || type.IsBuilding) return 100;
+        int lean = Enum.GetValues<Habit>().Max(Lean), more = 0;
+        if (type.Mover == Mover.Air) more = T("lair", 0); else if (type.Mover == Mover.Ship) more = T("lship", 0); else if (type.Mover == Mover.Foot) more = T("lfoot", 0); else if (type.Mover == Mover.Hover) more = T("lhover", 0); else more = type.Armour == Armour.Heavy ? T("lheavy", 0) : T("llight", 0);
+        if (type.Range >= 74_000 && type.Mover != Mover.Air) more += T("lfar", 0);
+        return Math.Max(10, 100 + more * lean / 100);
+    }
+
+    /// <summary>How strong its first army has to be, in percent of what is usual.</summary>
+    private int ArmyNow => _lean.Length == 0 ? 100 : 100 - Lean(Habit.Air) * T("aarmy", 0) / 100 - Lean(Habit.Sea) * T("sarmy", 0) / 100 - Lean(Habit.Rush) * T("rarmy", 0) / 100 - Lean(Habit.Walls) * T("warmy", 0) / 100;
+
+    /// <summary>How many guards it wants for each extractor before it builds on, in percent of what is usual.</summary>
+    private int GuardsNow => _lean.Length == 0 ? 100 : Math.Max(10, 100 - Lean(Habit.Air) * T("aguard", 0) / 100 - Lean(Habit.Sea) * T("sguard", 0) / 100 - Lean(Habit.Rush) * T("rguard", 0) / 100 - Lean(Habit.Walls) * T("wguard", 33) / 100);
+
+    /// <summary>What it goes for first, because it knows on what the player leans: the airfields of somebody who flies.</summary>
+    private int HeartOfHabit(int from)
+    {
+        if (T("aim", 0) == 0 || !Counts(Habit.Air)) return -1;
+        int best = -1;
+        foreach ((int enemy, int at) in Enemies()) if (_world.TypeOf(enemy).Role == Role.Airfield && (best < 0 || Far(from, at) < Far(from, best)) && CanReach(at, false)) best = at;
+        return best;
+    }
 }

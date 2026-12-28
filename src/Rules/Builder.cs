@@ -373,7 +373,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Whether the army is large enough for what it has to guard.</summary>
-    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor) * (100 - Lean(Habit.Walls) / 3) / 100);
+    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor) * GuardsNow / 100);
 
     private void OrderUnits()
     {
@@ -958,7 +958,7 @@ public sealed partial class Builder
         // Those who are out there already count too: whoever comes after them does not come alone. And against an enemy
         // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
         // A very large army goes in any case.
-        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100);
+        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100) * ArmyNow / 100;
         if (Spreads && !sea) needed = Math.Max(needed, Fist);
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
@@ -991,6 +991,7 @@ public sealed partial class Builder
     private int Target(int from, bool ships, bool strong)
     {
         if (!ships && DockToBreak(from) is >= 0 and var dock) return dock;
+        if (!ships && HeartOfHabit(from) is >= 0 and var heart) return heart;
         int best = -1;
         long nearest = long.MaxValue;
         if (strong && !ships)

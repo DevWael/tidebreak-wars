@@ -16,7 +16,7 @@ internal static class Rivals
         "air" => new("", Heavy: 60, Light: 60, Foot: 60, Ships: 30, Float: 60, Air: 400, First: [(Role.Airfield, 4), (Role.Airfield, 7), (Role.Airfield, 10)]),
         "sea" => new("", Heavy: 60, Light: 60, Foot: 60, Ships: 260, Air: 50, Float: 160, First: [(Role.Yard, 5), (Role.Yard, 9)], Moment: Moment.High, Landings: 60),
         "rush" => new("", Foot: 130, Light: 115, Army: 45, Guards: 50, Grows: 130, First: [(Role.Barracks, 1), (Role.Factory, 2)]),
-        "walls" => new("", Heavy: 110, Far: 130, Army: 220, Guards: 120, Guns: 4, Vents: 1, Raid: 0, Late: 2),
+        "walls" => new("", Heavy: 110, Far: 130, Army: 330, Guards: 100, Guns: 9, Vents: 1, Raid: 0, Late: 2),
         "none" => new(""),
         _ => throw new ArgumentException($"habit={name}?"),
     };
@@ -30,7 +30,8 @@ internal static class Rivals
         string? brings = Said("brings");            // another memory than the right one: somebody who has changed
         int sure = int.Parse(Said("sure") ?? "100"), begin = int.Parse(Said("from") ?? "0"), row = int.Parse(Said("row") ?? "0"), minutes = int.Parse(Said("minutes") ?? "60");
         BotLevel other = Said("player") is { } p ? Enum.Parse<BotLevel>(p, true) : level;
-        bool rich = args.Contains("rich"), both = !args.Contains("alone");
+        int gift = int.Parse(Said("gift") ?? "0"); // a little more money and force for the player, so that both win about as often without a memory
+        bool rich = args.Contains("rich"), both = !args.Contains("alone"), onlyWith = args.Contains("with");
         var players = new System.Runtime.CompilerServices.ConditionalWeakTable<MatchSetup, Tie>();
         Builder.CharacterFor = (match, player) => player != match.Setup.Players.Length - 1 && players.TryGetValue(match.Setup, out Tie? tie) ? tie.Habit : null;
         Builder.Studies = (match, player) => player == 1 ? 0 : -1;
@@ -42,10 +43,11 @@ internal static class Rivals
             var played = new (double Without, double With, Meeting Seen, double Minutes)[matches];
             Parallel.For(0, matches, parallel, n =>
             {
-                (double without, Meeting seen, double time) = Play(habit, begin + n, null);
                 Recall memory = Sure(brings ?? habit, sure);
-                played[n] = (without, both ? Play(habit, begin + n, memory).Won : 0, seen, time);
+                (double without, Meeting seen, double time) = Play(habit, begin + n, onlyWith ? memory : null);
+                played[n] = (without, both && !onlyWith ? Play(habit, begin + n, memory).Won : 0, seen, time);
             });
+            if (Said("to") is { } to) File.WriteAllLines(to, played.Select((x, n) => string.Create(CultureInfo.InvariantCulture, $"{habit},{begin + n},{x.Without},{x.With}")));
             double before = played.Average(x => x.Without) * 100, after = played.Average(x => x.With) * 100, mean = after - before;
             double error = Math.Sqrt(played.Sum(x => Math.Pow((x.With - x.Without) * 100 - mean, 2)) / Math.Max(1, matches - 1) / matches);
             string Middle(Func<Meeting, double> of) => played.Average(x => of(x.Seen)).ToString("0", CultureInfo.InvariantCulture);
@@ -62,7 +64,7 @@ internal static class Rivals
             Country rival = Country.Find(only[m % only.Length])!;
             Country[] others = [.. Country.All.Where(c => c.Union != rival.Union)];
             MatchSetup setup = MatchSetup.Teams((ulong)m + 1, map, "1v1", level) with { Sea = sea, UnlimitedMoney = rich };
-            setup = setup with { Players = [setup.Players[0] with { Computer = other, Country = others[m / only.Length % others.Length].Id }, setup.Players[1] with { Country = rival.Id, Memory = memory }] };
+            setup = setup with { Players = [setup.Players[0] with { Computer = other, Bonus = gift == 0 ? null : new(Income: 100 + gift, Damage: 100 + gift / 3, Taken: 100 - gift / 3), Country = others[m / only.Length % others.Length].Id }, setup.Players[1] with { Country = rival.Id, Memory = memory }] };
             players.Add(setup, new(HabitOf(habit)));
             var match = new Match(setup);
             while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second) match.Step();
