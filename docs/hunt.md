@@ -83,7 +83,7 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
-**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work goes through `game/Beside.cs` now, and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
+**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work goes through `game/Beside.cs` now, and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. After 0.3 seconds the sound is off, the picture black and the window down, so that nobody looks at a frozen game. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
 
 `tools/goodbye.sh 300 4` closes the game 300 times from the menu, from a match and while one is loading; with `--hasty` it ends as before.
 
@@ -94,7 +94,9 @@ The step cannot see what the library of the engine makes inside one of its own c
 
 The part `eleven` died twice in three full tests of December 28, 2026, before `Beside.Quit`, with "Leaked unsafe reference" above it. It could not be made to die again: 96 endings beside other work, 60 of them with `--hasty`, and 0 deaths. So nobody knows whether `Beside.Quit` is the remedy for that one. As a precaution it collects once at the end and lets the clean-up of C# rest, and the self-test takes out its logger.
 
-Not tried: a Mac, a window, the end after a long match.
+**How long the wait is** (a2399ce3, four processors with two other busy processes): 200 quick endings, usual 11 ms, nine of ten under 3.1 s, worst 5.2 s, 0 deaths; 24 runs of the part `cleanup`, usual 1.7 s, worst 2.8 s, 0 deaths. The first patience of four seconds was too short for the worst one.
+
+Not tried: a Mac, the end after a long match.
 
 ## What is not a fault
 
