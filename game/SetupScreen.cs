@@ -327,7 +327,7 @@ public sealed partial class SetupScreen : Control
         _starts = Legend("home", Open, "");
         Control[] vents = Legend("", Menu.Gold, "");
         (_ventMark, _vents) = (vents[0], (Label)vents[1]);
-        HBoxContainer shores = Menu.Row(panel, 8);
+        HBoxContainer shores = Menu.Row(panel, _tight ? 5 : 8);
         foreach (MapPlan plan in MatchChoice.Open)
         {
             var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, _tight ? 84 : 106), SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -339,7 +339,7 @@ public sealed partial class SetupScreen : Control
         coast.Pressed += () => { Main.Click(); if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); _sea = -1; Refresh(); };
         shores.AddChild(coast);
         shores.MoveChild(coast, 0);
-        _shores.Add(coast);
+        _shores.Insert(0, coast);
 
         Control[] Legend(string icon, Color colour, string name)
         {
@@ -528,6 +528,8 @@ public sealed partial class SetupScreen : Control
     {
         private Texture2D? _picture = plan == null ? null : ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
         private string _of = "";
+        /// <summary>With the largest letters everything is larger, so these are still as large as the smallest elsewhere.</summary>
+        private static int Smallest => Menu.Tight ? Look.Least - 2 : Look.Least;
 
         public void Mark()
         {
@@ -539,12 +541,12 @@ public sealed partial class SetupScreen : Control
 
         private string Called => plan == null ? T("New coast") : plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
-        private bool Narrow => Size.X < 100 || Look.Wide(Called, Look.Least, Look.Strong) > Size.X - 6;
+        private bool Narrow => Size.X < 100 || Look.Wide(Called, Smallest, Look.Strong) > Size.X - 6;
         private string[] Lines => Narrow ? InTwo(Called) : [Called];
         /// <summary>Two lines as equally long as the words allow. Japanese and Chinese have no spaces: there the line ends after "of", or in the middle.</summary>
         private string[] InTwo(string name)
         {
-            float Wide(string line) => Look.Wide(line, Look.Least, Look.Strong);
+            float Wide(string line) => Look.Wide(line, Smallest, Look.Strong);
             int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
             if (gaps.Length > 0) return gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(Wide))!;
             if (name.Length < 4 || name[0] < 0x2E80 || Wide(name) <= Size.X - 6) return [name];
@@ -552,7 +554,7 @@ public sealed partial class SetupScreen : Control
             return [name[..cut], name[cut..]];
         }
         /// <summary>For the self-test: the name stays inside the key.</summary>
-        public bool Fits => Lines.All(l => Look.Wide(l, Look.Least, Look.Strong) <= Size.X - 4);
+        public bool Fits => Lines.All(l => Look.Wide(l, Smallest, Look.Strong) <= Size.X - 4);
 
         protected override void Paint()
         {
@@ -573,7 +575,7 @@ public sealed partial class SetupScreen : Control
             {
                 string[] lines = Lines;
                 int letters = 15;
-                while (letters > Look.Least && lines.Any(l => Look.Wide(l, letters, Look.Strong) > Size.X - 6)) letters--;
+                while (letters > Smallest && lines.Any(l => Look.Wide(l, letters, Look.Strong) > Size.X - 6)) letters--;
                 for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, Size.Y - (lines.Length == 1 ? 14 : 22 - n * 15)), lines[n], letters, Chosen ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
             }
             // How many teams there are changes from coast to coast.

@@ -11,6 +11,7 @@ public sealed partial class SetupScreen
     private Container _coast = null!;
     private Label _teams = null!;
     private LineEdit _number = null!;
+    private Button _another = null!;
     private double _typed; // so many seconds until a number that was typed counts, or 0
 
     private void AddCoast(VBoxContainer into)
@@ -31,8 +32,8 @@ public sealed partial class SetupScreen
         _number.TextSubmitted += _ => TakeNumber();
         _number.FocusExited += TakeNumber;
         row.AddChild(_number);
-        Button other = Menu.Key(row, T("Another coast"), () => { _typed = 0; MatchChoice.DrawCoast(); WriteNumber(); Refresh(); }, 0, _tight ? 38 : 44, size: _tight ? 17 : 20, icon: "chance");
-        (other.Name, other.SizeFlagsHorizontal) = ("AnotherCoast", SizeFlags.ExpandFill); // no text
+        _another = Menu.Key(row, T("Another coast"), () => { _typed = 0; MatchChoice.DrawCoast(); WriteNumber(); Refresh(); }, 0, _tight ? 38 : 44, size: _tight ? 17 : 20, icon: "chance");
+        (_another.Name, _another.SizeFlagsHorizontal) = ("AnotherCoast", SizeFlags.ExpandFill); // no text
         WriteNumber();
     }
 
@@ -41,6 +42,10 @@ public sealed partial class SetupScreen
     {
         (_coast.Visible, _mapAbout.Visible) = (MatchChoice.OnCoast, !MatchChoice.OnCoast);
         _teams.Text = P(MatchChoice.Teams, $"{MatchChoice.Teams} teams", $"{MatchChoice.Teams} teams");
+        // The arrows would jump over them: from the maps up to a flag far at the left.
+        foreach (ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast ? key.GetPathTo(_another) : "";
+        _number.FocusNeighborBottom = _number.GetPathTo(_shores[0]);
+        _another.FocusNeighborBottom = _another.GetPathTo(_shores[0]);
         if (_typed == 0 && !_number.HasFocus()) WriteNumber();
     }
 

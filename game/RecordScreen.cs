@@ -460,7 +460,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     {
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
-        2 => [.. MatchChoice.Maps.Select(m => m.Title), PlayedMatch.NewCoast],
+        2 => [PlayedMatch.NewCoast, .. MatchChoice.Maps.Select(m => m.Title)],
         _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival],
     };
 

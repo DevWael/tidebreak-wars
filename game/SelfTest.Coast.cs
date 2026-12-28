@@ -81,6 +81,19 @@ public partial class SelfTest
         MatchChoice.LoadAgain();
         Check("and the coast is remembered", MatchChoice.Map == "New Coast 1.24" && MatchChoice.Start == 2);
 
+        main.ShowStart();
+        await Frames(3);
+        await Drawn();
+        string Focus() => GetViewport().GuiGetFocusOwner()?.Name.ToString() ?? "";
+        await Tap(Key.Right); // the first arrow finds a button
+        Named("NewCoast").GrabFocus();
+        var way = new List<string>();
+        foreach (Key key in (Key[])[Key.Up, Key.Left, Key.Down, Key.Up]) { await Tap(key); way.Add(Focus()); }
+        await Tap(Key.Enter);
+        await Frames(2);
+        Check("the arrows go from the maps to the number and to the button, and Enter draws another one", way.Contains("CoastNumber") && Focus() == "AnotherCoast" && MatchChoice.CoastNumber != 24, $"{string.Join(", ", way)}, {Focus()}, {MatchChoice.CoastNumber}");
+        MatchChoice.SetCoast(24);
+
         // ---- Room for everybody ----
 
         MatchChoice.SetMap("Storm Coast");
