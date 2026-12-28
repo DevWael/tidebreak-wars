@@ -2,10 +2,10 @@
   "id": "xi3", "campaign": "xi", "number": 3,
   "title": "This Way, Please",
   "map": "Amber Estuary",
-  "minutes": 15, "sea": "VerySlow", "hour": "Night", "seed": 63,
+  "minutes": 15, "sea": "Normal", "hour": "Night", "seed": 63,
   "briefing": [
     {"who": "egypt", "text": "To my harbour it is far. And Eleven only walks where a lamp burns.", "mood": "has a very large map and one small lamp"},
-    {"who": "ten", "text": "So we show it the way! Lamp by lamp, in the dark, in the snow!", "mood": "has never been up this late"},
+    {"who": "ten", "text": "Lamp by lamp, through the snow! And I hold the sea still for you!", "mood": "has never been up this late"},
     {"who": "north-korea", "text": "I know this coast at night. Nobody has asked me.", "mood": "says it to the window"}
   ],
   "players": [
@@ -16,13 +16,13 @@
     {"side": 1, "army": "Soviet", "colour": 2}
   ],
   "places": {
-    "camp": [580, 600, 34], "sleeps": [620, 560, 10],
-    "lamp-a": [745, 830, 16], "lamp-b": [1090, 860, 16], "lamp-x": [800, 1050, 18], "lamp-y": [815, 1290, 16], "lamp-z": [835, 1520, 18],
-    "near-a": [745, 830, 40], "near-b": [1090, 860, 40], "near-x": [800, 1050, 60], "near-y": [815, 1290, 40], "near-z": [835, 1520, 45],
-    "north": [960, 560, 25], "north-east": [1180, 640, 25], "east": [1330, 780, 30], "middle": [930, 770, 25], "ambush": [1230, 960, 30], "south-east": [1130, 1200, 25], "west": [620, 1130, 22], "south": [980, 1430, 25]
+    "camp": [400, 700, 34], "sleeps": [340, 660, 10],
+    "lamp-a": [745, 830, 16], "lamp-m": [905, 735, 16], "lamp-b": [1110, 875, 16], "lamp-x": [800, 1050, 18], "lamp-y": [815, 1290, 16], "lamp-z": [830, 1610, 18],
+    "near-a": [745, 830, 40], "near-m": [905, 735, 40], "near-x": [800, 1050, 60], "near-y": [815, 1290, 40], "near-z": [830, 1610, 45],
+    "north": [960, 560, 25], "north-east": [1180, 640, 25], "east": [1330, 780, 30], "middle": [930, 770, 25], "ambush": [1230, 960, 30], "south-east": [1130, 1200, 25], "west": [620, 1130, 22], "south": [1010, 1500, 25]
   },
   "things": [
-    {"type": "lamp", "at": "lamp-a"}, {"type": "lamp", "at": "lamp-b"}, {"type": "lamp", "at": "lamp-x"}, {"type": "lamp", "at": "lamp-y"}, {"type": "lamp", "at": "lamp-z"}
+    {"type": "lamp", "at": "lamp-a"}, {"type": "lamp", "at": "lamp-m"}, {"type": "lamp", "at": "lamp-b"}, {"type": "lamp", "at": "lamp-x", "player": 2}, {"type": "lamp", "at": "lamp-y"}, {"type": "lamp", "at": "lamp-z"}
   ],
   "units": [
     {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 45, "order": "Lamps"},
@@ -36,16 +36,17 @@
   ],
   "goals": [
     {"id": "first", "text": "Light the lamp", "at": "lamp-a", "escort": "eleven"},
-    {"id": "second", "text": "Light the next lamp", "at": "lamp-b", "escort": "eleven"},
+    {"id": "second", "text": "Light the next lamp", "at": "lamp-m", "escort": "eleven"},
+    {"id": "beyond", "text": "Light the next lamp", "at": "lamp-b", "escort": "eleven"},
     {"id": "wrong", "text": "Put out the wrong lamp", "at": "lamp-x", "escort": "eleven"},
     {"id": "third", "text": "Light the next lamp", "at": "lamp-y", "escort": "eleven"},
     {"id": "last", "text": "Light the last lamp", "at": "lamp-z", "escort": "eleven"},
-    {"id": "sea", "text": "Protect Eleven until the sea comes", "at": "lamp-z", "seconds": [150, 150, 160, 170]}
+    {"id": "sea", "text": "Protect Eleven until the sea comes", "at": "lamp-z", "until": "Rising"}
   ],
   "events": [
-    {"id": "start", "do": [{"goal": "first"}]},
+    {"id": "start", "do": [{"goal": "first"}, {"calm": 3600}]},
     {"id": "stand", "wait": 5, "do": [{"say": "ten", "text": "Stand at the lamp, and it burns. Eleven comes when it burns!", "mood": "explains it like a card trick"}]},
-    {"id": "office", "when": [{"after": "start", "seconds": [70, 60, 50, 45]}], "every": [75, 65, 55, 54], "times": 12, "until": "reads", "do": [
+    {"id": "office", "when": [{"after": "start", "seconds": [70, 60, 50, 45]}, {"alive": "theirs", "most": 9}], "every": [75, 65, 55, 54], "times": 12, "until": "reads", "do": [
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 1, 2], "at": "north", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "north", "order": "Hunt"}}]},
     {"id": "again", "when": [{"after": "office", "seconds": 5}], "do": [{"say": "egypt", "text": "The Returns Office. At this hour! Such diligence.", "mood": "honestly moved, and loading"}]},
@@ -53,9 +54,11 @@
     {"id": "good", "when": [{"after": "at-a", "seconds": 6}], "do": [{"say": "ten", "text": "It says: a very nice lamp. Or fire.", "mood": "getting better at this, it thinks"}]},
     {"id": "snow", "when": [{"after": "at-a", "seconds": 15}], "do": [{"weather": "Snow", "lasts": 230}]},
 
-    {"id": "turns", "when": [{"after": "at-a", "seconds": 40}, {"near": "lamp-b", "who": "own", "least": 1}], "wait": 25, "do": [
+    {"id": "at-m", "when": [{"after": "at-a"}, {"near": "near-m", "who": "eleven", "least": 1}], "do": [{"done": "second"}, {"goal": "beyond"}]},
+
+    {"id": "turns", "when": [{"after": "at-m", "seconds": 15}, {"near": "lamp-b", "who": "own", "least": 1}], "wait": 25, "do": [
       {"send": {"type": "conscripts", "player": 2, "count": 3, "at": "lamp-x", "tag": "crew", "calm": true, "least": 60}},
-      {"done": "second"}, {"look": "near-x", "seconds": 16}, {"say": "ten", "text": "It turns round! Somebody else has a lamp!", "mood": "outraged, that is against the rules"}]},
+      {"done": "beyond"}, {"look": "near-x", "seconds": 16}, {"say": "ten", "text": "It turns round! Somebody else has a lamp!", "mood": "outraged, that is against the rules"}]},
     {"id": "put-out", "when": [{"after": "turns", "seconds": 6}], "do": [{"goal": "wrong"}]},
     {"id": "who", "when": [{"after": "turns", "seconds": 9}], "do": [{"say": "egypt", "text": "A wrong light! Now I know how that feels.", "mood": "the irony does not escape him"}]},
 
@@ -65,18 +68,18 @@
     {"id": "counted", "when": [{"after": "reads", "seconds": 7}], "do": [{"look": "ambush", "seconds": 12}, {"say": "north-korea", "text": "Behind your lamp waits the Returns Office. I have counted them. Twice.", "mood": "sees in the dark, it is her hobby"}]},
     {"id": "south", "when": [{"after": "reads", "seconds": 14}], "do": [{"goal": "third"}, {"say": "egypt", "text": "Ryu! You saved a light!", "mood": "wants to hug her, she is quicker"}]},
     {"id": "error", "when": [{"after": "reads", "seconds": 21}], "do": [{"say": "north-korea", "text": "Do not tell anybody.", "mood": "very quickly"}]},
-    {"id": "ambush-comes", "when": [{"after": "reads", "seconds": 10}, {"alive": "theirs", "most": 12}], "every": [62, 54, 46, 46], "times": 20, "until": "safe", "do": [
-      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "ambush", "order": "Hunt"}},
-      {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 2], "at": "south-east", "order": "Hunt"}},
+    {"id": "ambush-comes", "when": [{"after": "reads", "seconds": 10}, {"alive": "theirs", "most": 10}], "every": [62, 54, 46, 46], "times": 20, "until": "at-z", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": 1, "at": "ambush", "order": "Hunt"}},
+      {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 1], "at": "south-east", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "south-east", "order": "Hunt"}}]},
     {"id": "at-y", "when": [{"after": "south"}, {"near": "near-y", "who": "eleven", "least": 1}], "do": [{"done": "third"}, {"goal": "last"},
       {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "lamp-z"}}]},
-    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
-    {"id": "rush", "when": [{"after": "at-z", "seconds": 15}], "every": [45, 40, 36, 32], "times": 4, "until": "safe", "do": [
+    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"calm": 0}, {"calm": [70, 60, 50, 30]}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
+    {"id": "rush", "when": [{"after": "at-z", "seconds": 15}], "every": [50, 44, 40, 38], "times": 8, "until": "safe", "do": [
       {"send": {"type": "coil-crawler", "player": 4, "count": [0, 1, 1, 2], "at": "south", "order": "Attack", "to": "near-z"}},
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "south", "order": "Attack", "to": "near-z"}}]},
 
-    {"id": "safe", "when": [{"after": "at-z", "seconds": [150, 150, 160, 170]}], "do": [{"done": "sea"}, {"peace": true}, {"say": "egypt", "text": "The sea. Just in time. You wanted it out, and now you light it lamps?", "mood": "soft, he does not tease this time"}]},
+    {"id": "safe", "when": [{"after": "at-z", "seconds": 5}, {"tide": "Rising"}], "do": [{"done": "sea"}, {"peace": true}, {"say": "egypt", "text": "The sea. Just in time. You wanted it out, and now you light it lamps?", "mood": "soft, he does not tease this time"}]},
     {"id": "dark", "when": [{"after": "safe", "seconds": 9}], "do": [{"say": "north-korea", "text": "I like the dark. It does not have to be so large.", "mood": "looks up at the light, and does not look away"}]},
     {"id": "won", "when": [{"after": "safe", "seconds": 18}], "do": [{"end": "won"}]},
 
@@ -84,11 +87,11 @@
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "camp"}}]},
     {"id": "help-a", "when": [{"after": "at-a"}, {"alive": "own", "most": 14}, {"not": "reads"}], "every": [26, 30, 26, 20], "times": 40, "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "lamp-a"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "lamp-a"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "lamp-a"}}]},
-    {"id": "help-x", "when": [{"after": "reads"}, {"alive": "own", "most": 18}, {"not": "at-z"}], "every": [24, 28, 24, 18], "times": 40, "do": [
+    {"id": "help-x", "when": [{"after": "reads"}, {"alive": "own", "most": 18}, {"not": "at-z"}], "every": [24, 28, 22, 14], "times": 40, "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "lamp-x"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "lamp-x"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "lamp-x"}}]},
-    {"id": "help-z", "when": [{"after": "at-z"}, {"alive": "own", "most": 16}], "every": [22, 26, 26, 24], "times": 40, "until": "safe", "do": [
+    {"id": "help-z", "when": [{"after": "at-z"}, {"alive": "own", "most": 16}], "every": [22, 24, 22, 14], "times": 40, "until": "safe", "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "lamp-z"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "lamp-z"}}]},
     {"id": "out", "when": [{"after": "start", "seconds": 3}, {"alive": "eleven", "most": 0}], "do": [{"end": "lost", "text": "The light is out."}]},
-    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1500, 1320, 1200]}, {"not": "at-z"}], "do": [{"end": "lost", "text": "The night is over, and Eleven stands in the wrong place."}]}
+    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1620, 1560, 1500]}, {"not": "at-z"}], "do": [{"end": "lost", "text": "The night is over, and Eleven stands in the wrong place."}]}
   ]
 }

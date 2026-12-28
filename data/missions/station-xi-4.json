@@ -24,8 +24,8 @@
     {"type": "parcel", "at": "box-a"}, {"type": "parcel", "at": "box-b"}, {"type": "parcel", "at": "box-c"}, {"type": "parcel", "on": "box"}
   ],
   "units": [
-    {"type": "sun-chariot", "player": 0, "count": [6, 5, 5, 5], "at": "home"},
-    {"type": "mule", "player": 0, "count": [7, 6, 6, 6], "at": "home"},
+    {"type": "sun-chariot", "player": 0, "count": [6, 5, 5, 6], "at": "home"},
+    {"type": "mule", "player": 0, "count": [8, 8, 8, 9], "at": "home"},
     {"type": "lens-tower", "player": 2, "count": [1, 1, 2, 2], "at": "guns-1", "tag": "guns", "blind": true},
     {"type": "sentinel-turret", "player": 2, "count": [1, 2, 2, 3], "at": "guns-1", "tag": "guns", "blind": true},
     {"type": "lens-tower", "player": 2, "count": [1, 2, 2, 2], "at": "guns-2", "tag": "guns", "blind": true},
@@ -76,9 +76,9 @@
       {"send": {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "south", "order": "Hunt"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "east", "order": "Hunt"}},
       {"send": {"type": "mule", "player": 3, "count": [0, 1, 1, 1], "at": "west", "order": "Hunt"}}]},
-    {"id": "front", "when": [{"after": "loaded", "seconds": 5}], "every": [62, 54, 50, 50], "times": 8, "until": "home-again", "do": [
+    {"id": "front", "when": [{"after": "loaded", "seconds": 5}, {"alive": "theirs", "most": 9}], "every": [75, 65, 55, 50], "times": 6, "until": "home-again", "do": [
       {"send": {"type": "bulwark", "player": 3, "count": [1, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "stop-1"}}]},
-    {"id": "loaded", "when": [{"after": "hers", "seconds": [290, 260, 220, 180]}], "do": [{"done": "load"}, {"goal": "back"}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}},
+    {"id": "loaded", "when": [{"after": "hers", "seconds": [290, 260, 220, 180]}], "do": [{"done": "load"}, {"goal": "back"}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}}, {"send": {"type": "bulwark", "player": 0, "count": [4, 4, 4, 5], "at": "stop-4"}},
       {"weather": "Sand", "lasts": 45}]},
     {"id": "ours-too", "when": [{"after": "loaded", "seconds": 28}], "do": [{"say": "north-korea", "text": "A storm. Now our guns are blind too. That is only fair.", "mood": "appreciates the symmetry"}]},
     {"id": "copy", "when": [{"after": "loaded", "seconds": 5}, {"alive": "box", "most": 0}], "wait": 6, "every": 25, "times": 6, "until": "home-again", "do": [
@@ -91,10 +91,10 @@
 
     {"id": "help", "when": [{"after": "start", "seconds": 50}, {"alive": "own", "most": 7}, {"not": "at-2"}], "every": 30, "times": 40, "do": [
       {"send": {"type": "mule", "player": 0, "count": 2, "at": "home"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "home"}}]},
-    {"id": "help-2", "when": [{"after": "at-2"}, {"alive": "own", "most": 8}, {"not": "hers"}], "every": 28, "times": 40, "do": [
+    {"id": "help-2", "when": [{"after": "at-2"}, {"alive": "own", "most": 8}, {"not": "hers"}], "every": [26, 26, 22, 18], "times": 40, "do": [
       {"send": {"type": "mule", "player": 0, "count": 2, "at": "stop-2"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "stop-2"}}]},
     {"id": "help-3", "when": [{"after": "hers"}, {"alive": "own", "most": 14}], "every": [18, 16, 13, 9], "times": 40, "until": "home-again", "do": [
-      {"send": {"type": "mule", "player": 0, "count": 2, "at": "stop-4"}}, {"send": {"type": "turtle", "player": 0, "count": 1, "at": "stop-4"}}]},
+      {"send": {"type": "mule", "player": 0, "count": 2, "at": "stop-4"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "stop-4"}}]},
     {"id": "torn", "when": [{"after": "copy", "seconds": 8}, {"alive": "box", "most": 0}], "wait": 40, "until": "home-again", "do": [{"end": "lost", "text": "The box is lost, and nobody can read the label."}]},
     {"id": "late", "when": [{"after": "start", "seconds": [1800, 1560, 1440, 1320]}], "until": "home-again", "do": [{"end": "lost", "text": "The Returns Office has closed for today."}]}
   ]
