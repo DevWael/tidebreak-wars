@@ -37,7 +37,7 @@ public abstract class Pipe
 public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong theirs) : Pipe
 {
     public const int MostLetter = 1200, MostPiece = 1024, Window = 512;
-    private const int MostTogether = 900, Keep = 250; // bytes of old pieces in a new letter; milliseconds between two signs of life
+    private const int MostTogether = 300, Keep = 250; // bytes of old pieces in a new letter; milliseconds between two signs of life
     internal static ReadOnlySpan<byte> Mark => "TBW1"u8;
 
     private sealed class Piece { public byte[] Bytes = null!; public bool Last; public long SentAt = -1; public bool Got; }
