@@ -69,7 +69,7 @@ public sealed partial class MissionScreen
         (where.HorizontalAlignment, where.VerticalAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
 
         VBoxContainer said = Menu.Column(_briefing, 0);
-        var line = new Speaks(battle.Briefing[0], $"m_{battle.Id}_briefing0", 1, 0, 56); // no text
+        var line = new Speaks(battle.Briefing[0], $"m_{battle.Id}_briefing0", 1, 0, 59) { Above = true }; // no text
         _lines.Add(line);
         said.AddChild(line);
 
@@ -80,7 +80,7 @@ public sealed partial class MissionScreen
         Menu.Line(_briefing);
         HBoxContainer last = Menu.Row(_briefing, 14);
         Menu.Sign(last, "clock", 25, Menu.Gold); // no text
-        Menu.Words(last, Campaign.Won(battle) is { } won ? Records.Time(won.Seconds) : T($"About {battle.Minutes} minutes"), 22, Menu.Gold, Look.Strong);
+        Menu.Words(last, Campaign.Won(battle) is { } won ? Records.Time(won.Seconds) : AsIs($"≈ {battle.Minutes}:00"), 22, Menu.Gold, Look.Strong);
         Menu.Gap(last);
         Menu.Key(last, T("Start battle"), () => Start?.Invoke(Chosen, BotLevel.Medium), tight ? 330 : 380, 62, Menu.Kind.Main, 27, "play").Name = "Start"; // no text
     }
@@ -113,6 +113,7 @@ public sealed partial class MissionScreen
             Look.Turn(this);
             string name = AsIs($"{battle.Number}   {T(battle.Title)}");
             Look.Plain(this, new Vector2(10, Size.Y - 11), name, Menu.Letters(name, 21, Size.X - 20, Look.Strong), Menu.Ink, font: Look.Strong);
+            DrawRect(new Rect2(Size.X - 92, 0, 92, 34), new Color(0.012f, 0.035f, 0.055f, 0.72f));
             SharpStars.Row(this, new Vector2(Size.X - 16, 17), Campaign.StarsOf(battle), 23);
             Look.Straight(this);
             DrawRect(box.Grow(-1), ButtonPressed ? Look.Sea : near ? Menu.Gold : new Color("3c5563"), false, ButtonPressed || near ? 3 : 2);

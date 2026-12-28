@@ -194,7 +194,12 @@ public partial class Battle : Node3D
         double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed;
         if (settles) _settles -= delta;
         if (_waits && OrdersGiven > 0) (Frozen, _waits) = (false, false);
-        else if (_waits && Now.Tick >= ToldBy) Frozen = true;
+        else if (_waits && !Frozen && Now.Tick >= ToldBy)
+        {
+            Frozen = true;
+            Fog?.Read(Now);
+            Fog?.Settle(); // the clouds would open only while the time runs
+        }
         _clock += played;
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
         if (settles) { } else if (played > 0) AdvanceMatch(played); else SaveStandingStill();
