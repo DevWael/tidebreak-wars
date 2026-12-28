@@ -12,12 +12,16 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
     private const float Top = 12, WideBox = 430, Row = 42, Head = 62, Button_ = 46;
-    private const int MostRows = 5;
+    private int MostRows => Battle.Now.Wave?.Shared != null ? 6 : 5;
 
     /// <summary>Where it ends, or 0 when there are no waves.</summary>
-    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * Row + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
+    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * RowHigh + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Shared == null ? 0 : AheadRow) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
     /// <summary>The button that calls the next wave, for the self-test. Null while one is there.</summary>
     public Rect2? CallKey { get; private set; }
+    /// <summary>The flags with which a part of the wave is taken, for the self-test.</summary>
+    public IReadOnlyDictionary<int, Rect2> SideKeys => _sides;
+    private readonly Dictionary<int, Rect2> _sides = [];
+    private const float AheadRow = 58;
     /// <summary>What it says, for the self-test.</summary>
     public IReadOnlyList<string> Said => _said;
     private readonly List<string> _said = [];
@@ -27,8 +31,9 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
     {
         CallKey = null;
         _said.Clear();
+        _sides.Clear();
         if (now.Wave is not { } wave) return;
-        _best ??= Record.Best.WavesOf(Records.Book.Matches, Battle.Match.Setup.Map, $"{Battle.Level}", Battle.Match.Players.Length > 2, Battle.Match.UnlimitedMoney);
+        _best ??= Battle.Match.IsShared ? SharedBest.Of(Battle.Match) : Record.Best.WavesOf(Records.Book.Matches, Battle.Match.Setup.Map, $"{Battle.Level}", Battle.Match.Players.Length > 2, Battle.Match.UnlimitedMoney);
         var box = new Rect2(16, Top, WideBox, Bottom - Top);
         Box(this, box);
         Turn(this, box);
@@ -41,7 +46,9 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             : wave.Great ? T($"GREAT WAVE {wave.Wave}") : T($"WAVE {wave.Wave}");
         string time = Minutes(wave.Ticks + Tide.TicksPerSecond - 1);
         Plain(this, new Vector2(x, y + 31), name, Shrunk(name, 26, right - x - 80, Title), light, font: Title);
-        Plain(this, new Vector2(x, y + 51), _best > 0 ? T($"Best: {_best}") : "", 15, Quiet, font: Strong);
+        string trial = wave.Shared is { Ahead: [var here, ..] } ? SharedView.NameOf(here.Trial, here.Focus) : "";
+        if (trial != "") Plain(this, new Vector2(x, y + 51), trial, Shrunk(trial, 17, right - x - 110, Strong), new Color("ff9a86"), font: Strong);
+        else Plain(this, new Vector2(x, y + 51), _best > 0 ? T($"Best: {_best}") : "", 15, Quiet, font: Strong);
         string value = wave.Fights ? $"{wave.Left}" : time, about = wave.Fights ? P(wave.Left, $"left, {time}", $"left, {time}") : "";
         Plain(this, new Vector2(right, y + 32), value, 30, soon && Clock % 1 < 0.5 ? Danger : Ink, HorizontalAlignment.Right, Title);
         Plain(this, new Vector2(right, y + 51), about, 15, Quiet, HorizontalAlignment.Right, Strong);
@@ -51,6 +58,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         WaveGroup[] shown = [.. wave.Groups.OrderByDescending(g => g.Count).Take(MostRows).OrderBy(g => Array.IndexOf(wave.Groups, g))];
         foreach (WaveGroup group in shown)
         {
+            if (wave.Shared != null) { PaintPart(wave, group, new Rect2(box.Position.X + 8, y, box.Size.X - 16, RowHigh - 4)); y += RowHigh; continue; }
             var row = new Rect2(box.Position.X + 8, y, box.Size.X - 16, Row - 3);
             Color colour = WaveView.ColourOf(group.Kind);
             Part(this, row, new Color(colour, Hovers(row) ? 0.20f : 0.08f));
@@ -76,14 +84,31 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(x, y + 14), P(wave.Groups.Length - MostRows, $"+{wave.Groups.Length - MostRows} smaller group", $"+{wave.Groups.Length - MostRows} smaller groups"), 15, Quiet, font: Strong);
             y += 20;
         }
+        if (wave.Shared is { } plan)
+        {
+            PaintAhead(plan, new Rect2(box.Position.X + 8, y + 2, box.Size.X - 16, AheadRow - 6));
+            y += AheadRow;
+        }
         if (wave.Fights || Battle.Replay != null) return;
         var key = new Rect2(box.Position.X + 8, y + 1, box.Size.X - 16, 36);
         CallKey = key;
-        KeyBox(this, key, Hovers(key));
+        bool ready = Battle.IsReady(Battle.Player);
+        KeyBox(this, key, Hovers(key), ready);
         string cap = Keys.Short(Act.NextWave), reward = Battle.Match.UnlimitedMoney ? T($"repairs {wave.Reward}%") : T($"+{wave.Reward:N0} money");
         float after = Cap(this, key.Position + new Vector2(10, 6), cap, most: 90);
-        Plain(this, key.Position + new Vector2(20 + after, 25), T("START NOW"), Shrunk(T("START NOW"), 19, right - key.Position.X - after - 34 - Wide(reward, 17, Strong), Title), Ink, font: Title);
-        Plain(this, new Vector2(right - 4, key.Position.Y + 24), reward, 17, Gold, HorizontalAlignment.Right, Strong);
+        string start = wave.Shared is { Waits: true } ? T("AT HIGH WATER") : T("START NOW");
+        int[] persons = wave.Shared == null ? [] : SharedView.PlayersOf(wave.Shared.Persons);
+        float dots = persons.Length > 1 ? persons.Length * 20 + 6 : 0;
+        Plain(this, key.Position + new Vector2(20 + after, 25), start, Shrunk(start, 19, right - key.Position.X - after - 34 - dots - Wide(reward, 17, Strong), Title), ready ? Dark : Ink, font: Title);
+        // Who wants it too: full when he does.
+        for (int n = 0; dots > 0 && n < persons.Length; n++)
+        {
+            var dot = new Vector2(right - 4 - Wide(reward, 17, Strong) - dots + n * 20, key.GetCenter().Y);
+            DrawCircle(dot, 8, Dark, true, -1, true);
+            if (Battle.IsReady(persons[n])) { DrawCircle(dot, 6.5f, Sides.ColourOf(persons[n]), true, -1, true); Icon(this, "check", dot, 11, Dark); }
+            else DrawArc(dot, 6, 0, Mathf.Tau, 24, Sides.ColourOf(persons[n]), 2, true);
+        }
+        Plain(this, new Vector2(right - 4, key.Position.Y + 24), reward, 17, ready ? Dark : Gold, HorizontalAlignment.Right, Strong);
         Button(key, _ => Battle.CallWave(), new Tip(T("Call the wave now"), Battle.Match.UnlimitedMoney
             ? T("Starts now. Repairs everything 1% for each second left.")
             : T("Starts now. You get money for the time left.")));

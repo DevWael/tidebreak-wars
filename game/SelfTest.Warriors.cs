@@ -27,6 +27,7 @@ public partial class SelfTest
         {
             battle.Paused = true;
             await Frames(3);
+            battle.Rest().Wait(); // the last tick may still be on its way
             int unit = world.Add(Type(id), (byte)player, cell);
             world.Stances[unit] = stance;
             battle.Paused = false;
@@ -52,7 +53,7 @@ public partial class SelfTest
             return front;
         }
         void Choose(params int[] units) { battle.Selected.Clear(); battle.Selected.UnionWith(units); }
-        void Go(int unit, int cell, OrderKind kind = OrderKind.Move, int target = -1) => battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)]));
+        void Go(int unit, int cell, OrderKind kind = OrderKind.Move, int target = -1) { battle.Rest().Wait(); battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)])); } // never while the rules work
         async Task<bool> Goes(Func<bool> done, int seconds)
         {
             for (int n = 0; n < seconds * Tide.TicksPerSecond / 4 && !done(); n++) { battle.SkipTo(world.Tick + 4); await Frames(1); }

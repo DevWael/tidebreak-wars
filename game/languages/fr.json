@@ -4153,7 +4153,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Meilleure image pour cet ordinateur : {0} en {1}p. Actuellement : {2} en {3}p.",
   "What costs most here: {0}": "Ce qui coûte le plus ici : {0}",
   "The whole report is copied. Paste it into a message.": "Tout le rapport est copié. Colle-le dans un message.",
-  "Back to the menu": "Retour au menu"
+  "Back to the menu": "Retour au menu",
+  "Volcano": "Volcan",
+  "Rockfall": "Éboulement",
+  "Whirlwind": "Trombe marine",
+  "Wild land": "Nature déchaînée",
+  "Not on this map": "Pas sur cette carte"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "UN ORDINATEUR JOUE POUR",
@@ -4325,6 +4330,20 @@
   "9 gone in a minute": "9 de moins en une minute",
   "Radar gone by 2:00": "Plus de radar avant 2:00",
   "None past the tanks": "Personne ne passe",
-  "As good as new": "Comme neufs"
+  "As good as new": "Comme neufs",
+  "Armoury": "Arsenal",
+  "ARMOURY": "ARSENAL",
+  "TRY IT": "ESSAYER",
+  "NATO": "OTAN",
+  "Soviet Union": "Union soviétique",
+  "Numbers": "Caractéristiques",
+  "Health": "Vie",
+  "Fly": "Voler",
+  "Drive": "Déplacer",
+  "Open": "Ouvrir",
+  "Shoot": "Tirer",
+  "Stars": "Étoiles",
+  "Next": "Suivant",
+  "Targets": "Cibles"
  }
 }

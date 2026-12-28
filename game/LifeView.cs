@@ -57,13 +57,23 @@ public sealed partial class LifeView : Node3D
         AddChild(_crowd = new LifeCrowd(land));
         (_fear, _fights) = (new LifeFear(land.MapWide, land.MapHigh), new LifeFear(land.MapWide, land.MapHigh));
         Map map = battle.Map;
-        _planning = Beside.Run(() => { foreach (LifeKind kind in Enum.GetValues<LifeKind>()) LifeModels.Prepare(kind); return LifePlan.Of(map, land); });
+        _planning = Beside.Run(() => WorkOut(map, land));
         _crowd.Dress(LifeStyle.Of(map.Plan.Id).Skins);
         foreach (string boat in land.Things.Where(BridgeView.Floats).Select(t => t.Name).Distinct()) Hull(boat); // from the disk now, not in the middle of the match
     }
 
     /// <summary>Whether anybody lives on a map: not on those for practice.</summary>
     public static bool Lives(Map map) => !map.Plan.Practice && !OS.GetCmdlineUserArgs().Contains("--bare") && !OS.GetCmdlineUserArgs().Contains("--no-life");
+
+    /// <summary>Who lives on a map, and where. It takes about a second, so the menu does it for the map that is chosen.</summary>
+    public static LifePlan WorkOut(Map map, Landscape land)
+    {
+        foreach (LifeKind kind in Enum.GetValues<LifeKind>()) LifeModels.Prepare(kind);
+        return LifePlan.Of(map, land);
+    }
+
+    /// <summary>The same for this match, as soon as it is there.</summary>
+    internal Task<LifePlan> Planning => _planning;
 
     /// <summary>For tests and pictures: waits until everybody is there.</summary>
     public void Settle() { _planning.Wait(); while (!_failed && !Wake()) { } }
@@ -169,6 +179,9 @@ public sealed partial class LifeView : Node3D
 
         void Hear(Vector3 place, float reach) { _fear.Stir(place, reach, _time); _fights.Stir(place, reach, _time); }
     }
+
+    /// <summary>The land itself frightens them: the mountain wakes.</summary>
+    public void Frighten(Vector3 place, float reach, float now) => _fear.Stir(place, reach, now);
 
     /// <summary>A light of theirs: only where the player sees them, and never in the place of one that the armies need.</summary>
     private bool CanShine(Vector3 place) => _battle.Night is { HasRoom: true } && IsSeen(place);
