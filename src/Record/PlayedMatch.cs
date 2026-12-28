@@ -43,7 +43,9 @@ public sealed record PlayedMatch
     public string Map { get; init; } = "";
     /// <summary>All coasts that the game has drawn count as one map: there are as many as there are numbers, and hardly one is played twice.</summary>
     public const string NewCoast = "New Coast";
-    public static string MapKey(string map) => TidebreakWars.NewCoast.Coast.IsTitle(map) ? NewCoast : map;
+    /// <summary>And so do all that somebody has drawn: with each stroke it is another one.</summary>
+    public const string OwnCoast = "Own Coast";
+    public static string MapKey(string map) => TidebreakWars.NewCoast.Coast.IsTitle(map) ? NewCoast : TidebreakWars.NewCoast.OwnCoast.IsTitle(map) ? OwnCoast : map;
     /// <summary>The map as the record counts it.</summary>
     [JsonIgnore] public string CountedMap => MapKey(Map);
     /// <summary><see cref="Win"/> or <see cref="Loss"/>. Anything else counts as played, but neither as won nor as lost.</summary>

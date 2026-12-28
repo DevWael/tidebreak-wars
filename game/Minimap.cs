@@ -92,6 +92,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
                 return;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && ArrowAt(point) is >= 0 and var arrow:
+                Battle.TakeSide(arrow);
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside: _onMap = true; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _onMap: _onMap = false; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when inside:
@@ -353,6 +357,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         {
             float beat = 0.6f + 0.4f * Mathf.Sin((float)(Battle.Alerts.Clock - since) * 6);
             Round(new Vector2(seen.X, seen.Z), Match.ListenReach / 1000f, Gold with { A = beat }, 0.14f, 2);
+        }
+        // The last buildings of a side that cannot make units any more: a ring closes around each, three times.
+        foreach ((Vector3 last, double since) in Battle.LastShown)
+        {
+            float gone = (float)(Battle.Alerts.Clock - since), part = gone / Battle.LastShownFor * 3 % 1;
+            if (gone < Battle.LastShownFor) Round(new Vector2(last.X, last.Z), Mathf.Lerp(90, 14, part), Danger with { A = Mathf.Min(1, part * 3) }, 0.12f, 2.5f);
         }
         // What the player aims at.
         if (Battle.AimPlaces is { } aimed && Power.Of(Battle.Match.World.Types[Battle.Aiming]) is { } chosen) AreaOf(chosen, [.. aimed.Select(p => new Vector2(p.X, p.Y) / 1000)], Gold, 0.25f);

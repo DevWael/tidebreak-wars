@@ -159,7 +159,7 @@ public partial class SelfTest(Main main) : Node
     private async Task RunPart()
     {
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rivals")) { await CheckRivals(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
@@ -170,6 +170,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=armoury")) { await CheckArmoury(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=photo")) { await CheckPhoto(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=scenes")) { await CheckScenes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
@@ -188,6 +189,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=shared")) { await CheckShared(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
@@ -196,6 +198,8 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=own-match")) { await CheckOwnMatch(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=friends")) { await CheckFriends(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
@@ -269,12 +273,14 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         HideWorld(battle);
         World world = battle.Match.World;
+        battle.Rest().Wait();
         int tank = world.Add(battle.Match.Own(Battle.Player, Role.Tank), Battle.Player, world.Map.Home(0, Mover.Land)), plant = battle.Match.Own(Battle.Player, Role.Power);
         while (battle.Speed > 1) battle.ChangeSpeed(-1);
         while (battle.Speed < 1) battle.ChangeSpeed(1);
+        battle.Rest().Wait();
         world.Give(new Command(Battle.Player, OrderKind.Move, world.Map.Home(1, Mover.Land), -1, [world.IdOf(tank)]));
         battle.Build(plant);
-        long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
+        long Built() { battle.Rest().Wait(); return battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work); } // never while the rules work
         await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
         // The test gives the battle its time itself, 3 s of it at each speed, and waits for every tick. So it is the same on a busy computer.
         const double frame = 1.0 / 60;
@@ -282,6 +288,7 @@ public partial class SelfTest(Main main) : Node
         battle.ProcessMode = ProcessModeEnum.Disabled;
         for (int n = 0; n < 3; n++)
         {
+            battle.Rest().Wait();
             List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
             for (int j = 0; j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the end
             await battle.PlayForTest(frame);

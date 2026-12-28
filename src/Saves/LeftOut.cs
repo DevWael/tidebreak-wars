@@ -24,6 +24,7 @@ internal static class LeftOut
         ["Builder.Studies"] = "the same: about whom a computer takes notes when no person plays",
         ["Builder.CharacterFor"] = "the same: another character than that of the country",
         ["MapFile._coasts"] = "the plans of coasts that the game has drawn from their number. Nobody changes one, and it can be drawn again: see MapFile.Coast.cs", ["MapFile._climates"] = "the same", ["MapFile._door"] = "the lock of both",
+        ["WildPlan._coasts"] = "where the land of a coast does something great. It follows from the land and can be found again: see WildFinder.cs", ["WildPlan._door"] = "its lock",
         ["Builder.Alone"] = "the same, for a computer that neither helps its allies nor asks them" };
 
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()

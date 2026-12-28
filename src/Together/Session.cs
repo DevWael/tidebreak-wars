@@ -118,7 +118,7 @@ public sealed class Session : IDisposable
 
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
     public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
-    public void SetFrame(MatchSetup frame) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame); }
+    public void SetFrame(MatchSetup frame, WaveSide? waves = null) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame, waves); }
     public void SetChair(int n, Chair chair) { lock (_door) if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
     public bool Start(ulong seed) { lock (_door) return Stage == Stage.Table && _referee?.Start(seed, _clock()) == true; }
 
@@ -281,7 +281,7 @@ public sealed class Session : IDisposable
     {
         if (_toldLand.Map == map && now - _toldLand.At < 3000 || Lands?.Invoke(map) is not { } print) return;
         _toldLand = (map, now);
-        _up?.Send(new Parcel(Word.Land).Text(map).Long(print));
+        _up?.Send(new Parcel(Word.Land).Text(NewCoast.OwnCoast.Card(map)).Long(print));
     }
 
     // Links that nobody reads any more go, but only when a last word on them has had the time to arrive.
@@ -356,10 +356,11 @@ public sealed class Session : IDisposable
         var from = new Unpacking(message);
         switch ((Word)from.Byte())
         {
+            case Word.Drawing: _drawing = Post.ReadDrawing(ref from); break;
             case Word.Table:
                 if (Setup != null) ForgetMatch(); // the host wants one more
                 int chair = from.Num(0, World.MostPlayers - 1);
-                Table table = Post.ReadTable(ref from);
+                Table table = Post.ReadTable(ref from, _drawing);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
                 break;
             case Word.No:
@@ -429,6 +430,7 @@ public sealed class Session : IDisposable
         static Chronicle ReadRest(ReadOnlySpan<byte> bytes) { var rest = new Unpacking(bytes); Chronicle all = Post.ReadChronicle(ref rest); rest.End(); return all; }
     }
 
+    private string? _drawing;                                       // the title of the last coast that a host has drawn himself
     private bool _repairs;
     private bool _holds;                                            // the host is gone: my orders wait until the new one has all turns of the old one
     private int _resume = -1;                                       // from this turn on the new one gives them out
@@ -452,7 +454,7 @@ public sealed class Session : IDisposable
     {
         bool state = from.Yes();
         int player = from.Num(0, World.MostPlayers - 1);
-        MatchSetup setup = Post.Setup(ref from, true);
+        MatchSetup setup = Post.Setup(ref from, true, _drawing);
         Person[] persons = Post.ReadPersons(ref from);
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
         if (player >= setup.Players.Length || persons.All(p => p.Player != player) || persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("My number is missing");

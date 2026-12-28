@@ -22,6 +22,7 @@ internal sealed class Referee
         public ulong Print;                                 // of his key
         public int Chair = -1, Player = -1;
         public Pipe? Pipe;
+        public (Pipe? Pipe, string Title) Drawing;          // the last drawing of a coast that went to him, and the way that it took
         public Presence Presence = Presence.Here;
         public int StuckAt;                                 // the tick he had played then
         public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
@@ -90,8 +91,9 @@ internal sealed class Referee
 
     // --- What the host may do at the table ---
 
-    public void SetFrame(MatchSetup frame)
+    public void SetFrame(MatchSetup frame, WaveSide? waves = null)
     {
+        if (frame.Survival) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
         if (chairs.Length > room)
@@ -106,12 +108,12 @@ internal sealed class Referee
         bool other = Table.Frame.Map != frame.Map;
         // The host is always ready: else he could not start any more after a change.
         for (int n = 0; n < chairs.Length; n++)
-            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
-        Table = new Table(frame with { Players = [] }, chairs);
+            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = waves != null ? 0 : Table.Waves != null ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
+        Table = new Table(frame with { Players = [], Shared = false }, chairs, waves);
         TellTable();
     }
 
-    internal static int RoomOf(MatchSetup frame) => MapFile.PlacesOf(frame.Map) is var starts && starts == 2 ? 4 : starts;
+    internal static int RoomOf(MatchSetup frame) => MapFile.PlacesOf(frame.Map) is var starts && frame.Survival ? Math.Min(Together.Table.MostDefenders, Math.Max(2, starts - 1)) : starts == 2 ? 4 : starts;
 
     /// <summary>The host changes a place: his own, that of a computer, or an open one. A place with a person he can only close, and then the person has to go; he can also put him into a team.</summary>
     public void SetChair(int n, Chair chair)
@@ -135,6 +137,7 @@ internal sealed class Referee
         Chair[] chairs = Table.Chairs;
         Chair old = chairs[n];
         int teams = MapFile.PlacesOf(Table.Frame.Map);
+        if (Table.Waves != null) chair = chair with { Team = 0 };
         if ((uint)chair.Team >= (uint)teams) chair = chair with { Team = old.Team };
         if (chair.Start >= teams || teams == 2) chair = chair with { Start = -1 };
         for (int other = 0; other < chairs.Length; other++)
@@ -157,14 +160,28 @@ internal sealed class Referee
     private void TellTable()
     {
         CompareLand();
-        foreach (Member member in _members) member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
+        foreach (Member member in _members) ShowTable(member);
+    }
+
+    private void ShowTable(Member member)
+    {
+        Draw(member, Table.Frame.Map);
+        member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
+    }
+
+    // The table is told again with every click. A drawing of the host can be six thousand letters, so it goes once on every way.
+    private static void Draw(Member member, string map)
+    {
+        if (member.Pipe == null || !NewCoast.OwnCoast.IsTitle(map) || member.Drawing == (member.Pipe, map)) return;
+        member.Pipe.Send(Post.Drawing(map));
+        member.Drawing = (member.Pipe, map);
     }
 
     /// <summary>On a coast that the game draws all must have drawn the same as the host.</summary>
     private void CompareLand()
     {
-        string map = Table.Frame.Map;
-        bool drawn = NewCoast.Coast.IsTitle(map);
+        string map = NewCoast.OwnCoast.Card(Table.Frame.Map);
+        bool drawn = NewCoast.Coast.IsTitle(map) || NewCoast.OwnCoast.IsTitle(map);
         Member? host = _members.Find(m => m.Chair == 0);
         for (int n = 0; n < Table.Chairs.Length; n++)
         {
@@ -187,6 +204,7 @@ internal sealed class Referee
 
     private void Begin(Member member, bool state)
     {
+        Draw(member, Setup!.Map);
         member.Pipe?.Send(new Parcel(Word.Begin).Yes(state).Num(member.Player).Put(Setup!).Put(Persons()).Num(_percent).Num(_paused));
         _peersChanged = _folkChanged = true;
     }
@@ -241,7 +259,7 @@ internal sealed class Referee
             ComeBack(known, pipe, has, builds, now);
             return;
         }
-        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; pipe.Send(new Parcel(Word.Table).Num(known.Chair).Put(Table)); return; }
+        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; ShowTable(known); return; }
         int chair = Array.FindIndex(Table.Chairs, c => c.Kind == ChairKind.Open);
         if (_members.Count > 0 && chair < 0 || Closed) { Refuse(Refusal.Full); return; }
         if (_members.Count == 0) chair = 0;
@@ -279,7 +297,7 @@ internal sealed class Referee
                 break;
             case Word.Land when Setup == null:
                 member.Land = (from.Text(60), from.Long());
-                if (member.Land.Map == Table.Frame.Map) TellTable();
+                if (member.Land.Map == NewCoast.OwnCoast.Card(Table.Frame.Map)) TellTable();
                 break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
@@ -589,7 +607,8 @@ internal sealed class Referee
         if (chairs.Length == 0)
         {
             // I became the host in the middle of the match and have never seen the table.
-            chairs = [.. Setup.Players.Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
+            // The waves of survival are the last player and have no chair.
+            chairs = [.. (Setup.Survival ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
             foreach (Member member in _members) member.Chair = member.Player;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, RoomOf(Setup) - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
         }
@@ -598,7 +617,8 @@ internal sealed class Referee
         for (int n = 0; n < chairs.Length; n++)
             if (here.FirstOrDefault(m => m.Chair == n) is { } member) chairs[n] = chairs[n] with { Kind = ChairKind.Person, Name = member.Name, Ready = n == 0 };
             else if (chairs[n].Kind == ChairKind.Person) chairs[n] = new Chair(ChairKind.Open, chairs[n].Team);
-        Table = new Table(Setup with { Players = [] }, chairs);
+        WaveSide? waves = !Setup.Survival ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
+        Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves);
         _members.RemoveAll(m => !here.Contains(m));
         foreach (Member member in _members)
         {

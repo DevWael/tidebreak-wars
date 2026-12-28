@@ -63,8 +63,9 @@ internal sealed partial class Raise
         Array.Fill(RoadFar, 999);
         Array.Fill(Hill, -999);
         (Large, Middle, Small) = (G.Noise(130, _seed + 1, 3), G.Noise(42, _seed + 2, 3), G.Noise(11, _seed + 3, 3));
-        (_bx, _bz) = Bent(_seed + 10, (150, 24), (54, 18), (22, 8), (9, 3));
+        (_bx, _bz) = plan.Drawn == null ? Bent(_seed + 10, (150, 24), (54, 18), (22, 8), (9, 3)) : Bent(_seed + 10, (170, 20), (64, 19), (25, 10), (9, 3));
         _keep = new float[count];
+        if (plan.Drawn != null) { DrawnLand(); return; }
         LayRoads();
         FindKeep();
         BaseLand();
@@ -333,7 +334,7 @@ internal sealed partial class Raise
         int count = Plan.Places;
         float size = count == 8 ? 1 : 0.8f;
         if (Plan.Open != null) OpenHills(d);
-        for (int n = 0; Plan.Open == null && n < count; n++)
+        for (int n = 0; Plan.Open == null && Plan.Drawn == null && n < count; n++)
         {
             float g = Plan.Gap[n], a = Plan.Start[n], step = Turn / count;
             bool odd = n % 2 == 1;
@@ -376,7 +377,7 @@ internal sealed partial class Raise
                 AddHill(Line(14, (r, a), (r + 90, a + Sway(0.05f)), (r + 240, a + Sway(0.09f))), d.Between(9, 14), d.Between(18, 26), 30, 66);
             }
         // Lone hills wherever there is room for them.
-        for (int n = 0, left = Plan.Story is Story.Chain ? 0 : count * 2; n < 400 && left > 0; n++)
+        for (int n = 0, left = Plan.Story is Story.Chain ? 0 : Plan.Drawn != null ? count : count * 2; n < 400 && left > 0; n++)
         {
             P at = G.Place(d.Of(G.Count));
             int spot = G.At(at);
@@ -400,6 +401,7 @@ internal sealed partial class Raise
                 top[n] = Math.Max(top[n], Mix(high[i], high[i + 1], k - i) * (0.45f * up + 0.55f * up * Sqrt(up)) * Step(0, 4, inside));
                 Hill[n] = Math.Max(Hill[n], inside);
             });
+        if (Plan.Drawn != null) DrawnHills(top, spur);
         const int step4 = 4;
         int wideC = G.Wide / step4, highC = G.High / step4;
         float[] coarse = new float[wideC * highC], soft = new float[coarse.Length];
