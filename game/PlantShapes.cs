@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using Godot;
@@ -12,7 +11,7 @@ namespace TidebreakWars.Game;
 public sealed class PlantShapes
 {
     public const int Levels = 3;
-    private sealed record Raw(Vector3[] Places, Vector3[] Normals, Vector2[] Pictures, Color[] Colours, byte[] Feet, int[] Corners);
+    private sealed record Raw(Vector3[] Places, Vector3[] Normals, Vector2[] Pictures, uint[] Colours, byte[] Feet, int[] Corners);
     private static readonly Dictionary<string, Lazy<PlantShapes>> _all = [];
 
     private readonly Raw?[][] _raw;
@@ -35,26 +34,33 @@ public sealed class PlantShapes
 
     private PlantShapes(string name)
     {
-        byte[] data;
-        using (var packed = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes($"res://assets/nature/{name}.plant")), CompressionMode.Decompress))
-        using (var all = new MemoryStream(900_000)) { packed.CopyTo(all); data = all.ToArray(); }
-        if (data.Length < 6 || !data.AsSpan(0, 4).SequenceEqual("PLNT"u8) || data[5] != Levels) throw new FormatException($"assets/nature/{name}.plant is no plant");
-        int at = 6;
+        // Straight from the packed file into the lists that the graphics card gets, so that nothing is copied on the way.
+        using var data = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes($"res://assets/nature/{name}.plant")), CompressionMode.Decompress);
         T[] Next<T>(int count) where T : unmanaged
         {
-            int size = count * Marshal.SizeOf<T>();
-            at += size;
-            return MemoryMarshal.Cast<byte, T>(data.AsSpan(at - size, size)).ToArray();
+            var list = GC.AllocateUninitializedArray<T>(count);
+            data.ReadExactly(MemoryMarshal.AsBytes(list.AsSpan()));
+            return list;
         }
-        (_raw, _made, _triangles) = (new Raw?[data[4]][], new Mesh?[data[4]][], new int[data[4]][]);
+        int[] Corners(int count)
+        {
+            // Two bytes each in the file and four for the engine: they are read into the second half and spread from the front.
+            var list = GC.AllocateUninitializedArray<int>(count);
+            Span<ushort> half = MemoryMarshal.Cast<int, ushort>(list.AsSpan())[count..];
+            data.ReadExactly(MemoryMarshal.AsBytes(half));
+            for (int n = 0; n < count; n++) list[n] = half[n];
+            return list;
+        }
+        byte[] head = Next<byte>(6);
+        if (!head.AsSpan(0, 4).SequenceEqual("PLNT"u8) || head[5] != Levels) throw new FormatException($"assets/nature/{name}.plant is no plant");
+        (_raw, _made, _triangles) = (new Raw?[head[4]][], new Mesh?[head[4]][], new int[head[4]][]);
         for (int n = 0; n < Count; n++)
         {
             (_raw[n], _made[n], _triangles[n]) = (new Raw?[Levels], new Mesh?[Levels], new int[Levels]);
             for (int level = 0; level < Levels; level++)
             {
-                int points = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(at)), corners = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(at + 4));
-                at += 8;
-                var raw = new Raw(Next<Vector3>(points), Next<Vector3>(points), Next<Vector2>(points), Array.ConvertAll(Next<uint>(points), c => new Color((c & 255) / 255f, (c >> 8 & 255) / 255f, (c >> 16 & 255) / 255f, (c >> 24) / 255f)), Next<byte>(points * 8), Array.ConvertAll(Next<ushort>(corners), c => (int)c));
+                int points = Next<int>(1)[0], corners = Next<int>(1)[0];
+                var raw = new Raw(Next<Vector3>(points), Next<Vector3>(points), Next<Vector2>(points), Next<uint>(points), Next<byte>(points * 8), Corners(corners));
                 (_raw[n][level], _triangles[n][level]) = (raw, corners / 3);
                 if (level == 0) High += raw.Places.Max(p => p.Y) / Count;
             }
@@ -72,7 +78,7 @@ public sealed class PlantShapes
         arrays[(int)Godot.Mesh.ArrayType.Vertex] = raw.Places;
         arrays[(int)Godot.Mesh.ArrayType.Normal] = raw.Normals;
         arrays[(int)Godot.Mesh.ArrayType.TexUV] = raw.Pictures;
-        arrays[(int)Godot.Mesh.ArrayType.Color] = raw.Colours;
+        arrays[(int)Godot.Mesh.ArrayType.Color] = Array.ConvertAll(raw.Colours, c => new Color((c & 255) / 255f, (c >> 8 & 255) / 255f, (c >> 16 & 255) / 255f, (c >> 24) / 255f));
         arrays[(int)Godot.Mesh.ArrayType.Custom0] = raw.Feet;
         arrays[(int)Godot.Mesh.ArrayType.Index] = raw.Corners;
         var mesh = new ArrayMesh();
