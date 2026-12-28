@@ -3601,8 +3601,6 @@
   "It is addressed to my family. I have the receipt.": "받는 사람은 우리 집안입니다. 영수증도 있습니다.",
   "I also have a receipt. Open the crates, Commander.": "영수증은 나도 있소. 상자를 여시오, 사령관.",
   "Open the three crates": "상자 세 개를 여십시오",
-  "Bring the parcel up into the fortress": "소포를 요새로 올리십시오",
-  "Hold the fortress until the sea leaves": "썰물까지 요새를 지키십시오",
   "Good morning! My name is on the parcel. In block letters.": "좋은 아침입니다! 소포에 제 이름이 있습니다. 또박또박 정자로요.",
   "Three crates. One is ours. We open all three.": "상자 셋. 하나는 우리 거요. 셋 다 열겠소.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "볼트요. 아버지가 주문하신 거요. 이제 전차 두 대를 마저 만들겠소.",
@@ -3753,7 +3751,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "오늘은 제10관리소가 혼자 바다를 돌리오. 첫 근무요.",
   "I am not nervous! What is nervous?": "저 긴장 안 했어요! 긴장이 뭐예요?",
   "Take your places on the Mount": "바위섬에서 자리를 잡으십시오",
-  "Hold the lever until the sea comes": "밀물이 올 때까지 레버를 지키십시오",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "좋은 아침이에요, 사령관! 샌드위치 가져왔어요. 전차 두 대도요!",
   "That is Hatem, Commander. One gets used to him.": "저 사람이 하템이에요, 사령관. 지내다 보면 익숙해져요.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "다들 저만 봐요. 바다는 어떻게 하는 거죠? 까먹었어요!",
@@ -3779,6 +3776,9 @@
   "There is no page for this. I think I am happy.": "이건 안내서에 없는 쪽이에요. 저 행복한 것 같아요.",
   "Then we write one.": "그럼 한 쪽 쓰면 되지.",
   "The inspection has taken the Mount.": "점검단이 바위섬을 차지했습니다.",
-  "The sea did not come, and the guests have gone home.": "바다는 오지 않았고 손님들은 집으로 돌아갔습니다."
+  "The sea did not come, and the guests have gone home.": "바다는 오지 않았고 손님들은 집으로 돌아갔습니다.",
+  "Bring the parcel into the fortress": "소포를 요새로 옮기십시오",
+  "Hold it until the sea leaves": "썰물까지 지키십시오",
+  "Hold on until the sea comes": "밀물까지 버티십시오"
  }
 }

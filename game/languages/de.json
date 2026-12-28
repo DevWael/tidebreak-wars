@@ -3688,8 +3688,6 @@
   "It is addressed to my family. I have the receipt.": "Es ist an meine Familie adressiert. Ich habe den Beleg.",
   "I also have a receipt. Open the crates, Commander.": "Ich habe auch einen Beleg. Mach die Kisten auf, Commander.",
   "Open the three crates": "Öffne die drei Kisten",
-  "Bring the parcel up into the fortress": "Bring das Paket hoch in die Festung",
-  "Hold the fortress until the sea leaves": "Halte die Festung, bis das Meer geht",
   "Good morning! My name is on the parcel. In block letters.": "Guten Morgen! Auf dem Paket steht mein Name. In Druckbuchstaben.",
   "Three crates. One is ours. We open all three.": "Drei Kisten. Eine gehört uns. Wir öffnen alle drei.",
   "Bolts. My father ordered these. Now I can finish two tanks.": "Schrauben. Die hat mein Vater bestellt. Jetzt kann ich zwei Panzer fertig bauen.",
@@ -3840,7 +3838,6 @@
   "Today Station Ten runs the sea alone. It is the first shift.": "Heute betreibt Station Zehn das Meer allein. Es ist ihre erste Schicht.",
   "I am not nervous! What is nervous?": "Ich bin nicht nervös! Was ist nervös?",
   "Take your places on the Mount": "Geh auf dem Klosterfels in Stellung",
-  "Hold the lever until the sea comes": "Halte den Hebel, bis das Meer kommt",
   "Good morning, Commander! I brought sandwiches. And two tanks!": "Guten Morgen, Commander! Ich hab belegte Brote dabei. Und zwei Panzer!",
   "That is Hatem, Commander. One gets used to him.": "Das ist Hatem, Commander. Man gewöhnt sich an ihn.",
   "Everybody looks at me. How does the sea go? I have forgotten it!": "Alle gucken mich an. Wie geht das Meer? Ich hab's vergessen!",
@@ -3866,6 +3863,9 @@
   "There is no page for this. I think I am happy.": "Dafür gibt es keine Seite. Ich glaube, ich bin glücklich.",
   "Then we write one.": "Dann schreiben wir eine.",
   "The inspection has taken the Mount.": "Die Prüfer haben den Klosterfels genommen.",
-  "The sea did not come, and the guests have gone home.": "Das Meer kam nicht, und die Gäste sind nach Hause gegangen."
+  "The sea did not come, and the guests have gone home.": "Das Meer kam nicht, und die Gäste sind nach Hause gegangen.",
+  "Bring the parcel into the fortress": "Bring das Paket in die Festung",
+  "Hold it until the sea leaves": "Halte sie, bis das Meer geht",
+  "Hold on until the sea comes": "Halte durch, bis das Meer kommt"
  }
 }
