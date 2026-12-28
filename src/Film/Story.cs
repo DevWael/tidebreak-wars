@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Film;
 
 /// <summary>What turned a match, in the order of how much it matters when two are at the same moment.</summary>
-public enum TurnKind : byte { FirstFight, Battle, Landing, Strike, GiantFalls, MainLost, Out, End }
+public enum TurnKind : byte { FirstFight, Battle, Strike, GiantFalls, MainLost, Out, End }
 
 /// <summary>A turning point.</summary>
 /// <param name="Side">Who gained by it, or -1.</param>
