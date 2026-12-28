@@ -24,11 +24,8 @@ public sealed partial class Builder
     /// <summary>Whether only one enemy is left, late in a match on a large map, and it is clearly stronger. Then it goes for what keeps him alive, whatever stands around that.</summary>
     private bool Finishes => _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
 
-    /// <summary>
-    /// With what strength it goes to finish the last enemy: a fifth more than it fears there, but never more than it can bring together of its own.
-    /// It waited for twice as much once, and stood in front of him until he had a new army.
-    /// </summary>
-    internal static int ToFinish(int feared, int own) => Math.Min(Math.Max(Enough, own * 6 / 10), Math.Max(Enough / 2, feared * 12 / 10));
+    /// <summary>With what strength it goes to finish the last enemy: twice his, but never more than it can bring together of its own.</summary>
+    internal static int ToFinish(int feared, int own) => Math.Clamp(feared * 2, Enough, Math.Max(Enough, own * 6 / 10));
 
     private int _waited;                            // tides in which it did not dare to attack
 
@@ -201,9 +198,9 @@ public sealed partial class Builder
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
         int enough = Math.Clamp(InCover(FearedThere(), HomeOf(_rival), there), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough);
-        // To finish somebody all come at once: whoever comes with as many as the other has only feeds him.
+        // To finish somebody it comes with twice what waits there, and all at once: whoever comes with as many as the other has only feeds him.
         if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
-        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > Patience)
+        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > (Finishes ? 3 * Patience : Patience))
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;

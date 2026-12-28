@@ -75,10 +75,10 @@ public class PressTests
     }
 
     [Fact]
-    public void To_finish_the_last_enemy_it_comes_with_more_than_he_has_and_does_not_wait_for_ever()
+    public void To_finish_the_last_enemy_it_comes_with_twice_his_strength()
     {
-        Assert.Equal(48, Builder.ToFinish(feared: 40, own: 200));
-        Assert.Equal(60, Builder.ToFinish(feared: 100, own: 100)); // more than that never comes together
+        Assert.Equal(80, Builder.ToFinish(feared: 40, own: 200));
+        Assert.True(Builder.ToFinish(feared: 100, own: 200) < 200); // else it would wait for ever
         Assert.Equal(Builder.ToFinish(feared: 0, own: 0), Builder.ToFinish(feared: 10, own: 60)); // and never with a handful
     }
 
