@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 // When a match is saved and loaded, and what the player hears of it. How it is done stands in Battle.Saving.cs and Saves.cs.
 public partial class Main
 {
-    private const int LongestGoodbye = 4000; // ms: closing the game never waits longer for a save
+    private const int LongestGoodbye = 20_000; // ms: closing the game never waits longer for a save. A busy computer needed five seconds, and then nobody heard that it had failed
     private static readonly string Broken = N("Saving failed. Your older saves are safe.");
 
     private readonly List<Task> _saving = [];
