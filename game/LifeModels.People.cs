@@ -81,7 +81,7 @@ public static partial class LifeModels
                 break;
             case LifeKind.Farmer: // a cloth around the neck
                 s.Paint("c8bfa4").Up(0, 0.005f, [(1.44f, 0.125f, 0.105f), (1.52f, 0.085f, 0.085f)]); break;
-            case LifeKind.Winter: s.Paint("b9a384").Up(0, 0.01f, [(1.44f, 0.12f, 0.115f), (1.50f, 0.135f, 0.128f), (1.56f, 0.095f, 0.1f)]).Box(new(0.07f, 1.28f, 0.155f), new(0.075f, 0.34f, 0.025f)); break;
+            case LifeKind.Winter: s.Paint("b9a384").Up(0, 0.01f, [(1.44f, 0.12f, 0.115f), (1.50f, 0.135f, 0.128f), (1.56f, 0.095f, 0.1f)]).Quad(new(0.03f, 1.47f, 0.135f), new(0.11f, 1.47f, 0.125f), new(0.115f, 1.29f, 0.138f), new(0.035f, 1.29f, 0.156f)).Quad(new(0.035f, 1.29f, 0.156f), new(0.115f, 1.29f, 0.138f), new(0.115f, 1.10f, 0.122f), new(0.035f, 1.10f, 0.136f)); break;
             case LifeKind.Fisher: s.Paint("9a9a9a", 1).Box(new(0, 1.2f, 0.152f), new(0.035f, 0.5f, 0.012f)); break;
             case LifeKind.Pilot: s.Paint("a59a72").Quad(new(-0.13f, 1.36f, 0.128f), new(-0.05f, 1.36f, 0.140f), new(0.13f, 1.0f, 0.132f), new(0.06f, 1.0f, 0.138f)).Paint("55583f").Up(0, 0, [(0.93f, 0.17f, 0.13f), (0.99f, 0.17f, 0.129f)]); break;
         }

@@ -84,6 +84,6 @@ void fragment() {
 	EMISSION = mist_colour.rgb * mist;
 	if (night.x > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight) + (shine < 0.0 ? vec3(1.0, 0.10, 0.04) : vec3(1.0, 0.62, 0.26)) * 2.6 * abs(shine) * night.x;
+		EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight) + (shine < 0.0 ? vec3(1.0, 0.07, 0.03) : vec3(1.0, 0.56, 0.20)) * 1.6 * abs(shine) * night.x;
 	}
 }

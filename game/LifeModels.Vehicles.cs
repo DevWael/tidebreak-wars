@@ -296,13 +296,13 @@ public static partial class LifeModels
 
     private static void Cart(LifeShape s)
     {
-        // Two high wheels; the shafts reach ahead to 2.35 m. The animal stands with its middle at z = 1.75 (PullOf).
+        // Two high wheels; the shafts reach ahead to 2.6 m. The animal stands with its middle at z = 2.0 (PullOf).
         s.Paint("8c6d49").Box(new(0, 0.80f, -0.05f), new(1.15f, 0.08f, 1.75f));
         for (int side = -1; side <= 1; side += 2)
         {
             Boards(s, new(side * 0.57f, 0.84f, 0.80f), new(side * 0.66f, 1.20f, 0.84f), new(0, 0, -1.70f), 2, 0.05f);
             Spokes(s, side * 0.70f, -0.08f, 0.55f, 0.07f, "6e5338", "8d6d48", 5, 0.17f);
-            s.Paint("7a5d3e").Tube([(new(side * 0.44f, 0.76f, 0.7f), 0.03f, 0.035f), (new(side * 0.50f, 0.76f, 1.4f), 0.028f, 0.03f), (new(side * 0.34f, 0.84f, 2.35f), 0.022f, 0.022f)], s.Few, 3);
+            s.Paint("7a5d3e").Tube([(new(side * 0.44f, 0.76f, 0.7f), 0.03f, 0.035f), (new(side * 0.50f, 0.76f, 1.65f), 0.028f, 0.03f), (new(side * 0.34f, 0.84f, 2.6f), 0.022f, 0.022f)], s.Few, 3);
         }
         Boards(s, new(-0.57f, 0.84f, -0.90f), new(-0.60f, 1.14f, -0.94f), new(1.16f, 0, 0), 2, 0.05f);
         s.Paint("4a4038").Bar(new(-0.7f, 0.55f, -0.08f), new(0.7f, 0.55f, -0.08f), 0.045f, 0.045f, 1, s.Few);
@@ -312,7 +312,7 @@ public static partial class LifeModels
         Sitting(s, new(-0.12f, 1.13f, 0.56f), 0, "a79a80", 0, 1, 0.46f, 0.24f);
         if (!s.Fine) return;
         // The reins.
-        s.Paint("5b4a36").Bar(new(-0.26f, 1.36f, 1.02f), new(-0.12f, 1.26f, 2.4f), 0.008f, 0.008f, 1, 3, 0).Bar(new(0.02f, 1.36f, 1.02f), new(0.12f, 1.26f, 2.4f), 0.008f, 0.008f, 1, 3, 0);
+        s.Paint("5b4a36").Bar(new(-0.26f, 1.36f, 1.02f), new(-0.12f, 1.26f, 2.65f), 0.008f, 0.008f, 1, 3, 0).Bar(new(0.02f, 1.36f, 1.02f), new(0.12f, 1.26f, 2.65f), 0.008f, 0.008f, 1, 3, 0);
     }
 
     private static void Bicycle(LifeShape s)

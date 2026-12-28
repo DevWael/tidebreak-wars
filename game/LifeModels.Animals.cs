@@ -45,7 +45,7 @@ public static partial class LifeModels
         s.Tube([(new(0, b.Back - b.Deep * 0.85f, -half), b.Wide * 0.42f, b.Deep * 0.45f), (new(0, b.Back - b.Deep * 0.95f, -half * 0.86f), b.Wide * 0.86f, b.Deep * 0.85f), (new(0, middle - b.Deep * 0.02f, -half * 0.35f), b.Wide, b.Deep * 1.0f),
             (new(0, middle - b.Deep * 0.04f, half * 0.25f), b.Wide * 1.02f, b.Deep * 1.04f), (new(0, middle + b.Deep * 0.04f, half * 0.78f), b.Wide * 0.82f, b.Deep * 0.92f), (new(0, middle + b.Deep * 0.15f, half), b.Wide * 0.42f, b.Deep * 0.55f)], 0, 3);
         // Shoulders and thighs stand out of the trunk, and the withers rise above it: without them it is a barrel.
-        if (s.Fine && b.Long > 0.9f)
+        if (s.Fine && b.Long > 1.2f)
         {
             for (int side = -1; side <= 1; side += 2) s.Ball(new(side * b.Wide * 0.55f, middle + b.Deep * 0.05f, -half * 0.66f), new(b.Wide * 0.48f, b.Deep * 0.86f, half * 0.30f), 4, 6).Ball(new(side * b.Wide * 0.52f, middle - b.Deep * 0.05f, half * 0.62f), new(b.Wide * 0.44f, b.Deep * 0.88f, half * 0.24f), 4, 6);
             s.Ball(new(0, b.Back - b.Deep * 0.22f, half * 0.55f), new(b.Wide * 0.42f, b.Deep * 0.34f, half * 0.34f), 4, 6);
@@ -105,7 +105,7 @@ public static partial class LifeModels
             // Wool: soft lumps that break the line of the back.
             float up = b.Back - b.Deep;
             foreach ((float x, float y, float z, float size) in s.Fine ? (ReadOnlySpan<(float, float, float, float)>)[(0, 0.05f, 0.30f, 0.225f), (0.07f, 0.06f, 0.0f, 0.225f), (-0.07f, 0.05f, -0.10f, 0.225f), (0, 0.04f, -0.34f, 0.215f)] : [(0, 0.04f, 0.0f, 0.25f)])
-                s.Ball(new(x, up + y, z), new(size, size * 0.98f, size * (s.Fine ? 1.0f : 1.9f)), 4, s.Fine ? 7 : 5);
+                s.Ball(new(x, up + y, z), new(size, size * 0.98f, size * (s.Fine ? 1.0f : 1.9f)), 4, s.Fine ? 6 : 5);
             if (s.Fine) s.Part(LifePart.Neck, Ahead(b.Neck)).Paint("ece6d6", 1).Ball(Ahead(b.Neck).Lerp(Ahead(b.Poll), 0.35f), new(0.135f, 0.155f, 0.15f), 4, 7).Ball(Ahead(b.Poll) + new Vector3(0, 0.05f, -0.045f), new(0.075f, 0.055f, 0.07f), 3, 6);
         }
         s.Part(LifePart.Still).Paint("ded6c3", 1).Bar(new(0, b.Back - 0.12f * k, -b.Long / 2 + 0.02f), new(0, b.Back - 0.34f * k, -b.Long / 2 - 0.05f * k), 0.05f * k, 0.035f * k, 1, s.Few);
@@ -139,7 +139,7 @@ public static partial class LifeModels
         if (s.Fine) s.Paint("ece2d0", 1).Tube([(new(0, 1.445f, 1.27f), 0.05f, 0.03f), (new(0, 1.24f, 1.445f), 0.045f, 0.03f)], 5);
     }
 
-    private static void Patch(LifeShape s, Vector3 at, Vector3 size) => s.Ball(at, size, 4, 7);
+    private static void Patch(LifeShape s, Vector3 at, Vector3 size) => s.Ball(at, size, 3, 7);
 
     private static void Buffalo(LifeShape s)
     {
