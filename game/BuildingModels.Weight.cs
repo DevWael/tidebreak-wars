@@ -11,6 +11,7 @@ public partial class BuildingModels
         public float TurretPace, Turns, Pace, Swing;    // the turret, the dish or fan, and the crane
         public Vector2 Tilt, TiltPace;                  // around x and z, in radians
         public double Went;                             // when its power went
+        public double Worked;                           // when it made something last
         public bool Asleep;
     }
 
@@ -24,6 +25,7 @@ public partial class BuildingModels
         ref Bulk it = ref _bulk[slot];
         if (model.Moves is 0 or 4 && !asleep) UnitModels.Swing(ref _turret[slot], ref it.TurretPace, wanted, aims ? 3 : 0.6f, aims ? 9 : 1.5f, _delta);
         if (it.Asleep != asleep) (it.Asleep, it.Went) = (asleep, _clock);
+        if (works) it.Worked = _clock;
         if (model.Swings)
         {
             // The crane goes to its work and back, and never jumps.
@@ -49,6 +51,9 @@ public partial class BuildingModels
         if (it.Tilt.LengthSquared() + it.TiltPace.LengthSquared() * 0.002f < 1e-8f) it.Tilt = it.TiltPace = Vector2.Zero;
         return new Basis(Vector3.Right, it.Tilt.X) * new Basis(Vector3.Back, it.Tilt.Y);
     }
+
+    /// <summary>A gate stays open for a moment after the work, for what comes out.</summary>
+    private bool LetsOut(int slot, bool works) => works || _bulk[slot].Worked > 0 && _clock - _bulk[slot].Worked < 3.5;
 
     /// <summary>Whether its lights are out. In the first second without power they come back once or twice.</summary>
     private bool IsDim(int slot, bool asleep)
