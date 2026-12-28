@@ -397,7 +397,7 @@ public partial class SelfTest
             float room = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14;
             wrong.AddRange(plan.Goals.Where(g => Look.Wide(T(g.Text), 16, Look.Title) > room).Select(g => $"the goal '{T(g.Text)}' needs {Look.Wide(T(g.Text), 16, Look.Title):F0} and has {room:F0}"));
             // Three lines are read at a glance.
-            wrong.AddRange(plan.Events.SelectMany(e => e.Do).Where(d => d.Say != null && CommanderCard.HighOf(T(d.Text!)) > 24 + 30 + 3 * 24).Select(d => $"too long to say: '{T(d.Text!)}'"));
+            wrong.AddRange(plan.Events.SelectMany(e => e.Do).Where(d => d.Say != null && CommanderCard.LinesOf(T(d.Text!)) > 3).Select(d => $"too long to say: '{T(d.Text!)}'"));
         }
         async Task Read(string what)
         {

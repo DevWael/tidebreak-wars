@@ -12,7 +12,7 @@ public readonly record struct FaceLook(FaceMood Mood = FaceMood.Calm, float Much
 
 /// <summary>Where the eyes and the parts of a portrait are, in parts of its width and height. tools/faces/make.py writes them into <see cref="FaceMap"/>.</summary>
 /// <param name="Screen">Of a machine: half of the width of its round screen, which the game draws. Its middle are the eyes.</param>
-public sealed record FaceSpots(Vector2 Eyes, float Top, float Chin, Rect2 Content, Rect2 Beaten, Rect2 Talk, Rect2 Blink, float Screen = 0);
+public sealed record FaceSpots(Vector2 Eyes, float Top, float Chin, Rect2[] Parts, float Screen = 0);
 
 /// <summary>
 /// A portrait that lives a little: it breathes, blinks, speaks, and is glad or beaten. The whole picture is the calm one, and the others only hold
@@ -25,13 +25,14 @@ public sealed class FaceArt
     private readonly Texture2D?[] _parts = new Texture2D?[Names.Length];
     private readonly FaceSpots _spots;
     private readonly string _who;
-    private static readonly string[] Names = ["content", "beaten", "talk", "blink"];
+    /// <summary>In the order of FaceMap: the moods, then what each of the three faces looks like when it speaks and when its eyes are closed.</summary>
+    private static readonly string[] Names = ["content", "beaten", "talk", "blink", "content-talk", "content-blink", "beaten-talk", "beaten-blink"];
     private const float Breath = 0.0036f; // of the height
 
     private FaceArt(string who, Texture2D calm)
     {
         (_who, _calm) = (who, calm);
-        _spots = FaceMap.Of(who) ?? new(new Vector2(0.5f, 0.34f), 0.12f, 0.56f, default, default, default, default);
+        _spots = FaceMap.Of(who) ?? new(new Vector2(0.5f, 0.34f), 0.12f, 0.56f, []);
         for (int n = 0; n < Names.Length; n++)
             if (PartOf(n).HasArea() && FileOf($"{who}-{Names[n]}") is var file && ResourceLoader.Exists(file)) _parts[n] = GD.Load<Texture2D>(file);
     }
@@ -41,7 +42,7 @@ public sealed class FaceArt
     public bool Complete => _parts.All(p => p != null);
 
     private static string FileOf(string name) => $"res://assets/commanders/{name}.webp";
-    private Rect2 PartOf(int n) => n switch { 0 => _spots.Content, 1 => _spots.Beaten, 2 => _spots.Talk, _ => _spots.Blink };
+    private Rect2 PartOf(int n) => n < _spots.Parts.Length ? _spots.Parts[n] : default;
 
     /// <summary>The face of a commander or of a machine, or nothing when there is none.</summary>
     public static FaceArt? Of(string who)
@@ -71,6 +72,9 @@ public sealed class FaceArt
 
     public void Draw(CanvasItem on, Rect2 box, float strength, FaceLook look)
     {
+        // Never mirrored, and as a whole: each part has its own place in the face.
+        bool turned = Look.Turned(on);
+        if (turned) { box = Look.Seen(box); on.DrawSetTransformMatrix(Transform2D.Identity); }
         double clock = Time.GetTicksMsec() / 1000.0 + _who.Length * 1.7 + _who[0];
         Rect2 view = View(box.Size);
         float rise = _spots.Screen > 0 ? 0 : Breath * (float)Math.Sin(clock * 1.45); // a machine does not breathe
@@ -78,11 +82,13 @@ public sealed class FaceArt
         Layer(_calm, new Rect2(0, 0, 1, 1), see);
         float much = Mathf.Clamp(look.Much, 0, 1);
         if (look.Mood != FaceMood.Calm && much > 0) Part((int)look.Mood - 1, much);
-        if (look.Mood != FaceMood.Calm && much > 0.35f) return;
+        int does = much > 0.5f ? 2 + 2 * (int)look.Mood : 2; // while a face changes nothing else moves
+        bool rests = look.Mood == FaceMood.Calm || much is 0 or 1;
         // Syllables: a rhythm that never quite repeats.
-        if (look.Talks && Math.Sin(clock * 17) + 0.8 * Math.Sin(clock * 11.3 + 1) + 0.5 * Math.Sin(clock * 5.1) > -0.1) Part(2, 1);
+        if (rests && look.Talks && Math.Sin(clock * 17) + 0.8 * Math.Sin(clock * 11.3 + 1) + 0.5 * Math.Sin(clock * 5.1) > -0.1) Part(does, 1);
         double turn = clock % 9.7;
-        if (turn < 0.13 || turn is > 4.1 and < 4.23 || turn is > 4.38 and < 4.5) Part(3, 1);
+        if (rests && (turn < 0.13 || turn is > 4.1 and < 4.23 || turn is > 4.38 and < 4.5)) Part(does + 1, 1);
+        if (turned) Look.Again(on);
 
         void Part(int n, float seen) { if (_parts[n] is { } part) Layer(part, PartOf(n), see with { A = strength * seen }); }
 
@@ -102,7 +108,7 @@ public sealed class FaceArt
                 Vector2 scale = box.Size / view.Size;
                 var place = new Rect2(box.Position + (shown.Position - view.Position) * scale, shown.Size * scale);
                 float up = Source(shown.Position.Y, first, last), low = Source(shown.End.Y, first, last);
-                Look.Unmirrored(on, picture, place, tint, new Rect2((shown.Position.X - whole.Position.X) / whole.Size.X * size.X, (up - whole.Position.Y) / whole.Size.Y * size.Y, shown.Size.X / whole.Size.X * size.X, (low - up) / whole.Size.Y * size.Y));
+                on.DrawTextureRectRegion(picture, place, new Rect2((shown.Position.X - whole.Position.X) / whole.Size.X * size.X, (up - whole.Position.Y) / whole.Size.Y * size.Y, shown.Size.X / whole.Size.X * size.X, (low - up) / whole.Size.Y * size.Y), tint);
 
                 float Seen(float y, float a, float b) => a + (y - from) / (to - from) * (b - a);
                 float Source(float y, float a, float b) => from + (y - a) / (b - a) * (to - from);
@@ -121,12 +127,13 @@ public sealed class FaceArt
         _ => FaceMood.Calm,
     };
 
-    private static readonly string[] Beaten = ["hurt", "tired", "little sad", "sorry", "worried", "ashamed", "shy", "small voice", "frightened", "afraid", "bad feeling", "crying", "less brave", "dripping", "embarrassed", "looks at his boots", "looks at his shoes", "nobody believes", "hates every word", "sweats", "begins, and stops", "alarmed", "freezing"], // no text
-        Content = ["amused", "warm", "cheerful", "delighted", "friendly", "laugh", "proud", "happy", "happiest", "teasing", "generous", "smil", "excited", "touched", "satisfied", "fond", "best of moods", "relaxed", "claps", "waves", "pleasure", "finest", "kind", "good loser", "eager", "genius", "comforts"]; // no text
+    private static readonly string[] Beaten = ["hurt", "tired", "little sad", "sorry", "worried", "ashamed", "shy", "small voice", "frightened", "afraid", "bad feeling", "less brave", "hardest", "sad for one", "not so funny", "nervous", "stage fright", "dripping", "embarrassed", "looks at his boots", "looks at his shoes", "nobody believes", "hates every word", "sweats", "begins, and stops", "alarmed", "freezing"], // no text
+        Content = ["amused", "warm", "cheerful", "delighted", "friendly", "laugh", "proud", "happy", "happiest", "teasing", "generous", "smil", "excited", "touched", "satisfied", "fond", "best of moods", "relaxed", "claps", "waves", "pleasure", "finest", "kind", "good loser", "eager", "genius", "comforts", "is crying", "joy", "beaming", "giggles", "sings", "glows", "cannot wait", "admiration", "sun comes up", "one hears that he smiles"]; // no text
 
     /// <summary>In a mission: how he says it, in the words of the file for whoever records the voices.</summary>
     public static FaceMood MoodOf(string how)
     {
+        if (how.Contains("still smiling") || how.Contains("still friendly")) return FaceMood.Content; // no text
         int sad = First(Beaten), glad = First(Content);
         return sad < glad ? FaceMood.Beaten : glad < sad ? FaceMood.Content : FaceMood.Calm; // what stands first weighs more
         int First(string[] words) => words.Min(w => how.IndexOf(w, StringComparison.Ordinal) is >= 0 and var at ? at : int.MaxValue);

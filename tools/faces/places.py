@@ -178,7 +178,7 @@ def pakistan(w, h):
     fade = np.clip(1.15 - np.arange(h) / h * 2.2, 0, 1)[:, None]
     im = im * (1 - 0.30 * fade[..., None] * np.clip(c, 0, 2)[..., None] * 0.8) + 0.07 * (fade * np.clip(-c, 0, 2))[..., None]
     bolt = [(842, 90), (815, 190), (850, 250), (806, 350), (836, 420), (818, 560)]
-    im = im + (shape(w, h, lambda p: (p.line(bolt, 8), p.line([(850, 250), (905, 330), (895, 400)], 4)), 5) * 0.75)[..., None] * rgb("#dfe6ff")
+    im = im + (shape(w, h, lambda p: (p.line(bolt, 8), p.line([(850, 250), (905, 330), (895, 400)], 4)), 10) * 0.60)[..., None] * rgb("#dfe6ff")
     im = im + (shape(w, h, lambda p: p.line(bolt, 60), 40) * 0.30)[..., None] * rgb("#a9b8ff")
     im = over(im, ridge(w, h, 0.50, 0.050, 5, 9, 0.02, 1.8), "#8f7f9c")
     im = over(im, ridge(w, h, 0.565, 0.045, 8, 8, -0.05, 2.0), "#d99a90")
@@ -217,12 +217,18 @@ def china(w, h):
     im = im + (shape(w, h, lambda p: p.ball(760, 420, 74), 5) * 0.35)[..., None] * rgb("#ff9a6a")
     im = over(im, 0.55 * ridge(w, h, 0.50, 0.045, 6, 10, 0, 1.4), "#8fa8a6")
 
-    def cranes(p):
-        for x, t, k in ((40, 400, 0.9), (205, 500, 0.6), (900, 470, 0.7)):
-            p.line([(x, 780), (x, t)], 15 * k); p.line([(x + 60 * k, 780), (x + 60 * k, t + 20)], 15 * k)
-            p.line([(x - 130 * k, t), (x + 230 * k, t)], 17 * k)
-            p.line([(x + 30, t - 80 * k), (x - 130 * k, t)], 6); p.line([(x + 30, t - 80 * k), (x + 230 * k, t)], 6); p.line([(x + 180 * k, t), (x + 180 * k, t + 160 * k)], 4)
-        p.area([(-20, 720), (380, 700), (420, 660), (440, 700), (400, 800), (-20, 800)])
+    def cranes(p):      # high ones on two legs, with one arm up over the ship that grows
+        for x, t, k, s_ in ((70, 470, 1.0, 1), (905, 500, 0.95, -1)):
+            for leg in (-46, 46):
+                p.line([(x + leg * k, 800), (x + leg * 0.7 * k, t)], 13)
+            p.line([(x - 44 * k, t + 110), (x + 44 * k, t + 200)], 6); p.line([(x + 44 * k, t + 110), (x - 44 * k, t + 200)], 6)
+            p.box(x - 58 * k, t - 34, x + 58 * k, t + 8)
+            p.line([(x - s_ * 95 * k, t - 12), (x + s_ * 20 * k, t - 12), (x + s_ * 215 * k, t - 190 * k)], 15)
+            p.line([(x + s_ * 170 * k, t - 150 * k), (x + s_ * 170 * k, t + 40)], 4); p.box(x + s_ * 170 * k - 13, t + 40, x + s_ * 170 * k + 13, t + 66)
+        p.area([(-20, 716), (330, 706), (372, 660), (384, 800), (-20, 800)]); p.area([(640, 706), (1044, 716), (1044, 800), (620, 800), (600, 662)])
+        for n in range(6):
+            p.box(690 + n * 58, 676 - 22 * (n % 3), 740 + n * 58, 712)
+
     im = over(im, 0.85 * shape(w, h, cranes, 5), "#54706f")
     im = over(im, np.exp(-((np.arange(h)[:, None] / h - 0.63) / 0.07) ** 2) * np.ones((1, w)) * 0.7, "#e8ddc8")
     return lights(im, w, h, 9, 12, 520, 800, ["#ffdf9a", "#ff9a60"], (5, 10), 0.7)
