@@ -280,8 +280,19 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
 
     private void Add(IEnumerable<Try> tries, double tick, double seconds, (double, double)[] pace)
     {
-        (FilmShot Shot, Try From, Vector3 Way)? best = null;
-        foreach (Try one in tries)
+        Try[] all = [.. tries];
+        if (all.Length == 0) return;
+        foreach (Actor one in take.Actors) one.At(0); // makes its calm way, before many ask for it at once
+        var shots = new FilmShot[all.Length];
+        // Side by side, but the choice is in the order of the tries: every computer makes the same film.
+        Parallel.For(0, all.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, System.Environment.ProcessorCount - 2) }, n => shots[n] = Shoot(all[n]));
+        int best = 0;
+        for (int n = 1; n < all.Length; n++) if (shots[n].Worth > shots[best].Worth) best = n;
+        Eye middle = shots[best].At(seconds / 2);
+        (_last, _lastWay, _lastActor) = (all[best].Kind, (middle.Target - middle.Place).Normalized(), all[best].Who);
+        Shots.Add(shots[best]);
+
+        FilmShot Shoot(Try one)
         {
             (double, double)[] own = pace;
             double begins = tick;
@@ -293,11 +304,16 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             }
             var shot = new FilmShot { Kind = one.Kind, Seconds = seconds, Pace = own, Tick = begins, Anchor = one.Anchor, Target = one.Target, About = one.About, Round = one.Round, Up = one.Up, Far = one.Far, Fov = one.Fov, Hand = one.Hand, Rides = one.Rides };
             shot.Worth = Judge(shot, one);
-            if (best == null || shot.Worth > best.Value.Shot.Worth) best = (shot, one, (shot.At(seconds / 2).Target - shot.At(seconds / 2).Place).Normalized());
+            return shot;
         }
-        if (best is not { } chosen) return;
-        (_last, _lastWay, _lastActor) = (chosen.From.Kind, chosen.Way, chosen.From.Who);
-        Shots.Add(chosen.Shot);
+    }
+
+    /// <summary>The number of the first shot at or after a tick.</summary>
+    private int FirstShot(double tick)
+    {
+        int low = 0, high = take.Fire.Count;
+        while (low < high) if (take.Fire[(low + high) / 2].Tick < tick) low = (low + high) / 2 + 1; else high = (low + high) / 2;
+        return low;
     }
 
     /// <summary>From 0, never, upwards. Below 0 something is in the way.</summary>
@@ -335,9 +351,12 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         double begins = shot.Tick, ends = shot.TickAt(Math.Min(shot.Seconds, 14));
         int fire = 0;
         double falls = 0;
-        foreach ((int tick, Vector3 a, Vector3 b) in take.Fire) if (tick >= begins && tick <= ends && fire < 60 && shot.At((tick - begins) / Math.Max(1, ends - begins) * shot.Seconds) is var eye && (eye.Shows(a) || eye.Shows(b)) && a.DistanceTo(eye.Place) < 200) fire++;
+        // In a great battle a part of the shots is enough to know how much is going on.
+        (int first, int count) = (FirstShot(begins), FirstShot(ends));
+        int step = Math.Max(1, (count - first) / 80);
+        for (int n = first; n < count && fire * step < 60; n += step) if (take.Fire[n] is var (tick, a, b) && shot.At((tick - begins) / Math.Max(1, ends - begins) * shot.Seconds) is var eye && (eye.Shows(a) || eye.Shows(b)) && a.DistanceTo(eye.Place) < 200) fire++;
         foreach ((int tick, Vector3 a, int cost) in take.Falls) if (tick >= begins && tick <= ends && shot.At((tick - begins) / Math.Max(1, ends - begins) * shot.Seconds) is var eye && eye.Shows(a) && a.DistanceTo(eye.Place) < 220) falls += Math.Sqrt(cost);
-        worth += Math.Sqrt(fire) * 5 + Math.Min(60, falls * 0.6);
+        worth += Math.Sqrt(Math.Min(60, fire * step)) * 5 + Math.Min(60, falls * 0.6);
         // Light from the side or a little from behind the subject gives it a shape. Straight from behind us it is flat.
         Vector3 look = ((middle.Target - middle.Place) with { Y = 0 }).Normalized();
         if (sun is { } light) worth += 14 * (0.5 - 0.5 * look.Dot((light with { Y = 0 }).Normalized()) is var flat && flat < 0.35 ? 0.75 : 1.15 - flat);

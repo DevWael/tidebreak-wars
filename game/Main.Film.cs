@@ -67,13 +67,13 @@ public partial class Main
     private void Begin(FilmWork work, Action back)
     {
         _music.Set(Music.Mood.Silent);
-        _film = new FilmShow(work) { Steps = _filmSteps };
+        _film = new FilmShow(work) { Steps = FilmSteps };
         _film.Staged += (state, projector) =>
         {
             _jumping = true; // the film stays when its battle goes
             try
             {
-                _battle?.LeaveGround();
+                if (_battle?.Replay is null || _battle.Replay == work.Show) _battle?.LeaveGround(work.Show); // also that of the match that is just over
                 EndBattle();
                 Begin(new Battle(state, replay: work.Show, projector: projector));
                 AddChild(_battle);
@@ -100,10 +100,12 @@ public partial class Main
         (_filmWork, _matchFilm) = (null, null);
     }
 
-    private bool _filmSteps;
     internal FilmShow? Film => _film;
 
+    /// <summary>The clock of the pictures instead of the music.</summary>
+    internal bool FilmSteps { get; set; }
+
     /// <summary>For pictures and tests: the film of a file, with the clock of the pictures.</summary>
-    internal void FilmForPictures(ReplayHead head, Tape tape, Action back) { _filmSteps = true; ShowFilm(head, tape, false, back); }
+    internal void FilmForPictures(ReplayHead head, Tape tape, Action back) { FilmSteps = true; ShowFilm(head, tape, false, back); }
     internal FilmWork? FilmWork => _filmWork;
 }

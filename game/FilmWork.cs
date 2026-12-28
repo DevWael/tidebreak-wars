@@ -55,6 +55,8 @@ public sealed class FilmWork : IDisposable
     public bool Failed => _failed;
     /// <summary>For measuring: when the tape was played through, and when each stage was ready, in seconds after the beginning.</summary>
     public readonly List<double> Times = [];
+    /// <summary>And how much of it was playing the scenes and not looking for places for the camera.</summary>
+    public double Takes { get; private set; }
     public string? Wrong { get; private set; }
     public bool CanBegin => Stages.Length > 0 && _ready >= Math.Min(Ahead, Stages.Length);
     /// <summary>How far the work is until the film can begin, from 0 to 1.</summary>
@@ -127,6 +129,7 @@ public sealed class FilmWork : IDisposable
 
     private void Rehearse(FilmStage stage)
     {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         Scene scene = stage.Scene;
         MatchSetup setup = Show.Tape.Setup;
         double unit = Score!.Piece.Unit;
@@ -147,6 +150,7 @@ public sealed class FilmWork : IDisposable
         var middle = new Vector3(x / 1000f, 0, y / 1000f);
         int until = (int)(begins + stage.Lasts * 20 * (scene.Kind is SceneKind.Opening or SceneKind.End ? 1.6 : 2.6)) + 40;
         var take = new Take(match, projector.Step, Math.Min(until, Show.Ticks), middle, Show.Eyes);
+        Takes += clock.Elapsed.TotalSeconds;
         Landscape land = Landscape.Of(setup.Map);
         var set = new FilmSet(land, take);
         bool dark = setup.Hour == DayChoice.Night || setup.Hour == DayChoice.Changing && NightView.DarkAt(match.World.Day, from) > 0.7f;

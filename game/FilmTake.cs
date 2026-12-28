@@ -130,7 +130,7 @@ public sealed class Take
             foreach (Shot shot in world.Shots)
             {
                 Weapon gun = world.Types.Weapons[shot.Gun];
-                if (!MissileModels.Shows(gun.Flight) || shot.Start < world.Tick - Step || !known.ContainsKey(world.IdOf(shot.Shooter))) continue;
+                if (!MissileModels.Shows(gun.Flight) || shot.Start < world.Tick - Step || !known.ContainsKey(shot.Shooter)) continue;
                 float water = world.Map.Clock.Level(world.Tick) / 1000f;
                 Flights.Add(new Flying(gun, On(shot.FromX, shot.FromY, water), On(shot.ToX, shot.ToY, water), shot.Start, shot.Land, shot.Team));
             }

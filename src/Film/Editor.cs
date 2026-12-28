@@ -53,7 +53,7 @@ public static class Editor
         long worth = Root(one.Worth) * 10;
         foreach (Scene other in chosen)
         {
-            if (other.Kind == one.Kind) worth = worth * (one.Kind is SceneKind.Clash or SceneKind.Strike ? 80 : one.Kind == SceneKind.BaseFalls ? 70 : 45) / 100;
+            if (other.Kind == one.Kind) worth = worth * (one.Kind == SceneKind.Clash ? 80 : one.Kind == SceneKind.Strike ? 62 : one.Kind == SceneKind.BaseFalls ? 70 : 45) / 100;
             long x = (one.X - other.X) / 1000, y = (one.Y - other.Y) / 1000;
             if (x * x + y * y < 90 * 90) worth = worth * 85 / 100;
         }

@@ -19,7 +19,8 @@ public partial class Battle
         foreach (VentModel vent in _vents) vent.Undress();
         foreach (MeshInstance3D ring in GetChildren().OfType<PlaceMark>().SelectMany(m => m.GetChildren().OfType<MeshInstance3D>())) ring.Layers = 0;
         foreach (HarbourMark mark in _harbours) mark.Undress();
-        Strikes.Plain = _boonView.Plain = true;
+        Strikes.Plain = true;
+        if (IsInstanceValid(_boonView)) _boonView.Plain = true; // only when there are powers
         _terrain.LightForFilm(_night == null);
         // Without fog of war nothing changes. With it, who was not seen stays unseen, only the clouds are away.
         if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 0f);

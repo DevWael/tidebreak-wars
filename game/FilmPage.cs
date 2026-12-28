@@ -94,6 +94,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
     private void Sidelines(Vector2 at, float strength)
     {
         int[] players = [.. Enumerable.Range(0, _show.Tape.Setup.Players.Length).Where(p => Sides.NationOf(p) != null).OrderBy(p => Sides.SideOf(p) != Sides.Own).ThenBy(Sides.SideOf)];
+        if (Language.Rtl) Array.Reverse(players);
         const float wide = 57, high = 37, gap = 12, between = 34;
         float all = players.Length * (wide + gap) - gap + players.Zip(players.Skip(1)).Count(p => Sides.SideOf(p.First) != Sides.SideOf(p.Second)) * between, x = at.X - all / 2;
         for (int n = 0; n < players.Length; n++)
