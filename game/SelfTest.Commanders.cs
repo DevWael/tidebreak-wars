@@ -7,6 +7,22 @@ namespace TidebreakWars.Game;
 // --only=commanders: an enemy who speaks, with a voice, without one, and not at all.
 public partial class SelfTest
 {
+    /// <summary>Everybody who speaks has a face, with all its moods, and each mood is one that somebody shows.</summary>
+    private void CheckFaces()
+    {
+        foreach (Commander who in Commander.All)
+        {
+            FaceArt? art = FaceArt.Of(who.Country);
+            Check($"{who.Name} has a face that is calm, content and beaten, that speaks and blinks", art is { Complete: true } && art.Whole.GetWidth() < art.Whole.GetHeight());
+            // From the smallest picture to the largest the view stays inside the picture and holds the face.
+            Check($"{who.Name}: no card shows more than there is", art != null && ((Vector2[])[new(44, 46), new(58, 58), new(108, 120), new(151, 177), new(368, 460), new(60, 240), new(400, 90)]).All(box => new Rect2(0, 0, 1, 1).Grow(0.001f).Encloses(art.View(box))));
+        }
+        Check("both machines have a body with a screen", FaceArt.Of("nine")?.ScreenIn(new Rect2(0, 0, 80, 100)).Reach > 10 && FaceArt.Of("ten")?.ScreenIn(new Rect2(0, 0, 80, 100)).Reach > 10);
+        Check("who loses looks beaten, and who wins is glad", FaceArt.MoodOf(Occasion.Defeat) == FaceMood.Beaten && FaceArt.MoodOf(Occasion.Victory) == FaceMood.Content && FaceArt.MoodOf(Occasion.Greeting) == FaceMood.Calm);
+        FaceMood[] told = [.. MissionPlan.All.SelectMany(m => m.Briefing.Select(l => l.Mood).Concat(m.Events.SelectMany(e => e.Do).Where(d => d.Say != null).Select(d => d.Mood))).Select(FaceArt.MoodOf)];
+        Check("in the missions every mood is seen, and most lines are said with a calm or a glad face", told.Contains(FaceMood.Calm) && told.Count(m => m == FaceMood.Content) > told.Count(m => m == FaceMood.Beaten) && told.Contains(FaceMood.Beaten), string.Join(" ", told.CountBy(m => m)));
+    }
+
     private async Task CheckCommanders()
     {
         // The voices in the game: every commander has one for every line that he says, and it is as long as somebody needs to read the card.
@@ -17,6 +33,8 @@ public partial class SelfTest
         }
         string[] strays = [.. ResourceLoader.ListDirectory("res://sounds").Where(f => f.StartsWith("e_") && f.EndsWith(".ogg")).Select(f => f[..^4]).Except(Commander.Lines.Select(l => l.File))];
         Check("no voice has a name that no line has", strays.Length == 0, string.Join(" ", strays));
+
+        CheckFaces();
 
         // One line has a voice, all others are only written. The file is one of the announcer's, taken in without an import, as if it had just been put there.
         const string voices = "user://voices/";
@@ -32,7 +50,10 @@ public partial class SelfTest
         MatchChoice.SetEnemy("usa");
         await Press("START");
         await Frames(2);
-        Check("the loading screen names the commander, and no more", Find<Label>(main).Any(l => l.Text.Contains("Tarbrook", StringComparison.OrdinalIgnoreCase)) && !Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
+        Check("the loading screen names the commander, and no more", Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown.Contains("Tarbrook")) && !Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
+        Rect2 screen = GetViewport().GetVisibleRect();
+        Check("the picture of the commander stands on the loading screen, and covers no card", Find<CommanderPoster>(main).SingleOrDefault() is { Visible: true } poster && screen.Encloses(poster.GetGlobalRect())
+            && !Find<PanelContainer>(main).Any(p => p.IsVisibleInTree() && p.GetGlobalRect().Intersects(poster.GetGlobalRect())), $"{Find<CommanderPoster>(main).FirstOrDefault()?.GetGlobalRect()}");
         Shoot("commander-loading");
         await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());

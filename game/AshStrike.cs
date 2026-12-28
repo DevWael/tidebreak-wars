@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class AshStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private readonly PuffCloud _cloud = new(260, 11, terrain.Land);
-    private float _blown;
+    private float _blown, _strewn, _sparked;
 
     public override void _Ready() => AddChild(_cloud);
 
@@ -25,11 +25,30 @@ public sealed partial class AshStrike(Terrain terrain, Effects effects) : Strike
         _cloud.Show(at.Camera.GlobalPosition, now * 1.6f, p =>
         {
             // More of it near the ground and at the edge. It leans forward, and its foot is a rolling wall.
-            float up = p.C * p.C, reach = wide * (0.25f + 0.75f * Mathf.Sqrt(p.B)) * (0.82f + 0.30f * up), turn = p.A * Mathf.Tau + now * (0.9f - 0.35f * p.B);
+            // Three arms wind into an open eye, so that one sees it turn. It is a funnel: wide above, narrow below.
+            float up = p.C * p.C, far = 0.16f + 0.84f * Mathf.Sqrt(p.B), reach = wide * far * (0.78f + 0.36f * up), arm = Mathf.Floor(p.A * 3) / 3, loose = p.A * 3 % 1 - 0.5f;
+            float turn = (arm + loose * loose * loose * 1.25f) * Mathf.Tau - far * 3.4f + now * 1.05f, inArm = 1 - 2 * Math.Abs(loose);
             Vector3 place = new Vector3(middle.X + Mathf.Cos(turn) * reach, ground + 2.5f + up * high + 1.8f * Mathf.Sin(now * 1.3f + p.D * 20), middle.Z + Mathf.Sin(turn) * reach) + way * up * 9;
             Color ash = new Color(0.030f, 0.027f, 0.026f).Lerp(new Color(0.150f, 0.138f, 0.132f), Mathf.Clamp(0.25f + up * 0.9f + 0.3f * (p.D - 0.5f), 0, 1));
-            return (place, (9.5f + 7 * p.D) * (0.6f + 0.4f * risen), ash with { A = 0.52f * thick });
+            // The arms are pale, the gaps between them black, and in the depth of the eye it still burns.
+            ash = ash * (0.45f + 1.35f * inArm);
+            float glow = Mathf.SmoothStep(0.62f, 0.12f, far) * (1 - 0.8f * up) + 0.35f * Mathf.SmoothStep(0.5f, 0.1f, p.C) * (1 - inArm);
+            ash += new Color(1.15f, 0.27f, 0.045f) * glow * (0.75f + 0.25f * Mathf.Sin(now * 1.1f + p.D * 12));
+            return (place, (9.5f + 7 * p.D) * (0.6f + 0.4f * risen), ash with { A = (0.47f + 0.17f * inArm) * thick });
         });
+        // Embers fly around in it, and what falls out of it lies grey on the land behind.
+        if (thick > 0.3f)
+            for (_sparked += at.Delta * 26; _sparked > 1; _sparked--)
+            {
+                float turn = GD.Randf() * Mathf.Tau, reach = wide * (0.15f + 0.8f * GD.Randf());
+                Effects.Cinder(new Vector3(middle.X + Mathf.Cos(turn) * reach, ground + 6 + GD.Randf() * high, middle.Z + Mathf.Sin(turn) * reach), new Vector3(-Mathf.Sin(turn) * 20, 7, Mathf.Cos(turn) * 20) + way * 9, 0.16f, 1.1f + GD.Randf());
+            }
+        if (since > 0 && !over)
+            for (; _strewn < run; _strewn += 2.6f)
+            {
+                Vector3 place = from + way * _strewn + new Vector3(-way.Z, 0, way.X) * wide * 0.82f * (2 * GD.Randf() - 1);
+                if (Terrain.Land.HeightAt(place.X, place.Z) > at.Level - 0.2f) Marks.Burn(StrikeMarks.Kind.Ash, place, 9 + 7 * GD.Randf(), at.Now, 75);
+            }
         // Ash runs over the ground in front of it.
         if (thick > 0.3f)
             for (_blown += at.Delta * 45; _blown > 1; _blown--)

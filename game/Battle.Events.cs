@@ -24,7 +24,7 @@ public partial class Battle
 
     private void WatchTide()
     {
-        if (Tides.Still) return; // nothing to warn of
+        if (Tides.Still || Filmed) return; // nothing to warn of
         TidePhase phase = Tides.Phase(Now.Tick);
         int left = Tides.TicksToNextPhase(Now.Tick);
         if (left > 12 * Tide.TicksPerSecond) _warned = false; // somebody has held the sea: it turns later, and is told again
@@ -78,6 +78,8 @@ public partial class Battle
     private Vector3 FireOf(int unit, Vector3 to)
     {
         UnitType type = Match.World.Types[Now.Type[unit]];
+        if (IsGiant(type)) return Giants.Fire(unit, to);
+        Recoils(unit, type, to);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
@@ -87,6 +89,7 @@ public partial class Battle
     {
         // Sunlight is gold for both sides, and it stays until the next shot.
         if (gun.Heats > 0) _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.8f + heat / 120f, 0.62f);
+        else if (LaunchOfGiants(gun, from, to, team == Side)) { }
         else if (LaunchOfVehicles(gun, from, to, team == Side)) { }
         else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
         else _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
@@ -187,6 +190,7 @@ public partial class Battle
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : onWall ? WallModels.Middle : 0.3f));
                 _effects.Impact(landed, spot2, struck || onWall, wet && !onWall);
                 if (onWall && landed.Flight != Flight.Instant) _effects.Chip(spot2);
+                if (!onWall) MarkImpact(landed, spot2, wet, struck);
                 if (landed.ComesBack) SendHome(landed, spot2);
                 if (landed.Id == "wreck-fire") { if (Now.Tick % 40 < 10) _sounds.PlayAt("flame", spot2, softer: 5); break; } // nobody has attacked: it is no news
                 if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))
@@ -195,6 +199,7 @@ public partial class Battle
                     if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
+                if (landed.Blast >= 5000) FeelBlast(landed, spot2, wet);
                 if (!struck || landed.Id == "airship-wreck") break;
                 if (IsEnemy(happened.Other) || Watching) break;
                 _hitAt[happened.Other] = _clock;
@@ -221,6 +226,7 @@ public partial class Battle
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
                 TingeShot(happened.Unit, first, muzzle, ground);
                 break;
+            case EventKind.Destroyed when _before.Giants.Any(g => g.Slot == happened.Unit && g.FellAt > 0): break; // it has fallen before the eyes of all
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;
@@ -232,11 +238,13 @@ public partial class Battle
                     if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
                 }
-                bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
+                // The young of a carrier have landed too, but on its back, high above the ground.
+                bool flew = Now.Kind[happened.Unit] == Mover.Air && (!_before.Landed[happened.Unit] || spot.Y > Math.Max(BedAt(spot.X, spot.Z), WaterLevel) + 6);
+                bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
                 if (flew) _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
-                else _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
-                if (Now.Kind[happened.Unit] == Mover.Fixed)
+                else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
+                if (Now.Kind[happened.Unit] == Mover.Fixed && !broke)
                 {
                     // A building goes up in several places and leaves a black patch as wide as itself.
                     UnitType fallen = Match.World.Types[Now.Type[happened.Unit]];
@@ -246,7 +254,7 @@ public partial class Battle
                 if (flew) { }
                 else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
-                if (Now.Kind[happened.Unit] != Mover.Fixed) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
+                if (Now.Kind[happened.Unit] != Mover.Fixed && !broke) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
                 if (Now.Kind[happened.Unit] == Mover.Fixed) _sounds.PlayAt("explode", spot); // units go without a sound of their own: they are too many, and the narrator tells of them
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back
@@ -322,6 +330,8 @@ public partial class Battle
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 if (down) _sounds.Voices.Announce("bridge_down");
                 break;
+            case EventKind.Used when ShowMight(happened.Unit): break;
+            case EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantStep or EventKind.GiantStrikes or EventKind.GiantPart or EventKind.GiantFalls or EventKind.GiantDown: ReactToGiant(happened, place); break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
             case EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone: ReactToMission(happened); break;
             case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;

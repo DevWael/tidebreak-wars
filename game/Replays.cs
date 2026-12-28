@@ -42,7 +42,7 @@ public static class Replays
         _ => T("This replay is damaged."),
     };
 
-    public static string ResultOf(ReplayResult result) => result switch { ReplayResult.Won => T("Won"), ReplayResult.Lost => T("Lost"), _ => T("Not finished") };
+    public static string ResultOf(ReplayResult result) => result switch { ReplayResult.Won => T("Won", "match"), ReplayResult.Lost => T("Lost", "match"), _ => T("Not finished") };
     public static Color ColourOf(ReplayResult result) => result switch { ReplayResult.Won => Look.Good, ReplayResult.Lost => new Color("ffb3a3"), _ => Menu.Quiet };
     public static string TimeOf(int ticks) => Records.Time(ticks / (double)Tide.TicksPerSecond);
 }
@@ -67,9 +67,16 @@ public sealed class Showing : IDisposable
     /// <summary>Where the player holds the handle of the line, from 0 to 1. Here and not in the bar, because a jump can end while he pulls it again.</summary>
     public float? Pulled;
 
-    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false)
+    /// <summary>It is a film: the camera and the time belong to its director. See Film.</summary>
+    public bool Filmed { get; init; }
+    /// <summary>Where his camera is, and how fast the time goes.</summary>
+    public Eye? Eye;
+    public double Pace = 1;
+
+    /// <param name="watch">See <see cref="Timeline"/>.</param>
+    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null)
     {
-        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape));
+        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: watch));
         if (onlyOwn) Eyes = tape.Setup.Players[Battle.Player].Side;
     }
 

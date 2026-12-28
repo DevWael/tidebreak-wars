@@ -57,7 +57,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             if (at.Now - Seconds(hit.Tick) > 0.6f) continue;
             Vector3 place = Ground(hit, at.Level);
             bool wet = place.Y <= at.Level + 0.01f;
-            if (wet) Effects.Splash(place, 3); else { Effects.Explode(place, 1.7f); Terrain.Trails.Stain(place, 4.5f, false, 225); }
+            if (wet) Effects.Splash(place, 3); else { Effects.Explode(place, 1.7f); Terrain.Trails.Stain(place, 4.5f, false, 225); Terrain.Scenery?.Fell(place, 9, true, 0.25f); }
         }
         if (strike.Landed.Length > 0)
         {

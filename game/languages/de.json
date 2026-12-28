@@ -164,7 +164,11 @@
   "Night Net": "Nachtnetz",
   "Snare": "Schlinge",
   "Lenj": "Lenj",
-  "Lenj boat": "Lenj-Boot"
+  "Lenj boat": "Lenj-Boot",
+  "Deep Cradle": "Tiefe Wiege",
+  "Casting Pit": "Gießgrube",
+  "Longlight": "Fernlicht",
+  "Domna": "Domna"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "Dein Kampfpanzer. Stark in fast jedem Gefecht, und Soldaten walzt er einfach nieder.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "Schiffe, Fahrzeuge, Geschütze",
   "Submarines, bombers, Bristler": "U-Boote, Bomber, Igelfisch",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "Kleines Raketenboot einer Lenj. Bleibt bei ihr und schießt auf alles, was zu nahe kommt.",
-  "Coxswain, soldiers, drones": "Bootsmann, Soldaten, Drohnen"
+  "Coxswain, soldiers, drones": "Bootsmann, Soldaten, Drohnen",
+  "Builds the Longlight in the open. Everybody hears it.": "Baut das Fernlicht unter freiem Himmel. Jeder hört es.",
+  "Builds the Domna in the open. Everybody hears it.": "Baut die Domna unter freiem Himmel. Jeder hört es.",
+  "Bombers, artillery, tanks": "Bomber, Artillerie, Panzer",
+  "Needs dry ground or sea legs.": "Braucht trockenen Boden oder Stelzen.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "Ein wandelnder Leuchtturm. Sein Strahl verbrennt alles auf einer Linie, seine Drohnen treffen weit entfernt. Einer pro Partie.",
+  "Many units at once": "Viele Einheiten auf einmal",
+  "Walks everywhere. Only in the sea does its shield come back.": "Geht überall. Nur im Meer lädt sich sein Schild wieder auf.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "Ein wandelnder Hochofen. Sein Hammer bricht Gebäude, seine Schlacke verbrennt den Boden. Einer pro Partie.",
+  "Buildings, tanks, soldiers": "Gebäude, Panzer, Soldaten",
+  "Walks everywhere. In deep water its fire goes out.": "Geht überall. In tiefem Wasser geht ihr Feuer aus."
  },
  "abilities and effects": {
   "Lock Down": "Verankern",
@@ -604,7 +618,11 @@
   "In a snare": "In der Schlinge",
   "A snare holds it: shoot or wait": "Eine Schlinge hält es fest: schieß oder warte",
   "Hit a mine": "Minentreffer",
-  "Slow for a moment": "Kurz verlangsamt"
+  "Slow for a moment": "Kurz verlangsamt",
+  "Great Light": "Großes Licht",
+  "Blinds all enemies nearby for 8 seconds": "Blendet alle Gegner in der Nähe für 8 Sekunden",
+  "Eruption": "Ausbruch",
+  "Burning rocks fall on the enemy for 5 seconds": "Glühende Brocken regnen 5 Sekunden auf den Gegner"
  },
  "countries": {
   "United States": "USA",
@@ -2509,7 +2527,9 @@
   "{0} lost#matches": {
    "one": "{0} verloren",
    "other": "{0} verloren"
-  }
+  },
+  "{0} is being built": "Im Bau: {0}",
+  "{0} builds {1}": "{0} baut: {1}"
  },
  "powers of a commander": {
   "Smoke": "Rauch",
@@ -2551,7 +2571,8 @@
   "Held for#the sea": "Steht noch",
   "Drives and shoots faster": "Fährt und schießt schneller",
   "No power": "Kein Strom",
-  "Does nothing until the power is back": "Tut nichts, bis der Strom wieder da ist"
+  "Does nothing until the power is back": "Tut nichts, bis der Strom wieder da ist",
+  "Giants": "Giganten"
  },
  "hints": {
   "No more hints": "Keine Hinweise mehr",
@@ -2705,6 +2726,7 @@
   "Hints in the match": "Hinweise in der Partie",
   "Only until your first tank.": "Nur bis zu deinem ersten Panzer.",
   "Bright flashes": "Helle Blitze",
+  "Camera shake": "Kamerawackeln",
   "White screen at a nuclear blast.": "Weißer Bildschirm bei einer Atomexplosion.",
   "Pause in the background": "Pause im Hintergrund",
   "The match waits until you come back.": "Die Partie wartet, bis du zurück bist.",
@@ -3867,5 +3889,25 @@
   "Bring the parcel into the fortress": "Bring das Paket in die Festung",
   "Hold it until the sea leaves": "Halte sie, bis das Meer geht",
   "Hold on until the sea comes": "Halte durch, bis das Meer kommt"
+ },
+ "the film of a match": {
+  "The night battle": "Die Nachtschlacht",
+  "The last light": "Das letzte Licht",
+  "Fire from the sky": "Feuer vom Himmel",
+  "The sea takes all": "Das Meer nimmt alles",
+  "The sea battle": "Die Seeschlacht",
+  "The long siege": "Die lange Belagerung",
+  "The quick storm": "Der schnelle Sturm",
+  "The turn of the tide": "Die Wende",
+  "The last stand": "Das letzte Aufgebot",
+  "The battle for the harbour": "Die Schlacht um den Hafen",
+  "The great battle": "Die große Schlacht",
+  "Before the storm": "Vor dem Sturm",
+  "The first shots": "Die ersten Schüsse",
+  "The battle": "Die Schlacht",
+  "Defeat": "Niederlage",
+  "Winner: {0}": "Sieger: {0}",
+  "Film": "Film",
+  "The fall of the giant": "Der Fall des Giganten"
  }
 }

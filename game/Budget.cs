@@ -46,7 +46,7 @@ public static class Budget
             if (full > Scenery) wrong.Add($"plants, rocks and houses of {plan.Title} have {full:N0} triangles around {where.X:F0}, {where.Y:F0}, {Scenery:N0} are allowed");
         }
         int near = 0, far = 0;
-        foreach (string file in UnitModels.Files.Concat(BuildingModels.Files))
+        foreach (string file in UnitModels.Files.Concat(BuildingModels.Files).Concat(GiantModels.All))
         {
             int[] triangles = [.. UnitModels.LoadLevels(file).Take(4).Select(m => ((ArrayMesh)m).SurfaceGetArrayIndexLen(0) / 3)];
             (near, far) = (Math.Max(near, triangles[0]), Math.Max(far, triangles[3]));

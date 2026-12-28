@@ -164,7 +164,11 @@
   "Night Net": "밤그물",
   "Snare": "올가미",
   "Lenj": "다우 모선",
-  "Lenj boat": "다우 고속정"
+  "Lenj boat": "다우 고속정",
+  "Deep Cradle": "심해 요람",
+  "Casting Pit": "주조 구덩이",
+  "Longlight": "먼빛",
+  "Domna": "돔나"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "주력 전차. 어떤 전투에서나 강하며, 보병을 깔아뭉갭니다.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "함선, 차량, 포탑",
   "Submarines, bombers, Bristler": "잠수함, 폭격기, 고슴도치함",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "다우 모선의 소형 로켓정. 곁을 지키며 가까이 오는 적을 쏩니다.",
-  "Coxswain, soldiers, drones": "키잡이, 보병, 드론"
+  "Coxswain, soldiers, drones": "키잡이, 보병, 드론",
+  "Builds the Longlight in the open. Everybody hears it.": "먼빛을 야외에서 건조합니다. 모두에게 소리가 들립니다.",
+  "Builds the Domna in the open. Everybody hears it.": "돔나를 야외에서 건조합니다. 모두에게 소리가 들립니다.",
+  "Bombers, artillery, tanks": "폭격기, 포병, 전차",
+  "Needs dry ground or sea legs.": "마른 땅이나 지지대가 필요합니다.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "걸어 다니는 등대. 광선이 일직선 위의 모든 것을 태우고 드론은 먼 곳을 칩니다. 한 게임에 하나.",
+  "Many units at once": "몰려 있는 유닛",
+  "Walks everywhere. Only in the sea does its shield come back.": "어디든 걸어갑니다. 보호막은 바다에서만 회복됩니다.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "걸어 다니는 용광로. 망치는 건물을 부수고 쇳물 찌꺼기는 땅을 태웁니다. 한 게임에 하나.",
+  "Buildings, tanks, soldiers": "건물, 전차, 병사",
+  "Walks everywhere. In deep water its fire goes out.": "어디든 걸어갑니다. 깊은 물에서는 불이 꺼집니다."
  },
  "abilities and effects": {
   "Lock Down": "고정 사격",
@@ -604,7 +618,11 @@
   "In a snare": "올가미에 걸림",
   "A snare holds it: shoot or wait": "올가미에 걸림: 쏘거나 기다리십시오",
   "Hit a mine": "지뢰 피격",
-  "Slow for a moment": "잠시 느려짐"
+  "Slow for a moment": "잠시 느려짐",
+  "Great Light": "거대한 빛",
+  "Blinds all enemies nearby for 8 seconds": "가까운 적을 모두 8초간 눈멀게 함",
+  "Eruption": "분출",
+  "Burning rocks fall on the enemy for 5 seconds": "불타는 바위가 5초간 적에게 쏟아짐"
  },
  "countries": {
   "United States": "미국",
@@ -2456,7 +2474,9 @@
   "{0} to {1}#levels": "{0}~{1}",
   "{0} lost#matches": {
    "other": "{0}패"
-  }
+  },
+  "{0} is being built": "{0} 건조 중",
+  "{0} builds {1}": "{0}: {1} 건조 중"
  },
  "powers of a commander": {
   "Smoke": "연막",
@@ -2498,7 +2518,8 @@
   "Held for#the sea": "정지",
   "Drives and shoots faster": "이동과 사격이 빠름",
   "No power": "전력 없음",
-  "Does nothing until the power is back": "전력이 돌아올 때까지 멈춤"
+  "Does nothing until the power is back": "전력이 돌아올 때까지 멈춤",
+  "Giants": "거인"
  },
  "hints": {
   "No more hints": "힌트 끄기",
@@ -2652,6 +2673,7 @@
   "Hints in the match": "게임 중 힌트",
   "Only until your first tank.": "첫 전차를 만들 때까지만.",
   "Bright flashes": "밝은 섬광",
+  "Camera shake": "카메라 흔들림",
   "White screen at a nuclear blast.": "핵폭발 때 화면이 하얘집니다.",
   "Pause in the background": "백그라운드에서 일시 정지",
   "The match waits until you come back.": "돌아올 때까지 게임이 기다립니다.",
@@ -3780,5 +3802,25 @@
   "Bring the parcel into the fortress": "소포를 요새로 옮기십시오",
   "Hold it until the sea leaves": "썰물까지 지키십시오",
   "Hold on until the sea comes": "밀물까지 버티십시오"
+ },
+ "the film of a match": {
+  "The night battle": "밤의 전투",
+  "The last light": "마지막 빛",
+  "Fire from the sky": "하늘에서 내린 불",
+  "The sea takes all": "바다가 모두 삼키다",
+  "The sea battle": "바다의 전투",
+  "The long siege": "기나긴 포위",
+  "The quick storm": "순식간의 폭풍",
+  "The turn of the tide": "뒤바뀐 물살",
+  "The last stand": "최후의 항전",
+  "The battle for the harbour": "항구 쟁탈전",
+  "The great battle": "대전투",
+  "Before the storm": "폭풍 전야",
+  "The first shots": "첫 총성",
+  "The battle": "전투",
+  "Defeat": "패배",
+  "Winner: {0}": "승자: {0}",
+  "Film": "영상",
+  "The fall of the giant": "거인의 최후"
  }
 }

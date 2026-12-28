@@ -164,7 +164,11 @@
   "Night Net": "Нічна сіть",
   "Snare": "Сильце",
   "Lenj": "Лендж",
-  "Lenj boat": "Човен ленджа"
+  "Lenj boat": "Човен ленджа",
+  "Deep Cradle": "Колиска",
+  "Casting Pit": "Ливарна яма",
+  "Longlight": "Далеке світло",
+  "Domna": "Домна"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "Ваш основний танк. Добрий майже в кожному бою, може чавити солдатів.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "Кораблі, техніка, турелі",
   "Submarines, bombers, Bristler": "Субмарини, бомбардувальники, Дикобраз",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "Малий ракетний катер ленджа. Тримається біля нього і б’є тих, хто підійде.",
-  "Coxswain, soldiers, drones": "Боцман, солдати, дрони"
+  "Coxswain, soldiers, drones": "Боцман, солдати, дрони",
+  "Builds the Longlight in the open. Everybody hears it.": "Будує Далеке світло просто неба. Чують усі.",
+  "Builds the Domna in the open. Everybody hears it.": "Будує Домну просто неба. Чують усі.",
+  "Bombers, artillery, tanks": "Бомбардувальники, артилерія, танки",
+  "Needs dry ground or sea legs.": "Потребує сухої землі або паль.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "Маяк, що ходить. Промінь палить усе на одній лінії, дрони б’ють далеко. Один на матч.",
+  "Many units at once": "Скупчення військ",
+  "Walks everywhere. Only in the sea does its shield come back.": "Ходить усюди. Щит відновлюється лише в морі.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "Доменна піч, що ходить. Молот трощить будівлі, шлак палить землю. Одна на матч.",
+  "Buildings, tanks, soldiers": "Будівлі, танки, солдати",
+  "Walks everywhere. In deep water its fire goes out.": "Ходить усюди. На глибині її вогонь гасне."
  },
  "abilities and effects": {
   "Lock Down": "Закріпитися",
@@ -604,7 +618,11 @@
   "In a snare": "У сильці",
   "A snare holds it: shoot or wait": "Тримає сильце: стріляйте або чекайте",
   "Hit a mine": "Підрив на міні",
-  "Slow for a moment": "На мить повільніше"
+  "Slow for a moment": "На мить повільніше",
+  "Great Light": "Велике світло",
+  "Blinds all enemies nearby for 8 seconds": "Засліплює всіх ворогів поруч на 8 секунд",
+  "Eruption": "Виверження",
+  "Burning rocks fall on the enemy for 5 seconds": "На ворога 5 секунд падає палаюче каміння"
  },
  "countries": {
   "United States": "США",
@@ -2615,7 +2633,9 @@
    "few": "{0} програно",
    "many": "{0} програно",
    "other": "{0} програно"
-  }
+  },
+  "{0} is being built": "Будується: {0}",
+  "{0} builds {1}": "{0} будує: {1}"
  },
  "powers of a commander": {
   "Smoke": "Дим",
@@ -2657,7 +2677,8 @@
   "Held for#the sea": "Стоїть",
   "Drives and shoots faster": "Швидше їде й стріляє",
   "No power": "Немає струму",
-  "Does nothing until the power is back": "Не працює, доки немає струму"
+  "Does nothing until the power is back": "Не працює, доки немає струму",
+  "Giants": "Гіганти"
  },
  "hints": {
   "No more hints": "Без підказок",
@@ -2811,6 +2832,7 @@
   "Hints in the match": "Підказки в матчі",
   "Only until your first tank.": "Лише до першого танка.",
   "Bright flashes": "Яскраві спалахи",
+  "Camera shake": "Трясіння камери",
   "White screen at a nuclear blast.": "Білий екран під час ядерного вибуху.",
   "Pause in the background": "Пауза у фоні",
   "The match waits until you come back.": "Матч чекає, поки ви повернетеся.",
@@ -4041,5 +4063,25 @@
   "Bring the parcel into the fortress": "Доставте посилку до фортеці",
   "Hold it until the sea leaves": "Утримайте її, доки відійде море",
   "Hold on until the sea comes": "Протримайтеся, доки прийде море"
+ },
+ "the film of a match": {
+  "The night battle": "Нічна битва",
+  "The last light": "Останнє світло",
+  "Fire from the sky": "Вогонь з неба",
+  "The sea takes all": "Море забирає все",
+  "The sea battle": "Морська битва",
+  "The long siege": "Довга облога",
+  "The quick storm": "Стрімка буря",
+  "The turn of the tide": "Перелом",
+  "The last stand": "Останній рубіж",
+  "The battle for the harbour": "Битва за гавань",
+  "The great battle": "Велика битва",
+  "Before the storm": "Перед бурею",
+  "The first shots": "Перші постріли",
+  "The battle": "Битва",
+  "Defeat": "Поразка",
+  "Winner: {0}": "Переможець: {0}",
+  "Film": "Фільм",
+  "The fall of the giant": "Падіння гіганта"
  }
 }
