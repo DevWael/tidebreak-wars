@@ -13,6 +13,10 @@ global uniform float snow_cover;
 global uniform mat4 treads; // the last four steps of a giant: x, z, how strong, how wide
 uniform float glow = 2.2;
 uniform float windows;     // 1: people live here, and at night there is light behind the glass
+global uniform vec2 sea_line; // the height of the sea, and up to where things are still wet from it
+uniform float coast;       // 1: rock, which has the colour of the land around it and a belt of weed where the tide reaches
+uniform sampler2D land_colour : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec4 world;
 varying float shade;
 varying float burnt;       // 0 a green tree, 1 charcoal: see Scenery.Trees.cs
 varying flat float sight;
@@ -66,6 +70,17 @@ void vertex() {
 void fragment() {
 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
 	vec3 skin = colour.rgb * tint * shade;
+	if (coast > 0.0) {
+		vec3 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 land = textureLod(land_colour, (on.xz - world.xy) / world.zw, 3.5).rgb;
+		float light = dot(skin, vec3(0.3, 0.55, 0.15));
+		// Green land has grey rocks with a breath of moss, sand has warm ones.
+		vec3 stone = mix(vec3(dot(land, vec3(0.3, 0.55, 0.15))), land, land.g > land.r ? 0.35 : 0.85);
+		skin = mix(skin, stone * light * 5.2, 0.62 * coast);
+		float uneven = 0.5 * (patches(on.xz * 0.9) - 0.5), weed = smoothstep(2.05, 1.45, on.y + uneven) * smoothstep(0.45, 0.62, patches(on.xz * 1.3 + on.y) + 0.12);
+		skin = mix(skin, vec3(0.050, 0.058, 0.022) * (0.5 + 2.2 * light), 0.72 * weed * coast);
+		skin *= mix(1.0, 0.55, coast * smoothstep(sea_line.y + 0.15, sea_line.y - 0.1, on.y + 0.4 * uneven));
+	}
 	skin = mix(skin, vec3(0.020, 0.017, 0.015) + 0.05 * colour.r, burnt);
 	if (ruin > 0.0) {
 		vec2 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;

@@ -30,8 +30,8 @@ public partial class Undergrowth : Node3D
         var dice = new Random(5);
         // A quiet map has flowers of two colours, and not of all.
         int hue = terrain.Land.Id.Sum(c => c) % 3;
-        Layer("grass", 0, 88, 88, Grass, 0, 0.75f, 1);
-        Layer("grass", 1, 60, 60, Grass, 0, 0.70f, 1);
+        Layer("grass", 0, 88, 88, Grass, 0, 0.88f, 1);
+        Layer("grass", 1, 60, 60, Grass, 0, 0.82f, 1);
         Layer("fern", 0, 24, 24, Fern, 0, 0.35f, 1);
         Layer("flowers", hue, 40, 40, Flower, 1, 0, 1);
         Layer("flowers", hue + 1, 30, 30, Flower, 1, 0, 1);
@@ -49,6 +49,7 @@ public partial class Undergrowth : Node3D
             paint.SetShaderParameter("side", Square);
             paint.SetShaderParameter("patches", patches);
             paint.SetShaderParameter("blend", blend);
+            if (kind == "crop") paint.SetShaderParameter("broad", 8f);
             float wide = Square / across, deep = Square / along;
             var data = new float[across * along * 16];
             for (int n = 0; n < across * along; n++)

@@ -131,7 +131,8 @@ class Plant:
             n = len(line)
             faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
         elif level == 1:
-            points = np.array([(0, 0), (.80, .50), (0, 1.0), (-.80, .54)])
+            # A forked one and a slim one by turns: together they look like leaves and not like folded paper.
+            points = np.array([(0, 0), (.98, .74), (0, .66), (-.98, .82)] if luck < 0.5 else [(0, -.05), (.62, .42), (.04, 1.1), (-.60, .48)])
             faces = [(0, 1, 2), (0, 2, 3)]
         else:
             points = np.array([(-.62, .12), (.74, .22), (.05, 1.0)])
