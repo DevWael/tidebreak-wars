@@ -417,6 +417,7 @@ public partial class Main : Node
         _music.Set(Music.Mood.Menu);
         var home = new HomeScreen();
         home.Changed += ShowHome;
+        home.First += () => { Campaign.Level = BotLevel.Easy; LoadMatch(MissionPlan.Find(Newcomer.First)!.Setup(BotLevel.Easy)); };
         home.Play += ShowStart;
         home.Missions += () => ShowMissions();
         home.Conquest += () => ShowCoast();
@@ -432,7 +433,7 @@ public partial class Main : Node
         home.Quit += CloseGame;
         home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
-        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
+        if (Newcomer.IsNew && MissionPlan.Find(Newcomer.First) is { } first) Ahead.Want(first.Map, first.Sea); else Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
 
     /// <summary>The choice of countries, map and rules.</summary>

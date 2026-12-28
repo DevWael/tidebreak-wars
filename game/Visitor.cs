@@ -24,6 +24,7 @@ public partial class Visitor(Main main, string folder) : Node
     {
         ProcessMode = ProcessModeEnum.Always;
         Main.Curtains = true; // as in a game without options
+        RenderingServer.RenderLoopEnabled = false; // only the pictures that are asked for are drawn
         try { await Follow(); }
         catch (Exception problem) { Tell("PROBLEM " + problem); }
         Beside.Quit(GetTree());

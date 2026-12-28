@@ -2,7 +2,7 @@
   "id": "nine1", "campaign": "nine", "number": 1,
   "title": "The Mount",
   "map": "Bay of the Mount",
-  "minutes": 15, "sea": "Slow", "seed": 7,
+  "minutes": 15, "sea": "Slow", "seaFrom": 90, "look": [254, 302, 190], "seed": 7,
   "briefing": [
     {"who": "usa", "text": "Every spring, both unions play for the Mount.", "mood": "warm, amused"},
     {"who": "usa", "text": "Stand on it at high water, and it is yours for a year.", "mood": "explains a simple rule"},
