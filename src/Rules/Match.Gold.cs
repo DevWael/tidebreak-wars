@@ -53,7 +53,7 @@ public sealed partial class Match
     /// <summary>The number of the field at a cell, or -1.</summary>
     public int GoldAt(int cell)
     {
-        for (int f = 0; f < Gold.Length; f++) if (Map.Between(Gold[f].Cell, cell) <= (long)Gold[f].Radius * Gold[f].Radius) return f;
+        for (int f = 0; f < Gold.Length; f++) if (!Gold[f].Asleep && Map.Between(Gold[f].Cell, cell) <= (long)Gold[f].Radius * Gold[f].Radius) return f;
         return -1;
     }
 
@@ -62,6 +62,7 @@ public sealed partial class Match
     {
         foreach (GoldField field in Gold)
         {
+            if (field.Asleep) continue;
             long dx = Math.Max(0, Math.Abs(field.X - Map.MiddleX(building, cell)) - building.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs(field.Y - Map.MiddleY(building, cell)) - building.Deep * Map.CellSize / 2);
             if (dx * dx + dy * dy < (long)field.Radius * field.Radius) return true;
         }
@@ -72,7 +73,7 @@ public sealed partial class Match
     private bool IsBesideGold(UnitType building, int cell)
     {
         if (building.Role != Role.GoldRefinery) return false;
-        foreach (GoldField field in Gold) if (Map.Between(field.Cell, cell) < (long)(field.Radius + GoldReach) * (field.Radius + GoldReach)) return true;
+        foreach (GoldField field in Gold) if (!field.Asleep && Map.Between(field.Cell, cell) < (long)(field.Radius + GoldReach) * (field.Radius + GoldReach)) return true;
         return false;
     }
 
@@ -84,6 +85,7 @@ public sealed partial class Match
         int tick = World.Tick;
         if (tick > 0 && tick % GoldGrowsEvery == 0) foreach (GoldField field in Gold)
         {
+            if (field.Asleep) continue;
             int more = field.Grows * GoldGrowsEvery / (60 * Tide.TicksPerSecond);
             field.Left = Math.Min(field.Full, field.Left + more);
             // Everybody knows that it grows, so nobody takes a field that he once saw empty for empty for ever.
@@ -227,7 +229,7 @@ public sealed partial class Match
             long there = Numbers.Sqrt(Square(World.X[slot] - field.X, World.Y[slot] - field.Y)), back = Numbers.Sqrt(Square(World.X[refinery] - field.X, World.Y[refinery] - field.Y));
             // The real way is about a third longer than the straight line.
             long time = (there + back) * 4 / 3 / speed + amount * Tide.TicksPerSecond / DigRate + UnloadTicks;
-            if (!IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) continue;
+            if (IsInDanger(field.X, field.Y) || !IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) continue;
             long worth = amount * 100_000L / time * (f == truck.Wanted ? 20 : 1);
             if (worth > most) (most, best) = (worth, f);
         }
