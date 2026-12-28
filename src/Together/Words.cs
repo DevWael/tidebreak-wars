@@ -5,7 +5,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
-public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume }
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land }
 
 /// <summary>Why somebody is not let in.</summary>
 public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
@@ -31,11 +31,15 @@ public sealed record Turn(Command[] Orders, Change[] Changes, bool Keep = false)
 
 public enum ChairKind : byte { Closed, Open, Person, Computer }
 
+/// <summary>Whether the computer of a person has the same land as that of the host. It matters only for a coast that the game draws from a number: every computer draws it for itself.</summary>
+/// <remarks>Waits: it is still drawing. Other: it has drawn another one, and a match on it would fall apart.</remarks>
+public enum LandState : byte { Same, Waits, Other }
+
 /// <summary>A place at the table before a match.</summary>
 /// <param name="Country">Its id, or <see cref="Table.Any"/>.</param>
 /// <param name="Colour">From 0 on, or -1 for chance.</param>
 /// <param name="Start">The start place from 0 on, or -1 for chance.</param>
-public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false)
+public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false, LandState Land = LandState.Same)
 {
     public bool Plays => Kind is ChairKind.Person or ChairKind.Computer;
 }
@@ -48,7 +52,7 @@ public sealed record Table(MatchSetup Frame, Chair[] Chairs)
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : null;
+    public string? Missing => Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
@@ -166,7 +170,7 @@ public static class Post
     {
         ulong seed = from.Long();
         string title = from.Text(60);
-        MapPlan map = MapFile.All.FirstOrDefault(m => m.Title == title) ?? throw new BadParcelException("There is no such map");
+        int starts = MapFile.Knows(title) ? MapFile.PlacesOf(title) : throw new BadParcelException("There is no such map"); // nothing is drawn here
         var mode = from.One<MatchMode>();
         int points = from.Num(1, 1_000_000), money = from.Num(0, 10_000_000);
         bool known = from.Yes();
@@ -178,14 +182,14 @@ public static class Post
         bool boons = from.Yes(), harbour = from.Yes();
         var hour = from.One<DayChoice>();
         bool giants = from.Yes();
-        int room = map.Starts.Length == 2 ? 4 : map.Starts.Length;
+        int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
         for (int n = 0; n < all.Length; n++)
         {
-            byte side = (byte)from.Num2(map.Starts.Length);
+            byte side = (byte)from.Num2(starts);
             int level = from.Num(-1, (int)BotLevel.Admiral);
             string country = CountryOf(from.Text(20));
-            int start = from.Num(-1, map.Starts.Length - 1), colour = from.Num(-1, Table.Colours - 1);
+            int start = from.Num(-1, starts - 1), colour = from.Num(-1, Table.Colours - 1);
             if (start >= 0 && all.Take(n).Any(p => p.Start == start)) throw new BadParcelException("Two have the same place");
             all[n] = new PlayerSetup(side, level < 0 ? null : (BotLevel)level, Country: country == Table.Any ? throw new BadParcelException("A country is missing") : country, Start: start < 0 ? null : start, Colour: colour < 0 ? null : colour);
         }
@@ -197,10 +201,10 @@ public static class Post
     private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
 
     public static Parcel Put(this Parcel to, Chair chair) =>
-        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready);
+        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready).Byte((byte)chair.Land);
 
     public static Chair ReadChair(ref Unpacking from) =>
-        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes());
+        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes(), from.One<LandState>());
 
     public static Parcel Put(this Parcel to, Table table)
     {

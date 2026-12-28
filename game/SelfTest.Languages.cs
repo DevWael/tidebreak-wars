@@ -601,7 +601,7 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["together", "together-host", "together-guest", "together-list"])
+            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list"])
             {
                 main.Preview(page);
                 await Frames(6);
@@ -611,6 +611,7 @@ public partial class SelfTest
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
                 Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
+                MatchChoice.SetMap(map); // the first screen shows it, and the made-up name of a coast is no word
                 main.ShowHome();
                 foreach (SampleTable table in Find<SampleTable>(main)) table.QueueFree();
                 await Frames(2);

@@ -19,38 +19,43 @@ public static partial class MatchChoice
     private static void TakeCoast(int number) { _typedCoast = false; SetMap(Coast.TitleOf(number)); }
 
     /// <summary>The coast that was there last. When it has too little room for everybody, or does not suit the match, it is one near it.</summary>
-    public static void ChooseCoast()
+    /// <param name="teams">The team of everybody who plays, or nothing for the players of the set-up.</param>
+    public static void ChooseCoast(int[]? teams = null)
     {
-        int number = _typedCoast ? Coast.Suited(CoastNumber, Playing, alone: false) : Suited(CoastNumber);
+        teams ??= OwnTeams;
+        int number = _typedCoast ? Coast.Suited(CoastNumber, teams.Length, alone: false) : Suited(CoastNumber, teams);
         if (number == CoastNumber && _typedCoast) SetCoast(number); else TakeCoast(number);
     }
 
     /// <summary>Another coast, by chance.</summary>
-    public static void DrawCoast()
+    public static void DrawCoast(int[]? teams = null)
     {
+        teams ??= OwnTeams;
         int next = SomeNumber();
-        while (Suited(next) == CoastNumber) next = SomeNumber();
-        TakeCoast(Suited(next));
+        while (Suited(next, teams) == CoastNumber) next = SomeNumber();
+        TakeCoast(Suited(next, teams));
     }
 
     /// <summary>Other players, or other teams: a coast that chance has drawn and that does not suit them gives way to another one.</summary>
-    private static void SuitCoast()
+    /// <returns>Whether it did.</returns>
+    public static bool SuitCoast(int[]? teams = null)
     {
-        if (OnCoast && !_typedCoast && Suited(CoastNumber) is var number && number != CoastNumber) TakeCoast(number);
+        if (!OnCoast || _typedCoast) return false;
+        int number = Suited(CoastNumber, teams ?? OwnTeams);
+        if (number == CoastNumber) return false;
+        TakeCoast(number);
+        return true;
     }
 
     private static readonly Random _same = new(11); // so that the self-test always does the same
     private static int SomeNumber() => (SelfTest.Started ? _same : Random.Shared).Next(1, Coast.MostNumber + 1);
 
-    private static int Playing => Survival || !_several ? 2 : 1 + _seats.Count(s => s.Level != null);
+    private static int[] OwnTeams => Survival || !_several || _seats.Count(s => s.Level != null) == 1 ? [0, 1] : [0, .. _seats.Where(s => s.Level != null).Select(s => s.Team)];
     /// <summary>A coast for the match as it is chosen now: see <see cref="Coast.Suited"/>.</summary>
-    private static int Suited(int number)
-    {
-        int[] teams = Playing == 2 ? [0, 1] : [0, .. _seats.Where(s => s.Level != null).Select(s => s.Team)];
-        return Coast.Suited(number, teams.Length, alone: teams.Distinct().Count() == teams.Length);
-    }
+    private static int Suited(int number, int[] teams) => Coast.Suited(number, teams.Length, alone: teams.Distinct().Count() == teams.Length);
 
     /// <summary>Until a coast is drawn: as many start places as it will have, in a ring. Where they lie is not shown, and nobody plays on this.</summary>
+    public static MapPlan PlanOf(string title) => MapFile.PlanIfReady(title) ?? Undrawn(title);
     private static MapPlan Undrawn(string title)
     {
         int places = MapFile.PlacesOf(title);
