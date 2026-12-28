@@ -16,5 +16,7 @@ for name in names:
         high, wide = picture.shape[:2]
         part = picture[high // 3:high * 2 // 3, wide // 3:wide * 2 // 3]
         picture = cv2.resize(part, (wide, high), interpolation=cv2.INTER_NEAREST)
+    if name.startswith("light-"):  # a face is small, and only the lamp counts
+        picture = cv2.resize(picture[110:785, 90:690], (400, 450), interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(file), picture, [cv2.IMWRITE_WEBP_QUALITY, 86])
     print(name, picture.shape[1], picture.shape[0], file.stat().st_size)
