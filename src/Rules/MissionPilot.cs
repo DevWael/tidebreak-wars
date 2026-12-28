@@ -48,7 +48,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
                     match.Give(new Command(0, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
         }
-        // What has to get there comes behind the army, when enough of it is there or the time is running out.
+        // What has to get there comes behind the army, when enough of it is there or the time is running out. A giant waits for nobody.
         if (goal.Carry is { } carry && match.UnitsOf(carry) is { Length: > 0 } cargo)
         {
             army = [.. army.Except(cargo)];
@@ -58,7 +58,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.CanClear(i) && World.Kind[i] == Mover.Air && World.Order[i] == OrderKind.None).Select(World.IdOf)]));
             }
             int[] first = [.. army.Where(i => World.Kind[i] == Mover.Ship == (World.Kind[cargo[0]] == Mover.Ship))];
-            if (first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) >= Math.Min((first.Length + 1) / 2, Escort) || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
+            if (World.TypeOf(cargo[0]).IsGiant || first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) >= Math.Min((first.Length + 1) / 2, Escort) || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. cargo.Where(i => World.Map.Between(World.CellOf(i), cell) > 8_000L * 8_000).Select(World.IdOf)]));
             army = [.. army.Except(Sweep(army, cell))];
         }

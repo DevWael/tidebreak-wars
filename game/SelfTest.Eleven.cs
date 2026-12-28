@@ -79,6 +79,7 @@ public partial class SelfTest
         await Frames(30);
         Shoot("eleven-won");
         Check("the result fits", Fits() && Inside());
-        await Leave();
+        main.ShowHome();
+        await Frames(4);
     }
 }
