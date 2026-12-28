@@ -92,7 +92,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         // What most of them are doing.
         (Does does, string text, bool tide) = same.Select(i => (DoesNow(now, i), Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
         // The number of its health goes up to there. A long name of a friend gets smaller, or is left out.
-        float room = box.Size.X - Wide(title, 27, Title) - 200 - Wide($"{type.Health} / {type.Health}", 18, Strong);
+        float room = box.Size.X - Wide(title, 27, Title) - 270 - Wide($"{type.Health} / {type.Health}", 18, Strong);
         (text, int size) = does == Does.Escorts ? Fit(room, 18, text, T("Escorting")) : (text, Shrunk(text, 18, room, Strong));
         if (does != Does.Nothing) Plain(this, box.Position + new Vector2(box.Size.X, 20), text, size, tide ? Sea : does == Does.Found ? Bad : Soft, HorizontalAlignment.Right, Strong);
     }
@@ -150,7 +150,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     {
         IGrouping<int, int>[] all = [.. Battle.Selected.OrderBy(i => i).GroupBy(i => (int)now.Type[i]).OrderBy(g => g.Key)], types = all;
         Mover[] caught = [.. Battle.Routes.Pointers.Where(r => r.Leg.Risk is Risk.NoWayBack or Risk.SeaFirst).Select(r => r.Type.Mover)];
-        const float high = 66, gap = 6, foot = 13;
+        const float high = 66, gap = 6, foot = 19;
         float wide = Math.Min(types.Length == 1 ? 300 : 168, (box.Size.X - (types.Length - 1) * gap) / types.Length);
         // More types than have room for their pictures: some of them, the leading one among these, and a key for the next ones.
         const int most = 8;
@@ -175,7 +175,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             UnitType type = Battle.Match.World.Types[types[n].Key];
             bool leads = type.Index == Battle.Subgroup, broad = wide >= 112;
             var tile = new Rect2(box.Position.X + n * (wide + gap), box.Position.Y - 2, wide, high);
-            bool hot = Hovers(tile), drowns = !Battle.PointerOnScreen && caught.Contains(type.Mover);
+            bool hot = Hovers(tile), drowns = !Battle.PointerOnScreen && caught.Contains(type.Mover) && !all.All(g => caught.Contains(Battle.Match.World.Types[g.Key].Mover)); // when it is so for all, the line at the mouse says it once
             Part(this, tile, leads ? new Color("1d4a68") : new Color("12252f"), hot ? Ink : leads ? Sea : new Color(Line, 0.35f), leads ? 1.6f : 1);
             var photo = new Rect2(tile.Position + new Vector2(3, 3), broad ? 66 : wide - 6, high - foot - 8);
             Photo(this, type, photo, Colors.White, 0.42f, 1.15f);
@@ -190,17 +190,17 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             }
             float each = (wide - 6) / units.Length;
             // A part for each unit, to click on, as long as they can be told apart. Else one bar for all of them.
-            if (each < 18)
+            if (each < 22)
             {
                 float mean = units.Average(u => now.Health[u]);
-                var whole = new Rect2(tile.Position.X + 3, tile.End.Y - foot, wide - 6, 9);
+                var whole = new Rect2(tile.Position.X + 3, tile.End.Y - foot, wide - 6, 15);
                 DrawRect(whole, new Color(1, 1, 1, 0.12f));
-                DrawRect(whole with { Size = new Vector2(whole.Size.X * mean, 9) }, units.Any(u => now.Caught[u]) && Clock % 0.8 < 0.5 ? Danger : OfHealth(mean));
+                DrawRect(whole with { Size = new Vector2(whole.Size.X * mean, 15) }, units.Any(u => now.Caught[u]) && Clock % 0.8 < 0.5 ? Danger : OfHealth(mean));
             }
             else for (int u = 0; u < units.Length; u++)
             {
                 float health = now.Health[units[u]];
-                var pip = new Rect2(tile.Position.X + 3 + u * each, tile.End.Y - foot, Math.Max(1, each - (each > 4 ? 2 : each > 2 ? 0.7f : 0)), 9);
+                var pip = new Rect2(tile.Position.X + 3 + u * each, tile.End.Y - foot, Math.Max(1, each - 2), 15);
                 DrawRect(pip, new Color(1, 1, 1, 0.12f));
                 DrawRect(pip with { Size = new Vector2(pip.Size.X * health, pip.Size.Y) }, now.Caught[units[u]] && Clock % 0.8 < 0.5 ? Danger : OfHealth(health));
                 pips.Add((pip.GrowIndividual(1, 4, 1, 4), units[u]));
@@ -229,8 +229,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintNumbers(Snapshot now, Rect2 box, UnitType type, int unit)
     {
         float x = box.Position.X, y = box.Position.Y + 2, health = now.Health[unit], after = x + Wide(Big(type, unit), 27, Title) + 16;
-        Bar(this, new Rect2(after, y + 6, 150, 11), health, OfHealth(health));
-        Plain(this, new Vector2(after + 160, y + 18), $"{Math.Ceiling(health * type.Health)} / {type.Health}", 18, Ink, font: Strong);
+        Bar(this, new Rect2(after, y + 5, 220, 14), health, OfHealth(health));
+        Plain(this, new Vector2(after + 230, y + 18), $"{Math.Ceiling(health * type.Health)} / {type.Health}", 18, Ink, font: Strong);
         var facts = new List<(string Name, string Value)>();
         if (type.Damage > 0)
         {
@@ -248,6 +248,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
         else if (type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
         else if (!Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
+        if (type.IsGiant && facts.Count > 4) facts.RemoveRange(4, facts.Count - 4); // the rest is in the card under the mouse
         // Longer words of another language get smaller, so that the last fact stays on the card.
         int small = 16, large = 19;
         while (!Language.IsEnglish && small > 10 && facts.Sum(f => Room(f)) + 10 * (facts.Count - 1) > box.Size.X) (small, large) = (small - 1, large - 1);

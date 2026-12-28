@@ -51,8 +51,13 @@ public sealed class BaseView(Match match)
     public bool LacksCommand { get; private set; }
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
-    /// <summary>What a page has. An upgrade that is there is gone from it: the units carry its sign.</summary>
-    public int[] Offers(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index) && !Has(t.Index)).Select(t => t.Index)];
+    /// <summary>What a page has. Its upgrades leave it together, when the last one is there: so nothing changes its place before.</summary>
+    public int[] Offers(Tab tab)
+    {
+        UnitType[] all = [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index))];
+        bool done = all.All(t => t.Upgrade == null || Has(t.Index));
+        return [.. all.Where(t => t.Upgrade == null || !done).Select(t => t.Index)];
+    }
 
     /// <summary>What a type of building makes in this match.</summary>
     public int[] Makes(UnitType type) => [.. match.Offers(Battle.Player, type.Index)];
