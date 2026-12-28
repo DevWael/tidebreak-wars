@@ -4555,8 +4555,8 @@
   "Back to the menu": "العودة إلى القائمة",
   "Volcano": "بركان",
   "Rockfall": "انهيار صخري",
-  "Whirlwind": "إعصار",
-  "Wild land": "الأرض الهائجة",
+  "Whirlwind": "زوبعة بحرية",
+  "Wild land": "غضب الطبيعة",
   "Not on this map": "ليس على هذه الخريطة"
  },
  "photo mode": {
@@ -4674,6 +4674,20 @@
   "9 gone in a minute": "9 في دقيقة واحدة",
   "Radar gone by 2:00": "الرادار قبل 2:00",
   "None past the tanks": "لا أحد يتجاوز الدبابات",
-  "As good as new": "كأنها جديدة"
+  "As good as new": "كأنها جديدة",
+  "Armoury": "دار السلاح",
+  "ARMOURY": "دار السلاح",
+  "TRY IT": "جرّبها",
+  "NATO": "الناتو",
+  "Soviet Union": "الاتحاد السوفيتي",
+  "Numbers": "المواصفات",
+  "Health": "الصحة",
+  "Fly": "طيران",
+  "Drive": "سير",
+  "Open": "فتح",
+  "Shoot": "إطلاق النار",
+  "Stars": "النجوم",
+  "Next": "التالي",
+  "Targets": "الأهداف"
  }
 }

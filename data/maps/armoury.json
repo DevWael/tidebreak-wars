@@ -1,0 +1,9 @@
+{
+  "title": "Armoury",
+  "about": "",
+  "practice": true,
+  "mirror": false,
+  "starts": [{"land": [791000, 61000], "sea": [841000, 361000], "harbour": [841000, 361000], "front": [811000, 81000], "landReach": 20, "seaReach": 20}, {"land": [1121000, 61000], "sea": [1101000, 361000], "harbour": [1101000, 361000], "front": [1101000, 81000], "landReach": 20, "seaReach": 20}],
+  "vents": [],
+  "salvage": []
+}
