@@ -248,6 +248,14 @@ public partial class Effects : Node3D
         }
     }
 
+    /// <summary>Thin smoke out of a chimney, more of it while the building makes something.</summary>
+    public void Chimney(Vector3 place, bool busy, float delta)
+    {
+        if (_puffs.Count > Capacity / 3) return; // in a battle the puffs belong to the weapons
+        if (_random.NextSingle() < delta * (busy ? 3 : 1.4f))
+            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 2.6f), busy ? 1.0f : 0.8f, busy ? 1.3f : 1.0f, Any(2.6f, 3.8f), Haze with { A = busy ? 0.55f : 0.38f });
+    }
+
     /// <summary>Smoke from a damaged unit: the worse it is, the darker. A wreck (1) also burns. Call it every frame.</summary>
     public void Burn(Vector3 place, float amount, float delta)
     {

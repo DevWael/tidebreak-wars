@@ -16,7 +16,10 @@ public partial class Scenery : Node3D
     private readonly Landscape _land;
     private readonly Random _random = new(1961);
     private readonly Dictionary<(string Name, bool Small, int X, int Z), List<(Transform3D Where, float Shade)>> _placed = [];
-    private static readonly HashSet<string> Trees = ["palm", "pine", "shrub", "pine-scorched"];
+    private static readonly HashSet<string> Trees = ["palm", "pine", "shrub", "pine-scorched", "larch", "shrub-red"];
+
+    /// <summary>The same shape in other colours needs only another picture: the larch is a pine in autumn.</summary>
+    public static string Shape(string name) => name switch { "larch" => "pine", "shrub-red" => "shrub", _ => name }; // no text
 
     public Scenery(Landscape land)
     {
@@ -55,7 +58,7 @@ public partial class Scenery : Node3D
     {
         var place = new Vector3(thing.X, _land.HeightAt(thing.X, thing.Z) - thing.Sink, thing.Z);
         var basis = new Basis(Vector3.Up, thing.Turn);
-        float lean = thing.Name switch { "stone" or "boulder" or "rocks" or "coral" => 0.5f, "palm" => 0.12f, "pine" or "shrub" => 0.05f, "shipwreck" or "tank-wreck" => 0.12f, _ => 0 };
+        float lean = thing.Name switch { "stone" or "boulder" or "rocks" or "coral" => 0.5f, "palm" => 0.12f, "pine" or "shrub" or "larch" or "shrub-red" => 0.05f, "shipwreck" or "tank-wreck" => 0.12f, _ => 0 };
         if (lean > 0) basis = new Basis(new Vector3(Any(-1, 1), 0, Any(-1, 1.01f)).Normalized(), Any(0, lean)) * basis;
         var key = (thing.Name, thing.Size < 0.45f, Mathf.FloorToInt(thing.X / Piece), Mathf.FloorToInt(thing.Z / Piece));
         if (!_placed.TryGetValue(key, out var list)) _placed[key] = list = [];
@@ -79,7 +82,7 @@ public partial class Scenery : Node3D
                 }
                 continue;
             }
-            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb");
+            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{Shape(name)}.glb");
             ShaderMaterial paint = Paint(name);
             if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{name}: {_placed.Where(p => p.Key.Name == name).Sum(p => p.Value.Count)} x {string.Join(' ', levels.Select(l => l.GetFaces().Length / 3))}");
             float size = levels[0].GetAabb().GetLongestAxisSize();
@@ -99,7 +102,7 @@ public partial class Scenery : Node3D
     }
 
     /// <summary>The model for the small ones. Such a plant is a few points wide on the screen, but there are thousands of them.</summary>
-    private static Mesh Smallest(string name, Mesh[] levels) => name == "shrub" ? WithFewerLeaves((ArrayMesh)levels[4]) : levels[Trees.Contains(name) ? 4 : 3];
+    private static Mesh Smallest(string name, Mesh[] levels) => Shape(name) == "shrub" ? WithFewerLeaves((ArrayMesh)levels[4]) : levels[Trees.Contains(name) ? 4 : 3];
 
     /// <summary>Every fourth leaf, twice as large, covers as much as all of them.</summary>
     private static ArrayMesh WithFewerLeaves(ArrayMesh mesh)
@@ -140,7 +143,7 @@ public partial class Scenery : Node3D
         foreach (string name in land.Things.Select(t => t.Name).Distinct())
         {
             if (name == "stone") { kinds[name] = ([20, 20, 20], 20, 0, 0); continue; }
-            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb");
+            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{Shape(name)}.glb");
             int first = Trees.Contains(name) ? 2 : 1;
             (float middle, float far) = Ranges(name, levels[0].GetAabb().GetLongestAxisSize());
             kinds[name] = ([.. levels[first..(first + 3)].Select(l => ((ArrayMesh)l).SurfaceGetArrayIndexLen(0) / 3)], ((ArrayMesh)Smallest(name, levels)).SurfaceGetArrayIndexLen(0) / 3, middle, far);
@@ -200,14 +203,14 @@ public partial class Scenery : Node3D
     }
 
     /// <summary>Where people live: at night there is light behind the glass.</summary>
-    public static bool HasWindows(string name) => name is "apartments" or "clock-tower" or "farmhouse" or "fishing-hut" or "gatehouse" or "house-a" or "house-b" or "house-c" or "keep" or "lighthouse" or "norman-a" or "norman-b" or "tide-station" or "tower" or "windmill" || name.EndsWith("-house") || name.EndsWith("-barracks") || name.EndsWith("-citadel") || name.EndsWith("-keep");
+    public static bool HasWindows(string name) => name is "apartments" or "clock-tower" or "farmhouse" or "fishing-hut" or "gatehouse" or "house-a" or "house-b" or "house-c" or "keep" or "lighthouse" or "norman-a" or "norman-b" or "tide-station" or "tower" or "windmill" || name.EndsWith("-house") || name.EndsWith("-barracks") || name.EndsWith("-citadel") || name.EndsWith("-keep") || name is "yard-gate" or "yard-shed";
 
     public static ShaderMaterial Paint(string name)
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scenery.gdshader") };
         paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
-        paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/scenery/{name}_detail.webp"));
-        paint.SetShaderParameter("sway", name switch { "palm" => 0.35f, "pine" => 0.14f, "shrub" => 0.10f, "reeds" => 0.5f, _ => 0f });
+        paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/scenery/{Shape(name)}_detail.webp"));
+        paint.SetShaderParameter("sway", Shape(name) switch { "palm" => 0.35f, "pine" => 0.14f, "shrub" => 0.10f, "reeds" => 0.5f, _ => 0f });
         if (HasWindows(name)) paint.SetShaderParameter("windows", 1f);
         if (name is "pine") paint.SetShaderParameter("tint", new Vector3(1.05f, 1.1f, 0.85f));
         return paint;

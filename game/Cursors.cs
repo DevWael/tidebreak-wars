@@ -12,13 +12,14 @@ public static class Cursors
 
     /// <summary>The shape now in use.</summary>
     public static Shape Now { get; private set; } = Shape.Arrow;
+    public static bool Later { get; private set; }
     private static readonly Dictionary<(Shape, bool, int), ImageTexture> _made = [];
     private static (Shape, bool, int) _set;
 
     /// <param name="later">A small plus: the order waits behind the others.</param>
     public static void Show(Shape shape, bool later = false)
     {
-        Now = shape;
+        (Now, Later) = (shape, later);
         if (DisplayServer.GetName() == "headless") return;
         // A Mac enlarges the pointer by itself on a fine screen, other systems do not.
         int points = OS.GetName() == "macOS" ? 32 : Math.Clamp((int)(32 * DisplayServer.WindowGetSize().Y / 1080f) / 4 * 4, 24, 96);
@@ -31,7 +32,7 @@ public static class Cursors
     /// <summary>Gives the normal pointer of the computer back.</summary>
     public static void Leave()
     {
-        Now = Shape.Arrow;
+        (Now, Later) = (Shape.Arrow, false);
         _set = default;
         Input.SetCustomMouseCursor(null);
     }

@@ -93,7 +93,7 @@ public sealed partial class Match
         {
             foreach (GoldField field in Gold) for (int side = 0; side < World.Views.Count; side++) if (World.Views[side].Sees(field.Cell)) field.Seen[side] = field.Left;
             for (int i = 0; i < World.Count; i++)
-                if (World.Alive[i] && World.TypeOf(i).Role == Role.GoldTruck && World.IdOf(i) is var id && !Trucks.Exists(t => t.Unit == id)) Trucks.Add(new Truck(id, TruckJob.Idle, Since: tick));
+                if (World.Alive[i] && World.TypeOf(i).Role == Role.GoldTruck && !IsBaseless(World.Player[i]) && World.IdOf(i) is var id && Mission?.Units.Exists(u => u.Id == id) != true && !Trucks.Exists(t => t.Unit == id)) Trucks.Add(new Truck(id, TruckJob.Idle, Since: tick));
         }
         if (tick % TruckEvery != 0) return;
         for (int n = 0; n < Trucks.Count; n++) if (World.SlotOf(Trucks[n].Unit) is >= 0 and var slot) Trucks[n] = Lead(Trucks[n], slot);

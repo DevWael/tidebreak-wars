@@ -32,6 +32,7 @@ Threads that change the same files do not run at the same time.
 | 4 | 9 king of the harbour · 15 commander powers · 17 mines · 18 transports · 21 five more maps · 11 daily challenge |
 | Next | 31 gold, oil and base vehicles · 30 units that think better · 32 your place and your colour · 29 the big arsenal, in four parts: [arsenal.md](arsenal.md), the owner's wish of December 26, before what is left of waves 2 to 4 |
 | 5 | 7 story missions · 6 controller · 5 languages |
+| 6 | 34 destruction · 35 film of the battle · 36 giants · 37 war for the coast · 38 quick start and safe saves |
 
 ## The points
 
@@ -63,6 +64,8 @@ Threads that change the same files do not run at the same time.
 
 **13. Things to capture.** Engineers and soldiers take neutral places: oil rig (income), lighthouse (sight), old fort (guns and shelter), field hospital (heals soldiers), radio mast (shows a part of the map for a moment), and the fortresses of point 26. Different places in every match, fair for all. The computer fights over them.
   - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
+
+**27. Models made with Blender.** All buildings of both unions, then the largest ships, in groups of six to eight: [models.md](models.md). First group: the trial and the seven most seen buildings of each union.
 
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
   - State: done. How it works: "Weather" in [rules.md](rules.md#weather). The sounds that are missing are in [sound.md](sound.md#weather).
@@ -102,7 +105,7 @@ Threads that change the same files do not run at the same time.
   - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
-  - State: the owner wants big maps, so three maps for eight take their place. Coral Isles is done, see "Big maps with fortresses" in [maps.md](maps.md).
+  - State: the owner wants big maps, so three maps for eight take their place. Coral Isles and Amber Estuary are done, see "Big maps with fortresses" in [maps.md](maps.md).
 
 **11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
   - State: done. How it works: [daily.md](daily.md).
@@ -110,6 +113,7 @@ Threads that change the same files do not run at the same time.
 **7. Story missions.** Two campaigns of five missions, one for each side, with a computer partner. Invented people, no real war, and no villains by nationality. Each mission teaches or uses one thing in a new way, has a surprise, and can be won in 15 to 30 minutes. Briefings with speech, words in the battle, saves between missions. *There: the tool, the page and the first two missions of the first campaign: [missions.md](missions.md). Still to come: three more, and the second campaign.*
 
 **6. Controller.** A whole match and every menu can be played with it: a pointer that sticks to units, wheels for orders and building, groups, camera. Signs for the keys of the kinds in use. Changing to the mouse works at any moment.
+  - State: done, but nobody has tried it with a real controller yet. How it works: [controller.md](controller.md).
 
 **5. Languages.** All texts come from tables. English, German, French, Spanish and Arabic, with writing from right to left and a font that has the letters. Speech stays English with written lines. A test finds texts that are missing or do not fit. Nobody who speaks these languages has read them: say so in the menu.
 
@@ -136,3 +140,10 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 - **Computers among themselves** help each other in the same way.
 Measured with teams of computers: 2 against 2 and 4 against 4, with and without it. It must win more and not cost time.
   - State: done. How it works: [rules.md](rules.md#allies-who-help-each-other), the marks: [teams.md](teams.md#marks-of-allies). Teams on Hard with help won 38 and lost 30 of 76 matches (29 to 26 in 2 against 2, 9 to 4 in 4 against 4): not less, and not proven to be more. Help for a base went 140 times and came in time 83 times. A person who asked got help in most cases. Tried and taken out again, because teams with it won 95 and lost 117: allies who gather at one place for every attack, and a strike at the base of whoever attacks an ally.
+
+**34 to 38. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
+- **34. [Destruction](next/destruction.md).** Buildings, ships, vehicles and the ground break and burn by their kind. For the eye only.
+- **35. [Film of the battle](next/film.md).** A short film of the match just played, made by the game itself from its replay.
+- **36. [Giants](next/giants.md).** One walking fortress for each union, built in the open and shot apart piece by piece, with a switch in the set-up.
+- **37. [War for the coast](next/conquest.md).** A campaign without end on a living map of an invented coast.
+- **38. [Quick start and safe saves](next/speed.md).** Loading in half the time, a rare fault in a save, tests that do not depend on the clock.

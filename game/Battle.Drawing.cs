@@ -156,6 +156,8 @@ public partial class Battle
         }
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.45f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i]);
         if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
+        if ((Now.Works[i] || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
+            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, Now.Works[i], delta);
         if (Now.Health[i] < 0.5f && Now.Alive[i])
         {
             // The worse it is, the more places burn.
@@ -334,6 +336,7 @@ public partial class Battle
         }
         DrawGiants(tick, level, delta);
         DrawPlaces(level, delta);
+        DrawThings(delta);
         DrawHarbour(level);
         DrawHouses(delta);
         DrawWrecks(level, delta);

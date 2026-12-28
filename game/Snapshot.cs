@@ -175,6 +175,10 @@ public sealed partial class Snapshot
     public WaveView? Wave { get; private set; }
     /// <summary>What the player has to do now in a mission, or null.</summary>
     public GoalView? Duty { get; private set; }
+    /// <summary>For each thing of the mission whose colour it wears, or of a parcel whether it is open and of a lever whether somebody pulls it, and the slot of who carries it.</summary>
+    public (int Owner, int Carrier)[] Things { get; private set; } = [];
+    /// <summary>Whom a mission calls something else than his type.</summary>
+    public readonly Dictionary<int, string> Called = [];
     /// <summary>What a mission shows him for a moment: the clouds are open there.</summary>
     public Vector3? Sight { get; private set; }
     /// <summary>The harbour that the match is about, or null in every other match.</summary>
@@ -324,6 +328,9 @@ public sealed partial class Snapshot
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
         Duty = GoalView.Of(match);
+        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : match.OwnerOf(t), match.CarrierOf(t)))] : [];
+        Called.Clear();
+        foreach ((int slot, string name) in match.NamedUnits()) Called[slot] = name;
         Sight = match.LookOfMission() is >= 0 and var sight ? OnGround(match.World.Map, sight) : null;
         Harbour = HarbourView.Of(match);
         ReadFields(world, view, all, water);
