@@ -4171,7 +4171,7 @@
   "The game runs smoothly on this computer.": "El juego va fluido en esta computadora.",
   "The game is nearly smooth on this computer.": "El juego va casi fluido en esta computadora.",
   "The game stutters on this computer.": "El juego se traba en esta computadora.",
-  "Frames a second: {0}. In the slowest moments: {1}.": "Cuadros por segundo: {0}. En los momentos más lentos: {1}.",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "Cuadros por segundo: {0} cuando nada se mueve, {1} en batalla, {2} en los momentos más lentos.",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Mejor imagen para esta computadora: {0} con {1}p. Ahora está en {2} con {3}p.",
   "What costs most here: {0}": "Lo que más cuesta aquí: {0}",
   "The whole report is copied. Paste it into a message.": "El informe completo está copiado. Pégalo en un mensaje.",
