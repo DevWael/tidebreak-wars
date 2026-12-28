@@ -26,6 +26,7 @@ public partial class Range(Main main, string folder) : Node
         World world = battle.Match.World;
         battle.HideHud();
         foreach (VentModel vent in battle.GetChildren().OfType<VentModel>()) vent.Visible = false;
+        if (Option("upgrades", "") is { Length: > 0 } better) foreach (Upgrade upgrade in world.Types.Upgrades.Where(u => better.Split(',').Contains(u.Id))) world.Grant(0, upgrade);
         float[] moments = [.. Option("moments", "0.04,0.1,0.2,0.3,0.6,1.2").Split(',').Select(m => m.ToFloat())];
         int lanes = Option("lanes", "4").ToInt();
         float zoom = Option("zoom", "82").ToFloat(), wanted = Option("far", "44").ToFloat();
@@ -41,7 +42,7 @@ public partial class Range(Main main, string folder) : Node
             {
                 UnitType? owner = world.Types.All.FirstOrDefault(t => t.Guns.Contains(gun));
                 if (owner == null) { GD.Print($"nobody has {gun.Id}"); continue; }
-                string prey = gun.Prefers[(int)Armour.Hull] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "pike" : gun.Prefers[(int)Armour.Air] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "zeppelin" : sea ? "pike" : gun.Prefers[(int)Armour.Infantry] > gun.Prefers[(int)Armour.Heavy] + 30 ? "conscripts" : "bulwark";
+                string prey = gun.Prefers[(int)Armour.Hull] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "pike" : gun.Prefers[(int)Armour.Air] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "boar" : sea ? "pike" : gun.Prefers[(int)Armour.Infantry] > gun.Prefers[(int)Armour.Heavy] + 30 ? "conscripts" : "bulwark";
                 float z = middle.Y + (n - (row.Length - 1) / 2f) * gap, half = Math.Min(wanted, Math.Max(3, gun.Range / 1000f * 0.9f)) / 2;
                 pairs.Add((gun, Add(owner, 0, middle.X - half, z, 1), Add(world.Types[world.Types.Find(prey)], 1, middle.X + half, z, -1), 0));
             }

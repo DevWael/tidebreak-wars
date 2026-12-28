@@ -5,15 +5,19 @@ namespace TidebreakWars.Game;
 // What upgrades leave in the air.
 public partial class Effects
 {
-    /// <summary>The colour that an upgrade gives to a shot: a line that stays a moment after it.</summary>
+    /// <summary>What an upgrade adds to a shot: a ring of its colour at the barrel, a line that stays a moment, and a second flash where it lands.</summary>
     /// <param name="straight">The shot flies in a line. Otherwise only the muzzle has the colour.</param>
-    public void Tinge(Vector3 from, Vector3 to, Color colour, bool straight)
+    /// <param name="flies">How long the shot flies, in s.</param>
+    public void Tinge(Vector3 from, Vector3 to, Color colour, bool straight, float flies)
     {
         Color light = colour.SrgbToLinear();
-        Add(Kind.Light, from, Vector3.Zero, 4.2f, 0, 0.22f, light * 0.8f);
-        if (!straight) { Add(Kind.Light, from + Vector3.Up, Vector3.Up * 3, 2.4f, 0.8f, 0.4f, light * 0.6f); return; }
-        Add(Kind.Tracer, from, to - from, 0.20f, 0, 0.34f, light * 1.3f);
-        Add(Kind.Light, to, Vector3.Zero, 3.4f, 0.6f, 0.3f, light);
+        Add(Kind.Star, from, Vector3.Zero, 3.6f, 0, 0.2f, light * 1.2f, more: 0.785f);
+        Add(Kind.Light, from, Vector3.Zero, 5, 0, 0.26f, light * 0.7f);
+        if (!straight) { Add(Kind.Light, from + Vector3.Up, Vector3.Up * 3, 2.6f, 0.8f, 0.4f, light * 0.7f); return; }
+        Add(Kind.Beam, from, to - from, 0.26f, 0, 0.38f, (light * 0.75f) with { A = 0.7f }, flies * 0.4f);
+        Add(Kind.Star, to, Vector3.Zero, 3.4f, 0, 0.22f, light * 1.2f, flies, more: 0.785f);
+        Add(Kind.Ring, to, Vector3.Zero, 0.6f, 11, 0.32f, light with { A = 0.1f }, flies, more: 0.25f, brake: 2.4f);
+        for (int n = 0, all = Some(5); n < all; n++) Add(Kind.Spark, to, Around(8) + Vector3.Up * 4, 0.09f, 0, Any(0.25f, 0.5f), light * 1.5f, flies);
     }
 
     /// <summary>A shield that has swallowed something.</summary>

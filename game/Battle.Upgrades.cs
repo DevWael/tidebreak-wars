@@ -37,7 +37,7 @@ public partial class Battle
     private void TingeShot(int i, Weapon gun, Vector3 from, Vector3 to)
     {
         if (Now.Upgrades[i] == 0 || UpgradesOn(i).Select(UpgradeModels.ShotOf).LastOrDefault(c => c != null) is not { } colour) return;
-        _effects.Tinge(from, to, colour, gun.Flight is Flight.Bolt or Flight.Shell or Flight.Instant or Flight.Beam);
+        _effects.Tinge(from, to, colour, gun.Flight is Flight.Bolt or Flight.Shell or Flight.Instant or Flight.Beam, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength);
     }
 
     private void ReactToUpgrade(Event happened)
