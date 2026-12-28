@@ -307,7 +307,6 @@ public sealed class Collapse
             _carry = (_, _) => new Transform3D(new Basis(body.Turn), body.Place - new Basis(body.Turn) * body.First);
             foreach (Body other in _bodies) if (other != body) other.Carrier = 0;
             (_bodies[0], _bodies[hull]) = (_bodies[hull], _bodies[0]); // it moves first in each step; put back at the end
-            (_places[0], _places[hull], _turns[0], _turns[hull]) = (_places[hull], _places[0], _turns[hull], _turns[0]);
         }
         return 6;
     }
