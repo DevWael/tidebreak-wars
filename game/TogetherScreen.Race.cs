@@ -79,7 +79,8 @@ public sealed partial class TogetherScreen
     /// <summary>In place of colour, start place and team: his stars, his time, and the cup of who was the first.</summary>
     private void AddRacer(HBoxContainer row, int at, Chair chair, float high)
     {
-        if (chair.Kind == ChairKind.Person) row.AddChild(new RacerMark(RaceHere?.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, high) });
+        // Before the first race there is nothing to tell.
+        if (chair.Kind == ChairKind.Person && RaceHere != null) row.AddChild(new RacerMark(RaceHere.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, high) });
         if (!IsHost) return;
         if (at == 0) { row.AddChild(new Control { CustomMinimumSize = new Vector2(42, high) }); return; }
         Menu.Key(row, "", () => { if (chair.Kind == ChairKind.Person) AskToSendAway(at, chair.Name); else _session!.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }, 42, high, icon: "lost").Name = $"Close{at}"; // no text
