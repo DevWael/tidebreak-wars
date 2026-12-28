@@ -41,6 +41,8 @@ public static class SoundTable
         // Losses. Only buildings and bridges are heard: units fall too often. "drown" and "fall" are kept, and nothing plays them now.
         new("explode", Weight.Near, 60, 3, Afar: Afar.Rumble),
         new("eruption", Weight.Near, 900, 7, "explode"),
+        new("aground", Weight.Near, 900, 6, "explode"),
+        new("foghorn", Weight.Near, 4000, 5, "explode"),
         new("sink", Weight.Near, 60, 3, "explode"),
         new("drown", Weight.Near, 60, 2, "splash"),
         new("fall", Weight.Small, 120, -4, Afar: Afar.Nothing),
