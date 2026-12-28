@@ -14,6 +14,7 @@ public class BuildingTests
     private static readonly int Tank = Types.Find("halberd"), Plant = Types.Find("plant"), Turret = Types.Find("turret"), Hall = Types.Find("hall");
     private static readonly int Home = Today.Home(0, Mover.Land);
 
+    private static readonly Map _map = new();
     private readonly World _world = new(1, 40, WorldSettings.Match, Types);
     private void Run(int seconds, Action? each = null) { for (int t = 0; t < seconds * Tide.TicksPerSecond; t++) { _world.Step(); each?.Invoke(); } }
 
@@ -117,6 +118,22 @@ public class BuildingTests
         Assert.True(farthest > Grid.CentreX(Home), $"{farthest / 1000} m");
         Assert.True(Math.Abs(_world.X[tank] - Grid.CentreX(Home - 10)) < 5000);
         Assert.Equal((OrderKind.None, 0), (_world.Order[tank], _world.PlanOf(tank).Length));
+    }
+
+    /// <summary>Found by the hunt: match 334. It stopped on the last cell of the building, half inside, and stayed there.</summary>
+    [Fact]
+    public void Who_stands_where_something_is_built_drives_all_the_way_out()
+    {
+        foreach (int building in (int[])[Plant, Turret, Types.Find("radar-uplink")])
+            foreach (int cell in Grid.Under(Types[building], Home))
+            {
+                var world = new World(1, 10, WorldSettings.WithBases, Types, map: _map);
+                int tank = world.Add(Tank, 0, cell), wall = world.Add(building, 0, Home);
+                for (int t = 0; t < 12 * Tide.TicksPerSecond; t++) world.Step();
+                bool inside = world.Map.IsBlocked(world.CellOf(tank));
+                world.Remove(wall);
+                Assert.False(inside, $"{Types[building].Id} {cell - Home}");
+            }
     }
 
     [Fact]

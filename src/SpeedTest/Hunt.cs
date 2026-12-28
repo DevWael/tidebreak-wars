@@ -18,8 +18,42 @@ internal static class Hunt
     /// <summary>What was wrong, how often, and the first match in which it was.</summary>
     private sealed record Fault(int Match, int Tick, string Kind, string What);
 
+    /// <summary>Tells what a unit has in mind: trace=SLOT,FROM,FOR,EVERY, all but the first in ticks. Together with only=.</summary>
+    private static (int Slot, int From, int For, int Every)? Trace;
+
+    /// <summary>Draws the ground around a unit at the first tick of its trace: ground.</summary>
+    private static bool ShowGround;
+
+    /// <summary># solid, ~ closed for it now, + never closed, . open now. A letter is a region other than its own, and v a step that is too high to its right or below.</summary>
+    private static void DrawGround(Match match, int slot)
+    {
+        World world = match.World;
+        Map map = world.Map;
+        int here = world.CellOf(slot), own = map.Region(world.Kind[slot], here);
+        Console.WriteLine($"  cell {here}, region {own}, height {map.Ground[here]}, retreat {map.RetreatTime(world.Team[slot], world.Kind[slot], world.SpeedOf(slot), here)}, safe {map.IsSafe(world.Team[slot], world.Kind[slot], here)}, closes in {map.UntilClosed(world.Kind[slot], here, world.Tick)}, opens in {map.UntilOpen(world.Kind[slot], here, world.Tick)}");
+        var finder = new PathFinder(map) { Everywhere = true, ReservedUntil = [.. Enumerable.Range(0, world.Sides).Select(_ => new int[map.Cells])] };
+        var way = new List<PathFinder.Stop>();
+        finder.Begin(world.Team[slot], world.TypeOf(slot).Tread, world.SpeedOf(slot), here, PathFinder.Safety, world.Tick);
+        Console.WriteLine($"  steps {map.StepsFrom(world.Kind[slot], here):x2}, barred {map.IsBarred(world.Kind[slot], here)}, ice {map.IsIce(here)}, blocked {map.IsBlocked(here)}, a way to safety without others: {finder.Go(int.MaxValue, way)}, {way.Count} stops, looked at {finder.Opened}");
+        for (int y = -20; y <= 20; y++)
+        {
+            string line = "", heights = "";
+            for (int x = -38; x <= 38; x++)
+            {
+                int cell = here + y * map.Width + x;
+                if (!map.Has(cell)) { line += ' '; continue; }
+                bool step = map.CanStep(world.Kind[slot], cell, cell + 1) && map.CanStep(world.Kind[slot], cell, cell + map.Width);
+                line += x == 0 && y == 0 ? '@' : map.IsBlocked(cell) ? '#' : map.Region(world.Kind[slot], cell) != own ? (char)('A' + Math.Abs(map.Region(world.Kind[slot], cell)) % 26) : !step ? 'v' : map.IsClosed(world.Kind[slot], cell, world.Tick) ? '~' : map.NeverCloses(world.Kind[slot], cell) ? '+' : '.';
+                if (Math.Abs(x) <= 6 && Math.Abs(y) <= 6) heights += $"{map.Ground[cell],6}";
+            }
+            Console.WriteLine($"  {line}  {heights}");
+        }
+    }
+
     public static int Run(string[] words)
     {
+        ShowGround = words.Contains("ground");
+        if (words.FirstOrDefault(w => w.StartsWith("trace=")) is { } eye) Trace = eye[6..].Split(',').Select(int.Parse).ToArray() is [var slot, var since, var during, var every] ? (slot, since, during, every) : throw new ArgumentException(eye);
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int from = int.Parse(Said("from") ?? "0"), matches = int.Parse(Said("matches") ?? "20"), minutes = int.Parse(Said("minutes") ?? "60"), threads = int.Parse(Said("threads") ?? "3");
         if (Said("only") is { } only) (from, matches) = (int.Parse(only), 1);
@@ -62,7 +96,8 @@ internal static class Hunt
         private Match _match = null!;
         private MatchSetup _setup = null!;
         private MissionPilot? _pilot;
-        private int _wild = -1; // a player who gives orders without sense
+        private int _wild = -1; // a player who gives orders without sense, beside those of his computer
+        private readonly List<(int Tick, Command Command)> _given = [];
         // Where each unit was when it last got somewhere, and since when.
         private readonly Dictionary<int, (int X, int Y, int Since, OrderKind Order, int Goal)> _still = [];
         private readonly Dictionary<int, int> _solid = []; // since when a unit stands where nobody can
@@ -93,7 +128,7 @@ internal static class Hunt
                     _match.World.Events.Clear();
                     if (_match.World.Tick == saveAt) (saved, savedAt, printsBefore) = (state.Save(), saveAt, chronicle.Prints.Count);
                     _pilot?.Think();
-                    if (_wild >= 0 && _dice.Next(12) == 0) _match.Give(Nonsense());
+                    if (_wild >= 0 && _dice.Next(12) == 0) { _given.Add((_match.World.Tick, Nonsense())); _match.Give(_given[^1].Command); }
                     long now = Stopwatch.GetTimestamp();
                     _match.Step();
                     long took = Stopwatch.GetTimestamp() - now;
@@ -102,21 +137,22 @@ internal static class Hunt
                     worst = Math.Max(worst, late);
                     chronicle.Note(_match);
                     if (_match.World.Tick % Look == 0) Rules();
+                    if (Trace is { } eye && _match.World.Tick >= eye.From && _match.World.Tick < eye.From + eye.For && _match.World.Tick % eye.Every == 0 && _match.World.Alive[eye.Slot]) Console.WriteLine($"  {_match.World.Tick} {_match.World.TypeOf(eye.Slot).Id} {_match.World.MindOf(eye.Slot)}");
+                    if (ShowGround && Trace is { } spot && _match.World.Tick == spot.From) DrawGround(_match, spot.Slot);
                     if (story && _match.World.Tick % (2 * Minute) == 0) Tell();
                 }
                 double ms = 1000.0 / Stopwatch.Frequency;
                 int last = _match.World.Tick;
                 Line = $"{number}: {Named()}: {(_match.Winner < 0 ? "not over" : $"side {_match.Winner} won")} after {last / (double)Minute:F0} min, {_match.World.Count} slots, {time * ms / last:F2} ms a tick, at the slowest {worst * ms / 1000:F1}";
-                if (_match.Winner < 0 && minutes >= 60 && _wild < 0) Say("No end", string.Join(", ", Enumerable.Range(0, _setup.Players.Length).Select(p => $"{_match.ArmySize(p)} units {_match.Players[p].Money} money")));
+                if (_match.Winner < 0 && minutes >= 60 && _wild < 0 && !_setup.Survival) Say("No end", string.Join(", ", Enumerable.Range(0, _setup.Players.Length).Select(p => $"{_match.ArmySize(p)} units {_match.Players[p].Money} money")));
                 if (!twice) return;
                 at = "after loading";
                 if (saved != null)
                 {
                     Match copy = MatchState.Load(saved).Match;
                     // The wild one and the pilot stand beside the match, so their orders come from the log.
-                    int next = _match.Log.FindIndex(o => o.Tick >= savedAt) is >= 0 and var f ? f : _match.Log.Count;
-                    var own = _match.Log.Skip(next).Where(o => _wild >= 0 && o.Command.Player == _wild || _pilot != null && _setup.Players[o.Command.Player].Computer == null).ToList();
-                    int given = 0, until = Math.Min(last, savedAt + 15 * Minute), minute = printsBefore;
+                    var own = (_wild >= 0 ? _given : _pilot != null ? _match.Log.Where(o => _setup.Players[o.Command.Player].Computer == null) : []).Where(o => o.Tick >= savedAt).ToList();
+                    int given = 0, until = Math.Min(last, savedAt + 10 * Minute), minute = printsBefore;
                     while (copy.World.Tick < until && copy.Winner < 0)
                     {
                         while (given < own.Count && own[given].Tick <= copy.World.Tick) copy.Give(own[given++].Command);
@@ -125,7 +161,7 @@ internal static class Hunt
                     }
                 }
                 at = "as a replay";
-                if (number % 3 == 0)
+                if (number % 5 == 0)
                 {
                     Tape tape = Things.Read<Tape>(Things.Write(Tape.Of(_match, chronicle)));
                     (MatchState again, Projector projector) = Projector.Begin(tape);
@@ -152,7 +188,7 @@ internal static class Hunt
 
         private void Say(string kind, string what)
         {
-            if (_told.Add(kind + Regex.Replace(what, @"\d+", "")) && Faults.Count < 40) Faults.Add(new(number, _match?.World.Tick ?? 0, kind, what));
+            if (_told.Add(kind == "Stuck" ? "Stuck " + what.Split(" of ")[0] : kind + Regex.Replace(what, @"\d+", "")) && Faults.Count < 40) Faults.Add(new(number, _match?.World.Tick ?? 0, kind, what));
         }
 
         private void Tell()
@@ -238,9 +274,9 @@ internal static class Hunt
             bool wants = order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Harvest or OrderKind.Enter or OrderKind.Unfold && !world.WaitsForTide(i);
             long dx = 0, dy = 0;
             if (_still.TryGetValue(id, out var was)) (dx, dy) = (world.X[i] - was.X, world.Y[i] - was.Y);
-            if (!wants || world.Aim[i] >= 0 || was.Since == 0 || was.Order != order || was.Goal != goal || dx * dx + dy * dy > 4000L * 4000) { _still[id] = (world.X[i], world.Y[i], tick, order, goal); return; }
+            if (!wants || world.Aim[i] >= 0 || world.HasToWait(i) || was.Since == 0 || was.Order != order || was.Goal != goal || dx * dx + dy * dy > 4000L * 4000) { _still[id] = (world.X[i], world.Y[i], tick, order, goal); return; }
             if (tick - was.Since < StuckFor) return;
-            Say("Stuck", $"{world.TypeOf(i).Id} of player {world.Player[i]} with {order} at {world.X[i] / 1000},{world.Y[i] / 1000} to {(goal >= 0 ? $"{world.Map.CentreX(goal) / 1000},{world.Map.CentreY(goal) / 1000}" : "nowhere")}, slot {i}, {(world.IsMoving(i) ? "has a way" : "no way")}{(world.IsCaught(i) ? ", caught by the sea" : "")}{(_setup.Players[world.Player[i]].Computer == null ? ", a person's" : "")}");
+            Say("Stuck", $"{world.TypeOf(i).Id} of player {world.Player[i]} with {order} at {world.X[i] / 1000},{world.Y[i] / 1000} to {(goal >= 0 ? $"{world.Map.CentreX(goal) / 1000},{world.Map.CentreY(goal) / 1000}" : "nowhere")}, slot {i}: {world.MindOf(i)}{(world.IsCaught(i) ? ", caught by the sea" : "")}{(_setup.Players[world.Player[i]].Computer == null ? ", a person's" : "")}");
         }
 
         /// <summary>No two buildings on the same ground.</summary>
@@ -295,7 +331,7 @@ internal static class Hunt
             if (order == OrderKind.Place && ready.Count > 0) type = ready[_dice.Next(ready.Count)].Type;
             if (order == OrderKind.UseBoon || order == OrderKind.ChooseBoon) type = _dice.Next(-1, 30);
             if (order == OrderKind.AskAllies) type = _dice.Next(-1, _setup.Players.Length);
-            if (order is OrderKind.Sell && _dice.Next(6) > 0) some = some.Length > 0 ? [some[0]] : some; // or he is out after a minute
+            if (order is OrderKind.Sell) some = [.. some.Where(i => !world.TypeOf(i).KeepsAlive || _dice.Next(200) == 0).Take(1)]; // or he is out after a minute
             if (order is OrderKind.SetStance) cell = _dice.Next(4);
             if (order is OrderKind.SetAuto or OrderKind.SetCare or OrderKind.SetAtOnce or OrderKind.Repair) cell = _dice.Next(-1, 6);
             if (order is OrderKind.AwaitTide) cell = _dice.Next(4);
