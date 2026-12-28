@@ -139,7 +139,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private static IEnumerable<Try> Tower(ShotKind kind, Actor giant, Take take, float wish)
     {
         Func<double, Vector3> foot = t => giant.At(take.StepOf(t)) + Vector3.Up * 2, look = t => foot(t) + Vector3.Up * Heart;
-        return Around(kind, look, foot, Size(giant), t => (look(t), Size(giant)), [2.5f, 6, 13], [85, 115, 150], 1, 0.92f, (46, 43), 16, wish, giant);
+        return Around(kind, look, foot, Size(giant), t => (look(t), 24), [2.5f, 6, 13], [85, 105, 130], 1, 0.92f, (46, 43), 16, wish, giant);
     }
 
     /// <summary>It falls: from the side, or towards us. The camera goes down with it.</summary>
@@ -148,7 +148,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         (Vector3 way, int down) = giant.Topples!.Value;
         Vector3 foot = giant.At(take.StepOf(down)), middle = foot + way * 26 + Vector3.Up * 2;
         Vector3 Look(double t) => (foot + Vector3.Up * Heart).Lerp(foot + way * 28 + Vector3.Up * 9, Mathf.SmoothStep(0, 1, (float)Math.Clamp((t - down + 66) / 70, 0, 1)));
-        foreach (Try one in Around(kind, Look, _ => middle, 34, t => (Look(t), 34), [3, 7, 13], [90, 120, 155], 1, kind == ShotKind.Away ? 1.5f : 0.95f, (47, 45), 14, wish, giant, rises: kind == ShotKind.Away ? 12 : 0))
+        foreach (Try one in Around(kind, Look, _ => middle, 34, t => (Look(t), 25), [3, 7, 13], [85, 105, 130], 1, kind == ShotKind.Away ? 1.5f : 0.95f, (47, 45), 14, wish, giant, rises: kind == ShotKind.Away ? 12 : 0))
         {
             float round = (one.Round.Item1 + one.Round.Item2) / 2, ahead = Mathf.Sin(round) * way.X + Mathf.Cos(round) * way.Z;
             yield return one with { Wish = wish * (ahead > 0.6f ? 1.25f : ahead > -0.4f ? 1.1f : 0.7f) }; // away from us one sees the least of it
@@ -188,6 +188,14 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private List<Try> Fight(Scene scene, double from, double until)
     {
         var tries = new List<Try>();
+        if (scene.Kind == SceneKind.GiantFalls && take.Actors.Find(a => a.Id == scene.Unit) is { } giant)
+        {
+            // Nobody looks at anything else now: from the ground, and past those who bring it down.
+            Vector3 stands = giant.At(take.StepOf((from + until) / 2));
+            tries.AddRange(Tower(ShotKind.Rise, giant, take, 1.15f));
+            foreach (Actor one in Best(Near(scene, from, until, 150).Where(a => !a.Type.IsGiant && a.Team != giant.Team && a.At(take.StepOf((from + until) / 2)).DistanceTo(stands) > 40), 6, a => a.Shots((int)from - 40, (int)until) * 12 + a.Type.Cost / 40.0)) tries.AddRange(Over(one, stands, 1.3f));
+            return tries;
+        }
         foreach (Actor one in Best(Near(scene, from, until).Where(a => a.Shots((int)from - 5, (int)until + 5) > 0), 6, a => Math.Min(8, a.Shots((int)from, (int)until)) * 12 + Math.Min(a.Type.Cost, 3000) / 40.0 + (a.Id == scene.Unit ? 200 : 0) + (a.Type.IsGiant ? 60 : 0)))
         {
             if (one.Type.IsGiant) { tries.AddRange(Tower(ShotKind.Rise, one, take, 1.1f)); continue; }
@@ -401,6 +409,14 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
                 if (other.IsBuilding || tick > other.Falls || take.StepOf(tick) < other.Since) continue;
                 Vector3 there = other.At(take.StepOf(tick));
                 float away = there.DistanceTo(eye.Place);
+                if (other.Type.IsGiant && other != from.Who)
+                {
+                    // Between its legs one sees nothing, and behind it neither.
+                    Vector2 stands = new(there.X, there.Z), here = new(eye.Place.X, eye.Place.Z), way = new Vector2(place.X, place.Z) - here;
+                    if (stands.DistanceTo(here) < 26) return -90;
+                    float along = way.LengthSquared() < 1 ? 0 : Math.Clamp((stands - here).Dot(way) / way.LengthSquared(), 0, 1);
+                    if (along < 0.85f && (here + way * along).DistanceTo(stands) < 14) blocked++;
+                }
                 if (away > 150) continue;
                 if (away < other.Reach + 1.6f && from.Rides == null) return -90; // it would drive through us
                 if (away < 22 && other.Type.Mover == Mover.Foot && eye.Shows(there)) worth -= 5;
