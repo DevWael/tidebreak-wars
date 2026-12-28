@@ -73,16 +73,26 @@ def ball(m, x, y, z, radius, material, name="ball"):
             m.lathe([x, y, z], [(max(radius * np.cos(a), 1e-3), radius * np.sin(a)) for a in np.linspace(-np.pi / 2, np.pi / 2, steps + 1)], material, sides)
 
 
-def torus(m, radius, thick, material, name, start=0.0, end=TURN, sides=24, last=3):
-    """A ring that lies flat around the middle of what m.place() has set."""
+def torus(m, radius, thick, material, name, start=0.0, end=TURN, sides=24, last=3, twist=0.0):
+    """A ring that lies flat around the middle of what m.place() has set. twist: turns each row a little. A piece of a ring that is made more than
+    once needs it: without it both ways to cut a face are the same length, each copy is cut in another way, and the picture they share is torn."""
     def rows(count, around):
-        return [[[(radius + thick * np.cos(p)) * np.cos(t), thick * np.sin(p), (radius + thick * np.cos(p)) * np.sin(t)] for p in np.arange(around) * TURN / around] for t in np.linspace(start, end, count + 1)]
+        return [[[(radius + thick * np.cos(p)) * np.cos(t), thick * np.sin(p), (radius + thick * np.cos(p)) * np.sin(t)] for p in np.arange(around) * TURN / around + twist * k] for k, t in enumerate(np.linspace(start, end, count + 1))]
     with m.only(0, 2), m.same(name):
         m.sheet(rows(sides, 10), material, True, 60, coarse=(range(0, sides + 1, 2 if sides > 3 else 1), range(0, 10, 2)))
     if last == 3:
         with m.only(3), m.same(name + " far"):
             count = max(1, sides // 3)
             m.sheet(rows(count, 4), material, True, 60, coarse=(range(count + 1), range(4)))
+
+
+def collar(m, radius, inner, outer, t, wide, name):
+    """A band of iron around a torus. From near it is a thick one with walls, so that nobody looks into it."""
+    at = lambda q, r: [[(radius + r * np.cos(p)) * np.cos(q), r * np.sin(p), (radius + r * np.cos(p)) * np.sin(q)] for p in np.arange(8) * TURN / 8]
+    with m.only(0), m.same(name):
+        m.sheet([at(t - wide, inner), at(t - wide, outer), at(t + wide, outer), at(t + wide, inner)], "iron", True, 30)
+    with m.only(1, 2):
+        torus(m, radius, outer, "iron", name + " far", t - wide, t + wide, 1, last=2)
 
 
 def insulator(m, x, y, z, radius, high, tip, name="insulator"):
@@ -95,7 +105,9 @@ def insulator(m, x, y, z, radius, high, tip, name="insulator"):
 
 
 def gear(m, x, y, z, inner, outer, tooth, count, thick):
-    with m.only(0, 2):
+    with m.only(0, 1), m.whole():    # the ring lies as high as its teeth: without this, holes open beside them
+        so.gear(m, x, y, z, inner, outer, tooth, count, thick, "gilt")
+    with m.only(2):
         so.gear(m, x, y, z, inner, outer, tooth, count, thick, "gilt")
     with m.only(3):
         m.lathe([x, y, z], [(outer + tooth * 0.5, 0), (outer + tooth * 0.5, thick), (inner, thick)], "gilt", 14)
@@ -148,6 +160,61 @@ def chassis(m, x, wide, wheels, radius, front, back, ends, guard, deck, z0, z1, 
     for _ in m.both("nose"):
         rivets(m, [n0, s0, u0, t0], np.cross(s0 - n0, t0 - n0), 0.28, 0.032, 0.14)
         m.weld([n0 + [0.02, 0.03, 0], s0 + [-0.05, 0.03, 0]], 0.035, "lowsteel")
+
+
+def nose(m, x, wide, guard, deck, z1, front, across=3, up=2, board=True, links=(3, 2), z0=None):
+    """What a hull from chassis() shows from near, with the same numbers: blocks of armour or large plates on the plough in the colour of the side, a board
+    against spray, hooks and spare links of the track below it, ribs on the guards, flaps of rubber, tools, and lids in the skirts. front: the front wheel's place."""
+    inner, outer, end = x - wide / 2, x + wide / 2, front - 0.75
+    n0, s0, t0, u0 = np.array([0, guard - 0.36, z1]), np.array([inner, guard - 0.30, z1 - 0.75]), np.array([0, deck + 0.05, z1 - 2.25]), np.array([inner, deck + 0.05, z1 - 2.75])
+    drop = np.array([0, -0.48, -0.60])
+    bend = [(end, guard + 0.076), (end + 0.42, guard + 0.02), (end + 0.80, guard - 0.13), (end + 1.02, guard - 0.34)]
+    a, b = inner - 0.04, outer + 0.08
+    for _ in m.both("nose from near"):
+        slope = [n0, s0, u0, t0]
+        m.weld([d.on(slope, 0, q, 0.005) for q in np.linspace(0, 0.75, 12)], 0.040, "lowsteel")
+        blocks = [d.on(slope, *q) for q in ((0.045, 0.06), (0.93, 0.06), (0.93, 0.62), (0.045, 0.62))]
+        with m.only(0, 1):
+            m.face([d.on(blocks, *q, 0.010) for q in ((0.02, 0.02), (0.98, 0.02), (0.98, 0.98), (0.02, 0.98))], "dark")
+            d.tiles(m, blocks, across, up, 0.050, 0.11, "team", 0, 0.01, bolts=False, slope=0.03)
+        with m.baked(), m.thin():    # a handle and bolts on each, too small to be seen from far away
+            for q in range(across):
+                for r in range(up):
+                    m.hose([d.on(blocks, (q + 0.5 + e / across * 1.6) / across, (r + 0.5) / up, h) for e, h in ((-0.3, 0.10), (-0.3, 0.135), (0.3, 0.135), (0.3, 0.10))], 0.021 + 0.0013 * across, "iron", 6)
+                    m.bolts([d.on(blocks, (q + 0.5 + e * (0.5 - 0.085 * across)) / across, (r + 0.5 + f * 0.36) / up, 0.11) for e in (-1, 1) for f in (-1, 1)], unit(np.cross(s0 - n0, t0 - n0)), 0.024)
+        if board:
+            with m.only(0, 1):
+                foot, high = ([d.on(slope, q, r, h) for q, r in ((0.02, p), (0.97, p), (0.97, p + e), (0.02, p + e))] for p, e, h in ((0.675, 0.025, -0.02), (0.655, 0.015, 0.13)))
+                m.solid([high, [foot[0], foot[1], high[1], high[0]], [foot[1], foot[2], high[2], high[1]], [foot[2], foot[3], high[3], high[2]]], ["iron", "team", "team", "team"])
+        under = [n0 + drop, s0 + drop, s0, n0]
+        with m.only(0, 1):
+            for p, q, count in ((0.05, 0.42, links[0]), (0.72, 0.96, links[1])):
+                if count:
+                    d.tiles(m, [d.on(under, *r) for r in ((p, 0.16), (q, 0.16), (q, 0.90), (p, 0.90))], count, 1, 0.05, 0.08, "track", 0, 0, bolts=False, slope=0.02)
+            way = unit(np.cross(s0 - n0, -drop))
+            eye = d.on(under, 0.57, 0.55)
+            m.hose([eye + way * o + [0, h, 0] for o, h in ((0.0, 0.14), (0.22, 0.14), (0.29, 0.0), (0.20, -0.15), (0.06, -0.14))], 0.055, "gilt", 5)
+        # The guards: pressed ribs, and a flap of rubber on the end.
+        for q in (0.25, 0.5, 0.75):
+            m.gap([[a + (b - a) * q, y + 0.004, z] for z, y in bend], [0, 0.9, 0.4], 0.028, "seam")
+        with m.only(0, 1):
+            (z, y) = bend[-1]
+            m.solid([[[a + 0.05, y - 0.22, z - 0.05], [b - 0.05, y - 0.22, z - 0.05], [b, y, z + 0.005], [a, y, z + 0.005]]], "rubber")
+        with m.thin():
+            d.tools(m, x - 0.08, guard + 0.045, end - 1.15, 1.25)
+        if z0 is not None:    # lids in the skirts
+            long = (end - z0 - 0.5) / 4
+            for n in range(4):
+                c, h = end - 0.12 - long * (n + 0.5), outer + 0.12
+                face = [[h, guard - 0.68, c + long / 2 - 0.05], [h, guard - 0.68, c - long / 2 + 0.05], [h, guard - 0.04, c - long / 2 + 0.05], [h, guard - 0.04, c + long / 2 - 0.05]]
+                if n < 2:
+                    with m.only(0, 1):
+                        d.tiles(m, face, 2, 1, 0.08, 0.06, "forged", 0, 0.11, slope=0.025)
+                else:
+                    m.outline([[q[0] + 0.002, q[1], q[2]] for q in face], 0.15, 0, 0.028)
+                with m.baked():
+                    for q in (-0.28, 0.28):
+                        m.box([h, guard - 0.075, c + q * long], [0.05, 0.08, 0.22], "iron")
 
 
 # ---- The gold truck ----
@@ -269,6 +336,14 @@ def static():
         keep = (0, 2, 3, 4, 5, 7, 9)
         m.sheet([[[1.42, y, z] for z, y in path], [[0.70, y, z] for z, y in path]], "team", crease=50, coarse=(range(2), keep))
         m.sheet([[[1.42, y - 0.10, z] for z, y in path], [[1.42, y, z] for z, y in path]], "iron", crease=50, coarse=(range(2), keep))
+        for q in (-0.95, -0.45, 0.10, 0.62, 1.08):    # joints and rivets of the mudguard
+            w = np.array([0, np.cos(q), np.sin(q)])
+            m.gap([np.array([e, 0.62, 2.40]) + w * 0.803 for e in (0.74, 1.40)], w, 0.028)
+        for q in np.linspace(-1.2, 1.2, 15):
+            w = np.array([0, np.cos(q), np.sin(q)])
+            m.bolts([np.array([1.365, 0.62, 2.40]) + w * 0.80], w, 0.022)
+        for z in (0.80, 1.10, 1.40):
+            m.gap([[1.05, 0.723, z], [1.39, 0.723, z]], UP, 0.03)
         exhaust(m, 1.18, 1.10, 3.02, 0.24, 0.17, 12)
         d.lamp(m, 1.02, 1.42, 3.16, 0.26, 0.24)
         parts.lamp(m, 1.05, 1.10, -3.86, 0.08, "tail", -1, "red")
@@ -276,6 +351,11 @@ def static():
             insulator(m, 1.10, 1.47, z, 0.24, 0.62, "ember")
         with m.only(0, 2):
             m.box([1.10, 0.98, -0.15], [0.50, 0.50, 1.10], "lowsteel", bottom=True, bevel=0.04)
+        m.outline([[1.352, 0.80, 0.33], [1.352, 0.80, -0.63], [1.352, 1.18, -0.63], [1.352, 1.18, 0.33]], 0.03, 0.18, 0.028, 0.02)
+        with m.baked():
+            m.box([1.36, 1.07, -0.15], [0.05, 0.06, 0.20], "iron")
+            for q in (-0.48, 0.18):
+                m.box([1.36, 0.79, q], [0.05, 0.10, 0.09], "iron")
     m.box([0, 0.92, -0.1], [0.96, 0.40, 7.2], "dark", bottom=True)
     # The bonnet is a boiler with a brass hoop and a round grille.
     drum(m, 0, 1.26, [(1.70, 0.76), (3.18, 0.76)], "team", 18)
@@ -286,9 +366,12 @@ def static():
             m.tube([x, 1.26 - h, 3.38], [x, 1.26 + h, 3.38], 0.05, "iron", 8)
         for t in np.linspace(0.3, np.pi - 0.3, 9):
             m.bolts([[0.76 * np.cos(t), 1.26 + 0.76 * np.sin(t), z] for z in (1.95, 3.05)], [np.cos(t), np.sin(t), 0], 0.032)
+    boiler_fittings(m, 1.26, 0.76, 1.88, 3.16)
+    m.bolts([[x, y, 3.642] for x in (-1.10, -0.86, 0.86, 1.10) for y in (0.67, 0.81)], [0, 0, 1], 0.030, "forged")
     m.box([0, 0.74, 3.52], [2.50, 0.32, 0.24], "caution", bottom=True, bevel=0.04)
     # The cab.
-    body(m, [[(1.06, 0.90, 0.48), (1.16, 1.40, 0.46), (1.14, 1.80, 0.46), (0.98, 2.56, 0.54)], [(1.06, 0.90, 1.84), (1.16, 1.40, 1.86), (1.14, 1.80, 1.84), (0.98, 2.56, 1.52)]], "team", bevel=0.06)
+    cab = ([(1.06, 0.90, 0.48), (1.16, 1.40, 0.46), (1.14, 1.80, 0.46), (0.98, 2.56, 0.54)], [(1.06, 0.90, 1.84), (1.16, 1.40, 1.86), (1.14, 1.80, 1.84), (0.98, 2.56, 1.52)], 1.88, 2.46, 2.72)
+    body(m, cab[:2], "team", bevel=0.06)
     m.slab([(1.06, 1.76), (1.06, 0.44), (-1.06, 0.44), (-1.06, 1.76)], 2.54, 2.72, "team", inset=0.03, bevel=0.05, bottom=True)
     rivets(m, [[-1.02, 2.72, 1.70], [1.02, 2.72, 1.70], [1.02, 2.72, 0.46], [-1.02, 2.72, 0.46]], UP, 0.26, 0.03)
     for x in (-0.50, 0.50):
@@ -296,12 +379,27 @@ def static():
             m.face([[x - 0.42, 1.90, 1.815], [x + 0.42, 1.90, 1.815], [x + 0.40, 2.46, 1.578], [x - 0.40, 2.46, 1.578]], "glass")
     for _ in m.both("cab"):
         m.face([[1.135, 1.88, 1.66], [1.135, 1.88, 0.76], [1.015, 2.46, 0.80], [1.015, 2.46, 1.44]], "glass")
-        m.gap([[1.17, 0.98, 0.72], [1.17, 1.74, 0.72]], [1, 0, 0], 0.03)
+    cab_fittings(m, *cab, [[[x - 0.42, 1.90, 1.817], [x + 0.42, 1.90, 1.817], [x + 0.40, 2.46, 1.580], [x - 0.40, 2.46, 1.580]] for x in (-0.50, 0.50)],
+                 [[1.135, 1.88, 1.66], [1.135, 1.88, 0.76], [1.015, 2.46, 0.80], [1.015, 2.46, 1.44]], lamps=(-0.76, 0.76), step=True)
+    for side in (-1, 1):
+        so.number(m, "16", [side * 1.13, 1.20, 1.24], [side, -0.1, 0], [0, 1, 0], 0.30)
     d.hatch(m, 0.0, 2.71, 1.06, 0.30, scopes=0, material="forged")
     # The bed and a generator that lies across it.
     m.box([0, 1.38, -1.72], [2.72, 0.18, 4.20], "lowsteel", bottom=True, bevel=0.03)
     for x in (1.28, -1.28):
         m.row([x, 1.47, 0.3], [x, 1.47, -3.7], UP, 0.28, 0.028, "forged")
+    bed_edge(m, 1.36, 1.38, -3.82, 0.2)
+    for z in (-0.95, -3.55):
+        m.gap([[-1.3, 1.472, z], [1.3, 1.472, z]], UP, 0.035)
+    # Two thick cables run from the generator under the gear, and its ends have a lid with bolts.
+    for x in (-0.36, 0.36):
+        with m.only(0, 1), m.same("cable"):
+            m.hose([[x, 1.62, -0.66], [x, 1.53, -0.98], [x * 1.25, 1.52, -1.25], [x * 1.2, 1.56, -1.60]], 0.070, "rubber", 6)
+    for _ in m.both("lid of the generator"):
+        with m.baked():
+            m.tube([0.97, 1.92, -0.26], [1.005, 1.92, -0.26], 0.30, "lowsteel", 28)
+            for q in np.arange(8) * TURN / 8:
+                m.bolts([[0.98, 1.92 + 0.41 * np.sin(q), -0.26 + 0.41 * np.cos(q)]], [1, 0, 0], 0.032, "forged")
     m.tube([-0.98, 1.92, -0.26], [0.98, 1.92, -0.26], 0.52, "iron", 16, bevel=0.05)
     for x in (-0.62, 0.62):
         with m.only(0, 2), m.same("band"):
@@ -309,6 +407,13 @@ def static():
     # The foot of the rings: a round step in the colour of the side in a brass gear.
     gear(m, 0, 1.46, c, 0.90, 1.12, 0.14, 14, 0.16)
     m.lathe([0, 1.47, c], [(1.00, 0), (1.00, 0.24), (0.74, 0.36), (0.62, 0.50)], ["lowsteel", "team", "lowsteel"], 18, cap="iron")
+    with m.baked():
+        for q in np.arange(10) * TURN / 10:
+            w = np.array([np.sin(q), 0, np.cos(q)])
+            m.bolts([np.array([0, 1.775, c]) + w * 0.865], [w[0] * 0.4, 0.9, w[2] * 0.4], 0.034, "bolt")
+            q += TURN / 20
+            w = np.array([np.sin(q), 0, np.cos(q)])
+            m.hose([np.array([0, h, c]) + w * r for r, h in ((1.0, 1.53), (1.0, 1.71), (0.74, 1.832))], 0.020, "seam", 6)
     # What turns.
     m.part = 3
     with m.only(0, 2):
@@ -321,10 +426,16 @@ def static():
         torus(m, radius, thick, "team", name)
         for n in range(4):
             t = n * TURN / 4 + TURN / 8
-            torus(m, radius, thick * 1.42, "winding", name + " coil", t - 0.30, t + 0.30, 4)
-            with m.only(0, 2):
-                for q in (-0.32, 0.32):
-                    torus(m, radius, thick * 1.62, "iron", name + " collar", t + q - 0.05, t + q + 0.05, 1, last=2)
+            torus(m, radius, thick * 1.42, "winding", name + " coil", t - 0.30, t + 0.30, 4, twist=0.10)
+            for q in (-0.32, 0.32):
+                collar(m, radius, thick * 0.96, thick * 1.62, t + q, 0.05, name + " collar")
+            for q in (TURN / 8 - 0.10, TURN / 8 + 0.10):    # a joint in the ring between two coils, with rivets
+                with m.baked():
+                    m.hose([[(radius + thick * np.cos(p)) * np.cos(t + q), thick * np.sin(p), (radius + thick * np.cos(p)) * np.sin(t + q)] for p in np.linspace(0, TURN, 17)], 0.016, "seam", 6)
+                    beside = t + q * 1.4 - TURN / 8 * 0.4
+                    for p in np.arange(8) * TURN / 8:
+                        w = np.array([np.cos(p) * np.cos(beside), np.sin(p), np.cos(p) * np.sin(beside)])
+                        m.bolts([np.array([radius * np.cos(beside), 0, radius * np.sin(beside)]) + w * thick], w, 0.024)
         for side in (-1, 1):
             with m.only(0, 2), m.same(name + " arm"):
                 m.tube([side * 0.5, 0, 0], [side * radius, 0, 0], 0.09, "iron", 8, ends=False)
