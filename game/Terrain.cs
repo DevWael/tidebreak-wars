@@ -133,7 +133,7 @@ public partial class Terrain : Node3D
         _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
         _sunNow = _sun.LightColor;
         _sun.ShadowOpacity = 1 - 0.75f * share;
-        _air.AmbientLightEnergy = (simple ? 1.5f : 1) * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
+        _air.AmbientLightEnergy = (simple ? 1.5f : 1) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
         DressSky(); // only for a photo
     }

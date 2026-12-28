@@ -5,6 +5,10 @@ namespace TidebreakWars.Game;
 // In the photo mode a squad can look at the camera, salute and cheer. Only what is drawn changes: when it is over each man goes on where he was.
 public partial class UnitModels
 {
+    /// <summary>The photo mode is on: units, buildings and giants near the lens are as fine as they can be, with their own shadow, whatever the settings say.</summary>
+    internal static bool Close { get; set; }
+    internal const float Closer = 2.5f; // as if everything were so much larger on the screen: a photo can be twice as large as it
+
     internal enum PhotoPose { None, Looks, Salutes, Cheers }
 
     /// <summary>Who poses, since when, and the pose before.</summary>
