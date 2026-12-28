@@ -13,6 +13,7 @@ public sealed partial class Builder
     private const long Elsewhere = 120_000L * 120_000; // square mm: nearer than this it is the same place
 
     private readonly Character _character;
+    private int _unfitSince = -1;                   // since when it would attack, if its army were in a better state
     private int _lookAt = -1, _lookSince;           // where it wants to have a look before it attacks, and since when
     private readonly Dictionary<int, int> _struckAt = []; // only looked up: since when somebody of it is at a place
     private readonly Dictionary<int, int> _wasThere = []; // only looked up: when it left a place that it had raided
@@ -56,7 +57,11 @@ public sealed partial class Builder
         if (_character.Fit == 0 || units.Count == 0) return true;
         long now = 0, whole = 0;
         foreach (int i in _mine) if (_role[i] == Post.Army && _world.TypeOf(i) is { Damage: > 0, Jet: false } type) (now, whole) = (now + (long)type.Cost * _world.Health[i] / type.Health, whole + type.Cost);
-        return now >= whole * _character.Fit;
+        if (_unfitSince < 0) _unfitSince = _world.Tick;
+        // Whoever only scratches it keeps it at home for a while, and not for ever: it asks for less and less.
+        bool fit = now >= whole * Math.Max(0, _character.Fit - (_world.Tick - _unfitSince) / (4 * Second));
+        if (fit) _unfitSince = -1;
+        return fit;
     }
 
     /// <summary>Whether it has seen the place where it wants to go. It sends somebody to look, and does not wait for ever for what he says.</summary>

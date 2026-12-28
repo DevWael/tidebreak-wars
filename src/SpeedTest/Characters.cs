@@ -36,11 +36,13 @@ internal static class Characters
         int minutes = int.Parse(Said("minutes") ?? "60"), begin = int.Parse(Said("from") ?? "0");
         int[] until = [.. (Said("until") ?? "10,60").Split(',').Select(int.Parse)];
         Character[] table = [.. Said("table") is { } file ? Character.Read(File.ReadAllText(file)) : Character.All];
+        // counters=FILE: whoever plays against a commander fights as the row of that commander says there: somebody who knows him and uses it.
+        Character[] counters = Said("counters") is { } known ? Character.Read(File.ReadAllText(known)) : [];
         string[] only = Said("only")?.Split(',') ?? [.. Country.All.Select(c => c.Id)], halves = (Said("half") ?? "without,with").Split(',');
         string teams = Said("teams") ?? "1v1";
         var watches = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Watch>();
-        var players = new System.Runtime.CompilerServices.ConditionalWeakTable<MatchSetup, Tuple<int, Character>>();
-        Builder.CharacterFor = (match, player) => players.TryGetValue(match.Setup, out var with) && with.Item1 == player ? with.Item2 : Character.None;
+        var players = new System.Runtime.CompilerServices.ConditionalWeakTable<MatchSetup, Tuple<int, Character, Character>>();
+        Builder.CharacterFor = (match, player) => !players.TryGetValue(match.Setup, out var with) ? Character.None : with.Item1 == player ? with.Item2 : with.Item3;
         World.Harmed = (world, by, victim, _) => { if (watches.TryGetValue(world, out Watch? watch) && world.Player[by] == watch.Player && world.TypeOf(victim).IsBuilding && world.TypeOf(victim).Tab != Tab.None) Note(watch, world, by, victim); };
         var list = (from m in Enumerable.Range(begin, matches) from half in halves from country in only select (m, half, country)).ToArray();
         var rows = new string[list.Length];
@@ -61,7 +63,7 @@ internal static class Characters
             MatchSetup setup = MatchSetup.Teams((ulong)seed, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Landmarks = args.Contains("places") };
             int next = 0;
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = n == own ? id : others[(turn + next++) % others.Length].Id })] };
-            if (half == "with") players.Add(setup, new(own, table.First(c => c.Country == id)));
+            if (half == "with") players.Add(setup, new(own, table.First(c => c.Country == id), counters.FirstOrDefault(c => c.Country == id) ?? Character.None));
             var match = new Match(setup);
             World world = match.World;
             var watch = new Watch { Player = own };
