@@ -39,7 +39,7 @@ public class CharacterTests
     public void A_wrong_table_is_found_when_it_is_read()
     {
         string table = Catalogue.BuiltIn("characters.csv");
-        Assert.Throws<FormatException>(() => Character.Read(table.Replace("airfield:6", "castle:6")));
+        Assert.Throws<FormatException>(() => Character.Read(table.Replace("airfield:7", "castle:6")));
         Assert.Throws<FormatException>(() => Character.Read(table.Replace(",turn,", ",noon,")));
     }
 
@@ -66,11 +66,11 @@ public class CharacterTests
     [Fact]
     public void Who_never_raids_never_raids_and_others_do()
     {
-        int russia = 0, ukraine = 0;
+        int russia = 0, iran = 0;
         Watch("russia", 3, 14, (_, _, raids, _) => { if (raids) Interlocked.Increment(ref russia); });
-        Watch("ukraine", 3, 14, (_, _, raids, _) => { if (raids) Interlocked.Increment(ref ukraine); });
+        Watch("iran", 3, 14, (_, _, raids, _) => { if (raids) Interlocked.Increment(ref iran); });
         Assert.Equal(0, russia);
-        Assert.True(ukraine > 20, $"{ukraine}");
+        Assert.True(iran > 5, $"{iran}");
     }
 
     [Fact]
@@ -88,21 +88,38 @@ public class CharacterTests
         Assert.True(moving > 10 && standing == 0, $"{moving} while it moves, {standing} while it stands");
     }
 
-    [Fact]
-    public void Raids_of_a_swarm_go_to_several_places_at_once()
+    /// <summary>In how many places far from home somebody of a country is out at the same time, at most, and how long it is in three or more, in seconds for each match.</summary>
+    private static (double Most, double Seconds) PlacesAtOnce(string country)
     {
-        int most = 0;
-        Parallel.For(1, 5, n =>
+        int sum = 0, seconds = 0;
+        Parallel.For(1, 13, n =>
         {
-            Match match = Between("iran", "germany", BotLevel.Medium, (ulong)n);
-            for (int t = 0; t < 14 * 60 * Tide.TicksPerSecond && match.Winner < 0; t++)
+            Match match = Between(country, Country.Find(country)!.Union == Union.Nato ? "russia" : "germany", BotLevel.Medium, (ulong)n);
+            World world = match.World;
+            int most = 0, home = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).Role == Role.Command);
+            (long homeX, long homeY) = (world.X[home], world.Y[home]);
+            for (int t = 1; t < 20 * 60 * Tide.TicksPerSecond && match.Winner < 0; t++)
             {
                 match.Step();
-                int places = match.BuilderOf(0)!.Out.Where(o => o.Raids).Select(o => o.Way).Distinct().Count();
-                lock (this) most = Math.Max(most, places);
+                if (t % Tide.TicksPerSecond != 0) continue;
+                int[] far = [.. match.BuilderOf(0)!.Out.Select(o => o.Unit).Where(i => Math.Abs(world.X[i] - homeX) + Math.Abs(world.Y[i] - homeY) > 150_000)];
+                var places = new List<int>();
+                foreach (int i in far) if (!places.Exists(p => Near(p, i, 2))) places.Add(i);
+                most = Math.Max(most, places.Count);
+                if (places.Count >= 3) Interlocked.Increment(ref seconds);
             }
+            Interlocked.Add(ref sum, most);
+
+            bool Near(int a, int b, int times = 1) => Math.Abs(world.X[a] - world.X[b]) + Math.Abs(world.Y[a] - world.Y[b]) < 50_000 * times;
         });
-        Assert.True(most >= 2, $"{most}");
+        return (sum / 12.0, seconds / 12.0);
+    }
+
+    [Fact]
+    public void Who_comes_from_all_sides_is_in_more_places_at_once()
+    {
+        var (iran, ukraine, china) = (PlacesAtOnce("iran"), PlacesAtOnce("ukraine"), PlacesAtOnce("china"));
+        Assert.True(iran.Seconds > 2 * china.Seconds + 10 && ukraine.Seconds > china.Seconds, $"iran {iran}, ukraine {ukraine}, china {china}");
     }
 
     /// <summary>The computers keep what they remember of places, and what they are about to look at.</summary>

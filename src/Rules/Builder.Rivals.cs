@@ -236,7 +236,7 @@ public sealed partial class Builder
         CallHome(away);
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
-        foreach (IGrouping<bool, int> part in free.GroupBy(i => _world.Kind[i] == Mover.Ship)) SendOn([.. part], part.Key);
+        foreach (IGrouping<(bool Ships, int Wing), int> part in free.GroupBy(i => (_world.Kind[i] == Mover.Ship, _wing[i]))) SendOn([.. part], part.Key.Ships, part.Key.Wing);
         MendHurt();
         if (_rival < 0 || GuardsWithGifts) return;
         if (_presses) Storm(away);
@@ -287,11 +287,11 @@ public sealed partial class Builder
     }
 
     /// <summary>Those who are out there and have nothing to do go on to the next place, or wait where it is dry.</summary>
-    private void SendOn(int[] part, bool ships)
+    private void SendOn(int[] part, bool ships, int wing)
     {
         if (_presses && !ships) part = Gather(part);
         if (part.Length == 0) return;
-        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && !_gathers[i] && !part.Contains(i))];
+        int[] fighting = [.. _mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == ships && _wing[i] == wing && !_gathers[i] && !part.Contains(i))];
         if (fighting.Length > 2 * part.Length)
         {
             int[] late = [.. part.Where(i => fighting.Min(f => _world.DistanceBetween(i, f)) > 25_000L * 25_000)];
@@ -307,7 +307,7 @@ public sealed partial class Builder
             int[] group = [.. part.Where(i => _world.DistanceBetween(i, first) < 90_000L * 90_000)];
             part = [.. part.Except(group)];
             if (_presses && !ships && Regroups(group)) continue;
-            if (_presses && !ships && Main(group) is >= 0 and var main && CanCross(here, main, group)) { Give(OrderKind.AttackMove, main, group, cautious: true); continue; }
+            if (_presses && !ships && wing == 0 && Main(group) is >= 0 and var main && CanCross(here, main, group)) { Give(OrderKind.AttackMove, main, group, cautious: true); continue; }
             if (_presses && !ships) group = Float(group);
             if (group.Length == 0) continue;
             int goal = _rival < 0 ? -1 : Goal(here, ships, Strength(group) >= StrongNow / 2 || _presses && IsStronger(Strength(group)));
