@@ -18,6 +18,7 @@ public sealed partial class FinalePage(Battle battle) : Control
     public override void _Input(InputEvent input)
     {
         if (input is not (InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true } or InputEventJoypadButton { Pressed: true } or InputEventScreenTouch { Pressed: true })) return;
+        if (input is InputEventKey key && battle.IsRetry(key)) return; // the battle hears it and begins anew
         GetViewport().SetInputAsHandled();
         battle.HurryScene();
     }

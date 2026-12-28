@@ -153,6 +153,7 @@ public abstract partial class ChoiceScreen : Control
             foreach (Node child in node.GetChildren())
             {
                 bool now = inside && !child.IsQueuedForDeletion() || child == part;
+                if (child is LineEdit field) field.FocusMode = now ? FocusModeEnum.All : FocusModeEnum.None;
                 if (child is Button key)
                 {
                     key.FocusMode = now && !key.Disabled ? FocusModeEnum.All : FocusModeEnum.None;
@@ -175,6 +176,9 @@ public abstract partial class ChoiceScreen : Control
 
     private protected string Focused => _byKeys && GetViewport().GuiGetFocusOwner() is { } has && IsAncestorOf(has) ? has.Name : "";
 
+    /// <summary>Esc while something is typed: whether there was a field to leave.</summary>
+    private protected virtual bool LeaveField() => false;
+
     // Esc closes the list first, then the window, then the screen. The first arrow finds a button to begin with.
     public override void _Input(InputEvent input)
     {
@@ -182,6 +186,7 @@ public abstract partial class ChoiceScreen : Control
         if (input is not InputEventKey { Pressed: true } pressed) return;
         _byKeys = true;
         if (pressed.PhysicalKeycode == Key.Escape && _list != null) { GetViewport().SetInputAsHandled(); CloseList(); }
+        else if (pressed.PhysicalKeycode == Key.Escape && LeaveField()) GetViewport().SetInputAsHandled();
         else if (pressed.PhysicalKeycode == Key.Escape && _window != null)
         {
             GetViewport().SetInputAsHandled();
