@@ -232,4 +232,21 @@ public class BigMapTests(ITestOutputHelper output)
             if (sees) seen.Add((cy + Sightlines.Around[n].Y) * land.Wide + cx + Sightlines.Around[n].X);
         }
     }
+
+    /// <summary>Found by the hunt: match 2004. On a map with more than two start places there was no way out for him, and he stood in the sea for good.</summary>
+    [Theory]
+    [InlineData(SeaSpeed.HighWater)]
+    [InlineData(SeaSpeed.Normal)]
+    public void A_soldier_with_nothing_to_do_swims_ashore_from_water_where_no_tank_ever_gets(SeaSpeed sea)
+    {
+        var map = new Map(Map.PracticeEight, sea: sea);
+        var world = new World(3, 20, WorldSettings.WithBases, map: map);
+        int land = Enumerable.Range(0, map.Cells).First(c => map.IsSafe(0, Mover.Foot, c) && Water(c) >= 0), soldier = world.Add(world.Types.Find("riflemen"), 0, Water(land));
+        Assert.False(map.EverOpen(Mover.Land, world.CellOf(soldier)));
+        for (int t = 0; t < 90 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.True(map.NeverCloses(Mover.Land, world.CellOf(soldier)), $"still {world.Order[soldier]} in the water");
+
+        // Water that never leaves, 40 m away from there.
+        int Water(int from) => new[] { from + 20, from - 20, from + 20 * map.Width, from - 20 * map.Width }.Where(c => map.InGrid(c) && map.Has(c) && !map.EverOpen(Mover.Land, c) && map.CanPark(Mover.Foot, c) && map.Region(Mover.Foot, c) == map.Region(Mover.Foot, from)).FirstOrDefault(-1);
+    }
 }
