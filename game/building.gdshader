@@ -104,10 +104,10 @@ void fragment() {
 		vec2 wall_at = abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y);
 		float vein = textureLod(paper_map, wall_at * 0.031 + floor(MODEL_MATRIX[3].xz) * 0.13, 1.0).r, blot = textureLod(paper_map, wall_at.yx * 0.017 + floor(MODEL_MATRIX[3].zx) * 0.17, 1.0).r;
 		float harm = min(hurt / 0.5, 1.0), near = smoothstep(0.62 - 0.30 * harm, 0.80 - 0.30 * harm, blot);
-		float crack = smoothstep(0.022, 0.006, abs(vein - 0.5)) * smoothstep(0.50 - 0.25 * harm, 0.62 - 0.25 * harm, blot), hole = smoothstep(0.84 - 0.16 * harm, 0.87 - 0.16 * harm, blot + 0.22 * (vein - 0.5)) * smoothstep(0.25, 0.4, hurt);
+		float crack = smoothstep(0.022, 0.006, abs(vein - 0.5)) * smoothstep(0.50 - 0.25 * harm, 0.62 - 0.25 * harm, blot), deep = blot + 0.22 * (vein - 0.5) - 0.84 + 0.12 * harm, hole = smoothstep(0.0, 0.03, deep) * smoothstep(0.25, 0.4, hurt);
 		painted *= 1.0 - 0.62 * near * harm;
 		painted = mix(painted, vec3(0.010, 0.009, 0.008), max(crack * 0.85, hole));
-		glows = hole * smoothstep(0.30, 0.55, hurt) * smoothstep(0.35, 0.65, vein);
+		glows = hole <= 0.0 ? 0.0 : hole * smoothstep(0.30, 0.55, hurt) * smoothstep(0.52, 0.72, textureLod(paper_map, wall_at * 0.23, 0.0).r) * mix(1.0, 0.25, smoothstep(0.02, 0.09, deep)); // embers, most at the edge
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);

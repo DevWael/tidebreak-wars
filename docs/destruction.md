@@ -17,6 +17,46 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 
 **Camera shake** can be switched off in the settings, beside "Bright flashes". Then nothing shakes, the great weapons neither.
 
+**A command building, a plant and a foundry, 0.4 to 11 seconds:**
+
+![A command building, a plant and a foundry, 0.4 to 11 seconds](../design/shots/destruction-buildings.jpg)
+
+**Hit twice, then lost:**
+
+![Hit twice, then lost](../design/shots/destruction-wounds.jpg)
+
+**Tanks, trucks and two aircraft:**
+
+![Tanks, trucks and two aircraft](../design/shots/destruction-vehicles.jpg)
+
+**Four ships:**
+
+![Four ships](../design/shots/destruction-ships.jpg)
+
+**Houses of a village:**
+
+![Houses of a village](../design/shots/destruction-houses.jpg)
+
+**A bridge:**
+
+![A bridge](../design/shots/destruction-bridge.jpg)
+
+**The nuclear blast at night:**
+
+![The nuclear blast at night](../design/shots/destruction-nuclear.jpg)
+
+**The beam, and a bridge behind it:**
+
+![The beam, and a bridge behind it](../design/shots/destruction-beam.jpg)
+
+**The wall of water:**
+
+![The wall of water](../design/shots/destruction-wave.jpg)
+
+**A battle from the normal height:**
+
+![A battle from the normal height](../design/shots/destruction-battle.jpg)
+
 ## Decisions
 
 - Small things stay small. A tank makes one ball of fire and one thread of smoke; large dust, a shock wave and shaking are only for large buildings, ships and big weapons. Lost units still make no sound.
