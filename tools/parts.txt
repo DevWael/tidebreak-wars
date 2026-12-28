@@ -1,5 +1,5 @@
 # For tools/parts.py, which decides with it who begins when: a part of the full test, its seconds, the most memory in MB, and how many processors it keeps busy.
-rules 860 8700 3.7
+rules 900 9100 3.7
 languages 470 3947 1.0
 languages3 451 3941 1.0
 languages2 375 4113 1.2
