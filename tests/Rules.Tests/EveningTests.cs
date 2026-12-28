@@ -309,11 +309,14 @@ public class EveningTests
         Assert.All(room.All, s => Assert.Equal([Way.Tournament], s.Evening!.Games.Select(g => g.Way)));
         Assert.All(room.All, s => Assert.Equal([champion], s.Evening!.Winners));
         Assert.All(room.All[0].Table!.Chairs.Where(c => c.Kind == ChairKind.Person), c => Assert.True(c.Ready));
-        // The next one is a match of all again.
-        room.Host.SetTourney(false);
-        room.Wait(500);
+        // The next one is a match of all again, and nobody has to put the plan away.
         Assert.Null(room.Host.Table!.Missing);
-        Assert.Null(room.All[^1].Table!.Tourney);
+        Assert.True(room.Host.Start(99));
+        room.Wait(1500);
+        Assert.All(room.All, s => Assert.False(s.Watches));
+        room.Finish(0);
+        Assert.All(room.All, s => Assert.Null(s.Table!.Tourney));
+        Assert.All(room.All, s => Assert.Equal(2, s.Evening!.Games.Length));
     }
 
     [Fact]

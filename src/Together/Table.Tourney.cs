@@ -7,6 +7,8 @@ public sealed partial record Table
 {
     /// <summary>The tournament that is played here, or null.</summary>
     public Tourney? Tourney { get; init; }
+    /// <summary>The same as long as it goes on. A finished one only hangs there until the next match begins.</summary>
+    public Tourney? Running => Tourney is { Champion: < 0 } ? Tourney : null;
 
     /// <summary>What a tournament waits for: also who only watches has to be there and to have the coast.</summary>
     private string? MissingInTourney => Tourney!.Next < 0 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;

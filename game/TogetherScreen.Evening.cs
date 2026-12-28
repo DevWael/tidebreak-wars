@@ -25,6 +25,9 @@ public sealed partial class TogetherScreen
         body.AddChild(_strip = new EveningStrip(evening, Identity.Passport.Print, seen < evening.Games.Length ? 1 : 0) { Name = "Evening", CustomMinimumSize = new Vector2(0, _tight ? 92 : 112) }); // no text
     }
 
+    /// <summary>A match that runs can be watched. A round of the war has no room for guests.</summary>
+    private static bool CanWatch(Invitation match) => match.Runs && !match.Map.StartsWith(HouseCall.Coast);
+
     private void AddNext(HBoxContainer foot)
     {
         _next.Clear();
@@ -50,7 +53,7 @@ public sealed partial class TogetherScreen
             Evenings.Keep(evening); // what the host has counted is what counts
         }
         if (_next.Count == 0) return;
-        if (_shown!.Tourney != null) { foreach (Button key in _next) key.Visible = false; return; }
+        if (_shown!.Running != null) { foreach (Button key in _next) key.Visible = false; return; }
         foreach (Button key in _next) key.Visible = true;
         Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
         bool against = _shown.Waves == null && _shown.Story == null && all.Select(c => c.Team).Distinct().Count() > 1;
@@ -91,7 +94,7 @@ public sealed partial class TogetherScreen
     private void AddTourney(HBoxContainer row)
     {
         int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
-        bool on = _shown.Tourney is { Champion: < 0 };
+        bool on = _shown.Running != null;
         if (people < Tourney.Least && !on) return;
         Button key = Menu.Key(row, T("Tournament"), () =>
         {
