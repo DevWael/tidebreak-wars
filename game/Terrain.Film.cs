@@ -31,7 +31,7 @@ public partial class Terrain
         sky.SkyCurve = 0.055f;
         _clouds ??= GD.Load<Texture2D>("res://assets/film/clouds.webp");
         (sky.SkyCover, sky.SkyCoverModulate) = (_clouds, new Color(1, 1, 1, day ? 0.62f : 0.30f));
-        (_air.FogEnabled, _air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (true, far, 0.00085f, 0, day ? 0.12f : 0, 0.65f);
+        (_air.FogEnabled, _air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (true, far, 0.0012f, 0, day ? 0.12f : 0, 0.65f);
         (_air.GlowIntensity, _air.GlowBloom) = (0.62f, 0.035f);
         _air.AdjustmentContrast = 1.09f;
     }
