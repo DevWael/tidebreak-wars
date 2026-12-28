@@ -39,7 +39,7 @@ The report, in its order:
 
 "Find the best for me" does the first three parts and keeps the result. It takes at most 40 s.
 
-For development: `--speedtest --quick --quit` measures one or two pictures of everything, to see that it works; `--map=NAME` takes another map. Without a graphics card use a small window. With `--headless` all of it runs in its real time, but the graphics card has nothing to tell.
+For development: `--speedtest --quick --quit` measures one or two pictures of everything, to see that it works; `--map=NAME` takes another map, `--choose` does what "Find the best for me" does, `--shot=FOLDER` keeps two pictures. Without a graphics card use a small window. With `--headless` all of it runs in its real time, but the graphics card has nothing to tell.
 
 ## What a slow computer loses
 
