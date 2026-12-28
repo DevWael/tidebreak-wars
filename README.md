@@ -165,7 +165,7 @@ The first match with a base shows hints from the first power plant to the first 
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `src/Saves` | Saves a match with everything in it, and the files and the folder of the saves. No Godot |
 | `src/Record` | What is saved about finished matches, and the totals counted from it. No Godot |
-| `src/Commanders` | What the commanders of the enemy say and when: see [docs/commanders.md](docs/commanders.md). No Godot |
+| `src/Commanders` | What the commanders of the enemy say and when: see [docs/commanders.md](docs/commanders.md). No Godot. How each of them fights: [docs/characters.md](docs/characters.md) |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
