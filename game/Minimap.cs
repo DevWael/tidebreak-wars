@@ -9,7 +9,6 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
     private const int MapWidth = 336;
     private float MapHeight => Battle.Base == null ? 300 : Math.Clamp(Size.Y - 656, 240, 300); // with the largest text the build menu needs the room below
-    private const int MostPoints = 800; // along a side of the picture
 
     private ImageTexture? _map;
     private Vector2 _size; // of the map in m
@@ -42,43 +41,14 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     {
         base._Ready();
         Landscape land = Landscape.Of(Map);
-        _size = new Vector2(land.MapWide, land.MapHigh);
-        int step = (Math.Max(land.MapWide, land.MapHigh) + MostPoints - 1) / MostPoints;
-        (_wide, _high) = (land.MapWide / step, land.MapHigh / step);
-        (_pixels, _ground, _wade, _height, _order) = (new byte[_wide * _high * 3], new byte[_wide * _high * 3], new byte[_wide * _high * 3], new float[_wide * _high], new int[_wide * _high]);
-        using Image picture = land.Picture();
-        picture.Convert(Image.Format.Rgb8);
-        byte[] colours = picture.GetData();
-        var wade = new Color("6d8f90");
-        Parallel.For(0, _high, y =>
-        {
-            for (int x = 0; x < _wide; x++)
-            {
-                float atX = (x + 0.5f) * step, atY = (y + 0.5f) * step;
-                _height[y * _wide + x] = land.HeightAt(atX, atY);
-                _order[y * _wide + x] = y * _wide + x;
-                // Light from the upper left makes hills and cliffs stand out.
-                Vector3 up = land.NormalAt(atX, atY, 1.5f * step);
-                float light = Mathf.Clamp(0.55f + 0.75f * up.Dot(new Vector3(-0.45f, 0.75f, -0.48f)), 0.45f, 1.25f);
-                var colour = new Color(0, 0, 0);
-                for (int n = 0; n < step * step; n++)
-                {
-                    int at = ((y * step + n / step + Landscape.Beyond) * land.Wide + x * step + n % step + Landscape.Beyond) * 3;
-                    colour += new Color(colours[at] / 255f, colours[at + 1] / 255f, colours[at + 2] / 255f);
-                }
-                colour = (colour / (step * step)).Lightened(0.12f);
-                colour = new Color(colour.R * light, colour.G * light, colour.B * light).Clamp();
-                Write(_ground, (y * _wide + x) * 3, colour);
-                Write(_wade, (y * _wide + x) * 3, wade.Lerp(colour, 0.25f));
-            }
-        });
-        Array.Sort(_height, _order);
+        MiniGround mini = land.Mini;
+        (_size, _wide, _high) = (new Vector2(land.MapWide, land.MapHigh), mini.Wide, mini.High);
+        (_pixels, _ground, _wade, _height, _order) = (new byte[_wide * _high * 3], mini.Ground, mini.Wade, mini.Height, mini.Order);
         PaintMap();
     }
 
     private static readonly float[] Depths = [0, 0.12f, 1.2f, 3]; // where the colour of the water changes
 
-    private static void Write(byte[] into, int at, Color colour) => (into[at], into[at + 1], into[at + 2]) = ((byte)(colour.R * 255), (byte)(colour.G * 255), (byte)(colour.B * 255));
 
     public override void _Process(double delta)
     {
