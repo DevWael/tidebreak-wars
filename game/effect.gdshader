@@ -11,7 +11,6 @@ uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lump
 varying flat vec4 puff;
 varying flat vec4 paint;
 varying flat vec3 lit_by; // at night: the light of fires and lamps on smoke
-varying flat float big;     // spray as high as a house, seen from near
 varying flat vec2 light_way; // where the sun is, seen in the turned picture
 
 void vertex() {
@@ -24,7 +23,6 @@ void vertex() {
 		lit_by = lamps(MODEL_MATRIX[3].xz) * vec3(0.10, 0.095, 0.09);
 	} else lit_by = vec3(0.0);
 	light_way = vec2(0.0);
-	big = smoothstep(2.6, 6.0, size);
 	if (puff.x > 3.5) {
 		vec3 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[2].xyz, 0.0)).xyz;
 		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
@@ -68,11 +66,9 @@ void fragment() {
 			ALPHA = cover;
 		} else {
 			// Drops: fine grains that fly apart.
-			// A large one has as fine drops as a small one, and light and shade: from near it would be a white wall.
-			float grain = texture(lumps_map, at * mix(4.0, 9.0, big)).g;
-			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + mix(0.35, 0.22, big) * body) * paint.a * smoothstep(1.0, 0.5, age);
-			float lit = clamp(0.45 + 0.75 * dot(p, light_way) + 2.4 * (lumps.r - 0.5) + 0.6 * (grain - 0.5), 0.0, 1.1);
-			ALBEDO = (paint.rgb * mix(vec3(1.0), mix(vec3(0.27, 0.40, 0.50), vec3(1.05), lit), big) + lit_by * 2.0) * cover;
+			float grain = texture(lumps_map, at * 4.0).g;
+			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+			ALBEDO = (paint.rgb + lit_by * 2.0) * cover;
 			ALPHA = cover;
 		}
 	} else if (puff.x < 4.5) {
