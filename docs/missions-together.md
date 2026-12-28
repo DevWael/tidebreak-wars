@@ -47,3 +47,16 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 - New lines are text only, because no new voices are recorded. A line that is word for word as in the mission for one has its voice.
 - `dotnet …SpeedTest.dll missions nine4two Hard story` plays it with two pilots, and `ground "Great Delta" 900 600 1200 900 10` prints the land.
 
+
+## Decisions
+
+- **The friend is the partner of the story,** never a second player from nowhere. So the voices, the faces and the jokes stay right.
+- **Exactly two.** No mission has honest work for three. When the friend leaves, the pilot of the tests leads his army for his goal, so the one who stays can still win. The computers of other matches would build a base and know nothing of a goal.
+- **A small file over the old one,** not a copy. The mission for one is not touched: every one of them has the same fingerprints as before.
+- **Two people get other work, and more enemies.** The numbers are measured with two pilots.
+- **Won together opens the next one, for both and also alone.** The time is kept apart, because two are quicker or slower than one.
+- **The host needs to have a mission open,** the friend does not. What the host has open alone is open together.
+- **A person who has lost everything gets help.** In a mission for one that would be the end, but a friend must not sit and watch.
+- **The mission is lost for both** when nobody of the two can go on, or when the story says so.
+- **A film and a save** work as in every match together. In a save that is played on alone the pilot leads the friend.
+- **The camera begins at your first units.** This was promised for all missions without a base and did not happen; now it does, also for one person.
