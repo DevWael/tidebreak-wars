@@ -34,7 +34,7 @@ public static class Flora
         ["great-delta"] = new() { ["palm"] = [new("coconut", 0.80f), new("banana", 0.20f, 0, 0.95f)], ["shrub"] = [new("shrub", 0.8f), new("bloom", 0.2f)] },
         ["malacca"] = new() { ["palm"] = [new("coconut", 1, 0.8f), new("oil-palm", 1, 0, 0.8f)], ["shrub"] = [new("shrub", 0.6f), new("bloom", 0.4f)] },
         ["coral"] = new() { ["jungle"] = [new("jungle", 0.90f, 0.52f), new("banana", 0.10f, 0.52f, 1), new("fruit", 1, 0, 0.52f)], ["shrub"] = [new("shrub", 0.62f), new("bloom", 0.38f)] },
-        ["nile-delta"] = new() { ["palm"] = [new("date", 0.92f), new("acacia", 0.08f)], ["shrub"] = [new("saltbush")], ["reeds"] = [new("papyrus")] },
+        ["nile-delta"] = new() { ["palm"] = [new("date", 0.82f), new("olive", 0.12f), new("acacia", 0.06f)], ["shrub"] = [new("saltbush")], ["reeds"] = [new("papyrus")] },
         ["salt-coast"] = new() { ["palm"] = [new("date", 0.84f), new("acacia", 0.16f)], ["shrub"] = [new("saltbush")] },
         ["fjords"] = new() { ["pine"] = [new("spruce", 0.72f), new("pine", 0.14f), new("birch", 0.14f, 0, 1.2f)], ["shrub"] = [new("heath", 0.8f), new("shrub-red", 0.2f)] },
         ["estuary"] = new() { ["larch"] = [new("larch", 0.72f), new("birch-gold", 0.28f, 0, 1.4f)], ["pine"] = [new("spruce")] },

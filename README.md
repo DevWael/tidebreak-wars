@@ -39,6 +39,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Soldiers](docs/soldiers.md) | How everybody who walks is made and moves, what it costs, and how to make a new one |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Things break](docs/destruction.md) | How buildings, ships, vehicles, trees and the ground break and burn, what it costs, and how to take pictures of it |
+| [Trees, bushes and grass](docs/nature.md) | What grows on which map, how it is drawn, and how to add a plant |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
