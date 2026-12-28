@@ -72,11 +72,16 @@ For pictures: `tools/stage.sh FOLDER "longlight,0,240,260;domna,1,330,260" "14,2
 | 110, Wadden Sea, Medium, 1v1 | 68 | 59% of 54 | 55% of 54 | 56% | 48% |
 | 24, Wadden Sea, Hard, 1v1 | 17 | 56% of 16 | 61% of 13 | 64% | 52% |
 | 10, Great Delta, Admiral, 2v2 | 10 | 50% of 20 | 50% of 20 | 70% | not measured |
+| 2, Storm Coast, Admiral, 4v4 | 2 | 57% of 7 | 57% of 7 | 50% | not measured |
 | 24, Salt Coast, Hard, 1v1 | 22 | 70% of 10 | 0 of 11 | 37% | not measured |
 
 On Salt Coast the Soviet Union wins 3 of 18 matches with giants and 4 of 16 without. The map does that, not the giant. Easy computers build one in only 2 of 16 matches, too few to say anything.
 
-"As the only one" often means that the other side was too weak for one. So the last column plays the same matches again without giants. It says how often the same players win anyway.
+The last column plays the same matches again without giants. It says how often the same players win anyway.
+
+**Time.** A tick with eight computers of the level Admiral, 4v4 on Storm Coast, and seven giants in each match: 2.12 ms on average, the worst 95 ms. The same without giants: 2.34 ms and 104 ms.
+
+**Without the switch nothing changes.** Six matches of `bases 6 Medium Medium` give the same numbers as the version before the giants.
 
 ## Models: the parts and their measures
 

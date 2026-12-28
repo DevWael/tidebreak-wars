@@ -28,7 +28,7 @@ public partial class Effects
     /// <summary>Water that runs down from it. Call it every frame.</summary>
     public void Drip(Vector3 place, float reach, float delta)
     {
-        for (int n = 0; n < 3; n++) if (_random.NextSingle() < delta * 26) Add(Kind.Spray, place + new Vector3(Any(-reach, reach), Any(-3, 3), Any(-reach, reach)), Vector3.Down * Any(1, 4), Any(0.35f, 0.8f), 0.5f, Any(0.8f, 1.3f), Foam with { A = 0.7f });
+        for (int n = 0; n < 6; n++) if (_random.NextSingle() < delta * 26) Add(Kind.Spark, place + new Vector3(Any(-reach, reach), Any(-3, 3), Any(-reach, reach)), Vector3.Down * Any(6, 12), Any(0.10f, 0.2f), 0, Any(0.8f, 1.2f), new Color(0.55f, 0.68f, 0.74f));
     }
 
     /// <summary>A foot comes down on land.</summary>
