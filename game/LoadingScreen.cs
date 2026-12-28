@@ -23,6 +23,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         () => T("Right-click a friendly unit to protect it."),
         () => T("Stand beside a wreck to get money."),
     ];
+    private static readonly int[] AboutTheMouse = [5, 8]; // of no use with a controller
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
     /// <summary>In the order of <see cref="Game.Sign"/>.</summary>
@@ -66,7 +67,8 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, T("Tip"), 22, Menu.Gold);
-        Menu.Words(tip, Tips[_tip](), 19);
+        while (Pad.InUse && AboutTheMouse.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
+        Menu.Words(tip, Tips[_tip](), 19, font: Look.Letters);
         Menu.Gap(tip);
         _step = Menu.Words(tip, "", 18, Menu.Sea);
         low.AddChild(_bar);

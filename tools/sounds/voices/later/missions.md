@@ -62,57 +62,57 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_nine3_briefing0` | Loretta Tarbrook | excited, like a child with a secret | The machine may rest. Somebody wrote it a letter in 1961. | يحق للآلة أن ترتاح. كتب لها أحدهم رسالة في 1961. |
-| `m_nine3_briefing1` | Hatem Elgisrawy | not surprised at all | It never arrived. We found it in the post. | عمرها ما وصلت. لقيناها في البوسطة. |
+| `m_nine3_briefing0` | Loretta Tarbrook | excited, like a child with a secret | The machine may rest. Somebody wrote it a letter in 1961. | آن للآلة أن ترتاح. كتب لها أحدهم رسالة في 1961. |
+| `m_nine3_briefing1` | Hatem Elgisrawy | not surprised at all | It never arrived. We found it in the post. | عمرها ما وصلت. لقيناها لسه في البوسطة. |
 | `m_nine3_briefing2` | Loretta Tarbrook | caring, a little worried | Bring it over the ice to Sound Fortress. And please drive gently. | أوصلها عبر الجليد إلى قلعة المضيق. وقُد برفق من فضلك. |
 | `m_nine3_which0` | Hatem Elgisrawy | cheerful, a little guilty | The letter is in one of these trucks. Do not ask me which. | الجواب في واحدة من العربيات دي. ما تسألنيش أنهي واحدة. |
 | `m_nine3_first0` | Loretta Tarbrook | friendly, quick | There are mines in the ice. Engineers first, Commander! | في الجليد ألغام. المهندسون أولًا أيها القائد! |
 | `m_nine3_road0` | Station Nine | polite, no feeling at all | This road is closed in winter. Please wait for summer. | هذا الطريق مغلق شتاءً. تفضّلوا بانتظار الصيف. |
 | `m_nine3_snow0` | Hatem Elgisrawy | freezing, brave about it | We have storms like this at home. Ours are warmer. | عندنا عواصف زي دي في بلدنا. بس بتاعتنا أدفى. |
-| `m_nine3_calm1` | Loretta Tarbrook | surprised, then suspicious | It holds the sea still for us. Is that kind, or a trap? | إنها توقف البحر من أجلنا. أهذا لطف أم فخ؟ |
+| `m_nine3_calm1` | Loretta Tarbrook | surprised, then suspicious | It holds the sea still for us. Is that kind, or a trap? | إنها توقف البحر من أجلنا. أهو لطف أم فخ؟ |
 | `m_nine3_hurry0` | Loretta Tarbrook | serious now | The ice breaks when the sea comes. Do not be on it! | ينكسر الجليد حين يعود البحر. لا تكن فوقه! |
 | `m_nine3_arrives1` | Station Nine | for one moment nearly happy | Post! Nobody has written to me since 1961. | بريد! لم يكتب لي أحد منذ 1961. |
 | `m_nine3_stamp0` | Station Nine | the happiness is gone | One moment. This letter has no stamp. | لحظة. هذه الرسالة بلا طابع. |
 | `m_nine3_refused2` | Station Nine | polite, final | Letters without a stamp are refused. Please leave the counter. | لا نقبل رسائل بلا طابع. تفضّلوا بمغادرة الشباك. |
-| `m_nine3_stamps0` | Hatem Elgisrawy | suddenly shy | A stamp? I have stamps. Do not ask me why. | طابع؟ أنا معايا طوابع. ما تسألونيش ليه. |
-| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | ها قد ذهب طريقنا. حسنًا، لن يتبعنا أحد الآن. |
+| `m_nine3_stamps0` | Hatem Elgisrawy | suddenly shy | A stamp? I have stamps. Do not ask me why. | طابع؟ أنا معايا طوابع. ما تسألنيش ليه. |
+| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | ضاع طريقنا. لا بأس، لن يتبعنا أحد الآن. |
 | `m_nine3_swim0` | Station Nine | helpful | My staff can swim. | موظفيّ يجيدون السباحة. |
 | `m_nine3_sails9` | Hatem Elgisrawy | proud of the idea | The road is a sea now. So my ship brings the stamps! | الطريق بقى بحر. يبقى مركبي تجيب الطوابع! |
 | `m_nine3_drones0` | Loretta Tarbrook | tired of mines, still friendly | Mines again, in the water. Let the drones fly ahead. | ألغام من جديد، وفي الماء. دع المسيّرات تطير في المقدمة. |
-| `m_nine3_sunk2` | Hatem Elgisrawy | comforts, hides that he is worried | Do not cry, Commander. I have more stamps. | ما تعيطش يا قائد. معايا طوابع تاني. |
+| `m_nine3_sunk2` | Hatem Elgisrawy | comforts, hides that he is worried | Do not cry, Commander. I have more stamps. | ما تعيّطش يا سيادة القائد. لسه معايا طوابع. |
 | `m_nine3_docks2` | Station Nine | polite, very slow | A stamp with a camel. Please wait while it is checked. | طابع عليه جمل. تفضّلوا بالانتظار ريثما يُفحص. |
 | `m_nine3_card0` | Loretta Tarbrook | slowly understands | Hatem, this stamp is on a postcard. The postcard is to me. | حاتم، هذا الطابع على بطاقة بريدية. والبطاقة موجّهة إليّ. |
-| `m_nine3_every0` | Hatem Elgisrawy | too quick, looks at his shoes | You get one every year. | ما هي بتوصلك واحدة كل سنة. |
+| `m_nine3_every0` | Hatem Elgisrawy | too quick, looks at his shoes | You get one every year. | ما إنتِ بتوصلك واحدة كل سنة. |
 | `m_nine3_when0` | Loretta Tarbrook | soft, she knows | When you win. This year you lost. | حين تفوز. وهذه السنة خسرتَ. |
 | `m_nine3_other0` | Hatem Elgisrawy | very honest, then embarrassed | Yes. This one says other things. | أيوه. دي مكتوب فيها كلام تاني. |
 | `m_nine3_good2` | Station Nine | polite, a little excited | The stamp is good. I am reading. Quiet, please. | الطابع سليم. إنني أقرأ. الهدوء من فضلكم. |
-| `m_nine3_reads0` | Station Nine | reads slowly, moved | It says: well done, you may rest. Somebody must say it aloud. | تقول: أحسنتِ العمل، يمكنك أن ترتاحي. ويجب أن يقولها أحد بصوت مسموع. |
-| `m_nine3_both0` | Station Nine | back to business | Both commanders, please. At the main station. | القائدان معًا من فضلكم. في المحطة الرئيسية. |
+| `m_nine3_reads0` | Station Nine | reads slowly, moved | It says: well done, you may rest. Somebody must say it aloud. | مكتوب: أحسنتِ، يمكنك أن ترتاحي. على أحد أن يقولها بصوت مسموع. |
+| `m_nine3_both0` | Station Nine | back to business | Both commanders, please. At the main station. | القائدان معًا من فضلكما. في المحطة الرئيسية. |
 | `m_nine3_shirt0` | Loretta Tarbrook | warm, laughing | Both of us. Hatem, put on a clean shirt. | نحن الاثنان. حاتم، البس قميصًا نظيفًا. |
 
 ## Nine Arms
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_nine4_briefing0` | Loretta Tarbrook | whispers, excited | The main station lies under the City of the Nine Arms. | المحطة الرئيسية تحت مدينة الأذرع التسعة. |
-| `m_nine4_briefing1` | Hatem Elgisrawy | a plan of genius, he thinks | At night it is closed. So we go at night. Nobody waits for us. | بالليل بتبقى قافلة. يبقى نروح بالليل. محدش مستنينا. |
-| `m_nine4_briefing2` | Loretta Tarbrook | dry, fond of him | You take the city. We wait until Hatem has found a shirt. | أنت تتولى المدينة. ونحن ننتظر حتى يجد حاتم قميصًا. |
+| `m_nine4_briefing0` | Loretta Tarbrook | whispers, excited | The main station lies under the City of the Nine Arms. | المحطة الرئيسية تحت مدينة الأذرع التسع. |
+| `m_nine4_briefing1` | Hatem Elgisrawy | a plan of genius, he thinks | At night it is closed. So we go at night. Nobody waits for us. | بالليل بتبقى مقفولة. يبقى نروح بالليل. محدش هيستنانا. |
+| `m_nine4_briefing2` | Loretta Tarbrook | dry, fond of him | You take the city. We wait until Hatem has found a shirt. | المدينة عليك. ونحن ننتظر حتى يجد حاتم قميصًا. |
 | `m_nine4_quiet0` | Loretta Tarbrook | whispers | Soldiers into the boats, Commander. And quietly, please. | الجنود إلى القوارب أيها القائد. وبهدوء من فضلك. |
-| `m_nine4_loud0` | Hatem Elgisrawy | shouts, then notices it | GOOD LUCK, COMMANDER! | بالتوفيييق يا قائد! |
+| `m_nine4_loud0` | Hatem Elgisrawy | shouts, then notices it | GOOD LUCK, COMMANDER! | بالتوفيييق يا سيادة القائد! |
 | `m_nine4_closed0` | Station Nine | sleepy, polite | The station is closed. Please come back in the morning. | المحطة مغلقة. تفضّلوا بالعودة في الصباح. |
 | `m_nine4_inside6` | Loretta Tarbrook | reads it from an old plan | The door has two locks: two gates, one moment. I send you wings. | للباب قفلان: بوابتان في لحظة واحدة. سأرسل إليك أجنحة. |
 | `m_nine4_hired2` | Station Nine | strict, then relieved | You are the night shift. You are 65 years late. | أنتم نوبة الليل. تأخرتم 65 سنة. |
-| `m_nine4_yes0` | Loretta Tarbrook | quick whisper | Say yes, Commander. Just say yes. | قل نعم أيها القائد. قل نعم وحسب. |
+| `m_nine4_yes0` | Loretta Tarbrook | quick whisper | Say yes, Commander. Just say yes. | قل نعم أيها القائد. فقط قل نعم. |
 | `m_nine4_duty1` | Station Nine | hands over the keys | My guards are yours now. The day shift must not come in early. | حرّاسي صاروا تحت أمركم. لا تدعوا نوبة النهار تدخل قبل موعدها. |
 | `m_nine4_pay0` | Hatem Elgisrawy | seriously interested | So we work for it now? What does it pay? | يعني بقينا شغالين عندها؟ والمرتب كام؟ |
 | `m_nine4_coffee0` | Station Nine | correct to the cup | One coffee a year. You have 65. | فنجان قهوة كل سنة. لكم 65 فنجانًا. |
-| `m_nine4_early0` | Loretta Tarbrook | alarmed, a little impressed | The day shift! They come from the south. They look eager. | نوبة النهار! قادمون من الجنوب. ويبدون متحمّسين. |
+| `m_nine4_early0` | Loretta Tarbrook | alarmed, a little impressed | The day shift! They come from the south. They look eager. | نوبة النهار! إنهم قادمون من الجنوب، ويبدون متحمّسين. |
 | `m_nine4_manager1` | Station Nine | for the first time a little nervous | Oh. The day manager. Please look busy. | أوه. مدير النهار. تظاهروا بالانشغال من فضلكم. |
-| `m_nine4_rockets1` | Hatem Elgisrawy | impressed, helpful | That is a big manager. I send my best rockets, Commander. | ده مدير كبير قوي. هبعتلك أحسن صواريخي يا قائد. |
+| `m_nine4_rockets1` | Hatem Elgisrawy | impressed, helpful | That is a big manager. I send my best rockets, Commander. | ده مدير كبير قوي. هبعتلك أحسن صواريخي يا سيادة القائد. |
 | `m_nine4_ends2` | Station Nine | satisfied | Your shift is over. The door opens for both commanders. | انتهت نوبتكم. يُفتح الباب للقائدين معًا. |
-| `m_nine4_ship0` | Loretta Tarbrook | a little tired of him, still smiling | That is us, in the submarine. Hatem named it. | هذان نحن، في الغواصة. حاتم هو من سمّاها. |
-| `m_nine4_small0` | Hatem Elgisrawy | squeezed in, speaks of the shirt or the boat | It is clean. It is also very small. Please hurry, Commander. | نضيف آه. بس ضيق قوي كمان. بسرعة والنبي يا قائد. |
-| `m_nine4_sunk2` | Hatem Elgisrawy | out of breath, cheerful | We can swim. The shirt cannot. We take the next boat! | إحنا بنعرف نعوم. القميص لأ. هناخد المركب اللي بعده! |
+| `m_nine4_ship0` | Loretta Tarbrook | a little tired of him, still smiling | That is us, in the submarine. Hatem named it. | هؤلاء نحن، في الغواصة. الاسم من اختيار حاتم. |
+| `m_nine4_small0` | Hatem Elgisrawy | squeezed in, speaks of the shirt or the boat | It is clean. It is also very small. Please hurry, Commander. | نضيف آه. بس ضيّق قوي كمان. بسرعة الله يخليك يا سيادة القائد. |
+| `m_nine4_sunk2` | Hatem Elgisrawy | out of breath, cheerful | We can swim. The shirt cannot. We take the next boat! | إحنا بنعرف نعوم. القميص لأ. هناخد المركب اللي بعدها! |
 | `m_nine4_enter2` | Station Nine | checks a list | Two commanders. One shirt. Please come in. | قائدان. وقميص واحد. تفضّلا بالدخول. |
 | `m_nine4_after0` | Loretta Tarbrook | polite, not brave | After you, Hatem. | بعدك يا حاتم. |
 | `m_nine4_no0` | Hatem Elgisrawy | even more polite, even less brave | No, no. After you. | لا لا، والله إنتِ الأول. |

@@ -123,8 +123,15 @@ They are a story, so they are written anew in each language and not translated. 
 - **The Mount** has the name that the map has in that language: Monte, Kaya, 孤山, Klosterfels, Mont, Гора, 僧院島, 바위섬, کوه.
 - **The mast** is a mast where the word fits a tower of steel. In Chinese, Japanese and Korean it is 铁塔, 鉄塔, 철탑.
 - A line is at most three lines on the card, about 100 Latin letters. A goal has room for about 40 letters beside its clock.
+- **Nine Arms** are the arms of a river, so the word is that of rivers where the language has one: 九河, рукава, 九つの川, 아홉 물길, شاخه.
 
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
+
+## The controller
+
+It is called what players call it: ذراع التحكم in Arabic, Control, Controle, Oyun kolu, 手柄, Controller, Manette, Геймпад, コントローラー, 컨트롤러, دسته. The sticks are عصا, stick, analógicos, çubuk, 摇杆, стики, スティック, 스틱, آنالوگ.
+
+While a controller is in use, `game/Pad.Words.cs` puts the sign of the button in the place of "click", in each language. A new text that names a click needs a form that this file knows; the test `padmenus` finds the ones it does not.
 
 ## Spanish, Portuguese, Turkish and Chinese
 

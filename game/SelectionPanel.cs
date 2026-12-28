@@ -182,7 +182,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 if (unit >= 0 && away) Battle.Deselect(unit);
                 else if (unit >= 0 && !Battle.HoldsCtrl(press)) Battle.SelectOnly(unit);
                 else Battle.SelectOnly(i => Battle.Now.Type[i] == type.Index != away);
-            }, new Tip(type.Name, T("Click: only these. Right-click: remove these.")));
+            }, new Tip(type.Name, Game.Pad.InUse ? "" : T("Click: only these. Right-click: remove these.")));
         }
     }
 
@@ -401,7 +401,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Role == Role.Command && now.Player[first] == Battle.Player) PaintFoldUp(now, box, first);
         if (!type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) return;
         Icon(this, "flag", new Vector2(box.Position.X + 10, box.End.Y - 12), 20, own.Rally[first] >= 0 ? Good : Quiet);
-        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
+        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(Game.Pad.InUse ? $"{Game.Pad.Sign(PadKey.Order)} {T("Set the flag")}" : own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
     }
 
     private string OilText(Snapshot now, UnitType type, int unit)
@@ -469,20 +469,20 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// </summary>
     private void PaintHelp(Snapshot now)
     {
-        string esc = T("Right-click"), click = T("Left-click"), cancel = T("cancel"), title = "";
+        string esc = Game.Pad.Or(PadKey.Order, T("Right-click")), click = Game.Pad.Or(PadKey.Choose, T("Left-click")), drag = Game.Pad.Or(PadKey.Choose, T("Drag")), behind = Game.Pad.InUse ? Game.Pad.Sign(PadKey.Orders) + Game.Pad.Sign(PadKey.Order) : T("Shift"), leave = Game.Pad.Or(PadKey.Back, T("Esc")), cancel = T("cancel"), title = "";
         IReadOnlyList<(string Text, Color Colour)> about = Battle.Aiming >= 0 ? Hud.Part<PowerPanel>().About : [];
         (string Key, string Text)[] keys;
         if (Battle.Aiming >= 0) (title, keys) = (T("Choose a target"), [(click, T("launch")), (esc, cancel)]);
         else if (Battle.Unfolding >= 0) (title, keys) = (T("Unfold the base"), [(click, T("place", "to put down")), (esc, cancel)]);
         else if (Battle.Placing >= 0) (title, keys) = (T($"Place the {Battle.Match.World.Types[Battle.Placing].Name}"), [(click, T("build here")), (esc, cancel)]);
-        else if (Battle.Tool == Tool.Wall) (title, keys) = (T("Wall"), [(T("Drag"), T("a line")), (T("Click a wall"), T("a gate")), (esc, T("end"))]);
+        else if (Battle.Tool == Tool.Wall) (title, keys) = (T("Wall"), [(drag, T("a line")), (T("Click a wall"), T("a gate")), (esc, T("end"))]);
         else if (Battle.Tool != Tool.None) (title, keys) = (Battle.Tool == Tool.Sell ? T("Sell") : T("Repair"), [(click, T("a building or wall")), (esc, cancel)]);
-        else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => T("Attack-move"), OrderKind.Reverse => T("Reverse"), _ => T("Force move") }, [(click, T("a place")), (T("Shift"), T("more places")), (T("Esc"), cancel)]);
-        else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (T("Shift"), T("more points")), (T("Click the start"), T("a circle")), (T("Esc"), cancel)]);
-        else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (T("Esc"), cancel)]);
-        else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(T("Drag"), T("a line")), (T("Ctrl + drag"), T("an area")), (T("Click"), T("a few")), (esc, cancel)]);
+        else if (Battle.Pending is OrderKind.AttackMove or OrderKind.Reverse or OrderKind.Move) (title, keys) = (Battle.Pending switch { OrderKind.AttackMove => T("Attack-move"), OrderKind.Reverse => T("Reverse"), _ => T("Force move") }, [(click, T("a place")), (behind, T("more places")), (leave, cancel)]);
+        else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (behind, T("more points")), (T("Click the start"), T("a circle")), (leave, cancel)]);
+        else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (leave, cancel)]);
+        else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(drag, T("a line")), .. Game.Pad.InUse ? (ReadOnlySpan<(string, string)>)[] : [(T("Ctrl + drag"), T("an area")), (T("Click"), T("a few"))], (esc, cancel)]);
         else if (!Settings.Has(Habit.Hints) || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
-        else keys = [(T("Drag"), T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (T("Esc"), T("menu"))];
+        else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
 
         if (Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep && !Battle.Match.World.Types[Battle.Placing].OnWater && !Battle.Match.World.Types[Battle.Placing].OnVent)
             keys = [keys[0], (Keys.Short(Act.Ability), Battle.PlaceOnLegs ? T("without legs") : T("sea legs")), keys[1]];
