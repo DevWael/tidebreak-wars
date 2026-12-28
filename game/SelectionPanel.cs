@@ -155,7 +155,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         // More types than have room for their pictures: some of them, the leading one among these, and a key for the next ones.
         const int most = 8;
         const float turn = 46;
-        if (all.Length > most)
+        if (all.Length > most + 1) // for a single one more there is still room
         {
             if (_ledBy != Battle.Subgroup) (_ledBy, _tiles) = (Battle.Subgroup, Math.Max(0, Array.FindIndex(all, g => g.Key == Battle.Subgroup)) / most);
             int pages = (all.Length + most - 1) / most;
@@ -182,15 +182,27 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 32), $"x{units.Length}", 27, leads ? Gold : Ink, font: Title);
             else { var badge = new Rect2(photo.End.X - 24, photo.End.Y - 19, 24, 19); DrawRect(badge, new Color(Dark, 0.85f)); Plain(this, new Vector2(badge.GetCenter().X, badge.End.Y - 4), $"{units.Length}", 16, leads ? Gold : Ink, HorizontalAlignment.Center, Strong); }
             // The ones that the place under the mouse would cost.
-            if (drowns) { DrawRect(tile.Grow(-1), Bad, false, 2.5f); if (wide >= 150) { Vector2 sign = new(tile.End.X - 20, photo.Position.Y + 20); DrawCircle(sign, 14, Bad, true, -1, true); Icon(this, type.Mover == Mover.Ship ? "anchor" : "drowns", sign, 20, Dark); } }
+            if (drowns)
+            {
+                Vector2 sign = photo.Position + new Vector2(12, 12);
+                DrawCircle(sign, 11, Bad, true, -1, true);
+                Icon(this, type.Mover == Mover.Ship ? "anchor" : "drowns", sign, 16, Dark);
+            }
             float each = (wide - 6) / units.Length;
-            for (int u = 0; u < units.Length; u++)
+            // A part for each unit, to click on, as long as they can be told apart. Else one bar for all of them.
+            if (each < 18)
+            {
+                float mean = units.Average(u => now.Health[u]);
+                var whole = new Rect2(tile.Position.X + 3, tile.End.Y - foot, wide - 6, 9);
+                DrawRect(whole, new Color(1, 1, 1, 0.12f));
+                DrawRect(whole with { Size = new Vector2(whole.Size.X * mean, 9) }, units.Any(u => now.Caught[u]) && Clock % 0.8 < 0.5 ? Danger : OfHealth(mean));
+            }
+            else for (int u = 0; u < units.Length; u++)
             {
                 float health = now.Health[units[u]];
                 var pip = new Rect2(tile.Position.X + 3 + u * each, tile.End.Y - foot, Math.Max(1, each - (each > 4 ? 2 : each > 2 ? 0.7f : 0)), 9);
                 DrawRect(pip, new Color(1, 1, 1, 0.12f));
                 DrawRect(pip with { Size = new Vector2(pip.Size.X * health, pip.Size.Y) }, now.Caught[units[u]] && Clock % 0.8 < 0.5 ? Danger : OfHealth(health));
-                if (now.Rank[units[u]] > 0) DrawRect(new Rect2(pip.Position.X, pip.Position.Y - 3, pip.Size.X, 2), Gold); // an experienced crew
                 pips.Add((pip.GrowIndividual(1, 4, 1, 4), units[u]));
             }
             Button(tile, press =>

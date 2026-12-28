@@ -69,7 +69,9 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             Plain(this, at, taking.Text, 17, taking.Colour, font: Strong);
             return;
         }
-        (UnitType Type, string Text, Color Colour)[] lines = [.. Battle.Routes.Pointers.Select(r => (r.Type, Said: Advice(r, now, later || Battle.ShowsPlans))).Where(l => l.Said.Item1 != "").Select(l => (l.Type, l.Said.Item1, l.Said.Item2))];
+        // Losses each have their line. Of the others one is enough for vehicles and one for ships: when the last of them is there.
+        (PointerRoute Route, string Text, Color Colour)[] said = [.. Battle.Routes.Pointers.Select(r => (r, Said: Advice(r, now, later || Battle.ShowsPlans))).Where(l => l.Said.Item1 != "").Select(l => (l.r, l.Said.Item1, l.Said.Item2))];
+        (UnitType Type, string Text, Color Colour)[] lines = [.. said.Where(l => l.Colour == Bad).Concat(said.Where(l => l.Colour != Bad).GroupBy(l => l.Route.Type.Mover == Mover.Ship).Select(g => g.MaxBy(l => l.Route.Leg.Arrive))).Select(l => (l.Route.Type, l.Text, l.Colour))];
         if (lines.Length > 0)
         {
             // Beside the mouse where it hides the least: neither the plate of a vent nor the bars of the units.
