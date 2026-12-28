@@ -115,7 +115,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Icon(this, icon, key.Position + (beside ? new Vector2(wide / 2 - 7, 31) : new Vector2(wide / 2, 37)), beside ? 31 : 26, new Color(open ? Ink : new Color("c9dae2"), some ? 1 : 0.35f));
             KeyName(this, act, key, beside ? new Vector2(key.End.X - 6, key.Position.Y + 20) : new Vector2(key.GetCenter().X, key.Position.Y + 16), wide - 6, new Color(Gold, some ? 1 : 0.5f), beside ? HorizontalAlignment.Right : HorizontalAlignment.Center, beside ? 16 : 14);
             // Work on another page stays visible as a thin line.
-            if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 3), jobs.Max(j => j.Share), Sea);
+            if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 4), jobs.Max(j => j.Share), Sea);
             Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? T("A building is ready. Press again to place it.") : "" : T("Not in this match."), act));
             _keys[act] = key;
         }
@@ -136,7 +136,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         JobView job = jobs.FirstOrDefault(j => j.State != JobState.Ready, new JobView(-1, -1, default, 0, 0));
         if (job.Type >= 0 && ready == 0)
         {
-            Bar(this, new Rect2(picture.Position.X + 3, picture.End.Y - 9, picture.Size.X - 6, 6), job.Share, IsTime(job) ? Sea : Gold);
+            Bar(this, new Rect2(picture.Position.X + 3, picture.End.Y - 12, picture.Size.X - 6, 9), job.Share, IsTime(job) ? Sea : Gold);
             string text = StateOf(job);
             Color colour = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad ? Gold : Ink;
             int size = Shrunk(text, box.Size.X < 90 ? 15 : 18, picture.Size.X - 12, Title);
@@ -170,7 +170,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
                 DrawRect(missing.Grow(0.5f), new Color(Line, 0.8f), false, 1);
             }
             // The lock says "build something first". What one has already, and can have only once, has a tick.
-            Icon(this, own.Lack[index] == Lack.OnlyOne ? "check" : "lock", new Vector2(box.End.X - 15, box.Position.Y + 15), 22, own.Lack[index] == Lack.OnlyOne ? Good : Ink);
+            Icon(this, own.Lack[index] == Lack.OnlyOne ? "check" : "lock", new Vector2(box.End.X - 16, box.Position.Y + 16), own.Lack[index] == Lack.OnlyOne ? 27 : 22, Ink);
         }
         if (has) PaintTick(picture);
         else if (type.Upgrade != null && can && count == 0)
@@ -184,7 +184,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int letters = called.Length > 1 ? 15 : 17;
         while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && called.Any(l => Wide(l, letters, Title) > box.Size.X - 6)) letters--;
         for (int n = 0; n < called.Length; n++) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6 - (called.Length - 1 - n) * 13), Fit(called[n], letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
-        if (!has)
+        if (!has && (own.Lack[index] != Lack.OnlyOne || count > 0)) // what one has already costs nothing any more
         {
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
