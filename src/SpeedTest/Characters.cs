@@ -24,11 +24,12 @@ internal static class Characters
         public int Player;
         public readonly List<Strike> Strikes = [];
         public readonly long[] Built = new long[10];
-        public int Scouts;
+        public int Scouts, Lost;
+        public List<int> Vents = [];                // its extractors, by their ids
     }
 
     private static readonly string[] Kinds = ["heavy", "light", "foot", "hover", "ship", "air", "far", "guns", "earners", "all"];
-    private static readonly string[] Facts = ["first", "strikes", "worth", "largest", "land", "float", "sea", "sky", "ebb", "rising", "flood", "falling", "beside", "lasts", "earner", "scouts", .. Kinds.SkipLast(1).Select(k => "b_" + k)];
+    private static readonly string[] Facts = ["first", "strikes", "worth", "largest", "land", "float", "sea", "sky", "ebb", "rising", "flood", "falling", "beside", "lasts", "earner", "scouts", .. Kinds.SkipLast(1).Select(k => "b_" + k), "vents", "lost"];
 
     public static int Show(string map, BotLevel level, int matches, SeaSpeed sea, string[] args)
     {
@@ -111,6 +112,9 @@ internal static class Characters
 
     private static void Count(Watch watch, World world)
     {
+        List<int> vents = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == watch.Player && world.TypeOf(i).OnVent).Select(world.IdOf)];
+        watch.Lost += watch.Vents.Except(vents).Count();
+        watch.Vents = vents;
         for (int i = 0; i < world.Count; i++)
         {
             if (!world.Alive[i] || world.Player[i] != watch.Player || world.Born[i] < world.Tick - 10 || world.Born[i] >= world.Tick || world.Born[i] == 0 || world.IsCopy(i)) continue;
@@ -139,7 +143,7 @@ internal static class Characters
             By(m => m is Mover.Land or Mover.Foot), By(m => m == Mover.Hover), By(m => m == Mover.Ship), By(m => m == Mover.Air), At(TidePhase.Ebb), At(TidePhase.Rising), At(TidePhase.Flood), At(TidePhase.Falling),
             strikes.Count(s => strikes.Any(o => o.Strike != s.Strike && Math.Abs(o.Strike.Begun - s.Strike.Begun) < 60 * Second && world.Map.Between(o.Strike.Cell, s.Strike.Cell) >= SamePlace)) / count,
             strikes.Length == 0 ? 0 : strikes.Average(s => s.Strike.Last - s.Strike.Begun) / (double)Second, strikes.Count(s => s.Strike.Earner) / count, watch.Scouts / time * 10,
-            .. watch.Built[..7].Select(b => b / built), watch.Built[7] / (built + watch.Built[7]), watch.Built[8] / time * 10,
+            .. watch.Built[..7].Select(b => b / built), watch.Built[7] / (built + watch.Built[7]), watch.Built[8] / time * 10, watch.Vents.Count, watch.Lost,
         ];
         return facts.Select(f => f.ToString("0.###", CultureInfo.InvariantCulture));
     }

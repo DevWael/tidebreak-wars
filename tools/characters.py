@@ -57,7 +57,7 @@ def traits(minute, files):
 def tell(minute, files):
     """The nearest of ten averages, each fact measured by how much it varies. Each match is judged by the averages of the matches in the other four fifths."""
     for half in ('without', 'with'):
-        rows = [(r['country'], int(r['match']), facts(r, minute)) for r in read(files) if r['half'] == half]
+        rows = [(r['country'], int(r['match']), {k: v for k, v in facts(r, minute).items() if k not in ('vents', 'lost')}) for r in read(files) if r['half'] == half]
         if not rows:
             continue
         names, countries, right, seen, taken = list(rows[0][2]), sorted({c for c, _, _ in rows}), defaultdict(int), defaultdict(int), defaultdict(int)
