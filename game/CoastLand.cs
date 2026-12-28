@@ -12,7 +12,7 @@ public sealed class CoastLand
     public readonly int Wide, High;                 // of the heights, in points
     private readonly float[] _height;
     private readonly byte[] _region;
-    public readonly ImageTexture Heights, Regions, Colours, Marks, Lamps;
+    public readonly ImageTexture Heights, Regions, Colours, Marks, Lamps, Sea;
     public readonly Dictionary<string, float[][]> Things;
     public readonly ArrayMesh Ground;
 
@@ -47,6 +47,23 @@ public sealed class CoastLand
                 (light[to], light[to + 1], light[to + 2]) = ((byte)strong, (byte)(strong * 0.66f), (byte)(strong * 0.32f));
             }
         Lamps = ImageTexture.CreateFromImage(Image.CreateFromData(side, side, false, Image.Format.Rgb8, light));
+        // What the sea asks of each point, together in one picture, so that it looks once and not seven times: height, how steep, ice, border.
+        var sea = new Half[Wide * High * 4];
+        marks.Resize(Wide, High, Image.Interpolation.Bilinear);
+        byte[] mark = marks.GetData();
+        float wide = (float)Coast.Wide / Wide, high = (float)Coast.High / High;
+        System.Threading.Tasks.Parallel.For(0, High, y =>
+        {
+            for (int x = 0; x < Wide; x++)
+            {
+                float px = (x + 0.5f) * wide, pz = (y + 0.5f) * high;
+                int to = (y * Wide + x) * 4, from = (y * Wide + x) * 3;
+                sea[to] = (Half)_height[to / 4];
+                sea[to + 1] = (Half)(new Vector2(At(px + 1, pz) - At(px - 1, pz), At(px, pz + 1) - At(px, pz - 1)).Length() / 2);
+                (sea[to + 2], sea[to + 3]) = ((Half)(mark[from + 1] / 255f), (Half)(mark[from + 2] / 255f));
+            }
+        });
+        Sea = ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(sea.AsSpan())));
         Ground = MakeGround();
     }
 

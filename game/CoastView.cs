@@ -54,12 +54,13 @@ public sealed partial class CoastView : Node3D
         {
             part.SetShaderParameter("region_map", _land.Regions);
             part.SetShaderParameter("marks_map", _land.Marks);
-            part.SetShaderParameter("height_map", _land.Heights);
             part.SetShaderParameter("grain", foam);
             part.SetShaderParameter("cloud_map2", clouds);
             part.SetShaderParameter("coast_size", new Vector2(Coast.Wide, Coast.High));
         }
+        _ground.SetShaderParameter("height_map", _land.Heights);
         _ground.SetShaderParameter("colour_map", _land.Colours);
+        _sea.SetShaderParameter("sea_map", _land.Sea);
         _sea.SetShaderParameter("foam_map", foam);
         _sea.SetShaderParameter("floes", GD.Load<Texture2D>("res://assets/terrain/floes.webp"));
         _sea.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));

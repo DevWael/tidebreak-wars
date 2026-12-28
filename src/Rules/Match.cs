@@ -125,6 +125,7 @@ public sealed partial class Match
         RunLandmarks();
         RunGold();
         RunOil();
+        RunGiants();
         RunCalls();
         RunBoons();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
@@ -171,6 +172,7 @@ public sealed partial class Match
         AddCalls(ref hash);
         AddBoons(ref hash);
         AddHarbour(ref hash);
+        AddGiants(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);

@@ -164,6 +164,7 @@ public sealed partial class Match
         if (!IsFor(player, type)) return Lack.Forbidden;
         int maker = MakerFor(player, type);
         if (maker < 0) return Lack.NoMaker;
+        if (World.Types[type].OfGiants && HasRaised(player)) return Lack.OnlyOne;
         if (Missing(player, type) >= 0) return Lack.NeedsBuilding;
         if (HasTheOne(player, type) || IsOnItsWay(player, type)) return Lack.OnlyOne;
         return Jobs(player, maker) >= LongestQueue && !IsRebuilt(player, type) ? Lack.QueueFull : Lack.None;
@@ -172,7 +173,7 @@ public sealed partial class Match
     /// <summary>One new command structure at a time: two would only take each other's money.</summary>
     private bool IsOnItsWay(int player, int type) => World.Types[type].Role == Role.Command && Players[player].Queue.Exists(j => j.Type == type) && IsRebuilt(player, type);
 
-    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons);
+    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons) || World.Types[type].OfGiants && !HasGiants;
 
     /// <summary>Whether a player can ever make a type in this match: it is allowed, it is not the special thing of another country, and his own country has nothing instead of it.</summary>
     public bool IsFor(int player, int type) => !IsForbidden(type) && (HasGold || !IsOfGold(World.Types[type])) && World.Types[type].Army != (Setup.Players[player].Union == Union.Nato ? "soviet" : "nato") && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
@@ -361,6 +362,7 @@ public sealed partial class Match
                 }
                 if (legs) Spend(player, LegsCost(order.Player, order.Type));
                 player.Queue.RemoveAt(ready);
+                if (World.Types[order.Type].Role == Role.GiantDock) BeginGiant(order.Player, order.Type);
                 if (World.Types[order.Type].Role == Role.GoldRefinery) BringTruck(order.Player, order.Type, order.Cell);
                 if (Power.Of(World.Types[order.Type]) != null) Tell(EventKind.PowerBuilt, order.Player, order.Type, Map.CentreX(order.Cell), Map.CentreY(order.Cell));
                 break;

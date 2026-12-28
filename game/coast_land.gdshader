@@ -24,7 +24,7 @@ void fragment() {
 		ROUGHNESS = 0.95;
 	} else {
 		float e = 0.7, h = high(at);
-		vec3 up = normalize(vec3(high(at - vec2(e, 0.0)) - high(at + vec2(e, 0.0)), 2.0 * e, high(at - vec2(0.0, e)) - high(at + vec2(0.0, e))));
+		vec3 up = normalize(vec3(h - high(at + vec2(e, 0.0)), e, h - high(at + vec2(0.0, e))));
 		NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 		vec3 colour = texture(colour_map, at / coast_size).rgb;
 		float speck = texture(grain, at / 9.0).r - 0.5, speck2 = texture(grain, at / 37.0).r - 0.5;

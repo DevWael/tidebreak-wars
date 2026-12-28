@@ -340,6 +340,7 @@ public sealed partial class Builder
     /// <summary>The place to attack: what is nearest of the rival, or what makes his buildings and units when the army is strong. When it knows nothing of him it goes and looks.</summary>
     private int Goal(int from, bool ships, bool strong)
     {
+        if (!ships && DockToBreak(from) is >= 0 and var dock && _world.Player[_known.First(k => k.Cell == dock).Unit] == _rival) return dock;
         int best = -1, side = _world.SideOf(_rival);
         long nearest = long.MaxValue;
         for (int round = strong ? 0 : 1; round < 2 && best < 0; round++)

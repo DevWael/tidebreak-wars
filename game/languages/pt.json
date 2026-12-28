@@ -164,7 +164,11 @@
   "Night Net": "Rede Noturna",
   "Snare": "Laço",
   "Lenj": "Lenj",
-  "Lenj boat": "Lancha Lenj"
+  "Lenj boat": "Lancha Lenj",
+  "Deep Cradle": "Berço Fundo",
+  "Casting Pit": "Poço de Fundição",
+  "Longlight": "Luz Distante",
+  "Domna": "Domna"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "Seu tanque principal. Dá conta de quase toda briga e passa por cima de soldados.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "Navios, veículos, torres",
   "Submarines, bombers, Bristler": "Submarinos, bombardeiros, Ouriço",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "Pequena lancha de foguetes do Lenj. Fica perto dele e atira em quem se aproxima.",
-  "Coxswain, soldiers, drones": "Timoneiro, soldados, drones"
+  "Coxswain, soldiers, drones": "Timoneiro, soldados, drones",
+  "Builds the Longlight in the open. Everybody hears it.": "Constrói a Luz Distante a céu aberto. Todo mundo ouve.",
+  "Builds the Domna in the open. Everybody hears it.": "Constrói a Domna a céu aberto. Todo mundo ouve.",
+  "Bombers, artillery, tanks": "Bombardeiros, artilharia, tanques",
+  "Needs dry ground or sea legs.": "Precisa de terra seca ou palafitas.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "Um farol que anda. O raio queima tudo numa linha, os drones atacam longe. Um por partida.",
+  "Many units at once": "Muitas unidades de uma vez",
+  "Walks everywhere. Only in the sea does its shield come back.": "Anda por toda parte. O escudo só se recupera no mar.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "Um alto-forno que anda. O martelo quebra prédios, a escória queima o chão. Um por partida.",
+  "Buildings, tanks, soldiers": "Prédios, tanques, soldados",
+  "Walks everywhere. In deep water its fire goes out.": "Anda por toda parte. Em água funda, o fogo se apaga."
  },
  "abilities and effects": {
   "Lock Down": "Fincar Pé",
@@ -604,7 +618,11 @@
   "In a snare": "No laço",
   "A snare holds it: shoot or wait": "Preso por um laço: atire ou espere",
   "Hit a mine": "Pegou uma mina",
-  "Slow for a moment": "Lento por um instante"
+  "Slow for a moment": "Lento por um instante",
+  "Great Light": "Grande Luz",
+  "Blinds all enemies nearby for 8 seconds": "Cega os inimigos próximos por 8 segundos",
+  "Eruption": "Erupção",
+  "Burning rocks fall on the enemy for 5 seconds": "Rochas em brasa caem no inimigo por 5 segundos"
  },
  "countries": {
   "United States": "Estados Unidos",
@@ -2509,7 +2527,9 @@
   "{0} lost#matches": {
    "one": "{0} derrota",
    "other": "{0} derrotas"
-  }
+  },
+  "{0} is being built": "Em construção: {0}",
+  "{0} builds {1}": "{0} constrói: {1}"
  },
  "powers of a commander": {
   "Smoke": "Fumaça",
@@ -2551,7 +2571,8 @@
   "Held for#the sea": "Parado",
   "Drives and shoots faster": "Anda e atira mais rápido",
   "No power": "Sem energia",
-  "Does nothing until the power is back": "Não faz nada até a energia voltar"
+  "Does nothing until the power is back": "Não faz nada até a energia voltar",
+  "Giants": "Gigantes"
  },
  "hints": {
   "No more hints": "Chega de dicas",
@@ -2705,6 +2726,7 @@
   "Hints in the match": "Dicas na partida",
   "Only until your first tank.": "Só até o seu primeiro tanque.",
   "Bright flashes": "Clarões fortes",
+  "Camera shake": "Tremor da câmera",
   "White screen at a nuclear blast.": "Tela branca na explosão nuclear.",
   "Pause in the background": "Pausar em segundo plano",
   "The match waits until you come back.": "A partida espera você voltar.",
