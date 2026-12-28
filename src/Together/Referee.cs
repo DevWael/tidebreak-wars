@@ -341,7 +341,7 @@ internal sealed partial class Referee
                 int first = from.Num(0);
                 for (int count = from.Num(0, Post.MostTurns), n = 0; n < count; n++) { Turn turn = Post.ReadTurn(ref from); if (first + n == _next) Issue(turn with { Keep = false }); }
                 break;
-            case Word.Again when Playing: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
+            case Word.Again when Playing || Setup is { War: not 0 }: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
             case Word.Bye:
                 if (Setup == null) Stand(member);
                 else { member.Left = true; Lose(member, now); }

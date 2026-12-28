@@ -25,7 +25,7 @@ public sealed record PlayedRound(int Round, int Region, int Enemy, bool Attack, 
 public sealed partial class Alliance
 {
     public const int Most = 4, Layout = 1, MostName = 20;
-    private const int MostFriends = 32, MostRounds = 2000;
+    private const int MostFriends = 32, MostRounds = 2000, MostPowers = 5; // with four friends and four powers every one has a colour of his own
 
     public int Version { get; set; } = Layout;
     public War War { get; set; } = null!;
@@ -44,6 +44,9 @@ public sealed partial class Alliance
 
     /// <summary>The colours of the powers that are still there. A friend has another one.</summary>
     public bool IsTaken(int colour) => War.Powers.Skip(1).Any(p => p.Fell == 0 && p.Colour == colour);
+
+    /// <summary>A power that is still there has this country. No friend has it too, or nobody could tell their flags apart.</summary>
+    public bool IsEnemy(string country) => War.Powers.Skip(1).Any(p => p.Fell == 0 && p.Country == country);
 
     public Friend? Known(ulong key) => Friends.Find(f => f.Key == key);
 
@@ -193,8 +196,8 @@ public sealed partial class Alliance
     private bool MakesSense()
     {
         bool Who(int friend) => friend >= 0 && friend < Friends.Count;
-        return War.MakesSense() && War.Version == War.Layout
-            && Friends is { Count: <= MostFriends } && Friends.All(f => f is { Name.Length: > 0 and <= MostName } && !f.Name.Any(char.IsControl) && Country.Find(f.Country) != null && f.Colour is >= 0 and < World.MostPlayers) && Friends.DistinctBy(f => f.Key).Count() == Friends.Count
+        return War.MakesSense() && War.Version == War.Layout && War.Powers.Length <= MostPowers
+            && Friends is { Count: <= MostFriends } && Friends.All(f => f is { Name.Length: > 0 } && f.Name.EnumerateRunes().Count() <= MostName && !f.Name.Any(char.IsControl) && Country.Find(f.Country) != null && f.Colour is >= 0 and < World.MostPlayers) && Friends.DistinctBy(f => f.Key).Count() == Friends.Count
             && Here is { Length: <= Most } && Here.All(Who) && Here.Distinct().Count() == Here.Length && Here.Length > 0 == (War.Fight != null)
             && Rounds is { Count: <= MostRounds } && Rounds.All(r => r is { Deeds.Length: <= Most } && r.Round >= 1 && r.Region >= 0 && r.Region < Coast.Regions.Length && r.Enemy > 0 && r.Enemy < War.Powers.Length && r.Deeds.All(d => d != null && Who(d.Friend) && d is { Beaten: >= 0, Lost: >= 0 }));
     }

@@ -41,14 +41,14 @@ internal sealed partial class Referee
         Chair[] old = [.. here.Select((_, n) => before(n))];
         Table = Together.Table.OfWar(war, new Chair(ChairKind.Open, 0));
         for (int n = 0; n < here.Length; n++) (here[n].Chair, here[n].Mark) = (n, new(n, -1, -1, -1)); // all of them first: a chair of before is perhaps no more
-        for (int n = 0; n < here.Length; n++)
+        foreach (int n in Enumerable.Range(0, here.Length).OrderBy(n => war.Known(here[n].Print) != null ? 0 : 1)) // whoever has a colour in this war chooses before the others
         {
             Table.Chairs[n] = Dress(war, old[n] with { Kind = ChairKind.Person, Name = here[n].Name }, null, here[n].Print);
         }
         _marksChanged = true;
     }
 
-    /// <summary>Everybody has a country and a colour that is neither that of a friend nor that of a power of the coast. Whoever has fought in this war before finds what he had.</summary>
+    /// <summary>Everybody has a colour that no friend and no power of the coast has, and a country that no power has. Whoever has fought in this war before finds what he had.</summary>
     /// <param name="old">What he had until now, or null when he has just sat down.</param>
     private Chair Dress(Alliance war, Chair chair, Chair? old, ulong key = 0)
     {
@@ -57,6 +57,11 @@ internal sealed partial class Referee
         bool Free(int colour) => colour >= 0 && !war.IsTaken(colour) && _members.All(m => Table.Chairs[m.Chair] is var other && (ReferenceEquals(other, old) || other.Kind != ChairKind.Person || other.Name == chair.Name || other.Colour != colour));
         if (!Free(chair.Colour)) chair = chair with { Colour = old != null && Free(old.Colour) ? old.Colour : _bright.First(Free) };
         if (chair.Country == Together.Table.Any) chair = chair with { Country = war.War.Powers[War.Player].Country };
+        if (war.IsEnemy(chair.Country))
+        {
+            Union union = Country.Find(chair.Country)!.Union;
+            chair = chair with { Country = old != null && !war.IsEnemy(old.Country) && old.Country != Together.Table.Any ? old.Country : Country.All.Where(c => !war.IsEnemy(c.Id)).OrderBy(c => c.Union == union ? 0 : 1).First().Id };
+        }
         return chair with { Team = 0, Start = -1, Ready = true };
     }
 
@@ -119,7 +124,9 @@ internal sealed partial class Referee
     private void TakeNewer(Member member, ref Unpacking from)
     {
         Alliance his = Post.ReadAlliance(ref from);
-        if (Table.War is not { } war || his.Id != war.Id || his.War.Round <= war.War.Round || war.Known(member.Print) == null || his.Known(member.Print) == null) return;
+        if (Table.War is not { } war || his.Id != war.Id || his.War.Round <= war.War.Round || his.Known(member.Print) == null) return;
+        // Our own may be too old to know him. Then his must know whoever has opened it.
+        if (war.Known(member.Print) == null && (_members.Find(m => m.Chair == 0) is not { } host || his.Known(host.Print) == null)) return;
         _note($"{member.Name} brings round {his.War.Round}, we had {war.War.Round}");
         SetWar(his);
     }

@@ -86,6 +86,7 @@ public sealed partial class CoastScreen(War? war) : Control
 
     internal void Choose(int? region)
     {
+        if (IsFreshTogether) return; // first the host says how the war begins
         if (_war.Fight is { } fight) region = fight.Region; // until it is over nothing else can be done
         int? before = _chosen;
         _chosen = region;
