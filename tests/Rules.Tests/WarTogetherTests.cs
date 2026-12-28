@@ -145,7 +145,7 @@ public class WarTogetherTests
         public readonly Village Village = new();
         public readonly List<Session> All = [];
         private readonly ICarrier _first;
-        public House(Alliance war) { _first = Village.House(); All.Add(Session.Host(_first, Passport.New("Nour", "egypt"), Table.OfWar(war, new Chair(ChairKind.Open, 0, "egypt", 0)), clock: () => Now, rules: 1)); Wait(50); }
+        public House(Alliance war, Passport? pass = null) { _first = Village.House(); All.Add(Session.Host(_first, pass ?? Passport.New("Nour", "egypt"), Table.OfWar(war, new Chair(ChairKind.Open, 0, "egypt", 0)), clock: () => Now, rules: 1)); Wait(50); }
         public Session Join(string name, string country, Passport? pass = null, Alliance? kept = null)
         {
             Session guest = Session.Join(Village.House(), new IPEndPoint(IPAddress.Loopback, _first.Port), pass ?? Passport.New(name, country), clock: () => Now, rules: 1);
@@ -217,5 +217,54 @@ public class WarTogetherTests
     {
         string told = WarVillages.Play(3, 2, 240, 11, new Weather(40, 30, 30, 20), 16, "1:leave=0");
         Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
+    public void A_name_of_twenty_signs_that_take_two_letters_each_does_not_stop_the_war()
+    {
+        Alliance war = Alliance.Begin(3, "egypt", BotLevel.Medium);
+        war.Choose(Any(war.War, 0), [new Friend(1, string.Concat(Enumerable.Repeat("\U0001F525", 20)), "egypt", 0)]);
+        Assert.NotNull(Alliance.Read(war.Write()));
+    }
+
+    [Fact]
+    public void No_friend_has_the_country_of_a_power()
+    {
+        using var house = new House(After(2, 1));
+        string enemy = house.All[0].War!.War.Powers[1].Country;
+        Session guest = house.Join("Sami", enemy);
+        Assert.False(guest.War!.IsEnemy(guest.Table!.Chairs[1].Country));
+        guest.Wish(guest.Table.Chairs[1] with { Country = enemy });
+        house.Wait(300);
+        Assert.False(guest.War.IsEnemy(guest.Table.Chairs[1].Country));
+    }
+
+    [Fact]
+    public void A_friend_who_is_new_to_an_old_war_brings_the_later_one_when_it_knows_the_host()
+    {
+        Passport nour = Passport.New("Nour", "egypt"), omar = Passport.New("Omar", "iran");
+        Alliance old = After(2, 1, 5), late = Alliance.Read(old.Write())!;
+        for (int n = 0; n < 2; n++) { late.Choose(Any(late.War, n), [new Friend(nour.Print, "Nour", "egypt", 0), new Friend(omar.Print, "Omar", "iran", 6)]); late.Finish(late.War.Mark, true, []); }
+        using var house = new House(old, nour);
+        house.Join("Omar", "iran", omar, late);
+        Assert.All(house.All, s => Assert.Equal(5, s.War!.War.Round));
+    }
+
+    [Fact]
+    public void A_round_can_be_given_up_while_a_friend_still_loads()
+    {
+        using var house = new House(After(2, 2));
+        Session host = house.All[0], guest = house.Join("Sami", "france");
+        Assert.True(host.StartRound(Any(host.War!.War, 0)));
+        house.Wait(400);
+        var match = new Match(host.TakeArrival()!.Setup);
+        host.Loaded();
+        house.Wait(200);
+        Assert.True(host.FinishRound(match, false));
+        host.IsOver();
+        host.Again();
+        house.Wait(500);
+        Assert.All(house.All, s => { Assert.Equal(Stage.Table, s.Stage); Assert.Equal(4, s.War!.War.Round); });
+        Assert.Equal(host.War!.Print(), guest.War!.Print());
     }
 }

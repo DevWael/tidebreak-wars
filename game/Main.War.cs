@@ -19,8 +19,8 @@ public partial class Main
 
     internal void GiveUpRound(bool won)
     {
-        if (Friends is not { IsHost: true } session || _battle is not { } battle || !session.FinishRound(battle.Match, won)) return;
-        Wars.Keep(session.War!);
+        if (Friends is not { IsHost: true } session || _battle is not { } battle) return;
+        if (session.FinishRound(battle.Match, won)) Wars.Keep(session.War!);
         session.IsOver();
         session.Again();
     }

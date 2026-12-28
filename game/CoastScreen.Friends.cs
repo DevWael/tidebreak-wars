@@ -106,14 +106,14 @@ public sealed partial class CoastScreen
         _plates?.Renew();
         ShowAddress();
         // The gifts are dealt out to others now.
-        if (_news == null && !_war.Over && _chosen is { } region && _side != null && _question == null && _war.FightFor(region) is { } fight) ShowRegion(region, fight);
+        if (_news == null && !_war.Over && _chosen is { } region && _side != null && _question == null) ShowRegion(region, _war.FightFor(region));
         QueueRedraw();
     }
 
     /// <summary>The level is another one, and all the rest is as it was: the map stays.</summary>
     internal bool TakesLevel(Alliance other)
     {
-        if (_friends == null || other.Id != _friends.Alliance.Id || other.War.Round != _war.Round || other.Rounds.Count != _friends.Alliance.Rounds.Count) return false;
+        if (_friends == null || other.Id != _friends.Alliance.Id || other.War.Round != _war.Round || other.Rounds.Count != _friends.Alliance.Rounds.Count || !other.War.Powers.Select(p => p.Country).SequenceEqual(_war.Powers.Select(p => p.Country))) return false;
         (_war.Skill, _war.FirstSkill) = (other.War.Skill, other.War.FirstSkill);
         FriendsChanged();
         return true;

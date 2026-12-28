@@ -72,11 +72,12 @@ public sealed partial class Session
     private void HearWar(ref Unpacking from)
     {
         Alliance war = Post.ReadAlliance(ref from);
+        // The next host is perhaps still some ticks before the end of a match that is counted here already.
+        if (Setup != null && war.War.Fight != null && War?.Id == war.Id && war.War.Round < War.War.Round) return;
         if (_finished != 0 && War?.Id == war.Id && war.War.Fight == null && war.War.Round == War.War.Round && war.Print() != _finished) { WarsApart++; Note($"the war of the host is another one: {war.Print():x16}"); }
-        bool first = War?.Id != war.Id;
         (War, _finished) = (war, 0);
         // I was there when the host was not.
-        if (first && _referee == null && KeptWar?.Invoke(war.Id) is { } mine && mine.War.Round > war.War.Round) _up?.Send(Post.Put(mine));
+        if (war.War.Fight == null && _referee == null && KeptWar?.Invoke(war.Id) is { } mine && mine.War.Round > war.War.Round) _up?.Send(Post.Put(mine));
     }
 
     private void HearMarks(ref Unpacking from)
