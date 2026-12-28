@@ -694,6 +694,16 @@ def drone_truck():
         for z in (2.62, -1.52, -2.72):
             d.wheel(m, 1.03, z, 0.54, 0.46, hub="forged", lugs=16, bolts=8)
         arc_guard(m, 0.62, 1.28, 0.54, 2.62, 0.70, -1.35, 1.35, 7)
+        for q in (-0.95, -0.45, 0.10, 0.62, 1.08):    # joints and rivets of the mudguard
+            w = np.array([0, np.cos(q), np.sin(q)])
+            m.gap([np.array([e, 0.54, 2.62]) + w * 0.703 for e in (0.66, 1.26)], w, 0.028)
+        for q in np.linspace(-1.2, 1.2, 13):
+            w = np.array([0, np.cos(q), np.sin(q)])
+            m.bolts([np.array([1.23, 0.54, 2.62]) + w * 0.70], w, 0.022)
+        for x, y0, y1, z0, z1 in ((1.262, 0.56, 0.88, 0.76, 1.64), (1.252, 0.60, 1.00, -0.76, 0.06)):    # the lockers have lids
+            m.outline([[x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1]], 0.03, 0.18, 0.026, 0.02)
+            with m.baked():
+                m.box([x + 0.005, y1 - 0.09, (z0 + z1) / 2], [0.05, 0.06, 0.18], "gun")
         with m.only(0, 2):
             m.box([1.04, 0.72, 1.20], [0.44, 0.40, 1.10], "lowsteel", bottom=True, bevel=0.04)
             m.box([1.02, 0.80, -0.35], [0.46, 0.50, 1.00], "iron", bottom=True, bevel=0.04)
@@ -708,8 +718,11 @@ def drone_truck():
         for x in np.linspace(-0.42, 0.42, 5):
             h = np.sqrt(0.52 ** 2 - x * x)
             m.tube([x, 1.12 - h, 3.49], [x, 1.12 + h, 3.49], 0.045, "iron", 8)
+    boiler_fittings(m, 1.12, 0.66, 1.96, 3.28)
+    m.bolts([[x, y, 3.752] for x in (-1.02, -0.80, 0.80, 1.02) for y in (0.60, 0.72)], [0, 0, 1], 0.028, "forged")
     m.box([0, 0.66, 3.64], [2.30, 0.28, 0.22], "caution", bottom=True, bevel=0.04)
-    body(m, [[(0.98, 0.80, 0.70), (1.06, 1.24, 0.68), (1.04, 1.60, 0.68), (0.90, 2.28, 0.76)], [(0.98, 0.80, 1.90), (1.06, 1.24, 1.92), (1.04, 1.60, 1.90), (0.90, 2.28, 1.62)]], "lowsteel", bevel=0.06)
+    cab = ([(0.98, 0.80, 0.70), (1.06, 1.24, 0.68), (1.04, 1.60, 0.68), (0.90, 2.28, 0.76)], [(0.98, 0.80, 1.90), (1.06, 1.24, 1.92), (1.04, 1.60, 1.90), (0.90, 2.28, 1.62)], 1.66, 2.18, 2.44)
+    body(m, cab[:2], "lowsteel", bevel=0.06)
     m.slab([(1.02, 1.84), (1.02, 0.66), (-1.02, 0.66), (-1.02, 1.84)], 2.26, 2.44, "team", inset=0.03, bevel=0.05, bottom=True)
     rivets(m, [[-0.98, 2.44, 1.78], [0.98, 2.44, 1.78], [0.98, 2.44, 0.70], [-0.98, 2.44, 0.70]], UP, 0.24, 0.028)
     for x in (-0.46, 0.46):
@@ -717,9 +730,16 @@ def drone_truck():
             m.face([[x - 0.38, 1.68, 1.875], [x + 0.38, 1.68, 1.875], [x + 0.36, 2.20, 1.665], [x - 0.36, 2.20, 1.665]], "lantern")
     for _ in m.both("cab"):
         m.face([[1.032, 1.66, 1.74], [1.032, 1.66, 0.94], [0.925, 2.18, 0.98], [0.925, 2.18, 1.56]], "glass")
-        m.gap([[1.07, 0.88, 0.90], [1.07, 1.56, 0.90]], [1, 0, 0], 0.03)
+    cab_fittings(m, *cab, [[[x - 0.38, 1.68, 1.877], [x + 0.38, 1.68, 1.877], [x + 0.36, 2.20, 1.667], [x - 0.36, 2.20, 1.667]] for x in (-0.46, 0.46)],
+                 [[1.032, 1.66, 1.74], [1.032, 1.66, 0.94], [0.925, 2.18, 0.98], [0.925, 2.18, 1.56]], paint="lowsteel", lamps=(-0.30, 0.0, 0.30))
+    for side in (-1, 1):
+        so.number(m, "48", [side * 1.04, 1.04, 1.36], [side, -0.1, 0], [0, 1, 0], 0.26, colour=(0.62, 0.55, 0.40))
     # The bed.
     m.box([0, 1.20, -1.70], [2.46, 0.16, 4.40], "lowsteel", bottom=True, bevel=0.03)
+    bed_edge(m, 1.23, 1.20, -3.90, 0.4)
+    with m.only(0, 1):    # a crate and a coil of cable on the free part of the bed
+        d.plate(m, [[0.901, 1.32, 0.30], [0.901, 1.32, -0.50], [0.901, 1.76, -0.50], [0.901, 1.76, 0.30]], thick=0.04, material="lowsteel", bevel=0, slope=0.03)
+        d.plate(m, [[-0.901, 1.32, -0.50], [-0.901, 1.32, 0.30], [-0.901, 1.76, 0.30], [-0.901, 1.76, -0.50]], thick=0.04, material="lowsteel", bevel=0, slope=0.03)
     m.box([0, 1.54, -0.10], [1.80, 0.56, 0.90], "iron", bottom=True, bevel=0.04)
     for side in (-1, 1):
         with m.only(0, 2), m.same("ram"):
@@ -741,6 +761,12 @@ def drone_truck():
                 top, low = y + 0.27, y + 0.14
                 wing = [(x, q + 1.24), (x - 0.17, q + 0.86), (x - 0.60, q - 0.62), (x - 0.60, q - 0.88), (x + 0.60, q - 0.88), (x + 0.60, q - 0.62), (x + 0.17, q + 0.86)]
                 m.slab(wing[::-1], low, top, "iron", "team", high=[(x + (a - x) * 0.94, q + (b - q) * 0.95) for a, b in wing[::-1]], bottom=True, bevel=0.02)
+                with m.thin():
+                    for side in (-1, 1):    # joints of its wings, the flaps behind, and rivets
+                        m.gap([[x + side * 0.15, top + 0.003, q + 0.30], [x + side * 0.36, top + 0.003, q + 0.02]], UP, 0.022)
+                        m.gap([[x + side * 0.15, top + 0.003, q - 0.55], [x + side * 0.53, top + 0.003, q - 0.55]], UP, 0.026)
+                        m.gap([[x + side * 0.34, top + 0.003, q - 0.55], [x + side * 0.34, top + 0.003, q - 0.80]], UP, 0.022)
+                        m.row([x + side * 0.19, top, q + 0.62], [x + side * 0.51, top, q - 0.46], UP, 0.13, 0.017)
                 with m.only(0, 1):
                     drum(m, x, top + 0.02, [(q - 0.94, 0.13), (q + 0.60, 0.13), (q + 0.95, 0.10), (q + 1.32, 0.02)], ["bone", "bone", "gilt"], 8, back="ember")
                 with m.only(0, 2):
@@ -752,6 +778,46 @@ def drone_truck():
             m.row([half + 0.005, y - 0.24, z0 + 0.12], [half + 0.005, y - 0.24, z1 - 0.12], [1, 0, 0], 0.24, 0.03, "forged")
             with m.only(0, 1):
                 m.box([half + 0.02, y / 2, z0 + 0.10], [0.08, y, 0.12], "iron", bottom=True)
+            # Its walls have lids and ribs. Behind the lids are the engines that push the drones out.
+            wall = [[half, 0.0, z1], [half, 0.0, z0], [half, y, z0], [half, y, z1]]
+            for a in ((0.07, 0.46), (0.52, 0.89)):
+                b = (0.12, 0.52) if n == 0 else (0.30, 0.76)
+                with m.only(0, 1):
+                    d.plate(m, wall, a, b, 0.050, "lowsteel", 0, slope=0.03)
+                m.outline([d.on(wall, p, r, 0.052) for p, r in ((a[0], b[0]), (a[1], b[0]), (a[1], b[1]), (a[0], b[1]))], 0.09, 0.20, 0.028, 0.024)
+                with m.baked():
+                    m.box(d.on(wall, (a[0] + a[1]) / 2, b[1] - 0.05, 0.055), [0.05, 0.07, 0.22], "gun")
+                    for p in (a[0] + 0.06, a[1] - 0.06):
+                        m.box(d.on(wall, p, b[0] - 0.015, 0.02), [0.06, 0.09, 0.12], "iron")
+            if n:
+                with m.baked():
+                    m.box(d.on(wall, 0.48, 0.11, 0.004), [0.03, 0.16, 1.70], "caution", bottom=True)
+            with m.only(0, 1):
+                m.box([half + 0.02, y / 2, z1 - 0.10], [0.08, y, 0.10], "iron", bottom=True)
+    # The wall that looks over the cab: two lids, and a stripe that warns.
+    wall = [[-half, 0, 2 * step], [half, 0, 2 * step], [half, 0.62, 2 * step], [-half, 0.62, 2 * step]]
+    for a in ((0.06, 0.46), (0.54, 0.94)):
+        with m.only(0, 1):
+            d.plate(m, wall, a, (0.34, 0.90), 0.050, "lowsteel", 0, slope=0.03)
+        m.outline([d.on(wall, p, r, 0.052) for p, r in ((a[0], 0.34), (a[1], 0.34), (a[1], 0.90), (a[0], 0.90))], 0.09, 0.20, 0.028, 0.024)
+    with m.baked():
+        m.box([0, 0.10, 2 * step + 0.004], [half * 1.84, 0.12, 0.03], "caution", bottom=True)
+    # Behind: two doors with bars that lock them, hinges, and lamps.
+    high = 0.74 + rise
+    with m.only(0, 1):
+        for _ in m.both("door"):
+            d.plate(m, [[1.20, 0.10, 0], [0.04, 0.10, 0], [0.04, high - 0.14, 0], [1.20, high - 0.14, 0]], thick=0.05, material="lowsteel", bevel=0, slope=0.03)
+            m.tube([0.20, 0.06, -0.085], [0.20, high - 0.10, -0.085], 0.032, "gun", 5, ends=False)
+            m.box([0.31, 0.72, -0.09], [0.30, 0.07, 0.05], "gilt", bottom=True)
+            for y in (0.34, high - 0.38):
+                with m.same("hinge"):
+                    m.box([1.19, y, -0.05], [0.20, 0.12, 0.10], "iron", bottom=True)
+    for _ in m.both("door"):
+        m.outline([[1.10, 0.18, -0.052], [0.34, 0.18, -0.052], [0.34, high - 0.22, -0.052], [1.10, high - 0.22, -0.052]], 0.0, 0.22, 0.028, 0.024)
+        with m.baked():
+            m.box([0.72, 0.34, -0.055], [0.70, 0.16, 0.03], "caution", bottom=True)
+            for y in (0.95, 1.05, 1.15, 1.25):
+                m.box([0.72, y, -0.055], [0.52, 0.05, 0.04], "black", bottom=True)
     m.place()
     # The mast that speaks to the drones.
     with m.only(0, 2):
