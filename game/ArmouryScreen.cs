@@ -62,7 +62,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
 
     // ---- The keys on the screen ----
 
-    private void Build()
+    internal void Build()
     {
         foreach (Node old in _panels.GetChildren()) { _panels.RemoveChild(old); old.QueueFree(); }
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
