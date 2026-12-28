@@ -38,7 +38,7 @@ public partial class Graphics : Node
     private int _count, _slow, _waits, _puzzles;
     private Strain? _strain;
     private ulong _compiled;
-    private double _time, _rest = LoadingTime;
+    private double _time, _waited, _rest = LoadingTime;
     private const double LoadingTime = 3; // the first seconds of a match are loading, not playing
 
     /// <summary>
@@ -175,6 +175,7 @@ public partial class Graphics : Node
         if (_count == 0) _compiled = Compiled();
         _time += delta;
         (_cards[_count], _processors[_count]) = (_strain?.Card ?? 0, _strain?.Processor ?? 0);
+        _waited += _strain?.Waited ?? 0;
         _frames[_count++] = delta;
         if (_time < Measure && _count < _frames.Length) return;
 
@@ -187,13 +188,14 @@ public partial class Graphics : Node
         bool compiles = _compiled != Compiled() && _waits < 4;
         _waits = compiles ? _waits + 1 : 0;
         (float card, float processor) = (Middle(_cards), Middle(_processors));
+        bool waits = _waited / _count > 2; // ms, for the rules: at 16x a slow tick holds up the pictures, and no setting helps
         Rest(compiles ? 1 : 0); // then this was no fair measurement
         if (compiles) return;
         FitScreen(); // the window may be on another screen now
         // A little too slow must happen twice in a row, so that one bad moment changes nothing. Far too slow is no moment.
         bool far = Math.Max(rate, middle) < 0.7 * wanted, late = counted > 0 && rate < wanted;
         (Slow who, float able, float ready) = Easing.Judge(late, (float)Turn(), (float)(1000 / rate), card, processor);
-        _slow = late || who != 0 ? _slow + 1 : 0;
+        _slow = late && !waits || who != 0 ? _slow + 1 : 0;
         if (!late || who != 0) _puzzles = 0;
         if (_slow == 0 || _slow < 2 && !far) return;
         _slow = 0;
@@ -223,7 +225,7 @@ public partial class Graphics : Node
     private void Rest(double seconds)
     {
         _rest = seconds;
-        _time = _count = 0;
+        _time = _waited = _count = 0;
     }
 
     /// <summary>58 frames a second, but never more than the screen shows: at 60 Hz the game cannot be faster than 60.</summary>

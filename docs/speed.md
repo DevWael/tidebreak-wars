@@ -50,6 +50,7 @@ For development: `--speedtest --quick --quit` measures one or two pictures of ev
 - **Little by little.** No more goes than is needed. The player is only told when one can see it.
 - **Far too slow** (less than 70% of the wanted rate, and the graphics card is the reason): at once to a preset and a number of points that fit, `Graphics.Easier`.
 - **Pictures are late, but nobody is busy:** then it is another program. Only what nobody misses goes. When it stays like that three times, it counts as the graphics card.
+- **At a high speed of the game** the pictures can wait for the rules. No setting helps there, so nothing is lowered for it (`Strain.Wait`).
 - It never goes up again by itself, so it cannot swing.
 
 | Order | For the graphics card | For the processor |
