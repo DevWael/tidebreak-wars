@@ -106,6 +106,8 @@ Computers stood in for the persons, all of the level of the waves (December 28, 
 
 ![The break before a wave, with the sides shared out](../design/shots/survival-together-break.jpg) ![A side that two have taken, on the ground](../design/shots/survival-together-side.jpg)
 
+![The table before the match](../design/shots/survival-together-table.jpg)
+
 ![Two computers, the same plan: the host](../design/shots/survival-together-host.jpg) ![and the guest, who is ready](../design/shots/survival-together-guest.jpg)
 
 ## Several people: what was decided
