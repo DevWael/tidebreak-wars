@@ -143,13 +143,31 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         OrderKind.ForceFire => T("Shelling a place"), OrderKind.LayMines => NoMoneyForMines(now, i) ? T("No money for mines") : T("Laying mines"), OrderKind.AwaitTide => T("Waits for the sea"), _ => now.Aim[i] >= 0 ? T("Fighting") : now.Depths[i] switch { Depth.Under => T("Lies in wait"), Depth.Shallow => T("Too shallow to hide"), _ => T("Ready", "unit") },
     };
 
+    private int _ledBy = -1, _tiles; // which types are shown when there are too many
+
     /// <summary>A tile for each type: its picture, how many there are, and under it a small bar for each single unit.</summary>
     private void PaintTiles(Snapshot now, Rect2 box)
     {
-        IGrouping<int, int>[] types = [.. Battle.Selected.OrderBy(i => i).GroupBy(i => (int)now.Type[i]).OrderBy(g => g.Key)];
+        IGrouping<int, int>[] all = [.. Battle.Selected.OrderBy(i => i).GroupBy(i => (int)now.Type[i]).OrderBy(g => g.Key)], types = all;
         Mover[] caught = [.. Battle.Routes.Pointers.Where(r => r.Leg.Risk is Risk.NoWayBack or Risk.SeaFirst).Select(r => r.Type.Mover)];
         const float high = 66, gap = 6, foot = 13;
         float wide = Math.Min(types.Length == 1 ? 300 : 168, (box.Size.X - (types.Length - 1) * gap) / types.Length);
+        // More types than have room for their pictures: some of them, the leading one among these, and a key for the next ones.
+        const int most = 8;
+        const float turn = 46;
+        if (all.Length > most)
+        {
+            if (_ledBy != Battle.Subgroup) (_ledBy, _tiles) = (Battle.Subgroup, Math.Max(0, Array.FindIndex(all, g => g.Key == Battle.Subgroup)) / most);
+            int pages = (all.Length + most - 1) / most;
+            _tiles %= pages;
+            types = [.. all.Skip(_tiles * most).Take(most)];
+            wide = (box.Size.X - turn - most * gap) / most;
+            var more = new Rect2(box.End.X - turn, box.Position.Y - 2, turn, high);
+            Part(this, more, new Color("12252f"), Hovers(more) ? Ink : new Color(Line, 0.6f));
+            Plain(this, new Vector2(more.GetCenter().X, more.Position.Y + 32), $"+{all.Length - types.Length}", 21, Gold, HorizontalAlignment.Center, Title);
+            Icon(this, "right", new Vector2(more.GetCenter().X, more.Position.Y + 48), 18, Ink);
+            Button(more, _ => _tiles++, new Tip(T("More"), ""));
+        }
         var pips = new List<(Rect2 Box, int Unit)>();
         for (int n = 0; n < types.Length; n++)
         {
