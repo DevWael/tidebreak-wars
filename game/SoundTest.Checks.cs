@@ -85,23 +85,49 @@ public partial class SoundTest
         // Room for 32: soft tones everywhere, then something that matters more, and something that matters less.
         await Until(() => !sounds.Mixer.Playing.Any(), 5);
         AudioStream[] tone = [Tone(196, 6)], silence = [Tone(196, 2)];
-        void Ask(string name, AudioStream[] clips, Weight weight, int n) => sounds.Mixer.Ask(name, clips, here + new Vector3(n % 8 * 6 - 24, 0, n / 8 * 6 - 12), clips == tone ? -24 : -75, weight, 0.04, false);
-        for (int n = 0; n < Mixer.Room; n++) Ask($"tone{n}", tone, Weight.Near, n);
-        await Wait(1);
-        int[] cut = [.. sounds.Tally.Cut], left = [.. sounds.Tally.Left];
-        _out.Clear();
-        await Wait(0.8);
-        _out.Listen();
-        double calm = Bend();
-        _out.Clear();
-        for (int n = 0; n < 5; n++) { Ask($"great{n}", silence, Weight.Big, n); await Wait(0.15); }
-        _out.Listen();
-        double steal = Bend();
+        void Ask(string name, AudioStream[] clips, Weight weight, int n) => sounds.Mixer.Ask(name, clips, here + new Vector3(n % 8 * 6 - 24, 0, n / 8 * 6 - 12), clips == silence ? -75 : -24, weight, 0.04, false);
+        int[] cut = [], left = [];
+        double calm = 0, steal = 0;
+        bool whole = false;
+        // Nothing but these tones may be in the recording: one other sound that begins bends sharper than all of them.
+        Alone(true);
+        // When the machine stands still for seconds, the tones end meanwhile, or the recording is full and a piece is missing,
+        // which sounds like a click. That says nothing about the game, so it is done again. A whole recording counts, whatever it says.
+        for (int turn = 0; turn < 5; turn++)
+        {
+            await Until(() => !sounds.Mixer.Playing.Any(), 10);
+            ulong began = Time.GetTicksMsec();
+            for (int n = 0; n < Mixer.Room; n++) Ask($"tone{n}", tone, Weight.Near, n);
+            await Wait(1);
+            (cut, left) = ([.. sounds.Tally.Cut], [.. sounds.Tally.Left]);
+            _out.Clear();
+            await Wait(0.8);
+            _out.Listen();
+            calm = Bend();
+            long lost = _out.Lost;
+            _out.Clear();
+            for (int n = 0; n < 5; n++) { Ask($"great{n}", silence, Weight.Big, n); await Wait(0.15); }
+            _out.Listen();
+            steal = Bend();
+            lost += _out.Lost;
+            double took = (Time.GetTicksMsec() - began) / 1000.0;
+            if (whole = lost == 0 && took < 5) break; // the tones last 5.8 s at least
+            GD.Print($"     the machine stood still: {took:F1} s instead of 2.6, {lost} samples missing. Once more");
+        }
         Check("what matters more gets its place at once", sounds.Mixer.Playing.Count(p => p.Weight == Weight.Big) == 5 && sounds.Tally.Cut[(int)Weight.Near] - cut[(int)Weight.Near] == 5);
-        Check("a sound that is cut off does not click", calm > 0 && steal < calm * 2.5, $"{steal / calm:F2} times the sharpest bend of the tones themselves");
+        Check("a sound that is cut off does not click", whole && calm > 0 && steal < calm * 2.5, $"{steal / calm:F2} times the sharpest bend of the tones themselves{(whole ? "" : ", but no recording was whole")}");
         for (int n = 0; n < 5; n++) Ask($"small{n}", silence, Weight.Small, n);
         await Frames(2);
         Check("what matters less waits outside", sounds.Tally.Left[(int)Weight.Small] - left[(int)Weight.Small] == 5 && sounds.Mixer.Playing.Count() == Mixer.Room, $"{sounds.Mixer.Playing.Count()}");
+
+        // The same ear does hear a click: one tone that breaks off in the middle of its file, at the height of a wave.
+        _out.Clear();
+        Ask("broken", [Tone(196, 1, 58.25f / 196)], Weight.Big, 6);
+        await Wait(0.6);
+        _out.Listen();
+        double broken = Bend();
+        Check("and a click would be heard", broken > calm * 2.5, $"{broken / calm:F0} times");
+        Alone(false);
 
         // Files may be missing. Then the next best is heard, or nothing, and the game goes on.
         Check("there is a file for every sound", SoundTable.Rows.All(r => sounds.Has(r.Name)));
@@ -138,6 +164,12 @@ public partial class SoundTest
         Check("forty equal ones at one place become one", sounds.Tally.Played.Sum() - played == 1 && sounds.Tally.Joined.Sum() - joined == 39);
     }
 
+    /// <summary>Only the sounds of the map are heard, or everything again.</summary>
+    private static void Alone(bool on)
+    {
+        foreach (string other in (string[])["Music", "Voices", "Ambience", "Commanders"]) AudioServer.SetBusMute(AudioServer.GetBusIndex(other), on); // no text
+    }
+
     /// <summary>The sharpest bend in what was heard. A tone that stops at once bends about 35 times sharper than it does by itself.</summary>
     private double Bend()
     {
@@ -146,12 +178,12 @@ public partial class SoundTest
         return most;
     }
 
-    private static AudioStreamWav Tone(float pitch, float seconds)
+    private static AudioStreamWav Tone(float pitch, float seconds, float breaks = 99)
     {
         const int rate = 44100;
         var data = new byte[(int)(rate * seconds) * 2];
         for (int n = 0; n < data.Length / 2; n++)
-            BitConverter.TryWriteBytes(data.AsSpan(n * 2), (short)(20000 * Math.Min(1, n / 4000.0) * Math.Min(1, (data.Length / 2 - n) / 4000.0) * Math.Sin(Math.Tau * pitch * n / rate)));
+            BitConverter.TryWriteBytes(data.AsSpan(n * 2), (short)(20000 * Math.Min(1, n / 4000.0) * Math.Min(1, (data.Length / 2 - n) / 4000.0) * (n < breaks * rate ? 1 : 0) * Math.Sin(Math.Tau * pitch * n / rate)));
         return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = rate, Data = data };
     }
 
