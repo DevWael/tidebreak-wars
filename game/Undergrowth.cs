@@ -12,7 +12,7 @@ public partial class Undergrowth : Node3D
     private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
     private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
     // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
-    private static readonly float[] Grass = [0.05f, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
+    private static readonly float[] Grass = [0, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
     private static readonly float[] Fern = [0, 0.05f, 0, 0, 0, 0, 0, 0.04f, 0, 0, 0.60f, 0, 0, 0, 0, 0.60f];
     private static readonly float[] Flower = [0, 0.75f, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0.1f, 0, 0, 0, 0, 0.2f];
     private static readonly float[] Crop = [0, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -40,14 +40,23 @@ public partial class Undergrowth : Node3D
 
         void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
         {
+            Vector4[] dunes = new Vector4[2];
             float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : likes[p])];
             (int across, int along, float loose) = size;
+            if (likes == Grass) // sand carries it above the highest water only. Marram grass holds the dunes of the Wadden Sea
+            {
+                int n = Array.IndexOf(terrain.Land.Palette, (byte)0);
+                if (n >= 0) dunes[n / 4][n % 4] = terrain.Land.Id == "wadden-sea" ? 1 : 0.08f;
+            }
             if (here.Max() < 0.02f) return; // nothing on this map carries it
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
             terrain.TeachGround(paint);
             paint.SetShaderParameter("leaves", Scenery.LeafPictures);
             paint.SetShaderParameter("likes_0", new Vector4(here[0], here[1], here[2], here[3]));
             paint.SetShaderParameter("likes_1", new Vector4(here[4], here[5], here[6], here[7]));
+            paint.SetShaderParameter("dunes_0", dunes[0]);
+            paint.SetShaderParameter("dunes_1", dunes[1]);
+            paint.SetShaderParameter("flood", Landscape.FloodLine);
             paint.SetShaderParameter("side", Square);
             paint.SetShaderParameter("patches", patches);
             paint.SetShaderParameter("blend", blend);

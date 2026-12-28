@@ -16,6 +16,9 @@ uniform sampler2D share_1 : filter_linear, repeat_disable;
 uniform sampler2D land_colour : source_color, filter_linear, repeat_disable;
 uniform vec4 likes_0;      // on which of the eight materials of the map it grows, and how thick
 uniform vec4 likes_1;
+uniform vec4 dunes_0;      // sand that carries grass in clumps, above the highest water
+uniform vec4 dunes_1;
+uniform float flood;
 uniform vec4 world;
 uniform vec2 map_size;
 uniform vec2 centre;       // where the player looks, in m
@@ -36,6 +39,11 @@ void vertex() {
 	float luck = INSTANCE_CUSTOM.x, high = textureLod(shape_map, at, 0.0).r;
 	vec4 some = textureLod(share_0, at, 0.0), more = textureLod(share_1, at, 0.0);
 	float grows = dot(some, likes_0) + dot(more, likes_1);
+	float dune = dot(some, dunes_0) + dot(more, dunes_1);
+	if (dune > 0.0) {
+		dune *= smoothstep(flood + 0.3, flood + 1.6, high);
+		grows += dune * (0.12 + 1.1 * smoothstep(0.50, 0.66, textureLod(paper_map, root / 47.0 + 0.6, 0.0).r));
+	}
 	if (broad > 0.0) {
 		// Fields are broad. What is narrow is a road or a bank, and nobody sows there.
 		for (int n = 0; n < 4; n++) {
@@ -78,6 +86,7 @@ void vertex() {
 	vec3 land = textureLod(land_colour, at, 0.0).rgb;
 	// The foot has the colour of the ground, so it grows out of it.
 	tone = mix(vec3(1.0), land * 3.5, blend) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
+	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
