@@ -45,9 +45,9 @@ public sealed partial class SetupScreen
         on.DrawRect(plate, new Color(1, 1, 1, 0.55f), false, 1.2f);
     }
 
-    private static void PaintNumber(CanvasItem on, Rect2 room, int? number)
+    private static void PaintNumber(CanvasItem on, Rect2 room, int? number, Color? ink = null)
     {
-        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", 22, Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", 22, ink ?? Menu.Ink, HorizontalAlignment.Center, Look.Strong);
         else Look.Icon(on, "chance", room.GetCenter(), 24, Open);
     }
 
@@ -93,6 +93,7 @@ public sealed partial class SetupScreen
         Vector2 size = panel.GetCombinedMinimumSize(), room = Size;
         Rect2 field = new(under.GlobalPosition - GlobalPosition, under.Size);
         float top = field.End.Y + 4 + size.Y <= room.Y - 8 ? field.End.Y + 4 : Math.Max(8, field.Position.Y - 4 - size.Y);
+        panel.Size = size; // first: from right to left it would grow out of the screen
         panel.Position = new Vector2(Math.Clamp(field.GetCenter().X - size.X / 2, 8, Math.Max(8, room.X - size.X - 8)), top);
         Reach(_list);
         if (_byKeys) now?.GrabFocus();

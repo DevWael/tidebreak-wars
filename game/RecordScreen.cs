@@ -72,7 +72,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center); // no text
         }
         if (empty) return;
-        Button delete = Menu.Key(foot, T("Delete the record"), Ask, 300, 56, Menu.Kind.Danger, 22);
+        Button delete = Menu.Key(foot, T("Delete the record"), Ask, 300, 56, Menu.Kind.Plain, 20);
         delete.Alignment = HorizontalAlignment.Left;
         Label key = Menu.Words(delete, T("Del"), 18, new Color("f0c3b9"), Look.Strong);
         key.HorizontalAlignment = HorizontalAlignment.Right;

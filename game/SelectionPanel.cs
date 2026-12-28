@@ -410,13 +410,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// <summary>What this building works on: the first job large, with how far it is, and the ones behind it.</summary>
     private void PaintWork(BaseView own, Rect2 box, UnitType type, int[] same)
     {
-        Part(this, box, new Color(0, 0, 0, 0.32f), new Color(Line, 0.35f));
         JobView[] jobs = [.. own.Jobs.Where(j => same.Contains(j.Maker))];
-        if (jobs.Length == 0)
-        {
-            Icon(this, "clock", box.GetCenter(), 34, new Color(Quiet, 0.45f));
-            return;
-        }
+        if (jobs.Length == 0) return;
+        Part(this, box, new Color(0, 0, 0, 0.32f), new Color(Line, 0.35f));
         JobView job = jobs[0];
         UnitType made = Battle.Match.World.Types[job.Type];
         bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;

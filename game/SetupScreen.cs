@@ -371,8 +371,9 @@ public sealed partial class SetupScreen : Control
 
         protected void Title(string name)
         {
-            int size = 18;
-            while (size > 13 && Look.Wide(name, size, Look.Strong) > Size.X - 14) size--;
+            bool narrow = Size.X < 110; // there all have the same small letters, and not only the long names
+            int size = narrow ? 14 : 18;
+            while (size > 12 && Look.Wide(name, size, Look.Strong) > Size.X - (narrow ? 5 : 14)) size--;
             Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 9), name, size, Chosen ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
         }
     }

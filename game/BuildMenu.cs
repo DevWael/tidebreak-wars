@@ -191,7 +191,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
             Part(this, tag, new Color(Dark, 0.85f));
-            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("d6e4ea") : own.Money < own.Price[index] ? Bad : Gold, font: Strong);
+            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can || own.Money < own.Price[index] ? new Color("b4c6d0") : Gold, font: Strong);
             // When the money for it will be there.
             if (dear && ready == 0 && own.Income > 0 && box.Size.X >= 90 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {

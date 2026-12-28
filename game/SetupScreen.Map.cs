@@ -55,9 +55,9 @@ public sealed partial class SetupScreen
                 Color colour = holder < 0 ? Open : ShadeOf(holder);
                 foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f)])
                 {
-                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = holder == 0 ? Colors.White : Menu.Dark, AntiAliasingSize = 0.8f };
+                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = holder == 0 ? Colors.White : holder > 0 && MatchChoice.Many ? MatchChoice.Seats[holder - 1].Team == 0 ? Look.Good : Look.Danger : Menu.Dark, AntiAliasingSize = 0.8f };
                     round.SetCornerRadiusAll((int)Reach);
-                    round.SetBorderWidthAll(holder == 0 ? 3 : 2);
+                    round.SetBorderWidthAll(holder == 0 || holder > 0 && MatchChoice.Many ? 4 : 2);
                     _keys[n].AddThemeStyleboxOverride(state, round);
                 }
                 Color ink = colour.Luminance > 0.42f ? Menu.Dark : Colors.White;

@@ -104,7 +104,7 @@ public sealed partial class SetupScreen
             [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>)((_, _) => { }), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Level = l })))))])); // no text
         Wishes(row, at + 1, field);
         if (!many) return;
-        Field(row, $"TeamOf{at + 1}", field, true, (on, room) => PaintNumber(on, room, seat.Team + 1), under => OpenList(under, T($"Team of computer {at + 1}"), 2, // no text
+        Field(row, $"TeamOf{at + 1}", field, true, (on, room) => PaintNumber(on, room, seat.Team + 1, seat.Team == 0 ? Look.Good : Look.Bad), under => OpenList(under, T($"Team of computer {at + 1}"), 2, // no text
             [.. Enumerable.Range(0, MatchChoice.Teams).Select(t => ($"Team{at + 1}{t + 1}", T($"Team {t + 1}"), t == 0 ? T("With you") : "", true, seat.Team == t, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Team = t })))))])); // no text
         Button away = Menu.Key(row, "", () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null })), 36, high, icon: "lost");
         away.Name = $"Level{at + 1}Closed"; // no text
@@ -146,26 +146,34 @@ public sealed partial class SetupScreen
         public override void _Draw()
         {
             const int gap = 8;
-            // One enemy who is left to chance is one of these.
-            bool open = all is [(null, _)];
-            Nation[] others = [.. Nation.All.Where(n => n.Union != Nation.Find(MatchChoice.Country)!.Union)];
-            (Nation? Nation, Color Colour)[] shown = open ? [.. others.Select(n => ((Nation?)n, all[0].Colour))] : all;
-            float wide = Math.Min((Size.X - gap * (shown.Length - 1)) / shown.Length, Size.Y * 0.8f), high = Math.Min(Size.Y - 4, wide / 0.8f);
+            float wide = Math.Min((Size.X - gap * (all.Length - 1)) / all.Length, Size.Y * 0.8f), high = Math.Min(Size.Y - 4, wide / 0.8f);
             if (high < 70) return;
             Look.Turn(this);
-            float x = (Size.X - wide * shown.Length - gap * (shown.Length - 1)) / 2;
-            if (open && Size.Y - high > 130) Look.Icon(this, "chance", new Vector2(Size.X / 2, (Size.Y - high) / 2), 84, new Color("7fa3b5"));
-            foreach ((Nation? nation, Color colour) in shown)
+            float x = (Size.X - wide * all.Length - gap * (all.Length - 1)) / 2;
+            foreach ((Nation? nation, Color colour) in all)
             {
                 var box = new Rect2(x, Size.Y - high, wide, high);
                 if (nation != null) CommanderFace.Draw(this, nation, box);
+                else if (all.Length == 1)
+                {
+                    // It will be one of these: they come one after the other, and a die says why.
+                    Nation[] others = [.. Nation.All.Where(n => n.Union != Nation.Find(MatchChoice.Country)!.Union)];
+                    double clock = Time.GetTicksMsec() / 3500.0;
+                    int now = (int)(clock % others.Length);
+                    CommanderFace.Draw(this, others[now], box);
+                    float next = Mathf.SmoothStep(0.8f, 1, (float)(clock % 1));
+                    if (next > 0) CommanderFace.Draw(this, others[(now + 1) % others.Length], box, next);
+                    var corner = new Vector2(box.End.X - 44, box.End.Y - 50);
+                    DrawCircle(corner, 32, new Color(Menu.Dark, 0.9f), true, -1, true);
+                    Look.Icon(this, "chance", corner, 42, Menu.Ink);
+                }
                 else
                 {
                     DrawRect(box, new Color("0f2733"));
                     Look.Icon(this, "chance", box.GetCenter(), Math.Min(wide, high) * 0.5f, new Color("7fa3b5"));
                     DrawRect(box.Grow(-0.75f), new Color("8c7440"), false, 1.5f);
                 }
-                if (open) DrawRect(box, new Color(Menu.Dark, 0.55f)); else DrawRect(new Rect2(box.Position.X, box.End.Y - 6, wide, 6), colour);
+                DrawRect(new Rect2(box.Position.X, box.End.Y - 6, wide, 6), colour);
                 x += wide + gap;
             }
             Look.Straight(this);
