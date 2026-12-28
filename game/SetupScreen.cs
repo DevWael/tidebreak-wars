@@ -239,10 +239,13 @@ public sealed partial class SetupScreen : Control
              (T("Unlimited money"), "", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
         Rule(Half(means), T("Big weapons"), bases ? "" : T("Not in this match"),
             national ? [all, Weapon(T("No nuclear missiles"), "", MassWeapons.National), none] : [all, none], bases);
-        // The three with short answers share a row.
+        // The four with short answers share a row.
         Rule(Half(brief), T("Powers"), bases ? "" : T("Not in this match"),
             [(T("On", "powers"), "", MatchChoice.Boons, () => MatchChoice.SetBoons(true)),
              (T("Off", "powers"), "", !MatchChoice.Boons, () => MatchChoice.SetBoons(false))], bases);
+        Rule(Half(brief), T("Giants"), bases ? "" : T("Not in this match"),
+            [(T("On", "powers"), "", MatchChoice.Giants, () => MatchChoice.SetGiants(true)),
+             (T("Off", "powers"), "", !MatchChoice.Giants, () => MatchChoice.SetGiants(false))], bases);
         Rule(Half(brief), T("Map"), "",
             [(T("Hidden"), "", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
              (T("Known"), "", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);

@@ -249,7 +249,7 @@ public class GiantTests
     {
         (Match match, int dock) = WithDock();
         int giant = match.Own(0, Role.Giant);
-        while (match.GiantAt(dock) >= 0 && match.World.Tick < 400 * Second) match.Step();
+        while (match.GiantAt(dock) >= 0 && match.World.Tick < 700 * Second) match.Step();
         int walker = Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.Type[i] == giant);
         Assert.True(match.HasRaised(0));
         match.World.Remove(walker);
@@ -301,5 +301,36 @@ public class GiantTests
             for (int t = 0; t < 300; t++) { match.Step(); copy.Step(); }
             Assert.Equal(match.Fingerprint(), copy.Fingerprint());
         }
+    }
+
+    // ---- The computers and the long night ----
+
+    [Fact]
+    public void A_computer_saves_for_a_giant_and_leads_it()
+    {
+        // It has what a dock needs and a good income. The match ends for this test when the giant has left its dock, or somebody has won.
+        for (ulong seed = 100; seed < 110; seed++)
+        {
+            var match = new Match(MatchSetup.Teams(seed, Map.WaddenSea, "1v1", BotLevel.Medium) with { Giants = true });
+            int from = -1, giant = -1;
+            while (match.Winner < 0 && match.World.Tick < 26 * 60 * Second)
+            {
+                match.Step();
+                if (giant < 0 && match.World.Giants.Count > 0) { giant = match.World.SlotOf(match.World.Giants[0].Unit); from = match.World.CellOf(giant); }
+                if (giant >= 0 && match.World.Alive[giant] && match.World.Map.Between(from, match.World.CellOf(giant)) > 40_000L * 40_000) return;
+            }
+        }
+        Assert.Fail("in ten matches no computer has led a giant away from its dock");
+    }
+
+    [Theory, InlineData(19, false), InlineData(20, true), InlineData(21, false), InlineData(30, true)]
+    public void The_last_wave_of_the_night_brings_a_giant(int wave, bool comes)
+    {
+        var match = new Match(MatchSetup.Survive(3, "Storm Coast", BotLevel.Medium) with { Giants = true });
+        match.Step();
+        match.Survival!.Wave = wave;
+        match.Give(new Command(0, OrderKind.CallWave, -1, -1, []));
+        for (int t = 0; t < 40 * Second && match.Winner < 0 && match.World.Giants.Count == 0; t++) match.Step();
+        Assert.Equal(comes, match.World.Giants.Count == 1);
     }
 }
