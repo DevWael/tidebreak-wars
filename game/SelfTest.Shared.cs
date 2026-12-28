@@ -72,6 +72,16 @@ public partial class SelfTest
         await Frames(6);
         await Click(friends.Gives[(1, "units")].GetCenter(), MouseButton.Left);
         Check("one click gives the chosen units", await Turned(() => match.World.Player[tank] == 1) && !battle.Selected.Contains(tank));
+        battle.Selected.Clear();
+        int[] army = [];
+        await Quietly(() => army = [.. Enumerable.Range(0, 6).Select(n => match.World.Add(match.World.Type[tank], 0, match.World.Map.Front(match.World.StartOf(0))))]);
+        foreach (int unit in army) battle.Selected.Add(unit);
+        await Frames(6);
+        await Click(friends.Gives[(1, "units")].GetCenter(), MouseButton.Left);
+        await Frames(8);
+        Check("a whole army is not given with one click", army.All(i => match.World.Player[i] == 0), $"{battle.Gifts.Length} chosen");
+        await Click(friends.Gives[(1, "units")].GetCenter(), MouseButton.Left);
+        Check("but with the second one", await Turned(() => army.All(i => match.World.Player[i] == 1)));
 
         // ---- Who loses the base ----
 
