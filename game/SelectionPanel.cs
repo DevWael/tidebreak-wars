@@ -282,10 +282,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         return new TipCard([], [.. lines], "", Quiet, "");
     }
 
-    private static readonly (Act Act, string Name, string Icon, OrderKind Waits)[] Orders =
-        [(Act.AttackMove, N("Attack"), "o-attack", OrderKind.AttackMove), (Act.Patrol, N("Patrol"), "o-patrol", OrderKind.Patrol), (Act.Escort, N("Escort"), "o-escort", OrderKind.Escort), (Act.ReverseMove, N("Reverse"), "o-back", OrderKind.Reverse), (Act.Stop, N("Stop"), "o-stop", OrderKind.None), (Act.Scatter, N("Scatter"), "o-spread", OrderKind.None), (Act.Retreat, N("Retreat"), "o-safe", OrderKind.None), (Act.AwaitTide, N("Wait"), "o-wait", OrderKind.None)];
-    private static readonly (Act Act, string Name, string Icon, Stance Stance)[] Stances =
-        [(Act.Aggressive, N("Chase"), "s-chase", Stance.Aggressive), (Act.Guard, N("Guard"), "s-guard", Stance.Guard), (Act.HoldGround, N("Hold"), "s-hold", Stance.HoldGround), (Act.HoldFire, N("Hold fire"), "s-quiet", Stance.HoldFire)];
+    private static readonly (Act Act, string Icon, OrderKind Waits)[] Orders =
+        [(Act.AttackMove, "o-attack", OrderKind.AttackMove), (Act.Patrol, "o-patrol", OrderKind.Patrol), (Act.Escort, "o-escort", OrderKind.Escort), (Act.ReverseMove, "o-back", OrderKind.Reverse), (Act.Stop, "o-stop", OrderKind.None), (Act.Scatter, "o-spread", OrderKind.None), (Act.Retreat, "o-safe", OrderKind.None), (Act.AwaitTide, "o-wait", OrderKind.None)];
+    private static readonly (Act Act, string Icon, Stance Stance)[] Stances =
+        [(Act.Aggressive, "s-chase", Stance.Aggressive), (Act.Guard, "s-guard", Stance.Guard), (Act.HoldGround, "s-hold", Stance.HoldGround), (Act.HoldFire, "s-quiet", Stance.HoldFire)];
 
     private void PaintOrders(Snapshot now, Rect2 box, int[] same)
     {
@@ -294,12 +294,12 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int count = mines ? 14 : 13;
         float side = Math.Min(62, (box.Size.X - 24 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
         Stance stance = Battle.StanceOf(same[0]);
-        foreach ((Act act, _, string icon, OrderKind waits) in Orders) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
+        foreach ((Act act, string icon, OrderKind waits) in Orders) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         if (mines) Key(Act.LayMines, "o-mine", Battle.Pending == OrderKind.LayMines);
         x += 12;
         // The four stances are one switch: exactly one of them is on.
         Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
-        foreach ((Act act, _, string icon, Stance which) in Stances) Key(act, icon, which == stance);
+        foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
         // A switch of its own: any stance goes with it.
         x += 12;
         Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
