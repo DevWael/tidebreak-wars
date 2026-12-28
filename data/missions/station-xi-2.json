@@ -1,0 +1,76 @@
+{
+  "id": "xi2", "campaign": "xi", "number": 2,
+  "title": "The Stove",
+  "map": "Ember Island",
+  "minutes": 20, "sea": "Normal", "seed": 62, "money": [16000, 13000, 12000, 12000],
+  "briefing": [
+    {"who": "ten", "text": "Eleven sits in the volcano now. It glows there. It thinks that is a friend!", "mood": "finds that completely reasonable"},
+    {"who": "north-korea", "text": "I bring my stove. It is large, and it walks.", "mood": "as one says it about a kitchen"},
+    {"who": "egypt", "text": "A stove? In low water? Commander, I like water more every day.", "mood": "one sees him counting the tide on his fingers"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0},
+    {"side": 0, "army": "Nato", "colour": 6},
+    {"side": 1, "country": "north-korea", "colour": 7},
+    {"side": 1, "army": "Nato", "colour": 1},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "lamp": [800, 940, 10], "light": [800, 940, 45], "ledge": [735, 760, 30], "home": [441, 727, 40],
+    "stove-camp": [1560, 1180, 20], "floor": [1215, 1010, 50], "crater": [1130, 940, 130], "east": [1265, 940, 30],
+    "north": [860, 720, 25], "south": [860, 1190, 25], "raid-north": [700, 500, 25], "raid-south": [620, 1130, 25], "gorge": [330, 930, 30], "pass": [1250, 860, 25]
+  },
+  "units": [
+    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 40}
+  ],
+  "goals": [
+    {"id": "army", "text": "Build an army", "seconds": 400},
+    {"id": "slow", "text": "Stop the stove until high water", "at": "stove", "until": "Flood"},
+    {"id": "both", "text": "Protect both giants until low water", "at": "stove", "until": "Ebb"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "army"}]},
+    {"id": "sits", "wait": 6, "do": [{"say": "egypt", "text": "There it sits. Isn't it lovely? Build tanks, Commander.", "mood": "in love with a lighthouse"}]},
+    {"id": "raid", "when": [{"after": "start", "seconds": [200, 180, 165, 150]}], "every": [100, 85, 72, 64], "times": 40, "until": "cold", "do": [
+      {"send": {"type": "mule", "player": 2, "count": [1, 1, 1, 2], "at": "raid-south", "order": "Hunt"}},
+      {"send": {"type": "sea-tigers", "player": 2, "count": [0, 1, 2, 2], "at": "gorge", "order": "Hunt"}}]},
+
+    {"id": "comes", "when": [{"after": "start", "seconds": 400}], "do": [
+      {"done": "army"}, {"send": {"type": "domna", "player": 2, "at": "stove-camp", "tag": "stove", "name": "The Stove", "least": 25, "order": "Move", "to": "light"}},
+      {"send": {"type": "bulwark", "player": 2, "count": [1, 2, 3, 4], "at": "stove-camp", "order": "Attack", "to": "crater"}},
+      {"look": "stove-camp", "seconds": 14}, {"say": "north-korea", "text": "The stove is warm. Please do not stand in front of it.", "mood": "a sincere safety notice"}]},
+    {"id": "stop", "when": [{"after": "comes", "seconds": 10}], "do": [{"goal": "slow"}, {"say": "egypt", "text": "It stops for whoever stands in its way. Hold it until the sea comes!", "mood": "quick, with a plan"}]},
+    {"id": "held", "when": [{"after": "comes", "seconds": 12}, {"near": "stove", "who": "own", "reach": 75, "least": 3}], "every": 2, "times": 900, "until": "cold", "do": [{"order": "stove", "task": "Stand"}]},
+    {"id": "free", "when": [{"after": "comes", "seconds": 12}, {"near": "stove", "who": "own", "reach": 75, "most": 2}], "every": 6, "times": 900, "until": "cold", "do": [{"order": "stove", "task": "Move", "to": "light"}]},
+    {"id": "guests", "when": [{"after": "comes", "seconds": 45}], "every": [70, 60, 50, 42], "times": 6, "until": "cold", "do": [
+      {"send": {"type": "bulwark", "player": 2, "count": [0, 1, 1, 2], "at": "east", "order": "Attack", "to": "crater"}},
+      {"send": {"type": "grenadiers", "player": 2, "count": [1, 1, 2, 2], "at": "east", "order": "Attack", "to": "crater"}}]},
+    {"id": "wet", "when": [{"after": "comes", "seconds": 20}, {"tide": "Rising"}], "wait": 25, "do": [{"say": "north-korea", "text": "My feet are wet. This is not planned.", "mood": "for the first time a little faster"}]},
+
+    {"id": "cold", "when": [{"after": "comes", "seconds": 60}, {"tide": "Flood"}], "do": [
+      {"done": "slow"}, {"frail": "eleven"}, {"order": "stove", "task": "Stand"}, {"join": "player:2"}, {"say": "north-korea", "text": "The stove is out. It is getting cold in here.", "mood": "says it as a report, and means it as a question"}]},
+    {"id": "come-in", "when": [{"after": "cold", "seconds": 7}], "do": [{"say": "egypt", "text": "You sit inside? Good heavens! Come out, I have tea!", "mood": "has forgotten the war at once"}]},
+    {"id": "post", "when": [{"after": "cold", "seconds": 14}], "do": [{"say": "ten", "text": "Post for both giants! The Returns Office fetches everything without an address.", "mood": "reads happily, and then hears himself"}]},
+    {"id": "wheel", "when": [{"after": "cold", "seconds": 22}], "do": [{"goal": "both"}, {"say": "north-korea", "text": "They want my stove? Take the wheel, Commander. My hands are cold.", "mood": "it costs her something"}]},
+    {"id": "office-north", "when": [{"after": "cold", "seconds": 24}], "every": [48, 42, 36, 30], "times": 12, "until": "warm", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "north", "order": "Attack", "to": "light"}},
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "ledge"}}]},
+    {"id": "office-south", "when": [{"after": "cold", "seconds": 45}], "every": [60, 52, 44, 38], "times": 12, "until": "warm", "do": [
+      {"send": {"type": "mule", "player": 4, "count": [1, 2, 3, 3], "at": "south", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 2], "at": "pass", "order": "Attack", "to": "crater"}}]},
+    {"id": "form", "when": [{"after": "cold", "seconds": 70}], "do": [{"say": "ten", "text": "They are very polite. There is a form for being taken away!", "mood": "holds it up"}]},
+    {"id": "counter", "when": [{"after": "cold", "seconds": 150}], "do": [
+      {"send": {"type": "colossus", "player": 4, "at": "north", "tag": "counter", "name": "Counter One", "order": "Attack", "to": "light", "health": [40, 70, 90, 100]}},
+      {"say": "egypt", "text": "That is no van. That is the whole counter!", "mood": "impressed by the service"}]},
+
+    {"id": "warm", "when": [{"after": "wheel", "seconds": 60}, {"tide": "Ebb"}], "do": [{"done": "both"}, {"peace": true}, {"say": "north-korea", "text": "The stove is warm again. This is not a thank-you. It is a notification.", "mood": "it is a thank-you"}]},
+    {"id": "blinks", "when": [{"after": "warm", "seconds": 8}], "do": [{"say": "eleven", "text": "•••• ––– –– •", "mood": "at the stove, a little shy"}]},
+    {"id": "means", "when": [{"after": "warm", "seconds": 14}], "do": [{"say": "ten", "text": "It says: how nice and warm. Or: fire. This time it could be fire.", "mood": "looks at the stove, checks again"}]},
+    {"id": "sees", "when": [{"after": "warm", "seconds": 22}], "do": [{"say": "north-korea", "text": "It has looked at nobody but my stove. For ten minutes.", "mood": "has noticed, and will not say what it does to her"}]},
+    {"id": "won", "when": [{"after": "warm", "seconds": 30}], "do": [{"end": "won"}]},
+
+    {"id": "reached", "when": [{"after": "comes", "seconds": 20}, {"near": "light", "who": "stove", "least": 1}], "until": "cold", "do": [{"end": "lost", "text": "The stove was faster than the sea."}]},
+    {"id": "out", "when": [{"after": "start", "seconds": 3}, {"alive": "eleven", "most": 0}], "do": [{"end": "lost", "text": "The light is out."}]},
+    {"id": "scrap", "when": [{"after": "cold", "seconds": 3}, {"alive": "stove", "most": 0}], "until": "warm", "do": [{"end": "lost", "text": "The stove will never be warm again."}]}
+  ]
+}
