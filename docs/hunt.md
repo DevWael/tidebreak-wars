@@ -126,6 +126,7 @@ No limit: saving before a match is left, records, the war for the coast, mission
 ## What is not a fault
 
 - **Tanks wait for minutes** at the water with a slow sea: they wait for low water.
+- **A Lightkeeper or a Markhor stands for minutes** in the middle of an attack: who protects others stops where enemy fire begins, and goes on when it is safe.
 - **Ships lie on the sand** for a whole low water. The computers' fleets are pushed there by their own ships in narrow harbours.
 - **Two Easy computers** against each other can take longer than an hour: an Easy army stays small, however much money it has.
 
@@ -135,7 +136,6 @@ No limit: saving before a match is left, records, the war for the coast, mission
 ## Open
 
 - **Ferries:** 81 of 1,915 who are called do not come in within four minutes, with nobody in the way: most wait for the sea with their ship, and a few stand a little too far away.
-- **One Lightkeeper in 45 matches for the coast** had an order to attack and found no way for four minutes, on ground that the sea covers later (`hunt kind=coast only=22` before repair 11).
 
 - **Cold Post is easier on Admiral** since the hunt: 8 of 11 pilots with skills from 81 to 100 win, and 4 of 11 before. The ice patrol is the one of Hard, and there is one hornet squad less in each of the last waves. Its test asks three pilots there, and two have to win. On Hard 6 of 11 win.
 - **The Mount and Nine Arms on Admiral** are won by the best pilot and lost by those with skill 90 and 80.
