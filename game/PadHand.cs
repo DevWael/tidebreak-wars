@@ -28,6 +28,7 @@ public sealed partial class PadHand : Node
     private double _clock;
     private Vector2 _strayed; // how far the mouse has moved since somebody took the controller
     private ulong _strayedAt;
+    private ulong _left;      // when somebody took the mouse
     private ulong _took;      // when somebody took the controller. Hiding the pointer of the computer can look like a move of it
     private readonly Queue<Vector2> _trail = []; // where it sent the pointer of the computer last
     private bool _back;       // the mouse was pushed a little, and the pointer has to go back to its place
@@ -38,6 +39,7 @@ public sealed partial class PadHand : Node
     public PadWheel? Wheel { get; private set; }
     public Rect2? Ring { get; private set; }
     public (Vector2 Middle, float Radius)? Circle { get; private set; }
+    public bool Rests => Lead?.Film != null; // nothing of it is in a film
     public bool ShowsPointer => InBattle || !_byCross;
 
     private PadHand() { (Name, ProcessMode, ProcessPriority) = ("Controller", ProcessModeEnum.Always, -100); _view = new PadView(this); } // no text. Before the battle, which reads the pointer
@@ -77,6 +79,7 @@ public sealed partial class PadHand : Node
         {
             case InputEventJoypadButton button:
                 GetViewport().SetInputAsHandled(); // Godot would move a focus of its own with it
+                if (Lead?.Film is { } film) { if (button.Pressed && !_away) film.Leave(); break; } // as every key does
                 if ((int)button.ButtonIndex is var index && index is >= 0 and < Pad.LeftTrigger && !_away) Note(index, button.Pressed, button.Device);
                 break;
             case InputEventJoypadMotion motion:
@@ -86,7 +89,7 @@ public sealed partial class PadHand : Node
             case InputEventMouseMotion mouse when Pad.InUse:
                 // A mouse on a table that shakes is nobody's hand.
                 // And the pointer of the computer goes along with ours, which it reports as moves of the mouse.
-                if (Time.GetTicksMsec() > _took + 300 && !_trail.Any(p => p.DistanceTo(mouse.Position) < 2.5f / GetViewport().GetScreenTransform().Scale.X))
+                if (Time.GetTicksMsec() > _took + 300 && !IsEcho(mouse))
                 {
                     if (Time.GetTicksMsec() > _strayedAt + 500) _strayed = Vector2.Zero;
                     _strayedAt = Time.GetTicksMsec();
@@ -96,9 +99,17 @@ public sealed partial class PadHand : Node
                 }
                 GetViewport().SetInputAsHandled();
                 break;
+            case InputEventMouseMotion late when Time.GetTicksMsec() < _left + 500 && IsEcho(late):
+                // On a busy computer the last of our own moves is reported when somebody has taken the mouse already. Between his press and
+                // his letting go it would lead away from the key, and the key would not work.
+                GetViewport().SetInputAsHandled();
+                break;
             case InputEventMouseButton or InputEventKey { Pressed: true } or InputEventMagnifyGesture or InputEventPanGesture when Pad.InUse: Leave(); break;
         }
     }
+
+    /// <summary>Whether the computer only reports where we have sent its pointer.</summary>
+    private bool IsEcho(InputEventMouseMotion mouse) => _trail.Any(p => p.DistanceTo(mouse.Position) < 2.5f / GetViewport().GetScreenTransform().Scale.X);
 
     private void Note(int index, bool down, int device)
     {
@@ -156,6 +167,7 @@ public sealed partial class PadHand : Node
         if (_pushing) { _leaves = true; return; } // in the middle of an event of its own: right after it
         Release();
         Input.MouseMode = Input.MouseModeEnum.Visible;
+        _left = Time.GetTicksMsec();
         Sleep();
     }
 
@@ -221,6 +233,10 @@ public sealed partial class PadHand : Node
     /// <summary>Points at a place of the screen.</summary>
     private void Move(Vector2 to)
     {
+        // What a person did a moment ago comes first. A press of the mouse means that the pointer is his now, and ours must not lead it away.
+        _pushing = true;
+        try { Input.FlushBufferedEvents(); } finally { _pushing = false; }
+        if (_leaves) return;
         Vector2 way = to - At;
         At = to;
         // Much of the game asks the computer where the mouse is. So that goes along, hidden, and stands here when somebody takes the mouse.

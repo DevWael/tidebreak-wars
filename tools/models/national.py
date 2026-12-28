@@ -1,9 +1,9 @@
 """The buildings of the national weapons that the asset pack does not have."""
 import numpy as np
 
-import parts
+import model_parts as parts
 from make_models import Model, noise, smooth
-from parts import ring
+from model_parts import ring
 from shapes import Fine, Finish
 
 

@@ -1,0 +1,111 @@
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+// The film of a match: from the result and from the page of replays. See docs/film.md.
+public partial class Main
+{
+    private FilmWork? _filmWork;
+    private FilmShow? _film;
+    private bool Filming => _film != null;
+    private (ReplayHead Head, Tape Tape)? _matchFilm; // the match whose result is on the screen
+
+    /// <summary>The match is over: its film is worked out while the player reads the result.</summary>
+    private void BeginFilm(Battle battle)
+    {
+        DropFilm();
+        _matchFilm = battle.FilmTape();
+        if (_matchFilm is { } film) _filmWork = new FilmWork(film.Head, film.Tape);
+    }
+
+    private void FilmMatch(Action back)
+    {
+        if (_matchFilm is { } film) ShowFilm(film.Head, film.Tape, false, back);
+    }
+
+    /// <summary>Shows the film of a tape, and then goes back to where it was asked for.</summary>
+    private async void ShowFilm(ReplayHead head, Tape tape, bool onlyOwn, Action back)
+    {
+        if (_loading) return;
+        _loading = true;
+        var screen = new LoadingScreen(tape.Setup);
+        Show(screen);
+        screen.Show(T("Loading"), 0.04f);
+        FilmWork? work = _filmWork;
+        if (work?.Show.Tape != tape)
+        {
+            DropFilm();
+            await Task.Run(() => Landscape.Of(tape.Setup.Map));
+            if (!await Goes()) return;
+            Paint.Choose(tape.Setup);
+            work = _filmWork = new FilmWork(head, tape, onlyOwn);
+        }
+        while (!work!.CanBegin && !work.Failed)
+        {
+            screen.Show(T("Loading"), 0.05f + 0.93f * work.Done);
+            if (!await Goes()) { work.Dispose(); return; }
+        }
+        _loading = false;
+        if (work.Failed)
+        {
+            GD.PushWarning($"There is no film: {work.Wrong}");
+            DropFilm();
+            back();
+            return;
+        }
+        Begin(work, back);
+
+        async Task<bool> Goes()
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            return IsInstanceValid(this) && IsInsideTree();
+        }
+    }
+
+    private void Begin(FilmWork work, Action back)
+    {
+        _music.Set(Music.Mood.Silent);
+        _film = new FilmShow(work) { Steps = FilmSteps };
+        _film.Staged += (state, projector) =>
+        {
+            _jumping = true; // the film stays when its battle goes
+            try
+            {
+                if (_battle?.Replay is null || _battle.Replay == work.Show) _battle?.LeaveGround(work.Show); // also that of the match that is just over
+                EndBattle();
+                Begin(new Battle(state, replay: work.Show, projector: projector));
+                AddChild(_battle);
+            }
+            finally { _jumping = false; }
+            Close();
+            return _battle!;
+        };
+        _film.Over += () =>
+        {
+            AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2)))); // no text
+            EndBattle();
+            _film?.QueueFree();
+            _film = null; // after the battle, so that the film can be seen once more without work
+            _music.Set(Music.Mood.Menu);
+            back();
+        };
+        AddChild(_film);
+    }
+
+    private void DropFilm()
+    {
+        _filmWork?.Dispose();
+        (_filmWork, _matchFilm) = (null, null);
+    }
+
+    internal FilmShow? Film => _film;
+
+    /// <summary>The clock of the pictures instead of the music.</summary>
+    internal bool FilmSteps { get; set; }
+
+    /// <summary>For pictures and tests: the film of a file, with the clock of the pictures.</summary>
+    internal void FilmForPictures(ReplayHead head, Tape tape, Action back) { FilmSteps = true; ShowFilm(head, tape, false, back); }
+    internal FilmWork? FilmWork => _filmWork;
+}

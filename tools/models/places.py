@@ -3,9 +3,9 @@ from contextlib import contextmanager
 
 import numpy as np
 
-import parts
+import model_parts as parts
 from make_models import lattice, lines, noise, smooth, turn
-from parts import ring
+from model_parts import ring
 from shapes import Fine, Finish
 
 PI = np.pi
