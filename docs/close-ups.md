@@ -74,6 +74,12 @@ From far ten of them have fewer triangles than before. Blast Plates have more th
 | `gull` | 2076, 1676, 1166, 659; 537 KB | 2916, 2273, 1166, 659; 732 KB |
 | `carrier-hunter` | 7562, 5905, 1974, 1284; 1287 KB | 8426, 6593, 2030, 1340; 1434 KB |
 | `lenj-boat` | 274, 264, 140, 60; 102 KB | 988, 764, 140, 60; 216 KB |
+| `static` | 7498, 6230, 2162, 900; 1318 KB | 8509, 6671, 2170, 900; 1471 KB |
+| `drone-truck` | 4431, 3459, 905, 571; 794 KB | 4995, 3845, 905, 571; 963 KB |
+| `coil-crawler` | 7063, 5491, 2114, 812; 1216 KB | 7696, 6025, 2114, 812; 1369 KB |
+| `magnet-crane` | 5383, 4205, 1853, 828; 1133 KB | 5860, 4592, 1853, 828; 1237 KB |
+| `crawling-bastion` | 7691, 6003, 2445, 1010; 1351 KB | 8331, 6521, 2432, 1010; 1481 KB |
+| `furnace` | 6374, 4962, 1907, 632; 1134 KB | 6738, 5276, 1907, 632; 1242 KB |
 | `vanishing-gun` | 1765, 1765, 1005, 481; 473 KB | 2918, 2918, 1101, 481; 693 KB |
 | `thunder-gun` | 3074, 3074, 2247, 1385; 809 KB | 4232, 4232, 2247, 1385; 1034 KB |
 | `field-turret` | 1089, 1089, 581, 565; 327 KB | 1412, 1412, 581, 565; 383 KB |
@@ -95,6 +101,8 @@ Looked at again from the normal height (distance 205), before and after, each ti
 
 Measured over all points that are clearly blue or red; brightness goes from 0 to 255, colour from 0 (grey) to 1. By day and in snow these points also hold some ground, sea and shade. Nobody becomes paler: the sides are 1 to 7 % darker and as strong in colour as before. By eye the two sides are told apart as easily, in all three.
 
+Before and after of five of the second round: [close-ups-second-round.jpg](../design/shots/close-ups-second-round.jpg).
+
 **Spruces and larches.** The dark cone inside was nearly as wide as the boughs, with needles so small that they shimmered: from near a lampshade. From near it is slim, dark and torn now, and the boughs are broader. As many triangles as before, and nothing changed from 98 m on.
 
 ## Decided
@@ -107,3 +115,6 @@ Measured over all points that are clearly blue or red; brightness goes from 0 to
 - **The four guns grew most from near** (`vanishing-gun` by 65%, `thunder-gun` by 38%): they had the fewest triangles of all defences, and one stands alone on its place. From the normal height three of them are as before and `vanishing-gun` has 10% more.
 - **Aircraft show the colour of their side from below too.** `arrow`, `ghost` and `night-owl` were black there, and nobody could tell whose they were. From above nothing changed.
 - **Pictures for the cards of buildings: take a few units with them.** A building wears the paint of the unit before it, and a gun that rises needs some seconds. `MODELS=halberd,bulwark,panther,vanishing-gun`, then put the pictures of the others back.
+- **One cab for three trucks.** `cab_fittings()` in `soviet_units.py` puts doors, mirrors, rivets, a step and frames of the windows on `thunderhead`, `static` and `drone-truck`. `nose()` in `soviet_vehicles.py` does the same for the front of `coil-crawler`, `magnet-crane` and `furnace`.
+- **`drone-truck` is 21% larger as a file.** Its boxes had no detail at all, and it stays one of the smallest trucks.
+- **Still plain, and left so:** the front deck of `crawling-bastion` and the upper half of the nose of `magnet-crane`, which its magnet mostly hides.
