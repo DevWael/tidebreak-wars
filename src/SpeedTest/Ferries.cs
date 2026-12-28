@@ -43,7 +43,7 @@ internal static class Ferries
                 int going = crew.Count(i => world.Order[i] == OrderKind.Enter || world.IsAboard(i));
                 if (going == 0) { Interlocked.Increment(ref refused); Clear(); continue; }
                 Interlocked.Add(ref asked, crew.Length);
-                for (int t = 0; t < 240 * Second && crew.Any(i => world.Order[i] == OrderKind.Enter && !world.IsAboard(i)); t++)
+                for (int t = 0; t < 240 * Second && crew.Any(i => world.Alive[i] && (world.Order[i] == OrderKind.Enter || world.WasCalled(i)) && !world.IsAboard(i)); t++)
                 {
                     if (trip == traced && t % (5 * Second) == 0) Console.WriteLine($"  {world.Tick} {world.MindOf(carrier)}\n        " + string.Join("\n        ", crew.Where(i => !world.IsAboard(i)).Take(3).Select(i => $"{world.MindOf(i)}")));
                     world.Step();

@@ -355,6 +355,8 @@ internal static class Hunt
             OrderKind order = world.Order[i];
             bool wants = order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Harvest or OrderKind.Unfold && !world.WaitsForTide(i)
                 || order == OrderKind.Enter && !(world.BoardsOf(i) is >= 0 and var ferry && world.Destination(ferry) >= 0); // his ship may have a long way
+            UnitType type = world.TypeOf(i);
+            if (order == OrderKind.AttackMove && (type.Guards > 0 || type.Hacks > 0 || type.Helps)) wants = false; // it protects others and goes no further than it is safe
             long dx = 0, dy = 0;
             if (_still.TryGetValue(id, out var was)) (dx, dy) = (world.X[i] - was.X, world.Y[i] - was.Y);
             if (!wants || world.Aim[i] >= 0 || world.HasToWait(i) || was.Since == 0 || was.Order != order || was.Goal != goal || dx * dx + dy * dy > 4000L * 4000) { _still[id] = (world.X[i], world.Y[i], tick, order, goal); return; }

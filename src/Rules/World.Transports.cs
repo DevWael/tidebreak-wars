@@ -18,7 +18,8 @@ public sealed partial class World
     private const int NearShore = 60_000;                   // mm: a transport that goes to a place so near comes for him
     private const int WaitsForThem = 90 * Tide.TicksPerSecond; // and so long the plan of a transport waits for somebody on his way
 
-    private readonly int[] _boards, _boardsSince;           // of who is sent into a transport: its id plus 1, or 0, and since when
+    private readonly int[] _calledAt;                       // when he was called, or his transport was last on its way to him: so long its plan has waited for him
+    private readonly int[] _boards, _boardsSince;           // of who is sent into a transport: its id plus 1, or 0, and since when. Less than 0 while he runs from the sea
     private readonly int[] _letsOut;                        // of a transport that lets everybody out: the tick in which that began, plus 1, or 0
     private readonly int[] _doorAt;                         // the tick from which the next one can use its door
     private bool _hasTransports;                            // most matches ask no further
@@ -27,6 +28,8 @@ public sealed partial class World
     public bool IsAboard(int i) => _lifter[i] != 0 && LifterOf(i) is >= 0 and var by && TypeOf(by).Seats > 0;
     /// <summary>The transport that a unit is on its way into, or -1.</summary>
     public int BoardsOf(int i) => _boards[i] == 0 || Order[i] != OrderKind.Enter ? -1 : SlotOf(_boards[i] - 1);
+    /// <summary>He was called into a transport, had to run from the sea and goes there when he is safe.</summary>
+    public bool WasCalled(int i) => _boards[i] < 0;
     /// <summary>Everybody inside is to get out, as soon as there is ground for him.</summary>
     public bool LetsOut(int i) => _letsOut[i] != 0;
 
@@ -116,7 +119,7 @@ public sealed partial class World
         Unlock(i);
         Reserve(i, place, 60 * Tide.TicksPerSecond);
         Order[i] = OrderKind.Enter;
-        (_boards[i], _boardsSince[i]) = (IdOf(transport) + 1, Tick);
+        (_boards[i], _boardsSince[i], _calledAt[i]) = (IdOf(transport) + 1, Tick, Tick);
         _goal[i] = place;
         _step[i] = _march[i] = _guard[i] = -1;
         Request(i);
@@ -207,7 +210,7 @@ public sealed partial class World
         // Who is still on his way to it stops.
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || _boards[i] != IdOf(transport) + 1) continue;
+            if (!Alive[i] || Math.Abs(_boards[i]) != IdOf(transport) + 1) continue;
             _boards[i] = 0;
             if (Order[i] != OrderKind.Enter) continue;
             Halt(i);
@@ -220,7 +223,7 @@ public sealed partial class World
     {
         if (!_hasTransports || TypeOf(transport).Seats == 0) return false;
         int id = IdOf(transport) + 1;
-        for (int i = 0; i < Count; i++) if (_boards[i] == id && Alive[i] && BoardsOf(i) == transport && Tick - _boardsSince[i] < WaitsForThem) return true;
+        for (int i = 0; i < Count; i++) if (_boards[i] == id && Alive[i] && BoardsOf(i) == transport && Tick - _calledAt[i] < WaitsForThem) return true;
         return false;
     }
 
@@ -334,10 +337,23 @@ public sealed partial class World
         }
     }
 
+    /// <summary>Who had to run from the sea on his way into a transport goes there as soon as he is safe. A new order of the player ends that: see StartAfresh.</summary>
+    private void GoesOn(int i)
+    {
+        int transport = SlotOf(-_boards[i] - 1);
+        if (transport < 0 || LetsOut(transport) || Order[i] is not (OrderKind.None or OrderKind.Retreat)) { _boards[i] = 0; return; }
+        if (IsMoving(i) || _queued[i] || (Tick + _beat[i]) % 20 != 0) return;
+        if (!Map.IsSafe(Team[i], Kind[i], CellOf(i))) return;
+        _boards[i] = 0;
+        Board([i], transport);
+    }
+
     private void Approach(int i)
     {
+        if (_boards[i] < 0) { GoesOn(i); return; }
         int transport = BoardsOf(i);
         // He loses patience only while nothing happens, and not on a long way, his own or that of the transport.
+        if (transport >= 0 && Fetches(transport, i)) _calledAt[i] = Tick;
         if (transport >= 0 && (IsMoving(i) || _queued[i] || Fetches(transport, i))) _boardsSince[i] = Tick;
         if (transport < 0 || Player[transport] != Player[i] || IsCharmed(i) || SeatsTaken(transport, but: i) + SeatsFor(TypeOf(transport), TypeOf(i)) > TypeOf(transport).Seats || Tick - _boardsSince[i] > WaitsAtShore && !IsMoving(i) && !_queued[i])
         {
@@ -461,6 +477,6 @@ public sealed partial class World
 
     private void AddTransports(ref Hash hash)
     {
-        for (int i = 0; i < Count; i++) if ((_boards[i] | _letsOut[i] | _doorAt[i] | _boardsSince[i]) != 0) { hash.Add((long)_boards[i] << 32 | (uint)i); hash.Add((long)_letsOut[i] << 32 | (uint)_doorAt[i]); hash.Add(_boardsSince[i]); }
+        for (int i = 0; i < Count; i++) if ((_boards[i] | _letsOut[i] | _doorAt[i] | _boardsSince[i] | _calledAt[i]) != 0) { hash.Add((long)_boards[i] << 32 | (uint)i); hash.Add((long)_letsOut[i] << 32 | (uint)_doorAt[i]); hash.Add((long)_boardsSince[i] << 32 | (uint)_calledAt[i]); }
     }
 }

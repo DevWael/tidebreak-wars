@@ -145,6 +145,8 @@ def handed_checks():
         check(file.name == "Handed.cs" or "AddSurfaceFromArrays(" not in file.read_text(encoding="utf8"), f"game/{file.name}: use Handed.Surface in the place of AddSurfaceFromArrays")
         if file.name != "Beside.cs" and not file.name.startswith("SelfTest"):
             check(not re.search(r"(?<![\w.])Task\.Run\(|new Thread\(|GetTree\(\)\.Quit\(", file.read_text(encoding="utf8")), f"game/{file.name}: work beside the drawing goes through Beside.Run, and the end through Beside.Quit")
+        if file.name != "KeptFile.cs" and not file.name.startswith("SelfTest"):
+            check(not re.search(r"\.Save\((File|Path|_file|SeenFile|\"user:)", file.read_text(encoding="utf8")), f"game/{file.name}: a ConfigFile is written with SaveWhole, or the old one is lost when the program ends in the middle")
 
 
 def language_checks():
