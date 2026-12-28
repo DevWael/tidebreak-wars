@@ -72,7 +72,8 @@ def polished(s):
 
 
 _new = dict(teak=teak, slate=slate, coppered=coppered, keelred=keelred, litpane=litpane, warnline=warnline, polished=polished,
-            portlamp=lit((0.95, 0.03, 0.02), 0.42), starlamp=lit((0.02, 0.80, 0.16), 0.42), warmlamp=lit((1.0, 0.72, 0.28), 0.55), coollamp=lit((0.55, 0.86, 0.95), 0.5), coilglow=lit((0.06, 0.72, 0.84), 0.45))
+            portlamp=lit((0.95, 0.03, 0.02), 0.42), starlamp=lit((0.02, 0.80, 0.16), 0.42), warmlamp=lit((1.0, 0.72, 0.28), 0.55), coollamp=lit((0.55, 0.86, 0.95), 0.5), coilglow=lit((0.06, 0.72, 0.84), 0.45),
+            signplate=paints.Paint.enamel, signteam=paints.Paint.team)    # plates that carry letters: level 1 keeps them (bake.LIT)
 for _name, _paint in _new.items():
     setattr(paints.Paint, _name, staticmethod(_paint))
 paints.SOFT |= {"litpane", "portlamp", "starlamp", "warmlamp", "coollamp", "coilglow"}
@@ -160,16 +161,18 @@ class Hull:
                 self.m.tube(at + up * size * 0.55 + way * 0.12, at - up * size * 0.45 + way * 0.14, 0.075, paint, 6)
                 self.m.hose([at - along * size * 0.48 + way * 0.12 - up * size * 0.08, at - along * size * 0.30 + way * 0.15 - up * size * 0.40, at + way * 0.17 - up * size * 0.52, at + along * size * 0.30 + way * 0.15 - up * size * 0.40, at + along * size * 0.48 + way * 0.12 - up * size * 0.08], 0.075, paint, 6)
 
-    def name(self, text, z, share=0.80, high=0.62, colour=(0.95, 0.95, 0.93)):
-        """Its number on both sides of the bow, on plates of their own: both sides share a picture, and one of them would be mirrored."""
-        paint = "team"
+    def name(self, text, z, share=0.80, high=0.62, colour=(0.05, 0.05, 0.055)):
+        """Its number on both sides of the bow, on plates of their own: both sides share a picture, and one of them would be mirrored.
+        The letters are dark: on the paint of a side the game sees only how bright a colour is."""
+        paint = "signteam"
         for side in (-1, 1):
             half = high * 0.42 * len(text)
             places = np.linspace(z + half, z - half, 4)[::side]
-            grid = [[np.array(self.side(at, s, 0.03)) * [side, 1, 1] for at in places] for s in (share - high * 0.42 / (self.deck(z) - 1.46), share + high * 0.42 / (self.deck(z) - 1.46))]
+            grid = [[np.array(self.side(at, s, 0.055)) * [side, 1, 1] for at in places] for s in (share - high * 0.42 / (self.deck(z) - 1.46), share + high * 0.42 / (self.deck(z) - 1.46))]
             with self.m.only(0, 2):
                 self.m.sheet(grid, paint, crease=60, coarse=(range(2), range(4)))
             self.m.write(text, np.mean(np.array(grid).reshape(-1, 3), 0), self.out(z, share) * [side, 1, 1], [0, 1, 0], high * 0.8, colour, 1.0, depth=0.4)
+            self.m.marks[-1]["on"] = "sign"
 
 
 def spot(m, at, way, radius, paint):

@@ -185,7 +185,7 @@ def repaint(model, out, ground=True, larger=1.0):
     finish(model, out, pickle.loads((KEPT / f"{out.name}.pickle").read_bytes()), ground, larger, 0)
 
 
-LIT = ("lamp", "glow", "ember", "lantern", "pane", "light")    # parts of the names of paints that shine: a lamp is small, and it is missed at once
+LIT = ("lamp", "glow", "ember", "lantern", "pane", "light", "sign")    # parts of the names of paints that shine or carry letters: they are small, and missed at once
 
 
 def lighter(near, share=0.785, most=0.006, paints_=()):
