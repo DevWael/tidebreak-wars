@@ -76,6 +76,7 @@ public partial class Battle
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         bool broke = TryToBreak(unit, type, spot, drowned, flew);
+        if (!_sounds.Voices.Rehearses) Abandon(unit, type);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         return broke;
     }
@@ -254,7 +255,11 @@ public partial class Battle
             if (ruin.Lives || ruin.Tag is not Remains { Type.IsBuilding: true } it || it == _ofHouses || _clock - ruin.Born is not (> 1 and var age) || age > ruin.Stays) continue;
             for (int i = 0; i < Now.Count; i++)
                 if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - ruin.Where.Origin) is var way && Match.World.Types[Now.Type[i]] is var next && Math.Abs(way.X) < next.Wide + it.Type.Wide - 0.5f && Math.Abs(way.Z) < next.Deep + it.Type.Deep - 0.5f) // a neighbour touches it, but only a new one stands on it
-                { (ruin.Stays, ruin.Sinks) = ((float)age, 1.4f); break; }
+                {
+                    (ruin.Stays, ruin.Sinks) = ((float)age, 1.4f);
+                    if (it.Type.Role == Role.GiantDock) foreach (GiantModels.Half half in Giants.Halves) if (half.Place.DistanceTo(ruin.Where.Origin) < 8) half.Stays = Math.Min(half.Stays, half.Age);
+                    break;
+                }
         }
     }
 

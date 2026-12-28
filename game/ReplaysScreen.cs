@@ -9,7 +9,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
 {
     public event Action? Closed;
     /// <summary>The name of a file.</summary>
-    public event Action<string>? Watch;
+    public event Action<string>? Watch, Film;
 
     private static readonly Color Soft = new("d3e2ea"), Bad = new("ffb3a3");
     private ReplayEntry[] _all = [];
@@ -179,6 +179,8 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         Button watch = Menu.Key(into, T("Watch"), WatchChosen, 0, 58, Menu.Kind.Main, 26, "play");
         (watch.SizeFlagsHorizontal, watch.Disabled) = (SizeFlags.ExpandFill, wrong != "");
         HBoxContainer keys = Menu.Row(into, 14);
+        Button film = Menu.Key(keys, T("Film"), () => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Film?.Invoke(two.File); }, 0, 52, size: 22, icon: "film");
+        (film.Name, film.SizeFlagsHorizontal, film.Disabled) = ("Film", SizeFlags.ExpandFill, wrong != ""); // no text
         Button hold = Menu.Key(keys, one.Locked ? T("Unlock") : T("Lock"), SwitchLock, 0, 52, size: 22, icon: "lock");
         Button delete = Menu.Key(keys, T("Delete"), AskToDelete, 0, 52, Menu.Kind.Danger, 22);
         hold.SizeFlagsHorizontal = delete.SizeFlagsHorizontal = SizeFlags.ExpandFill;
