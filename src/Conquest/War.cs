@@ -319,12 +319,22 @@ public sealed partial class War
         }
         for (int turn = 0; owner.Contains(-1); turn++)
         {
+            int left = owner.Count(o => o < 0);
             for (int power = 0; power <= enemies; power++)
             {
                 if (power == Player && turn > 0) continue;
                 int[] near = [.. Regions.Where(r => owner[r.Number] < 0 && r.Beside.Any(b => owner[b] == power)).Select(r => r.Number)];
                 if (near.Length > 0) owner[near.MaxBy(r => Regions[r].Beside.Count(b => owner[b] == power) * 3 + war.Throw(4))] = power;
             }
+            // What nobody else can reach, because the player lies before it, is his too.
+            if (turn > 0 && owner.Count(o => o < 0) == left) for (int r = 0; r < owner.Length; r++) if (owner[r] < 0) owner[r] = Player;
+        }
+        // Whoever was shut in gets a second region from the largest one beside him.
+        for (int power = 1; power <= enemies; power++)
+        {
+            if (owner.Count(o => o == power) > 1) continue;
+            int[] near = [.. Regions[Array.IndexOf(owner, power)].Beside.Where(b => owner[b] != Player && owner.Count(o => o == owner[b]) > 2)];
+            if (near.Length > 0) owner[near.MaxBy(b => owner.Count(o => o == owner[b]))] = power;
         }
         war.Posts = [.. owner.Select(o => new Post { Owner = o, Army = o == Player ? 1 : war.Throw(4) switch { < 2 => 0, 2 => 1, _ => 2 } })];
         int first = war.Throw(Regions.Length);

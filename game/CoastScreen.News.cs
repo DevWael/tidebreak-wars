@@ -38,7 +38,7 @@ public sealed partial class CoastScreen
                     bool own = power == War.Player || move.Other == War.Player;
                     Add(own ? 0.75 : 0.55, () => { _view.Look(region, 0, near: own ? 0.72f : 0.86f); Shoot(move.From, region, power, own ? 2.2 : 1.6); });
                     Add(own ? 0.55 : 0.4, () => Hit(region, own ? 9 : 5));
-                    Add(own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) _view.Celebrate(region, Sides.Colour(power), 5); }); // no text
+                    Add(own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) { _view.Celebrate(region, Sides.Colour(power), 5); Sound("impact_firework-rockets1", -7); } }); // no text
                     break;
                 case MoveKind.Follows:
                     Add(0.65, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound("capture0", -2, 1.12f); if (power == War.Player) _view.Celebrate(region, Sides.Colour(power), 2); }); // no text
@@ -63,7 +63,7 @@ public sealed partial class CoastScreen
         LightUp();
     }
 
-    private void Shoot(int from, int to, int power, double stays) { if (from >= 0) _arrows.Add((_view.Point(from, to, Sides.Colour(power)), _time, _time + stays)); Sound("move", -6); } // no text
+    private void Shoot(int from, int to, int power, double stays) { if (from >= 0) _arrows.Add((_view.Point(from, to, Sides.Colour(power)), _time, _time + stays)); Sound("launch0", -9); } // no text
 
     private void Hit(int region, int hard)
     {
@@ -165,7 +165,7 @@ public sealed partial class CoastScreen
         foreach (Change change in _war.Story)
             Add(each, () => { ShowRound(change.Round); _view.Dark = CoastView.DarkOf(War.HourOf(change.Round)) * 0.6f; _view.Flip(change.Region, change.To, 0); Sound("capture0", -8, 0.9f + 0.03f * change.Round); }); // no text
         Add(0.8, () => { _view.Dark = 1; });
-        Add(0.6, () => { Triumph?.Invoke(); foreach (Region region in Coast.Regions) _view.Celebrate(region.Number, Sides.Colour(War.Player), 7); });
+        Add(0.6, () => { Triumph?.Invoke(); foreach (Region region in Coast.Regions) _view.Celebrate(region.Number, Sides.Colour(War.Player), 7); for (int n = 0; n < 4; n++) Sound($"impact_firework-rockets{n}", -5); }); // no text
         LightUp();
     }
 
@@ -184,12 +184,13 @@ public sealed partial class CoastScreen
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, Menu.Facts(T($"Round {force.Fell}"), force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 19, Menu.Quiet);
+            Menu.Words(words, (force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 19, Menu.Quiet);
+            Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         HBoxContainer foot = Menu.Row(body, 12);
         foot.CustomMinimumSize = new Vector2(0, 76);
         Button go = Menu.Key(foot, T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }, 0, 70, Menu.Kind.Main, 32, "again");
-        (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill);
+        (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill); // no text
         _view.Look(null, Language.Rtl ? -0.2f : 0.2f);
     }
 }

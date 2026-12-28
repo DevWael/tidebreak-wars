@@ -9,7 +9,6 @@ namespace TidebreakWars.Game;
 public sealed partial class CoastScreen
 {
     private Control? _side, _question;
-    private CoastPowers _powers = null!;
     private Label _round = null!;
     private TextureRect _hour = null!;
 
@@ -43,10 +42,10 @@ public sealed partial class CoastScreen
         }
         Menu.Key(row, T("Back"), () => Closed?.Invoke(), 150, 50, size: 21, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (IsNew) return;
-        _panels.AddChild(_powers = new CoastPowers(_war, _view));
-        _powers.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        (_powers.OffsetTop, _powers.OffsetLeft) = (-24 - CoastPowers.High(_war), 28);
-        if (Language.Rtl) { _powers.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight); (_powers.OffsetTop, _powers.OffsetLeft) = (-24 - CoastPowers.High(_war), -28 - CoastPowers.Wide); }
+        var powers = new CoastPowers(_war, _view);
+        _panels.AddChild(powers);
+        powers.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        (powers.OffsetLeft, powers.OffsetRight, powers.OffsetTop, powers.OffsetBottom) = (-CoastPowers.Wide(_war) / 2, CoastPowers.Wide(_war) / 2, 9, 9 + CoastPowers.High);
     }
 
     private void ShowRound(int round)
@@ -141,12 +140,12 @@ public sealed partial class CoastScreen
             Button give = Menu.Key(foot, T("Give up"), AskToGiveUp, 150, 66, Menu.Kind.Danger, 21);
             give.Name = "GiveUp";
             Button go = Menu.Key(foot, Conquests.SaveOf(_war) != null ? T("Continue") : T("Start"), Begin, 0, 66, Menu.Kind.Main, 30, "play");
-            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill);
+            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
         }
         else
         {
             Button go = Menu.Key(foot, fight.Attack ? T("Attack") : T("Defend"), Begin, 0, 72, Menu.Kind.Main, 34, fight.Attack ? "attack" : "shield");
-            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill);
+            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
         }
 
         void Fact(string icon, string text, Color? colour = null)
@@ -254,8 +253,8 @@ public sealed partial class CoastScreen
             Conquests.Set(War.Begin(_war.Seed, MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour));
             Changed?.Invoke();
         }, 0, 72, Menu.Kind.Main, 34, "play");
-        (go.Name, go.SizeFlagsHorizontal) = ("Begin", SizeFlags.ExpandFill);
-        _view.Look(null, Language.Rtl ? -0.2f : 0.2f, true);
+        (go.Name, go.SizeFlagsHorizontal) = ("Begin", SizeFlags.ExpandFill); // no text
+        _view.Look(null, Language.Rtl ? -0.17f : 0.17f, true);
     }
 }
 
@@ -270,18 +269,17 @@ public sealed partial class CoastHead : Control
     }
 }
 
-/// <summary>Everybody who fights for the coast: colour, flag, name, and a bar with a part for each region. Who has fallen is grey.</summary>
+/// <summary>Everybody who fights for the coast, in the band at the top: colour, flag, how many regions, and a bar with a part for each. Who has fallen is grey.</summary>
 public sealed partial class CoastPowers(War war, CoastView view) : Control
 {
-    private const float Line = 44;
-    public const float Wide = 350;
-    public static float High(War war) => war.Powers.Length * Line + 24;
+    private const float Each = 206;
+    public const float High = 64;
+    public static float Wide(War war) => war.Powers.Length * Each - 10;
     private readonly float[] _shown = new float[war.Powers.Length];
 
     public override void _Ready()
     {
         (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
-        CustomMinimumSize = Size = new Vector2(Wide, High(war));
         for (int n = 0; n < _shown.Length; n++) _shown[n] = Held(n);
     }
 
@@ -295,27 +293,25 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
 
     public override void _Draw()
     {
-        Look.Box(this, new Rect2(Vector2.Zero, Size), 0.94f);
         Look.Turn(this);
         for (int n = 0; n < war.Powers.Length; n++)
         {
             Nation nation = Nation.Find(war.Powers[n].Country)!;
-            float top = 12 + n * Line;
+            float left = n * Each;
             bool lives = Held(n) > 0;
             Color colour = Sides.Colour(n), ink = !lives ? new Color(Menu.Quiet, 0.45f) : n == War.Player ? Menu.Gold : Menu.Ink;
-            DrawRect(new Rect2(14, top + 5, 6, Line - 12), new Color(colour, lives ? 1 : 0.3f));
-            Look.Unmirrored(this, nation.Flag, new Rect2(28, top + 7, 42, 28), new Color(1, 1, 1, lives ? 1 : 0.35f));
-            string name = n == War.Player ? T("You") : T(Commander.Of(nation.Id)!.Name);
-            Look.Plain(this, new Vector2(80, top + 21), name, Menu.Letters(name, 19, 220, Look.Strong), ink, font: Look.Strong);
+            DrawRect(new Rect2(left, 0, Each - 10, High), new Color(colour.Darkened(0.55f), lives ? 0.55f : 0.12f));
+            DrawRect(new Rect2(left, 0, 6, High), new Color(colour, lives ? 1 : 0.3f));
+            // Whoever is changing glows for a moment.
+            if (Mathf.Abs(_shown[n] - Held(n)) > 0.02f) DrawRect(new Rect2(left, 0, Each - 10, High), new Color(colour, 0.35f));
+            Look.Unmirrored(this, nation.Flag, new Rect2(left + 17, 10, 54, 36), new Color(1, 1, 1, lives ? 1 : 0.35f));
+            if (lives) Look.Plain(this, new Vector2(left + 84, 41), $"{Held(n)}", 36, ink, font: Look.Title); // no text
+            else Look.Icon(this, "lost", new Vector2(left + 98, 29), 24, ink); // no text
+            if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 20, 37), T("You"), Menu.Letters(T("You"), 21, 66, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
             // A bar with a part for each region.
-            const float part = 13;
+            const float part = 178f / 18;
             for (int r = 0; r < Coast.Regions.Length; r++)
-            {
-                float full = Mathf.Clamp(_shown[n] - r, 0, 1);
-                if (full > 0) DrawRect(new Rect2(80 + r * part, top + 27, (part - 2) * full, 8), Sides.Ink(colour));
-            }
-            Look.Plain(this, new Vector2(Wide - 18, top + 24), lives ? $"{Held(n)}" : "", 23, ink, HorizontalAlignment.Right, Look.Title);
-            if (!lives) Look.Icon(this, "lost", new Vector2(Wide - 26, top + 20), 20, ink);
+                if (Mathf.Clamp(_shown[n] - r, 0, 1) is > 0 and var full) DrawRect(new Rect2(left + 15 + r * part, 52, (part - 2) * full, 6), Sides.Ink(colour));
         }
         Look.Straight(this);
     }

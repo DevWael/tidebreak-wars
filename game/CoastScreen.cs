@@ -42,6 +42,13 @@ public sealed partial class CoastScreen(War? war) : Control
         (Theme, TextureFilter) = (Menu.Theme, TextureFilterEnum.LinearWithMipmaps);
         MouseFilter = MouseFilterEnum.Stop;
         foreach (AudioStreamPlayer player in _players) AddChild(player);
+        // The coast can be heard: surf, and now and then gulls.
+        foreach ((string name, float volume) in (ReadOnlySpan<(string, float)>)[("surf", -17), ("gulls", -23)]) // no text
+        {
+            var sea = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load(name), VolumeDb = volume, Autoplay = true }; // no text
+            sea.Finished += () => sea.Play();
+            AddChild(sea);
+        }
         _war = war ?? War.Begin(NewSeed(), MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour);
         AddChild(_view = new CoastView(_war));
         AddChild(_signs = new CoastSigns(this));
@@ -186,7 +193,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
         foreach (Region region in Coast.Regions.OrderBy(r => r.Y))
         {
             int n = region.Number, owner = view.OwnerOf(n);
-            Vector3 place = view.PlaceOf(n) + new Vector3(0, 19, -9);
+            Vector3 place = view.PlaceOf(n) + new Vector3(0, 26, -13);
             if (view.Camera.IsPositionBehind(place)) continue;
             Vector2 at = _at[n] = view.Camera.UnprojectPosition(place);
             (bool open, bool threatened, bool chosen) = State(n);

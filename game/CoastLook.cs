@@ -33,14 +33,18 @@ public sealed partial class CoastLook(Main main, string folder) : Node
         GetTree().Quit();
     }
 
-    private void Save(string name) => GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+    private void Save(string name)
+    {
+        GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+        GD.Print($"{name}: {Time.GetTicksMsec()} ms");
+    }
 
-    /// <summary>Nobody looks at the pictures in between, and without a graphics card each takes seconds, so they are not drawn. Works only with --fixed-fps.</summary>
+    /// <summary>Nobody looks at the pictures in between, and without a graphics card each takes seconds, so the world is not drawn then.</summary>
     private async Task Wait(int frames)
     {
-        RenderingServer.RenderLoopEnabled = false;
+        GetViewport().Disable3D = true;
         for (int n = 0; n < frames; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        RenderingServer.RenderLoopEnabled = true;
-        for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GetViewport().Disable3D = false;
+        for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 }

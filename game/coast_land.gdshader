@@ -39,9 +39,10 @@ void fragment() {
 		vec4 power = power_at(at, region);
 		float dry = smoothstep(level - 0.3, level + 0.3, h), edge = marks.b * 25.0;
 		float bright = dot(colour, vec3(0.3, 0.55, 0.15));
+		float strong = 1.0 - min(colour.r, min(colour.g, colour.b)) / max(0.02, max(colour.r, max(colour.g, colour.b)));
 		float stays = mix(1.0, 0.45, dim * (1.0 - clamp(lit[region], 0.0, 1.0)));
 		// The ground keeps its own look. The colour of the power lies over it like glass, and thick along the border.
-		colour = mix(colour, (power.rgb * 1.35 + 0.02) * (0.02 + 0.85 * bright), 0.40 * dry);
+		colour = mix(colour, (power.rgb * 1.35 + 0.02) * (0.02 + 0.85 * bright), min(0.86, mix(0.42, 0.62, smoothstep(0.12, 0.42, bright)) + 0.55 * smoothstep(0.10, 0.45, bright) * strong) * dry); // bright and coloured ground takes more: a little blue on sand is grey
 		float coastal = smoothstep(4.0, 1.0, h - level) * 0.55, rim = max(smoothstep(8.0, 1.0, edge), coastal) * dry, line = smoothstep(1.5, 0.7, edge) * smoothstep(0.15, 0.45, edge) * dry;
 		colour = mix(colour, power.rgb * 0.55, 0.72 * rim);
 		float breath = 0.5 + 0.5 * sin(TIME * 3.0 - edge * 0.9);
@@ -50,7 +51,7 @@ void fragment() {
 		vec3 glow = power.rgb * (0.50 * line + 0.10 * rim) * stays;
 		glow += mix(power.rgb, vec3(1.0, 0.92, 0.70), 0.45) * clamp(lit[region], 0.0, 1.0) * (0.12 + 0.55 * breath) * smoothstep(4.5, 0.3, edge) * dry;
 		glow += (power.rgb * 0.10 + 0.02) * max(0.0, lit[region] - 1.0) * dry;
-		glow += (mix(power.rgb, vec3(1.0, 0.95, 0.85), 0.55) * 2.6) * power.w * dry;
+		glow += (mix(power.rgb, vec3(1.0, 0.95, 0.85), 0.32) * 2.3) * power.w * dry;
 		if (night.x + night.y > 0.0) glow += (colour * 1.6 + LAMP * 0.10) * lamps(at) * dry;
 		EMISSION = glow;
 		ROUGHNESS = mix(0.93, 0.5, wet);

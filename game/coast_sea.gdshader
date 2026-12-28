@@ -29,7 +29,11 @@ void fragment() {
 	float uneven = texture(grain, at / 150.0).r * 2.0 - 1.0;
 	float calm = smoothstep(0.0, 1.4, depth);
 	vec3 big = wave(at / 34.0, 2.0), small = wave(vec2(-at.y, at.x) / 13.0 + 0.37, 2.6);
-	vec2 lean = ((big.rg - 0.5) * 0.8 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm);
+	// Wind comes in gusts: between them the sea is smooth. That also hides that the waves are one small picture over and over.
+	float gust = smoothstep(0.42, 0.74, texture(cloud_map2, at.yx / 310.0 + TIME * vec2(0.004, 0.0015)).r + 0.22 * uneven);
+	vec3 wide = wave(mat2(vec2(0.82, 0.57), vec2(-0.57, 0.82)) * at / 57.0, 1.5);
+	big = mix(big, wide, 0.5 + 0.3 * uneven);
+	vec2 lean = ((big.rg - 0.5) * 0.8 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (0.55 + 0.6 * gust);
 	NORMAL_MAP = vec3(0.5 + lean, 1.0);
 	vec3 wade = vec3(0.035, 0.235, 0.235), sail = vec3(0.007, 0.092, 0.120), deep = vec3(0.003, 0.026, 0.058);
 	vec3 colour = mix(mix(wade, sail, smoothstep(0.5, 2.6, depth)), deep, smoothstep(4.0, 12.0, depth + 1.2 * uneven));
@@ -44,7 +48,7 @@ void fragment() {
 	float foam = smoothstep(1.9 + lace, 0.2, shore) * (0.30 + 0.7 * bubbles);
 	float roll = fract(shore / 7.0 + TIME * 0.10 + 1.6 * uneven);
 	foam += 0.38 * smoothstep(0.74, 0.97, roll) * smoothstep(13.0, 3.0, shore) * smoothstep(0.30, 0.75, 0.6 * lace + 0.6 * bubbles);
-	foam += 0.40 * smoothstep(0.50, 0.95, big.b * (0.7 + 0.6 * lace)) * smoothstep(3.0, 7.0, depth);
+	foam += 0.30 * gust * smoothstep(0.46, 0.90, big.b * (0.6 + 0.8 * lace)) * smoothstep(3.0, 7.0, depth);
 	foam = clamp(foam, 0.0, 1.0);
 
 	vec3 marks = texture(marks_map, uv).rgb;
@@ -69,7 +73,7 @@ void fragment() {
 	float shadow = 1.0 - 0.8 * cloud_shade * smoothstep(0.34, 0.60, texture(cloud_map2, (at + TIME * vec2(2.6, 1.0)) / 520.0).r);
 
 	vec3 look = normalize(CAMERA_POSITION_WORLD - place), half_way = normalize(look + to_sun);
-	float spark = smoothstep(0.955, 0.995, dot(normalize(vec3(lean.x, 0.8, lean.y)), half_way)) * smoothstep(0.25, 0.75, bubbles) * (0.35 + 0.65 * lace);
+	float spark = smoothstep(0.955, 0.995, dot(normalize(vec3(lean.x, 0.8, lean.y)), half_way)) * smoothstep(0.25, 0.75, bubbles) * (0.35 + 0.65 * lace) * gust * smoothstep(0.35, 0.8, lace + 0.3 * uneven);
 	colour = mix(colour, vec3(0.80, 0.86, 0.86), foam);
 	ALBEDO = colour * stays * shadow;
 	ALPHA = clamp(max(mix(cover, 0.95, foam), iced), 0.0, 1.0) * smoothstep(0.0, 0.05, depth);
@@ -80,7 +84,7 @@ void fragment() {
 		vec3 light = lamps(at + lean * 7.0);
 		glow += light * (colour + vec3(0.06)) * 1.2;
 		float road = max(0.0, dot(normalize(vec3(lean.x * 0.55, 1.0, lean.y * 0.55)), normalize(look + night_moon.xyz)));
-		glow += mix(MOON, EVENING, night.y) * night.z * (0.012 * pow(road, 80.0) + 0.16 * pow(road, 900.0) * lace * lace) * calm * (1.0 - foam);
+		glow += mix(MOON, EVENING, night.y) * night.z * (0.012 * pow(road, 80.0) + 0.16 * pow(road, 900.0) * lace * lace * gust) * calm * (1.0 - foam);
 	}
 	EMISSION = glow;
 	ROUGHNESS = 0.25;

@@ -146,7 +146,7 @@ public sealed partial class CoastView : Node3D
     private void Group(string folder, string name, Transform3D[] places, bool fine = false)
     {
         Mesh[] levels = UnitModels.LoadLevels($"res://assets/{folder}/{name}.glb");
-        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = levels[fine ? 1 : name is "pine" or "palm" or "jungle" ? 4 : 2], InstanceCount = places.Length };
+        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = levels[fine ? 1 : name is "pine" or "palm" or "jungle" or "shrub" or "fishing-hut" ? 4 : 2], InstanceCount = places.Length };
         for (int n = 0; n < places.Length; n++) { group.SetInstanceTransform(n, places[n]); group.SetInstanceColor(n, new Color(0.9f + 0.2f * (n * 0.618f % 1), 0, 0)); }
         ShaderMaterial paint;
         if (folder == "scenery") paint = Scenery.Paint(name); // no text
@@ -399,7 +399,7 @@ public sealed partial class CoastView : Node3D
     public void Celebrate(int region, Color colour, int rockets)
     {
         var random = new Random(region * 3 + 1);
-        for (int n = 0; n < rockets; n++) AddChild(new CoastRocket(PlaceOf(region) + new Vector3(random.Next(-16, 17), 0, random.Next(-12, 13)), 0.34f * n + 0.2f * random.NextSingle(), n % 3 == 2 ? new Color("ffe9b0") : colour.Lightened(0.25f)));
+        for (int n = 0; n < rockets; n++) AddChild(new CoastRocket(PlaceOf(region) + new Vector3(random.Next(-16, 17), 0, random.Next(-12, 13)), 0.34f * n + 0.2f * random.NextSingle(), n % 3 == 2 ? new Color("ffc24a") : colour.Lightened(0.08f)));
     }
 
     // ---- The camera ----
@@ -413,9 +413,12 @@ public sealed partial class CoastView : Node3D
         float far = region == null ? 1 : near;
         Vector2 size = IsInsideTree() ? GetViewport().GetVisibleRect().Size : new(16, 9);
         // Wide windows are filled by the height of the table, narrow ones by its width.
-        float whole = Math.Max(1105, 1105 * 1.60f / (size.X / size.Y)) * far;
-        Vector3 middle = new(400, 0, 268);
-        if (region is { } r) middle = middle.Lerp(PlaceOf(r) with { Y = 0 }, 0.80f);
+        float whole = Math.Max(1055, 1105 * 1.60f / (size.X / size.Y)) * far * (region == null && side != 0 ? 1.17f : 1);
+        Vector3 middle = new(400, 0, 256);
+        if (region is { } r) middle = middle.Lerp(PlaceOf(r) with { Y = 0 }, 0.92f);
+        // The picture stays on the table: nobody wants to see the room around it.
+        float half = whole * 0.249f * size.X / size.Y, deep = whole * 0.285f;
+        if (region != null) middle = new Vector3(half < 400 ? Mathf.Clamp(middle.X, half - 30, 830 - half) : 400, 0, deep < 240 ? Mathf.Clamp(middle.Z, deep - 12, 490 - deep) : 250);
         middle.X += side * whole * 0.42f;
         (_aim, _target) = (middle, middle + new Vector3(0, 0.875f, 0.485f) * whole);
         if (atOnce) (_place, _eye) = (_aim, _target);
@@ -591,10 +594,10 @@ public sealed partial class CoastRocket(Vector3 from, float after, Color colour)
             {
                 float up = 1 - 2 * (n + 0.5f) / Stars, around = n * 2.39996f, wide = Mathf.Sqrt(1 - up * up), far = 21 * (1 - Mathf.Exp(-burst * 3.4f));
                 at = new Vector3(Mathf.Cos(around) * wide * far, 46 + up * far - 9 * burst * burst, Mathf.Sin(around) * wide * far);
-                size = 2.9f * (1 - burst / Stays) + 0.4f;
+                size = 4.6f * (1 - burst / Stays) + 0.6f;
             }
             _stars.SetInstanceTransform(n, new Transform3D(Basis.FromScale(Vector3.One * size), at));
         }
-        _paint.AlbedoColor = (colour * (burst is > 0 and < 0.15f ? 3.2f : 1.7f)) with { A = burst < 0 ? 0.9f : Mathf.SmoothStep(Stays, 0.4f, burst) };
+        _paint.AlbedoColor = (colour * (burst is > 0 and < 0.12f ? 2.4f : 1.15f)) with { A = burst < 0 ? 0.9f : Mathf.SmoothStep(Stays, 0.4f, burst) };
     }
 }
