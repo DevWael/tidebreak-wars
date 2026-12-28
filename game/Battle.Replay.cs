@@ -20,6 +20,7 @@ public partial class Battle
     /// <summary>One tick of the rules, beside the drawing.</summary>
     private void Play()
     {
+        using Spent.Tick _ = Spent.OfRules();
         if (_projector == null) { Match.Step(); Chronicle.Print(Match); return; }
         if (_broken || Match.World.Tick >= Replay!.Ticks) return;
         try

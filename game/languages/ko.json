@@ -3934,5 +3934,27 @@
   "Pearl Isles": "진주 군도",
   "Clove Island": "정향섬",
   "Lantern Island": "등불섬"
+ },
+ "the speed test": {
+  "The number of things in the picture": "화면에 있는 물체의 수",
+  "Unit models": "유닛 모습",
+  "Panels": "패널",
+  "Look of the ground": "지면 모습",
+  "Loading the battle ...": "전투를 불러오는 중 ...",
+  "Stop and go back": "중지하고 돌아가기",
+  "The test stopped: {0}": "테스트가 중단됨: {0}",
+  "{0} s left": "{0}초 남음",
+  "A battle with 300 units ...": "유닛 300개의 전투 ...",
+  "Looking for the best picture ...": "가장 좋은 화면을 찾는 중 ...",
+  "Measuring what costs most ...": "가장 무거운 것을 측정하는 중 ...",
+  "The game now uses {0} with {1}p on this computer.": "이제 이 컴퓨터에서 {0}, {1}p를 사용합니다.",
+  "The game runs smoothly on this computer.": "이 컴퓨터에서 게임이 부드럽게 돌아갑니다.",
+  "The game is nearly smooth on this computer.": "이 컴퓨터에서 게임이 거의 부드럽게 돌아갑니다.",
+  "The game stutters on this computer.": "이 컴퓨터에서 게임이 끊깁니다.",
+  "Frames a second: {0}. In the slowest moments: {1}.": "초당 프레임: {0}. 가장 느린 순간: {1}.",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "이 컴퓨터에 가장 좋은 화면: {0}, {1}p. 지금은 {2}, {3}p입니다.",
+  "What costs most here: {0}": "여기서 가장 무거운 것: {0}",
+  "The whole report is copied. Paste it into a message.": "보고서 전체가 복사되었습니다. 메시지에 붙여 넣으세요.",
+  "Back to the menu": "메뉴로 돌아가기"
  }
 }

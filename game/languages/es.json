@@ -4020,5 +4020,27 @@
   "Pearl Isles": "Islas de Perla",
   "Clove Island": "Isla Clavo",
   "Lantern Island": "Isla Farol"
+ },
+ "the speed test": {
+  "The number of things in the picture": "La cantidad de cosas en la imagen",
+  "Unit models": "Modelos de las unidades",
+  "Panels": "Paneles",
+  "Look of the ground": "Aspecto del suelo",
+  "Loading the battle ...": "Cargando la batalla ...",
+  "Stop and go back": "Detener y volver",
+  "The test stopped: {0}": "La prueba se detuvo: {0}",
+  "{0} s left": "quedan {0} s",
+  "A battle with 300 units ...": "Una batalla con 300 unidades ...",
+  "Looking for the best picture ...": "Buscando la mejor imagen ...",
+  "Measuring what costs most ...": "Midiendo qué cuesta más ...",
+  "The game now uses {0} with {1}p on this computer.": "El juego ahora usa {0} con {1}p en esta computadora.",
+  "The game runs smoothly on this computer.": "El juego va fluido en esta computadora.",
+  "The game is nearly smooth on this computer.": "El juego va casi fluido en esta computadora.",
+  "The game stutters on this computer.": "El juego se traba en esta computadora.",
+  "Frames a second: {0}. In the slowest moments: {1}.": "Cuadros por segundo: {0}. En los momentos más lentos: {1}.",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Mejor imagen para esta computadora: {0} con {1}p. Ahora está en {2} con {3}p.",
+  "What costs most here: {0}": "Lo que más cuesta aquí: {0}",
+  "The whole report is copied. Paste it into a message.": "El informe completo está copiado. Pégalo en un mensaje.",
+  "Back to the menu": "Volver al menú"
  }
 }
