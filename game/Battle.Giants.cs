@@ -89,7 +89,7 @@ public partial class Battle
         if (since < 26 * Tide.TicksPerSecond) _effects.Drip(Giants.PlaceOn(i, new Vector3(0, slender ? -3 : -2, 0)), 9, delta * (1.3f - since / (26f * Tide.TicksPerSecond)) * (wakes < 0.25f ? 0 : 1));
         if (!slender && giant.Parts[(int)GiantPart.Back] > 0 && wakes > 0.3f)
             if (giant.Cold) _effects.Vent(Giants.PlaceOn(i, new Vector3(0, 34, -7)), Vector3.Up * 6, 2.4f, 5, delta);
-            else for (int n = -1; n <= 1; n++) _effects.Stack(Giants.PlaceOn(i, new Vector3(n * 3.2f, 35 - 3 * Math.Abs(n), -7)), 1.1f, delta);
+            else foreach (Vector3 top in (ReadOnlySpan<Vector3>)[new(0, 36, -8.2f), new(-2.75f, 32.2f, -6.2f), new(2.75f, 29.2f, -6.2f)]) _effects.Stack(Giants.PlaceOn(i, top), 1.1f, delta);
         if (giant.Cold) _effects.Vent(new Vector3(place.X, level + 3, place.Z), Vector3.Up * 5, 3.4f, 9, delta);
         if (giant.Shield > 0.03f && Now.Tick - giant.ShieldHit < 16 && Now.Tick > giant.ShieldHit) _domes.Dome(i, new Vector3(place.X, Math.Max(level, place.Y) - 2, place.Z), 27, 0.2f + 0.8f * giant.Shield, true, IsEnemy(i) ? Foreign : Shielded, 2.5f);
         // The worse it is, the more places burn.

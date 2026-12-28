@@ -401,6 +401,14 @@ paints.BARE |= dict(plated=0.5, darkplate=0.7, castiron=0.9, brassy=0.3, scale=0
 
 # ---- Shapes ----
 
+def frugal(m):
+    """Level 2 is the same as level 3. For what a giant has many times, such as legs."""
+    for shape in m.shapes:
+        first, last = shape.levels
+        shape.levels = (2 if first == 3 else first, 3) if last == 3 else (first, 1) if first < 2 else (3, 2)    # (3, 2): on no level
+    return m
+
+
 @contextmanager
 def frame(m, at=(0, 0, 0), x=X, y=Y, z=Z):
     """What is made inside stands at this place, with these directions. Frames can stand in frames."""
@@ -599,8 +607,8 @@ def longlight_body():
             far = 7 * np.sqrt(2)
             bar(m, [0, 0.25, 5.8], [0, 0.35, far - 0.4], (4.4, 2.5), (3.3, 2.2), "cast", bevel=0.12)
             round_(m, [0, 0, far], [(1.5, 0.95), (2.55, 1.0), (2.85, 1.25), (2.85, 1.95), (2.62, 2.15), (2.35, 2.75), (1.55, 3.45), (0.75, 3.75), (0.02, 3.82)],
-                   ["darkline", "cast", "cast", "brassy", "castteam", "castteam", "castteam", "castteam"], 22, None, (1, 3, 5, 6, 8), (1, 3, 6, 8))
-            with m.only(0, 1):
+                   ["darkline", "cast", "cast", "brassy", "castteam", "castteam", "castteam", "castteam"], 22, None, (1, 3, 5, 6, 7, 8), (1, 3, 6, 7, 8))
+            with m.whole():
                 m.lathe([0, 3.65, far], [(0.40, 0), (0.40, 0.35), (0.02, 0.60)], ["brassy", "beamline"], 8)
             with m.baked():
                 for t in np.arange(12) * TURN / 12:
@@ -805,7 +813,7 @@ def longlight_ring():
             with m.only(0, 1):
                 m.lathe([0, 0.60, c], [(0.60, 0), (0.60, 0.18), (0.40, 0.26)], "brassy", 8)
                 m.lathe([0, -0.86, c], [(0.42, 0), (0.62, 0.10), (0.62, 0.32)], "brassy", 8)
-    return m
+    return frugal(m)
 
 
 CELLS = [(x, u) for u in (1.95, 5.05) for x in (-3.05, 0, 3.05)]    # of the drone bay: across, and down its slope
@@ -860,7 +868,7 @@ def longlight_bay():
 
 def longlight_thigh():
     """The upper leg: a slender white spar with a plate in the colour of the side on its back, two long pistons below it and cables on its flanks."""
-    m = Forge(1024, 405)
+    m = Forge(512, 405)
     m.lighter = True
     with along(m, (-1.55, 0, 0), "x"):
         round_(m, [0, 0, 0], [(0.02, 0), (1.15, 0.0), (1.25, 0.12), (1.72, 0.30), (1.92, 0.75), (1.92, 2.35), (1.72, 2.80), (1.25, 2.98), (1.15, 3.10), (0.02, 3.10)], ["brassy", "brassy", "cast", "cast", "cast", "cast", "cast", "brassy", "brassy"], 18, None, (0, 1, 4, 5, 8, 9), (0, 4, 5, 9))
@@ -888,12 +896,12 @@ def longlight_thigh():
         with along(m, (0.80, 0, 17.0), "x"):
             round_(m, [0, 0, 0], [(1.32, 0), (1.32, 0.30), (1.10, 0.42), (0.62, 0.46), (0.02, 0.46)], ["cast", "cast", "brassy", "brassy"], 16, None, (0, 1, 4), (0, 1, 4))
         bar(m, [0.86, 0.05, 14.4], [0.95, 0, 16.9], (0.42, 1.3), (0.30, 2.2), "cast", bevel=0.05)
-    return m
+    return frugal(m)
 
 
 def longlight_shin():
     """The lower leg: slim as the leg of a heron, with a piston at its calf, rungs on its front and the marks of the tides."""
-    m = Forge(1024, 406)
+    m = Forge(512, 406)
     m.lighter = True
     with along(m, (-0.78, 0, 0), "x"):
         round_(m, [0, 0, 0], [(1.18, 0), (1.18, 1.56)], "cast", 16, None)
@@ -918,7 +926,7 @@ def longlight_shin():
     ladder(m, [0, 0.97, 5.0], [0, 0.55, 17.0], Y, 0.55, "darkline")
     with along(m, (-0.72, 0, 19.0), "x"):
         round_(m, [0, 0, 0], [(0.02, 0), (0.62, 0), (0.80, 0.16), (0.80, 1.28), (0.62, 1.44), (0.02, 1.44)], ["brassy", "tidal", "tidal", "tidal", "brassy"], 12, None, (0, 2, 3, 5), (0, 2, 3, 5))
-    return m
+    return frugal(m)
 
 
 def longlight_foot():
@@ -944,7 +952,7 @@ def longlight_foot():
         p0, q0, mid = ([r * np.sin(t), y, r * np.cos(t)] for t, r, y in ((a, 0.9, -1.15), (b, 0.9, -1.15), ((a + b) / 2, 2.05, -1.62)))
         m.face([p0, p, mid, q, q0], "weedy")
         m.face([[v[0], v[1] - 0.12, v[2]] for v in (p0, p, mid, q, q0)][::-1], "darkline")
-    return m
+    return frugal(m)
 
 
 # ---- Domna ----
@@ -1027,7 +1035,7 @@ def domna_body():
     cz = 1.5
     vessel = [(5.1, 5.2), (5.2, 6.3), (6.9, 9.3), (7.05, 9.6), (7.05, 11.2), (6.75, 11.5), (6.35, 13.3), (6.2, 13.6), (5.55, 16.9), (5.65, 17.0), (5.65, 17.5), (5.35, 17.6), (4.9, 19.4), (5.35, 19.6), (5.35, 20.5), (4.4, 20.9), (3.5, 21.5), (3.5, 22.0), (2.7, 22.0), (2.5, 21.2)]
     names = ["castiron", "scale", "castiron", "plated", "castiron", "plated", "castiron", "brickwork", "castiron", "castiron", "castiron", "darkplate", "castiron", "rivetteam", "rivetteam", "darkplate", "castiron", "castiron", "sooty"]
-    round_(m, [0, 0, cz], vessel, names, 28, None, (0, 1, 3, 4, 5, 7, 8, 10, 12, 14, 16, 17, 18, 19), (0, 1, 3, 4, 7, 8, 12, 13, 15, 16, 17, 19))
+    round_(m, [0, 0, cz], vessel, names, 28, None, (0, 1, 3, 4, 5, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19), (0, 1, 3, 4, 7, 8, 12, 13, 15, 16, 17, 19))
     m.lathe([0, 21.2, cz], [(2.55, 0), (1.2, 0.35), (0.02, 0.5)], "slag", 14)
     radius = lambda y: np.interp(y, [p[1] for p in vessel[:18]], [p[0] for p in vessel[:18]])
     with m.only(0, 1):
@@ -1314,7 +1322,7 @@ def domna_ladle():
 
 def domna_thigh():
     """The upper leg: short and thick, under a plate in the colour of the side."""
-    m = Forge(1024, 416)
+    m = Forge(512, 416)
     m.lighter = True
     drum(m, -1.75, 1.75, 2.0, sides=16)
     bar(m, [0, -0.1, 1.0], [0, -0.05, 7.6], (3.0, 3.1), (2.3, 2.5), "plated", bevel=0.14)
@@ -1331,12 +1339,12 @@ def domna_thigh():
             round_(m, [0, 0, 0], [(1.80, 0), (1.80, 0.48), (1.50, 0.62), (0.75, 0.62), (0.70, 0.80), (0.02, 0.80)], ["plated", "castiron", "castiron", "gildwork", "gildwork"], 14, None, (0, 1, 3, 5), (0, 1, 5))
         bar(m, [1.05, 0, 6.8], [1.25, 0, 8.9], (0.6, 2.2), (0.46, 3.0), "plated", bevel=0.08)
     m.box([0, -1.75, 3.2], [1.6, 0.7, 3.2], "castiron", bottom=True, bevel=0.10)
-    return m
+    return frugal(m)
 
 
 def domna_shin():
     """The lower leg: a bright piston in a sleeve, with a shield in front."""
-    m = Forge(1024, 417)
+    m = Forge(512, 417)
     m.lighter = True
     drum(m, -0.98, 0.98, 1.55, sides=14)
     with along(m, (0, 0, 0), "z"):
@@ -1355,7 +1363,7 @@ def domna_shin():
             m.tube([1.66, -0.76, 3.4], [1.58, -0.74, 5.4], 0.40, "castiron", 8)
             m.hose([[1.2, -1.2, 0.8], [1.5, -1.6, 2.6], [1.0, -1.75, 5.0], [0.9, -1.7, 7.4], [0.8, -1.2, 9.0]], 0.15, "sooty", 5)
     drum(m, -1.15, 1.15, 0.95, "castiron", at=(0, 10.0), sides=12)
-    return m
+    return frugal(m)
 
 
 def domna_foot():
@@ -1375,14 +1383,14 @@ def domna_foot():
         for t in np.arange(4) * TURN / 4 + TURN / 8:
             with turned(m, t), m.same("spring"):
                 m.tube([0, -0.9, 2.4], [0, -0.15, 1.5], 0.26, "gildwork", 7)
-    return m
+    return frugal(m)
 
 
 # ---- The docks ----
 
 def deep_cradle():
     """The dock of Longlight: a round basin of lit water in a white rim, and four thin gantries that bend over it like the ribs of a whale. A crane turns on a mast beside them."""
-    m = Forge(2048, 421)
+    m = Forge(1536, 421)
     m.lighter = True
     out = [(15, 10.5), (15, -10.5), (10.5, -15), (-10.5, -15), (-15, -10.5), (-15, 10.5), (-10.5, 15), (10.5, 15)]
     m.slab(out, -1.0, 0.45, "cast", "pavement", inset=0.012, bevel=0.10)
@@ -1468,7 +1476,7 @@ def deep_cradle():
         small(m, 0, 1.6, 3.8, 1.0, "seaglass")
     # The crane. It turns on a mast over the pump house on the left.
     cx, cz = CRANE_NATO[0], CRANE_NATO[2]
-    m.lathe([cx, 0.4, cz], [(1.0, 0), (0.75, 1.2), (0.55, 15.4), (0.95, 16.2), (0.95, 16.7)], ["cast", "cast", "cast", "brassy"], 12, cap="darkline")
+    m.lathe([cx, 0.4, cz], [(1.0, 0), (0.75, 1.2), (0.735, 2.2), (0.65, 8.3), (0.565, 14.4), (0.55, 15.4), (0.95, 16.2), (0.95, 16.7)], ["cast"] * 6 + ["brassy"], 12, cap="darkline")
     m.part = 3
     with frame(m, (cx, 16.75, cz)):
         round_(m, [0, 0, 0], [(0.9, 0), (0.9, 0.7), (1.15, 0.8), (1.15, 2.2), (0.6, 2.7)], ["brassy", "cast", "cast", "castteam"], 12, "castteam", None, (1, 3, 4))
@@ -1492,7 +1500,7 @@ CRANE_NATO, CRANE_SOVIET = (-13.6, 0, 0.0), (-11.2, 0, -13.2)    # where the cra
 
 def casting_pit():
     """The dock of Domna: a pit of glowing coals with rails across it, brick kilns on two sides and four heavy gantries. A crane turns on one of them."""
-    m = Forge(2048, 422)
+    m = Forge(1536, 422)
     m.lighter = True
     # The floor steps back where the six feet stand.
     right = [(12.6, 15), (13.3, 14.3), (13.3, 11.3), (15, 10.7), (15, 4.4), (13.3, 3.8), (13.3, -3.8), (15, -4.4), (15, -10.7), (13.3, -11.3), (13.3, -14.3), (12.6, -15)]

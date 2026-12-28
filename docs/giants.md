@@ -12,6 +12,72 @@ One for each union, the largest thing that has ever moved in this game: a walkin
 | Strong | Standing in the sea: the water feeds its shield | On dry ground: the furnace is hot |
 | Weak | On dry ground its shield does not come back | In deep water its fire goes out |
 
+## The rules
+
+`src/Rules/Giant.cs`, `World.Giants.cs` and `Match.Giants.cs` have them. Numbers of the units and weapons are in `data/game/units.csv` and `weapons.csv`.
+
+**Building.** The dock is a large building of 30 x 30 m. When it is placed, the giant begins by itself. Everybody hears one deep sound, sees a ring on the small map, and sees the dock itself through the clouds until the work is over. The dock costs 2,000 and the giant 7,000, and it takes 3 minutes 40 with full power. Whoever breaks the dock before that has stopped the giant: the money is gone, and the owner may try again. A player who has had his giant gets no second one in this match.
+
+**Waking.** Nine seconds: steam, lights, water that runs off, and it stands up. It cannot fight yet, and it can be hit.
+
+**Walking.** The feet are real. Each one stands at a place of the map, and the rules lift it and set it down. Where it comes down soldiers die, tanks, walls and houses break. Friends jump aside, and a foot steps beside buildings of its own side. A giant goes in a straight line over cliffs, sea and walls. Only large buildings of its own side make it go around. No other unit is ever in its way, so it cannot get stuck.
+
+**Aiming at parts.** Nobody clicks on a part. Each unit has its own habit:
+
+| Who shoots | At |
+| --- | --- |
+| Soldiers and ships | A leg |
+| Aircraft | The back: drone bay, chimneys |
+| Whoever shoots 80 m or farther | The great weapon: lantern, ladle |
+| All others, and giants | The side: shield ring, hammer |
+
+A hit counts for the part and for the whole. A part that is gone falls down, does nothing more, and leaves money. Without a leg the giant limps at 55% of its speed.
+
+**The sea.** The shield of the Longlight fills again only while it stands in deep water. The Domna loses its fire in deep water: no slag, no eruption, 65% of its speed, and 25% more harm from every hit.
+
+**The fall.** Ten seconds. After eight it hits the ground, away from whoever felled it, and crushes everything along 58 or 44 m, friends too. The wreck stays for the whole match. Soldiers behind it take 35% less. Four heaps of money lie along it, each worth 6% of its price.
+
+**Fair play.** Nobody can freeze, pull, take over or carry a giant. A big weapon takes at most 35% of its health. It repairs at a quarter of the usual speed. Two giants that see each other go for each other.
+
+**The last wave.** In survival the 20th wave and every tenth one after it bring a giant.
+
+**Switch.** "Giants" in the rules of the match, on at first. A match without it has the same fingerprint as before.
+
+## The computers
+
+`src/Rules/Builder.Giants.cs`. All levels use giants.
+
+- **When to build:** it has an income of 1,000 to 1,500 a minute (by level), an army that can guard the base, and no attack at home. It must not be far ahead: whoever is far ahead ends the match with the army he has. `Worth` compares the giant with the best tank, as for every other unit.
+- **Saving:** while the giant or its dock waits for money, no new units are begun, as long as enough guards are there.
+- **Leading:** it goes out with its own tide, the Longlight at high water and the Domna at low water. It meets an enemy giant, or defends the base when somebody is at the door. Badly hurt it goes home to its dock.
+- **Answering:** an enemy dock at work comes first, for tanks and for bombers. A giant near the base is attacked by everybody together, in its weak hour. When it is at the walls nobody waits for that.
+- Easy does neither of the last two.
+
+## The screen
+
+- `GiantModels.cs` puts the parts together. It bends each leg between hip and foot, and the body goes up and down with the ground under the feet. In the dock the giant grows from the ground up with a hot edge, and cranes set down what it carries.
+- `Battle.Giants.cs` has what happens, `Effects.Giants.cs` the steam, dust, water and fire, `giant.gdshader` the skin, and `tools/sounds/giants.py` makes the sounds.
+- Trees near a foot lean away and swing back (`treads` in `scenery.gdshader`).
+- At night the lantern of the Longlight sweeps over the land, and the Domna lights the ground around it like a furnace.
+- A click anywhere on the body takes it. There is no new button: orders are those of every unit, and F is its ability.
+
+For pictures: `tools/stage.sh FOLDER "longlight,0,240,260;domna,1,330,260" "14,285,262,150,a"`. For a dock add `--giants --grown=PERCENT`.
+
+## Measured
+
+`dotnet run -c Release --project src/SpeedTest -- giants MATCHES LEVEL [teams=2v2] [map=...] [off] [story]`.
+
+| Matches | Matches with a giant | Owner of a Longlight wins | Owner of a Domna wins | First owner wins | The same without giants |
+| --- | --- | --- | --- | --- | --- |
+| 110, Wadden Sea, Medium, 1v1 | 68 | 59% of 54 | 55% of 54 | 56% | 48% |
+| 24, Wadden Sea, Hard, 1v1 | 17 | 56% of 16 | 61% of 13 | 64% | 52% |
+| 10, Great Delta, Admiral, 2v2 | 10 | 50% of 20 | 50% of 20 | 70% | not measured |
+| 24, Salt Coast, Hard, 1v1 | 22 | 70% of 10 | 0 of 11 | 37% | not measured |
+
+On Salt Coast the Soviet Union wins 3 of 18 matches with giants and 4 of 16 without. The map does that, not the giant. Easy computers build one in only 2 of 16 matches, too few to say anything.
+
+"As the only one" often means that the other side was too weak for one. So the last column plays the same matches again without giants. It says how often the same players win anyway.
+
 ## Models: the parts and their measures
 
 All in metres, front is +Z, up is +Y, like every model of the game. Every part is a model of its own with its **origin at the joint** by which it hangs, because the game sets each leg on the ground and drops parts that are shot off. The rules know nothing of these numbers; `game/GiantModels.cs` has them.
