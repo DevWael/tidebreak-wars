@@ -55,10 +55,10 @@ public class EconomyTests
         Run(1);
         Assert.InRange(Me.Money, 5990, 5999);
         Run(Types[Plant].BuildTicks / 2 - 1);
-        Assert.Equal(5650, Me.Money);
+        Assert.InRange(Me.Money - 6000 + Types[Plant].Cost / 2, -1, 1);
         Assert.Equal((500, Types[Plant].BuildTicks / 2), (_match.Progress(Me.Queue[0]), _match.TicksLeft(0, 0)));
         Run(Types[Plant].BuildTicks / 2);
-        Assert.Equal(5300, Me.Money);
+        Assert.Equal(6000 - Types[Plant].Cost, Me.Money);
         Assert.True(Me.Queue[0].Ready);
     }
 
@@ -73,7 +73,7 @@ public class EconomyTests
         int done = Me.Queue[0].Work;
         Run(100);
         Assert.Equal(done, Me.Queue[0].Work);
-        Me.Money += 600;
+        Me.Money += Types[Plant].Cost - 100;
         Run(Types[Plant].BuildTicks);
         Assert.InRange(Me.Money, 0, 2);
         Assert.True(Me.Queue[0].Ready);
@@ -194,7 +194,7 @@ public class EconomyTests
         Build(Skiff, hangar);
         Run(Types[Skiff].BuildTicks + 2);
         int unit = World.Count - 1;
-        Assert.Equal((Skiff, 5300), (World.Type[unit], Me.Money));
+        Assert.Equal((Skiff, 6000 - Types[Skiff].Cost), (World.Type[unit], Me.Money));
         Run(12 * Second);
         Assert.InRange(Math.Abs(World.X[unit] - Grid.CentreX(goal)) + Math.Abs(World.Y[unit] - Grid.CentreY(goal)), 0, 8000);
         Assert.Equal(5, Me.Supply);
@@ -209,7 +209,7 @@ public class EconomyTests
         int before = World.Count;
         Build(Skiff, hangar);
         Run(Types[Skiff].BuildTicks + 2);
-        Assert.Equal((before + 1, 700, 0), (World.Count, Me.Spent, Me.Queue.Count));
+        Assert.Equal((before + 1, Types[Skiff].Cost, 0), (World.Count, Me.Spent, Me.Queue.Count));
         Assert.True(Me.Supply > 700 && World.Alive[before], $"{Me.Supply}");
     }
 
@@ -254,10 +254,11 @@ public class EconomyTests
         var match = new Match(new MatchSetup(1, [new(0, Bonus: new(Speed: 110, Price: 85, Income: 120)), new(1)], Map: Map.PracticeBases, Mode: MatchMode.Bases), types: Catalogue.Standard);
         for (byte player = 0; player < 2; player++) match.Give(new Command(player, OrderKind.Build, -1, -1, [match.MakerFor(player, Plant)], Type: Plant));
         match.Step();
-        Assert.Equal((595, 700), (match.PriceOf(0, Plant), match.PriceOf(1, Plant)));
+        int cost = Types[Plant].Cost, less = cost * 85 / 100;
+        Assert.Equal((less, cost), (match.PriceOf(0, Plant), match.PriceOf(1, Plant)));
         Assert.Equal((272, 299), (match.TicksLeft(0, 0), match.TicksLeft(1, 0)));
         for (int t = 0; t < 60 * Second - 1; t++) match.Step();
-        Assert.Equal((6000 - 595 + 180, 6000 - 700 + 150), (match.Players[0].Money, match.Players[1].Money));
+        Assert.Equal((6000 - less + 180, 6000 - cost + 150), (match.Players[0].Money, match.Players[1].Money));
     }
 
     // ---- The sea ----
@@ -319,8 +320,9 @@ public class EconomyTests
     public void Legs_cost_a_quarter_more_when_the_building_is_placed()
     {
         Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 30_000, JobState.Ready));
-        Me.Money = 174;
-        Assert.Equal((175, Site.NoMoney), (_match.LegsCost(0, Plant), _match.CheckPlace(0, Plant, Lowland, true)));
+        int legs = Types[Plant].Cost / 4;
+        Me.Money = legs - 1;
+        Assert.Equal((legs, Site.NoMoney), (_match.LegsCost(0, Plant), _match.CheckPlace(0, Plant, Lowland, true)));
         World.KeepEvents = true;
         Give(OrderKind.Place, Plant, Lowland, legs: true);
         Run(1);
@@ -329,10 +331,10 @@ public class EconomyTests
         Give(OrderKind.Place, Plant, Lowland, legs: true);
         Run(1);
         int plant = World.Count - 1;
-        Assert.Equal((825, true, 0), (Me.Money, World.Legs[plant], Me.Queue.Count));
+        Assert.Equal((1000 - legs, true, 0), (Me.Money, World.Legs[plant], Me.Queue.Count));
         Give(OrderKind.Sell, maker: plant);
         Run(1);
-        Assert.Equal(825 + 437, Me.Money);
+        Assert.Equal(1000 - legs + (Types[Plant].Cost + legs) / 2, Me.Money);
     }
 
     [Fact]
@@ -435,7 +437,7 @@ public class EconomyTests
         Give(OrderKind.Repair, cell: 1, maker: plant);
         Run(26 * Second);
         Assert.Equal((Types[Plant].Health * 100, false), (World.Health[plant], World.Repairing[plant]));
-        Assert.InRange(6000 - Me.Money, 170, 180);
+        Assert.InRange(6000 - Me.Money, Types[Plant].Cost / 4 - 5, Types[Plant].Cost / 4 + 5);
     }
 
     [Fact]
@@ -485,13 +487,14 @@ public class EconomyTests
         int turret = Add(Turret, Flats + 12, legs: true, player: 1);
         Run(5 * Second);
         Assert.False(World.Alive[ship]);
-        Assert.Equal(195, Assert.Single(_match.Wrecks).Amount);
+        int scrap = Types[Ship].Cost * 15 / 100;
+        Assert.Equal(scrap, Assert.Single(_match.Wrecks).Amount);
         World.Remove(turret);
         Add(Skiff, Flats);
         Run(20 * Second);
         Assert.Equal(6000, Me.Money);
         Run(Tide.Cycle - World.Tick);
-        Assert.Equal((6195, 0), (Me.Money, _match.Wrecks.Count));
+        Assert.Equal((6000 + scrap, 0), (Me.Money, _match.Wrecks.Count));
     }
 
     [Fact]

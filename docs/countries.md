@@ -96,7 +96,9 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 **The unions.** On Wadden Sea the Soviet Union won 413 of 770 (54%), before 58%. On the big maps NATO won 214 of 441 (49%), before about 61%: Storm Coast 60 of 117, Great Delta 45 of 107, Salt Coast 46 of 106, Northern Fjords 63 of 111. One against one NATO won 111 of 257, two against two 82 of 153, four against four 21 of 31.
 
-**Not as wished.** The wish is 47% to 57% for each country. Russia and Egypt are strong on Wadden Sea and weak on the big maps, so one number cannot repair both: it needs units that count only on one of them. Four against four has too few matches to say more than that NATO may be ahead there.
+**With giants,** which are on when a player starts, and with other draws: NATO won 153 of 288 matches on the four big maps (53%), the Soviet Union 102 of 200 on Wadden Sea without giants. A player who raised a giant won 43% of these matches, with the Domna as with the Longlight: it costs 9,000 with its dock, and matches in which one is built are long ones.
+
+**Not as wished.** The wish is 47% to 57% for each country. France, Russia, Egypt and Pakistan win more than that on Wadden Sea; the United States and Pakistan win more on the big maps, and Ukraine, Russia and Egypt less. Russia and Egypt are strong on Wadden Sea and weak on the big maps, so one number cannot repair both: it needs units that count only on one of them. Four against four has too few matches to say more than that NATO may be ahead there.
 
 **What decides where.** Wadden Sea is decided in the opening: the price of the extractor, the Mule, the Skiff and the Hammerhead move it by 4 to 5 points each, and late units not at all. On the big maps both unions are equal for twelve minutes, and then the army that lasts longer grows. Upgrades come late, so they move only the big maps. `armies` of the match tool plays there, and `trace` shows where the two part.
 

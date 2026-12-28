@@ -10,6 +10,7 @@ public class SpacingTests(ITestOutputHelper output)
     private const int Second = Tide.TicksPerSecond;
     private static readonly int Home = Today.Home(1, Mover.Land);
     private readonly World _world = new(1, 60, WorldSettings.WithBases);
+    private readonly HashSet<int> _fired = [];
 
     private int Put(string id, byte player, int x, int y) => _world.Add(_world.Types.Find(id), player, Home + x / 2 + y / 2 * _world.Map.Width);
 
@@ -71,5 +72,27 @@ public class SpacingTests(ITestOutputHelper output)
         output.WriteLine($"{many} {id}: inside each other {100 * share:F0}% of the time, jolt {jolt:F1} m/s, target {(_world.Alive[target] ? _world.Health[target] / 100 : 0)}");
         // Every unit starts and stops at once. More than that would be a jump.
         Assert.True(share < 0.05 && jolt < _world.TypeOf(ships[0]).Speed * Second / 1000.0 + 2.5, $"{100 * share:F0}% of the time, {jolt:F1} m/s");
+    }
+
+    /// <summary>Keeping apart must not keep them from their work: over one building most of them drop bombs, not only the one in the middle.</summary>
+    [Theory]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(5, 4)]
+    public void Side_by_side_they_still_reach_one_target(int many, int least)
+    {
+        int target = Put("fusion-plant", 1, -100, 0);
+        int[] ships = [.. Enumerable.Range(0, many).Select(n => Put("zeppelin", 0, n * 3 - 6, n % 2 * 4))];
+        _world.KeepEvents = true;
+        _world.OpenEyes(mapKnown: true, light: false);
+        _world.Give(new Command(0, OrderKind.AttackMove, _world.CellOf(target), -1, [.. ships.Select(_world.IdOf)]));
+        for (int t = 0; t < 90 * Second; t++)
+        {
+            _world.Health[target] = _world.TypeOf(target).Health * 100; // it stands as long as they need
+            _world.Events.Clear();
+            _world.Step();
+            foreach (Event e in _world.Events) if (e.Kind is EventKind.Shot or EventKind.Miss or EventKind.GroundShot) _fired.Add(e.Unit);
+        }
+        Assert.True(ships.Count(_fired.Contains) >= least, $"{ships.Count(_fired.Contains)} of {many}: {string.Join(", ", ships.Select(s => $"{Math.Sqrt(_world.DistanceBetween(s, target)) / 1000:F0} m"))}");
     }
 }

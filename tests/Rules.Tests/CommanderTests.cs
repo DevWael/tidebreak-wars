@@ -84,7 +84,7 @@ public class CommanderTests
         var match = new TidebreakWars.Rules.Match(Setup(enemy, 4, bases, sea));
         var talk = new Talk(match, 0, everything: true);
         var heard = Listen(match, talk);
-        Assert.InRange(heard.Count, 3, Talk.MostLines + 1);
+        Assert.InRange(heard.Count, 2, Talk.MostLines + 1); // the greeting and one more at least: some matches are over after nine minutes
         Assert.Equal(Occasion.Greeting, heard[0].Said.Line.On);
         Assert.Equal(heard.Count, heard.Select(h => h.Said.Line.File).Distinct().Count());
         for (int n = 1; n < heard.Count; n++) Assert.True(heard[n].Tick - heard[n - 1].Tick >= Talk.Pause * Second);
