@@ -23,18 +23,19 @@ public sealed partial class Map
                 if (entry.Value.TryGetTarget(out object? known)) return (T)known;
                 T made = work();
                 entry.Value.SetTarget(made);
-                if (Keep > 1) lock (_last) { _last.Enqueue(made); while (_last.Count > 16 * Keep) _last.Dequeue(); }
+                if (Keep > 1) lock (_last) { _last.Enqueue(made); while (_last.Count > 160) _last.Dequeue(); }
                 return made;
             }
         }
     }
 
-    private readonly Known _known;
+    private readonly Known _known, _knownAtEverySpeed; // the second is the same for all lands whose seas move
     private bool _changed; // something was built, or a bridge fell
 
     /// <summary>Something that follows from the untouched land alone: from the last match that asked for it, or worked out now.</summary>
     /// <param name="what">What it is, with all that it depends on besides the land and the speed of its sea. A sea that is not at its beginning in the first tick is another one.</param>
-    internal T Once<T>(object what, Func<T> work) where T : class => _changed || Clock.From > 0 ? work() : _known.Of(what, work);
+    /// <param name="atEverySpeed">It does not ask how fast the sea comes and goes: nor how long ago it left the mud.</param>
+    internal T Once<T>(object what, Func<T> work, bool atEverySpeed = false) where T : class => _changed || Clock.From > 0 ? work() : (atEverySpeed ? _knownAtEverySpeed : _known).Of(what, work);
 
     private static readonly Lock _door = new();
     private static readonly Dictionary<(string Name, SeaSpeed Sea), WeakReference<Lazy<Map>>> _lands = [];
@@ -59,17 +60,17 @@ public sealed partial class Map
         lock (_door)
         {
             if (!_lands.TryGetValue((name, sea), out var known) || !known.TryGetTarget(out land))
-                _lands[(name, sea)] = new(land = new Lazy<Map>(() => { Interlocked.Increment(ref _made); return new Map(name, sea); }));
+                _lands[(name, sea)] = new(land = new Lazy<Map>(() => Make(name, sea)));
             // The match for the first save plays on the smallest map, and must not push out the land that is ready.
             int at = _kept.FindIndex(k => k.Name == name);
-            if (_kept.Count < Keep || at >= 0 || name != PracticeBases)
+            if (_kept.Count < Keep || Keep > 1 || at >= 0 || name != PracticeBases)
             {
                 // A race at another speed of the sea needs the land of the normal one too, for its vents. So the last two of a map stay.
                 List<Lazy<Map>> own = at >= 0 ? _kept[at].Lands : [];
                 if (at >= 0) _kept.RemoveAt(at);
                 own.Remove(land);
                 own.Add(land);
-                if (own.Count > 2) own.RemoveAt(0);
+                if (own.Count > (Keep > 1 ? 5 : 2)) own.RemoveAt(0);
                 _kept.Add((name, own));
                 if (_kept.Count > Keep) _kept.RemoveAt(0);
             }
@@ -77,11 +78,49 @@ public sealed partial class Map
         return land.Value;
     }
 
+    private static Map Make(string name, SeaSpeed sea)
+    {
+        // A slower sea closes every cell at the same moments of the tide. So the land is the same but for its clock: LandTests compares them.
+        if (sea is SeaSpeed.Slow or SeaSpeed.VerySlow) return new Map(Land(name, SeaSpeed.Normal), sea);
+        Interlocked.Increment(ref _made);
+        var land = new Map(name, sea);
+        // Where many lands stay, one of a sea that stands still takes half the room: most lists are those of the normal one.
+        if (Keep > 1 && sea != SeaSpeed.Normal) land.Share(Land(name, SeaSpeed.Normal));
+        return land;
+    }
+
+    private void Share(Map with)
+    {
+        Same(_closedFrom, with._closedFrom);
+        Same(_closedTo, with._closedTo);
+        Same(_region, with._region);
+        Same(_open, with._open);
+        Same(_steps, with._steps);
+        Same(_barred, with._barred);
+        static void Same<T>(T[][] mine, T[][] others) { for (int n = 0; n < mine.Length; n++) if (mine[n] != null && others[n] != null && mine[n].AsSpan().SequenceEqual(others[n])) mine[n] = others[n]; }
+    }
+
+    /// <summary>The land for a slower sea, which nobody changes either: with the same lists.</summary>
+    private Map(Map land, SeaSpeed sea)
+    {
+        Clock = new SeaClock(sea);
+        (_known, _knownAtEverySpeed) = (new Known(), land._knownAtEverySpeed);
+        (Plan, Wide, High, Width, Height, Cells) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells);
+        (Ground, Floor, Kind, _closedFrom, _closedTo) = (land.Ground, land.Floor, land.Kind, land._closedFrom, land._closedTo);
+        (_blocked, _tight, _reached, _road, _wall) = (land._blocked, land._tight, land._reached, land._road, land._wall);
+        (_ramp, _ice, _quick, _deck) = (land._ramp, land._ice, land._quick, land._deck);
+        (HasIce, HasQuicksand, Bridges) = (land.HasIce, land.HasQuicksand, land.Bridges);
+        (_region, _steps, _retreat, _barred, _open, _speed, _regionSize) = (land._region, land._steps, land._retreat, land._barred, land._open, land._speed, land._regionSize);
+        (_home, _own, _sideAt, Houses, _houseAt, _knownTimes) = (land._home, land._own, land._sideAt, land.Houses, land._houseAt, land._knownTimes);
+        Blocks = land.Blocks;
+        (Vents, Salvage) = ([], []);
+    }
+
     /// <summary>A copy with everything that a match can change.</summary>
     private Map(Map land)
     {
         Clock = new SeaClock(land.Clock.Speed); // of its own: somebody can hold the sea of one match
-        _known = land._known;
+        (_known, _knownAtEverySpeed) = (land._known, land._knownAtEverySpeed);
         (Plan, Wide, High, Width, Height, Cells) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells);
         (Ground, Floor, Kind) = (Copy(land.Ground), Copy(land.Floor), Copy(land.Kind));
         (_closedFrom, _closedTo) = (CopyAll(land._closedFrom), CopyAll(land._closedTo));
