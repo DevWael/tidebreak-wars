@@ -4240,5 +4240,12 @@
   "Radar gone by 2:00": "2:00までにレーダー爆破",
   "None past the tanks": "戦車の先へ通さない",
   "As good as new": "新品同様"
+ },
+ "wild land": {
+  "Volcano": "火山",
+  "Rockfall": "落石",
+  "Whirlwind": "竜巻",
+  "Wild land": "荒ぶる大地",
+  "Not on this map": "このマップにはなし"
  }
 }
