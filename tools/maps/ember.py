@@ -309,8 +309,13 @@ def build():
         gate = np.minimum.reduce([np.hypot(x - g[0], z - g[1]) for g in plan_["gates"]])
         most = np.interp(far, [12, 20, 43, 56], [6.0, 0.95, 0.95, 5.0]) + 0.12 * small
         here = (wall > 0) & (gate > 26) & (r["way"] < 0.05) & (r["built"] == 0) & ~r["court"] & (far < 56)
+        # The ramp through the gap has banks of loose ash instead of a cut edge.
+        ramp = (wall > 0) & (far < 62) & (gate > 26) & (r["way"] >= 0.05)
+        if ramp.any():
+            aside, (row, column) = nd.distance_transform_edt(~ramp, return_indices=True)
+            most = np.maximum(most, np.where(aside * land.GRID < 9, height[row, column] - 0.55 * aside * land.GRID * (1 + 0.5 * small), -9))
         height = np.where(here, np.minimum(height, most), height)
-        basin = np.maximum(basin, np.where(here, 50 - far, -99))
+        basin = np.maximum(basin, np.where((wall > 0) & (gate > 26) & (r["built"] == 0) & ~r["court"] & (far < 62), 50 - far, -99))
     r.update(height=np.minimum(height, 26.4).astype(np.float32), coast=coast, rock=rock, foot=foot, large=large, middle=middle, small=small, runnel=runnel, beach=beach, bowl=bowl, gorge=gorge, pool=pool, hot=hot, hotbasin=basin, brook=brook,
              forest=forest.astype(np.float32), road=road, clear=clear, near=near)
     return w, r
@@ -390,11 +395,15 @@ def paint(w, r):
     # Tracks of red cinders with two ruts.
     fade = step(20, -4, r["base"] + 9 * middle + 3 * small)
     way = np.maximum(step(4.4, 3.2, r["road"] + 0.7 * fine) * step(2.0, 2.8, h) * fade, r["way"] * step(0.8, 1.4, h))
-    pic = lerp(pic, lerp(c3("6a4a3c") * one, c3("846050"), 0.5 + 0.5 * large), 0.9 * way)
-    pic = lerp(pic, c3("463830"), 0.5 * way * step(0.8, 0.2, np.abs(r["road"] - 1.6)))
+    # In the picture the ramps of the forts run out into the ground, in ragged tongues of cinders. The rules keep the whole ramp.
+    loose = step(0.30, 0.95, blur(r["way"], 3.5) + 0.22 * small + 0.16 * fine) * step(0.9, 2.5, blur(h, 2.0) + 0.5 * small)
+    loose = np.where(r["court"], np.minimum(way, 1), loose * (1 - 0.35 * some(7, 152, 0.0, 0.5)))
+    seen = np.maximum(step(4.4, 3.2, r["road"] + 0.7 * fine) * step(2.0, 2.8, h) * fade, loose)
+    pic = lerp(pic, lerp(c3("6a4a3c") * one, c3("846050"), 0.5 + 0.5 * large), 0.9 * seen)
+    pic = lerp(pic, c3("463830"), 0.5 * seen * step(0.8, 0.2, np.abs(r["road"] - 1.6)))
     pic = lerp(pic, c3("6e5a4c"), 0.55 * step(0.45, 1.0, r["ramp"] + 0.35 * middle + 0.2 * small) * step(0.01, 0.06, r["fall"]) * step(1.0, 0.7, r["fall"]))
     pic *= (1 + 0.06 * middle + 0.05 * fine)[..., None]
-    r["more"] = dict(cover=cover, floor=floor, warm=warm, lava=lava * cover, hill=hill, bare=np.maximum(bare, hill), way=way, yard=yard, paved=paved)
+    r["more"] = dict(cover=cover, floor=floor, warm=warm, lava=lava * cover, hill=hill, bare=np.maximum(bare, hill), way=way, seen=seen, yard=yard, paved=paved)
     return np.clip(pic, 0, 0.92).astype(np.float32), r["more"]
 
 
@@ -485,7 +494,7 @@ def stuff(w, r, more):
     lay_("soil", np.maximum(0.6 * more["yard"] * more["cover"], 0.7 * more["warm"]))
     lay_("forest", 0.5 * r["forest"])
     lay_("rock", more["bare"])
-    lay_("gravel", 0.8 * more["way"])
+    lay_("gravel", 0.8 * more["seen"])
     lay_("paving", 0.7 * more["paved"])
     return share
 
