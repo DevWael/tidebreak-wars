@@ -265,7 +265,7 @@ public sealed partial class Builder
         if (_level == BotLevel.Easy || !_match.Players[_player].Queue.All(j => _world.Types[j.Type].Tab != Tab.Defences)) return -1;
         long ships = 0;
         foreach ((int enemy, int at) in Enemies()) if (Shells(enemy, at) || _world.TypeOf(enemy) is { Armour: Armour.Hull, IsBuilding: false } && Metres(at, Base) < 200) ships += _world.TypeOf(enemy).Cost;
-        if (Counts(Habit.Sea) && T("shore", 1) > 0 && _world.Tick > 5 * Minute) ships = Math.Max(ships, Counts(Habit.Sea, 75) ? 5000 : 1000);
+        if (Counts(Habit.Sea) && T("shore", 1) > 0 && _world.Tick > T("shoreat", 300) * Second) ships = Math.Max(ships, Counts(Habit.Sea, 75) ? T("shoren", 5000) : 1000);
         if (ships < 1000) return -1;
         int have = _buildings.Count(i => IsDefence(i) && AgainstHulls(_world.TypeOf(i)) >= 60), best = -1;
         if (have >= Math.Min(3, 1 + ships / 5000)) return -1;
