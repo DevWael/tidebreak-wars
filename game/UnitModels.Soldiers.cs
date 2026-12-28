@@ -43,14 +43,41 @@ public partial class UnitModels
         _blasts.Add((place, size, _clock));
     }
 
-    /// <summary>A squad comes out of a vehicle in this moment: they jump down.</summary>
-    public void GetOut(int unit)
+    /// <summary>A squad comes out of a vehicle in this moment: they jump down, or slide down on ropes when it is in the air.</summary>
+    public void GetOut(int unit, bool onRopes = false)
     {
         for (int n = 0; n < MostFigures; n++) _men[unit * MostFigures + n].There = false;
-        _comesOut[unit] = _clock;
+        (_comesOut[unit], _onRopes[unit]) = (_clock, onRopes);
     }
 
     private readonly double[] _comesOut = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
+    private readonly bool[] _onRopes = new bool[Snapshot.Capacity];
+    private readonly Vector3[] _top = new Vector3[Snapshot.Capacity]; // where in the helicopter their ropes begin
+    private const float Slides = 0.75f, NextOnRope = 0.22f, TouchesDown = 0.36f; // s on the rope, s between two men, and the part of "drop" where his feet meet the ground
+
+    /// <summary>Of a squad that comes down on ropes: how far each man is, from 0 in the helicopter to 1 on the ground. Null when it does not.</summary>
+    private float? OnRope(int unit, int n) => _onRopes[unit] && (_clock - _comesOut[unit] - n * NextOnRope) / Slides is var part && part < 1 ? Math.Max(0, (float)part) : null;
+
+    /// <summary>The helicopter of a squad on ropes is here now. Before the squad is drawn.</summary>
+    public void Hang(int unit, Vector3 top) => _top[unit] = top;
+
+    /// <summary>Where the rope to a place on the ground begins: they all come out of the doors.</summary>
+    private Vector3 RopeTo(int unit, Vector3 end) => _top[unit] + (end with { Y = 0 } - _top[unit] with { Y = 0 }).LimitLength(1.1f);
+
+    /// <summary>The ropes of a squad that comes down now: from where and to where.</summary>
+    public IEnumerable<(Vector3 Top, Vector3 End)> RopesOf(int unit, UnitType type)
+    {
+        if (!_onRopes[unit]) yield break;
+        if (_clock - _comesOut[unit] > (type.Figures - 1) * NextOnRope + Slides + 0.25f) { _onRopes[unit] = false; yield break; }
+        if (!_models.TryGetValue(type.Model, out int m) || Models[m].Rides) yield break;
+        for (int n = 0; n < Math.Min(_figures[unit], MostFigures); n++)
+        {
+            Man man = _men[unit * MostFigures + n];
+            if (!man.There || _clock - _comesOut[unit] - n * NextOnRope is < 0 or > Slides + 0.25f) continue;
+            Vector3 post = Post(unit, n, type.Figures, Models[m].Apart, _pose[unit].Origin, 0), hands = new Vector3(Mathf.Sin(man.Faces), 0, Mathf.Cos(man.Faces)) * 0.27f * Models[m].Scale;
+            yield return (RopeTo(unit, post) + hands, post + hands);
+        }
+    }
 
     /// <summary>A number of his own from 0 to 1, the same all the time.</summary>
     private static float Own(int unit, int man, int which)
@@ -68,6 +95,36 @@ public partial class UnitModels
         return new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
     }
 
+    /// <summary>Whether a wall of a house stands at a place.</summary>
+    public Func<float, float, bool>? Walled { get; set; }
+
+    /// <summary>Where the middle of a squad is drawn: a step away from the walls beside it.</summary>
+    private Vector3 OffWalls(Vector3 place)
+    {
+        if (Walled == null || Walled(place.X, place.Z)) return place; // a squad on a roof is all right
+        Vector3 away = Vector3.Zero;
+        for (int n = 0; n < 8; n++)
+            if (Turned(Vector3.Back, n * Mathf.Tau / 8) is var way && Walled(place.X + way.X * 2.2f, place.Z + way.Z * 2.2f)) away -= way;
+        return away.LengthSquared() < 0.1f ? place : place + away.Normalized() * 1.6f;
+    }
+
+    /// <summary>Nobody stands in a wall: he goes around his squad to the nearest side that is free, or stands in the middle.</summary>
+    private Vector3 Free(Vector3 middle, Vector3 post)
+    {
+        Vector3 off = post - middle;
+        if (Walled == null || off.LengthSquared() < 0.01f || Walled(middle.X, middle.Z)) return post;
+        Vector3 wide = off.Normalized() * 1.1f; // his shoulders too
+        foreach (float turn in (ReadOnlySpan<float>)[0, 0.7f, -0.7f, 1.4f, -1.4f, 2.1f, -2.1f, 3.1f])
+            if (Turned(off + wide, turn) is var far && !Walled(middle.X + far.X, middle.Z + far.Z)) return middle + Turned(off, turn);
+        return middle;
+    }
+
+    private static Vector3 Turned(Vector3 way, float angle)
+    {
+        (float sin, float cos) = Mathf.SinCos(angle);
+        return new Vector3(way.X * cos + way.Z * sin, way.Y, way.Z * cos - way.X * sin);
+    }
+
     // The first slots are those of portraits and of a stage: there a squad stands as it is turned.
     private static bool Alone(int unit) => unit == 0;
 
@@ -81,21 +138,28 @@ public partial class UnitModels
         if (_figures[unit] < figures) { for (int n = _figures[unit]; n < figures; n++) _men[unit * MostFigures + n].There = false; _figures[unit] = figures; }
         for (; _figures[unit] > figures; _figures[unit]--) Die(unit, _figures[unit] - 1, m, type, place, heading, colour, ground, deed);
         _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place);
+        Vector3 middle = type.Figures > 1 ? OffWalls(place) : place;
         bool seen = true;
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) seen = false;
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             ref Man man = ref _men[unit * MostFigures + n];
-            Vector3 post = Post(unit, n, type.Figures, model.Apart, place, heading);
+            Vector3 post = Free(middle, Post(unit, n, type.Figures, model.Apart, middle, heading));
             if (other || !man.There || man.At.DistanceTo(post) > 9)
             {
                 bool first = other || !man.There;
-                man = new Man { At = post, Faces = heading + (type.Figures > 1 ? 0.5f * (Own(unit, n, 1) - 0.5f) : 0), Does = first && _clock - _comesOut[unit] < 0.4 ? all.Has("drop") : null, Part = 0, Changed = 1, Fired = -10, Since = _clock, There = true };
+                man = new Man { At = post, Faces = heading + (type.Figures > 1 ? 0.5f * (Own(unit, n, 1) - 0.5f) : 0), Does = first && !_onRopes[unit] && _clock - _comesOut[unit] < 0.4 ? all.Has("drop") : null, Part = 0, Changed = 1, Fired = -10, Since = _clock, There = true };
             }
             Step(ref man, unit, n, model, all, type, post, heading, aim, moves, deed, rise);
             if (!seen) continue;
             Vector3 at = man.At;
             at.Y = ground != null ? ground(at.X, at.Z) : place.Y;
+            if (OnRope(unit, n) is { } down)
+            {
+                if (down <= 0) continue; // he is still inside
+                Vector3 end = post with { Y = at.Y };
+                at = end.Lerp(RopeTo(unit, end), (1 - down) * (1 - 0.35f * down)); // he brakes a little before the ground
+            }
             man.At.Y = at.Y;
             float twist = TwistOf(man, unit, aim, moves);
             var body = new Basis(Vector3.Up, man.Faces);
@@ -145,8 +209,10 @@ public partial class UnitModels
         double fired = _clock - man.Fired;
         if (aim == null && fired > 0.7 || goes) man.Since = Math.Max(man.Since, goes ? _clock : man.Since);
         string wants;
-        bool once = false;
-        if (man.Does == "drop" && man.Part < 1) (wants, once) = ("drop", true);
+        bool once = false, lands = false;
+        if (OnRope(unit, n) != null) wants = all.Has("rope", "drop");
+        else if (man.Does == "rope" || man.Does == "fly" && deed != Deed.Flies && !moves && all.Knows("drop")) (wants, once, lands) = ("drop", true, true); // his knees take it
+        else if (man.Does == "drop" && man.Part < 1) (wants, once) = ("drop", true);
         else if (deed == Deed.Swims) wants = "swim";
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
@@ -171,7 +237,7 @@ public partial class UnitModels
             // Two who walk do not walk in step, and from walking to running a foot stays where it is.
             bool gait = wants is "walk" or "run" or "press";
             man.Part = gait && man.Does is "walk" or "run" or "press" ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
-            if (wants == "drop") man.Part = 0;
+            if (wants == "drop") man.Part = lands ? TouchesDown : 0;
             man.Does = wants;
         }
         man.Changed = Math.Min(1, man.Changed + _delta / (once ? 0.07f : Mixes));
@@ -249,6 +315,16 @@ public partial class UnitModels
         string does = man.There && man.Does is "press" && all.Knows("press") ? "press" : deed == Deed.LiesLow && all.Knows("lie") ? "lie" : man.There && man.Does is "kneel" or "fire_kneel" && all.Knows("kneel") ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
         Transform3D weapon = all.Bone(all.MuzzleOn, all[does].At(0));
         return at + new Basis(Vector3.Up, way) * (weapon * all.Muzzle) * model.Scale;
+    }
+
+    /// <summary>Where the tools of those are who work now, one after another.</summary>
+    public Vector3? ToolOf(int unit, UnitType type)
+    {
+        if (_deeds[unit].Deed != Deed.Works || !_models.TryGetValue(type.Model, out int m) || Models[m].Style == "") return null;
+        Man man = _men[unit * MostFigures + GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], MostFigures) - 1))];
+        if (!man.There || man.Does != "work" || man.Changed < 1) return null;
+        SoldierMoves all = SoldierMoves.Of(Models[m].Style);
+        return man.At + new Basis(Vector3.Up, man.Faces) * (all.Bone(all.MuzzleOn, RowOf(man, all)) * all.Muzzle) * Models[m].Scale;
     }
 
     /// <summary>Where the chest of each man is: what he wears over it is put there. In m as it is drawn, from a man who stands straight.</summary>

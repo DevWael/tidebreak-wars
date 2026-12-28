@@ -45,11 +45,19 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 
 ## How they move
 
-**A style is what the hands do:** rifle, old (the long rifle with a drum), long (the sniper), launcher, rocket, tool, pad, staff, disc, fan, gloves, lance, drill, exo, sword, shield, rider, drums, bird, clay. Each has 19 to 23 movements: standing in three ways (he breathes, looks around, puts his helmet right), walk, run, ahead with the weapon at the shoulder, aim and fire standing, on a knee, lying, and up at aircraft, work, swim, fly, jump down from a vehicle, cheer, four ways to fall, and going under.
+**A style is what the hands do:** rifle, old (the long rifle with a drum), long (the sniper), launcher, rocket, tool, pad, staff, disc, fan, gloves, lance, drill, exo, sword, shield, rider, drums, bird, clay. Each has 20 to 24 movements: standing in three ways (he breathes, looks around, puts his helmet right), walk, run, ahead with the weapon at the shoulder, aim and fire standing, on a knee, lying, and up at aircraft, work, swim, fly, jump down from a ship, slide down a rope, cheer, four ways to fall, and going under.
 
 **Nobody slides.** A foot on the ground goes back exactly as fast as the man goes ahead: the game counts his way in m, not in seconds, so his steps fit every speed.
 
 **Nobody is like his neighbour.** Each man follows his own place in the squad, a little closer or farther behind; he has his own pace, his own size (4% more or less), his own moment to look around, and half of them kneel to shoot. In a squad the first has the radio, the second and third carry something else. Men stand where the squad put them and do not run around each other when it turns.
+
+**Out of a helicopter they slide down ropes,** one after another, and the helicopter stays 8 m over the ground until the last one is down. The rules put a squad on the ground right under it; before, the helicopter came down on their heads. With a vehicle aboard it still lands. Only the picture is different: in the rules a squad is out as soon as before.
+
+**After a leap they land on bent knees,** and get up again.
+
+**Engineers** move the tool along the seam, look up now and then, and sparks fly from the end of the tool.
+
+**Nobody stands in a wall.** Beside a house a squad is drawn a step away from it, and who would stand in the wall goes around to the free side.
 
 **They fall in their own way:** back, on the knees and then the face, turned aside, and thrown through the air when something goes up beside them (`Effects.Felt` tells where). They lie there for 11 seconds, 220 at most.
 
@@ -71,3 +79,9 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 - **Skin** is a little different on each man, around what is common in his country: people of all kinds serve everywhere.
 - **Bodies are baked with their arms a little away** and with weapons far from the body, so nothing throws a shade that would be wrong in the next pose.
 - **Hits come from the barrel that fires:** a squad lets its men shoot in turn.
+
+## To look at it from near
+
+`tools/strips.sh FOLDER SCENE` plays a scene in a real match, follows one squad and puts the pictures side by side: `leap`, `transport`, `ship`, `house`, `walk`, `aim`, `work`, `shots` (game/Stage.Strips.cs). `--who=grenadiers,sappers` takes other soldiers. A flash of a rifle lasts 0.05 s: take `FPS=60` and `--every=1` for it.
+
+The pictures: `design/shots/39-leap.jpg`, `39-transport.jpg`, `39-house.jpg`, `39-aim.jpg`, `39-work.jpg`, `39-shots.jpg`.
