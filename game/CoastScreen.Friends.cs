@@ -181,6 +181,16 @@ public sealed partial class CoastScreen
 
     // ---- How it ends ----
 
+    private int _recalled;
+
+    /// <summary>While the war is played once more: the flags of those who fought in a round, where they did.</summary>
+    private void Recall(int round)
+    {
+        if (_friends == null || round == _recalled) return;
+        _recalled = round;
+        if (_friends.Alliance.Rounds.Find(r => r.Round == round) is { } played) _marks?.Recall(played.Region, [.. played.Deeds.OrderByDescending(d => d.Beaten).Select(d => _friends.Alliance.Friends[d.Friend])]);
+    }
+
     /// <summary>What each friend did in the whole war.</summary>
     private void EndTogether(VBoxContainer body)
     {
@@ -242,14 +252,23 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         }
         if (flags > 0 && _heard >= 0) Main.Click();
         _heard = flags;
+        _recalls.RemoveAll(r => _clock - r.Since > RecallLasts);
         QueueRedraw();
     }
+
+    private const double RecallLasts = 1.6;
+    private readonly List<(int Region, Friend[] Who, double Since)> _recalls = [];
+    internal void Recall(int region, Friend[] who) { _recalls.RemoveAll(r => r.Region == region || _clock - r.Since > RecallLasts); _recalls.Add((region, who, _clock)); }
 
     private Vector2? On(Vector3 place) => screen.View.Camera.IsPositionBehind(place) ? null : screen.View.Camera.UnprojectPosition(place);
 
     public override void _Draw()
     {
-        if (friends.Session.Table == null || screen.Plays) return;
+        if (friends.Session.Table == null) return;
+        foreach ((int region, Friend[] who, double since) in _recalls)
+            if (On(screen.View.PlaceOf(region)) is { } foot)
+                for (int n = 0; n < who.Length; n++) Flag(foot + new Vector2(46 + n * 56, 10), Sides.Shade(who[n].Colour), who[n].Country, n, (float)Math.Min(1, (_clock - since) / 0.2), (float)Math.Clamp((since + RecallLasts - _clock) / 0.5, 0, 1));
+        if (screen.Plays) return;
         CoastView view = screen.View;
         // Our regions wear the colour of the friend who gets their gift.
         int[] dealt = friends.Dealt(), here = friends.Here;
@@ -262,25 +281,25 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         {
             if (On(view.PlaceOf(group.Key)) is not { } foot || screen.Covers(new Rect2(foot - new Vector2(40, 90), 80, 90))) continue;
             int[] who = [.. group.Select(f => f.Key).Order()];
-            for (int n = 0; n < who.Length; n++) Flag(foot + new Vector2(46 + n * 34, 10 - n * 6), who[n], (float)Math.Min(1, (_clock - _flags[who[n]].Since) / 0.28));
+            for (int n = 0; n < who.Length; n++) Flag(foot + new Vector2(46 + n * 56, 10), friends.ColourOf(who[n]), friends.ChairOf(who[n]).Country, who[n], (float)Math.Min(1, (_clock - _flags[who[n]].Since) / 0.28));
         }
         foreach ((int chair, Vector2 place) in _pointers)
             if (here.Contains(chair) && On(new Vector3(place.X, 0, place.Y)) is { } point && !screen.Covers(new Rect2(point, new Vector2(30, 30)))) Pointer(point, chair);
     }
 
     /// <summary>A flag on a pole. It falls from above and stands.</summary>
-    private void Flag(Vector2 foot, int chair, float down)
+    private void Flag(Vector2 foot, Color colour, string country, int turn, float down, float strong = 1)
     {
-        Color colour = friends.ColourOf(chair);
-        float drop = (1 - down) * (1 - down) * -60, wave = Mathf.Sin((float)_clock * 3 + chair) * 3;
+        colour.A = strong;
+        float drop = (1 - down) * (1 - down) * -60, wave = Mathf.Sin((float)_clock * 3 + turn) * 3;
         Vector2 at = foot + new Vector2(0, drop), top = at - new Vector2(0, 74);
-        DrawCircle(foot, 7 * down, new Color(0, 0, 0, 0.45f), true, -1, true);
-        DrawLine(at, top, new Color("0a141b"), 7, true);
-        DrawLine(at, top, new Color("e9dcb8"), 3.5f, true);
+        DrawCircle(foot, 7 * down, new Color(0, 0, 0, 0.45f * strong), true, -1, true);
+        DrawLine(at, top, new Color("0a141b", strong), 7, true);
+        DrawLine(at, top, new Color("e9dcb8", strong), 3.5f, true);
         Vector2[] cloth = [top, top + new Vector2(27, 3 + wave), top + new Vector2(50, wave * -0.6f), top + new Vector2(50, 30 - wave * 0.6f), top + new Vector2(27, 33 + wave), top + new Vector2(0, 30)];
         DrawColoredPolygon(cloth, colour);
-        DrawPolyline([.. cloth, cloth[0]], new Color("0a141b"), 2.5f, true);
-        if (Nation.Find(friends.ChairOf(chair).Country) is { } nation) DrawTextureRect(nation.Flag, new Rect2(top + new Vector2(9, 5 + wave * 0.4f), new Vector2(32, 21)), false);
+        DrawPolyline([.. cloth, cloth[0]], new Color("0a141b", strong), 2.5f, true);
+        if (Nation.Find(country) is { } nation) DrawTextureRect(nation.Flag, new Rect2(top + new Vector2(9, 5 + wave * 0.4f), new Vector2(32, 21)), false, new Color(1, 1, 1, strong));
     }
 
     private void Pointer(Vector2 at, int chair)

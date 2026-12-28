@@ -197,6 +197,7 @@ public sealed partial class CoastScreen
     /// <summary>What one more region of a kind adds: the second one gives less than the first. Match.Aids.cs has the amounts.</summary>
     private string MoreOf(Aid aid, List<Aid> have)
     {
+        if (_friends != null) return NameOf(aid); // how much more it is depends on who gets it
         int before = have.Count(a => a == aid);
         have.Add(aid);
         if (before >= Match.MostAids) return $"{T("Money")} +{Match.AidLeft:N0}"; // no text

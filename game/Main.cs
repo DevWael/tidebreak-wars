@@ -556,6 +556,7 @@ public partial class Main : Node
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
         pause.Leave += LeaveMatch;
+        pause.GiveUp += () => AskToGiveUp(pause);
         pause.Photo += () => BeginPhoto(ShowPause);
         Show(pause, Resume);
     }
