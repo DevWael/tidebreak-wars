@@ -21,7 +21,7 @@ from places import Finder
 NAME = "ember"
 WIDE, HIGH = 1980, 1960
 SEED = 7307
-LOOK = {"sun": [-46, -148], "sun_colour": "fff0dc", "sun_energy": 2.0, "sky_top": "5c86a6", "sky_horizon": "dfe4e0", "exposure": 0.92, "saturation": 1.04, "snow": 0.0, "water": [0.86, 1.06, 1.04]}
+LOOK = {"sun": [-42, -66], "sun_colour": "fff0dc", "sun_energy": 2.0, "sky_top": "5c86a6", "sky_horizon": "dfe4e0", "exposure": 0.92, "saturation": 0.98, "snow": 0.0, "water": [0.86, 1.06, 1.04]}
 MIDDLE_AT = (985, 975)
 
 
@@ -247,7 +247,7 @@ def build():
     pool = np.full(w.shape, -999, np.float32)
     for px, pz, radius, down in POOLS + SPRINGS:
         k = radius * (1 + 0.40 * middle) + 0.30 * radius * noise(x, z, 14, SEED + 57, 3) - np.hypot(bx - px, bz - pz)
-        height = np.where(height < 2.4, mix(height, np.minimum(height, -down * np.interp(k, [-6, 0, 8, 24], [0.0, 0.25, 0.7, 1.0])), step(-5, 1, k)), height)
+        height = np.where(height < 1.9, mix(height, np.minimum(height, -down * np.interp(k, [-6, 0, 8, 24], [0.0, 0.25, 0.7, 1.0])), step(-5, 1, k)), height)
         pool = np.maximum(pool, k)
     hot = np.maximum.reduce([radius * (1 + 0.40 * middle) + 0.30 * radius * noise(x, z, 14, SEED + 57, 3) - np.hypot(bx - px, bz - pz) for px, pz, radius, _ in SPRINGS])
 
@@ -282,7 +282,7 @@ def build():
     wood = np.full(w.shape, -99, np.float32)
     bx, bz = bend(w, SEED + 206, (60, 22), (22, 9), (8, 3))
     for px, pz, radius in WOODS:
-        wood = np.maximum(wood, radius - np.hypot(bx - px, bz - pz))
+        wood = np.maximum(wood, 1.12 * radius - np.hypot(bx - px, bz - pz) + 12 * middle + 5 * small)
     forest = step(-2, 5, wood) * clear * (near + 6 * middle > 140) * (heads > 5) * (foot < 6)
     r["built"], r["way"], r["level"], r["court"], r["forts"], r["fort_things"] = np.zeros(w.shape, np.uint8), np.zeros(w.shape, np.float32), np.zeros(w.shape, np.float32), np.zeros(w.shape, bool), [], []
     # The ground before the gap of each small fort lies low before the fort stands, so that the way through the gap runs down to it.
@@ -353,7 +353,7 @@ def paint(w, r):
     g = lerp(g, crust, 0.95 * lava)
     g = g * (1 + 0.20 * noise(x, z, 4.5, SEED + 135, 3))[..., None]
     pic = lerp(pic, g, cover)
-    pic = lerp(pic, lerp(c3("3c4a24") * one, c3("556630"), 0.5 + 0.7 * small), 0.85 * r["forest"])
+    pic = lerp(pic, lerp(c3("3a3e24") * one, c3("565a30"), 0.5 + 0.7 * small), 0.75 * r["forest"])
     # The ridges: black and red lava in ribs, moss on what looks up, ochre and white where steam comes out.
     hill = step(-2, 3, r["foot"])
     stone = lerp(c3("302e30") * one, c3("565150"), 0.5 + 0.7 * noise(x, z, 8, SEED + 136, 4, stretch=2, turn=20))
@@ -370,9 +370,9 @@ def paint(w, r):
     f = lerp(f, c3("8e5a3a"), 0.5 * some(40, 141, 0.2, 0.55))
     pic = lerp(pic, f, 0.9 * floor)
     basin = step(-6, 4, r["hotbasin"]) * step(2.6, 1.7, h)
-    warm = np.maximum(step(-9, -2, r["hot"] + 2.4 * small) * step(2.4, 1.6, h), 0.9 * basin)
+    warm = np.maximum(step(-9, -2, r["hot"] + 2.4 * small) * step(1.9, 1.6, h), 0.9 * basin)
     pic = lerp(pic, lerp(c3("c9c0a8") * one, c3("e6e0d0"), 0.5 + small), 0.9 * warm)
-    pic = lerp(pic, c3("c27a34"), 0.8 * step(-4.5, -2.5, r["hot"] + 1.6 * small) * step(0.2, -1.2, r["hot"] + 1.0 * small) * step(2.4, 1.6, h))
+    pic = lerp(pic, c3("c27a34"), 0.8 * step(-4.5, -2.5, r["hot"] + 1.6 * small) * step(0.2, -1.2, r["hot"] + 1.0 * small) * step(1.9, 1.6, h))
     pic = lerp(pic, c3("c27a34"), 0.6 * basin * some(9, 142, 0.05, 0.4))
     pic = lerp(pic, c3("8fd6cc"), 0.95 * step(-0.6, 0.6, r["hot"]) * step(0.4, 0.0, h))
     # Bases.
@@ -383,6 +383,7 @@ def paint(w, r):
         k = who == n
         t[k] = lerp(lerp(c3(a)[0, 0] * np.ones((int(k.sum()), 3), np.float32), c3(b)[0, 0], some(24, 144, -0.3, 0.3)[k]), c3(d)[0, 0], 0.8 * some(17, 145, 0.08, 0.40)[k])
     pic = lerp(pic, t, (0.20 + 0.66 * some(42, 146, -0.30, 0.30) * (0.6 + 0.4 * some(15, 147, -0.3, 0.2))) * yard)
+    pic = lerp(pic, crust, 0.72 * yard * some(48, 151, 0.10, 0.26, stretch=2.4, turn=35) * step(-0.5, 0.1, small))   # old flows show through the ash
     slab = lerp(c3("5e5a56") * one, c3("7a756e"), some(9, 148, -0.4, 0.4))
     paved = np.maximum(step(0.15, 0.7, r["level"] + 0.25 * small), r["court"])
     pic = lerp(pic, slab, (0.6 + 0.3 * r["court"]) * paved * step(1.0, 0.6, lean) * (1 - 0.35 * some(6, 149, 0.1, 0.5)) * (1 - warm))
@@ -480,7 +481,7 @@ def stuff(w, r, more):
     lay_("grass", more["cover"])
     lay_("rock", 0.7 * more["lava"])
     lay_("soil", np.maximum(0.6 * more["yard"] * more["cover"], 0.7 * more["warm"]))
-    lay_("forest", 0.85 * r["forest"])
+    lay_("forest", 0.5 * r["forest"])
     lay_("rock", more["bare"])
     lay_("gravel", 0.8 * more["way"])
     lay_("paving", 0.7 * more["paved"])
@@ -500,11 +501,14 @@ def things(w, r):
         near[row - k:row + k, column - k:column + k] = False
     open_ &= near
     add = lambda *a, **k: all_.extend(scatter(dice, *a, **k))
-    add("pine", np.where(open_, 0.62 * r["forest"], 0), 300000, (0.7, 1.4), 0.15, gap=5.4)
+    add("pine", np.where(open_, 0.80 * r["forest"], 0), 500000, (0.6, 1.35), 0.15, gap=4.4)
     lone = (r["coast"] > 18) & (h > 3.2) & open_ & (r["foot"] < 6)
-    add("shrub", np.where(lone & (r["forest"] < 0.2), 0.04 + 0.35 * step(0.05, 0.5, noise(x, z, 34, SEED + 303, 3)), 0), 150000, (0.3, 0.75), 0.05, power=1.4, gap=2.6)
+    add("shrub", np.where(lone & (r["forest"] < 0.2), 0.05 + 0.5 * step(0.0, 0.4, noise(x, z, 34, SEED + 303, 3)), 0), 420000, (0.3, 0.75), 0.05, power=1.4, gap=2.6)
     lumps = r["more"]["lava"] > 0.5
-    add("boulder", np.where(lone & lumps, 0.10, 0) + np.where((r["foot"] > -7) & (r["foot"] < 1) & open_, 0.13, 0) + np.where((slope(blur(h, 1.2)) > 0.6) & (h > 1.0) & (r["ramp"] < 0.02) & (r["base"] < -2) & (r["level"] < 0.02), 0.03, 0), 190000, (0.35, 1.1), 0.35, power=2, gap=2.8)
+    add("boulder", np.where(lone & lumps, 0.22, 0) + np.where((r["foot"] > -7) & (r["foot"] < 1) & open_, 0.13, 0) + np.where((slope(blur(h, 1.2)) > 0.6) & (h > 1.0) & (r["ramp"] < 0.02) & (r["base"] < -2) & (r["level"] < 0.02), 0.03, 0), 380000, (0.35, 1.2), 0.35, power=2, gap=2.8)
+    # Lava columns stand at the feet of the ridges, where nobody drives, and as stacks before the coast.
+    cliff = (r["foot"] > 0.5) & (r["foot"] < 4) & (h > 2.5) & near & (r["road"] > 14) & (noise(x, z, 60, SEED + 311, 2) > 0.0)
+    add("ash-columns", np.where(cliff, 0.10, 0), 260000, (0.6, 1.15), 1.2, gap=13)
     add("rocks", np.where((r["coast"] > -22) & (r["coast"] < 4) & near & (r["beach"] < -12) & (r["basin"] < 0.02) & (r["gorge"] < -12), 0.10 * step(0.0, 0.4, noise(x, z, 40, SEED + 307, 3)), 0), 60000, (0.5, 1.2), 0.3, power=1.5, gap=6)
     add("stone", np.where(near & (h > 0.2) & (h < 2.2), 0.12 * step(0.1, 0.5, noise(x, z, 16, SEED + 304, 2)), 0), 170000, (0.2, 0.6), 0.05, power=2.2)
     put = lambda name, px, pz, size=1.0, turn=0.0, sink=0.1: all_.append((name, px, pz, size, turn, sink))
