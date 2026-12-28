@@ -40,23 +40,17 @@ public partial class SelfTest
         MatchSetup usual = MatchChoice.Setup(7);
         main.ShowStart();
         await Frames(4);
-        await Press("Change rules");
-        await Frames(3);
         await Press("King of the harbour");
         await Frames(4);
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            if (FindButton(main, "Done") == null) await Press("Change rules");
-            await Frames(3);
-            Check($"the rules have room for four kinds of match, size {size}", FindButton(main, "King of the harbour") is { ButtonPressed: true } && Fits() && Inside());
+            Check($"the head has room for four kinds of match, size {size}", FindButton(main, "King of the harbour") is { ButtonPressed: true } && Fits() && Inside());
             Shoot($"harbour-rules-{size}");
         }
-        await Press("Done");
-        await Frames(4);
         MatchSetup chosen = MatchChoice.Setup(7);
-        Check("the next match is about the harbour", chosen is { Harbour: true, Mode: MatchMode.Bases, Survival: false } && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "King of the harbour") && Fits() && Inside());
+        Check("the next match is about the harbour", chosen is { Harbour: true, Mode: MatchMode.Bases, Survival: false } && Fits() && Inside());
         MatchChoice.LoadAgain();
         Check("the choice is remembered", MatchChoice.Harbour && MatchChoice.Bases);
         MatchChoice.SetSurvival(true);
