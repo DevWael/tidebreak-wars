@@ -57,6 +57,9 @@ public partial class SelfTest
         await Frames(20);
         Check("every ship lies on the water, with a model and a picture of its own", all.Length >= 5 && row.All(i => now().Alive[i]) && all.All(t => UnitModels.Has(t.Model) && ResourceLoader.Exists($"res://assets/portraits/{t.Model}.webp")), string.Join(' ', all.Where(t => !UnitModels.Has(t.Model)).Select(t => t.Id)));
         Check("a ship has the crew of a ship", all.All(t => Voices.CrewOf(t) == (t.Army == "soviet" ? "redboat" : "ship") && Voices.SpeakerOf(t, "select") != ""));
+        Sailing.Hull[] hulls = [.. world.Types.All.Where(t => t.Mover == Mover.Ship).Select(battle.Sailing.HullOf)];
+        Check("the wave of each ship fits its hull", hulls.All(h => h.Wide > 0.5f && h.Stem - h.Stern > h.Wide * 1.9f && h.Stem - h.Stern < h.Long * 1.15f && h.Stem - h.Stern > h.Long * 0.6f), string.Join("; ", hulls.Select(h => $"{h.Wide:F1} {h.Stem:F1} {h.Stern:F1} {h.Long:F1}")));
+        Check("ships at rest draw no bow wave", battle.Sailing.Waves == 0, $"{battle.Sailing.Waves}");
         Shoot("ships");
         battle.Paused = true;
         await Frames(3);
@@ -136,6 +139,8 @@ public partial class SelfTest
         go(fast, OrderKind.Move, sea + 30, -1);
         await Frames(50);
         Check("a ship on wings comes out of the water", battle.WingsOf(fast) > 1, $"{battle.WingsOf(fast)}");
+        await Until(() => battle.Sailing.PaceOf(fast) > 0.5f, 200);
+        Check("a ship at speed draws a bow wave", battle.Sailing.Waves > 0 && battle.Sailing.PaceOf(fast) > 0.5f, $"{battle.Sailing.Waves} {battle.Sailing.PaceOf(fast)}");
         look(battle.Match.World.CellOf(fast), 60);
         Shoot("ship-wings");
         Leave(fast);
