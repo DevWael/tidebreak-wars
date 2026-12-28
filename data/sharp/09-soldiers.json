@@ -6,7 +6,7 @@
   "briefing": [{"who": "france", "text": "It is as tall as the lighthouse, and it burns. We are twelve.", "mood": "dry"}],
   "aim": {"sign": "fortress", "text": "Save the town", "number": 215, "time": true},
   "stars": [
-    {"sign": "shield", "text": "Lose 4 at most", "count": "Fell", "of": "teams", "most": 2},
+    {"sign": "shield", "text": "Lose 2 teams at most", "count": "Fell", "of": "teams", "most": 2},
     {"sign": "skull", "text": "The giant falls", "count": "Fell", "of": "giant", "least": 1}
   ],
   "players": [{"side": 0, "country": "france", "colour": 0}, {"side": 1, "country": "russia", "colour": 1}, {"side": 0, "country": "usa", "colour": 2}],
