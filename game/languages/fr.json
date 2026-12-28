@@ -164,7 +164,11 @@
   "Night Net": "Filet de nuit",
   "Snare": "Collet",
   "Lenj": "Lenj",
-  "Lenj boat": "Vedette Lenj"
+  "Lenj boat": "Vedette Lenj",
+  "Deep Cradle": "Berceau Profond",
+  "Casting Pit": "Fosse de Coulée",
+  "Longlight": "Longue-Lueur",
+  "Domna": "Domna"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "Votre char de base. Solide presque partout, il écrase aussi les soldats.",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "Navires, véhicules, tourelles",
   "Submarines, bombers, Bristler": "Sous-marins, bombardiers, Hérisson",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "Petite vedette lance-roquettes d'un Lenj. Elle reste près de lui et tire sur ce qui approche.",
-  "Coxswain, soldiers, drones": "Timonier, soldats, drones"
+  "Coxswain, soldiers, drones": "Timonier, soldats, drones",
+  "Builds the Longlight in the open. Everybody hears it.": "Construit la Longue-Lueur à ciel ouvert. Tout le monde l'entend.",
+  "Builds the Domna in the open. Everybody hears it.": "Construit la Domna à ciel ouvert. Tout le monde l'entend.",
+  "Bombers, artillery, tanks": "Bombardiers, artillerie, chars",
+  "Needs dry ground or sea legs.": "Exige un sol sec ou des pilotis.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "Un phare qui marche. Son rayon brûle tout sur une ligne, ses drones frappent au loin. Un par partie.",
+  "Many units at once": "Beaucoup d'unités à la fois",
+  "Walks everywhere. Only in the sea does its shield come back.": "Marche partout. Son bouclier ne se recharge qu'en mer.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "Un haut fourneau qui marche. Son marteau brise les bâtiments, son laitier brûle le sol. Un par partie.",
+  "Buildings, tanks, soldiers": "Bâtiments, chars, soldats",
+  "Walks everywhere. In deep water its fire goes out.": "Marche partout. En eau profonde, son feu s'éteint."
  },
  "abilities and effects": {
   "Lock Down": "Ancrage",
@@ -604,7 +618,11 @@
   "In a snare": "Pris au collet",
   "A snare holds it: shoot or wait": "Retenu par un collet : tirez, ou attendez",
   "Hit a mine": "A touché une mine",
-  "Slow for a moment": "Ralenti un instant"
+  "Slow for a moment": "Ralenti un instant",
+  "Great Light": "Grande Lumière",
+  "Blinds all enemies nearby for 8 seconds": "Aveugle les ennemis proches pendant 8 secondes",
+  "Eruption": "Éruption",
+  "Burning rocks fall on the enemy for 5 seconds": "Des roches brûlantes pleuvent sur l'ennemi pendant 5 secondes"
  },
  "countries": {
   "United States": "États-Unis",
@@ -2509,7 +2527,9 @@
   "{0} lost#matches": {
    "one": "{0} perdue",
    "other": "{0} perdues"
-  }
+  },
+  "{0} is being built": "En construction : {0}",
+  "{0} builds {1}": "{0} construit : {1}"
  },
  "powers of a commander": {
   "Smoke": "Fumée",
@@ -2551,7 +2571,8 @@
   "Held for#the sea": "Arrêtée",
   "Drives and shoots faster": "Roule et tire plus vite",
   "No power": "Pas de courant",
-  "Does nothing until the power is back": "Ne fait rien avant le retour du courant"
+  "Does nothing until the power is back": "Ne fait rien avant le retour du courant",
+  "Giants": "Géants"
  },
  "hints": {
   "No more hints": "Plus de conseils",
@@ -2705,6 +2726,7 @@
   "Hints in the match": "Conseils en partie",
   "Only until your first tank.": "Jusqu'à votre premier char.",
   "Bright flashes": "Flashs lumineux",
+  "Camera shake": "Secousses de caméra",
   "White screen at a nuclear blast.": "Écran blanc lors d'une explosion nucléaire.",
   "Pause in the background": "Pause en arrière-plan",
   "The match waits until you come back.": "La partie attend votre retour.",

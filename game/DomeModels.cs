@@ -77,11 +77,11 @@ public partial class DomeModels : Node3D
     /// <summary>The skin lights up for a moment.</summary>
     public void Hit(int slot) => _hit[slot] = _clock;
 
-    public void Dome(int slot, Vector3 place, float radius, float store, bool stands, Color colour)
+    public void Dome(int slot, Vector3 place, float radius, float store, bool stands, Color colour, float flat = Flat)
     {
         _risen[slot] = stands ? Math.Min(1, _risen[slot] + _delta * 0.9f) : 0;
         if (!stands) return;
-        Crowds.Put(_domes, _nextDome++, new Transform3D(Basis.FromScale(new Vector3(radius, radius * Flat, radius)), place), colour, new Color(store, (float)Math.Max(0, 1 - (_clock - _hit[slot]) * 2.5), _risen[slot], 0));
+        Crowds.Put(_domes, _nextDome++, new Transform3D(Basis.FromScale(new Vector3(radius, radius * flat, radius)), place), colour, new Color(store, (float)Math.Max(0, 1 - (_clock - _hit[slot]) * 2.5), _risen[slot], 0));
     }
 
     public void Ice(Vector3 place, float heading, float size)
