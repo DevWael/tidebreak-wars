@@ -4240,5 +4240,12 @@
   "Radar gone by 2:00": "2:00前炸毁雷达",
   "None past the tanks": "坦克防线无人越过",
   "As good as new": "完好如新"
+ },
+ "wild land": {
+  "Volcano": "火山",
+  "Rockfall": "山崩",
+  "Whirlwind": "龙卷风",
+  "Wild land": "狂野自然",
+  "Not on this map": "此地图没有"
  }
 }

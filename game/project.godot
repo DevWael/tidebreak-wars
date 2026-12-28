@@ -32,6 +32,10 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+ash_fall={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 sea_line={
 "type": "vec2",
 "value": Vector2(-100, -100)
