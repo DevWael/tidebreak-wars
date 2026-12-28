@@ -116,3 +116,46 @@ public sealed partial class CoastSign : Control
         }
     }
 }
+
+/// <summary>The picture of a map from above. That of a coast comes when it is drawn, and until then the sign stands in its place.</summary>
+public sealed partial class MapPicture : TextureRect
+{
+    private static readonly Dictionary<string, Texture2D> _made = [];
+    private readonly string _title;
+    private readonly CoastWork.Page _page;
+    private readonly float _level;
+
+    /// <param name="title">Of a map that this version knows.</param>
+    /// <param name="level">The height of the sea, as in <see cref="MapCard.Paint"/>.</param>
+    public MapPicture(string title, CoastWork.Page page, float level = 1.5f)
+    {
+        (_title, _page, _level) = (title, page, level);
+        (ExpandMode, StretchMode, TextureFilter, MouseFilter) = (ExpandModeEnum.IgnoreSize, StretchModeEnum.KeepAspectCentered, TextureFilterEnum.LinearWithMipmaps, MouseFilterEnum.Ignore);
+    }
+
+    public override void _Ready()
+    {
+        if (Take()) return;
+        AddChild(new CoastSign());
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Take()) return;
+        foreach (Node sign in GetChildren().Where(c => c is CoastSign)) sign.QueueFree();
+    }
+
+    private bool Take()
+    {
+        string key = $"{_title} {_level}"; // no text
+        if (!_made.TryGetValue(key, out Texture2D? picture))
+        {
+            if (!CoastWork.Want(_title, _page)) return false;
+            if (_made.Count > 12) _made.Clear(); // those of coasts would become more and more
+            _made[key] = picture = ImageTexture.CreateFromImage(MapCard.Paint(MapFile.Plan(_title).Id, _level));
+        }
+        Texture = picture;
+        SetProcess(false);
+        return true;
+    }
+}

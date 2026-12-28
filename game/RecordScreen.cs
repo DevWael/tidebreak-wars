@@ -664,6 +664,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             var box = new Rect2(Vector2.Zero, Size);
             if (group == 0 && _picture != null) { SetupScreen.DrawFlag(this, _picture, box); return; }
+            if (group == 2 && key == PlayedMatch.NewCoast) { CoastSign.Chart(this, box, null); return; }
             DrawRect(box, new Color(0.006f, 0.022f, 0.034f));
             if (_picture != null)
             {
