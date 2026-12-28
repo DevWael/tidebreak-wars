@@ -51,8 +51,8 @@ public static partial class LifeModels
         string shirt = kind switch { LifeKind.Pilot => "7c8064", LifeKind.Cook => "e6e2d6", _ => Dyed };
         float dye = kind is LifeKind.Pilot or LifeKind.Cook ? 0 : 1, wide = thick ? 1.13f : skirt ? 0.92f : 1;
         s.Part(LifePart.Torso, hips * k).Paint(shirt, dye);
-        s.Up(0, 0, [(0.95f, 0.163f * wide, 0.123f * wide), (1.08f, (skirt ? 0.135f : 0.158f) * wide, 0.112f * wide), (1.29f, 0.19f * wide, 0.132f * wide), (1.42f, 0.196f * wide, 0.114f * wide), (1.50f, 0.080f, 0.078f)]);
-        if (!skirt) s.Paint(trousers, trousersDye).Up(0, 0, [(0.86f, 0.13f, 0.10f), (0.955f, 0.166f * wide, 0.125f * wide)], 1);
+        s.Up(0, 0, [(s.Fine ? 0.95f : 0.88f, 0.163f * wide, 0.123f * wide), (1.08f, (skirt ? 0.135f : 0.158f) * wide, 0.112f * wide), (1.29f, 0.19f * wide, 0.132f * wide), (1.42f, 0.196f * wide, 0.114f * wide), (1.50f, 0.080f, 0.078f)]);
+        if (!skirt && s.Fine) s.Paint(trousers, trousersDye).Up(0, 0, [(0.86f, 0.13f, 0.10f), (0.955f, 0.166f * wide, 0.125f * wide)], 1);
         if (skirt)
         {
             // The skirt widens with the steps. A darker band at its hem, an apron in front.
@@ -74,7 +74,10 @@ public static partial class LifeModels
         {
             case LifeKind.Man or LifeKind.Child: // braces over the shoulders
                 s.Paint("5b4a38");
-                foreach (float x in (ReadOnlySpan<float>)[-0.085f, 0.085f]) s.Quad(new(x - 0.016f, 1.43f, 0.118f), new(x + 0.016f, 1.43f, 0.118f), new(x + 0.016f, 0.96f, 0.134f), new(x - 0.016f, 0.96f, 0.134f)).Quad(new(x - 0.016f, 1.43f, -0.118f), new(x + 0.016f, 1.43f, -0.118f), new(x + 0.016f, 0.96f, -0.134f), new(x - 0.016f, 0.96f, -0.134f));
+                (float Y, float Z)[] strap = [(1.44f, 0.103f), (1.29f, 0.127f), (1.08f, 0.106f), (0.97f, 0.118f)];
+                foreach (float x in (ReadOnlySpan<float>)[-0.085f, 0.085f])
+                    for (int n = 0; n < 3; n++)
+                        foreach (int side in (ReadOnlySpan<int>)[1, -1]) s.Quad(new(x - side * 0.016f, strap[n].Y, side * strap[n].Z), new(x + side * 0.016f, strap[n].Y, side * strap[n].Z), new(x + side * 0.016f, strap[n + 1].Y, side * strap[n + 1].Z), new(x - side * 0.016f, strap[n + 1].Y, side * strap[n + 1].Z));
                 break;
             case LifeKind.Farmer: // a cloth around the neck
                 s.Paint("c8bfa4").Up(0, 0.005f, [(1.44f, 0.125f, 0.105f), (1.52f, 0.085f, 0.085f)]); break;
@@ -155,7 +158,7 @@ public static partial class LifeModels
             case LifeKind.Farmer: Basket(s, new(0, 1.06f, 0.46f), 0.23f, 0.22f, "b08d57", "9c9a4e"); break;
             case LifeKind.Woman: Basket(s, new(0, 1.08f, 0.44f), 0.22f, 0.19f, "c0a26c", "ddd6c6"); break;
             case LifeKind.Winter: s.Paint("8a6847"); for (int n = 0; n < (s.Fine ? 5 : 1); n++) s.Bar(new(-0.27f + n * 0.01f, 1.16f + n / 3 * 0.09f, 0.40f + n % 3 * 0.095f), new(0.27f, 1.16f + n / 3 * 0.09f, 0.40f + n % 3 * 0.095f), 0.05f, 0.05f, 1, 5); break;
-            case LifeKind.Man: s.Paint("cdbb95").Ball(new(0, 1.24f, 0.45f), new(0.27f, 0.15f, 0.19f), 4, s.Few); break;
+            case LifeKind.Man: s.Paint("cdbb95").Ball(new(0, 1.24f, 0.45f), new(0.27f, 0.15f, 0.19f), s.Fine ? 4 : 3, s.Few); break;
             case LifeKind.Cook: s.Paint("83888a").Bar(new(0, 1.08f, 0.44f), new(0, 1.32f, 0.44f), 0.19f, 0.19f).Paint("c79c5a").Bar(new(0, 1.325f, 0.44f), new(0, 1.33f, 0.44f), 0.17f, 0.17f, closed: 2); break;
         }
         s.Out();
@@ -200,8 +203,8 @@ public static partial class LifeModels
                 break;
             case LifeKind.Fisher:
                 // A sou'wester: its brim is longer behind.
-                s.Paint("d9d9d9", 1).Tube([(face + new Vector3(0, 0.03f, -0.045f), 0.168f, 0.205f), (face + new Vector3(0, 0.078f, -0.012f), 0.119f, 0.127f)]);
-                s.Tube([(face + new Vector3(0, 0.07f, -0.01f), 0.119f, 0.127f), (face + new Vector3(0, 0.135f, -0.012f), 0.095f, 0.102f), (face + new Vector3(0, 0.168f, -0.012f), 0.035f, 0.04f)], 0, 2);
+                s.Paint("c6c6c6", 1).Tube([(face + new Vector3(0, 0.028f, -0.045f), 0.165f, 0.205f), (face + new Vector3(0, 0.080f, -0.070f), 0.112f, 0.120f)]).Paint("e4e4e4", 1);
+                s.Tube([(face + new Vector3(0, 0.045f, -0.012f), 0.121f, 0.130f), (face + new Vector3(0, 0.125f, -0.022f), 0.104f, 0.112f), (face + new Vector3(0, 0.168f, -0.028f), 0.045f, 0.05f)], 0, 2);
                 if (s.Fine) s.Paint("b9ab98").Ball(face + new Vector3(0, -0.075f, 0.035f), new(0.085f, 0.075f, 0.092f), 4, 6); // a grey beard
                 break;
             case LifeKind.Winter:

@@ -60,7 +60,7 @@ public static partial class LifeModels
             }
             from = to;
         }
-        // The inside is a little smaller, down to its floor. Its light comes from the back of the skin (life.gdshader turns it).
+        // The inside is a little smaller, down to its floor.
         static Vector3 Inner(Vector3 at, float by) => new(Math.Max(0, at.X - by), at.Y, at.Z);
         Vector3 Floor(Rib r) { float down = Math.Clamp(deck / Math.Max(0.01f, r.Rail - r.Keel) / 1.25f, 0.05f, 0.9f); return Inner(Side(r, down), 0.045f) with { Y = r.Rail - deck }; }
         s.Paint(inside).Skin([.. ribs.Select(r => new[] { Inner(Side(r, 0), 0.03f), Floor(r) })]);

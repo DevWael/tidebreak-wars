@@ -38,7 +38,7 @@ void vertex() {
 	if (part == 4 || part == 5) {
 		// The leg that comes ahead bends its knee. A glow of 4 marks a stiff one, for who rides a bicycle.
 		float side = part == 4 ? 1.0 : -1.0, knee = UV2.x * 0.52;
-		if (at.y < knee && UV.y < 3.5) turn(at, lean, vec2(knee, UV2.y), 1.25 * stride * max(0.0, side * cos(phase)));
+		if (at.y < knee && UV.y < 3.5) turn(at, lean, vec2(knee, UV2.y), 1.7 * stride * stride * max(0.0, side * cos(phase + 0.7)));
 		turn(at, lean, UV2, -side * stride * swing);
 	}
 	else if (part == 6) turn(at, lean, UV2, phase);
@@ -61,7 +61,7 @@ void vertex() {
 		float below = max(0.0, UV2.x - at.y), gust = 1.0 + 1.6 * weather.w;
 		at.z += below * gust * (0.16 * sin(TIME * 2.6 + at.x * 1.7 + MODEL_MATRIX[3].x) + 0.10 * sin(TIME * 4.7 + at.x * 3.1 + at.y * 2.0) + 0.12);
 	}
-	else if (part == 13) at.z *= 1.0 + 2.4 * max(0.0, UV2.x - at.y) * abs(stride * swing);
+	else if (part == 13) at.z *= 1.0 + 3.2 * max(0.0, UV2.x - at.y) * abs(stride * swing);
 	// The back bends at the hips, and takes arms and head with it. For animals and carts the same number is 0.
 	if (part == 1 || part == 2 || part == 3 || part == 7 || part == 8) turn(at, lean, vec2(0.95, 0.0), COLOR.a);
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
@@ -74,9 +74,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 lean = FRONT_FACING ? NORMAL : -NORMAL, skin = paint;
+	vec3 lean = NORMAL, skin = paint; // with cull_disabled Godot has turned it to the eye already
 	float up = (INV_VIEW_MATRIX * vec4(lean, 0.0)).y;
-	NORMAL = lean;
 	if (snow_cover > 0.0 && stays > 0.5) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * 0.8 * smoothstep(0.35, 0.85, up));
 	if (weather.x + weather.y + weather.z > 0.0) skin = powdered(skin * (1.0 - 0.22 * weather.x), up, 0.7);
 	ALBEDO = remembered(skin, sight) * (1.0 - mist);

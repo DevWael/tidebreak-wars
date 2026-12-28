@@ -134,7 +134,7 @@ public static partial class LifeModels
         Cabin(s, 0.80f, 0.22f, -1.10f, -1.66f, 0.89f, 1.36f, 0.68f, 0.55f, "f7f7f7", 1, -0.38f);
         Arches(s, 0.795f, 1.14f, -1.12f, 0.30f);
         Wheels(s, 0.72f, 1.14f, -1.12f, 0.30f, 0.17f);
-        Lamps(s, 0.48f, 0.60f, 1.77f, 0.105f);
+        Lamps(s, 0.47f, 0.57f, 1.795f, 0.10f);
         Lamps(s, 0.57f, 0.64f, -1.76f, 0.09f, true);
         if (!s.Fine) return;
         s.Paint(Chrome).Bar(new(-0.66f, 0.38f, 1.82f), new(0.66f, 0.38f, 1.82f), 0.045f, 0.045f, 1, 6).Bar(new(-0.68f, 0.40f, -1.79f), new(0.68f, 0.40f, -1.79f), 0.045f, 0.045f, 1, 6);
@@ -162,7 +162,7 @@ public static partial class LifeModels
         s.Box(new(0, 0.80f, -2.22f), new(1.62f, 0.44f, 0.05f)).Paint("86684a").Quad(new(-0.77f, 0.63f, -2.19f), new(0.77f, 0.63f, -2.19f), new(0.77f, 0.63f, -0.34f), new(-0.77f, 0.63f, -0.34f));
         Arches(s, 0.832f, 1.36f, -1.42f, 0.36f);
         Wheels(s, 0.76f, 1.36f, -1.42f, 0.36f, 0.2f);
-        Lamps(s, 0.56f, 0.76f, 2.08f, 0.11f);
+        Lamps(s, 0.56f, 0.72f, 2.10f, 0.11f);
         Lamps(s, 0.70f, 0.72f, -2.25f, 0.07f, true);
         // Its load: crates with greens, a sack, a can.
         if (s.Fine) { Crate(s, new(-0.42f, 0.80f, -0.68f), new(0.58f, 0.34f, 0.48f)); Crate(s, new(-0.40f, 0.80f, -1.28f), new(0.58f, 0.34f, 0.48f), "b08e62"); }
@@ -200,7 +200,7 @@ public static partial class LifeModels
         s.Paint(Glass).Quad(new(0.5f, 1.62f, -2.03f), new(-0.5f, 1.62f, -2.03f), new(-0.55f, 1.22f, -2.03f), new(0.55f, 1.22f, -2.03f));
         Arches(s, 0.862f, 1.36f, -1.30f, 0.33f);
         Wheels(s, 0.79f, 1.36f, -1.30f, 0.33f, 0.18f);
-        Lamps(s, 0.52f, 0.76f, 2.02f, 0.11f);
+        Lamps(s, 0.52f, 0.70f, 2.045f, 0.11f);
         Lamps(s, 0.70f, 0.78f, -2.07f, 0.08f, true);
         if (!s.Fine) return;
         Seam(s, 0.858f, 0.23f, 1.02f, 0.34f);
@@ -291,7 +291,7 @@ public static partial class LifeModels
         s.Paint(TailPaint, 0, -1).Box(new(-0.68f, 0.70f, -1.57f), new(0.12f, 0.08f, 0.04f)).Box(new(0.68f, 0.70f, -1.57f), new(0.12f, 0.08f, 0.04f));
         if (!s.Fine) return;
         s.Paint("6f5a3e");
-        foreach (float z in (ReadOnlySpan<float>)[0.7f, -0.9f]) s.Bar(new(-0.95f, 1.22f, z), new(-0.58f, 1.69f, z), 0.014f, 0.014f, 1, 3).Bar(new(-0.58f, 1.69f, z), new(0, 1.77f, z), 0.014f, 0.014f, 1, 3).Bar(new(0, 1.77f, z), new(0.58f, 1.69f, z), 0.014f, 0.014f, 1, 3).Bar(new(0.58f, 1.69f, z), new(0.95f, 1.22f, z), 0.014f, 0.014f, 1, 3);
+        foreach (float z in (ReadOnlySpan<float>)[0.7f, -0.9f]) s.Bar(new(-0.93f, 1.17f, z), new(-0.565f, 1.58f, z), 0.014f, 0.014f, 1, 3).Bar(new(-0.565f, 1.58f, z), new(0, 1.68f, z), 0.014f, 0.014f, 1, 3).Bar(new(0, 1.68f, z), new(0.565f, 1.58f, z), 0.014f, 0.014f, 1, 3).Bar(new(0.565f, 1.58f, z), new(0.93f, 1.17f, z), 0.014f, 0.014f, 1, 3);
     }
 
     private static void Cart(LifeShape s)
@@ -435,7 +435,9 @@ public static partial class LifeModels
         // A tank on wheels with a hose. It follows a tug: its eye is at (0, 0.42, 1.75).
         s.Paint("55514b").Box(new(0, 0.46f, 0), new(0.92f, 0.12f, 2.3f));
         Wheels(s, 0.52f, 0.72f, -0.72f, 0.32f, 0.17f);
-        s.Paint(Dyed, 1).Tube([(new(0, 0.95f, 1.06f), 0.16f, 0.16f), (new(0, 0.95f, 0.98f), 0.42f, 0.38f), (new(0, 0.95f, 0), 0.47f, 0.43f), (new(0, 0.95f, -0.98f), 0.42f, 0.38f), (new(0, 0.95f, -1.06f), 0.16f, 0.16f)], s.Fine ? 12 : 6, 3);
+        s.Paint(Dyed, 1);
+        if (!s.Fine) s.Tube([(new(0, 0.95f, 1.03f), 0.46f, 0.42f), (new(0, 0.95f, -1.03f), 0.46f, 0.42f)], 6, 3);
+        else s.Tube([(new(0, 0.95f, 1.06f), 0.16f, 0.16f), (new(0, 0.95f, 0.98f), 0.42f, 0.38f), (new(0, 0.95f, 0), 0.47f, 0.43f), (new(0, 0.95f, -0.98f), 0.42f, 0.38f), (new(0, 0.95f, -1.06f), 0.16f, 0.16f)], 12, 3);
         for (int side = -1; side <= 1; side += 2) s.Paint("55514b").Beam(new(side * 0.35f, 0.44f, 1.1f), new(0, 0.42f, 1.75f), 0.03f);
         s.Paint(TailPaint, 0, -1).Box(new(0.36f, 0.50f, -1.17f), new(0.1f, 0.07f, 0.04f)).Box(new(-0.36f, 0.50f, -1.17f), new(0.1f, 0.07f, 0.04f));
         if (!s.Fine) return;
