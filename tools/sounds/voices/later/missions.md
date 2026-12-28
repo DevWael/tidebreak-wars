@@ -2,12 +2,13 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-267 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+366 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
-The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
+The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are three voices:
 
 - **machine-nine**: A machine under the sea, built in 1961 and never relieved. A clear, even, friendly voice of medium height, like the announcer of an old railway station who has said the same words for seventy years. Endlessly polite. It never threatens and never raises its voice, whatever explodes. A little echo of a large empty room, and before the first word the soft click of a loudspeaker. It has no country and no accent.
 - **machine-ten**: The new model of the same machine, switched on for the first time. The same loudspeaker, but a young, bright, quick voice, a little too loud, full of joy about everything. It wants to do it right so much that it stumbles over its words now and then. It is never mean and never sad for long. After "Did I do well?" it waits, and one hears that it waits.
+- **machine-eleven**: A lighthouse that walks, built in 1962 and forgotten. It has no words, only light, and what it says is a row of short and long tones: four short, three long, two long, one short. That is HOME in Morse code. A deep, warm, round tone like a ship's horn far away over water at night, never a beep. The same row every time, but how it sounds is in the column How: afraid, tired, glad. One point is 0.17 s, a line is three points, and the pause between two letters is three points too: the whole row lasts six seconds, and the picture blinks in this time.
 
 ## The Mount
 
@@ -325,3 +326,127 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten5_passed0` | Station Nine | warm, already half gone | Passed. Well done, colleague. And the light, please. I sleep. | ناجحة. أحسنتِ يا زميلتي. وأطفئي الضوء من فضلك. أنا نائمة. |
 | `m_ten5_page0` | Station Ten | quite still | There is no page for this. I think I am happy. | لا توجد صفحة لهذا. أظن أنني سعيدة. |
 | `m_ten5_write0` | Gleb Zalivnov | and one hears that the scarf is wet | Then we write one. | إذن نكتب واحدة. |
+
+## The Wrong Light
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_xi1_briefing0` | Hatem Elgisrawy | leans over the chart, delighted | I know every lighthouse on this coast. That one is not on my map. | أنا عارف كل فنار على الساحل ده. الفنار ده مش على خريطتي. |
+| `m_xi1_briefing1` | Ryu Hae-sol | level, as if it were a tap | It shines into our night. We will switch it off. | إنه يضيء في ليلنا. سنطفئه. |
+| `m_xi1_briefing2` | Hatem Elgisrawy | shocked to the heart | Switch off a lighthouse? Commander, take the boats! | تطفّي فنار؟ يا سيادة القائد، خد المراكب! |
+| `m_xi1_go0` | Hatem Elgisrawy | cheerful, rubs his hands | Steer for the light, Commander. For once it is easy. | امشي على النور يا سيادة القائد. المرة دي سهلة. |
+| `m_xi1_dark0` | Ryu Hae-sol | dry, not unfriendly | Egypt. You are loud. The sea at four in the morning is quiet. | يا مصر، صوتكم عالٍ. البحر في الرابعة صباحًا هادئ. |
+| `m_xi1_there1` | Hatem Elgisrawy | hat in his hand | What a beauty! Who forgets a whole lighthouse? | إيه الجمال ده! مين ينسى فنار بحاله؟ |
+| `m_xi1_off2` | Ryu Hae-sol | polite, and the torpedoes are ready | Step aside, please. We only want the switch. | تنحّوا من فضلكم. نريد مفتاح النور فقط. |
+| `m_xi1_second-fleet2` | Hatem Elgisrawy | cannot help it | I am sending more boats. Mostly to look at it. | باعت لك مراكب كمان. علشان يتفرجوا عليه، بصراحة. |
+| `m_xi1_legs0` | Hatem Elgisrawy | very quietly, for the first time in his life | Commander. It has legs. | يا سيادة القائد. ده له رجلين. |
+| `m_xi1_report0` | Ryu Hae-sol | turns a page, and turns it back | It has legs. That was not in the report. | له أرجل. هذا لم يرد في التقرير. |
+| `m_xi1_sibling0` | Station Ten | bursting with pride, looks up very far | That is Station Eleven! It is younger than me! Now I am the big one! | هذه المحطة الحادية عشرة! إنها أصغر مني! أنا الكبيرة الآن! |
+| `m_xi1_blinks0` | Station Eleven | only light, no voice: a slow, kind blinking | •••• ––– –– • |  |
+| `m_xi1_means0` | Station Ten | a very sure interpreter | It says good evening. Or fire. It is one of the two. | تقول: مساء الخير. أو: حريق. واحدة من الاثنتين. |
+| `m_xi1_tidy0` | Ryu Hae-sol | has thought about it | A light that walks shines everywhere. That is worse. | ضوء يمشي يضيء كل مكان. هذا أسوأ. |
+| `m_xi1_stops1` | Station Eleven | the same blinking, this time like a question | •••• ––– –– • |  |
+| `m_xi1_asks0` | Station Ten | whispers, sorry for it | It asks the islands something. They all say no. | إنها تسأل الجزر عن شيء. وكلها تقول لا. |
+| `m_xi1_gone2` | Hatem Elgisrawy | waves after it | And where does it want to go? | وعايز يروح فين؟ |
+| `m_xi1_empty0` | Station Ten | reads it from a card, and grows quieter | Nobody knows! Its address line is empty since 1962. So it looks for it. | لا أحد يعرف! خانة العنوان فارغة منذ 1962. لذلك تبحث عنه. |
+| `m_xi1_alone0` | Ryu Hae-sol | looks after it longer than she wanted to | Since 1962. That is a long walk. | منذ 1962. مشوار طويل. |
+| `m_xi1_room0` | Hatem Elgisrawy | an idea, and it is a big one | Commander. I know a harbour with room for a lighthouse. | يا سيادة القائد. أنا أعرف مينا فيها مكان لفنار. |
+
+## The Stove
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_xi2_briefing0` | Station Ten | finds that completely reasonable | Eleven sits in the volcano now. It glows there. It thinks that is a friend! | الحادية عشرة تجلس في البركان الآن. إنه يتوهج، فتظنه صديقًا! |
+| `m_xi2_briefing1` | Ryu Hae-sol | as one says it about a kitchen | I bring my stove. It is large, and it walks. | سأحضر فرني. إنه كبير، ويمشي. |
+| `m_xi2_briefing2` | Hatem Elgisrawy | one sees him counting the tide on his fingers | A stove? Then we wait for the sea. Water and stoves are not friends. | فرن؟ يبقى نستنى البحر. المية والأفران مش أصحاب. |
+| `m_xi2_sits0` | Hatem Elgisrawy | in love with a lighthouse | There it sits. Isn't it lovely? Build tanks, Commander. | قاعد أهو. مش جميل؟ ابني دبابات يا سيادة القائد. |
+| `m_xi2_comes5` | Ryu Hae-sol | a sincere safety notice | The stove is warm. Please do not stand in front of it. | الفرن ساخن. من فضلكم لا تقفوا أمامه. |
+| `m_xi2_stop1` | Hatem Elgisrawy | quick, with a plan | It stops for whoever stands in its way. Hold it until the sea comes! | بيقف للي يقف في سكته. عطّله لحد ما البحر ييجي! |
+| `m_xi2_wet0` | Ryu Hae-sol | for the first time a little faster | My feet are wet. This is not planned. | تبللت قدماي. هذا ليس في الخطة. |
+| `m_xi2_cold6` | Ryu Hae-sol | says it as a report, and means it as a question | The stove is out. It is getting cold in here. | انطفأ الفرن. الجو يبرد هنا في الداخل. |
+| `m_xi2_come-in0` | Hatem Elgisrawy | has forgotten the war at once | You sit inside? Good heavens! Come out, I have tea! | إنتِ قاعدة جوه؟ يا خبر! اطلعي، عندي شاي! |
+| `m_xi2_post0` | Station Ten | reads happily, and then hears himself | Post for both giants! The Returns Office fetches everything without an address. | بريد للعملاقين! مكتب المرتجعات يأخذ كل ما ليس له عنوان. |
+| `m_xi2_wheel1` | Ryu Hae-sol | it costs her something | They want my stove? Take the wheel, Commander. My hands are cold. | يريدون فرني؟ خذ المقود أيها القائد. يداي باردتان. |
+| `m_xi2_form0` | Station Ten | holds it up | They are very polite. There is a form for being taken away! | إنهم مهذبون جدًا. لديهم حتى استمارة للاستلام! |
+| `m_xi2_counter1` | Hatem Elgisrawy | impressed by the service | That is no van. That is the whole counter! | دي مش عربية. ده الشباك كله جاي! |
+| `m_xi2_warm2` | Ryu Hae-sol | it is a thank-you | The stove is warm again. This is not a thank-you. It is a notification. | عاد الفرن ساخنًا. هذا ليس شكرًا. هذا إخطار. |
+| `m_xi2_blinks0` | Station Eleven | at the stove, a little shy | •••• ––– –– • |  |
+| `m_xi2_means0` | Station Ten | looks at the stove, checks again | It says: how nice and warm. Or: fire. This time it could be fire. | تقول: ما ألطف هذا الدفء. أو: حريق. هذه المرة قد يكون حريقًا. |
+| `m_xi2_sees0` | Ryu Hae-sol | has noticed, and will not say what it does to her | It has looked at nobody but my stove. For ten minutes. | لم تنظر إلى أحد غير فرني. منذ عشر دقائق. |
+
+## This Way, Please
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_xi3_briefing0` | Hatem Elgisrawy | has a very large map and one small lamp | To my harbour it is far. And Eleven only walks where a lamp burns. | المينا بتاعتي بعيدة. والفنار مابيمشيش غير ناحية فانوس منوّر. |
+| `m_xi3_briefing1` | Station Ten | has never been up this late | Lamp by lamp, through the snow! And I hold the sea still for you! | فانوسًا بعد فانوس، وسط الثلج! وأنا أوقف البحر من أجلكم! |
+| `m_xi3_briefing2` | Ryu Hae-sol | says it to the window | I know this coast at night. Nobody has asked me. | أعرف هذا الساحل ليلًا. لم يسألني أحد. |
+| `m_xi3_stand0` | Station Ten | explains it like a card trick | Stand at the lamp, and it burns. Eleven comes when it burns! | قفوا عند الفانوس فيضيء. وحين يضيء تأتي الحادية عشرة! |
+| `m_xi3_again0` | Hatem Elgisrawy | honestly moved, and loading | The Returns Office. At this hour! Such diligence. | مكتب المرتجعات. في الساعة دي! إيه الاجتهاد ده. |
+| `m_xi3_at-a2` | Station Eleven | pleased about the lamp | •••• ––– –– • |  |
+| `m_xi3_good0` | Station Ten | getting better at this, it thinks | It says: a very nice lamp. Or fire. | تقول: فانوس جميل جدًا. أو: حريق. |
+| `m_xi3_turns4` | Station Ten | outraged, that is against the rules | It turns round! Somebody else has a lamp! | إنها تستدير! أحد آخر لديه فانوس! |
+| `m_xi3_who0` | Hatem Elgisrawy | the irony does not escape him | A wrong light! Now I know how that feels. | نور غلط! دلوقتي عرفت الإحساس ده. |
+| `m_xi3_reads4` | Ryu Hae-sol | steps out of the dark, snow on her cap | Leave my lamp alone. It is correct. Yours is wrong. | اتركوا فانوسي. إنه الصحيح. فانوسكم هو الخطأ. |
+| `m_xi3_counted1` | Ryu Hae-sol | sees in the dark, it is her hobby | Behind your lamp waits the Returns Office. I have counted them. Twice. | خلف فانوسكم ينتظر مكتب المرتجعات. عددتهم. مرتين. |
+| `m_xi3_south1` | Hatem Elgisrawy | wants to hug her, she is quicker | Ryu! You saved a light! | ريو! إنتِ أنقذتِ نور! |
+| `m_xi3_error0` | Ryu Hae-sol | very quickly | Do not tell anybody. | لا تخبر أحدًا. |
+| `m_xi3_at-z4` | Ryu Hae-sol | knows the minute | Hold here. The sea comes, and then nobody walks behind you. | اثبتوا هنا. البحر قادم، وبعده لن يمشي خلفكم أحد. |
+| `m_xi3_safe2` | Hatem Elgisrawy | soft, he does not tease this time | Just in time! Ryu, you wanted Eleven out. Now you light it lamps? | جه في وقته! ريو، كنتِ عايزة تطفّي الفنار، ودلوقتي بتنوّري له فوانيس؟ |
+| `m_xi3_dark0` | Ryu Hae-sol | looks up at the light, and does not look away | I like the dark. It does not have to be so large. | أحب الظلام. لكن لا داعي لأن يكون بهذا الحجم. |
+
+## Return to Sender
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_xi4_briefing0` | Station Ten | has read something, and is not lying this time | Eleven came in a box! The label says what it is for! | جاءت الحادية عشرة في صندوق! وعلى الملصق مكتوب ما الغرض منها! |
+| `m_xi4_briefing1` | Ryu Hae-sol | professional respect | The box is at the Returns Office. The guns there see everything. | الصندوق في مكتب المرتجعات. والمدافع هناك ترى كل شيء. |
+| `m_xi4_briefing2` | Hatem Elgisrawy | ties a scarf round his head, delighted | In a sandstorm nobody sees anything. Me neither. We go! | في العاصفة الرملية محدش بيشوف حاجة. ولا أنا. يلا بينا! |
+| `m_xi4_wait0` | Ryu Hae-sol | a short lesson, for experts | The guns are blind in the storm. When it is over, be behind them. | المدافع عمياء في العاصفة. حين تنتهي، كونوا قد تجاوزتموها. |
+| `m_xi4_sing0` | Hatem Elgisrawy | shouts against the wind | Now! I see nothing at all! Wonderful! | دلوقتي! أنا مش شايف أي حاجة! روعة! |
+| `m_xi4_stop0` | Ryu Hae-sol | this is the highest praise she has | Good. Now be a stone. | جيد. والآن كونوا حجرًا. |
+| `m_xi4_stone0` | Hatem Elgisrawy | tries very hard to be quiet | I am a stone. I am a stone. Commander, I have sand in my tea. | أنا حجر. أنا حجر. يا سيادة القائد، الشاي بتاعي بقى فيه رمل. |
+| `m_xi4_taken6` | Station Ten | wants to open all of them | So many boxes! Look for one that is too big! | صناديق كثيرة! ابحثوا عن صندوق أكبر من اللازم! |
+| `m_xi4_box-one0` | Hatem Elgisrawy | holds one up | Four hundred left shoes. Somebody is very sad. | ربعميت فردة جزمة شمال. فيه حد زعلان قوي. |
+| `m_xi4_box-two0` | Ryu Hae-sol | understands the customer | Umbrellas. In a desert. Returned. | مظلات مطر. في صحراء. أعيدت. |
+| `m_xi4_opened1` | Station Ten | reads slowly, then stops | Here! Station Eleven. Address: empty. And below, very small: for whoever comes home last. | هنا! المحطة الحادية عشرة. العنوان: فارغ. وتحته بخط صغير جدًا: لآخر من يعود إلى البيت. |
+| `m_xi4_silence0` | Ryu Hae-sol | a long pause before it, and quite another voice | At four in the morning. That is always us. | في الرابعة صباحًا. نحن دائمًا هناك في هذه الساعة. |
+| `m_xi4_hers5` | Ryu Hae-sol | brisk, to hide something | Load the box. My people have the guns. They were under them all day. | حمّلوا الصندوق. المدافع مع جماعتي. كانوا تحتها طوال اليوم. |
+| `m_xi4_no-storm0` | Hatem Elgisrawy | laughs until he coughs sand | Under them? All day? Ryu, you could have said! | تحتها؟ طول اليوم؟ يا ريو، كنتِ قولي! |
+| `m_xi4_asked0` | Ryu Hae-sol | deadpan, and it is true | You looked so happy. | كنتَ تبدو سعيدًا جدًا. |
+| `m_xi4_joke0` | Hatem Elgisrawy | wants everybody to know | That was a joke! Ryu made a joke! | دي نكتة! ريو قالت نكتة! |
+| `m_xi4_approved0` | Ryu Hae-sol | not a muscle moves | It was approved. | تمت الموافقة. |
+| `m_xi4_ours-too0` | Ryu Hae-sol | appreciates the symmetry | A storm. Now our guns are blind too. That is only fair. | عاصفة. مدافعنا عمياء الآن أيضًا. هذا عدل. |
+| `m_xi4_copy1` | Station Ten | blows on it | The box fell off! Only a corner is bent! | وقع الصندوق! انثنت زاوية واحدة فقط! |
+| `m_xi4_home-again2` | Hatem Elgisrawy | quietly, he can do that too | So it was meant for you. The whole time. | يعني كان معمول علشانك إنتِ. من الأول. |
+| `m_xi4_out-tonight0` | Ryu Hae-sol | looks at the clock, then at the sea | My boats are out tonight. As always. | قواربي في البحر الليلة. كالعادة. |
+| `m_xi4_then0` | Hatem Elgisrawy | is already running | Then tonight somebody leaves a light on. | يبقى الليلة دي حد هيسيب النور منوّر. |
+
+## The Last One Home
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_xi5_briefing0` | Hatem Elgisrawy | whispers, so as not to frighten it | Eleven stands in my harbour. Three hours, and it has not walked away! | الفنار واقف في المينا بتاعتي. بقاله تلات ساعات، ولسه ما مشيش! |
+| `m_xi5_briefing1` | Ryu Hae-sol | worries | Nine of my boats are at sea. It is dark. I do not worry. | تسعة من قواربي في البحر. الظلام شديد. لست قلقة. |
+| `m_xi5_briefing2` | Station Ten | holds the letter far away from itself | The Returns Office has written again! In capital letters! | كتب مكتب المرتجعات مرة أخرى! بخط كبير جدًا! |
+| `m_xi5_paint0` | Hatem Elgisrawy | proud, and in a hurry | The greatest lighthouse in the world stood here once. Now build, Commander! | أعظم فنار في الدنيا كان واقف هنا زمان. ابني بقى يا سيادة القائد! |
+| `m_xi5_first3` | Ryu Hae-sol | over the radio, very quietly | There they are. Nobody has ever left a light on for them. | ها هي قواربي. لم يترك لها أحد ضوءًا من قبل. |
+| `m_xi5_out-goes3` | Station Ten | in the middle of the cheering it goes dark | Eight! Eight are home! And... oh. | ثمانية! عاد ثمانية! و... أوه. |
+| `m_xi5_bulb0` | Hatem Elgisrawy | desperate, pats all his pockets for matches | The fire in its lamp is out! It is from 1962! | النار اللي في الفانوس بتاعه انطفت! دي من سنة 1962! |
+| `m_xi5_one0` | Ryu Hae-sol | calm, because there is no time to be anything else | One boat is still outside. I have fire, Commander. I have a stove. | ما زال قارب في البحر. لدي نار أيها القائد. لدي فرن. |
+| `m_xi5_lit4` | Station Ten | they have no hands, it does not care | It burns! The stove has lit the lamp! They are holding hands! | إنه مشتعل! الفرن أشعل الفانوس! إنهما يمسكان بأيدي بعضهما! |
+| `m_xi5_office-comes3` | Station Ten | reads the last line of the letter, and looks up | The Head Office is coming! In person! | المكتب الرئيسي قادم! بنفسه! |
+| `m_xi5_yours1` | Hatem Elgisrawy | says no more, it is very hard | You have two giants, Commander. I say no more. | معاك عملاقين يا سيادة القائد. مش هقول أكتر من كده. |
+| `m_xi5_falls5` | Hatem Elgisrawy | suddenly very quiet | Where is the last boat? | فين آخر مركب؟ |
+| `m_xi5_hers0` | Station Ten | has only now understood it | It is hers. She always sails last. | إنه قاربها. هي دائمًا آخر من يبحر. |
+| `m_xi5_nobody0` | Hatem Elgisrawy | stands in front of it himself | Nobody touches the switch. Nobody! | محدش يلمس مفتاح النور. محدش! |
+| `m_xi5_see1` | Station Ten | forgets all other words | There! There! There! | هناك! هناك! هناك! |
+| `m_xi5_home-now3` | Ryu Hae-sol | steps ashore, takes off her cap | We are late. The light was still on. | تأخرنا. وكان الضوء لا يزال مشتعلًا. |
+| `m_xi5_always0` | Hatem Elgisrawy | simple, and he means every word | It stays on. For whoever comes home last. | هيفضل منوّر. لآخر واحد راجع البيت. |
+| `m_xi5_blinks0` | Station Eleven | the same blinking as on the first night | •••• ––– –– • |  |
+| `m_xi5_book0` | Station Ten | small voice, holds a very old book | Wait. I looked it up. It never said fire. It is always the same word. | انتظروا. بحثت في الكتاب. لم تقل حريق قط. إنها الكلمة نفسها دائمًا. |
+| `m_xi5_which0` | Ryu Hae-sol | asks it softly, she knows | Which word? | أي كلمة؟ |
+| `m_xi5_word0` | Station Eleven | a very deep, very soft voice that has never been used. The only word it ever says | Home. | البيت. |
+| `m_xi5_address0` | Station Ten | writes it down, and one hears the pencil | Address: Egypt, the harbour. I have filled in the line! | العنوان: مصر، الميناء. لقد ملأت الخانة! |
+| `m_xi5_joke0` | Hatem Elgisrawy | is crying himself, as always | Ryu. Are you crying? | ريو. إنتِ بتعيطي؟ |
+| `m_xi5_approved0` | Ryu Hae-sol | perfectly dry, apart from her face | Yes. It was approved. | نعم. تمت الموافقة. |

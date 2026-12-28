@@ -31,7 +31,7 @@ public static partial class MatchChoice
     {
         if (player == 0) return T("You");
         if (Nation.Find(Seats[player - 1].Country) is not { } nation) return T($"Computer {player}");
-        return Seats.Count(s => s.Level != null && s.Country == nation.Id) > 1 ? $"{nation.Name} {player}" : nation.Name; // no text
+        return Seats.Count(s => s.Level != null && s.Country == nation.Id) > 1 ? $"{Shown(nation.Name)} {player}" : nation.Name; // no text
     }
 
     /// <summary>Puts a player on a start place, or leaves it to chance. Whoever is there already changes places with him, so two never share one.</summary>

@@ -10,6 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.066;
     /// <summary>How many units a click with Shift orders.</summary>
     public const int WithShift = 10;
     private const int Gap = 6, High = 96, Rows = 3, Usual = 9, Most = 16, QueueHigh = 54, Head = 196;
