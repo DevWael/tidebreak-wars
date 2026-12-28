@@ -13,6 +13,12 @@ public sealed partial record MissionPlan
 
     public bool IsTwo => Friend > 0;
 
+    /// <summary>Only its id: written out in full, the next one would name the one before, and that one the next.</summary>
+    public override string ToString() => Id;
+
+    /// <summary>How long it takes about, in minutes.</summary>
+    public int MinutesAt(BotLevel level) => Lasts?.At(level) ?? Minutes;
+
     /// <summary>Whether a person leads this player.</summary>
     public bool IsPerson(int player) => player == 0 || IsTwo && player == Friend;
 

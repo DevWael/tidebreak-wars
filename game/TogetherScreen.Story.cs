@@ -54,7 +54,7 @@ public sealed partial class TogetherScreen
         (title.SizeFlagsHorizontal, title.ClipText) = (SizeFlags.ExpandFill, true);
         HBoxContainer lasts = Menu.Row(head, 7);
         Menu.Sign(lasts, "clock", 23, Menu.Gold);
-        Menu.Words(lasts, T($"About {plan.Minutes} minutes"), 21, Menu.Gold, Look.Strong);
+        Menu.Words(lasts, T($"About {plan.MinutesAt(story.Level)} minutes"), 21, Menu.Gold, Look.Strong);
 
         // The host has a picture of every mission below, his guest that of the chosen one.
         if (!IsHost)
@@ -69,7 +69,7 @@ public sealed partial class TogetherScreen
             HBoxContainer row = Menu.Row(_tale, 6);
             foreach (MissionPlan mission in campaign)
             {
-                var key = new TaleKey(mission, mission.Id == plan.Id) { Name = $"Tale-{mission.Of}", Disabled = !Campaign.IsOpenForTwo(mission), CustomMinimumSize = new Vector2(0, _tight ? 66 : 80), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+                var key = new TaleKey(mission, mission.Id == plan.Id) { Name = $"Tale-{mission.Of}", Disabled = !Campaign.IsOpenForTwo(mission), CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
                 key.Pressed += () => { Main.Click(); TakeStory(_shown!.Story! with { Mission = mission.Id }); };
                 row.AddChild(key);
             }
@@ -106,8 +106,10 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>A mission as its picture, with its name. One that is not open has a lock.</summary>
-    private sealed partial class TaleKey : SetupScreen.Tile
+    internal sealed partial class TaleKey : SetupScreen.Tile
     {
+        /// <summary>For the self-test: its name is not wider than itself.</summary>
+        public bool Whole { get; private set; }
         private readonly MissionPlan _plan;
         private readonly Texture2D _picture;
 
@@ -118,10 +120,22 @@ public sealed partial class TogetherScreen
             var room = new Rect2(4, 4, Size.X - 8, Size.Y - 8);
             Vector2 size = _picture.GetSize(), part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
             Look.Unmirrored(this, _picture, room, Disabled ? new Color(0.35f, 0.4f, 0.45f) : Chosen || IsHovered() ? Colors.White : new Color(0.75f, 0.78f, 0.82f), new Rect2((size - part) / 2, part));
-            DrawRect(new Rect2(room.Position.X, room.End.Y - 25, room.Size.X, 25), new Color(Menu.Dark, 0.82f));
+            // A name that is too long for its tile stands in two lines.
             string name = T(_plan.Title);
-            Look.Plain(this, new Vector2(Size.X / 2, room.End.Y - 7), name, Menu.Letters(name, 17, room.Size.X - 8, Look.Strong), Disabled ? Menu.Quiet : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
-            if (Disabled) Look.Icon(this, "lock", new Vector2(Size.X / 2, (room.Size.Y - 20) / 2 + 2), 24, Menu.Quiet);
+            float wide = room.Size.X - 6;
+            int letters = Menu.Letters(name, 17, wide, Look.Strong, true);
+            string[] lines = [name];
+            if (Look.Wide(name, letters, Look.Strong) > wide && name.Contains(' '))
+            {
+                int cut = Enumerable.Range(0, name.Length).Where(n => name[n] == ' ').MinBy(n => Math.Abs(n - name.Length / 2));
+                lines = [name[..cut], name[(cut + 1)..]];
+                letters = lines.Min(l => Menu.Letters(l, 17, wide, Look.Strong, true));
+            }
+            Whole = lines.All(l => Look.Wide(l, letters, Look.Strong) <= wide);
+            float line = letters + 2, band = lines.Length * line + 6;
+            DrawRect(new Rect2(room.Position.X, room.End.Y - band, room.Size.X, band), new Color(Menu.Dark, 0.82f));
+            for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, room.End.Y - 7 - (lines.Length - 1 - n) * line), lines[n], letters, Disabled ? Menu.Quiet : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+            if (Disabled) Look.Icon(this, "lock", new Vector2(Size.X / 2, (room.Size.Y - band) / 2 + 4), Math.Min(24, room.Size.Y - band - 2), Menu.Quiet);
             else if (Campaign.WonTogether(_plan) != null) Look.Icon(this, "best", new Vector2(18, 18), 18, Menu.Gold);
         }
     }

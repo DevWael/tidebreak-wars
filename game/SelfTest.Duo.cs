@@ -59,6 +59,7 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, size);
             await Frames(8);
             Check($"the table fits, size {size}", Fits() && Inside());
+            Check($"every mission can be read, size {size}", Find<TogetherScreen.TaleKey>(main).Where(k => k.IsVisibleInTree()).All(k => k.Whole));
             Shoot($"duo-table-{size}");
         }
         await Hit("UsualSurvival");

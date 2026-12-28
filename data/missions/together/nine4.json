@@ -1,5 +1,6 @@
 {
   "of": "nine4", "id": "nine4two", "friend": 1,
+  "lasts": [15, 15, 23, 32],
   "parts": ["Boats and the west gate", "Helicopters and the east gate"],
   "briefing": [
     {"who": "usa", "text": "The main station lies under the City of the Nine Arms.", "mood": "whispers, excited"},
