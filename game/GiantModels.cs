@@ -26,6 +26,10 @@ public partial class GiantModels : Node3D
     ];
 
     private static readonly string[] Files = [.. ((string[])["body", "lantern", "ring", "bay", "thigh", "shin", "foot"]).Select(p => $"longlight-{p}"), .. ((string[])["body", "stack", "arm", "hammer", "ladle", "thigh", "shin", "foot"]).Select(p => $"domna-{p}")];
+    /// <summary>The giant that a file belongs to, or nothing for other files.</summary>
+    public static string? OwnerOf(string model) => Files.Contains(model) ? Kits.First(k => model.StartsWith(k.Name)).Name : null;
+    /// <summary>All that it needs from the disk.</summary>
+    public static IEnumerable<string> Needs => Files.SelectMany(f => (string[])[$"res://assets/units/{f}.glb", $"res://assets/units/{f}_colour.webp", $"res://assets/units/{f}_detail.webp"]); // no text
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> All => Files.Select(f => $"res://assets/units/{f}.glb");
 
@@ -77,8 +81,8 @@ public partial class GiantModels : Node3D
             string file = Files[m];
             Mesh[] meshes = UnitModels.LoadLevels($"res://assets/units/{file}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://giant.gdshader") };
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{file}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{file}_detail.webp"));
+            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{file}_colour.webp"));
+            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{file}_detail.webp"));
             Kit kit = Kits.First(k => file.StartsWith(k.Name));
             paint.SetShaderParameter("house", kit.House);
             paint.SetShaderParameter("heat", new Vector3(kit.Heat.R, kit.Heat.G, kit.Heat.B));
@@ -87,12 +91,8 @@ public partial class GiantModels : Node3D
         }
     }
 
-    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow)
-    {
-        MultiMesh group = Throng.Empty(mesh);
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -30, -50), new Vector3(600, 150, 600)) });
-        return new Throng(group);
-    }
+    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
+        Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -30, -50), new Vector3(600, 150, 600)), shadow);
 
     public void Begin(Camera3D camera, float delta)
     {

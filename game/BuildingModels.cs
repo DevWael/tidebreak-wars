@@ -121,12 +121,8 @@ public partial class BuildingModels : Node3D
     /// <summary>All files that it needs.</summary>
     public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/buildings/{m.File}.glb", $"res://assets/buildings/{m.File}_colour.webp", $"res://assets/buildings/{m.File}_detail.webp"]);
 
-    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow)
-    {
-        MultiMesh group = Throng.Empty(mesh);
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)) });
-        return new Throng(group);
-    }
+    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
+        Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow);
 
     /// <summary>Whether a type of building has a model here.</summary>
     public bool Has(UnitType type) => _models.ContainsKey(type.Model);

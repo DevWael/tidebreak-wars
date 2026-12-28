@@ -26,10 +26,7 @@ public partial class UpgradeModels : Node3D
         for (int n = 0; n < shapes.Length; n++)
         {
             Material paint = n == (int)Shape.Ball ? new ShaderMaterial { Shader = new Shader { Code = Glow } } : new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = n == (int)Shape.Tuft ? 0.95f : 0.45f, Metallic = n is (int)Shape.Coil or (int)Shape.Dish ? 0.35f : 0, CullMode = n is (int)Shape.Dish or (int)Shape.Tuft ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back };
-            _groups[n] = new Throng(Throng.Empty(shapes[n], more: false));
-            var draw = new MultiMeshInstance3D { Multimesh = _groups[n].Draw, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-            if (land != null) draw.CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)); else draw.CustomAabb = new Aabb(Vector3.One * -60, Vector3.One * 120);
-            AddChild(draw);
+            _groups[n] = Throng.Under(this, shapes[n], paint, land != null ? Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) : new Aabb(Vector3.One * -60, Vector3.One * 120), GeometryInstance3D.ShadowCastingSetting.Off, more: false);
         }
     }
 
@@ -99,7 +96,7 @@ public partial class UpgradeModels : Node3D
 
     public void End()
     {
-        foreach (Throng group in _groups) group.End(never: true);
+        foreach (Throng group in _groups) group.End();
     }
 
     private void Put(Shape shape, Transform3D on, Vector3 at, Vector3 size, Color colour, Basis? turn = null)
