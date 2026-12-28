@@ -1,0 +1,29 @@
+You make **the armoury** for the game Tidebreak Wars (Godot 4.8 .NET, C#). Your branch: `armoury`.
+
+**Why.** The game has more than a hundred units and buildings with new models from Blender, own ones for each of ten countries, two giants, crews with faces and voices. In a match one sees them small and never meets half of them. Nobody can walk through what is there. This is the page one opens to show the game to a friend.
+
+**To do** (look first at docs/models.md, docs/fleet.md, docs/soldiers.md, docs/giants.md, docs/arsenal.md, docs/firepower.md, docs/weight.md, docs/interface.md, docs/countries.md, game/Range.cs, game/Showcase.cs, game/Stage*.cs, game/Portraits.cs, HelpScreen.cs):
+- **A hall, not a list.** From the first screen or from How to play (decide where it fits; the first screen is full). Everything stands in one place that belongs to the game: a dock hall at low water, a quay in the evening, or something better. One walks along with the mouse, the wheel, keys or the controller. By union, country and kind, and one can go from a small tank to a giant and see how large it is.
+- **One piece near:** turn it with the mouse, go close, see it drive, dip, turn its turret, open its hatch, fly. In the paint of each country, at day or night, clean or with its stars and damage. Its crew speaks one line when it is chosen (the voices are there).
+- **Try it:** one key puts it on a range by the sea, against targets that make sense for it: tanks, a wall, aircraft, a ship. It shoots with its real weapon and the real rules. Shift the sea to Ebb or Flood and see what it can do then. Two of them against one of something else. This must take no more than a second or two to begin.
+- **What one learns, without reading:** what it is strong against and weak against as pictures of units, not as a table; how far it shoots as a ring on the ground; where it can go at Ebb and at Flood. Numbers only for who asks. The words are those of the cards in the build menu; invent no others.
+- **Nothing is locked.** No points, no collecting.
+- Speed: the page opens in a second, only what is near is loaded in full, and it gives all memory back when it closes (docs/smooth.md, docs/speed.md).
+
+Show me early: three pictures: the hall, one tank near, and the range.
+
+**Start** from origin/claude/wonderful-faraday-rx0das: it is main with what comes next. Take newer states of it whenever it suits you, without asking; your pull request goes to main. Read docs/threads.md (rules for all threads; your work is new and has no point there yet, so describe it in a document of your own and leave docs/threads.md to me), docs/wording.md, docs/rules.md, docs/saves.md, docs/teams.md, docs/economy.md, docs/countries.md (Respect), docs/arsenal.md. Set up with tools/cloud_setup.sh.
+
+**Taste:** Red Alert 3 is the taste, never the source: no names, looks or sounds from it. The owner plays mostly alone against computers. He wants: easy to understand at once, no annoying clicks, hits that feel strong, few messages (no cards, no news that makes noise, lost units are silent), short simple words.
+
+**The owner's words: "I need you to impress me. Go wild."** So this must be something one wants to show to a friend. Do not stop at the first version that works: make it, look at pictures of it as a strict judge who knows the best strategy games, repair the weakest thing, and again, until you are proud of it. But the game must stay easy to understand, quick and fair.
+
+**Texts.** Few words on the screen. No helper lines (docs/wording.md, rule 8): the owner dislikes every line that explains the screen. Every new text goes through T(), N() or P() and gets an Arabic line in game/languages/ar.json (docs/languages.md; `python3 tools/languages.py` and `tools/check.py` say what is missing). The other eleven languages come from the languages thread after the join; missing texts there are no fault of yours. Arabic is read from right to left: look at it too.
+
+**The owner is busy and may be asleep.** Decide everything by yourself, write the decision down in your document, never wait for an answer. If the test only fails at "at a higher speed of the game everything is faster" or in the part `saves` by a time limit, run that part alone: they measure by the clock.
+
+**Others at work at the same time:** balance, fair starts, characters of the commanders, a hunt for faults, speed (smooth), languages, new-coast (coasts for matches together), camera (photo mode), sharp battles, wild land (great events of the maps), and three new ones: armoury (every unit to look at and to try), battle music, own coast (a player draws a map). Talk to nobody but me. Keep your code in files of your own and changes in shared files small. The machine: 4 processors, 15 GB. One full test at a time, and nothing heavy beside it.
+
+**Rules.** Work only on your own branch, commit and push often. Author's name and email from `git log -1 --format='%an%n%ae' origin/main`. No Claude attribution, no session links, no model names in commits, code or the text you write for the pull request (a footer that GitHub adds by itself is known; keep it out of commit messages). Simple English. GitHub only through `gh api` (REST). Save quota: two or three sub-agents in all, one of them as the fresh reader at the end. Keep your rules in files of your own and changes in shared files small. Split long measurements and run them side by side, but not beside a test. A test that waits for a match must also stop when `match.Winner >= 0`. You need not wait for the owner's approval for normal steps; if the permission system blocks something, do not work around it, tell me. Merge main when I tell you.
+
+**At the end:** newest main merged, tools/test_all.sh ALL PASS, docs, one pull request with two or three pictures. Report its number, the tested commit and tree, and what is not reached or not proven to me (your parent session). I merge.

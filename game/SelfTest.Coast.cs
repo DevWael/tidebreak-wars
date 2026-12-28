@@ -101,7 +101,7 @@ public partial class SelfTest
         string table = MatchChoice.Map;
         main.ShowHome();
         await Frames(3);
-        Check("a match together takes a map made by hand, and the coast comes back when he leaves", table == MatchChoice.FirstMap && MatchChoice.Map == "New Coast 1.24", $"{table}, {MatchChoice.Map}");
+        Check("a match together is on the coast that was chosen", table == "New Coast 1.24" && MatchChoice.Map == "New Coast 1.24", $"{table}, {MatchChoice.Map}");
 
         // ---- Room for everybody ----
 

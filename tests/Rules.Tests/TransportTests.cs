@@ -233,4 +233,23 @@ public class TransportTests
         Assert.DoesNotContain(men, _world.IsAboard);
         Assert.All(men, i => Assert.Equal(OrderKind.None, _world.Order[i]));
     }
+
+    /// <summary>
+    /// Found by "ferries" of the match tool: a sixth of all who were called never came in. They lost patience after a minute, while the ship was still
+    /// on its way to them or while they climbed down a bank, or stood a hand's breadth too far from its door.
+    /// </summary>
+    [Theory]
+    [InlineData("Amber Estuary", SeaSpeed.Normal, 40, "mule", 5, 265, 407, "oxcart", 133, 383)]        // a long way for the ship
+    [InlineData("Coral Isles", SeaSpeed.VerySlow, 14, "riflemen", 4, 341, 761, "drawbridge", 389, 820)] // the last one stood 6 cm too far away
+    public void Whoever_is_called_waits_while_the_ship_comes_and_gets_in(string map, SeaSpeed sea, int seed, string kind, int count, int x, int y, string ship, int shipX, int shipY)
+    {
+        var world = new World((ulong)seed, 200, WorldSettings.WithBases, map: new Map(map, (ulong)seed, MatchMode.Bases, sea));
+        int At(int cx, int cy) => cy * world.Map.Width + cx;
+        int carrier = world.Add(Types.Find(ship), 0, At(shipX, shipY));
+        int[] crew = [.. Enumerable.Range(0, count).Select(n => world.Add(Types.Find(kind), 0, At(x + 2 * n, y)))];
+        for (int t = 0; t < Second; t++) world.Step();
+        world.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(carrier), [.. crew.Select(world.IdOf)]));
+        for (int t = 0; t < 240 * Second && !crew.All(world.IsAboard); t++) world.Step();
+        Assert.True(crew.All(world.IsAboard), string.Join("; ", crew.Where(i => !world.IsAboard(i)).Select(world.MindOf)));
+    }
 }

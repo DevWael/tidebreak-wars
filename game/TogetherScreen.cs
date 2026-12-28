@@ -207,11 +207,12 @@ public sealed partial class TogetherScreen : ChoiceScreen
                 Vector2 size = _picture.GetSize(), part = photo.Size / Math.Max(photo.Size.X / size.X, photo.Size.Y / size.Y);
                 Look.Unmirrored(this, _picture, photo, new Color(1, 1, 1, dim), new Rect2((size - part) / 2, part));
             }
+            else CoastSign.Chart(this, photo, null); // nobody draws a coast only for this list
             string state = match.Mine ? T("COME BACK") : match.Runs ? T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
             const float side = 210;
             float x = photo.End.X + 22, room = Size.X - x - side - 20;
             Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, 32, room, Look.Title), new Color(Menu.Ink, dim), font: Look.Title);
-            string about = Menu.Facts(match.Map, P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
+            string about = Menu.Facts(MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
             Look.Plain(this, new Vector2(x, Size.Y / 2 + 28), about, Menu.Letters(about, 21, room, Look.Letters), new Color(Menu.Quiet, dim));
             var door = new Rect2(Size.X - side - 14, Size.Y / 2 - 27, side, 54);
             if (!Disabled) Look.Part(this, door, IsHovered() ? new Color("ffc861") : Menu.Gold, Menu.Dark, 2);
@@ -277,7 +278,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     private void Join(IPEndPoint at, string host)
     {
         (_said, _sat, _hostName) = ("", false, host);
-        try { _session = Session.Join(new UdpCarrier(), at, Identity.Passport, version: Main.Version); _session.Breathe(); }
+        try { _session = Session.Join(new UdpCarrier(), at, Identity.Passport, version: Main.Version); _session.Lands = CoastWork.PrintOf; _session.Breathe(); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
         ShowFoot();
         ShowHouses(Houses);
@@ -287,7 +288,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { _session = Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version); _session.Breathe(); }
+        try { _session = Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version); _session.Lands = CoastWork.PrintOf; _session.Breathe(); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Build).CallDeferred();
     }
