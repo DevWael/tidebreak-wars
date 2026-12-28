@@ -97,22 +97,23 @@
       {"done": "south"}, {"done": "shift"},
       {"say": "nine", "text": "Your shift is over. The door opens for both commanders.", "mood": "satisfied"},
       {"send": {"type": "harpoon-pier", "player": 4, "at": "harpoons", "tag": "harpoon", "name": "Harpoons"}},
-      {"send": {"type": "halberd", "player": 4, "count": [1, 1, 2, 3], "at": "shore", "tag": "shore-guard"}}, {"send": {"type": "riflemen", "player": 4, "count": [2, 3, 3, 4], "at": "shore", "tag": "shore-guard"}},
+      {"send": {"type": "halberd", "player": 4, "count": [1, 1, 2, 2], "at": "shore", "tag": "shore-guard"}}, {"send": {"type": "riflemen", "player": 4, "count": [2, 3, 3, 4], "at": "shore", "tag": "shore-guard"}},
       {"goal": "pier", "for": 0}, {"goal": "sail", "for": 1}, {"look": "harpoons", "seconds": 10},
       {"send": {"type": "moray", "player": 1, "at": "south-river", "tag": "shirt", "name": "Clean Shirt"}},
-      {"send": {"type": "coxswain", "player": 1, "count": [3, 3, 3, 4], "at": "south-river"}},
+      {"send": {"type": "cuirassier", "player": 0, "count": [1, 1, 2, 4], "at": "square"}},
+      {"send": {"type": "coxswain", "player": 1, "count": [3, 3, 4, 6], "at": "south-river"}},
       {"send": {"type": "lamplighter", "player": 1, "count": [1, 1, 1, 2], "at": "south-river"}},
       {"send": {"type": "coxswain", "player": 4, "count": [2, 3, 4, 5], "at": "river", "tag": "day-boats"}}]},
     {"id": "ship", "when": [{"after": "ends", "seconds": 8}], "do": [{"say": "usa", "text": "That is us, in the submarine. Hatem named it.", "mood": "a little tired of him, still smiling"}]},
     {"id": "small", "when": [{"after": "ship", "seconds": 8}], "do": [{"say": "egypt", "text": "It is clean. It is very small. And there are harpoons at the quay!", "mood": "squeezed in, looks through the periscope"}]},
     {"id": "clear", "when": [{"after": "ends", "seconds": 2}, {"alive": "harpoon", "most": 0}], "do": [{"done": "pier"}, {"goal": "quay", "for": 0}]},
-    {"id": "hunters", "when": [{"after": "ends", "seconds": 40}], "every": [55, 48, 42, 38], "times": 8, "until": "enter", "do": [
-      {"send": {"type": "coxswain", "player": 4, "count": [1, 1, 2, 2], "at": "river", "order": "Hunt"}}]},
-    {"id": "last-shift", "when": [{"after": "ends", "seconds": 50}], "every": [70, 60, 52, 46], "times": 8, "until": "enter", "do": [
+    {"id": "hunters", "when": [{"after": "ends", "seconds": 40}, {"alive": "hunter", "most": 2}], "every": [55, 48, 45, 45], "times": 8, "until": "enter", "do": [
+      {"send": {"type": "coxswain", "player": 4, "count": [1, 1, 2, 2], "at": "river", "tag": "hunter", "order": "Hunt"}}]},
+    {"id": "last-shift", "when": [{"after": "ends", "seconds": 50}], "every": [70, 60, 58, 56], "times": 8, "until": "enter", "do": [
       {"send": {"type": "halberd", "player": 4, "count": [1, 1, 1, 2], "at": "south-road", "order": "Attack", "to": "shore"}}]},
     {"id": "sunk", "when": [{"after": "ends", "seconds": 1}, {"alive": "shirt", "most": 0}], "wait": 5, "every": 12, "times": 2, "until": "enter", "do": [
       {"send": {"type": "moray", "player": 1, "at": "south-river", "tag": "shirt", "name": "Clean Shirt"}},
-      {"send": {"type": "coxswain", "player": 1, "count": 2, "at": "south-river"}},
+      {"send": {"type": "coxswain", "player": 1, "count": [2, 2, 4, 6], "at": "south-river"}},
       {"say": "egypt", "text": "We can swim. The shirt cannot. We take the next boat!", "mood": "out of breath, cheerful"}]},
     {"id": "enter", "when": [{"near": "quay", "who": "shirt", "least": 1}], "do": [
       {"peace": true}, {"done": "sail"}, {"done": "pier"}, {"done": "quay"}, {"say": "nine", "text": "Two commanders. One shirt. Please come in.", "mood": "checks a list"}]}
