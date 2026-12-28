@@ -131,7 +131,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string[] called = InLines(T(type.Name), box.Size.X - 6);
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - (called.Length > 1 ? 33 : 23));
         DrawRect(box, new Color("0b1b25"));
-        Photo(this, type, picture, can ? dear ? new Color(0.86f, 0.86f, 0.88f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.2f : 0 : 0.85f);
+        Photo(this, type, picture, can ? dear ? new Color(0.58f, 0.58f, 0.62f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.5f : 0 : 0.85f);
 
         // The first job of this type that is being worked on, as a clock that uncovers the picture.
         JobView job = jobs.FirstOrDefault(j => j.State != JobState.Ready, new JobView(-1, -1, default, 0, 0));
