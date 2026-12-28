@@ -43,14 +43,14 @@ public sealed class Soaring
         if (clock - it.Seen > 0.3 || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits };
         else if (dt > 0)
         {
-            float full = Math.Max(3, type.Speed / 1000f), soon = 1 - Mathf.Exp(-dt / 0.09f);
+            float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), soon = 1 - Mathf.Exp(-dt / 0.09f);
             it.Speed = Mathf.Lerp(it.Speed, (went.X * Mathf.Sin(heading) + went.Z * Mathf.Cos(heading)) / dt, soon);
             it.Slow = Mathf.Lerp(it.Slow, it.Speed, 1 - Mathf.Exp(-dt / (0.45f + 0.35f * heavy)));
             it.Turn = Mathf.Lerp(it.Turn, Mathf.AngleDifference(it.Heading, heading) / dt, soon);
             float climbs = Math.Clamp(went.Y / dt / full, -1, 1), hurries = Math.Clamp(it.Speed / full, 0, 1.2f), pushed = Math.Clamp((it.Speed - it.Slow) / full, -1, 1);
             // A wing turns by leaning, so it leans far. An airship hardly does, and to the outside.
             float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * hurries * 0.36f, -0.5f, 0.5f);
-            float nose = airship ? -0.12f * pushed - 0.10f * climbs : jet ? 0.12f * pushed - 0.45f * climbs : 0.15f * hurries + 0.22f * pushed;
+            float nose = airship ? -0.16f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.15f * hurries + 0.34f * pushed;
             (bank, nose) = (bank * (1 - rests), nose * (1 - rests));
             float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 1.1f : 1.15f);
             // It touches the ground: down into its legs, and a wobble.
