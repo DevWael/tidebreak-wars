@@ -97,11 +97,12 @@ def lamplighter():
     for side in (-1, 1):
         # Letters on a plate of their own: both sides of the hull share a picture, and one of them would be mirrored.
         along = [8.7, 7.75, 6.8, 6.5, 6.1][::side]
-        spot = lambda z, f: [side * (float(np.interp(z, zs, at_sea)) * (1 - f) + wide(z) * f + 0.035), 1.42 + (deck(z) - 1.42) * f, z]
+        spot = lambda z, f: [side * (float(np.interp(z, zs, at_sea)) * (1 - f) + wide(z) * f + 0.08), 1.42 + (deck(z) - 1.42) * f, z]
         p = [[spot(z, f) for z in along] for f in (0.10, 0.55, 0.62)]
         with m.only(0, 2):
-            m.sheet(p, "enamel", crease=60, coarse=(range(3), range(5)))
+            m.sheet(p, "signplate", crease=60, coarse=(range(3), range(5)))
         m.write("F31", np.mean(np.array(p).reshape(-1, 3), 0), [side * 0.9, -0.1, 0.4], [0, 1, 0], 0.72, depth=0.5)
+        m.marks[-1]["on"] = "sign"
     rows = [k for k in range(len(zs))]
     m.sheet([[[a * (at_deck[k] - 0.02), sheer[k] + 0.05 * (1 - abs(a)), zs[k]] for k in rows] for a in (-1, -0.72, 0, 0.72, 1)], "slate", crease=60, coarse=(range(5), range(len(zs))))
     # The landing deck: a ring with its letter, nets at the sides, eyes to tie something down.
