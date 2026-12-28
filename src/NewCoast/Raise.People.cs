@@ -14,7 +14,7 @@ internal sealed partial class Raise
         {
             P home = Plan.Base(s), harbour = Plan.Harbour(s), look = harbour - home;
             look *= 1 / look.Long;
-            float high = (Plan.Story is Story.Cliffs ? 8.6f : 7.0f) + d.Between(-0.3f, 0.3f), room = d.Between(104, 110), edge = d.Between(6, 9), lean = d.Between(0.90f, 0.97f);
+            float high = (Plan.Story is Story.Cliffs ? 8.6f : 7.0f) + d.Between(-0.3f, 0.3f), room = d.Between(104, 110), edge = d.Between(1.6f, 2.8f), lean = d.Between(0.90f, 0.97f);
             P[] water = [.. Grid.Curve([harbour, .. _channels[s].Skip(1)], 8)];
             G.Along(water, 60, (n, far, _, _) => Basin[n] = Math.Max(Basin[n], Step(33, 21, far + 6 * wave[n])));
             G.Around(harbour, 60, (n, far) => Basin[n] = Math.Max(Basin[n], Step(42, 31, far + 6 * wave[n])));
@@ -24,9 +24,10 @@ internal sealed partial class Raise
                 float p = room + 12 * Middle[n] - Hypot(u / lean, v * lean);
                 if (p <= Base[n]) return;
                 Base[n] = p;
-                float top = Step(-edge, 2, p + 1.5f * ragged[n]);
+                float top = p + edge * ragged[n] > 0 ? 1 : 0; // a low cliff all around: tanks take the ramps
+                Height[n] = Math.Min(Height[n], Mix(high - 3.3f, 99, Step(-14, -50, p)));
                 Height[n] = Mix(Height[n], high + 0.22f * Large[n], top);
-                if (p > -edge) (Dry[n], Hill[n]) = (Math.Max(Dry[n], 20), Math.Min(Hill[n], -p));
+                if (p > -1) (Dry[n], Hill[n]) = (Math.Max(Dry[n], 20), Math.Min(Hill[n], -p));
             });
             for (int k = 0; k < 2; k++)
                 G.Along(_ramps[2 * s + k], 44, (n, far, t, _) =>
@@ -40,6 +41,8 @@ internal sealed partial class Raise
                 });
         }
         G.Change(Height, (n, _, _) => Basin[n] <= 0 ? Height[n] : Mix(Height[n], Math.Min(Height[n], -2.7f + 0.3f * Middle[n]), Basin[n]));
+        // A quay wall between the hill of a base and the flats beside its harbour: who comes from there takes the ramps too.
+        G.Change(Height, (n, _, _) => Base[n] > 0 && Basin[n] > 0 && Ramp[n] < 0.02f ? Basin[n] < 0.5f ? Math.Max(Height[n], 5.6f + 0.22f * Large[n]) : Math.Min(Height[n], -1.6f) : Height[n]);
         // A ring of deep water must reach the channels, and outer channels go on into the sea.
         for (int n = 0; n < G.Count; n++) if (Basin[n] > 0.5f) (Dry[n], Hill[n]) = (Math.Min(Dry[n], -4), Math.Min(Hill[n], -9));
     }

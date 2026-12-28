@@ -119,7 +119,7 @@ internal sealed partial class Raise
         {
             float a = Plan.Start[n], r = Plan.StartR[n];
             for (int k = -1; k <= 1; k += 2)
-                _ramps.Add(Line(8, (r + side * 34, a + k * 30 / r), (r + side * 78, a + k * 76 / r), (r + side * 118, a + k * 132 / r), (Plan.Road + side * 2, a + k * 186 / r)));
+                _ramps.Add(Line(8, (r + side * 38, a + k * 24 / r), (r + side * 82, a + k * 62 / r), (r + side * 120, a + k * 118 / r), (Plan.Road + side * 2, a + k * 186 / r)));
             _channels.Add(Plan.Inward ? Line(8, (r - 101, a), ((r - 101 + Plan.Inner) / 2, a + Sway(34) / Plan.Inner), (Plan.Inner + Plan.Arms[a], a)) : Line(8, (r + 101, a), (r + 170, a + Sway(14) / r), (r + 250, a + Sway(20) / r)));
             // The ring road, from this base to the next. Where a gap is closed by a hill or by water it ends there.
             float b = n + 1 < count ? Plan.Start[n + 1] : Plan.Start[0] + Turn, half = (b - a) / 2, g = a + half, road = Plan.Road;
@@ -226,7 +226,7 @@ internal sealed partial class Raise
         if (story == Story.Fjords)
             for (int n = 0; n < count; n++) Isle(inner * d.Between(0.86f, 1.0f), (n % 2 == 0 ? Plan.Start[n] : Plan.Gap[n]) + Sway(30) / inner, d.Between(15, 26));
         if (story is Story.Bay or Story.Estuary)
-            for (int n = 0; n < count; n++) if (n != Plan.Mouth) Isle(inner + d.Between(52, 66), (Plan.Start[n] + Plan.Gap[n]) / 2 + (n == count - 1 ? 0 : 0) + Sway(12) / inner, d.Between(12, 20));
+            for (int n = 0; n < count; n++) if (n != Plan.Mouth) { float at = (Plan.Start[n] + Plan.Gap[n]) / 2 + Sway(12) / inner; Isle(inner + Plan.Arms[at] + d.Between(66, 78), at, d.Between(12, 19)); }
         // Rocks and islets out at sea, beyond the ways of the ships.
         if (!Plan.Inward)
             for (int n = 0; n < count + 3; n++) Isle(R + d.Between(330, 470), Plan.Gap[n % count] + Sway(0.32f), d.Between(16, story == Story.Islands ? 62 : 44));
@@ -267,7 +267,7 @@ internal sealed partial class Raise
                         cliff *= 0.5f;
                         break;
                     case Story.Fjords:
-                        dry = Math.Min(R + 138 + outer[a] - r, r - inner - 50 - rim[a]);
+                        dry = Math.Min(R + 138 + outer[a] - r, r - inner - 66 - rim[a]);
                         if (odd) dry = Math.Min(dry, Math.Abs(dg) - 34 - 9 * large);
                         tidal = r < R - 60 ? Step(-10, 6, r - inner - rim[a]) : 0;
                         sound = inner + rim[a] - r;
@@ -352,7 +352,7 @@ internal sealed partial class Raise
             case Story.Estuary or Story.Lagoon or Story.Bay:
             {
                 // Two arms of deep water hold the sands in the middle between them. Where the river comes in they end.
-                float end = Math.Abs(Plan.Off(Plan.Gap[Plan.River], a)) * inner, off = Math.Max(29, 33 + 17 * large + 6 * middle) - Math.Abs(r - inner - Plan.Arms[a]) - 60 * Step(0.30f, 0.12f, end / (Turn / Plan.Places * inner)), ford = Step(50, 36, Math.Abs(dg) + 6 * middle);
+                float end = Math.Abs(Plan.Off(Plan.Gap[Plan.River], a)) * inner, off = Math.Max(34, 36 + 24 * large + 6 * middle) - Math.Abs(r - inner - Plan.Arms[a]) - 60 * Step(0.30f, 0.12f, end / (Turn / Plan.Places * inner)), ford = Step(50, 36, Math.Abs(dg) + 6 * middle);
                 float bed = Table([-9, 0, 8, 20], [1.0f, 0.2f, -1.8f, -4.2f], off);
                 if (off > -9)
                 {
