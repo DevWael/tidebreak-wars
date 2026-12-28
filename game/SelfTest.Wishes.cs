@@ -15,11 +15,11 @@ public partial class SelfTest
         static MatchSetup[] Many() => [.. Enumerable.Range(1, 40).Select(seed => MatchChoice.Setup((ulong)seed))];
         static bool Apart(MatchSetup of) => Seating.Deal(of, MatchChoice.Plan)!.Distinct().Count() == of.Players.Length && of.Players.Select(p => p.Colour).Distinct().Count() == of.Players.Length && of.Players.All(p => p.Colour is >= 0 and < Sides.Colours);
 
-        // Nobody has chosen anything: the places are those from before there was a choice.
+        // Nobody has chosen anything: the places come from the list for small matches (docs/maps.md).
         MatchChoice.SetBases(true);
         MatchChoice.SetMap("Salt Coast");
         string before = string.Join(" ", Enumerable.Range(1, 6).Select(seed => string.Join("-", MatchChoice.Setup((ulong)seed).Players.Select(p => p.Start))));
-        Check("without a choice the seed gives the same start places as before", before == "3-2 3-2 3-2 6-5 2-3 6-5", before);
+        Check("without a choice the seed gives the start places of the list", before == "6-5 4-3 6-5 6-5 3-4 6-5", before);
         Check("without a choice you are blue, and the computer has any other colour", Many() is var free && free.All(m => m.Players[0].Colour == 0 && Apart(m)) && free.Select(m => m.Players[1].Colour).Distinct().Count() == 7);
         foreach (MapPlan plan in MatchChoice.Open)
         {

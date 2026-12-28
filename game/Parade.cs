@@ -56,6 +56,6 @@ public partial class Parade(string folder) : Node3D
             }
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{(team == 0 ? "own" : "enemy")}.png");
         }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 }

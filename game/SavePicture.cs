@@ -41,7 +41,7 @@ internal sealed partial class SavePicture : SubViewport
         RenderTargetUpdateMode = UpdateMode.Once;
         for (int n = 0; n < 2; n++) if (!await Frame()) return [];
         Image? image = RenderingServer.GetRenderingDevice() is { } device ? await Fetch(device) : GetTexture().GetImage();
-        return image == null || image.IsEmpty() ? [] : await Task.Run(() => Pack(image));
+        return image == null || image.IsEmpty() ? [] : await Beside.Run(() => Pack(image));
     }
 
     private async Task<Image?> Fetch(RenderingDevice device)

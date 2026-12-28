@@ -129,7 +129,7 @@ def wording_checks():
         for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
             old = None if line.startswith("#") else OLD_NAMES.search(line)
             check(not old, f"{path.relative_to(ROOT)}:{number}: '{old and old[0]}' in a text, see docs/wording.md")
-    for path in sorted((ROOT / "data/missions").glob("*.json")):
+    for path in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
         for text in {t for _, t in languages.map_texts(json.loads(path.read_text("utf8")), "")}:
             old = OLD_NAMES.search(text)
             check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in a text, see docs/wording.md: {text[:80]}")
@@ -143,6 +143,8 @@ def handed_checks():
     """What the engine's library makes inside a call nobody holds, so it can be lost in the middle: docs/hunt.md. src/Holder holds all the rest."""
     for file in sorted((ROOT / "game").glob("*.cs")):
         check(file.name == "Handed.cs" or "AddSurfaceFromArrays(" not in file.read_text(encoding="utf8"), f"game/{file.name}: use Handed.Surface in the place of AddSurfaceFromArrays")
+        if file.name != "Beside.cs" and not file.name.startswith("SelfTest"):
+            check(not re.search(r"(?<![\w.])Task\.Run\(|new Thread\(|GetTree\(\)\.Quit\(", file.read_text(encoding="utf8")), f"game/{file.name}: work beside the drawing goes through Beside.Run, and the end through Beside.Quit")
 
 
 def language_checks():

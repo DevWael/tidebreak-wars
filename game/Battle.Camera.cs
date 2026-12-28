@@ -49,6 +49,7 @@ public partial class Battle
     private void MoveCamera(float delta)
     {
         if (Filmed) { FollowDirector(); return; }
+        if (Photo is { } eye) { FollowPhoto(eye); return; }
         Vector2 way = Vector2.Zero;
         if (!Paused)
         {

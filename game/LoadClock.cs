@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -59,6 +60,16 @@ public partial class LoadTest(Main main, string[] maps) : Node
                 await Frames(3);
                 if (wait > 0) main.ChooseForTest(maps[n]);
                 if (wait > 0) await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
+                if (MissionPlan.Find(maps[n]) is { IsSharp: true })
+                {
+                    for (int time = 0; time < 7; time++)
+                    {
+                        double took = await main.TimeRetry(time == 0 ? maps[n] : null);
+                        GD.Print($"LOAD {maps[n]} {(time == 0 ? "first" : "again")}: {took:F0} ms, memory {Memory()} MB: {string.Join(", ", LoadClock.Parts.Where(p => p.Took >= 20).Select(p => $"{p.Name} {p.Took:F0}"))}");
+                        await Frames(60);
+                    }
+                    continue;
+                }
                 (double all, double longest) = await main.TimeLoading(maps[n]);
                 GD.Print($"LOAD {n + 1} {maps[n]}: {all:F0} ms, longest time without a picture {longest:F0} ms, memory {Memory()} MB: C# {GC.GetTotalMemory(false) >> 20} used of {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20}, engine {OS.GetStaticMemoryUsage() >> 20}");
                 foreach (LoadClock.Part part in LoadClock.Parts) GD.Print($"     {(part.Beside ? "beside " : "drawing")} {part.Took,7:F0} ms, done at {part.Done,6:F0}: {part.Name}");
@@ -70,7 +81,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
             }
         }
         catch (Exception problem) { GD.PushError($"{problem}"); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
