@@ -138,21 +138,21 @@ public partial class Effects : Node3D
     /// <param name="size">Larger for who looks from far away.</param>
     public void Hearth(Vector3 place, float delta, float size = 1)
     {
-        if (_puffs.Count > Capacity / 5 || _random.NextSingle() > delta * 2.4f) return;
+        if (_haze.Alive > MostHaze / 5 || _random.NextSingle() > delta * 2.4f) return;
         Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.2f, 1.9f) * size, 0.55f * size, 1.05f * size, Any(3.6f, 5.2f), Steam with { A = 0.55f });
     }
 
     /// <summary>White steam out of a pipe near the ground.</summary>
     public void Vapour(Vector3 place, float delta, float amount)
     {
-        if (_puffs.Count > Capacity / 4 || _random.NextSingle() > delta * 5 * amount) return;
+        if (_haze.Alive > MostHaze / 4 || _random.NextSingle() > delta * 5 * amount) return;
         Add(Kind.Smoke, place + Around(0.15f), Vector3.Up * Any(1.4f, 2.4f) + Around(0.3f), 0.35f, 1.1f, Any(1.0f, 1.8f), new Color(0.86f, 0.89f, 0.90f, 0.42f));
     }
 
     /// <summary>The small sparks of somebody who welds.</summary>
     public void Seam(Vector3 place, float delta)
     {
-        if (_puffs.Count > Capacity / 3) return;
+        if (_haze.Alive > MostHaze / 3) return;
         if (_random.NextSingle() < delta * 14) Add(Kind.Spark, place, Around(1.6f) + Vector3.Up * Any(0.5f, 2.2f), 0.10f, 0, Any(0.25f, 0.5f), Warm);
         if (_random.NextSingle() < delta * 9) Add(Kind.Light, place, Vector3.Zero, Any(0.7f, 1.3f), 0, 0.09f, new Color(0.75f, 0.85f, 1f));
     }
