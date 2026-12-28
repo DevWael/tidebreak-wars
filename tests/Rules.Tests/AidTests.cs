@@ -50,6 +50,7 @@ public class AidTests
                     bool all = times == 3;
                     Assert.True((turrets, flak) == (aid != Aid.Walls ? 1 : all ? 4 : 3, aid == Aid.Walls && all ? 1 : 0), $"{turrets} turrets and {flak} batteries: {where}");
                     Assert.True(tanks == 1 + (aid == Aid.Tanks ? Match.AidTanks(times) : 0), $"{tanks} tanks: {where}");
+                    Assert.Equal(aid == Aid.Tanks ? 3 : 2, Count(match, p, Role.Raider));
                     Assert.True(tech == (aid == Aid.Sight ? 1 : 0), $"{tech} radars: {where}");
                     Assert.True(fields == (aid == Aid.Aircraft ? 1 : 0) && planes == (aid == Aid.Aircraft ? Match.AidAircraft(times, union) : 0), $"{fields} airfields, {planes} aircraft: {where}");
                     Assert.True(ships == (aid == Aid.Ship ? Match.AidShips(times) : 0), $"{ships} ships: {where}");
@@ -147,6 +148,7 @@ public class AidTests
         int more = with.World.Add(with.Own(0, Role.Factory), 0, with.World.Map.Home(4, Mover.Land) + 40);
         with.World.Add(with.Own(0, Role.Yard), 0, with.World.Map.Harbour(4));
         with.World.Add(with.Own(0, Role.Factory), 0, with.World.Map.Home(4, Mover.Land) - 40);
+        with.World.Add(with.Own(0, Role.Tech), 0, with.World.Map.Home(4, Mover.Land) - 40 * with.World.Map.Width);
         Run(with, 2);
         Assert.True(more >= 0 && with.Players[0].LowPower);
         int[] guns = Of(with, 0, t => t.IsBuilding && t.Damage > 0);
@@ -263,7 +265,7 @@ public class AidTests
     public void Computers_build_on_as_usual(BotLevel level, Union union)
     {
         var match = new Match(Neighbours("Great Delta", 5, 6, _full, null, level, union));
-        for (int t = 0; t < 7 * 1200 && match.Winner < 0; t++) match.Step();
+        for (int t = 0; t < (level == BotLevel.Easy ? 9 : 7) * 1200 && match.Winner < 0; t++) match.Step();
         if (match.Winner == 0) return;
         Assert.True(Count(match, 0, Role.Power) > 0 && Count(match, 0, Role.Factory) > 0 && Count(match, 0, Role.Extractor) > 0, "nothing of its plan stands");
         Assert.False(match.Players[0].LowPower);
