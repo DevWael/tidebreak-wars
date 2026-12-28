@@ -346,10 +346,10 @@ Something that a player buys once and that all his units of some kinds have from
 
 | Upgrade | Whose | What it does | What is seen |
 | --- | --- | --- | --- |
-| Arc Rounds | NATO | A hit of a vehicle whose shots have no blast jumps to one more enemy within 14 m, with 40% | Two coils, violet shots, lightning |
+| Arc Rounds | NATO | A hit of a vehicle whose shots have no blast jumps to one more enemy within 14 m, with 30% | Two coils, violet shots, lightning |
 | Shield Packs | NATO | Soldiers take 60% less until 8% of their health is used up. Full again after 15 s of peace | A pack that shines and goes dark |
-| Water Jets | NATO | Ships and hovercraft 22% faster | Two nozzles with jets of water |
-| Fire Shells | Soviet Union | The ground burns for 4 s where a shot of a vehicle lands | Red drums, red shots, fire |
+| Water Jets | NATO | Ships and hovercraft 14% faster | Two nozzles with jets of water |
+| Fire Shells | Soviet Union | The ground burns for 6 s where a shot of a vehicle lands | Red drums, red shots, fire |
 | Blast Plates | Soviet Union | The first 4 hits of 3% or more of its health do 65% less to a tank. New after 10 s of peace | Four plates that fall off one by one |
 | Swim Vests | Soviet Union | Soldiers shoot while they swim, as fast as on land | Orange vests, higher in the water |
 | Sky Flares | United States | After the first strong hit nothing hits an aircraft for 2 s, every 9 s. Not against light and lightning | Flares |
