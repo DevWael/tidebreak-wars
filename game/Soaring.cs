@@ -38,9 +38,9 @@ public sealed class Soaring
             return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, stays ? 0 : type.Jet ? idle * 0.5f : goes ? 0.22f + idle : idle) * new Basis(Vector3.Back, -it.Bank + (stays ? 0 : idle));
         }
         Vector3 went = place - it.Place;
-        float dt = Math.Min(delta, 0.1f), heavy = HeavyOf(type), rests = Mathf.SmoothStep(0.55f, 0.98f, sits);
+        float dt = delta, heavy = HeavyOf(type), rests = Mathf.SmoothStep(0.55f, 0.98f, sits);
         bool jet = type.Jet, airship = World.FallsHard(type);
-        if (clock - it.Seen > 0.3 || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits };
+        if (clock - it.Seen > Math.Max(0.3, delta * 2.5) || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits };
         else if (dt > 0)
         {
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), soon = 1 - Mathf.Exp(-dt / 0.09f);
@@ -60,7 +60,7 @@ public sealed class Soaring
                 it.BankPace += (unit % 2 == 0 ? 0.30f : -0.30f) / Mathf.Sqrt(heavy);
                 it.NosePace += 0.34f / Mathf.Sqrt(heavy);
             }
-            for (float left = dt; left > 1e-5f; left -= 0.017f)
+            for (float left = Math.Min(dt, 0.5f); left > 1e-5f; left -= 0.017f)
             {
                 float step = Math.Min(left, 0.017f);
                 it.BankPace -= ((it.Bank - bank) * beat * beat + it.BankPace * damp) * step;
@@ -73,7 +73,7 @@ public sealed class Soaring
         }
         (it.Place, it.Heading, it.Seen, it.Sits) = (place, heading, clock, sits);
         float now = (float)clock, own = unit * 2.1f, air = (1 - rests) * (jet ? 0.012f : airship ? 0.012f : 0.03f / Mathf.Sqrt(heavy)), slow = airship ? 0.5f : 1.3f;
-        float sways = jammed ? 0.35f * Mathf.Sin(now * 9 + unit) : air * Mathf.Sin(now * slow + own), nods = jammed ? sways : air * 0.8f * Mathf.Sin(now * slow * 0.77f + own * 1.7f);
+        float sways = jammed ? (1 - rests) * 0.35f * Mathf.Sin(now * 9 + unit) : air * Mathf.Sin(now * slow + own), nods = jammed ? sways : air * 0.8f * Mathf.Sin(now * slow * 0.77f + own * 1.7f);
         down = rests > 0 ? Math.Clamp(it.Sinks, -0.35f, 0.15f) * rests : (1 - rests) * (jet ? 0 : (airship ? 0.25f : 0.14f) * Mathf.Sin(now * slow * 0.6f + own));
         return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Clamp(it.Nose, -0.6f, 0.6f) + nods) * new Basis(Vector3.Back, -Math.Clamp(it.Bank, -1.2f, 1.2f) + sways);
     }

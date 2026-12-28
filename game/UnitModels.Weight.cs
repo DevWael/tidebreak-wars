@@ -27,16 +27,20 @@ public partial class UnitModels
         public float Asleep;                // of what has rotors: 1 when they stand still
         public bool Rests, Calm;
         public (float Pitch, float Roll, float Heave, float Side, float Ahead) Drawn;
+        public float Bend;                  // how much higher the ground is at both ends than in the middle, in m
         public int Model;
         public double Seen;
     }
 
     /// <summary>What does not change of a model: how fast it rocks, how soft it is, how much of that dies away, and what it rolls on. Large is less than 1 for a long one, which leans less.</summary>
-    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, Rolls? Rolls);
+    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, float Half, Rolls? Rolls);
 
     private readonly Springs?[] _springs = new Springs?[Models.Length];
     private const int Many = 260;           // vehicles: with more of them each is worked out in every second picture, except from near
     private int _riding, _rode, _picture;
+    private float _bend; // of the unit that is drawn now
+    /// <summary>How high the ground is at a place. Without it all ground is flat.</summary>
+    public Func<float, float, float>? Ground { get; set; }
     private float _soon, _slowly, _steers; // how far something follows in this picture: they are the same for all
 
     private Springs SpringsOf(UnitType type, Model model)
@@ -47,8 +51,11 @@ public partial class UnitModels
         bool glides = type.Mover == Mover.Hover && rolls is not { Wheels.Length: > 0 } && !model.Strides;
         // Whoever is high and short is soft, a flat tank is stiff.
         float beat = Beat(model) * (glides ? 0.7f : 1);
-        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), rolls); // no text
+        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, rolls); // no text
     }
+
+    /// <summary>How far the last wheel is from the middle.</summary>
+    private static float HalfOf(Rolls? rolls) => rolls is { Wheels.Length: > 0 } ? rolls.Wheels.Max(w => Math.Abs(w.Z)) : 1;
 
     private const float Round = 32;         // m: after this way every wheel stands as at the beginning, so that a few numbers are enough to tell it
     private const float WeightEnds = 420;   // m from the eye: farther away nobody sees a body lean
@@ -62,6 +69,9 @@ public partial class UnitModels
 
     /// <summary>Which moving part a corner belongs to for whoever breaks a model: wheels and belts to the hull, an aerial to what it stands on. The numbers are those of tools/blender/rolls.py.</summary>
     public static int PartOf(float told) => told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f ? 0 : 1;
+
+    /// <summary>Who was not drawn for longer than this, in s of the match, begins anew. A picture is longer when the match runs faster.</summary>
+    private float Lately => Math.Max(0.3f, _delta * 2.5f);
 
     private void TellRolls(string file, float scale, ShaderMaterial paint)
     {
@@ -79,6 +89,7 @@ public partial class UnitModels
         paint.SetShaderParameter("wheels", wheels);
         paint.SetShaderParameter("steers", steers);
         paint.SetShaderParameter("round_way", Round);
+        paint.SetShaderParameter("half_way", HalfOf(rolls));
     }
 
     /// <summary>A turret begins slowly and ends slowly. After a shot it hurries, so that the barrel is where the shot left.</summary>
@@ -106,11 +117,16 @@ public partial class UnitModels
     /// <param name="push">How fast it gets faster.</param>
     public static void Swing(ref float at, ref float pace, float wanted, float most, float push, float delta)
     {
-        float left = Mathf.AngleDifference(at, wanted), goes = Mathf.Sign(left) * Math.Min(most, Mathf.Sqrt(1.6f * push * Math.Abs(left)));
-        pace = Mathf.MoveToward(pace, goes, push * delta);
-        float step = pace * delta;
-        if (Math.Abs(left) < 0.004f && Math.Abs(pace) < 0.3f || Math.Abs(step) > Math.Abs(left) && step * left > 0 && Math.Abs(pace) < push * 0.06f) (step, pace) = (left, 0);
-        at = Mathf.Wrap(at + step, -Mathf.Pi, Mathf.Pi);
+        // In short steps: at a high speed of the game a picture is a quarter of a second, and it would swing for ever.
+        for (float rest = Math.Min(delta, 1); rest > 1e-5f; rest -= 0.03f)
+        {
+            float dt = Math.Min(rest, 0.03f);
+            float left = Mathf.AngleDifference(at, wanted), goes = Mathf.Sign(left) * Math.Min(most, Mathf.Sqrt(1.6f * push * Math.Abs(left)));
+            pace = Mathf.MoveToward(pace, goes, push * dt);
+            float step = pace * dt;
+            if (Math.Abs(left) < 0.004f && Math.Abs(pace) < 0.3f || Math.Abs(step) > Math.Abs(left) && step * left > 0 && Math.Abs(pace) < push * 0.06f) (step, pace) = (left, 0);
+            at = Mathf.Wrap(at + step, -Mathf.Pi, Mathf.Pi);
+        }
     }
 
     /// <summary>What a shot or a hit does to a body: it goes into its springs, and the whole unit gives way a little.</summary>
@@ -125,7 +141,7 @@ public partial class UnitModels
     {
         if (!Weighs || Models[m].Style != "") return;
         ref Heft it = ref _heft[unit];
-        if (_clock - it.Seen > 0.3) return;
+        if (_clock - it.Seen > Lately) return;
         float to = Mathf.Atan2(way.X, way.Z) - it.Heading, beat = Beat(Models[m]);
         it.Calm = false;
         it.PitchPace += Mathf.Cos(to) * strong * beat * 1.35f;
@@ -147,8 +163,8 @@ public partial class UnitModels
     /// <summary>It is hit: it gives way to where the shot was going.</summary>
     public void Struck(int unit, UnitType type, Vector3 way, float damage)
     {
-        float strong = 1.0f * damage / Math.Max(1, type.Health);
-        if (strong > 0.008f && way != Vector3.Zero) Push(unit, type, way, Math.Min(strong, 0.10f));
+        float strong = 1.4f * damage / Math.Max(1, type.Health);
+        if (strong > 0.008f && way != Vector3.Zero) Push(unit, type, way, Math.Min(strong, 0.12f));
     }
 
     /// <summary>Something went up near by: everybody around it is pushed away.</summary>
@@ -157,18 +173,18 @@ public partial class UnitModels
         float far = 7 + 9 * size;
         for (int unit = 0; unit < _heft.Length; unit++)
         {
-            if (_clock - _heft[unit].Seen > 0.1 || _heft[unit].Model < 0) continue;
+            if (_clock - _heft[unit].Seen > Lately || _heft[unit].Model < 0) continue;
             Vector3 way = (_heft[unit].Place - place) with { Y = 0 };
             float off = way.Length();
             if (off > 0.5f && off < far) Push(unit, _heft[unit].Model, way, Math.Min(0.075f, 0.07f * size) * (1 - off / far) * Math.Clamp(9 / Models[_heft[unit].Model].Long, 0.4f, 1.3f));
         }
     }
 
-    /// <summary>How fast a unit drives, in m/s, and how hard it starts, brakes or turns, from 0 to 1.</summary>
-    public (float Speed, float Jerks) DrivesHow(int unit)
+    /// <summary>How fast a unit drives, in m/s, how hard it starts, brakes or turns, from 0 to 1, and how fast it turns to the left, in radians in a second.</summary>
+    public (float Speed, float Jerks, float Turn) DrivesHow(int unit)
     {
         ref Heft it = ref _heft[unit];
-        return (Math.Abs(it.Speed), Math.Clamp(Math.Abs(it.Speed - it.Slow) / 7 + Math.Abs(it.Turn) * 0.28f, 0, 1));
+        return (Math.Abs(it.Speed), Math.Clamp(Math.Abs(it.Speed - it.Slow) / 7 + Math.Abs(it.Turn) * 0.28f, 0, 1), it.Turn);
     }
 
     /// <summary>It stands on its legs with its engine off: the rotors run down, and up again before it leaves.</summary>
@@ -193,14 +209,14 @@ public partial class UnitModels
         ref Heft it = ref _heft[unit];
         _riding++;
         Vector3 went = place - it.Place;
-        float away = place.DistanceTo(_eye), dt = Math.Min(_delta, 0.1f);
+        float away = place.DistanceTo(_eye), dt = _delta;
         if (_rode > Many && away > 120)
         {
-            if ((unit + _picture) % 2 == 0 && _clock - it.Seen < 0.2 && went.LengthSquared() < 64) { _drawn = (it.Drawn.Pitch, it.Drawn.Roll, it.Drawn.Heave); return Leaning(turn, place, it.Drawn.Side, it.Drawn.Ahead); }
-            dt = Math.Min(_delta * 2, 0.1f);
+            if ((unit + _picture) % 2 == 0 && _clock - it.Seen < Lately && went.LengthSquared() < 64) { (_drawn, _bend) = ((it.Drawn.Pitch, it.Drawn.Roll, it.Drawn.Heave), it.Bend); return Leaning(turn, place, it.Drawn.Side, it.Drawn.Ahead); }
+            dt = _delta * 2;
         }
         Vector3 up = turn.Y;
-        if (_clock - it.Seen > 0.3 || went.LengthSquared() > 64) it = new Heft { Model = _models[type.Model], Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
+        if (_clock - it.Seen > Lately || went.LengthSquared() > 64) it = new Heft { Model = _models[type.Model], Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
         else if (!_edges.See(place, model.Long + 6))
         {
             // Nobody looks: it only remembers how fast it is, so that it comes into view as it should be.
@@ -211,7 +227,7 @@ public partial class UnitModels
         {
             // It stands, and nothing moves on it any more: most of an army does.
             it.Seen = _clock;
-            _drawn = default;
+            (_drawn, _bend) = (default, it.Bend);
             it.Drawn = default;
             return new Transform3D(turn, place);
         }
@@ -235,7 +251,7 @@ public partial class UnitModels
                 it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), _steers);
             }
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), pushed = (it.Speed - it.Slow) / full, leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
-            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.21f : 0.17f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.075f * soft * own.Large) * leans;
+            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.21f : 0.17f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.13f * soft * own.Large) * leans;
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
             if (!glides && runs > 0.02f && away < 140)
@@ -255,7 +271,7 @@ public partial class UnitModels
             bool hangs = own.Hangs;
             float sways = hangs ? 2.6f : 12, dies = hangs ? 0.7f : 2.6f;
             Vector2 rests = hangs ? Vector2.Zero : new Vector2(0.03f * Mathf.Sin((float)_clock * 1.9f + unit), -0.022f * it.Speed);
-            for (float left = dt; left > 1e-5f; left -= 0.017f)
+            for (float left = Math.Min(dt, 0.5f); left > 1e-5f; left -= 0.017f)
             {
                 float step = Math.Min(left, 0.017f);
                 it.PitchPace -= ((it.Pitch - pitch) * beat * beat + it.PitchPace * damp) * step;
@@ -270,14 +286,22 @@ public partial class UnitModels
                 it.Whip += it.WhipPace * step;
             }
             it.Whip = it.Whip.LimitLength(0.48f);
+            if (rolls is { Wheels.Length: > 0 } && Ground != null && away < 260)
+            {
+                // Over a crest the first and the last wheel hang down, and in a hollow they are pushed up.
+                Vector3 end = turn.Z * own.Half, front = place + end, back = place - end;
+                float bend = Math.Clamp((Ground(front.X, front.Z) - front.Y + Ground(back.X, back.Z) - back.Y) / 2, -0.30f, 0.09f); // up there is the mudguard
+                it.Bend = Mathf.Lerp(it.Bend, bend, _soon);
+            }
             // An aerial sways a little for ever, but that is only seen from near.
             it.Calm = away > 45 && Math.Abs(it.Speed) + Math.Abs(it.Turn) + Math.Abs(it.Pitch) + Math.Abs(it.Roll) + Math.Abs(it.Heave) + Math.Abs(it.PitchPace) + Math.Abs(it.RollPace) + Math.Abs(it.HeavePace) + it.Shove.LengthSquared() < 0.003f && Math.Abs(it.Steer) < 0.6f;
         }
         (it.Place, it.Up, it.Heading, it.Seen) = (place, up, heading, _clock);
         // From the usual height it is drawn stronger, or nobody would see it, and at the end it fades out.
-        float seen = Mathf.SmoothStep(WeightEnds, WeightEnds * 0.75f, away) * (1 + 0.9f * Mathf.SmoothStep(40, 190, away));
-        if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; it.Drawn = default; return new Transform3D(turn, place); }
+        float seen = Mathf.SmoothStep(WeightEnds, WeightEnds * 0.75f, away) * (1 + 1.1f * Mathf.SmoothStep(40, 190, away));
+        if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; _bend = 0; it.Drawn = default; return new Transform3D(turn, place); }
         (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -0.2f, 0.2f), Math.Clamp(it.Roll * seen, -0.2f, 0.2f), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
+        _bend = it.Bend;
         float push = Math.Min(seen, 1.5f);
         it.Drawn = (_drawn.Pitch, _drawn.Roll, _drawn.Heave, it.Shove.X * push, it.Shove.Y * push);
         return Leaning(turn, place, it.Drawn.Side, it.Drawn.Ahead);
@@ -306,7 +330,7 @@ public partial class UnitModels
         colour.B += 2 * (Signed(it.Whip.X, 0.0156f, 32) + 64 * Signed(it.Whip.Y, 0.0078f, 64));
         colour.A += 32 * (Signed(_drawn.Heave, 0.001f, 128) + 256 * Signed(it.Steer, 0.0125f, 64));
         pose.G += 2 * Signed(_drawn.Roll, 0.0004f, 512);
-        pose.A += 2 * Signed(_drawn.Pitch, 0.0004f, 512);
+        pose.A += 2 * (Signed(_drawn.Pitch, 0.0004f, 512) + 1024 * Signed(_bend, 0.03f, 16));
         return (colour, pose);
     }
 }

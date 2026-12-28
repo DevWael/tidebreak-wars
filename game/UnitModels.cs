@@ -304,7 +304,7 @@ public partial class UnitModels : Node3D
         _delta = delta;
         _clock += delta;
         (_rode, _riding, _picture) = (_riding, 0, _picture + 1);
-        float dt = Math.Min(_rode > Many ? delta * 2 : delta, 0.1f);
+        float dt = _rode > Many ? delta * 2 : delta;
         (_soon, _slowly, _steers) = (1 - Mathf.Exp(-dt / 0.07f), 1 - Mathf.Exp(-dt / 0.42f), 1 - Mathf.Exp(-9 * dt));
     }
 
