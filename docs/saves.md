@@ -72,9 +72,11 @@ We save the whole state, and the orders of the match are a part of it (`Match.Lo
 | `It_goes_on_in_the_same_way`: "World.Mines[3] is 5 and 0" | The field is named. It is saved, so something changes it while the match is made or loaded |
 
 Rules that this needs:
-- The constructor of a match makes the same objects in the same order for the same set-up. No threads and no `Dictionary` that is filled in another order.
+- The constructor of a match makes the same objects in the same order for the same set-up. No threads, except where each writes only into lists of its own (`Map`, `Blocks`), and no `Dictionary` that is filled in another order.
 - Nothing that all matches share (`Catalogue`, `Country`, `Power`, `GroundKind`, `MapPlan`) changes during a match.
 - A class of which a part is left out is only made by the constructor of a match (`World`), or `LeftOut.cs` has a `Part` that makes it whole again (`PathFinder`).
+
+**Bytes that belong to no number.** Three `int` in a tuple take 16 bytes and not 12, and what is in the last four is left from other work. So two equal ones can differ byte by byte. That was the fault behind "A difference for the save of tick 625: World._patient[5]._field", seen once in the full test on December 27, 2026: nothing was wrong with the match or the save, only with the comparison. The same trap was in `Origin`: it made a print of `Duty[]`, a list with such holes, so a good save could have been refused by chance. Now things with holes are compared as what they are and no print is made of them (`Plain.HasHoles`), and `A_print_is_only_made_of_lists_without_holes` watches over it.
 
 ## For replays
 

@@ -156,10 +156,11 @@ public partial class Battle
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
         Wound(i, type);
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i]);
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: Now.Powers.Exists(p => p.Player == Now.Player[i] && p.Left == 0 && !p.Held && p.Types.Contains(Now.Type[i])));
         if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
-        if ((Now.Works[i] || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
-            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, Now.Works[i], delta);
+        bool busy = Now.Works[i] || Strikes.Open.Contains(i);
+        if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
+            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
         if (Now.Health[i] < 0.5f && Now.Alive[i])
         {
             // The worse it is, the more places burn.
@@ -314,8 +315,9 @@ public partial class Battle
                 if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
                 continue;
             }
+            if (kind == Mover.Foot) SayDeed(i, type, place, target);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
-            if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
+            if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);

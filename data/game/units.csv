@@ -54,7 +54,7 @@ pillbox,Pillbox,soviet,turret,fixed,heavy,,ironward-pillbox,fortress-gun,,,850,2
 flak-tower,Flak Tower,soviet,antiair,fixed,heavy,,ironward-flak,flak-guns,,guards=34 shield_ms=1200,950,1700,0,0,110,3500,0,4000,8,8,-10,defences,17000,0,bastion,drill-hall,0,0,ground
 conscripts,Conscripts,soviet,rifles,foot,infantry,dig-in,conscripts,bolt-rifle,,figures=4,150,300,4000,314,65,1600,0,2100,0,0,0,infantry,6000,1,drill-hall,,0,0,none
 grenadiers,Grenadiers,soviet,rockets,foot,infantry,quick-load,grenadiers,rpg,,figures=3,300,270,3800,314,65,1500,0,1900,0,0,0,infantry,9000,1,drill-hall,,0,0,none
-sappers,Sappers,soviet,engineer,foot,infantry,field-workshop,engineers,,,figures=2 repairs,450,180,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,drill-hall,,0,0,none
+sappers,Sappers,soviet,engineer,foot,infantry,field-workshop,sappers,,,figures=2 repairs,450,180,3600,314,40,1400,0,1800,0,0,0,infantry,10000,1,drill-hall,,0,0,none
 sparrow,Sparrow Drone,soviet,scout,air,air,sweep,gull,,,flies=8 lasts=100,120,90,22000,157,115,1500,0,1700,0,0,0,aircraft,4000,1,drill-hall,,0,0,none
 mule,Mule,soviet,raider,hover,light,surge-boost,mule,autocannon,,,760,700,11200,110,90,2300,-1500 1500,4200,0,0,0,vehicles,11000,1,foundry dry-dock,,0,0,none
 bulwark,Bulwark,soviet,tank,land,heavy,ram-speed,bulwark,twin-cannon,,crushes,1250,1850,5600,45,80,3200,-2600 2600,5900,0,0,0,vehicles,18000,2,foundry,tech-works,0,0,none

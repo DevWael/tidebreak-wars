@@ -397,6 +397,7 @@ public sealed partial class SetupScreen : Control
         else _opponent.Show(enemy?.Name ?? T("Surprise"), enemy?.Specialty ?? "", [enemy]);
         if (MatchChoice.Survival) RefreshSurvival();
         _mapName.Text = Shown(MatchChoice.Map).Caps();
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _mapAbout.Text = Shown(MatchChoice.Plan.About);
         _vents.Text = MatchChoice.Bases && MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? P(real, $"Vents, {real} in each match", $"Vents, {real} in each match") : T("Vents");
         int places = MatchChoice.Teams;
