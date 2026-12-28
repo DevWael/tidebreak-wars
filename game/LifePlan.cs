@@ -126,7 +126,7 @@ public sealed partial class LifePlan
     {
         if (_sea[cell] == 0) return 0;
         float bed = _map.Ground[cell] / 1000f;
-        return (_map.BridgeAt(cell) >= 0 ? 4 : 1) + (bed > 0.4f ? 1.6f : bed > -1.5f ? 0.6f : 0) + (_sea[cell] < 3 ? 1.5f : 0);
+        return (_map.BridgeAt(cell) >= 0 ? 4 : 1) + (bed > 0.4f ? 1.6f : bed > -1.5f ? 0.6f : 0) + (_sea[cell] < 3 ? 6 : _sea[cell] < 5 ? 2 : 0); // a boat is wider than a cell, and rocks are hard
     }
 
     /// <summary>For each cell that is like this, how far it is to one that is not.</summary>
@@ -209,7 +209,8 @@ public sealed partial class LifePlan
                 for (int n = at; n <= far; n++) highest = Math.Max(highest, Math.Max(_map.Ground[cells[n]], -1500));
                 Vector2 a = Flat(cells[at]), b = Flat(cells[far]);
                 bool free = true;
-                for (float s = 1; s < a.DistanceTo(b) && free; s += 1.5f) { Vector2 p = a.MoveToward(b, s); int c = CellAt(p.X, p.Y); free = _onSea[c] > 0 && _map.Ground[c] <= highest; }
+                int clear = Math.Min(5, (int)Math.Min(_sea[cells[at]], _sea[cells[far]]));
+                for (float s = 1; s < a.DistanceTo(b) && free; s += 1.5f) { Vector2 p = a.MoveToward(b, s); int c = CellAt(p.X, p.Y); free = _onSea[c] > 0 && _sea[c] >= clear && _map.Ground[c] <= highest; }
                 if (free) { next = far; break; }
             }
             // With points in between, so that the corners stay narrow.
