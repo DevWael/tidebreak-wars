@@ -164,7 +164,7 @@ public partial class Main : Node
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
         _music.Rests = !_loading && _battle is { } match && (match.Paused || match.Frozen) && match.Now.Winner < 0;
-        if (_battle != null && _battle.Now.Winner < 0 && !_music.Rests) _music.FollowBattle(_battle.Heat);
+        if (_battle != null && _battle.Now.Winner < 0 && !_music.Rests) _music.FollowBattle(_battle);
     }
 
     public override void _UnhandledInput(InputEvent input)

@@ -4357,7 +4357,9 @@
   "Not on this map": "На цій карті немає",
   "Volcano": "Вулкан",
   "Whirlwind": "Смерч",
-  "Wild land": "Буйство природи"
+  "Wild land": "Буйство природи",
+  "Ghost ship": "Корабель-привид",
+  "Forest fire": "Лісова пожежа"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "КОМП’ЮТЕР ГРАЄ ЗА",
@@ -4577,6 +4579,8 @@
   "Draw": "Малювати",
   "Your own coasts": "Ваші береги",
   "Delete {0}?": "Видалити {0}?",
-  "Keep": "Залишити"
+  "Keep": "Залишити",
+  "Move this start": "Пересуньте цей старт",
+  "Draw this another way": "Намалюйте це інакше"
  }
 }

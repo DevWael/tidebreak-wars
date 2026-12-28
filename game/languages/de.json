@@ -4187,7 +4187,9 @@
   "Whirlwind": "Wasserhose",
   "Not on this map": "Auf dieser Karte nicht",
   "Volcano": "Vulkan",
-  "Rockfall": "Felssturz"
+  "Rockfall": "Felssturz",
+  "Ghost ship": "Geisterschiff",
+  "Forest fire": "Waldbrand"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "EIN COMPUTER SPIELT FÜR",
@@ -4405,6 +4407,8 @@
   "Draw": "Zeichnen",
   "Your own coasts": "Deine eigenen Küsten",
   "Delete {0}?": "{0} löschen?",
-  "Keep": "Behalten"
+  "Keep": "Behalten",
+  "Move this start": "Verschiebe diesen Start",
+  "Draw this another way": "Zeichne das anders"
  }
 }
