@@ -49,6 +49,14 @@ public static class Flora
         "shrub" or "bloom" or "heath" or "gorse" or "saltbush" or "shrub-red" => 0.76f, "marram" => 0.74f, "acacia" => 0.90f, "banana" => 1.12f, "snag" => 1.2f, _ => 1,
     };
 
+    /// <summary>Whether a thing of the map file is a plant that this list knows.</summary>
+    public static bool IsPlant(string name) => _maps[""].ContainsKey(name);
+
+    /// <summary>All kinds that can stand on a map, with what the sea throws ashore.</summary>
+    public static string[] KindsOf(Landscape land) => [.. land.Things.Select(t => t.Name).Distinct().SelectMany(n => Row(land.Id, n) ?? []).Select(p => p.Kind).Append("drift").Append("kelp").Distinct()];
+
+    private static Part[]? Row(string map, string name) => _maps.GetValueOrDefault(map)?.GetValueOrDefault(name) ?? _maps[""].GetValueOrDefault(name);
+
     /// <summary>Bushes and grass are pressed flat where a tree would fall.</summary>
     public static bool IsLow(string kind) => kind is "shrub" or "bloom" or "heath" or "gorse" or "saltbush" or "shrub-red" or "marram" or "reeds" or "papyrus" or "fern" or "drift";
 
@@ -66,7 +74,7 @@ public static class Flora
     /// <returns>The kind of plant and how large it is, or nothing for what is no plant.</returns>
     public static (string Kind, float Size)? Of(string map, in Landscape.Thing thing)
     {
-        if ((_maps.GetValueOrDefault(map)?.GetValueOrDefault(thing.Name) ?? _maps[""].GetValueOrDefault(thing.Name)) is not { } parts) return null;
+        if (Row(map, thing.Name) is not { } parts) return null;
         float all = 0, size = thing.Size;
         foreach (Part part in parts) if (size >= part.From && size < part.To) all += part.Share;
         float at = Quarter(thing.X, thing.Z, 48, 13, 0.7f) * all;
