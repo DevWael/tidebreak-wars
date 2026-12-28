@@ -65,6 +65,9 @@ The player has the gifts of all his regions. An enemy has those of the region he
 - **No best times.** Both sides begin with gifts, so a match of the war counts in the record and for medals, but not among the best times.
 - **One war at a time**, in `war.json` in the user data folder, written after every step. A file that cannot be read is kept as `war.json.old`.
 - **A match that was left** is found again by its mark (`MatchSetup.War`, also in the head of the save). An old save of a round that is over changes nothing.
+- **Faces.** A commander looks the way the war goes for them: glad while winning, beaten after two lost fights, with the last region, and when out of the war.
+- **No giants.** The gifts were measured without them.
+- **The sea looks 12 times into pictures for one point**, which is what docs/speed.md allows. For that `CoastLand.cs` puts height, slope, ice and borders into one picture.
 - **Colours of the powers** lie on the land like glass. Bright ground takes more of it: a little purple on sand is pink.
 
 ## Where it is

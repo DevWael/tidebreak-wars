@@ -21,7 +21,8 @@ public sealed partial class HomeScreen : Control
         MatchChoice.Load();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (Theme, TextureFilter) = (Menu.Theme, TextureFilterEnum.LinearWithMipmaps);
-        AddChild(new Backdrop("home", 0, 560));
+        if (HomeFilm.IsThere) AddChild(new HomeFilm());
+        AddChild(new Backdrop(HomeFilm.IsThere ? null : "home", 0, 560)); // no text
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

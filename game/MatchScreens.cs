@@ -178,7 +178,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Calendar, Notes;
+    public event Action? Again, Harder, Home, Change, Calendar, Notes, Film;
 
     public override void _Ready()
     {
@@ -192,7 +192,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word));
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders));
         if (battle.Mission is { } mission) { BuildMission(mission, won, all, tight); return; }
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, Sides.NationsOf(now.Winner).FirstOrDefault(), Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
@@ -241,11 +241,13 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
+        if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
         else Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
+        if (Film != null) Next(T("Film"), () => Film(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 
         void AddTrouble()

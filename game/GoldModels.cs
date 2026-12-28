@@ -18,7 +18,7 @@ public partial class GoldModels : Node3D
     public GoldModels(GoldField[] fields, Landscape land)
     {
         _land = land;
-        _fields = [.. fields.Select(f => (new Vector3(f.X / 1000f, land.HeightAt(f.X / 1000f, f.Y / 1000f), f.Y / 1000f), f.Radius / 1000f, f.Size switch { GoldSize.Small => 26, GoldSize.Large => 46, _ => 74 }))];
+        _fields = [.. fields.Select(f => (new Vector3(f.X / 1000f, land.HeightAt(f.X / 1000f, f.Y / 1000f), f.Y / 1000f), f.Radius / 1000f, LumpsOf(f)))];
         _shown = new float[fields.Length];
         Array.Fill(_shown, -1);
         _hidden = new int[fields.Length];
@@ -26,6 +26,26 @@ public partial class GoldModels : Node3D
         _lumps = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Nugget(), InstanceCount = all };
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.55f, Roughness = 0.34f, EmissionEnabled = true, Emission = new Color("6b3f00"), EmissionEnergyMultiplier = 0.55f };
         AddChild(new MultiMeshInstance3D { Multimesh = _lumps, MaterialOverride = paint, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+    }
+
+    private static int LumpsOf(GoldField field) => field.Size switch { GoldSize.Small => 26, GoldSize.Large => 46, _ => 74 };
+
+    // Where a lump lies from the middle of its field, and how large it is.
+    private static (float X, float Z, float Size) Lump(int field, int n, int lumps, float radius)
+    {
+        float angle = field * 1.7f + n * 2.39996f, far = radius * 0.94f * Mathf.Sqrt((n + 0.35f) / lumps);
+        return (far * Mathf.Sin(angle), far * Mathf.Cos(angle), (0.95f + 0.22f * (n * 7 % 6)) * (1.25f - 0.35f * n / lumps));
+    }
+
+    /// <summary>The lumps that a field still has: the place on the flat map and the size, in m.</summary>
+    public static IEnumerable<(float X, float Z, float Size)> Lumps(GoldField field, int number)
+    {
+        int lumps = LumpsOf(field);
+        for (int n = 0; n < lumps * (float)field.Left / field.Full; n++)
+        {
+            (float x, float z, float size) = Lump(number, n, lumps, field.Radius / 1000f);
+            yield return (field.X / 1000f + x, field.Y / 1000f + z, size);
+        }
     }
 
     public Vector3 PlaceOf(int field) => _fields[field].Place;
@@ -47,8 +67,9 @@ public partial class GoldModels : Node3D
                 _hidden[f] = 0;
                 for (int n = 0; n < lumps; n++)
                 {
-                    float angle = f * 1.7f + n * 2.39996f, far = radius * 0.94f * Mathf.Sqrt((n + 0.35f) / lumps), whole = Math.Clamp(left[f] * lumps - n, 0, 1);
-                    float x = middle.X + far * Mathf.Sin(angle), z = middle.Z + far * Mathf.Cos(angle), size = (0.95f + 0.22f * (n * 7 % 6)) * (1.25f - 0.35f * n / lumps);
+                    (float x, float z, float size) = Lump(f, n, lumps, radius);
+                    (x, z) = (middle.X + x, middle.Z + z);
+                    float whole = Math.Clamp(left[f] * lumps - n, 0, 1);
                     if (!known(new Vector3(x, 0, z)))
                     {
                         _hidden[f]++;

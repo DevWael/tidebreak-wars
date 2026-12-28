@@ -80,6 +80,9 @@ public sealed partial class CoastScreen
 
     // ---- A region ----
 
+    /// <summary>A commander looks the way the war goes for him.</summary>
+    private FaceLook MoodOf(int power) => _war.MemoryOf(power) switch { Memory.Winning => new(FaceMood.Content, 1), Memory.LostTwice or Memory.Capital => new(FaceMood.Beaten, 1), _ => default };
+
     private void ShowRegion(int region, Fight? fight)
     {
         Region place = Coast.Regions[region];
@@ -105,7 +108,7 @@ public sealed partial class CoastScreen
 
         // Who stands there, and what he thinks of you.
         HBoxContainer leads = Menu.Row(body, 16);
-        leads.AddChild(new CommanderFace(flag) { CustomMinimumSize = new Vector2(104, 118) });
+        leads.AddChild(new CommanderFace(flag) { Look = MoodOf(fight.Enemy), CustomMinimumSize = new Vector2(104, 118) });
         VBoxContainer about = Menu.Column(leads, 2, true);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(about, T(Commander.Of(enemy.Country)!.Name), 27, ink);
@@ -259,7 +262,8 @@ public sealed partial class CoastScreen
         {
             Nation nation = Nation.Find(_war.Powers[n].Country)!;
             HBoxContainer line = Menu.Row(body, 12);
-            line.AddChild(new ColorRect { Color = Sides.Colour(n), CustomMinimumSize = new Vector2(8, 34), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+            line.AddChild(new ColorRect { Color = Sides.Colour(n), CustomMinimumSize = new Vector2(8, 54), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+            line.AddChild(new CommanderFace(nation) { CustomMinimumSize = new Vector2(54, 54) });
             line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(50, 33) });
             Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 22, font: Look.Strong);
         }

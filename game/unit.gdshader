@@ -202,7 +202,7 @@ void fragment() {
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
-	EMISSION = colour.rgb * colour.a * 2.2 * (1.0 - burnt) + mist_colour.rgb * mist;
+	EMISSION = colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x) * (1.0 - burnt) + mist_colour.rgb * mist;
 	if (night.x > 0.0) {
 		// In the dark a unit keeps a little light of its own, and its marks more, so that nobody has to look for it.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);

@@ -130,7 +130,7 @@ public sealed partial class CoastScreen
         centre.OffsetTop = 112;
         _panels.AddChild(_herald = centre);
         HBoxContainer row = Menu.Row(Menu.Panel(centre, sides: 30, above: 16), 20);
-        row.AddChild(new CommanderFace(nation) { CustomMinimumSize = new Vector2(92, 104) });
+        row.AddChild(new CommanderFace(nation) { Look = new(FaceMood.Beaten, 1), CustomMinimumSize = new Vector2(92, 104) });
         VBoxContainer words = Menu.Column(row, 0);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T(Commander.Of(nation.Id)!.Name), 40, Sides.Ink(Sides.Colour(power)));
@@ -180,7 +180,7 @@ public sealed partial class CoastScreen
             Force force = _war.Powers[power];
             Nation nation = Nation.Find(force.Country)!;
             HBoxContainer line = Menu.Row(body, 14);
-            line.AddChild(new CommanderFace(nation) { CustomMinimumSize = new Vector2(62, 70) });
+            line.AddChild(new CommanderFace(nation) { Look = new(FaceMood.Beaten, 1), CustomMinimumSize = new Vector2(62, 70) });
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
