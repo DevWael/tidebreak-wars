@@ -57,6 +57,14 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 
 ![The docks of the giants, with an unfinished one in them](../design/shots/destruction-docks.jpg)
 
+**A giant falls into the sea:**
+
+![A giant falls into the sea](../design/shots/destruction-splash.jpg)
+
+**New vehicles, ships and aircraft. No line was written for them:**
+
+![New vehicles, ships and aircraft](../design/shots/destruction-new-models.jpg)
+
 **A battle from the normal height:**
 
 ![A battle from the normal height](../design/shots/destruction-battle.jpg)
@@ -66,6 +74,8 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 - Small things stay small. A tank makes one ball of fire and one thread of smoke; large dust, a shock wave and shaking are only for large buildings, ships and big weapons. Lost units still make no sound.
 - Ruins stay 48 s, those of houses 75 s, wrecks of ships 55 s, those of vehicles 26 s. Then they go into the ground. Where somebody builds again they go at once, and nobody is stopped by them: they are not in the rules.
 - A loaded match shows no ruins, craters or oil: they are gone within minutes anyway, and a save stays small. Badly hit buildings have their holes at once, and so do those that a scout finds in that state.
+- A replay begins anew with each jump, like a loaded match: no ruins, tracks or fallen trees come along. At its end the match stands still, but the picture goes on for 8 s, so that the last building falls before the eyes of all.
+- The size of a crash follows the size of the aircraft. A drone burns for 4 s, the others for 13.
 - Fog: something breaks only for who saw it happen. Dust and small pieces show only where somebody sees now.
 - Three things shake the view: strikes, giants and ordinary explosions. They are not added up, the strongest one is felt.
 - No strobes. Flashes fade, fires breathe slowly. Without "Bright flashes" the light of the nuclear blast is a quarter as strong, and the rest of the picture hardly gets darker.
@@ -76,6 +86,7 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 2. **`Collapse`** works out the way of every piece once, when the thing breaks, also beside the game: boxes that fall, turn, hit the real ground and come to rest, and before that go with what carries them (a falling tower, half a ship, a spinning aircraft). `Ruin` names the ways to break; a new one is a method there.
 3. **`Breakage`** puts that into a layer of one stack of pictures, and the graphics card reads from it where each piece is. A thing that breaks is one drawing. The paint is the shader of the whole model with some lines added when the game starts, so ruins always wear what the building wears. It looks for the names `burnt`, `hurt` and `unlit`; the self-test tells when somebody renames them.
 4. **`Plumes`** are dust, fire and small pieces whose whole life is known at their birth: two lists of a fixed length that the graphics card moves.
+   What falls into the sea throws up water that is drawn out along its way, white in the sun and blue-green in its own shade; `Surge` is one stretch of a giant that falls flat.
 5. **`Scars`, `WaterMarks`** are craters and burnt earth, rings, foam and oil. **`Shock`** tells trees and sea of the two strongest blasts. **`Scenery.Trees`** fells trees.
 6. **`Battle.Breaking`** decides what breaks how, and what burns with it.
 
@@ -109,4 +120,4 @@ The same battle with two giants, one of which falls: 2,165 to 2,235 drawings ins
 
 `PARTS=breaking tools/selftest.sh` breaks all models in all ways and loses 240 tanks in one moment.
 
-**For pictures:** `tools/stage.sh ... "--wreck=SECONDS,NUMBER;..."` destroys units of `--units` by their number in the list, `SECONDS,NUMBER,PERCENT` only takes so much of their health. `--marks=` leaves craters, burns, rings, foam and oil (see `Battle.Ground.cs`), and `--no-dust` shows the pieces alone. `--film=FOLDER` takes a strip of a great weapon or of a falling bridge (see `Film.cs`).
+**For pictures:** `tools/stage.sh ... "--wreck=SECONDS,NUMBER;..."` destroys units of `--units` by their number in the list, `SECONDS,NUMBER,PERCENT` only takes so much of their health. `--marks=` leaves craters, burns, rings, foam and oil (see `Battle.Ground.cs`), and `--no-dust` shows the pieces alone. `--film=FOLDER` takes a strip of a great weapon or of a falling bridge (see `Film.cs`), with `--replay` of what jumps in a replay do. `--fog` on the stage hides what player 0 does not see.

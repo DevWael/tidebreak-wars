@@ -179,6 +179,19 @@ def twins(m, parts):
 
 
 @contextmanager
+def swapped(m):
+    """What is made inside is written for port and stands to starboard, or the other way round."""
+    start = len(m.shapes)
+    yield m
+
+    def other(make):
+        return lambda quality: [(np.asarray(points)[::-1] * [-1, 1, 1], paint, np.asarray(spots)[::-1] * [-1, 1], *rest) for points, paint, spots, *rest in make(quality)]
+    for shape in m.shapes[start:]:
+        for one in (shape, *shape.carved):
+            one.make = other(one.make)
+
+
+@contextmanager
 def part(m, number):
     before, m.part = m.part, number
     yield m
