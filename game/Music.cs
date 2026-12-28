@@ -2,16 +2,16 @@ using Godot;
 
 namespace TidebreakWars.Game;
 
-/// <summary>Plays one track at a time and crossfades to another when the mood changes or a track nears its end. It lives as long as the game, so menus keep their music.</summary>
+/// <summary>Plays one track at a time and crossfades to another when the mood changes or a track nears its end. It lives as long as the game, so menus keep their music. During a match BattleMusic plays, and here is silence.</summary>
 public partial class Music : Node
 {
     public enum Mood { Silent, Menu, Calm, Fight, Won, Lost }
 
-    private const float FadeSeconds = 2.2f, FightAt = 0.45f, CalmAt = 0.12f, ShortestStay = 14;
+    private const float FadeSeconds = 2.2f;
     private static readonly Dictionary<Mood, string[]> Tracks = new()
     {
-        [Mood.Silent] = [], [Mood.Menu] = ["music_menu"], [Mood.Calm] = ["music_calm0", "music_calm1", "music_calm2"],
-        [Mood.Fight] = ["music_fight0", "music_fight1", "music_fight2"], [Mood.Won] = ["music_win"], [Mood.Lost] = ["music_loss"],
+        [Mood.Silent] = [], [Mood.Menu] = ["music_menu"], [Mood.Calm] = [], [Mood.Fight] = [], // see BattleMusic
+        [Mood.Won] = ["music_win"], [Mood.Lost] = ["music_loss"],
     };
 
     private readonly AudioStreamPlayer[] _players = [new() { Bus = "Music", VolumeDb = -60 }, new() { Bus = "Music", VolumeDb = -60 }];
@@ -24,7 +24,9 @@ public partial class Music : Node
     private double _stayed;
 
     public Mood Now { get; private set; } = Mood.Silent;
-    public bool Playing => _players[_active].Playing;
+    public bool Playing => Now is Mood.Calm or Mood.Fight ? Battle.Playing : _players[_active].Playing;
+    /// <summary>What plays during a match.</summary>
+    public BattleMusic Battle { get; } = new();
 
     private const float RestFades = 0.4f;
     private float _loud = 1;        // 0 while it rests
@@ -41,6 +43,7 @@ public partial class Music : Node
     {
         Sounds.SetUpChannels();
         foreach (AudioStreamPlayer player in _players) AddChild(player);
+        AddChild(Battle);
         foreach (string name in Tracks.Values.SelectMany(names => names)) _loaded[name] = Sounds.Load(name);
         // A different first track each time the game starts.
         foreach ((Mood mood, string[] names) in Tracks) _next[mood] = names.Length == 0 ? 0 : GD.RandRange(0, names.Length - 1);
@@ -49,17 +52,19 @@ public partial class Music : Node
     public void Set(Mood mood)
     {
         if (mood == Now) return;
+        bool battle = Now is Mood.Calm or Mood.Fight;
         Now = mood;
         _stayed = 0;
+        if (mood is not (Mood.Calm or Mood.Fight)) Battle.Leave();
+        else if (battle) return; // only the name has changed
         StartNext();
     }
 
-    /// <summary>During a match the fighting decides. The music stays for a while before it turns, so it does not flicker.</summary>
-    public void FollowBattle(float heat)
+    /// <summary>During a match its events decide: see BattleMusic.</summary>
+    public void FollowBattle(Battle battle)
     {
-        if (Now is not (Mood.Calm or Mood.Fight)) Set(Mood.Calm);
-        else if (Now == Mood.Calm && heat > FightAt && _stayed > 4) Set(Mood.Fight);
-        else if (Now == Mood.Fight && heat < CalmAt && _stayed > ShortestStay) Set(Mood.Calm);
+        Battle.Follow(battle);
+        Set(Battle.Fights ? Mood.Fight : Mood.Calm);
     }
 
     private void StartNext()
@@ -71,7 +76,7 @@ public partial class Music : Node
         if (names.Length == 0) return;
         player.Stream = _loaded[names[_next[Now]++ % names.Length]];
         // Battle music and stings hit at once; everything else rises while the old track falls.
-        _in[_active] = Now is Mood.Fight or Mood.Won or Mood.Lost ? 0.6f : 0;
+        _in[_active] = Now is Mood.Won or Mood.Lost ? 0.6f : 0;
         player.VolumeDb = Loudness(_in[_active]);
         player.Play();
     }
@@ -84,6 +89,7 @@ public partial class Music : Node
         bool rests = Rests && _heard <= 0;
         _loud = Mathf.MoveToward(_loud, rests ? 0 : 1, (float)delta / RestFades);
         foreach (AudioStreamPlayer player in _players) if (player.StreamPaused != Silent) player.StreamPaused = Silent;
+        Battle.Play(delta, _loud);
         if (rests) { _since = 0; foreach (int i in (ReadOnlySpan<int>)[0, 1]) _players[i].Follow(Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud))); return; }
         _stayed += delta;
         _since += delta;
@@ -93,7 +99,7 @@ public partial class Music : Node
             _players[i].Follow(Loudness(_in[i]) + Mathf.LinearToDb(Math.Max(0.001f, _loud)));
             if (i != _active && _in[i] == 0 && _players[i].Playing) _players[i].Stop();
         }
-        if (Now is not (Mood.Menu or Mood.Calm or Mood.Fight)) return;
+        if (Now != Mood.Menu) return;
         AudioStreamPlayer now = _players[_active];
         if (!now.Playing && _stayed > 1 && _since > 1 || now.Playing && now.GetPlaybackPosition() > now.Stream.GetLength() - FadeSeconds) StartNext();
     }
