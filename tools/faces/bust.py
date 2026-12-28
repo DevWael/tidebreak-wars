@@ -12,7 +12,7 @@ from stage import linear
 QUICK = os.environ.get("QUICK", "") != ""
 
 
-CAMERA = ((0, 168, -5.0), (0, 0, -9.0), 128)
+CAMERA = ((0, 168, -6.0), (0, 0, -10.2), 128)
 
 
 def area(spots, part):
@@ -38,9 +38,10 @@ def noise(p, size, seed=0.0):
 
 
 class Bust:
-    def __init__(self, size, samples, face, pose=(0, 0, 0), seed=1, mood="calm", nod=1.0):
+    def __init__(self, size, samples, face, pose=(0, 0, 0), seed=1, mood="calm", nod=1.0, body=0, sink=1.5):
         stage.begin(*size, samples, 7)
-        self.seen, self.shown = np.array(CAMERA[0], float), {}
+        self.body, self.sink, self.stars = turn("z", -body), sink, []        # body: how far the shoulders are turned; sink: how deep the head sits
+        self.seen = np.array(CAMERA[0], float) @ self.body
         self.rng = np.random.default_rng(seed)
         # glad people lift their head, beaten ones let it hang
         more = {"content": (0, -5, 4 if pose[2] >= 0 else -4), "beaten": (4 if pose[0] < 0 else -4, 10, 2)}.get(mood, (0, 0, 0))
@@ -61,6 +62,7 @@ class Bust:
         p = np.asarray(p, np.float32)
         q = (p - self.pivot) @ self.turned.T + self.pivot
         w = np.asarray(w, np.float32)
+        q = q - np.array([0, 0, self.sink], np.float32)
         return p + (q - p) * (w[..., None] if w.ndim else w)
 
     # ---- Skin ----
@@ -206,11 +208,12 @@ class Bust:
                 d = body(np.stack([np.full(400, x), np.full(400, middle), zz], -1).astype(np.float32)) - over - 0.36
                 z = zz[np.argmax(d > 0)] if (d > 0).any() else -20
                 g = slope(body, np.array([[x, middle, z]], np.float32))[0]
-                self.star((x, middle, z), 1.2, g, brass)
+                self.star((x, middle + 0.25, z + 0.25), 1.3, 0.55 * g + np.array([0, 0.85, 0]) @ self.body, brass)
 
     def star(self, at, size, way, mat=None, moves=False, thick=0.32):
         """A star of brass on a surface that looks along way."""
         from cloth import stars
+        self.stars.append((at, moves))
         way = np.asarray(way, float) / np.linalg.norm(way)
         side = np.cross([0, 0, 1.0], way) if abs(way[2]) < 0.9 else np.array([-1.0, 0, 0])
         side = -side / np.linalg.norm(side)
@@ -236,7 +239,8 @@ class Bust:
         stage.lamp(keyfrom, at, (34, 40), 125000 * power, key)
         stage.lamp((54, -66, 22), at, (18, 60), 105000 * rimpower, rim)
         stage.lamp((-58, -70, 30), at, (14, 60), 105000 * rimpower * second, rim)
-        stage.lamp((18, 120, 6), (0, 6, -2), (12, 12), 16000 * eye, "#ffffff")
+        soft_ = stage.lamp((18, 120, 6), (0, 6, -2), (12, 12), 16000 * eye, "#ffffff")
+        soft_.visible_glossy = False        # one clear light in each eye is enough
 
     def shoot(self, path, part=None):
         """part: only the "eyes", the "mouth" or the "head", when the rest stays as it was in the calm picture."""
@@ -248,11 +252,17 @@ class Bust:
         scene = bpy.context.scene
         bpy.context.view_layer.update()
 
-        def see(p):
-            q = world_to_camera_view(scene, cam, Vector(stage.there(self.move(np.array(p, np.float32))).tolist()))
+        a = np.arctan2(self.body[0, 1], self.body[0, 0])
+        for o in scene.collection.objects:
+            if o.type in ("MESH", "CURVES"):
+                o.rotation_euler.z = a
+
+        def see(p, moves=True):
+            p = np.array(p, np.float32)
+            q = world_to_camera_view(scene, cam, Vector(stage.there((self.move(p) if moves else p) @ self.body.T).tolist()))
             return [float(q.x), float(1 - q.y)]
         e, w = self.head.eye, self.head.k["wide"]
-        spots = dict(left=see((-e[0] * w, 8.2, 0)), right=see((e[0] * w, 8.2, 0)), mouth=see((0, 9, -7.2 * self.head.k["long"])), chin=see((0, 8, -11.5 * self.head.k["long"])), top=see((0, 6, 9)))
+        spots = dict(left=see((-e[0] * w, 8.2, 0)), right=see((e[0] * w, 8.2, 0)), mouth=see((0, 9, -7.2 * self.head.k["long"])), chin=see((0, 8, -11.5 * self.head.k["long"])), top=see((0, 6, 9)), stars=[see(*s) for s in self.stars])
         path.with_suffix(".json").write_text(json.dumps(spots))
         if part:
             x, y, a, b = area(spots, part)

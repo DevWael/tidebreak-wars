@@ -18,7 +18,7 @@ MIDDLE, WIDE = (0, 9.0, 1.0), 9.2        # of the screen
 
 
 def station(name, old, path, size, samples):
-    b = Bust(size, samples, {}, pose=(0, 0, 0), seed=9)
+    b = Bust(size, samples, {}, pose=(0, 0, 0), seed=9, sink=0)
     fine = 0.22 if b.fine > 0.12 else 0.14
     paint, worn, rust = ("#5d7263", "#33423a", "#8a4a22") if old else ("#efe6cf", "#d8ccb0", "#d8ccb0")
 

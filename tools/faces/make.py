@@ -24,6 +24,7 @@ from PIL import Image  # noqa: E402
 OUT = here.parent.parent / "game/assets/commanders"
 PART = {"calm": None, "content": "head", "beaten": "head", "talk": "mouth", "blink": "eyes"}
 MOODS = tuple(PART)
+LIGHTER = {"usa": 1.14, "iran": 1.06, "north-korea": 1.08}     # so that all are as bright on a small card
 
 
 def main():
@@ -38,7 +39,7 @@ def main():
             t = time.time()
             raw = work / f"{name}-{mood}-raw.png"
             if "paint" not in options:
-                size, samples = ((480, 600), 20) if "look" in options and not options["look"] else ((800, 1000), 24) if "look" in options else ((1024, 1280), 48)
+                size, samples = ((480, 600), 20) if "look" in options and not options["look"] else ((800, 1000), 24) if "look" in options else ((1024, 1280), 40)
                 people.ALL[name](mood, size, samples, raw, PART[mood])
             finish(name, mood, work)
             print(name, mood, round(time.time() - t), "s", flush=True)
@@ -126,12 +127,15 @@ def finish(name, mood, work):
     back = places.ALL[name](wide, high)
     back = paint(np.clip(back, 0, 1), 9.0 * scale, seed=3, stretch=1.4, texture=0.010, lie=0.06)
     a = im[..., 3:]
-    im = im[..., :3] * a + back * (1 - a)
+    im = np.clip(im[..., :3] * LIGHTER.get(name, 1), 0, 1) * a + back * (1 - a)
     # small strokes on the eyes and the mouth, wide ones on cloth
     mx, my = (np.array(spots["left"]) + spots["right"] + spots["mouth"]) / 3
     face = np.exp(-(((x / wide - mx) / 0.21) ** 2 + ((y / high - my) / 0.19) ** 2) ** 2)
     eyes = sum(np.exp(-(((x / wide - spots[k][0]) / 0.055) ** 2 + ((y / high - spots[k][1]) / 0.026) ** 2) ** 2) for k in ("left", "right"))
-    out = paint(im, (5.6 - 2.6 * face - 1.7 * np.clip(eyes, 0, 1)) * scale, seed=len(name), texture=0.012 * (1 - 0.6 * face) + 0.004, lie=1.0)
+    small = 5.6 - 2.6 * face - 1.7 * np.clip(eyes, 0, 1)
+    for sx, sy in spots.get("stars", []):
+        small = small - (small - 1.0) * np.exp(-(((x / wide - sx) / 0.030) ** 2 + ((y / high - sy) / 0.024) ** 2) ** 2)
+    out = paint(im, small * scale, seed=len(name), texture=0.012 * (1 - 0.6 * face) + 0.004, lie=1.0)
     front = gaussian_filter(a[..., 0], 0.7 * scale)[..., None]
     v = 1 - 0.30 * np.clip(np.hypot((x / wide - 0.5) / 0.74, (y / high - 0.42) / 0.74), 0, 1)[..., None] ** 2.4
     whole = (out * front + back * (1 - front)) * v
