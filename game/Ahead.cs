@@ -48,6 +48,7 @@ public static class Ahead
         while (true)
         {
             await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
+            (string Map, SeaSpeed Sea)? done = null;
             lock (_work)
             {
                 (string map, SeaSpeed sea, bool race) next;
@@ -60,12 +61,17 @@ public static class Ahead
                 {
                     Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
                     if (Counts()) Saves.WarmUp();
+                    if (Counts()) done = (next.map, next.sea);
                 }
                 catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
                 lock (_door) if (_wanted == next) _wanted = null;
 
                 bool Counts() { lock (_door) return _wanted == next; }
             }
+            // The villages last, and a match does not wait for them: the way in passes them only when they are known (Battle.Overture.cs).
+            if (done is not { } ready) continue;
+            try { LifeView.WorkOut(Map.GetReady(ready.Map, ready.Sea), Landscape.Of(ready.Map)); }
+            catch (Exception problem) { GD.PushWarning($"{ready.Map} has no life yet: {problem.Message}"); } // no text
         }
     }
 

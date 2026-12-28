@@ -301,10 +301,13 @@ public partial class Main : Node
         LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
         battle.Paused = true;
+        Task<bool> start = saved == null && replay == null ? PrepareStart(battle) : Task.FromResult(false); // beside the first pictures
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        Task<bool> start = saved == null && replay == null ? PrepareStart(battle) : Task.FromResult(false);
+        battle.HurryOverture();
+        long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;
+        LoadClock.Since("waits for the way in", waits);
         LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;

@@ -30,9 +30,13 @@ public partial class Battle
         public Vector3[] Drift = [];                     // how fast everybody was in the last tick, in m a second
         public int[] Guns = [], Hulls = [];              // slots: who fires, and which ships are near
         public double NextGun, NextHorn;
-        public int Fired;
+        public int Fired, Sounded;
         public float Turns;                              // the way round of the view over the field
         public Skyline? Sky;
+        public bool Harbour, Dawns;                      // it was won there, or by surviving: Battle.Endings.cs
+        public Parading? Ring;
+        public string Horn = "horn"; // no text
+        public (int Slot, Vector3 Way)[] Leavers = [];
     }
 
     private Finale? _finale;
@@ -47,7 +51,7 @@ public partial class Battle
     internal bool Cheers => HasWon && _finale is not { Hushed: true };
     internal bool HasWon => _finale?.Won ?? Now.Winner == Side;
     /// <summary>For pictures and tests, in words.</summary>
-    internal string Finality => _finale is not { } end ? "" : $"{(end.Falls ? $"fell at {end.Fell}" : "nothing fell")}, blow {(end.Blow != null ? "from its place" : "as it is seen")}, flag at {end.Place} {(end.Glory != null ? "from its place" : "somehow")}, {end.Guns.Length} guns, {end.Hulls.Length} ships"; // no text
+    internal string Finality => _finale is not { } end ? "" : $"{(end.Falls ? $"fell at {end.Fell}" : "nothing fell")}, blow {(end.Blow != null ? "from its place" : "as it is seen")}, flag at {end.Place} {(end.Glory != null ? "from its place" : "somehow")}, {end.Guns.Length} guns, {end.Hulls.Length} {(end.Horn == "horn" ? "ships" : "trucks")}{(end.Ring is { } ring ? $", {ring.Ships.Length} in a ring of {ring.Reach:F0} m, {Mathf.RadToDeg(ring.Turn):F0} degrees" : "")}{(end.Dawns ? $", {end.Leavers.Length} leave, dark {_night?.Dark:F2}" : "")}"; // no text
     /// <summary>The time has come for the table.</summary>
     public event Action? FieldSeen;
     private const double Slow = 0.26, Glories = 6.6; // the pace of the last blow, and the seconds between the flag and the table
@@ -76,6 +80,12 @@ public partial class Battle
             Won = winner == Side, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
             Drift = [.. Enumerable.Range(0, Now.Count).Select(i => Now.Alive[i] && Now.Moving[i] && i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] && _before.Place[i].DistanceTo(Now.Place[i]) < 4 ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default)],
         };
+        if (_finale is { Won: true, Hushed: false } glad)
+        {
+            // Where the flag of the harbour stands, and nowhere else: a last building may have fallen in the same tick.
+            if (_harbours.FirstOrDefault(h => h.FlagPole == place) is { } pier) (glad.Harbour, glad.Ring) = (true, RingOf(winner, pier.Position));
+            glad.Dawns = Now.Wave != null;
+        }
         Prepare(_finale);
         (HudHidden, _ringDraw.Visible) = (true, false);
         Dress(false);
@@ -138,13 +148,14 @@ public partial class Battle
         var size = new Vector2(land.MapWide, land.MapHigh);
         var buildings = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed).Select(i => (Now.Place[i], (float)Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep), Now.Place[i].Y + FilmSet.HeightOf(Match.World.Types[Now.Type[i]]))).ToArray();
         float level = WaterLevel;
+        Parading? ring = end.Ring;
         Vector3[] crowd = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0).Select(i => Now.Place[i])];
         end.Search = Task.Run(() =>
         {
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }
             FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By) : null;
-            FilmShot? glory = end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
+            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
         });
@@ -200,6 +211,11 @@ public partial class Battle
         _began += (float)played;
         _after += played * Tide.TicksPerSecond;
         RollOut(end, (float)played);
+        if (end.Raised)
+        {
+            if (end.Ring is { } ring) SailAround(ring, (float)(end.Now - end.Began));
+            if (end.Dawns) { Leave(end.Leavers, (float)played); EndNight(end.Now - end.Began); }
+        }
         if (end.Raised) if (!end.Won) Mourn(end, (float)delta); else if (!end.Hushed) Salute(end);
         FollowFinale(end, (float)delta);
         (_sounds.Weather, _sounds.Dark) = (_weather.Now, _night?.Dark ?? 0);
@@ -217,7 +233,9 @@ public partial class Battle
         (end.Began, end.Ends) = (end.Now, end.Now + Glories + (end.Won ? 0 : 1.2));
         int[] near = NearOf(end.Side, end.Place, 320);
         end.Guns = [.. near.Where(i => Match.World.Types[Now.Type[i]] is { Guns.Length: > 0, IsGiant: false } type && Now.Kind[i] is Mover.Tank or Mover.Hover or Mover.Ship && Salutes(type)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(12)];
-        end.Hulls = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] == Mover.Ship).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(4)];
+        end.Hulls = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && HasWater(i)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(4)];
+        if (end.Ring is { } ring) end.Hulls = ring.Ships; else if (end.Harbour && !end.Hulls.Any(i => Now.Place[i].DistanceTo(end.Place) < 330)) (end.Hulls, end.Horn) = (TrucksNear(end.Side, end.Place), "truck_horn"); // no text
+        if (end.Dawns) end.Leavers = LeaversFrom(end.Place);
         (end.NextGun, end.NextHorn) = (end.Now + 1.5, end.Now + 1.0);
         for (int i = 0; i < Now.Count; i++) (Now.Aim[i], Now.Active[i]) = (-1, false);
         if (end.Won) _seaLife.Gather(end.Place + Vector3.Up * 4, 5);
@@ -272,9 +290,11 @@ public partial class Battle
         }
         if (end.Hulls.Length > 0 && end.Now >= end.NextHorn && end.Now - end.Began < 12)
         {
-            int ship = end.Hulls[(int)((end.Now - end.Began) / 1.9) % end.Hulls.Length];
-            _sounds.PlayAt("horn", Now.Place[ship] with { Y = 4 }, Weight.Big);
-            end.NextHorn += 1.9;
+            // Many follow each other sooner, so that all of them are heard before the table comes.
+            double pause = end.Horn != "horn" ? 0.62 : end.Hulls.Length > 4 ? 1.0 : 1.9; // no text
+            Vector3 spot = Now.Place[end.Hulls[end.Sounded++ % end.Hulls.Length]];
+            _sounds.PlayAt(end.Horn, spot with { Y = Math.Max(spot.Y, WaterLevel) + 4 }, Weight.Big);
+            end.NextHorn += pause;
         }
     }
 
@@ -321,7 +341,7 @@ public partial class Battle
         Camera.Fov = Mathf.RadToDeg(2 * Mathf.Atan(Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)) * 16 / 9));
         Camera.LookAtFromPosition(eye.Place, eye.Target);
         Camera.Position += Shaking * Math.Min(1, away / 160);
-        _terrain.Curtain(1, end.Won ? !end.Raised ? 0.35f : 1 : 0);
+        _terrain.Curtain(1, end.Won ? !end.Raised ? 0.35f : 1 : 0, end.Dawns && end.Raised ? Mathf.SmoothStep(1.5f, (float)Glories, (float)(end.Now - end.Began)) : 0);
         if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
     }
 

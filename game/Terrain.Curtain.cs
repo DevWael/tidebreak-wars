@@ -12,13 +12,14 @@ public partial class Terrain
 
     /// <param name="part">0: as always. 1: as in a film.</param>
     /// <param name="evening">How far the sun has gone down, from 0 to 1. Only by day: dusk and night have a light of their own.</param>
-    public void Curtain(float part, float evening = 0)
+    /// <param name="morning">After a night: how much of the first light is in the sky, from 0 to 1.</param>
+    public void Curtain(float part, float evening = 0, float morning = 0)
     {
         if (_air.Sky?.SkyMaterial is not ProceduralSkyMaterial sky) return;
         _sheer ??= new(sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor, sky.GroundBottomColor, sky.SkyCurve, sky.SkyCover, _air.FogEnabled, _air.GlowIntensity, _air.GlowBloom, _air.AdjustmentContrast);
         bool day = NightView.Any is false;
         float gold = day ? evening : 0;
-        Color far = _sheer.Far.Lerp(new Color("f3b98a"), 0.75f * gold), top = _sheer.Top.Lerp(new Color("4a6fa8"), 0.45f * part);
+        Color far = _sheer.Far.Lerp(new Color("f3b98a"), 0.75f * Math.Max(gold, morning)), top = _sheer.Top.Lerp(new Color("4a6fa8"), 0.45f * part);
         (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor, sky.GroundBottomColor) = (top, _sheer.Far.Lerp(far, part), _sheer.Ground.Lerp(far, part), _sheer.Foot.Lerp(far, part));
         sky.SkyCurve = Mathf.Lerp(_sheer.Curve, 0.055f, part);
         _clouds ??= GD.Load<Texture2D>("res://assets/film/clouds.webp");
