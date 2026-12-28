@@ -87,7 +87,11 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 | The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
 | Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
 
-The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
+**Lists that are left out.** When a call can take a list and gets none, the library of the engine makes an empty one inside the call and does not hold it. The step puts in an empty list that is held, at all such places (14 when this was written). `ResourceLoader.LoadThreadedGetStatus` was one: the armoury asks it many times in each picture, and version 0.18 can die there. `cleanup` asks it again and again: before, 3 of 3 runs died within seconds, with it 0 of 3 after at least 125,000 questions each. The library was searched for everything else that it makes inside a call and hands to the engine: nothing more that the game uses. `--sweep` lets the clean-up run without a pause in the part `armoury`.
+
+**"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.
+
+Surfaces go in through `Handed.Surface`, which holds its lists by hand. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
 **What is left to the clean-up.** The hold does not help when the game lets go of a shape itself and loads the same file again: the engine stumbles while the clean-up of C# takes the old one. `UnitModels.LoadLevels` did that with the two coarse shapes of each soldier. It was found by the part `languages`, once in a full test. `cleanup` loads and drops the units again and again now: the error came in the first run, after 23 seconds at most. The shapes are given back at once now.
 
