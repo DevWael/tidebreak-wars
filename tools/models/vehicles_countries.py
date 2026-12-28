@@ -271,44 +271,6 @@ def icebreaker():
     return m
 
 
-def clay_guard():
-    """China: a walking robot of fired clay, broad and square, with plates of armour, a knot of hair and a heavy crossbow."""
-    m = Fine(1024, 117)
-    for flip, first in zip(m.both("leg"), (4, 6)):
-        m.part = first
-        ball(m, [0.20, 0.92, 0], 0.14, "clay", 10)
-        m.tube([0.20, 0.92, 0], [0.21, 0.50, 0.02], 0.145, "clay", 9, thin=0.12)
-        m.part = first + 1
-        m.tube([0.21, 0.52, 0.02], [0.21, 0.10, 0], 0.115, "clay", 9, thin=0.13)
-        m.box([0.21, 0.30, 0.10], [0.17, 0.30, 0.08], "team", bottom=True, bevel=0.015)
-        m.box([0.21, 0.055, 0.06], [0.23, 0.11, 0.40], "clay", bottom=True, bevel=0.03)
-    m.part = 0
-    # A skirt of plates, the chest, and shoulders.
-    m.lathe([0, 0.72, 0], [(0.43, 0), (0.33, 0.36)], "clay", 14, cap="clay")
-    m.box([0, 1.32, 0], [0.66, 0.60, 0.42], "clay", bottom=True, bevel=0.06, taper=(1.12, 1.0))
-    for row in range(4):
-        with m.only(0, 2):
-            for col in range(4):
-                m.box([-0.225 + col * 0.15, 1.12 + row * 0.135, 0.225], [0.13, 0.12, 0.03], "team" if row in (1, 2) else "gold", bottom=True)
-    for side in m.both("arm"):
-        m.box([0.47, 1.52, 0], [0.26, 0.24, 0.36], "team", bottom=True, bevel=0.05)
-        m.tube([0.47, 1.44, 0.02], [0.50, 1.10, 0.10], 0.095, "clay", 8)
-        m.tube([0.50, 1.12, 0.08], [0.26, 1.10, 0.52], 0.085, "clay", 8)
-    m.tube([0, 1.62, 0], [0, 1.74, 0], 0.12, "clay", 10)
-    ball(m, [0, 1.88, 0.01], 0.185, "clay", 12)
-    m.box([0, 1.90, 0.165], [0.22, 0.045, 0.05], "hot", bottom=True)     # its eyes glow
-    m.lathe([0.06, 2.02, -0.03], [(0.11, 0), (0.13, 0.08), (0.07, 0.17), (0.0, 0.2)], "dark", 8)
-    m.box([0, 1.35, -0.28], [0.44, 0.44, 0.16], "gun", bottom=True, bevel=0.03)
-    m.disc([0, 1.35, -0.365], [0, 0, -1], 0.12, "hot", 10)
-    # The crossbow.
-    m.box([0, 1.12, 0.72], [0.10, 0.12, 1.0], "wood", bottom=True, bevel=0.015)
-    m.hose([[-0.62, 1.14, 0.80], [-0.35, 1.14, 1.08], [0, 1.14, 1.16], [0.35, 1.14, 1.08], [0.62, 1.14, 0.80]], 0.042, "gold", 6)
-    with m.only(0, 2):
-        m.hose([[-0.62, 1.14, 0.80], [0, 1.17, 0.42], [0.62, 1.14, 0.80]], 0.012, "pale", 4)
-    m.tube([0, 1.20, 0.5], [0, 1.20, 1.35], 0.025, "blue_glow", 5)
-    return m
-
-
 def sun_chariot():
     """Egypt: two high wheels with golden spokes, a slim body between them, and over it a disc of mirrors with rays like a sun."""
     m = Fine(1024, 118)
@@ -441,4 +403,4 @@ def field_turret():
 
 MODELS = {name.replace("_", "-"): (make, "units") for name, make in dict(
     longhorn=longhorn, cuirassier=cuirassier, workshop_walker=workshop_walker, indus=indus, wagon_fort=wagon_fort, icebreaker=icebreaker,
-    clay_guard=clay_guard, sun_chariot=sun_chariot, turtle=turtle, mirror_tank=mirror_tank).items()} | {"field-turret": (field_turret, "buildings")}
+    sun_chariot=sun_chariot, turtle=turtle, mirror_tank=mirror_tank).items()} | {"field-turret": (field_turret, "buildings")}

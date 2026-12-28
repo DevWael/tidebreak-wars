@@ -1,0 +1,63 @@
+# Soldiers
+
+Everybody who walks: 25 kinds, from the riflemen to the guards of clay. They are made with Blender like the buildings ([models.md](models.md)), but they have bones, and they move like people. Nothing here changes a rule: a squad is one unit, and what each man of it does is only for the eye.
+
+## What a player should see
+
+1. **What he does, at once.** A fat white tube is a missile, a red pointed rocket is a rocket, a case and a bright vest is an engineer, a dish or a loop of brass is somebody who listens, a tall shield is a wall that walks.
+2. **Which union.** NATO: white plates, dark glass, blue light, short smooth weapons. Soviet Union: long coats, leather, brass, wood and warm steel, round helmets. The four kinds that all Soviet countries share keep half of their khaki under the coat of the country, or a Russian in snow colours would look like NATO.
+3. **Whose he is.** The colour of the side lies on the helmet, the shoulders and the back: that is what one sees from 205 m.
+4. **Heads, hands and weapons are a little too large,** and all soldiers are drawn 1.65 to 2.3 times larger than life, as before.
+
+## Files
+
+| File | What it has |
+| --- | --- |
+| `tools/soldiers/rig.py` | The 24 bones, and how a pose is put together: feet and hands are given, knees and elbows follow |
+| `tools/soldiers/moves.py` | Every movement of every style, worked out in Python. Writes `game/assets/units/moves/STYLE.bin` |
+| `tools/soldiers/body.py`, `gear.py`, `paint.py` | Bodies, heads, cloth with folds, boots; weapons and packs; cloth, leather, brass, skin |
+| `tools/soldiers/nato.py`, `soviet.py`, `countries.py` | The soldiers themselves, one function each |
+| `tools/soldiers/recruit.py` | Makes them: shape, bake, paint, bones |
+| `tools/soldiers/look.py` | Shows them in seconds, in any moment of any movement, without the game |
+| `game/SoldierMoves.cs` | Reads a style. The same numbers tell where a barrel ends and where a pack sits |
+| `game/UnitModels.Soldiers.cs` | What each man does now |
+| `game/Battle.Soldiers.cs` | What the squad does: it works, swims, flies, lies low, uses its ability, has won |
+| `game/soldier.gdshader` | Bends the body and paints it |
+
+```sh
+python3 tools/soldiers/moves.py [STYLE ...]                                        # a second for each style
+/opt/blender/bin/python tools/soldiers/recruit.py --quick --out=/tmp/q riflemen    # a rough one, 40 seconds
+/opt/blender/bin/python tools/soldiers/look.py /tmp/q out.png riflemen:rifle/run/0.3 riflemen:rifle/kneel/0
+/opt/blender/bin/python tools/soldiers/recruit.py riflemen                         # the finished one, 70 seconds
+MODELS=riflemen tools/portraits.sh                                                 # its picture
+```
+
+A new soldier needs a function in one of the three lists, a line in `UnitModels.Models` with its style, and a portrait. A new way to hold something needs a class in `moves.py`.
+
+## How they move
+
+**A style is what the hands do:** rifle, old (the long rifle with a drum), long (the sniper), launcher, rocket, tool, pad, staff, disc, fan, gloves, lance, drill, exo, sword, shield, rider, drums, bird, clay. Each has 19 to 23 movements: standing in three ways (he breathes, looks around, puts his helmet right), walk, run, ahead with the weapon at the shoulder, aim and fire standing, on a knee, lying, and up at aircraft, work, swim, fly, jump down from a vehicle, cheer, four ways to fall, and going under.
+
+**Nobody slides.** A foot on the ground goes back exactly as fast as the man goes ahead: the game counts his way in m, not in seconds, so his steps fit every speed.
+
+**Nobody is like his neighbour.** Each man follows his own place in the squad, a little closer or farther behind; he has his own pace, his own size (4% more or less), his own moment to look around, and half of them kneel to shoot. In a squad the first has the radio, the second and third carry something else. Men stand where the squad put them and do not run around each other when it turns.
+
+**They fall in their own way:** back, on the knees and then the face, turned aside, and thrown through the air when something goes up beside them (`Effects.Felt` tells where). They lie there for 11 seconds, 220 at most.
+
+## What it costs
+
+- **The processor** moves no bones. For each man in sight it works out one place and four numbers.
+- **The graphics card** draws all men of one kind and one level of detail in one call, as before. The movements of a style are one picture of 64 x 500 points; each corner of a body reads it 4 to 8 times.
+- **Triangles** are fewer than before: from the normal height a man has about 1200, before 1500 to 1800; from near 3000 to 5400, before 4400 to 5700.
+- **No bone is on the disk twice:** all of `moves` is 5 MB, less when packed.
+
+## The file of a style
+
+`MOVE`, the length of the head, the head as JSON (each movement: first row, rows, seconds, whether it goes round, how far one round goes), then half numbers: a row for each moment, two points for each bone. The first is its turn as a quaternion, the second where a point at the origin comes to. Neighbouring rows are mixed by the graphics card itself. In a model, UV2 says which two bones a corner follows, how much, what the face is made of and which man of a squad has it (see the head of `soldier.gdshader`).
+
+## Decisions
+
+- **Sappers have a body of their own.** Before, both unions had the same engineers. Only the name of the model changed in `units.csv`.
+- **Skin** is a little different on each man, around what is common in his country: people of all kinds serve everywhere.
+- **Bodies are baked with their arms a little away** and with weapons far from the body, so nothing throws a shade that would be wrong in the next pose.
+- **Hits come from the barrel that fires:** a squad lets its men shoot in turn.

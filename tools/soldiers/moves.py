@@ -404,7 +404,8 @@ def falls(s, u, t, how):
         p.body([0, -0.46 * down, 0.06 * down], pitch(0.05 + 0.10 * down), pitch(0.10 + 0.45 * down * (1 - over)), pitch(0.55 * down * (1 - over) - 0.20 * over) @ yaw(0.7 * over), (0, 0))
         for side in (1, -1):
             start, end = np.array([side * 0.14, 0.095, 0.0]), np.array([side * 0.17, 0.11, -0.42])
-            p.leg(side, None, 1.25 * down, out=0.2, ankle=start * (1 - down) + end * down, pole=[side * 0.25, -0.6 * down, 1])
+            end = end * (1 - over) + np.array([side * 0.19, -0.31 + 0.03 * side, 0.02]) * over    # the shins sink to the ground after him
+            p.leg(side, None, 1.25 * down * (1 - over) + 0.9 * over, out=0.2, ankle=start * (1 - down) + end * down, pole=[side * 0.25, -0.6 * down * (1 - over), 1])
         limp(p, s, u, 1, ((0.45 + 0.3 * over, -0.75 + 1.1 * over, 0.35), (-0.50 - 0.3 * over, -0.75 + 1.45 * over, 0.25)))
         p.all(pitch(1.45 * over + 0.03 * bump(u, 0.72, 0.04)), [0, 0.02 * over, 0.0], [0, 0.10, 0.02])
         s.dropped_from(p, u, (-0.55, 0.06, 0.75), -0.5)
@@ -415,7 +416,7 @@ def falls(s, u, t, how):
         p.body([0, sink, 0], yaw(0.25 * (1 - over)), yaw(0.6 * bump(u, 0.15, 0.12)) @ pitch(0.22), pitch(0.25) @ roll(-0.25 * over))
         p.leg(1, [0.12, 0.02, 0.18 * over + 0.05], 0.2, out=0.1)
         p.leg(-1, [-0.10, 0.03, -0.20 * over], 0.4, out=0.2)
-        limp(p, s, u, 1, ((0.55 - 0.3 * over, 0.45 - 0.5 * over, 0.75), (-0.75 + 0.5 * over, 0.35, 0.65)))
+        limp(p, s, u, 1, ((0.55 - 0.3 * over, 0.45 - 0.5 * over, 0.75), (-0.75 + 0.95 * over, 0.35 - 0.45 * over, 0.65)))
         p.all(yaw(spin) @ roll(-1.48 * over), [0, 0.13 * over, 0], [0, 0, 0])
         s.dropped_from(p, u, (0.15, 0.06, 0.85), 1.5)
     elif how == "blast":    # thrown back through the air, over and over

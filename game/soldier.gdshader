@@ -12,6 +12,7 @@ uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; /
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform sampler2D moves : filter_linear, repeat_disable;
 uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
+uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
 varying flat float enemy;
@@ -112,7 +113,7 @@ void fragment() {
 	float mark = 0.0;
 	if (stuff > 2.5) painted = skin_of(country, who) * bright * 2.1;
 	else if (stuff > 1.5) {
-		vec3 coat = country < 9.5 ? coat_of(country, body * 3.1, facing, 1.0, far) : plain;
+		vec3 coat = country < 9.5 ? mix(coat_of(country, body * 3.1, facing, 1.0, far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
 		coat = mix(coat, vec3(dot(coat, vec3(0.3, 0.6, 0.1))), 0.05) * 1.25 + 0.018;
 		painted = coat * bright * 2.35;
