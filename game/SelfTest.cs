@@ -222,7 +222,7 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckCountries()
     {
         SetupScreen setup = Find<SetupScreen>(main).Single();
-        await Click(Find<Button>(main).Single(b => b.Name == "Opponent").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(Find<Button>(main).Single(b => b.Name == "Country1").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
         Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
         Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
@@ -1344,7 +1344,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Back");
         await Leave();
         await Press("PLAY");
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(2);
         Shoot("rules-sea");
         Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
@@ -1783,12 +1783,12 @@ public partial class SelfTest(Main main) : Node
     /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
     private async Task PressRule(string rule)
     {
-        await Press("Change rules");
+        if (FindButton(main, rule) == null) await Press("Rules");
         await Frames(2);
         Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
         await Press(rule);
         await Frames(3);
-        await Press("Done");
+        if (FindButton(main, "Done") != null) await Press("Done");
         await Frames(3);
     }
 

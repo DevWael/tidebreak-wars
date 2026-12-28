@@ -740,8 +740,7 @@ public partial class SelfTest
         await PadShoot("pad-list");
         await PadTap(JoyButton.B, 6);
         int less = PadMenus.Depth(GetViewport());
-        await PadTap(JoyButton.B, 6);
-        Check("B closes the list first, then the window", less == depth - 1 && PadMenus.Depth(GetViewport()) == depth - 2 && Find<SetupScreen>(main).Any(), $"{depth} {less} {PadMenus.Depth(GetViewport())}");
+        Check("B closes the list and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
         main.Preview("opponent");
         await Seconds(0.2);
         Button china = Find<SetupScreen>(main).Single().KeyOf("china", true);

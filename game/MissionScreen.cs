@@ -34,6 +34,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         List();
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
+        Menu.Key(Menu.Row(body, 14), T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").Name = "Back"; // no text
         Show(Chosen);
     }
 
@@ -53,14 +54,12 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
             Menu.Heading(left, Campaign.NameOf(campaign.Key), 30, Menu.Gold);
             foreach (MissionPlan mission in campaign) Entry(left, mission, group);
         }
-        Menu.Gap(left);
-        Menu.Key(left, T("Back"), () => Closed?.Invoke(), 0, 54, icon: "back").Name = "Back";
     }
 
     private void Entry(VBoxContainer into, MissionPlan mission, ButtonGroup group)
     {
         bool open = Campaign.IsOpen(mission);
-        Button key = Menu.Key(into, $"{mission.Number}   {T(mission.Title)}", () => Show(mission), 0, 66, size: 24, option: true);
+        Button key = Menu.Key(into, $"{mission.Number}   {T(mission.Title)}", () => Show(mission), 0, Menu.Tight ? 50 : 58, size: 24, option: true);
         (key.Name, key.Alignment, key.ButtonGroup, key.Disabled) = (mission.Campaign == MissionPlan.All[0].Campaign ? $"Mission{mission.Number}" : mission.Id, HorizontalAlignment.Left, group, !open); // no text
         key.SetPressedNoSignal(mission == Chosen);
         string about = Campaign.Won(mission) is { } won ? Menu.Facts(MatchChoice.NameOf(won.Level), Records.Time(won.Seconds)) : "";

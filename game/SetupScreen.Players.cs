@@ -14,18 +14,15 @@ public sealed partial class SetupScreen
     private void FillPlayers()
     {
         if (_window != null) return; // what is behind a window is filled when it closes
+        CloseList(); // its field has the focus again
         string focused = _row != "" ? _row : Focused;
         _row = "";
-        CloseList();
         foreach (Node old in _players.GetChildren()) { _players.RemoveChild(old); old.QueueFree(); }
         Sides.Choose(MatchChoice.Setup(1)); // the signs are those of the match
         if (MatchChoice.Survival) FillWaves(); else FillComputers();
         Reach(this);
         FocusOn(focused);
     }
-
-    /// <summary>How a player is called on this screen: by the country, as in the rows.</summary>
-    private static string Called(int player) => player > 0 && Nation.Find(MatchChoice.Seats[player - 1].Country) is { } nation ? nation.Name : MatchChoice.NameOf(player);
 
     private void Change(Func<string> change)
     {
@@ -78,13 +75,13 @@ public sealed partial class SetupScreen
         if (Array.FindIndex(seats, s => s.Level == null) is >= 0 and var free)
         {
             Button add = Menu.Key(rows, T("One more"), () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level })), 0, _tight ? 36 : 40, size: 18, icon: "plus", option: true);
-            (add.ToggleMode, add.Name, add.SizeFlagsHorizontal) = (false, "Add", SizeFlags.ShrinkBegin);
+            (add.ToggleMode, add.Name, add.SizeFlagsHorizontal) = (false, "Add", SizeFlags.ShrinkBegin); // no text
         }
 
         int[] door = MatchChoice.AtTheDoor();
         string says = _note != "" ? _note
-            : door.Length == 1 ? T($"{Called(door[0])} starts very near to you")
-            : door.Length > 1 ? T($"{door.Select(Called).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you")
+            : door.Length == 1 ? T($"{MatchChoice.NameOf(door[0])} starts very near to you")
+            : door.Length > 1 ? T($"{door.Select(n => MatchChoice.NameOf(n)).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you")
             : !named && many ? MatchChoice.Line : "";
         if (says != "") Menu.Words(_players, says, 18, _note != "" || door.Length > 0 ? new Color("ff9a86") : Menu.Gold, Look.Strong, wrap: 300);
         _players.AddChild(new Rivals([.. open.Select(s => (Nation.Find(s.Country), ShadeOf(Array.IndexOf(seats, s) + 1)))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
@@ -103,7 +100,7 @@ public sealed partial class SetupScreen
             PickCountry(T($"The country of computer {at + 1}"), true, seat.Country, id => { MatchChoice.SetSeat(at, MatchChoice.Seats[at] with { Country = id }); Close(); });
         };
         row.AddChild(key);
-        if (many) Field(row, $"Level{at + 1}", _tight ? 108 : 118, true, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), MatchChoice.NameOf((BotLevel)seat.Level!), Menu.Letters(T(MatchChoice.NameOf((BotLevel)seat.Level!)), 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong), under => OpenList(under, Called(at + 1), 2, // no text
+        if (many) Field(row, $"Level{at + 1}", _tight ? 108 : 118, true, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), MatchChoice.NameOf((BotLevel)seat.Level!), Menu.Letters(T(MatchChoice.NameOf((BotLevel)seat.Level!)), 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
             [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>)((_, _) => { }), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Level = l })))))])); // no text
         Wishes(row, at + 1, field);
         if (!many) return;
@@ -117,15 +114,15 @@ public sealed partial class SetupScreen
     private void Wishes(HBoxContainer row, int player, float wide)
     {
         int? colour = MatchChoice.ColourOf(player), start = MatchChoice.StartOf(player);
-        Field(row, $"Colour{player}", wide, true, (on, room) => PaintColour(on, room, colour), under => OpenList(under, T($"Colour: {Called(player)}"), 3, // no text
+        Field(row, $"Colour{player}", wide, true, (on, room) => PaintColour(on, room, colour), under => OpenList(under, T($"Colour: {MatchChoice.NameOf(player)}"), 3, // no text
         [
             ("PickRandom", T("Random"), "", true, colour == null, (on, room) => PaintColour(on, room, null), () => Colour(null)),
-            .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Holder: MatchChoice.HolderOfColour(c))).Select(o => ($"Pick{o.c}", Sides.ColourNames[o.c], o.Holder < 0 || o.Holder == player ? "" : Called(o.Holder), o.Holder < 0 || o.Holder == player, colour == o.c, (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => Colour(o.c)))), // no text
+            .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Holder: MatchChoice.HolderOfColour(c))).Select(o => ($"Pick{o.c}", Sides.ColourNames[o.c], o.Holder < 0 || o.Holder == player ? "" : MatchChoice.NameOf(o.Holder), o.Holder < 0 || o.Holder == player, colour == o.c, (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => Colour(o.c)))), // no text
         ]));
-        if (MatchChoice.CanPlace) Field(row, $"Place{player}", wide, true, (on, room) => PaintPlace(on, room, start), under => OpenList(under, T($"Start place: {Called(player)}"), 3, // no text
+        if (MatchChoice.CanPlace) Field(row, $"Place{player}", wide, true, (on, room) => PaintPlace(on, room, start), under => OpenList(under, T($"Start place: {MatchChoice.NameOf(player)}"), 3, // no text
         [
             ("PickRandom", T("Random"), "", true, start == null, (on, room) => PaintNumber(on, room, null), () => Start(null)),
-            .. Enumerable.Range(0, MatchChoice.Plan.Starts.Length).Select(p => (p, Holder: MatchChoice.HolderOfStart(p))).Select(o => ($"Pick{o.p + 1}", T($"Place {o.p + 1}"), o.Holder < 0 || o.Holder == player ? "" : Called(o.Holder), true, start == o.p, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, o.p + 1)), (Action)(() => Start(o.p)))), // no text
+            .. Enumerable.Range(0, MatchChoice.Plan.Starts.Length).Select(p => (p, Holder: MatchChoice.HolderOfStart(p))).Select(o => ($"Pick{o.p + 1}", T($"Place {o.p + 1}"), o.Holder < 0 || o.Holder == player ? "" : MatchChoice.NameOf(o.Holder), true, start == o.p, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, o.p + 1)), (Action)(() => Start(o.p)))), // no text
         ]));
 
         void Colour(int? to) => Change(() => { MatchChoice.SetColour(player, to); return ""; });

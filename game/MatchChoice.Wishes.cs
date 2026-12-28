@@ -26,7 +26,8 @@ public static partial class MatchChoice
     public static int HolderOfColour(int colour) => Holder(s => s.Colour == colour, Colour == colour);
     private static int Holder(Predicate<Seat> has, bool own) => own ? 0 : Survival || Array.FindIndex(Seats, s => s.Level != null && has(s)) is var n && n < 0 ? -1 : n + 1;
 
-    public static string NameOf(int player) => player == 0 ? T("You") : T($"Computer {player}");
+    /// <summary>How the set-up calls a player: by the country, as in its row, and one that is left to chance by the number.</summary>
+    public static string NameOf(int player) => player == 0 ? T("You") : Nation.Find(Seats[player - 1].Country)?.Name ?? T($"Computer {player}");
 
     /// <summary>Puts a player on a start place, or leaves it to chance. Whoever is there already changes places with him, so two never share one.</summary>
     /// <returns>What the player should know about the other one, or nothing.</returns>

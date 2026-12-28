@@ -344,12 +344,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         var keyAt = new Rect2(head.End.X - cap - 7, head.Position.Y + 4, cap, 25);
         Look.Cap(this, keyAt.Position, key, most: Math.Max(26, cap + 0.1f));
         KeyNames["SelectionPanel Ability"] = (head, keyAt, key); // no text
-        string about = on ? T($"{type.Ability.Name} is on.") : T(type.Ability.Text) + ".";
-        size = 16;
-        while (size > 13 && Tall(about, box.Size.X - 22, size) > Letters.GetHeight(size) * 2.5f) size--;
-        Lines(this, box.Position + new Vector2(12, 51), about, box.Size.X - 22, size, Ink, 2);
+        // What it does stands in the card under the mouse.
         string state = on ? "" : ready == 0 ? T($"Again in {soonest / Tide.TicksPerSecond + 1} s") : ready < same.Length ? T($"{ready} of {same.Length} ready") : T("Ready");
-        Plain(this, box.Position + new Vector2(12, 93), state, Shrunk(state, 16, box.Size.X - 22, Strong), ready == 0 ? Soft : Good, font: Strong);
+        Plain(this, box.Position + new Vector2(12, 72), state, Shrunk(state, 20, box.Size.X - 22, Strong), ready == 0 ? Soft : Good, font: Strong);
         Button(box, press => { if (press.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, press.ShiftPressed); }, new Tip(on ? end : type.Ability.Name, T(type.Ability.Text) + ".", Act.Ability));
         _shown[Act.Ability] = Seen(box);
         // Whether the units decide themselves.
@@ -417,8 +414,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         JobView[] jobs = [.. own.Jobs.Where(j => same.Contains(j.Maker))];
         if (jobs.Length == 0)
         {
-            Icon(this, "clock", box.GetCenter() - new Vector2(0, 16), 34, new Color(Quiet, 0.7f));
-            Plain(this, box.GetCenter() + new Vector2(0, 24), T("Nothing in production"), 17, Quiet, HorizontalAlignment.Center);
+            Icon(this, "clock", box.GetCenter(), 34, new Color(Quiet, 0.45f));
             return;
         }
         JobView job = jobs[0];
@@ -484,6 +480,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (!Settings.Has(Habit.Hints) || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
         else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
 
+        // Whoever has switched off the hints knows the mouse. What a strike would do, and sea legs, he sees all the same.
+        bool legs = Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep;
+        if (!Settings.Has(Habit.Hints) && about.Count == 0 && !legs) return;
         if (Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep && !Battle.Match.World.Types[Battle.Placing].OnWater && !Battle.Match.World.Types[Battle.Placing].OnVent)
             keys = [keys[0], (Keys.Short(Act.Ability), Battle.PlaceOnLegs ? T("without legs") : T("sea legs")), keys[1]];
         float right = Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16, most = 200;
