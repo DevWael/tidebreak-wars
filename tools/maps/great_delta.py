@@ -15,6 +15,17 @@ NAME = "great-delta"
 WIDE, HIGH = 2000, 1840
 SEED = 907
 LOOK = {"sun": [-52, -58], "sun_colour": "fff0d2", "sun_energy": 2.0, "sky_top": "5d89a6", "sky_horizon": "d9ddd0", "exposure": 0.92, "saturation": 1.02, "water": [1.45, 1.12, 0.84]}
+# Start 1 earned a fifth more than the others by minute 10, starts 5, 7 and 8 the least. Three vents that hardly anybody used and
+# some salvage lie near the weak starts now. docs/maps.md, "Fair starts in matches of four".
+FAIRER = {
+    "vents": {
+        "Fish Pond Vent": (1649, 1179),
+        "Palm Vent": (599, 259),
+        "Marsh Vent": ("Village Vent", (739, 1539)),
+        "North Ferry Vent": ("Estate Vent", (299, 1151)),
+    },
+    "salvage": [(1689, 1263), (1723, 905), (509, 351), (765, 427), (361, 939), (533, 1385), (637, 1665), (169, 1195)],
+}
 DECK, ROAD = 3.72, 3.66
 DEEP_FORD, LOW = -1.15, 1.85        # at -1.15 m tanks still wade at Ebb and ships just pass; at 1.85 m the same is true at Flood, so there a dyke road crosses a canal
 
