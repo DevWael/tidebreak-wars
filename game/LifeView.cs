@@ -66,11 +66,13 @@ public sealed partial class LifeView : Node3D
     public static bool Lives(Map map) => !map.Plan.Practice && !OS.GetCmdlineUserArgs().Contains("--bare") && !OS.GetCmdlineUserArgs().Contains("--no-life");
 
     /// <summary>For tests and pictures: waits until everybody is there.</summary>
-    public void Settle() { _planning.Wait(); Wake(); }
+    public void Settle() { _planning.Wait(); while (!_failed && !Wake()) { } }
+
+    private int _woken; // how much of the land is awake: one part with each picture, because all together would hold one up
 
     private bool Wake()
     {
-        if (_plan != null) return true;
+        if (_woken > 7) return true;
         if (_failed || !_planning.IsCompleted) return false;
         if (_planning.IsFaulted)
         {
@@ -79,17 +81,23 @@ public sealed partial class LifeView : Node3D
             GD.PushError(_planning.Exception);
             return false;
         }
-        _plan = _planning.Result;
-        _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
-        BeginPeople();
-        BeginBoats();
-        BeginTrips();
-        BeginHerds();
-        BeginBirds();
-        BeginThings();
-        BeginRails();
-        BeginScenes();
-        return true;
+        if (_plan == null)
+        {
+            _plan = _planning.Result;
+            _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
+        }
+        switch (_woken++)
+        {
+            case 0: BeginPeople(); break;
+            case 1: BeginBoats(); break;
+            case 2: BeginTrips(); break;
+            case 3: BeginHerds(); break;
+            case 4: BeginBirds(); break;
+            case 5: BeginThings(); break;
+            case 6: BeginRails(); break;
+            default: BeginScenes(); break;
+        }
+        return false;
     }
 
     private float Any(float from, float to) => from + (to - from) * _dice.NextSingle();

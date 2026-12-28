@@ -190,7 +190,11 @@ public sealed partial class SetupScreen
             else DrawFlag(this, nation.Flag, frame);
             // Where there is little room the arrow goes first, so that the name stays whole.
             bool narrow = Size.X < 200;
-            (string name, int letters) = Look.Fit(Size.X - (narrow ? 6 : 30) - frame.End.X - 9, 19, called ?? nation?.Name ?? T("Surprise"));
+            float room = Size.X - (narrow ? 6 : 30) - frame.End.X - 9;
+            string whole = Shown(called ?? nation?.Name ?? T("Surprise"));
+            string[] lines = Look.Wide(whole, Look.Least, Look.Strong) > room ? InTwo(whole, room) : [whole];
+            for (int n = 0; n < lines.Length && lines.Length > 1; n++) Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 - 3 + n * 15), lines[n], Look.Least, Menu.Ink, font: Look.Strong);
+            (string name, int letters) = lines.Length > 1 ? ("", 19) : Look.Fit(room, 19, whole);
             Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 + 7), name, letters, Menu.Ink, font: Look.Strong);
             if (!narrow) Look.Icon(this, "right", new Vector2(Size.X - 16, Size.Y / 2), 18, IsHovered() ? Colors.White : Menu.Sea);
         }

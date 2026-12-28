@@ -9,7 +9,8 @@ render_mode cull_disabled, specular_schlick_ggx;
 // this shader, so a wood is a few drawings. Only opaque triangles: leaves with holes in a picture cost far more.
 uniform sampler2DArray leaves : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 turns = vec2(1e6, 1e6); // from which distance on this level turns into the next one, and where that is done, in m
-instance uniform vec3 middle; // of its piece of the world: the engine measures the distance from there, and all of a piece change together
+uniform float piece = 128.0;  // m, a piece of the world: the engine measures the distance from its middle, and all of a piece change together
+uniform float middle_high = 10.0;
 uniform float from;        // nearer than this, in m, it only throws the shadow of the finer level, which is not worth a shadow of its own
 uniform float calm;        // how much softer the picture of the leaves is than it could be: from far away they are no noise
 global uniform vec2 sea_line; // the height of the sea, and up to where things are still wet from it
@@ -24,7 +25,7 @@ void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float burnt = INSTANCE_CUSTOM.y, luck = COLOR.g, leaf = COLOR.a, big = length(MODEL_MATRIX[1].xyz);
 	// The sprays that the next level does not have shrink into their branches, and the others grow to cover for them.
-	float away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, middle);
+	float away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, vec3((floor(root.x / piece) + 0.5) * piece, middle_high, (floor(root.z / piece) + 0.5) * piece));
 	float size = mix(1.0, CUSTOM0.w, smoothstep(turns.x, turns.y, away));
 	if (burnt > 0.0) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - burnt) : 1.0;
 	if (INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off

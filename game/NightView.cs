@@ -67,7 +67,7 @@ public sealed partial class NightView : Node3D
         Clear();
         Video.Changed += SetSize;
         SetSize();
-        RenderingServer.GlobalShaderParameterSet("night_map", _picture.GetTexture());
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night_map"), _picture.GetTexture());
     }
 
     public override void _ExitTree()
@@ -75,7 +75,7 @@ public sealed partial class NightView : Node3D
         Video.Changed -= SetSize;
         if (_shown != this) return;
         _shown = null;
-        RenderingServer.GlobalShaderParameterSet("night_map", default);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night_map"), default);
         Clear();
     }
 
@@ -103,10 +103,10 @@ public sealed partial class NightView : Node3D
         float lamps = Mathf.SmoothStep(0.15f, 0.60f, Dark), evening = Mathf.SmoothStep(0.05f, 0.45f, Dark) * Mathf.SmoothStep(0.80f, 0.55f, Dark);
         Vector3 back = camera.GlobalBasis.Z;
         float road = Math.Max(evening, Mathf.SmoothStep(0.70f, 1, Dark));
-        RenderingServer.GlobalShaderParameterSet("night", new Vector4(Mathf.SmoothStep(0.12f, 0.95f, Dark), evening, road, lamps));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(Mathf.SmoothStep(0.12f, 0.95f, Dark), evening, road, lamps));
         // The mirror of the camera, a little lower, so that the road of light lies in the upper half of the view.
         Vector3 moon = new Vector3(-back.X, back.Y * 0.80f, -back.Z).Normalized();
-        RenderingServer.GlobalShaderParameterSet("night_moon", new Vector4(moon.X, moon.Y, moon.Z, 0));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night_moon"), new Vector4(moon.X, moon.Y, moon.Z, 0));
     }
 
     /// <summary>Finds the ground that the camera sees, and lays the picture over it.</summary>
@@ -129,7 +129,7 @@ public sealed partial class NightView : Node3D
         Vector2 corner0 = ((least + most) / 2 - Vector2.One * _side / 2) / point;
         _area = new Rect2(corner0.Floor() * point, Vector2.One * _side);
         _picture.CanvasTransform = new Transform2D(0, Vector2.One / point, 0, -_area.Position / point);
-        RenderingServer.GlobalShaderParameterSet("night_area", new Vector4(_area.Position.X, _area.Position.Y, 1 / _side, 0));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night_area"), new Vector4(_area.Position.X, _area.Position.Y, 1 / _side, 0));
     }
 
     /// <summary>Whether a light of this size would be seen.</summary>

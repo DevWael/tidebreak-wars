@@ -12,6 +12,7 @@ public sealed partial class LifeCrowd : Node3D
     private sealed class Group
     {
         public required MultiMesh Crowd;
+        public required Node3D Draw;
         public float[] List = new float[16 * Numbers];
         public int Count, Shown;
     }
@@ -85,8 +86,9 @@ public sealed partial class LifeCrowd : Node3D
     {
         ArrayMesh mesh = far ? LifeModels.Far(kind) : LifeModels.Near(kind);
         var crowd = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = 16, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = crowd, MaterialOverride = LifeModels.Stays(kind) ? _things : _living, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(740, 120, 680)), CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
-        return new Group { Crowd = crowd };
+        var draw = new MultiMeshInstance3D { Multimesh = crowd, MaterialOverride = LifeModels.Stays(kind) ? _things : _living, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(740, 120, 680)), CastShadow = GeometryInstance3D.ShadowCastingSetting.On };
+        AddChild(draw);
+        return new Group { Crowd = crowd, Draw = draw };
     }
 
     public void End()
@@ -103,7 +105,7 @@ public sealed partial class LifeCrowd : Node3D
                 Calls++;
                 Triangles += group.Count * ((ArrayMesh)group.Crowd.Mesh).SurfaceGetArrayLen(0) / 3;
             }
-            if (group.Shown != group.Count) group.Crowd.VisibleInstanceCount = group.Shown = group.Count;
+            if (group.Shown != group.Count) { group.Crowd.VisibleInstanceCount = group.Shown = group.Count; group.Draw.Visible = group.Count > 0; }
         }
     }
 }
