@@ -62,7 +62,7 @@ internal static class DailyFace
         if (result == null) return;
         HBoxContainer line = Menu.Row(into, 8);
         Menu.Sign(line, result.Won ? "check" : "lost", size + 4, result.Won ? Menu.Gold : DailyScreen.Lost);
-        if (!result.Won) Menu.Words(line, T("Lost"), size, DailyScreen.Lost, Look.Strong);
+        if (!result.Won) Menu.Words(line, T("Lost", "match"), size, DailyScreen.Lost, Look.Strong);
         else if (result.Seconds is { } seconds) Menu.Words(line, Records.Time(seconds), size, Menu.Gold, Look.Strong);
     }
 

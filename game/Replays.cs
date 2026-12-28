@@ -42,7 +42,7 @@ public static class Replays
         _ => T("This replay is damaged."),
     };
 
-    public static string ResultOf(ReplayResult result) => result switch { ReplayResult.Won => T("Won"), ReplayResult.Lost => T("Lost"), _ => T("Not finished") };
+    public static string ResultOf(ReplayResult result) => result switch { ReplayResult.Won => T("Won", "match"), ReplayResult.Lost => T("Lost", "match"), _ => T("Not finished") };
     public static Color ColourOf(ReplayResult result) => result switch { ReplayResult.Won => Look.Good, ReplayResult.Lost => new Color("ffb3a3"), _ => Menu.Quiet };
     public static string TimeOf(int ticks) => Records.Time(ticks / (double)Tide.TicksPerSecond);
 }
