@@ -55,7 +55,7 @@ After a match is loaded, or a jump in a replay, it knows the match only from the
 
 ## How bars are joined
 
-The pieces keep their tempo exactly, from the first bar to the last. About 0.3 seconds before a bar line the next bars begin silently, at the place that brings their first beat onto that line. The place of the piece that is heard is the only clock. The engine can go on while the place in the file is looked for, so the distance is measured in every picture after that, and the silent bars run a little faster or slower until they fit.
+The pieces keep their tempo exactly, from the first bar to the last. About 0.6 seconds before a bar line the next bars begin silently, at the place that brings their first beat onto that line. The place of the piece that is heard is the only clock. The engine can go on while the place in the file is looked for, so the distance is measured in every picture after that, and the silent bars run a little faster or slower until they fit.
 
 Most joins stay in one piece. From one piece to another the tempo changes on the line, and going up a deep blow covers it. Each calm piece has a partner in a key that is near.
 
