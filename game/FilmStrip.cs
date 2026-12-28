@@ -97,6 +97,9 @@ public sealed partial class FilmStrip(Main main) : Node
         double ends = film.InShot + wanted[2]; // it has already moved for a moment, so that nothing jumps in the first picture
         for (int n = 0; film.InShot < ends - 0.001; n++)
         {
+            // For a preview only the last ones before a picture are drawn: the smoothing over time needs them.
+            RenderingServer.RenderLoopEnabled = every - n % every <= 7 || n % every == 0;
+            if (!RenderingServer.RenderLoopEnabled) { await Frame(); continue; }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (n % every != 0) continue;
             using Image picture = GetViewport().GetTexture().GetImage();
