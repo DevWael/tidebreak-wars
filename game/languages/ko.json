@@ -3964,8 +3964,7 @@
   "Start": "시작",
   "Defend": "방어",
   "This battle counts as lost": "이 전투는 패배로 기록됩니다",
-  "This war ends": "지금 전쟁은 끝납니다",
-  "War for the coast": "해안 쟁탈전"
+  "This war ends": "지금 전쟁은 끝납니다"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "정복",

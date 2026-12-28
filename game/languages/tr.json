@@ -4048,8 +4048,7 @@
   "Start": "Başla",
   "Defend": "Savun",
   "This battle counts as lost": "Bu savaş yenilgi sayılacak",
-  "This war ends": "Bu savaş bitecek",
-  "War for the coast": "Kıyı savaşı"
+  "This war ends": "Bu savaş bitecek"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "FETİH",

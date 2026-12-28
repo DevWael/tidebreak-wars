@@ -3964,8 +3964,7 @@
   "Start": "開始",
   "Defend": "防衛",
   "This battle counts as lost": "この戦闘は敗北になります",
-  "This war ends": "今の戦争は終わります",
-  "War for the coast": "海岸をめぐる戦争"
+  "This war ends": "今の戦争は終わります"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",

@@ -24,15 +24,17 @@ public sealed partial class CoastScreen
         _signs.State = n => _news != null || IsNew || _war.Over ? default : _war.Fight != null || _chosen is { } c && _war.FightFor(c) != null ? (false, false, n == _chosen) : (_war.CanAttack(n), _war.CanDefend(n), n == _chosen);
         var head = new CoastHead { MouseFilter = MouseFilterEnum.Ignore };
         head.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        head.OffsetBottom = 84;
+        head.OffsetBottom = (Menu.Tight ? 12 : 20) + (Menu.Tight ? 80 : 92); // the head of every screen: see Menu.Screen
         _panels.AddChild(head);
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", 9)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Menu.Tight ? 12 : 20)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         _panels.AddChild(edges);
         HBoxContainer row = Menu.Row(edges, 16);
-        row.AddChild(new Emblem { CustomMinimumSize = new Vector2(50, 50) });
-        Label title = Menu.Heading(row, T("Conquest"), 40);
+        row.CustomMinimumSize = new Vector2(0, Menu.Tight ? 80 : 90);
+        row.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
+        int large = Menu.Tight ? 38 : 44;
+        Label title = Menu.Heading(row, T("Conquest"), large);
         Menu.Gap(row);
         if (!IsNew)
         {
@@ -43,13 +45,13 @@ public sealed partial class CoastScreen
             ShowRound(_war.Round);
         }
         // Where the words are long the title gives way, or the round would stand outside.
-        float over = row.GetCombinedMinimumSize().X + 80 - GetViewportRect().Size.X, room = title.GetCombinedMinimumSize().X - over;
-        if (over > 0) title.AddThemeFontSizeOverride("font_size", Menu.Letters(title.Text, 40, room, Look.Title));
+        float over = row.GetCombinedMinimumSize().X + 120 - GetViewportRect().Size.X, room = title.GetCombinedMinimumSize().X - over;
+        if (over > 0) title.AddThemeFontSizeOverride("font_size", Menu.Letters(title.Text, large, room, Look.Title));
         if (!IsNew && _war.News.Count > 0) ShowRound(_war.Round - 1);
         // The way back is at the lower left, as on every other screen.
         var corner = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         corner.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (40, 420, -82, -26);
+        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (60, 440, Menu.Tight ? -72 : -84, Menu.Tight ? -16 : -28);
         _panels.AddChild(corner);
         HBoxContainer ways = Menu.Row(corner, 14);
         Menu.Key(ways, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
@@ -71,8 +73,8 @@ public sealed partial class CoastScreen
         Clear();
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide); // Godot turns it to the left for Arabic, but not the margins
-        edges.OffsetLeft = -wide - 28;
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 28 : 0), ("right", Language.Rtl ? 0 : 28), ("top", 98), ("bottom", 26)]) edges.AddThemeConstantOverride("margin_" + side, room);
+        edges.OffsetLeft = -wide - 60;
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", Menu.Tight ? 100 : 122), ("bottom", Menu.Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, room);
         _panels.AddChild(_side = edges);
         VBoxContainer body = Menu.Panel(edges, Menu.Tight ? 9 : 13, wide, sides: 26, above: 20);
         ((Control)body.GetParent()).SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -106,7 +108,7 @@ public sealed partial class CoastScreen
         Force enemy = _war.Powers[fight.Enemy];
         Nation flag = Nation.Find(enemy.Country)!;
         Color ink = Sides.Ink(Sides.Colour(fight.Enemy));
-        VBoxContainer body = Side(500);
+        VBoxContainer body = Side(540);
         HBoxContainer head = Menu.Row(body, 12);
         Menu.Heading(head, place.Name, 40).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         if (_war.IsCapital(fight.Attack ? region : fight.From)) Menu.Sign(head, "best", 34, Menu.Gold);
@@ -117,8 +119,8 @@ public sealed partial class CoastScreen
         VBoxContainer about = Menu.Column(leads, 2, true);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(about, T(Commander.Of(enemy.Country)!.Name), 27, ink);
-        Menu.Words(about, Menu.Facts(flag.Name, MatchChoice.NameOf(_war.LevelOf(fight))), 19, Menu.Quiet);
-        Menu.Words(about, T(Words.Of(enemy.Country, _war.MemoryOf(fight.Enemy))), 20, Menu.Ink, wrap: 316);
+        Menu.Words(about, Menu.Facts(flag.Name, MatchChoice.NameOf(_war.LevelOf(fight))), 21, Menu.Quiet);
+        Menu.Words(about, T(Words.Of(enemy.Country, _war.MemoryOf(fight.Enemy))), 22, Menu.Ink, wrap: 356);
         Menu.Line(body);
 
         // Where: the map, the hour, the sea and the weather.
@@ -127,7 +129,7 @@ public sealed partial class CoastScreen
         map.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         VBoxContainer facts = Menu.Column(where, 5, true);
         facts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Words(facts, T(place.Map), 22, font: Look.Strong);
+        Menu.Words(facts, T(place.Map), 24, font: Look.Strong);
         Fact(War.HourOf(_war.Round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, War.HourOf(_war.Round) switch { DayChoice.Dusk => T("Dusk"), DayChoice.Night => T("Night"), _ => T("Day") });
         Fact("wave", place.Sea == SeaSpeed.Normal ? T("Normal sea") : T("Slow sea"));
         if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
@@ -164,8 +166,8 @@ public sealed partial class CoastScreen
         void Fact(string icon, string text, Color? colour = null)
         {
             HBoxContainer line = Menu.Row(facts, 9);
-            Menu.Sign(line, icon, 22, colour ?? Menu.Sea);
-            Menu.Words(line, text, 19, colour);
+            Menu.Sign(line, icon, 24, colour ?? Menu.Sea);
+            Menu.Words(line, text, 21, colour);
         }
     }
 
@@ -192,8 +194,8 @@ public sealed partial class CoastScreen
     {
         HBoxContainer line = Menu.Row(into, 10);
         Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, Menu.Gold);
-        Menu.Words(line, Coast.Regions[region].Name, 22, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(line, MoreOf(Coast.Regions[region].Aid, have), 19, Menu.Gold);
+        Menu.Words(line, Coast.Regions[region].Name, 24, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(line, MoreOf(Coast.Regions[region].Aid, have), 21, Menu.Gold);
     }
 
     /// <summary>One sign for each kind, and how many of it.</summary>
@@ -239,7 +241,7 @@ public sealed partial class CoastScreen
     private void ShowStart()
     {
         VBoxContainer body = Side(520);
-        Menu.Heading(body, T("War for the coast"), 38, Menu.Gold);
+        Menu.Heading(body, T("New war"), 40, Menu.Gold);
         Menu.Tag(body, T("Your country"));
         var flags = new GridContainer { Columns = 5, MouseFilter = MouseFilterEnum.Ignore };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) flags.AddThemeConstantOverride(gap, 8);
