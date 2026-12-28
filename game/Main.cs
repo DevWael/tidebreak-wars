@@ -358,7 +358,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
-        EndPhoto();
+        EndPhoto(false);
         if (!Filming) DropFilm();
         Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();

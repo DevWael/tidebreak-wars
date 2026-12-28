@@ -22,7 +22,7 @@ public partial class SelfTest(Main main) : Node
 
     public override void _Process(double delta)
     {
-        if (_rests) RenderingServer.RenderLoopEnabled = SavePicture.AtWork || Engine.GetProcessFrames() % Drawn == 0;
+        if (_rests) RenderingServer.RenderLoopEnabled = SavePicture.AtWork || PhotoFilm.AtWork || Engine.GetProcessFrames() % Drawn == 0;
     }
 
     private int _failed;
@@ -167,6 +167,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=photo")) { await CheckPhoto(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
