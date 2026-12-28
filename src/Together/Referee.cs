@@ -83,8 +83,9 @@ internal sealed class Referee
 
     // --- What the host may do at the table ---
 
-    public void SetFrame(MatchSetup frame)
+    public void SetFrame(MatchSetup frame, WaveSide? waves = null)
     {
+        if (frame.Survival) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
         if (chairs.Length > room)
@@ -99,12 +100,12 @@ internal sealed class Referee
         bool other = Table.Frame.Map != frame.Map;
         // The host is always ready: else he could not start any more after a change.
         for (int n = 0; n < chairs.Length; n++)
-            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
-        Table = new Table(frame with { Players = [] }, chairs);
+            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = waves != null ? 0 : Table.Waves != null ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
+        Table = new Table(frame with { Players = [], Shared = false }, chairs, waves);
         TellTable();
     }
 
-    internal static int RoomOf(MatchSetup frame) => MapFile.PlacesOf(frame.Map) is var starts && starts == 2 ? 4 : starts;
+    internal static int RoomOf(MatchSetup frame) => MapFile.PlacesOf(frame.Map) is var starts && frame.Survival ? Math.Min(Together.Table.MostDefenders, Math.Max(2, starts - 1)) : starts == 2 ? 4 : starts;
 
     /// <summary>The host changes a place: his own, that of a computer, or an open one. A place with a person he can only close, and then the person has to go; he can also put him into a team.</summary>
     public void SetChair(int n, Chair chair)
@@ -128,6 +129,7 @@ internal sealed class Referee
         Chair[] chairs = Table.Chairs;
         Chair old = chairs[n];
         int teams = MapFile.PlacesOf(Table.Frame.Map);
+        if (Table.Waves != null) chair = chair with { Team = 0 };
         if ((uint)chair.Team >= (uint)teams) chair = chair with { Team = old.Team };
         if (chair.Start >= teams || teams == 2) chair = chair with { Start = -1 };
         for (int other = 0; other < chairs.Length; other++)

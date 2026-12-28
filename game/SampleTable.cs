@@ -20,12 +20,15 @@ internal sealed partial class SampleTable : Node
         List<Session> all = table._all;
         var patient = new Together.Settings(Gone: 600_000); // one picture can take many seconds here, and nobody shall leave meanwhile
         Table empty = TogetherScreen.FirstTable();
-        for (int n = 1; n < 4; n++) empty.Chairs[n] = new Chair(ChairKind.Open, n % 2);
-        empty.Chairs[4] = new Chair(ChairKind.Computer, 0, "ukraine", 5, Level: BotLevel.Hard); // no text
-        empty.Chairs[5] = new Chair(ChairKind.Computer, 1, Level: BotLevel.Hard);
+        bool survival = empty.Waves != null; // then two guests and a computer
+        for (int n = 1; n < (survival ? 3 : 4); n++) empty.Chairs[n] = new Chair(ChairKind.Open, survival ? 0 : n % 2);
+        if (survival) empty.Chairs[3] = new Chair(ChairKind.Computer, 0, "ukraine", 5, Level: BotLevel.Hard); // no text
+        else empty.Chairs[4] = new Chair(ChairKind.Computer, 0, "ukraine", 5, Level: BotLevel.Hard); // no text
+        if (!survival) empty.Chairs[5] = new Chair(ChairKind.Computer, 1, Level: BotLevel.Hard);
         all.Add(Session.Host(new UdpCarrier(onlyHere: true), Passport.New("Nour", "egypt"), empty, patient)); // no text
         foreach ((string name, string country, int colour, int start, bool ready) in (ReadOnlySpan<(string, string, int, int, bool)>)[("Sami", "france", 1, 4, true), ("Lena", "germany", 2, 2, true), ("Mei", "china", 6, 5, false)]) // no text
         {
+            if (survival && name == "Mei") continue; // no text
             Session guest = Session.Join(new UdpCarrier(onlyHere: true), new IPEndPoint(IPAddress.Loopback, all[0].Port), Passport.New(name, country), patient);
             all.Add(guest);
             table.Until(() => guest.Stage == Phase.Table);
