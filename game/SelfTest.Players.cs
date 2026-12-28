@@ -21,7 +21,7 @@ public partial class SelfTest
         Check("nobody has to know of it: the first choice is one computer", !MatchChoice.Many && duel.Players.Length == 2 && MatchChoice.Line == "1 against 1");
 
         // A map with two sides: up to two bases on each.
-        Check("a map with two sides has four places", Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 1 && Find<Button>(main).Any(b => b.Name == "Add" && b.IsVisibleInTree()) && Fits() && Inside());
+        Check("a map with two sides has four places, and begins with one computer", MatchChoice.Room == 4 && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 1 && Find<Button>(main).Any(b => b.Name == "Add" && b.IsVisibleInTree()) && Fits() && Inside());
         Shoot("players-two-sides");
         Check("the last enemy cannot be sent away", Find<Button>(main).All(b => b.Name != "Level1Closed"));
         await Hit("Add");
@@ -87,6 +87,29 @@ public partial class SelfTest
             Check($"the places fit, size {size}", Fits() && Inside() && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 6);
             Check($"and so does the set-up, size {size}", Fits() && Inside() && Find<SetupScreen>(main).Single().OpponentAbout == "4 against 2 against 1");
             Check($"every map can be read in the row of maps, size {size}", Find<SetupScreen>(main).Single().MapNamesFit);
+            // Everything in the rules changed: START stays where it is.
+            Rect2 go = Find<Button>(main).Single(b => b.Name == "Go" && b.IsVisibleInTree()).GetGlobalRect();
+            (SeaSpeed sea, WeatherChoice weather, DayChoice day) = (MatchChoice.Sea, MatchChoice.Weather, MatchChoice.Day);
+            Change(SeaSpeed.HighWater, WeatherChoice.Often, DayChoice.Changing, true);
+            main.ShowStart();
+            await Frames(5);
+            Shoot($"players-rules-size-{size}");
+            Check($"many changed rules do not push START away, size {size}", Fits() && Inside() && Find<Button>(main).Single(b => b.Name == "Go" && b.IsVisibleInTree()).GetGlobalRect().IsEqualApprox(go));
+            Change(sea, weather, day, false);
+            main.ShowStart();
+            await Frames(5);
+        }
+        static void Change(SeaSpeed sea, WeatherChoice weather, DayChoice day, bool on)
+        {
+            MatchChoice.SetSea(sea);
+            MatchChoice.SetWeather(weather);
+            MatchChoice.SetDay(day);
+            MatchChoice.SetMapKnown(on);
+            MatchChoice.SetUnlimitedMoney(on);
+            MatchChoice.SetWeapons(on ? MassWeapons.None : MassWeapons.All);
+            MatchChoice.SetBoons(!on);
+            MatchChoice.SetGiants(!on);
+            MatchChoice.SetPlaces(!on);
         }
 
         var kept = new ConfigFile();

@@ -60,6 +60,9 @@ public partial class SelfTest
         Check("an enemy at the door is marked and named", MatchChoice.AtTheDoor() is [1] && Says($"{MatchChoice.NameOf(1)} starts very near to you"));
         await Hit("Start4");
         Check("who takes a place that somebody has changes places with him", MatchChoice.Start == 3 && MatchChoice.Seats[0].Start == 2 && Says($"{MatchChoice.NameOf(1)} goes to place 3"));
+        await Hit("Own1");
+        Check("the next press takes the note away", !Says($"{MatchChoice.NameOf(1)} goes to place 3"));
+        await Hit("Own2");
         Check("in every match all places and colours are different, and the chosen ones are right", Many().All(m => Apart(m) && m.Players[0].Start == 3 && m.Players[1] is { Start: 2, Colour: 5 } && m.Players[3].Start == 6));
 
         // With the keys.
@@ -83,6 +86,13 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(4);
         Check("after the window of the countries the row has the focus again", GetViewport().GuiGetFocusOwner()?.Name == "Country2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Named("Level7Closed").GrabFocus();
+        await Tap(Key.Enter);
+        await Frames(4);
+        Check("who sends a computer away with the keys is at the key for one more", GetViewport().GuiGetFocusOwner()?.Name == "Add", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        await Tap(Key.Enter);
+        await Frames(4);
+        Check("and then at the new row", MatchChoice.Seats[6].Level != null && GetViewport().GuiGetFocusOwner()?.Name == "Country7", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
@@ -119,6 +129,12 @@ public partial class SelfTest
         MatchChoice.SetSeat(0, MatchChoice.Seats[0] with { Level = null, Start = 1, Colour = 3 });
         MatchChoice.SetEnemy("china");
         Check("the last enemy keeps his place and colour when he gets another country", !MatchChoice.Many && MatchChoice.Seats[0] is { Country: "china", Start: 6, Colour: 4 } && MatchChoice.Setup(5).Players[1] is { Start: 6, Colour: 4 });
+        MatchChoice.Arrange(1, 1);
+        MatchChoice.SetSeat(0, MatchChoice.Seats[0] with { Level = null });
+        MatchChoice.SetSurvival(true);
+        MatchChoice.SetEnemy("russia");
+        Check("in survival the last enemy gets the chosen country too", MatchChoice.Enemy == "russia" && MatchChoice.Setup(5).Players[^1].Country == "russia", MatchChoice.Enemy);
+        MatchChoice.SetSurvival(false);
         MatchChoice.SetEnemy(MatchChoice.Any);
         MatchChoice.SetStart(1, null);
         MatchChoice.SetColour(1, null);

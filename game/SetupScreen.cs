@@ -54,8 +54,13 @@ public sealed partial class SetupScreen : Control
         Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Button rules = Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
         (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
-        _changed = Menu.Row(foot, _tight ? 14 : 22);
-        (_changed.SizeFlagsHorizontal, _changed.ClipContents) = (SizeFlags.ExpandFill, true);
+        // In a room of its own, so that many words never push START aside.
+        var room = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+        foot.AddChild(room);
+        room.AddChild(_changed = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        _changed.AddThemeConstantOverride("separation", _tight ? 14 : 22);
+        _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        room.Resized += ShortenChanged;
         Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         FillPlayers();
@@ -71,7 +76,7 @@ public sealed partial class SetupScreen : Control
             [(T("With bases"), "KindBases", MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour, () => MatchChoice.SetBases(true)), (T("King of the harbour"), "KindHarbour", MatchChoice.Harbour, MatchChoice.SetHarbour), // no text
              (T("Survival"), "Survival", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), (T("Vents only"), "KindVents", !MatchChoice.Bases, () => MatchChoice.SetBases(false))]) // no text
         {
-            Button key = Menu.Key(row, name, () => { choose(); Callable.From(() => { FillPlayers(); Refresh(); }).CallDeferred(); }, 0, 48, size: _tight ? 19 : 21, option: true);
+            Button key = Menu.Key(row, name, () => { choose(); _note = ""; Callable.From(() => { FillPlayers(); Refresh(); }).CallDeferred(); }, 0, 48, size: _tight ? 19 : 21, option: true);
             (key.Name, key.ButtonGroup, key.SizeFlagsVertical) = (id, group, SizeFlags.ShrinkCenter);
             key.SetPressedNoSignal(chosen);
         }
@@ -101,16 +106,17 @@ public sealed partial class SetupScreen : Control
         {
             int colour = n;
             var key = new ColourKey(n) { Name = $"Own{n}", CustomMinimumSize = new Vector2(30, 34), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            key.Pressed += () => { Main.Click(); MatchChoice.SetColour(0, colour); Refresh(); Callable.From(FillPlayers).CallDeferred(); };
+            key.Pressed += () => { Main.Click(); MatchChoice.SetColour(0, colour); _note = ""; Refresh(); Callable.From(FillPlayers).CallDeferred(); };
             row.AddChild(key);
             _colours.Add(key);
         }
     }
 
-    /// <summary>A colour to choose for yourself. A cross says that a computer has it.</summary>
+    /// <summary>A colour to choose for yourself. A cross says that a computer has it. Nothing can be chosen while the settings give each side its fixed colour.</summary>
     private sealed partial class ColourKey(int colour) : Tile
     {
-        public void Mark() { (Chosen, Disabled) = (MatchChoice.Colour == colour, MatchChoice.HolderOfColour(colour) > 0); QueueRedraw(); }
+        private bool Taken => MatchChoice.HolderOfColour(colour) > 0;
+        public void Mark() { (Chosen, Disabled) = (MatchChoice.Colour == colour && !Settings.Has(Habit.PlainSides), Taken || Settings.Has(Habit.PlainSides)); QueueRedraw(); }
 
         public override void _Draw()
         {
@@ -118,7 +124,7 @@ public sealed partial class SetupScreen : Control
             DrawRect(box.Grow(3), Chosen ? Colors.White : IsHovered() && !Disabled ? Menu.Sea : Menu.Dark);
             if (Chosen) DrawRect(box.Grow(0.5f), Menu.Dark);
             DrawRect(Chosen ? box.Grow(-1.5f) : box, new Color(Sides.Shade(colour), Disabled ? 0.35f : 1));
-            if (Disabled) Look.Icon(this, "lost", box.GetCenter(), 20, Menu.Ink);
+            if (Taken) Look.Icon(this, "lost", box.GetCenter(), 20, Menu.Ink);
         }
 
         protected override void Paint() { }
@@ -174,7 +180,7 @@ public sealed partial class SetupScreen : Control
     private void Close()
     {
         _window?.QueueFree();
-        (_window, _leave, _list) = (null, null, null);
+        (_window, _leave, _list, _note) = (null, null, null, "");
         Refresh();
         FillPlayers();
         FocusOn(_opener);
@@ -262,7 +268,7 @@ public sealed partial class SetupScreen : Control
         foreach (MapPlan plan in MatchChoice.Open)
         {
             var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, _tight ? 86 : 100), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); _sea = -1; Refresh(); Callable.From(FillPlayers).CallDeferred(); };
+            key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); (_sea, _note) = (-1, ""); Refresh(); Callable.From(FillPlayers).CallDeferred(); };
             shores.AddChild(key);
             _shores.Add(key);
         }
@@ -328,9 +334,13 @@ public sealed partial class SetupScreen : Control
         if (MatchChoice.Weather != WeatherChoice.Sometimes) Say("w-rain", MatchChoice.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (MatchChoice.Day != DayChoice.Day) Say("moon", DaySign.NameOf(MatchChoice.Day));
         if (MatchChoice.MapKnown) Say("eye", T("Map open"));
-        if (!MatchChoice.Bases) return;
+        if (!MatchChoice.Bases) { ShortenChanged(); return; }
         if (MatchChoice.UnlimitedMoney) Say("vent", T("Unlimited money"));
         if (MatchChoice.Weapons != MassWeapons.All) Say("nuclear", MatchChoice.Weapons == MassWeapons.None ? T("No big weapons") : T("No nuclear missiles"));
+        if (!MatchChoice.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
+        if (!MatchChoice.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
+        if (!MatchChoice.Places && MatchChoice.HasPlaces) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
+        ShortenChanged();
 
         void Say(string icon, string words)
         {
@@ -338,6 +348,15 @@ public sealed partial class SetupScreen : Control
             Menu.Sign(one, icon, 24, Menu.Gold);
             Menu.Words(one, words, _tight ? 18 : 20, Menu.Ink, Look.Strong);
         }
+    }
+
+    /// <summary>When the words have no room beside START, only their signs stay.</summary>
+    private void ShortenChanged()
+    {
+        Label[] words = [.. _changed.GetChildren().SelectMany(one => one.GetChildren()).OfType<Label>()];
+        foreach (Label word in words) word.Visible = true;
+        float room = _changed.GetParent<Control>().Size.X;
+        if (room > 0 && _changed.GetCombinedMinimumSize().X > room) foreach (Label word in words) word.Visible = false;
     }
 
     // ---- Building blocks ----

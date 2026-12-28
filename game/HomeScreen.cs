@@ -84,11 +84,10 @@ public sealed partial class HomeScreen : Control
         Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 17);
     }
 
-    /// <summary>A line of the menu: its name, and in small letters a fact about it: how many saves, the last match.</summary>
-    private static void Entry(Container into, string name, string about, Action press, Menu.Kind kind = Menu.Kind.Plain, int size = 25, int high = 52, int wide = Wide)
+    /// <summary>A line of the menu: its name, and in small letters a fact about it: the match that waits, the choice of last time.</summary>
+    private static void Entry(Container into, string name, string about, Action press, Menu.Kind kind, int size, int high)
     {
-        if (Menu.Tight) high = high switch { 52 => 46, 62 => 56, _ => high };
-        Button key = Menu.Key(into, name, press, wide, high, kind, size);
+        Button key = Menu.Key(into, name, press, Wide, high, kind, size);
         key.Alignment = HorizontalAlignment.Left;
         if (about == "") return;
         // A long name ends in dots before it runs into the words at the left.
