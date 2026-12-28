@@ -10,6 +10,9 @@ namespace TidebreakWars.Game;
 // the replay go on without it.
 public partial class SelfTest
 {
+    // A torn coast with a start in a corner. If Repair learns to help it too, take another one.
+    private const string Stuck = "j9YIs1mjBOgNme1M2uVrq3eNjtAaEq8njCUUODheYXLG125ny0aBGjUDaec3kuFjKPiMMWeTFcq1UB7kAYK309r3Clqd00q23anTxINyIC7kDjVRyv02qEsCn"; // no text
+
     private async Task CheckOwn()
     {
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
@@ -239,6 +242,21 @@ public partial class SelfTest
         await PadShoot("own-repaired");
         await Hit("Undo");
         Check("and it is one step", Paper().Drawing.Strokes.Count == OwnSample.Torn.Strokes.Count);
+
+        // What the game cannot put right it does not leave silently: the button goes, words stand there, and the place calls.
+        DisplayServer.ClipboardSet(Stuck);
+        await Hit("PasteCode");
+        await Real();
+        bool Told() => Find<Label>(main).Any(l => l.Name == "Stuck" && l.IsVisibleInTree() && l.Text.StartsWith("Repair can do no more. Move"));
+        bool offered = Has("RepairCoast") && !Told();
+        if (offered) await Hit("RepairCoast");
+        await Done(() => !Paper().Repairs);
+        await Real();
+        Check("what the game cannot put right it says", offered && Paper().IsStuck && !Has("RepairCoast") && Told() && Fits() && Inside(), string.Join(", ", Paper().Made!.Coast.Marks.Select(m => m.Fault)));
+        await PadShoot("own-stuck");
+        await Hit("Undo");
+        await Real();
+        Check("and only as long as it is so", !Told() && Has("RepairCoast"));
 
         // ---- Among the maps ----
 
