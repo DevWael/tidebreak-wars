@@ -22,6 +22,7 @@ internal sealed class Referee
         public ulong Print;                                 // of his key
         public int Chair = -1, Player = -1;
         public Pipe? Pipe;
+        public (Pipe? Pipe, string Title) Drawing;          // the last drawing of a coast that went to him, and the way that it took
         public Presence Presence = Presence.Here;
         public int StuckAt;                                 // the tick he had played then
         public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
@@ -159,13 +160,27 @@ internal sealed class Referee
     private void TellTable()
     {
         CompareLand();
-        foreach (Member member in _members) member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
+        foreach (Member member in _members) ShowTable(member);
+    }
+
+    private void ShowTable(Member member)
+    {
+        Draw(member, Table.Frame.Map);
+        member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
+    }
+
+    // The table is told again with every click. A drawing of the host can be six thousand letters, so it goes once on every way.
+    private static void Draw(Member member, string map)
+    {
+        if (member.Pipe == null || !NewCoast.OwnCoast.IsTitle(map) || member.Drawing == (member.Pipe, map)) return;
+        member.Pipe.Send(Post.Drawing(map));
+        member.Drawing = (member.Pipe, map);
     }
 
     /// <summary>On a coast that the game draws all must have drawn the same as the host.</summary>
     private void CompareLand()
     {
-        string map = Table.Frame.Map;
+        string map = NewCoast.OwnCoast.Card(Table.Frame.Map);
         bool drawn = NewCoast.Coast.IsTitle(map) || NewCoast.OwnCoast.IsTitle(map);
         Member? host = _members.Find(m => m.Chair == 0);
         for (int n = 0; n < Table.Chairs.Length; n++)
@@ -189,6 +204,7 @@ internal sealed class Referee
 
     private void Begin(Member member, bool state)
     {
+        Draw(member, Setup!.Map);
         member.Pipe?.Send(new Parcel(Word.Begin).Yes(state).Num(member.Player).Put(Setup!).Put(Persons()).Num(_percent).Num(_paused));
         _peersChanged = _folkChanged = true;
     }
@@ -243,7 +259,7 @@ internal sealed class Referee
             ComeBack(known, pipe, has, builds, now);
             return;
         }
-        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; pipe.Send(new Parcel(Word.Table).Num(known.Chair).Put(Table)); return; }
+        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; ShowTable(known); return; }
         int chair = Array.FindIndex(Table.Chairs, c => c.Kind == ChairKind.Open);
         if (_members.Count > 0 && chair < 0 || Closed) { Refuse(Refusal.Full); return; }
         if (_members.Count == 0) chair = 0;
@@ -280,8 +296,8 @@ internal sealed class Referee
                 Take(member.Chair, own with { Country = wish.Country, Colour = wish.Colour, Start = wish.Start, Team = wish.Team, Ready = member.Chair == 0 || wish.Ready });
                 break;
             case Word.Land when Setup == null:
-                member.Land = (from.Text(NewCoast.OwnCoast.LongestTitle), from.Long());
-                if (member.Land.Map == Table.Frame.Map) TellTable();
+                member.Land = (from.Text(60), from.Long());
+                if (member.Land.Map == NewCoast.OwnCoast.Card(Table.Frame.Map)) TellTable();
                 break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
