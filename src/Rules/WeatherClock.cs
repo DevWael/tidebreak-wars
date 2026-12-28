@@ -45,7 +45,7 @@ public sealed class WeatherClock
     /// <summary>What can come over a map: no snow in the delta, no sand in the fjords. A map that is not named here has fog and rain.</summary>
     public static WeatherKind[] ClimateOf(string map) => map switch
     {
-        "fjords" or "white-sea" => [WeatherKind.Snow, WeatherKind.Fog, WeatherKind.Rain],
+        "fjords" or "white-sea" or "estuary" => [WeatherKind.Snow, WeatherKind.Fog, WeatherKind.Rain],
         "salt-coast" or "nile-delta" => [WeatherKind.Sand, WeatherKind.Fog],
         "coral" => [WeatherKind.Rain, WeatherKind.Fog],
         "great-delta" => [WeatherKind.Rain, WeatherKind.Fog, WeatherKind.Sand],

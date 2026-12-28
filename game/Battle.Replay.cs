@@ -107,6 +107,7 @@ public partial class Battle
         if (_houseFell.Contains(true)) return;
         RemoveChild(_terrain);
         _terrain.Trails.Clear();
+        _terrain.Scenery?.StandUp();
         (to ?? Replay!).KeepGround(_terrain);
     }
 

@@ -458,6 +458,7 @@ public sealed partial class Match
                     waves.Coming.Add((group.Units[u].Type, group.Units[u].From, group.Against, carries ? group.Squads!.Type : -1));
                 }
         }
+        CallGiant(waves);
         waves.Fights = true;
         waves.Until = World.Tick + Survival.Longest;
         Tell(EventKind.WaveCame, waves.Wave, waves.Coming.Count);

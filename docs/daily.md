@@ -46,7 +46,7 @@ All of them are made of what every match can have.
 - `Suits` keeps a day from taking away what your country is good at: no "No aircraft" for the United States, no "No ships" for North Korea.
 - `Fit` says which two go together. High water needs ships and aircraft, or nobody reaches anybody. Vents only has nothing to buy.
 - Start places are those of every small match: [maps.md](maps.md#which-start-places-a-small-match-gets).
-- The maps are a list of their own in `game/Daily.cs`. A new map comes into the challenge only when it is written there, because that changes the days. Coral Isles is not in it yet.
+- The maps are a list of their own in `game/Daily.cs`. A new map comes into the challenge only when it is written there, because that changes the days. Coral Isles and Amber Estuary are not in it yet.
 
 **Whoever changes how a day is made changes days that people have played.** So does a change of the start places of a map or of the tables in `MatchChoice.Starts.cs`. The part `daily` of the self-test knows the first eight days of 2027 by heart, some on each map, and fails then: write the new ones there, and run the year again. A new map or a new special rule therefore begins at a date of its own.
 

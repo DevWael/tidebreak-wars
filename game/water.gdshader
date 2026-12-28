@@ -3,6 +3,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 #include "res://fog.gdshaderinc"
 #include "res://clouds.gdshaderinc"
 #include "res://trails.gdshaderinc"
+#include "res://shock.gdshaderinc"
 
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins.
 uniform sampler2D shape_map : filter_linear, repeat_disable;  // height and slope of the ground
@@ -49,6 +50,11 @@ void fragment() {
 
 	vec3 big = wave(uv / 46.0, 2.0), small = full ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
 	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (1.0 + 0.7 * weather.w);
+	vec3 ridge = vec3(0.0); // of the shock of a blast
+	if (shock_one_sea.z + shock_two_sea.z > 0.0) {
+		ridge = (ridge_of(shock_one.xy, shock_one_sea, uv) + ridge_of(shock_two.xy, shock_two_sea, uv)) * fog.y * smoothstep(0.0, 1.2, depth);
+		lean += ridge.xy * 0.55;
+	}
 	NORMAL_MAP = vec3(0.5 + lean, 1.0);
 
 	vec3 wade = vec3(0.06, 0.34, 0.33), sail = vec3(0.008, 0.095, 0.115), deep = vec3(0.003, 0.026, 0.060);
@@ -73,6 +79,7 @@ void fragment() {
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
 	float wake = trail_at(on_map).g * inside;
 	foam += smoothstep(0.12, 0.75, wake * (0.45 + 1.1 * max(bubbles, lace)));
+	if (ridge.z > 0.0) foam += smoothstep(0.30, 0.95, ridge.z * (0.55 + 0.9 * max(bubbles, lace)));
 	foam = clamp(foam, 0.0, 1.0);
 
 	// Water that turns back into land at Ebb.
