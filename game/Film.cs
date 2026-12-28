@@ -1,11 +1,13 @@
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: a strip of pictures of one great weapon or of a falling bridge, played without a break, so that smoke
 /// and pieces are where they belong. --film=FOLDER --weapon=ID or --bridge=N or --blast=SIZE or --houses=N (those nearest to the target), --ages=SECONDS,... after the first hit,
+/// --replay instead of a weapon: a lost match, its replay at its last great moment, and what jumps and the eyes of one team make of the ruins.
 /// --target=X,Z and --look=X,Z,ZOOM[,TURN] in m, --map=NAME, --tick=N when it begins, --lead=X,Z where a steered one goes. Use it with --fixed-fps 15.
 /// </summary>
 public partial class Film(Main main, string folder) : Node
@@ -19,8 +21,73 @@ public partial class Film(Main main, string folder) : Node
         GetTree().Quit();
     }
 
+    private async Task Jumps()
+    {
+        SampleReplays.Empty();
+        SampleSaves.Use(0);
+        GetViewport().Disable3D = true;
+        Battle played = main.StartMatch(MatchSetup.Bases(9, null, BotLevel.Hard).With("france", "russia"));
+        await Until(() => !main.HasScreen);
+        played.Paused = true;
+        (int Tick, int X, int Y)? lost = null;
+        World world = played.Match.World;
+        while (world.Tick < 25 * Chronicle.Minute && played.Match.Winner < 0)
+        {
+            int[] stand = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).IsBuilding)];
+            played.SkipTo(world.Tick + 4);
+            if (lost == null && stand.FirstOrDefault(i => !world.Alive[i], -1) is >= 0 and var gone) lost = (world.Tick, world.X[gone], world.Y[gone]);
+        }
+        GD.Print($"lost {lost}, winner {played.Match.Winner}"); // no text
+        main.ShowHome();
+        await Replays.Written;
+        main.WatchForPictures(Replays.Shelf.List()[0].File);
+        await Until(() => main.Hud is { } hud && IsInstanceValid(hud) && hud.Battle.Replay != null && !hud.Battle.Paused && !main.HasScreen);
+        Showing show = main.Hud!.Battle.Replay!;
+        await Until(() => show.Timeline.Reached >= show.Ticks);
+        Highlight[] all = [.. show.Tape.Chronicle.Highlights];
+        GD.Print(string.Join(' ', all.Select(h => $"{h.Kind}@{h.Tick / 20}"))); // no text
+        // The place and the moment at which a building of the loser is lost, or the best that there is.
+        Highlight best = all.Where(h => h.Tick < show.Ticks - 900).DefaultIfEmpty(all[0]).Last();
+        if (lost is var (tick, x, y)) best = best with { Tick = tick, X = x, Y = y };
+        int picture = 0;
+        await Jump(best.Tick - 60);
+        await Play(best.Tick + 60);
+        await Take();
+        await Play(best.Tick + 240);
+        await Take();
+        await Jump(best.Tick - 60);
+        await Take();
+        await Jump(Math.Min(best.Tick + 600, show.Ticks - 200));
+        await Take();
+        await Play(int.MaxValue);
+        double end = main.Hud!.Battle.MatchClock;
+        await Until(() => main.Hud.Battle.MatchClock > end + 1.2);
+        await Take();
+        await Until(() => main.Hud.Battle.MatchClock > end + 7);
+        await Take();
+        main.Hud.Battle.SeeAs(0);
+        await Take();
+
+        async Task Until(Func<bool> ready) { for (int n = 0; n < 6000 && !ready(); n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async Task Play(int tick) => await Until(() => main.Hud!.Battle.Match.World.Tick >= tick || main.Hud.Battle.AtEnd);
+        async Task Jump(int tick)
+        {
+            show.JumpTo(tick);
+            await Until(() => show.Target < 0);
+            main.Hud!.Battle.LookFrom(new Vector2(best.X, best.Y) / 1000, 150, 0);
+        }
+        async Task Take()
+        {
+            GetViewport().Disable3D = false;
+            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{picture++:00}.png");
+            GetViewport().Disable3D = true;
+        }
+    }
+
     private async Task Run()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--replay")) { await Jumps(); return; }
         Power? power = Option("weapon") is { } id ? Power.All.First(p => p.Id == id) : null;
         string country = power?.Country is { Length: > 0 } of ? of : "egypt";
         MatchSetup setup = MatchSetup.Bases(2, red: null);

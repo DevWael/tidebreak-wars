@@ -131,19 +131,18 @@ public partial class Effects
         }
     }
 
-    /// <summary>It hits the ground, all along where it lies.</summary>
+    /// <summary>It hits the ground, all along where it lies. What falls into the sea: see Plumes.Surge.</summary>
     public void Crash(Vector3 from, Vector3 way, float length, Func<Vector3, (Vector3 Place, bool Wet)> on)
     {
         Vector3 side = Vector3.Up.Cross(way);
         for (float far = 0; far <= length; far += 7)
         {
             (Vector3 place, bool wet) = on(from + way * far);
-            float size = 1.5f + 0.5f * far / length;
-            if (wet) { Splash(place, 5 * size); Splash(place + side * 5, 3 * size); Splash(place - side * 5, 3 * size); }
-            else Explode(place + Vector3.Up * 2, size);
+            if (wet) continue;
+            Explode(place + Vector3.Up * 2, 1.5f + 0.5f * far / length);
             for (int n = 0; n < 7; n++)
                 foreach (int to in (ReadOnlySpan<int>)[-1, 1])
-                    Add(wet ? Kind.Spray : Kind.Smoke, place + side * to * 6 + Vector3.Up * 0.8f, side * to * Any(17, 32) + Vector3.Up * (wet ? Any(8, 16) : Any(0.5f, 4)) + way * Any(-6, 6), Any(2.2f, 3.4f), 3.4f, wet ? Any(1.1f, 1.8f) : Any(2, 3.6f), wet ? Foam : Dust with { A = 0.75f });
+                    Add(Kind.Smoke, place + side * to * 6 + Vector3.Up * 0.8f, side * to * Any(17, 32) + Vector3.Up * Any(0.5f, 4) + way * Any(-6, 6), Any(2.2f, 3.4f), 3.4f, Any(2, 3.6f), Dust with { A = 0.75f });
         }
     }
 }

@@ -36,7 +36,8 @@ public sealed partial class World
     {
         int side = _pad[i] % 2 == 0 ? -1 : 1, pair = _pad[i] / 2;
         (int right, int ahead) = TypeOf(mother).Hull.Length > 1 ? (side * 2900, 3600 - pair * 6400) : (side * (4300 + pair * 3300), -400 - pair * 900);
-        return (X[mother] + (FaceX[mother] * ahead + FaceY[mother] * right) / 1000, Y[mother] + (FaceY[mother] * ahead - FaceX[mother] * right) / 1000);
+        // Her wings can reach over the edge of the map.
+        return (Math.Clamp(X[mother] + (FaceX[mother] * ahead + FaceY[mother] * right) / 1000, 0, Map.Wide * Map.CellSize - 1), Math.Clamp(Y[mother] + (FaceY[mother] * ahead - FaceX[mother] * right) / 1000, 0, Map.High * Map.CellSize - 1));
     }
 
     private void RunBroods()

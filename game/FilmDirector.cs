@@ -54,8 +54,9 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         double[] lengths = [.. units.Select(u => u * unit)];
         // The blow falls on a bar: one unit after the last cut, or with the last chord of all.
         double lead = last ? lengths[^1] : unit * (units[^1] > 2 && unit < 1.6 ? 2 : 1), tail = lengths[^1] - lead + after;
+        // What a giant throws up needs its time to climb, so the slow part is shorter there.
         var pace = new List<(double, double)>();
-        if (slow) pace.AddRange([(lead - 0.35, 1), (Math.Min(2.6, tail + 0.35), 0.28), (tail, 1)]); else pace.Add((lead + tail, 1));
+        if (slow) pace.AddRange([(lead - 0.35, 1), (Math.Min(scene.Kind == SceneKind.GiantFalls ? 1.3 : 2.6, tail + 0.35), 0.28), (tail, 1)]); else pace.Add((lead + tail, 1));
         double begins = scene.Tick - (slow ? (lead - 0.35) + 0.35 * 0.28 : lead) * 20;
         // What comes before it, backwards. The first shot of many shows how they gather, in quick time.
         var starts = new double[lengths.Length];

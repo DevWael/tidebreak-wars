@@ -149,6 +149,9 @@ public sealed partial class NightView : Node3D
         Add(new Vector2(place.X, place.Z) + way * length / 2, new Vector2(way.Y, -way.X) * wide / 2, way * length / 2, colour, 1);
     }
 
+    /// <summary>Whether there is room for lamps that are only for beauty: those of houses and shots go first.</summary>
+    public bool HasRoom => _count < MostLamps * 2 / 3;
+
     private void Add(Vector2 middle, Vector2 across, Vector2 along, Color colour, float kind)
     {
         if (_count == MostLamps) return;

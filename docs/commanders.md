@@ -11,9 +11,9 @@ Each country has an invented commander who speaks to the player at the start of 
 | `src/Commanders` | `Talk` decides who speaks and when. No Godot, so tests can listen to whole matches |
 | `game/Battle.Commanders.cs`, `CommanderCard.cs`, `CommanderVoice.cs`, `CommanderFace.cs` | The card, the voice and the portrait |
 | `game/sounds/e_<country>_<event><number>.ogg` | A voice, for example `e_north-korea_tide_bad0.ogg` |
-| `game/assets/commanders/<country>.webp` | A portrait, upright, with the face in the upper part |
+| `game/assets/commanders/<country>.webp` | A portrait, upright, and beside it the parts for its moods: see [faces.md](faces.md) |
 
-**A new voice or portrait** needs no code. Put the file into its folder under that name, run `godot --headless --path game --import` once and commit the file together with its `.import`. What is missing is only written, or shows the flag with three stars. Voices are mono, 44.1 kHz, about -16 LUFS (`tools/sounds/level.py`) and dry: the channel "Commanders" makes them sound like a radio.
+**A new voice or portrait** needs no code. Put the file into its folder under that name, run `godot --headless --path game --import` once and commit the file together with its `.import`. What is missing is only written, or shows the flag with three stars. Portraits come from `tools/faces`, see [faces.md](faces.md). Voices are mono, 44.1 kHz, about -16 LUFS (`tools/sounds/level.py`) and dry: the channel "Commanders" makes them sound like a radio.
 
 ## When they speak
 
@@ -50,5 +50,5 @@ Gameplay, "Enemy commanders": voice and text, text only, or off. Off also takes 
 
 ## What is open
 
-- The voice of Egypt has its greeting, defeat and victory; its other lines are only written. All portraits.
+- The voice of Egypt has its greeting, defeat and victory; its other lines are only written.
 - How the computer plays does not follow the temper of its commander yet.

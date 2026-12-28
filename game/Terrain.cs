@@ -65,11 +65,11 @@ public partial class Terrain : Node3D
             (_air.AmbientLightSource, _air.AmbientLightColor, _air.AmbientLightEnergy) = (Godot.Environment.AmbientSource.Color, new Color("d2d8d2"), 1.5f);
             _sun.LightEnergy = 1.6f;
         }
-        AddGround();
-        SetTextures();
+        LoadClock.Of("ground: triangles", AddGround);
+        LoadClock.Of("ground: pictures", SetTextures);
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = new Scenery(Land));
+        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land)));
     }
 
     public override void _EnterTree()
@@ -170,11 +170,8 @@ public partial class Terrain : Node3D
     private void SetTextures()
     {
         int wide = Land.Wide, high = Land.High;
-        ReadOnlySpan<byte> shape = System.Runtime.InteropServices.MemoryMarshal.AsBytes(Land.Shape.AsSpan());
-        Texture2D shapes = _shapes = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgh, shape));
-        using Image colour = Land.Picture();
-        colour.GenerateMipmaps();
-        var foam = GD.Load<Texture2D>("res://assets/terrain/foam.webp");
+        Texture2D shapes = _shapes = Land.ShapePicture();
+        var foam = Ahead.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.SetShaderParameter("shape_map", shapes);
@@ -184,12 +181,12 @@ public partial class Terrain : Node3D
             part.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
             part.SetShaderParameter("map_size", new Vector2(Land.MapWide, Land.MapHigh));
         }
-        _ground.SetShaderParameter("land_colour", ImageTexture.CreateFromImage(colour));
+        _ground.SetShaderParameter("land_colour", Land.ColourPicture());
         _ground.SetShaderParameter("form_map", Land.FormPicture());
         for (int n = 0; n < 2; n++) _ground.SetShaderParameter($"share_{n}", Land.SharePictures()[n]);
         _ground.SetShaderParameter("palette", Land.Palette.Select(p => p == 255 ? -1 : p).ToArray());
-        _ground.SetShaderParameter("colour_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
-        _ground.SetShaderParameter("detail_layers", GD.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
+        _ground.SetShaderParameter("colour_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
+        _ground.SetShaderParameter("detail_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
         float[] tint = Land.Air.Water ?? [1, 1, 1];
         _water.SetShaderParameter("tint", new Vector3(tint[0], tint[1], tint[2]));
         RenderingServer.GlobalShaderParameterSet("snow_cover", Land.Air.Snow);
@@ -197,31 +194,23 @@ public partial class Terrain : Node3D
         {
             _water.SetShaderParameter("freezes", true);
             _water.SetShaderParameter("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
-            _water.SetShaderParameter("floes", GD.Load<Texture2D>("res://assets/terrain/floes.webp"));
+            _water.SetShaderParameter("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
         _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
-        _water.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        _water.SetShaderParameter("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     }
 
     private void AddGround()
     {
-        var shape = new GroundShape(Land);
-        // For the shadows of the cliffs a much coarser ground, a little lower, is enough.
-        float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(GroundShape.ForShadows);
-        float more = shape.Fit(fine, Budget.Ground), moreShadow = shape.Fit(coarse, Budget.GroundShadow);
-        GroundShape.Part[] seen = shape.Parts(fine, h => GroundShape.Sink(h) * more, more), dark = shape.Parts(coarse, h => GroundShape.ForShadows(h) * moreShadow, moreShadow);
+        Landscape.GroundMeshes ground = Land.Meshes();
         int triangles = 0;
-        for (int n = 0; n < seen.Length; n++)
-        {
-            triangles += Add(GroundShape.Mesh(seen[n]), GeometryInstance3D.ShadowCastingSetting.Off);
-            Add(GroundShape.Mesh(dark[n]), GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-        }
-        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"ground: {triangles} triangles, {more:F2} times coarser, its shadow {moreShadow:F2}");
+        foreach (ArrayMesh mesh in ground.Seen) triangles += Add(mesh, GeometryInstance3D.ShadowCastingSetting.Off);
+        foreach (ArrayMesh mesh in ground.Dark) Add(mesh, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"ground: {triangles} triangles, {ground.Coarser:F2} times coarser, its shadow {ground.CoarserShadow:F2}");
 
         int Add(ArrayMesh mesh, GeometryInstance3D.ShadowCastingSetting shadow)
         {
-            mesh.SurfaceSetMaterial(0, _ground);
-            AddChild(new MeshInstance3D { Mesh = mesh, CastShadow = shadow });
+            AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = _ground, CastShadow = shadow }); // the next match on this map has the same meshes
             return mesh.SurfaceGetArrayIndexLen(0) / 3;
         }
     }

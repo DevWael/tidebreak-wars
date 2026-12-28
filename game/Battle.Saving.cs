@@ -25,7 +25,7 @@ public partial class Battle
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
     public bool WorthSaving => CanSave && (Now.Tick - _firstTick >= 10 * Tide.TicksPerSecond || OrdersGiven != _firstOrders);
     /// <summary>How long the last save held up the main thread, in ms.</summary>
-    public double SaveCost { get; private set; }
+    public (double Work, double Took) SaveCost { get; private set; }
 
     /// <summary>The hint about the first water was given.</summary>
     public bool TideSaid { get; set; }
@@ -52,13 +52,14 @@ public partial class Battle
     /// <summary>A small picture of the battlefield as the player sees it, without panels. Empty where nothing can be drawn.</summary>
     public Task<byte[]> TakePicture()
     {
-        long start = Stopwatch.GetTimestamp();
+        WorkClock clock = WorkClock.Start();
         if (_picture == null) AddChild(_picture = new SavePicture());
         Task<byte[]> picture = _picture.Take(Camera);
-        PictureCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        PictureCost = (clock.Work, clock.Took);
         return picture;
     }
-    public double PictureCost { get; private set; }
+    /// <summary>What a save has cost the thread that draws, in ms: its work, and the time by the clock.</summary>
+    public (double Work, double Took) PictureCost { get; private set; }
 
     // Only when the last tick is over. First comes the save, when somebody wants one, and then the tick.
     private void StartStep(bool tick)
@@ -66,7 +67,7 @@ public partial class Battle
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
         if (wanted == null) { if (tick) _step = Task.Run(Play); return; }
         _wanted = null;
-        long start = Stopwatch.GetTimestamp();
+        WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
         try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack }, Things.Write(Remember())); }
@@ -79,7 +80,7 @@ public partial class Battle
                 catch (Exception problem) { wanted.SetException(problem); }
             if (tick) Play();
         });
-        SaveCost = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        SaveCost = (clock.Work, clock.Took);
     }
 
     /// <summary>A save while no tick comes: in a menu, or while the match stands still.</summary>
@@ -224,7 +225,7 @@ public partial class Battle
         [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
         [(typeof(Battle), "Scars")] = "the ground is made again without its craters, and soon there are new ones", [(typeof(Battle), "WaterMarks")] = Short, [(typeof(Battle), "_jolt")] = Short,
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short,
-        [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
+        [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
         [(typeof(Alerts), "battle")] = Made,
     };

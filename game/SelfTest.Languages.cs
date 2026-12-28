@@ -56,9 +56,10 @@ public partial class SelfTest
             await CheckLanguageOfPad(tongue);
             await CheckLanguageOfMaps(tongue);
             await CheckLanguageOfFilm(tongue);
+            HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
-            Told("has a text for everything that was shown", Language.Around.Where(IsWord).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
+            Told("has a text for everything that was shown", Language.Around.Where(text => IsWord(text, names)).Where(IsStrange).Except(Language.All.SelectMany(t => (string[])[t.Name, t.English]))); // a language keeps its own name
             Told("cuts no text", Language.Cut);
             Told("has a sign in its fonts for every letter", new[] { Look.Letters, Look.Strong, Look.Title }.SelectMany(font => Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray()).SelectMany(t => t).Distinct()
                 .Where(c => c > ' ' && !char.IsControl(c) && c is not (>= '\u200B' and <= '\u200F') && c is not (>= '\u2066' and <= '\u2069') && !Has(font, c)).Select(c => $"{c}")).Distinct());
@@ -86,7 +87,7 @@ public partial class SelfTest
 
     private static IEnumerable<string> WordsOf(string text) => System.Text.RegularExpressions.Regex.Matches(text, @"[\p{IsBasicLatin}\p{IsLatin-1Supplement}\p{IsLatinExtended-A}-[\P{L}]]{3,}").Select(m => m.Value.ToLowerInvariant()); // no text
 
-    private static bool IsWord(string text) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !KeyNamesOf().Any(k => text == k);
+    private static bool IsWord(string text, HashSet<string> names) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !names.Contains(text);
 
     /// <summary>What a player calls his saves in the pictures.</summary>
     private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse"];
@@ -398,7 +399,7 @@ public partial class SelfTest
             float room = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14;
             wrong.AddRange(plan.Goals.Where(g => Look.Wide(T(g.Text), 16, Look.Title) > room).Select(g => $"the goal '{T(g.Text)}' needs {Look.Wide(T(g.Text), 16, Look.Title):F0} and has {room:F0}"));
             // Three lines are read at a glance.
-            wrong.AddRange(plan.Events.SelectMany(e => e.Do).Where(d => d.Say != null && CommanderCard.HighOf(T(d.Text!)) > 24 + 30 + 3 * 24).Select(d => $"too long to say: '{T(d.Text!)}'"));
+            wrong.AddRange(plan.Events.SelectMany(e => e.Do).Where(d => d.Say != null && CommanderCard.LinesOf(T(d.Text!)) > 3).Select(d => $"too long to say: '{T(d.Text!)}'"));
         }
         async Task Read(string what)
         {
@@ -515,8 +516,10 @@ public partial class SelfTest
     {
         var wrong = new List<string>();
         Vector2 screen = GetViewport().GetVisibleRect().Size;
-        var sheet = new ColorRect { Color = Colors.Black, Size = screen, ZIndex = 100 };
-        main.AddChild(sheet);
+        var over = new CanvasLayer { Layer = 100 }; // over the first screen
+        var sheet = new ColorRect { Color = Colors.Black, Size = screen };
+        over.AddChild(sheet);
+        main.AddChild(over);
         void Line(string text, int size, Vector2 at, float room, int least)
         {
             size = Menu.Letters(text, size, room, FilmPage.Wide);
@@ -532,7 +535,7 @@ public partial class SelfTest
         foreach (string word in (string[])[T("Victory"), T("Defeat")]) if (Look.Wide(word.Caps(), 148, FilmPage.Wide) > screen.X * 0.96f) wrong.Add($"'{word}' is wider than the screen");
         await Frames(3);
         Shoot($"{tongue.Id}-film");
-        sheet.QueueFree();
+        over.QueueFree();
         Check($"{tongue.English}: the words of a film fit", wrong.Count == 0, "\n     " + string.Join("\n     ", wrong));
         await Frames(2);
     }
