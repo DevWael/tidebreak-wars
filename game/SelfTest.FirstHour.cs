@@ -70,7 +70,7 @@ public partial class SelfTest
         Check("what cannot be built yet is not in the menu", hidden > 0 && Newcomer.IsEased(battle.Match.Setup), $"{hidden}");
         battle.SkipTo(2 * 60 * Tide.TicksPerSecond);
         World world = battle.Match.World;
-        Check("one light vehicle of the enemy has come to him", battle.Match.Log.Count(l => l.Tick is < 1410 && l.Tick % 200 is >= 100 and < 104 && l.Command is { Kind: OrderKind.AttackMove, Player: 1, Units.Length: 1 }) >= 3, $"{battle.Match.Log.Count}");
+        Check("one light vehicle of the enemy has come to him", battle.Match.Log.Count(l => l.Tick is < 2600 && l.Tick % 200 is >= 100 and < 104 && l.Command is { Kind: OrderKind.Move, Player: 1, Units.Length: 1 }) >= 3, $"{battle.Match.Log.Count}");
         Vector3 enemy = battle.GroundOf(battle.EnemyHome);
         Check("the enemy base is no secret of the map", battle.Match.Setup.MapKnown && enemy.IsFinite() && world.Count > 0);
         Newcomer.Pretends = null;

@@ -43,20 +43,24 @@ public static class Newcomer
         return own with { Income = own.Income / 2, Speed = own.Speed * 60 / 100, Damage = own.Damage * 80 / 100 };
     }
 
-    private const int Leaves = 5 * Tide.TicksPerSecond, Again = 10 * Tide.TicksPerSecond, Arrived = 70 * Tide.TicksPerSecond;
+    private const int Leaves = 5 * Tide.TicksPerSecond, Again = 10 * Tide.TicksPerSecond, Arrived = 130 * Tide.TicksPerSecond;
+    private const long Near = 35_000L * 35_000;
 
     /// <summary>
-    /// A light vehicle of the enemy comes to the base of a beginner as the match begins, over the water, and is there within a minute. Easy would send nobody
-    /// before minute ten. It dies to the tanks that stand there and does nothing to buildings; a tank took the smelter of whoever looked elsewhere. It is
-    /// told several times, because its own commander has other plans. These are orders like every other, in the log of the match, so a replay has them by itself, and the rules know nothing of it.
+    /// A light vehicle of the enemy comes to the tanks of a beginner as the match begins, over the water, and is there within a minute. Easy would send nobody
+    /// before minute ten. It goes to the tanks and not to the base, because it took the smelter of whoever had his tanks elsewhere. It is told several times,
+    /// because its own commander has other plans. These are orders like every other, in the log of the match, so a replay has them by itself, and the rules know nothing of it.
     /// </summary>
     internal static Command? Visit(Match match)
     {
         World world = match.World;
         int tick = world.Tick;
         if (tick >= Arrived || tick % Again != Leaves || !IsEased(match.Setup)) return null;
-        int guest = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == 1 && world.Kind[i] == Mover.Hover && world.TypeOf(i).Damage > 0, -1);
-        return guest < 0 ? null : new Command(1, OrderKind.AttackMove, world.Map.Home(world.StartOf(0), Mover.Land), -1, [world.IdOf(guest)]);
+        int guest = First(1, Mover.Hover), tank = First(0, Mover.Tank);
+        if (guest < 0 || tank < 0 || world.Map.Between(world.CellOf(guest), world.CellOf(tank)) < Near) return null; // there it does what it wants
+        return new Command(1, OrderKind.Move, world.CellOf(tank), -1, [world.IdOf(guest)]);
+
+        int First(int player, Mover kind) => Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] == kind && world.TypeOf(i).Damage > 0, -1);
     }
 
     /// <summary>Whether a match is such a first one. It can be read from the match itself, so a saved one still knows it.</summary>
