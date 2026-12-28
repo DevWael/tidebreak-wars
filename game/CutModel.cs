@@ -23,7 +23,7 @@ public sealed class CutModel
     public sealed record Cut(Vector3 Middle, Vector3 Half, Vector3 Out, float Area, Piece Kind, int Part, int Group);
 
     /// <summary>What the mesh is made of. It is read on the thread of the drawing.</summary>
-    public sealed record Raw(Vector3[] Points, Vector3[] Normals, float[] Tangents, Vector2[] Uv, Vector2[] Uv2, float[] Colours, int[] Corners);
+    public sealed record Raw(Vector3[] Points, Vector3[] Normals, float[] Tangents, Vector2[] Uv, Vector2[] Uv2, int[] Corners);
 
     /// <summary>How something is cut.</summary>
     /// <param name="Edge">No triangle is longer than this, in m, so that a cut can go through it.</param>
@@ -49,7 +49,7 @@ public sealed class CutModel
         Vector2[] Two(Mesh.ArrayType kind) => data[(int)kind].VariantType == Variant.Type.Nil || data[(int)kind].AsVector2Array() is { Length: 0 } ? new Vector2[points.Length] : data[(int)kind].AsVector2Array();
         float[] tangents = data[(int)Mesh.ArrayType.Tangent].VariantType == Variant.Type.Nil ? [] : data[(int)Mesh.ArrayType.Tangent].AsFloat32Array();
         if (tangents.Length == 0) { tangents = new float[points.Length * 4]; for (int n = 0; n < points.Length; n++) (tangents[n * 4], tangents[n * 4 + 3]) = (1, 1); }
-        return new Raw(points, data[(int)Mesh.ArrayType.Normal].AsVector3Array(), tangents, Two(Mesh.ArrayType.TexUV), Two(Mesh.ArrayType.TexUV2), [], data[(int)Mesh.ArrayType.Index].AsInt32Array());
+        return new Raw(points, data[(int)Mesh.ArrayType.Normal].AsVector3Array(), tangents, Two(Mesh.ArrayType.TexUV), Two(Mesh.ArrayType.TexUV2), data[(int)Mesh.ArrayType.Index].AsInt32Array());
     }
 
     /// <summary>The mesh with all pieces. CUSTOM0.x is the number of the piece, and CUSTOM0.y is 1 where it is torn.</summary>

@@ -28,7 +28,8 @@ public sealed partial class WaveDrift : MultiMeshInstance3D
             float luck = dice.NextSingle();
             Vector3 size = luck < 0.45f ? new Vector3(0.55f, 0.55f, 4 + 4 * dice.NextSingle()) : luck < 0.8f ? new Vector3(1.1f, 0.18f, 3 + 2 * dice.NextSingle()) : Vector3.One * (1.2f + 0.8f * dice.NextSingle());
             size *= 1.45f;
-            _things[n] = new Thing((dice.NextSingle() * 2 - 1) * (half - 8), dice.NextSingle() * 9, length * (0.12f + 0.95f * Mathf.Sqrt(dice.NextSingle())), dice.NextSingle() * Mathf.Tau, size, 0.8f + 1.6f * dice.NextSingle());
+            float behind = dice.NextSingle() * 9;
+            _things[n] = new Thing((dice.NextSingle() * 2 - 1) * (half - 8), behind, Math.Min(length - behind - 3, length * (0.12f + 0.95f * Mathf.Sqrt(dice.NextSingle()))), dice.NextSingle() * Mathf.Tau, size, 0.8f + 1.6f * dice.NextSingle());
             _lies[n] = Vector3.Inf;
             Multimesh.SetInstanceColor(n, colours[dice.Next(colours.Length)] * (0.8f + 0.4f * dice.NextSingle()));
         }
@@ -66,12 +67,13 @@ public sealed partial class WaveDrift : MultiMeshInstance3D
                 float ground = _terrain.Land.HeightAt(place.X, place.Z);
                 place.Y = Math.Max(level, ground) + 0.3f + Math.Max(0, Math.Max(high, 2.2f) * (0.25f + 0.80f * lifted) - Math.Max(0, ground - level) * 0.8f);
                 turned = new Basis(Vector3.Up, thing.Turn + round * 0.3f) * new Basis(Vector3.Right, round * 1.4f);
-                if (high < 0.8f) continue;
+                if (high < 0.8f) { Hide(n); continue; }
             }
-            if (!world.Knows(place)) continue;
+            if (!world.Knows(place)) { Hide(n); continue; }
             Multimesh.SetInstanceTransform(n, new Transform3D(turned * Basis.FromScale(thing.Size * Math.Max(fade, 0.001f)), place));
             shown = n + 1;
         }
+        void Hide(int n) => Multimesh.SetInstanceTransform(n, new Transform3D(Basis.FromScale(Vector3.One * 0.001f), new Vector3(0, -50, 0)));
         Multimesh.VisibleInstanceCount = fade <= 0 ? 0 : shown;
         if (high < 0.8f) return;
         for (; _wetted < run; _wetted += 5)

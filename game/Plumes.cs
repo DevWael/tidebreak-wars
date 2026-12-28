@@ -13,7 +13,7 @@ public sealed partial class Plumes : Node3D
     private static readonly float[] Share = [0.4f, 0.75f, 1];
     public enum Of { Fire = 1, Smoke = 2, Spray = 3 }
 
-    public static readonly Color Soot = new(0.028f, 0.025f, 0.023f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Grey = new(0.36f, 0.35f, 0.33f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f), Steam = new(0.72f, 0.74f, 0.75f, 0.35f);
+    public static readonly Color Soot = new(0.028f, 0.025f, 0.023f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
 
     private readonly MultiMesh _puffs, _chips;
     private readonly ShaderMaterial _paint, _stuff;

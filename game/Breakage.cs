@@ -42,16 +42,22 @@ public sealed partial class Breakage : Node3D
         public int Weight { get; internal init; }
         /// <summary>Its way, or nothing as long as it is worked out.</summary>
         public Collapse? Way { get; internal set; }
-        public bool Gone { get; internal set; }
+        public bool Gone { get => _gone; internal set => _gone = value; }
+        private volatile bool _gone; // its worker looks at it
         /// <summary>What it is, for whoever made it.</summary>
         public object? Tag { get; init; }
+        internal bool Old; // it happened long ago: nobody sees how
         internal int Slot = -1, Landed;
         internal Task<(Collapse Way, byte[] Picture)>? Work;
         public float Sinks = 5;
     }
 
     private readonly Dictionary<string, Look> _looks = [];
-    private readonly Dictionary<Shader, Shader> _shaders = [];
+    // Kept from match to match, because a jump in a replay makes everything new.
+    private static readonly Dictionary<string, Task<CutModel>> Cuts = [];
+    private static readonly Dictionary<Shader, Shader> Torn = [];
+    // Two at a time, so that hundreds of losses at once do not stand before the next step of the rules.
+    private static readonly TaskFactory Workers = new(new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler);
     private readonly List<Broken> _all = [];
     private readonly bool[] _taken = new bool[Slots];
     private readonly Texture2DArray _poses = new();
@@ -75,8 +81,12 @@ public sealed partial class Breakage : Node3D
     {
         if (_looks.TryGetValue(name, out Look? known)) return known;
         (Mesh[] levels, ShaderMaterial paint) = skin();
-        CutModel.Raw raw = CutModel.Read(levels, most);
-        return _looks[name] = new Look { Manner = manner, Paint = Broke(paint, manner), Cutting = Task.Run(() => new CutModel(raw, manner)) };
+        if (!Cuts.TryGetValue(name, out Task<CutModel>? cutting))
+        {
+            CutModel.Raw raw = CutModel.Read(levels, most);
+            Cuts[name] = cutting = Workers.StartNew(() => new CutModel(raw, manner));
+        }
+        return _looks[name] = new Look { Manner = manner, Paint = Broke(paint, manner), Cutting = cutting };
     }
 
     // ---- The paint ----
@@ -146,7 +156,7 @@ public sealed partial class Breakage : Node3D
     /// </summary>
     private ShaderMaterial Broke(ShaderMaterial whole, CutModel.Manner manner)
     {
-        if (!_shaders.TryGetValue(whole.Shader, out Shader? torn))
+        if (!Torn.TryGetValue(whole.Shader, out Shader? torn))
         {
             string code = whole.Shader.Code;
             code = Regex.Replace(code, @"render_mode[^;]*;", "");
@@ -158,7 +168,7 @@ public sealed partial class Breakage : Node3D
             (_, to) = Body(code, "void fragment()"); // no text
             code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3") + code[to..]; // no text
             code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
-            _shaders[whole.Shader] = torn = new Shader { Code = code };
+            Torn[whole.Shader] = torn = new Shader { Code = code };
         }
         var paint = new ShaderMaterial { Shader = torn };
         foreach (Godot.Collections.Dictionary one in whole.Shader.GetShaderUniformList())
@@ -180,7 +190,8 @@ public sealed partial class Breakage : Node3D
 
     /// <summary>Lets something break. Nothing comes back when its model is not cut yet, or when there is no room for one so light.</summary>
     /// <param name="lives">It still stands and is drawn instead of the whole one: see Broken.Pose.</param>
-    public Broken? Break(Look look, Collapse.Scene scene, Color colour, float stays, int weight, bool lives = false, object? tag = null)
+    /// <param name="old">It broke long ago: it lies there at once.</param>
+    public Broken? Break(Look look, Collapse.Scene scene, Color colour, float stays, int weight, bool lives = false, object? tag = null, bool old = false)
     {
         if (Ready(look) is not { } cut) return null;
         int slot = Array.IndexOf(_taken, false, 0, Room[Video.Get(Setting.Effects)]);
@@ -193,8 +204,9 @@ public sealed partial class Breakage : Node3D
             Free(least);
         }
         _taken[slot] = true;
-        var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag };
-        broken.Work = Task.Run(() => { var way = new Collapse(cut, scene); return (way, way.ToPicture()); });
+        var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag, Old = old };
+        broken.Work = Workers.StartNew(() => { if (broken.Gone) return default; // somebody else has its place already
+            var way = new Collapse(cut, scene); return (way, way.ToPicture()); });
         _all.Add(broken);
         return broken;
     }
@@ -242,6 +254,7 @@ public sealed partial class Breakage : Node3D
                 _poses.UpdateLayer(image, broken.Slot);
                 broken.Work = null;
                 broken.Born = clock; // it begins now
+                if (broken.Old) (broken.Born, broken.Landed) = (clock - 99, broken.Way.Landings.Count);
             }
             float age = (float)(clock - broken.Born), gone = broken.Lives ? 0 : Mathf.Clamp((age - broken.Stays) / broken.Sinks, 0, 1);
             if (gone >= 1) { Free(broken); continue; }
@@ -278,5 +291,6 @@ public sealed partial class Breakage : Node3D
     public override void _ExitTree()
     {
         try { Settle(); } catch (AggregateException) { } // told already
+        if (Cuts.Count > 80) Cuts.Clear(); // about 1 MB each
     }
 }

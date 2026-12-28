@@ -21,15 +21,15 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 
 - Small things stay small. A tank makes one ball of fire and one thread of smoke; large dust, a shock wave and shaking are only for large buildings, ships and big weapons. Lost units still make no sound.
 - Ruins stay 48 s, wrecks of ships 55 s, those of vehicles 26 s. Then they go into the ground. Where somebody builds again they go at once, and nobody is stopped by them: they are not in the rules.
-- A loaded match shows no ruins, craters or oil: they are gone within minutes anyway, and a save stays small. Badly hit buildings get their holes again.
+- A loaded match shows no ruins, craters or oil: they are gone within minutes anyway, and a save stays small. Badly hit buildings have their holes at once, and so do those that a scout finds in that state.
 - Fog: something breaks only for who saw it happen. Dust and small pieces show only where somebody sees now.
-- No strobes. Flashes fade, fires breathe slowly.
+- No strobes. Flashes fade, fires breathe slowly. Without "Bright flashes" the light of the nuclear blast is a quarter as strong, and the rest of the picture hardly gets darker.
 
 ## How it works
 
 1. **`CutModel`** cuts the model of a type when the first of them is seen, beside the game. What is joined in the file stays together when it is small; walls and roofs are cut along ragged lines and get an edge as thick as a wall; whatever turns or slides is a piece of its own; what is high and thin is a chimney. So a new model needs no line anywhere.
 2. **`Collapse`** works out the way of every piece once, when the thing breaks, also beside the game: boxes that fall, turn, hit the real ground and come to rest, and before that go with what carries them (a falling tower, half a ship, a spinning aircraft). `Ruin` names the ways to break; a new one is a method there.
-3. **`Breakage`** puts that into a layer of one stack of pictures, and the graphics card reads from it where each piece is. A thing that breaks is one drawing. The paint is the shader of the whole model with some lines added when the game starts, so ruins always wear what the building wears.
+3. **`Breakage`** puts that into a layer of one stack of pictures, and the graphics card reads from it where each piece is. A thing that breaks is one drawing. The paint is the shader of the whole model with some lines added when the game starts, so ruins always wear what the building wears. It looks for the names `burnt`, `hurt` and `unlit`; the self-test tells when somebody renames them.
 4. **`Plumes`** are dust, fire and small pieces whose whole life is known at their birth: two lists of a fixed length that the graphics card moves.
 5. **`Scars`, `WaterMarks`** are craters and burnt earth, rings, foam and oil. **`Shock`** tells trees and sea of the two strongest blasts. **`Scenery.Trees`** fells trees.
 6. **`Battle.Breaking`** decides what breaks how, and what burns with it.
@@ -42,7 +42,11 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 | Damaged buildings with holes | 14 |
 | Pieces of one thing | 48 |
 | Puffs and small pieces | 1,800 and 700 |
+| Craters, burnt places | 160, 70 |
+| Rings, foam, burning oil | 64, 36, 14 |
+| Trees that fall at the same time | 50, 110 or 180 by the setting Effects |
+| Working out how things fall | two at the same time, so that the rules never wait behind hundreds of losses |
 
 `PARTS=breaking tools/selftest.sh` breaks all models in all ways and loses 240 tanks in one moment.
 
-**For pictures:** `tools/stage.sh ... "--wreck=SECONDS,NUMBER;..."` destroys units of `--units` by their number in the list, `SECONDS,NUMBER,PERCENT` only takes so much of their health. `--marks=` leaves craters, burns, rings, foam and oil (see `Battle.Ground.cs`), and `--no-dust` shows the pieces alone.
+**For pictures:** `tools/stage.sh ... "--wreck=SECONDS,NUMBER;..."` destroys units of `--units` by their number in the list, `SECONDS,NUMBER,PERCENT` only takes so much of their health. `--marks=` leaves craters, burns, rings, foam and oil (see `Battle.Ground.cs`), and `--no-dust` shows the pieces alone. `--film=FOLDER` takes a strip of a great weapon or of a falling bridge (see `Film.cs`).

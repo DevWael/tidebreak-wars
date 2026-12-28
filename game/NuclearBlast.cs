@@ -60,7 +60,7 @@ public sealed partial class NuclearBlast : Node3D
 
         // White at first, and so near the ground that everything throws a long hard shadow. The shadows cost a lot, so only for the first seconds.
         _light.Position = root + Vector3.Up * (19 + high * 0.5f);
-        _light.LightEnergy = 95 * Mathf.Exp(-age / 1.0f) + 9 * Mathf.Exp(-age / 4);
+        _light.LightEnergy = (Settings.Has(Habit.BrightFlashes) ? 95 : 25) * Mathf.Exp(-age / 1.0f) + 9 * Mathf.Exp(-age / 4);
         _light.LightColor = new Color("fff3e2").Lerp(new Color("ff9a52"), Mathf.SmoothStep(0.3f, 2.4f, age));
         _light.Visible = _light.LightEnergy > 0.05f;
         _light.ShadowEnabled = age < 3 && Video.Get(Setting.Shadows) >= 3;

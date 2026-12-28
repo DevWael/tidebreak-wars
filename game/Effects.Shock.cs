@@ -50,9 +50,6 @@ public partial class Effects
         }
     }
 
-    /// <summary>A flat light on the ground that goes out slowly, as of an ember.</summary>
+    /// <summary>An ember that flies.</summary>
     public void Cinder(Vector3 place, Vector3 way, float size, float life) => Add(Kind.Spark, place, way, size, 0, life, Ember);
-
-    /// <summary>Broken wood and foam that a wave carries.</summary>
-    public void Drip(Vector3 place) => Add(Kind.Spray, place, Around(1), 0.5f, 0.7f, 0.6f, Foam with { A = 0.6f });
 }

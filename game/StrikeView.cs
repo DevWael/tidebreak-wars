@@ -73,7 +73,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             seen.Target.QueueFree();
             _all.RemoveAt(n);
         }
-        terrain.Dazzle(dazzle);
+        terrain.Dazzle(dazzle * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.2f));
         _marks?.Show(moment.Now);
     }
 

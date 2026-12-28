@@ -20,7 +20,8 @@ public partial class Battle
     private Breakage _breakage = null!;
     private Plumes _plumes = null!;
     private readonly HashSet<int> _known = [];                                      // types that are cut, or have nothing to cut
-    private readonly Dictionary<int, (int Id, int Harm, Breakage.Broken Broken)> _wounds = []; // buildings that stand with holes, by slot
+    private sealed class Hole { public int Id, Harm; public Breakage.Broken Broken = null!; public Breakage.Broken? Before; } // the one before stands until the way of the new one is known
+    private readonly Dictionary<int, Hole> _wounds = [];                            // buildings that stand with holes, by slot
     private const int MostWounds = 14;
     /// <summary>For tests and measurements.</summary>
     public Breakage Breaking => _breakage;
@@ -57,6 +58,7 @@ public partial class Battle
         (CutModel.Manner manner, int triangles) = MannerOf(type);
         return ((type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type)).Levels, manner, triangles);
     }
+    internal string SkinShader(UnitType type) => (type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type)).Paint.Shader.Code;
     internal bool ReadyToBreak(UnitType type) => LookOf(type) is { Cut: not null };
     /// <summary>For tests: how long the last picture took for everything here, in ms.</summary>
     internal double BreakingCost { get; private set; }
@@ -86,14 +88,14 @@ public partial class Battle
         if (where.Origin.DistanceTo(spot) > 12 || where.Basis.Determinant() == 0) where = new Transform3D(new Basis(Vector3.Up, _before.Heading[unit]), spot);
         float level = WaterLevel, heading = _before.Heading[unit];
         bool wet = _terrain.Land.HeightAt(spot.X, spot.Z) < level - 0.5f;
-        Ruin how = type.IsBuilding ? HowFalls(look, type) : flew ? Ruin.Crash : Sails(type) ? Ruin.Ship : Ruin.Vehicle;
+        Ruin how = type.IsBuilding ? HowFalls(look, type) : flew ? Ruin.Crash : Sails(type) ? Ruin.Ship : type.Mover == Mover.Air ? Ruin.Fold : Ruin.Vehicle;
         bool slow = flew && World.FallsHard(type);
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Vector3 speed = flew ? ahead * (type.Jet && !slow ? 26 : slow ? 5 : 9) : default;
         Landscape land = _terrain.Land;
         var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at) : UnitModels.Moved(type, moves, part, at), land.HeightAt, level, BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport);
-        if (_wounds.Remove(unit, out var wound)) { _breakage.Free(wound.Broken); _buildings.InPieces.Remove(unit); }
-        float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => 48 };
+        Heal(unit);
+        float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => type.IsBuilding ? 48 : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
         if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), stays, weight, tag: new Remains(type, scene, wet)) is not { } broken) return false;
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
@@ -164,7 +166,15 @@ public partial class Battle
     {
         // Who was repaired, sold or lost is whole again, or gone.
         foreach (int slot in _wounds.Keys.ToArray())
-            if (!Now.Alive[slot] || Now.Id[slot] != _wounds[slot].Id || Now.Health[slot] > 0.62f) { _breakage.Free(_wounds[slot].Broken); _wounds.Remove(slot); _buildings.InPieces.Remove(slot); }
+            if (!Now.Alive[slot] && !Now.Remembered[slot] || Now.Id[slot] != _wounds[slot].Id || Now.Health[slot] > 0.62f) Heal(slot);
+    }
+
+    private void Heal(int slot)
+    {
+        if (!_wounds.Remove(slot, out Hole? hole)) return;
+        _breakage.Free(hole.Broken);
+        if (hole.Before != null) _breakage.Free(hole.Before);
+        _buildings.InPieces.Remove(slot);
     }
 
     /// <summary>A badly hit building loses some of its pieces and stands with holes, later with a leaning chimney.</summary>
@@ -172,23 +182,25 @@ public partial class Battle
     {
         float health = Now.Health[i];
         int harm = health < 0.24f ? 2 : health < 0.46f ? 1 : 0;
-        bool has = _wounds.TryGetValue(i, out var old);
-        if (has && _breakage.Shows(old.Broken))
+        bool has = _wounds.TryGetValue(i, out Hole? old);
+        if (has && _breakage.Shows(old!.Broken) && old.Before != null) { _breakage.Free(old.Before); old.Before = null; }
+        if (has && (old!.Before ?? old.Broken) is var seen && _breakage.Shows(seen))
         {
             (Transform3D where, Color moves) = _buildings.LastOf(i);
-            (old.Broken.Where, old.Broken.Colour) = (where, Paint.Of(Now.Team[i], Now.Player[i]));
-            float burnt = moves.A % 1;
-            old.Broken.Pose = new Color(moves.R, moves.G, burnt, Mathf.Floor(moves.A));
+            foreach (Breakage.Broken one in (ReadOnlySpan<Breakage.Broken>)[seen, old.Broken])
+                (one.Where, one.Colour, one.Pose) = (where, Paint.Of(Now.Team[i], Now.Player[i]), new Color(moves.R, moves.G, moves.A % 1, Mathf.Floor(moves.A)));
             _buildings.InPieces.Add(i);
         }
-        if (harm == 0 || has && old.Harm >= harm || !Now.Alive[i] || Now.Unfolded[i] < 1 || !has && _wounds.Count >= MostWounds || LookOf(type) is not { Cut: not null } look) return;
+        if (harm == 0 || has && (old!.Harm >= harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || !has && _wounds.Count >= MostWounds || LookOf(type) is not { Cut: not null } look) return;
         (Transform3D stands, Color pose) = _buildings.LastOf(i);
         if (stands.Origin.DistanceTo(Now.Place[i]) > 12) return;
         Color then = pose;
         var scene = new Collapse.Scene(Ruin.Wound, stands, pose, (part, at) => BuildingModels.Moved(type, then, part, at), _terrain.Land.HeightAt, WaterLevel, BlowFrom(i, stands.Origin), Now.Id[i], Harm: harm);
-        if (_breakage.Break(look, scene, Paint.Of(Now.Team[i], Now.Player[i]), float.MaxValue, 3, lives: true, tag: new Remains(type, scene, false)) is not { } broken) return;
-        if (has) _breakage.Free(old.Broken);
-        _wounds[i] = (Now.Id[i], harm, broken);
+        // Who comes to see it only now, or loads a match, finds the holes and does not see them happen.
+        bool now = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] && _before.Health[i] >= (harm > 1 ? 0.24f : 0.46f);
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[i], Now.Player[i]), float.MaxValue, 3, lives: true, tag: new Remains(type, scene, false), old: !now) is not { } broken) return;
+        _wounds[i] = new Hole { Id = Now.Id[i], Harm = harm, Broken = broken, Before = has ? old!.Broken : null };
+        if (!now) return;
         float wide = type.Wide * 0.6f, high = look.Cut!.Box.Size.Y * 0.6f;
         _plumes.Ball(stands.Origin + Vector3.Up * high, 1.3f + wide * 0.08f);
         _plumes.Scatter(stands.Origin + Vector3.Up * high, wide, 8, 12, new Color(0.34f, 0.30f, 0.27f), 0.4f, 0.6f);
@@ -213,14 +225,14 @@ public partial class Battle
                 case Ruin.Ship: Sinking(it, way, heart, age, level, delta); break;
                 case Ruin.Crash: Spiral(broken, it, way, heart, age, level, delta); break;
                 default:
-                    if (!it.Banged && age > 1.6f) { it.Banged = true; if (!it.Water) Scars.Burn(it.Scene.Stands.Origin, it.Type.Wide * 1.2f, 170); }
+                    if (!it.Banged && age > 1.6f) { it.Banged = true; if (!it.Water) Scars.Burn(it.Scene.Stands.Origin, it.Type.IsBuilding ? it.Type.Wide * 1.2f : 5, it.Type.IsBuilding ? 170 : 80); if (!it.Type.IsBuilding) { _plumes.Ball(heart, 1.8f); _plumes.Fire(it.Scene.Stands.Origin + Vector3.Up * 0.8f, 1.1f, 13, 1, 0.3f); } }
                     // A plant that made power ends in arcs of light.
                     if (it.Type.Role is Role.Power && age < 5 && (it.Arcs -= delta) < 0)
                     {
-                        it.Arcs = _plumes.Any(0.16f, 0.5f) + age * 0.08f;
+                        it.Arcs = _plumes.Any(0.45f, 0.8f) + age * 0.08f;
                         float wide = it.Type.Wide * 0.8f;
                         Vector3 from = it.Scene.Stands.Origin + new Vector3(_plumes.Any(-wide, wide), _plumes.Any(1, 5), _plumes.Any(-wide, wide)), to = it.Scene.Stands.Origin + new Vector3(_plumes.Any(-wide, wide), 0.6f, _plumes.Any(-wide, wide)) * 1.3f;
-                        _effects.Lightning(from, to, 0.8f);
+                        _effects.Lightning(from, to, 0.8f, 1);
                     }
                     break;
             }
@@ -241,7 +253,7 @@ public partial class Battle
         {
             if (ruin.Lives || ruin.Tag is not Remains { Type.IsBuilding: true } it || it == _ofHouses || _clock - ruin.Born is not (> 1 and var age) || age > ruin.Stays) continue;
             for (int i = 0; i < Now.Count; i++)
-                if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - ruin.Where.Origin) is var way && Math.Max(Math.Abs(way.X), Math.Abs(way.Z)) < Match.World.Types[Now.Type[i]].Wide + it.Type.Wide)
+                if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - ruin.Where.Origin) is var way && Match.World.Types[Now.Type[i]] is var next && Math.Abs(way.X) < next.Wide + it.Type.Wide - 0.5f && Math.Abs(way.Z) < next.Deep + it.Type.Deep - 0.5f) // a neighbour touches it, but only a new one stands on it
                 { (ruin.Stays, ruin.Sinks) = ((float)age, 1.4f); break; }
         }
     }
@@ -272,22 +284,23 @@ public partial class Battle
         Transform3D stands = it.Scene.Stands;
         float half = it.Type.Reach / 1000f, size = Math.Clamp(half / 12, 0.5f, 1.5f);
         Vector3 ahead = stands.Basis.Z.Normalized(), on = stands.Origin with { Y = level };
+        bool dry = _terrain.Land.HeightAt(on.X, on.Z) > level - 0.3f; // lost while it lay on the sand
         if (!it.Banged && age >= way.Bang)
         {
             it.Banged = true;
             _plumes.Ball(stands.Origin + Vector3.Up * 2.5f, 3.4f * size);
-            _plumes.Column(on, 2.6f * size, 0.05f);
-            _plumes.Column(on + ahead * 3 * size, 1.8f * size, 0.15f);
+            if (!dry) { _plumes.Column(on, 2.6f * size, 0.05f); _plumes.Column(on + ahead * 3 * size, 1.8f * size, 0.15f); Shock.Send(on, 0.11f * size); }
             _plumes.Scatter(stands.Origin + Vector3.Up * 3, 2, 16, 14, new Color(0.10f, 0.10f, 0.11f), 0.45f, hot: 1);
             WaterMarks.Ring(on, 5 * size);
             WaterMarks.Foam(on, half * 0.9f, 8);
             Jolt(on, 2.1f * size);
-            Shock.Send(on, 0.11f * size);
             // The tanks run out, and the sea burns long after the ship is gone.
             if (half > 7) WaterMarks.Oil(on + ahead * _plumes.Any(-0.3f, 0.3f) * half, half * 0.8f, 40 + 14 * size);
             _effects.Glow(on + Vector3.Up * 4, 12 * size, new Color(1f, 0.46f, 0.12f), 0.5f);
         }
         if (age > way.Lasts + (way.Lies ? 0 : 3)) return;
+        if (age < way.Lasts * 0.6f && heart.Y > level - 3) _effects.Burn(heart + Vector3.Up * 3, 0.95f, delta * 1.6f);
+        if (dry) return;
         // Air comes up all along the hull, most where it goes under.
         if ((it.Arcs -= delta) < 0 && age < way.Lasts)
         {
@@ -296,7 +309,6 @@ public partial class Battle
             if (!way.Lies && age > way.Lasts * 0.7f) { WaterMarks.Ring(on, 3.5f * size); _plumes.Column(on + ahead * half * _plumes.Any(-0.4f, 0.4f), 1.1f * size); }
         }
         _effects.Bubble(on + ahead * half * _plumes.Any(-0.5f, 0.5f), 3 * size, delta);
-        if (age < way.Lasts * 0.6f && heart.Y > level - 3) _effects.Burn(heart + Vector3.Up * 3, 0.95f, delta * 1.6f);
     }
 
     private void Spiral(Breakage.Broken broken, Remains it, Collapse way, Vector3 heart, float age, float level, float delta)

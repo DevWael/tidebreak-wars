@@ -60,6 +60,8 @@ public partial class BridgeView : Node3D
         parent.AddChild(piece);
     }
 
+    private bool _seen;
+
     /// <summary>Called for every picture.</summary>
     public void Show(Snapshot now, float level, double clock, float delta, Effects effects)
     {
@@ -70,7 +72,7 @@ public partial class BridgeView : Node3D
             _bridges[n].Whole.Visible = stands;
             Bridge bridge = _battle.Match.World.Map.Bridges[n];
             if (stands && fall.Fallen) fall.Stand();
-            else if (!stands && !fall.Fallen) { if (_stood[n] && clock > 0) fall.Begin(); else fall.Lie(level); }
+            else if (!stands && !fall.Fallen) { if (_seen && _stood[n]) fall.Begin(); else fall.Lie(level); }
             fall.Show(level, delta, effects);
             _stood[n] = stands;
             // The worse it is, the more it smokes, so that everybody sees how long it will hold.
@@ -78,6 +80,7 @@ public partial class BridgeView : Node3D
             if (hurt < 0.35f || !stands && hurt > 0.98f) continue;
             for (int s = -1; s <= 1; s += 2) effects.Burn(On(bridge, 0.5f + 0.16f * s, 5 * s), Mathf.Min(0.8f, hurt * 0.8f), delta);
         }
+        _seen = true; // what lies already at the first picture fell long ago
         foreach ((MeshInstance3D boat, float bed, float draft, float luck) in _boats)
         {
             float swell = (float)clock * 0.9f + luck;

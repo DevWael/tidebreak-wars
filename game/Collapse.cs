@@ -55,7 +55,7 @@ public sealed class Collapse
     /// <summary>It lies on the bottom and does not go away under water.</summary>
     public bool Lies { get; private set; } = true;
     private readonly Vector3[][] _places;       // for each body, each step
-    private readonly Quaternion[][] _turns;
+    private Quaternion[][] _turns;
     private readonly CutModel _model;
     private readonly Scene _scene;
     private readonly Body[] _bodies;
@@ -81,13 +81,14 @@ public sealed class Collapse
             Vector3 at = scene.Stands * scene.Turned(p.Part, p.Middle);
             return new Body { First = at, Place = at, Half = p.Half * scale, Frame = frame };
         })];
-        _places = [.. _bodies.Select(_ => new Vector3[900])];
-        _turns = [.. _bodies.Select(_ => new Quaternion[900])];
         float most = scene.How switch
         {
             Ruin.Fold or Ruin.Burst => Fold(), Ruin.Topple => Topple(), Ruin.Wound => Wound(), Ruin.Vehicle => Vehicle(), Ruin.Ship => Ship(), _ => Crash(),
         };
-        Run(most);
+        int steps = Math.Min(900, (int)(most / Step));
+        _places = [.. _bodies.Select(_ => new Vector3[steps])];
+        _turns = [.. _bodies.Select(_ => new Quaternion[steps])];
+        Run(most, steps);
     }
 
     // ---- Buildings ----
@@ -122,7 +123,7 @@ public sealed class Collapse
                     body.Kick = -flat * Any(0, 1.2f) + Vector3.Down * Any(0, 1.5f);
                     body.KickSpin = Vector3.Up.Cross(-flat) * Any(0.1f, 0.7f) + Around(0.25f);
                     break;
-                case Piece.Tower or Piece.Mast: _ = 0; break; // below
+                case Piece.Tower or Piece.Mast: break; // below
                 case Piece.Turret or Piece.Spinner when body.Half.Length() < 4.5f: // a gate or a crane is as heavy as a wall
                     body.Kick = Vector3.Up * Any(3, 8) + flat * Any(1, 4) + Around(1.5f);
                     body.KickSpin = Around(2.6f);
@@ -421,10 +422,9 @@ public sealed class Collapse
         return off <= 0 ? ground : ground + _pile * off * _landed / _bodies.Length;
     }
 
-    private void Run(float most)
+    private void Run(float most, int steps)
     {
-        Transform3D before = default;
-        for (_steps = 0; _steps < Math.Min(900, (int)(most / Step)); _steps++)
+        for (_steps = 0; _steps < steps; _steps++)
         {
             float time = _steps * Step;
             bool all = true;
@@ -457,7 +457,6 @@ public sealed class Collapse
             }
             if (all && _steps > 20) { _steps++; break; }
         }
-        _ = before;
         Lasts = Math.Max(0.2f, (_steps - 1) * Step);
     }
 
@@ -548,7 +547,7 @@ public sealed class Collapse
     public byte[] ToPicture()
     {
         if (_scene.How == Ruin.Vehicle && Array.FindIndex(_model.Pieces, p => p.Kind == Piece.Hull) is > 0 and var hull)
-            (_places[0], _places[hull], _turns[0], _turns[hull]) = (_places[hull], _places[0], _turns[hull], _turns[0]);
+            (_bodies[0], _bodies[hull], _places[0], _places[hull], _turns[0], _turns[hull]) = (_bodies[hull], _bodies[0], _places[hull], _places[0], _turns[hull], _turns[0]);
         var picture = new Half[Keys * Rows * 4];
         Transform3D back = _scene.Stands.AffineInverse();
         Quaternion stands = _scene.Stands.Basis.GetRotationQuaternion(), undo = stands.Inverse();
@@ -573,6 +572,7 @@ public sealed class Collapse
         }
         Put(0, Rows - 1, _scene.Pose.R, _scene.Pose.G, _scene.Pose.B, _scene.Pose.A);
         Put(1, Rows - 1, Lasts, 0, 0, 0);
+        _turns = []; // only the picture needs them
         return System.Runtime.InteropServices.MemoryMarshal.AsBytes(picture.AsSpan()).ToArray();
 
         void Put(int column, int row, float a, float b, float c, float d)

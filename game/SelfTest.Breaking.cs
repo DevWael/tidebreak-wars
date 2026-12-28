@@ -30,7 +30,7 @@ public partial class SelfTest
             (cut, slowest, most) = (cut + clock.Elapsed.TotalMilliseconds, Math.Max(slowest, clock.Elapsed.TotalMilliseconds), Math.Max(most, model.Triangles));
             if (model.Pieces.Length is < 2 or > CutModel.Most) wrong.Add($"{type.Model} has {model.Pieces.Length} pieces");
             if (model.Triangles > 16_000) wrong.Add($"{type.Model} has {model.Triangles} triangles in pieces");
-            Ruin[] ways = type.Mover switch { Mover.Fixed => [Ruin.Fold, Ruin.Topple, Ruin.Burst, Ruin.Wound], Mover.Ship => [Ruin.Ship], Mover.Air => [Ruin.Crash], _ => [Ruin.Vehicle] };
+            Ruin[] ways = type.Mover switch { Mover.Fixed => [Ruin.Fold, Ruin.Topple, Ruin.Burst, Ruin.Wound], Mover.Ship => [Ruin.Ship], Mover.Air => [Ruin.Crash, Ruin.Fold], _ => [Ruin.Vehicle] };
             for (int n = 0; n < ways.Length * 2; n++)
             {
                 Ruin how = ways[n % ways.Length];
@@ -49,6 +49,10 @@ public partial class SelfTest
         }
         GD.Print($"     {models} models cut in {cut / models:F1} ms each, the slowest in {slowest:F0}, up to {most} triangles; {done} falls worked out in {fall / done:F1} ms each, the slowest in {slowestFall:F0}");
         Check("every model breaks into pieces that come to rest", models > 60 && wrong.Count == 0, string.Join("; ", wrong.Take(8)));
+
+        // Ruins find these names in the paint of what is whole: see Breakage.Broke.
+        string Code(string name) => battle.SkinShader(world.Types[world.Types.Find(name)]);
+        Check("the paint of ruins knows the paint of units and buildings", Code("halberd").Contains("varying flat float burnt;") && new[] { "burnt", "hurt", "unlit" }.All(w => Code("barracks").Contains($"varying flat float {w};")));
 
         // A building that is hit loses pieces, and is whole again when it was repaired.
         battle.Paused = true;
