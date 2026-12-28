@@ -24,7 +24,7 @@ public partial class Battle
 
     private void WatchTide()
     {
-        if (Tides.Still) return; // nothing to warn of
+        if (Tides.Still || Filmed) return; // nothing to warn of
         TidePhase phase = Tides.Phase(Now.Tick);
         int left = Tides.TicksToNextPhase(Now.Tick);
         if (left > 12 * Tide.TicksPerSecond) _warned = false; // somebody has held the sea: it turns later, and is told again
@@ -79,6 +79,7 @@ public partial class Battle
     {
         UnitType type = Match.World.Types[Now.Type[unit]];
         if (IsGiant(type)) return Giants.Fire(unit, to);
+        Recoils(unit, type, to);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 

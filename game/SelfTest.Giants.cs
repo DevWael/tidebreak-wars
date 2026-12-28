@@ -85,6 +85,16 @@ public partial class SelfTest
         await Skip(World.Topples + 20);
         Check("its wreck lies there", !world.Alive[enemy] && battle.Now.Lying.Count == 1);
         Shoot("giants-wreck");
+
+        // A dock that is broken takes the unfinished giant with it.
+        battle.LookFrom(Flat(battle.PlaceOf(dock)), 130, 0);
+        await Frames(4);
+        Check("the other one still grows", world.Alive[dock] && battle.Now.Grows[dock] > 0.02f, $"{battle.Now.Grows[dock]}");
+        battle.Wreck(dock);
+        await Until(() => battle.HalfGiants > 0, 90);
+        Check("an unfinished giant falls with its dock", battle.HalfGiants == 1);
+        await Skip(80);
+        Shoot("giants-half");
         await Until(() => true, 10);
     }
 }

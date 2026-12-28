@@ -60,6 +60,7 @@ public partial class Main : Node
         if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
+        else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
@@ -133,6 +134,7 @@ public partial class Main : Node
         CountToSave(delta);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
+        if (Filming) return; // it has its own music
         _music.Rests = !_loading && _battle is { } match && (match.Paused || match.Frozen) && match.Now.Winner < 0;
         if (_battle != null && _battle.Now.Winner < 0 && !_music.Rests) _music.FollowBattle(_battle.Heat);
     }
@@ -300,6 +302,7 @@ public partial class Main : Node
 
     private void EndBattle()
     {
+        if (!Filming) DropFilm();
         Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
@@ -520,6 +523,7 @@ public partial class Main : Node
         SaveMatch(battle, facts);
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+        BeginFilm(battle);
         if (battle.Mission != null) { ShowMissionResult(battle); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
         ShowTable();
@@ -528,6 +532,7 @@ public partial class Main : Node
         {
             var result = new ResultScreen(battle, news, medals);
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
+            if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
             result.Harder += () =>
             {

@@ -23,6 +23,7 @@ public sealed partial class PadView(PadHand hand) : Control
 
     public override void _Draw()
     {
+        if (hand.Rests) return;
         if (hand.Wheel is { } wheel) { wheel.Paint(this, Size, _delta); return; }
         if (hand.Ring is { } ring)
         {

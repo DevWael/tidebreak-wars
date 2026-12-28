@@ -113,7 +113,7 @@ public partial class Battle
         float size = Math.Clamp(Match.World.Types[Now.Type[hold.Unit]].Reach / 1000f, 1.8f, 11);
         Ring(to with { Y = Math.Max(to.Y - 1, level + 0.4f) }, Vector3.Up, size + 0.4f * Mathf.Sin((float)_clock * 8), 0.3f, Iron with { A = 0.9f });
         if (hold.By < 0) return;
-        Vector3 from = PlaceOf(hold.By) + Vector3.Up * 4.2f, way = to - from;
+        Vector3 from = _units.TipOf(hold.By, Match.World.Types[Now.Type[hold.By]]), way = to - from;
         for (int n = 0; n < 3; n++)
         {
             Vector3 aside = new Vector3(way.Z, 0, -way.X).Normalized() * 0.5f * Mathf.Sin((float)_clock * 5 + n * 2.1f) + Vector3.Up * 0.4f * Mathf.Cos((float)_clock * 5 + n * 2.1f);
