@@ -24,20 +24,22 @@ public partial class Scenery
             // Small ones have one level, and what lies on the shore is so simple that it can be the middle one.
             int first = !piece.Small ? 0 : piece.Kind is "drift" or "kelp" ? 1 : Levels - 1, last = piece.Small ? first : Levels - 1;
             var drawn = new MultiMesh[last - first + 1];
-            // The engine measures the distance to the middle of the box, and the shader to the node: they are the same place.
+            // The engine measures the distance to the middle of the box.
             var box = new Aabb(-piece.Reach, piece.Reach * 2);
             for (int level = first; level <= last; level++)
             {
-                var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = kind.Mesh(piece.Shape, level), InstanceCount = piece.Plants.Length, Buffer = piece.List };
+                var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = kind.Mesh(piece.Shape, level), InstanceCount = piece.Plants.Length, Buffer = piece.List };
                 _thin.Add(group);
                 drawn[level - first] = group;
                 // The middle level begins at once, because from near it throws the shadow for the finest: see plant.gdshader.
-                AddChild(new MultiMeshInstance3D
+                var drawing = new MultiMeshInstance3D
                 {
                     Multimesh = group, MaterialOverride = piece.Small ? LonePaint() : LeafPaint(level), Position = piece.Middle, CustomAabb = box,
                     VisibilityRangeBegin = level == Levels - 1 && !piece.Small ? turns[level] : 0, VisibilityRangeEnd = piece.Small ? 0 : turns[level + 1],
                     CastShadow = level > 0 && !piece.Small ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-                });
+                };
+                if (!piece.Small) drawing.SetInstanceShaderParameter("middle", piece.Middle);
+                AddChild(drawing);
             }
             for (int n = 0; n < piece.Plants.Length; n++)
             {
