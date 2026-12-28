@@ -208,7 +208,7 @@ public partial class UnitModels
         foreach ((Vector3 from, float size, double _) in _blasts)
         {
             float far = new Vector2(at.X - from.X, at.Z - from.Z).Length();
-            if (far > 4 + 5 * size || far > nearest) continue;
+            if (far > 4 + 5 * size || far > nearest || from.Y > at.Y + 7) continue;
             nearest = far;
             how = "blast";
             burnt = size > 0.9f && Own(unit, n, 8) < 0.5f;

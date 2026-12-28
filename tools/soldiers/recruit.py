@@ -128,6 +128,10 @@ def unwrap(places, starts, weights, size, unwrap_=kit.unwrap, object_=kit._objec
 
 
 def bare(name, places, uv):
+    # kit.unwrap moves each shape 100 m farther than the last. So far out a leaf loses its form, and Blender never comes back:
+    # they go into rows, 5 m from each other.
+    shape = np.round(places[..., 0].mean(1) / 100)
+    places = places + np.stack([-100 * shape + 5 * (shape % 32), 0 * shape, 5 * (shape // 32)], 1)[:, None]
     flat = places.reshape(-1, 3)
     _, first, same = np.unique(np.round(flat, 5), axis=0, return_index=True, return_inverse=True)
     data = bpy.data.meshes.new(name)

@@ -87,8 +87,8 @@ void vertex() {
 	}
 	// What another man of the squad carries shrinks to nothing: 4 is for all but the first, 5 for all but the second.
 	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : abs(man - 2.0) > 0.5)) at = vec3(0.0, -4.0, 0.0);
-	VERTEX = at;
 	NORMAL = normalize(normal);
+	VERTEX = at + NORMAL * 0.045 * far; // from the normal height he is a little stouter, or he would be a thin line
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
 }
@@ -121,6 +121,8 @@ void fragment() {
 		mark = 1.0;
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
 	}
+	// And his colours are stronger there: each is only a few points on the screen.
+	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.10, 0.07, 0.05) * colour.rgb, burnt * 0.72);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * mark) * (1.0 - burnt) * 0.22);
 	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
