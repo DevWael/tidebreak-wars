@@ -118,7 +118,7 @@ public partial class Battle
             case EventKind.HouseFell:
                 foreach (int window in Map.Houses[number].Windows) _effects.Explode(Snapshot.OnGround(Map, window) + Vector3.Up * 2, 0.9f);
                 BreakHouse(number, at);
-                for (int n = 0; n < 8; n++) _effects.Whirl(at + new Vector3(GD.Randf() * 14 - 7, -4 * GD.Randf(), GD.Randf() * 14 - 7));
+                for (int n = 0; n < 8; n++) _effects.Whirl(at + new Vector3(Random.Shared.NextSingle() * 14 - 7, -4 * Random.Shared.NextSingle(), Random.Shared.NextSingle() * 14 - 7));
                 _effects.Explode(at - Vector3.Up * 3, 1.8f);
                 _terrain.Trails.Stain(at, 9, false, 230);
                 _sounds.PlayAt("explode", at);

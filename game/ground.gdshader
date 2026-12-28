@@ -95,7 +95,8 @@ void fragment() {
 	vec4 some = texture(share_0, at), more = texture(share_1, at);
 	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
-	bool hidden = false;
+	// Under more than 1.9 m of water the sea lets 4 parts of 100 through: its colour is enough there, the grains cost up to 18 looks.
+	bool hidden = level - height > 1.9;
 #ifdef WITHOUT_MATERIALS // for the speed test: see SpeedTest.cs
 	hidden = true;
 #endif

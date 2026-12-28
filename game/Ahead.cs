@@ -86,20 +86,31 @@ public static class Ahead
         return found;
     }
 
+    /// <summary>A match begins with these models: what the last one had besides goes, or the memory would fill with every country that ever played.</summary>
+    public static void KeepOnly(HashSet<string> models)
+    {
+        foreach (string file in _kept.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray()) { _kept.Remove(file); _asked.Remove(file); }
+        UnitModels.KeepOnly(models);
+        _next = null;
+    }
+
     /// <summary>Begins to load them beside the menu, a few with each picture so that the menu does not stop.</summary>
     /// <returns>Whether there is more.</returns>
     public static bool LoadMore(int count)
     {
-        while (count > 0 && _next < _files.Value.Length)
+        if (_next == null)
         {
-            string file = _files.Value[_next++];
+            HashSet<string> expected = Cast.Expected(Catalogue.Standard);
+            _next = new Queue<string>(UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct().Where(f => expected.Contains(Cast.ModelIn(f)!)));
+        }
+        while (count > 0 && _next.TryDequeue(out string? file))
+        {
             if (_kept.ContainsKey(file) || !_asked.Add(file)) continue;
             if (ResourceLoader.LoadThreadedRequest(file) != Error.Ok) _asked.Remove(file);
             count--;
         }
-        return _next < _files.Value.Length;
+        return _next.Count > 0;
     }
 
-    private static int _next;
-    private static readonly Lazy<string[]> _files = new(() => [.. UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct()]);
+    private static Queue<string>? _next; // what the menu still has to load
 }

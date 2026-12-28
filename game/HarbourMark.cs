@@ -108,13 +108,13 @@ public partial class HarbourMark : Node3D
         _lamp.AlbedoColor = counts || next ? colour : new Color("4b565c");
         if (!_band.Visible) return;
         bool changes = counts && harbour.Taker >= 0 && harbour.Taken > 0;
-        _ring.SetShaderParameter("colour", changes ? Sides.Light(harbour.Taker) : colour);
-        _ring.SetShaderParameter("taken", changes ? harbour.Taken : holder >= 0 ? 1f : 0f);
-        _ring.SetShaderParameter("level", level - Position.Y);
-        _ring.SetShaderParameter("pulse", counts && harbour.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : next ? beat * 0.6f : 0);
-        _beam.SetShaderParameter("colour", colour);
+        _ring.Tell("colour", changes ? Sides.Light(harbour.Taker) : colour);
+        _ring.Tell("taken", changes ? harbour.Taken : holder >= 0 ? 1f : 0f);
+        _ring.Tell("level", level - Position.Y);
+        _ring.Tell("pulse", counts && harbour.Contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : next ? beat * 0.6f : 0);
+        _beam.Tell("colour", colour);
         // Where units fight for it nothing may cover them.
-        _beam.SetShaderParameter("strength", next ? 0.35f + 0.4f * beat : holder < 0 ? 0.55f : harbour.Contested ? 0.4f : 1f);
+        _beam.Tell("strength", next ? 0.35f + 0.4f * beat : holder < 0 ? 0.55f : harbour.Contested ? 0.4f : 1f);
         _glow.LightColor = colour;
     }
 }

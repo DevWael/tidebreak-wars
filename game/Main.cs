@@ -79,6 +79,7 @@ public partial class Main : Node
             sea.Save(field[12..]);
             GetTree().Quit();
         }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--weigh=")) is { } weigh) AddChild(new Weigh(this, weigh[8..]));
         else if (arguments.Contains("--budget"))
         {
             List<string> wrong;
