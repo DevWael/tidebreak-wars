@@ -138,7 +138,7 @@ public sealed partial class WaterMarks : Node3D
                     float angle = seed * 40 + n * 2.1f;
                     PutFlame(flames++, place + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * wide * (n == 0 ? 0 : 1.2f), wide * (n == 0 ? 1.75f : 0.95f), new Color(strength, Mathf.PosMod(seed + n * 0.37f, 1), 0.62f + 0.40f * Mathf.PosMod(seed * 7 + n * 0.41f, 1), 0));
                 }
-                if (_random.NextSingle() < delta * 1.7f * strength * Share[Step]) _effects.OilSmoke(place, wide * 0.8f);
+                if (_random.NextSingle() < delta * 2.4f * strength) _effects.OilSmoke(place, wide * 0.8f);
             }
         }
         foreach (Patch foam in _foams)
