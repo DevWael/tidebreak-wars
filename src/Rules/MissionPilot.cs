@@ -14,6 +14,9 @@ public sealed class MissionPilot(Match match, int skill = 100)
 
     private World World => match.World;
 
+    /// <summary>The same pilot for a copy of the match.</summary>
+    public MissionPilot For(Match copy) => new(copy, Skill) { _goal = _goal, _sent = _sent };
+
     /// <summary>Before each step.</summary>
     public void Think()
     {

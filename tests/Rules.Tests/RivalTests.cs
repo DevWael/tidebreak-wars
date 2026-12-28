@@ -103,8 +103,8 @@ public class RivalTests
         {
             // Against an equal one: an easy enemy falls before the Admiral has got used to his money.
             var match = new Match(MatchSetup.Bases(2, level, level) with { Map = Map.PracticeBases, UnlimitedMoney = true });
-            int most = 1;
-            while (match.Winner < 0 && match.World.Tick < 12 * 1200) { match.Step(); most = Math.Max(most, match.Players[0].AtOnce); }
+            int most = 1, asked = level == BotLevel.Admiral ? 3 : 1;
+            while (match.Winner < 0 && match.World.Tick < 12 * 1200 && most <= asked) { match.Step(); most = Math.Max(most, match.Players[0].AtOnce); }
             at[(int)level] = most;
         });
         Assert.True(at.All(n => n > 1) && at[3] > 3, string.Join(' ', at));
