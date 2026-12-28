@@ -22,7 +22,7 @@ public partial class SelfTest
 
         main.ShowStart();
         await Frames(4);
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         Check("the rules fit with the switch for giants", Fits());
         Shoot("giants-rules");

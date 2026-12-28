@@ -1,4 +1,6 @@
 using Godot;
+using TidebreakWars.Commanders;
+using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -6,7 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int third)
@@ -56,6 +58,8 @@ public partial class SelfTest
             await CheckLanguageOfPad(tongue);
             await CheckLanguageOfMaps(tongue);
             await CheckLanguageOfFilm(tongue);
+            await CheckLanguageOfCommanders(tongue);
+            await CheckLanguageOfCoast(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -483,7 +487,7 @@ public partial class SelfTest
         await Frames(2);
     }
 
-    /// <summary>The set-up of a match with each map: its name and what it says about itself.</summary>
+    /// <summary>The set-up of a match with each map and its name.</summary>
     private async Task CheckLanguageOfMaps(Language.Tongue tongue)
     {
         string before = MatchChoice.Plan.Title;
@@ -497,10 +501,10 @@ public partial class SelfTest
                 main.Preview("start");
                 await Frames(4);
                 string where = $"{map.Title}, size {size}";
-                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == T(map.About))) wrong.Add($"does not say what it is: {where}");
+                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == Shown(map.Title).Caps())) wrong.Add($"does not say its name: {where}");
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
-                if (map.Title == MatchChoice.Maps[^1].Title || map.Title == "Amber Estuary") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
+                if (map.Title == MatchChoice.Maps[^1].Title || map.Title is "Amber Estuary" or "Ember Island") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
             }
         }
         Video.Set(Setting.InterfaceSize, 2);
@@ -508,6 +512,81 @@ public partial class SelfTest
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every map fits the page of the set-up", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
         main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The commanders on the loading screen, a woman and a man: what stands above the name fits both.</summary>
+    private async Task CheckLanguageOfCommanders(Language.Tongue tongue)
+    {
+        string country = MatchChoice.Country, enemy = MatchChoice.Enemy;
+        var wrong = new List<string>();
+        foreach ((string own, string other) in ((string, string)[])[("egypt", "france"), ("france", "egypt")])
+        {
+            MatchChoice.SetCountry(own);
+            MatchChoice.SetEnemy(other);
+            main.Preview("loading");
+            await Frames(30);
+            Commander leads = Commander.Of(other)!;
+            string title = leads.Woman ? T("Enemy commander", "woman") : T("Enemy commander");
+            if (!Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown == T(leads.Name) && p.Titled == title.Caps())) wrong.Add($"no '{title}' above {leads.Name}");
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: {leads.Name}");
+            Shoot($"{tongue.Id}-commander-{other}");
+        }
+        MatchChoice.SetCountry(country);
+        MatchChoice.SetEnemy(enemy);
+        bool two = T("Enemy commander", "woman") != T("Enemy commander");
+        if (tongue.Id is "ar" or "es" or "pt" or "de" or "fr" or "ru" or "uk" && !two) wrong.Add("a woman and a man have the same title");
+        Check($"{tongue.English}: the loading screen calls a woman and a man by the right word", wrong.Count == 0, string.Join("; ", wrong));
+        main.ShowHome();
+        await Frames(2);
+    }
+
+    /// <summary>The war for the coast: its pages, the panel of every region, what each commander says there, and the end. The land itself is not drawn, it has no words.</summary>
+    private async Task CheckLanguageOfCoast(Language.Tongue tongue)
+    {
+        War? before = Conquests.Current;
+        GetViewport().Disable3D = true;
+        var wrong = new List<string>();
+        CoastScreen Coastal() => Find<CoastScreen>(main).Last(s => !s.IsQueuedForDeletion());
+        void Judge(string where)
+        {
+            wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+        }
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            string large = size == 4 ? "-large" : "";
+            foreach (string page in (string[])["coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-fallen", "coast-end"])
+            {
+                main.Preview(page);
+                await Frames(page == "coast-fallen" ? 12 : 5);
+                Judge($"{page}{large}");
+                Shoot($"{tongue.Id}-{page}{large}");
+            }
+            main.Preview("coast");
+            await Frames(3);
+            foreach (Region region in Coast.Regions)
+            {
+                Coastal().Choose(region.Number);
+                await Frames(3);
+                Judge($"{region.Name}{large}");
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        // The longest line has four rows beside the face.
+        foreach (Country country in Country.All)
+            foreach (Memory memory in Enum.GetValues<Memory>())
+            {
+                string line = T(Words.Of(country.Id, memory));
+                float high = Game.Look.Letters.GetMultilineStringSize(line, HorizontalAlignment.Left, 316, 20).Y, row = Game.Look.Letters.GetHeight(20);
+                if (high > row * 4.5f) wrong.Add($"{high / row:F0} rows: {line}");
+            }
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: the war for the coast fits its pages", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        Conquests.Set(before);
+        main.ShowHome();
+        GetViewport().Disable3D = false;
         await Frames(2);
     }
 

@@ -29,9 +29,21 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+sea_line={
+"type": "vec2",
+"value": Vector2(-100, -100)
+}
+rotors={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
 treads={
 "type": "mat4",
 "value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+cloud_shade={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 cloud_map={
 "type": "sampler2D",

@@ -45,9 +45,9 @@ public sealed partial class SetupScreen
         on.DrawRect(plate, new Color(1, 1, 1, 0.55f), false, 1.2f);
     }
 
-    private static void PaintNumber(CanvasItem on, Rect2 room, int? number)
+    private static void PaintNumber(CanvasItem on, Rect2 room, int? number, Color? ink = null)
     {
-        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", 22, Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", 22, ink ?? Menu.Ink, HorizontalAlignment.Center, Look.Strong);
         else Look.Icon(on, "chance", room.GetCenter(), 24, Open);
     }
 
@@ -67,7 +67,7 @@ public sealed partial class SetupScreen
         _list = new Control { MouseFilter = MouseFilterEnum.Stop };
         _list.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _list.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) Callable.From(CloseList).CallDeferred(); };
-        _window!.AddChild(_list);
+        (_window ?? this).AddChild(_list);
         // The frame lets a little through, and below it are other fields.
         var panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Menu.Dark });
@@ -93,6 +93,7 @@ public sealed partial class SetupScreen
         Vector2 size = panel.GetCombinedMinimumSize(), room = Size;
         Rect2 field = new(under.GlobalPosition - GlobalPosition, under.Size);
         float top = field.End.Y + 4 + size.Y <= room.Y - 8 ? field.End.Y + 4 : Math.Max(8, field.Position.Y - 4 - size.Y);
+        panel.Size = size; // first: from right to left it would grow out of the screen
         panel.Position = new Vector2(Math.Clamp(field.GetCenter().X - size.X / 2, 8, Math.Max(8, room.X - size.X - 8)), top);
         Reach(_list);
         if (_byKeys) now?.GrabFocus();
@@ -101,7 +102,7 @@ public sealed partial class SetupScreen
     /// <summary>For development pictures: opens the list of a field.</summary>
     internal async void PressField(string name)
     {
-        await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
+        for (int n = 0; n < 2; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         FindChildren(name, "Button", true, false).OfType<Button>().Last().EmitSignal(BaseButton.SignalName.Pressed); // no text
     }
 
@@ -111,8 +112,7 @@ public sealed partial class SetupScreen
         _list.QueueFree();
         (_list, Control? under) = (null, _under);
         _under = null;
-        if (_window == null) return;
-        Reach(_window);
+        Reach(_window ?? this);
         if (_byKeys && IsInstanceValid(under)) under?.GrabFocus();
     }
 
@@ -166,11 +166,11 @@ public sealed partial class SetupScreen
         if (input is InputEventMouseButton { Pressed: true }) _byKeys = false;
         if (input is not InputEventKey { Pressed: true } pressed) return;
         _byKeys = true;
-        if (pressed.PhysicalKeycode == Key.Escape && _window != null)
+        if (pressed.PhysicalKeycode == Key.Escape && _list != null) { GetViewport().SetInputAsHandled(); CloseList(); }
+        else if (pressed.PhysicalKeycode == Key.Escape && _window != null)
         {
             GetViewport().SetInputAsHandled();
-            if (_list != null) CloseList();
-            else if (_leave is { } leave) { _window.QueueFree(); leave(); }
+            if (_leave is { } leave) { _window.QueueFree(); leave(); }
             else Close();
         }
         else if (pressed.PhysicalKeycode is Key.Up or Key.Down or Key.Left or Key.Right or Key.Tab && GetViewport().GuiGetFocusOwner() is null)

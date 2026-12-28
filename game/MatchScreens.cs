@@ -207,6 +207,21 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         VBoxContainer course = Menu.Column(both, 8);
         HBoxContainer head = Menu.Row(table, 18);
         if (Sides.Many) Ranks(table, now, tight);
+        else if (battle.Match.Players.Length > 2)
+        {
+            // The numbers below are those of whole teams.
+            Menu.Heading(head, Sides.Name(Sides.Own), 24, Sides.Ink(Sides.Colour(Sides.Own)));
+            Flags(Sides.Own);
+            Menu.Gap(head);
+            Flags(1 - Sides.Own);
+            Menu.Heading(head, T("The enemy"), 24, Sides.Ink(Sides.Colour(1 - Sides.Own)));
+
+            void Flags(int side)
+            {
+                Nation[] nations = Sides.NationsOf(side);
+                foreach (Nation nation in nations) head.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 3 ? new Vector2(34, 22) : new Vector2(52, 34) });
+            }
+        }
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
             PauseScreen.Side(head, own, Sides.Ink(Sides.Colour(Sides.Own)));
@@ -237,10 +252,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool daily = battle.Match.Setup.Day != 0, harder = won && battle.CanBeHarder && !daily, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, harder = won && battle.CanBeHarder && !daily, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
+        if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
+        if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
         else Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);

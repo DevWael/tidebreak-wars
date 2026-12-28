@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // Soldiers. Every point follows two bones, whose turns and places stand in a picture: one row for each moment of each movement
@@ -23,6 +24,7 @@ varying flat float stuff;
 varying flat float who;
 varying flat float sight;
 varying flat float mist;
+varying flat float under_cloud;
 varying vec3 body;   // the place on the model, before anything moves
 varying vec3 facing; // and the direction it faces
 
@@ -64,6 +66,7 @@ void vertex() {
 	float changed = rest - 2.0 * burnt;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
+	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 	vec2 cell = 1.0 / vec2(textureSize(moves, 0));
 	float hand = dot(cross(NORMAL, TANGENT), BINORMAL) < 0.0 ? -1.0 : 1.0;
@@ -125,7 +128,7 @@ void fragment() {
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.10, 0.07, 0.05) * colour.rgb, burnt * 0.72);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * mark) * (1.0 - burnt) * 0.22);
-	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
+	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt) * (1.0 - 0.45 * weather.x);
 	METALLIC = detail.a * 0.7 * (1.0 - burnt);
