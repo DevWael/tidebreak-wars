@@ -146,13 +146,35 @@ def bulwark():
             back = [[x, p[1], p[2]] for p in face]
             m.solid([face] + [[back[k], back[(k + 1) % 4], face[(k + 1) % 4], face[k]] for k in range(4)], "lowsteel", 0.03)
             rivets(m, face, [1, 0, 0], 0.26, 0.032, material="forged")
+            if z0 > 0:    # blocks of extra armour on the two in front
+                with m.only(0, 1):
+                    d.tiles(m, face, 2, 1, 0.07, 0.09, "forged", 0, 0.10, slope=0.03)
+            else:
+                m.outline([[q[0] + 0.002, q[1], q[2]] for q in face], 0.17, 0, 0.03)
+            with m.baked():
+                for q in (0.25, 0.75):    # hinges
+                    m.box([x + 0.12, 1.365, z0 + (z1 - z0) * q], [0.05, 0.09, 0.24], "iron")
+        # Flaps of rubber hang from the ends of the guard.
+        with m.only(0, 1), m.same("flap"):
+            m.solid([[[1.98, 0.92, 4.00], [3.12, 0.92, 4.00], [3.17, 1.15, 4.045], [1.93, 1.15, 4.045]]], "rubber")
+        for q in (2.24, 2.55, 2.86):
+            m.gap([[q, y + 0.004, z] for z, y in bend], [0, 0.9, 0.4], 0.030, "seam")
+        # What the crew needs to dig itself out.
+        with m.thin():
+            d.tools(m, 2.62, 1.543, 0.55, 1.35)
+        with m.baked(), m.thin():
+            m.box([2.62, 1.575, -1.05], [0.50, 0.05, 0.96], "lowsteel")
+            for q in (-0.72, -1.38):
+                m.box([2.62, 1.585, q], [0.56, 0.06, 0.06], "iron")
         # Lockers behind and a lamp in front.
         with m.only(0, 2):
             m.box([2.62, 1.72, -3.55], [0.86, 0.34, 1.10], "lowsteel", bevel=0.04)
+        with m.baked():
+            for q in (-3.26, -3.84):
+                m.box([3.055, 1.76, q], [0.05, 0.16, 0.10], "iron")
+        m.row([2.26, 1.892, -3.08], [2.98, 1.892, -3.08], UP, 0.18, 0.026, "forged")
         m.gap([[2.20, 1.892, -3.55], [3.04, 1.892, -3.55]], UP, 0.035)
         d.lamp(m, 1.72, 1.52, 3.62, 0.30, 0.22)
-        with m.only(0, 1):
-            m.hose([[0.80, 0.70, 3.86], [0.80, 0.62, 4.16], [0.80, 0.78, 4.22], [0.80, 0.88, 4.06]], 0.06, "gun", 7)
         # The exhausts, and drums of fuel across the stern.
         exhaust(m, 1.00, 1.80, 3.10, -3.86, 0.29)
         with m.same("drum"):
@@ -170,9 +192,49 @@ def bulwark():
     m.solid([[n0, s0, u0, t0], [flip(s0), n0, t0, flip(u0)]], "team", 0.045)
     m.solid([[n0 + low, s0 + low, s0, n0], [flip(s0) + low, n0 + low, n0, flip(s0)]], "lowsteel", 0.03)
     for _ in m.both("nose"):
-        rivets(m, [n0, s0, u0, t0], np.cross(s0 - n0, t0 - n0), 0.30, 0.036, 0.16)
+        slope, flat = [n0, s0, u0, t0], unit(np.cross(s0 - n0, t0 - n0))
+        rivets(m, slope, flat, 0.30, 0.036, 0.09)
         m.weld([n0 + [0.02, 0.03, 0], s0 + [-0.05, 0.03, 0]], 0.035, "lowsteel")
-    d.hatch(m, 0.0, 1.90, 1.98, 0.30, scopes=3)
+        m.weld([d.on(slope, 0, q, 0.005) for q in np.linspace(0, 0.72, 12)], 0.045, "lowsteel")    # where the two plates meet
+        # Blocks of extra armour in two rows, with dark gaps between them.
+        with m.only(0, 1):
+            m.face([d.on(slope, *q, 0.010) for q in ((0.055, 0.065), (0.915, 0.065), (0.915, 0.60), (0.055, 0.60))], "dark")
+            blocks = [d.on(slope, *q) for q in ((0.04, 0.055), (0.93, 0.055), (0.93, 0.61), (0.04, 0.61))]
+            d.tiles(m, blocks, 3, 2, 0.055, 0.13, "team", 0, 0.01, slope=0.035)
+        with m.baked():    # a handle on each
+            for q in np.arange(3):
+                for r in np.arange(2):
+                    m.hose([d.on(blocks, (q + 0.5 + e) / 3, (r + 0.5) / 2, h) for e, h in ((-0.17, 0.12), (-0.17, 0.155), (0.17, 0.155), (0.17, 0.12))], 0.022, "iron", 6)
+        # A board that keeps the spray from the crew.
+        with m.only(0, 1):
+            foot, high = [d.on(slope, q, r, -0.02) for q, r in ((0.02, 0.665), (0.97, 0.665), (0.97, 0.69), (0.02, 0.69))], [d.on(slope, q, r, 0.17) for q, r in ((0.02, 0.645), (0.97, 0.645), (0.97, 0.66), (0.02, 0.66))]
+            m.solid([high, [foot[0], foot[1], high[1], high[0]], [foot[1], foot[2], high[2], high[1]], [foot[2], foot[3], high[3], high[2]]], ["iron", "team", "team", "team"])
+        # Spare links of the track on the plate below, and a hook to tow it with.
+        under = [n0 + low, s0 + low, s0, n0]
+        with m.only(0, 1):
+            d.tiles(m, [d.on(under, *q) for q in ((0.05, 0.16), (0.43, 0.16), (0.43, 0.90), (0.05, 0.90))], 3, 1, 0.05, 0.09, "track", 0, 0, slope=0.02)
+            d.tiles(m, [d.on(under, *q) for q in ((0.70, 0.16), (0.96, 0.16), (0.96, 0.90), (0.70, 0.90))], 2, 1, 0.05, 0.09, "track", 0, 0, slope=0.02)
+            with m.same("hook"):
+                d.plate(m, under, (0.47, 0.66), (0.12, 0.96), 0.07, "iron", 0)
+                way = unit(np.cross(s0 - n0, n0 - n0 - low))
+                eye = d.on(under, 0.565, 0.55)
+                m.hose([eye + way * o + [0, h, 0] for o, h in ((0.02, 0.17), (0.24, 0.17), (0.33, 0.04), (0.28, -0.12), (0.12, -0.16))], 0.065, "gilt", 6)
+    # The driver looks out of a hood between the blocks and the turret.
+    hood = [(0.30, 3.02), (0.52, 2.78), (0.52, 1.75), (-0.52, 1.75), (-0.52, 2.78), (-0.30, 3.02)]
+    with m.only(0, 1):
+        m.slab(hood, 1.60, 1.99, "team", inset=0, high=[(x * 0.90, 1.75 + (z - 1.75) * 0.90) for x, z in hood])
+        for x, z, turned in ((0, 2.96, 0), (0.42, 2.82, 0.72), (-0.42, 2.82, -0.72)):
+            m.place(x, 1.87, z, turned)
+            with m.same("scope of the driver"):
+                m.box([0, 0, 0], [0.26, 0.17, 0.16], "gun")
+                m.face([[-0.10, -0.055, 0.083], [0.10, -0.055, 0.083], [0.10, 0.055, 0.083], [-0.10, 0.055, 0.083]], "lens")
+            m.place()
+    with m.baked():
+        m.lathe([0, 1.985, 2.38], [(0.36, 0), (0.36, 0.02), (0.31, 0.03)], "iron", 24, cap="lowsteel")
+        m.bolts([[0.335 * np.sin(t), 2.008, 2.38 + 0.335 * np.cos(t)] for t in np.arange(10) * TURN / 10], UP, 0.022, "forged")
+        m.hose([[-0.12, 2.01, 2.52], [-0.10, 2.03, 2.56], [0.10, 2.03, 2.56], [0.12, 2.01, 2.52]], 0.018, "gun", 6)
+    # A tow rope runs from the right hook up over the hull.
+    d.cable(m, [d.on([n0, s0, u0, t0], *q, h) for *q, h in ((0.955, 0.03, 0.05), (0.965, 0.30, 0.05), (0.965, 0.62, 0.21), (0.955, 0.80, 0.08), (0.94, 0.97, 0.05))], 0.042, "rope in front")
     # The engine: louvres between the exhausts, dark over the whole width.
     m.box([0, 1.90, -3.72], [2.90, 0.10, 0.94], "iron", bevel=0.03)
     d.louvres(m, [[-0.56, 1.955, -3.36], [0.56, 1.955, -3.36], [0.56, 1.955, -4.10], [-0.56, 1.955, -4.10]], count=6, deep=0.07, frame=0.05, material="lowsteel")
@@ -184,7 +246,8 @@ def bulwark():
     cast(m, z, [(1.92, 1.72, 1.85, 1.95), (2.04, 1.80, 1.94, 2.05)], "gun", 16)
     cast(m, z, [(2.02, 1.84, 2.00, 2.10), (2.26, 2.16, 2.34, 2.46)], "lowsteel", 16)
     cast(m, z, [(2.26, 2.16, 2.34, 2.46), (2.48, 2.20, 2.38, 2.50), (2.74, 2.08, 2.18, 2.38), (2.98, 1.80, 1.80, 2.12)], "bone", 16)
-    cast(m, z, [(2.98, 1.80, 1.80, 2.12), (3.06, 1.68, 1.66, 2.00)], "team", 16, cap="team")
+    with m.whole():    # only a narrow edge of it shows around the lid
+        cast(m, z, [(2.98, 1.80, 1.80, 2.12), (3.06, 1.68, 1.66, 2.00)], "team", 16, cap="team")
     roof = cast(m, z, [(3.02, 1.56, 1.52, 1.88), (3.14, 1.56, 1.52, 1.88), (3.17, 1.52, 1.48, 1.84)], "team", 16, cap="team")
     rivets(m, roof[-1], UP, 0.32, 0.036, 0.13)
     # The seam where the two halves of the casting met, and lifting eyes.
@@ -217,6 +280,9 @@ def bulwark():
     for _ in m.both("flank"):
         parts.smoke_launchers(m, 2.02, 2.50, 0.55, 1)
         parts.aerial(m, 1.18, 3.06, -2.05, 1.9, (0.06, -0.16))
+        # A rail to hold on to, and plates screwed onto the casting.
+        with m.only(0, 1):
+            m.hose([[r * np.sin(t), h, z + (r + 0.24) * np.cos(t)] for t, r, h in ((1.29, 2.09, 2.70), (1.31, 2.20, 2.79), (1.48, 2.21, 2.79), (1.65, 2.20, 2.79), (1.67, 2.09, 2.70))], 0.026, "gun", 4)
     # What the crew takes along, behind.
     m.box([0, 2.52, -2.94], [2.30, 0.62, 0.66], "gun", bottom=True, bevel=0.05, taper=(0.94, 0.90))
     d.roll(m, [-1.05, 2.98, -2.94], [0.12, 2.98, -2.94], 0.19)
@@ -226,6 +292,10 @@ def bulwark():
     with m.baked():
         for x in (-1.0, 0, 1.0):
             m.tube([x - 0.035, 2.66, 1.52], [x + 0.035, 2.66, 1.52], 0.575, "seam", 32)
+        for x in (-0.90, -0.10, 0.10, 0.90):
+            for t in np.arange(0.0, 2.4, 0.22):
+                w = np.array([0, np.sin(t), np.cos(t)])
+                m.bolts([[x, 2.66, 1.52] + w * 0.56], w, 0.030, "lowsteel")
     m.part = 2
     y = 2.68
     for x in (-0.5, 0.5):
@@ -242,9 +312,14 @@ def bulwark():
                 drum(m, 0, y, [(5.60, 0.36), (6.70, 0.36)], "iron", 6, front="iron", back="iron")
             m.disc([0, y, 6.706], [0, 0, 1], 0.19, "black", 12)
             with m.baked():
-                for z in (5.86, 6.12, 6.38):
-                    m.tube([-0.40, y, z], [0.40, y, z], 0.085, "black", 12)
-                    m.tube([0, y - 0.40, z], [0, y + 0.40, z], 0.085, "black", 12)
+                drum(m, 0, y, [(6.695, 0.265), (6.722, 0.255), (6.722, 0.20), (6.695, 0.19)], "steel", 28)
+                for z in (5.86, 6.12, 6.38):    # slots of the brake: just higher than the metal, or the baking looks past them
+                    for r, long, paint in ((0.100, 0.366, "steel"), (0.072, 0.374, "black")):
+                        m.tube([-long, y, z], [long, y, z], r, paint, 12)
+                        m.tube([0, y - long, z], [0, y + long, z], r, paint, 12)
+                for z, r in ((1.98, 0.33), (2.56, 0.33), (3.30, 0.257), (3.72, 0.251), (4.98, 0.238), (5.30, 0.234)):    # clamps of the sleeve
+                    drum(m, 0, y, [(z - 0.045, r - 0.01), (z - 0.04, r + 0.022), (z + 0.04, r + 0.022), (z + 0.045, r - 0.01)], "gun", 24)
+                    m.box([0, y + r + 0.012, z], [0.07, 0.03, 0.12], "forged")
             m.place()
     m.part = 0
     for side in (-1, 1):
