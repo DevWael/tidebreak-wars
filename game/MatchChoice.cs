@@ -132,7 +132,7 @@ public static partial class MatchChoice
         _loaded = true;
         CoastNumber = SomeNumber();
         var file = new ConfigFile();
-        if (file.Load(Path) != Error.Ok) return;
+        if (!file.LoadWhole(Path)) return;
         if (Rules.Country.Find(file.GetValue("match", "country", "").AsString()) is { } own) Country = own.Id;
         string enemy = file.GetValue("match", "enemy", Any).AsString();
         _enemy = Rules.Country.Find(enemy)?.Id ?? Any;

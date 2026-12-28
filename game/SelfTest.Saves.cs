@@ -17,9 +17,10 @@ public partial class SelfTest
         ConfigFile With(int number) { var file = new ConfigFile(); file.SetValue("one", "number", number); file.SetValue("one", "name", "جزيرة \"x\""); return file; }
         int Number() { var file = new ConfigFile(); return file.LoadWhole(path) && file.GetValue("one", "name", "").AsString() == "جزيرة \"x\"" ? file.GetValue("one", "number", 0).AsInt32() : -1; }
         bool written = With(7).SaveWhole(path) && Number() == 7 && With(8).SaveWhole(path) && Number() == 8;
-        Directory.CreateDirectory(whole + ".new"); // so nothing can be written there
+        KeptFile.Fails = true;
         bool stays = !With(9).SaveWhole(path) && Number() == 8;
-        Directory.Delete(whole + ".new");
+        KeptFile.Fails = false;
+        stays &= Directory.GetFiles(Path.GetDirectoryName(whole)!, "kept-test.cfg.*").Length == 0;
         const string torn = "[one\nnumber=";
         File.WriteAllText(whole, torn);
         int errors = _errors.Seen.Length;

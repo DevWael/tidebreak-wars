@@ -69,6 +69,8 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 16 | The program ends, or the disk is full, while a setting or a won mission is written: all settings or all missions are gone | The old file was emptied first and then written. The new one is written beside it now and takes its place at one blow: `game/KeptFile.cs`. One that cannot be read is kept as `.old` | reading the code |
 | 17 | A tank on the flats is called by a ship or a helicopter, runs from the sea and stays there. The transport comes for nothing | The way to safety took the place of the call. It goes on to the transport now as soon as it is safe | `ferries`: 5 of 42 matches |
 
+**The fresh reader.** At the end somebody read the repairs who had not made them, and found faults in repairs 11, 13 and 17: a tank that had run from the sea kept its ship from letting the others out, went to the ship against a newer order, and a planned ship could wait for ever for somebody on his way. Each has a test in `TransportTests.cs` now that failed before. A computer that finds no place for a building builds something else for four minutes, instead of ordering the same again at once.
+
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
 ## Lost in the middle of a call
@@ -86,7 +88,7 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
-**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work goes through `game/Beside.cs` now, and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. After 0.3 seconds the sound is off, the picture black and the window down, so that nobody looks at a frozen game. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
+**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work of the game goes through `game/Beside.cs` now, and `Timeline.Busy` counts that of the replays (the packing of a state in a match together, `Referee.cs`, is not counted), and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. After 0.3 seconds the sound is off, the picture black and the window down, so that nobody looks at a frozen game. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
 
 `tools/goodbye.sh 300 4` closes the game 300 times from the menu, from a match and while one is loading; with `--hasty` it ends as before.
 
@@ -112,6 +114,8 @@ Looked for in all of `game/`, `src/Saves`, `src/Record`, `src/Conquest` and `src
 | 1.5 s and 10 s, `Referee.cs` | When a match together waits for somebody, and when a computer plays for him | He loses command for a while and gets it back when his computer has caught up |
 | 60 s and 180 s, `Referee.cs` | How long the others wait while somebody loads | A computer plays for him. He comes in later |
 | 10 s and 13 s, `Referee.cs` | When somebody has left the table, and when the host is gone | The match goes on with another host |
+| 8 s, `Session.cs`, and 5 s, `Referee.cs` | How long somebody who joins waits for an answer, and the host for the first word of a stranger | He reads that nobody answers and can try again |
+| 8 s and 20 s, `Referee.cs` | How long a new host waits for the others, and when somebody goes on alone | The match goes on, with computers for those who are missing |
 | 0.5 s, `Main.cs` | Whether the flight at the start is shown in a match together | No flight |
 | 14 ms, `Battle.cs` | How much of the rules is worked out in one picture | The match goes slower, and nothing is left out |
 | 2 s, `Keys.cs` | How long the names of keys are remembered | Nothing |
