@@ -103,6 +103,51 @@ public partial class SelfTest
             await Until(() => Find<ResultScreen>(main).Any(), 120);
             Check("and back there is the table", Find<ResultScreen>(main).Any() && FindButton(main, "Play again") != null && FindButton(main, "Film") != null && Fits());
 
+            // ---- Ends of their own ----
+
+            foreach (bool sea in (bool[])[true, false])
+            {
+                battle = main.StartMatch(MatchSetup.Teams(Seed, "Storm Coast", "1v1", BotLevel.Easy).With("france", "russia") with { Harbour = true, Sea = sea ? SeaSpeed.HighWater : SeaSpeed.LowWater });
+                HideWorld(battle);
+                await Until(() => battle.Now.Tick > 20, 200);
+                World world = battle.Match.World;
+                Harbour harbour = battle.Match.Harbour!;
+                battle.Paused = true;
+                await Frames(4);
+                int[] near = [.. Enumerable.Range(0, battle.Map.Cells).Where(c => Stands(battle, sea ? Mover.Ship : Mover.Land, c)).OrderBy(c => Math.Pow(c % battle.Map.Width - harbour.Cell % battle.Map.Width, 2) + Math.Pow(c / battle.Map.Width - harbour.Cell / battle.Map.Width, 2)).Where((_, n) => n % 60 == 59).Take(3)];
+                foreach (int cell in near) world.Add(world.Types.Find(sea ? "pike" : "bulwark"), 0, cell);
+                typeof(Harbour).GetProperty("Holder")!.SetValue(harbour, 0);
+                harbour.Held[0] = Harbour.Goal - 1;
+                battle.Paused = false;
+                await Until(() => battle.GloryFor > 1, 300);
+                Vector3[] first = [.. Hulls()];
+                await Until(() => battle.GloryFor > 4, 300);
+                Vector3[] then = [.. Hulls()];
+                // Not all three find room on this piece of water: who does not stays where he was.
+                (Vector3 From, Vector3 To)[] sailed = [.. first.Zip(then).Where(p => p.First.DistanceTo(p.Second) > 6)];
+                if (sea) Check("the ships sail in a ring around the harbour, and all of them have water under them", sailed.Length >= 2 && battle.Finality.Contains($"{sailed.Length} in a ring") && sailed.All(p => Landscape.Of("Storm Coast").HeightAt(p.To.X, p.To.Z) < battle.WaterLevel - 1.4f), $"{battle.Finality}; {string.Join(", ", sailed)}");
+                else Check("where the sea is out the vehicles at the quay sound", battle.Finality.Contains("trucks") && !battle.Finality.Contains(" 0 trucks") && !battle.Finality.Contains("ring"), battle.Finality);
+                Shoot($"scenes-harbour-{(sea ? "high" : "low")}");
+
+                IEnumerable<Vector3> Hulls() => Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Kind[i] == Mover.Ship && battle.Now.Team[i] == 0).Select(i => battle.Now.Place[i]);
+            }
+            battle = main.StartMatch(MatchSetup.Survive(Seed, "Storm Coast", BotLevel.Easy).With("france", "russia"));
+            HideWorld(battle);
+            await Until(() => battle.Now.Tick > 20, 200);
+            battle.Paused = true;
+            await Frames(4);
+            int home = Enumerable.Range(0, battle.Match.World.Count).First(i => battle.Match.World.Alive[i] && battle.Match.World.TypeOf(i).Role == Role.Command), left = battle.Match.World.Add(battle.Match.World.Types.Find("bulwark"), 1, Enumerable.Range(0, battle.Map.Cells).Where(c => Stands(battle, Mover.Land, c)).MinBy(c => Math.Abs(battle.GroundOf(c).DistanceTo(battle.GroundOf(battle.Match.World.CellOf(home))) - 70)));
+            typeof(Survival).GetProperty("Survived")!.SetValue(battle.Match.Survival, Survival.Goal);
+            battle.Paused = false;
+            await Until(() => main.HasScreen, 100); // he is asked whether he goes on
+            await Press("Stop here");
+            await Until(() => battle.GloryFor > 0.5, 300);
+            float dark = battle.Night?.Dark ?? 0, far = battle.Now.Place[left].DistanceTo(battle.Now.Place[home]);
+            await Until(() => battle.GloryFor > 6, 300);
+            Check("who held out sees the night go", dark > 0.8f && battle.Night!.Dark < 0.5f, $"{dark:F2} and then {battle.Night?.Dark:F2}");
+            Check("and what is left of the last wave leaves", battle.Now.Place[left].DistanceTo(battle.Now.Place[home]) > far + 6, $"{far:F0} m and then {battle.Now.Place[left].DistanceTo(battle.Now.Place[home]):F0} m, {battle.Finality}");
+            Shoot("scenes-dawn");
+
             // ---- In a hurry ----
 
             battle = main.StartMatch(setup with { Seed = Seed + 1 });
@@ -130,6 +175,7 @@ public partial class SelfTest
         }
         finally { Main.Curtains = null; }
 
+        static bool Stands(Battle battle, Mover mover, int cell) => battle.Map.Has(cell) && !battle.Map.IsBlocked(cell) && !battle.Map.IsBarred(mover, cell) && !battle.Map.IsClosed(mover, cell, battle.Match.World.Tick);
         Battle? Running() => main.GetChildren().OfType<Battle>().FirstOrDefault(b => !b.IsQueuedForDeletion());
         bool HudSeen() => Running() is { HudHidden: false } && main.Hud is { } hud && IsInstanceValid(hud) && hud.IsVisibleInTree() && hud.Modulate.A > 0;
 

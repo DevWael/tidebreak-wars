@@ -83,9 +83,9 @@ public static class SaveFile
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
-    /// <summary>The build of the rules and of the saves, and of whoever else keeps something in a save.</summary>
+    /// <summary>The build of the rules, of the coasts and of the saves, and of whoever else keeps something in a save.</summary>
     public static string BuildOf(params Type[] others) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(string.Join(" ", others.Prepend(typeof(SaveFile)).Prepend(typeof(Match)).Select(t => t.Module.ModuleVersionId)))))[..16];
+        Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(string.Join(" ", others.Prepend(typeof(NewCoast.Coast)).Prepend(typeof(SaveFile)).Prepend(typeof(Match)).Select(t => t.Module.ModuleVersionId)))))[..16];
 
     /// <param name="key">32 bytes that only this installation has.</param>
     public static byte[] Pack(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, byte[] key)
@@ -158,7 +158,7 @@ public static class SaveFile
         if (file.Length < 2 * Sum + 12 || !SHA256.HashData(file.AsSpan(0, file.Length - Sum)).AsSpan().SequenceEqual(file.AsSpan(file.Length - Sum))) return Not(SaveTrouble.Damaged);
         (SaveTrouble trouble, SaveHead? head, byte[] picture) = Front(new MemoryStream(file, false));
         if (trouble != SaveTrouble.None) return Not(trouble);
-        if (head!.Build != build) return Not(SaveTrouble.OtherVersion);
+        if (head!.Build != build || MapFile.IsGone(head.Map)) return Not(SaveTrouble.OtherVersion);
         ReadOnlySpan<byte> sealed_ = file.AsSpan(0, file.Length - 2 * Sum);
         if (!CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(key, sealed_), file.AsSpan(file.Length - 2 * Sum, Sum))) return Not(SaveTrouble.Foreign);
         try

@@ -32,6 +32,7 @@ internal sealed partial class SampleTable : Node
             guest.Wish(guest.Table!.Chairs[guest.Chair] with { Colour = colour, Start = start, Ready = ready });
             table.Until(() => guest.Table!.Chairs[guest.Chair].Ready == ready && guest.Table.Chairs[guest.Chair].Colour == colour);
         }
+        foreach (Session one in all) one.Lands = CoastWork.PrintOf;
         table.Until(() => all.All(s => s.Table!.Chairs.SequenceEqual(all[0].Table!.Chairs)));
         return table;
     }

@@ -36,11 +36,12 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             // The persons sit on different sides as long as there are any.
             int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
             Chair[] chairs = [.. order.Select((n, at) => new Chair(at < people ? ChairKind.Open : ChairKind.Computer, setup.Players[n].Side, setup.Players[n].Country!, setup.Players[n].Colour ?? -1, Level: setup.Players[n].Computer ?? BotLevel.Hard))];
-            int room = MapFile.All.First(m => m.Title == setup.Map).Starts.Length is var starts && starts == 2 ? 4 : starts;
+            int room = MapFile.PlacesOf(setup.Map) is var starts && starts == 2 ? 4 : starts;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
             _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [] }, chairs), version: Main.Version);
         }
         else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
+        _session.Lands = CoastWork.PrintOf;
         main.RunForPictures(_session);
         SetProcess(true);
     }

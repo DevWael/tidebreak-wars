@@ -152,7 +152,10 @@ public sealed partial class Builder
 
     /// <summary>Around which place it looks for ground: what shoots goes to the side that faces the enemy, what floats into the harbour, and what protects or reaches very far stays in the middle.</summary>
     private int PlaceFor(UnitType type) =>
-        type.OnWater ? _world.Map.Harbour(_start) : type.Dome > 0 || type.Power > 0 || type.Damage > 0 && type.Range >= LongShot ? Base : _world.Map.Front(_start);
+        type.OnWater ? _world.Map.Harbour(_start) : type.Dome > 0 || type.Power > 0 || type.Damage > 0 && type.Range >= LongShot || FarFromHome ? Base : _world.Map.Front(_start);
+
+    /// <summary>The first base is gone, and what is left stands somewhere else: nothing can be built at the old front any more.</summary>
+    private bool FarFromHome => Far(Base, _world.Map.Front(_start)) > 150_000L * 150_000;
 
     // ---- Using them ----
 

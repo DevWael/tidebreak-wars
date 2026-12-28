@@ -1,0 +1,47 @@
+{
+  "id": "quiet", "campaign": "sharp", "number": 10,
+  "title": "No Noise",
+  "map": "Ember Island",
+  "minutes": 4, "sea": "Normal", "hour": "Night", "seed": 110, "look": [756, 706, 190],
+  "briefing": [{"who": "germany", "text": "Take the harbour before sunrise. And please, the neighbours are asleep.", "mood": "whispers"}],
+  "aim": {"sign": "flag", "text": "Take the harbour", "number": 4},
+  "stars": [
+    {"sign": "shield", "text": "Lose nobody", "count": "Lost", "most": 0},
+    {"sign": "gun", "text": "Not one shot", "count": "Shots", "most": 0}
+  ],
+  "players": [{"side": 0, "country": "germany", "colour": 0}, {"side": 1, "country": "china", "colour": 1}],
+  "places": {"hackers": [770, 696, 8], "start": [772, 712, 10], "guns": [756, 722, 12], "b1": [414, 758, 12], "b2": [360, 730, 14], "b3": [352, 700, 10], "b4": [366, 778, 12], "quay": [316, 706, 16], "c1": [408, 684, 4], "c2": [408, 722, 4], "c3": [384, 658, 4], "c4": [386, 750, 4], "c5": [348, 672, 4], "p1": [414, 616, 6], "p2": [388, 612, 6], "p3": [362, 610, 6], "plants": [388, 612, 40], "harbour": [380, 715, 85]},
+  "units": [
+    {"type": "hacker", "player": 0, "count": 3, "at": "hackers", "tag": "hackers"},
+    {"type": "engineers", "player": 0, "count": 5, "at": "start", "tag": "crews"},
+    {"type": "halberd", "player": 0, "count": 5, "at": "guns", "tag": "guns"},
+    {"type": "tech-works", "player": 1, "at": "b1", "tag": "works", "health": 45},
+    {"type": "foundry", "player": 1, "at": "b2", "tag": "foundry", "health": 45},
+    {"type": "oil-works", "player": 1, "at": "b3", "tag": "oil", "health": 45},
+    {"type": "drill-hall", "player": 1, "at": "b4", "tag": "hall", "health": 45},
+    {"type": "storm-coil", "player": 1, "at": "c1", "tag": "coils", "health": 45},
+    {"type": "storm-coil", "player": 1, "at": "c2", "tag": "coils", "health": 45},
+    {"type": "storm-coil", "player": 1, "at": "c3", "tag": "coils", "health": 45},
+    {"type": "storm-coil", "player": 1, "at": "c4", "tag": "coils", "health": 45},
+    {"type": "storm-coil", "player": 1, "at": "c5", "tag": "coils", "health": 45},
+    {"type": "heat-plant", "player": 1, "at": "p1", "tag": "plants"},
+    {"type": "heat-plant", "player": 1, "at": "p2", "tag": "plants"},
+    {"type": "heat-plant", "player": 1, "at": "p3", "tag": "plants"}
+  ],
+  "things": [{"type": "dry-dock", "at": "quay", "player": 1, "then": "ours"}],
+  "goals": [{"id": "take", "text": "Take the four buildings", "at": "b2"}],
+  "events": [
+    {"id": "start", "do": [{"goal": "take"}, {"look": "harbour", "seconds": 900}, {"look": "plants", "seconds": 900}]},
+    {"id": "has-works", "when": [{"near": "harbour", "who": "player:0", "type": "tech-works", "least": 1}], "do": []},
+    {"id": "no-works", "when": [{"not": "has-works"}, {"alive": "works", "most": 0}], "wait": 1, "do": [{"end": "lost", "text": "The harbour is broken."}]},
+    {"id": "has-foundry", "when": [{"near": "harbour", "who": "player:0", "type": "foundry", "least": 1}], "do": []},
+    {"id": "no-foundry", "when": [{"not": "has-foundry"}, {"alive": "foundry", "most": 0}], "wait": 1, "do": [{"end": "lost", "text": "The harbour is broken."}]},
+    {"id": "has-oil", "when": [{"near": "harbour", "who": "player:0", "type": "oil-works", "least": 1}], "do": []},
+    {"id": "no-oil", "when": [{"not": "has-oil"}, {"alive": "oil", "most": 0}], "wait": 1, "do": [{"end": "lost", "text": "The harbour is broken."}]},
+    {"id": "has-hall", "when": [{"near": "harbour", "who": "player:0", "type": "drill-hall", "least": 1}], "do": []},
+    {"id": "no-hall", "when": [{"not": "has-hall"}, {"alive": "hall", "most": 0}], "wait": 1, "do": [{"end": "lost", "text": "The harbour is broken."}]},
+    {"id": "ours", "when": [{"after": "has-hall"}, {"after": "has-works"}, {"after": "has-foundry"}, {"after": "has-oil"}], "wait": 2, "do": [{"done": "take"}, {"end": "won"}]},
+    {"id": "crews", "when": [{"not": "ours"}, {"alive": "crews", "most": 0}], "wait": 4, "do": [{"end": "lost", "text": "No engineers are left."}]},
+    {"id": "sun", "wait": 360, "do": [{"end": "lost", "text": "The sun is up."}]}
+  ]
+}
