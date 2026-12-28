@@ -1,0 +1,105 @@
+using Godot;
+using static TidebreakWars.Game.Look;
+using TidebreakWars.Rules;
+using TidebreakWars.Together;
+
+namespace TidebreakWars.Game;
+
+/// <summary>In a match together: who plays, for whom the match waits, and who has stopped it. A flag says it, and hardly any word.</summary>
+public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
+{
+    private const double NewsStays = 5;
+    private readonly List<(News News, double Until)> _news = [];
+    private double _waitsSince = -1;
+    /// <summary>The number of the person on the card in the middle and its sign, for the self-test.</summary>
+    public (int Player, string Icon)? Shown { get; private set; }
+    /// <summary>Where the card ends, so that other news stay below it.</summary>
+    public float Bottom { get; private set; }
+
+    public void Add(News news) => _news.Add((news, Clock + NewsStays));
+
+    protected override void Paint(Snapshot now)
+    {
+        (Shown, Bottom) = (null, 0);
+        if (Battle.Together is not { } session || now.Winner >= 0) return;
+        _news.RemoveAll(n => n.Until < Clock);
+        // With several teams the panel above has the names already, as long as each plays for himself.
+        if (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1)) List(session);
+        Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
+        if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
+        if (awaited != null && (Clock - _waitsSince > (awaited.Presence == Presence.Slow ? 1.5 : 0.4) || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
+        else if (session.PausedBy >= 0) Card(session.PausedBy, "pause", Gold, T("PAUSED"), 1, false, Keys.Name(Act.Freeze));
+        else if (_news.Count > 0)
+        {
+            (News news, double until) = _news[^1];
+            float strength = (float)Math.Clamp(Math.Min((until - Clock) / 0.6, (Clock - until + NewsStays) / 0.2), 0, 1);
+            switch (news.Kind)
+            {
+                case NewsKind.ComputerPlays: Card(news.Player, "gear", new Color("ffb26b"), T("A COMPUTER PLAYS FOR"), strength, false); break;
+                case NewsKind.Back: Card(news.Player, "check", Good, T("IS BACK"), strength, false); break;
+                case NewsKind.NewHost: Card(news.Player, "home", Quiet, T("NEW HOST"), strength, false); break;
+                case NewsKind.HostLeft: Card(news.Player, "door", Quiet, T("HAS LEFT"), strength, false); break;
+                case NewsKind.Alone: Card(news.Player, "person", Quiet, T("YOU PLAY ON ALONE"), strength, false); break;
+            }
+        }
+    }
+
+    // The flag, a sign on its corner, and the name.
+    private void Card(int player, string icon, Color colour, string over, float strength, bool turns, string key = "")
+    {
+        Shown = (player, icon);
+        string name = Sides.PersonOf(player) ?? Sides.PlayerName(player);
+        const float flagWide = 92, high = 86;
+        float wide = Math.Max(340, Math.Max(Wide(over, 19, Title), Wide(name, 36, Title)) + flagWide + 74 + (key == "" ? 0 : 56));
+        var box = new Rect2(Size.X / 2 - wide / 2, Hud.Part<PowerPanel>().Bottom + 12, wide, high);
+        Bottom = box.End.Y;
+        Look.Box(this, box, strength);
+        Turn(this, box);
+        DrawRect(new Rect2(box.Position + new Vector2(3, 18), 3, box.Size.Y - 36), new Color(colour, strength));
+        var flag = new Rect2(box.Position.X + 22, box.GetCenter().Y - 29, flagWide, 58);
+        bool absent = icon is "wait" or "gear" or "door";
+        if (Sides.NationOf(player) is { } nation) Look.Unmirrored(this, nation.Flag, flag, absent ? new Color(0.6f, 0.6f, 0.6f, strength) : new Color(1, 1, 1, strength));
+        DrawRect(flag, new Color(Sides.ColourOf(player), strength), false, 3);
+        Vector2 corner = flag.End - new Vector2(2, 2);
+        DrawCircle(corner, 17, new Color(Dark, strength), true, -1, true);
+        if (turns) DrawArc(corner, 15, (float)Clock * 4, (float)Clock * 4 + 4.4f, 24, new Color(colour, strength), 3, true); else DrawArc(corner, 16, 0, Mathf.Tau, 32, new Color(colour, strength), 1.6f, true);
+        Icon(this, icon, corner, turns ? 15 : 19, new Color(colour, strength));
+        float x = flag.End.X + 28;
+        Plain(this, new Vector2(x, box.Position.Y + 30), over, 19, new Color(colour, strength), font: Title);
+        Plain(this, new Vector2(x, box.Position.Y + 65), name, 36, new Color(Ink, strength), font: Title);
+        if (key != "")
+        {
+            var cap = new Rect2(box.End.X - 58, box.GetCenter().Y - 21, 42, 42);
+            KeyBox(this, cap, Hovers(cap));
+            Icon(this, "play", cap.GetCenter(), 20, Gold);
+            Button(cap, _ => Battle.Freeze(), new Tip(T("Go on"), "", Act.Freeze));
+        }
+        Straight(this);
+        if (key == "") Area(box);
+    }
+
+    /// <summary>The persons of the match at the left: their colour, their name, and whether they are there.</summary>
+    private void List(Session session)
+    {
+        var box = new Rect2(16, Hud.LeftBottom + 12, 0, session.Persons.Count * 27 + 12);
+        float wide = session.Persons.Max(p => Wide(p.Name, 18, Strong)) + 74;
+        box.Size = box.Size with { X = Math.Clamp(wide, 130, 300) };
+        Box(this, box);
+        Turn(this, box);
+        Area(box);
+        float y = box.Position.Y + 20;
+        foreach (Person person in session.Persons)
+        {
+            bool here = person.Presence is Presence.Here or Presence.Slow;
+            float strength = here ? 1 : 0.55f;
+            var flag = new Rect2(box.Position.X + 12, y - 9, 28, 18);
+            if (Sides.NationOf(person.Player) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
+            DrawRect(flag, Sides.ColourOf(person.Player), false, 2);
+            Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, 18, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
+            string sign = person.Presence switch { Presence.Slow when session.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            if (sign != "") Icon(this, sign, new Vector2(box.End.X - 15, y), 15, Gold);
+            y += 27;
+        }
+        Straight(this);
+    }
+}

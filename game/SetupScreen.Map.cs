@@ -6,12 +6,10 @@ namespace TidebreakWars.Game;
 // The start places on the picture of the map: a numbered button for each. docs/teams.md, "Your place and your colour".
 public sealed partial class SetupScreen
 {
-    /// <summary>The colour of what is left to chance.</summary>
-    private static readonly Color Open = new("dfe9ef");
     private static Color ShadeOf(int player) => MatchChoice.ColourOf(player) is { } colour ? Sides.Shade(colour) : Open;
 
     /// <summary>A place on the map: small for a vent, large and with a sign for a base.</summary>
-    private static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
+    internal static void Dot(Control on, Vector2 at, string icon, Color colour, float size)
     {
         float wide = icon == "" ? 7 : 14;
         on.DrawCircle(at, wide * size, Menu.Dark, true, -1, true);

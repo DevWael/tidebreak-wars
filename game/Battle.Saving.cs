@@ -185,7 +185,7 @@ public partial class Battle
     // ---- What is not kept ----
 
     private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand",
-        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Lost = "whoever has lost everything cannot save that match any more", Opens = "a loaded match has no start";
+        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Net = "a saved match together is played on alone", Lost = "whoever has lost everything cannot save that match any more", Opens = "a loaded match has no start";
 
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
@@ -229,6 +229,7 @@ public partial class Battle
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short, [(typeof(Battle), "_cameFrom")] = Short,
         [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_asksForGiants")] = Again, [(typeof(Battle), "_sight")] = Again, [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_rotors")] = Short, [(typeof(Battle), "_washed")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
         [(typeof(Battle), "_flying")] = Short, [(typeof(Battle), "_landed")] = Short, [(typeof(Battle), "_dresses")] = Again, [(typeof(Battle), "_armies")] = Again,
+        [(typeof(Battle), "Together")] = Net, [(typeof(Battle), "_turn")] = Net, [(typeof(Battle), "_sent")] = Net, [(typeof(Battle), "_print")] = Net, [(typeof(Battle), "_keptNow")] = Net, [(typeof(Battle), "Kept")] = Net, [(typeof(Battle), "_led")] = Net,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
         [(typeof(Alerts), "battle")] = Made,
     };

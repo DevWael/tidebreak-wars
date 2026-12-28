@@ -24,17 +24,17 @@ public sealed partial class PauseScreen(Battle battle) : Control
         head.AddChild(new Emblem { CustomMinimumSize = new Vector2(66, 66) });
         VBoxContainer words = Menu.Column(head, -4);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Heading(words, T("Paused"), 50);
+        Menu.Heading(words, battle.Together != null ? T("Menu") : T("Paused"), 50);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry(T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "play");
         Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
-        Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
+        if (battle.Together == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry(T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry(T("All keys"), "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
-        Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         Entry(T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
@@ -60,7 +60,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
         if (battle.Base is { } mine) Fact("tank", T("Army"), $"{mine.Supply:N0}");
         else Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
-        Fact("person", T("Enemy"), battle.Mission != null ? battle.Levels : now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
+        Fact("person", T("Enemy"), battle.Together != null ? battle.EnemyName : battle.Mission != null ? battle.Levels : now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
         Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
         // The sea now, as it looks in this phase.
         SeaClock clock = battle.Tides;
@@ -203,7 +203,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // After a win the next level is the better match, after a defeat the same one again.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, harder = won && battle.CanBeHarder && !daily, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, harder = won && battle.CanBeHarder && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
@@ -211,7 +211,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
-        else Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        else if (battle.Together == null) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         if (Film != null) Next(T("Film"), () => Film(), 190, "film");

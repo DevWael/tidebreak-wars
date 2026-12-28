@@ -1,0 +1,186 @@
+using System.Net;
+using Xunit;
+using TidebreakWars.Saves;
+using TidebreakWars.Together;
+using TidebreakWars.TogetherTest;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>Matches over a network: docs/together.md. Whole matches are played by src/TogetherTest.</summary>
+public class TogetherTests
+{
+    [Theory]
+    [InlineData(0, 0, 0, 0)]
+    [InlineData(80, 60, 200, 100)]
+    [InlineData(20, 100, 500, 300)]
+    public void Every_message_comes_once_and_in_order_whatever_the_network_does(int delay, int wobble, int lost, int twice)
+    {
+        long now = 0;
+        var village = new Village();
+        var weather = new Weather(delay, wobble, lost, twice);
+        using ICarrier here = new BadCarrier(village.House(), weather, 1, () => now), there = new BadCarrier(village.House(), weather, 2, () => now);
+        Link a = new(here, new IPEndPoint(IPAddress.Loopback, there.Port), 1, 2) { MostMessage = 1 << 20 }, b = new(there, new IPEndPoint(IPAddress.Loopback, here.Port), 2, 1) { MostMessage = 1 << 20 };
+        var dice = new Random(5);
+        byte[][] sent = [.. Enumerable.Range(0, 300).Select(n => { var bytes = new byte[n % 50 == 0 ? 60_000 : dice.Next(40)]; dice.NextBytes(bytes); return bytes; })];
+        List<byte[]> atB = [], atA = [];
+        for (int n = 0; (atA.Count < sent.Length || atB.Count < sent.Length) && now < 600_000; now += 5)
+        {
+            if (n < sent.Length && now % 20 == 0) { a.Send(sent[n]); b.Send(sent[n++]); }
+            Pump(here, a, atA);
+            Pump(there, b, atB);
+        }
+        Assert.Equal(sent, atB);
+        Assert.Equal(sent, atA);
+
+        void Pump(ICarrier carrier, Link link, List<byte[]> into)
+        {
+            var letter = new byte[2048];
+            while (carrier.Receive(letter, out IPEndPoint from) is >= 0 and var length) { var all = new Unpacking(letter.AsSpan(0, length)); all.Raw(13); link.Hear(all, length, from, now); }
+            while (link.Read() is { } message) into.Add(message);
+            link.Flush(now);
+        }
+    }
+
+    [Fact]
+    public void Orders_and_set_ups_come_back_as_they_were()
+    {
+        var dice = new Random(3);
+        for (int n = 0; n < 500; n++)
+        {
+            var order = new Command((byte)dice.Next(8), (OrderKind)dice.Next(Enum.GetValues<OrderKind>().Length), dice.Next(-1, 1_000_000), dice.Next(-1, int.MaxValue), [.. Enumerable.Range(0, dice.Next(40)).Select(_ => dice.Next())], dice.Next(2) == 0, dice.Next(-1, 5000), dice.Next(2) == 0, dice.Next(-1, 300), dice.Next(2) == 0);
+            var from = new Unpacking(new Parcel().Put(order).Written);
+            Command back = Post.Order(ref from);
+            from.End();
+            Assert.Equal(order.Units, back.Units);
+            Assert.Equal(order with { Units = [] }, back with { Units = order.Units } with { Units = back.Units.Length == 0 ? [] : [] }, new Same());
+        }
+        MatchSetup setup = Villages.Table(3, 2, "Storm Coast") is var table ? (table with { Chairs = [.. table.Chairs.Select(c => c.Kind == ChairKind.Open ? c with { Kind = ChairKind.Person, Ready = true } : c)] }).Deal(77, out _) : null!;
+        var letter = new Unpacking(new Parcel().Put(setup).Written);
+        Assert.Null(Things.Difference(setup, Post.Setup(ref letter, true)));
+        letter.End();
+    }
+
+    private sealed class Same : IEqualityComparer<Command>
+    {
+        public bool Equals(Command? a, Command? b) => a!.ToString().Replace("System.Int32[]", "") == b!.ToString().Replace("System.Int32[]", "");
+        public int GetHashCode(Command one) => 0;
+    }
+
+    [Fact]
+    public void A_field_of_the_set_up_that_does_not_travel_is_known()
+    {
+        // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.
+        string[] never = ["Forbidden", "First", "Survival", "Day", "Mission", "War"];
+        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants"];
+        Assert.Equal([.. never.Concat(sent).Order()], typeof(MatchSetup).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order());
+    }
+
+    [Fact]
+    public void Wild_bytes_do_no_harm()
+    {
+        var dice = new Random(11);
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House(), stranger = village.House();
+        using Session host = Session.Host(house, Passport.New("Host"), Villages.Table(2, 1, "Storm Coast"), clock: () => now, rules: 1);
+        var at = new IPEndPoint(IPAddress.Loopback, house.Port);
+        for (int n = 0; n < 20_000; n++)
+        {
+            var bytes = new byte[dice.Next(1, 200)];
+            dice.NextBytes(bytes);
+            if (n % 2 == 0) { "TBW1"u8.CopyTo(bytes.Length >= 4 ? bytes : new byte[4]); if (bytes.Length > 4) bytes[4] = (byte)dice.Next(5); }
+            stranger.Send(at, bytes);
+            if (n % 100 == 0) { now += 5; host.Look(); }
+        }
+        // The same bytes as messages of somebody who is let in.
+        Parcel[] honest = [new Parcel(Word.Order).Put(new Command(0, OrderKind.Move, 5, -1, [1, 2, 3])), new Parcel(Word.Wish).Put(host.Table!.Chairs[1]), new Parcel(Word.Me).Text("x").Text("any").Long(4).Num(-1).Yes(false)];
+        for (int n = 0; n < 20_000; n++)
+        {
+            byte[] message = honest[n % honest.Length].ToArray();
+            for (int m = dice.Next(1, 4); m > 0; m--) message[dice.Next(message.Length)] = (byte)dice.Next(256);
+            foreach (Action read in (Action[])[() => { var u = new Unpacking(message.AsSpan(1)); Post.Order(ref u); }, () => { var u = new Unpacking(message.AsSpan(1)); Post.ReadChair(ref u); }, () => { var u = new Unpacking(message); Post.ReadTurn(ref u); }, () => { var u = new Unpacking(message); Post.ReadTable(ref u); }, () => { var u = new Unpacking(message); Post.ReadPersons(ref u); }])
+                try { read(); } catch (BadParcelException) { }
+        }
+        Assert.Equal(Stage.Table, host.Stage);
+    }
+
+    [Fact]
+    public void Whoever_only_knocks_or_floods_does_not_close_the_door()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House(), stranger = village.House();
+        using Session host = Session.Host(house, Passport.New("Host"), Villages.Table(2, 1, "Storm Coast"), clock: () => now, rules: 1);
+        var at = new IPEndPoint(IPAddress.Loopback, house.Port);
+        var letter = new byte[2048];
+        var greedy = new List<Link>();
+        for (int n = 0; n < 4000; n++)
+        {
+            stranger.Send(at, new Parcel().Raw(Link.Mark).Byte((byte)Letter.Hello).Long((ulong)n + 1).Long(1).Written);
+            now += 5;
+            host.Look();
+            while (stranger.Receive(letter, out IPEndPoint from) is >= 0 and var length)
+            {
+                var all = new Unpacking(letter.AsSpan(0, length));
+                all.Raw(4);
+                if (all.One<Letter>() != Letter.Welcome || greedy.Count >= 5) continue;
+                ulong mine = all.Long();
+                greedy.Add(new Link(stranger, from, mine, all.Long()));
+                greedy[^1].Send(new byte[60_000]); // much more than anybody has to say at the door
+            }
+            foreach (Link link in greedy) link.Flush(now);
+        }
+        Assert.Equal(5, greedy.Count);
+        now += 7000;
+        for (int n = 0; n < 1400; n++) { now += 5; host.Look(); }
+        using Session guest = Session.Join(village.House(), at, Passport.New("Guest"), clock: () => now, rules: 1);
+        for (int n = 0; n < 400; n++) { now += 5; host.Look(); guest.Look(); }
+        Assert.Equal(Stage.Table, guest.Stage);
+        Assert.Equal(1, host.Links);
+    }
+
+    [Fact]
+    public void Wild_orders_of_a_stranger_do_not_stop_the_match()
+    {
+        var match = new Match(new MatchSetup(5, [new(0, Country: "france"), new(1, BotLevel.Hard, Country: "russia")], Map: Map.PracticeBases, Mode: MatchMode.Bases, Boons: true, Giants: true));
+        var dice = new Random(4);
+        OrderKind[] kinds = Enum.GetValues<OrderKind>();
+        for (int tick = 0; tick < 1500; tick++)
+        {
+            for (int n = 0; n < 4; n++)
+            {
+                int[] units = [.. Enumerable.Range(0, dice.Next(6)).Select(_ => dice.Next(3) == 0 ? dice.Next() : match.World.IdOf(dice.Next(Math.Max(1, match.World.Count))))];
+                int Cell() => dice.Next(4) switch { 0 => dice.Next(-1, 1 << 24), 1 => -1, _ => dice.Next(match.World.Map.Cells) };
+                var order = new Command(0, kinds[dice.Next(kinds.Length)], Cell(), dice.Next(3) == 0 ? dice.Next(-1, int.MaxValue) : match.World.IdOf(dice.Next(match.World.Count)), units, dice.Next(2) == 0, Cell(), dice.Next(2) == 0, dice.Next(-1, 400), dice.Next(2) == 0);
+                var from = new Unpacking(new Parcel().Put(order).Written);
+                match.Give(Post.Order(ref from));
+            }
+            match.Step();
+            match.World.Events.Clear();
+        }
+        Assert.Equal(1500, match.World.Tick + (match.Winner >= 0 ? 1500 - match.World.Tick : 0));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("300:cheat=1;900:leave=2;1300:back=2")]
+    [InlineData("300:crash=1;700:back=1;1100:leave=0")]
+    [InlineData("-1:loads=1;-2:leave=0")]
+    [InlineData("300:crash=1;700:back=1;800:leave=0")]
+    [InlineData("300:cheat=2;405:leave=0")]
+    [InlineData("300:freeze=2;700:thaw=2;1100:cut=1;1110:mend=1")]
+    public void Three_persons_agree_to_the_end(string story)
+    {
+        string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
+        Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
+    public void The_host_has_no_quicker_hands_than_the_others()
+    {
+        string told = Villages.Play(3, 0, 1800, 7, Map.PracticeEight, new Weather(45, 20, 20, 0), 1, "");
+        Assert.StartsWith("ok", told);
+        int[] delays = [.. System.Text.RegularExpressions.Regex.Match(told, @"delay ([\d ]+) ms").Groups[1].Value.Split(' ').Select(int.Parse)];
+        Assert.True(delays.Max() - delays.Min() < 60 && delays.Max() < 400, told);
+    }
+}
