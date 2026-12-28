@@ -22,6 +22,7 @@ internal static class LeftOut
         ["BoonMind.Only"] = "the same, for a computer that may choose only some powers or none",
         ["Known._last"] = "the lists of the last matches that stay in memory in the tests: see Known in Map.Land.cs", ["Known._small"] = "the same", ["Map.Keep"] = "how many of them stay, for tests on many maps", ["Map._kept"] = "the land of a map before any match, which nobody changes: every match gets a copy, see Map.Land.cs", ["Map._lands"] = "the same", ["Map._door"] = "the lock before them", ["Map._made"] = "only counts how often a land was worked out",
         ["MapFile._coasts"] = "the plans of coasts that the game has drawn from their number. Nobody changes one, and it can be drawn again: see MapFile.Coast.cs", ["MapFile._climates"] = "the same", ["MapFile._door"] = "the lock of both",
+        ["WildPlan._coasts"] = "where the land of a coast does something great. It follows from the land and can be found again: see WildFinder.cs", ["WildPlan._door"] = "its lock",
         ["Builder.Alone"] = "the same, for a computer that neither helps its allies nor asks them" };
 
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()

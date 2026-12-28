@@ -4102,7 +4102,9 @@
   "Volcano": "火山",
   "Whirlwind": "竜巻",
   "Wild land": "荒ぶる大地",
-  "Not on this map": "このマップにはなし"
+  "Not on this map": "このマップにはなし",
+  "Ghost ship": "幽霊船",
+  "Forest fire": "山火事"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "CPUが代わりにプレイ中",
@@ -4319,6 +4321,8 @@
   "Draw": "描く",
   "Your own coasts": "あなたの海岸",
   "Delete {0}?": "{0}を削除しますか？",
-  "Keep": "残す"
+  "Keep": "残す",
+  "Move this start": "この開始地点を動かす",
+  "Draw this another way": "ここを描き直す"
  }
 }

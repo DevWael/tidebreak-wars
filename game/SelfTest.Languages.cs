@@ -678,9 +678,9 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["own", "own-new", "own-start", "own-all", "own-delete"])
+            foreach (string page in (string[])["own", "own-stuck", "own-stuck-far", "own-new", "own-start", "own-all", "own-delete"])
             {
-                main.Preview(page == "own-delete" ? "own-all" : page);
+                main.Preview(page == "own-delete" ? "own-all" : page.StartsWith("own-stuck") ? "own" : page);
                 await Frames(4);
                 if (page == "own")
                 {
@@ -688,6 +688,13 @@ public partial class SelfTest
                     Find<Button>(screen).First(b => b.Name == "RepairCoast").Visible = true;
                     Find<Button>(screen).First(b => b.Name == "CopyCode").Text = T($"Copied: {4085:N0} letters").Caps();
                     typeof(OwnScreen).GetMethod("Say", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(screen, [size == 2 ? T("The paper is full") : T("No code of a coast")]);
+                }
+                if (page.StartsWith("own-stuck")) // it stands beside the place, here in a corner
+                {
+                    OwnPaper paper = Find<OwnPaper>(main).Last();
+                    paper.Pretended = [new NewCoast.Mark(page == "own-stuck" ? NewCoast.Fault.Close : NewCoast.Fault.NoWay, 0, 160, 160, 160, 160)];
+                    await Frames(3);
+                    if (paper.Calls is not [{ Box: var box }] || !new Rect2(Vector2.Zero, paper.Size).Encloses(box)) wrong.Add($"{page}, size {size}: the sign leaves the page");
                 }
                 if (page == "own-delete") await Click(Find<Button>(main).First(b => $"{b.Name}".StartsWith("Delete-") && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
                 await Frames(3);

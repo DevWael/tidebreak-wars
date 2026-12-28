@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.17. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
+**Status:** version 0.18. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -38,6 +38,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
 | [Soldiers](docs/soldiers.md) | How everybody who walks is made and moves, what it costs, and how to make a new one |
+| [The music of the battle](docs/battle-music.md) | What the music tells of a match, how bars are joined, and the pieces in numbers |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Shots and hits](docs/firepower.md) | What every weapon looks like from the barrel to where it lands, with marks, limits and the shooting range |
 | [Things break](docs/destruction.md) | How buildings, ships, vehicles, trees and the ground break and burn, what it costs, and how to take pictures of it |
@@ -212,6 +213,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Effects, engines, sea, buttons | 169 files made with OpenAI sound generation, own synthesis and processing, for this game | Under the terms of OpenAI for the account that made them |
 | Gulls, the launch of seven great weapons (`starts.py`) | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
+| Drums, low tone and blow under the music of the battle | `tools/sounds/score.py`, made out of nothing | Our own |
 | All voices in English, Arabic, Spanish, Portuguese and Turkish | Computer voices, OpenAI sound generation, from the words in `game/languages/voices` | Under the terms of OpenAI for the account that made them. Tell players that the voices are computer-made |
 | All voices in Chinese | Computer voices, Kokoro-82M-v1.1-zh | Apache 2.0 |
 
@@ -268,16 +270,15 @@ tools/portraits.sh                                   # then new pictures for the
 ### Release
 
 ```sh
-mkdir -p build/windows
-godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip
-godot --headless --path game --export-release Windows ../build/windows/TidebreakWars.exe
-mkdir -p build/linux
-godot --headless --path game --export-release Linux ../build/linux/TidebreakWars.x86_64
+tools/release.sh            # builds for Mac, Windows and Linux, packs, asks, and puts it on the releases page
+tools/release.sh --build    # builds and packs only, into build/release-VERSION
 ```
+
+It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip`.
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
-Raise the version in `game/project.godot` and `game/export_presets.cfg` first. The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
+The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
 ## How the computer thinks
 
@@ -287,7 +288,7 @@ A player's order always wins. Ctrl + F lets selected tanks use Lock Down by them
 
 **The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at high water ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
 
-**Wild land:** once or twice in a match the land of four maps does something great: a volcano wakes, a mountain falls into the sound, a whirlwind crosses the reef, a wall of sand goes over the desert. A sign beside the tide clock says so 75 seconds before, and each leaves gold behind ([docs/wild.md](docs/wild.md)).
+**Wild land:** once or twice in a match the land of every large map and every new coast does something great: a volcano wakes, a mountain falls into the sound, a whirlwind crosses the reef, a wall of sand goes over the desert, a ghost ship runs up the shore, a wood burns down. A sign beside the tide clock says so 75 seconds before, and each leaves gold behind ([docs/wild.md](docs/wild.md)).
 
 **Weather:** fog, rain, snow and sand come over the map now and then, the same for everybody, and a sign beside the tide clock says so a minute before. The mouse on it shows what it takes. "Weather" in the match set-up: none, sometimes or often.
 
