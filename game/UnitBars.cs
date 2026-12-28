@@ -54,7 +54,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
-    private readonly List<Rect2> _boxes = [], _taken = [];
+    private readonly List<Rect2> _boxes = [], _taken = [], _giants = [];
 
     private readonly List<(Vector2 At, int Player, string Sign, float Health, int Count)> _squads = [];
 
@@ -102,6 +102,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         foreach (FieldView field in now.Grounds) PaintField(field);
         for (int i = 0; i < now.Count; i++) if (now.Alive[i] && now.Slung[i] >= 0) PaintLift(now, i);
         PaintMines();
+        NoteGiants();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0) continue;
@@ -120,7 +121,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
             bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
             // Who stands under a giant has no bar over its body, or nobody would know whose it is.
-            if (!giant && !pointed && Under(i)) continue;
+            if (!giant && !pointed && (Under(i) || Covered(at) && !(chosen && Battle.Selected.Count <= 8))) continue;
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
@@ -167,7 +168,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Bad);
         }
 
-        foreach ((Vector2 at, int player, string sign, float health, int count) in _squads) MarkSquad(at, player, sign, health / count, count);
+        foreach ((Vector2 at, int player, string sign, float health, int count) in _squads)
+            if (!Hud.IsUnderPanel(new Rect2(at - new Vector2(18, 18), new Vector2(54, 36)))) MarkSquad(at, player, sign, health / count, count);
         PointUnder(now);
 
         bool Under(int i)
@@ -176,6 +178,22 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 if (now.Alive[g] && g != i && Battle.Match.World.Types[now.Type[g]].IsGiant && now.Kind[i] is not (Mover.Air or Mover.Fixed) && new Vector2(now.Place[g].X - now.Place[i].X, now.Place[g].Z - now.Place[i].Z).Length() < 20) return true;
             return false;
         }
+
+        // The body of each giant on the screen. What lies behind it has no bar on its body: it would look like a part of the giant.
+        void NoteGiants()
+        {
+            _giants.Clear();
+            for (int g = 0; g < now.Count; g++)
+            {
+                UnitType type = Battle.Match.World.Types[now.Type[g]];
+                if (!now.Alive[g] || !type.IsGiant || Battle.Camera.IsPositionBehind(Battle.PlaceOf(g))) continue;
+                Vector2 foot = Battle.Camera.UnprojectPosition(Battle.PlaceOf(g)), head = Battle.Camera.UnprojectPosition(Battle.PlaceOf(g) + Vector3.Up * UnitModels.HeightOf(type));
+                float tall = foot.Y - head.Y;
+                _giants.Add(new Rect2(head.X - tall * 0.45f, head.Y, tall * 0.9f, tall));
+            }
+        }
+
+        bool Covered(Vector2 at) => _giants.Exists(g => g.HasPoint(at));
 
         // Squads of one kind that stand close together share a badge.
         void NoteSquad(int i, int player)
