@@ -360,10 +360,11 @@ internal sealed class Find
 
         // Salvage: the first field in sight of the low vent, the others on the same beach.
         float[] wanted = [38, 46, 54, 62, 32];
-        for (int k = 0; k < wanted.Length && Salvage.Count < 3; k++)
+        for (int go = 0; go < 2 * wanted.Length && Salvage.Count < (go < wanted.Length ? 3 : 2); go++)
         {
-            int most = k == 0 ? 90 : k < 3 ? 190 : 280;
-            if (Own(_smallFits, _tank, wanted[k], 24, 0.92f, 0.07f, (s, n) => _low.Length == 0 ? 0 : M.Apart(n, _low[s]) is var off && off > most ? 99 : off < 34 ? 99 : 0) is { } picks) Salvage.Add(new([], [picks]));
+            // In the second round wherever there is room for them.
+            int k = go % wanted.Length, most = go >= wanted.Length ? 420 : k == 0 ? 90 : k < 3 ? 190 : 280;
+            if (Own(_smallFits, _tank, wanted[k], 24, go < wanted.Length ? 0.92f : 0.96f, 0.07f, (s, n) => _low.Length == 0 ? 0 : M.Apart(n, _low[s]) is var off && off > most ? 99 : off < 34 ? 99 : 0) is { } picks) Salvage.Add(new([], [picks]));
         }
         if (Salvage.Count < 2) Bad($"{Salvage.Count} own fields of salvage", 8);
         // And what is worth going out for: fields far out on the flats that two neighbours reach equally soon.
