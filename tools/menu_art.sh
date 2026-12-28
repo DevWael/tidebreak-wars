@@ -93,7 +93,13 @@ eleven) # The third campaign: the light that walks, the stove before the crater,
         "0.5,158,262,120,mission-xi5,3.1,5,50" 1328x914 --mission=xi5 --nomines --tide=300 --aim=30 --day=0.6 --moved=longlight,132,262,-90 --sun=10,150,ffb890,3.2,26407a,f0a488
     shoot "splinter,0,1012,815,1,100,0,-60" \
         "0.5,1040,765,82,campaign-xi,-0.5,-1,56" 1328x914 --mission=xi1 --nomines --tide=20 --day=Night --aim=26 --sun=10,-60,b8a8e0,1.6,101a40,7a5a80
-    save mission-xi1 mission-xi2 mission-xi3 mission-xi4 mission-xi5 campaign-xi ;;
+    save mission-xi1 mission-xi2 mission-xi3 mission-xi4 mission-xi5 campaign-xi
+    # The face of Station Eleven: its lamp, lit and out.
+    for lamp in on off; do
+        [ $lamp = off ] && dark=--dark || dark=
+        shoot "splinter,0,1012,815,1,100,0,-60" "0.5,1040,760,30,light-$lamp,0.75,2,40" 800x900 --mission=xi1 --nomines --tide=20 --day=Night --aim=43 --sun=24,-60,b8c8f0,1.5,0a1730,2c4468 $dark
+    done
+    save light-on light-off ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
     scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"

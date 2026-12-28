@@ -391,7 +391,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players", "players-eight", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards"];
 
     internal void Preview(string name)
     {
@@ -413,6 +413,7 @@ public partial class Main : Node
             case "pad" or "pad-buttons": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenPad(name == "pad-buttons"); break;
             case "credits": ShowCredits(); break;
             case "missions": Campaign.Pretend(); ShowMissions(); break;
+            case "missions-xi": Campaign.Pretend(); ShowMissions("xi1"); break;
             case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
