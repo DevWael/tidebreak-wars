@@ -20,7 +20,7 @@ One for each union, the largest thing that has ever moved in this game: a walkin
 
 **Waking.** Nine seconds: steam, lights, water that runs off, and it stands up. It cannot fight yet, and it can be hit.
 
-**Walking.** The feet are real. Each one stands at a place of the map, and the rules lift it and set it down. Where it comes down soldiers die, tanks, walls and houses break. Friends jump aside, and a foot steps beside buildings of its own side. A giant goes in a straight line over cliffs, sea and walls. Only large buildings of its own side make it go around. No other unit is ever in its way, so it cannot get stuck.
+**Walking.** The feet are real. Each one stands at a place of the map, and the rules lift it and set it down. Where it comes down soldiers die, tanks, walls and houses break. Friends are spared, and a foot steps beside buildings of its own side. A giant goes in a straight line over cliffs, sea and walls. Only large buildings of its own side make it go around. No other unit is ever in its way, so it cannot get stuck.
 
 **Aiming at parts.** Nobody clicks on a part. Each unit has its own habit:
 
@@ -33,9 +33,9 @@ One for each union, the largest thing that has ever moved in this game: a walkin
 
 A hit counts for the part and for the whole. A part that is gone falls down, does nothing more, and leaves money. Without a leg the giant limps at 55% of its speed.
 
-**The sea.** The shield of the Longlight fills again only while it stands in deep water. The Domna loses its fire in deep water: no slag, no eruption, 65% of its speed, and 25% more harm from every hit.
+**The sea.** The shield of the Longlight fills again only while it stands in deep water. On dry ground it fades to nothing in 30 seconds. The Domna loses its fire in deep water: no slag, no eruption, 65% of its speed, and 25% more harm from every hit.
 
-**The fall.** Ten seconds. After eight it hits the ground, away from whoever felled it, and crushes everything along 58 or 44 m, friends too. The wreck stays for the whole match. Soldiers behind it take 35% less. Four heaps of money lie along it, each worth 6% of its price.
+**The fall.** Ten seconds. After eight it hits the ground, away from whoever felled it, and crushes everything along 58 or 44 m, friends too. The wreck stays for the whole match. Everybody hears the fall, so everybody who knows the ground sees the wreck there, also through the fog. Soldiers behind it take 35% less. Four heaps of money lie along it, each worth 6% of its price.
 
 **Fair play.** Nobody can freeze, pull, take over or carry a giant. A big weapon takes at most 35% of its health. It repairs at a quarter of the usual speed. Two giants that see each other go for each other.
 
@@ -79,7 +79,7 @@ On Salt Coast the Soviet Union wins 3 of 18 matches with giants and 4 of 16 with
 
 The last column plays the same matches again without giants. It says how often the same players win anyway.
 
-**Time.** A tick with eight computers of the level Admiral, 4v4 on Storm Coast, and seven giants in each match: 2.12 ms on average, the worst 95 ms. The same without giants: 2.34 ms and 104 ms.
+**Time.** A tick with eight computers of the level Admiral, 4v4 on Storm Coast, and seven giants in each match: 2.12 ms on average, the worst 95 ms. The same without giants: 2.34 ms and 104 ms. Eight giants that fight in the middle of the map at the same time (`full`), beside eight computers: 2.09 ms on average over four minutes, the worst 21 ms. The limit is 50 ms.
 
 **Without the switch nothing changes.** Six matches of `bases 6 Medium Medium` give the same numbers as the version before the giants.
 

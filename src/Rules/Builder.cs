@@ -132,13 +132,13 @@ public sealed partial class Builder
         _buildings.Clear();
         _theirs.Clear();
         _trucks.Clear();
-        _giant = -1;
+        _giants.Clear();
         for (int i = 0; i < _world.Count; i++)
         {
             if (!_world.Alive[i] || _world.TypeOf(i).IsOfPlace || _world.TypeOf(i).IsForNow || _world.IsYoung(i) || _world.Player[i] == _player && (_world.IsCopy(i) || _world.KeeperOf(i) >= 0)) continue; // the guns of a fort and those that a workshop puts up look after themselves, copies go with those they are like, and small ones with their mother
             if (_world.Player[i] != _player) { if (_many && _world.Team[i] == _side && _world.TypeOf(i).IsBuilding) _theirs.Add(i); continue; }
             if (_world.TypeOf(i).Role == Role.GoldTruck) { _trucks.Add(i); continue; }
-            if (_world.TypeOf(i).IsGiant) { _giant = i; continue; } // led by itself: Builder.Giants.cs
+            if (_world.TypeOf(i).IsGiant) { _giants.Add(i); continue; } // led by itself: Builder.Giants.cs
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i]) = (_world.Generation[i], Post.Army, -1, 0, 0);
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);

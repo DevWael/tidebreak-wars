@@ -223,7 +223,7 @@ public partial class Battle
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
                 TingeShot(happened.Unit, first, muzzle, ground);
                 break;
-            case EventKind.Destroyed when IsGiant(Match.World.Types[Now.Type[happened.Unit]]): break; // it has fallen before the eyes of all
+            case EventKind.Destroyed when _before.Giants.Any(g => g.Slot == happened.Unit && g.FellAt > 0): break; // it has fallen before the eyes of all
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;

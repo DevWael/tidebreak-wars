@@ -303,6 +303,42 @@ public class GiantTests
         }
     }
 
+    [Fact]
+    public void Without_a_weapon_it_walks_on_and_crushes()
+    {
+        int giant = Awake(Put("domna", 0, 0)), wall = Quiet(Put("pillbox", 1, 40, 8));
+        (_world.GiantOf(giant).Parts[(int)GiantPart.Main], _world.GiantOf(giant).Parts[(int)GiantPart.Side]) = (0, 0);
+        Order(OrderKind.AttackMove, giant, Home + 70);
+        Run(2);
+        Until(() => _world.Order[giant] == OrderKind.None, 120 * Second);
+        Assert.True(Ground.Between(_world.CellOf(giant), Home + 70) < 6000L * 6000);
+        Assert.True(!_world.Alive[wall] || _world.Health[wall] < _world.TypeOf(wall).Health * 100);
+    }
+
+    [Fact]
+    public void An_order_to_the_edge_of_the_map_comes_to_an_end()
+    {
+        int giant = Awake(Put("longlight", 0, 0)), corner = Ground.CellAt(1000, 1000);
+        Order(OrderKind.Move, giant, corner);
+        Run(2);
+        Until(() => _world.Order[giant] == OrderKind.None, 400 * Second);
+        Assert.Equal(OrderKind.None, _world.Order[giant]);
+        Assert.True(Ground.Between(_world.CellOf(giant), corner) < 12_000L * 12_000);
+    }
+
+    [Fact]
+    public void Nobody_runs_after_one_that_falls()
+    {
+        int giant = Awake(Put("domna", 1, 30)), tank = Put("halberd", 0, 0);
+        Order(OrderKind.Attack, tank, -1, giant);
+        Run(5);
+        _world.Health[giant] = 100;
+        Until(() => _world.IsFalling(giant), 30 * Second);
+        Assert.True(_world.IsFalling(giant));
+        Run(5);
+        Assert.NotEqual(OrderKind.Attack, _world.Order[tank]);
+    }
+
     // ---- The computers and the long night ----
 
     [Fact]

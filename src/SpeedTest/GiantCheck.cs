@@ -8,7 +8,7 @@ internal static class GiantCheck
 
     private sealed record Played(Match Match, bool[] Soviet, List<Life> Lives, int Docks, int Broken, double Tick, double Worst);
 
-    public static int Show(string map, int matches, BotLevel level, string teams, SeaSpeed sea, ulong from, bool off, bool story, ParallelOptions parallel)
+    public static int Show(string map, int matches, BotLevel level, string teams, SeaSpeed sea, ulong from, bool off, bool story, bool full, ParallelOptions parallel)
     {
         var played = new Played[matches];
         Parallel.For(0, matches, parallel, n => played[n] = Play(from + (ulong)n));
@@ -65,6 +65,14 @@ internal static class GiantCheck
                     else if (e.Kind == EventKind.GiantFalls && now.TryGetValue(world.IdOf(e.Unit), out int b)) lives[b] = lives[b] with { Fell = world.Tick };
                 world.Events.Clear();
                 foreach ((int id, int life) in now) if (world.SlotOf(id) is >= 0 and var slot) lives[life] = lives[life] with { Left = world.Health[slot] / world.TypeOf(slot).Health, Deeds = world.DeedsOf(slot) };
+                // From the third minute on everybody has one, and they fight in the middle of the map. The time counts from there.
+                if (full && world.Tick == 3 * 1200)
+                {
+                    int middle = world.Map.CellAt(world.Map.Wide * 1000, world.Map.High * 1000);
+                    for (int p = 0; p < setup.Players.Length; p++) world.Add(match.Own(p, Role.Giant), (byte)p, middle + (p - setup.Players.Length / 2) * 24);
+                    (total, worst) = (0, 0);
+                }
+                if (full && world.Tick == 7 * 1200) { Console.WriteLine($"  {world.Giants.Count} of {setup.Players.Length} giants still walk after four minutes: {total / (4 * 1200):F2} ms a tick, worst {worst:F0} ms"); break; }
                 if (world.Tick % 20 != 0) continue;
                 for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i).Role == Role.GiantDock) docks.Add(world.IdOf(i));
                 foreach (int dock in docks) if (world.SlotOf(dock) < 0 && !match.HasRaised(world.Player[dock & 0xFFFF])) { broken++; docks.Remove(dock); break; }

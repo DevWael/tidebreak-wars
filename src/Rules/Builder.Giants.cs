@@ -20,14 +20,15 @@ public sealed partial class Builder
 
     private const int LeastArmy = 6;               // strength that guards the base while it saves
     private const int NearHome = 230_000;           // mm: a giant this near to the base is everybody's business
-    private int _giant = -1, _giantGoal = -1;       // the slot of its own, and where it was sent
-    private bool _giantRests;                       // it is at home to be repaired
+    private readonly List<int> _giants = [];        // the slots of its own: more than one only when it has taken over that of an ally
+    private readonly int[] _giantGoal = new int[Match.MostThings]; // where each was sent, plus 1
+    private readonly bool[] _giantRests = new bool[Match.MostThings]; // it is at home to be repaired
 
     private void MindGiants()
     {
         if (!_match.HasGiants) return;
         if (!Saves && !_match.HasRaised(_player)) OrderGiant();
-        LeadGiant();
+        foreach (int giant in _giants) LeadGiant(giant);
         AnswerGiant();
     }
 
@@ -80,34 +81,34 @@ public sealed partial class Builder
 
     // ---- To lead it ----
 
-    private void LeadGiant()
+    private void LeadGiant(int giant)
     {
-        if (_giant < 0 || !_world.Alive[_giant] || _world.IsHelpless(_giant)) return;
-        int here = _world.CellOf(_giant), health = _world.Health[_giant] / _world.TypeOf(_giant).Health;
-        if (health < OnGiants.Rests && Far(here, Base) > 60_000L * 60_000) _giantRests = true; else if (health >= OnGiants.Fit) _giantRests = false;
-        int dock = _buildings.FirstOrDefault(b => _world.TypeOf(b).Role == Role.GiantDock, -1);
-        if (_giantRests && dock >= 0) { Send(_world.CellOf(dock), OrderKind.Move); return; }
+        if (!_world.Alive[giant] || _world.IsHelpless(giant)) return;
+        int here = _world.CellOf(giant), health = _world.Health[giant] / _world.TypeOf(giant).Health;
+        if (health < OnGiants.Rests && Far(here, Base) > 60_000L * 60_000) _giantRests[giant] = true; else if (health >= OnGiants.Fit) _giantRests[giant] = false;
+        int dock = _buildings.FirstOrDefault(b => _world.TypeOf(giant).MadeBy.Contains(_world.Type[b]), -1);
+        if (_giantRests[giant] && dock >= 0) { Send(_world.CellOf(dock), OrderKind.Move); return; }
         int foe = NearestGiant(here, 200_000);
         int goal = foe >= 0 ? _world.CellOf(foe) : AtTheDoor() is >= 0 and var door && Far(here, door) < (long)NearHome * NearHome ? door : _many ? _rival >= 0 ? Goal(here, false, true) : -1 : Target(here, false, true);
         if (goal < 0) goal = _many && _rival >= 0 ? HomeOf(_rival) : EnemyHome(here);
         // The one likes the sea and the other does not. At home it waits for its tide, and once it is out it goes on.
-        if (foe < 0 && Far(here, Base) < 90_000L * 90_000 && Far(goal, Base) > 130_000L * 130_000 && !IsItsTide()) return;
+        if (foe < 0 && Far(here, Base) < 90_000L * 90_000 && Far(goal, Base) > 130_000L * 130_000 && !IsItsTide(giant)) return;
         Send(goal, OrderKind.AttackMove);
 
         void Send(int cell, OrderKind how)
         {
-            if (_world.Order[_giant] == how && _giantGoal >= 0 && Far(_giantGoal, cell) < 25_000L * 25_000 || Far(here, cell) < 8000L * 8000) return;
-            _giantGoal = cell;
-            Give(how, cell, [_giant]);
+            if (_world.Order[giant] == how && _giantGoal[giant] > 0 && Far(_giantGoal[giant] - 1, cell) < 25_000L * 25_000 || Far(here, cell) < 8000L * 8000) return;
+            _giantGoal[giant] = cell + 1;
+            Give(how, cell, [giant]);
         }
     }
 
-    private bool IsItsTide()
+    private bool IsItsTide(int giant)
     {
         SeaClock clock = Map.Clock;
         if (clock.Still) return true;
         bool sea = clock.Phase(_world.Tick) is TidePhase.Flood or TidePhase.Rising;
-        return GiantPlan.Of(_world.TypeOf(_giant)).Shield > 0 ? sea : !sea;
+        return GiantPlan.Of(_world.TypeOf(giant)).Shield > 0 ? sea : !sea;
     }
 
     /// <summary>The place of an enemy who is at one of its buildings, or -1.</summary>
@@ -140,7 +141,7 @@ public sealed partial class Builder
     }
 
     /// <summary>What more a dock is worth to bombers while a giant grows there: nearly all of him.</summary>
-    private long WorthOfDock(int enemy, long worth) => _match.HasGiants && _world.TypeOf(enemy).Role == Role.GiantDock && _match.GiantAt(enemy) >= 0 ? worth * 5 : worth;
+    private long WorthOfDock(int enemy, long worth) => _match.HasGiants && _level != BotLevel.Easy && _world.TypeOf(enemy).Role == Role.GiantDock && _match.GiantAt(enemy) >= 0 ? worth * 5 : worth;
 
     /// <summary>
     /// A giant near the base: everybody who can hurt it goes for it at once and together, and not one by one. While the sea is with

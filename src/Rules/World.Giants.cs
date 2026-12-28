@@ -52,7 +52,7 @@ public sealed partial class World
             (giant.FootX[n], giant.FootY[n]) = (giant.FromX[n], giant.FromY[n]) = (x, y);
         }
         Giants.Add(giant);
-        Note(EventKind.GiantWakes, i, Player[i]);
+        Note(EventKind.GiantWakes, i, Type[i]);
     }
 
     /// <summary>Once in every tick, before anybody moves.</summary>
@@ -145,6 +145,8 @@ public sealed partial class World
     }
 
     private static int InMap(int at, int cells) => Math.Clamp(at, 2 * Map.CellSize, (cells - 2) * Map.CellSize);
+
+    private int InsideMap(int cell) => cell < 0 ? cell : Map.CellAt(InMap(Map.CentreX(cell), Map.Wide), InMap(Map.CentreY(cell), Map.High));
 
     // ---- The fall ----
 
@@ -301,7 +303,7 @@ public sealed partial class World
         return false;
     }
 
-    /// <summary>A foot comes down. Friends jump aside.</summary>
+    /// <summary>A foot comes down. It spares friends.</summary>
     private void Stomp(int i, Giant giant, int foot)
     {
         int x = giant.FootX[foot], y = giant.FootY[foot], bx = x / BucketSize, by = y / BucketSize, owner = Player[i];
@@ -433,7 +435,7 @@ public sealed partial class World
         {
             if (!Alive[enemy] || IsFalling(enemy)) continue;
             bool giants = IsGiant(enemy);
-            if (!giants && (Order[i] == OrderKind.None || Kind[enemy] != Mover.Fixed || TypeOf(enemy).IsOfPlace)) continue;
+            if (!giants && (!CanBreak(giant, TypeOf(i), i) || Order[i] == OrderKind.None || Kind[enemy] != Mover.Fixed || TypeOf(enemy).IsOfPlace)) continue;
             long far = Numbers.Sqrt(DistanceBetween(i, enemy));
             if (far > (giants ? Order[i] == OrderKind.None ? 120_000 : 160_000 : RangeOf(i))) continue;
             if (giants) far /= 3;
@@ -445,11 +447,14 @@ public sealed partial class World
         if (!IsMoving(i) && Order[i] == OrderKind.None) { _guard[i] = -1; _path[i].Clear(); _next[i] = 0; _path[i].Add(new PathFinder.Stop(CellOf(i), 0)); }
     }
 
+    /// <summary>Whether it has a weapon left that works now. Without one it stands before nothing: it walks on and crushes what is in its way.</summary>
+    private bool CanBreak(Giant giant, UnitType type, int i) => MainFires(i) || GiantPlan.Of(type) is var plan && (plan.SideGun != "" && giant.Has(GiantPart.Side) || plan.BackGun != "" && giant.Has(GiantPart.Back));
+
     /// <summary>It is near enough to what it breaks, so it stands.</summary>
     private bool StandsToFight(int i, Giant giant)
     {
         int prey = Order[i] == OrderKind.Attack ? _target[i] : Prey(giant);
-        if (prey < 0 || !Alive[prey] || Order[i] is not (OrderKind.Attack or OrderKind.AttackMove or OrderKind.None)) return false;
+        if (prey < 0 || !Alive[prey] || !CanBreak(giant, TypeOf(i), i) || Order[i] is not (OrderKind.Attack or OrderKind.AttackMove or OrderKind.None)) return false;
         int close = IsCold(i) || !giant.Has(GiantPart.Main) ? Math.Min(GiantPlan.Of(TypeOf(i)).Close, 15_000) : GiantPlan.Of(TypeOf(i)).Close;
         return FarFrom(prey, X[i], Y[i], close) < close && (Order[i] != OrderKind.Attack || Shows(i, prey));
     }
@@ -546,7 +551,7 @@ public sealed partial class World
                 if (Views.Count > 0) Views[Team[i]].Expose(other);
             }
         }
-        if (ability.Effect == Effect.Eruption && left % (ability.Lasts / ability.Amount) == 0)
+        if (ability.Effect == Effect.Eruption && HasMight(i) && left % (ability.Lasts / ability.Amount) == 0)
         {
             Weapon rock = Array.Find(Types.Weapons, w => w.Id == "eruption-rock")!;
             int way = Turned(i, _random.Next(16)), far = _random.Next(ability.Radius / 1000);
@@ -565,6 +570,7 @@ public sealed partial class World
             hash.Add((long)giant.Unit << 32 | (uint)giant.WakesAt);
             hash.Add((long)giant.FellAt << 32 | (uint)(giant.LostLeg + 1));
             hash.Add((long)giant.FallX << 32 | (uint)giant.FallY);
+            hash.Add(giant.FelledBy);
             foreach (int part in giant.Parts) hash.Add(part);
             hash.Add((long)giant.Shield << 32 | (uint)giant.ShieldHit);
             for (int n = 0; n < 6; n++) { hash.Add((long)giant.FootX[n] << 32 | (uint)giant.FootY[n]); hash.Add((long)giant.FromX[n] << 32 | (uint)giant.FromY[n]); hash.Add(giant.Lifted[n]); }
@@ -573,6 +579,6 @@ public sealed partial class World
             hash.Add((long)giant.AtX << 32 | (uint)giant.AtY);
             hash.Add((long)giant.Struck << 32 | (uint)giant.Prey);
         }
-        foreach (GiantWreck wreck in GiantWrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.FallX << 32 | (uint)wreck.FallY); hash.Add((long)wreck.Tick << 32 | (uint)(wreck.Type << 8 | wreck.Left)); }
+        foreach (GiantWreck wreck in GiantWrecks) { hash.Add((long)wreck.X << 32 | (uint)wreck.Y); hash.Add((long)wreck.FallX << 32 | (uint)wreck.FallY); hash.Add((long)wreck.Tick << 32 | (uint)(wreck.Type << 8 | wreck.Left)); hash.Add((long)wreck.FaceX << 32 | (uint)wreck.FaceY); hash.Add((long)wreck.Player << 32 | (uint)(wreck.LostLeg + 1)); }
     }
 }

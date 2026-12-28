@@ -46,7 +46,8 @@ public partial class GiantModels : Node3D
         public float Lantern, Ring, High, Wet, Tilt, Lean;
         public double Fired = -10;
         public float ShotWay;
-        public bool Set;
+        public int Frame = -1;              // the last picture in which it was drawn
+        public bool Seen;                   // it was in the view then
         public Transform3D Body = Transform3D.Identity;
         public Vector3 Muzzle;
         public readonly Vector3[] Feet = new Vector3[6];
@@ -67,6 +68,7 @@ public partial class GiantModels : Node3D
     private Vector3 _eye;
     private float _points, _delta;
     private double _clock;
+    private int _frame;
 
     public GiantModels(Landscape? land = null)
     {
@@ -95,6 +97,7 @@ public partial class GiantModels : Node3D
 
     public void Begin(Camera3D camera, float delta)
     {
+        _frame++;
         Array.Clear(_next);
         Array.Clear(_nextShadow);
         _edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
@@ -114,6 +117,10 @@ public partial class GiantModels : Node3D
         if (Find(type.Model) is not { } kit) return;
         Pose pose = _poses[giant.Slot];
         if (pose.Id != giant.Id) pose = _poses[giant.Slot] = new Pose { Id = giant.Id };
+        // Of one that comes into sight, or out of a save, nothing falls: what it has lost lies elsewhere since long.
+        bool known = pose.Frame == _frame - 1;
+        pose.Frame = _frame;
+        if (!known) for (int n = 0; n < 4; n++) pose.Had[n] = giant.Parts[n] > 0;
         GiantPlan plan = GiantPlan.Of(type);
         Color colour = Paint.Of(team, player);
 
@@ -138,8 +145,7 @@ public partial class GiantModels : Node3D
         // In its dock it crouches. Then it stands up, slowly, and the last half with a jerk.
         float up = wakes >= 1 ? 1 : 0.58f + 0.42f * (0.45f * Mathf.SmoothStep(0.25f, 0.6f, wakes) + 0.55f * Mathf.SmoothStep(0.68f, 0.92f, wakes));
         float high = carries + kit.Plane * up - (giant.LostLeg >= 0 ? kit.Plane * 0.07f : 0) + 0.25f * Mathf.Sin((float)_clock * 0.9f + giant.Slot) * wakes;
-        (pose.High, pose.Lean) = pose.Set ? (Mathf.Lerp(pose.High, high, 1 - Mathf.Exp(-2.6f * _delta)), Mathf.Lerp(pose.Lean, lean, 1 - Mathf.Exp(-3 * _delta))) : (high, lean);
-        pose.Set = true;
+        (pose.High, pose.Lean) = known ? (Mathf.Lerp(pose.High, high, 1 - Mathf.Exp(-2.6f * _delta)), Mathf.Lerp(pose.Lean, lean, 1 - Mathf.Exp(-3 * _delta))) : (high, lean);
         Basis turn = new Basis(Vector3.Up, heading) * new Basis(Vector3.Back, -pose.Lean) * new Basis(Vector3.Right, 0.012f * Mathf.Sin((float)_clock * 1.1f));
         var body = new Transform3D(turn, new Vector3(place.X, pose.High, place.Z));
 
@@ -162,7 +168,7 @@ public partial class GiantModels : Node3D
         Assemble(kit, pose, body, pose.Feet, left, giant.LostLeg, colour, new Color(glow, 1000, pose.Wet, giant.FellAt > 0 ? 0.35f : 0), level, giant.FellAt == 0 && struck < 2.2f ? (struck, giant.At) : null);
         for (int n = 0; n < 4; n++)
         {
-            if (giant.Parts[n] <= 0 && pose.Had[n]) Drop(kit, pose, n, giant.LostLeg, colour);
+            if (giant.Parts[n] <= 0 && pose.Had[n] && pose.Seen) Drop(kit, pose, n, giant.LostLeg, colour);
             pose.Had[n] = giant.Parts[n] > 0;
         }
     }
@@ -251,7 +257,11 @@ public partial class GiantModels : Node3D
     private void Assemble(Kit kit, Pose pose, Transform3D body, Vector3[] feet, int left, int lostLeg, Color colour, Color state, float level, (float Since, Vector3 At)? strike, float built = 1)
     {
         pose.Body = body;
+        pose.Seen = false;
+        // Its shots start there, also when it stands beside the view.
+        pose.Muzzle = body * (kit.Slender ? new Transform3D(new Basis(Vector3.Up, pose.Lantern), new Vector3(0, 26, 0)) * new Vector3(0, 3.7f, 4.4f) : new Vector3(-16, 9, 23));
         foreach (Plane edge in _edges) if (edge.DistanceTo(body.Origin) > kit.Top + 15) return;
+        pose.Seen = true;
         float size = kit.Top * _points / (body.Origin - _eye).Length() * (Video.Get(Setting.UnitDetail) is var fine && fine == 0 ? 0.6f : fine == 3 ? 1.6f : 1);
         int coarse = 0;
         while (coarse < Levels - 1 && size < FinerAbove[coarse]) coarse++;
@@ -276,7 +286,7 @@ public partial class GiantModels : Node3D
             pose.Places[0] = body * new Transform3D(new Basis(Vector3.Up, pose.Lantern), new Vector3(0, 26, 0));
             pose.Places[1] = body * new Transform3D(new Basis(Vector3.Up, pose.Ring), new Vector3(0, 17, 0));
             pose.Places[2] = body * new Transform3D(Basis.Identity, new Vector3(0, 7, -8));
-            pose.Muzzle = pose.Places[0] * new Vector3(0, 4, 4.6f);
+            pose.Muzzle = pose.Places[0] * new Vector3(0, 3.7f, 4.4f);
             if (Has(GiantPart.Side) && Hangs(0.74f, out Vector3 up)) Put("ring", Moved(pose.Places[1], up));
             if (Has(GiantPart.Back) && Hangs(0.82f, out up)) Put("bay", Moved(pose.Places[2], up));
             if (Has(GiantPart.Main) && Hangs(0.90f, out up)) Put("lantern", Moved(pose.Places[0], up));

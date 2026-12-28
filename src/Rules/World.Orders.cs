@@ -250,6 +250,7 @@ public sealed partial class World
 
     private void Go(int i, OrderKind order, int cell)
     {
+        if (IsGiant(i)) cell = InsideMap(cell); // it never stands at the very edge
         int place = Kind[i] == Mover.Air || IsGiant(i) ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         if (_load[i] != 0) _delivers[i] = Carries(i);

@@ -9,7 +9,7 @@ public partial class Battle
     private GiantModels? _giants;
     private float _shock;                                   // how hard the ground shakes now
     private readonly Vector4[] _treads = new Vector4[4];    // the last steps: where, how strong and how wide. The trees bend away from them
-    private int _tread;
+    private int _tread, _foamed = -1;                       // and the tick in which the last foam was painted
     private readonly HashSet<int> _boomed = [];             // of a falling one: which of its bursts have been
 
     private static bool IsGiant(UnitType type) => GiantModels.Has(type.Model);
@@ -46,6 +46,7 @@ public partial class Battle
             for (int n = 0; n < 2; n++) _effects.Weld(weld, 13, delta * 1.4f);
             _effects.Vent(weld + Vector3.Down * 6, Vector3.Up * 3, 1.6f, 3, delta);
         }
+        _foamed = Now.Tick;
         foreach (WreckView wreck in Now.Lying)
         {
             Giants.DrawWreck(wreck, Match.World.Types[wreck.Type], wreck.Team, wreck.Player, BedAt);
@@ -96,7 +97,7 @@ public partial class Battle
         for (int n = 0; n < (int)((1 - Now.Health[i]) * 5); n++) _effects.Burn(Giants.PlaceOn(i, new Vector3(6 * Mathf.Sin(n * 2.4f + 1), 3 + 4 * n, 6 * Mathf.Cos(n * 2.4f + 1))), 0.45f + 0.08f * n, delta);
         // Waves around its legs.
         for (int n = 0; n < giant.Feet.Length; n++)
-            if (n != giant.LostLeg && Giants.FootOf(i, n) is var foot && foot.Y < level - 0.4f && Now.Tick % 6 == n % 6) _terrain.Trails.Stain(foot, 4.4f, true, 150);
+            if (n != giant.LostLeg && Giants.FootOf(i, n) is var foot && foot.Y < level - 0.4f && delta > 0 && _foamed != Now.Tick && Now.Tick % 6 == n % 6) _terrain.Trails.Stain(foot, 4.4f, true, 150);
     }
 
     /// <summary>From the last hit until it lies there: bursts go up along it, and the ground trembles more and more.</summary>
@@ -162,7 +163,7 @@ public partial class Battle
                 Alerts.Add(ours ? AlertKind.Power : AlertKind.EnemyPower, place, type: happened.Other, side: Match.World.SideOf(unit)).Text = ours ? T($"{NameOf(happened.Other)} is being built") : T($"{Sides.Enemy(Match.World.SideOf(unit))} builds {NameOf(happened.Other)}");
                 break;
             case EventKind.GiantWakes:
-                _sounds.Play(Match.World.Types[Now.Type[unit]].Army == "nato" ? "giant_wakes_longlight" : "giant_wakes_domna");
+                _sounds.Play(Match.World.Types[happened.Other].Army == "nato" ? "giant_wakes_longlight" : "giant_wakes_domna");
                 _sounds.Excite(0.6f);
                 break;
             case EventKind.GiantStep:
@@ -186,7 +187,7 @@ public partial class Battle
                 Shock(hurt, 0.5f);
                 break;
             case EventKind.GiantFalls:
-                _sounds.PlayAt("giant_falls", Now.Place[unit]);
+                _sounds.PlayAt("giant_falls", place);
                 _sounds.Excite(1);
                 break;
             case EventKind.GiantDown:

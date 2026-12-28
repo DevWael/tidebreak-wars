@@ -67,7 +67,7 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// WallUp: the piece Unit of a wall comes up or changes, WallDown: it is shot down, WallSold: it is gone without a shot. Other is its player. See World.Walls.
 /// Boarded: Unit is inside the transport Other now. WentOut: it comes out of it.
 /// BoonOpen: the player Unit can choose a power. BoonUsed, BoonWorks: the player Unit has used the power Other at X, Y, and it begins to work. See Match.Boons.cs.
-/// GiantBegun: the player Unit builds a giant of the type Other at X, Y. GiantWakes: it stands there and wakes. GiantStep: its foot Other comes down. GiantStrikes: its hammer
+/// GiantBegun: the player Unit builds a giant of the type Other at X, Y. GiantWakes: one of the type Other stands there and wakes. GiantStep: its foot Other comes down. GiantStrikes: its hammer
 /// falls on Other. GiantPart: it has lost the part Other. GiantFalls: it has had its last hit, by the player Other. GiantDown: it hits the ground.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
 /// </remarks>

@@ -116,7 +116,7 @@ public sealed partial class World
         if (Map.HasWalls && WorksAtWall(i)) return;
         // The last order could not be finished. Behind a lock that the player ordered the plan has to wait.
         if (Order[i] == OrderKind.None && HasMore(i) && (!Locked[i] || _ownLock[i])) NextWaypoint(i);
-        if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
+        if (Order[i] == OrderKind.Attack && (_target[i] < 0 || !Knows(i, _target[i]) || IsFalling(_target[i]))) { _target[i] = -1; Halt(i); NextWaypoint(i); }
         if (Order[i] == OrderKind.ForceFire) { if (TypeOf(i).Jet) BombPlace(i); else ShootPlace(i); return; }
         // Pursue the target, also when it has left the place this unit is driving to.
         if (Order[i] == OrderKind.Attack && !TypeOf(i).Jet && (Tick + _beat[i]) % 20 == 0 && !_queued[i] && !(Shows(i, _target[i]) && InRange(i, _target[i])))

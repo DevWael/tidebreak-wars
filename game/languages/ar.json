@@ -556,14 +556,14 @@
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "زورق صغير يتبع السفينة الأم. يبقى قربها ويضرب كل من يقترب.",
   "Coxswain, soldiers, drones": "خفر السواحل، المشاة، المسيّرات",
   "Builds the Longlight in the open. Everybody hears it.": "يبني النور البعيد في العراء. يسمعه الجميع.",
-  "Bombers, artillery, tanks": "القاذفات والمدفعية والدبابات",
-  "Needs dry ground or sea legs.": "يحتاج إلى أرض جافة أو أرجل بحرية.",
+  "Bombers, artillery, tanks": "القاذفات، المدفعية، الدبابات",
+  "Needs dry ground or sea legs.": "يحتاج إلى أرض جافة أو ركائز.",
   "Builds the Domna in the open. Everybody hears it.": "تبني دومنا في العراء. يسمعها الجميع.",
   "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "منارة تمشي. شعاعها يحرق كل ما على خط واحد، ومسيّراتها تضرب بعيدًا. واحدة في كل مباراة.",
   "Many units at once": "وحدات كثيرة معًا",
   "Walks everywhere. Only in the sea does its shield come back.": "تمشي في كل مكان. لا يعود درعها إلا في البحر.",
   "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "فرن يمشي. مطرقته تحطم المباني، وخبثه المنصهر يحرق الأرض. واحد في كل مباراة.",
-  "Buildings, tanks, soldiers": "المباني والدبابات والجنود",
+  "Buildings, tanks, soldiers": "المباني، الدبابات، الجنود",
   "Walks everywhere. In deep water its fire goes out.": "يمشي في كل مكان. في الماء العميق تنطفئ ناره."
  },
  "abilities and effects": {
