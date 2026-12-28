@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://shock.gdshaderinc"
 
 // Rocks, wrecks, trees and buildings. The same two textures as the units.
@@ -18,6 +19,7 @@ varying float burnt;       // 0 a green tree, 1 charcoal: see Scenery.Trees.cs
 varying flat float sight;
 varying flat float ruin;      // 1: a house that was shot down: see Scenery.Houses.cs
 varying float mist;
+varying flat float lit;       // 0: the people of this house have put out their lamps
 
 float patches(vec2 at) {
 	vec2 cell = floor(at), part = smoothstep(0.0, 1.0, fract(at));
@@ -25,8 +27,12 @@ float patches(vec2 at) {
 	return mix(mix(luck.x, luck.y, part.x), mix(luck.z, luck.w, part.x), part.y);
 }
 
+varying flat float under_cloud;
+
 void vertex() {
+	under_cloud = cloud_shadow(MODEL_MATRIX[3].xz);
 	shade = COLOR.r;
+	lit = COLOR.a;
 	burnt = COLOR.g * (1.0 - COLOR.b); // what is no tree of a wood is white
 	ruin = COLOR.b * (1.0 - COLOR.g);
 	if (ruin > 0.0) VERTEX *= vec3(1.0, 0.15 + 1.1 * patches(VERTEX.xz * 0.45 + MODEL_MATRIX[3].xz), 1.0); // the roof lies in its walls, higher here and lower there
@@ -75,7 +81,7 @@ void fragment() {
 	// Snow lies on whatever looks up.
 	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
 	if (weather.x + weather.z > 0.0) skin = mix(skin * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
-	ALBEDO = remembered(skin, sight) * (1.0 - mist);
+	ALBEDO = under_cloud * remembered(skin, sight) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;
@@ -87,7 +93,7 @@ void fragment() {
 		if (windows > 0.0) {
 			// Glass is what is grey and not warm like plaster, brick and wood on a wall.
 			float side = 1.0 - smoothstep(0.25, 0.5, abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)), bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1)), glass = smoothstep(0.78, 0.88, colour.b / max(colour.r, 0.004)) * smoothstep(0.26, 0.17, bright) * smoothstep(0.012, 0.022, bright);
-			EMISSION += vec3(1.0, 0.50, 0.16) * 1.5 * glass * side * night.x * step(0.38, night_luck(floor(at.xz / 2.6) + floor(at.y / 2.8))) * mix(0.45, 1.0, sight);
+			EMISSION += vec3(1.0, 0.50, 0.16) * 1.5 * glass * side * night.x * lit * step(0.38, night_luck(floor(at.xz / 2.6) + floor(at.y / 2.8))) * mix(0.45, 1.0, sight);
 		}
 	}
 }
