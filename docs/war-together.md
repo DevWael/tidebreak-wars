@@ -50,3 +50,24 @@ Two to four friends win the 18 regions of the coast together, over several eveni
 | `game/WarShow.cs`, `tools/war-together.sh` | Two to four windows play rounds and take pictures |
 | `tests/Rules.Tests/WarTogetherTests.cs`; self-test part `alliance` | The tests |
 
+
+## Measured
+
+**How strong the enemy is** (`together 24 friends=2` of `src/SpeedTest`). Computers on Medium play for the friends, and the enemy is on Medium too. The war is 0 to 7 rounds old, and any region that is open then is fought for, but no last region of a power. Whole matches:
+
+| Friends against armies | Matches | Won | Lost | Not over after 60 minutes | Length on average |
+| --- | --- | --- | --- | --- | --- |
+| 1 against 1 | 24 | 16 (67%) | 8 | 0 | 22 min |
+| 2 against 2 | 24 | 16 (67%) | 8 | 0 | 29 min |
+| 3 against 3 | 16 | 9 (60%) | 6 | 1 | 37 min |
+| 4 against 4 | 16 | 12 (75%) | 4 | 0 | 36 min |
+
+The shares are of the matches that came to an end, and each can be 10 to 13 points off, so no difference between the four was found. One army for each friend stays. The friends win more than half because they bring more gifts, about 6 to 3.6 for all together.
+
+**On a bad network** (`tools/wars.sh`): 9 wars of 5 rounds, eight of them with letters that are late, lost or doubled. A friend leaves in a match or at the map and comes back, the host leaves or crashes, a program begins anew in the middle, all but one go. After every round all computers had the same war, and a war that was made another one on purpose was noticed. The matches there stop after 25 seconds and are decided by their number: this proves the war and the table, not whole matches. Those are proven in [together.md](together.md).
+
+## Not proven
+
+- People. All strength was measured with computers in their place, on Medium only.
+- Two real computers and a real network, as for all matches together.
+- How many evenings a war takes. The rules are those of the war for one, which needs about 12 to 14 matches.
