@@ -163,6 +163,7 @@ public partial class Battle
         (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);
         _started = true; // no welcome a second time
         Frozen = StillForTests && Match.Winner < 0;
+        if (Now.Tick < 12 && OrdersGiven == 0) AwaitFirstOrder(true);
         _sinceTick = TickLength; // the first tick comes at once when it goes on
         Fog?.ShowNow(Now);
         _memory = null;
@@ -185,7 +186,7 @@ public partial class Battle
     // ---- What is not kept ----
 
     private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand",
-        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Net = "a saved match together is played on alone", Lost = "whoever has lost everything cannot save that match any more", Opens = "a loaded match has no start";
+        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", View = "the photo mode ends before anything is saved", Net = "a saved match together is played on alone", Lost = "whoever has lost everything cannot save that match any more", Opens = "a loaded match has no start";
 
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
@@ -197,7 +198,7 @@ public partial class Battle
         [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "_harbours")] = Made, [(typeof(Battle), "GoalReached")] = Told,
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
-        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
+        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "_waits")] = "a match with an order has begun", [(typeof(Battle), "RetryWanted")] = Told, [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
         [(typeof(Battle), "_overture")] = Opens, [(typeof(Battle), "_startDoor")] = Opens, [(typeof(Battle), "_tooLate")] = Opens, [(typeof(Battle), "_opened")] = Opens, [(typeof(Battle), "_tracked")] = Opens, [(typeof(Battle), "_arrivals")] = Opens, [(typeof(Battle), "_carrier")] = Opens, [(typeof(Battle), "_mainAt")] = Opens, [(typeof(Battle), "_towerAt")] = Opens, [(typeof(Battle), "_crewLeaves")] = Opens, [(typeof(Battle), "_honour")] = Opens, [(typeof(Battle), "Landed")] = Told,
         [(typeof(Battle), "_began")] = "life in the world goes on from the tick", [(typeof(Battle), "_finale")] = "a match with a winner is not saved", [(typeof(Battle), "_lift")] = "a match with a winner is not saved", [(typeof(Battle), "_after")] = "a match with a winner is not saved", [(typeof(Battle), "FieldSeen")] = Told, [(typeof(Battle), "_lowered")] = Short, [(typeof(Battle), "_flagged")] = Again, [(typeof(Battle), "Lent")] = "for pictures only",
@@ -229,6 +230,7 @@ public partial class Battle
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short, [(typeof(Battle), "_cameFrom")] = Short,
         [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_asksForGiants")] = Again, [(typeof(Battle), "_sight")] = Again, [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_rotors")] = Short, [(typeof(Battle), "_washed")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
         [(typeof(Battle), "_flying")] = Short, [(typeof(Battle), "_landed")] = Short, [(typeof(Battle), "_dresses")] = Again, [(typeof(Battle), "_armies")] = Again,
+        [(typeof(Battle), "Photo")] = View, [(typeof(Battle), "PhotoWanted")] = Told, [(typeof(Battle), "_beforePhoto")] = View, [(typeof(Battle), "_cameraBefore")] = View, [(typeof(Battle), "_stands")] = Again, [(typeof(Battle), "_tall")] = Again, [(typeof(Battle), "_photoNight")] = View,
         [(typeof(Battle), "Together")] = Net, [(typeof(Battle), "_turn")] = Net, [(typeof(Battle), "_sent")] = Net, [(typeof(Battle), "_print")] = Net, [(typeof(Battle), "_keptNow")] = Net, [(typeof(Battle), "Kept")] = Net, [(typeof(Battle), "_led")] = Net,
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
         [(typeof(Alerts), "battle")] = Made,

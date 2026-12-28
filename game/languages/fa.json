@@ -4206,5 +4206,30 @@
   "The host has left": "میزبان رفت",
   "Ready#person": "آماده",
   "READY#person": "آماده‌ام"
+ },
+ "photo mode": {
+  "Photo mode": "حالت عکاسی",
+  "Natural": "طبیعی",
+  "Warm": "گرم",
+  "Cool": "سرد",
+  "Cinema": "سینمایی",
+  "Faded": "رنگ‌پریده",
+  "Black and white": "سیاه و سفید",
+  "One second back": "یک ثانیه عقب",
+  "Slow motion": "حرکت آهسته",
+  "Stop#time": "توقف",
+  "A little on": "کمی جلو",
+  "Lens": "لنز",
+  "Blur": "محوی پس‌زمینه",
+  "Tilt": "کجی",
+  "Hour": "وقت روز",
+  "Colours": "رنگ‌ها",
+  "Dark edges": "تیرگی کناره‌ها",
+  "Cinema bars": "نوارهای سینمایی",
+  "Picture size": "اندازه‌ی عکس",
+  "Take a photo": "عکس بگیرید",
+  "As in the match": "مثل نبرد",
+  "Clear#weather": "صاف",
+  "The photo could not be saved": "عکس ذخیره نشد"
  }
 }

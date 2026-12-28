@@ -4120,5 +4120,30 @@
   "The host has left": "방장이 나갔습니다",
   "Ready#person": "준비 완료",
   "READY#person": "준비"
+ },
+ "photo mode": {
+  "Photo mode": "포토 모드",
+  "Natural": "내추럴",
+  "Warm": "따뜻하게",
+  "Cool": "차갑게",
+  "Cinema": "시네마",
+  "Faded": "빛바램",
+  "Black and white": "흑백",
+  "One second back": "1초 뒤로",
+  "Slow motion": "슬로 모션",
+  "Stop#time": "정지",
+  "A little on": "조금 앞으로",
+  "Lens": "렌즈",
+  "Blur": "배경 흐림",
+  "Tilt": "기울기",
+  "Hour": "시간대",
+  "Colours": "색 필터",
+  "Dark edges": "비네트",
+  "Cinema bars": "시네마 검은 띠",
+  "Picture size": "사진 크기",
+  "Take a photo": "사진 찍기",
+  "As in the match": "게임과 같게",
+  "Clear#weather": "맑음",
+  "The photo could not be saved": "사진을 저장하지 못했습니다"
  }
 }
