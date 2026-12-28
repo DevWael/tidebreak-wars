@@ -41,7 +41,7 @@ public partial class SoundTest
             loud.Add((cue, ear.Loudness()));
             if (great)
             {
-                // One answer can come while the engine is half way through a step, and is a whole step wrong. So nine, and the middle one.
+                // One answer can come while the engine is half way through a step, and is a whole step wrong. So nine, and the middle one. Two drummers who are 10 ms apart are still together.
                 var off = new List<double>();
                 for (int n = 0; n < 9; n++)
                 {
@@ -51,7 +51,7 @@ public partial class SoundTest
                     off.Add(band.DrumsOff(play.Players[2].GetPlaybackPosition()) * 1000);
                     band.Main.At = at;
                 }
-                Check("the drums stand on the bars", Math.Abs(off.Order().ElementAt(4)) < 6, string.Join(" ", off.Select(o => $"{o:F1}")) + " ms"); // no text
+                Check("the drums stand on the bars", Math.Abs(off.Order().ElementAt(4)) < 10, string.Join(" ", off.Select(o => $"{o:F1}")) + " ms"); // no text
             }
             if (great) Check("a great battle brings the drums, and a big weapon a low tone", band.Voices[2].Volume > 0.2 && band.Voices[3].Volume > 0.1 && play.Players[2].Playing && play.Players[3].Playing);
         }

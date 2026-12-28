@@ -159,14 +159,14 @@ public partial class BattleMusic : Node
             player.Play((float)voice.At);
         }
         Approach(main, sure);
-        // The drums in the same way, as long as nobody hears them.
+        // The drums in the same way as long as nobody hears them. While they are heard, what a few joins add up to is taken back so slowly that nobody notices: 0.3% is a twentieth of a half tone.
         Voice drums = _band.Voices[2];
         float beat = 1;
-        if (sure && drums is { File: not null, Gain: <= 0 } && _band.Main.File != null)
+        if (sure && drums is { File: not null, } && _band.Main.File != null)
         {
             _band.Main.At = _players[Array.IndexOf(_band.Voices, _band.Main)].GetPlaybackPosition();
             double off = _band.DrumsOff(_players[2].GetPlaybackPosition());
-            if (Math.Abs(off) is >= 0.0015 and < 0.2) beat = 1 - (float)Math.Clamp(off / 0.06, -0.4, 0.4);
+            if (Math.Abs(off) is >= 0.0015 and < 0.2) beat = drums.Gain <= 0 ? 1 - (float)Math.Clamp(off / 0.06, -0.4, 0.4) : Math.Abs(off) < 0.004 ? 1 : 1 - 0.003f * Math.Sign(off);
         }
         if (_players[2].PitchScale != beat) _players[2].PitchScale = beat;
     }
