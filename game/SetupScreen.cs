@@ -136,7 +136,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             HBoxContainer row = Menu.Row(part, gap);
             foreach (Nation nation in Nation.All.Where(n => n.Union == union))
             {
-                var key = keys[nation.Id] = new FlagKey(nation) { CustomMinimumSize = new Vector2(70, high), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                var key = keys[nation.Id] = new FlagKey(nation) { Name = $"Country-{nation.Id}", CustomMinimumSize = new Vector2(70, high), SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 key.Pressed += () => { Main.Click(); choose(nation.Id); };
                 row.AddChild(key);
             }

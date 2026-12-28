@@ -1,0 +1,91 @@
+{
+  "of": "xi2", "id": "xi2two", "friend": 5,
+  "lasts": [17, 17, 17, 17],
+  "parts": ["Builds and stops the stove", "Guards the coast and the light"],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0},
+    {"side": 0, "army": "Nato", "colour": 4},
+    {"side": 1, "country": "north-korea", "colour": 7},
+    {"side": 1, "army": "Nato", "colour": 1},
+    {"side": 1, "army": "Soviet", "colour": 2},
+    {"side": 0, "country": "france", "colour": 0}
+  ],
+  "places": {
+    "beach": [368, 960, 40], "surf": [262, 962, 16], "surf-south": [290, 1090, 16],
+    "switch": [800, 940, 26], "gully": [745, 775, 16], "slope": [805, 1121, 12], "north-door": [830, 850, 40], "south-door": [800, 1030, 40]
+  },
+  "units": [
+    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 85},
+    {"type": "cuirassier", "player": 5, "count": [5, 4, 4, 4], "at": "beach"},
+    {"type": "gun-truck", "player": 5, "count": 2, "at": "beach"},
+    {"type": "missile-team", "player": 5, "count": [3, 3, 3, 3], "at": "beach"}
+  ],
+  "goals": [
+    {"id": "coast", "text": "Guard the beach", "at": "beach"},
+    {"id": "climb", "text": "Guard the light", "at": "light"},
+    {"id": "switch-goal", "text": "Keep them from the switch", "at": "switch", "until": "Flood"},
+    {"id": "south-goal", "text": "Hold the south with the stove", "at": "south-door", "carry": "stove", "until": "Ebb"},
+    {"id": "north-goal", "text": "Hold the north with Eleven", "at": "north-door", "carry": "eleven", "until": "Ebb"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "army", "for": 0}, {"goal": "coast", "for": 1}]},
+    {"id": "raid", "when": [{"after": "start", "seconds": [200, 180, 165, 150]}, {"alive": "player:2", "most": 20}], "every": [100, 85, 72, 64], "times": 40, "until": "cold", "do": [
+      {"send": {"type": "mule", "player": 2, "count": [1, 1, 1, 2], "at": "raid-south", "order": "Attack", "to": "home"}},
+      {"send": {"type": "sea-tigers", "player": 2, "count": [0, 1, 2, 2], "at": "gorge", "order": "Attack", "to": "home"}}]},
+    {"id": "landing", "when": [{"after": "start", "seconds": 12}], "every": [32, 32, 30, 28], "times": 5, "do": [
+      {"send": {"type": "sea-tigers", "player": 2, "count": [1, 2, 2, 3], "at": "surf", "order": "Attack", "to": "beach"}}]},
+    {"id": "landing-south", "when": [{"after": "start", "seconds": 30}], "every": [40, 38, 36, 34], "times": 3, "do": [
+      {"send": {"type": "mule", "player": 2, "count": [0, 1, 1, 2], "at": "surf-south", "order": "Attack", "to": "beach"}}]},
+    {"id": "door", "when": [{"after": "start", "seconds": 150}], "do": [{"done": "coast"}, {"goal": "climb", "for": 1}, {"say": "ten", "for": 1, "text": "Somebody is at its door! They want to read the meter!", "mood": "has believed them at once"}]},
+    {"id": "meter", "when": [{"after": "start", "seconds": 158}], "every": [36, 34, 32, 30], "times": 9, "until": "comes", "do": [
+      {"send": {"type": "sea-tigers", "player": 2, "count": [1, 1, 2, 2], "at": "slope", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mule", "player": 2, "count": [0, 1, 1, 2], "at": "north", "order": "Attack", "to": "light"}}]},
+
+    {"id": "comes", "when": [{"after": "start", "seconds": [430, 410, 395, 390]}], "do": [
+      {"done": "army"}, {"send": {"type": "domna", "player": 2, "at": "stove-camp", "tag": "stove", "name": "The Stove", "least": 60, "order": "Move", "to": "light"}},
+      {"send": {"type": "sun-chariot", "player": 0, "count": [7, 4, 0, 0], "at": "home"}},
+      {"send": {"type": "bulwark", "player": 2, "count": [2, 3, 3, 4], "at": "stove-camp", "order": "Attack", "to": "crater"}},
+      {"look": "stove-camp", "seconds": 14}, {"say": "north-korea", "text": "The stove is warm. Please do not stand in front of it.", "mood": "a sincere safety notice"}]},
+    {"id": "stop", "when": [{"after": "comes", "seconds": 10}], "do": [{"done": "climb"}, {"goal": "slow", "for": 0}, {"goal": "switch-goal", "for": 1}, {"say": "egypt", "text": "It stops when I stand in its way. You keep them from the switch!", "mood": "quick, with a plan"}]},
+    {"id": "held", "when": [{"after": "comes", "seconds": 12}, {"near": "stove", "who": "first", "reach": 95, "least": 2}], "every": 2, "times": 900, "until": "cold", "do": [{"order": "stove", "task": "Stand"}]},
+    {"id": "free", "when": [{"after": "comes", "seconds": 12}, {"near": "stove", "who": "first", "reach": 95, "most": 1}], "every": 6, "times": 900, "until": "cold", "do": [{"order": "stove", "task": "Move", "to": "light"}]},
+    {"id": "alone", "when": [{"after": "comes", "seconds": 75}, {"near": "stove", "who": "first", "reach": 95, "most": 2}], "every": 18, "times": 14, "until": "cold", "do": [{"send": {"type": "sun-chariot", "player": 0, "count": [3, 0, 2, 3], "at": "ledge"}}]},
+    {"id": "people", "when": [{"after": "stop", "seconds": 9}], "do": [{"say": "north-korea", "text": "My people go round the mountain. There is still a switch.", "mood": "tells them, because it is only fair"}]},
+    {"id": "snatch", "when": [{"after": "comes", "seconds": 18}], "every": [26, 26, 29, 30], "times": 14, "until": "cold", "do": [
+      {"send": {"type": "sea-tigers", "player": 2, "count": [1, 2, 2, 3], "at": "gully", "order": "Attack", "to": "lamp"}},
+      {"send": {"type": "mule", "player": 2, "count": [1, 1, 2, 2], "at": "slope", "order": "Attack", "to": "lamp"}}]},
+    {"id": "found", "when": [{"after": "comes", "seconds": 30}, {"near": "switch", "who": "theirs", "least": 1}, {"near": "light", "who": "own", "most": 0}], "wait": 12, "until": "cold", "do": [{"end": "lost", "text": "They have found the switch."}]},
+    {"id": "guests", "when": [{"after": "comes", "seconds": 45}, {"alive": "player:2", "most": 24}], "every": [80, 65, 55, 50], "times": 5, "until": "cold", "do": [
+      {"send": {"type": "bulwark", "player": 2, "count": [1, 1, 1, 2], "at": "east", "order": "Attack", "to": "crater"}},
+      {"send": {"type": "grenadiers", "player": 2, "count": [1, 2, 2, 3], "at": "east", "order": "Attack", "to": "crater"}}]},
+    {"id": "help", "when": [{"after": "comes", "seconds": 40}, {"alive": "first", "most": 12}], "every": [18, 24, 30, 40], "times": 12, "until": "cold", "do": [{"send": {"type": "sun-chariot", "player": 0, "count": [3, 2, 1, 1], "at": "ledge"}}]},
+
+    {"id": "cold", "when": [{"after": "comes", "seconds": 60}, {"tide": "Flood"}], "do": [
+      {"done": "slow"}, {"done": "switch-goal"}, {"frail": "eleven"}, {"frail": "stove"}, {"order": "stove", "task": "Stand"}, {"join": "player:2"}, {"join": "eleven", "player": 5}, {"fights": "eleven"}, {"say": "north-korea", "text": "The stove is out. It is getting cold in here.", "mood": "says it as a report, and means it as a question"}]},
+    {"id": "wheel", "when": [{"after": "cold", "seconds": 22}], "do": [{"goal": "south-goal", "for": 0}, {"goal": "north-goal", "for": 1}, {"say": "north-korea", "text": "They want my stove? Take the wheel, Commander. My hands are cold.", "mood": "it costs her something"}]},
+    {"id": "hers-too", "when": [{"after": "cold", "seconds": 10}, {"near": "south-door", "who": "first", "most": 7}], "every": [26, 26, 24, 20], "times": 20, "until": "warm", "do": [
+      {"send": {"type": "turtle", "player": 0, "count": [1, 1, 1, 2], "at": "south-door"}}, {"send": {"type": "grenadiers", "player": 0, "count": [1, 1, 2, 2], "at": "south-door"}}]},
+    {"id": "one-each", "when": [{"after": "wheel", "seconds": 8}], "do": [{"say": "egypt", "text": "One giant each! They come from two sides. Nobody drives into my lighthouse!", "mood": "the happiest day of his life"}]},
+    {"id": "office-north", "when": [{"after": "cold", "seconds": 24}], "every": [44, 38, 34, 28], "times": 12, "until": "warm", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "north", "order": "Attack", "to": "north-door"}},
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 3, 3], "at": "north", "order": "Attack", "to": "north-door"}}]},
+    {"id": "office-south", "when": [{"after": "cold", "seconds": 30}], "every": [44, 38, 34, 28], "times": 12, "until": "warm", "do": [
+      {"send": {"type": "mule", "player": 4, "count": [1, 2, 3, 4], "at": "south", "order": "Attack", "to": "south-door"}},
+      {"send": {"type": "bulwark", "player": 4, "count": [1, 1, 2, 3], "at": "south", "order": "Attack", "to": "south-door"}}]},
+    {"id": "counter", "when": [{"after": "cold", "seconds": 120}], "do": [
+      {"send": {"type": "colossus", "player": 4, "at": "north", "tag": "counter", "name": "Counter One", "order": "Attack", "to": "north-door", "health": [40, 70, 90, 100]}},
+      {"say": "egypt", "text": "That is no van. That is the whole counter!", "mood": "impressed by the service"}]},
+    {"id": "counter-two", "when": [{"after": "counter", "seconds": 20}], "do": [
+      {"send": {"type": "colossus", "player": 4, "at": "south", "tag": "counter-two", "name": "Counter Two", "order": "Attack", "to": "south-door", "health": [30, 45, 60, 75]}},
+      {"say": "ten", "text": "Counter Two is open now! There is no queue!", "mood": "sees only the good side"}]},
+    {"id": "warm", "when": [{"after": "wheel", "seconds": 60}, {"tide": "Ebb"}], "do": [{"done": "south-goal"}, {"done": "north-goal"}, {"peace": true}, {"say": "north-korea", "text": "The stove is warm again. This is not a thank-you. It is a notification.", "mood": "it is a thank-you"}]},
+
+    {"id": "guard-beach", "when": [{"after": "start", "seconds": 40}, {"alive": "second", "most": 5}, {"not": "door"}], "every": [28, 28, 26, 24], "times": 20, "do": [
+      {"send": {"type": "cuirassier", "player": 5, "count": [2, 2, 2, 3], "at": "home"}}]},
+    {"id": "guard-light", "when": [{"after": "door"}, {"alive": "second", "most": 8}, {"not": "cold"}], "every": [30, 28, 26, 22], "times": 40, "do": [
+      {"send": {"type": "cuirassier", "player": 5, "count": [1, 1, 2, 2], "at": "ledge"}}, {"send": {"type": "missile-team", "player": 5, "count": [1, 1, 1, 2], "at": "ledge"}}]},
+    {"id": "guard-north", "when": [{"after": "cold"}, {"alive": "second", "most": 10}], "every": [28, 26, 24, 20], "times": 40, "until": "warm", "do": [
+      {"send": {"type": "cuirassier", "player": 5, "count": 2, "at": "ledge"}}, {"send": {"type": "gun-truck", "player": 5, "count": 1, "at": "ledge"}}]}
+  ],
+  "without": ["both"]
+}
