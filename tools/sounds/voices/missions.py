@@ -16,11 +16,17 @@ ROOT = HERE.parents[2]
 SPEAKERS = {
     "usa": ("commander-usa", "Loretta Tarbrook"),
     "egypt": ("commander-egypt", "Hatem Elgisrawy"),
+    "russia": ("commander-russia", "Gleb Zalivnov"),
+    "germany": ("commander-germany", "Henning Brinkwerth"),
     "nine": ("machine-nine", "Station Nine"),
+    "ten": ("machine-ten", "Station Ten"),
 }
 NINE = ("A machine under the sea, built in 1961 and never relieved. A clear, even, friendly voice of medium height, like the announcer of an old railway station "
         "who has said the same words for seventy years. Endlessly polite. It never threatens and never raises its voice, whatever explodes. A little echo of a large "
         "empty room, and before the first word the soft click of a loudspeaker. It has no country and no accent.")
+
+TEN = ("The new model of the same machine, switched on for the first time. The same loudspeaker, but a young, bright, quick voice, a little too loud, full of joy about everything. "
+       "It wants to do it right so much that it stumbles over its words now and then. It is never mean and never sad for long. After \"Did I do well?\" it waits, and one hears that it waits.")
 
 
 def lines():
@@ -47,7 +53,7 @@ for _, name, who, mood, text in spoken:
 
 page = ["# The lines of the missions", "", "Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.", "",
         f"{len(spoken)} lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.", "",
-        "The two commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New is one voice:", "", f"- **machine-nine**: {NINE}"]
+        "The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:", "", f"- **machine-nine**: {NINE}", f"- **machine-ten**: {TEN}"]
 shown = None
 for plan, name, who, mood, text in spoken:
     if plan["id"] != shown:

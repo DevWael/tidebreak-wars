@@ -58,7 +58,8 @@ public partial class Stage(Main main, string folder) : Node
             foreach (int cell in MineField.Places(world.Map, line.Length > 5, Cell(1), Cell(3), false)) world.PutMine(layer, cell);
             world.Health[layer] = 1;
         }
-        if (!OS.GetCmdlineUserArgs().Contains("--calm"))
+        if (OS.GetCmdlineUserArgs().Contains("--calm")) foreach (int unit in units) world.Give(new Command(world.Player[unit], OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(unit)]));
+        else
             for (byte player = 0; player < 2; player++)
             {
                 int[] own = [.. units.Where(i => world.Player[i] == player)], other = [.. units.Where(i => world.Player[i] != player)];
@@ -66,6 +67,8 @@ public partial class Stage(Main main, string folder) : Node
                 int there = world.Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
                 battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
             }
+        // --parcel=X,Z,HEIGHT,TURN: a crate from the missions, for example on the back of somebody.
+        if (Option("parcel", "").Split(',') is { Length: 4 } crate) { var parcel = new ParcelModel(); battle.AddChild(parcel); parcel.Show(new Transform3D(new Basis(Vector3.Up, crate[3].ToFloat()), Snapshot.OnGround(world.Map, world.Map.CellAt((int)(crate[0].ToFloat() * 1000), (int)(crate[1].ToFloat() * 1000))) + Vector3.Up * crate[2].ToFloat()), false, 0); }
         // --fallen=X,Z;X,Z: houses that have been shot down.
         foreach (string[] at in Option("fallen", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(',')))
             if (world.Map.HouseAt(world.Map.CellAt((int)(at[0].ToFloat() * 1000), (int)(at[1].ToFloat() * 1000))) is >= 0 and var house) world.HurtHouse(house, int.MaxValue);
