@@ -27,7 +27,7 @@ public sealed partial class FilmPage(FilmWork work) : Control
         Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1.08f, 0.5f), Width = 512, Height = 256,
         Gradient = new Gradient { InterpolationMode = Gradient.InterpolationModeEnum.Cubic, Offsets = [0.45f, 0.75f, 1], Colors = [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0.08f), new Color(0, 0, 0, 0.30f)] },
     };
-    private static Font Wide => Language.Rtl ? Look.Title : _wide; // Arabic letters hold on to each other
+    internal static Font Wide => Language.Rtl ? Look.Title : _wide; // Arabic letters hold on to each other
 
     public override void _Ready()
     {
