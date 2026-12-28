@@ -59,6 +59,17 @@ public sealed partial class WildView
             Color white = new Color(0.80f, 0.86f, 0.88f).Lerp(new Color(0.50f, 0.42f, 0.30f), dry);
             _ash.Cloud(At(round, wide, up), 2.6f + 5.5f * age, white with { A = 0.66f * grown * Mathf.SmoothStep(0, 0.15f, age) * Mathf.SmoothStep(1, 0.35f, age) }, seed, round, 0, 0.55f);
         }
+        // The hose itself: ropes of cloud that wind up, narrow and white at the foot, wide and dark at the top.
+        for (int n = 0, all = Some(420); n < all; n++)
+        {
+            const float life = 7.5f;
+            float seed = Luck(n, 0.37f), age = (now / life + Luck(n, 0.11f)) % 1, part = 0.02f + 0.98f * Mathf.Pow(age, 0.85f);
+            int rope = n % 5;
+            float round = rope * Mathf.Tau / 5 + part * 5.2f + now * 1.9f + 0.7f * (seed - 0.5f), wide = 3.2f + 27 * Mathf.Pow(part, 1.7f) + 2.4f * (Luck(n, 0.67f) - 0.5f) * (1 + 3 * part);
+            float shade = 0.5f - 0.5f * Mathf.Cos(round + 2.3f);                              // the side to the sun is brighter
+            Color cloud = new Color(0.74f, 0.79f, 0.81f).Lerp(new Color(0.27f, 0.315f, 0.345f), Mathf.Clamp(part * 1.15f - 0.05f, 0, 1)) * (0.62f + 0.55f * shade);
+            _ash.Cloud(At(round, wide, part * HoseHigh * grown), 2.7f + 7.5f * part, cloud with { A = 0.90f * grown * Mathf.SmoothStep(0, 0.05f, age) * Mathf.SmoothStep(1, 0.55f, age) }, seed, round * 1.3f, 0, 0.8f);
+        }
         // Planks, palms and fish: small dark pieces that go up and round.
         for (int n = 0, all = Some(70); n < all; n++)
         {

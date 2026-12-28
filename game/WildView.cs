@@ -46,7 +46,7 @@ public sealed partial class WildView : Node3D
         terrain.Land.Restore();
         WildPlace[] places = WildPlan.Of(map.Plan.Id)?.Places ?? [];
         _all = [.. clock.All.Select(one => new Seen(one, places[one.Place]))];
-        AddChild(_ash = new WildPuffs(900, terrain.Land, true));
+        AddChild(_ash = new WildPuffs(950, terrain.Land, true));
         AddChild(_puffs = new WildPuffs(700, terrain.Land, false));
         foreach (Seen seen in _all)
         {

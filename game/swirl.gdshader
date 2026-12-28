@@ -21,7 +21,7 @@ void fragment() {
 	float bands = 0.5 + 0.5 * sin(wound * 6.2831853 * 3.0), torn = texture(lumps_map, vec2(wound * 3.0, log(far + 0.06) * 0.55)).r, torn_fine = texture(lumps_map, vec2(wound * 8.0 + 0.3, log(far + 0.06) * 1.6)).r;
 	float s = sin(now * 0.55), c = cos(now * 0.55);
 	float lace = texture(foam_map, vec2(c * p.x - s * p.y, s * p.x + c * p.y) * 3.1).r;
-	float foam = smoothstep(0.62, 1.02, 0.62 * bands + 0.42 * torn + 0.30 * torn_fine + 0.22 * lace - 0.42 * smoothstep(0.35, 1.0, far) + 0.55 * smoothstep(0.30, 0.10, far));
+	float foam = smoothstep(0.55, 0.98, 0.62 * bands + 0.42 * torn + 0.30 * torn_fine + 0.22 * lace - 0.42 * smoothstep(0.35, 1.0, far) + 0.55 * smoothstep(0.30, 0.10, far));
 	float dark = smoothstep(0.75, 0.15, far) * 0.55;
 	vec3 white = mix(vec3(0.80, 0.86, 0.87), vec3(0.62, 0.53, 0.38), dry);
 	ALBEDO = mix(vec3(0.010, 0.055, 0.065), white, foam);
