@@ -17,6 +17,7 @@ public partial class SelfTest
             for (float z = 10; z < land.MapHigh; z += 20) for (float x = 10; x < land.MapWide; x += 20) if (land.HeightAt(x, z) < 2.5f) all.Add(sea.At(x, z, 3).Strong);
             all.Sort();
             float calm = all[all.Count / 10], open = all[all.Count * 19 / 20];
+            Check($"{plan.Title}: waves do not run backwards while the sea falls", sea.LargestStep < 20, $"{sea.LargestStep:F1} s of 30");
             int pools = sea.PoolsAbove(Landscape.FloodLine + 0.5f);
             Check($"{plan.Title}: open sea and calm places, and no pool on high ground", open > 0.35f && calm < open - 0.25f && pools == 0, $"calm {calm:F2}, open {open:F2}, pools {pools}");
         }
@@ -55,5 +56,16 @@ public partial class SelfTest
         await Frames(4);
         Check("after some minutes the mist is gone", battle.Dawn == 0, $"{battle.Dawn}");
         Shoot("sea-day");
+
+        int water = Video.Get(Setting.Water);
+        Video.Set(Setting.Water, 1, save: false);
+        await Frames(2);
+        Vector4 clear = battle.CloudShade;
+        WeatherView.Forced = (WeatherKind.Rain, 60, false);
+        await Until(() => battle.Weather.Now.Strength > 0.9f, 20);
+        await Frames(3);
+        Check("under a grey sky no single cloud throws a shadow", clear.Z > 0.2f && battle.CloudShade.Z < 0.08f, $"{clear.Z} {battle.CloudShade.Z}");
+        WeatherView.Forced = null;
+        Video.Set(Setting.Water, water, save: false);
     }
 }

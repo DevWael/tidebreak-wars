@@ -9,6 +9,7 @@ public partial class Terrain
     private readonly Task<SeaField> _field;
     private int _swellFrom = -1;
     private double _drift;
+    private float _mornings = float.NaN; // the tick of the last step of the sun
     private float _overcast, _flash;
     private Color _sunNow = Colors.White;
 
@@ -22,7 +23,15 @@ public partial class Terrain
     /// <summary>What the shaders of sea and wet ground need in every picture.</summary>
     private void ShowSea(float level, float tick, double delta)
     {
-        if (OwnLight) Dawn = 0; else Morning(tick);
+        // The sun moves in steps of two seconds: nobody sees them, and Godot works out the light of the sky again whenever it moves.
+        if (OwnLight) (Dawn, _mornings) = (0, float.NaN);
+        else if (!(Math.Abs(tick - _mornings) < 2 * Tide.TicksPerSecond))
+        {
+            // The weather takes its part of the light later in every picture. What it took in the last one still counts here.
+            (float overcast, float lit, _mornings) = (_overcast, _flash, tick);
+            Morning(tick);
+            (_overcast, _flash) = (overcast, lit);
+        }
         // The first pictures wait for the swell, or they would not all show the same sea.
         SeaField? swell = Swell ?? (tick < 2 || !Graphics.Adapts ? _field.GetAwaiter().GetResult() : null);
         int from = Math.Clamp((int)level, 0, 2);
@@ -64,7 +73,7 @@ public partial class Terrain
         }
         // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
         float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? 0.34f : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
-        RenderingServer.GlobalShaderParameterSet("cloud_shade", new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+        RenderingServer.GlobalShaderParameterSet("cloud_shade", CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 
     /// <summary>Gives another shader the swell of this moment.</summary>
@@ -83,6 +92,8 @@ public partial class Terrain
         paint.SetShaderParameter("light", new Vector3(Math.Min(1, sun.R + open), Math.Min(1, sun.G + open), Math.Min(1, sun.B + open * 1.05f)));
     }
 
+    /// <summary>For the self-test: what the shaders know of the clouds.</summary>
+    internal Vector4 CloudShade { get; private set; }
     private const float Clouds = 1150; // m that one picture of clouds covers
     private Vector2 _wind = new(0.9f, 0.45f);
 

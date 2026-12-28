@@ -191,15 +191,17 @@ Counted and measured on December 28, 2026, before and after the work of [sea-sky
 | --- | --- | --- |
 | Looks for a point of the ground, every branch taken | 41 | 44 |
 | Looks for a point of the sea, every branch taken | 24 | 30 |
-| A picture at high water, 205 m, much sea | 2.59 s | 2.82 s (+9%) |
-| A picture at high water, 150 m, nearly only sea | 1.88 s | 2.07 s (+10%) |
-| A picture at low water, 205 m, much wet ground | 2.00 s | 2.03 s (+1%) |
-| Triangles in those three pictures | 759,000, 446,000, 839,000 | 788,000, 481,000, 845,000 |
-| Drawings in them | 1,599, 1,510, 1,611 | 1,617, 1,525, 1,620 |
-| Working out the swell of a map, beside the loading | | 0.6 s on Wadden Sea, 0.7 s on Great Delta, in a Debug build |
+| A picture at high water, 205 m, much sea | 2.56 s | 2.59 s (+1%) |
+| A picture at high water, 150 m, nearly only sea | 1.87 s | 1.85 s (-1%) |
+| A picture at low water, 205 m, much wet ground | 2.00 s | 2.01 s (0%) |
+| Triangles in those three pictures | 756,000, 445,000, 846,000 | 788,000, 480,000, 829,000 |
+| Drawings in them | 1,599, 1,510, 1,611 | 1,618, 1,525, 1,620 |
+| Working out the swell of a map, beside the loading | | about 0.8 s on Coral Isles and Great Delta, in a Debug build |
+
+"Before" is the version from which this work began, "now" also has what other work brought in on the same day. Each number is the middle of 8 pictures, so 1% more or less says nothing. In a storm the sea looks once more, for the shreds of foam; that was not measured.
 
 - **Saved for it:** the ground under more than 3.3 m of water is not worked out any more. One look finds that out instead of up to 44. The sea is opaque there.
-- **Cheap at a distance:** the small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, streaks only in a storm. Gulls are only moved near the view.
+- **Cheap at a distance:** the small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, torn foam only in a storm. Gulls are only moved near the view.
 - **Layers over each other:** the spray and the rings of those who wade are small pieces, each group one drawing (the spray one for each 256 m). Pieces of spray whose crest is not there have no size.
 - **The setting Water on Simple** leaves out the rills, the lace, the clouds in the water and all their shadows. The setting Effects thins out the spray.
 - The rules did not change, so the time of a tick is the same.

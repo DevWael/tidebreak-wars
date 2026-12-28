@@ -19,14 +19,14 @@ public sealed partial class SeaLife : Node3D
     private readonly MultiMesh _wades, _gulls;
     private int _wading;
     private readonly List<Flock> _flocks = [];
-    private double _clock;
+    private double _clock, _flown;
 
     /// <summary>Some gulls that stay together.</summary>
     private sealed class Flock
     {
         public Vector3 Home, Middle;  // where they rest, and around what they fly
         public double Up = double.NegativeInfinity, Down = double.NegativeInfinity; // when they flew up, and when they come back
-        public float Wild;
+        public float Wild, Rise;      // Rise: 0 on the ground, 1 in the air
         public required Bird[] Birds;
     }
 
@@ -125,7 +125,7 @@ public sealed partial class SeaLife : Node3D
         {
             float far = new Vector2(flock.Home.X - place.X, flock.Home.Z - place.Z).Length();
             if (far > reach) continue;
-            if (_clock > flock.Down)
+            if (flock.Rise <= 0 && _clock > flock.Down)
             {
                 Vector3 away = (flock.Home - place) with { Y = 0 };
                 flock.Middle = flock.Home + (away.Length() > 1 ? away.Normalized() : Vector3.Right) * 14;
@@ -142,14 +142,15 @@ public sealed partial class SeaLife : Node3D
         for (int f = 0; f < _flocks.Count; f++)
         {
             Flock flock = _flocks[f];
+            bool flies = _clock >= flock.Up && _clock < flock.Down;
+            flock.Rise = Mathf.MoveToward(flock.Rise, flies ? 1 : 0, (float)(_clock - _flown) / (flies ? 4 : 9));
             if (new Vector2(flock.Home.X - focus.X, flock.Home.Z - focus.Z).LengthSquared() > seen * seen) continue;
             // Now and then they take a turn over the water, just so.
             double own = (_clock + f * 23.7) % 95;
-            if (calm && own < 0.1 && _clock > flock.Down + 12) (flock.Up, flock.Down, flock.Middle, flock.Wild) = (_clock, _clock + 26, flock.Home, 0.4f);
+            if (calm && own < 0.1 && flock.Rise <= 0 && _clock > flock.Down + 12) (flock.Up, flock.Down, flock.Middle, flock.Wild) = (_clock, _clock + 26, flock.Home, 0.4f);
             foreach (Bird bird in flock.Birds)
             {
-                float since = (float)(_clock - flock.Up) - bird.Late * (1.3f - flock.Wild), back = (float)(_clock - flock.Down) - bird.Late * 3;
-                float up = since is > 0 and < 1000 ? Mathf.SmoothStep(0, 3.2f, since) * (1 - Mathf.SmoothStep(0, 6.5f, back)) : 0;
+                float since = flock.Rise > 0 ? (float)(_clock - flock.Up) : 0, up = Mathf.SmoothStep(bird.Late * 0.25f, bird.Late * 0.25f + 0.7f, flock.Rise);
                 float x = flock.Home.X + bird.Place.X, z = flock.Home.Z + bird.Place.Z;
                 Vector3 rest = new(x, Math.Max(_terrain.Land.HeightAt(x, z), level - 0.05f) + 0.10f * size, z);
                 Vector3 at = rest, ahead = new(Mathf.Sin(bird.Turn), 0, Mathf.Cos(bird.Turn));
@@ -171,6 +172,7 @@ public sealed partial class SeaLife : Node3D
                 _gulls.SetInstanceCustomData(shown++, new Color(hard, ((float)_clock * 14 + bird.Phase * 7) % Mathf.Tau, 1 - Math.Min(1, up * 6), 0));
             }
         }
+        _flown = _clock;
         _gulls.VisibleInstanceCount = shown;
     }
 

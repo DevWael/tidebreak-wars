@@ -34,20 +34,8 @@ public sealed class SeaField
     private readonly float[][] _strong = new float[Heights][];
     private readonly float[][] _late = new float[Heights][];
 
-    private static readonly object _door = new();
-    private static (Landscape Land, Task<SeaField> Work)? _last;
-
-    /// <summary>Begins the work, or gives what is there: a second match on the same map does not wait.</summary>
-    public static Task<SeaField> Of(Landscape land)
-    {
-        lock (_door)
-        {
-            if (_last is { } last && last.Land == land) return last.Work;
-            Task<SeaField> work = Task.Run(() => new SeaField(land));
-            _last = (land, work);
-            return work;
-        }
-    }
+    /// <summary>Begins the work, or gives what is there: a second match on the same map does not wait. It goes when its landscape goes.</summary>
+    public static Task<SeaField> Of(Landscape land) => land.Swell.Value;
 
     internal SeaField(Landscape land)
     {
@@ -64,6 +52,7 @@ public sealed class SeaField
             }
         Vector2 way = WeatherView.FromTheSea(land);
         Parallel.For(0, Heights, height => (_late[height], _strong[height]) = (Arrivals(ground, height, way), Strengths(ground, height, way)));
+        KeepTime();
         Parallel.For(0, Heights - 1, height =>
         {
             var picture = _waves[height] = new ushort[_wide * _high * 4];
@@ -120,6 +109,53 @@ public sealed class SeaField
 
         static float Speed(float depth) => MathF.Sqrt(9.8f * Math.Clamp(depth, 0.5f, 8));
     }
+
+    /// <summary>
+    /// With less water a crest comes later, on a wide reef by more than a minute. When the sea falls that would make the waves stand still or
+    /// run backwards. So what a wide surrounding has in common is taken away from the difference between two heights, and only the shape of
+    /// the crests is left, a few seconds at most.
+    /// </summary>
+    private void KeepTime()
+    {
+        const float most = 6; // s; the sea needs 30 for a metre
+        var plain = new float[Heights][];
+        for (int height = 0; height < Heights; height++) plain[height] = _late[height];
+        foreach ((int height, int from) in (ReadOnlySpan<(int, int)>)[(0, 1), (2, 1), (3, 2)])
+        {
+            var gap = new float[_wide * _high];
+            for (int n = 0; n < gap.Length; n++) gap[n] = plain[height][n] - plain[from][n];
+            float[] wide = Wide(gap, 9);
+            var late = new float[gap.Length];
+            for (int n = 0; n < gap.Length; n++) late[n] = Math.Max(0, _late[from][n] + most * MathF.Tanh((gap[n] - wide[n]) / most));
+            _late[height] = Soften(late, 2);
+        }
+    }
+
+    // The average of a square around each point, along the rows and then along the columns.
+    private float[] Wide(float[] from, int reach)
+    {
+        for (int way = 0; way < 2; way++)
+        {
+            (int lines, int length, int line, int step) = way == 0 ? (_high, _wide, _wide, 1) : (_wide, _high, 1, _wide);
+            var to = new float[from.Length];
+            for (int l = 0; l < lines; l++)
+            {
+                int start = l * line;
+                double sum = from[start] * (double)reach;
+                for (int d = 0; d <= reach; d++) sum += from[start + Math.Min(d, length - 1) * step];
+                for (int n = 0; n < length; n++)
+                {
+                    to[start + n * step] = (float)(sum / (2 * reach + 1));
+                    sum += from[start + Math.Min(n + reach + 1, length - 1) * step] - from[start + Math.Max(n - reach, 0) * step];
+                }
+            }
+            from = to;
+        }
+        return from;
+    }
+
+    /// <summary>For the self-test: the largest time by which a crest comes later when the sea is one metre lower, in s.</summary>
+    internal float LargestStep => Enumerable.Range(0, Heights - 1).Max(h => _late[h].Zip(_late[h + 1], (a, b) => Math.Abs(a - b)).Max());
 
     /// <summary>How much of the swell is left at each place, 0 to 1: how far the open water goes on each side, most of all where the wind comes from.</summary>
     private float[] Strengths(float[] ground, float level, Vector2 way)
