@@ -36,6 +36,7 @@ public partial class SelfTest(Main main) : Node
         Graphics.Smooth = false;
         Graphics.Set(Quality.Low, OS.GetCmdlineUserArgs().Contains("--world") ? 1 : 0.1f);
         _rests = !OS.GetCmdlineUserArgs().Contains("--every-picture");
+        if (OS.GetCmdlineUserArgs().Contains("--sweep")) SweepAlways(); // the clean-up of C# without a pause: what is lost in the middle of a call shows itself soon
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
@@ -169,7 +170,6 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--sweep")) SweepAlways(); // the clean-up of C# without a pause: what is lost in the middle of a call shows itself soon
         if (OS.GetCmdlineUserArgs().Contains("--only=armoury")) { await CheckArmoury(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=photo")) { await CheckPhoto(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=scenes")) { await CheckScenes(); CheckErrors(); return; }
