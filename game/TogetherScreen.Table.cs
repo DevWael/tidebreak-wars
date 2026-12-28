@@ -1,0 +1,326 @@
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Together;
+
+namespace TidebreakWars.Game;
+
+// The table: everybody takes a country, a colour, a team and a place, and says ready. The host chooses the map, the rules and who may sit here.
+public sealed partial class TogetherScreen
+{
+    private Table? _shown;
+    private VBoxContainer? _rows, _tableFacts;
+    private Label? _why, _mapName;
+    private Button? _go;
+    private PlaceMarks? _marks;
+    private readonly ImageTexture _mapPicture = new();
+    private readonly List<SetupScreen.ShoreKey> _shores = [];
+    private double _tideClock;
+    private (string Map, float Sea) _sea = ("", -1);
+    /// <summary>For the self-test and for pictures.</summary>
+    internal Session? Session => _session;
+
+    private Chair Mine => _shown!.Chairs[_session!.Chair];
+    private bool IsHost => _session!.IsHost;
+
+    // ---- The choices of the host are those of the set-up ----
+
+    private (bool Bases, bool Survival, bool Harbour)? _kind;
+
+    // Matches together are fought with bases. What he had chosen for himself comes back when he leaves.
+    private void TakeKind()
+    {
+        _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
+        if (_kind is not { Bases: true, Survival: false, Harbour: false }) MatchChoice.SetBases(true);
+    }
+
+    private void GiveKindBack()
+    {
+        if (_kind is not { } kind) return;
+        _kind = null;
+        if (kind.Survival) MatchChoice.SetSurvival(true); else if (kind.Harbour) MatchChoice.SetHarbour(); else if (!kind.Bases) MatchChoice.SetBases(false);
+    }
+
+    /// <summary>Everything but the players, from what was chosen on the set-up.</summary>
+    internal static MatchSetup FrameNow() => MatchChoice.Setup(1) with { Players = [], Seed = 0 };
+
+    internal static Table FirstTable()
+    {
+        int room = MatchChoice.Room;
+        return new Table(FrameNow(),
+            [.. Enumerable.Range(0, room).Select(n => n == 0 ? new Chair(ChairKind.Open, 0, MatchChoice.Country, MatchChoice.Colour, MatchChoice.Start ?? -1) : new Chair(n == 1 ? ChairKind.Open : ChairKind.Closed, Math.Min(n, MatchChoice.Teams - 1)))]);
+    }
+
+    // ---- The page ----
+
+    private void BuildTable(VBoxContainer body)
+    {
+        _shown = _session!.Table;
+        _shores.Clear();
+        _sea = ("", -1);
+        if (IsHost) AddAddress(Menu.Head(body));
+
+        HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
+        two.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _rows = Menu.Panel(two, _tight ? 8 : 10, 0, true, 22, 18);
+        _rows.GetParent<Control>().SizeFlagsStretchRatio = 1.12f; // the panel around it
+
+        VBoxContainer right = Menu.Panel(two, _tight ? 7 : 11, _tight ? 640 : 800, sides: 20, above: 18);
+        _mapName = Menu.Heading(right, "", 28);
+        var map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
+        right.AddChild(map);
+        map.AddChild(_marks = new PlaceMarks(_mapPicture, start => Wish(Mine with { Start = Mine.Start == start ? -1 : start })));
+        _tableFacts = Menu.Column(right, 4);
+        if (IsHost)
+        {
+            var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 1) / 2 };
+            foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
+            right.AddChild(shores);
+            foreach (MapPlan plan in MatchChoice.Open)
+            {
+                var key = new SetupScreen.ShoreKey(plan) { Name = $"Map{plan.Id}", CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+                key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); _session!.SetFrame(FrameNow()); };
+                shores.AddChild(key);
+                _shores.Add(key);
+            }
+        }
+
+        HBoxContainer foot = Menu.Row(body, 14);
+        Menu.Key(foot, T("Back"), Leave, 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        if (IsHost)
+        {
+            Button rules = Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
+            (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
+        }
+        _why = Menu.Words(foot, "", 22, Menu.Gold, Look.Strong);
+        (_why.SizeFlagsHorizontal, _why.HorizontalAlignment, _why.ClipText, _why.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
+        _go = Menu.Key(foot, "", Go, 330, 64, Menu.Kind.Main, 36);
+        _go.Name = "Go"; // no text
+        ShowTable();
+    }
+
+    /// <summary>What a friend has to type when he is not in the same house, or is not found by himself.</summary>
+    private void AddAddress(HBoxContainer head)
+    {
+        string address = _address4 ?? HouseCall.Own()?.ToString() ?? "";
+        if (address == "") return;
+        if (_session!.Port != UdpCarrier.UsualPort && _address4 == null) address += $":{_session.Port}"; // no text
+        PanelContainer plate = Menu.Field(head, 18, 6);
+        HBoxContainer row = Menu.Row(plate, 14);
+        Menu.Tag(row, T("Address"), size: 20);
+        Label shown = Menu.Words(row, address, 26, Menu.Gold, Look.Strong);
+        shown.TextDirection = TextDirection.Ltr;
+        Button copy = null!;
+        copy = Menu.Key(row, T("Copy"), () => { DisplayServer.ClipboardSet(address); copy.Text = T("Copied"); }, 130, 44, size: 20);
+        copy.Name = "Copy"; // no text
+    }
+
+    private string? _address4;
+    /// <summary>For pictures: they show no real address.</summary>
+    internal void PretendAddress(string address) => _address4 = address;
+
+    private protected override void Close()
+    {
+        _window?.QueueFree();
+        (_window, _leave, _list) = (null, null, null);
+        ShowTable();
+        FocusOn(_opener);
+    }
+
+    private void OpenRules()
+    {
+        NoteOpener();
+        _leave = null;
+        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, Done);
+        _leave = Done;
+        SetupScreen.FillRules(body);
+        Reach(_window);
+
+        void Done() { _session?.SetFrame(FrameNow()); Close(); }
+    }
+
+    private void Go()
+    {
+        if (IsHost) _session!.Start((ulong)Time.GetUnixTimeFromSystem());
+        else Wish(Mine with { Ready = !Mine.Ready });
+    }
+
+    private void Wish(Chair wish) => _session!.Wish(wish);
+
+    // ---- What changes ----
+
+    private void TableChanged()
+    {
+        bool first = _shown == null || _rows == null;
+        Table? before = _shown;
+        _shown = _session!.Table!;
+        if (first)
+        {
+            // The colour that I had last, or the first that is free: everybody sees from the start who is who.
+            if (Mine.Colour < 0)
+            {
+                bool Free(int colour) => _shown.Chairs.All(c => !c.Plays || c.Colour != colour);
+                Wish(Mine with { Colour = Free(MatchChoice.Colour) ? MatchChoice.Colour : Enumerable.Range(0, Sides.Colours).First(Free) });
+            }
+            Callable.From(Build).CallDeferred();
+            return;
+        }
+        if (_shown.Chairs.Count(c => c.Kind == ChairKind.Person) > before!.Chairs.Count(c => c.Kind == ChairKind.Person)) Main.Click(); // somebody has come
+        // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
+        if (_window != null || _list != null) { _late = true; return; }
+        Callable.From(ShowTable).CallDeferred();
+    }
+
+    private protected override void ListClosed() { if (_late) Callable.From(ShowTable).CallDeferred(); }
+
+    private void ShowTable()
+    {
+        if (_rows == null || !AtTable || _window != null || _list != null) return;
+        _late = false;
+        _shown = _session!.Table!;
+        FillChairs();
+        MapPlan plan = MapFile.Plan(_shown.Frame.Map);
+        _mapName!.Text = Shown(plan.Title).Caps();
+        foreach (SetupScreen.ShoreKey key in _shores) key.Mark();
+        _marks!.Show(_shown, _session.Chair);
+        ShowTableFacts();
+        ShowGo();
+        Ahead.Want(plan.Title, _shown.Frame.Sea, race: false);
+        Reach(this);
+    }
+
+    private void ShowGo()
+    {
+        Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
+        string? late = all.FirstOrDefault(c => c is { Kind: ChairKind.Person, Ready: false } && c != Mine)?.Name;
+        string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : ""; // no text
+        _go!.Text = IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
+        _go.Disabled = IsHost && _shown.Missing != null;
+        Menu.Dress(_go, IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
+        _why!.Text = enemy != "" ? enemy : late != null ? T($"{late} is not ready") : IsHost || !Mine.Ready ? "" : T($"{_shown.Chairs[0].Name} can start now");
+    }
+
+    /// <summary>What is not as usual in the rules of this match. The guests see here what the host has chosen.</summary>
+    private void ShowTableFacts()
+    {
+        foreach (Node old in _tableFacts!.GetChildren()) { _tableFacts.RemoveChild(old); old.QueueFree(); }
+        var all = new HFlowContainer();
+        all.AddThemeConstantOverride("h_separation", 22);
+        MatchSetup frame = _shown!.Frame;
+        if (frame.Sea != MatchChoice.UsualSea) Say("wave", frame.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
+        if (frame.Weather != WeatherChoice.Sometimes) Say("w-rain", frame.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
+        if (frame.Hour != DayChoice.Day) Say("moon", DaySign.NameOf(frame.Hour));
+        if (frame.MapKnown) Say("eye", T("Map open"));
+        if (frame.UnlimitedMoney) Say("vent", T("Unlimited money"));
+        if (frame.Weapons != MassWeapons.All) Say("nuclear", frame.Weapons == MassWeapons.None ? T("No big weapons") : T("No nuclear missiles"));
+        if (!frame.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
+        if (!frame.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
+        if (!frame.Landmarks && MapFile.Plan(frame.Map).Starts.Length > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
+        if (all.GetChildCount() > 0) _tableFacts.AddChild(all); else all.Free();
+
+        void Say(string icon, string words)
+        {
+            HBoxContainer one = Menu.Row(all, 7);
+            Menu.Sign(one, icon, 24, Menu.Gold);
+            Menu.Words(one, words, 20, Menu.Ink, Look.Strong);
+        }
+    }
+
+    // ---- The map ----
+
+    private void MoveSea(double delta)
+    {
+        if (_marks == null || _shown == null || _rows == null) return;
+        MatchSetup frame = _shown.Frame;
+        _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
+        int moment = frame.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
+        (string, float) sea = (frame.Map, Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f));
+        if (sea == _sea) return;
+        _sea = sea;
+        Vector2 before = _mapPicture.GetSize();
+        Handed.Over(_mapPicture, MapCard.Paint(MapFile.Plan(frame.Map).Id, sea.Item2));
+        if (_mapPicture.GetSize() != before) _marks.Arrange();
+    }
+
+    /// <summary>The start places on the map, each with the name of who has taken it. A click takes one, a second click leaves it to chance.</summary>
+    private sealed partial class PlaceMarks(Texture2D picture, Action<int> choose) : Control
+    {
+        private readonly List<Button> _keys = [];
+        private Chair[] _chairs = [];
+        private MapPlan? _plan;
+        private static float Reach => Menu.Tight ? 17 : 21;
+
+        public override void _Ready()
+        {
+            MouseFilter = MouseFilterEnum.Ignore;
+            SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            Resized += Arrange;
+        }
+
+        public void Show(Table table, int me)
+        {
+            (_chairs, _plan) = (table.Chairs, MapFile.Plan(table.Frame.Map));
+            int places = _plan.Starts.Length > 2 ? _plan.Starts.Length : 0;
+            while (_keys.Count > places) { Button last = _keys[^1]; _keys.RemoveAt(_keys.Count - 1); RemoveChild(last); last.QueueFree(); }
+            while (_keys.Count < places)
+            {
+                int start = _keys.Count;
+                var key = new Button { Name = $"Start{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None }; // no text
+                key.AddThemeFontOverride("font", Look.Strong);
+                key.AddThemeFontSizeOverride("font_size", (int)(Reach * 1.15f));
+                key.Pressed += () => { Main.Click(); choose(start); };
+                _keys.Add(key);
+                AddChild(key);
+            }
+            for (int n = 0; n < places; n++)
+            {
+                int holder = HolderOf(n);
+                Color colour = holder < 0 ? Open : ShadeOf(_chairs[holder]), edge = holder < 0 ? Menu.Dark : holder == me ? Colors.White : _chairs[holder].Team == _chairs[me].Team ? Look.Good : Look.Danger;
+                // Nobody takes the place of another person.
+                _keys[n].Disabled = holder >= 0 && holder != me && _chairs[holder].Kind == ChairKind.Person;
+                foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f), ("disabled", 0)])
+                {
+                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = edge };
+                    round.SetCornerRadiusAll((int)Reach);
+                    round.SetBorderWidthAll(holder < 0 ? 2 : 4);
+                    _keys[n].AddThemeStyleboxOverride(state, round);
+                }
+                Color ink = colour.Luminance > 0.42f ? Menu.Dark : Colors.White;
+                foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]) _keys[n].AddThemeColorOverride(state, ink);
+            }
+            Arrange();
+        }
+
+        private int HolderOf(int start) => Array.FindIndex(_chairs, c => c.Plays && c.Start == start);
+
+        private Vector2 On(int[] place)
+        {
+            Vector2 cells = picture.GetSize();
+            float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y), point = Map.CellSize * (_plan!.Practice ? PlainLand.CardStep : 1);
+            return (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / point * scale;
+        }
+
+        public void Arrange()
+        {
+            QueueRedraw();
+            if (_plan == null || picture.GetSize().X <= 0) return;
+            for (int n = 0; n < _keys.Count; n++) (_keys[n].Size, _keys[n].Position) = (Vector2.One * Reach * 2, On(_plan.Starts[n].Land) - Vector2.One * Reach);
+        }
+
+        public override void _Draw()
+        {
+            if (_plan == null || picture.GetSize().X <= 0) return;
+            foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) SetupScreen.Dot(this, On(place), "", Menu.Gold, 0.75f);
+            for (int n = 0; n < _keys.Count; n++)
+            {
+                if (HolderOf(n) is not (>= 0 and var holder)) continue;
+                string name = NameOf(_chairs, holder);
+                float wide = Look.Wide(name, 18, Look.Strong) + 12;
+                Vector2 at = On(_plan.Starts[n].Land) + new Vector2(0, Reach + 14);
+                if (at.Y + 13 > Size.Y) at.Y -= 2 * Reach + 28;
+                var plate = new Rect2(Math.Clamp(at.X - wide / 2, 0, Math.Max(0, Size.X - wide)), at.Y - 12, wide, 24);
+                DrawRect(plate, new Color(Menu.Dark, 0.88f));
+                Look.Plain(this, plate.Position + new Vector2(6, 18), name, 18, Colors.White, font: Look.Strong);
+            }
+        }
+    }
+}

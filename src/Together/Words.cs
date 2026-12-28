@@ -1,0 +1,260 @@
+using System.Net;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Together;
+
+/// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume }
+
+/// <summary>Why somebody is not let in.</summary>
+public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
+
+/// <summary>What happens to an army between two orders.</summary>
+public enum ChangeKind : byte { ComputerTakes, PersonIsBack }
+public readonly record struct Change(ChangeKind Kind, byte Player, BotLevel Level = BotLevel.Medium);
+
+/// <summary>All that comes into the match in one tick. Every computer gets the same turns in the same order.</summary>
+/// <param name="Keep">Before anything of it happens, the state of the match is kept: somebody needs it.</param>
+public sealed record Turn(Command[] Orders, Change[] Changes, bool Keep = false)
+{
+    public static readonly Turn Empty = new([], []);
+
+    /// <summary>Brings it into the match, between two ticks.</summary>
+    public void Into(Match match)
+    {
+        foreach (Change change in Changes)
+            if (change.Kind == ChangeKind.ComputerTakes) match.StandIn(change.Player, change.Level); else match.StandAside(change.Player);
+        foreach (Command order in Orders) match.Give(order);
+    }
+}
+
+public enum ChairKind : byte { Closed, Open, Person, Computer }
+
+/// <summary>A place at the table before a match.</summary>
+/// <param name="Country">Its id, or <see cref="Table.Any"/>.</param>
+/// <param name="Colour">From 0 on, or -1 for chance.</param>
+/// <param name="Start">The start place from 0 on, or -1 for chance.</param>
+public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false)
+{
+    public bool Plays => Kind is ChairKind.Person or ChairKind.Computer;
+}
+
+/// <summary>The set-up that everybody at the table sees.</summary>
+/// <param name="Frame">Everything but the players.</param>
+public sealed record Table(MatchSetup Frame, Chair[] Chairs)
+{
+    public const string Any = "any";
+    public const int Colours = 8;
+
+    /// <summary>Why the match cannot begin, or null.</summary>
+    public string? Missing => Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : null;
+
+    /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
+    /// <param name="players">The number in the match of each chair, or -1.</param>
+    public MatchSetup Deal(ulong seed, out int[] players)
+    {
+        int[] at = [.. Enumerable.Range(0, Chairs.Length).Where(n => Chairs[n].Plays)];
+        players = [.. Enumerable.Range(0, Chairs.Length).Select(n => Array.IndexOf(at, n))];
+        int[] teams = [.. at.Select(n => Chairs[n].Team).Distinct()];
+        var dice = new Random64(seed * 0x9E3779B97F4A7C15UL + 77);
+        for (int n = 0; n < 8; n++) dice.Next(2);
+        List<string> countries = [.. Country.All.Select(c => c.Id).Where(id => at.All(n => Chairs[n].Country != id))];
+        List<int> colours = [.. Enumerable.Range(0, Colours).Where(c => at.All(n => Chairs[n].Colour != c))];
+        var all = new PlayerSetup[at.Length];
+        for (int n = 0; n < at.Length; n++)
+        {
+            Chair chair = Chairs[at[n]];
+            string country = chair.Country;
+            if (country == Any)
+            {
+                if (countries.Count == 0) countries.AddRange(Country.All.Select(c => c.Id));
+                int one = dice.Next(countries.Count);
+                country = countries[one];
+                countries.RemoveAt(one);
+            }
+            int colour = chair.Colour;
+            if (colour < 0) { colour = colours[0]; colours.RemoveAt(0); }
+            all[n] = new PlayerSetup((byte)Array.IndexOf(teams, chair.Team), chair.Kind == ChairKind.Computer ? chair.Level : null, Country: country, Start: chair.Start < 0 ? null : chair.Start, Colour: colour);
+        }
+        return Frame with { Seed = seed, Players = all };
+    }
+}
+
+/// <summary>How somebody is doing.</summary>
+/// <remarks>Slow: the match waits for his computer. Away: nothing is heard of him, and the match waits. Led: a computer plays for him.</remarks>
+public enum Presence : byte { Here, Loading, Slow, Away, Led }
+
+/// <summary>A person in the match.</summary>
+/// <param name="Player">His number in the match.</param>
+/// <param name="Key">Not the key itself, but what follows from it: with it the next host knows him again.</param>
+public sealed record Person(int Player, string Name, ulong Key, Presence Presence = Presence.Here, int Trip = 0);
+
+/// <summary>Who somebody is.</summary>
+/// <param name="Key">Drawn by chance once. Only the hosts of his matches see it, and it brings him back into a match that he has left.</param>
+public sealed record Passport(string Name, ulong Key, string Country = Table.Any)
+{
+    public ulong Print => PrintOf(Key);
+    public static ulong PrintOf(ulong key) => BitConverter.ToUInt64(System.Security.Cryptography.SHA256.HashData(BitConverter.GetBytes(key ^ 0x5449444542524541UL)));
+    public static Passport New(string name, string country = Table.Any) => new(name, BitConverter.ToUInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)), country);
+}
+
+/// <summary>Turns everything that travels into bytes and back. Whatever is read is a stranger's: limits first.</summary>
+public static class Post
+{
+    public const int MostName = 20, MostOrders = 64, MostUnits = 4096, MostTurns = 4096, MostState = 1 << 28;
+    private const int MostCell = 1 << 24;
+
+    public static Parcel Put(this Parcel to, Command order)
+    {
+        int flags = (order.Cautious ? 1 : 0) | (order.Queue ? 2 : 0) | (order.Legs ? 4 : 0) | (order.CellEnd != -1 ? 8 : 0) | (order.Type != -1 ? 16 : 0) | (order.Target != -1 ? 32 : 0);
+        to.Byte((byte)order.Kind).Byte(order.Player).Byte((byte)flags).Num(order.Cell);
+        if (order.Target != -1) to.Num(order.Target);
+        if (order.CellEnd != -1) to.Num(order.CellEnd);
+        if (order.Type != -1) to.Num(order.Type);
+        to.Num(order.Units.Length);
+        int last = 0;
+        foreach (int unit in order.Units) { to.Num(unit - last); last = unit; } // most stand beside each other in the lists
+        return to;
+    }
+
+    public static Command Order(ref Unpacking from)
+    {
+        var kind = from.One<OrderKind>();
+        byte player = (byte)from.Num2(World.MostPlayers);
+        byte flags = from.Byte();
+        if (flags > 63) throw new BadParcelException("An order has unknown marks");
+        int cell = from.Num(-1, MostCell), target = (flags & 32) != 0 ? from.Num(-1) : -1, end = (flags & 8) != 0 ? from.Num(-1, MostCell) : -1, type = (flags & 16) != 0 ? from.Num(-1, 1 << 16) : -1;
+        int count = from.Num(0, Math.Min(MostUnits, from.Left));
+        var units = new int[count];
+        for (int n = 0, last = 0; n < count; n++) units[n] = last = unchecked(last + from.Num()) is >= 0 and var unit ? unit : throw new BadParcelException("There is no such unit");
+        return new Command(player, kind, cell, target, units, (flags & 1) != 0, end, (flags & 2) != 0, type, (flags & 4) != 0);
+    }
+
+    private static int Num2(this ref Unpacking from, int count) => from.Byte() is var value && value < count ? value : throw new BadParcelException($"{value} is not below {count}");
+
+    public static Parcel Put(this Parcel to, Turn turn)
+    {
+        to.Byte((byte)((turn.Orders.Length > 0 ? 1 : 0) | (turn.Changes.Length > 0 ? 2 : 0) | (turn.Keep ? 4 : 0)));
+        if (turn.Orders.Length > 0) { to.Num(turn.Orders.Length); foreach (Command order in turn.Orders) to.Put(order); }
+        if (turn.Changes.Length > 0) { to.Num(turn.Changes.Length); foreach (Change change in turn.Changes) to.Byte((byte)change.Kind).Byte(change.Player).Byte((byte)change.Level); }
+        return to;
+    }
+
+    public static Turn ReadTurn(ref Unpacking from)
+    {
+        byte flags = from.Byte();
+        if (flags == 0) return Turn.Empty;
+        if (flags > 7) throw new BadParcelException("A turn has unknown marks");
+        var orders = (flags & 1) != 0 ? new Command[from.Num(1, MostOrders * World.MostPlayers)] : [];
+        for (int n = 0; n < orders.Length; n++) orders[n] = Order(ref from);
+        var changes = (flags & 2) != 0 ? new Change[from.Num(1, 64)] : [];
+        for (int n = 0; n < changes.Length; n++) changes[n] = new(from.One<ChangeKind>(), (byte)from.Num2(World.MostPlayers), from.One<BotLevel>());
+        return new Turn(orders, changes, (flags & 4) != 0);
+    }
+
+    // What of a set-up can be chosen for a match together. A field that is missing here cannot be used there.
+    public static Parcel Put(this Parcel to, MatchSetup setup)
+    {
+        to.Long(setup.Seed).Text(setup.Map).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
+            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Num(setup.Players.Length);
+        foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
+        return to;
+    }
+
+    public static MatchSetup Setup(ref Unpacking from, bool players)
+    {
+        ulong seed = from.Long();
+        string title = from.Text(60);
+        MapPlan map = MapFile.All.FirstOrDefault(m => m.Title == title) ?? throw new BadParcelException("There is no such map");
+        var mode = from.One<MatchMode>();
+        int points = from.Num(1, 1_000_000), money = from.Num(0, 10_000_000);
+        bool known = from.Yes();
+        var weapons = from.One<MassWeapons>();
+        bool unlimited = from.Yes();
+        var sea = from.One<SeaSpeed>();
+        bool landmarks = from.Yes();
+        var weather = from.One<WeatherChoice>();
+        bool boons = from.Yes(), harbour = from.Yes();
+        var hour = from.One<DayChoice>();
+        bool giants = from.Yes();
+        int room = map.Starts.Length == 2 ? 4 : map.Starts.Length;
+        var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
+        for (int n = 0; n < all.Length; n++)
+        {
+            byte side = (byte)from.Num2(map.Starts.Length);
+            int level = from.Num(-1, (int)BotLevel.Admiral);
+            string country = CountryOf(from.Text(20));
+            int start = from.Num(-1, map.Starts.Length - 1), colour = from.Num(-1, Table.Colours - 1);
+            if (start >= 0 && all.Take(n).Any(p => p.Start == start)) throw new BadParcelException("Two have the same place");
+            all[n] = new PlayerSetup(side, level < 0 ? null : (BotLevel)level, Country: country == Table.Any ? throw new BadParcelException("A country is missing") : country, Start: start < 0 ? null : start, Colour: colour < 0 ? null : colour);
+        }
+        // Sides are numbered in the order in which they come, without a gap.
+        if (players) for (int n = 0, most = -1; n < all.Length; n++) { if (all[n].Side > most + 1) throw new BadParcelException("A side is missing"); most = Math.Max(most, all[n].Side); if (n == all.Length - 1 && most < 1) throw new BadParcelException("Nobody is against them"); }
+        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants);
+    }
+
+    private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
+
+    public static Parcel Put(this Parcel to, Chair chair) =>
+        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready);
+
+    public static Chair ReadChair(ref Unpacking from) =>
+        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes());
+
+    public static Parcel Put(this Parcel to, Table table)
+    {
+        to.Put(table.Frame with { Players = [] }).Num(table.Chairs.Length);
+        foreach (Chair chair in table.Chairs) to.Put(chair);
+        return to;
+    }
+
+    public static Table ReadTable(ref Unpacking from)
+    {
+        MatchSetup frame = Setup(ref from, false);
+        var chairs = new Chair[from.Num(2, World.MostPlayers)];
+        for (int n = 0; n < chairs.Length; n++) chairs[n] = ReadChair(ref from);
+        return new Table(frame, chairs);
+    }
+
+    public static Parcel Put(this Parcel to, IReadOnlyList<Person> persons)
+    {
+        to.Num(persons.Count);
+        foreach (Person person in persons) to.Byte((byte)person.Player).Text(person.Name).Long(person.Key).Byte((byte)person.Presence).Num(person.Trip);
+        return to;
+    }
+
+    public static Person[] ReadPersons(ref Unpacking from)
+    {
+        var persons = new Person[from.Num(1, World.MostPlayers)];
+        for (int n = 0; n < persons.Length; n++) persons[n] = new(from.Num2(World.MostPlayers), from.Text(MostName), from.Long(), from.One<Presence>(), from.Num(0, 100_000));
+        return persons;
+    }
+
+    public static Parcel Put(this Parcel to, IPEndPoint point) => to.Bytes(point.Address.GetAddressBytes()).Num(point.Port);
+
+    public static IPEndPoint ReadPoint(ref Unpacking from)
+    {
+        ReadOnlySpan<byte> address = from.Bytes(16);
+        if (address.Length is not (4 or 16)) throw new BadParcelException("That is no address");
+        return new IPEndPoint(new IPAddress(address), from.Num(1, 65535));
+    }
+
+    /// <summary>What a replay needs besides the orders.</summary>
+    public static Parcel Put(this Parcel to, Chronicle chronicle)
+    {
+        to.Num(chronicle.Prints.Count);
+        foreach (ulong print in chronicle.Prints) to.Long(print);
+        to.Num(chronicle.Highlights.Count);
+        foreach (Highlight h in chronicle.Highlights) to.Num(h.Tick).Byte((byte)h.Kind).Num(h.Player).Num(h.What).Num(h.X).Num(h.Y);
+        return to;
+    }
+
+    public static Chronicle ReadChronicle(ref Unpacking from)
+    {
+        var chronicle = new Chronicle();
+        for (int n = from.Num(0, from.Left / 8); n > 0; n--) chronicle.Prints.Add(from.Long());
+        for (int n = from.Num(0, from.Left / 6); n > 0; n--) chronicle.Highlights.Add(new Highlight(from.Num(0), from.One<HighlightKind>(), from.Num(-1, World.MostPlayers), from.Num(-1), from.Num(), from.Num()));
+        return chronicle;
+    }
+}
