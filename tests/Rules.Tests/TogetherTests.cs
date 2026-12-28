@@ -54,7 +54,7 @@ public class TogetherTests
             Assert.Equal(order.Units, back.Units);
             Assert.Equal(order with { Units = [] }, back with { Units = order.Units } with { Units = back.Units.Length == 0 ? [] : [] }, new Same());
         }
-        MatchSetup setup = Villages.Table(3, 2, "Storm Coast") is var table ? (table with { Chairs = [.. table.Chairs.Select(c => c.Kind == ChairKind.Open ? c with { Kind = ChairKind.Person, Ready = true } : c)] }).Deal(77, out _) : null!;
+        MatchSetup setup = Villages.Table(3, 2, "Storm Coast") is var table ? (table with { Chairs = [.. table.Chairs.Select(c => c.Kind == ChairKind.Open ? c with { Kind = ChairKind.Person, Ready = true } : c)] }).Deal(77, out _)! with { Wild = true } : null!;
         var letter = new Unpacking(new Parcel().Put(setup).Written);
         Assert.Null(Things.Difference(setup, Post.Setup(ref letter, true)));
         letter.End();
@@ -122,7 +122,7 @@ public class TogetherTests
     {
         // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.
         string[] never = ["Forbidden", "First", "Survival", "Day", "Mission", "War"];
-        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants"];
+        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild"];
         Assert.Equal([.. never.Concat(sent).Order()], typeof(MatchSetup).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order());
     }
 
@@ -219,11 +219,47 @@ public class TogetherTests
     [InlineData("-1:loads=1;-2:leave=0")]
     [InlineData("300:crash=1;700:back=1;800:leave=0")]
     [InlineData("300:cheat=2;405:leave=0")]
+    [InlineData("-1:loads=2;-1:loads=1;-2:leave=2")]
+    [InlineData("1:leave=2;120:back=2")]
+    [InlineData("60:crash=1;150:back=1")]
     [InlineData("300:freeze=2;700:thaw=2;1100:cut=1;1110:mend=1")]
     public void Three_persons_agree_to_the_end(string story)
     {
         string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
         Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
+    public void Two_of_the_same_name_are_told_apart()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using Session host = Session.Host(house, Passport.New("Player"), Villages.Table(3, 0, "Storm Coast"), clock: () => now, rules: 1);
+        Session[] guests = [.. Enumerable.Range(0, 2).Select(_ => Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("Player"), clock: () => now, rules: 1))];
+        for (int n = 0; n < 200; n++) { now += 5; host.Look(); foreach (Session guest in guests) guest.Look(); }
+        Assert.Equal(["Player", "Player 2", "Player 3"], guests[1].Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
+        foreach (Session guest in guests) guest.Dispose();
+    }
+
+    [Fact]
+    public void One_slow_computer_makes_the_match_slower_and_loses_nobody()
+    {
+        string told = Villages.Play(3, 0, 1800, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, "100:crawl=1");
+        Assert.StartsWith("ok", told);
+        int lasts = int.Parse(System.Text.RegularExpressions.Regex.Match(told, @", (\d+) s, bytes").Groups[1].Value);
+        Assert.InRange(lasts, 110, 150); // 90 at normal speed, and 124 is all that he can do
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Nobody_waits_for_a_word_that_waits_for_him(int who)
+    {
+        // He stands still for a moment and is far behind. When he has played all he got, the match has to go on, also when he tells it late.
+        string told = Villages.Play(2, 0, 1000, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, $"100:late={who};200:jam={who}");
+        Assert.StartsWith("ok", told);
+        Assert.InRange(int.Parse(System.Text.RegularExpressions.Regex.Match(told, @", (\d+) s, bytes").Groups[1].Value), 50, 70);
     }
 
     [Fact]

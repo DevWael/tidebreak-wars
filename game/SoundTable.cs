@@ -40,6 +40,7 @@ public static class SoundTable
         new("far", Weight.Far, 220, 0),             // all of them from far away
         // Losses. Only buildings and bridges are heard: units fall too often. "drown" and "fall" are kept, and nothing plays them now.
         new("explode", Weight.Near, 60, 3, Afar: Afar.Rumble),
+        new("eruption", Weight.Near, 900, 7, "explode"),
         new("sink", Weight.Near, 60, 3, "explode"),
         new("drown", Weight.Near, 60, 2, "splash"),
         new("fall", Weight.Small, 120, -4, Afar: Afar.Nothing),
@@ -77,6 +78,7 @@ public static class SoundTable
         new("weld", Weight.Small, 300, -3, Afar: Afar.Nothing),
         new("bell", Weight.Small, 4000, -9, "", Afar.Nothing), // a village runs home: tools/sounds/life.py
         new("horn", Weight.Big, 700, -4, "", Afar.Same), // ships greet a victory: tools/sounds/horns.py
+        new("truck_horn", Weight.Big, 250, -7, "", Afar.Same), // and vehicles, where the sea is out
         new("capture", Weight.Near, 400, -2),
         new("zap", Weight.Small, 700, -1),
         new("dive", Weight.Small, 400, -3),

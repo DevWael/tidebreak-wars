@@ -16,7 +16,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 | `launch_ID`, `strike_ID` | a big weapon of `data/game/powers.csv` | `launch_tsar-bomb0.ogg` |
 
 - **A missing file** never stops the game: the next best sound is played, or none, and a warning is written.
-- **Loops** are .ogg: `surf wind rush gulls tanks hovers ships`, and `bomber sandstorm rain sunbeam`, which move with a strike.
+- **Loops** are .ogg: `surf wind rush gulls tanks hovers ships`, and `bomber sandstorm rain sunbeam`, which move with a strike.  `mountain` is the roll of a land that works ([wild.md](wild.md)); `eruption` is the blow when it opens. Both are made by `tools/sounds/wild.py`.
 - **The alarm** should rise within 6.5 s, stay even until 2.5 s before its end, and be longer than 10 s. The game lets it go on until the hit. A shorter file is repeated as a whole.
 - **Loudness:** all files are equally loud (`tools/sounds/level.py`), and `Level` in the table alone decides what stands out.
 - Speech is in `Voices.cs`: see [narrator.md](narrator.md). Music is in `Music.cs`. They have fixed names.
@@ -29,7 +29,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 **The vehicles** have theirs from `python3 tools/sounds/vehicles.py FOLDER`: a shot of its own for each, and what they do besides shooting (`charge magnet magnet_off mirror raise ambush`). `charge` rises for as long as the shot charges, so that whoever hears it knows how much time is left.
 
 **The ships** have theirs from `python3 tools/sounds/ships.py FOLDER`, in the same way: their weapons, the blow of a charge under water, the star shell, a ship that breaks, a boat that is let down, and a hull that sits down on the flats.
-**The horns of the ships** after a victory are from `python3 tools/sounds/horns.py`: two pipes that are not quite in tune, and their echo from the coast. No recording is used.
+**The horns of the ships** after a victory, and those of the vehicles where the sea is out, are from `python3 tools/sounds/horns.py`: two pipes that are not quite in tune, and their echo from the coast. No recording is used.
 **The aircraft** have theirs from `python3 tools/sounds/flyers.py FOLDER`: guns, lightning, the cold bomb, and the hook that lifts a vehicle.
 
 ## What gives way
