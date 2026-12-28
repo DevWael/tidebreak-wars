@@ -22,9 +22,19 @@ internal sealed partial class SavePicture : SubViewport
     /// <summary>A picture in the WebP format of what this camera sees now, or nothing when it cannot be had. Who asks while one is made gets the same.</summary>
     public Task<byte[]> Take(Camera3D from) => _work is { IsCompleted: false } ? _work : _work = Make(from);
 
+    /// <summary>A picture is on its way, so the next frames have to be drawn: see SelfTest.</summary>
+    public static bool AtWork { get; private set; }
+
     private async Task<byte[]> Make(Camera3D from)
     {
         if (DisplayServer.GetName() == "headless") return [];
+        AtWork = true;
+        try { return await Draw(from); }
+        finally { AtWork = false; }
+    }
+
+    private async Task<byte[]> Draw(Camera3D from)
+    {
         (_camera.GlobalTransform, _camera.Fov, _camera.Near, _camera.Far, _camera.Current) = (from.GlobalTransform, from.Fov, from.Near, from.Far, true);
         // With the edges of the large picture, so that nothing has to be made ready for this one alone.
         (Msaa3D, ScreenSpaceAA) = (GetTree().Root.Msaa3D, GetTree().Root.ScreenSpaceAA);

@@ -59,6 +59,7 @@ public partial class Main : Node
         _rate.HorizontalAlignment = HorizontalAlignment.Right;
         if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--diary=")) is { } diary) AddChild(new Diary(this, diary[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
@@ -81,6 +82,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
         else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
@@ -133,6 +135,7 @@ public partial class Main : Node
     {
         ShowRate(delta);
         CountToSave(delta);
+        if (_battle == null && !_loading) Ahead.LoadMore(2);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
@@ -210,6 +213,7 @@ public partial class Main : Node
 
     public Battle StartMatch(MatchSetup setup, bool open = false)
     {
+        Ahead.Finish(setup.Map, setup.Sea); // or the menu would go on with the map that is chosen there
         Close();
         EndBattle();
         Create(setup, open);
@@ -259,6 +263,7 @@ public partial class Main : Node
     /// <param name="replay">The match is only shown.</param>
     private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null)
     {
+        LoadClock.Start();
         var screen = new LoadingScreen(setup);
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
@@ -266,21 +271,24 @@ public partial class Main : Node
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task<MatchState> land = Task.Run(() =>
         {
-            Landscape.Of(setup.Map);
-            MatchState state = begin();
-            Saves.WarmUp(state);
+            LoadClock.Of("what the menu has begun", () => Ahead.Finish(setup.Map, setup.Sea));
+            // What is seen and what the rules know of the land do not need each other.
+            Task seen = Task.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
+            MatchState state = LoadClock.Of("the match", begin);
+            seen.GetAwaiter().GetResult();
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(T("Loading"), 0.55f)) return;
-        Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape)));
+        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape))));
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
-        Enter();
+        LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
+        _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
         Close();
@@ -299,6 +307,28 @@ public partial class Main : Node
             screen.Show(text, share);
             return await Frame() && await Frame();
         }
+    }
+
+    /// <summary>For --loads: a click on a map in the menu.</summary>
+    internal void ChooseForTest(string map)
+    {
+        MatchChoice.UseMap(map);
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
+    }
+
+    /// <summary>For --loads: starts a match as the button START does, and waits for its first picture. Tells the ms, and the longest time in which nothing moved.</summary>
+    internal async Task<(double All, double Longest)> TimeLoading(string map)
+    {
+        MatchChoice.UseMap(map);
+        LoadMatch(MatchChoice.Setup(1));
+        double last = LoadClock.Now, longest = 0;
+        do
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            (longest, last) = (Math.Max(longest, LoadClock.Now - last), LoadClock.Now);
+        }
+        while (_loading);
+        return (LoadClock.Now, longest);
     }
 
     private void EndBattle()
@@ -333,7 +363,7 @@ public partial class Main : Node
         home.Today += PlayDaily;
         home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
-        Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
 
     /// <summary>The choice of countries, map and rules.</summary>
@@ -345,7 +375,7 @@ public partial class Main : Node
         setup.Start += LoadMatch;
         setup.Back += ShowHome;
         Show(setup, ShowHome);
-        Task.Run(() => Landscape.Of(MatchChoice.Map));
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>

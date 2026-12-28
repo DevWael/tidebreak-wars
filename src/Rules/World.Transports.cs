@@ -290,7 +290,7 @@ public sealed partial class World
         bool flies = Kind[transport] == Mover.Air;
         UnitType type = TypeOf(transport);
         _lifter[i] = 0;
-        (_overX[i], _overY[i]) = (X[i], Y[i]) = flies ? (X[transport], Y[transport]) : (X[transport] + (int)((long)FaceX[transport] * type.Reach * 6 / 10_000), Y[transport] + (int)((long)FaceY[transport] * type.Reach * 6 / 10_000));
+        (_overX[i], _overY[i]) = (X[i], Y[i]) = flies ? (X[transport], Y[transport]) : (Math.Clamp(X[transport] + (int)((long)FaceX[transport] * type.Reach * 6 / 10_000), 0, Map.Wide * Map.CellSize - 1), Math.Clamp(Y[transport] + (int)((long)FaceY[transport] * type.Reach * 6 / 10_000), 0, Map.High * Map.CellSize - 1));
         long far = Numbers.Sqrt(Square(Map.CentreX(cell) - X[i]) + Square(Map.CentreY(cell) - Y[i]));
         (_downAt[i], _setOffAt[i], _landsAt[i]) = (cell, Tick, Tick + (int)Math.Clamp(far / 450, flies ? 16 : 10, 50));
         Reserve(i, cell, 60);

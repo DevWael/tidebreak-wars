@@ -206,7 +206,7 @@ def around():
         code = file.read_text(encoding="utf8")
         lines = code.splitlines()
         for l in literals(code):
-            if owner(l) is None and is_text(l.text) and re.search(r"[A-Z]| ", l.text) and not re.search(r"// no text|GD\.Pr|GD\.Push|Exception\(|SetShader|AddTheme|GetTheme|theme\.Set|SetValue|GetValue|StartsWith\(|Name = ", lines[l.line - 1]):
+            if owner(l) is None and is_text(l.text) and re.search(r"[A-Z]| ", l.text) and not re.search(r"// no text|GD\.Pr|LoadClock\.Of|GD\.Push|Exception\(|SetShader|AddTheme|GetTheme|theme\.Set|SetValue|GetValue|StartsWith\(|Name = ", lines[l.line - 1]):
                 yield f"game/{file.name}:{l.line}", l.text
 
 
