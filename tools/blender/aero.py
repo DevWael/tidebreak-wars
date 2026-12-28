@@ -117,12 +117,12 @@ def lacquer(s):
 def wasp(s):
     """Black and yellow rings around the body."""
     bar = smooth(-0.12, 0.12, np.sin(s.P[..., 2] * TURN / 1.9))[..., None]
-    return np.array([0.90, 0.66, 0.07]) * bar + np.array([0.050, 0.048, 0.045]) * (1 - bar), 0.45, 0.0, 0, 0
+    return np.array([0.90, 0.74, 0.08]) * bar + np.array([0.050, 0.048, 0.045]) * (1 - bar), 0.45, 0.0, 0, 0
 
 
 def amber(s):
-    """A yellow that no country paints over."""
-    return np.array([0.92, 0.66, 0.08]) * (0.86 + 0.2 * noise(s.P, 0.7, 411))[..., None], 0.5, 0.0, 0, 0
+    """A yellow that no country paints over, with green enough that it is not red for unit.gdshader either."""
+    return np.array([0.92, 0.75, 0.10]) * (0.86 + 0.2 * noise(s.P, 0.7, 411))[..., None], 0.5, 0.0, 0, 0
 
 
 def flightdeck(s):
@@ -152,11 +152,11 @@ def chalk(s):
     return np.array([0.98, 0.90, 0.60]) * (0.80 + 0.24 * noise(s.P, 0.5, 415))[..., None], 0.8, 0.0, 0.0, 0
 
 
-_new = dict(canopy=canopy, amberglass=amberglass, smokeglass=smokeglass, flame=flame, blueflame=blueflame, heated=heated, solar=solar, frost=frost, ivory=ivory, turquoise=turquoise, jewel=jewel, copper=copper, lacquer=lacquer, wasp=wasp,
-            amber=amber, flightdeck=flightdeck, lineyellow=lineyellow, chalk=chalk, russet=russet, darkcloth=darkcloth, stealth=lambda s: hush_coat(s, (0.200, 0.206, 0.222)), stealthdark=lambda s: hush_coat(s, (0.130, 0.135, 0.150)), deckgreen=lit((0.04, 0.80, 0.48), 0.40), deckamber=lit((0.96, 0.46, 0.05), 0.40))
+_new = dict(canopy=canopy, amberglass=amberglass, smokeglass=smokeglass, flameglow=flame, blueglow=blueflame, heated=heated, solar=solar, frostglow=frost, ivory=ivory, turquoise=turquoise, jewelglow=jewel, copper=copper, lacquer=lacquer, wasp=wasp,
+            amber=amber, flightdeck=flightdeck, lineyellow=lineyellow, chalk=chalk, russet=russet, darkcloth=darkcloth, stealth=lambda s: hush_coat(s, (0.200, 0.206, 0.222)), stealthdark=lambda s: hush_coat(s, (0.130, 0.135, 0.150)), greenlamp=lit((0.04, 0.80, 0.48), 0.40), amberlamp=lit((0.96, 0.46, 0.05), 0.40))
 for _name, _paint in _new.items():
     setattr(paints.Paint, _name, staticmethod(_paint))
-paints.SOFT |= {"canopy", "amberglass", "smokeglass", "flame", "blueflame", "solar", "frost", "jewel", "deckgreen", "deckamber", "blade"}
+paints.SOFT |= {"canopy", "amberglass", "smokeglass", "flameglow", "blueglow", "solar", "frostglow", "jewelglow", "greenlamp", "amberlamp", "blade"}
 paints.BARE |= dict(stealth=0.35, stealthdark=0.45, turquoise=0.2, lacquer=0.2, ivory=0.1, copper=0.3)
 
 
@@ -477,7 +477,7 @@ def nacelle(m, x, y, rows, paint, around=16, last=3, ends=None, sub=1, crease=50
     return b
 
 
-def nozzle(m, x, y, z, radius, long=0.9, petals=14, paint="heated", fire="flame", name=None, last=3, deep=0.45):
+def nozzle(m, x, y, z, radius, long=0.9, petals=14, paint="heated", fire="flameglow", name=None, last=3, deep=0.45):
     """Leaves of steel around a flame. z: where it ends at the back."""
     with m.same(name or f"nozzle {radius} {long} {fire}"), m.only(0, last):
         ring = lambda r, at, count: [[x + r * np.cos(t), y + r * np.sin(t), at] for t in np.arange(count) * TURN / count]
