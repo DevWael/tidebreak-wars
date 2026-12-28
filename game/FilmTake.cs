@@ -210,6 +210,10 @@ public sealed class FilmSet
             if (!_sizes.ContainsKey(file)) _sizes[file] = UnitModels.LoadLevels(file)[3].GetAabb().Size;
     }
 
+    /// <summary>How wide, high and deep something of the land is, in m. Of a tree only its trunk is in the way.</summary>
+    public static Vector3 SizeOf(Landscape land, Landscape.Thing thing) =>
+        Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(1.2f, PlantShapes.Of(kind).High * large, 1.2f) : _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
+
     /// <summary>How high a building is, in m.</summary>
     public static float HeightOf(UnitType type) => _sizes.GetValueOrDefault($"res://assets/buildings/{type.Model}.glb", Vector3.One * 9).Y;
 

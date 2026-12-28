@@ -4500,5 +4500,30 @@
   "What costs most here: {0}": "أكثر ما يكلّف هنا: {0}",
   "The whole report is copied. Paste it into a message.": "نُسخ التقرير كله. الصقه في رسالة.",
   "Back to the menu": "العودة إلى القائمة"
+ },
+ "photo mode": {
+  "Photo mode": "وضع التصوير",
+  "Natural": "طبيعي",
+  "Warm": "دافئ",
+  "Cool": "بارد",
+  "Cinema": "سينمائي",
+  "Faded": "باهت",
+  "Black and white": "أبيض وأسود",
+  "One second back": "ثانية إلى الوراء",
+  "Slow motion": "حركة بطيئة",
+  "Stop#time": "أوقف",
+  "A little on": "قليلًا إلى الأمام",
+  "Lens": "العدسة",
+  "Blur": "الضبابية",
+  "Tilt": "الميل",
+  "Hour": "الساعة",
+  "Colours": "الألوان",
+  "Dark edges": "حواف داكنة",
+  "Cinema bars": "شريطا السينما",
+  "Picture size": "حجم الصورة",
+  "Take a photo": "التقط صورة",
+  "As in the match": "كما في المباراة",
+  "Clear#weather": "صحو",
+  "The photo could not be saved": "تعذّر حفظ الصورة"
  }
 }

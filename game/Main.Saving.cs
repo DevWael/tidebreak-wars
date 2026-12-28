@@ -173,6 +173,7 @@ public partial class Main
     /// <summary>Saves what runs and closes the game. A second wish closes it at once, and so does a save that takes too long: the older ones are whole.</summary>
     private async void CloseGame()
     {
+        EndPhoto(); // the match has to be there to be saved
         bool again = _closing, stays = false;
         _closing = true;
         WaitScreen? wait = null;

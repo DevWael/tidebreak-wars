@@ -27,6 +27,9 @@ public sealed partial class NightView : Node3D
     private static readonly string? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--day="))?[6..];
     public static DayChoice? WantedDay => Wanted == null ? null : Enum.TryParse(Wanted, out DayChoice day) && Enum.IsDefined(day) ? day : DayChoice.Night;
 
+    /// <summary>For the photo mode: this dark, whatever the match has. Only for the eye.</summary>
+    public static float? Held { get; set; }
+
     /// <summary>How dark it is: 0 by day, 0.5 in the middle of dusk, 1 at night.</summary>
     public float Dark { get; private set; }
     /// <summary>What is left of the light in fog and rain.</summary>
@@ -96,7 +99,7 @@ public sealed partial class NightView : Node3D
     /// <summary>Sets sun, moon and sky. Call it in every picture before the weather, which takes its part of the light.</summary>
     public void Begin(float tick, Camera3D camera, float level)
     {
-        Dark = Wanted != null && float.TryParse(Wanted, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float held) ? held : DarkAt(_clock, tick);
+        Dark = Held ?? (Wanted != null && float.TryParse(Wanted, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float held) ? held : DarkAt(_clock, tick));
         _terrain.SetHour(Dark);
         (_count, _shafts) = (0, 0);
         See(camera, level);

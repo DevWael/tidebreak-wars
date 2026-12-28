@@ -67,7 +67,7 @@ public partial class HarbourMark : Node3D
     }
 
     /// <summary>For a film: the ring and the beam are for players.</summary>
-    public void Undress() => _band.Layers = _light.Layers = 0;
+    public void Undress(bool away = true) => _band.Layers = _light.Layers = away ? 0u : 1u;
 
     /// <summary>A flat band that follows the ground; the shader of the vents lifts it to the water.</summary>
     private static ArrayMesh Band(Vector3 middle, Landscape land)

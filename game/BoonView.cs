@@ -55,6 +55,8 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
 
     /// <summary>Nothing lies on the ground that only tells a player where it works.</summary>
     public bool Plain { get; set; }
+    /// <summary>The photo mode comes and goes in the middle of a match.</summary>
+    public void Undress(bool away) { Plain = away; foreach (Spot field in GetChildren().OfType<Spot>()) field.Visible = !away; }
 
     private Scene Begin(UsedBoonView used)
     {

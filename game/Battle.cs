@@ -30,7 +30,7 @@ public partial class Battle : Node3D
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
     /// <summary>The last words of a mission are heard at the normal speed.</summary>
-    public double Speed => Filmed ? Replay!.Pace : Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
+    public double Speed => Photo is { } photo ? photo.Pace : Filmed ? Replay!.Pace : Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;
@@ -202,7 +202,7 @@ public partial class Battle : Node3D
         FindBoon();
         Alerts.Rest(_time);
         if (!Paused) Routes.Update(delta);
-        ShowTide = Keys.Holds(Act.TidePreview) || PadHand.ShowsTide;
+        ShowTide = Photo == null && (Keys.Holds(Act.TidePreview) || PadHand.ShowsTide);
         DrawGhost();
         DrawLineGhost();
         Draw((float)played);

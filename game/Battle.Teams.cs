@@ -117,5 +117,5 @@ public partial class Battle
     }
 
     /// <summary>What still works for somebody who only watches.</summary>
-    private static bool WorksForWatchers(Act act) => act is Act.Freeze or Act.Slower or Act.Faster or Act.LastEvent or Act.TurnLeft or Act.TurnRight or Act.ZoomIn or Act.ZoomOut or Act.ResetView or Act.HealthBars or Act.HideScreen or Act.Picture or Act.TidePreview or (>= Act.View1 and <= Act.View4);
+    private static bool WorksForWatchers(Act act) => act is Act.Freeze or Act.Slower or Act.Faster or Act.LastEvent or Act.TurnLeft or Act.TurnRight or Act.ZoomIn or Act.ZoomOut or Act.ResetView or Act.HealthBars or Act.HideScreen or Act.Picture or Act.Photo or Act.TidePreview or (>= Act.View1 and <= Act.View4);
 }
