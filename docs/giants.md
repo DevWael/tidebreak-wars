@@ -74,8 +74,11 @@ For pictures: `tools/stage.sh FOLDER "longlight,0,240,260;domna,1,330,260" "14,2
 | 10, Great Delta, Admiral, 2v2 | 10 | 50% of 20 | 50% of 20 | 70% | not measured |
 | 2, Storm Coast, Admiral, 4v4 | 2 | 57% of 7 | 57% of 7 | 50% | not measured |
 | 24, Salt Coast, Hard, 1v1 | 22 | 70% of 10 | 0 of 11 | 37% | not measured |
+| 48, Salt Coast, Medium, 1v1 | 37 | 54% of 13 | 0 of 13 | 27% | 27% |
 
-On Salt Coast the Soviet Union wins 3 of 18 matches with giants and 4 of 16 without. The map does that, not the giant. Easy computers build one in only 2 of 16 matches, too few to say anything.
+**Not reached: Salt Coast.** There the Soviet Union loses most matches, with giants (8 of 32 won on Medium, 3 of 18 on Hard) and without (4 of 16 on Hard). A computer builds a giant when it needs one, so there it is mostly the losing side that has a Domna. The first owner wins as often as the same player without giants, 6 of 22 both times. So the giant changes nothing there, and it does not save the Soviet Union either. The map needs its own balance.
+
+Easy computers build one in only 2 of 16 matches, too few to say anything.
 
 The last column plays the same matches again without giants. It says how often the same players win anyway.
 
