@@ -81,6 +81,8 @@ public sealed class Take
     /// <summary>The height of the sea in the middle of the scene, in m.</summary>
     public float Level { get; private set; }
     public readonly (Vector3 Place, float Half)[] Walls;
+    /// <summary>The lumps of gold: they are higher than a car.</summary>
+    public readonly (float X, float Z, float Size)[] Gold;
 
     /// <param name="play">Plays one tick.</param>
     /// <param name="eyes">Whose sight the film has, or -1 for everything.</param>
@@ -110,6 +112,7 @@ public sealed class Take
         Until = world.Tick;
         Level = world.Map.Clock.Level((From + Until) / 2) / 1000f;
         Walls = [.. world.Walls.Select(w => (Snapshot.OnGround(world.Map, w.Cell), 1.6f)).Where(w => w.Item1.DistanceSquaredTo(middle) < Around * Around)];
+        Gold = [.. match.Gold.SelectMany(GoldModels.Lumps)];
 
         void Read(int step)
         {
@@ -217,6 +220,7 @@ public sealed class FilmSet
         foreach (Actor building in take.Actors.Where(a => a.IsBuilding))
             Stand(building.Places[0].X, building.Places[0].Z, building.Reach + 0.5f, building.Places[0].Y + HeightOf(building.Type));
         foreach ((Vector3 place, float half) in take.Walls) Stand(place.X, place.Z, half, place.Y + WallModels.Top + 0.4f);
+        foreach ((float x, float z, float size) in take.Gold) Stand(x, z, size, land.HeightAt(x, z) + size * 1.6f);
     }
 
     private void Stand(float x, float z, float half, float top)
