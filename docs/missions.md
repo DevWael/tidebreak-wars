@@ -23,7 +23,19 @@ Every spring both unions play for the Mount. It is a contest between neighbours,
 | 4 | Nine Arms | Great Delta | Night. Landing by boat and by helicopter, two gates at one moment, and a submarine with somebody important in it. No base | The machine takes you for the night shift, 65 years late. Its guards are yours, and you keep the day shift out until your shift is over |
 | 5 | Relieved | Coral Isles | A car with both commanders in it that has to go everywhere, over land and water. Four masts, each with its guards, and dusk | The form needs a witness, and that is you. The guards of each arm become yours. At the end nobody is beaten: somebody very tired goes to sleep |
 
-The second campaign, from the other side, comes after it.
+## Station Ten: the second campaign
+
+You lead China. Gleb Zalivnov is your partner: he says little, and never anything kind, because nobody told him that he may. Henning Brinkwerth is the rival. Both have waited since 1962 for a parcel.
+
+In the parcel is Station Ten, the new machine that should have taken over from Station Nine. It is young and eager, and has read half of the handbook. The other half went to the other union. So everything it does is half right: it runs the sea ahead of schedule, it calls every attack a drill, and it asks after each of them whether it did well. The first campaign is about somebody old who may stop. This one is about somebody young who has to hear "well done", from two people who are bad at saying it.
+
+| | Mission | Map | What is new in it | The surprise |
+| --- | --- | --- | --- | --- |
+| 1 | The Parcel | Salt Coast | Crates in a salt lake that opens at low water. What is in them is yours. No base | One of them says good morning, and asks whether it is still 1962 |
+| 2 | Half a Handbook | planned | A base, and a rival who does to you what you do to him | While you take his half, he takes yours. Both have the wrong one now |
+| 3 | Trial Day | planned | Levers: whoever stands at one lets the sea go on to its next hour | Station Ten does exactly what it is told |
+| 4 | Hide and Seek | planned | Looking for somebody instead of shooting | Where it hides, and with whom |
+| 5 | First Shift | planned | Everything together, and all are on one side | Who says it first |
 
 ## How to write one
 

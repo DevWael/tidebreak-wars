@@ -16,10 +16,15 @@ public sealed class Mission
     /// <summary>What the player had to pay so far.</summary>
     public int Paid { get; internal set; }
     internal readonly List<MissionUnit> Units = [];
+    /// <summary>For each thing of the plan the tick in which it was opened, or -1, and the last one that was.</summary>
+    internal readonly int[] Opened;
+    internal int LastOpened = -1;
 
     internal Mission(MissionPlan plan)
     {
         (Happened, Times, Since, Done) = (new int[plan.Events.Length], new int[plan.Events.Length], new int[plan.Events.Length], new bool[plan.Goals.Length]);
+        Opened = new int[plan.Things?.Length ?? 0];
+        Array.Fill(Opened, -1);
         Array.Fill(Happened, -1);
         Array.Fill(Since, -1);
     }
@@ -65,7 +70,7 @@ public sealed partial class Match
         && ArmySize(player) + Players[player].Queue.Count(j => !World.Types[j.Type].IsBuilding && World.Types[j.Type].Upgrade == null) + (ordered?.Sum() ?? 0) >= most.At(MissionLevel);
 
     /// <summary>A place of the mission as a cell.</summary>
-    public int PlaceOf(string name) => MissionPlan!.Places[name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
+    public int PlaceOf(string name) => MissionPlan!.Places[name == "opened" ? MissionPlan.Things![Mission!.LastOpened].At! : name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
 
     /// <summary>All names of units in a mission, in the order of the file.</summary>
     internal static string[] TagsOf(MissionPlan plan) => [.. plan.Groups.Select(g => g.Tag).Where(t => t != "").Distinct()];
@@ -74,6 +79,7 @@ public sealed partial class Match
     public int SpotOfGoal(string at)
     {
         if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
+        if (at == "parcels") return MissionPlan.Things!.Where((t, n) => t.Opens && !IsOpened(n)).Select(t => PlaceOf(t.At!)).DefaultIfEmpty(-1).First();
         // Of several the first one who is still an enemy, or simply the first.
         int slot = Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
         return slot < 0 ? -1 : World.CellOf(slot);
@@ -92,6 +98,24 @@ public sealed partial class Match
 
     /// <summary>Whose colour a thing of the mission wears.</summary>
     public int OwnerOf(MissionThing thing) => thing.Then is { } then && HasHappened(then) ? 0 : thing.Player;
+
+    /// <summary>Whether a parcel of the mission is open, by its number among the things.</summary>
+    public bool IsOpened(int thing) => Mission!.Opened[thing] >= 0;
+
+    /// <summary>The slot of who carries a parcel, or -1.</summary>
+    public int CarrierOf(MissionThing thing) => thing.On == null ? -1 : Those(thing.On).DefaultIfEmpty(-1).First();
+
+    // One at a time, so that everybody hears what was in it.
+    private void OpenParcels(Mission mission, MissionPlan plan)
+    {
+        if (mission.LastOpened >= 0 && World.Tick - mission.Opened[mission.LastOpened] < 12 * Tide.TicksPerSecond) return;
+        for (int n = 0; n < mission.Opened.Length; n++)
+        {
+            if (mission.Opened[n] >= 0 || !plan.Things![n].Opens || Count("own", plan.Things[n].At, null) == 0) continue;
+            (mission.Opened[n], mission.LastOpened) = (World.Tick, n);
+            return;
+        }
+    }
 
     /// <summary>Where the clouds are open now because the mission wants it seen, as a cell, or -1.</summary>
     public int LookOfMission()
@@ -114,7 +138,7 @@ public sealed partial class Match
         MissionPlan plan = MissionPlan ?? throw new ArgumentException($"There is no mission '{Setup.Mission}'", nameof(Setup));
         if (!HasBases || plan.Players.Length != Setup.Players.Length) throw new ArgumentException("A mission is started with the set-up that its plan makes", nameof(Setup));
         Mission = new Mission(plan);
-        foreach (MissionThing thing in plan.Things ?? []) Map.Block(World.Types[World.Types.Find(thing.Type)], PlaceOf(thing.At), true);
+        foreach (MissionThing thing in plan.Things ?? []) if (thing.Type != MissionThing.Parcel) Map.Block(World.Types[World.Types.Find(thing.Type)], PlaceOf(thing.At!), true);
     }
 
     private void StartMission()
@@ -130,6 +154,7 @@ public sealed partial class Match
         if (tick % MissionLooks == 0)
         {
             MissionPlan plan = MissionPlan!;
+            OpenParcels(mission, plan);
             for (int n = 0; n < plan.Events.Length && Winner < 0; n++) Watch(mission, plan, n);
         }
         if (tick % MissionLeads == 0 && !mission.Peace) foreach (MissionUnit unit in mission.Units) Lead(unit);
@@ -177,6 +202,7 @@ public sealed partial class Match
         if (q.Tide != null) return Map.Clock.Phase(World.Tick) == q.Tide;
         if (q.Money is { } money) return Players[0].Money >= money.At(MissionLevel);
         if (q.Not != null) return !HasHappened(q.Not);
+        if (q.Opened is { } opened) return mission.Opened.Count(t => t >= 0) >= opened;
         return mission.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == q.After)] is >= 0 and var at && World.Tick - at >= seconds;
     }
 
@@ -321,7 +347,7 @@ public sealed partial class Match
     private void AddMission(ref Hash hash)
     {
         if (Mission is not { } mission) return;
-        foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since]) foreach (int number in numbers) hash.Add(number);
+        foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since, mission.Opened]) foreach (int number in numbers) hash.Add(number);
         foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
         foreach (MissionUnit unit in mission.Units) { hash.Add(unit.Id); hash.Add((int)unit.Task); hash.Add(unit.Cell); hash.Add(unit.Target); hash.Add(unit.Since); }
     }

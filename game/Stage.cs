@@ -58,7 +58,8 @@ public partial class Stage(Main main, string folder) : Node
             foreach (int cell in MineField.Places(world.Map, line.Length > 5, Cell(1), Cell(3), false)) world.PutMine(layer, cell);
             world.Health[layer] = 1;
         }
-        if (!OS.GetCmdlineUserArgs().Contains("--calm"))
+        if (OS.GetCmdlineUserArgs().Contains("--calm")) foreach (int unit in units) world.Give(new Command(world.Player[unit], OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(unit)]));
+        else
             for (byte player = 0; player < 2; player++)
             {
                 int[] own = [.. units.Where(i => world.Player[i] == player)], other = [.. units.Where(i => world.Player[i] != player)];

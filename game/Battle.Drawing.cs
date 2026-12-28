@@ -332,7 +332,7 @@ public partial class Battle
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
         DrawPlaces(level, delta);
-        DrawThings();
+        DrawThings(delta);
         DrawHarbour(level);
         DrawHouses(delta);
         DrawWrecks(level, delta);

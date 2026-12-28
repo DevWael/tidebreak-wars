@@ -2,11 +2,12 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-119 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+147 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
-The two commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New is one voice:
+The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
 
 - **machine-nine**: A machine under the sea, built in 1961 and never relieved. A clear, even, friendly voice of medium height, like the announcer of an old railway station who has said the same words for seventy years. Endlessly polite. It never threatens and never raises its voice, whatever explodes. A little echo of a large empty room, and before the first word the soft click of a loudspeaker. It has no country and no accent.
+- **machine-ten**: The new model of the same machine, switched on for the first time. The same loudspeaker, but a young, bright, quick voice, a little too loud, full of joy about everything. It wants to do it right so much that it stumbles over its words now and then. It is never mean and never sad for long. After "Did I do well?" it waits, and one hears that it waits.
 
 ## The Mount
 
@@ -151,3 +152,36 @@ The two commanders are the people of `people.txt`, with the voices they have alr
 | `m_nine5_thanks0` | Station Nine | very soft, the voice fades | Thank you. It was a long shift. | شكرًا. كانت نوبة طويلة. |
 | `m_nine5_spring0` | Hatem Elgisrawy | clears his throat | So. The Mount, next spring? | طيب. الجبل، الربيع الجاي؟ |
 | `m_nine5_card0` | Loretta Tarbrook | smiles, one can hear it | Bring the postcard yourself this time. | أحضر البطاقة بنفسك هذه المرة. |
+
+## The Parcel
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_ten1_briefing0` | Gleb Zalivnov | slow and heavy, every word weighs a ton | A parcel from 1962. The salt lake kept it. Today the lake is dry. | طرد من عام 1962. احتفظت به البحيرة المالحة. اليوم جفّت البحيرة. |
+| `m_ten1_briefing1` | Henning Brinkwerth | correct, already a little offended | It is addressed to my family. I have the receipt. | إنه مرسل إلى عائلتي. ومعي الإيصال. |
+| `m_ten1_briefing2` | Gleb Zalivnov | not impressed at all | I also have a receipt. Open the crates, Commander. | وأنا أيضاً معي إيصال. افتح الصناديق أيها القائد. |
+| `m_ten1_hello0` | Henning Brinkwerth | friendly and exact, like a neighbour at the fence | Good morning! My name is on the parcel. In block letters. | صباح الخير! اسمي مكتوب على الطرد. بخط واضح. |
+| `m_ten1_three0` | Gleb Zalivnov | very simple mathematics | Three crates. One is ours. We open all three. | ثلاثة صناديق. واحد لنا. نفتح الثلاثة. |
+| `m_ten1_bolts0` | Gleb Zalivnov | moved, and hides it badly | Bolts. My father ordered these. Now I can finish two tanks. | براغي. طلبها أبي. الآن أستطيع أن أكمل دبابتين. |
+| `m_ten1_clocks0` | Henning Brinkwerth | truly frightened for the first time | Careful! Those are my father's cuckoo clocks. Four hundred of them! | انتبه! هذه ساعات الوقواق الخاصة بأبي. أربعمئة ساعة! |
+| `m_ten1_ring0` | Gleb Zalivnov | tired of clocks at once | They all ring. Now everybody knows where we are. | كلها ترن. الآن يعرف الجميع مكاننا. |
+| `m_ten1_awake1` | Station Ten | wide awake, overjoyed, far too loud | Good morning! I am Station Ten! Is it still 1962? | صباح الخير! أنا المحطة عشرة! هل ما زلنا في عام 1962؟ |
+| `m_ten1_no0` | Gleb Zalivnov | as short as it is written | No. | لا. |
+| `m_ten1_late3` | Station Ten | shocked, then full of energy | Then I am late! I start the sea at once! | إذن لقد تأخرت! سأشغّل البحر فوراً! |
+| `m_ten1_who0` | Henning Brinkwerth | outraged on behalf of good order | Who told it to start the sea? We are all standing in it! | من قال لها أن تشغّل البحر؟ نحن جميعاً نقف فيه! |
+| `m_ten1_up0` | Gleb Zalivnov | calm, there is work to do | Load it up, Commander. The fortress is high. | حمّل الطرد أيها القائد. القلعة عالية. |
+| `m_ten1_truck1` | Station Ten | like a child after a slide | The truck fell over! That was exciting! Again, please! | انقلبت الشاحنة! كان هذا ممتعاً! مرة أخرى من فضلك! |
+| `m_ten1_arrives1` | Station Ten | proud, waits for the answer | A drill! I love drills. Did I do well? | تدريب! أحب التدريبات. هل أحسنت؟ |
+| `m_ten1_stood1` | Gleb Zalivnov | dry, although nothing else is | You called the sea. We were standing in it. | أنتِ ناديتِ البحر. ونحن كنا نقف فيه. |
+| `m_ten1_thanks0` | Station Ten | takes it for praise, very happy | Thank you! | شكراً! |
+| `m_ten1_property0` | Henning Brinkwerth | as if he rang the bell | I come to collect my property. Please have it ready. | جئت لأستلم ما يخصني. جهّزوه من فضلكم. |
+| `m_ten1_fragile0` | Henning Brinkwerth | shouts to his own men, worried | It says fragile! Shoot carefully, everybody! | مكتوب عليه: قابل للكسر! أطلقوا النار بحذر جميعاً! |
+| `m_ten1_guards0` | Station Ten | so proud of the idea | I have called my guards to help us! | ناديت حرّاسي ليساعدونا! |
+| `m_ten1_names0` | Station Ten | small voice | Oh. They do not know your names yet. | أوه. إنهم لا يعرفون أسماءكم بعد. |
+| `m_ten1_scarf1` | Gleb Zalivnov | stands in the sea up to his belt | The water is cold. The scarf stays on. I send tanks. | الماء بارد. الوشاح يبقى. أرسل دبابات. |
+| `m_ten1_leaves2` | Station Ten | out of breath, happy, waits | And the sea goes home. Exactly on time! Nearly! Did I do well? | والبحر يعود إلى بيته. في موعده تماماً! تقريباً! هل أحسنت؟ |
+| `m_ten1_praise0` | Gleb Zalivnov | quietly, to the player, a little unsure | One does not praise a machine, Commander. It is a machine. | لا أحد يمدح آلة أيها القائد. إنها آلة. |
+| `m_ten1_page0` | Station Ten | reads aloud and simply stops | My handbook ends on page fifty, in the middle of a | كتيّبي ينتهي في الصفحة الخمسين، في منتصف |
+| `m_ten1_half0` | Henning Brinkwerth | satisfied, order at last | Of course. The other half is in our safe. | طبعاً. النصف الآخر في خزنتنا. |
+| `m_ten1_what0` | Gleb Zalivnov | has a bad feeling | And what is in the other half? | وماذا في النصف الآخر؟ |
+| `m_ten1_brakes0` | Station Ten | cheerful, without a care | The brakes, I think! | الفرامل، على ما أظن! |
