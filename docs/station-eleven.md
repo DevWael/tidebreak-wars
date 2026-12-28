@@ -53,7 +53,7 @@ Missions 2 and 5 have a base, the others have none. Missions 1, 2, 3 and 5 have 
 
 ## What was measured
 
-Each level was also played with 88 to 98% of the army, because one shell more or less changes a whole battle: the pilot won every one of these too, on every level that was tried (Hard and Admiral for missions 3 to 5, Easy, Medium and Admiral for the first two).
+Easy and Admiral were also played with 94% and 88% of the army, because one shell more or less changes a whole battle. The pilot won 18 of these 20. The two that it lost are The Wrong Light and The Last One Home on Admiral with 88%.
 
 The pilot of the tests goes to the mark of the goal and uses no trick except the one that the mission is about. Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
