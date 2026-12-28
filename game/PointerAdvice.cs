@@ -71,7 +71,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         }
         // Losses each have their line. Of the others one is enough for vehicles and one for ships: when the last of them is there.
         (PointerRoute Route, string Text, Color Colour)[] said = [.. Battle.Routes.Pointers.Select(r => (r, Said: Advice(r, now, later || Battle.ShowsPlans))).Where(l => l.Said.Item1 != "").Select(l => (l.r, l.Said.Item1, l.Said.Item2))];
-        (UnitType Type, string Text, Color Colour)[] lines = [.. said.Where(l => l.Colour == Bad).Concat(said.Where(l => l.Colour != Bad).GroupBy(l => l.Route.Type.Mover == Mover.Ship).Select(g => g.MaxBy(l => l.Route.Leg.Arrive))).Select(l => (l.Route.Type, l.Text, l.Colour))];
+        (UnitType Type, string Text, Color Colour, string Wait)[] lines = [.. said.Where(l => l.Colour == Bad).Concat(said.Where(l => l.Colour != Bad).GroupBy(l => l.Route.Type.Mover == Mover.Ship).Select(g => g.MaxBy(l => l.Route.Leg.Arrive))).Select(l => (l.Route.Type, l.Text, l.Colour, l.Text == Minutes(Math.Max(0, l.Route.Leg.Arrive - now.Tick)) ? Minutes(l.Route.Leg.Wait) : ""))]; // the bare time has the wait beside it
         if (lines.Length > 0)
         {
             // Beside the mouse where it hides the least: neither the plate of a vent nor the bars of the units.
@@ -80,15 +80,22 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             Vector2[] places = [mouse + new Vector2(24, 20), mouse + new Vector2(24, -room.Y - 16), mouse + new Vector2(-room.X - 20, 20), mouse + new Vector2(-room.X - 20, -room.Y - 16), mouse + new Vector2(24, 56), mouse + new Vector2(-room.X / 2, -room.Y - 60), mouse + new Vector2(-room.X / 2, 84)];
             at = places.MinBy(p => taken.Sum(t => t.Intersection(new Rect2(p, room)).Area) + (Hud.IsUnderPanel(new Rect2(p, room)) ? 1e6f : 0));
         }
-        foreach ((UnitType type, string text, Color colour) in lines)
+        foreach ((UnitType type, string text, Color colour, string wait) in lines)
         {
-            Said += text + "\n";
+            Said += (wait == "" ? text : $"{text} ~ {wait}") + "\n"; // no text
             // A loss to come is a red plate with white letters, everything else a quiet line.
             bool bad = colour == Bad;
-            var plate = new Rect2(at, new Vector2(Wide(text, 18, Strong) + 46, 29));
+            float tail = wait == "" ? 0 : Wide(wait, 18, Strong) + 40;
+            var plate = new Rect2(at, new Vector2(Wide(text, 18, Strong) + 46 + tail, 29));
             Part(this, plate, bad ? new Color("a81f14") : new Color(Dark, 0.88f), bad ? new Color("ffb3a6") : null, 1.5f);
             Icon(this, bad && type.Mover == Mover.Land ? "drowns" : bad && type.Mover == Mover.Ship ? "anchor" : Icons.Of(type), at + new Vector2(18, 14.5f), 21, bad ? Colors.White : colour);
             Plain(this, at + new Vector2(35, 21), text, 18, bad ? Colors.White : colour, font: Strong);
+            if (wait != "")
+            {
+                // How long of that it stands before the sea.
+                Icon(this, "wave", at + new Vector2(plate.Size.X - tail + 8, 14.5f), 19, Sea);
+                Plain(this, at + new Vector2(plate.Size.X - tail + 23, 21), wait, 18, Sea, font: Strong);
+            }
             at.Y += 32;
         }
         // What this kind of ground does to units, once the mouse rests on it for a moment.
@@ -175,7 +182,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             for (int later = 0; later < (Battle.Tides.Still ? 0 : Battle.Tides.Cycle); later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return (T($"there in {time}, hides there for {Minutes(later)}"), Ink);
             return (Battle.Tides.Still ? T($"there in {time}, hides there") : T($"there in {time}, hides there at every tide"), Good);
         }
-        if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? (T($"there in {time}, waits {Minutes(leg.Wait)} for the sea"), Gold) : (details ? T($"there in {time}") : "", Ink);
+        if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? (time, Gold) : (details ? T($"there in {time}") : "", Ink);
         bool ice = map.IsIce(end), ship = mover == Mover.Ship;
         string who = Who(now, mover), after = Minutes(map.UntilClosed(mover, end, leg.Arrive));
         return leg.Risk switch

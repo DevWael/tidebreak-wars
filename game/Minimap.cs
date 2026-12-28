@@ -232,12 +232,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (!now.Knows(field.Cell)) continue;
             // Three grains, and fewer when less is left. An empty one is a dark patch.
             Vector2 middle = box.Position + new Vector2(field.X, field.Y) / 1000 * scale;
-            float grain = field.Size switch { GoldSize.Small => 1.9f, GoldSize.Large => 2.6f, _ => 3.4f };
+            float grain = field.Size switch { GoldSize.Small => 1.4f, GoldSize.Large => 1.9f, _ => 2.4f };
             int grains = now.Gold[f] > 0.6f ? 3 : now.Gold[f] > 0.25f ? 2 : now.Gold[f] > 0.02f ? 1 : 0;
             for (int n = 0; n < 3; n++)
             {
                 Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
-                DrawCircle(spot, grain + 1.1f, new Color(Edge, 0.75f), true, -1, true);
+                DrawCircle(spot, grain + 0.8f, new Color(Edge, 0.75f), true, -1, true);
                 DrawCircle(spot, grain, n < grains ? new Color("b8954a") : new Color("5a4c2c"), true, -1, true);
             }
         }

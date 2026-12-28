@@ -132,7 +132,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             for (int step = 0; step < 6 && _taken.Count < 250 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
             // The bar of a giant stays in sight below the panels at the top. Of the others none looks out from behind a panel.
             if (giant) bar.Position = new Vector2(bar.Position.X, Math.Max(12, bar.Position.Y));
-            if (giant) for (int step = 0; step < 20 && bar.Position.Y < Size.Y / 3 && Hud.IsUnderPanel(bar.Grow(6)); step++) bar.Position += new Vector2(0, 10);
+            if (giant) for (int step = 0; step < 20 && bar.Position.Y < Size.Y / 3 && Hud.IsUnderPanel(bar.Grow(16)); step++) bar.Position += new Vector2(0, 10);
             else if (!pointed && Hud.IsUnderPanel(bar.Grow(3))) continue;
             at.Y = bar.Position.Y;
             _taken.Add(bar);
@@ -145,10 +145,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
-            // A unit that is almost lost has a red frame: a thin rest of the bar alone looks like an empty one.
+            // What is lost of an own unit that is almost gone is dark red: a thin rest of the bar on black looks like nothing at all.
             bool dying = now.Team[i] == Sides.Own && health < 0.2f && now.Kind[i] != Mover.Fixed;
-            DrawRect(bar.Grow(2), dying ? Bad : new Color(0, 0.02f, 0.03f, 0.85f));
-            if (dying) DrawRect(bar, new Color(0, 0.02f, 0.03f, 1));
+            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.85f));
+            if (dying) DrawRect(bar, new Color("7a1410"));
             if (now.Team[i] != Sides.Own) DrawRect(bar, new Color("47535a")); // what an enemy has lost stays visible
             float full = Math.Max(wide * health, 5);
             DrawRect(bar with { Size = new Vector2(full, high) }, colour);
@@ -162,7 +162,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
             }
-            if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], 1.2f);
+            if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             if (pointed) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
