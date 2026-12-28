@@ -82,6 +82,13 @@ def rings(m, *rows, bevel=0.03):
     m.solid(faces, paint, bevel)
 
 
+def standing(m, x0, x1, line, material, bevel=0.03):
+    """A plate that stands along the vehicle. line: [(z, y), ...], first the lower front corner, then the lower back one."""
+    a, b = [[x1, y, z] for z, y in line], [[x0, y, z] for z, y in line]
+    count = len(line)
+    m.solid([a, b[::-1]] + [[b[(n + 1) % count], a[(n + 1) % count], a[n], b[n]] for n in range(count)], material, bevel)
+
+
 def gold_runner(cargo=("nuggets", "ingot")):
     """NATO's gold truck: a wedge of glass between two broad mudguards, a deep hopper with wide shoulders in the colour of the side, full of gold, and a yellow scoop."""
     m = Forge(1024, 153)
@@ -168,9 +175,7 @@ def gold_runner(cargo=("nuggets", "ingot")):
         m.place()
     for _ in m.both("arm"):
         for x0, x1, line in ((1.54, 1.64, [(4.10, 0.15), (3.58, 0.15), (3.50, 1.02), (3.72, 1.02)]), (1.58, 1.74, [(3.86, 0.40), (3.52, 0.40), (0.86, 1.30), (0.86, 1.74), (1.10, 1.74), (3.36, 1.10), (3.86, 0.78)])):
-            a, b = [[x1, y, z] for z, y in line], [[x0, y, z] for z, y in line]
-            count = len(line)
-            m.solid([a, b[::-1]] + [[b[(n + 1) % count], a[(n + 1) % count], a[n], b[n]] for n in range(count)], "yellow", 0.02)
+            standing(m, x0, x1, line, "yellow", 0.02)
         with m.only(0, 1):
             for z, y in ((0.98, 1.52), (3.66, 0.58)):
                 m.tube([1.56, y, z], [1.77, y, z], 0.11, "gun", 10)
@@ -317,5 +322,227 @@ def refractor():
     return m
 
 
+def beam(m, a, b, wide, high, material, top=None, cap="Zz", bevel=0.03, name=None):
+    """A beam with four sides that gets thinner. a, b: its ends, wide and high: at both of them. top: the paint of what looks up or out."""
+    a, b, before = np.asarray(a, float), np.asarray(b, float), (m.at, m.way)
+    z = (b - a) / np.linalg.norm(b - a)
+    out = np.array([a[0] + b[0], 0, a[2] + b[2]]) if abs(z[1]) > 0.8 else np.array([0, 1.0, 0])
+    x = np.cross(out, z)
+    x /= np.linalg.norm(x)
+    y = np.cross(z, x)
+    m.at, m.way = m.way @ a + m.at, m.way @ np.stack([x, y, z], 1)
+    long = float(np.linalg.norm(b - a))
+    near, far = ([[s * w / 2, t * h / 2, l] for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for w, h, l in ((wide[0], high[0], 0), (wide[1], high[1], long)))
+    m.solid([near[::-1], far] + [[near[n], near[(n + 1) % 4], far[(n + 1) % 4], far[n]] for n in range(4)], [material, material, material, material, top or material, material], bevel)
+    m.at, m.way = before
+
+
+def strider():
+    """NATO: a flat cabin with a face of glass, high up on four long legs with broad thighs, and two Lances under its chin."""
+    m = Forge(1024, 103)
+    m.lighter = True
+    for n, (x, z) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
+        m.part = 4 + n
+        way = lambda a, b, c: np.array([x * a, b, z * c])
+        hip, knee, ankle = way(1.0, 5.0, 0.95), way(2.72, 6.25, 2.62), way(3.30, 0.62, 3.28)
+        with m.only(0, 2):
+            m.tube(hip - way(0.22, 0, 0.22), hip + way(0.22, 0, 0.22), 0.44, "gun", 12, bevel=0.03)
+        # The thigh: dark inside, with a broad shield on top. The shin: a white blade that gets thin.
+        beam(m, hip, knee, (0.44, 0.34), (0.40, 0.34), "gun")
+        beam(m, hip + (knee - hip) * 0.20 + [0, 0.24, 0], hip + (knee - hip) * 0.93 + [0, 0.20, 0], (0.86, 0.62), (0.20, 0.18), "team", bevel=0.035)
+        beam(m, knee + way(0, -0.10, 0), ankle, (0.62, 0.26), (0.50, 0.26), "enamel", bevel=0.04)
+        side = np.array([z, 0, -x]) / np.sqrt(2)
+        m.tube(knee - side * 0.36, knee + side * 0.36, 0.34, "gun", 12, bevel=0.03)
+        with m.only(0, 2):
+            m.tube(knee - side * 0.39, knee + side * 0.39, 0.19, "enamel", 10)
+            band = knee * 0.42 + ankle * 0.58
+            beam(m, band + (knee - ankle) * 0.035, band - (knee - ankle) * 0.035, (0.52, 0.49), (0.46, 0.44), "blue_glow", bevel=0)
+        with m.only(0, 1):
+            q = hip + [0, -0.42, 0]
+            m.tube(q, hip * 0.35 + knee * 0.65 + [0, -0.20, 0], 0.11, "gun", 8)
+            m.tube(q * 0.4 + (hip * 0.35 + knee * 0.65 + [0, -0.20, 0]) * 0.6, hip * 0.2 + knee * 0.8 + [0, -0.18, 0], 0.07, "steel", 8)
+        # The foot: a dark ankle and a broad plate that does not sink in.
+        m.tube(ankle - [0, 0.30, 0], ankle + [0, 0.16, 0], 0.21, "gun", 10)
+        foot = way(3.36, 0, 3.36)
+        m.lathe(foot, [(0.60, 0.0), (0.60, 0.12), (0.26, 0.36)], ["gun", "enamel"], 8, cap="gun", smooth=False)
+    m.part = 0
+    # The cabin: flat and angular, wide in the middle.
+    y = 5.32
+    low, belt, roof = half((0.52, 1.70), (0.98, 0.70), (0.98, -1.20), (0.52, -2.06)), half((0.62, 2.06), (1.26, 0.86), (1.26, -1.34), (0.72, -2.34)), half((0.40, 0.84), (0.80, 0.40), (0.86, -1.16), (0.52, -2.00))
+    m.slab(low, y - 0.86, y - 0.16, "shadow", high=belt, bottom=True, bevel=0.03)
+    m.slab(belt, y - 0.16, y + 0.10, "enamel", bevel=0.03)
+    m.slab(belt, y + 0.10, y + 0.98, "enamel", high=roof, bevel=0.045)
+    V = lambda p, h: np.array([p[0], h, p[1]])
+    face = [V(belt[-1], y + 0.12), V(belt[0], y + 0.12), V(roof[0], y + 0.96), V(roof[-1], y + 0.96)]
+    window(m, face, (0.06, 0.94), (0.08, 0.95), 0.05, 0.04, "sky_glass")
+    for _ in m.both("cheek"):
+        cheek = [V(belt[0], y + 0.12), V(belt[1], y + 0.12), V(roof[1], y + 0.96), V(roof[0], y + 0.96)]
+        window(m, cheek, (0.12, 0.86), (0.14, 0.90), 0.05, 0.04, "sky_glass")
+        flank_ = [V(belt[1], y + 0.12), V(belt[2], y + 0.12), V(roof[2], y + 0.96), V(roof[1], y + 0.96)]
+        with m.only(0, 1):
+            d.plate(m, flank_, (0.06, 0.94), (0.10, 0.88), 0.06, "enamel", 0.025, 0.26)
+        # Engines at both sides of the stern.
+        drum(m, 0.86, y + 0.40, [(-2.46, 0.24), (-2.40, 0.33), (-1.40, 0.35), (-1.10, 0.24)], ["gun", "enamel", "enamel"], 12)
+        m.disc([0.86, y + 0.40, -2.44], [0, 0, -1], 0.23, "amber", 10)
+        d.lamp(m, 0.52, y - 0.04, 2.08, 0.22, 0.10, bars=False)
+    parts.aerial(m, 0.36, y + 0.98, -1.70, 1.8)
+    m.slab(half((0.66, 0.24), (0.72, -1.10), (0.46, -1.80)), y + 0.96, y + 1.06, "team", bevel=0.03)
+    m.gap([[0, y + 1.063, 0.2], [0, y + 1.063, -1.76]], [0, 1, 0], 0.03)
+    # The chin with both guns turns.
+    m.part = 1
+    m.lathe([0, 4.10, 1.0], [(0.30, 0), (0.52, 0.16), (0.52, 0.52)], "gun", 14, cap="gun")
+    m.box([0, 4.42, 1.05], [1.30, 0.34, 0.60], "gun", bottom=True, bevel=0.04)
+    m.part = 2
+    for x in (-0.82, 0.82):
+        with m.same("gun box"):
+            m.box([x, 4.42, 0.98], [0.46, 0.50, 1.16], "enamel", bottom=True, bevel=0.05)
+        with m.only(0, 2):
+            lance(m, x, 4.42, 1.5, 3.72, 0.125, (2.10, 2.70))
+        with m.only(3):
+            m.tube([x, 4.42, 1.5], [x, 4.42, 3.3], 0.15, "gun", 8, ends=False)
+            m.box([x, 4.42, 3.48], [0.34, 0.29, 0.48], "enamel", bottom=True)
+    m.part = 0
+    return m
+
+
+def base_carrier():
+    """A headquarters on two broad tracks. In front the bridge, a room of glass under a wide roof. Behind it stand the folded walls, and between them the dome,
+    closed like a bud. At the stern lie the engines with their fans, a dish and a yellow crane."""
+    m = Forge(1536, 151)
+    m.lighter = True
+    for _ in m.both("side"):
+        running_gear(m, 2.55, [4.65, 3.10, 1.55, 0.0, -1.55, -3.10, -4.65], 0.56, 1.36, (5.85, 1.06), (-5.85, 1.02), 0.52, dark=True)
+        # Skirts: five heavy plates, two of them in the colour of the side.
+        for n, (z, long) in enumerate(((5.05, 2.2), (2.72, 2.3), (0.36, 2.3), (-2.0, 2.3), (-4.45, 2.4))):
+            a, b, y = z + long / 2, z - long / 2, 1.02 if n % 2 else 0.90
+            face = [[3.38, y, a - (0.60 if n == 0 else 0.14)], [3.38, y, b + (0.60 if n == 4 else 0.14)], [3.38, y + 0.45, b + 0.03], [3.38, 1.94, b + 0.03], [3.38, 1.94, a - 0.03], [3.38, y + 0.45, a - 0.03]]
+            standing(m, 3.22, 3.38, [(p[2], p[1]) for p in face], "team" if n in (1, 3) else "enamel", 0.035)
+            m.outline(face, 0.13, 0.40, 0.03)
+        d.lamp(m, 2.30, 2.02, 6.72, 0.62, 0.22)
+        d.lamp(m, 2.55, 2.05, -6.90, 0.46, 0.18, "red", -1, False)
+        steps(m, 3.24, (0.50, 0.78), 3.9, 0.9)
+    m.box([0, 1.20, 0], [3.7, 1.10, 12.4], "dark", bottom=True)
+    # The deck over the tracks: a white edge around a dark floor.
+    low, high = half((3.0, 6.95), (3.32, 6.2), (3.32, -6.6), (2.95, -6.95)), half((2.70, 6.30), (3.22, 5.65), (3.22, -6.45), (2.88, -6.78))
+    m.slab(low, 1.72, 2.36, "enamel", high=high, bevel=0.05)
+    m.slab(half((2.98, 2.50), (2.98, -6.35), (2.75, -6.56)), 2.34, 2.42, "gun")
+    m.face([[-1.8, 0.75, 6.2], [1.8, 0.75, 6.2], [3.0, 1.72, 6.95], [-3.0, 1.72, 6.95]], "enamel")
+    m.face([[1.8, 0.75, -6.2], [-1.8, 0.75, -6.2], [-2.95, 1.72, -6.95], [2.95, 1.72, -6.95]], "shadow")
+    m.box([0, 1.60, 6.98], [4.2, 0.34, 0.20], "hazard", bottom=True, bevel=0.04)
+    d.louvres(m, [[1.6, 1.86, -6.93], [-1.6, 1.86, -6.93], [-1.6, 2.24, -6.88], [1.6, 2.24, -6.88]], count=5, deep=0.05, material="gun")
+    # The bridge. Its glass leans out all around, like that of a ship, and the roof stands out over it.
+    foot = half((1.95, 6.10), (2.70, 5.30), (2.70, 2.62))
+    waist = half((1.80, 5.72), (2.44, 5.02), (2.44, 2.70))
+    brow = half((2.00, 6.16), (2.78, 5.32), (2.78, 2.56))
+    m.slab(foot, 2.34, 3.42, "enamel", high=waist, bevel=0.05)
+    m.slab([(x * 1.02, 0.08 + z) for x, z in waist], 3.40, 3.56, "blue_glow", bevel=0.02)
+    V = lambda p, y: np.array([p[0], y, p[1]])
+    m.slab(waist, 3.54, 4.62, "enamel", high=brow, bevel=0.04)
+    front = [V(waist[-1], 3.54), V(waist[0], 3.54), V(brow[0], 4.62), V(brow[-1], 4.62)]
+    for a in ((0.03, 0.34), (0.36, 0.64), (0.66, 0.97)):
+        window(m, front, a, (0.16, 0.94), 0.05, 0.035, "sky_glass")
+    d.louvres(m, [V(foot[-1], 2.34), V(foot[0], 2.34), V(waist[0], 3.42), V(waist[-1], 3.42)], (0.24, 0.76), (0.20, 0.82), 7, 0.07, "gun", 0.06)
+    for _ in m.both("pane"):
+        for n in (0, 1):
+            wall = [V(waist[n], 3.54), V(waist[n + 1], 3.54), V(brow[n + 1], 4.62), V(brow[n], 4.62)]
+            for a in ((0.08, 0.92),) if n == 0 else ((0.04, 0.48), (0.52, 0.96)):
+                window(m, wall, a, (0.16, 0.94), 0.05, 0.035, "sky_glass")
+        plate_ = [V(foot[1], 2.34), V(foot[2], 2.34), V(waist[2], 3.42), V(waist[1], 3.42)]
+        with m.only(0, 2):
+            d.plate(m, plate_, (0.08, 0.60), (0.18, 0.84), 0.07, "team", 0.025, 0.30)
+        with m.only(0, 1):
+            d.plate(m, plate_, (0.66, 0.92), (0.04, 0.92), 0.05, "pale", 0.025, 0.30)
+    m.slab([(x * 1.03, 4.2 + (z - 4.2) * 1.03) for x, z in brow], 4.60, 4.86, "enamel", bevel=0.05)
+    m.slab(half((1.72, 5.72), (2.46, 4.94), (2.46, 2.86)), 4.84, 4.97, "team", bevel=0.03)
+    for x in (-0.82, 0.82):
+        m.gap([[x, 4.975, 5.68], [x, 4.975, 2.9]], [0, 1, 0], 0.04)
+    m.gap([[-2.44, 4.975, 4.30], [2.44, 4.975, 4.30]], [0, 1, 0], 0.04)
+    with m.only(0, 2):
+        m.box([1.45, 5.08, 3.55], [1.30, 0.26, 0.96], "enamel", bevel=0.05)
+        d.louvres(m, [[0.95, 5.215, 3.92], [1.95, 5.215, 3.92], [1.95, 5.215, 3.18], [0.95, 5.215, 3.18]], count=6, deep=0.05, material="gun")
+        m.lathe([-1.35, 4.96, 4.2], [(0.44, 0), (0.38, 0.14), (0.16, 0.20), (0.14, 0.48)], ["enamel", "enamel", "gun"], 14, cap="gun")
+        for x in (-2.15, 2.15):
+            with m.same("beacon"):
+                m.lathe([x, 4.96, 5.02], [(0.16, 0), (0.15, 0.18), (0.0, 0.28)], ["amber", "amber"], 8)
+    parts.aerial(m, 2.25, 4.97, 3.0, 1.0)
+    d.hatch(m, 0.25, 4.97, 5.02, 0.36, scopes=0)
+    # The radar of the bridge turns.
+    m.part = 3
+    m.box([-1.35, 5.64, 4.2], [1.9, 0.44, 0.22], "enamel", bottom=True, bevel=0.04)
+    with m.only(0, 2):
+        m.box([-1.35, 5.64, 4.33], [1.7, 0.30, 0.06], "gun", bottom=True)
+    m.part = 0
+
+    # Folded walls: on each side three thick leaves, lower towards the outside. The outer one shows its windows, which are lit.
+    for _ in m.both("walls"):
+        for x, top, back, front_, paint in ((1.86, 4.54, -3.10, 2.20, "enamel"), (2.34, 4.24, -2.85, 2.05, "team"), (2.82, 3.90, -2.60, 1.90, "enamel")):
+            standing(m, x - 0.18, x + 0.18, [(front_, 2.40), (back, 2.40), (back, top - 0.80), (back + 0.70, top), (front_ - 0.70, top), (front_, top - 0.80)], paint, 0.05)
+            m.gap([[x, top + 0.003, back + 0.8], [x, top + 0.003, front_ - 0.8]], [0, 1, 0], 0.05)
+        out = [[3.0, 2.44, 1.88], [3.0, 2.44, -2.58], [3.0, 3.90, -2.58], [3.0, 3.90, 1.88]]
+        with m.only(0, 2):
+            for a in ((0.17, 0.35), (0.41, 0.59), (0.65, 0.83)):
+                m.face([d.on(out, u, v, 0.02) for u, v in ((a[0], 0.22), (a[1], 0.22), (a[1], 0.56), (a[0], 0.56))], "pane")
+            d.plate(m, out, (0.18, 0.82), (0.68, 0.92), 0.05, "team", 0.02)
+        with m.only(0, 1):
+            for a in (0.13, 0.38, 0.62, 0.87):
+                p = d.on(out, a, 0.5)
+                with m.same("rib"):
+                    m.box(p + [0.03, -0.1, 0], [0.12, 1.10, 0.16], "enamel", bottom=True, bevel=0.03)
+        # Legs that will carry it, folded up at the corners.
+        for z in (-6.02,):
+            with m.same("jack"):
+                m.box([2.78, 2.62, z], [0.70, 0.44, 0.76], "gun", bevel=0.04)
+                m.box([2.78, 3.34, z], [0.40, 1.10, 0.46], "yellow", bevel=0.04)
+                m.box([2.78, 3.94, z], [0.66, 0.14, 0.78], "hazard", bottom=True, bevel=0.03)
+    # The dome, closed like a bud: broad folds in the colour of the side between white ribs, and a light on top.
+    middle, count = -0.55, 8
+    m.lathe([0, 2.40, middle], [(1.56, 0), (1.56, 0.34), (1.40, 0.42)], ["enamel", "enamel"], 20, cap="gun")
+    rows = ((1.34, 2.78), (1.56, 3.40), (1.54, 4.15), (1.28, 4.90), (0.80, 5.50), (0.20, 5.80))
+    fold = lambda r, y, deep: [[np.sin(t) * r * k, y, middle + np.cos(t) * r * k] for n in range(count) for t, k in ((n * 2 * np.pi / count, 1), ((n + 0.5) * 2 * np.pi / count, deep))]
+    m.sheet([fold(r, y, 0.80) for r, y in rows], "team", True, 20, coarse=((0, 2, 3, 4, 5), range(count * 2 + 1)))
+    with m.only(0, 2):
+        for n in range(count):
+            t = n * 2 * np.pi / count
+            with m.same("rib of the dome"):
+                m.place(0, 0, middle, t)
+                m.hose([[0, y, r + 0.03] for r, y in rows], 0.11, "enamel", 6)
+                m.place()
+    m.lathe([0, 5.66, middle], [(0.36, 0), (0.36, 0.20), (0.24, 0.26), (0.20, 0.42)], ["enamel", "enamel", "crystal"], 10, cap="crystal")
+
+    # The stern: the engines under two large fans, the dish on the left and the crane on the right.
+    prism(m, [(-3.30, 2.40, 0.98), (-6.55, 2.40, 0.98), (-6.40, 3.50, 0.86), (-3.30, 3.50, 0.86)], "enamel", 0.06)
+    for z in (-4.12, -5.62):
+        with m.same("large fan"):
+            m.lathe([0, 3.49, z], [(0.74, 0), (0.74, 0.14), (0.62, 0.15), (0.60, 0.03)], ["enamel", "enamel", "dark"], 18, cap="black")
+            with m.only(0, 2):
+                for t in np.linspace(0, 2 * np.pi, 6)[:-1]:
+                    p, q, c = np.array([np.cos(t), 0, np.sin(t)]), np.array([np.cos(t + 0.6), 0, np.sin(t + 0.6)]), np.array([0, 3.57, z])
+                    m.face([c + q * 0.10, c + q * 0.58, c + p * 0.58 + [0, 0.05, 0], c + p * 0.10 + [0, 0.05, 0]], "steel")
+                m.lathe([0, 3.54, z], [(0.15, 0), (0.15, 0.09)], "enamel", 8, cap="enamel")
+    with m.only(0, 2):
+        m.lathe([-1.86, 2.40, -4.55], [(0.62, 0), (0.56, 0.30), (0.34, 0.40), (0.30, 1.75)], ["enamel", "enamel", "gun"], 14, cap="gun")
+    m.lathe([-1.86, 4.02, -4.55], [(0.34, 0), (0.80, 0.14), (1.22, 0.46), (1.26, 0.56), (1.16, 0.56), (0.72, 0.26), (0.0, 0.16)], ["shadow", "shadow", "team", "team", "enamel", "enamel"], 20)
+    with m.only(0, 2):
+        for t in (0.5, 2.6, 4.7):
+            with m.only(0, 1), m.same("strut of the dish"):
+                m.tube([-1.86 + np.sin(t) * 0.9, 4.36, -4.55 + np.cos(t) * 0.9], [-1.86, 4.90, -4.55], 0.035, "gun", 5, ends=False)
+        m.lathe([-1.86, 4.84, -4.55], [(0.17, 0), (0.17, 0.18)], "crystal", 8, cap="crystal")
+    with m.only(0, 2):
+        m.lathe([1.90, 2.40, -4.70], [(0.84, 0), (0.84, 0.26), (0.64, 0.34), (0.58, 1.40)], ["gun", "yellow", "yellow"], 14, cap="gun")
+    m.box([1.90, 4.30, -4.80], [1.00, 1.15, 1.40], "yellow", bevel=0.07, taper=(0.85, 0.8))
+    m.box([1.90, 4.36, -5.72], [0.96, 0.86, 0.50], "gun", bottom=True, bevel=0.05)
+    beam(m, [1.90, 5.10, -5.05], [1.90, 5.02, 1.50], (0.56, 0.44), (0.56, 0.40), "yellow", bevel=0.05)
+    with m.only(0, 2):
+        for z in (-3.2, -1.9, -0.6, 0.7):
+            with m.same("stripe of the crane"):
+                m.box([1.90, 5.075, z], [0.60, 0.50, 0.26], "gun", bottom=True)
+        m.tube([1.58, 5.02, 1.60], [2.22, 5.02, 1.60], 0.30, "gun", 12)
+        m.tube([1.90, 3.95, -3.95], [1.90, 4.86, -2.5], 0.13, "steel", 8)
+        for x in (-1.12, 1.12):
+            with m.same("exhaust"):
+                m.lathe([x, 2.40, -6.28], [(0.17, 0), (0.17, 1.50), (0.23, 1.52), (0.23, 1.75), (0.13, 1.75)], ["steel", "steel", "gun", "black"], 10, cap="black")
+    return m
+
+
 # The post truck is the gold truck with other goods. The game only needs its two pictures, so its .glb is deleted again.
-MODELS = {"gold-runner": (gold_runner, "units"), "chameleon": (chameleon, "units"), "refractor": (refractor, "units"), "post-truck": (lambda: gold_runner(("letters", "parcel")), "units")}
+MODELS = {"gold-runner": (gold_runner, "units"), "chameleon": (chameleon, "units"), "refractor": (refractor, "units"), "strider": (strider, "units"), "base-carrier": (base_carrier, "units"), "post-truck": (lambda: gold_runner(("letters", "parcel")), "units")}
