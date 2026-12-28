@@ -8,9 +8,13 @@ namespace TidebreakWars.TogetherTest;
 /// <summary>All persons of a match in one program, with a clock of its own: so a match with bad letters takes seconds, and the same number brings the same match again.</summary>
 internal static class Villages
 {
+    /// <summary>What the light and the weather of all matches are here.</summary>
+    public static DayChoice Hour { get; set; }
+    public static WeatherChoice Sky { get; set; } = WeatherChoice.Sometimes;
+
     public static Table Table(int people, int computers, string map)
     {
-        var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: WeatherChoice.Sometimes, Boons: true, Giants: true);
+        var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour);
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs);
     }
