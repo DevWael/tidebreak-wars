@@ -513,7 +513,7 @@ Point 33 of [threads.md](threads.md). Nobody talks: the marks of [teams.md](team
 
 `places 5` of the match tool lists how far every start has it to them, `places 1 story` plays one match for each map with the news about them, and the word `places` turns them on in `teams`.
 
-**Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match.
+**Survival** is a match with bases against a player without one: see [survival.md](survival.md). `Match.Survival` is null in every other match. Several people can hold the shore together: [with friends](survival.md#with-friends).
 
 **A mission** is a match with a story from a file: see [missions.md](missions.md). `Match.Mission` is null in every other match.
 

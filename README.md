@@ -33,6 +33,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
+| [The armoury](docs/armoury.md) | The hall with every unit and building, the range, and how its small models are made anew |
 | [Replays](docs/replays.md) | How the last 20 matches are kept and shown again, and how one jumps in them |
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
@@ -126,6 +127,8 @@ The first match with a base shows hints from the first power plant to the first 
 **Saved matches:** Ctrl + S (on a Mac Command + S) saves at any moment and Ctrl + O loads it; F5 and F9 do the same. With a name it goes through Esc, Save. The game also saves by itself every three minutes and when you leave, and CONTINUE on the first screen goes on from there. [What counts, and how it works](docs/saves.md).
 
 **Controller:** the whole game can be played with one. The first press takes it, the first move of the mouse gives it back. [More](docs/controller.md).
+
+**The armoury:** ARMOURY on the first screen leads into a hall by the sea where every unit and building stands. Go near, turn it, paint it for another country, and take it to the range to shoot at high or low water. [More](docs/armoury.md).
 
 **Replays:** the last 20 matches are kept by themselves, and REPLAYS on the first screen shows them again: from half to 16 times as fast, from any moment, with the sight of each team or of all. [More](docs/replays.md).
 

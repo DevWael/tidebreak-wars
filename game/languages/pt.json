@@ -4153,7 +4153,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Melhor imagem para este computador: {0} com {1}p. Agora está em {2} com {3}p.",
   "What costs most here: {0}": "O que mais custa aqui: {0}",
   "The whole report is copied. Paste it into a message.": "O relatório inteiro foi copiado. Cole em uma mensagem.",
-  "Back to the menu": "Voltar ao menu"
+  "Back to the menu": "Voltar ao menu",
+  "Wild land": "Fúria da natureza",
+  "Rockfall": "Desmoronamento",
+  "Not on this map": "Não há neste mapa",
+  "Volcano": "Vulcão",
+  "Whirlwind": "Tromba-d'água"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "O COMPUTADOR JOGA POR",
@@ -4325,13 +4330,20 @@
   "9 gone in a minute": "9 a menos em um minuto",
   "Radar gone by 2:00": "Sem radar antes de 2:00",
   "None past the tanks": "Ninguém passa os tanques",
-  "As good as new": "Novinhos em folha"
- },
- "wild land": {
-  "Volcano": "Vulcão",
-  "Rockfall": "Deslizamento de rochas",
-  "Whirlwind": "Tromba-d'água",
-  "Wild land": "Natureza selvagem",
-  "Not on this map": "Não neste mapa"
+  "As good as new": "Novinhos em folha",
+  "Armoury": "Arsenal",
+  "ARMOURY": "ARSENAL",
+  "TRY IT": "TESTAR",
+  "NATO": "OTAN",
+  "Soviet Union": "União Soviética",
+  "Numbers": "Números",
+  "Health": "Vida",
+  "Fly": "Voar",
+  "Drive": "Mover",
+  "Open": "Abrir",
+  "Shoot": "Atirar",
+  "Stars": "Estrelas",
+  "Next": "Próximo",
+  "Targets": "Alvos"
  }
 }

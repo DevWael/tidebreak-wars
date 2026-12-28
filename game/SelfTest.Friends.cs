@@ -63,7 +63,7 @@ public partial class SelfTest
         int goal = world.Map.Front(world.StartOf(0));
         battle.Give(OrderKind.Move, goal, -1);
         Check("an order is seen at once, before the others have it", battle.Book.Of(mine).Count == 1 && battle.SinceOrder < 0.1 && Orders(0, OrderKind.Move) == 0);
-        Check("and is done a moment later, once", await Soon(() => Orders(0, OrderKind.Move) == 1 && battle.Now.Moving[mine]) && battle.Book.Of(mine).Count == 1);
+        Check("and is done a moment later, once", await Soon(() => Orders(0, OrderKind.Move) == 1 && battle.Now.Moving[mine]) && battle.Book.Of(mine).Count == 1, $"{Orders(0, OrderKind.Move)} orders, moving {battle.Now.Moving[mine]}, {battle.Book.Of(mine).Count} in the book, tick {battle.Now.Tick}, {host.PersonOf(0)?.Presence}, {string.Join(" | ", host.Log.TakeLast(5))}");
         friend.Session.Give(new Command(0, OrderKind.Move, goal, -1, [world.IdOf(mine), world.IdOf(other)]));
         Check("whoever writes another's name on his order still leads only his own", await Soon(() => Orders(his, OrderKind.Move) == 1) && Orders(0, OrderKind.Move) == 1);
 
