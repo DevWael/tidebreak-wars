@@ -19,6 +19,18 @@ CORNER = (-260, -400)
 WIDE, HIGH = 1776, 1920
 SEED = 1211
 LOOK = {"sun": [-40, -52], "sun_colour": "ffe9cc", "sun_energy": 1.75, "sky_top": "64809a", "sky_horizon": "ccd3d2", "exposure": 0.92, "saturation": 0.96, "water": [0.96, 1.0, 0.98]}
+# Start 3 had two fields of salvage of nobody beside its base and won far too often, start 6 and 8 press each other and won too seldom.
+# Three such fields and four vents that hardly anybody used lie near the weak starts now. docs/maps.md, "Fair starts in matches of four".
+FAIRER = {
+    "vents": {
+        "Farm Vent": (427, 837),
+        "Mussel Vent": (1037, 321),
+        "Oyster Vent": ("Estate Vent", (617, 313)),
+        "Polder Vent": ("West Vent", (273, 1259)),
+    },
+    "moved": [((1453, 1301), (759, 369)), ((1505, 1193), (1037, 245)), ((1557, 1595), (283, 753))],
+    "salvage": [(399, 559), (603, 935), (1119, 169), (1331, 163), (533, 1561), (599, 1427), (399, 1277), (229, 1059), (585, 371), (841, 215), (201, 1307)],
+}
 
 # The line of the Flood: x, z, how wild the shore is (0 marsh and mud, 0.3 beach, 0.6 low rocks, 1 high cliffs), how muddy. The land lies on the left hand of the way.
 COAST = [(2200, -170, .9, 0), (2040, -210, .9, 0), (1900, -180, 1, 0), (1800, -214, 1, 0), (1700, -172, .9, 0), (1640, -190, .8, 0), (1584, -150, .6, 0), (1520, -112, .4, 0), (1452, -96, .3, 0), (1392, -112, .4, 0), (1366, -150, .8, 0), (1324, -160, .9, 0), (1286, -116, .8, 0), (1278, -64, .6, 0), (1286, -8, .4, .2), (1286, 52, .3, .3), (1268, 98, .2, .4), (1230, 104, .2, .5), (1194, 72, .3, .3), (1182, 18, .4, .1), (1190, -38, .6, 0), (1140, -104, .8, 0), (1150, -150, .9, 0), (1108, -192, 1, 0),
