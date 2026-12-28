@@ -164,11 +164,12 @@ public partial class UnitModels
                 at = end.Lerp(RopeTo(unit, end), (1 - down) * (1 - 0.35f * down)); // he brakes a little before the ground
             }
             man.At.Y = at.Y;
-            float twist = TwistOf(man, unit, aim, moves);
-            var body = new Basis(Vector3.Up, man.Faces);
+            Man shown = Posed(unit, n, all, man);
+            float twist = TwistOf(shown, unit, aim, moves);
+            var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
             float size = model.Scale * (0.965f + 0.07f * Own(unit, n, 2));
-            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(man, all), man.Before, 4 * (n % 3 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(man.Changed, 0.995f));
+            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(shown, all), shown.Before, 4 * (n % 3 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
             Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * size), at), colour, custom);
         }
     }

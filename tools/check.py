@@ -129,7 +129,7 @@ def wording_checks():
         for number, line in enumerate(path.read_text("utf8").split("\n"), 1):
             old = None if line.startswith("#") else OLD_NAMES.search(line)
             check(not old, f"{path.relative_to(ROOT)}:{number}: '{old and old[0]}' in a text, see docs/wording.md")
-    for path in sorted((ROOT / "data/missions").glob("*.json")):
+    for path in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
         for text in {t for _, t in languages.map_texts(json.loads(path.read_text("utf8")), "")}:
             old = OLD_NAMES.search(text)
             check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in a text, see docs/wording.md: {text[:80]}")
