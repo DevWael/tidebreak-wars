@@ -86,6 +86,7 @@ public sealed partial class ArmouryView : Node3D
         foreach ((string bay, (float from, float to)) in Plan.Reach)
             if (Nation.Find(bay) != null) Battle.FlyFlag(bay, new Vector3((from + to) / 2 - 4, ArmouryPlan.Deck, 119), 1.9f);
         _set.Shine(Battle.Night);
+        _set.StepAside(Eye.Place, Eye.Ahead);
     }
 
     // ---- Shapes and paint: only what is near has its own ----

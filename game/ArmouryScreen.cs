@@ -356,6 +356,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
             var box = new Rect2(Vector2.Zero, Size);
             Look.Photo(this, _foe.Type, box, Colors.White, closer: IsHovered() || HasFocus() ? 1.12f : 1);
             DrawRect(box.Grow(-1), new Color(_on ? Menu.Gold : _colour, IsHovered() || _on || HasFocus() ? 1 : 0.75f), false, IsHovered() || _on || HasFocus() ? 3 : 2);
+            if (_foe.Count > 1) DrawRect(new Rect2(Size.X - 40, Size.Y - 29, 37, 26), new Color(Look.Dark, 0.8f));
             if (_foe.Count > 1) Look.Plain(this, new Vector2(Size.X - 8, Size.Y - 8), $"x{_foe.Count}", 22, Look.Ink, HorizontalAlignment.Right, Look.Strong); // no text
         }
     }

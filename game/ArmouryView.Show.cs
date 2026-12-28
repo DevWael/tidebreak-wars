@@ -166,6 +166,13 @@ public sealed partial class ArmouryView
         ArmouryPiece[] row = [.. Plan.Pieces.Where(p => p.Kind == kind && p.Bay == near.Bay)];
         Vector3 middle = row.Aggregate(Vector3.Zero, (sum, p) => sum + p.Middle) / row.Length;
         float wide = row.Max(p => p.Home.X) - row.Min(p => p.Home.X) + row.Max(p => p.Size);
+        if (kind == ArmouryKind.Soldiers)
+        {
+            // Along the row at the height of their eyes, or one would see dots.
+            WantedAt = near.Home with { X = middle.X, Y = ArmouryPlan.Deck + 2.4f };
+            (WantedYaw, WantedPitch, WantedFar) = (near.IsNato ? 1.12f : -1.12f, -0.10f, 21);
+            return;
+        }
         WantedAt = middle;
         (WantedYaw, WantedPitch, WantedFar) = (near.IsNato ? 0.7f : -0.7f, kind == ArmouryKind.Aircraft ? 0.02f : -0.18f, Math.Clamp(wide * 0.75f, 24, 120));
     }
