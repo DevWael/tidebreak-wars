@@ -27,9 +27,9 @@ public sealed partial class SharpPilot
         int[] crew = All("crew"), raiders = All("raiders");
         if (!Trick)
         {
-            // One row, made new after each wave, and all tanks behind it.
+            // Two rows, made new after each wave, and all tanks behind it.
             if (Once("front")) Give(OrderKind.AttackMove, Cell(1706, 296), All("tanks"));
-            if (raiders.Length == 0 && Once("row", 30)) { Row(3, false, crew); Queue(OrderKind.Move, Place("tanks"), crew); }
+            if (raiders.Length == 0 && Once("row", 30)) { Row(3, false, crew); Row(4, true, crew); Queue(OrderKind.Move, Place("tanks"), crew); }
             return;
         }
         bool quiet = !raiders.Any(i => World.X[i] > 1_690_000 && World.Y[i] < 460_000);
@@ -94,5 +94,38 @@ public sealed partial class SharpPilot
                 if (Apart(i, giant[0]) < 43) { if (Once("back" + i, 5)) Give(OrderKind.Move, Cell(World.X[i] / 1000 - 22, World.Y[i] / 1000), i); }
                 else if (World.Aim[i] < 0 && World.Order[i] == OrderKind.None) At(giant[0], i);
         }
+    }
+
+    // Without power the coils are dead. One hacker for each power plant, one after the other, and the engineers walk while it is dark.
+    private void Quiet()
+    {
+        int[] hackers = All("hackers"), crews = All("crews"), guns = All("guns"), plants = All("plants"), coils = All("coils");
+        int[] left = [.. ((string[])["works", "foundry", "oil", "hall"]).SelectMany(All).Where(i => World.Team[i] == 1)];
+        if (!Trick)
+        {
+            // Guns first, straight at the nearest coil, and the engineers behind them.
+            if (Once("hold")) Hold(Stance.HoldFire, guns); // or they break what the engineers want
+            foreach (int gun in guns)
+            {
+                if (coils.Length == 0) break;
+                int coil = coils.MinBy(c => Apart(c, guns[0]));
+                if (Apart(gun, coil) > 54) { if (Once("near" + gun, 3)) Give(OrderKind.Move, World.CellOf(coil), gun); }
+                else if (World.Aim[gun] != coil) At(coil, gun);
+            }
+            if (coils.Length == 0) for (int n = 0; n < crews.Length && n < left.Length; n++) if (World.Order[crews[n]] == OrderKind.None) At(left[n], crews[n]);
+            return;
+        }
+        if (Once("hold")) { Hold(Stance.HoldFire, [.. guns, .. hackers]); Give(OrderKind.Move, Cell(476, 702), crews); }
+        (int, int)[] posts = [(430, 568), (414, 572), (398, 578)];
+        if (Once("posts")) for (int n = 0; n < hackers.Length; n++) Give(OrderKind.Move, Cell(posts[n].Item1, posts[n].Item2), hackers[n]);
+        if (hackers.Length < 3 || plants.Length < 3 || left.Length == 0) return;
+        bool ready = hackers.All(h => World.X[h] < 480_000 && World.Order[h] == OrderKind.None);
+        // The next one begins while the last one still holds.
+        if ((ready || _once.ContainsKey("dark")) && Once("dark")) _once["turn"] = 0;
+        if (_once.ContainsKey("dark") && plants.Max(World.HackLeft) < 9 * Second / 2 && !hackers.Any(h => World.BreakInOf(h) > 0))
+            for (int n = 0; n < 3; n++)
+                if (World.CanBeHacked(plants[n])) { At(plants[n], hackers[n]); break; }
+        bool dark = plants.Any(World.IsHacked);
+        if (dark && Once("walk", 2)) for (int n = 0; n < crews.Length && n < left.Length; n++) At(left.OrderByDescending(b => World.X[b]).ElementAt(n), crews[n]);
     }
 }

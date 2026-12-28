@@ -4,7 +4,8 @@ namespace TidebreakWars.Rules;
 public enum SharpWay : byte { Trick, Plain, Nothing }
 
 /// <summary>Plays the sharp battles, for tests and pictures. Each has a script of its own in SharpPilot.Scripts.cs.</summary>
-public sealed partial class SharpPilot(Match match, SharpWay way)
+/// <param name="late">It does nothing for so many seconds, like a person who looks first.</param>
+public sealed partial class SharpPilot(Match match, SharpWay way, int late = 0)
 {
     private const int Second = Tide.TicksPerSecond;
     private World World => match.World;
@@ -16,7 +17,7 @@ public sealed partial class SharpPilot(Match match, SharpWay way)
     /// <summary>Before each step. It thinks once a second.</summary>
     public void Think()
     {
-        if (way == SharpWay.Nothing || match.Winner >= 0 || match.Mission == null || World.Tick % Second != 0) return;
+        if (way == SharpWay.Nothing || match.Winner >= 0 || match.Mission == null || World.Tick % Second != 0 || Now < late) return;
         Play(match.MissionPlan!.Id);
     }
 

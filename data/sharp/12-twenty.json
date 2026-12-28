@@ -19,10 +19,10 @@
   "goals": [{"id": "stop", "text": "Let no more than four through", "at": "gate"}],
   "events": [
     {"id": "start", "do": [{"goal": "stop"}]},
-    {"id": "w1", "wait": 40, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 4, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
-    {"id": "w2", "wait": 90, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
-    {"id": "w3", "wait": 140, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
-    {"id": "w4", "wait": 190, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 6, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w1", "wait": 50, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 4, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w2", "wait": 105, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w3", "wait": 160, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
+    {"id": "w4", "wait": 215, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 6, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
     {"id": "through", "when": [{"near": "home", "who": "raiders", "least": 5}], "do": [{"end": "lost", "text": "Too many are through."}]},
     {"id": "stopped", "when": [{"after": "w4"}, {"alive": "raiders", "most": 4}], "wait": 3, "do": [{"done": "stop"}, {"end": "won"}]}
   ]
