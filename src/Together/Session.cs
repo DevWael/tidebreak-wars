@@ -67,7 +67,7 @@ public sealed class Session : IDisposable
     /// <summary>Who has stopped the match, or -1.</summary>
     public int PausedBy { get; private set; } = -1;
     /// <summary>For whom everybody waits, or an empty list.</summary>
-    public IEnumerable<Person> Awaited => Stage == Stage.Playing && (_lost >= 0 || _referee == null && _up != null && _up.Silence(_clock()) > _settings.Hiccup) && HostNumber != Player ? Persons.Where(p => p.Player == HostNumber) : Persons.Where(p => p.Presence is Presence.Away or Presence.Loading);
+    public IEnumerable<Person> Awaited => Stage == Stage.Playing && (_lost >= 0 || _referee == null && _up != null && _up.Silence(_clock()) > _settings.Hiccup) && HostNumber != Player ? Persons.Where(p => p.Player == HostNumber) : Persons.Where(p => p.Presence is Presence.Away or Presence.Loading || p.Presence == Presence.Slow && Waiting == 0);
     /// <summary>The number of the person at whose computer the referee sits.</summary>
     public int HostNumber { get; private set; } = -1;
     public int Port => _carrier.Port;

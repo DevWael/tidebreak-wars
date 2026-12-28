@@ -116,6 +116,8 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
                 case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
                 case "pause": one.Session.SetPace(one.Session.Percent, true); break;
                 case "slow": one.MostTicks = 1; break;
+                case "freeze": one.MostTicks = 0; break;
+                case "thaw": one.MostTicks = 400; break;
                 default: throw new ArgumentException(what);
             }
         }

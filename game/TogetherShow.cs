@@ -28,7 +28,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         Main.Robots = OS.GetCmdlineUserArgs().Contains("--robots");
         _ticks = [.. (Option("at") ?? "200").Split(',').Select(int.Parse)];
         string[] parts = how.Split(':');
-        Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest"));
+        Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest")); // no text
         if (parts[0] == "host")
         {
             MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7);

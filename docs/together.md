@@ -30,6 +30,7 @@ Two to eight people, each on his own computer, against each other or side by sid
 | He is away for 10 s more, or he leaves | A computer (Hard, without the help that a level gets) leads his army. The match goes on |
 | He comes back | From a short break: the missing turns. In a new program: the state as in a save, then the missing turns, played quickly. When he is up to date the army is his again. A key in his settings says who he is |
 | A slow computer | The match gets slower by degrees, and nobody sees a jump. Its person has a small sign |
+| His program answers, but his match stands still for 10 s | As if he were away: a computer plays until he has caught up |
 | The host leaves | The person with the lowest number goes on as the host. All know who that is, and where he is. An order that was on its way is said again |
 | The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
 | Nobody else can be found | He plays on alone, with computers in place of the others |
@@ -59,4 +60,4 @@ After the match "Again" brings all who are still there back to the table. The ma
     src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
     tools/together.sh FOLDER            # two windows of the game play one match, with pictures
 
-`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow.
+`--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw.
