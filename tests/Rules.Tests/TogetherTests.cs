@@ -174,4 +174,13 @@ public class TogetherTests
         string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
         Assert.StartsWith("ok", told);
     }
+
+    [Fact]
+    public void The_host_has_no_quicker_hands_than_the_others()
+    {
+        string told = Villages.Play(3, 0, 1800, 7, Map.PracticeEight, new Weather(45, 20, 20, 0), 1, "");
+        Assert.StartsWith("ok", told);
+        int[] delays = [.. System.Text.RegularExpressions.Regex.Match(told, @"delay ([\d ]+) ms").Groups[1].Value.Split(' ').Select(int.Parse)];
+        Assert.True(delays.Max() - delays.Min() < 60 && delays.Max() < 400, told);
+    }
 }

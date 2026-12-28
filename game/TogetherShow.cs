@@ -81,6 +81,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (Option("fight") is { } most)
         {
             // Both see the same fight between the two of them, each from his own side.
+            if (battle.Match.Winner >= 0) { GD.Print("TOGETHER FAIL the match is over, and nowhere so many fought"); GetTree().Quit(1); return; }
             if (Fight(battle, int.Parse(most)) is not { } place) return;
             if (_session.IsHost) _session.SetPace(100, false);
             battle.LookFrom(place, Option("zoom")?.ToFloat() ?? 90, 0);

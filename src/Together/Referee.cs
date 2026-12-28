@@ -26,7 +26,8 @@ internal sealed class Referee
         public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
         public int Did, Sent;                               // the last tick he has played, and the first turn that he has not got
         public bool Loaded, NeedsState, Differs, Left;      // NeedsState: he waits for a state and gets no turns meanwhile
-        public readonly Queue<Command> Orders = new();
+        public readonly Queue<(Command Order, int From)> Orders = new();   // From: not before this tick
+        public double Lag;                                  // ticks from what he sees when he gives an order to the tick in which it would be done
         public readonly Dictionary<int, ulong> Prints = [];
     }
 
@@ -245,8 +246,12 @@ internal sealed class Referee
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
                 Command order = Post.Order(ref from);
+                int seen = Math.Clamp(from.Num(0), 0, _next);
                 // Whatever he writes there: he can only give orders of his own. A computer that plays for him has the word until he is back.
-                if (member.Orders.Count < 2000 && member.Presence != Presence.Led) member.Orders.Enqueue(order with { Player = (byte)member.Player });
+                if (member.Orders.Count >= 2000 || member.Presence == Presence.Led) break;
+                member.Lag += (Math.Min(_next - seen, MostLag) - member.Lag) * 0.2;
+                // Nobody has quicker hands because the referee sits with him: all wait as long as the one with the longest way.
+                member.Orders.Enqueue((order with { Player = (byte)member.Player }, Math.Min(_next, seen) + (int)Math.Round(_members.Where(m => m.Presence == Presence.Here).Select(m => m.Lag).DefaultIfEmpty().Max())));
                 break;
             case Word.Did when Playing: member.Did = Math.Max(member.Did, Math.Min(from.Num(0), _next)); break; // with a new host he can be ahead for a moment
             case Word.Print when Playing: member.Prints[from.Num(0)] = from.Long(); if (member.Prints.Count > 60) member.Prints.Remove(member.Prints.Keys.Min()); break;
@@ -400,10 +405,13 @@ internal sealed class Referee
         Deliver();
     }
 
+    // The longest way that all others wait for too: 300 milliseconds. Whoever is farther away has to live with it.
+    private double MostLag => Math.Max(2, 300.0 / TickLength * _percent / 100);
+
     private Turn Gather()
     {
         List<Command>? orders = null;
-        foreach (Member member in _members) for (int n = 0; n < Post.MostOrders && member.Orders.TryDequeue(out Command? order); n++) (orders ??= []).Add(order);
+        foreach (Member member in _members) for (int n = 0; n < Post.MostOrders && member.Orders.TryPeek(out var next) && next.From <= _next; n++) (orders ??= []).Add(member.Orders.Dequeue().Order);
         if (orders == null && _changes.Count == 0) return Turn.Empty;
         Change[] changes = [.. _changes];
         _changes.Clear();

@@ -46,9 +46,11 @@ public partial class SelfTest
         using (Session other = Session.Host(new UdpCarrier(), Passport.New("Lena"), TogetherScreen.FirstTable(), version: Main.Version))
         {
             using var door = new HouseDoor(other);
-            Check("a match in the house stands in the list by itself", await Soon(() => { other.Look(); door.Look(); return Find<Button>(main).Any(b => $"{b.Name}".StartsWith("House")); }));
+            // Others in the house may have a match open too, such as the test beside this one.
+            Button? Lenas() => Page().Houses.FirstOrDefault(h => h.Host == "Lena") is { } lena ? Seen($"House{lena.Id}") : null;
+            Check("a match in the house stands in the list by itself", await Soon(() => { other.Look(); door.Look(); return Lenas() != null; }));
             Shoot("together-found");
-            await Hit($"{Find<Button>(main).First(b => $"{b.Name}".StartsWith("House")).Name}");
+            await Hit(Lenas()!.Name);
             Check("a click sits down at its table", await Soon(() => { other.Look(); return Page().Session is { Stage: Phase.Table, IsHost: false } && Seen("Go") is { Text: "READY" }; }));
             await Soon(() => { other.Look(); return Page().Session!.Table!.Chairs[1].Colour >= 0; });
             Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules") == null && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled && Find<Button>(main).All(b => !$"{b.Name}".StartsWith("Map")));
