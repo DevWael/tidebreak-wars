@@ -419,7 +419,7 @@ public sealed partial class CoastView : Node3D
         float far = region == null ? 1 : near;
         Vector2 size = IsInsideTree() ? GetViewport().GetVisibleRect().Size : new(16, 9);
         // Wide windows are filled by the height of the table, narrow ones by its width.
-        float whole = Math.Max(1055, 1105 * 1.60f / (size.X / size.Y)) * far * (region == null && side != 0 ? 1.17f : 1);
+        float whole = Math.Max(1055, 1105 * 1.60f / (size.X / size.Y)) * far * (region == null && side != 0 ? 1.42f : 1);
         Vector3 middle = new(400, 0, 256);
         if (region is { } r) middle = middle.Lerp(PlaceOf(r) with { Y = 0 }, 0.92f);
         // The picture stays on the table: nobody wants to see the room around it.

@@ -244,9 +244,10 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             Vector3 place = view.PlaceOf(n) + Above;
             if (view.Camera.IsPositionBehind(place)) continue;
             Vector2 at = _at[n] = view.Camera.UnprojectPosition(place);
+            if (screen.Covers(new Rect2(at - new Vector2(70, 34), 140, 110))) continue; // nothing looks out from behind a panel
             (bool open, bool threatened, bool chosen) = State(n);
             Color colour = Sides.Colour(owner), ring = threatened ? Look.Danger : open || chosen ? Menu.Gold : new Color("0a141b");
-            float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4), size = chosen ? 31 : open || threatened ? 27 + 1.5f * beat : 22, strong = _loud < 0 || _loud == n ? 1 : 0.55f;
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4), size = chosen ? 34 : open || threatened ? 31 + 2 * beat : 16, strong = _loud < 0 || _loud == n ? 1 : 0.55f;
             DrawLine(at + new Vector2(0, size), at + new Vector2(0, size + 9), new Color(ring, strong), 3, true);
             if (open || threatened) DrawCircle(at, size + 5 + 5 * beat, new Color(ring, 0.30f * (1 - beat) * strong), true, -1, true);
             DrawCircle(at, size + 3, new Color(new Color("05090c"), strong), true, -1, true);
@@ -256,7 +257,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             // The last region of an enemy has a star.
             if (War.IsCapital(n)) Look.Relief(this, "best", at + new Vector2(size * 0.86f, -size * 0.86f), 21, Menu.Gold); // no text
             string name = Shown(region.Name);
-            int letters = chosen || open ? 23 : 20;
+            int letters = 21;
             float wide = Look.Wide(name, letters, Look.Strong);
             var text = new Vector2(at.X - wide / 2, at.Y + size + 28);
             DrawStringOutline(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, 11, new Color(0.01f, 0.03f, 0.045f, 0.95f * strong));

@@ -88,7 +88,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         }
         void Shade()
         {
-            picture.Modulate = !open ? new Color(0.34f, 0.40f, 0.46f) : key.ButtonPressed || key.IsHovered() || key.HasFocus() ? Colors.White : new Color(0.66f, 0.69f, 0.74f);
+            picture.Modulate = !open ? new Color(0.52f, 0.57f, 0.63f) : key.ButtonPressed || key.IsHovered() || key.HasFocus() ? Colors.White : new Color(0.66f, 0.69f, 0.74f);
             foot.Color = key.ButtonPressed ? new Color("1f6c9c") : new Color(0.012f, 0.035f, 0.055f, 0.82f);
         }
         foreach (StringName signal in (ReadOnlySpan<StringName>)[Control.SignalName.MouseEntered, Control.SignalName.MouseExited, Control.SignalName.FocusEntered, Control.SignalName.FocusExited]) key.Connect(signal, Callable.From(Shade));
@@ -237,23 +237,43 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         int step = (int)Math.Round(part * Steps);
         // One picture in a frame at most: each takes some ms.
         Texture2D sea = _sea[step] ??= Handed.Texture(MapCard.Paint(id, step * Tide.FloodLevel / 1000f / Steps));
-        Vector2 whole = sea.GetSize(), size = whole * Math.Min(Size.X / whole.X, Size.Y / whole.Y);
-        var box = new Rect2((Size - size) / 2, size);
-        DrawTextureRect(sea, box, false);
-        DrawRect(box, new Color("8c7440"), false, 2);
+        Vector2 whole = sea.GetSize(), size = whole * Math.Max(Size.X / whole.X, Size.Y / whole.Y);
         (int wide, _) = _size ??= SizeOf(id);
         float scale = size.X / (wide * Map.CellSize / 1000f);
+        // It fills its frame, which is the same for every mission. What does not fit is cut where nothing is marked.
+        Vector2[] marks = [.. Marks().Select(m => m * scale)];
+        Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
+        var box = new Rect2((Size / 2 - middle).Clamp(Size - size, Vector2.Zero), size);
+        DrawTextureRect(sea, box, false);
+        DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), new Color("8c7440"), false, 2);
         Vector2 At(int[] place) => box.Position + new Vector2(place[0], place[1]) * scale;
         foreach (MissionGroup camp in (mission.Units ?? []).Where(u => u.Player == 0).Take(1)) Home(At(mission.Places[camp.At]));
         for (int p = 0; p < mission.Players.Length; p++)
             if (mission.Players[p] is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) Home(At([land[0] / 1000, land[1] / 1000]), p);
-        if (mission.Goals[0].At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) GoalPanel.Mark(this, At(goal), 15, _clock);
+        if (mission.Goals[0].At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) GoalPanel.Mark(this, At(goal), 22, _clock);
 
         void Home(Vector2 spot, int player = 0)
         {
-            DrawCircle(spot, 10, Menu.Dark, true, -1, true);
-            DrawCircle(spot, 7.5f, Sides.Shade(mission.Players[player].Colour ?? player), true, -1, true);
+            // The flag says whose it is. A dot in one colour or another did not.
+            if (Nation.Find(mission.Players[player].Country) is { } nation)
+            {
+                var flag = new Rect2(spot - new Vector2(21, 14), 42, 28);
+                DrawRect(flag.Grow(3), Menu.Dark);
+                DrawRect(flag.Grow(2), Sides.Shade(mission.Players[player].Colour ?? player), false, 2);
+                Look.Unmirrored(this, nation.Flag, flag, Colors.White);
+                return;
+            }
+            DrawCircle(spot, 13, Menu.Dark, true, -1, true);
+            DrawCircle(spot, 10, Sides.Shade(mission.Players[player].Colour ?? player), true, -1, true);
         }
+    }
+
+    /// <summary>Where something is marked, in m.</summary>
+    private IEnumerable<Vector2> Marks()
+    {
+        foreach (MissionGroup camp in (mission.Units ?? []).Where(u => u.Player == 0).Take(1)) yield return new(mission.Places[camp.At][0], mission.Places[camp.At][1]);
+        foreach (MissionPlayer player in mission.Players) if (player is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) yield return new(land[0] / 1000f, land[1] / 1000f);
+        if (mission.Goals[0].At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) yield return new(goal[0], goal[1]);
     }
 
     private (int Wide, int High)? _size;
