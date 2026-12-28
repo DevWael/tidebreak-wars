@@ -24,6 +24,7 @@ public partial class Visitor(Main main, string folder) : Node
     public override async void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
+        Main.Curtains = true; // as in a game without options
         try { await Follow(); }
         catch (Exception problem) { Tell("PROBLEM " + problem); }
         Beside.Quit(GetTree());
