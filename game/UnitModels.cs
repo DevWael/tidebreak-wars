@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public partial class UnitModels : Node3D
 {
 
-    /// <summary>A model and its joints, in m. They come from the scripts in tools/models or the files of the asset pack.
+    /// <summary>A model and its joints, in m. They come from the scripts in tools/models and tools/blender/models or the files of the asset pack.
     /// Ring, Axle and Joints are places in the file. Where Scale makes a unit larger than its file, Smoke and Jets are places on what is drawn, and so is Muzzle, except for soldiers.</summary>
     /// <param name="Paint">How the shader paints it: 0 tank, 1 hovercraft, 2 ship, 3 anything else.</param>
     /// <param name="Long">Its length, for the level of detail.</param>
@@ -22,6 +22,7 @@ public partial class UnitModels : Node3D
         public Vector3[] Joints = [];       // the hips and knees of a soldier, or the masts of the rotors
         public Vector3 Muzzle;              // from the ring
         public float Recoil;
+        public int Bears = 99;              // upgrades sit on its parts up to this one: not on a sun that turns above it, nor on horns in front of it
         public bool SpinForward, Turns = true, Walks;
         public bool Strides;                // a machine on four legs: the joints are its hips
         public bool Heavy;                  // it walks, and is no soldier: nobody lies there when it falls
@@ -90,11 +91,11 @@ public partial class UnitModels : Node3D
         new("steppe-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.6f, 3.21f, 1.69f), Recoil = 0.1f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.4f, 1.8f), Circle = 4.9f },
         new("gun-truck", 3, 11, 4.6f) { Ring = new(0, 0, -2.7f), Muzzle = new(0, 4.03f, 7.3f), Recoil = 0.7f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.6f, 4.2f), Circle = 6.4f },
         new("markhor", 3, 9.6f, 4.6f) { Ring = new(0, 0, -2.15f), Axle = new(0, 0, 1.5f), Muzzle = new(0.86f, 2.97f, 1.12f), Recoil = 0.1f, FinerAbove = [450, 220, 125], CoarseShadow = 260, Smoke = new(0.6f, 2.6f, 0.9f), Circle = 6.4f },
-        new("carrier-hunter", 3, 10.4f, 4.2f) { Muzzle = new(0.655f, 3.3f, 4.0f), Turns = false, FinerAbove = [450, 220, 130], CoarseShadow = 260, Smoke = new(0, 2.1f, 2.6f), Circle = 6.8f },
-        new("drone-truck", 3, 7.6f, 4.5f) { Muzzle = new(0.58f, 3.6f, 1.0f), Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 3.0f), Circle = 5.4f },
-        new("furnace", 3, 7.8f, 4.2f) { Ring = new(0, 0, -0.9f), Muzzle = new(0.51f, 3.4f, 1.66f), Recoil = 0.1f, FinerAbove = [500, 220, 100], CoarseShadow = 260, Smoke = new(0, 1.7f, -2.9f), Circle = 6.2f },
-        new("sea-tigers", 3, 10.8f, 3.4f) { Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
-        new("crossing-rig", 3, 11.4f, 4.5f) { Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 145], CoarseShadow = 260, Smoke = new(0, 2, -4.9f), Circle = 7 },
+        new("carrier-hunter", 3, 10.4f, 4.2f) { House = 1, Muzzle = new(0.75f, 3.4f, 5.2f), Turns = false, FinerAbove = [450, 220, 130], CoarseShadow = 260, Smoke = new(0, 2.1f, 2.6f), Circle = 6.8f },
+        new("drone-truck", 3, 7.6f, 4.5f) { House = 1, Muzzle = new(1.1f, 3.0f, 0.7f), Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 3.0f), Circle = 5.4f },
+        new("furnace", 3, 7.8f, 4.2f) { House = 1, Ring = new(0, 0, -0.9f), Muzzle = new(0.51f, 3.4f, 1.66f), Recoil = 0.1f, FinerAbove = [500, 220, 100], CoarseShadow = 260, Smoke = new(0, 1.7f, -2.9f), Circle = 6.2f },
+        new("sea-tigers", 3, 10.8f, 3.4f) { House = 1, Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
+        new("crossing-rig", 3, 11.4f, 4.5f) { House = 1, Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 145], CoarseShadow = 260, Smoke = new(0, 2, -4.9f), Circle = 7 },
         new("ghost", 3, 20, 3) { Scale = 0.84f, Muzzle = new(0.5f, -0.6f, -0.4f), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.97f, 0.5f, -1.2f), Circle = 8.6f, Jets = [new(1.97f, 0.34f, -1.39f), new(-1.97f, 0.34f, -1.39f)] },
         // The warriors, from tools/models/warriors.py.
         Warrior("longshot", new(-0.125f, 1.62f, 2.4f), 1.9f, 2), Warrior("sky-trooper", new(0.02f, 0.98f, 1.0f), ManScale, 2) with { Apart = 1.15f }, Warrior("illusionist", new(-0.5f, 2.23f, 0.55f), 1.95f, 2.5f),
@@ -108,24 +109,24 @@ public partial class UnitModels : Node3D
         Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
         Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
         Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
-        // The vehicles of the big arsenal, from tools/models/vehicles.py and vehicles_countries.py.
+        // The vehicles of the big arsenal, from tools/blender/models/{nato,soviet}_vehicles.py and {nato,soviet}_countries.py; the Clay Guard is in tools/models/vehicles_countries.py.
         new("chameleon", 3, 10, 3.6f) { Ring = new(0, 0, 0), Muzzle = new(0, 1.9f, 5.9f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.9f, -2.8f), Circle = 6.4f },
         new("refractor", 3, 8.2f, 4.6f) { Ring = new(0, 0, -1.1f), Muzzle = new(0, 2.85f, 2.35f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, 1.2f), Circle = 5.6f },
         new("strider", 3, 9, 7.4f) { Strides = true, Joints = [new(1, 5, 0.95f), new(-1, 5, 0.95f), new(1, 5, -0.95f), new(-1, 5, -0.95f)], Muzzle = new(0.82f, 4.42f, 3.7f), Recoil = 0.25f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 5.8f, -2), Circle = 5.8f },
         new("coil-crawler", 3, 9.4f, 5.4f) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.68f, 4.2f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3.4f), Circle = 6.6f },
         new("colossus", 3, 23, 11.5f) { House = 1, Ring = new(0, 0, 5), Muzzle = new(0.82f, 4.25f, 8.1f), Recoil = 0.7f, FinerAbove = [700, 330, 90], CoarseShadow = 160, Smoke = new(0, 7.3f, -4), Circle = 13 },
         new("magnet-crane", 3, 11, 7.4f) { House = 1, Ring = new(0, 0, -1), Muzzle = new(0.55f, 2.8f, 6.1f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 3, -2.6f), Circle = 6.8f },
-        new("longhorn", 3, 11.5f, 3.2f) { Muzzle = new(0, 2.05f, 7.6f), Recoil = 0.4f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.8f },
+        new("longhorn", 3, 11.5f, 3.2f) { Bears = 1, Muzzle = new(0, 2.05f, 7.6f), Recoil = 0.4f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.8f },
         new("cuirassier", 3, 9.4f, 3.6f) { Muzzle = new(0, 2.3f, 6.7f), Recoil = 0.5f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6 },
         new("workshop-walker", 3, 7.6f, 6.2f) { Strides = true, Joints = [new(1.25f, 1.9f, 1.5f), new(-1.25f, 1.9f, 1.5f), new(1.25f, 1.9f, -1.5f), new(-1.25f, 1.9f, -1.5f)], Ring = new(0, 0, -0.3f), Muzzle = new(0, 4.6f, 4), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0.8f, 5.2f, -1.9f), Circle = 5.4f },
         new("indus", 3, 10.4f, 4.4f) { Ring = new(0, 0, -0.5f), Muzzle = new(0, 2.52f, 6.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(1.1f, 4.4f, -3), Circle = 6.8f },
         new("wagon-fort", 3, 8.4f, 4.8f) { Ring = new(0, 0, 0.4f), Muzzle = new(0.22f, 4.25f, 2.7f), Recoil = 0.2f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 3.6f, -2), Circle = 5.8f },
-        new("icebreaker", 3, 11.6f, 5.4f) { Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
+        new("icebreaker", 3, 11.6f, 5.4f) { House = 1, Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
         new("clay-guard", 3, 4.6f, 5.2f) { Walks = true, Heavy = true, Joints = [new(0.20f, 0.92f, 0), new(0.21f, 0.51f, 0.02f), new(-0.20f, 0.92f, 0), new(-0.21f, 0.51f, 0.02f)], Muzzle = new(0, 1.2f, 1.3f), Recoil = 0.06f, Scale = 2.3f, Apart = 2.0f, FinerAbove = [1000, 300, 75], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5.2f },
-        new("sun-chariot", 3, 6.4f, 5) { Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
-        new("turtle", 3, 9.4f, 4) { Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
-        new("mirror-tank", 3, 10, 4) { Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
-        // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
+        new("sun-chariot", 3, 6.4f, 5) { Bears = 0, House = 1, Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
+        new("turtle", 3, 9.4f, 4) { House = 1, Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
+        new("mirror-tank", 3, 10, 4) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
+        // The vehicles that carry an economy: tools/blender/models/{nato,soviet}_vehicles.py. On the base vehicles the radar and the great gear turn.
         new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
         new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
         new("gold-runner", 3, 8, 3) { Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 2.8f), Circle = 5.4f },
@@ -177,7 +178,7 @@ public partial class UnitModels : Node3D
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
-    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit"];
+    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit", "longhorn", "gun-truck", "cuirassier", "workshop-walker", "markhor", "indus", "steppe-raider", "wagon-fort", "gold-runner", "base-carrier", "strider", "refractor", "chameleon", "gold-crawler", "static", "coil-crawler", "colossus", "magnet-crane", "crawling-bastion", "furnace", "icebreaker", "carrier-hunter", "sun-chariot", "crossing-rig", "sea-tigers", "turtle", "drone-truck", "mirror-tank"];
     public static bool Fine(string file) => _fine.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
@@ -428,6 +429,10 @@ public partial class UnitModels : Node3D
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
     /// <summary>How it was turned then, without its size.</summary>
     public Basis TurnOf(int unit) => _pose[unit].Basis.Orthonormalized();
+
+    /// <summary>The middle of the tip of its gun or arm, wherever the turret looks now.</summary>
+    public Vector3 TipOf(int unit, UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is var model
+        ? _pose[unit] * (model.Ring * model.Scale + new Basis(Vector3.Up, _turret[unit]) * (model.Muzzle with { X = 0 })) : _pose[unit].Origin + Vector3.Up * 2;
 
     /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
     public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)

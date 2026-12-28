@@ -1,0 +1,780 @@
+"""The vehicles that one country of the Soviet Union has for itself, in the style of soviet_units.py and soviet_vehicles.py: dark warm steel, brass, fire,
+and large fields in the colour of the side. Each one shows from above what it is: a furnace of rockets, a ship on tracks, two missiles, a sun, a road,
+a tiger, a turtle, a stair of drones, a cut stone."""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import details as d  # noqa: E402
+import paints
+import parts
+import soviet as so
+from kit import Forge
+from make_models import UP, noise, smooth, unit
+from soviet_units import TURN, body, exhaust, rivets, star
+from soviet_vehicles import ball, cast, chassis, gear, torus
+from tanks import running_gear
+from trucks import drum, prism
+
+
+# ---- Paint: what glows or holds little red is no paint of a country and no colour of the side ----
+
+def frost(s):
+    """Ice on cold iron, with needles in it, and a cold light."""
+    needle = np.clip(0.55 * noise(s.P * [1, 0.35, 1], 0.42, 201) + 0.6 * noise(s.P, 0.9, 202), 0, 1)[..., None]
+    return np.array([0.12, 0.44, 0.60]) * (1 - needle) + np.array([0.205, 0.92, 1.0]) * needle, 0.35, 0.0, 0.05 + 0.10 * needle[..., 0], 0.03 * needle[..., 0]
+
+
+def sunfire(s):
+    """The heart of the sun: yellow-hot."""
+    hot = noise(s.P, 0.35, 203)[..., None]
+    return np.array([1.0, 0.56, 0.08]) * (1 - hot) + np.array([1.0, 0.80, 0.22]) * hot, 0.6, 0.0, 0.42, 0
+
+
+def _mirror(colour, glow=0.0):
+    def paint(s):
+        streak = smooth(0.35, 0.75, noise(s.P * [1.0, 0.6, 1.0], 0.9, 204))[..., None]
+        edge = np.clip(s.edge / 0.05, 0, 1)[..., None]
+        return np.array(colour) * (0.80 + 0.35 * streak) * (0.45 + 0.55 * edge), 0.12, 0.7, glow * edge[..., 0], 0
+    return paint
+
+
+def road(s):
+    """The top of a floating road: dark, with worn wheel tracks."""
+    worn = smooth(0.34, 0.24, np.abs(np.abs(s.P[..., 0]) - 0.80))
+    return np.array([0.200, 0.188, 0.170]) * (0.80 + 0.35 * noise(s.P, 0.5, 205) - 0.22 * worn)[..., None], 0.95, 0.0, 0, 0
+
+
+def tigerskin(s):
+    """The coat of a tiger: broad black stripes run in from both edges. Between them is a light red that the shader takes for the colour of the side,
+    because paint whose name ends in "team" would turn the stripes into that colour too."""
+    x, z = np.abs(s.P[..., 0]), s.P[..., 2]
+    colour, *rest = np.array([1.0, 0.66, 0.62]) * (0.94 + 0.06 * noise(s.P, 0.8, 206))[..., None], 0.5, 0.05, 0, 0
+    wave = ((z + 0.75 * x + 0.10 * np.sin(5 * x)) / 0.92) % 1
+    wide = 0.12 + 0.24 * smooth(0.06, 0.75, x)
+    bar = smooth(0.05, -0.02, np.abs(wave - 0.5) - wide / 2) * smooth(0.10, 0.20, x)
+    return colour * (1 - bar[..., None]) + 0.05 * bar[..., None], *rest
+
+
+MIRRORS = ("mirror_a", "mirror_b", "mirror_c", "mirror_d")
+_new = dict(frost=frost, sunfire=sunfire, road=road, tigerskin=tigerskin,
+            mirror_a=_mirror((0.10, 0.27, 0.42)), mirror_b=_mirror((0.15, 0.52, 0.62), 0.02), mirror_c=_mirror((0.205, 0.80, 0.90), 0.07), mirror_d=_mirror((0.06, 0.15, 0.24)),
+            goldglass=_mirror((0.98, 0.80, 0.20), 0.10), goldshade=_mirror((0.76, 0.63, 0.12), 0.03))
+for _name, _paint in _new.items():
+    setattr(paints.Paint, _name, staticmethod(_paint))
+paints.SOFT |= set(_new)
+
+
+# ---- Shapes ----
+
+def tunnel(m, outline, z0, z1, materials, front, back=None, bevel=0.05):
+    """A body along z with one paint for each of its sides. outline: x and y, against the clock as seen from the front."""
+    n = len(outline)
+    sides = [[[*outline[k], z0], [*outline[(k + 1) % n], z0], [*outline[(k + 1) % n], z1], [*outline[k], z1]] for k in range(n)]
+    m.solid(sides + [[[x, y, z1] for x, y in outline], [[x, y, z0] for x, y in outline[::-1]]], list(materials) + [front, back or front], bevel)
+
+
+def arc_guard(m, x0, x1, y, z, radius, start, end, count=7, material="team", thick=0.10):
+    """A round mudguard over a wheel, for the side with x > 0. The angles go from above to the front."""
+    path = [(z + radius * np.sin(t), y + radius * np.cos(t)) for t in np.linspace(end, start, count)]
+    keep = tuple(range(0, count, 2)) if count % 2 else tuple(range(count))
+    m.sheet([[[x1, q, p] for p, q in path], [[x0, q, p] for p, q in path]], material, crease=50, coarse=(range(2), keep))
+    m.sheet([[[x1, y + (q - y) * (1 - thick / radius), z + (p - z) * (1 - thick / radius)] for p, q in path], [[x1, q, p] for p, q in path]], "iron", crease=50, coarse=(range(2), keep))
+
+
+# ---- Russia ----
+
+def furnace():
+    """An oven on tracks: a vaulted box with eight great tubes, and fire glows in every one of them."""
+    m = Forge(1024, 301)
+    m.lighter = True
+    chassis(m, 1.42, 0.74, [2.42, 1.42, 0.42, -0.58, -1.58, -2.58], 0.42, (3.18, 0.80), (-3.48, 0.78), 0.40, 1.30, 1.52, -4.12, 3.92)
+    m.box([0, 1.62, -3.22], [2.10, 0.26, 1.30], "iron", bevel=0.05)
+    d.louvres(m, [[-0.62, 1.755, -2.80], [0.62, 1.755, -2.80], [0.62, 1.755, -3.66], [-0.62, 1.755, -3.66]], count=5, deep=0.06, frame=0.06, material="lowsteel")
+    for _ in m.both("rear"):
+        exhaust(m, 1.30, 1.38, 2.62, -3.42, 0.27)
+        with m.same("drum"):
+            m.tube([0.10, 1.06, -3.90], [1.40, 1.06, -3.90], 0.30, "lowsteel", 12, bevel=0.04)
+    for x in (-0.55, 0.55):
+        d.hatch(m, x, 1.55, 1.30, 0.27, scopes=3, material="forged")
+    m.part = 1
+    c = -0.9
+    m.lathe([0, 1.52, c], [(1.40, 0), (1.40, 0.16), (1.24, 0.24)], "iron", 20, cap="iron")
+    for _ in m.both("cheek"):
+        prism_side = [(c + 0.75, 1.70), (c - 0.95, 1.70), (c - 0.45, 3.10), (c + 0.15, 3.10)]
+        a, b = [[1.70, y, z] for z, y in prism_side], [[1.53, y, z] for z, y in prism_side]
+        m.solid([a, b[::-1]] + [[a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]] for k in range(4)], "forged", 0.03)
+        with m.only(0, 2):
+            m.tube([1.60, 2.92, c - 0.12], [1.76, 2.92, c - 0.12], 0.26, "gilt", 12)
+            m.tube([0.85, 1.76, c + 1.0], [0.85, 2.75, c + 1.25], 0.13, "iron", 8)
+    # The oven. Its vault is one field in the colour of the side between hoops of iron.
+    m.place(0, 3.0, c - 0.05, 0, -0.34)
+    line = [(-1.50, -0.80), (1.50, -0.80), (1.50, 0.36), (1.28, 0.74), (0.74, 0.96), (-0.74, 0.96), (-1.28, 0.74), (-1.50, 0.36)]
+    paint = ["dark", "lowsteel", "team", "team", "team", "team", "team", "lowsteel"]
+    tunnel(m, line, -1.45, 1.48, paint, "iron", "lowsteel")
+    for z, wide, high, stuff in ((-1.30, 0.22, 1.05, "iron"), (0.02, 0.20, 1.04, "iron"), (1.42, 0.34, 1.08, "iron")):
+        with m.only(0, 3 if z != 0.02 else 2):
+            tunnel(m, [(x * high, y * high) for x, y in line], z - wide / 2, z + wide / 2, [stuff] * 8, "iron", bevel=0.03)
+    with m.only(0, 2):
+        tunnel(m, [(x * 1.075, y * 1.075) for x, y in line], 1.12, 1.24, ["gilt"] * 8, "gilt", bevel=0.02)
+    for x in (-1.04, -0.35, 0.35, 1.04):
+        for y in (-0.38, 0.36):
+            with m.same("tube"):
+                with m.only(0, 2):
+                    drum(m, x, y, [(1.55, 0.34), (1.82, 0.34), (1.84, 0.29), (1.80, 0.25)], ["gilt", "gilt", "gilt"], 12)
+                    drum(m, x, y, [(1.80, 0.26), (1.62, 0.02)], "ember", 12)
+                with m.only(3):
+                    drum(m, x, y, [(1.55, 0.34), (1.82, 0.34)], "gilt", 6)
+                    m.disc([x, y, 1.80], [0, 0, 1], 0.27, "ember", 8)
+    # The door of the oven, behind.
+    with m.only(0, 2):
+        for x in (-0.62, 0.62):
+            with m.same("oven door"):
+                m.box([x, 0, -1.50], [1.05, 1.10, 0.12], "iron", bottom=True, bevel=0.04)
+                m.face([[x + 0.34, -0.10, -1.565], [x - 0.34, -0.10, -1.565], [x - 0.34, 0.12, -1.565], [x + 0.34, 0.12, -1.565]], "ember")
+    for z in (-0.64, 0.72):
+        rivets(m, [[1.22, 0.78, z - 0.40], [0.78, 0.965, z - 0.40], [0.78, 0.965, z + 0.40], [1.22, 0.78, z + 0.40]], [0.3, 0.9, 0], 0.26, 0.03, 0.03)
+        rivets(m, [[-0.78, 0.965, z - 0.40], [-1.22, 0.78, z - 0.40], [-1.22, 0.78, z + 0.40], [-0.78, 0.965, z + 0.40]], [-0.3, 0.9, 0], 0.26, 0.03, 0.03)
+    m.place()
+    m.part = 0
+    return m
+
+
+def icebreaker():
+    """A ship on tracks: a tall bow with a blade of steel, a wheelhouse, a red-hot funnel, and at the stern two great drums under domes of ice."""
+    m = Forge(1024, 302)
+    m.lighter = True
+    # Along the ship: z, half the width of the deck and its height, half the width at the chine and its height, the keel, and the top of the bulwark.
+    rows = np.array([(-4.95, 2.22, 2.10, 1.95, 1.58, 1.20, 2.30), (-1.0, 2.36, 2.10, 2.05, 1.58, 1.15, 2.32), (1.6, 2.36, 2.12, 2.00, 1.58, 1.10, 2.46), (3.3, 2.02, 2.20, 1.62, 1.56, 0.95, 2.78),
+                     (4.7, 1.36, 2.34, 0.92, 1.50, 0.80, 3.10), (5.7, 0.70, 2.50, 0.40, 1.60, 0.95, 3.36), (6.32, 0.14, 2.62, 0.10, 1.90, 1.45, 3.54)])
+    keep = (0, 2, 3, 4, 5, 6)
+    for _ in m.both("side"):
+        running_gear(m, 1.80, [3.05, 1.72, 0.39, -0.94, -2.27, -3.60], 0.50, 0.92, (3.82, 0.92), (-4.36, 0.88), 0.46, dark=True)
+        skin = lambda pick, material, crease=25: m.sheet([pick(*row) for row in rows], material, False, crease, coarse=(keep, range(len(pick(*rows[0])))))
+        skin(lambda z, w, h, c, e, k, t: [(0, k, z), (c, e, z)], "dark")
+        skin(lambda z, w, h, c, e, k, t: [(c, e, z), (w, h, z)], "lowsteel")
+        skin(lambda z, w, h, c, e, k, t: [(w, h, z), (w + 0.03, t, z)], "team")
+        skin(lambda z, w, h, c, e, k, t: [(w + 0.03, t, z), (max(w - 0.24, 0.0), t, z)], "team")
+        skin(lambda z, w, h, c, e, k, t: [(max(w - 0.24, 0.0), t, z), (max(w - 0.26, 0.0), h, z)], "iron")
+        skin(lambda z, w, h, c, e, k, t: [(max(w - 0.2, 0.0), h, z), (0, h + 0.02, z)], "forged")
+        for a, b in zip(rows[:-1], rows[1:]):
+            m.row([a[1] - 0.09, a[6] + 0.01, a[0]], [b[1] - 0.09, b[6] + 0.01, b[0]], UP, 0.34, 0.045, "forged")
+            m.row([a[1] + 0.01, a[2] - 0.10, a[0]], [b[1] + 0.01, b[2] - 0.10, b[0]], [1, -0.3, 0.2], 0.30, 0.04, "forged")
+        for z in (-3.6, -2.2, -0.8, 0.6):
+            m.gap([[2.10, 1.62, z], [2.38, 2.10, z]], [1, -0.4, 0], 0.04)
+        m.box([1.82, 1.50, -0.35], [1.02, 0.12, 8.5], "lowsteel", bottom=True)
+        with m.only(0, 2):    # an anchor of brass
+            m.box([1.12, 2.10, 4.82], [0.26, 0.55, 0.34], "gilt", bottom=True, bevel=0.05)
+        d.lamp(m, 1.62, 2.98, 3.75, 0.34, 0.24)
+        # A drum of cold under a dome of ice.
+        x, z = 1.10, -3.62
+        with m.same("cold"):
+            m.lathe([x, 2.1, z], [(1.02, 0), (1.02, 0.36), (0.95, 0.42), (0.95, 1.42), (1.04, 1.48), (1.04, 1.74), (0.94, 1.78)], ["lowsteel", "lowsteel", "frost", "gilt", "gilt", "iron"], 18)
+            m.lathe([x, 3.86, z], [(0.95, 0), (0.90, 0.34), (0.68, 0.70), (0.36, 0.90)], "frost", 18, cap="iron")
+        with m.only(0, 2), m.same("stave"):
+            for t in np.arange(6) * TURN / 6:
+                m.place(x, 0, z, t)
+                m.box([0, 3.02, 0.97], [0.16, 1.05, 0.12], "iron", bottom=True)
+            m.place()
+        with m.only(0, 2):
+            m.lathe([x, 4.72, z], [(0.36, 0), (0.36, 0.16), (0.22, 0.24)], "gilt", 12, cap="iron")
+            m.hose([[1.10, 4.86, -3.5], [1.20, 4.70, -2.5], [1.45, 3.3, -1.7], [1.60, 2.5, -0.6], [1.10, 2.4, 0.7]], 0.13, "frost", 8)
+        parts.lamp(m, 1.75, 1.9, -5.02, 0.10, "tail", -1, "red")
+    m.face([[2.22, 2.30, -4.95], [-2.22, 2.30, -4.95], [-1.95, 1.58, -4.95], [1.95, 1.58, -4.95]][::-1], "lowsteel")
+    m.box([0, 1.0, -0.6], [2.6, 0.9, 7.8], "dark", bottom=True)
+    # The blade of the bow.
+    stem = [(6.52, 3.66), (6.50, 2.60), (5.96, 1.20), (5.30, 0.62), (4.7, 0.62), (5.5, 1.6), (6.02, 2.60), (6.05, 3.66)]
+    a, b = [[0.15, y, z] for z, y in stem], [[-0.15, y, z] for z, y in stem]
+    for k in range(7):
+        with m.only(0, 3 if k < 4 or k == 6 else 2):
+            q = (k + 1) % 8
+            m.face([a[k], a[q], b[q], b[k]][::-1], "gilt" if k < 3 else "iron")
+    m.face([a[7], a[0], b[0], b[7]][::-1], "gilt")
+    for i, j in ((0, 1), (1, 2), (2, 3)):
+        m.face([a[i], a[7 - i], a[7 - j], a[j]][::-1], "iron")
+        m.face([b[i], b[7 - i], b[7 - j], b[j]], "iron")
+    # The wheelhouse with lit windows, and the funnel.
+    z = -1.05
+    cast(m, z, [(2.10, 1.30, 0.95, 0.95), (3.02, 1.26, 0.92, 0.92)], "lowsteel", 14, square=3.4)
+    cast(m, z, [(3.02, 1.18, 0.86, 0.86), (3.46, 1.18, 0.86, 0.86)], "lantern", 14, square=3.4)
+    lid = cast(m, z, [(3.46, 1.44, 1.10, 1.02), (3.64, 1.44, 1.10, 1.02), (3.74, 1.30, 0.96, 0.90)], "team", 14, cap="team", square=3.4)
+    rivets(m, lid[-1], UP, 0.30, 0.04, 0.10)
+    with m.only(0, 1):
+        for x in (-0.84, -0.28, 0.28, 0.84):
+            m.box([x, 3.24, z + 0.84], [0.12, 0.46, 0.12], "iron")
+    exhaust(m, 0, 3.0, 5.42, -2.12, 0.46, 14, "funnel")
+    parts.aerial(m, 0.95, 3.7, -0.9, 1.6)
+    m.part = 1
+    z = 1.6
+    cast(m, z, [(2.12, 1.10, 1.10, 1.10), (2.36, 1.14, 1.14, 1.14)], "iron", 16, square=2)
+    lid = cast(m, z, [(2.36, 1.14, 1.14, 1.14), (2.84, 1.04, 1.04, 1.04), (3.10, 0.80, 0.80, 0.80), (3.18, 0.60, 0.60, 0.60)], "team", 16, cap="team", square=2)
+    rivets(m, lid[0], UP, 0.3, 0.035, 0.08)
+    with m.only(0, 2):
+        m.lathe([-0.30, 3.16, z - 0.2], [(0.28, 0), (0.28, 0.14), (0.18, 0.2)], "iron", 12, cap="iron")
+    m.box([0, 2.80, 2.62], [0.80, 0.60, 0.44], "iron", bottom=True, bevel=0.06)
+    m.part = 2
+    m.tube([0, 2.82, 2.6], [0, 2.82, 4.75], 0.22, "iron", 10)
+    for n in range(3):
+        m.place(0, 2.82, 3.15 + n * 0.52, 0, np.pi / 2)
+        torus(m, 0.32, 0.13, "frost", f"ring of ice {n}", sides=14)
+    m.place()
+    ball(m, 0, 2.82, 4.85, 0.36, "frost", "ice")
+    m.part = 0
+    return m
+
+
+# ---- China ----
+
+def carrier_hunter():
+    """Two huge missiles look out of tubes as long as the truck, over ten wheels and two low round cabs."""
+    m = Forge(1024, 303)
+    m.lighter = True
+    for _ in m.both("side"):
+        for z in (2.92, 1.55, -1.05, -2.42, -3.79):
+            d.wheel(m, 1.28, z, 0.58, 0.50, hub="forged", lugs=16, bolts=8)
+        # A cab: low and round, with a lit slit.
+        m.place(0.96)
+        cast(m, 4.42, [(0.62, 0.52, 0.86, 0.80), (1.30, 0.58, 0.95, 0.84)], "lowsteel", 14, square=3.4)
+        cast(m, 4.42, [(1.30, 0.58, 0.95, 0.84), (1.44, 0.58, 0.95, 0.84), (1.92, 0.50, 0.72, 0.76), (2.02, 0.40, 0.60, 0.66)], "team", 14, cap="team", square=3.4)
+        m.face([[-0.36, 1.50, 5.375], [0.36, 1.50, 5.375], [0.32, 1.80, 5.235], [-0.32, 1.80, 5.235]], "lantern")
+        d.lamp(m, 0.12, 0.98, 5.36, 0.30, 0.18)
+        m.place()
+        m.box([1.28, 1.26, -2.45], [0.60, 0.10, 3.9], "lowsteel", bottom=True, bevel=0.02)
+        m.box([1.28, 1.26, 2.30], [0.60, 0.10, 2.5], "lowsteel", bottom=True, bevel=0.02)
+        with m.only(0, 2):
+            m.tube([1.10, 0.86, -0.36], [1.10, 0.86, 0.96], 0.34, "iron", 12)
+            m.tube([0.74, 1.45, -0.6], [0.74, 2.15, 1.3], 0.17, "iron", 8)
+        with m.only(0, 2):
+            m.box([1.22, 0.95, -4.90], [0.50, 0.90, 0.36], "iron", bottom=True, bevel=0.04)
+        exhaust(m, 1.36, 1.35, 2.62, 3.10, 0.15, 10)
+        parts.lamp(m, 0.70, 1.05, -5.22, 0.08, "tail", -1, "red")
+    m.box([0, 0.95, -0.1], [1.30, 0.50, 10.0], "dark", bottom=True)
+    m.box([0, 1.30, -0.70], [2.30, 0.18, 8.8], "lowsteel", bottom=True, bevel=0.03)
+    m.box([0, 1.20, 4.35], [0.74, 0.80, 1.20], "iron", bottom=True, bevel=0.04)
+    m.box([0, 0.62, 5.26], [2.84, 0.26, 0.20], "caution", bottom=True, bevel=0.04)
+    m.box([0, 1.62, 2.75], [2.30, 0.60, 1.40], "lowsteel", bottom=True, bevel=0.05)
+    # The tubes lie on saddles of iron. Each has two fields in the colour of the side, a collar of brass, and the missile looks out of it.
+    r, x = 0.68, 0.755
+    m.place(0, 2.24, -4.62, 0, -0.118)
+    for z in (0.75, 3.30, 5.60):
+        with m.only(0, 2), m.same("saddle"):
+            m.box([0, -0.50, z], [2.70, 0.40, 0.36], "iron", bottom=True, bevel=0.04)
+    for side in (-x, x):
+        with m.same("missile tube"):
+            drum(m, side, 0, [(-0.45, r * 0.70), (-0.30, r), (0.10, r)], "iron", 16)
+            drum(m, side, 0, [(-0.45, r * 0.70), (-0.10, 0.02)][::-1], "ember", 16)
+            drum(m, side, 0, [(0.10, r), (3.05, r)], "team", 16)
+            drum(m, side, 0, [(3.05, r), (4.40, r)], "lowsteel", 16)
+            drum(m, side, 0, [(4.40, r), (7.20, r)], "team", 16)
+            for z, wide, stuff in ((0.10, 0.16, "iron"), (3.05, 0.16, "gilt"), (4.40, 0.16, "gilt"), (5.80, 0.10, "iron"), (1.55, 0.10, "iron")):
+                with m.only(0, 3 if stuff == "gilt" else 2):
+                    drum(m, side, 0, [(z - wide, r), (z - wide * 0.8, r + 0.07), (z + wide * 0.8, r + 0.07), (z + wide, r)], stuff, 16)
+            drum(m, side, 0, [(7.18, r), (7.22, r + 0.10), (7.66, r + 0.10), (7.70, r - 0.02), (7.68, r - 0.10), (7.2, r - 0.12)], ["iron", "gilt", "gilt", "iron", "black"], 16)
+            # The missile: a long thin nose.
+            drum(m, side, 0, [(7.10, 0.50), (7.95, 0.47), (8.60, 0.36)], "bone", 12)
+            drum(m, side, 0, [(8.60, 0.36), (8.72, 0.335)], "gilt", 12)
+            drum(m, side, 0, [(8.72, 0.335), (9.35, 0.18), (9.90, 0.015)], "iron", 12)
+            for t in (np.pi / 2,):
+                with m.only(0, 1):
+                    m.box([side, r + 0.03, 3.72], [0.22, 0.12, 1.1], "iron", bevel=0.03)
+    with m.only(0, 1):
+        for q in (-0.09, 0.09):
+            m.hose([[q, 0.42, 0.6], [q, 0.36, 2.4], [q, 0.38, 4.4], [q, 0.36, 6.4]], 0.06, "iron", 6)
+    m.place()
+    parts.aerial(m, 1.30, 1.85, 3.75, 1.7, (0.03, -0.10))
+    return m
+
+
+# ---- Egypt ----
+
+def cartwheel(m, x, z, radius, wide, spokes, name, y=None):
+    """A high wheel with an iron tyre, a golden rim and thick spokes. For the side with x > 0."""
+    y = radius if y is None else y
+    ring = lambda rows, n: d.round_z(x, (y, z), rows, n)
+    h = wide / 2
+    with m.same(name):
+        for first, last, n in ((0, 1, 22), (2, 2, 12), (3, 3, 8)):
+            with m.only(first, last):
+                keep = (range(4), range(n))
+                m.sheet(ring([(-h, radius * 0.80), (-h, radius), (h, radius), (h, radius * 0.92)], n), "iron", True, 40, coarse=keep)
+                m.sheet(ring([(h, radius * 0.92), (h * 1.05, radius * 0.80)], n), "gilt", True, 40, coarse=(range(2), range(n)))
+                m.sheet(ring([(h * 1.05, radius * 0.80), (-h, radius * 0.80)], n), "gilt", True, 40, coarse=(range(2), range(n)))
+        for k in range(spokes):
+            t = k * TURN / spokes
+            with m.only(0, 2 if k % 2 or radius < 1 else 3):
+                m.beam([x, y + radius * 0.12 * np.cos(t), z + radius * 0.12 * np.sin(t)], [x, y + radius * 0.84 * np.cos(t), z + radius * 0.84 * np.sin(t)], radius * 0.11, "gilt")
+        with m.only(0, 2):
+            m.tube([x - h, y, z], [x + h * 1.25, y, z], radius * 0.22, "iron", 12)
+            m.tube([x + h * 1.2, y, z], [x + h * 1.5, y, z], radius * 0.12, "gilt", 10)
+
+
+def sun_chariot():
+    """A chariot with two high golden wheels and a curved shield, and over it a sun: a dish of golden mirrors with twelve thick rays that looks up to the sky."""
+    m = Forge(1024, 304)
+    m.lighter = True
+    for _ in m.both("side"):
+        cartwheel(m, 1.44, -0.5, 1.20, 0.28, 8, "high wheel")
+        cartwheel(m, 0.60, 2.62, 0.50, 0.24, 6, "small wheel")
+        arc_guard(m, 1.16, 1.74, 1.20, -0.5, 1.36, -1.25, 1.05, 9)
+        with m.only(0, 2):
+            m.beam([1.0, 1.55, -0.5], [1.30, 2.50, -0.5], 0.14, "iron")
+        with m.only(0, 2):
+            m.tube([0, 0.50, 2.62], [0.6, 0.50, 2.62], 0.09, "iron", 8, ends=False)
+        exhaust(m, 0.52, 1.50, 2.36, -1.92, 0.17, 10)
+        d.lamp(m, 0.36, 1.34, 2.36, 0.22, 0.18)
+    m.tube([-1.4, 1.20, -0.5], [1.4, 1.20, -0.5], 0.15, "iron", 10, ends=False)
+    # A low body of steel with a long nose of brass.
+    oval = lambda z, w, h, y: parts.section(parts.oval(w, h, 12, 2.8), z, 0, y)
+    m.loft([oval(-2.20, 0.62, 0.30, 1.40), oval(-1.9, 0.86, 0.44, 1.38), oval(0.5, 0.98, 0.48, 1.29)], "lowsteel", crease=35)
+    m.loft([oval(0.45, 1.00, 0.50, 1.29), oval(1.7, 0.70, 0.40, 1.12), oval(2.75, 0.34, 0.25, 0.92)], "team", crease=35)
+    m.loft([oval(2.70, 0.34, 0.26, 0.92), oval(3.0, 0.30, 0.22, 0.90), oval(3.38, 0.10, 0.10, 0.86)], "gilt", crease=35)
+    with m.only(0, 2):
+        d.louvres(m, [[-0.34, 1.86, -1.35], [0.34, 1.86, -1.35], [0.34, 1.84, -1.85], [-0.34, 1.84, -1.85]], count=4, deep=0.05, frame=0.05, material="iron")
+    # The shield: a curved wall around the front, high in the middle, with a golden edge.
+    count = 13
+    turns = np.linspace(-1.95, 1.95, count)
+    foot = lambda t, r, y: [r * np.sin(t), y, -0.35 + r * 1.15 * np.cos(t)]
+    high = lambda t: 1.78 + 0.52 * (0.5 + 0.5 * np.cos(t * 1.5))
+    keep = (range(2), range(0, count, 2))
+    m.sheet([[foot(t, 0.98, 1.36) for t in turns], [foot(t, 1.14, high(t)) for t in turns]], "team", crease=60, coarse=keep)
+    m.sheet([[foot(t, 1.14, high(t)) for t in turns], [foot(t, 0.98, high(t) + 0.04) for t in turns]], "gilt", crease=60, coarse=keep)
+    m.sheet([[foot(t, 0.98, high(t) + 0.04) for t in turns], [foot(t, 0.88, 1.70) for t in turns]], "iron", crease=60, coarse=keep)
+    m.slab([foot(t, 0.96, 0)[::2] for t in np.arange(12) * TURN / 12][::1], 1.60, 1.74, "forged")
+    # What drives it: a round seat of steel with a lit slit looks over the shield.
+    cast(m, 0.10, [(1.70, 0.46, 0.46, 0.46), (2.30, 0.44, 0.44, 0.44), (2.50, 0.28, 0.28, 0.28)], "forged", 12, cap="forged", square=2)
+    with m.only(0, 2):
+        m.box([0, 2.20, 0.50], [0.52, 0.16, 0.14], "lantern", bottom=True)
+    # The sun. It looks half to the front and half to the sky, so that it is round from the height of play.
+    m.part = 1
+    c, y, tilt = -0.9, 3.42, 0.86
+    m.lathe([0, 1.72, c], [(0.46, 0), (0.42, 0.24), (0.20, 0.34), (0.17, 1.30)], ["iron", "gilt", "iron"], 12)
+    m.tube([-0.42, y - 0.42, c - 0.12], [0.42, y - 0.42, c - 0.12], 0.17, "iron", 10)
+    m.place(0, y, c, 0, tilt)
+    m.lathe([0, 0, 0], [(0.30, -0.36), (0.80, -0.20), (1.08, 0.02), (1.12, 0.14), (0.98, 0.18)], ["iron", "team", "gilt", "gilt"], 20)
+    n = 12
+    p = lambda r, h, k: [r * np.sin(k * TURN / n), h, r * np.cos(k * TURN / n)]
+    for k in range(n):
+        m.face([p(0.42, -0.06, k), p(0.98, 0.17, k), p(0.98, 0.17, k + 1), p(0.42, -0.06, k + 1)], "goldglass" if k % 2 else "goldshade")
+    m.lathe([0, -0.08, 0], [(0.42, 0), (0.36, 0.16), (0.18, 0.26)], "sunfire", 12, cap="sunfire")
+    for k in range(n):
+        m.place(0, y, c, 0, tilt)
+        t, long = (k + 0.5) * TURN / n, 1.64 if k % 2 else 1.46
+        across, out = np.array([np.cos(t), 0, -np.sin(t)]), np.array([np.sin(t), 0, np.cos(t)])
+        a, b, tip = out * 1.06 - across * 0.19, out * 1.06 + across * 0.19, out * long
+        lift = np.array([0, 0.15, 0])
+        m.solid([[b + lift, a + lift, tip + lift * 0.5], [a, b, tip], [tip, b, b + lift, tip + lift * 0.5], [a, tip, tip + lift * 0.5, a + lift]], "gilt")
+    m.place()
+    m.part = 2
+    m.tube([0, y + 0.04, c + 0.1], [0, 3.62, 0.22], 0.08, "iron", 8)
+    ball(m, 0, 3.62, 0.30, 0.20, "sunfire", "focus")
+    m.part = 0
+    return m
+
+
+def crossing_rig():
+    """A boat on four wheels that carries its road folded on its back, with a dashed line and striped edges, a yellow crane beside it and a thick float on each side."""
+    m = Forge(1024, 305)
+    m.lighter = True
+    wells = (2.75, -2.75)
+    rows = [(-5.10, 1.50, 1.56, 1.10, 1.96), (-4.40, 1.70, 1.72, 0.64, 2.02), (-3.74, 1.70, 1.72, 0.56, 2.02), (-3.73, 1.08, 1.72, 0.56, 2.02), (-1.77, 1.08, 1.72, 0.56, 2.02),
+            (-1.76, 1.70, 1.72, 0.56, 2.02), (1.76, 1.70, 1.72, 0.56, 2.02), (1.77, 1.08, 1.72, 0.56, 2.02), (3.73, 1.08, 1.72, 0.58, 2.02), (3.74, 1.70, 1.72, 0.58, 2.02),
+            (4.45, 1.62, 1.74, 0.80, 2.10), (5.10, 1.30, 1.52, 1.16, 2.22), (5.55, 0.86, 1.10, 1.56, 2.32), (5.80, 0.42, 0.62, 1.90, 2.38)]
+    hull = []
+    for z, tub, wide, keel, top in rows:
+        half = [(tub * 0.72, keel), (tub, keel + 0.20), (tub, top - 0.24), (wide, top - 0.22), (wide, top)]
+        hull.append([(x, y, z) for x, y in half] + [(-x, y, z) for x, y in half[::-1]])
+    m.loft(hull, "lowsteel", crease=30, coarse=(range(len(rows)), range(11)))
+    for _ in m.both("side"):
+        for z in wells:
+            d.wheel(m, 1.46, z, 0.80, 0.58, hub="forged", lugs=16, bolts=8)
+            m.sheet([[[1.74, 0.80 + 0.96 * np.cos(t), z + 0.96 * np.sin(t)] for t in np.linspace(1.3, -1.3, 9)], [[1.74, 1.86, z + 0.98 * np.sin(t)] for t in np.linspace(1.3, -1.3, 9)]], "lowsteel", coarse=(range(2), (0, 2, 4, 6, 8)))
+        # A thick float along the whole side, in its colour.
+        with m.same("float"):
+            drum(m, 1.83, 2.00, [(-4.95, 0.16), (-4.62, 0.37), (4.02, 0.37), (4.40, 0.16)], "team", 12, "iron", "iron")
+        for z in (-4.0, -2.05, -0.1, 1.85, 3.6):
+            with m.only(0, 2), m.same("strap"):
+                drum(m, 1.83, 2.00, [(z - 0.10, 0.395), (z + 0.10, 0.395)], "gilt", 12)
+        edge = [(1.60, 1.94, -5.10), (1.76, 1.98, -4.4), (1.76, 1.98, 3.74), (1.76, 2.05, 4.45), (1.54, 2.17, 5.10), (1.12, 2.27, 5.55), (0.64, 2.33, 5.83)]
+        with m.only(0, 2):
+            m.hose(edge, 0.09, "iron", 5)
+        with m.only(0, 2), m.same("duct"):
+            drum(m, 0.88, 1.06, [(-5.62, 0.50), (-5.10, 0.57)], "gilt", 14)
+            m.disc([0.88, 1.06, -5.56], [0, 0, -1], 0.47, "black", 12)
+        with m.only(0, 1):
+            for t in np.arange(5) * TURN / 5:
+                m.beam([0.88, 1.06, -5.58], [0.88 + 0.42 * np.cos(t), 1.06 + 0.42 * np.sin(t), -5.60], 0.14, "gilt")
+        d.lamp(m, 1.12, 2.46, 4.62, 0.30, 0.22)
+        parts.lamp(m, 1.40, 1.70, -5.16, 0.09, "tail", -1, "red")
+    # The deck of the bow, in the colour of the side.
+    bow = [(0.44, 5.72), (0.92, 5.46), (1.34, 5.02), (1.56, 4.40), (1.56, 1.95)]
+    m.slab(bow + [(-x, z) for x, z in bow[::-1]], 2.02, 2.20, "team", high=[(x, z) for x, z in bow] + [(-x, z) for x, z in bow[::-1]], bevel=0.04)
+    with m.only(0, 2):
+        m.tube([-0.34, 2.38, 5.08], [0.34, 2.38, 5.08], 0.17, "rope", 10)
+        for side in (-1, 1):
+            m.box([side * 0.40, 2.34, 5.08], [0.10, 0.40, 0.44], "iron", bevel=0.03)
+    # The wheelhouse.
+    c = 3.12
+    cast(m, c, [(2.18, 1.34, 1.16, 0.98), (2.62, 1.32, 1.12, 0.96)], "lowsteel", 14, square=3.2)
+    cast(m, c, [(2.62, 1.28, 1.08, 0.92), (3.08, 1.16, 0.90, 0.86)], "lantern", 14, square=3.2)
+    lid = cast(m, c, [(3.06, 1.32, 1.12, 1.00), (3.24, 1.32, 1.12, 1.00), (3.36, 1.16, 0.96, 0.86)], "team", 14, cap="team", square=3.2)
+    rivets(m, lid[-1], UP, 0.28, 0.034, 0.09)
+    with m.only(0, 1):
+        for t in np.linspace(-1.2, 1.2, 5):
+            m.box([1.24 * np.sin(t), 2.86, c + 1.02 * np.cos(t)], [0.12, 0.46, 0.12], "iron")
+    with m.only(0, 2):    # the water cannon that washes ramps into the sand
+        m.lathe([0.55, 3.34, 3.0], [(0.24, 0), (0.24, 0.14), (0.14, 0.20), (0.14, 0.40)], "iron", 10, cap="iron")
+        m.tube([0.55, 3.72, 2.85], [0.55, 3.84, 3.75], 0.11, "gilt", 8, thin=0.08)
+    # The road in two packs, each three leaves high.
+    for z in (-3.62, -0.42):
+        with m.same("pack"):
+            for n, (y, wide, long) in enumerate(((2.26, 3.20, 2.90), (2.62, 3.36, 3.04))):
+                m.box([0, y, z], [wide, 0.32, long], ("iron", "lowsteel")[n], bottom=True, bevel=0.04)
+            m.box([0, 2.87, z], [3.36, 0.18, 3.10], "iron", "road", bottom=True, bevel=0.03)
+            for side in (-1, 1):
+                m.box([side * 1.53, 2.95, z], [0.30, 0.16, 3.10], "caution", bottom=True, bevel=0.02)
+            for q in (-0.98, 0.0, 0.98):
+                m.box([0, 2.975, z + q], [0.20, 0.05, 0.60], "craneyellow")
+        for side in (-1, 1):
+            for q in (-0.9, 0.9):
+                with m.only(0, 2), m.same("hinge"):
+                    m.tube([side * 1.68, 2.62, z + q - 0.22], [side * 1.68, 2.62, z + q + 0.22], 0.15, "gilt", 8)
+    # The crane on the left, over the road.
+    x, z = -1.20, 1.62
+    m.lathe([x, 2.02, z], [(0.44, 0), (0.44, 0.22), (0.32, 0.30), (0.28, 1.60)], ["iron", "iron", "craneyellow"], 12, cap="iron")
+    a, b, e = np.array([x, 3.74, z + 0.25]), np.array([-0.95, 4.34, -2.3]), np.array([-0.55, 3.92, -4.7])
+    m.box([x, 3.66, z], [0.62, 0.50, 0.70], "craneyellow", bottom=True, bevel=0.05)
+    m.beam(a, b, 0.36, "craneyellow")
+    m.beam(b + [0, 0, 0.15], e, 0.26, "craneyellow")
+    with m.only(0, 2):
+        m.tube(b - [0.26, 0, 0], b + [0.26, 0, 0], 0.26, "iron", 10)
+        m.tube(e - [0.18, 0, 0], e + [0.18, 0, 0], 0.24, "iron", 10)
+        m.tube(e, e - [0, 0.62, 0], 0.06, "iron", 5)
+        m.box(e - [0, 0.66, 0], [0.22, 0.24, 0.22], "gilt", bottom=True)
+        m.tube([x, 2.75, z - 0.35], a * 0.62 + b * 0.38, 0.11, "iron", 8)
+    for side in (-1, 1):
+        parts.aerial(m, side * 1.05, 3.28, 2.42, 1.6)
+    return m
+
+
+# ---- North Korea ----
+
+def commando(m, x, y, z):
+    """A soldier who sits: large enough that one can count them from the height of play."""
+    with m.same("commando"):
+        m.place(x, y, z)
+        with m.only(0, 2):
+            m.box([0, 0.28, -0.06], [0.42, 0.56, 0.60], "iron", taper=(0.85, 0.9), bevel=0.03)
+            m.lathe([0, 0.54, 0], [(0.24, 0), (0.33, 0.42), (0.26, 0.62), (0.10, 0.70)], "lowsteel", 8)
+            m.lathe([0, 1.18, 0.03], [(0.20, 0), (0.22, 0.14), (0.15, 0.27)], "bone", 8, cap="bone")
+        with m.only(0, 1):
+            m.tube([-0.26, 0.80, 0.22], [0.30, 1.10, 0.34], 0.05, "iron", 6)
+        with m.only(3):
+            m.box([0, 0.75, 0], [0.5, 1.3, 0.5], "lowsteel", "bone", taper=(0.7, 0.7))
+        m.place()
+
+
+def sea_tigers():
+    """A flat fast boat with the head of a tiger: striped back, burning eyes, fangs of brass at the bow. Three great engines spit fire behind six commandos."""
+    m = Forge(1024, 306)
+    m.lighter = True
+    m.dusty = False
+    # Along the hull: z, half the width of the deck and its height, the same for the chine, the keel, and the floor.
+    rows = np.array([(-4.55, 1.50, 1.05, 1.34, 0.40, -0.16, 0.56), (-1.45, 1.56, 1.08, 1.40, 0.42, -0.24, 0.56), (-1.44, 1.56, 1.08, 1.40, 0.42, -0.24, 1.06),
+                     (0.60, 1.56, 1.12, 1.34, 0.48, -0.25, 1.10), (1.90, 1.50, 1.20, 1.16, 0.60, -0.22, 1.18), (3.10, 1.34, 1.31, 0.90, 0.76, -0.10, 1.29),
+                     (4.20, 1.02, 1.44, 0.58, 1.00, 0.16, 1.42), (5.10, 0.56, 1.56, 0.26, 1.27, 0.62, 1.54), (5.55, 0.20, 1.62, 0.06, 1.42, 1.05, 1.60)])
+    skin = lambda pick, material, crease=30: m.sheet([pick(*row) for row in rows], material, False, crease, coarse=((0, 1, 2, 3, 5, 6, 7, 8), range(len(pick(*rows[0])))))
+    for _ in m.both("hull"):
+        skin(lambda z, w, h, c, e, k, f: [(0, k, z), (c, e, z)], "dark")
+        skin(lambda z, w, h, c, e, k, f: [(c, e, z), (c + 0.10, e + 0.05, z), (w, h, z)], "lowsteel", 20)
+        way = lambda *places: [(np.interp(z, rows[:, 0], rows[:, 1]) + 0.03, np.interp(z, rows[:, 0], rows[:, 2]) + 0.02, z) for z in places]
+        m.hose(way(-4.94, -3.2, -1.50), 0.24, "iron", 8)
+        m.hose(way(-1.50, -0.20, 1.30, 2.50, 3.60, 4.60, 5.20) + [(0.06, 1.68, 5.70)], 0.24, "team", 8)
+        for z in (-4.0, -2.4, -0.8, 0.8):
+            with m.only(0, 1):
+                m.hose(way(z - 0.10, z + 0.10), 0.265, "gilt" if z < -1.5 else "iron", 8)
+        # The step beside the seats, in the colour of the side.
+        m.box([1.28, 1.02, -3.0], [0.46, 0.16, 3.1], "tigerskin", bottom=True, bevel=0.02)
+        m.face([(1.06, 0.55, -4.5), (1.06, 0.55, -1.45), (1.06, 1.0, -1.45), (1.06, 1.0, -4.5)], "iron")
+        # A burning eye, and a fang.
+        eye = [(0.24, 4.16), (0.74, 3.72), (0.84, 4.02), (0.52, 4.50)]
+        m.slab(eye[::-1], 1.40, 1.60, "sunfire")
+        brow = [(0.20, 3.96), (0.80, 3.40), (0.88, 3.66), (0.24, 4.18)]
+        m.slab(brow[::-1], 1.40, 1.72, "iron", bevel=0.02)
+        with m.only(0, 2):
+            m.solid([[[0.24, 1.50, 5.78], [0.44, 0.80, 5.66], [0.58, 1.50, 5.50]], [[0.58, 1.50, 5.50], [0.44, 0.80, 5.66], [0.26, 1.50, 5.40]], [[0.26, 1.50, 5.40], [0.44, 0.80, 5.66], [0.24, 1.50, 5.78]]], "gilt")
+    # Decks: the floor of the cockpit is dark; all in front of it is a tiger.
+    m.face([(-1.08, 0.575, -1.46), (1.08, 0.575, -1.46), (1.08, 0.575, -4.50), (-1.08, 0.575, -4.50)], "dark")
+    fore = [r for r in rows[2:]]
+    m.sheet([[(max(w - 0.06, 0.05), f + 0.05, z), (min(0.06 - w, -0.05), f + 0.05, z)] for z, w, h, c, e, k, f in fore], "tigerskin", coarse=((0, 1, 3, 4, 5, 6), range(2)))
+    m.face([(-1.34, 0.57, -1.445), (-1.34, 1.10, -1.445), (1.34, 1.10, -1.445), (1.34, 0.57, -1.445)], "iron")
+    m.box([0, 0.80, -4.56], [2.80, 0.62, 0.16], "lowsteel", bottom=True)
+    ball(m, 0, 1.70, 5.50, 0.22, "iron", "nose")
+    # The wheelhouse.
+    c = 0.05
+    cast(m, c, [(1.10, 1.16, 1.30, 1.20), (1.56, 1.10, 1.14, 1.14)], "lowsteel", 14, square=2.8)
+    cast(m, c, [(1.56, 1.06, 1.08, 1.08), (2.00, 0.90, 0.80, 0.96)], "lantern", 14, square=2.8)
+    cast(m, c, [(1.98, 1.06, 1.00, 1.10), (2.14, 1.06, 1.00, 1.10), (2.26, 0.90, 0.84, 0.94)], "team", 14, cap="team", square=2.8)
+    with m.only(0, 1):
+        for t in np.linspace(-2.4, 2.4, 7):
+            m.box([1.02 * np.sin(t), 1.78, c + 1.0 * np.cos(t)], [0.11, 0.44, 0.11], "iron")
+    with m.only(0, 2):
+        m.lathe([0, 2.24, -0.25], [(0.30, 0), (0.30, 0.14), (0.40, 0.18), (0.40, 0.28), (0.2, 0.36)], ["iron", "iron", "gilt", "iron"], 12, cap="iron")
+    for side in (-1, 1):
+        parts.aerial(m, side * 0.80, 2.2, -0.80, 1.6)
+    for z in (-1.98, -2.86, -3.74):
+        for side in (-1, 1):
+            commando(m, side * 0.52, 0.57, z)
+    # The engines: thick drums with a brass ring and fire behind.
+    for x in (-0.92, 0, 0.92):
+        with m.same("engine"):
+            drum(m, x, 1.36, [(-5.34, 0.32), (-5.18, 0.42), (-4.55, 0.42), (-4.34, 0.28)], "iron", 12, "iron")
+            with m.only(0, 2):
+                drum(m, x, 1.36, [(-4.90, 0.45), (-4.66, 0.45)], "gilt", 12)
+            drum(m, x, 1.36, [(-5.05, 0.02), (-5.36, 0.32)], "ember", 12)
+            m.box([x, 0.55, -4.95], [0.26, 1.15, 0.42], "iron", bottom=True, taper=(1.2, 1.2))
+    m.part = 1
+    m.lathe([0, 1.18, 2.60], [(0.60, 0), (0.60, 0.16), (0.50, 0.22)], "iron", 14, cap="iron")
+    cast(m, 2.60, [(1.38, 0.52, 0.52, 0.56), (1.86, 0.56, 0.54, 0.60), (2.08, 0.42, 0.38, 0.46)], "lowsteel", 12, cap="forged", square=2.4)
+    with m.only(0, 2):
+        m.lathe([0, 2.06, 2.50], [(0.22, 0), (0.22, 0.1), (0.14, 0.15)], "gilt", 10, cap="iron")
+    m.part = 2
+    for x in (-0.14, 0.14):
+        with m.same("gun"):
+            m.tube([x, 1.80, 3.0], [x, 1.80, 4.62], 0.085, "iron", 8)
+            with m.only(0, 2):
+                m.tube([x, 1.80, 4.30], [x, 1.80, 4.68], 0.115, "iron", 8)
+    m.part = 0
+    return m
+
+
+def turtle():
+    """A turtle of iron: an oval shell of thick plates with brass spikes, four flippers over its tracks, a tail, and a head with burning eyes and fire in its mouth. The shell rises and lets the flames out."""
+    m = Forge(1024, 307)
+    m.lighter = True
+    wide, long = 3.12, 3.62
+    e = lambda t, k, y: np.array([wide * k * np.sin(t), y, long * k * np.cos(t)])
+    ring = lambda k, y, n: [e(t, k, y) for t in np.arange(n) * TURN / n]
+    for _ in m.both("side"):
+        running_gear(m, 1.72, [2.3, 1.15, 0.0, -1.15, -2.3], 0.44, 0.84, (2.95, 0.80), (-2.95, 0.80), 0.42, dark=True)
+        # The flippers: broad paddles of armour that reach out over the ground.
+        for way, tip in ((1, 3.98), (-1, 3.66)):
+            line = [(1.20, 1.9 * way), (2.55, 1.35 * way), (3.10, 2.15 * way), (3.06, 3.00 * way), (2.42, tip * way), (1.62, 3.72 * way), (1.20, 3.0 * way)]
+            line = line[::-1] if way > 0 else line
+            shrunk = [(2.1 + (x - 2.1) * 0.86, 2.75 * way + (z - 2.75 * way) * 0.88) for x, z in line]
+            m.slab(line, 1.02, 1.24, "lowsteel", "team", high=line, bevel=0.03, bottom=True)
+            m.slab(shrunk, 1.22, 1.38, "team", bevel=0.04)
+            for q in (0.32, 0.64):
+                a, b = np.array([1.35, 1.39, (1.9 + 1.6 * q) * way]), np.array([2.85, 1.39, (1.6 + 1.9 * q) * way])
+                m.gap([a, b], UP, 0.06)
+            for x, z in ((1.86, 3.82), (2.42, tip), (2.88, 3.36)):
+                with m.only(0, 2), m.same("claw"):
+                    m.place(x, 1.12, (z - 0.06) * way, np.arctan2(x - 1.6, 1.6 * way))
+                    m.box([0, 0, 0.10], [0.24, 0.20, 0.44], "gilt", bottom=True, taper=(0.6, 0.7))
+                    m.place()
+    # The belly, and the fire under the shell.
+    m.sheet([ring(0.62, 0.66, 20), ring(0.90, 1.00, 20), ring(0.92, 1.44, 20)], "dark", True, 30)
+    m.sheet([ring(0.92, 1.44, 20), ring(0.84, 1.50, 20)], "gilt", True, 30)
+    m.sheet([ring(0.84, 1.46, 20), ring(0.80, 2.05, 20), ring(0.56, 2.44, 20)], "ember", True, 30)
+    m.face(ring(0.56, 2.44, 20), "ember", coarse=list(range(0, 20, 2)))
+    for t in (np.arange(10) + 0.5) * TURN / 10:
+        with m.only(0, 2), m.same("nozzle"):
+            m.place(*e(t, 0.84, 1.60), t)
+            m.lathe([0, 0, 0], [(0.16, -0.1), (0.16, 0.1)], "iron", 6, cap="iron")
+            m.place()
+    # Neck, head and tail.
+    oval = lambda z, w, h, y: parts.section(parts.oval(w, h, 12, 2.6), z, 0, y)
+    m.loft([oval(2.7, 0.62, 0.42, 1.30), oval(3.75, 0.56, 0.40, 1.46)], "iron", crease=35)
+    for z in (3.32, 3.60):
+        with m.only(0, 1):
+            m.loft([oval(z - 0.07, 0.66, 0.48, 1.42), oval(z + 0.07, 0.66, 0.48, 1.42)], "gilt", crease=35)
+    m.loft([oval(3.66, 0.62, 0.40, 1.62), oval(3.95, 0.88, 0.52, 1.66), oval(4.50, 0.84, 0.48, 1.64), oval(4.98, 0.56, 0.36, 1.60), oval(5.20, 0.34, 0.24, 1.56)], "forged", crease=35)
+    m.box([0, 1.10, 4.42], [1.02, 0.18, 1.20], "forged", bottom=True, bevel=0.05, taper=(1.05, 1))
+    m.box([0, 1.24, 4.44], [0.92, 0.18, 1.12], "ember", bottom=True)
+    with m.only(0, 2):    # a beak of brass
+        m.solid([[[-0.36, 1.62, 5.12], [0.36, 1.62, 5.12], [0, 1.30, 5.30]][::1], [[0.36, 1.62, 5.12], [-0.36, 1.62, 5.12], [0, 1.84, 5.04]], [[-0.36, 1.62, 5.12], [0, 1.30, 5.30], [0, 1.84, 5.04]], [[0, 1.30, 5.30], [0.36, 1.62, 5.12], [0, 1.84, 5.04]]], "gilt")
+    for _ in m.both("eye"):
+        ball(m, 0.60, 1.98, 4.42, 0.21, "sunfire", "eye")
+        with m.only(0, 2):
+            m.solid([[[0.24, 2.10, 4.72], [0.92, 2.20, 4.30], [0.80, 2.34, 3.84], [0.20, 2.22, 4.0]], [[0.24, 2.0, 4.66], [0.20, 2.12, 4.0], [0.80, 2.24, 3.84], [0.92, 2.10, 4.30]],
+                     [[0.24, 2.0, 4.66], [0.92, 2.10, 4.30], [0.92, 2.20, 4.30], [0.24, 2.10, 4.72]], [[0.92, 2.10, 4.30], [0.80, 2.24, 3.84], [0.80, 2.34, 3.84], [0.92, 2.20, 4.30]]], "team")
+    m.tube([0, 1.36, -2.9], [0, 1.16, -4.18], 0.42, "forged", 10, thin=0.06)
+    # ---- The shell, which rises ----
+    m.part = 2
+    m.sheet([ring(0.95, 1.52, 24), ring(1.05, 1.60, 24), ring(1.05, 1.84, 24), ring(0.98, 1.92, 24)], "lowsteel", True, 25, coarse=(range(4), range(0, 24, 2)))
+    m.sheet([ring(1.0, 1.86, 24), ring(0.80, 2.46, 24), ring(0.50, 3.05, 24), ring(0.20, 3.30, 24)], "dark", True, 60, coarse=(range(4), range(0, 24, 2)))
+    m.sheet([ring(0.20, 2.5, 12), ring(0.70, 2.1, 12), ring(0.95, 1.52, 12)], "dark", True, 60)
+    high = lambda k: 1.90 + 1.44 * (1 - k ** 2) ** 0.80    # the dome
+    at = lambda t, k, up=0.0: e(t, k, high(min(k, 0.999)) + up)
+
+    def scale(t0, t1, k0, k1, material, name, bend=0.0):
+        """A plate of the shell from one ring to the next, thick, its top smaller than its foot."""
+        a, b, g = t0, t1, 0.018
+        foot = [at(a + g / k0, k0), at(b - g / k0, k0), at(b - g / k1 - bend, k1), at(a + g / k1 + bend, k1)]
+        middle = np.mean(foot, 0)
+        out = unit(np.cross(foot[1] - foot[0], foot[3] - foot[0])) * 0.15
+        top = [middle + (p - middle) * 0.88 + out for p in foot]
+        m.solid([top] + [[foot[k], foot[(k + 1) % 4], top[(k + 1) % 4], top[k]] for k in range(4)], material, 0.035)
+        rivets(m, top, out, 0.40, 0.045, 0.12)
+        return np.mean(top, 0), unit(out)
+    spikes = []
+    for n in range(12):
+        t0, t1 = (n - 0.5) * TURN / 12, (n + 0.5) * TURN / 12
+        spikes.append(scale(t0, t1, 0.985, 0.76, "forged" if n % 2 else "lowsteel", "rim"))
+    for n in range(6):
+        t0, t1 = (n - 0.5) * TURN / 6, (n + 0.5) * TURN / 6
+        spikes.append(scale(t0, t1, 0.735, 0.33, "team", "large", 0.05))
+    top = [at((n + 0.5) * TURN / 6, 0.31) for n in range(6)]
+    over = [np.array([p[0] * 0.80, 3.44, p[2] * 0.80]) for p in top]
+    m.solid([over] + [[top[k], top[(k + 1) % 6], over[(k + 1) % 6], over[k]] for k in range(6)], "gilt", 0.04)
+    for n, (p, way) in enumerate(spikes):
+        if n < 12 and n % 2 == 0:
+            continue
+        side = unit(np.cross(way, [0.3, 0, 1.0]))
+        other = np.cross(way, side)
+        r = 0.20 if n < 12 else 0.17
+        foot = [p + (side * np.cos(t) + other * np.sin(t)) * r for t in np.arange(5) * TURN / 5]
+        with m.only(0, 2), m.same("spike"):
+            m.solid([[foot[k], foot[(k + 1) % 5], p + way * 0.52] for k in range(5)], "gilt")
+    m.part = 0
+    return m
+
+
+# ---- Iran ----
+
+def drone_truck():
+    """A truck with a round bonnet and a stair of two broad steps on its back. On each step lie two great drones like arrowheads, in the colour of the side."""
+    m = Forge(1024, 308)
+    m.lighter = True
+    for _ in m.both("side"):
+        for z in (2.62, -1.52, -2.72):
+            d.wheel(m, 1.03, z, 0.54, 0.46, hub="forged", lugs=16, bolts=8)
+        arc_guard(m, 0.62, 1.28, 0.54, 2.62, 0.70, -1.35, 1.35, 7)
+        with m.only(0, 2):
+            m.box([1.04, 0.72, 1.20], [0.44, 0.40, 1.10], "lowsteel", bottom=True, bevel=0.04)
+            m.box([1.02, 0.80, -0.35], [0.46, 0.50, 1.00], "iron", bottom=True, bevel=0.04)
+        d.lamp(m, 0.94, 1.30, 3.20, 0.24, 0.22)
+        exhaust(m, 1.10, 1.05, 2.86, 0.46, 0.15, 10)
+        parts.lamp(m, 0.98, 1.0, -3.92, 0.08, "tail", -1, "red")
+    m.box([0, 0.84, -0.1], [0.90, 0.36, 7.3], "dark", bottom=True)
+    # The bonnet: a boiler with a ring of brass.
+    drum(m, 0, 1.12, [(1.80, 0.66), (3.30, 0.66)], "team", 16)
+    drum(m, 0, 1.12, [(3.28, 0.70), (3.30, 0.76), (3.50, 0.76), (3.54, 0.70), (3.54, 0.55), (3.46, 0.53)], "gilt", 16, front="black")
+    with m.baked():
+        for x in np.linspace(-0.42, 0.42, 5):
+            h = np.sqrt(0.52 ** 2 - x * x)
+            m.tube([x, 1.12 - h, 3.49], [x, 1.12 + h, 3.49], 0.045, "iron", 8)
+    m.box([0, 0.66, 3.64], [2.30, 0.28, 0.22], "caution", bottom=True, bevel=0.04)
+    body(m, [[(0.98, 0.80, 0.70), (1.06, 1.24, 0.68), (1.04, 1.60, 0.68), (0.90, 2.28, 0.76)], [(0.98, 0.80, 1.90), (1.06, 1.24, 1.92), (1.04, 1.60, 1.90), (0.90, 2.28, 1.62)]], "lowsteel", bevel=0.06)
+    m.slab([(1.02, 1.84), (1.02, 0.66), (-1.02, 0.66), (-1.02, 1.84)], 2.26, 2.44, "team", inset=0.03, bevel=0.05, bottom=True)
+    rivets(m, [[-0.98, 2.44, 1.78], [0.98, 2.44, 1.78], [0.98, 2.44, 0.70], [-0.98, 2.44, 0.70]], UP, 0.24, 0.028)
+    for x in (-0.46, 0.46):
+        with m.same("pane"):
+            m.face([[x - 0.38, 1.68, 1.875], [x + 0.38, 1.68, 1.875], [x + 0.36, 2.20, 1.665], [x - 0.36, 2.20, 1.665]], "lantern")
+    for _ in m.both("cab"):
+        m.face([[1.032, 1.66, 1.74], [1.032, 1.66, 0.94], [0.925, 2.18, 0.98], [0.925, 2.18, 1.56]], "glass")
+        m.gap([[1.07, 0.88, 0.90], [1.07, 1.56, 0.90]], [1, 0, 0], 0.03)
+    # The bed.
+    m.box([0, 1.20, -1.70], [2.46, 0.16, 4.40], "lowsteel", bottom=True, bevel=0.03)
+    m.box([0, 1.54, -0.10], [1.80, 0.56, 0.90], "iron", bottom=True, bevel=0.04)
+    for side in (-1, 1):
+        with m.only(0, 2), m.same("ram"):
+            m.tube([side * 0.80, 1.30, 0.20], [side * 0.80, 2.30, 0.42], 0.13, "gilt", 8)
+    # The stair leans back: two steps, each with two dark cells and two drones that lie in front of them.
+    m.place(0, 1.36, -3.72, 0, -0.27)
+    half, step, rise = 1.28, 2.25, 0.94
+    for n in range(2):
+        z0, z1, y = (1 - n) * step, (2 - n) * step, 0.74 + rise * n
+        m.box([0, y / 2, (z0 + z1) / 2], [half * 2, y, step], "lowsteel", "iron", bottom=True, bevel=0.03)
+        with m.only(0, 2):
+            m.box([0, y - 0.06, z1 - 0.03], [half * 2 + 0.06, 0.18, 0.12], "lowsteel", bottom=True, bevel=0.02)
+        for x in (-0.62, 0.62):
+            if n:
+                with m.only(0, 2), m.same("cell"):
+                    m.face([[x - 0.46, y - 0.74, z1 + 0.012], [x + 0.46, y - 0.74, z1 + 0.012], [x + 0.46, y - 0.16, z1 + 0.012], [x - 0.46, y - 0.16, z1 + 0.012]], "black")
+            with m.same("drone"):
+                q = z0 + 0.98
+                top, low = y + 0.27, y + 0.14
+                wing = [(x, q + 1.24), (x - 0.17, q + 0.86), (x - 0.60, q - 0.62), (x - 0.60, q - 0.88), (x + 0.60, q - 0.88), (x + 0.60, q - 0.62), (x + 0.17, q + 0.86)]
+                m.slab(wing[::-1], low, top, "iron", "team", high=[(x + (a - x) * 0.94, q + (b - q) * 0.95) for a, b in wing[::-1]], bottom=True, bevel=0.02)
+                with m.only(0, 1):
+                    drum(m, x, top + 0.02, [(q - 0.94, 0.13), (q + 0.60, 0.13), (q + 0.95, 0.10), (q + 1.32, 0.02)], ["bone", "bone", "gilt"], 8, back="ember")
+                with m.only(0, 2):
+                    for w in (-0.54, 0.54):
+                        m.box([x + w, top + 0.10, q - 0.70], [0.05, 0.26, 0.34], "iron", taper=(1, 0.6))
+    for _ in m.both("stair"):
+        for n in range(2):
+            z0, z1, y = (1 - n) * step, (2 - n) * step, 0.74 + rise * n
+            m.row([half + 0.005, y - 0.24, z0 + 0.12], [half + 0.005, y - 0.24, z1 - 0.12], [1, 0, 0], 0.24, 0.03, "forged")
+            with m.only(0, 1):
+                m.box([half + 0.02, y / 2, z0 + 0.10], [0.08, y, 0.12], "iron", bottom=True)
+    m.place()
+    # The mast that speaks to the drones.
+    with m.only(0, 2):
+        m.tube([1.18, 1.25, 0.02], [1.18, 4.40, 0.02], 0.06, "iron", 6)
+        for y, long in ((4.30, 0.34), (3.92, 0.34)):
+            m.tube([1.18 - long, y, 0.02], [1.18 + long, y, 0.02], 0.045, "gilt", 5)
+    return m
+
+
+def mirror_tank():
+    """A tank whose turret is a great cut stone: flat mirrors from night blue to the light of ice, held by gold. Pointed arches of gold stand on its skirts."""
+    m = Forge(1024, 309)
+    m.lighter = True
+    chassis(m, 1.50, 0.80, [2.80, 1.70, 0.60, -0.50, -1.60, -2.70], 0.44, (3.66, 0.82), (-3.70, 0.80), 0.42, 1.36, 1.56, -4.28, 4.28)
+    for _ in m.both("flank"):
+        # Arches of gold with mirrors in them, one on each skirt.
+        for n in range(4):
+            z = 2.91 - 0.12 - 1.66 * (n + 0.5)
+            with m.only(0, 2), m.same("arch"):
+                arch = [(-0.52, 0.66), (0.52, 0.66), (0.52, 0.98), (0.30, 1.18), (0, 1.32), (-0.30, 1.18), (-0.52, 0.98)]
+                outer = [[2.05, y, z - a] for a, y in arch]
+                m.solid([outer] + [[[1.98, p[1], p[2]], [1.98, q[1], q[2]], q, p] for p, q in zip(outer, outer[1:] + outer[:1])], "gilt")
+                m.face([[2.056, 0.99 + (y - 0.99) * 0.74, z - a * 0.76] for a, y in arch], "mirror_c" if n % 2 else "mirror_b")
+        exhaust(m, 1.44, 1.42, 2.46, -3.62, 0.25)
+        with m.only(0, 2):
+            m.box([1.50, 1.62, -2.35], [0.70, 0.34, 1.20], "lowsteel", bevel=0.04)
+    m.box([0, 1.70, -3.30], [2.05, 0.26, 1.60], "team", bevel=0.05)
+    d.louvres(m, [[-0.60, 1.835, -2.95], [0.60, 1.835, -2.95], [0.60, 1.835, -3.75], [-0.60, 1.835, -3.75]], count=5, deep=0.06, frame=0.06, material="lowsteel")
+    # The stone: a foot of gold, then two rows of flat mirrors turned against each other, and a table on top in the colour of the side.
+    m.part = 1
+    c, n = -0.4, 8
+    m.lathe([0, 1.56, c], [(1.55, 0), (1.66, 0.10), (1.66, 0.28), (1.50, 0.34)], ["iron", "gilt", "gilt"], 24)
+    p = lambda r, y, half: [np.array([r * np.sin((k + half) * TURN / n), y, c + r * np.cos((k + half) * TURN / n)]) for k in range(n)]
+    a, b, e, g = p(1.52, 1.86, 0.5), p(2.00, 2.34, 0.0), p(1.62, 2.92, 0.5), p(0.98, 3.34, 0.0)
+    stone = lambda k, light: MIRRORS[(k * 3 + light) % 4]
+    for k in range(n):
+        q = (k + 1) % n
+        m.face([a[k - 1], a[k], b[k]], stone(k, 3))
+        m.face([a[k], b[q], b[k]], stone(k, 0))
+        m.face([b[k], b[q], e[k]], stone(k, 1))
+        m.face([b[k], e[k], e[k - 1]], stone(k, 2))
+        m.face([e[k - 1], e[k], g[k]], stone(k, 0))
+        m.face([e[k], g[q], g[k]], stone(k, 1))
+        with m.only(0, 2):    # gold holds the widest edge
+            m.beam(b[k], b[q], 0.13, "gilt")
+        with m.only(0, 1):
+            m.beam(b[k], e[k], 0.07, "gilt")
+            m.beam(b[k], e[k - 1], 0.07, "gilt")
+            m.beam(e[k], g[k], 0.06, "gilt")
+            m.beam(e[k], g[q], 0.06, "gilt")
+    table = [v + [0, 0.10, 0] for v in g]
+    m.solid([table] + [[g[k], g[(k + 1) % n], table[(k + 1) % n], table[k]] for k in range(n)], ["team"] + ["gilt"] * n, 0.02)
+    m.lathe([0, 3.42, c], [(0.36, 0), (0.30, 0.10), (0.12, 0.18), (0.20, 0.32), (0.03, 0.62)], "gilt", 10)
+    # The gun: a thick rod of glass in rings of gold.
+    m.box([0, 2.24, 1.55], [0.96, 0.62, 0.62], "team", bottom=True, bevel=0.08)
+    m.part = 2
+    m.tube([0, 2.20, 1.75], [0, 2.20, 5.75], 0.17, "iron", 10, thin=0.14)
+    for z, r in ((2.30, 0.27), (3.45, 0.24), (4.60, 0.22)):
+        with m.only(0, 2):
+            m.tube([0, 2.20, z - 0.16], [0, 2.20, z + 0.16], r, "gilt", 10)
+    m.tube([0, 2.20, 5.60], [0, 2.20, 6.14], 0.26, "gilt", 10)
+    m.disc([0, 2.20, 6.15], [0, 0, 1], 0.19, "mirror_c", 10)
+    m.part = 0
+    return m
+
+
+MODELS = {name.replace("_", "-"): (make, "units") for name, make in dict(
+    furnace=furnace, icebreaker=icebreaker, carrier_hunter=carrier_hunter, sun_chariot=sun_chariot, crossing_rig=crossing_rig,
+    sea_tigers=sea_tigers, turtle=turtle, drone_truck=drone_truck, mirror_tank=mirror_tank).items()}
