@@ -11,7 +11,7 @@ internal static class FilmCheck
         string? Option(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
         MatchSetup setup = Option("mission") is { } mission ? MissionPlan.Find(mission)!.Setup(level, BotLevel.Medium)
             : args.Contains("survival") ? MatchSetup.Survive(seed, map, level, BotLevel.Hard)
-            : MatchSetup.Teams(seed, map, teams, level, mode: args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Landmarks = args.Contains("places"), Harbour = args.Contains("harbour"), Boons = args.Contains("powers") };
+            : MatchSetup.Teams(seed, map, teams, level, mode: args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Landmarks = args.Contains("places"), Harbour = args.Contains("harbour"), Boons = args.Contains("powers"), Giants = !args.Contains("nogiants") };
         if (Option("first") is { } own) setup.Players[0] = setup.Players[0] with { Computer = Enum.Parse<BotLevel>(own, true) };
         if (Option("mission") == null)
         {
