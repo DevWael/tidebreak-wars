@@ -42,7 +42,9 @@ public sealed partial class Builder
     }
 
     /// <summary>How much of the army may be ships, in tenths of its price.</summary>
-    private int FleetShare => FightsAtSea ? Map.Clock.Still ? 6 : 4 : Sea switch
+    private int FleetShare => Math.Min(8, (UsualShare * _character.Ships + 50) / 100);
+
+    private int UsualShare => FightsAtSea ? Map.Clock.Still ? 6 : 4 : Sea switch
     {
         SeaWorth.Great => 3 + _taste % 2,
         SeaWorth.Good => 2 + _taste % 3,            // some commanders love the sea more than others

@@ -22,15 +22,16 @@ public sealed partial class Builder
         get
         {
             int wanted = Me.Money > Rich && !_growing ? MostTurrets : 1;
-            if (Spreads) return Math.Max(1, MostTurrets); // by what stands at its door, and for each base: Builder.Growth.cs
+            wanted += _character.Guns;
+            if (Spreads) return Math.Max(1, MostTurrets + _character.Guns); // by what stands at its door, and for each base: Builder.Growth.cs
             // Among many players every gun at home makes the match longer, and there it should come to an end: docs/teams.md.
             // So one is enough also for the rich: each of them does more than the turrets of before.
-            if (_many && !_match.IsSiege) return 1;
+            if (_many && !_match.IsSiege) return 1 + _character.Guns;
             if (_level == BotLevel.Easy) return wanted;
             bool hurt = false;
             foreach (int i in _buildings) hurt |= _world.Quiet(i) < 60 * Second;
             // One more when the base has what it needs, and one more after an attack.
-            return Math.Max(wanted, 1 + (Guarding && _world.Tick > 5 * Minute ? 1 : 0) + (hurt && _world.Tick > 3 * Minute ? 1 : 0) + (_level >= BotLevel.Hard && _world.Tick > 12 * Minute ? 1 : 0));
+            return Math.Max(wanted, 1 + _character.Guns + (Guarding && _world.Tick > 5 * Minute ? 1 : 0) + (hurt && _world.Tick > 3 * Minute ? 1 : 0) + (_level >= BotLevel.Hard && _world.Tick > 12 * Minute ? 1 : 0));
         }
     }
 
@@ -78,6 +79,7 @@ public sealed partial class Builder
             if (another && has.Contains(SortOf(unit)) || unit.OnWater && !ships) continue;
             long score = GoodFor(unit, air);
             if (unit.Army is not ("nato" or "soviet")) score = score * 11 / 10; // what only its country has it knows best
+            if (unit.Range >= LongShot) score = score * _character.Far / 100;
             int have = Count(type);
             // Of everything something, but some are made to stand together.
             int fond = 0;
