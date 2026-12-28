@@ -64,7 +64,7 @@ public partial class Battle
     /// <summary>The match up to now, or null when nobody will want to see it: another replay, or a match for pictures and tests.</summary>
     internal (ReplayHead Head, Tape Tape)? TakeReplay()
     {
-        if (_demo || Replay != null || _step.IsFaulted) return null;
+        if (_demo || Match.Trial || Replay != null || _step.IsFaulted) return null;
         try { _step.Wait(); } // a part of a tick at most
         catch (AggregateException) { return null; }
         if (_replayTaken == Match.World.Tick) return null;

@@ -60,6 +60,7 @@ public partial class Main
             ShowTogether(page);
             return;
         }
+        if (name.EndsWith("survival")) { MatchChoice.SetSurvival(true); MatchChoice.SetLevel(BotLevel.Hard); MatchChoice.SetMap("Storm Coast"); } // no text
         SampleTable table = SampleTable.Set();
         AddChild(table);
         var screen = new TogetherScreen(session: name.StartsWith("together-guest") ? table.Guest : table.Host); // no text

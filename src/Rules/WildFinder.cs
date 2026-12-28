@@ -48,7 +48,8 @@ internal sealed class WildFinder
         if (climate == "salt-coast" && land.Sand() is var sand && land.IsFair(WildKind.Sand, sand)) return new WildPlan(WildKind.Sand, sand);
         if (climate is "ember" or "coral" && land.Noses(true) is var fire && land.IsFair(WildKind.Volcano, fire)) return new WildPlan(WildKind.Volcano, fire);
         if (land.Noses(false) is var rock && land.IsFair(WildKind.Slide, rock)) return new WildPlan(WildKind.Slide, rock);
-        return land.Shores(false) is { Length: > 0 } wind ? new WildPlan(WildKind.Whirl, wind) : null;
+        // Somebody can draw a coast on which nothing is fair: there the land lies still.
+        return land.Shores(false) is { Length: > 0 } wind && (NewCoast.Coast.NumberOf(plan.Id) != null || land.IsFair(WildKind.Whirl, wind)) ? new WildPlan(WildKind.Whirl, wind) : null;
     }
 
     /// <summary>At least two places, and for each two neighbours one that is even or two that make up for each other.</summary>

@@ -5,7 +5,7 @@ using Xunit;
 namespace TidebreakWars.Rules.Tests;
 
 /// <summary>The wild land: when it wakes, whom it harms, what it leaves, and that nothing changes without it.</summary>
-public class WildTests
+public class WildTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const int Second = Tide.TicksPerSecond;
     private const string Island = "Ember Island";
@@ -428,5 +428,22 @@ public class WildTests
     public void The_menu_knows_of_every_map_whether_there_is_something()
     {
         foreach (MapPlan map in MapFile.All) Assert.Equal(WildPlan.Of(map.Id) != null, WildPlan.IsThere(map.Title));
+    }
+
+    [Theory]
+    [InlineData("Two shores")]
+    [InlineData("River")]
+    [InlineData("Full wood")]
+    [InlineData("Eight islands")]
+    [InlineData("Scribble")]
+    [InlineData("Nothing")]
+    public void On_a_coast_that_a_player_has_drawn_something_happens_only_where_it_is_fair(string drawing)
+    {
+        MapPlan map = MapFile.Plan(NewCoast.OwnCoast.TitleOf(OwnCoastTests.Sample(drawing)));
+        var match = new Match(MatchSetup.Bases(5) with { Map = map.Title, Wild = true });
+        output.WriteLine($"{drawing}: {WildPlan.Of(map.Id)?.Kind.ToString() ?? "nothing"}, {match.Wild.All.Length}");
+        Assert.Equal(WildPlan.Of(map.Id) != null, match.HasWild);
+        foreach (Upheaval one in match.Wild.All) Assert.All(map.Starts, s => Assert.True(one.FromDanger(s.Land[0], s.Land[1]) > 90_000));
+        for (int n = 0; n < Second; n++) match.Step();
     }
 }

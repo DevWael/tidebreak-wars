@@ -37,8 +37,8 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
 
     public static WildPlan? Of(string map) => map switch { "ember" => _ember, "fjords" => _fjords, "coral" => _coral, "salt-coast" => _salt, _ => Found(map) };
 
-    /// <summary>Whether there is something for a map of this title. The menu asks, so nothing is drawn or looked for: every coast finds something, and a test looks at the others.</summary>
-    public static bool IsThere(string title) => NewCoast.Coast.NumberOf(title) != null || title is "Storm Coast" or "Great Delta" or "Amber Estuary" || MapFile.All.FirstOrDefault(m => m.Title == title) is { } plan && Of(plan.Id) != null;
+    /// <summary>Whether there is something for a map of this title. The menu asks, so nothing is drawn or looked for: every coast with a number finds something, one that a player has drawn often does, and a test looks at the others.</summary>
+    public static bool IsThere(string title) => NewCoast.Coast.Knows(title) || title is "Storm Coast" or "Great Delta" or "Amber Estuary" || MapFile.All.FirstOrDefault(m => m.Title == title) is { } plan && Of(plan.Id) != null;
 
     private static readonly Lock _door = new();
     private static readonly Dictionary<string, Lazy<WildPlan?>> _coasts = [];
@@ -46,7 +46,7 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     /// <summary>On these maps, and on each coast that the game draws itself, it finds its own places: see WildFinder.cs.</summary>
     private static WildPlan? Found(string map)
     {
-        if (map is not ("storm-coast" or "estuary" or "great-delta") && NewCoast.Coast.NumberOf(map) == null) return null;
+        if (map is not ("storm-coast" or "estuary" or "great-delta") && !NewCoast.Coast.Knows(map)) return null;
         Lazy<WildPlan?>? plan;
         lock (_door) if (!_coasts.TryGetValue(map, out plan)) _coasts[map] = plan = new(() => WildFinder.Find(MapFile.OfId(map)), LazyThreadSafetyMode.PublicationOnly);
         return plan.Value; // outside of the door: a coast may have to be drawn for it
