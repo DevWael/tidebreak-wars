@@ -22,6 +22,8 @@ The texts of the game stand in English in the code. For every other language the
 
 The parts `languages`, `languages2` and `languages3` of the self-test open every page in every language (each takes every third), with the usual and the largest letters, and a match with every page of the build menu. It finds texts that are missing, too long, or over each other: `PARTS=languages tools/selftest.sh 1600x900 --shots=FOLDER` keeps the pictures too.
 
+**A woman or a man.** Five of the ten commanders are women; `data/commanders/commanders.csv` says who. Many languages have a word of their own for a woman, so a text about one commander is asked for twice: `commander.Woman ? T("Enemy commander", "woman") : T("Enemy commander")`. English and the languages without the difference give both the same words. The game does not know whether the name of a unit is "he" or "she" in a language. So the state of a single unit is written without either: "خارج الخدمة", "Fuera de servicio", "Hors service", not "معطَّل", "Apagado", "Coupé".
+
 ## How to add a language
 
 1. A line in `Language.All` (`game/Language.cs`): its id, what its people call it, which form goes with which number, and the font when Barlow does not have its letters.

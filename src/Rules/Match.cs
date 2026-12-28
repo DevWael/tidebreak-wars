@@ -78,12 +78,13 @@ public sealed partial class Match
         if (setup.Survival) StartSurvival();
         if (setup.Mission != null) BeginMission();
         StartBoons();
-        if (HasBases) StartBases();
+        if (HasBases) { StartBases(); StartAids(); }
         else for (int kind = 0; kind < Start.Length; kind++)
             for (int n = 0; n < Start[kind]; n++)
                 for (int p = 0; p < setup.Players.Length; p++) Add(kind, (byte)((_first + p) % setup.Players.Length));
         if (Mission != null) StartMission();
         World.OpenEyes(setup.MapKnown, light: !HasBases);
+        if (HasBases) OpenAidEyes();
         if (HasBases)
         {
             if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); if (HasBoons) _boonMinds.Add(new BoonMind(this, player, level, setup.Seed)); }
