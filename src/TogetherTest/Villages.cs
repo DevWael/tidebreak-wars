@@ -28,24 +28,25 @@ internal static class Villages
         return failed;
     }
 
-    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story)
+    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true)
     {
         long now = 0;
         long Clock() => now;
+        var settings = new Settings(AtOnce: atOnce);
         var village = new Village();
         var carriers = new List<BadCarrier>();
         var all = new List<Participant>();
         ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
         ICarrier first = House();
         var passports = Enumerable.Range(0, people).Select(n => Passport.New($"P{n}")).ToArray();
-        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map), clock: Clock), BotLevel.Hard));
+        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map), settings: settings, clock: Clock), BotLevel.Hard));
         var at = new IPEndPoint(IPAddress.Loopback, first.Port);
-        for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], clock: Clock), BotLevel.Hard));
+        for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], settings: settings, clock: Clock), BotLevel.Hard));
         var gone = new HashSet<Participant>();
         bool paced = false;
         var events = new List<string>();
         long began = 0;
-        var plan = new Story(story, all, carriers, gone, events, n => Session.Join(House(), new IPEndPoint(IPAddress.Loopback, all.First(p => !gone.Contains(p) && p.Session.IsHost).Session.Port), passports[n], clock: Clock));
+        var plan = new Story(story, all, carriers, gone, events, n => Session.Join(House(), new IPEndPoint(IPAddress.Loopback, all.First(p => !gone.Contains(p) && p.Session.IsHost).Session.Port), passports[n], settings: settings, clock: Clock));
         for (; ; now += 5)
         {
             // The letters one after the other, so that a number brings the same match again; the rules beside each other.
