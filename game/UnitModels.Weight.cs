@@ -31,8 +31,8 @@ public partial class UnitModels
         public double Seen;
     }
 
-    /// <summary>What does not change of a model: how fast it rocks, how soft it is, how much of that dies away, and what it rolls on.</summary>
-    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, Rolls? Rolls);
+    /// <summary>What does not change of a model: how fast it rocks, how soft it is, how much of that dies away, and what it rolls on. Large is less than 1 for a long one, which leans less.</summary>
+    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, Rolls? Rolls);
 
     private readonly Springs?[] _springs = new Springs?[Models.Length];
     private const int Many = 260;           // vehicles: with more of them each is worked out in every second picture, except from near
@@ -47,7 +47,7 @@ public partial class UnitModels
         bool glides = type.Mover == Mover.Hover && rolls is not { Wheels.Length: > 0 } && !model.Strides;
         // Whoever is high and short is soft, a flat tank is stiff.
         float beat = Beat(model) * (glides ? 0.7f : 1);
-        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f), glides, model.File == "magnet-crane", rolls); // no text
+        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), rolls); // no text
     }
 
     private const float Round = 32;         // m: after this way every wheel stands as at the beginning, so that a few numbers are enough to tell it
@@ -234,8 +234,8 @@ public partial class UnitModels
                 float curve = Math.Abs(it.Speed) < 0.4f ? Math.Clamp(it.Turn, -0.5f, 0.5f) : Mathf.Atan(it.Turn * model.Long * 0.45f / Math.Max(1.5f, Math.Abs(it.Speed)));
                 it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), _steers);
             }
-            float pushed = (it.Speed - it.Slow) / Math.Max(4, type.Speed / 1000f), leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
-            float pitch = -(glides ? 0.19f : rolls is { Belts: true } ? 0.15f : 0.12f) * soft * pushed - (glides ? 0.035f * Math.Clamp(it.Speed * 1000 / type.Speed, 0, 1) : 0), roll = (glides ? -0.17f : 0.075f * soft) * leans;
+            float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), pushed = (it.Speed - it.Slow) / full, leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
+            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.21f : 0.17f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.075f * soft * own.Large) * leans;
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
             if (!glides && runs > 0.02f && away < 140)
