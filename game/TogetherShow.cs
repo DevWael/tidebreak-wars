@@ -10,6 +10,7 @@ namespace TidebreakWars.Game;
 /// Development only: two or more programs of the game play a match together without a hand on the mouse.
 ///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
 ///   --waves=Medium instead of --teams: survival together. --plan: everybody takes the sides that come for him, and the guest is ready
+///   --mission=nine4two --level=Hard instead of --teams: a mission for two
 ///   --together=join:127.0.0.1:PORT [...]
 /// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
 /// </summary>
@@ -32,6 +33,12 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest")); // no text
         if (parts[0] == "host")
         {
+            if (Option("mission") is { } mission)
+            {
+                _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new StorySide(mission, Enum.Parse<BotLevel>(Option("level") ?? "Medium", true)).Table(), version: Main.Version);
+                Watch();
+                return;
+            }
             MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7);
             int people = int.Parse(Option("people") ?? "2");
             // The persons sit on different sides as long as there are any.
@@ -44,6 +51,11 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [], Survival = wavesOf != null }, chairs, wavesOf), version: Main.Version);
         }
         else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
+        Watch();
+    }
+
+    private void Watch()
+    {
         _session.Lands = CoastWork.PrintOf;
         main.RunForPictures(_session);
         SetProcess(true);
