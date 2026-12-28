@@ -12,6 +12,15 @@ public class CrowdTests
         Assert.NotEqual(Play(1961), Play(1962));
     }
 
+    [Fact]
+    public void The_speed_test_of_the_game_knows_how_its_battle_ends()
+    {
+        var crowd = new Crowd(Crowd.ProofUnits, Crowd.ProofSeed);
+        for (int t = 0; t < Tide.Cycle; t++) crowd.Step();
+        ulong now = crowd.World.Fingerprint();
+        Assert.True(now == Crowd.Expected, $"The rules give another match than before. If that was meant, set Crowd.Expected in src/Rules/Crowd.cs to 0x{now:X16}.");
+    }
+
     private static ulong Play(ulong seed)
     {
         var crowd = new Crowd(100, seed, map: new Map());
