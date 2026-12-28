@@ -26,8 +26,7 @@ public sealed partial class TransportLabels(Hud hud) : HudPart(hud)
     private void Sign(Snapshot now, int i, UnitType type, bool open)
     {
         Vector3 top = now.Place[i] + Vector3.Up * (UnitModels.HeightOf(type) + 3);
-        if (Battle.Camera.IsPositionBehind(top)) return;
-        Vector2 at = Battle.Camera.UnprojectPosition(top);
+        if (!Hud.Sight.See(top, out Vector2 at)) return;
         if (at.X < -40 || at.Y < 0 || at.X > Size.X + 40 || at.Y > Size.Y + 40) return;
         int taken = now.Cargo[i];
         float jump = Mathf.Max(0, 1 - (float)(Battle.Seconds - Battle.BoardedAt(i)) * 4) * 5;

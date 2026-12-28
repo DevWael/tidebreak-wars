@@ -159,7 +159,7 @@ public static partial class Texts
         if (Language.IsEnglish || english == "") return english;
         if (about != "" && Language.Table.TryGetValue(english + "#" + about, out Language.Entry? own)) return own.Text!;
         if (Language.Table.TryGetValue(english, out Language.Entry? entry) && entry.Text != null) return entry.Text;
-        Missing.Add(english);
+        if (english.Any(char.IsLetter)) Missing.Add(english); // the light signals of a lighthouse are the same everywhere
         return english;
     }
 

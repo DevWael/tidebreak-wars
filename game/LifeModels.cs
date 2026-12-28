@@ -9,16 +9,16 @@ public enum LifeKind
     // People.
     Man, Woman, Farmer, Fisher, Winter, Child, Worker, Cook, Pilot,
     // Animals.
-    Sheep, Lamb, Dog, Cow, Buffalo, Donkey, Goat, Hen, Heron, Wader, Goose, HeronFlying, WaderFlying,
+    Sheep, Lamb, Dog, Cow, Buffalo, Donkey, Goat, Hen, Heron, Wader, Goose, HeronFlying, WaderFlying, Seal, Dolphin, Whale, Fluke,
     // What rolls.
     Car, Pickup, Van, Tractor, Trailer, Cart, Bicycle, Handcart, Moped, Forklift, Tug, FuelCart,
     // Boats. The empty ones lie on the sand or at a quay.
-    Dinghy, Sailboat, Longboat, Smack, Skiff, DinghyEmpty, SailboatEmpty, LongboatEmpty, SmackEmpty,
+    Dinghy, Sailboat, Longboat, Smack, WeddingBoat, Skiff, DinghyEmpty, SailboatEmpty, LongboatEmpty, SmackEmpty,
     // Rails and ropes.
     Engine, Wagon, Coach, CableCar, Pylon, Halt,
     // Things.
     Washing, Stall, Nets, FishRack, Woodpile, Hay, Baskets, CrabPots, Well, Bench, Hive, FieldKitchen, ToolCart, WeldSet, CrateStack,
-    LampPost, Fence, Scarecrow, Kite,
+    Easel, Campfire, LampPost, Fence, Scarecrow, Kite, KiteLine,
 }
 
 /// <summary>
@@ -103,7 +103,7 @@ public static partial class LifeModels
         switch (kind)
         {
             case <= LifeKind.Pilot: Person(s, kind); break;
-            case <= LifeKind.WaderFlying: Animal(s, kind); break;
+            case <= LifeKind.Fluke: Animal(s, kind); break;
             case <= LifeKind.FuelCart: Vehicle(s, kind); break;
             case <= LifeKind.SmackEmpty: Boat(s, kind); break;
             case <= LifeKind.Halt: Rail(s, kind); break;

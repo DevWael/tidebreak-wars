@@ -6,7 +6,8 @@ public enum Quality { Low, Medium, High, Ultra }
 
 /// <summary>
 /// Turns the picture settings of the player into work for the graphics card. If the computer cannot keep up, it goes
-/// down at once to what it can draw and says so. It never goes up again by itself, so it cannot swing.
+/// down, a little before one feels it and by what nobody misses, or at once to what it can draw when it is far too slow: see
+/// Easing. It never goes up again by itself, so it cannot swing.
 /// </summary>
 public partial class Graphics : Node
 {
@@ -33,10 +34,11 @@ public partial class Graphics : Node
     private static int[] _shown = [];           // the window as it was last set; the same for every scene
     private int _change;
 
-    private readonly double[] _frames = new double[1000];
-    private int _count, _slow, _waits;
+    private readonly double[] _frames = new double[1000], _cards = new double[1000], _processors = new double[1000];
+    private int _count, _slow, _waits, _puzzles;
+    private Strain? _strain;
     private ulong _compiled;
-    private double _time, _rest = LoadingTime;
+    private double _time, _waited, _rest = LoadingTime;
     private const double LoadingTime = 3; // the first seconds of a match are loading, not playing
 
     /// <summary>
@@ -73,6 +75,7 @@ public partial class Graphics : Node
         Video.Changed += Apply;
         Video.Chose += Listen;
         GetViewport().SizeChanged += FitScreen;
+        if (Adapts && DisplayServer.GetName() != "headless") _strain = new Strain(GetTree(), GetViewport()); // no text
         Apply();
     }
 
@@ -81,6 +84,7 @@ public partial class Graphics : Node
         Video.Changed -= Apply;
         Video.Chose -= Listen;
         GetViewport().SizeChanged -= FitScreen;
+        _strain?.Stop();
     }
 
     private void Apply()
@@ -104,9 +108,11 @@ public partial class Graphics : Node
         bool fine = Video.Get(Setting.Shade) == 2;
         RenderingServer.EnvironmentSetSsaoQuality(fine ? RenderingServer.EnvironmentSsaoQuality.High : RenderingServer.EnvironmentSsaoQuality.Medium, !fine, 0.5f, 2, 50, 300);
 
-        Engine.MaxFps = Video.FrameLimit;
+        if (Engine.MaxFps != Video.FrameLimit) Engine.MaxFps = Video.FrameLimit;
         GetWindow().ContentScaleFactor = Video.InterfaceScale;
-        DisplayServer.WindowSetVsyncMode(Video.Has(Setting.VSync) ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+        // Even the same value makes all pictures of the window anew, which holds up the battle.
+        DisplayServer.VSyncMode waits = Video.Has(Setting.VSync) ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
+        if (DisplayServer.WindowGetVsyncMode() != waits) DisplayServer.WindowSetVsyncMode(waits);
         // Only when one of these changed: otherwise a window the player moved or resized would jump back.
         int[] wanted = [.. _window.Select(Video.Get)];
         if (!OwnsWindow || wanted.SequenceEqual(_shown)) return;
@@ -161,12 +167,15 @@ public partial class Graphics : Node
 
     public override void _Process(double delta)
     {
+        Easing.Follow((float)delta);
         if (!Adapts || _keep || !Video.Has(Setting.KeepSmooth)) return;
         if (Holds || GetViewport().GetCamera3D() == null) { Rest(LoadingTime); _slow = 0; return; } // choosing settings, or a menu without a battle
         if (!GetWindow().HasFocus()) { Rest(2); _slow = 0; return; } // the system slows a game down in the background
         if (_rest > 0) { _rest -= Math.Min(delta, 0.1); return; }
         if (_count == 0) _compiled = Compiled();
         _time += delta;
+        (_cards[_count], _processors[_count]) = (_strain?.Card ?? 0, _strain?.Processor ?? 0);
+        _waited += _strain?.Waited ?? 0;
         _frames[_count++] = delta;
         if (_time < Measure && _count < _frames.Length) return;
 
@@ -178,26 +187,45 @@ public partial class Graphics : Node
         double rate = counted / Math.Max(sum, 0.001), wanted = Wanted();
         bool compiles = _compiled != Compiled() && _waits < 4;
         _waits = compiles ? _waits + 1 : 0;
+        (float card, float processor) = (Middle(_cards), Middle(_processors));
+        bool waits = _waited / _count > 2; // ms, for the rules: at 16x a slow tick holds up the pictures, and no setting helps
         Rest(compiles ? 1 : 0); // then this was no fair measurement
         if (compiles) return;
         FitScreen(); // the window may be on another screen now
         // A little too slow must happen twice in a row, so that one bad moment changes nothing. Far too slow is no moment.
-        bool far = Math.Max(rate, middle) < 0.7 * wanted;
-        _slow = counted > 0 && rate < wanted ? _slow + 1 : 0;
+        bool far = Math.Max(rate, middle) < 0.7 * wanted, late = counted > 0 && rate < wanted;
+        (Slow who, float able, float ready) = Easing.Judge(late, (float)Turn(), (float)(1000 / rate), card, processor);
+        _slow = late && !waits || who != 0 ? _slow + 1 : 0;
+        if (!late || who != 0) _puzzles = 0;
         if (_slow == 0 || _slow < 2 && !far) return;
         _slow = 0;
-        double share = rate / wanted;
+        // Late, but nobody is busy: another program, or a moment that is not measured. Only when it stays like that the points have to go.
+        if (who == Slow.Nothing) _puzzles++;
         // When a computer waits for the screen, a picture that is a little late is shown only at the next turn. Then it looks
-        // twice as slow as it is.
-        if (Video.Has(Setting.VSync) && share > 0.45) share = Math.Max(share, 0.75);
-        GoDown((float)share);
+        // twice as slow as it is. Who was measured is known better.
+        if (card <= 0 && Video.Has(Setting.VSync) && able > 0.45f) able = Math.Max(able, 0.75f);
+        GoDown(able, ready, who, late, _puzzles > 2);
         Rest(2); // the change itself takes a moment
+    }
+
+    private float Middle(double[] values)
+    {
+        Array.Sort(values, 0, _count);
+        return (float)values[_count / 2];
+    }
+
+    /// <summary>ms for one picture, so that 60 are shown in a second, or as many as the screen or the player allows.</summary>
+    private static double Turn()
+    {
+        float screen = DisplayServer.ScreenGetRefreshRate();
+        double most = Math.Min(60, screen > 0 ? screen : 60);
+        return 1000 / (Video.FrameLimit > 0 ? Math.Min(most, Video.FrameLimit) : most);
     }
 
     private void Rest(double seconds)
     {
         _rest = seconds;
-        _time = _count = 0;
+        _time = _waited = _count = 0;
     }
 
     /// <summary>58 frames a second, but never more than the screen shows: at 60 Hz the game cannot be faster than 60.</summary>
@@ -208,12 +236,7 @@ public partial class Graphics : Node
         return Video.FrameLimit > 0 ? Math.Min(wanted, 0.87 * Video.FrameLimit) : wanted;
     }
 
-    // How long an Apple M1 Pro works at a picture in version 0.13, in ms: always, and for each million points at each preset. What
-    // counts here is only how they relate, which should be similar elsewhere. See docs/speed.md.
-    private const float Always = 6.5f;
-    // High took 9.5 with contact shading, which it does not have any more: 7.5 is an estimate until the next report.
-    private static readonly float[] ForPoints = [4.2f, 7, 7.5f, 13];
-    private static float Work(int level, float lines) => Always + ForPoints[level] * lines * lines * 16 / 9 / 1e6f;
+    private static float Work(int level, float lines) => Easing.OfCard(new Easing.Look(Video.ValuesOf(level), lines));
 
     /// <summary>The best picture that a computer can draw in time: this preset or a lower one, with fewer lines.</summary>
     /// <param name="share">How fast it is now, as a part of what is wanted.</param>
@@ -229,11 +252,27 @@ public partial class Graphics : Node
         return (0, Math.Min(lines, Video.FewestLines));
     }
 
-    private static void GoDown(float share)
+    /// <summary>Takes something away from the one who is too slow. Before it is late only what nobody misses.</summary>
+    /// <param name="share">How much of its work the graphics card can do in time. Ready: the same of the processor.</param>
+    private static void GoDown(float share, float ready, Slow who, bool late, bool puzzled)
     {
-        (int level, float fewer) = Easier(Video.Nearest, Video.DrawnLines, share);
-        if (Video.LowerTo(level, fewer) != Video.Lowering.Settings) return;
+        bool told = false;
+        if (late && share < 0.7f && (who.HasFlag(Slow.Card) || puzzled))
+        {
+            (int level, float fewer) = Easier(Video.Nearest, Video.DrawnLines, share);
+            told = Video.LowerTo(level, fewer) == Video.Lowering.Settings;
+        }
+        else if (who.HasFlag(Slow.Card) || who == Slow.Nothing) told = Take(false, share, late && (who != 0 || puzzled));
+        if (who.HasFlag(Slow.Processor)) told |= Take(true, ready, late);
+        if (!told) return;
         Lowered?.Invoke(Video.Preset is >= 0 and var now ? T($"Graphics lowered to {Video.NameOf(Video.Presets[now])}") : T("Graphics lowered"));
+    }
+
+    /// <summary>One or a few steps down. Tells whether one sees it.</summary>
+    private static bool Take(bool processor, float share, bool late)
+    {
+        (Easing.Look look, Easing.Miss miss) = Easing.Lighter(new Easing.Look(Video.Values, Video.DrawnLines), Video.Wanted, share, processor, late ? Easing.Miss.Seen : Easing.Miss.Nobody);
+        return Video.LowerTo(look) == Video.Lowering.Settings && miss == Easing.Miss.Seen;
     }
 
     /// <summary>How often the graphics card had to get a new program. It works slower until that is ready.</summary>

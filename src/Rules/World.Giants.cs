@@ -55,6 +55,13 @@ public sealed partial class World
         Note(EventKind.GiantWakes, i, Type[i]);
     }
 
+    /// <summary>One that sat there asleep stands up.</summary>
+    internal void Rouse(int i)
+    {
+        GiantOf(i).WakesAt = Tick + Wakes;
+        Note(EventKind.GiantWakes, i, Type[i]);
+    }
+
     /// <summary>Once in every tick, before anybody moves.</summary>
     private void RunGiants()
     {

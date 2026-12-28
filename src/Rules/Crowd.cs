@@ -6,6 +6,14 @@ public sealed class Crowd
     private Map Map => World.Map;
     private const int SquadSize = 10;
     public readonly World World;
+
+    /// <summary>
+    /// The speed test of the game plays this crowd for one tide cycle and must end with Expected on every computer. A rules test
+    /// compares it, so whoever changes the rules on purpose sees it there first, with the new number.
+    /// </summary>
+    public const int ProofUnits = 300;
+    public const ulong ProofSeed = 1961, Expected = 0x7FCD0908FCDFEC36;
+
     public int OrdersGiven { get; private set; }
     private readonly int[] _timer;
 

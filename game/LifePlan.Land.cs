@@ -278,7 +278,7 @@ public sealed partial class LifePlan
             var way = new LifeWay([.. up, .. down.Skip(1)], 0, 0);
             if (way.Length is < 8 or > 320) continue;
             LifeKind kind = One(Style.Shore);
-            Birds.Add(new Shorebirds(kind, way, kind == LifeKind.Wader ? _dice.Next(9, 22) : _dice.Next(1, 4), _dice.NextSingle()));
+            Birds.Add(new Shorebirds(kind, way, kind == LifeKind.Wader ? _dice.Next(9, 22) : kind == LifeKind.Seal ? _dice.Next(4, 9) : _dice.Next(1, 4), _dice.NextSingle()));
 
             bool Walk(List<Vector3> into, int sign, float until)
             {

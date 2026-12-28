@@ -396,9 +396,12 @@ public partial class SelfTest
         watch.Restart();
         busy = System.Environment.CpuUsage.TotalTime;
         (int lands, int grounds) = (Map.LandsMade, Landscape.Made);
+        // The work of the loading is counted. Of the first pictures of the world only one in some is drawn here, by luck, and without a graphics card one can take seconds.
+        GetViewport().Disable3D = true;
         await Tap(Key.F9);
         await Done(() => Running() is { } b && b != old && !main.HasScreen);
         worked = (System.Environment.CpuUsage.TotalTime - busy).TotalSeconds;
+        GetViewport().Disable3D = false;
         GD.Print($"      loading it takes {watch.Elapsed.TotalSeconds:F1} s, the world included, and {worked:F1} s of work");
         Check("and it can be loaded with less than 8 s of work, and no land is worked out again", worked < 8 && Map.LandsMade == lands && Landscape.Made == grounds && Running() is { } large && large != old && large.Match.Setup.Map == Map.PracticeEight, $"{worked:F1} s of work, {Map.LandsMade - lands} and {Landscape.Made - grounds} made");
         main.ShowHome();

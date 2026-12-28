@@ -94,6 +94,8 @@ public static class Ahead
     public static void KeepOnly(HashSet<string> models)
     {
         foreach (string file in _kept.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray()) { _kept.Remove(file, out Resource? old); _asked.Remove(file); old?.Dispose(); }
+        // And what the menu has asked for, for a country that the player did not take in the end.
+        foreach (string file in _asked.Where(f => !_kept.ContainsKey(f) && Cast.ModelIn(f) is { } model && !models.Contains(model) && ResourceLoader.LoadThreadedGetStatus(f) == ResourceLoader.ThreadLoadStatus.Loaded).ToArray()) { ResourceLoader.LoadThreadedGet(file)?.Dispose(); _asked.Remove(file); }
         UnitModels.KeepOnly(models);
         _next = null;
     }

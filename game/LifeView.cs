@@ -45,7 +45,7 @@ public sealed partial class LifeView : Node3D
     internal float Shown => _time;
     internal double Cost { get; private set; }
     /// <summary>For --times: where the train is, and which villages hide.</summary>
-    internal string Told => _plan == null ? "" : (_plan.Rails is { } rails ? $", train at {rails.Way.At(_train, out _).X:F0}, {rails.Way.At(_train, out _).Z:F0}" : "") + string.Concat(_plan.Villages.Where(v => IsDark(v.Number) && v.Homes.Length > 3).Take(6).Select(v => $", fear at {v.Middle.X:F0}, {v.Middle.Z:F0}")); // no text
+    internal string Told => _plan == null ? "" : $", tick {_tick}" + (_plan.Rails is { } rails ? $", train at {rails.Way.At(_train, out _).X:F0}, {rails.Way.At(_train, out _).Z:F0}" : "") + string.Concat(_plan.Villages.Where(v => IsDark(v.Number) && v.Homes.Length > 3).Take(6).Select(v => $", fear at {v.Middle.X:F0}, {v.Middle.Z:F0}")) + Scenes; // no text
     /// <summary>Somewhere people run now: the place of a village whose bell rings.</summary>
     public event Action<Vector3>? Alarmed;
     /// <summary>For the light: the village at a place went dark or lit its lamps again.</summary>
@@ -72,7 +72,7 @@ public sealed partial class LifeView : Node3D
 
     private bool Wake()
     {
-        if (_woken > 6) return true;
+        if (_woken > 7) return true;
         if (_failed || !_planning.IsCompleted) return false;
         if (_planning.IsFaulted)
         {
@@ -94,7 +94,8 @@ public sealed partial class LifeView : Node3D
             case 3: BeginHerds(); break;
             case 4: BeginBirds(); break;
             case 5: BeginThings(); break;
-            default: BeginRails(); break;
+            case 6: BeginRails(); break;
+            default: BeginScenes(); break;
         }
         return false;
     }
@@ -114,7 +115,7 @@ public sealed partial class LifeView : Node3D
         if (moment.Now.Tick != _tick) { bool look = moment.Now.Tick / 10 != _tick / 10; _tick = moment.Now.Tick; Listen(moment.Now, look); }
         ShowVillages(delta);
         _crowd.Begin(_battle.Camera, moment.Zoom);
-        float share = Share[Video.Get(Setting.Scenery)];
+        float share = Easing.Scenery(Share);
         ShowPeople(delta, share);
         ShowBoats(delta, share);
         ShowTrips(delta, share);
@@ -123,6 +124,7 @@ public sealed partial class LifeView : Node3D
         _smoking = delta;
         ShowThings(share);
         ShowRails(delta);
+        ShowScenes(delta);
         ShowBases(delta);
         _crowd.End();
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;

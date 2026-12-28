@@ -13,6 +13,11 @@ namespace TidebreakWars.Game;
 /// <param name="Wagons">What a small train pulls, or null where there is none.</param>
 public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With, LifeKind Empty)[] Boats, Color[] Sails, LifeKind[] Cars, LifeKind[] Animals, LifeKind[] Shore, LifeKind[] Drying, LifeKind[]? Wagons = null, bool Ropeway = false)
 {
+    /// <summary>The great animal that one may see far out: a whale, dolphins, or none.</summary>
+    public LifeKind? Deep { get; init; }
+    /// <summary>Whether couples go to their wedding by boat.</summary>
+    public bool Weddings { get; init; }
+
     /// <summary>Colours of skin, from 0, fair, to 1, deep brown: people of every land are of many kinds.</summary>
     public Vector2 Skins { get; init; } = new(0.05f, 0.45f);
 
@@ -30,17 +35,21 @@ public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With,
         South = [(LifeKind.Longboat, LifeKind.LongboatEmpty), (LifeKind.Dinghy, LifeKind.Skiff), (LifeKind.Longboat, LifeKind.LongboatEmpty)],
         Reef = [(LifeKind.Sailboat, LifeKind.SailboatEmpty), (LifeKind.Dinghy, LifeKind.Skiff), (LifeKind.Longboat, LifeKind.LongboatEmpty)];
 
+    private static readonly LifeKind[] Haul = [LifeKind.Wader, LifeKind.Heron, LifeKind.Seal, LifeKind.Wader]; // seals too
+
     private static readonly LifeStyle
         Coast = new([LifeKind.Man, LifeKind.Woman, LifeKind.Man, LifeKind.Woman, LifeKind.Fisher], Muted, North, Brown, [LifeKind.Car, LifeKind.Van, LifeKind.Tractor, LifeKind.Bicycle, LifeKind.Bicycle, LifeKind.Pickup], [LifeKind.Sheep, LifeKind.Sheep, LifeKind.Cow], [LifeKind.Wader, LifeKind.Heron, LifeKind.Wader], [LifeKind.Nets, LifeKind.CrabPots]),
-        Cold = new([LifeKind.Winter, LifeKind.Winter, LifeKind.Woman, LifeKind.Fisher], Wool, North, Brown, [LifeKind.Van, LifeKind.Pickup, LifeKind.Car, LifeKind.Tractor], [LifeKind.Sheep, LifeKind.Goat], [LifeKind.Wader, LifeKind.Wader, LifeKind.Heron], [LifeKind.FishRack, LifeKind.FishRack, LifeKind.Nets]),
+        Cold = new([LifeKind.Winter, LifeKind.Winter, LifeKind.Woman, LifeKind.Fisher], Wool, North, Brown, [LifeKind.Van, LifeKind.Pickup, LifeKind.Car, LifeKind.Tractor], [LifeKind.Sheep, LifeKind.Goat], Haul, [LifeKind.FishRack, LifeKind.FishRack, LifeKind.Nets]),
         Delta = new([LifeKind.Man, LifeKind.Woman, LifeKind.Farmer, LifeKind.Woman], Light, South, Cream, [LifeKind.Cart, LifeKind.Bicycle, LifeKind.Pickup, LifeKind.Moped, LifeKind.Tractor, LifeKind.Bicycle], [LifeKind.Buffalo, LifeKind.Buffalo, LifeKind.Goat, LifeKind.Goose], [LifeKind.Heron, LifeKind.Heron, LifeKind.Wader], [LifeKind.Nets, LifeKind.Baskets]) { Skins = new(0.30f, 0.75f) },
         Tropic = new([LifeKind.Man, LifeKind.Woman, LifeKind.Woman, LifeKind.Farmer], Warm, Reef, Cream, [LifeKind.Moped, LifeKind.Pickup, LifeKind.Bicycle, LifeKind.Van, LifeKind.Moped], [LifeKind.Goat, LifeKind.Hen, LifeKind.Buffalo], [LifeKind.Heron, LifeKind.Wader], [LifeKind.Nets, LifeKind.FishRack, LifeKind.Baskets]) { Skins = new(0.35f, 0.85f) },
         Desert = new([LifeKind.Man, LifeKind.Woman, LifeKind.Farmer, LifeKind.Man], Light, Reef, Cream, [LifeKind.Pickup, LifeKind.Cart, LifeKind.Van, LifeKind.Cart], [LifeKind.Goat, LifeKind.Goat, LifeKind.Sheep, LifeKind.Donkey], [LifeKind.Heron, LifeKind.Wader], [LifeKind.Nets, LifeKind.Baskets]) { Skins = new(0.30f, 0.85f) };
 
     public static LifeStyle Of(string map) => Rules.MapFile.Alike(map) switch
     {
-        "fjords" => Cold with { Ropeway = true }, "white-sea" => Cold, "great-delta" => Delta, "nile-delta" => Delta with { Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey] }, "coral" or "malacca" => Tropic, "salt-coast" => Desert with { Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon] }, // salt
+        "fjords" => Cold with { Ropeway = true, Deep = LifeKind.Whale }, "white-sea" => Cold with { Deep = LifeKind.Whale }, "great-delta" => Delta with { Weddings = true }, "nile-delta" => Delta with { Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey], Weddings = true }, "coral" or "malacca" => Tropic with { Weddings = true, Deep = LifeKind.Dolphin }, "salt-coast" => Desert with { Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon], Deep = LifeKind.Dolphin }, // salt
         "estuary" => Coast with { Wagons = [LifeKind.Coach, LifeKind.Wagon, LifeKind.Wagon] },
-        "storm-coast" => Coast with { Wagons = [LifeKind.Coach, LifeKind.Coach], People = [LifeKind.Man, LifeKind.Woman, LifeKind.Fisher, LifeKind.Winter], Animals = [LifeKind.Sheep, LifeKind.Sheep, LifeKind.Cow, LifeKind.Goose] }, _ => Coast, // no text
+        "ember" => Cold with { People = [LifeKind.Winter, LifeKind.Man, LifeKind.Woman, LifeKind.Fisher], Animals = [LifeKind.Sheep, LifeKind.Goat, LifeKind.Goose], Deep = LifeKind.Whale },
+        "wadden-sea" => Coast with { Shore = Haul },
+        "storm-coast" => Coast with { Shore = Haul, Deep = LifeKind.Dolphin, Wagons = [LifeKind.Coach, LifeKind.Coach], People = [LifeKind.Man, LifeKind.Woman, LifeKind.Fisher, LifeKind.Winter], Animals = [LifeKind.Sheep, LifeKind.Sheep, LifeKind.Cow, LifeKind.Goose] }, _ => Coast, // no text
     };
 }
