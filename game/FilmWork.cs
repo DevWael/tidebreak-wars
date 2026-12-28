@@ -92,7 +92,7 @@ public sealed class FilmWork : IDisposable
         Scout = new Scout(onlyOwn ? tape.Setup.Players[Battle.Player].Side : -1);
         Show = new Showing(head, tape, onlyOwn, Scout.Note) { Filmed = true };
         _sting = head.Result == ReplayResult.Left ? 3.4 : Rings + Sounds.Load(head.Result == ReplayResult.Won ? "music_win" : "music_loss").GetLength();
-        Task.Run(Prepare);
+        Beside.Run(Prepare);
     }
 
     private void Prepare()
@@ -100,7 +100,7 @@ public sealed class FilmWork : IDisposable
         var clock = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            while (!Show.Timeline.Done) { if (_end.IsCancellationRequested) return; Thread.Sleep(15); }
+            while (!Show.Timeline.Done) { if (_end.IsCancellationRequested || Beside.Ends) return; Thread.Sleep(15); }
             if (Show.Timeline.Wrong is { } wrong) throw new BrokenSaveException(wrong);
             Times.Add(clock.Elapsed.TotalSeconds);
             Script = Editor.Cut(Scout);
@@ -201,7 +201,7 @@ public sealed class FilmWork : IDisposable
     }
 
     /// <summary>The match at the beginning of a stage, ready to be drawn. It takes a moment, so it is asked for one stage ahead.</summary>
-    public Task<(MatchState State, Projector Projector)> Load(FilmStage stage) => Task.Run(() =>
+    public Task<(MatchState State, Projector Projector)> Load(FilmStage stage) => Beside.Run(() =>
         (MatchState.Load(stage.Whole(), fresh: MatchState.Begin(new Match(Show.Tape.Setup, replay: true), replay: true)), new Projector(Show.Tape, stage.Next)));
 
     public void Dispose()

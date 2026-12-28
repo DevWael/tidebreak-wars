@@ -26,7 +26,7 @@ public partial class SelfTest
             CutModel.Raw raw = CutModel.Read(skin.Levels, skin.Triangles);
             models++;
             clock.Restart();
-            CutModel model = await Task.Run(() => new CutModel(raw, skin.Manner));
+            CutModel model = await Beside.Run(() => new CutModel(raw, skin.Manner));
             (cut, slowest, most) = (cut + clock.Elapsed.TotalMilliseconds, Math.Max(slowest, clock.Elapsed.TotalMilliseconds), Math.Max(most, model.Triangles));
             if (model.Pieces.Length is < 2 or > CutModel.Most) wrong.Add($"{type.Model} has {model.Pieces.Length} pieces");
             if (model.Triangles > 16_000) wrong.Add($"{type.Model} has {model.Triangles} triangles in pieces");

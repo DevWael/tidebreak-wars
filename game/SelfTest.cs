@@ -39,7 +39,7 @@ public partial class SelfTest(Main main) : Node
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
-        GetTree().Quit(_failed);
+        Beside.Quit(GetTree(), _failed);
     }
 
     private async Task Run()

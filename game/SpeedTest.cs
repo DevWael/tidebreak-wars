@@ -79,7 +79,7 @@ public partial class SpeedTest : Node3D
         if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
         GetViewport().SetInputAsHandled();
         // Back to the menu, unless the program was started only for this test.
-        if (OS.GetCmdlineUserArgs().Contains("--speedtest")) GetTree().Quit(); else GetTree().ChangeSceneToFile("res://Main.tscn");
+        if (OS.GetCmdlineUserArgs().Contains("--speedtest")) Beside.Quit(GetTree()); else GetTree().ChangeSceneToFile("res://Main.tscn");
     }
 
     private double _scripts, _frameBegan;
@@ -114,13 +114,13 @@ public partial class SpeedTest : Node3D
         Report($"Window {window.X} x {window.Y} real pixels · screen {(rate > 0 ? $"{rate:F0}" : "?")} Hz, scale {DisplayServer.ScreenGetScale():0.##} · set to {own}");
         FreeRate();
         if (DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled) Report("This computer cannot switch off waiting for the screen, so no frame rate can be above its rate.");
-        _proof = Task.Run(Prove);
+        _proof = Beside.Run(Prove);
 
         await Load(Map.WaddenSea);
         await Fight(_quick ? 0.1 : 2.5);
         _battle!.Paused = true;
         // Fast enough while it stands still, then proved in a battle that goes on.
-        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await Heavy(); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await Heavy(); Beside.Quit(GetTree()); return; }
         int choice = await Choose(Usual, true);
         while (true)
         {
@@ -167,7 +167,7 @@ public partial class SpeedTest : Node3D
         _label.CustomMinimumSize = new Vector2(1400, 0);
         _label.Text = string.Join("\n", _summary) + (Chooses ? "" : "\n\nThe whole report is copied.");
         _leave.Text = "Back to the menu";
-        if (OS.GetCmdlineUserArgs().Contains("--quit")) GetTree().Quit();
+        if (OS.GetCmdlineUserArgs().Contains("--quit")) Beside.Quit(GetTree());
     }
 
     private static string Named(int level) => level < 0 ? "your own mix" : Video.Presets[level];
