@@ -38,6 +38,7 @@ public sealed partial class World
     /// <summary>A volley leaves for a unit, or for a place.</summary>
     private void Launch(int i, Weapon gun, int enemy, int x, int y)
     {
+        Fired[Player[i]]++;
         _reload[i] = ReloadOf(i, gun);
         if (TypeOf(i).Ammo > 0) Ammo[i]--;
         int ambush = AmbushOf(i);

@@ -164,3 +164,6 @@ Measured with teams of computers: 2 against 2 and 4 against 4, with and without 
 - **55. [The camera](next/camera.md).** A photo mode.
 - **56. [Sharp battles](next/sharp-battles.md).** Twelve small battles of three to eight minutes with stars.
 - **57. [Wild land](next/wild-land.md).** Once or twice in a match the land itself does something great.
+- **58. [The armoury](next/armoury.md).** Every unit and building to look at from near and to try on a range.
+- **59. [The music of the battle](next/music.md).** Music that knows what happens in the match.
+- **60. [Your own coast](next/own-coast.md).** A player draws with a thick brush, and the game makes a real map of it.

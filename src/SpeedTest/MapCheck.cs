@@ -9,8 +9,8 @@ internal static class MapCheck
     public static int All(string? only, int matches = 0, SeaSpeed sea = SeaSpeed.Normal)
     {
         int wrong = 0;
-        if (only != null && !MapFile.All.Any(m => m.Title == only)) { Console.WriteLine($"There is no map '{only}'"); return 1; }
-        foreach (MapPlan plan in MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += (sea == SeaSpeed.Normal ? One(plan) : sea >= SeaSpeed.LowWater ? Still(plan, sea) : 0) + (matches > 0 ? Play(plan, matches, sea) : 0);
+        if (only != null && !MapFile.Knows(only)) { Console.WriteLine($"There is no map '{only}'"); return 1; }
+        foreach (MapPlan plan in only != null ? [MapFile.Plan(only)] : MapFile.All) if (!plan.Practice && (only == null || plan.Title == only)) wrong += (sea == SeaSpeed.Normal ? One(plan) : sea >= SeaSpeed.LowWater ? Still(plan, sea) : 0) + (matches > 0 ? Play(plan, matches, sea) : 0);
         Console.WriteLine(wrong == 0 ? "All maps keep the rules" : $"{wrong} rules broken");
         return wrong == 0 ? 0 : 1;
     }

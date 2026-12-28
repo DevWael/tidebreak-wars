@@ -108,24 +108,30 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         HBoxContainer row = Menu.Row(into, 14);
         Menu.Tag(row, T("Name"), Menu.Gold, 21);
         _field = new LineEdit { Text = _name, MaxLength = 40, CustomMinimumSize = new Vector2(200, 50), SizeFlagsHorizontal = SizeFlags.ExpandFill, CaretBlink = true, SelectAllOnFocus = true, Name = "NameField" };
-        var ground = new StyleBoxFlat { BgColor = new Color("06121a"), BorderColor = new Color("4d6472"), ContentMarginLeft = 14, ContentMarginRight = 14 };
-        ground.SetBorderWidthAll(1);
-        ground.SetCornerRadiusAll(3);
-        var lit = (StyleBoxFlat)ground.Duplicate();
-        lit.BorderColor = Menu.Sea;
-        _field.AddThemeStyleboxOverride("normal", ground);
-        _field.AddThemeStyleboxOverride("focus", lit);
-        _field.AddThemeFontOverride("font", Look.Strong);
-        _field.AddThemeFontSizeOverride("font_size", 21);
-        _field.AddThemeColorOverride("font_color", Menu.Ink);
-        _field.AddThemeColorOverride("caret_color", Menu.Gold);
-        _field.AddThemeColorOverride("selection_color", new Color("1f6f9c"));
+        Dress(_field, 21);
         _field.TextChanged += text => { _name = text; _save!.Disabled = SaveShelf.Clean(text) == ""; };
         _field.TextSubmitted += _ => AskToSave();
         row.AddChild(_field);
         _save = Menu.Key(row, T("Save"), AskToSave, 190, 50, Menu.Kind.Main, 24, "disk");
         _save.Disabled = SaveShelf.Clean(_name) == "";
         Menu.Line(into);
+    }
+
+    /// <summary>The look of a field to type in.</summary>
+    internal static void Dress(LineEdit field, int size)
+    {
+        var ground = new StyleBoxFlat { BgColor = new Color("06121a"), BorderColor = new Color("4d6472"), ContentMarginLeft = 14, ContentMarginRight = 14 };
+        ground.SetBorderWidthAll(1);
+        ground.SetCornerRadiusAll(3);
+        var lit = (StyleBoxFlat)ground.Duplicate();
+        lit.BorderColor = Menu.Sea;
+        field.AddThemeStyleboxOverride("normal", ground);
+        field.AddThemeStyleboxOverride("focus", lit);
+        field.AddThemeFontOverride("font", Look.Strong);
+        field.AddThemeFontSizeOverride("font_size", size);
+        field.AddThemeColorOverride("font_color", Menu.Ink);
+        field.AddThemeColorOverride("caret_color", Menu.Gold);
+        field.AddThemeColorOverride("selection_color", new Color("1f6f9c"));
     }
 
     private void AddNothing(VBoxContainer into)
@@ -268,7 +274,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             }
             else Menu.Words(into, Sides(head), 21, Menu.Ink, Look.Strong);
             Menu.Line(into);
-            Fact("flag", T("Map"), head.Map);
+            Fact("flag", T("Map"), MapName.Full(head.Map));
             Fact("base", T("Match"), RecordScreen.NameOf(3, head.Mode));
             Fact("person", Enemies(head).Length > 1 ? T("Enemies") : T("Enemy"), Levels(head));
             Fact("clock", T("Time"), Saves.TimeOf(head));

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A match that stands still: what to do now, and how it stands.</summary>
 public sealed partial class PauseScreen(Battle battle) : Control
 {
-    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave, Finish;
+    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave, Finish, Photo;
 
     public override void _Ready()
     {
@@ -25,6 +25,12 @@ public sealed partial class PauseScreen(Battle battle) : Control
         VBoxContainer words = Menu.Column(head, -4);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, battle.Together != null ? T("Menu") : T("Paused"), 50);
+        if (battle.CanPhoto)
+        {
+            words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Button shot = Menu.Key(head, "", () => Photo?.Invoke(), 56, 50, icon: "camera");
+            (shot.Name, shot.TooltipText, shot.SizeFlagsVertical) = ("Photo", $"{T("Photo mode")}  {Game.Keys.Name(Act.Photo)}", SizeFlags.ShrinkCenter); // no text
+        }
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry(T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "play");
         Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
@@ -332,7 +338,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
     private string InWords(Best best) => best.Kind switch
     {
-        BestKind.Waves => T($"Best wave on {LevelName} at {battle.Match.Setup.Map}: {best.Count}"),
+        BestKind.Waves => T($"Best wave on {LevelName} at {MapName.InRecord(battle.Match.Setup.Map)}: {best.Count}"),
         BestKind.FirstWin => T("Your first victory"),
         BestKind.FirstOnLevel => T($"Your first win on {LevelName}"),
         BestKind.Faster => T($"Fastest win on {LevelName} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})"),

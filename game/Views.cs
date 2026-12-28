@@ -36,7 +36,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
         if (_next < 0)
         {
             _battle = main.StartMatch(Setup(), open: !OS.GetCmdlineUserArgs().Contains("--fog"));
-            if (_battle.Mission != null) _battle.Pilot = new MissionPilot(_battle.Match);
+            if (_battle.Mission != null) _battle.Pilot = _battle.Mission.IsSharp ? new SharpPilot(_battle.Match, SharpWay.Trick).Think : new MissionPilot(_battle.Match).Think;
         }
         else
         {

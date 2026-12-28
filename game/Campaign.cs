@@ -18,7 +18,25 @@ public static class Campaign
     }
 
     /// <summary>What each campaign is called, by the id in the files of its missions.</summary>
-    public static string NameOf(string campaign) => campaign switch { "nine" => T("Station Nine"), "ten" => T("Station Ten"), "xi" => T("Station Eleven"), _ => campaign };
+    public static string NameOf(string campaign) => campaign switch { "nine" => T("Station Nine"), "ten" => T("Station Ten"), "xi" => T("Station Eleven"), "sharp" => T("Sharp battles"), _ => campaign };
+
+    // ---- The sharp battles: no level, and stars ----
+
+    /// <summary>The stars that somebody has ever won in a battle, one bit for each. They need not come in one go.</summary>
+    public static int StarsOf(MissionPlan battle) => Kept.GetValue(battle.Id, "stars", 0).AsInt32() & 7;
+    public static int Stars => MissionPlan.Sharp.Sum(b => System.Numerics.BitOperations.PopCount((uint)StarsOf(b)));
+    /// <summary>What was new in the last battle that ended, one bit for each star.</summary>
+    public static int NewStars { get; private set; }
+
+    /// <summary>For tests and pictures, like <see cref="Pretend"/>.</summary>
+    internal static void PretendStars(params (string Battle, int Stars, int Seconds)[] won)
+    {
+        _file = new ConfigFile();
+        foreach ((string battle, int stars, int seconds) in won) { Kept.SetValue(battle, "stars", stars); Note(battle, BotLevel.Medium, seconds); }
+    }
+
+    /// <summary>The first battle that was never won, then the first without all three stars, then the first of all.</summary>
+    public static MissionPlan NextSharp => MissionPlan.Sharp.FirstOrDefault(b => StarsOf(b) == 0) ?? MissionPlan.Sharp.FirstOrDefault(b => StarsOf(b) != 7) ?? MissionPlan.Sharp[0];
 
     public static BotLevel Level
     {
@@ -31,7 +49,7 @@ public static class Campaign
         : ((BotLevel)Math.Clamp(Kept.GetValue(mission.Id, "level", 0).AsInt32(), 0, 3), Kept.GetValue(mission.Id, "seconds", 0).AsInt32());
 
     /// <summary>The first one is always open, each other after the one before it is won.</summary>
-    public static bool IsOpen(MissionPlan mission) => mission.Number == 1 || MissionPlan.All.FirstOrDefault(m => m.Campaign == mission.Campaign && m.Number == mission.Number - 1) is { } before && Won(before) != null;
+    public static bool IsOpen(MissionPlan mission) => mission.IsSharp || mission.Number == 1 || MissionPlan.All.FirstOrDefault(m => m.Campaign == mission.Campaign && m.Number == mission.Number - 1) is { } before && Won(before) != null;
 
     /// <summary>The first one that is not won yet, or the last.</summary>
     public static MissionPlan Next => MissionPlan.All.FirstOrDefault(m => Won(m) == null) ?? MissionPlan.All[^1];
@@ -39,7 +57,14 @@ public static class Campaign
     /// <summary>After a mission that was won.</summary>
     public static void Keep(Battle battle)
     {
-        if (battle is not { Replay: null, Mission: { } mission } || battle.Now.Winner != battle.Side || battle.Match.Setup.Players[Battle.Player].Computer != null || MissionPlan.All.All(m => m.Id != mission.Id)) return;
+        NewStars = 0;
+        if (battle is not { Replay: null, Mission: { } mission } || battle.Now.Winner != battle.Side || battle.Match.Setup.Players[Battle.Player].Computer != null || MissionPlan.All.Concat(MissionPlan.Sharp).All(m => m.Id != mission.Id)) return;
+        if (mission.IsSharp)
+        {
+            int before = StarsOf(mission), stars = battle.Match.Stars;
+            NewStars = stars & ~before;
+            Kept.SetValue(mission.Id, "stars", before | stars); // no text
+        }
         Note(mission.Id, battle.Match.MissionLevel, battle.Now.Tick / Tide.TicksPerSecond);
         if (Kept.Save(File) != Error.Ok) GD.PushWarning("The missions could not be written down");
     }

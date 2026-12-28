@@ -35,6 +35,7 @@ public partial class Terrain
         Color evening = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? new Color("d2d8d2").Lerp(EveningSky, set) : EveningSky;
         _air.AmbientLightColor = evening.Lerp(NightSky, night);
         _air.BackgroundEnergyMultiplier = Mathf.Lerp(Mathf.Lerp(1, 0.75f, set), 0.30f, night);
+        if (PhotoHour is { } chosen) PhotoSun(chosen);
         Darken(0, Colors.White, 1, 0);
     }
 

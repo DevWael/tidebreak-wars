@@ -38,7 +38,7 @@ public sealed record Daily(DateOnly Date, MatchSetup Setup, Twist[] Twists)
         int day = date.DayNumber;
         var dice = new Dice((ulong)day * 0xD1342543DE82EF95UL + 1711); // another number than the step of the dice, or a day would throw what the day before threw second
         Country own = Country.All[Dealt(day, Country.All.Count, 1)];
-        string map = Maps[Dealt(day, Maps.Length, 2)];
+        string map = CoastOf(date) ?? Maps[Dealt(day, Maps.Length, 2)];
         Twist[] twists = Pick(day, own, dice);
         bool Has(Twist twist) => twists.Contains(twist);
 
@@ -75,6 +75,14 @@ public sealed record Daily(DateOnly Date, MatchSetup Setup, Twist[] Twists)
 
     // In this order for ever: the order of the files may change. A new map does not come in by itself, or it would change the days that people have played.
     public static readonly string[] Maps = ["Storm Coast", "Salt Coast", "Great Delta", "Northern Fjords"]; // no text
+
+    /// <summary>From this day on every fifth one is played on a coast that the game draws. The days before it stay what they were.</summary>
+    public static readonly DateOnly FirstCoast = new(2027, 1, 9);
+    private const int CoastEvery = 5; // no part of a week, so the coasts come on easy days and on hard ones
+
+    /// <summary>The coast of a day, or null on a day with one of the maps. It has dice of its own, so everything else of the day is as it would be without it.</summary>
+    private static string? CoastOf(DateOnly date) => date < FirstCoast || (date.DayNumber - FirstCoast.DayNumber) % CoastEvery != 0 ? null
+        : NewCoast.Coast.TitleOf(1 + new Dice((ulong)date.DayNumber * 0x94D049BB133111EBUL + 4409).Throw(NewCoast.Coast.MostNumber));
 
     /// <summary>What nobody can make on this day, or null.</summary>
     private static string[]? Forbidden(Twist[] twists)

@@ -8,7 +8,7 @@ internal static class HarbourCheck
     {
         int missing = 0;
         int[] wanted = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("players="))?[8..].Split(',').Select(int.Parse).ToArray() ?? [2, 3, 4, 5, 6, 7, 8];
-        foreach (MapPlan plan in MapFile.All.Where(m => only == null ? !m.Practice && m.Starts.Length > 2 : m.Title == only))
+        foreach (MapPlan plan in only != null ? [MapFile.Plan(only)] : MapFile.All.Where(m => !m.Practice && m.Starts.Length > 2).ToArray())
             foreach (SeaSpeed sea in one is { } s ? [s] : new[] { SeaSpeed.Slow, SeaSpeed.LowWater, SeaSpeed.HighWater })
                 foreach (int players in wanted.Where(n => n <= plan.Starts.Length))
                 {

@@ -55,6 +55,11 @@ void fragment() {
 	vec3 along_x = dFdx(place), along_y = dFdy(place);
 	float across = along_x.x * along_y.z - along_x.z * along_y.x, turn_x = dFdx(swell.x), turn_y = dFdy(swell.x);
 	vec2 runs = abs(turn_x) + abs(turn_y) < 0.4 ? vec2(turn_x * along_y.z - turn_y * along_x.z, turn_y * along_x.x - turn_x * along_y.x) / across : vec2(0.0);
+	if (min(dot(along_x, along_x), dot(along_y, along_y)) < 0.0016) {
+		// From near two points of the screen lie closer together than the picture of the swell can tell apart: most would be flat and some a wall.
+		vec2 side = vec2(swell_at(at + vec2(1.5, 0.0) / world.zw, uneven).x, swell_at(at + vec2(0.0, 1.5) / world.zw, uneven).x) - swell.x;
+		runs = abs(side.x) + abs(side.y) < 0.4 ? side : vec2(0.0);
+	}
 	runs = -runs / max(length(runs), 0.001);
 	float strong = swell.y * (1.0 + 0.6 * weather.w), high = (0.30 + 1.15 * strong) * (0.75 + 0.5 * uneven), steep = smoothstep(4.5, 0.8, depth);
 	float slope = mix(-sin(tongue.y * 6.2832), 1.05 * exp(-11.0 * (1.0 - tongue.y)) - 0.40 * exp(-3.0 * tongue.y) * smoothstep(0.0, 0.06, tongue.y), steep);

@@ -16,8 +16,7 @@ public partial class Scenery
         Planting planting = Planting.Of(_land);
         HashSet<string> woods = Flora.Woods(_land);
         float[] turns = [0, FirstTurn, planting.LastTurn, 0];
-        for (int level = 0; level < Levels - 1; level++) LeafPaint(level).SetShaderParameter("turns", new Vector2(turns[level + 1] * Turning, turns[level + 1]));
-        LeafPaint(1).SetShaderParameter("from", FirstTurn);
+        TellTurns(1);
         foreach (Planting.Group piece in planting.Groups)
         {
             PlantShapes kind = PlantShapes.Of(piece.Kind);
@@ -47,6 +46,15 @@ public partial class Scenery
                 Root(new Tree { Where = where, Shade = shade, Warm = warm, High = low ? 0 : kind.High * where.Basis.Y.Length(), Drawn = drawn, Number = n, Middle = piece.Middle });
             }
         }
+    }
+
+    /// <summary>The plants change their level bit by bit, so their paint has to know where.</summary>
+    private void TellTurns(float times)
+    {
+        float[] turns = [FirstTurn * times, Planting.Of(_land).LastTurn * times];
+        for (int level = 0; level < Levels - 1; level++) LeafPaint(level).SetShaderParameter("turns", new Vector2(turns[level] * Turning, turns[level]));
+        LeafPaint(1).SetShaderParameter("from", turns[0]);
+        _told = times;
     }
 
     /// <summary>For the budget: a kind and shape as one name, whether it is drawn as a small one, and the triangles of its levels.</summary>

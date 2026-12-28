@@ -12,6 +12,7 @@ namespace TidebreakWars.Game;
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
 /// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission, and --moved=TYPE,X,Z,FACE puts somebody of it elsewhere.
+/// With --play a sharp battle is played up to --tide with its trick.
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
@@ -34,6 +35,7 @@ public partial class Stage(Main main, string folder) : Node
             : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: !OS.GetCmdlineUserArgs().Contains("--fog"), bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
+        if (OS.GetCmdlineUserArgs().Contains("--play") && battle.Mission?.IsSharp == true) battle.Pilot = new SharpPilot(battle.Match, SharpWay.Trick).Think;
         battle.SkipTo(start);
         if (Option("strip", "") is { Length: > 0 } strip) { await Strip(battle, strip); return; } // see Stage.Strips.cs
         var units = new List<int>();
