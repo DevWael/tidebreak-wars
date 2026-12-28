@@ -77,6 +77,16 @@ From far ten of them have fewer triangles than before. Blast Plates have more th
 
 **All paint at once.** `unit.gdshader` and `building.gdshader` cut off everything brighter than three quarters, so the wear, seams and dust that Blender had measured were lost in the fields of the side's colour and on white coats. Now they reach up to full brightness. The colour as a whole is the same: pictures of four models differ by less than 1% on average.
 
+Looked at again from the normal height (distance 205), before and after, each time with ten units and five buildings of both sides (`design/shots/close-ups-coat.jpg`, before above, after below; day, night, snow):
+
+| | Blue: brightness, colour | Red: brightness, colour |
+|---|---|---|
+| Day | 45.8 → 43.7, 0.84 → 0.83 | 94.5 → 93.8, 0.56 → 0.56 |
+| Night | 64.1 → 59.9, 0.81 → 0.81 | 51.7 → 49.5, 0.75 → 0.74 |
+| White Sea (snow) | 67.7 → 67.2, 0.59 → 0.59 | 56.3 → 55.0, 0.67 → 0.66 |
+
+Measured over all points that are clearly blue or red; brightness goes from 0 to 255, colour from 0 (grey) to 1. By day and in snow these points also hold some ground, sea and shade. Nobody becomes paler: the sides are 1 to 7 % darker and as strong in colour as before. By eye the two sides are told apart as easily, in all three.
+
 **Spruces and larches.** The dark cone inside was nearly as wide as the boughs, with needles so small that they shimmered: from near a lampshade. From near it is slim, dark and torn now, and the boughs are broader. As many triangles as before, and nothing changed from 98 m on.
 
 ## Decided
