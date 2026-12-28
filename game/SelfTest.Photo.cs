@@ -169,7 +169,7 @@ public partial class SelfTest
         HideWorld(past);
         Check("a second earlier is another battle, and the match waits outside", past != battle && !battle.IsInsideTree() && Math.Abs(past.TickNow - (tick - 1 - 20)) < 3, $"{past.TickNow} {tick}");
         Check("nothing is seen that the player did not see", past.Now.Open == battle.Now.Open && Enumerable.Range(0, past.Now.Count).Where(i => past.Now.Alive[i] && past.Now.Team[i] != battle.Side).All(i => places.TryGetValue(past.Now.Tick, out Vector3[]? then) ? i < then.Length && then[i] != Vector3.Zero : true));
-        Check("everybody is where he was", places.TryGetValue(past.Now.Tick, out Vector3[]? was) && Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).All(i => past.Now.Place[i].DistanceTo(was[i]) < 0.01f), was == null ? $"tick {past.Now.Tick} was not noted: {string.Join(" ", places.Keys.Where(t => Math.Abs(t - past.Now.Tick) < 6))}" : $"tick {past.Now.Tick}: {string.Join(" ", Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).Where(i => past.Now.Place[i].DistanceTo(was[i]) >= 0.01f).Select(i => $"{i} {past.Now.Place[i]} {was[i]}"))}");
+        Check("everybody is where he was", places.TryGetValue(past.Now.Tick, out Vector3[]? was) && Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).All(i => PlaceIn(past, i).DistanceTo(was[i]) < 0.01f), was == null ? $"tick {past.Now.Tick} was not noted: {string.Join(" ", places.Keys.Where(t => Math.Abs(t - past.Now.Tick) < 6))}" : $"tick {past.Now.Tick}: {string.Join(" ", Enumerable.Range(0, Math.Min(was.Length, past.Now.Count)).Where(i => PlaceIn(past, i).DistanceTo(was[i]) >= 0.01f).Select(i => $"{i} {PlaceIn(past, i)} {was[i]}"))}");
         Check("hour, weather and look are the same there", past.Night is { Dark: > 0.9f } && WeatherView.Forced?.Kind == WeatherKind.Rain && past.Camera.Current && past.Photo == photo.Eye);
         double since = past.TickNow;
         await Tap(Key.Period);
@@ -280,7 +280,8 @@ public partial class SelfTest
         (PhotoFilm.Elsewhere, PhotoMode.InsteadOfFolder) = (null, null);
 
         (Transform3D, Vector3, float, float, float) Look() => battle.Photo == null ? (battle.Camera.GlobalTransform, battle.Focus, battle.WantedZoom, battle.Yaw, battle.Camera.Fov) : battle.BeforePhoto;
-        async Task Note() { await Frames(1); places[battle.Now.Tick] = [.. battle.Now.Place[..battle.Now.Count]]; }
+        static Vector3 PlaceIn(Battle battle, int i) => battle.Now.Alive[i] ? battle.Now.Place[i] : Vector3.Zero; // who is out of sight keeps his last place in the lists
+        async Task Note() { await Frames(1); places[battle.Now.Tick] = [.. Enumerable.Range(0, battle.Now.Count).Select(i => PlaceIn(battle, i))]; }
         async Task Sign(PhotoMode.Sign sign)
         {
             await MouseTo(new Vector2(700, 500));
