@@ -8,6 +8,7 @@ public sealed partial class SharpPilot
         {
             case "bait": Bait(); break;
             case "airships": Airships(); break;
+            case "soldiers": Soldiers(); break;
             case "ice": Ice(); break;
             case "twenty": Twenty(); break;
         }
