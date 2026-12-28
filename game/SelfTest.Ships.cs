@@ -59,6 +59,7 @@ public partial class SelfTest
         Check("a ship has the crew of a ship", all.All(t => Voices.CrewOf(t) == (t.Army == "soviet" ? "redboat" : "ship") && Voices.SpeakerOf(t, "select") != ""));
         Sailing.Hull[] hulls = [.. world.Types.All.Where(t => t.Mover == Mover.Ship).Select(battle.Sailing.HullOf)];
         Check("the wave of each ship fits its hull", hulls.All(h => h.Wide > 0.5f && h.Stem - h.Stern > h.Wide * 1.9f && h.Stem - h.Stern < h.Long * 1.15f && h.Stem - h.Stern > h.Long * 0.6f), string.Join("; ", hulls.Select(h => $"{h.Wide:F1} {h.Stem:F1} {h.Stern:F1} {h.Long:F1}")));
+        await Until(() => battle.Sailing.Waves == 0, 200); // they give each other room first
         Check("ships at rest draw no bow wave", battle.Sailing.Waves == 0, $"{battle.Sailing.Waves}");
         Shoot("ships");
         battle.Paused = true;

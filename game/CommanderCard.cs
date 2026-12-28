@@ -27,7 +27,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
         // Never over the panels at the upper left.
         if (Hud.LeftBottom > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
-        Show(this, box, speech, Sides.ColourOf(speech.Player), strength, Battle.Commanders.Speaks != "" ? (float)Battle.Seconds : null, Sides.Many ? Sides.SideOf(speech.Player) : -1, age);
+        Show(this, box, speech, Sides.ColourOf(speech.Player), strength, Battle.Commanders.Speaks != "" && !Battle.Paused ? (float)Battle.Seconds : null, Sides.Many ? Sides.SideOf(speech.Player) : -1, age);
         Button(box, _ => Battle.DropSpeech());
         Box = box;
     }
@@ -36,7 +36,10 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     public static float HighOf(string text) => Math.Max(Least, 2 * Pad + 30 + Lines(text).Count * LineHigh);
     /// <summary>The last word has more room, for a larger picture.</summary>
     public static Vector2 LastSize(string text) => new(WideCard + Face * (Grown - 1), Math.Max(Least * Grown, HighOf(text)));
-    public static void ShowLast(CanvasItem on, Vector2 size, Battle.Speech speech, float age) => Show(on, new Rect2(Vector2.Zero, size), speech, Sides.ColourOf(speech.Player), Math.Min(1, age / 0.3f), side: Sides.Many ? Sides.SideOf(speech.Player) : -1, age: age - 0.5f, grown: Grown);
+    public static void ShowLast(CanvasItem on, Vector2 size, Battle.Speech speech, float age, float? voice) => Show(on, new Rect2(Vector2.Zero, size), speech, Sides.ColourOf(speech.Player), Math.Min(1, age / 0.3f), voice, side: Sides.Many ? Sides.SideOf(speech.Player) : -1, age: age - 0.5f, grown: Grown);
+
+    /// <summary>How many lines his words need: three are read at a glance.</summary>
+    public static int LinesOf(string text) => Lines(text).Count;
 
     /// <summary>What a commander says, in the language of the texts.</summary>
     public static string Words(Commanders.Line line) => Language.Said(line.File) ?? T(line.Text);
@@ -65,7 +68,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face * grown, box.Size.Y - 2 * Pad);
-        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(voice != null ? 1.1f : 0.5f, voice != null ? 1.6f : 1, since) : 1, voice != null));
+        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null));
         float x = face.End.X + 14, size = grown > 1 ? Letter + 4 : Letter, step = LineHigh * size / Letter;
         List<string> lines = Lines(Words(speech.Line), WideCard - 2 * Pad - Face - 14, (int)size);
         // Name and words stand in the middle beside the picture.
@@ -91,7 +94,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
 }
 
 /// <summary>The last word of a commander, in the upper right corner of the result.</summary>
-public sealed partial class LastWordCard(Battle.Speech speech) : Control
+public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice voice) : Control
 {
     private double _age = -0.2; // the word VICTORY comes first
 
@@ -105,5 +108,5 @@ public sealed partial class LastWordCard(Battle.Speech speech) : Control
 
     public override void _Process(double delta) { _age += delta; QueueRedraw(); }
 
-    public override void _Draw() { if (_age > 0) CommanderCard.ShowLast(this, Size, speech, (float)_age); }
+    public override void _Draw() { if (_age > 0) CommanderCard.ShowLast(this, Size, speech, (float)_age, IsInstanceValid(voice) && voice.Speaks != "" ? (float)_age : null); } // after a film the battle of the result is gone, and its voice with it
 }

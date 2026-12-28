@@ -105,11 +105,11 @@ class Head:
         cs = np.stack([np.abs(x0), f, z], -1).astype(np.float32)
         my = float(self.mouthline(np.float32(w))[1])
         smile = max(0, k["smile"]) + 0.6 * k["smirk"] * step(0, 1, x0)
-        d = d + (0.12 + 0.12 * k["age"] + 0.24 * smile) * stroke(cs, [(1.75 * nw, 8.9, tip[2] + 0.1), (2.75, 8.3, -5.6), (w + 0.75, 7.2, my - 0.2)], 0.36)
+        d = d + (0.04 + 0.18 * k["age"] + 0.20 * smile) * stroke(cs, [(1.75 * nw, 8.9, tip[2] + 0.1), (2.75, 8.3, -5.6), (w + 0.75, 7.2, my - 0.2)], 0.36)
         d = d - (0.10 * k["age"] + 0.52 * smile) * soft(cs, (3.9, 7.0, -3.4), (1.7, 2.2, 1.3))
         d = d + 0.55 * k["hollow"] * soft(cs, (4.6, 4.6, -5.6), (1.7, 3.0, 2.0))
         d = d + 0.12 * soft(cs, (0, 9.2, -5.6), (0.34, 1.0, 0.9)) + 0.22 * soft(cs, (0, 8.9, -8.55), (1.9, 1.2, 0.42))
-        d = d + (0.05 + 0.13 * k["age"]) * stroke(cs, [(w * 0.98, 7.5, my - 0.25), (w * 1.05 + 0.15, 6.9, my - 1.5)], 0.30)
+        d = d + (0.01 + 0.10 * k["age"]) * stroke(cs, [(w * 0.98, 7.5, my - 0.25), (w * 1.05 + 0.15, 6.9, my - 1.5)], 0.30)
         d = d + 0.10 * soft(cs, (w * 1.02, 7.6, my), (0.40, 0.9, 0.40))
         if k["age"] > 0 or k["lift"] > 0:
             for n in range(3):

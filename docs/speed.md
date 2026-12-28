@@ -83,7 +83,42 @@ Coral Isles loads like the others. On December 27, 2026, on another cloud machin
 
 **What a day of new things cost** (December 27, 2026, without a picture, both versions on one machine, in turns, three times each): Salt Coast took 5.9 s with the version of December 26 and 7.3 s with that of the evening after, Great Delta 7.0 to 7.6 s and 8.6 to 8.9 s. The rest of the difference to the table is the machine. The 1.4 s are spread over the rules, the battle and what is drawn; no single part stands out.
 
-The computers of a race measure the way from everywhere to every vent (`Roads`), some 90 times on a map for eight. A list for each distance does that many times faster than a sorted queue, with the same result. The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
+### From START to the first picture
+
+December 28, 2026, in the cloud: four processors, no graphics card, an optimised build, both versions in turn on the same machine. "World" is from START to the moment when the world of the match stands, before the first picture. How it works and how to measure it: [quick.md](quick.md).
+
+| What | World, before | Now | Memory of the program, most, before | Now |
+| --- | --- | --- | --- | --- |
+| The first match of the program, Salt Coast, chosen 7 s before START | 7.7 s | 3.4 s | 3.5 GB | 3.1 GB |
+| After it another map, Great Delta, chosen 7 s before | 5.3 s | 1.8 s | 4.1 GB | 3.7 GB |
+| The same, chosen at the moment of START | 5.3 s | 3.1 s | | |
+| The same map again | 4.2 s | 1.2 s | | |
+
+With the giants, the destruction and all new models that came in after it, measured once more: Salt Coast 3.4 s, Great Delta 1.7 s, the same again 1.2 s, and Amber Estuary, the newest map for eight, 1.5 s.
+
+Before, nothing of the rules was prepared in the menu, so there it made no difference when the map was chosen. The memory is that of the programs with all their matches in the row, software graphics included. Each number is from one run.
+
+Where the time was, and what became of it:
+
+| Step | Before | Now |
+| --- | --- | --- |
+| Working out the land of Great Delta for the rules, alone | 2.1 s for every match | 0.5 s once, in the menu, and 0.05 s for a copy. 1.2 s of it were the bridges: each asked every cell of the map whether it lies under it |
+| The same for Salt Coast | 1.6 s | 1.0 to 1.2 s once, and 0.05 s for a copy |
+| Models of units and buildings, the first time | 1.0 s | 0.15 s, and the rest while the menu is open |
+| Triangles and pictures of the ground | 0.5 to 0.8 s | 0.25 s, the same map again 0.02 s |
+| The rest of the world: minimap, fog, panels | 1.1 s | 0.2 s for another map, 0.8 s in the first match |
+
+All maps, both kinds of match and three speeds of the sea, 78 in all, have the same land in every field as before, and those that were played (52) the same fingerprint after 300 ticks.
+
+The computers of a race measure the way from everywhere to every vent (`Roads`), some 60 times on a map for eight. They put the cells into lists by distance, which is many times faster than a sorted queue, with the same result. A list now holds all distances of one shortest step (2 m) and not of one millimetre, what a step costs and where it is allowed is worked out once for all vents, and the vents are measured side by side. The distances are the same on all maps that were compared (10 maps, two speeds of the sea):
+
+| Ways to all vents, alone, best of three | Before | Now |
+| --- | --- | --- |
+| Salt Coast | 2.5 s | 0.4 to 0.7 s |
+| Great Delta | 2.5 s | 0.6 to 0.7 s |
+| Practice for eight | 4.4 s | 0.8 s |
+
+The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
 
 The rules on this map (December 25, 2026, one processor):
 
@@ -97,6 +132,33 @@ The rules on this map (December 25, 2026, one processor):
 **Ways** (`PathFinder.Far.cs`, `Blocks.cs`): first over blocks of 16 x 16 cells with the tide, then cell by cell beside that way. Whoever follows another unit of his group looks only beside its way. When the quick search is not sure, a second one looks at all cells with what is left of the time, and the unit changes to the better way (`World.LookAgain`). Against a search over all cells (`ways 40 1000 map="Practice for eight"`) no way was missed; the quick ones arrive 0.5 to 4.5% later on average. The worst are mostly 10 to 25% later, and about one in 300 up to 100%, where the tide just closes the way.
 
 **The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms). Since computers finish what they begin, on Salt Coast, both measured on one slower machine: 0.53 ms on average (before 0.72), 99% below 2.0 ms (before 2.3), and the worst as before, 88 to 95 ms.
+
+## The full test
+
+`tools/test_all.sh`, December 28, 2026, in the cloud, four processors, 16 GB of which one group of programs may take 14. How it works now: [quick.md](quick.md#the-full-test).
+
+| What | Before | Now |
+| --- | --- | --- |
+| All of it | 67 minutes | 25.5 minutes |
+| The rules | 14.5 minutes, alone on the machine | 14 minutes beside other parts, 10.5 alone |
+| The three language parts | 26 minutes, two at a time | 5.5 to 7.5 minutes each, beside the rules |
+
+The time before is the sum of two runs on the same machine: the first ended after 6 of 13 groups, and the second did the others.
+
+| Step | Measured | Before | Now |
+| --- | --- | --- | --- |
+| Draw one picture in a hundred, and one tick of the rules for each | Part `orders`, and the longest of the others, `saves`, each beside three or four more | 71 s and 254 s | 19 s and 94 s |
+| Names of the keys asked once for a language, and not for every text | The end of each language | 37 s | 0.4 s |
+| Photographs packed quickly | Each | 0.3 s | 0.06 s |
+| Lands of the maps kept for the tests of the rules, the ways to the vents, a smaller nursery for the collector | 114 tests of the rules on large maps | 3 min 23 s | 2 min 35 s |
+| The game built with optimisation, as players get it (not yet in the 25.5 minutes above) | Work of six parts of the self-test | 361 s | 274 s |
+| A queue instead of groups | Nobody waits for the slowest of a group any more | | |
+
+**Why a language part took 5.4 GB.** Nothing leaks: after each language it comes back to the same. It plays on four maps in turn and opens 82 pages. At its most there were 1.5 GB of the C# program, two thirds of that already free but not given back, 1.1 GB of textures, which lie in the memory of the program only because there is no graphics card, 0.6 GB of the engine and 0.2 GB of triangles. Parts of the test now make the collector give memory back sooner (`DOTNET_GCConserveMemory`): 3.6 to 3.8 GB.
+
+**What did not help:** a hard limit of 3 GB for the rules, with which nine tests had no memory left.
+
+**What is left** is work: about 39 minutes of one processor for the rules, 20 for the languages, 32 for all other parts. The processors are busy nearly all the time, so another arrangement would gain little. In the rules it is real matches, spread over many tests; the search for ways is the largest single piece, about a sixth.
 
 ## The budget
 
